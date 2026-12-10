@@ -46,7 +46,7 @@ fn main() {
     let list: [Int] = []
     fill(list, to: 3)
     print(list)
-    let u = User(name: "Asha", age: 30)
+    let u = User(name: "Anna", age: 30)
     const now = birthday(u)
     print(`{now} {u.age}`)
     bump(u.age)

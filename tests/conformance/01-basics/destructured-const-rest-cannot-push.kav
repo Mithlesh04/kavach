@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    const [head, ...rest] = ["asha", "ravi", "mei"]
+    const [head, ...rest] = ["anna", "liam", "mei"]
     rest.push("li")                 // error: `push` changes `rest`, but it is a `const`
     print(`{head} {rest}`)
 }

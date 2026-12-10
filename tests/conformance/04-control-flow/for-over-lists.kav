@@ -1,12 +1,12 @@
 // Rule: `for` walks a list in order; enumerate() adds an index starting at 0.
 // Spec: 4.4
-// expect output: Asha
-// expect output: Ravi
-// expect output: 0: Asha
-// expect output: 1: Ravi
+// expect output: Anna
+// expect output: Liam
+// expect output: 0: Anna
+// expect output: 1: Liam
 
 fn main() {
-    const names = ["Asha", "Ravi"]
+    const names = ["Anna", "Liam"]
     for name in names {
         print(name)
     }

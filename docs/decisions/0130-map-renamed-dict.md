@@ -5,12 +5,12 @@
 
 ## Context
 
-Maps are written with braces since [decision 0129](0129-maps-written-with-braces.md): `{"asha": 31}`. Written so, a reader takes the value for Python's `dict`, and a maintainer said on 2026-11-18 "it's not a map, it's a dict". Asked to choose between renaming only the names, renaming the names and the type's shorthand, or keeping `Map`, the maintainer chose the names and the shorthand.
+Maps are written with braces since [decision 0129](0129-maps-written-with-braces.md): `{"anna": 31}`. Written so, a reader takes the value for Python's `dict`, and a maintainer said on 2026-11-18 "it's not a map, it's a dict". Asked to choose between renaming only the names, renaming the names and the type's shorthand, or keeping `Map`, the maintainer chose the names and the shorthand.
 
 ## Decision
 
 ```kavach
-const ages: {String: Int} = {"asha": 31, "ravi": 27}
+const ages: {String: Int} = {"anna": 31, "liam": 27}
 let cache: {Int: String} = Dict.capacity(100)
 const empty: Dict<String, Int> = {:}
 const names = ages.keys()

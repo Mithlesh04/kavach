@@ -177,7 +177,7 @@ impl Checker<'_> {
         }
     }
 
-    /// `const {"asha": a, port = 8080} = m` on a map from `k` to `v`: a
+    /// `const {"anna": a, port = 8080} = m` on a map from `k` to `v`: a
     /// key may be missing, so a name is a `v?`, or a `v` with a default.
     /// A bare name is a text key.
     pub(crate) fn map_pattern(

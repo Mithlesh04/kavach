@@ -6,7 +6,7 @@
 
 ## Context
 
-`std.time` had dates and times of day in UTC only (decision 0058). Named zones (`Asia/Kolkata`) need the IANA time zone database: when each zone's offset changes, daylight saving time included. Its data changes several times a year, as governments change their rules.
+`std.time` had dates and times of day in UTC only (decision 0058). Named zones (`Asia/Tokyo`) need the IANA time zone database: when each zone's offset changes, daylight saving time included. Its data changes several times a year, as governments change their rules.
 
 ## Decision
 

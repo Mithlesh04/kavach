@@ -10,7 +10,7 @@ fn load<T>(text: String) -> T ! json.JsonError {
 }
 
 fn main() {
-    const s = session.open("asha")
+    const s = session.open("anna")
     const forged = load<session.SessionKey>(`\{"n": 1}`) catch _ => return     // error: `n` is private
     const opened = s.unfreeze(key: forged) catch _ => return
     print(opened.roles)

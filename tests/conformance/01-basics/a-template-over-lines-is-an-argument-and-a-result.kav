@@ -1,7 +1,7 @@
 // Rule: A template over lines is a value like any other: it can be given to a function, and returned from one.
 // Spec: 1.7
 // expect output: 2 lines
-// expect output: Dear Asha,
+// expect output: Dear Anna,
 // expect output: thank you.
 
 fn count_lines(text: String) -> Int {
@@ -21,5 +21,5 @@ fn main() {
         two
         `)
     print(`{n} lines`)
-    print(letter("Asha"))
+    print(letter("Anna"))
 }

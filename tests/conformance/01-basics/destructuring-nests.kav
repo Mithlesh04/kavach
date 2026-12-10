@@ -4,7 +4,7 @@
 // expect output: 3 none none none
 // expect output: 0 9
 // expect output: 7 8
-// expect output: Pune 0 none
+// expect output: Rome 0 none
 // expect output: 5432 1 none
 
 type Address {
@@ -29,7 +29,7 @@ fn main() {
     const [_, _, [p, q] = [7, 8]] = pairs
     print(`{p} {q}`)
 
-    const u = User(name: "Asha", home: Address(city: "Pune", zip: none), work: none)
+    const u = User(name: "Anna", home: Address(city: "Rome", zip: none), work: none)
     const { home: { city, zip = 0 }, work: { city: office } } = u
     print(`{city} {zip} {office}`)
 

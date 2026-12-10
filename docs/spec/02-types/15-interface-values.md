@@ -8,9 +8,9 @@ fn announce(sink: Describe) {
 }
 
 fn main() {
-    announce(User(name: "Asha"))
+    announce(User(name: "Anna"))
     announce(Rect(width: 2, height: 3))
-    const all: [Describe] = [User(name: "Ravi"), Rect(width: 1, height: 1)]
+    const all: [Describe] = [User(name: "Liam"), Rect(width: 1, height: 1)]
     for d in all {
         print(d.describe())
     }

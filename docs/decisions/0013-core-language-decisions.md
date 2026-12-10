@@ -13,7 +13,7 @@ Writing conformance tests for chapters 1–7 exposed open questions that the Pha
 |---|---|---|
 | `Int / Int` | Stays an `Int` (truncated). No hidden conversions | 1.8 |
 | Names mixing scripts | Warning, against look-alike attacks | 1.5 |
-| How values print | Like literals: `7.0`, `499.00`, `[1, 2]`, `User(name: "Asha")`; `Display` to customize | 1.11 |
+| How values print | Like literals: `7.0`, `499.00`, `[1, 2]`, `User(name: "Anna")`; `Display` to customize | 1.11 |
 | Multi-line strings | Line breaks next to the `"""` delimiters are not part of the string | 1.7 |
 | `BigInt` | Not built in; `std.math.BigInt` | 2.1 |
 | Map and set order | Insertion order | 2.2 |

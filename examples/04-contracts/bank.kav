@@ -15,8 +15,8 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
     require amount > 0
     ensure result.balance == account.balance - amount
     // Concrete cases. `kavach test` runs them, plus hundreds of generated ones.
-    example withdraw(Account(owner: "Asha", balance: 100), 30).balance == 70
-    example withdraw(Account(owner: "Asha", balance: 10), 50) fails BankError.InsufficientFunds(needed: 40)
+    example withdraw(Account(owner: "Anna", balance: 100), 30).balance == 70
+    example withdraw(Account(owner: "Anna", balance: 10), 50) fails BankError.InsufficientFunds(needed: 40)
 {
     if amount > account.balance {
         fail BankError.InsufficientFunds(needed: amount - account.balance)
@@ -25,7 +25,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
 }
 
 fn main() {
-    const account = Account(owner: "Asha", balance: 1_000)
+    const account = Account(owner: "Anna", balance: 1_000)
 
     const after = withdraw(account, 250) catch e => {
         print(`withdraw failed: {e}`)

@@ -2,8 +2,8 @@
 // Spec: 1.12
 // expect output: 90 75 none
 // expect output: 90 75 -1
-// expect output: asha ["ravi", "mei"]
-// expect output: ravi
+// expect output: anna ["liam", "mei"]
+// expect output: liam
 // expect output: 5
 // expect output: none []
 
@@ -13,7 +13,7 @@ fn main() {
     print(`{first} {second} {third}`)
     const [low = 0, high = 100, extra = -1] = scores
     print(`{low} {high} {extra}`)
-    const names = ["asha", "ravi", "mei"]
+    const names = ["anna", "liam", "mei"]
     const [head, ...rest] = names
     print(`{head} {rest}`)
     const [_, second_name] = names

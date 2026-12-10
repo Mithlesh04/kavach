@@ -143,7 +143,7 @@ fn watch() uses System, Console {
 | `SystemEvent` | Means |
 |---|---|
 | `DeviceAdded(id:)`, `DeviceRemoved(id:)` | A device was plugged in or taken out. `id` is the system's own name for it: the device instance on Windows (`USB\VID_0781&PID_5567\4C530001`), its path in `/sys` on Linux (`/devices/pci0000:00/0000:00:14.0/usb1/1-2`) |
-| `VolumeMounted(path:)`, `VolumeUnmounted(path:)` | A volume came or went, its `path` as `system.volumes()` gives it (`E:\`, `/media/asha/PEN`) |
+| `VolumeMounted(path:)`, `VolumeUnmounted(path:)` | A volume came or went, its `path` as `system.volumes()` gives it (`E:\`, `/media/anna/PEN`) |
 | `OnBattery`, `PluggedIn` | The machine now runs on its battery, or on mains power |
 | `BatteryLevel(percent:)` | The battery's charge changed: 0 to 100 |
 | `Sleeping` | The machine is going to sleep or hibernating. A program has about two seconds to save its work before it stops |

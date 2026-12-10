@@ -19,7 +19,7 @@ fn bump(inout n: Int) {
 }
 
 fn main() {
-    let users = [User(name: "Asha", age: 20), User(name: "Ravi", age: 30)]
+    let users = [User(name: "Anna", age: 20), User(name: "Liam", age: 30)]
     bump(users[1].age)
     print(users[1].age)
     let grid = [[1, 2], [3, 4]]

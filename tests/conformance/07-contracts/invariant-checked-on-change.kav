@@ -11,7 +11,7 @@ type Account {
 }
 
 fn main() {
-    let account = Account(owner: "Asha", balance: 10)
+    let account = Account(owner: "Anna", balance: 10)
     print(account.balance)
     account.balance = -5
 }

@@ -16,8 +16,8 @@ A field of a union's variant (2.6) may be marked `secret` too, and the same rule
 ```kavach
 type Payment = Cash | Card(holder: String, secret number: String)
 
-const p = Payment.Card(holder: "Asha", number: "4242")
-print(p)                                  // Card(holder: "Asha", number: <secret>)
+const p = Payment.Card(holder: "Anna", number: "4242")
+print(p)                                  // Card(holder: "Anna", number: <secret>)
 match p {
     Payment.Card(holder, number) => print(number),   // compile error: `number` is secret
     Payment.Cash => print("cash"),

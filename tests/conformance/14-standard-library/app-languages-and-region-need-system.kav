@@ -5,8 +5,8 @@
 use std.app
 
 pub fn greeting() -> String uses Console {
-    if app.region() == "IN" {           // error: `greeting` uses System (through `region`), but its `uses` clause doesn't list it
-        "Namaste"
+    if app.region() == "FR" {           // error: `greeting` uses System (through `region`), but its `uses` clause doesn't list it
+        "Bonjour"
     } else {
         "Hello"
     }

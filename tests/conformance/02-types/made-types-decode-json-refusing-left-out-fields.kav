@@ -1,6 +1,6 @@
 // Rule: Decoding JSON into `User without password` refuses an object that holds `password`, at that path.
 // Spec: 2.24, 2.12
-// expect output: Asha
+// expect output: Anna
 // expect output: Invalid(problems: [JsonProblem(path: "password", expected: "no field of this name")])
 
 use std.json
@@ -12,11 +12,11 @@ type User {
 }
 
 fn main() {
-    const ok = json.decode<User without password>(`\{"id": 1, "name": "Asha"}`) catch _ => {
+    const ok = json.decode<User without password>(`\{"id": 1, "name": "Anna"}`) catch _ => {
         return
     }
     print(ok.name)
-    const bad = json.decode<User without password>(`\{"id": 1, "name": "Asha", "password": "x"}`) catch e => {
+    const bad = json.decode<User without password>(`\{"id": 1, "name": "Anna", "password": "x"}`) catch e => {
         print(e)
         return
     }

@@ -10,8 +10,8 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", email: "asha@example.com")
-    const ravi = User(name: "Ravi", email: "ravi@example.com", age: 27)
-    print(asha.age)
-    print(ravi.age)
+    const anna = User(name: "Anna", email: "anna@example.com")
+    const liam = User(name: "Liam", email: "liam@example.com", age: 27)
+    print(anna.age)
+    print(liam.age)
 }

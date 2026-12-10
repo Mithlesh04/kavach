@@ -1,11 +1,11 @@
 // Rule: Any expression inside {} in a template is inserted; \{ is a literal brace.
 // Spec: 1.7
-// expect output: Hello, Asha!
+// expect output: Hello, Anna!
 // expect output: 2 + 2 = 4
 // expect output: Use { and } in templates
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     const a = 2
     print(`Hello, {name}!`)
     print(`{a} + {a} = {a + a}`)

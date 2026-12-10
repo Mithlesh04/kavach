@@ -37,7 +37,7 @@ Text (`String`):
 | `s.last_index_of(part)` | The character position of the last `part`, or `none`; an empty `part` is found at the end, at `s.len()` |
 | `s.count(part)` | How many times `part` is in `s`, not counting overlaps: `"banana".count("ana")` is `1`. An empty `part` is counted between every two characters and at both ends: `s.len() + 1` |
 | `s.remove_prefix(p)`, `s.remove_suffix(p)` | `s` without `p` at its start, or at its end; `s` itself when it doesn't start or end with `p`. Both take a `Char` too: `tag.remove_prefix('#')`, `path.remove_suffix('/')` |
-| `s.capitalize()` | `s` with its first character in upper case: `"asha".capitalize()` is `"Asha"` |
+| `s.capitalize()` | `s` with its first character in upper case: `"anna".capitalize()` is `"Anna"` |
 | `s.title()` | Each word of `s` with its first character in upper case and the rest in lower case: `"the tALE of two".title()` is `"The Tale Of Two"`. Words are as `words()` finds them, and the spaces between them stay as they were |
 | `s.words()` | The parts of `s` between runs of spaces, tabs and line breaks: `"  to be	or ".words()` is `["to", "be", "or"]` |
 | `s.pad_left(width, fill: ' ')`, `s.pad_right(width, fill: ' ')` | `s` with `fill` (a `Char`) added before it, or after it, until it is `width` characters long: `"7".pad_left(3, '0')` is `"007"`. Text already that long is as it was. `width` is at most 1,000,000 |
@@ -65,8 +65,8 @@ A negative count or width counts as 0, as for `List.capacity` (2.2): `"ab".repea
 Sets keep insertion order (2.2) and hold each value once:
 
 ```kavach
-let seen = Set.of("asha", "ravi")
-seen.add("asha")                  // already there: no change
+let seen = Set.of("anna", "liam")
+seen.add("anna")                  // already there: no change
 print(seen.len())                 // 2
 ```
 
@@ -211,7 +211,7 @@ A `Char` says what kind of character it is:
 | Method | Gives `true` when the character is |
 |---|---|
 | `c.is_digit()` | `0` to `9`: the digits `Int(text)` reads |
-| `c.is_letter()` | a letter in any script: `'a'`, `'Ж'`, `'क'` |
+| `c.is_letter()` | a letter in any script: `'a'`, `'Ж'`, `'日'` |
 | `c.is_alphanumeric()` | a letter or a digit, as above |
 | `c.is_whitespace()` | white space: a space, a tab, a line break, and Unicode's other spaces |
 | `c.is_upper()`, `c.is_lower()` | an upper-case or a lower-case letter; a character with no case is neither |

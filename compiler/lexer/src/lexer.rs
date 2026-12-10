@@ -480,8 +480,8 @@ pub(crate) fn is_ident_continue(c: char) -> bool {
     c == '_' || c.is_alphanumeric() || is_mark_like(c)
 }
 
-/// Non-ASCII characters that may continue a name, such as the combining
-/// marks of Devanagari (the virama in `नमस्ते`). The standard library has no
+/// Non-ASCII characters that may continue a name, such as combining
+/// marks (the accent in `e\u{301}`). The standard library has no
 /// Unicode category tables, so this approximates UAX #31: it accepts marks
 /// and rejects whitespace, punctuation, symbols and emoji.
 fn is_mark_like(c: char) -> bool {

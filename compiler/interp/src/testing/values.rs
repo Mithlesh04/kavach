@@ -48,7 +48,7 @@ pub(crate) enum Pick {
 /// types stay small.
 const MAX_DEPTH: usize = 3;
 
-const TEXTS: [&str; 6] = ["", "a", " ", "नमस्ते", "Hello, World!", "0"];
+const TEXTS: [&str; 6] = ["", "a", " ", "สวัสดี", "Hello, World!", "0"];
 
 impl<'a> Interp<'a> {
     /// The generator for a written type, or `None` if values of it can't
@@ -202,7 +202,7 @@ impl<'a> Interp<'a> {
                 None => rng.below(2) == 1,
             }),
             Gen::Char => {
-                const EDGES: [char; 4] = ['a', ' ', '0', 'न'];
+                const EDGES: [char; 4] = ['a', ' ', '0', '日'];
                 Value::Char(match edge(EDGES.len()) {
                     Some(i) => EDGES[i],
                     None => (b'a' + rng.below(26) as u8) as char,

@@ -9,10 +9,10 @@ fn bump(inout n: Int) {
 }
 
 fn main() {
-    let a = bank.open("Asha")
+    let a = bank.open("Anna")
     bank.deposit(a, 5)
     print(`{a.owner} {a.balance} {a.history.len()}`)
-    a.owner = "Ravi"
+    a.owner = "Liam"
     a.balance = 100                                  // error: `balance` is `pub(read)`: other modules read it, but only the module that declares its type changes it, so it can't be assigned here
     a.balance += 1                                   // error: `balance` is `pub(read)`: other modules read it, but only the module that declares its type changes it, so it can't be assigned here
     a.history.push(3)                                // error: `history` is `pub(read)`: other modules read it, but only the module that declares its type changes it, so it can't be changed with `push` here

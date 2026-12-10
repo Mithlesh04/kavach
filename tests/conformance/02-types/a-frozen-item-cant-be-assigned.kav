@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    let ages = {"asha": 31}.freeze()
-    ages["ravi"] = 27               // error: `ages` is frozen
+    let ages = {"anna": 31}.freeze()
+    ages["liam"] = 27               // error: `ages` is frozen
     print(ages)
 }

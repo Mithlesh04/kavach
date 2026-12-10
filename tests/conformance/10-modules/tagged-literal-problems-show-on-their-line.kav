@@ -1,7 +1,7 @@
 // Rule: A problem in a tagged literal over lines is shown on its own line, not at the literal's start, after the common indentation is removed and the placeholders are in.
 // Spec: 10.15
 // expect warning
-// expect output: ["Asha"]
+// expect output: ["Anna"]
 
 pub type Query {
     text: String
@@ -20,7 +20,7 @@ fn pg_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "Asha"
+    const owner = "Anna"
     const q = sql`
         with recent as (
           selct id from orders where owner = {owner} // warning: at selct, on its own line

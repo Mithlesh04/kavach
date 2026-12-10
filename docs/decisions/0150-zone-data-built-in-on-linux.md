@@ -23,8 +23,8 @@ use std.time
 // Works in a container without tzdata.
 const utc = try time.zone("UTC")
 print(utc.at(0).iso())                       // 1970-01-01T00:00:00
-const india = try time.zone("Asia/Kolkata")
-print(india.offset_seconds(0))               // 19800
+const tokyo = try time.zone("Asia/Tokyo")
+print(tokyo.offset_seconds(0))               // 32400
 ```
 
 ## Consequences

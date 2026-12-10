@@ -14,7 +14,7 @@
 // expect output: ink: 4.0
 // expect output: 1
 // expect output: 2 1
-// expect output: Asha
+// expect output: Anna
 // expect output: none
 
 type Item {
@@ -40,7 +40,7 @@ fn main() {
     print(items.find_last_index(i => i.price > 1.0))
     const rows = [[1, 2], [3], []]
     print(`{rows.find_index(r => r.is_empty())} {rows.find_last_index(r => r.len() > 0)}`)
-    [{"name": "Asha"}].for_each(p => print(p["name"] ?? "?"))
+    [{"name": "Anna"}].for_each(p => print(p["name"] ?? "?"))
     const empty: [Int] = []
     empty.for_each(x => print(x))
     print(empty.find_index(x => x > 0))

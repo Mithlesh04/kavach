@@ -5,5 +5,5 @@
 use greeter
 
 fn main() {
-    greeter.greet("Asha")   // `greeter` uses Console, but its entry has no `can`
+    greeter.greet("Anna")   // `greeter` uses Console, but its entry has no `can`
 }

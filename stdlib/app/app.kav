@@ -149,7 +149,7 @@ pub fn secret_remove(service: String, name: String) ! AppError uses Keychain {
 /// The tags the runtime gives, one a line.
 fn tags(lines: String) -> [String]
     example tags("") == []
-    example tags(`en-US\nhi-IN`) == ["en-US", "hi-IN"]
+    example tags(`en-US\nfr-FR`) == ["en-US", "fr-FR"]
 {
     if lines.is_empty() { [] } else { lines.split(`\n`) }
 }

@@ -1,7 +1,7 @@
 // Rule: a table's `inner_join` and `left_join` take a table or a list, and give a table of the rows `row` makes.
 // Spec: 14.34
-// expect output: ["asha", "ravi", "asha"]
-// expect output: ["asha", "ravi", "asha", "unknown"]
+// expect output: ["anna", "liam", "anna"]
+// expect output: ["anna", "liam", "anna", "unknown"]
 
 use std.table
 
@@ -16,7 +16,7 @@ type Order {
 }
 
 fn main() {
-    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const users = [User(id: 1, name: "anna"), User(id: 2, name: "liam")]
     const orders = table.of([
         Order(user_id: 1, total: 10.0),
         Order(user_id: 2, total: 5.0),

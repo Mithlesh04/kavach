@@ -53,7 +53,7 @@ impl Windows {
                 Raw::new(MOVED, x, y, [0.0, 0.0], "")
             }
             DROPPED => {
-                let path = self.pick_of(&["notes.txt", "/fake/drop/picture.png", "नमस्ते.txt"]);
+                let path = self.pick_of(&["notes.txt", "/fake/drop/picture.png", "สวัสดี.txt"]);
                 Raw::new(DROPPED, 0.0, 0.0, [0.0, 0.0], path)
             }
             KEY => {
@@ -72,7 +72,7 @@ impl Windows {
                 Raw::new(KEY, down, repeat, [mods, 0.0], key)
             }
             TEXT => {
-                let text = self.pick_of(&["a", "Z", " ", "नमस्ते", "😀"]);
+                let text = self.pick_of(&["a", "Z", " ", "สวัสดี", "😀"]);
                 Raw::new(TEXT, 0.0, 0.0, [0.0, 0.0], text)
             }
             MOUSE_MOVED | TOUCH => {

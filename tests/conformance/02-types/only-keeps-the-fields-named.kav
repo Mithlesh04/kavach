@@ -1,6 +1,6 @@
 // Rule: `R only a, b` is the same type as the anonymous record of those fields written out.
 // Spec: 2.24
-// expect output: 1 Asha
+// expect output: 1 Anna
 
 type User {
     id: Int
@@ -13,6 +13,6 @@ fn label(u: (id: Int, name: String)) -> String {
 }
 
 fn main() {
-    const short: User only id, name = (id: 1, name: "Asha")
+    const short: User only id, name = (id: 1, name: "Anna")
     print(label(short))
 }

@@ -2,7 +2,7 @@
 // Spec: 2.20
 // expect output: [1, 2]
 // expect output: seen [1, 2]
-// expect output: asha
+// expect output: anna
 
 type Key {
     n: Int
@@ -20,6 +20,6 @@ fn shout<T>(x: T) {
 fn main() {
     const s = [1, 2].freeze(key: Key(n: 1))
     show(s)
-    const name = "asha".freeze(key: Key(n: 2))
+    const name = "anna".freeze(key: Key(n: 2))
     shout(name)
 }

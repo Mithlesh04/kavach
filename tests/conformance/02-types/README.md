@@ -393,7 +393,7 @@ The tests are listed in eight files, by section:
 | 2.6 | [variant-text-has-nothing-filled-in.kav](variant-text-has-nothing-filled-in.kav) | A variant's text has no `{…}` to fill in. | compile error |
 | 2.6 | [a-variant-name-has-no-dots.kav](a-variant-name-has-no-dots.kav) | A dot in a variant's name is refused, with the text form to write: `US = "U.S"`. | compile error |
 | 2.6 | [a-variant-name-has-no-spaces.kav](a-variant-name-has-no-spaces.kav) | A space in a variant's name is refused, with the text form to write. | compile error |
-| 2.6 | [a-variant-is-a-name-not-text.kav](a-variant-is-a-name-not-text.kav) | A variant written as text (`"INDIA" \| "US"`) is refused, with the form to write: `India = "INDIA"`. | compile error |
+| 2.6 | [a-variant-is-a-name-not-text.kav](a-variant-is-a-name-not-text.kav) | A variant written as text (`"SPAIN" \| "US"`) is refused, with the form to write: `Spain = "SPAIN"`. | compile error |
 | 2.6 | [a-variant-the-union-lacks-is-an-unknown-name.kav](a-variant-the-union-lacks-is-an-unknown-name.kav) | A variant the union doesn't have, `Shape.Triangle(…)` or `Light.Blue`, is refused. | compile error |
 | 2.6 | [a-pattern-of-another-unions-variant-is-one-error.kav](a-pattern-of-another-unions-variant-is-one-error.kav) | A `match` case naming another union's variant is one error, not also an arm that could never match. | compile error |
 | 2.2 | [swap-changes-two-items-in-place.kav](swap-changes-two-items-in-place.kav) | `xs.swap(i, j)` swaps two items of a `let` list in place: numbers, text, records and tuples. | runs |

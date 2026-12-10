@@ -7,5 +7,5 @@ fn greet(name: String, greeting: String = "Hello") -> String {
 }
 
 fn main() {
-    print(greet(greeting: "Hi", "Asha"))    // error: positional arguments must come before named ones
+    print(greet(greeting: "Hi", "Anna"))    // error: positional arguments must come before named ones
 }

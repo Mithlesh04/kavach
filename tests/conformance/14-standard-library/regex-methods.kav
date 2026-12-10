@@ -13,7 +13,7 @@ use std.regex
 
 fn main() ! Error {
     const email = try regex.new("^[\w.+-]+@[\w-]+\.[\w.]+$")
-    print(`{email.is_match("asha@example.com")} {email.is_match("nope")}`)
+    print(`{email.is_match("anna@example.com")} {email.is_match("nope")}`)
     const date = try regex.new("(?<year>\d{4})-(?<month>\d{2})")
     print(date.find("due 2026-10, then 2027-01") ?? "none")
     print(date.find_all("due 2026-10, then 2027-01"))

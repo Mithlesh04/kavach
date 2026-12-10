@@ -1,6 +1,6 @@
 // Rule: A record pattern on an optional matches a present value; with a `none` arm, the arms cover the optional.
 // Spec: 4.3
-// expect output: asha
+// expect output: anna
 // expect output: nobody
 
 type Customer {
@@ -16,6 +16,6 @@ fn who(c: Customer?) -> String {
 }
 
 fn main() {
-    print(who(Customer(name: "asha", age: 31)))
+    print(who(Customer(name: "anna", age: 31)))
     print(who(none))
 }

@@ -7,13 +7,13 @@
 | `Int` | `42`, `-7` |
 | `Float` | Shortest form that reads back exactly, always with a `.` or an exponent: `7.0`, `0.1`, `1e21`. A float of 10^16 or more, or below 10^-5 but not 0, is written with an exponent, with a `-` only for a negative power: `1e16`, `1.5e-6`; others with a point: `1234567.0`, `0.00001`. The infinities and not-a-number print as `inf`, `-inf` and `NaN`. A `Float32` prints the same way |
 | `Decimal` | All its digits, keeping its scale: `499.00` prints `499.00` |
-| `Bool`, `Char` | `true`, `क`; a `Char` inside a collection or record is quoted, with the escapes of a `String`: `'k'`, `'\t'` |
-| `String` | The text itself; inside a collection or record it is quoted: `"Asha"`. There it shows as written, accents and other combining marks too; only `"`, `\`, line breaks (`\n`, `\r`), tabs (`\t`), and control and invisible characters (`\u{200b}`) are escaped |
+| `Bool`, `Char` | `true`, `日`; a `Char` inside a collection or record is quoted, with the escapes of a `String`: `'k'`, `'\t'` |
+| `String` | The text itself; inside a collection or record it is quoted: `"Anna"`. There it shows as written, accents and other combining marks too; only `"`, `\`, line breaks (`\n`, `\r`), tabs (`\t`), and control and invisible characters (`\u{200b}`) are escaped |
 | Optional | The value, or `none` |
-| List, map, tuple | `[1, 2]`, `{"asha": 31}`, `(200, "OK")`; an empty map is `{:}` |
+| List, map, tuple | `[1, 2]`, `{"anna": 31}`, `(200, "OK")`; an empty map is `{:}` |
 | Set | `Set.of(1, 2)` |
 | Range | Its start and the end it leaves out: `0..=4` prints `0..5`. When that end doesn't fit the type, as for a range up to the largest value, it prints with `..=`: `250..=255` of `UInt8` prints `250..=255` |
-| Record | `User(name: "Asha", age: 31)`; a record with no fields, its name alone, as a variant with none: `Ready` (for a maintainer's review) |
+| Record | `User(name: "Anna", age: 31)`; a record with no fields, its name alone, as a variant with none: `Ready` (for a maintainer's review) |
 | Union variant | `Paid`, `TooLarge(value: 200)` |
 | Secret field | `<secret>` |
 | Function or lambda | `<function>` |

@@ -4,7 +4,7 @@
 
 fn main() {
     let count = 1
-    let name = "Asha"
-    (count, name) = (name, "Ravi")  // error: expected `Int`, found `String`
+    let name = "Anna"
+    (count, name) = (name, "Liam")  // error: expected `Int`, found `String`
     print(`{count} {name}`)
 }

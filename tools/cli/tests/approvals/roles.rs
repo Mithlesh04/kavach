@@ -51,7 +51,7 @@ fn each_role_in_turn(way: Way) {
         answer(&dir, &["approvals"]).contains("by finance"),
         "{way:?}"
     );
-    answer(&dir, &["approve", &first, "--as", "asha"]);
+    answer(&dir, &["approve", &first, "--as", "anna"]);
     let second = request_id(&mut child);
     assert_ne!(first, second, "{way:?}");
     assert!(answer(&dir, &["approvals"]).contains("by legal"), "{way:?}");
@@ -63,7 +63,7 @@ fn each_role_in_turn(way: Way) {
     );
     let audit = std::fs::read_to_string(dir.join("agents/Bot/audit.log")).unwrap();
     assert!(
-        audit.contains("approved by asha for finance (amount > 10)"),
+        audit.contains("approved by anna for finance (amount > 10)"),
         "{audit}"
     );
     assert!(
@@ -77,7 +77,7 @@ fn each_role_in_turn(way: Way) {
     let dir = project_of(&format!("roles-deny-{way:?}"), TWO_ROLES);
     let mut child = start(&dir, way, &[]);
     let first = request_id(&mut child);
-    answer(&dir, &["approve", &first, "--as", "asha"]);
+    answer(&dir, &["approve", &first, "--as", "anna"]);
     let second = request_id(&mut child);
     answer(&dir, &["deny", &second, "--as", "lee"]);
     let (said, code) = output(child);

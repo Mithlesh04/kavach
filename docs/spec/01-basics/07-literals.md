@@ -5,7 +5,7 @@
 | Integer | `42`, `1_000_000`, `0xff` (hex), `0o644` (octal), `0b1010` (binary) |
 | Float | `3.14`, `1e9`, `2.5e-3` |
 | Bool | `true`, `false` |
-| Char | `'a'`, `'क'`, `'\n'` |
+| Char | `'a'`, `'日'`, `'\n'` |
 | String | `"C:\temp\{name}"`: exactly what is written, on one line |
 | Template | `` `Hello, {name}!` ``: fills in `{…}` and reads escapes; the one form for text over lines |
 | Empty optional | `none` |

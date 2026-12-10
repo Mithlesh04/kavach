@@ -4,7 +4,7 @@
 // expect output: 499.00
 // expect output: [1, 2]
 // expect output: ["a", "b"]
-// expect output: User(name: "Asha", age: 31)
+// expect output: User(name: "Anna", age: 31)
 // expect output: TooLarge(value: 200)
 // expect output: none
 // expect output: (200, "OK")
@@ -24,7 +24,7 @@ fn main() {
     print(price)
     print([1, 2])
     print(["a", "b"])
-    print(User(name: "Asha", age: 31))
+    print(User(name: "Anna", age: 31))
     print(AgeError.TooLarge(value: 200))
     print(missing)
     print((200, "OK"))

@@ -2,7 +2,7 @@
 // Spec: 6.1
 // expect output: 30 ["a"] 41 ["a", "b"]
 // expect output: 30 31
-// expect output: Pune Delhi
+// expect output: Rome Paris
 
 type Address {
     city: String
@@ -19,7 +19,7 @@ type Team {
 }
 
 fn main() {
-    const u = User(age: 30, tags: ["a"], home: Address(city: "Pune"))
+    const u = User(age: 30, tags: ["a"], home: Address(city: "Rome"))
     let v = u
     v.age = 41
     v.tags.push("b")
@@ -29,6 +29,6 @@ fn main() {
     w.age += 1
     print(`{users[0].age} {w.age}`)
     let team = Team(lead: u)
-    team.lead.home.city = "Delhi"
+    team.lead.home.city = "Paris"
     print(`{u.home.city} {team.lead.home.city}`)
 }

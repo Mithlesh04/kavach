@@ -1,18 +1,18 @@
 // Rule: A variant's text is exactly what is written: spaces, dots, any script, a quote (in backticks, with nothing filled in), and empty text.
 // Spec: 2.6
 // expect output: US East (N. Virginia)
-// expect output: हिन्दी
-// expect output: தமிழ்
+// expect output: 日本語
+// expect output: 한국어
 // expect output: "
 // expect output: '
 // expect output: []
 // expect output: Plain
 // expect output: Inch
-// expect output: Hindi
+// expect output: Japanese
 
 type Region = UsEast = "US East (N. Virginia)" | EuWest = "Europe (Ireland)"
 
-type Language = Hindi = "हिन्दी" | Tamil = "தமிழ்"
+type Language = Japanese = "日本語" | Korean = "한국어"
 
 type Unit = Inch = `"` | Foot = "'" | Metre = "m"
 
@@ -20,12 +20,12 @@ type Suffix = Plain = "" | Junior = "Jr."
 
 fn main() {
     print(Region.UsEast.value())
-    print(Language.Hindi.value())
-    print(Language.Tamil.value())
+    print(Language.Japanese.value())
+    print(Language.Korean.value())
     print(Unit.Inch.value())
     print(Unit.Foot.value())
     print(`[{Suffix.Plain.value()}]`)
     print(Suffix.from("") ?? Suffix.Junior)
     print(Unit.from(`"`) ?? Unit.Metre)
-    print(Language.from("हिन्दी") ?? Language.Tamil)
+    print(Language.from("日本語") ?? Language.Korean)
 }

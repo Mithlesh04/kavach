@@ -21,7 +21,7 @@ fn change(start: Int, items: [Int], u: User) -> String {
 fn main() {
     const start = 10
     const items = [1, 2, 3]
-    const u = User(name: "Asha", age: 30)
+    const u = User(name: "Anna", age: 30)
     print(change(start, items, u))
     print(`{start} {items} {u.age}`)
 }

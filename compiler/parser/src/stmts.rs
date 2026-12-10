@@ -43,7 +43,7 @@ impl Parser<'_> {
             if self.end_habit() {
                 return;
             }
-            // `greet("Asha") { … }`: a block after a call (spec 4.8).
+            // `greet("Anna") { … }`: a block after a call (spec 4.8).
             if self.at(&TokenKind::LBrace) && self.previous() == Some(&TokenKind::RParen) {
                 self.error_here(
                     Code::Syntax, "only `log.span(name)`, `random.seeded(seed)` and `gpu.on(device)` take a block after them (spec 4.8): start the block on a new line, or call one of them",

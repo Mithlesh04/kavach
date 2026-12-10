@@ -1,12 +1,12 @@
-// Rule: `const {"asha": a} = m` takes a dict apart by key, its pattern written with braces as a dict is: a missing key is `none` unless the name has a default; a bare name, or `name:`, is the text key spelled like it.
+// Rule: `const {"anna": a} = m` takes a dict apart by key, its pattern written with braces as a dict is: a missing key is `none` unless the name has a default; a bare name, or `name:`, is the text key spelled like it.
 // Spec: 1.12
 // expect output: 31 none
 // expect output: example.com 8080 fast
 // expect output: Not Found ?
 
 fn main() {
-    const ages = {"asha": 31, "ravi": 40}
-    const {"asha": a, "mei": m} = ages
+    const ages = {"anna": 31, "liam": 40}
+    const {"anna": a, "mei": m} = ages
     print(`{a} {m}`)
     const settings = {"host": "example.com", "mode": "fast"}
     const {host: server, port = "8080", mode} = settings

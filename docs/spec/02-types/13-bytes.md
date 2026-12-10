@@ -119,7 +119,7 @@ fn key_of(text: String) -> Bytes<len: 32> {
     crypto.sha256(text.bytes())
 }
 
-const k = key_of("asha")
+const k = key_of("anna")
 print(k[31])                     // the last byte
 print(k[32])                     // compile error: index 32 is past `Bytes<len: 32>`
 const plain: Bytes = k           // a fixed length may go where any length may

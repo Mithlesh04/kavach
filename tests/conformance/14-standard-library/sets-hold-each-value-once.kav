@@ -1,18 +1,18 @@
 // Rule: A set holds each value once and keeps insertion order.
 // Spec: 14.2
-// expect output: Set.of("asha", "ravi", "meera")
+// expect output: Set.of("anna", "liam", "maria")
 // expect output: 2 true false
-// expect output: asha
-// expect output: meera
+// expect output: anna
+// expect output: maria
 // expect output: true
 
 fn main() {
-    let names = Set.of("asha", "ravi")
-    names.add("asha")
-    names.add("meera")
+    let names = Set.of("anna", "liam")
+    names.add("anna")
+    names.add("maria")
     print(names)
-    names.remove("ravi")
-    print(`{names.len()} {names.contains("asha")} {names.contains("ravi")}`)
+    names.remove("liam")
+    print(`{names.len()} {names.contains("anna")} {names.contains("liam")}`)
     for n in names {
         print(n)
     }

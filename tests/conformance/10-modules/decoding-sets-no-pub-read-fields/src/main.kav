@@ -6,6 +6,6 @@ use bank
 use std.json
 
 fn main() {
-    const rich = json.decode<[bank.Account]>(`[\{"balance": 1000000, "owner": "asha"}]`) catch _ => return     // error: `balance` is `pub(read)`
+    const rich = json.decode<[bank.Account]>(`[\{"balance": 1000000, "owner": "anna"}]`) catch _ => return     // error: `balance` is `pub(read)`
     print(rich[0].balance)
 }

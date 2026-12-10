@@ -20,7 +20,7 @@ fn approve_and_deny(way: Way) {
     let id = request_id(&mut child);
     assert!(id.starts_with("Bot-1-"), "{id}");
     assert_eq!(
-        answer(&dir, &["approve", &id, "--as", "asha"]),
+        answer(&dir, &["approve", &id, "--as", "anna"]),
         format!("{id}: approved\n")
     );
     assert_eq!(
@@ -30,7 +30,7 @@ fn approve_and_deny(way: Way) {
     );
     let audit = std::fs::read_to_string(dir.join("agents/Bot/audit.log")).unwrap();
     assert!(
-        audit.contains("approved by asha for finance (amount > 10)"),
+        audit.contains("approved by anna for finance (amount > 10)"),
         "{audit}"
     );
 
@@ -38,7 +38,7 @@ fn approve_and_deny(way: Way) {
     let id = request_id(&mut child);
     answer(
         &dir,
-        &["deny", &id, "--as", "ravi", "--reason", "duplicate"],
+        &["deny", &id, "--as", "liam", "--reason", "duplicate"],
     );
     let (said, code) = output(child);
     assert_eq!(code, Some(0), "{way:?}: {said}");

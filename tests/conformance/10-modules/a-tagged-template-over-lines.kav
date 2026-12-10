@@ -4,7 +4,7 @@
 // expect output: from orders
 // expect output: where owner = $1
 // expect output:   and id > $2
-// expect output: ["Asha", 7]
+// expect output: ["Anna", 7]
 
 pub type Query {
     text: String
@@ -26,7 +26,7 @@ fn pg_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "Asha"
+    const owner = "Anna"
     const newest = 7
     const q = sql`
         select id, item

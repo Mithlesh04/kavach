@@ -1,7 +1,7 @@
 // Rule: Only a tag declared with `param` takes parameters: in its template `{owner}` is a parameter, while under a tag without `param` in the same program `{owner}` is text.
 // Spec: 10.15
 // expect output: select id from orders where owner = $1
-// expect output: ["asha"]
+// expect output: ["anna"]
 // expect output: {"owner": "{owner}"}
 // expect output: []
 
@@ -26,7 +26,7 @@ fn pg_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "asha"
+    const owner = "anna"
     const q = sql`select id from orders where owner = {owner}`
     print(q.text)
     print(q.params)

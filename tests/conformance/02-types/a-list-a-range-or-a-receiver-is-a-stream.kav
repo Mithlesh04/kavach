@@ -13,7 +13,7 @@ fn total(xs: Stream<Int>) -> Int {
 }
 
 fn main() {
-    print(longest(["asha", "ravi"]))
+    print(longest(["anna", "liam"]))
     print(total(1..=5))
     const (send, receive) = Channel<Int>(capacity: 4)
     send.put(1)

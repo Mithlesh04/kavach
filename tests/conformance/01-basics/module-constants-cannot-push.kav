@@ -2,7 +2,7 @@
 // Spec: 1.13, 1.4
 // expect compile error
 
-const names = ["asha", "ravi"]
+const names = ["anna", "liam"]
 
 fn add(name: String) {
     names.push(name)                // error: `push` changes `names`, but it is a `const`

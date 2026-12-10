@@ -8,6 +8,6 @@ type User {
 }
 
 fn main() {
-    const u = User(id: 1, name: "Asha")
+    const u = User(id: 1, name: "Anna")
     print(u.without(phone))    // error: `User` has no field `phone`
 }

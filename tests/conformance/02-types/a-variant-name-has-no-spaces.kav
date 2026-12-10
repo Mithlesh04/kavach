@@ -2,8 +2,8 @@
 // Spec: 2.6
 // expect compile error
 
-type Country = India | GREAT BRITAIN      // error: write `GreatBritain = "GREAT BRITAIN"`
+type Country = Spain | GREAT BRITAIN      // error: write `GreatBritain = "GREAT BRITAIN"`
 
 fn main() {
-    print(Country.India)
+    print(Country.Spain)
 }

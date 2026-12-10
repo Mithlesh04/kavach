@@ -1,8 +1,8 @@
 // Rule: A type made with `without` or `only` prints its fields in its record's order, not the order the names are written.
 // Spec: 2.14, 2.24
-// expect output: (name: "Asha", id: 1)
-// expect output: (name: "Asha", id: 1)
-// expect output: (name: "Asha", email: "asha@example.com", id: 1)
+// expect output: (name: "Anna", id: 1)
+// expect output: (name: "Anna", id: 1)
+// expect output: (name: "Anna", email: "anna@example.com", id: 1)
 
 type User {
     name: String
@@ -12,9 +12,9 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", email: "asha@example.com", id: 1, password: "s3cret")
-    print(asha.only(id, name))
-    const short: User only id, name = (id: 1, name: "Asha")
+    const anna = User(name: "Anna", email: "anna@example.com", id: 1, password: "s3cret")
+    print(anna.only(id, name))
+    const short: User only id, name = (id: 1, name: "Anna")
     print(short)
-    print(asha.without(password))
+    print(anna.without(password))
 }

@@ -64,7 +64,7 @@ fn messages_point_at_the_problem() {
         ),
         (
             "const m = [\"a\": 1]",
-            &["1: a dict is written with braces: `{\"asha\": 31}` (spec 2.2)"],
+            &["1: a dict is written with braces: `{\"anna\": 31}` (spec 2.2)"],
         ),
         (
             "const m = [:]",
@@ -145,7 +145,7 @@ fn messages_point_at_the_problem() {
         (
             "fn main() {\n    const [\"asha\": a, host: h] = ages\n    print(a)\n}",
             &[
-                "2: a dict pattern is written with braces, as a dict is: `{\"asha\": a}` (spec 1.12)",
+                "2: a dict pattern is written with braces, as a dict is: `{\"anna\": a}` (spec 1.12)",
             ],
         ),
         // `x in xs` outside a `for` is Python's (spec 1.8).

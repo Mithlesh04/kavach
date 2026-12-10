@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    const letter = `Dear Asha,    // error: a template on one line can't continue on the next
+    const letter = `Dear Anna,    // error: a template on one line can't continue on the next
         your order is on its way.`
     print(letter)
 }

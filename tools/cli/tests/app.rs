@@ -186,8 +186,8 @@ fn the_zone_languages_and_region_follow_the_variables() {
     ];
     let cases: [(Vars, [&str; 3]); 3] = [
         (
-            &[("TZ", "Asia/Kolkata"), ("LANG", "en_IN.UTF-8")],
-            ["Asia/Kolkata", "en-IN", "IN"],
+            &[("TZ", "Europe/Lisbon"), ("LANG", "pt_PT.UTF-8")],
+            ["Europe/Lisbon", "pt-PT", "PT"],
         ),
         (berlin, ["Europe/Berlin", "de-DE,en", "CH"]),
         (&[("TZ", "UTC"), ("LC_ALL", "C.UTF-8")], ["UTC", "", ""]),

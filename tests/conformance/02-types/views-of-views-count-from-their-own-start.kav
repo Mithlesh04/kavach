@@ -2,7 +2,7 @@
 // Spec: 2.18
 // expect output: or ld []
 // expect output: [x  ] [  x] x
-// expect output: स् 2
+// expect output: ัส 2
 // expect output: WORLD 2.5
 
 fn main() {
@@ -10,7 +10,7 @@ fn main() {
     print(`{v[1:3]} {v[3:99]} [{v[7:9]}]`)
     const padded = "  x  ".view()
     print(`[{padded.trim_start()}] [{padded.trim_end()}] {padded.trim()}`)
-    const part = "नमस्ते".view()[2:4]
+    const part = "สวัสดี".view()[2:4]
     print(`{part} {part.len()}`)
     const kept: String = v.to_string()
     print(`{kept.upper()} {Float("x=2.5".view()[2:5]) catch 0.0}`)

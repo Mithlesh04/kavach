@@ -10,5 +10,5 @@ type Account {
 }
 
 fn main() {
-    const _bad = Account(owner: "Asha", balance: -1)
+    const _bad = Account(owner: "Anna", balance: -1)
 }

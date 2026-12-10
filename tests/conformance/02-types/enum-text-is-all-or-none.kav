@@ -2,8 +2,8 @@
 // Spec: 2.6
 // expect compile error
 
-type Country = India = "IN" | UnitedStates       // error: `UnitedStates` has no value
+type Country = Spain = "ES" | UnitedStates       // error: `UnitedStates` has no value
 
 fn main() {
-    print(Country.India)
+    print(Country.Spain)
 }

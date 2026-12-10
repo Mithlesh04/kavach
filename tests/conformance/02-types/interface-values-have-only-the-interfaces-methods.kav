@@ -13,7 +13,7 @@ type User: Describe {
 }
 
 fn main() {
-    const d: Describe = User(name: "Asha")
+    const d: Describe = User(name: "Anna")
     print(d.describe())
     print(d.name)      // error: `Describe` has no field `name`
 }

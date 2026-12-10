@@ -28,10 +28,10 @@ driver(7)                       // compile error: an Int is not a NetId
 type Seat = distinct Int
 
 let seats: {Seat: String} = {:}
-seats[Seat(3)] = "Asha"
+seats[Seat(3)] = "Anna"
 let s = Seat(3)
 s.value += 1
-print(seats.get(Seat(3)) ?? "free")    // Asha
+print(seats.get(Seat(3)) ?? "free")    // Anna
 print(s)                               // 4
 ```
 

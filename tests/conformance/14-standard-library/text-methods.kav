@@ -2,16 +2,16 @@
 // Spec: 14.2
 // expect output: hell0 w0rld
 // expect output: ["a", "b"]
-// expect output: ['न', 'म']
+// expect output: ['ส', 'ว']
 // expect output: 1
 // expect output: none
-// expect output: मस्
+// expect output: วัส
 
 fn main() {
     print("hello world".replace("o", "0"))
     print(`a\nb`.lines())
-    print("नम".chars())
-    print("नमस्ते".index_of("म") ?? 0)
+    print("สว".chars())
+    print("สวัสดี".index_of("ว") ?? 0)
     print("abc".index_of("z"))
-    print("नमस्ते"[1:4])
+    print("สวัสดี"[1:4])
 }

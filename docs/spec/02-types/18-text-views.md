@@ -3,11 +3,11 @@
 A `String` is a value that never changes (1.7), and a slice `s[a:b]` (2.19) gives a copy. Two built-in types make text work fast without giving that up: a `StrView` is part of a string with nothing copied, for parsing; a `TextBuilder` is text being made, changed in place, for building.
 
 ```kavach
-const line = "  id=42, name=Asha  "
+const line = "  id=42, name=Anna  "
 const fields = line.view().trim().split(", ")     // [StrView]: no text copied
 for f in fields {
     const parts = f.split("=")
-    print(`{parts[0]} is {parts[1]}`)              // id is 42, name is Asha
+    print(`{parts[0]} is {parts[1]}`)              // id is 42, name is Anna
 }
 
 let out = TextBuilder()

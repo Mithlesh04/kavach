@@ -1,8 +1,8 @@
 // Rule: `u.without(a)` gives the record value with those fields left out; `u.only(a)` gives it with only those.
 // Spec: 2.24
-// expect output: (id: 1, name: "Asha", email: "asha@example.com")
+// expect output: (id: 1, name: "Anna", email: "anna@example.com")
 // expect output: (id: 1)
-// expect output: Asha
+// expect output: Anna
 
 type User {
     id: Int
@@ -16,8 +16,8 @@ fn public(u: User) -> User without password {
 }
 
 fn main() {
-    const asha = User(id: 1, name: "Asha", email: "asha@example.com", password: "s3cret")
-    print(public(asha))
-    print(asha.only(id))
-    print(asha.name)
+    const anna = User(id: 1, name: "Anna", email: "anna@example.com", password: "s3cret")
+    print(public(anna))
+    print(anna.only(id))
+    print(anna.name)
 }

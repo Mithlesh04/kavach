@@ -1,10 +1,10 @@
 // Rule: A template whose text starts on the line after its backtick spans lines, and fills in each `{…}` there.
 // Spec: 1.7
-// expect output: Dear Asha,
+// expect output: Dear Anna,
 // expect output:   your order 7 is on its way.
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     const id = 7
     const letter = `
         Dear {name},

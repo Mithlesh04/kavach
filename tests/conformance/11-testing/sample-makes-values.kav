@@ -6,13 +6,13 @@ type Email: Sample {
     value: String
 
     fn sample(gen: Gen) -> Email {
-        Email(value: `{gen.word()}@{gen.pick(["example.com", "test.in"])}`)
+        Email(value: `{gen.word()}@{gen.pick(["example.com", "test.io"])}`)
     }
 }
 
 // Default values ("", "a", …) would break this `ensure`; sampled ones don't.
 fn domain(e: Email) -> String
-    ensure result == "example.com" or result == "test.in"
+    ensure result == "example.com" or result == "test.io"
 {
     const parts = e.value.split("@")
     if parts.len() < 2 {

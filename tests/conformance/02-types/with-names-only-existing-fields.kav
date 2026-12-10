@@ -8,7 +8,7 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", age: 31)
-    const other = asha with { height: 160 }      // error: `User` has no field `height`
+    const anna = User(name: "Anna", age: 31)
+    const other = anna with { height: 160 }      // error: `User` has no field `height`
     print(other.age)
 }

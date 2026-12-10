@@ -19,7 +19,7 @@ Each item once, and how many times each item appears, are list methods (14.2): `
 
 - A number is a run of the digits `0` to `9`. `find_float` also takes one `.` followed by more digits.
 - A `-` just before the digits is its sign, unless that `-` follows a letter or digit: `"-5 °C"` is `-5`, but `"item-3"` is `3` and `"10-20"` is `10` and `20`.
-- A comma or any other mark ends a number: `"₹1,299"` gives `1` and `299`. Digit groups are never joined, since `,` means a thousands separator in one place and a decimal point in another.
+- A comma or any other mark ends a number: `"€1,299"` gives `1` and `299`. Digit groups are never joined, since `,` means a thousands separator in one place and a decimal point in another.
 - A whole number too big for `Int` is left out.
 
 ```kavach

@@ -1,8 +1,8 @@
 // Rule: `x with changes`, where `changes` is a `partial` value, gives a copy of `x` with each field `changes` gave a value or cleared; a field left out keeps its value.
 // Spec: 2.24
-// expect output: asha@new.in
+// expect output: anna@new.eu
 // expect output: none
-// expect output: Asha
+// expect output: Anna
 
 type User {
     id: Int
@@ -17,8 +17,8 @@ fn update(u: User, changes: (partial User without id, password)) -> User {
 }
 
 fn main() {
-    const asha = User(id: 1, name: "Asha", email: "asha@example.com", nick: "ash", password: "s3cret")
-    const moved = update(asha, (email: "asha@new.in", nick: none))
+    const anna = User(id: 1, name: "Anna", email: "anna@example.com", nick: "ash", password: "s3cret")
+    const moved = update(anna, (email: "anna@new.eu", nick: none))
     print(moved.email)
     print(moved.nick)
     print(moved.name)

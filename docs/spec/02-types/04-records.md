@@ -7,7 +7,7 @@ type User {
     age: Int = 0          // default value
 }
 
-const asha = User(name: "Asha", email: "asha@example.com", age: 31)
+const anna = User(name: "Anna", email: "anna@example.com", age: 31)
 ```
 
 - Records are created with **named arguments**. Fields with defaults may be left out.
@@ -30,7 +30,7 @@ print(t.summary ?? "no summary")       // no summary
 `with` creates a copy with some fields changed:
 
 ```kavach
-const older = asha with { age: asha.age + 1 }
+const older = anna with { age: anna.age + 1 }
 ```
 
 `with` also takes a `partial` value (2.24): `user with changes` copies `user` with each field `changes` gives a value or clears; a field left out of `changes` keeps its value.
@@ -38,6 +38,6 @@ const older = asha with { age: asha.age + 1 }
 Through a `let` binding, fields can be assigned directly. This changes only that variable's value:
 
 ```kavach
-let user = asha
-user.age = 32       // `asha` is unchanged
+let user = anna
+user.age = 32       // `anna` is unchanged
 ```

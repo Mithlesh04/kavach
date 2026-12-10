@@ -122,7 +122,7 @@ There is no wait until a time of day and no cron schedule, as in the standard li
 
 ## Time zones
 
-A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/Berlin`, `America/New_York`, `UTC`), or a fixed offset from UTC (`+05:30`, `-08:00`), which never changes: what the clocks there show at each moment, daylight saving time included. Like reading the clock, it needs no capability.
+A **`Zone`** is a named time zone of the IANA database (`Asia/Tokyo`, `Europe/Berlin`, `America/New_York`, `UTC`), or a fixed offset from UTC (`+05:30`, `-08:00`), which never changes: what the clocks there show at each moment, daylight saving time included. Like reading the clock, it needs no capability.
 
 | Function or method | Gives |
 |---|---|
@@ -139,8 +139,8 @@ A **`Zone`** is a named time zone of the IANA database (`Asia/Kolkata`, `Europe/
 ```kavach
 use std.time
 
-const india = try time.zone("Asia/Kolkata")
-print(india.at(0).iso())                     // 1970-01-01T05:30:00
+const tokyo = try time.zone("Asia/Tokyo")
+print(tokyo.at(0).iso())                     // 1970-01-01T09:00:00
 const new_york = try time.zone("America/New_York")
 const meeting = time.DateTime(date: time.Date(year: 2026, month: 3, day: 8), time: time.Time(hour: 2, minute: 30, second: 0, ms: 0))
 print(new_york.at(new_york.moment(meeting)).iso())   // 2026-03-08T03:30:00
@@ -178,7 +178,7 @@ A program names the zone it means, so it runs the same on every machine. A progr
 use std.time
 
 const here = time.local_zone()
-print(here.name)                                  // Asia/Kolkata
+print(here.name)                                  // Europe/Lisbon
 print(here.format(time.now_ms(), "D MMM HH:mm"))  // 4 Nov 14:35
 ```
 
@@ -186,11 +186,11 @@ It is found each time it is called, so a program sees a change the person makes 
 
 | System | Where the zone comes from |
 |---|---|
-| Every system | `TZ`, when it names a zone: `Asia/Kolkata`, `:Asia/Kolkata`, or a file in a `zoneinfo` folder (`/usr/share/zoneinfo/Asia/Kolkata`) |
+| Every system | `TZ`, when it names a zone: `Europe/Lisbon`, `:Europe/Lisbon`, or a file in a `zoneinfo` folder (`/usr/share/zoneinfo/Europe/Lisbon`) |
 | Linux, macOS | Then the zone `/etc/localtime` links to, then the name in `/etc/timezone` |
 | Windows | Then the system's time zone setting, by its IANA name, which the Unicode CLDR's table gives for Windows' own name |
 
-A name the zone database doesn't have is passed over, as is a `TZ` written as a POSIX rule (`IST-5:30`). With none left, the zone is `UTC`, so `local_zone` never fails.
+A name the zone database doesn't have is passed over, as is a `TZ` written as a POSIX rule (`JST-9`). With none left, the zone is `UTC`, so `local_zone` never fails.
 
 Under `kavach test`, on a fake clock (11.5) or one frozen with `time.freeze`, the zone is `UTC`, so a test gives the same answer on every machine.
 
@@ -267,9 +267,9 @@ print(at.time.format("h:mm A"))                          // 9:05 AM
 const due = try time.parse_date("4 Nov 2026", "D MMM YYYY")
 print(due.iso())                                         // 2026-11-04
 const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
-const india = try time.zone("Asia/Kolkata")
-print(india.format(1_793_783_130_000, mail))             // Wed, 4 Nov 2026 14:35:30 +0530
-print(try time.parse_moment("Wed, 4 Nov 2026 14:35:30 +0530", mail))  // 1793783130000
+const tokyo = try time.zone("Asia/Tokyo")
+print(tokyo.format(1_793_783_130_000, mail))             // Wed, 4 Nov 2026 18:05:30 +0900
+print(try time.parse_moment("Wed, 4 Nov 2026 18:05:30 +0900", mail))  // 1793783130000
 ```
 
 The third line there is an HTTP date (RFC 9110): a moment in UTC, through `time.utc`. The last two are a mail date (RFC 2822): a moment with its offset, written by `z.format` and read back, the offset and all, by `parse_moment` in one step. A pattern with no offset is read back as a moment with `z.moment`, since only the zone says which moment the clocks showed.

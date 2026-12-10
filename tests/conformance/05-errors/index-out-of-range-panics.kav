@@ -7,5 +7,5 @@ fn at(names: [String], i: Int) -> String {
 }
 
 fn main() {
-    const _name = at(["Asha", "Ravi"], 99)
+    const _name = at(["Anna", "Liam"], 99)
 }

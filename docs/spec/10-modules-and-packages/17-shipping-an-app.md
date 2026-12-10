@@ -158,7 +158,7 @@ use std.cli
 
 fn main() uses Env, Console {
     for arg in cli.args() {
-        print(`opening {arg}`)    // notes://today, or /home/asha/plan.note
+        print(`opening {arg}`)    // notes://today, or /home/anna/plan.note
     }
 }
 ```
@@ -204,7 +204,7 @@ MimeType=x-scheme-handler/notes;application/x-com.example.notes-note;
 </mime-info>
 ```
 
-- `Exec` ends in `%u` when the app opens links, and in `%f` when it opens only files. The desktop puts one link or file there, and starts the program once for each (for a maintainer's review). With `%u`, a desktop may give a file as a `file:` URL (`file:///home/asha/plan.note`) instead of its path, so an app that opens both reads both.
+- `Exec` ends in `%u` when the app opens links, and in `%f` when it opens only files. The desktop puts one link or file there, and starts the program once for each (for a maintainer's review). With `%u`, a desktop may give a file as a `file:` URL (`file:///home/anna/plan.note`) instead of its path, so an app that opens both reads both.
 - To install the types with the app, also copy `notes.xml` to `~/.local/share/mime/packages`, then run `update-mime-database ~/.local/share/mime` and `update-desktop-database ~/.local/share/applications`.
 - A file type is a new type, so an extension the system already has a type for, such as `png`, keeps the system's type, and the app isn't offered for those files (for a maintainer's review; Open questions of [10](README.md#open-questions)).
 

@@ -108,7 +108,7 @@ impl Parser<'_> {
                 self.error(
                     open,
                     Code::Syntax,
-                    "a dict pattern is written with braces, as a dict is: `{\"asha\": a}` (spec 1.12)",
+                    "a dict pattern is written with braces, as a dict is: `{\"anna\": a}` (spec 1.12)",
                 );
             }
             let pattern = self.pattern();
@@ -126,7 +126,7 @@ impl Parser<'_> {
         PatternKind::List { items, rest }
     }
 
-    /// The key before an item of a map pattern: `host:`, `"asha":`, `7:`.
+    /// The key before an item of a map pattern: `host:`, `"anna":`, `7:`.
     fn map_key(&mut self) -> Option<MapKey> {
         if self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::Colon {
             let name = self.ident("a key");
@@ -147,7 +147,7 @@ impl Parser<'_> {
 
     /// `{ name, age: years, city = "unknown" }` (spec 1.12): a record's
     /// fields, or a dict's text keys, as the value's type says. A key
-    /// written as a literal, `{"asha": a, 7: seven}`, makes it a dict's.
+    /// written as a literal, `{"anna": a, 7: seven}`, makes it a dict's.
     fn record_pattern(&mut self) -> PatternKind {
         self.bump();
         let mut fields = Vec::new();

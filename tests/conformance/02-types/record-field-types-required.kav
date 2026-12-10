@@ -7,5 +7,5 @@ type User {
 }
 
 fn main() {
-    print(User(name: "Asha"))
+    print(User(name: "Anna"))
 }

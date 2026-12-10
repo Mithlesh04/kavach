@@ -1,7 +1,7 @@
 // Rule: `R without a, b` is an anonymous record of every field of `R` except `a` and `b`.
 // Spec: 2.24
-// expect output: (id: 1, name: "Asha", email: "asha@example.com")
-// expect output: Asha
+// expect output: (id: 1, name: "Anna", email: "anna@example.com")
+// expect output: Anna
 
 type User {
     id: Int
@@ -13,7 +13,7 @@ type User {
 type PublicUser = User without password
 
 fn main() {
-    const p: PublicUser = (id: 1, name: "Asha", email: "asha@example.com")
+    const p: PublicUser = (id: 1, name: "Anna", email: "anna@example.com")
     print(p)
     print(p.name)
 }

@@ -8,13 +8,13 @@
 
 type Method = Get = "GET" | Post = "POST" | Put = "PUT" | Delete = "DELETE"
 
-type Currency = Rupee = "INR" | Dollar = "USD" | Euro = "EUR"
+type Currency = Pound = "GBP" | Dollar = "USD" | Euro = "EUR"
 
-type Country = India = "IN" | UnitedStates = "US" | UnitedKingdom = "GB"
+type Country = Spain = "ES" | UnitedStates = "US" | UnitedKingdom = "GB"
 
 fn main() {
     print(Method.Post.value())
-    print(Currency.from("EUR") ?? Currency.Rupee)
+    print(Currency.from("EUR") ?? Currency.Pound)
     print(Currency.from("eur") == none)
     print(Currency.from("Euro") == none)
     const home = Country.UnitedKingdom

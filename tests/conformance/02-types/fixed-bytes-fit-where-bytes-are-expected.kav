@@ -12,7 +12,7 @@ fn key_of(text: String) -> Bytes<len: 32> {
 }
 
 fn main() {
-    const k = key_of("asha")
+    const k = key_of("anna")
     const plain: Bytes = k
     print(plain.len())
     const back = Bytes<len: 32>(plain) catch _ => k

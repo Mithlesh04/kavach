@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    let name = "Asha"
+    let name = "Anna"
     name -= "a"       // error: expected a number, found `String`
     print(name)
 }

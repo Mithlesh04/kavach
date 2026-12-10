@@ -3,18 +3,18 @@
 // expect output: UnitedStates
 // expect output: from UnitedStates
 // expect output: UnitedStates
-// expect output: India
+// expect output: Spain
 // expect output: true
-// expect output: [India, UnitedStates, UnitedKingdom]
+// expect output: [Spain, UnitedStates, UnitedKingdom]
 
-type Country = India = "IN" | UnitedStates = "US" | UnitedKingdom = "GB"
+type Country = Spain = "ES" | UnitedStates = "US" | UnitedKingdom = "GB"
 
 fn main() {
-    const c = Country.from("US") ?? Country.India
+    const c = Country.from("US") ?? Country.Spain
     print(c)
     print(`from {c}`)
     print(c.name())
-    print(Country.parse("India") ?? Country.UnitedKingdom)
-    print(Country.parse("IN") == none)
+    print(Country.parse("Spain") ?? Country.UnitedKingdom)
+    print(Country.parse("ES") == none)
     print(Country.all())
 }

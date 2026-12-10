@@ -13,5 +13,5 @@ fn older(u: User) -> User {
 }
 
 fn main() {
-    print(older(User(name: "Asha", age: 30)).age)
+    print(older(User(name: "Anna", age: 30)).age)
 }

@@ -66,7 +66,7 @@ fn longest(names: Stream<String>) -> Int {
     names.map(n => n.len()).max() ?? 0
 }
 
-print(longest(["asha", "ravindra"]))        // 8
+print(longest(["anna", "ravindra"]))        // 8
 print(longest(try fs.lines("names.txt")))   // the file is read line by line
 ```
 

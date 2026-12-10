@@ -180,9 +180,9 @@ kavach check --format json
 Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
 
 ```kavach
-let queue = ["Asha"]
+let queue = ["Anna"]
 let served = 0
-queue.append("Ravi")        // error: not-kavach: a list's `append` is `push`: write `queue.push("Ravi")`
+queue.append("Liam")        // error: not-kavach: a list's `append` is `push`: write `queue.push("Liam")`
 print(queue.length)         // error: not-kavach: write `queue.len()`
 served++                    // error: not-kavach: write `served += 1`
 print(queue.iter())         // error: no-method: a list has no method `iter`

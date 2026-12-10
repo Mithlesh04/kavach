@@ -41,8 +41,8 @@ fn greet(name: String, greeting: String = "Hello") -> String {
     `{greeting}, {name}!`
 }
 
-greet("Asha")                          // "Hello, Asha!"
-greet("Asha", greeting: "Namaste")     // "Namaste, Asha!"
+greet("Anna")                          // "Hello, Anna!"
+greet("Anna", greeting: "Bonjour")     // "Bonjour, Anna!"
 ```
 
 A default may read the parameters before it: `fn area(w: Int, h: Int = w) -> Int` makes `area(3)` a square. A parameter without a default may follow one with a default; a call then passes it by name, or passes every parameter before it: `fn label(prefix: String = "#", n: Int)` is called `label(n: 3)` or `label("No. ", 3)`.
@@ -159,7 +159,7 @@ type Ops {
 
 const ops = Ops(add: (a, b) => a + b, greet: name => "Hello " + name)
 print(ops.add(2, 3))          // 5
-print(ops.greet("Asha"))      // Hello Asha
+print(ops.greet("Anna"))      // Hello Anna
 
 type Op = Binary(f: fn(Int, Int) -> Int) | Unary(f: fn(String) -> String)
 
@@ -170,9 +170,9 @@ const table: {String: Op} = {
 for (name, op) in table {
     const shown = match op {
         Op.Binary(f) => `{f(10, 4)}`,
-        Op.Unary(f) => f("Ravi"),
+        Op.Unary(f) => f("Liam"),
     }
-    print(`{name}: {shown}`)  // add: 14, then greet: Hello Ravi
+    print(`{name}: {shown}`)  // add: 14, then greet: Hello Liam
 }
 ```
 

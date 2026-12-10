@@ -1,7 +1,7 @@
 # 1.4 Variables
 
 ```kavach
-const name = "Asha"    // a constant: never changes
+const name = "Anna"    // a constant: never changes
 let count = 0          // a variable: can change
 count += 1
 

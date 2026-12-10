@@ -1,7 +1,7 @@
 // Rule: When a tag's parameter type is `Json`, each value in a tagged template converts as an item of a `Json` list does.
 // Spec: 10.15
 // expect output: delete from carts where owner = ? and items = ?
-// expect output: ["asha", ["pen","ink"]]
+// expect output: ["anna", ["pen","ink"]]
 
 pub type Query {
     text: String
@@ -19,7 +19,7 @@ fn lite_param(n: Int) -> String {
 }
 
 fn main() {
-    const owner = "asha"
+    const owner = "anna"
     const items = ["pen", "ink"]
     const q = sql`delete from carts where owner = {owner} and items = {items}`
     print(q.text)

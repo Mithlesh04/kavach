@@ -10,17 +10,17 @@
 use std.time
 
 fn main() ! Error {
-    const india = try time.zone("Asia/Kolkata")
+    const kolkata = try time.zone("Asia/Kolkata")
     const berlin = try time.zone("Europe/Berlin")
-    print(india.iso(0))
+    print(kolkata.iso(0))
     print((try time.zone("UTC")).iso(0))
     print(berlin.iso(1_793_783_130_000))
     print(berlin.iso(1_783_155_930_000))
-    const old = india.moment(time.DateTime(date: time.Date(year: 1874, month: 12, day: 1), time: time.Time(hour: 0, minute: 0, second: 0, ms: 0)))
-    print(india.iso(old))
+    const old = kolkata.moment(time.DateTime(date: time.Date(year: 1874, month: 12, day: 1), time: time.Time(hour: 0, minute: 0, second: 0, ms: 0)))
+    print(kolkata.iso(old))
     let back = true
     for ms in [0, 250, -1, old, 1_793_783_130_000] {
-        back = back and try time.parse_moment(india.iso(ms)) == ms
+        back = back and try time.parse_moment(kolkata.iso(ms)) == ms
     }
     print(back)
 }

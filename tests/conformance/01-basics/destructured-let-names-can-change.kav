@@ -2,8 +2,8 @@
 // Spec: 1.12, 6.1
 // expect output: 10 101 [3, 4]
 // expect output: 8081 2
-// expect output: Delhi 2
-// expect output: [1, 2, 3, 4] {"port": 8080} Pune
+// expect output: Paris 2
+// expect output: [1, 2, 3, 4] {"port": 8080} Rome
 
 type Address {
     city: String
@@ -28,9 +28,9 @@ fn main() {
     port += 1
     retries -= 1
     print(`{port} {retries}`)
-    const u = User(name: "Asha", home: Address(city: "Pune", tags: []))
+    const u = User(name: "Anna", home: Address(city: "Rome", tags: []))
     let { home } = u
-    home.city = "Delhi"
+    home.city = "Paris"
     home.tags.push("a")
     home.tags.push("b")
     print(`{home.city} {home.tags.len()}`)

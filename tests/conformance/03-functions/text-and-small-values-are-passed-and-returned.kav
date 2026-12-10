@@ -1,8 +1,8 @@
 // Rule: `Bool`, `Char`, `String` and `Bytes` parameters and results keep their values.
 // Spec: 3.1, 2.1
 // expect output: false true
-// expect output: क 😀 b
-// expect output: नमस्ते, Asha!
+// expect output: 日 😀 b
+// expect output: สวัสดี, Anna!
 // expect output:
 // expect output: Bytes(00ff7f80)
 // expect output: 4 255
@@ -17,8 +17,8 @@ fn last(b: Bytes) -> UInt8 { b[1] }
 
 fn main() {
     print(`{flip(true)} {flip(false)}`)
-    print(`{same('क')} {same('😀')} {next('a')}`)
-    print(greet("Asha", "नमस्ते"))
+    print(`{same('日')} {same('😀')} {next('a')}`)
+    print(greet("Anna", "สวัสดี"))
     print(echo(""))
     const raw = Bytes([0, 255, 127, 128])
     print(keep(raw))

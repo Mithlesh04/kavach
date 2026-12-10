@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    const ages = {"asha": 31}
-    const ["asha": a] = ages        // error: a dict pattern is written with braces
+    const ages = {"anna": 31}
+    const ["anna": a] = ages        // error: a dict pattern is written with braces
     print(a)
 }

@@ -52,7 +52,7 @@ fn prompts_read_answers_from_standard_input() {
         // the input ends.
         let mut input = child.stdin.take().unwrap();
         input
-            .write_all(b"Asha\nyes\n\n2\n7\nold\n12\n1.5\nhunter22\n")
+            .write_all(b"Anna\nyes\n\n2\n7\nold\n12\n1.5\nhunter22\n")
             .unwrap();
         drop(input);
         let out = child.wait_with_output().unwrap();
@@ -60,7 +60,7 @@ fn prompts_read_answers_from_standard_input() {
             + &String::from_utf8_lossy(&out.stderr);
         assert_eq!(
             printed,
-            "Name? hi Asha\nSure? [y/N] true\nReally? [Y/n] true\n\
+            "Name? hi Anna\nSure? [y/N] true\nReally? [Y/n] true\n\
              Color?\n  1. red\n  2. green\nChoose 1-2: 1\n\
              Again?\n  1. red\n  2. green\nChoose 1-2: -1\n\
              Age? Please type a whole number.\nAge? 12\nHeight? 1.5\n\

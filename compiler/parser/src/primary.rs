@@ -323,7 +323,7 @@ impl Parser<'_> {
             self.error(
                 open,
                 Code::Syntax,
-                "a dict is written with braces: `{\"asha\": 31}` (spec 2.2)",
+                "a dict is written with braces: `{\"anna\": 31}` (spec 2.2)",
             );
             let mut entries = vec![(first, self.expr())];
             while self.eat(&TokenKind::Comma) && !self.at(&TokenKind::RBracket) {

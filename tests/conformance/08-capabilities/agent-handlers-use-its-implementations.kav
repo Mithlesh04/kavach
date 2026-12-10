@@ -1,7 +1,7 @@
 // Rule: `start` gives a running agent; each handler is a method on it, and its capability calls, also through functions it calls, go to the implementations the agent was started with.
 // Spec: 8.8
-// expect output: sent to asha: welcome
-// expect output: sent to ravi: welcome
+// expect output: sent to anna: welcome
+// expect output: sent to liam: welcome
 
 type EmailError = NotSent | Denied(reason: String)
 
@@ -29,6 +29,6 @@ agent Greeter {
 
 fn main() ! Error {
     const bot = Greeter.start(Email: ConsoleEmail())
-    try bot.joined("asha")
-    try bot.joined("ravi")
+    try bot.joined("anna")
+    try bot.joined("liam")
 }

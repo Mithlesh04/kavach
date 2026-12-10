@@ -7,6 +7,6 @@ fn shortest(names: [String]) -> Int {
 }
 
 fn main() {
-    const s: Stream<String> = ["asha"]
+    const s: Stream<String> = ["anna"]
     print(shortest(s))   // error: is not a list: write `.to_list()`
 }

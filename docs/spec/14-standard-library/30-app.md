@@ -85,15 +85,15 @@ const photo = app.open_file("Choose a photo", filters: [images])
 
 | Function | Gives |
 |---|---|
-| `app.languages() -> [String]` | The languages the person reads, most preferred first, as BCP 47 tags: `["hi-IN", "en-GB", "en"]`; `[]` where the system doesn't say |
-| `app.region() -> String` | The region whose formats the person chose for dates, numbers and the first day of the week: a two-letter country code (`IN`, `DE`) or a three-digit area of UN M.49 (`419`, Latin America); `""` where the system doesn't say |
+| `app.languages() -> [String]` | The languages the person reads, most preferred first, as BCP 47 tags: `["fr-FR", "en-GB", "en"]`; `[]` where the system doesn't say |
+| `app.region() -> String` | The region whose formats the person chose for dates, numbers and the first day of the week: a two-letter country code (`FR`, `DE`) or a three-digit area of UN M.49 (`419`, Latin America); `""` where the system doesn't say |
 
 ```kavach
 use std.app
 
 fn greeting() -> String uses System {
     const first = app.languages().get(0) ?? "en"
-    if first.starts_with("hi") { "Namaste" } else { "Hello" }
+    if first.starts_with("fr") { "Bonjour" } else { "Hello" }
 }
 ```
 
@@ -102,7 +102,7 @@ fn greeting() -> String uses System {
 | Windows | The display languages, in the person's order | That of the "Regional format" |
 | Linux, macOS | `LANGUAGE`, a list split by `:`, then the first of `LC_ALL`, `LC_MESSAGES` and `LANG` that is set | That of the first of `LC_ALL`, `LC_TIME` and `LANG` that is set, else of the first language that has one |
 
-- A POSIX locale is read as a tag: `en_IN.UTF-8` is `en-IN`, and its character set and `@` variant are left out. `C` and `POSIX` name no language. As in GNU gettext, `LANGUAGE` counts only when the locale is a language's.
+- A POSIX locale is read as a tag: `en_GB.UTF-8` is `en-GB`, and its character set and `@` variant are left out. `C` and `POSIX` name no language. As in GNU gettext, `LANGUAGE` counts only when the locale is a language's.
 - A tag appears once, at its first place.
 - Writing dates, numbers and money as a region does is left to packages: these give only what the person chose.
 - Under `kavach test`, with `System` faked (11.5, 11.8), the languages are `["en-US"]` and the region is `US`.

@@ -21,7 +21,7 @@ fn main() {
     print(p)
     ok.push(2)
     print(ok.is_full())
-    const ages = {"asha": 31, "ravi": 27}
+    const ages = {"anna": 31, "liam": 27}
     const one = Dict<String, Int, max: 1>(ages) catch e => {
         print(e)
         {:}

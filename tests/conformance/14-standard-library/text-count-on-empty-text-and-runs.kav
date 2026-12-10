@@ -7,5 +7,5 @@
 fn main() {
     print(`{"".count("")} {"".count("a")}`)
     print(`{"aaaa".count("aa")} {"aaa".count("aa")}`)
-    print(`{"नमनम".count("")} {"👍x👍".count("👍")}`)
+    print(`{"สวสว".count("")} {"👍x👍".count("👍")}`)
 }

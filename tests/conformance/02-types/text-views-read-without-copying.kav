@@ -1,7 +1,7 @@
 // Rule: `s.view()` and a slice of it, `s.view()[start:end]`, give a `StrView`, whose `trim`, `split` and `lines` give views too; a view compares and orders by its text, with views and `String`s, and converts as text does.
 // Spec: 2.18
 // expect output: id is 42
-// expect output: name is Asha
+// expect output: name is Anna
 // expect output: 5 world
 // expect output: true true false
 // expect output: 2
@@ -11,7 +11,7 @@
 // expect output: 42 0
 
 fn main() {
-    const line = "  id=42, name=Asha  "
+    const line = "  id=42, name=Anna  "
     for f in line.view().trim().split(", ") {
         const parts = f.split("=")
         print(`{parts[0]} is {parts[1]}`)

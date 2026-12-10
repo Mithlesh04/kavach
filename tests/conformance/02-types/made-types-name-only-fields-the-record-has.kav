@@ -10,6 +10,6 @@ type User {
 type Short = User without phone    // error: `User` has no field `phone`; its fields are `id`, `name`
 
 fn main() {
-    const s: Short = (id: 1, name: "Asha")
+    const s: Short = (id: 1, name: "Anna")
     print(s.id)
 }

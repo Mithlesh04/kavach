@@ -1,15 +1,15 @@
 // Rule: ?. reads through an optional, ?? gives a default, if let unwraps.
 // Spec: 2.7
-// expect output: Asha
+// expect output: Anna
 // expect output: guest
-// expect output: found Asha
+// expect output: found Anna
 
 type User {
     name: String
 }
 
 fn find(id: Int) -> User? {
-    if id == 1 { User(name: "Asha") } else { none }
+    if id == 1 { User(name: "Anna") } else { none }
 }
 
 fn main() {

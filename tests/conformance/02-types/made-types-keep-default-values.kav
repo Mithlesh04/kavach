@@ -13,9 +13,9 @@ type User {
 }
 
 fn main() {
-    const a: User without password = (id: 1, name: "Asha")
+    const a: User without password = (id: 1, name: "Anna")
     print(a.age)
     print(a.nick)
-    const b: User without password = (id: 2, name: "Ravi", age: 30)
+    const b: User without password = (id: 2, name: "Liam", age: 30)
     print(b.age)
 }

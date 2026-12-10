@@ -45,7 +45,7 @@ fn variable(name: String) -> String? {
 
 fn main() {
     print(c_length(\"hello\"))
-    print(c_length(\"नमस्ते\"))
+    print(c_length(\"สวัสดี\"))
     print(variable(\"KAVACH_C_TEXT\") ?? \"none\")
     print(variable(\"KAVACH_NOT_SET\") ?? \"none\")
     unsafe {

@@ -3,20 +3,20 @@
 Type | Shorthand | Literal |
 |---|---|---|
 | `List<T>` | `[T]` | `[1, 2, 3]` |
-| `Dict<K, V>` | `{K: V}` | `{"asha": 31, "ravi": 27}`, empty: `{:}` |
+| `Dict<K, V>` | `{K: V}` | `{"anna": 31, "liam": 27}`, empty: `{:}` |
 | `Set<T>` | – | `Set.of(1, 2, 3)` |
 
 ```kavach
-const names = ["Asha", "Ravi"]
+const names = ["Anna", "Liam"]
 const first = names[0]           // panics if out of range
-const last = names[#1]           // "Ravi": `#1` is the last item (2.19)
+const last = names[#1]           // "Liam": `#1` is the last item (2.19)
 const maybe = names.get(5)       // returns String? (none if out of range, or below 0)
-const rest = names[1:]           // ["Ravi"]: a slice (2.19)
+const rest = names[1:]           // ["Liam"]: a slice (2.19)
 
-const ages = {"asha": 31}
-const age = ages["asha"]         // returns Int? (dicts always return optionals)
+const ages = {"anna": 31}
+const age = ages["anna"]         // returns Int? (dicts always return optionals)
 
-const user = {name: "Asha", city: "Pune"}    // keys written as names are text: "name", "city"
+const user = {name: "Anna", city: "Rome"}    // keys written as names are text: "name", "city"
 const key = "role"
 const roles = {[key]: "admin"}               // a key in brackets is the value of what is inside
 ```
@@ -42,9 +42,9 @@ recent.push(2.5)
 print(recent.is_full())                     // true
 recent.push(3.5)                            // panic: the list is full (max 3)
 
-let ages: {String: Int}<max: 2> = {"asha": 31}
-ages["asha"] = 32                           // changes a key: not adding, so no panic
-ages["ravi"] = 27                           // now full
+let ages: {String: Int}<max: 2> = {"anna": 31}
+ages["anna"] = 32                           // changes a key: not adding, so no panic
+ages["liam"] = 27                           // now full
 let seen: Set<Int, max: 2> = Set.of(7, 7)   // one entry: 7
 let a: List<max: 2> = []                    // the item type comes from the push below
 a.push(1)
@@ -128,9 +128,9 @@ Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contain
 There is one way to set an item: `items[i] = v` changes an item of a list, and `ages[name] = v` adds or changes a key. `push` and `remove` change the collection they are called on, so like assignment they need a `let`:
 
 ```kavach
-let ages = {"asha": 31}
-ages["ravi"] = 27              // adds "ravi"
-ages.remove("asha")            // ages is now {"ravi": 27}
+let ages = {"anna": 31}
+ages["liam"] = 27              // adds "liam"
+ages.remove("anna")            // ages is now {"liam": 27}
 
 const fixed = [1, 2]
 fixed.push(3)                  // error: `fixed` is a `const`: declare it with `let`

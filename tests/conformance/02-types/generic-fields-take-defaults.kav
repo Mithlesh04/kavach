@@ -14,8 +14,8 @@ type Cart<S> {
 }
 
 fn main() {
-    const c: Cart<Int> = Cart(owner: "asha")
+    const c: Cart<Int> = Cart(owner: "anna")
     print(c.items.len())
-    const d = Cart(owner: "ravi", items: [Item(name: "pen", size: 3)])
+    const d = Cart(owner: "liam", items: [Item(name: "pen", size: 3)])
     print(`{d.items.len()} {d.items[0].name}`)
 }

@@ -89,7 +89,7 @@ pub fn find_int(s: String) -> Int?
     example find_int("sd3f") == 3
     example find_int("-5 °C") == -5
     example find_int("item-3") == 3
-    example find_int("₹1,299") == 1
+    example find_int("€1,299") == 1
     example find_int("no digits") == none
 {
     find_ints(s).get(0)

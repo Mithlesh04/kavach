@@ -96,7 +96,7 @@ fn main() ! Error {
 
     try bot.request(Order(
         id: 1042,
-        customer_email: "asha@example.com",
+        customer_email: "anna@example.com",
         amount: 1_499,
         note: "The item arrived broken.",
         card_last4: "4242",

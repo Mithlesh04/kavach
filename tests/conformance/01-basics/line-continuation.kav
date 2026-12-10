@@ -7,7 +7,7 @@ fn main() {
     const total = 1 +
         2 +
         3
-    const count = ["asha", "ravi", "jo"]
+    const count = ["anna", "liam", "jo"]
         .filter(.len() > 3)
         .len()
     print(total)

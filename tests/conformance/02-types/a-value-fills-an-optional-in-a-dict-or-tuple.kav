@@ -4,7 +4,7 @@
 // expect output: 5
 
 fn main() {
-    const ages: {String: Int?} = {"asha": 30, "ravi": none}
+    const ages: {String: Int?} = {"anna": 30, "liam": none}
     const pair: (Int?, String) = (5, "five")
     print(ages.len())
     print(pair.0 ?? 0)

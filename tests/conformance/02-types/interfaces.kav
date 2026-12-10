@@ -1,6 +1,6 @@
 // Rule: A type implements an interface with `type T: I` or `extend T: I`.
 // Spec: 2.8
-// expect output: User Asha
+// expect output: User Anna
 // expect output: Rect 2x3
 
 interface Describe {
@@ -26,6 +26,6 @@ fn show<T: Describe>(item: T) -> String {
 }
 
 fn main() {
-    print(show(User(name: "Asha")))
+    print(show(User(name: "Anna")))
     print(show(Rect(width: 2, height: 3)))
 }

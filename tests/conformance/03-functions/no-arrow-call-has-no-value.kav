@@ -7,5 +7,5 @@ fn greet(name: String) {
 }
 
 fn main() {
-    const result = greet("Asha")  // error: `greet` returns nothing, so there is no value to keep
+    const result = greet("Anna")  // error: `greet` returns nothing, so there is no value to keep
 }

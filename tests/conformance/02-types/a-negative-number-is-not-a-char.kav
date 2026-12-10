@@ -1,6 +1,6 @@
 // Rule: A negative number isn't a character, so converting it to `Char` panics.
 // Spec: 2.1
-// expect output: क
+// expect output: 日
 // expect panic
 
 fn letter(n: Int) -> Char {
@@ -8,6 +8,6 @@ fn letter(n: Int) -> Char {
 }
 
 fn main() {
-    print(letter(2325))
+    print(letter(26085))
     print(letter(-1))
 }

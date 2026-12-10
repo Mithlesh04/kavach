@@ -6,7 +6,7 @@
 
 ```kavach
 print("a =", a)                    // a = 1
-print("name:", "Asha", 30, true)   // name: Asha 30 true
+print("name:", "Anna", 30, true)   // name: Anna 30 true
 print(1, 2, 3, sep: ", ")          // 1, 2, 3
 print("loading", end: "")          // loading, and the next print goes on this line
 ```

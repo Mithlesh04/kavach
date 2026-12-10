@@ -17,7 +17,7 @@ fn main() {
     const _draft = "kept for later"
     let _spare = 0
     const [_, _second, ..._rest] = [1, 2, 3, 4]
-    const { name: _name } = (name: "Asha", age: 31)
+    const { name: _name } = (name: "Anna", age: 31)
     const (_code, _) = (200, "OK")
     let count = 0
     for _i in 0..3 {

@@ -34,7 +34,7 @@ fn main() ! Error uses Serial, Console {
 
 ```kavach
 devices.open_serial("/dev/ttyUSB0", 0)    // Failed(path: "/dev/ttyUSB0", reason: "0 isn't a baud rate")
-devices.open_serial("/home/asha", 9_600)  // Failed(path: "/home/asha", reason: "not a serial port")
+devices.open_serial("/home/anna", 9_600)  // Failed(path: "/home/anna", reason: "not a serial port")
 board.read(0)                             // Bytes([]), at once
 ```
 - Ports come through the `serial2` crate ([decision 0068](../../decisions/0068-serial-ports-through-serial2.md)). USB, HID, cameras and the rest of item 6 of the to-do come after.

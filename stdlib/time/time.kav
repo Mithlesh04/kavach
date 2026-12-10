@@ -248,7 +248,7 @@ pub type Zone {
 
     /// How many seconds the zone is ahead of UTC at the moment `ms`.
     pub fn offset_seconds(self, ms: Int) -> Int
-        example Zone(name: "Asia/Kolkata").offset_seconds(0) == 19_800
+        example Zone(name: "Asia/Tokyo").offset_seconds(0) == 32_400
         example Zone(name: "UTC").offset_seconds(0) == 0
         example Zone(name: "-08:00").offset_seconds(0) == -28_800
     {
@@ -258,7 +258,7 @@ pub type Zone {
     /// The date and time of day the clocks in the zone show at `ms`.
     pub fn at(self, ms: Int) -> DateTime
         require ms >= -30_000_000_000_000_000 and ms <= 30_000_000_000_000_000
-        example Zone(name: "Asia/Kolkata").at(0).iso() == "1970-01-01T05:30:00"
+        example Zone(name: "Asia/Tokyo").at(0).iso() == "1970-01-01T09:00:00"
     {
         utc(ms + self.offset_seconds(ms) * 1_000)
     }
@@ -331,7 +331,7 @@ pub type Zone {
     /// as `java.time` and `jiff` do).
     pub fn moment(self, dt: DateTime) -> Int
         require dt.date.year >= -100_000 and dt.date.year <= 100_000
-        example Zone(name: "Asia/Kolkata").moment(utc(19_800_000)) == 0
+        example Zone(name: "Asia/Tokyo").moment(utc(32_400_000)) == 0
     {
         match self.resolve(dt) {
             Local.Exact(ms) => ms,
@@ -341,10 +341,10 @@ pub type Zone {
     }
 }
 
-/// The time zone named `name` in the IANA database (`Asia/Kolkata`,
+/// The time zone named `name` in the IANA database (`Asia/Tokyo`,
 /// `Europe/Berlin`, `UTC`), or the fixed offset `+05:30`.
 pub fn zone(name: String) -> Zone ! ZoneError
-    example zone("Asia/Kolkata") == Zone(name: "Asia/Kolkata")
+    example zone("Asia/Tokyo") == Zone(name: "Asia/Tokyo")
     example zone("+05:30") == Zone(name: "+05:30")
     example zone("Mars/Olympus") fails ZoneError.UnknownZone(name: "Mars/Olympus")
     example zone("+24:00") fails ZoneError.UnknownZone(name: "+24:00")

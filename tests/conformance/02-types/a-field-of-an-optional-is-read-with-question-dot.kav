@@ -7,7 +7,7 @@ type User {
 }
 
 fn find(id: Int) -> User? {
-    if id == 1 { User(name: "Asha") } else { none }
+    if id == 1 { User(name: "Anna") } else { none }
 }
 
 fn main() {

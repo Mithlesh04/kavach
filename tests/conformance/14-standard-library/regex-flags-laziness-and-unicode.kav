@@ -3,7 +3,7 @@
 // expect output: true false
 // expect output: <a>
 // expect output: ["aaa", "aaa"]
-// expect output: naïve|café|नमस्ते
+// expect output: naïve|café|สวัสดี
 // expect output: ["aa", "aa"]
 
 use std.regex
@@ -12,6 +12,6 @@ fn main() ! Error {
     print(`{(try regex.new("(?i)kavach")).is_match("KaVaCh")} {(try regex.new("kavach")).is_match("KAVACH")}`)
     print((try regex.new("<.+?>")).find("<a><b>") ?? "")
     print((try regex.new("a{2,3}")).find_all("aaaaaaa"))
-    print((try regex.new("\w+")).find_all("naïve café, नमस्ते!").join("|"))
+    print((try regex.new("\w+")).find_all("naïve café, สวัสดี!").join("|"))
     print((try regex.new("aa")).find_all("aaaaa"))
 }

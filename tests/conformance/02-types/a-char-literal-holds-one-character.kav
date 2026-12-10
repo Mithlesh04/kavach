@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    print('क')                     // fine: one character
+    print('日')                     // fine: one character
     print('ab')                    // error: a Char holds exactly one character
 }

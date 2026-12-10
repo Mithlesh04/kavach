@@ -3,6 +3,6 @@
 // expect compile error
 
 fn main() {
-    const names = Set.of("asha")
-    names.add("ravi")       // error: `add` changes `names`, but it is a `const`
+    const names = Set.of("anna")
+    names.add("liam")       // error: `add` changes `names`, but it is a `const`
 }

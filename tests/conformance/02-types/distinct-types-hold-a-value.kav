@@ -2,7 +2,7 @@
 // Spec: 2.21
 // expect output: 14 7
 // expect output: true false true
-// expect output: Asha 4
+// expect output: Anna 4
 // expect output: [2, 5, 9]
 // expect output: Pin(net: 7, cell: 14)
 // expect output: {"net":7,"cell":14}
@@ -29,7 +29,7 @@ fn main() ! Error {
     print(`{c.value} {n}`)
     print(`{n == NetId(7)} {n == NetId(8)} {NetId(3) < n}`)
     let seats: {Seat: String} = {:}
-    seats[Seat(3)] = "Asha"
+    seats[Seat(3)] = "Anna"
     let s = Seat(3)
     s.value += 1
     print(`{seats.get(Seat(3)) ?? "free"} {s}`)

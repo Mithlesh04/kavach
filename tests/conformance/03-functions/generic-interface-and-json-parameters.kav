@@ -1,7 +1,7 @@
 // Rule: A parameter may be a type parameter, an interface value, a `Json` value, a std.vec vector or a `Tensor`, and keeps its value.
 // Spec: 2.9, 2.15, 2.12, 14.28, 14.33
 // expect output: 7 a true none
-// expect output: Square 3 | Name Asha
+// expect output: Square 3 | Name Anna
 // expect output: {"id":1,"tags":["x"]} 1
 // expect output: Vec3(x: 2.0, y: 4.0, z: 6.0) Vec2(x: 4, y: 6)
 // expect output: [[19.0, 22.0], [43.0, 50.0]] [[1, 2], [3, 4]]
@@ -37,7 +37,7 @@ fn same(m: Tensor<Int8>) -> Tensor<Int8> { m }
 fn main() {
     const empty: [Int] = []
     print(`{pass(7)} {pass("a")} {pass(true)} {first(empty)}`)
-    print(both(Square(side: 3), Name(text: "Asha")))
+    print(both(Square(side: 3), Name(text: "Anna")))
     const j: Json = {"id": 1, "tags": ["x"]}
     const back = id_of(j)
     print(`{back} {back["id"].int() ?? 0}`)

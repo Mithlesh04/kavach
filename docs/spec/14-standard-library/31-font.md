@@ -8,9 +8,9 @@ use std.fs
 use std.gpu
 
 const sans = try font.load(try fs.read_bytes("NotoSans.ttf"))
-const line = sans.shape("Hello, नमस्ते", 32.0)
+const line = sans.shape("Hello, สวัสดี", 32.0)
 print(`{line.glyphs.len()} glyphs, {line.width} pixels wide`)
-const atlas = sans.atlas("Hello, नमस्ते", 48.0)
+const atlas = sans.atlas("Hello, สวัสดี", 48.0)
 const letters = try gpu.texture(atlas.image.width, atlas.image.height, atlas.image.pixels)
 ```
 
@@ -24,7 +24,7 @@ const letters = try gpu.texture(atlas.image.width, atlas.image.height, atlas.ima
 
 - A `Font` has `ascent`, `descent` and `line_gap`, each a `Float` in ems: multiplied by a size they give pixels. `ascent` is how far its letters reach above the baseline, `descent` how far below it (negative), and `line_gap` the space between lines, so lines are `(ascent - descent + line_gap) * size` pixels apart.
 - A `Line` is a record of `glyphs: [Glyph]` and `width: Float`, in pixels. A `Glyph` is `id: Int`, the glyph's number in the font; `x: Float` and `y: Float`, where its origin goes: from the start of the line, on the baseline, `y` growing downwards as on the screen; `cluster: Int`, the character of `text` its cluster starts at; and `advance: Float`, how far it moves the pen to the right, in pixels.
-- **Clusters.** A cluster is the smallest part of the text that maps to whole glyphs: `"fi"` drawn as one glyph is one cluster of two characters, and `"क्ष"` one of three. Each glyph of a cluster has the cluster's first character, counted from 0 as `s.len()` counts (14.2). So a click on a glyph finds its place in the text, and a caret goes between clusters, never inside one. Left-to-right text gives clusters in rising order; right-to-left text gives them falling, as its glyphs are placed from the right.
+- **Clusters.** A cluster is the smallest part of the text that maps to whole glyphs: `"fi"` drawn as one glyph is one cluster of two characters, and `"👩‍💻"` (a woman, a joiner and a laptop) one of three. Each glyph of a cluster has the cluster's first character, counted from 0 as `s.len()` counts (14.2). So a click on a glyph finds its place in the text, and a caret goes between clusters, never inside one. Left-to-right text gives clusters in rising order; right-to-left text gives them falling, as its glyphs are placed from the right.
 
 ```kavach
 const line = sans.shape("office", 32.0)
@@ -32,7 +32,7 @@ for g in line.glyphs {
     print(g.cluster)                 // 0, 1, 4, 5 with a font that joins "ffi" into one glyph
 }
 ```
-- **Shaping** is HarfBuzz's: kerning, ligatures and the joined and reordered forms of scripts such as Devanagari and Arabic. A glyph is not a letter: `"fi"` can be one glyph, and `"क्ष"` one glyph from three letters. The script and direction are found from the text itself; right-to-left text is placed from right to left.
+- **Shaping** is HarfBuzz's: kerning, ligatures and the joined and reordered forms of scripts such as Devanagari and Arabic. A glyph is not a letter: `"fi"` can be one glyph, and `"👩‍💻"` one glyph from three characters. The script and direction are found from the text itself; right-to-left text is placed from right to left.
 - An `Atlas` is `image: Image` (14.29), `size: Float`, `spread: Float`, `boxes: Dict<Int, GlyphBox>`, by glyph number, and `exact: Bool`. A `GlyphBox` is `x`, `y`, `width` and `height`, where the glyph is in the image, and `left` and `top`, where the box goes from the glyph's origin: `left` pixels to the right and `top` pixels above the baseline, all `Int`; and `color: Bool`, true for a colour glyph (below). A glyph with nothing to draw, as a space, has no box.
 - **Distances.** Each pixel of an atlas holds how far its centre is from the glyph's edge, in all four parts: 128 on the edge, more inside, up to 255 at `spread` pixels in, and less outside, down to 0 at `spread` pixels out. `spread` is an eighth of `size`, at least 2. A shader that draws the pixels above 128 draws the glyph sharp at any scale, so one atlas made at 48 draws text at 32 or 96: multiply the boxes by the size wanted over `atlas.size`.
 - **Exact atlases.** Distances blur at 10 to 14 pixels, where most of a user interface's text is. `f.atlas(text, size, exact: true)` draws each glyph for `size` only: each pixel holds how much of it the glyph covers, from 0 (none) to 255 (all), in all four parts, from 64 points in the pixel. Drawn at that size on whole pixels (`left` and `top` from a rounded origin), its glyphs stay sharp. `spread` means nothing in it.
@@ -52,10 +52,10 @@ fn fonts() ! FontError uses System, Console {
     for f in font.installed().filter(f => f.family == "Segoe UI") {
         print(`{f.family} {f.style}`)           // Segoe UI Regular, Segoe UI Bold, …
     }
-    if let hindi = font.fallback("नमस्ते") {
-        print(hindi.family)                    // Nirmala UI on Windows
-        const devanagari = try hindi.load()
-        print(devanagari.shape("नमस्ते", 16.0).width)
+    if let thai = font.fallback("สวัสดี") {
+        print(thai.family)                     // Leelawadee UI on Windows
+        const face = try thai.load()
+        print(face.shape("สวัสดี", 16.0).width)
     }
 }
 ```

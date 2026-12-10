@@ -362,7 +362,7 @@ impl Parser<'_> {
 }
 
 /// A variant name for `text`, for a message: each word capitalized,
-/// short words in capitals kept (`U.S` is `US`, `"INDIA"` is `India`).
+/// short words in capitals kept (`U.S` is `US`, `"SPAIN"` is `Spain`).
 fn name_for(text: &str) -> String {
     let words =
         text.split(|c: char| c.is_whitespace() || (c.is_ascii() && !c.is_ascii_alphanumeric()));

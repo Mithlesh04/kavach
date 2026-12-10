@@ -2,7 +2,7 @@
 // Spec: 2.2
 // expect output: [0.5, 1.5, 2.5]
 // expect output: true
-// expect output: {"asha": 32, "ravi": 27}
+// expect output: {"anna": 32, "liam": 27}
 // expect output: true
 // expect output: 1
 // expect output: false
@@ -21,9 +21,9 @@ fn main() {
     print(recent)
     print(recent.is_full())
 
-    let ages: {String: Int} = Dict.capacity(two, {"asha": 31})
-    ages["asha"] = 32
-    ages["ravi"] = 27
+    let ages: {String: Int} = Dict.capacity(two, {"anna": 31})
+    ages["anna"] = 32
+    ages["liam"] = 27
     print(ages)
     print(ages.is_full())
 

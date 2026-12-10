@@ -4,10 +4,10 @@
 // expect output: Hello, $name and \(name)
 // expect output: Total: $42
 // expect output: $HOME \(x) $1
-// expect output: Asha 42
+// expect output: Anna 42
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     const total = 42
     print("Hello, $name and \(name)")       // warning: write the text in backticks
     print(`Total: ${total}`)                // warning: the `$` is written too

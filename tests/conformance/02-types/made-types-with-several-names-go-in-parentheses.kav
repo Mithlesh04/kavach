@@ -1,6 +1,6 @@
 // Rule: Where a `,` could end the type, a form naming two or more fields is written in parentheses.
 // Spec: 2.24
-// expect output: 1 Asha 3
+// expect output: 1 Anna 3
 
 type User {
     id: Int
@@ -14,5 +14,5 @@ fn show(u: (User without email, password), n: Int) -> String {
 }
 
 fn main() {
-    print(show((id: 1, name: "Asha"), 3))
+    print(show((id: 1, name: "Anna"), 3))
 }

@@ -1,8 +1,8 @@
-// Rule: A variant written as text, as TypeScript writes a union, is a compile error that says to name it and keep the text as its value: `India = "INDIA"`.
+// Rule: A variant written as text, as TypeScript writes a union, is a compile error that says to name it and keep the text as its value: `Spain = "SPAIN"`.
 // Spec: 2.6
 // expect compile error
 
-type Country = "INDIA" | US      // error: a variant is a name, not text: to keep the text, write `India = "INDIA"`
+type Country = "SPAIN" | US      // error: a variant is a name, not text: to keep the text, write `Spain = "SPAIN"`
 
 fn main() {
     print("none")

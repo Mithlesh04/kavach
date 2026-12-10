@@ -10,9 +10,9 @@
 use std.time
 
 fn main() ! Error {
-    const india = try time.zone("+05:30")
+    const east = try time.zone("+05:30")
     const west = try time.zone("-08:00")
-    print(india.at(0).iso())
+    print(east.at(0).iso())
     print(west.at(0).iso())
     print(west.offset_seconds(1_762_247_130_000))
     print(west.moment(west.at(0)))

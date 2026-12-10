@@ -3,7 +3,7 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Dict literals, written with braces (spec 2.2, decision 0129):
-//! `{"asha": 31}`, `{name: "Asha"}` (a plain name is that text),
+//! `{"anna": 31}`, `{name: "Anna"}` (a plain name is that text),
 //! `{[key]: 1}` (the value of `key`), and `{:}`, the empty dict. Where a
 //! value is expected, `{` starts a dict when one of those follows it;
 //! otherwise it starts a block.

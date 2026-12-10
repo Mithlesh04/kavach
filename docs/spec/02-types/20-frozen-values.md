@@ -180,7 +180,7 @@ pub fn promote(s: Frozen<Session, SessionKey>) -> Frozen<Session, SessionKey> ! 
 use session
 
 fn main() ! Error {
-    const s = session.open("asha")
+    const s = session.open("anna")
     print(s.roles)                       // ["reader"]: other modules read it
     const t = try session.promote(s)
     s.unfreeze()                         // compile error: `s` is sealed with a key: only `unfreeze(key: …)` opens it

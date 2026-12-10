@@ -93,7 +93,7 @@ print(button_a.id == button_b.id)      // compare what names them
 - Lists, rings and `Bytes` compare the same way, item by item (a byte for `Bytes`); when one runs out first, it is the smaller: `[1, 5] < [2, 3]` and `[1, 2] < [1, 2, 3]`. A list of lists, or of tuples, sorts too. The whole comparison is one `Bool`: it is not item by item as some array libraries are, where `[1, 5] < [2, 3]` would be `[true, false]`.
 
 ```kavach
-print((30, "Asha") < (30, "Ravi"))     // true: equal ages, so the names decide
+print((30, "Anna") < (30, "Liam"))     // true: equal ages, so the names decide
 print([1, 5] < [2, 3])                 // true: 1 < 2 decides
 print([1, 2] < [1, 2, 3])              // true: the shorter runs out first
 print([[2, 1], [1, 9]].sort())         // [[1, 9], [2, 1]]

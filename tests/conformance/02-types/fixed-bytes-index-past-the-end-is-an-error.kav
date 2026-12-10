@@ -5,7 +5,7 @@
 use std.crypto
 
 fn main() {
-    const k = crypto.sha256("asha".bytes())
+    const k = crypto.sha256("anna".bytes())
     print(k[31])
     print(k[32])     // error: index 32 is past `Bytes<len: 32>`
 }

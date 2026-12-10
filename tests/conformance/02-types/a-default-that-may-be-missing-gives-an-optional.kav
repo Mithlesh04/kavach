@@ -1,7 +1,7 @@
 // Rule: `a ?? b` with an optional `b` gives an optional: the first of the two that holds a value, `none` only when both are.
 // Spec: 2.7
-// expect output: Ravi
-// expect output: Asha
+// expect output: Liam
+// expect output: Anna
 // expect output: guest
 // expect output: 3
 
@@ -10,8 +10,8 @@ fn pick(nick: String?, name: String?) -> String? {
 }
 
 fn main() uses Console {
-    print(pick("Ravi", "Asha") ?? "guest")
-    print(pick(none, "Asha") ?? "guest")
+    print(pick("Liam", "Anna") ?? "guest")
+    print(pick(none, "Anna") ?? "guest")
     print(pick(none, none) ?? "guest")
     const a: Int? = none
     const b: Int? = none

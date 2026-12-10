@@ -12,7 +12,7 @@
 ```kavach
 print(json.of({1: "x", 2: "y"}))              // {"1":"x","2":"y"}
 print(json.of({[2, 3, 4]: "name"}))           // {"[2,3,4]":"name"}
-print(json.of(Card(holder: "Asha", number: "4242")))   // {"holder":"Asha","number":"<secret>"}
+print(json.of(Card(holder: "Anna", number: "4242")))   // {"holder":"Anna","number":"<secret>"}
 print(json.of(big, big_as_text: true))        // "123456789012345678901234567890"
 ```
 

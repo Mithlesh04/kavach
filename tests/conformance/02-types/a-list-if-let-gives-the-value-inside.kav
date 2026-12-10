@@ -1,6 +1,6 @@
 // Rule: An `if let` inside a list literal gives its item only when the optional holds a value; `else` gives one otherwise.
 // Spec: 2.2
-// expect output: ["Asha", "guest"]
+// expect output: ["Anna", "guest"]
 // expect output: ["guest"]
 
 fn names(user: String?) -> [String] {
@@ -8,6 +8,6 @@ fn names(user: String?) -> [String] {
 }
 
 fn main() {
-    print(names("Asha"))
+    print(names("Anna"))
     print(names(none))
 }

@@ -31,10 +31,10 @@ fn main() {
         Order(id: 1, total: 9.5, tags: Set.of("new")),
         Order(id: 2, total: 20.0, tags: Set.of("gift", "new")),
     ]
-    const people = [{"name": "Asha", "city": "Pune"}, {"name": "Ravi", "city": "Goa"}]
+    const people = [{"name": "Anna", "city": "Rome"}, {"name": "Liam", "city": "Rio"}]
     print(`{orders.map(o => o.tags.count(t => t != "x"))} {orders.filter(o => o.tags.contains("gift")).map(o => o.id - 1).filter(i => i > 0)}`)
     print(Set.of(1, 2).map(i => orders.find(o => o.id == i)?.total ?? 0.0))
-    if people.count(p => p["city"] == "Goa") != 1 {
+    if people.count(p => p["city"] == "Rio") != 1 {
         print("wrong")
     }
 }

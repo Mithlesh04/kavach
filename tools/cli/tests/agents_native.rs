@@ -50,7 +50,7 @@ agent Bot {
     on refund(order_id: Int, amount: Decimal) -> Receipt ! Error {
         const r = try Payments.refund(order_id, amount, \"4242\")
         // A task started in a handler runs inside the agent too.
-        const sent = spawn Email.send(\"asha@example.com\")
+        const sent = spawn Email.send(\"anna@example.com\")
         try sent.wait()
         r
     }
@@ -138,7 +138,7 @@ approval needed by finance: Payments.refund(order_id: 2, amount: 70, card: <secr
     );
     assert!(
         log.contains(
-            "Bot request#1 Email.send(to: \"asha@example.com\")\n  verdict: allowed\n  result: ok"
+            "Bot request#1 Email.send(to: \"anna@example.com\")\n  verdict: allowed\n  result: ok"
         ),
         "{log}"
     );

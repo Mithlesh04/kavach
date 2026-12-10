@@ -43,7 +43,7 @@ print(word?.upper() ?? "nothing")       // nothing
 fn pick(nick: String?, name: String?) -> String? {
     nick ?? name                        // String?: none when both are
 }
-print(pick(none, "Asha") ?? "guest")    // Asha
+print(pick(none, "Anna") ?? "guest")    // Anna
 print(pick(none, none) ?? "guest")      // guest
 ```
 - `.unwrap()` returns the value or panics. Outside `test` blocks and `example` clauses it gets a warning, as the panic says nothing of why: handle `none` with `if let`, `match` or `?? default`, or say why it can't happen with `?? panic("…")`. On a value the compiler knows is `none`, it is a compile error (1.8).

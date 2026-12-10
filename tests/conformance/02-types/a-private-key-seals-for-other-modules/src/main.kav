@@ -5,7 +5,7 @@
 use session
 
 fn main() ! Error {
-    const s = session.open("asha")
+    const s = session.open("anna")
     print(s.roles)
     const t = try session.promote(s)
     print(t.roles)

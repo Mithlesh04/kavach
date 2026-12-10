@@ -18,7 +18,7 @@ JavaScript's rules: an array pattern takes items by position; a missing item is 
 3. `...rest`, last, gets the items left, as a `[T]`; `_` skips an item, Kavach's spelling of JavaScript's hole.
 4. When the value is a list literal with an item for every name, nothing can be missing, so the names get the items' own types: `const [two, three] = [2, 3]` gives two `Int`s.
 5. `const { name, age: years } = user` takes a record's fields; a field the record doesn't have is a compile error, since a record's fields are known. A default fills a `T?` field that is `none`.
-6. A map is taken apart by key, the pattern written like a map literal (Mithlesh, 2026-11-02): `["asha": a]`, or a bare name for the text key spelled like it, `[port = 8080]`, as JavaScript's `{ port = 8080 }`. A key may be missing, so a name is `V?`, or `V` with a default. Whether `[a, b]` reads positions or keys follows the value's type, a list or a map.
+6. A map is taken apart by key, the pattern written like a map literal (Mithlesh, 2026-11-02): `["anna": a]`, or a bare name for the text key spelled like it, `[port = 8080]`, as JavaScript's `{ port = 8080 }`. A key may be missing, so a name is `V?`, or `V` with a default. Whether `[a, b]` reads positions or keys follows the value's type, a list or a map.
 7. Patterns nest (Mithlesh, 2026-11-02). When the part a nested pattern takes apart may be missing, every name inside it is `none` when it is, so their types are optional unless they have defaults. JavaScript throws a `TypeError` there; Kavach keeps its rule that destructuring never fails.
 8. Not in this step: list patterns in `match`, where a pattern would test the length, a different meaning.
 

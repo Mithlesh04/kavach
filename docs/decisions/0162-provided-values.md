@@ -19,12 +19,12 @@ type Locale = distinct String
 
 fn greet() -> String {
     const locale = Locale.current() ?? Locale("en")
-    if locale.value == "hi" { "namaste" } else { "hello" }
+    if locale.value == "fr" { "bonjour" } else { "hello" }
 }
 
 fn main() {
-    provide Locale = Locale("hi") {
-        print(greet())       // namaste
+    provide Locale = Locale("fr") {
+        print(greet())       // bonjour
     }
 }
 ```

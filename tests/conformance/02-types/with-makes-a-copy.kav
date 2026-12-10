@@ -9,8 +9,8 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", age: 31)
-    const older = asha with { age: asha.age + 1 }
-    print(asha.age)
+    const anna = User(name: "Anna", age: 31)
+    const older = anna with { age: anna.age + 1 }
+    print(anna.age)
     print(older.age)
 }

@@ -21,7 +21,7 @@ fn across_a_restart(way: Way) {
         listed.starts_with(&format!("{id}  Payments.pay(amount: 50)  by finance")),
         "{listed}"
     );
-    answer(&dir, &["approve", &id, "--as", "asha"]);
+    answer(&dir, &["approve", &id, "--as", "anna"]);
     // Starting again finishes the event: the answer is there.
     let (said, code) = output(start(&dir, way, &[]));
     assert_eq!(
@@ -43,7 +43,7 @@ fn ended_by_itself(way: Way) {
     let mut child = start(&dir, way, &["exit"]);
     let id = request_id(&mut child);
     assert_eq!(output(child), (String::new(), Some(3)), "{way:?}");
-    answer(&dir, &["approve", &id, "--as", "asha"]);
+    answer(&dir, &["approve", &id, "--as", "anna"]);
     let (said, code) = output(start(&dir, way, &[]));
     assert_eq!(
         (said.as_str(), code),
@@ -94,7 +94,7 @@ fn joined_event_panics(way: Way) {
 ",
         "{way:?}: start waited for the person"
     );
-    answer(&dir, &["approve", &id, "--as", "asha"]);
+    answer(&dir, &["approve", &id, "--as", "anna"]);
     let (said, code) = output(again);
     assert_eq!(code, Some(0), "{way:?}: {said}");
     assert!(
@@ -143,7 +143,7 @@ fn equal_events_each_run_again(way: Way) {
         // is tried again for up to 2 s.
         let approved = (0..20).any(|_| {
             let out = kavach()
-                .args(["approve", id, "--as", "asha"])
+                .args(["approve", id, "--as", "anna"])
                 .current_dir(&dir)
                 .output()
                 .unwrap();
@@ -196,7 +196,7 @@ fn joined_after_a_restart(way: Way) {
     let listed = answer(&dir, &["approvals"]);
     assert_eq!(listed.lines().count(), 1, "{way:?}: {listed}");
     assert!(listed.starts_with(&format!("{id} ")), "{way:?}: {listed}");
-    answer(&dir, &["approve", &id, "--as", "asha"]);
+    answer(&dir, &["approve", &id, "--as", "anna"]);
     assert_eq!(
         output(again),
         (

@@ -13,7 +13,7 @@ type User: Describe {
 }
 
 fn main() {
-    const d: Describe = User(name: "Asha")
+    const d: Describe = User(name: "Anna")
     const u: User = d      // error: expected `User`, found `Describe`
     print(u.name)
 }

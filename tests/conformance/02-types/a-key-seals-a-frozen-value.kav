@@ -1,8 +1,8 @@
 // Rule: `x.freeze(key: k)` gives a `Frozen<T, K>` that reads as its value and opens only with `unfreeze(key:)` and an equal key.
 // Spec: 2.20
-// expect output: asha ["reader"]
+// expect output: anna ["reader"]
 // expect output: reader
-// expect output: Session(user: "asha", roles: ["reader", "admin"])
+// expect output: Session(user: "anna", roles: ["reader", "admin"])
 // expect output: 1
 
 type SessionKey {
@@ -31,7 +31,7 @@ fn count(s: Session) -> Int {
 }
 
 fn main() ! Error {
-    const s = open("asha")
+    const s = open("anna")
     print(`{s.user} {s.roles}`)
     for role in s.roles {
         print(role)

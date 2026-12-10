@@ -3,7 +3,7 @@
 // expect compile error
 
 fn main() {
-    const ages = {"asha": 31}
-    const age: Int = ages["asha"]      // error: expected `Int`, found `Int?`
+    const ages = {"anna": 31}
+    const age: Int = ages["anna"]      // error: expected `Int`, found `Int?`
     print(age)
 }

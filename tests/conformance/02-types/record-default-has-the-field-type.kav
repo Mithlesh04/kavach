@@ -8,5 +8,5 @@ type User {
 }
 
 fn main() {
-    print(User(name: "Asha").age)
+    print(User(name: "Anna").age)
 }

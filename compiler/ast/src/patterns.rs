@@ -47,7 +47,7 @@ pub enum PatternKind {
 }
 
 /// An item of a list pattern: a name or `_`, maybe with a default. On a
-/// map, `key` says which value it takes (`"asha": a`, `host: server`);
+/// map, `key` says which value it takes (`"anna": a`, `host: server`);
 /// a bare name takes the text key spelled like it (spec 1.12).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ListItem {
@@ -61,7 +61,7 @@ pub struct ListItem {
 pub enum MapKey {
     /// `host:`: the text key `"host"`.
     Name(Ident),
-    /// `"asha":` or `7:`.
+    /// `"anna":` or `7:`.
     Literal(Expr),
 }
 

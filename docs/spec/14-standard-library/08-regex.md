@@ -11,7 +11,7 @@ Regular expressions, with two engines:
 use std.regex
 
 const email = try regex.new("^[\w.+-]+@[\w-]+\.[\w.]+$")
-print(email.is_match("asha@example.com"))      // true
+print(email.is_match("anna@example.com"))      // true
 
 const date = try regex.new("(?<year>\d{4})-(?<month>\d{2})")
 const parts = date.named_captures("due 2026-10") ?? {:}

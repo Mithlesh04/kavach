@@ -3,11 +3,11 @@
 // expect output: 6 5 1 0
 // expect output: HÉLLO àb
 // expect output: true true false
-// expect output: नमनम true false
+// expect output: สวสว true false
 
 fn main() {
-    print(`{"नमस्ते".len()} {"héllo".len()} {"👍".len()} {"".len()}`)
+    print(`{"สวัสดี".len()} {"héllo".len()} {"👍".len()} {"".len()}`)
     print(`{"héllo".upper()} {"ÀB".lower()}`)
-    print(`{"नमस्ते".starts_with("नम")} {"héllo".ends_with("llo")} {"héllo".starts_with("e")}`)
-    print(`{"नम".repeat(2)} {"".is_empty()} {" ".is_empty()}`)
+    print(`{"สวัสดี".starts_with("สว")} {"héllo".ends_with("llo")} {"héllo".starts_with("e")}`)
+    print(`{"สว".repeat(2)} {"".is_empty()} {" ".is_empty()}`)
 }

@@ -126,6 +126,7 @@ The goal is that **every behaviour is checked, with as few hand-written test fil
 - Plain, simple English. Many readers are not native speakers.
 - Short sentences. One idea per paragraph.
 - Every language rule gets a short code example.
+- Examples use international names and items, from no one country: people Anna, Liam, Maria, Kenji, Omar; soda, muffin; euros and cents; `bonjour`; Berlin, Paris, Lisbon; non-Latin text such as `日本語`. Never Indian names, foods, money, greetings, cities or Devanagari sample text. The full table is in [tests/usage/format.md](tests/usage/format.md).
 - Mark anything undecided under **Open questions**.
 
 ## 8. Code style (once code exists)

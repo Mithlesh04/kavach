@@ -14,8 +14,8 @@ fn main() ! Error uses Approvals, Console {
     for r in found {
         print(`{r.id} {r.agent_name} {r.call} by {r.by} when {r.why}`)
     }
-    try agents.answer(found[0].id, approved: true, by: \"asha\")
-    agents.answer(found[0].id, approved: false, by: \"ravi\") catch e => {
+    try agents.answer(found[0].id, approved: true, by: \"anna\")
+    agents.answer(found[0].id, approved: false, by: \"liam\") catch e => {
         print(`again: {e}`)
     }
 }
@@ -57,7 +57,7 @@ fn answered_in_code(way: Way) {
         "{way:?}"
     );
     let audit = std::fs::read_to_string(dir.join("agents/Bot/audit.log")).unwrap();
-    assert!(audit.contains("approved by asha for finance"), "{audit}");
+    assert!(audit.contains("approved by anna for finance"), "{audit}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

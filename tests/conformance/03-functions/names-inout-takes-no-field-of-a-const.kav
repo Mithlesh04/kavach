@@ -12,6 +12,6 @@ fn bump(inout n: Int) {
 }
 
 fn main() {
-    const u = User(name: "Asha", age: 30)
+    const u = User(name: "Anna", age: 30)
     bump(u.age)                     // error: `n` is `inout`, so `u` must be able to change
 }

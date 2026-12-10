@@ -2,10 +2,10 @@
 // Spec: 1.7
 // expect output: say "hi" and `tick` {
 // expect output: a\b
-// expect output: क
+// expect output: 日
 
 fn main() {
     print(`say "hi" and \`tick\` \{`)
     print(`a\\b`)
-    print(`\u{0915}`)
+    print(`\u{65E5}`)
 }

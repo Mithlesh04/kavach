@@ -4,10 +4,10 @@
 // expect output: Hello, {name}
 // expect output: a\nb
 // expect output: {id} C:\new\{name} \d+
-// expect output: Asha
+// expect output: Anna
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     print("Hello, {name}")              // warning: write the text in backticks
     print("a\nb")                       // warning: a backslash in quotes is a backslash
     print("{id} C:\new\{name} \d+")     // no warning: `id` isn't a name here, a path, a pattern

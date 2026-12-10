@@ -2,7 +2,7 @@
 // Spec: 2.24
 // expect output: false true true
 // expect output: true
-// expect output: (name: "Ravi", nick: "rav")
+// expect output: (name: "Liam", nick: "lia")
 // expect output: false
 
 type User {
@@ -13,9 +13,9 @@ type User {
 fn main() {
     let c: partial User = (nick: none)
     print(`{c.has(name)} {c.has(nick)} {c.nick == none}`)
-    c.name = "Ravi"
+    c.name = "Liam"
     print(c.has(name))
-    const d = c with { nick: "rav" }
+    const d = c with { nick: "lia" }
     print(d)
     print(d == c)
 }

@@ -14,7 +14,7 @@ fn main() uses Console {
     print('7'.is_digit())
     print('٣'.is_digit())
     print('é'.is_letter())
-    print('क'.is_alphanumeric())
+    print('日'.is_alphanumeric())
     print('\t'.is_whitespace())
     print('_'.is_alphanumeric())
     print('Ж'.is_upper())

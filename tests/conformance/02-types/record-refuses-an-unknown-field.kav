@@ -8,6 +8,6 @@ type User {
 }
 
 fn main() {
-    const u = User(name: "Asha", nickname: "A")      // error: `User` has no field `nickname`
+    const u = User(name: "Anna", nickname: "A")      // error: `User` has no field `nickname`
     print(u.name)
 }

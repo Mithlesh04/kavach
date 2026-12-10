@@ -50,7 +50,7 @@ pub fn offset(text: String) -> Int?
     example offset("05:30") == none
     example offset("+24:00") == none
     example offset("+5:30") == none
-    example offset("Asia/Kolkata") == none
+    example offset("Asia/Tokyo") == none
 {
     const west = text.starts_with("-")
     if not west and not text.starts_with("+") {

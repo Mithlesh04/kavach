@@ -1,9 +1,9 @@
 // Rule: `partial R` has every field of `R` one that may be left out: reading one gives `T?`, and printing shows only the fields given a value or cleared.
 // Spec: 2.24
 // expect output: unchanged
-// expect output: asha@new.in
-// expect output: (email: "asha@new.in")
-// expect output: (name: "Asha", nick: none)
+// expect output: anna@new.eu
+// expect output: (email: "anna@new.eu")
+// expect output: (name: "Anna", nick: none)
 
 type User {
     id: Int
@@ -16,10 +16,10 @@ type User {
 type Changes = partial User without id, password
 
 fn main() {
-    const c: Changes = (email: "asha@new.in")
+    const c: Changes = (email: "anna@new.eu")
     print(c.name ?? "unchanged")
     print(c.email ?? "")
     print(c)
-    const d: Changes = (nick: none, name: "Asha")
+    const d: Changes = (nick: none, name: "Anna")
     print(d)
 }

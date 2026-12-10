@@ -1,6 +1,6 @@
 // Rule: In a template over lines `\{` writes a brace, so JSON over lines is written with `\{`, and values fill in its `{…}`.
 // Spec: 1.7
-// expect output: Order(id: 7, owner: "Asha", items: ["pen", "ink"])
+// expect output: Order(id: 7, owner: "Anna", items: ["pen", "ink"])
 
 use std.json
 
@@ -12,7 +12,7 @@ type Order {
 
 fn main() {
     const id = 7
-    const owner = "Asha"
+    const owner = "Anna"
     const body = `
         \{
           "id": {id},

@@ -38,8 +38,8 @@ The words are written in type positions and worked out when compiling. A type ma
 
 ```kavach
 type Login = User only email, password
-const l: Login = (email: "asha@example.com", password: "s3cret")
-print(l)                         // (email: "asha@example.com", password: <secret>)
+const l: Login = (email: "anna@example.com", password: "s3cret")
+print(l)                         // (email: "anna@example.com", password: <secret>)
 type Short = User without phone  // compile error: `User` has no field `phone`; its fields are `id`, `name`, `email`, `nick`, `password`
 ```
 
@@ -50,16 +50,16 @@ type Short = User without phone  // compile error: `User` has no field `phone`; 
 `u.without(a, b)` and `u.only(a, b)` give the record value with those fields left out or kept. The arguments are field names, not expressions, and they are checked as for the type forms.
 
 ```kavach
-const asha = User(id: 1, name: "Asha", email: "asha@example.com", password: "s3cret")
-const shown = asha.without(password)      // a `User without password`
-print(shown)                              // (id: 1, name: "Asha", email: "asha@example.com", nick: none)
-const ids = asha.only(id)                 // (id: 1)
+const anna = User(id: 1, name: "Anna", email: "anna@example.com", password: "s3cret")
+const shown = anna.without(password)      // a `User without password`
+print(shown)                              // (id: 1, name: "Anna", email: "anna@example.com", nick: none)
+const ids = anna.only(id)                 // (id: 1)
 ```
 
 - They work on every record value, declared or anonymous. The kept fields are copies (6.1).
 - **A frozen value** (2.20) gives a value that isn't frozen, as `with` does.
 - A method the type declares itself named `without` or `only` is used instead, as for the names in 2.6.
-- A literal works too, where the type is written: `const s: User only id, name = (id: 1, name: "Asha")`.
+- A literal works too, where the type is written: `const s: User only id, name = (id: 1, name: "Anna")`.
 - **A whole record doesn't fit on its own** (a maintainer, 2026-12-06). A `User` given where a `User without password` is expected is a compile error whose help line names `u.without(password)`. So the place where a field is dropped is always written in the code.
 
 ## Members of a union
@@ -112,7 +112,7 @@ fn settings_or_default(id: Int) -> Settings ! DbError without NotFound uses Db {
 ```kavach
 type Changes = partial User without id, password   // name, email and nick, each may be left out
 
-const c: Changes = (email: "asha@new.in")   // `name` and `nick` are left out
+const c: Changes = (email: "anna@new.eu")   // `name` and `nick` are left out
 print(c.name ?? "unchanged")                // unchanged
 ```
 
@@ -128,14 +128,14 @@ Each field of a `partial` value is in one of three states (a maintainer, 2026-12
 | State | Made by | `x with changes` |
 |---|---|---|
 | Left out | Not written in the literal, not in the JSON | Keeps `x`'s value |
-| Given a value | `(nick: "asha")`, `changes with { nick: "asha" }`, `changes.nick = "asha"`, a value in the JSON | Sets that value |
+| Given a value | `(nick: "anna")`, `changes with { nick: "anna" }`, `changes.nick = "anna"`, a value in the JSON | Sets that value |
 | Cleared | `(nick: none)`, `changes with { nick: none }`, `changes.nick = none`, `null` in the JSON | Sets `none` |
 
 - **A field is given a value of `R`'s field type:** `name` takes a `String`, and `nick`, a `String?`, also takes `none`, which clears it. So only a field that is optional in `R` can be cleared: `(name: none)` is a compile error, as `User`'s `name` is a `String`.
 - **Reading** `changes.nick` gives a `String?`: `none` when it is left out or cleared. `changes.has(nick)` gives `true` when the field was given a value or cleared, and `false` when it was left out. A method the type declares itself named `has` is used instead.
 - **Giving a field only when an optional holds a value** takes an `if let` (a maintainer, 2026-12-06): `(nick: n)` with `n: String?` clears `nick` when `n` is `none`, so to leave it out instead, write `if let v = n { changes.nick = v }`. There is no shorthand.
 - **`()` leaves every field out**, where a `partial` type is wanted: `let c: Changes = ()`, then `c.has(name)` is `false`, and fields are given one by one (`c.nick = "ash"`). Elsewhere `()` stays nothing (2.3). It prints `()` and is written to JSON as `{}`.
-- **Printing** leaves out the fields left out: `print(c)` prints `(email: "asha@new.in")`, and a cleared field prints `nick: none`. `==` compares the states too: `(nick: none)` is not equal to `()`.
+- **Printing** leaves out the fields left out: `print(c)` prints `(email: "anna@new.eu")`, and a cleared field prints `nick: none`. `==` compares the states too: `(nick: none)` is not equal to `()`.
 - **`changes.without(a)` and `changes.only(a)`** give a `partial` of the fields kept, in the states they were in.
 
 ### Applying changes with `with`
@@ -147,11 +147,11 @@ fn update(u: User, changes: (partial User without id, password)) -> User {
     u with changes
 }
 
-const asha = User(id: 1, name: "Asha", email: "asha@example.com", nick: "ash", password: "s3cret")
-const moved = update(asha, (email: "asha@new.in", nick: none))
-print(moved.email)                // asha@new.in
+const anna = User(id: 1, name: "Anna", email: "anna@example.com", nick: "ash", password: "s3cret")
+const moved = update(anna, (email: "anna@new.eu", nick: none))
+print(moved.email)                // anna@new.eu
 print(moved.nick)                 // none: cleared
-print(moved.name)                 // Asha: left out of the changes
+print(moved.name)                 // Anna: left out of the changes
 ```
 
 - Every field of `changes` must be a field of `x`, of the same type. Otherwise it is a compile error that names the field.
@@ -178,10 +178,10 @@ The results of `without` and `only` on records and inline unions are anonymous r
 ```kavach
 use std.json
 
-const c = try json.decode<Changes>(`\{"email": "asha@new.in", "nick": null}`)
+const c = try json.decode<Changes>(`\{"email": "anna@new.eu", "nick": null}`)
 print(c.has(name))                // false: left out
 print(c.has(nick))                // true: cleared
-print(json.stringify(c))          // {"email":"asha@new.in","nick":null}
+print(json.stringify(c))          // {"email":"anna@new.eu","nick":null}
 ```
 
 ## Open questions

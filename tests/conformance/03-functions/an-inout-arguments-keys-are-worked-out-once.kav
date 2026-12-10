@@ -29,7 +29,7 @@ fn pick(inout runs: Int) -> Int {
 
 fn find(inout runs: Int, name: String) -> Int {
     runs += 1
-    if name == "Ravi" { 1 } else { 0 }
+    if name == "Liam" { 1 } else { 0 }
 }
 
 fn say(n: Int) -> Int {
@@ -44,8 +44,8 @@ fn main() {
     print(picked)
     print(xs)
     let looked = 0
-    let users = [User(name: "Asha", age: 30), User(name: "Ravi", age: 40)]
-    bump(users[find(looked, "Asha")].age)
+    let users = [User(name: "Anna", age: 30), User(name: "Liam", age: 40)]
+    bump(users[find(looked, "Anna")].age)
     print(looked)
     print(users.map(u => u.age))
     let grid = [[1, 2], [3, 4]]
