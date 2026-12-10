@@ -77,6 +77,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/live.rs` | Counting live objects for the leak check, per thread when tasks run at once |
 | `src/never_panic_tests.rs` | A test that the runtime calls KIR lists as never panicking (decision 0160) hold no panic |
 | `src/rt_regex.rs` | `std.regex`, with the engine from `runtime/core` |
+| `src/rt_json_items.rs` | `json.items<T>` (spec 2.12): a stream that cuts the items of a JSON array out of a stream of bytes as it is read, and decodes each as `json.decode` does |
 | `src/rt_json_decode.rs` | `json.decode<T>`: JSON into typed values by their shape, with record defaults passed in as templates; it tries `src/rt_json_pull.rs` first, which reads straight from the text |
 | `src/rt_json_fields.rs` | The fields of a record or variant read from JSON: from the text, the type's template of defaults, or `none` |
 | `src/rt_json_members.rs` | JSON read into an inline union (spec 2.6): the first member it fits, a `Json` member last |

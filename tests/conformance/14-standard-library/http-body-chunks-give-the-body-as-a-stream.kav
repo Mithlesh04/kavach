@@ -1,0 +1,32 @@
+// Rule: `r.body_chunks()` gives a request's body as a stream of pieces: a large body as it comes, a body read whole as one piece, an empty one as none.
+// Spec: 14.11
+// expect output: small: 5 in 1
+// expect output: big: 3000
+// expect output: empty: 0 in 0
+
+use std.http
+use std.net
+
+fn count(r: Request) -> Response uses Net {
+    const pieces = r.body_chunks() catch _ => return http.text(400, "cut off")
+    let n = 0
+    let total = 0
+    for piece in pieces {
+        n += 1
+        total += piece.len()
+    }
+    if r.path == "/big" {
+        return http.text(200, `{total}`)
+    }
+    http.text(200, `{total} in {n}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, count, limits: ServeLimits(buffered_body: 1_000))
+    const session = try http.open(`http://{listener.address()}`)
+    print(`small: {(try session.post("/small", "hello".bytes())).body.text() ?? ""}`)
+    print(`big: {(try session.post("/big", "x".repeat(3000).bytes())).body.text() ?? ""}`)
+    print(`empty: {(try session.get("/empty")).body.text() ?? ""}`)
+    session.close()
+}

@@ -239,7 +239,7 @@ print(summary(list_orders))         // Lists the orders.
 print(summary(() => []))            // no description
 ```
 
-**An array read item by item.** `json.items<T>(source)` reads a JSON array from `source`, a `Stream<Bytes>` such as `fs.chunks` (14.3) or a request's `r.body_chunks()` (14.11) gives, and gives its items as a `Stream<T>` (2.22). Each item is decoded as `json.decode<T>` decodes it, when the stream reaches it, and takes `json.decode`'s named arguments. Only the item being read is in memory, so the array may be of any size: the limits below hold for each item, `max_bytes` included. Text that isn't one array, or an item that isn't a `T`, fails with a `JsonError` at that item, after the items before it were given; the error goes where a failed read goes (2.22). *Not built yet.*
+**An array read item by item.** `json.items<T>(source)` reads a JSON array from `source`, a `Stream<Bytes>` such as `fs.chunks` (14.3) or a request's `r.body_chunks()` (14.11) gives, and gives its items as a `Stream<T>` (2.22). Each item is decoded as `json.decode<T>` decodes it, when the stream reaches it, and takes `json.decode`'s named arguments. Only the item being read is in memory, so the array may be of any size: the limits below hold for each item, `max_bytes` included. Text that isn't one array, or an item that isn't a `T`, fails with a `JsonError` at that item, after the items before it were given; the error goes where a failed read goes (2.22). A syntax error inside an item gives its line and column within the item, and a problem's `path` starts at the item (for a maintainer's review).
 
 ```kavach
 type Order {

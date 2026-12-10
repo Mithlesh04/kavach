@@ -90,6 +90,17 @@ pub type Request {
         }
         piece[:take]
     }
+
+    /// The pieces of the body not read yet, as a stream (spec 14.11,
+    /// 2.22), each as `read_body` gives it; a body read whole is one
+    /// piece. A failed read panics, as a failed read of a stream does.
+    pub fn body_chunks(self) -> Stream<Bytes> ! NetError uses Net {
+        if self.stream == none {
+            const whole: [Bytes] = if self.body.is_empty() { [] } else { [self.body] }
+            return whole
+        }
+        net.pieces_id(() => self.read_body() catch e => panic(`can't read the request's body: {e}`))
+    }
 }
 
 /// The part of a large request body not read yet, made by the server:
@@ -116,9 +127,9 @@ pub type Response {
     /// more than once (`set-cookie`).
     pub headers: [Header]
     pub body: Bytes
-    /// Sent after `body` as it is read (spec 14.11): a reader of
-    /// `fs.chunks`.
-    pub stream: Chunks? = none
+    /// Sent after `body` as it is read (spec 14.11), such as `fs.chunks`
+    /// gives.
+    pub stream: Stream<Bytes>? = none
     /// The file `stream` reads, set by `http.file`: on a plain connection
     /// on Linux the system sends it straight to the socket (`sendfile`).
     pub file: String? = none

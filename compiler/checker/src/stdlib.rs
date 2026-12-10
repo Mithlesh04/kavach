@@ -253,7 +253,7 @@ impl Checker<'_> {
             }
             ("json", "describe") => return Some(self.describe_call(args, span)),
             ("json", "decode_texts") => self.json_texts_signature(generics, span),
-            ("json", "decode" | "decode_value") => {
+            ("json", "decode" | "decode_value" | "items") => {
                 let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
                     self.error(
                         span,
@@ -268,9 +268,16 @@ impl Checker<'_> {
                 self.check_decode_access(&t, span, &format!("`json.{name}`"));
                 self.json_reads.push((self.current_fn, t.clone(), span));
                 let unknown = self.builtin_ty("JsonUnknown");
-                let params = if name == "decode" {
+                // `json.items` reads a `Stream<Bytes>` (spec 2.12, 2.22).
+                let bytes = Ty::Builtin("Stream", vec![Ty::Prim(Prim::Bytes)]);
+                let params = if name != "decode_value" {
+                    let (first, ty) = if name == "items" {
+                        ("source", &bytes)
+                    } else {
+                        ("text", &string)
+                    };
                     vec![
-                        p("text", &string),
+                        p(first, ty),
                         with_default("max_depth", &int),
                         with_default("max_bytes", &int),
                         with_default("max_fields", &int),
@@ -280,6 +287,10 @@ impl Checker<'_> {
                     vec![p("value", &json), with_default("unknown", &unknown)]
                 };
                 let error = self.builtin_ty("JsonError");
+                let t = match name {
+                    "items" => Ty::Builtin("Stream", vec![t]),
+                    _ => t,
+                };
                 (params, Ty::Result(Box::new(t), Box::new(error)))
             }
             _ => {

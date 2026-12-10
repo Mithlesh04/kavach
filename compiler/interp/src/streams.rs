@@ -34,6 +34,12 @@ pub(crate) enum Node<'a> {
     FlatMap(Stream<'a>, Value<'a>, Span, Option<(Rc<Items<'a>>, usize)>),
     /// The number of the next item.
     Enumerate(Stream<'a>, i128),
+    /// A stream whose items a function gives, until it gives `none`
+    /// (`r.body_chunks()`, spec 14.11).
+    Pull(Value<'a>, Span),
+    /// The items of a JSON array read from a stream of its bytes
+    /// (`json.items`, spec 2.12; `json_items.rs`).
+    JsonItems(Stream<'a>, Box<crate::json_items::Reading>),
 }
 
 type Pulled<'a> = Result<Option<Value<'a>>, Flow<'a>>;
@@ -48,7 +54,7 @@ enum Step {
 impl<'a> Interp<'a> {
     /// `v` read as a stream: a stream itself, or a list, a range, a
     /// receiver or a file's reader given where one is expected.
-    fn as_stream(&mut self, v: Value<'a>, span: Span) -> Result<Stream<'a>, Flow<'a>> {
+    pub(crate) fn as_stream(&mut self, v: Value<'a>, span: Span) -> Result<Stream<'a>, Flow<'a>> {
         let node = match v {
             Value::Stream(s) => return Ok(s),
             Value::List(xs) => Node::List(xs, 0),
@@ -84,6 +90,18 @@ impl<'a> Interp<'a> {
                     let r = r.clone();
                     drop(node);
                     return self.reader_next(&r, None, span);
+                }
+                Node::Pull(f, at) => {
+                    let (f, at) = (f.clone(), *at);
+                    drop(node);
+                    return match self.call_value(f, Vec::new(), at)? {
+                        Value::None => Ok(None),
+                        item => Ok(Some(item)),
+                    };
+                }
+                Node::JsonItems(..) => {
+                    drop(node);
+                    return self.next_json_item(s, span);
                 }
                 Node::Enumerate(inner, n) => {
                     let (inner, k) = (inner.clone(), *n);
@@ -161,8 +179,23 @@ impl<'a> Interp<'a> {
                     Value::None
                 });
             }
-            // These need every item: they read them into a list.
-            "min" | "max" | "join" => {
+            // The best item so far, picked from it and the next as the
+            // list's method picks from two: a tie keeps the first.
+            "min" | "max" => {
+                let mut best = Value::None;
+                while let Some(x) = self.pull(&s, span)? {
+                    best = match best {
+                        Value::None => x,
+                        b => {
+                            let two = Value::List(Rc::new(Items::new(vec![b, x])));
+                            self.builtin_method(two, name, Vec::new(), span)?
+                        }
+                    };
+                }
+                return Ok(best);
+            }
+            // Its text holds every item anyway.
+            "join" => {
                 let all = self.stream_end(None, Value::Unit, span, &s)?;
                 return self.builtin_method(all, name, args, span);
             }

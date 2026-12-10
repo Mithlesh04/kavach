@@ -51,6 +51,7 @@ mod json;
 mod json_dates;
 mod json_decode;
 mod json_encode;
+mod json_items;
 mod json_texts;
 mod known_calls;
 mod left_out;

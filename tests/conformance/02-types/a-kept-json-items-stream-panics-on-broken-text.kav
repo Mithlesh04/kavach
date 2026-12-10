@@ -1,0 +1,13 @@
+// Rule: a `json.items` stream kept and read in a later statement panics where its text stops being an array of `T`s, after the items before it were given.
+// Spec: 2.22
+// expect output: 1
+// expect panic
+
+use std.json
+
+fn main() ! JsonError {
+    const numbers = try json.items<Int>(["[1, oops]".bytes()])
+    for n in numbers {
+        print(n)
+    }
+}

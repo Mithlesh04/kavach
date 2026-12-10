@@ -7,12 +7,58 @@
 //! list or a range becomes a cursor over it, with no copy, and the next
 //! item of a stream (`ReaderNext`) reads it. A receiver is read as a
 //! `for` over it is. A stream's steps are loops lowering makes
-//! (`compiler/lower/src/lower_streams.rs`).
+//! (`compiler/lower/src/lower_streams.rs`). A stream the runtime makes,
+//! such as a function's (`from_fn`) or `json.items`'s
+//! (`rt_json_items.rs`), is a [`Pull`].
 
 use crate::heap::{Data, alloc, data, obj, release, slots};
 use crate::rt::type_of;
 use crate::shapes::{item_owned, len_of, shape};
 use kavach_kir::{RtOp, Shape};
+
+/// A stream the runtime makes: `next` gives its next item, an optional
+/// of type `code`, from what it holds and keeps.
+pub struct Pull {
+    pub next: fn(&mut Pull, i64, i32) -> i64,
+    /// The objects it holds, released with it.
+    pub held: Vec<i64>,
+    /// What it keeps between items.
+    pub state: Box<dyn std::any::Any + Send>,
+}
+
+impl Drop for Pull {
+    fn drop(&mut self) {
+        self.held.iter().for_each(|h| release(*h));
+    }
+}
+
+/// `pull` as a stream object of type `code`.
+pub(crate) fn new_pull(pull: Pull, code: i64) -> i64 {
+    let shared = std::sync::Arc::new(std::sync::Mutex::new(pull));
+    alloc(type_of(code), Data::Pull(shared))
+}
+
+/// `net.pieces_id(next)` (`r.body_chunks()`, spec 14.11): a stream of
+/// type `code` whose items closure `f` (owned) gives, until it gives
+/// `none`.
+pub fn from_fn(f: i64, code: i64) -> i64 {
+    fn call(p: &mut Pull, _code: i64, _line: i32) -> i64 {
+        let f = p.held[0];
+        // SAFETY: the checker types the function given to `net.pieces_id`
+        // `fn() -> T?`, which the code generator compiles as
+        // `fn(closure) -> T?`, borrowing the closure; `T?` is the item
+        // type the stream's `code` names.
+        #[allow(unsafe_code)]
+        let next: extern "C-unwind" fn(i64) -> i64 = unsafe { crate::shapes::closure_fn(f) };
+        next(f)
+    }
+    let pull = Pull {
+        next: call,
+        held: vec![f],
+        state: Box::new(()),
+    };
+    new_pull(pull, code)
+}
 
 /// `x` (owned) as a stream of type `code`.
 pub fn reader_of(x: i64, code: i64) -> i64 {
@@ -45,6 +91,16 @@ pub fn next(r: i64, code: i64, line: i32) -> Option<i64> {
         let v = take(RtOp::ChanTakeValue, r);
         let ended = take(RtOp::ChanEnded, 0) != 0;
         return Some(crate::rt_data::optional((!ended).then_some(v), code));
+    }
+    let pull = match &*data(r).borrow() {
+        Data::Pull(p) => Some(std::sync::Arc::clone(p)),
+        _ => None,
+    };
+    if let Some(pull) = pull {
+        release(r);
+        let mut p = pull.lock().unwrap_or_else(|e| e.into_inner());
+        let next = p.next;
+        return Some(next(&mut *p, code, line));
     }
     let item = match &mut *data(r).borrow_mut() {
         Data::Items(_, at, end) if *at >= *end => None,

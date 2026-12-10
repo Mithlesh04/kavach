@@ -1,0 +1,31 @@
+// Rule: `json.items<T>(source)` gives the items of the JSON array in a stream of bytes, each decoded as `json.decode<T>` decodes it when the stream reaches it, whatever pieces the bytes come in.
+// Spec: 2.12
+// expect output: piece
+// expect output: piece
+// expect output: order 1
+// expect output: piece
+// expect output: order 2
+// expect output: 30
+
+use std.json
+
+type Order {
+    id: Int
+    total: Int
+}
+
+fn told(p: Bytes) -> Bytes {
+    print("piece")
+    p
+}
+
+fn main() ! JsonError {
+    const pieces = ["[{\"id\": 1, \"to".bytes(), "tal\": 10}, {\"id\"".bytes(), ": 2, \"total\": 20}]".bytes()]
+    const source: Stream<Bytes> = pieces
+    const orders = try json.items<Order>(source.map(told))
+    for o in orders {
+        print(`order {o.id}`)
+    }
+    const again = try json.items<Order>(pieces)
+    print(again.map(o => o.total).sum())
+}

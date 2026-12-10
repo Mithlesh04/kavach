@@ -61,9 +61,9 @@ FsMap,
 /// Streamed reads (spec 14.3): opening (which can fail), and the next
 /// line or piece, an optional.
 FsLines,
-    fs.lines(path: String) -> Lines ! FsError
+    fs.lines(path: String) -> Stream<String> ! FsError
 FsChunks,
-    fs.chunks(path: String, size: Int) -> Chunks ! FsError
+    fs.chunks(path: String, size: Int) -> Stream<Bytes> ! FsError
 ReaderNext,
 /// `uses Fs("folder")` (spec 8.1): file access kept inside the folder
 /// until the matching leave; enter gives the depth to go back to.
@@ -399,3 +399,8 @@ RunPluginClose,
 /// root (`runtime/native/src/rt_app.rs`, `kavach_runtime_core::app`).
 AppFolder,
     std app.folder_id() -> String
+/// A stream whose items function `a` gives, until it gives `none` (spec
+/// 2.22): `r.body_chunks()` reads a request's body with it (14.11,
+/// `runtime/native/src/rt_streams.rs`).
+ReaderFromFn,
+    std net.pieces_id(next: fn() -> Bytes?) -> Stream<Bytes>

@@ -1,0 +1,25 @@
+// Rule: `min`, `max` and `join` read a stream through its steps, one item at a time; on an empty stream `min` and `max` give `none`.
+// Spec: 2.22
+// expect output: read 3
+// expect output: read 1
+// expect output: read 2
+// expect output: 1
+// expect output: 4
+// expect output: -1
+// expect output: a!-b!-c!
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [3, 1, 2]
+    print(s.map(seen).min() ?? 0)
+    const t: Stream<Int> = 1..5
+    print(t.filter(x => x != 2).max() ?? 0)
+    const none_left: Stream<Int> = 5..5
+    print(none_left.max() ?? -1)
+    const w: Stream<String> = ["a", "b", "c"]
+    print(w.map(x => x + "!").join("-"))
+}

@@ -82,6 +82,11 @@ impl<'a> Interp<'a> {
                 let ty = self.decoded_as(e, ty);
                 self.json_decode(name, args, ty)
             }
+            "items" => {
+                let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
+                let ty = ty.map(|t| self.concrete(t));
+                self.json_items(args, ty, span)
+            }
             "decode_texts" => {
                 let ty = self.c.expr_types.get(&(e.span.start, e.span.end));
                 let ty = ty.map(|t| self.concrete(t));

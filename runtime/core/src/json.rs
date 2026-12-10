@@ -303,6 +303,9 @@ mod uuid;
 pub use parse::parse_with;
 use parse::{Seen, duplicate, value_at};
 
+mod items;
+pub use items::{Failed as ItemsFailed, Items};
+
 mod pull;
 pub use pull::{Keys, Pull};
 

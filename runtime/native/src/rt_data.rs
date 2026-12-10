@@ -225,7 +225,8 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
         | RtOp::FsChunks
         | RtOp::ReaderNext
         | RtOp::ReaderTryNext
-        | RtOp::ReaderOf => crate::rt_files::reader_op(op, a, b, code, line),
+        | RtOp::ReaderOf
+        | RtOp::ReaderFromFn => crate::rt_files::reader_op(op, a, b, code, line),
         RtOp::FsScopeEnter | RtOp::ScopeProgram | RtOp::ScopeNet | RtOp::FsScopeLeave => {
             crate::rt_scopes::scope_op(op, a, b)
         }

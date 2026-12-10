@@ -131,14 +131,6 @@ impl Lowerer<'_> {
                     Some(DefKind::Builtin) if first.name == "Bytes" => {
                         self.shapes.intern(Shape::Bytes)
                     }
-                    // `fs.lines` and `fs.chunks` readers (spec 14.3).
-                    Some(DefKind::Builtin) if matches!(first.name.as_str(), "Lines" | "Chunks") => {
-                        let item = match first.name.as_str() {
-                            "Lines" => self.str_type(),
-                            _ => self.shapes.intern(Shape::Bytes),
-                        };
-                        self.shapes.intern(Shape::Reader(item))
-                    }
                     // A stream is read as a reader is (spec 2.22).
                     Some(DefKind::Builtin) if first.name == "Stream" && args.len() == 1 => {
                         let item = self.written_type(&args[0])?;

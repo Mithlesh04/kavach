@@ -12,7 +12,6 @@ use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast as ast;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
-use kavach_runtime_core::json::Limits;
 
 /// A placeholder of type `t`: 0, or no object for a heap type.
 fn zero(t: Type) -> K {
@@ -25,91 +24,6 @@ fn zero(t: Type) -> K {
 }
 
 impl<'a> Lowerer<'a> {
-    /// `json.decode<T>(text, limits…)` and `json.decode_value<T>(j)`: the
-    /// runtime decodes by `T`'s shape, given the record defaults it needs
-    /// as templates (`runtime/native/src/rt_json_decode.rs`).
-    fn json_decode(
-        &mut self,
-        name: &str,
-        args: &'a [ast::Arg],
-        ty: Type,
-        line: u32,
-        span: ast::Span,
-    ) -> Lowered<ir::Expr> {
-        let at = |kind, ty| ir::Expr { kind, ty, line };
-        let params: &[&str] = if name == "decode" {
-            &["text", "max_depth", "max_bytes", "max_fields", "unknown"]
-        } else {
-            &["value", "unknown"]
-        };
-        let mut given: Vec<Option<&'a ast::Expr>> = vec![None; params.len()];
-        for (i, a) in args.iter().enumerate() {
-            let p = match &a.name {
-                Some(n) => params.iter().position(|p| *p == n.name),
-                None => Some(i),
-            };
-            if let Some(slot) = p.and_then(|p| given.get_mut(p)) {
-                *slot = Some(&a.value);
-            }
-        }
-        let Some(first) = given[0] else {
-            return Err(self.unsupported(format!("`json.{name}()`"), span));
-        };
-        // Where whole numbers with their own limits are, after the
-        // other numbers (`lower_json_wholes.rs`).
-        let plan = self.whole_plan(span)?;
-        let first = self.expr(first)?;
-        // `unknown: JsonUnknown.Ignore` (variant 1) as 1, after the limits
-        // in the numbers the runtime is given (decision 0096).
-        let ignore = match given.last().copied().flatten() {
-            Some(e) => {
-                let value = self.expr(e)?;
-                let number = |n| ir::Block {
-                    stmts: Vec::new(),
-                    value: Some(Box::new(at(K::Int(n), Type::I64))),
-                };
-                let is = at(K::HasVariant(Box::new(value), 1), Type::Bool);
-                at(K::If(Box::new(is), number(1), number(0)), Type::I64)
-            }
-            None => at(K::Int(0), Type::I64),
-        };
-        let list = self.list_type(Type::I64);
-        let (op, limits) = if name == "decode" {
-            let d = Limits::default();
-            let mut limits = Vec::new();
-            for (e, default) in given[1..4]
-                .iter()
-                .zip([d.max_depth, d.max_bytes, d.max_fields])
-            {
-                limits.push(match e {
-                    Some(e) => self.expr(e)?,
-                    None => at(K::Int(default as i128), Type::I64),
-                });
-            }
-            limits.push(ignore);
-            limits.extend(plan.iter().map(|n| at(K::Int(*n), Type::I64)));
-            (RtOp::JsonDecode, at(K::List(limits), list))
-        } else {
-            let mut numbers = vec![ignore];
-            numbers.extend(plan.iter().map(|n| at(K::Int(*n), Type::I64)));
-            (RtOp::JsonDecodeValue, at(K::List(numbers), list))
-        };
-        let templates = self.templates(ty, line, span)?;
-        let decoded = at(K::Rt(op, vec![first, limits, templates]), ty);
-        // The invariants of what it holds are checked too (spec 2.12).
-        let checks = self.invariant_checks(ty, line)?;
-        if checks.is_empty() {
-            return Ok(decoded);
-        }
-        Ok(at(
-            K::Block(ir::Block {
-                stmts: checks,
-                value: Some(Box::new(decoded)),
-            }),
-            ty,
-        ))
-    }
-
     /// For each record type reachable from `ty` whose fields have
     /// defaults: a record holding them (0 in the other fields) and the
     /// mask of those fields, all in one tuple; or 0 when there are none.
@@ -391,7 +305,7 @@ impl<'a> Lowerer<'a> {
         span: ast::Span,
     ) -> Lowered<ir::Expr> {
         let at = |kind, ty| ir::Expr { kind, ty, line };
-        if matches!(name, "decode" | "decode_value") {
+        if matches!(name, "decode" | "decode_value" | "items") {
             self.no_variants_decoded(span)?;
             return self.json_decode(name, args, ty, line, span);
         }
@@ -442,7 +356,7 @@ impl<'a> Lowerer<'a> {
         };
         let first = value(given[0], 0)?;
         let last = if op == RtOp::JsonParse {
-            let d = Limits::default();
+            let d = kavach_runtime_core::json::Limits::default();
             let mut limits = vec![
                 value(given[1], d.max_depth)?,
                 value(given[2], d.max_bytes)?,

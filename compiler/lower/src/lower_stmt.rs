@@ -349,7 +349,7 @@ impl<'a> Lowerer<'a> {
             }));
             return Ok(());
         }
-        if let Some(kavach_checker::Ty::Builtin("Receiver" | "Lines" | "Chunks" | "Stream", _)) =
+        if let Some(kavach_checker::Ty::Builtin("Receiver" | "Stream", _)) =
             self.c.expr_types.get(&(iter.span.start, iter.span.end))
         {
             return self.stream_for(pattern, iter, body, out);

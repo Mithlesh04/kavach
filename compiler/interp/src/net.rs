@@ -108,6 +108,14 @@ impl<'a> Interp<'a> {
                 "websocket_mask" => return Ok(Value::Bytes(websocket::mask().to_vec().into())),
                 // The interpreter sends `http.file`'s file as it reads it.
                 "send_file" => return Ok(Value::Bool(false)),
+                // `r.body_chunks()`'s stream (spec 14.11, 2.22).
+                "pieces_id" => {
+                    let f = args.first().cloned().unwrap_or(Value::Unit);
+                    let node = crate::streams::Node::Pull(f, span);
+                    return Ok(Value::Stream(std::rc::Rc::new(std::cell::RefCell::new(
+                        node,
+                    ))));
+                }
                 _ => {}
             }
         }

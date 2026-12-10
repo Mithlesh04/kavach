@@ -126,6 +126,12 @@ impl<'a> Lowerer<'a> {
                 let value = Some(Box::new(self.local_expr(acc, line)));
                 return Ok(Some(self.at(K::Block(Block { stmts, value }), ty, line)));
             }
+            ("min" | "max", []) | ("join", [_]) => {
+                let sep = args.first().map(|a| &a.value);
+                return self
+                    .stream_whole(&steps, root, item, name, sep, ty, line)
+                    .map(Some);
+            }
             (m, [f]) if ends(m) => {
                 let list = self.list_type(item);
                 let none = self.at(K::List(Vec::new()), list, line);
@@ -173,6 +179,74 @@ impl<'a> Lowerer<'a> {
             kind: K::Block(b),
             ..looped
         }))
+    }
+
+    /// `min`, `max` or `join(sep)` at the end of a stream's steps. `min`
+    /// and `max` keep the best item so far, and pick from it and the next
+    /// as the list's method picks from two, so a tie keeps the first.
+    /// `join` keeps the items, as its text holds them all anyway.
+    #[allow(clippy::too_many_arguments)]
+    fn stream_whole(
+        &mut self,
+        steps: &Steps<'a>,
+        root: &'a ast::Expr,
+        item: Type,
+        name: &str,
+        sep: Option<&'a ast::Expr>,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let var = self.new_local(item);
+        let x = self.local_expr(var, line);
+        let (acc, start, round) = if sep.is_some() {
+            let list = self.list_type(item);
+            let acc = self.new_local(list);
+            (acc, K::List(Vec::new()), self.push_to(acc, x))
+        } else {
+            let acc = self.new_local(ty);
+            let best = self.local_expr(acc, line);
+            let kept = self.at(K::Unwrap(Box::new(best.clone())), item, line);
+            let list = self.list_type(item);
+            let two = self.at(K::List(vec![kept, x.clone()]), list, line);
+            let Some(picked) = self.more_method(name, vec![two], ty, line) else {
+                return Err(self.unsupported(format!("`{name}` on this stream"), root.span));
+            };
+            let first = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(self.at(K::Some(Box::new(x)), ty, line))),
+            };
+            let picked = Block {
+                stmts: Vec::new(),
+                value: Some(Box::new(picked?)),
+            };
+            let held = self.at(K::IsSome(Box::new(best)), Type::Bool, line);
+            let next = self.at(K::If(Box::new(held), picked, first), ty, line);
+            (acc, K::None, self.assign(acc, next))
+        };
+        // The separator is worked out before the stream is read, as a
+        // method's arguments are.
+        let mut stmts = Vec::new();
+        let sep = match sep {
+            Some(e) => {
+                let e = self.expr(e)?;
+                let s = self.new_local(e.ty);
+                stmts.push(Stmt::Let(s, e));
+                Some(self.local_expr(s, line))
+            }
+            None => None,
+        };
+        let acc_ty = self.locals[acc as usize];
+        stmts.push(Stmt::Let(acc, self.at(start, acc_ty, line)));
+        stmts.extend(self.stream_loop(steps, root, var, round, line)?);
+        let mut value = self.local_expr(acc, line);
+        if let Some(sep) = sep {
+            match self.more_method("join", vec![value, sep], ty, line) {
+                Some(joined) => value = joined?,
+                None => return Err(self.unsupported("`join` on this stream", root.span)),
+            }
+        }
+        let value = Some(Box::new(value));
+        Ok(self.at(K::Block(Block { stmts, value }), ty, line))
     }
 
     /// `for pattern in s.steps…` over a stream (spec 2.22), or a `for`

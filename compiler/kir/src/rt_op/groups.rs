@@ -125,6 +125,7 @@ impl RtOp {
                 | RtOp::JsonDecode
                 | RtOp::JsonDecodeValue
                 | RtOp::JsonDecodeTexts
+                | RtOp::JsonItems
                 | RtOp::TaskWait
                 | RtOp::TaskWaitFor
                 | RtOp::FsReadBytes

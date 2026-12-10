@@ -95,6 +95,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_loaded.rs` | Libraries loaded while running (spec 10.7): `open`'s body, which loads the library and finds each function, and each C function's, a call through the address it keeps; a call the program writes is made there, its arguments given as to a linked C function (callbacks, UTF-16 text) |
 | `src/lower_json.rs` | `Json` literals, `j["key"]`, and `std.json` calls (spec 2.12) |
 | `src/lower_json_wholes.rs` | `json.decode` into a type holding whole numbers with their own limits, or a `Decimal<digits: d, places: p>`: the plan of where they are, passed to the decoder |
+| `src/lower_json_decode.rs` | `json.decode<T>`, `json.decode_value<T>` and `json.items<T>` (spec 2.12): the runtime decodes by `T`'s shape, given its limits and record templates |
 | `src/lower_json_checks.rs` | Invariants of decoded values (spec 2.12, 7.3, decision 0086): each record type's check registered before a `json.decode` |
 | `src/lower_json_texts.rs` | `json.decode_texts<T>` and `json.encode_texts` (spec 2.12) |
 | `src/lower_log.rs` | Logging (spec 14.12): each event's lowest level worked out when compiling, the `[log]` settings handed over at the start of `main`, OpenTelemetry export |

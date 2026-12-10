@@ -1,0 +1,17 @@
+// Rule: a response's `stream` takes any `Stream<Bytes>`, a list of pieces among them, and sends it after `body` as it is read.
+// Spec: 14.11
+// expect output: head:ab-cd
+
+use std.http
+use std.net
+
+fn answer(_r: Request) -> Response {
+    Response(status: 200, headers: [], body: "head:".bytes(), stream: ["ab".bytes(), "-cd".bytes()])
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, answer)
+    const got = try http.get(`http://{listener.address()}/`)
+    print(got.body.text() ?? "")
+}

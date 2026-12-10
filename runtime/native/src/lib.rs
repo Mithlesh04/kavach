@@ -82,6 +82,7 @@ pub mod rt_json_build;
 mod rt_json_checks;
 pub mod rt_json_decode;
 mod rt_json_fields;
+mod rt_json_items;
 mod rt_json_members;
 mod rt_json_of;
 mod rt_json_pull;

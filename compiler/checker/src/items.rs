@@ -444,11 +444,8 @@ impl Checker<'_> {
             Ty::Builtin("Ticker", _) => Ty::Prim(Prim::Int),
             // Values taken until the channel is closed and empty (spec 9.4).
             Ty::Builtin("Receiver", args) => args.first().cloned().unwrap_or(Ty::Error),
-            // A file read as the loop goes (spec 14.3).
-            Ty::Builtin("Lines", _) => Ty::Prim(Prim::String),
-            // Read item by item (spec 2.22).
+            // Read item by item (spec 2.22), as a file's lines are (14.3).
             Ty::Builtin("Stream", args) => args.first().cloned().unwrap_or(Ty::Error),
-            Ty::Builtin("Chunks", _) => Ty::Prim(Prim::Bytes),
             Ty::Map(k, v) => Ty::Tuple(vec![*k, *v]),
             Ty::Error | Ty::Var(_) => Ty::Error,
             other => {

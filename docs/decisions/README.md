@@ -231,6 +231,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0228](0228-records-by-value-and-rust-bindings.md) | A library's records of numbers and `Bool`s cross its C interface by value, as C structs laid out as `extern c` lays them out, and as each binding language's own struct; `--bind rust` writes a module with the standard library only | Proposed |
 | [0240](0240-grouping-on-the-gpu.md) | Grouping and filtering rows on the GPU: a sum per key in one pass over a hash table in GPU memory (first place kept, exact 64-bit counts, the CPU again when a part leaves the type), `filter` of records gives the kept rows' places, tables through their rows | Proposed |
 | [0241](0241-counts-and-first-rows-on-the-gpu.md) | Counts per key, first rows and `Float32` keys on the GPU: the same hash table with other jobs, first rows as places, `-0.0` kept by the place of the first, tuple keys and `var` later | Proposed |
+| [0232](0232-streams-the-runtime-makes.md) | Streams the runtime makes: `fs.lines`/`fs.chunks` give `Stream<String>`/`Stream<Bytes>` (`Lines`, `Chunks` go); `r.body_chunks()` over a std-only hook `net.pieces_id(next)`; `json.items<T>` cut by one shared splitter, each item decoded as `json.decode`; `min`/`max` on a stream keep one item; broken arrays panic until failed reads reach `try` | Proposed |
 
 ## Open decisions
 

@@ -319,8 +319,6 @@ pub(crate) fn builtin_name(name: &str) -> &'static str {
         "Regex",
         "Ticker",
         "Stream",
-        "Lines",
-        "Chunks",
         "Display",
         "Drop",
         "Columns",

@@ -76,6 +76,19 @@ impl<'a> Lowerer<'a> {
                 })
             }
             Some(Shape::Iface { .. }) if expr.ty != want => self.iface_value(expr, want),
+            // A list, a range or a receiver where an optional stream is,
+            // as a response's `stream` (spec 2.22, 14.11).
+            Some(Shape::Optional(inner))
+                if matches!(self.shapes.shape(*inner), Some(Shape::Reader(_)))
+                    && (self.range_item(expr.ty).is_some()
+                        || matches!(
+                            self.shapes.shape(expr.ty),
+                            Some(Shape::List(_) | Shape::Channel(_))
+                        )) =>
+            {
+                let stream = self.coerce(expr, *inner)?;
+                self.coerce(stream, want)
+            }
             // A member's value where an inline union is (spec 2.6).
             Some(Shape::Union { name, .. })
                 if expr.ty != want && kavach_kir::is_inline_union(name) =>

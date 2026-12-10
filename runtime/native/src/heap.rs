@@ -160,6 +160,9 @@ pub enum Data {
     /// the list (0 for a range), then the next place or number, and the
     /// end.
     Items(i64, i64, i64),
+    /// A stream the runtime makes (spec 2.22, `rt_streams.rs`), such as
+    /// `json.items`'s: copies share it, as a file's reader.
+    Pull(std::sync::Arc<std::sync::Mutex<crate::rt_streams::Pull>>),
     /// A TCP listener or connection (spec 14.10, `rt_net.rs`): a
     /// `kavach_runtime_net::net::Shared`. Like `Regex`, an `Opaque`, so
     /// freeing an object doesn't link the network's code into every

@@ -39,6 +39,11 @@ JsonDecodeTexts,
 /// `json.encode_texts(value)`: the value in a tuple of one, as `JsonOf` takes
 /// it; a list of `String?`, each field as `print` writes it.
 JsonEncodeTexts,
+/// `json.items<T>(source, limits…)` (spec 2.12): a stream of `T`s (type
+/// `code`), decoded one by one from the JSON array in stream `a` of
+/// `Bytes`, given the limits `b` and templates `c` as `JsonDecode`
+/// takes them (`runtime/native/src/rt_json_items.rs`).
+JsonItems,
 // Lowered as the ops above, with every default given in place
 // (`compiler/lower/src/lower_json.rs`, `lower_json_texts.rs`). `T` is any
 // value; `json.decode<T>` and the others that take a type are typed in the
