@@ -10,10 +10,12 @@
 //! A new task goes to the next worker in turn, with a copy of its
 //! values; its body waits in that worker's inbox until the worker
 //! makes it a coroutine. Each worker runs a placeholder task that waits forever, so
-//! the worker always has a task to run its coroutines from.
+//! the worker always has a task to run its coroutines from. A worker's
+//! thread starts with its first task: a thread costs about 0.1 ms to start,
+//! and a program on 64 cores may use few of them.
 
 use kavach_runtime_core::tasks::{Scheduler, TaskId};
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 /// How many workers, for a program that asked for all cores: a core
@@ -58,6 +60,10 @@ type Inbox = Vec<(TaskId, Body)>;
 /// own holds up no other.
 static INBOXES: OnceLock<Vec<Mutex<Inbox>>> = OnceLock::new();
 
+/// Whether each worker's thread has started (worker 0's is the main
+/// task's).
+static STARTED: OnceLock<Vec<AtomicBool>> = OnceLock::new();
+
 /// The inbox of worker `worker`; `None` before tasks run on all cores.
 fn inbox(worker: usize) -> Option<MutexGuard<'static, Inbox>> {
     let inbox = INBOXES.get()?.get(worker)?;
@@ -89,6 +95,11 @@ pub(crate) fn send_to(
     let id = s.add_on(worker);
     let (value, body) = make(id);
     waiting.push((id, Body(body)));
+    drop(waiting);
+    let started = STARTED.get().and_then(|all| all.get(worker));
+    if started.is_some_and(|b| !b.swap(true, Ordering::AcqRel)) {
+        start_thread(worker);
+    }
     value
 }
 
@@ -105,20 +116,24 @@ pub(crate) fn take(t: TaskId) -> Option<Box<dyn FnOnce()>> {
     Some(waiting.remove(at).1.0)
 }
 
-/// Starts a thread for each worker but the first, the main task's.
+/// Tasks run on `s`'s workers from now on; each worker but the first,
+/// the main task's, gets its thread with its first task (`send_to`).
 pub(crate) fn start(s: &Arc<Scheduler>) {
     kavach_runtime_core::tasks::set_many_workers(s.workers());
     kavach_runtime_core::tasks::set_this_worker(0);
     let _ = INBOXES.set((0..s.workers()).map(|_| Mutex::new(Vec::new())).collect());
-    for worker in 1..s.workers() {
-        let s = Arc::clone(s);
-        let started = std::thread::Builder::new()
-            .name(format!("kavach-worker-{worker}"))
-            .stack_size(crate::STACK_SIZE)
-            .spawn(move || serve(&s, worker));
-        if started.is_err() {
-            crate::rt::panic_with("can't start a worker thread", 0);
-        }
+    let _ = STARTED.set((0..s.workers()).map(|w| AtomicBool::new(w == 0)).collect());
+}
+
+/// Starts worker `worker`'s thread.
+fn start_thread(worker: usize) {
+    let s = Arc::clone(crate::rt_tasks::scheduler());
+    let started = std::thread::Builder::new()
+        .name(format!("kavach-worker-{worker}"))
+        .stack_size(crate::STACK_SIZE)
+        .spawn(move || serve(&s, worker));
+    if started.is_err() {
+        crate::rt::panic_with("can't start a worker thread", 0);
     }
 }
 
