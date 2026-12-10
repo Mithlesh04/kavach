@@ -13,17 +13,17 @@
 //! Kavach function and writes its value and error back. A panic thus
 //! unwinds through Kavach's frames only, never through the C caller's.
 
-use crate::library::{is_text, text_in};
+use crate::library::{c_params, is_text, text_in};
 use crate::module::{Module, llvm_type, ret_type};
 use kavach_kir::{Program, Type};
 use std::fmt::Write;
 
-/// The export `name` of program function `i`, which can fail.
+/// The export `name` of program function `i`, which can fail, whose
+/// records C passes as `shape` says.
 pub(crate) fn guarded(
     m: &mut Module,
     program: &Program,
-    i: usize,
-    name: &str,
+    (i, name, shape): (usize, &str, &str),
     enter: &str,
 ) -> String {
     let f = &program.functions[i];
@@ -38,14 +38,12 @@ pub(crate) fn guarded(
     let env = format!("{{ {} }}", fields.join(", "));
     let (value_at, error_at) = (params.len(), fields.len() - 1);
     let mut out = body(m, program, i, name, &env, &params, value_at, error_at);
-    let mut sig: Vec<String> = (params.iter().enumerate())
-        .map(|(k, t)| format!("{} %a{k}", llvm_type(*t)))
-        .collect();
+    let (mut sig, prologue, _) = c_params(&params, shape);
     if has_value {
         sig.push("i64 %at".to_string());
     }
     let _ = writeln!(out, "define dso_local i32 @{name}({}) {{", sig.join(", "));
-    let _ = writeln!(out, "  {enter}");
+    let _ = writeln!(out, "  {enter}\n{prologue}");
     let _ = writeln!(out, "  %env = alloca {env}");
     for (k, t) in params.iter().enumerate() {
         let _ = writeln!(

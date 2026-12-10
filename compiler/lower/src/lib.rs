@@ -15,6 +15,7 @@ mod grouped_sums;
 mod invariant_checks;
 mod library;
 mod library_json;
+mod library_struct;
 mod lower;
 mod lower_agents;
 mod lower_ai;
@@ -26,6 +27,7 @@ mod lower_bytes;
 mod lower_bytes_text;
 mod lower_c;
 mod lower_c_entry;
+mod lower_c_export;
 mod lower_c_layout;
 mod lower_c_records;
 mod lower_calls;
@@ -126,6 +128,7 @@ mod written_types;
 
 pub use library::{Library, library, upper_snake};
 pub use library_json::{Crossing, Export, Param};
+pub use library_struct::{CField, CStruct};
 pub use lower::{lower, lower_with, lower_with_pipelines};
 
 /// A language feature the native compiler doesn't handle yet.

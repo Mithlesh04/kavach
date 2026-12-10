@@ -52,6 +52,17 @@ pub(out) fn total(xs: [Int]) -> Int {
     xs.sum(x => x)
 }
 
+pub type Pixel {
+    x: Int16
+    lit: Bool
+    level: Float32
+    at: Int
+}
+
+pub(out) fn brighter(p: Pixel) -> Pixel {
+    Pixel(x: p.x + 1, lit: not p.lit, level: p.level + p.level, at: p.at)
+}
+
 fn helper() -> Int {
     1
 }
@@ -94,6 +105,12 @@ print(lib.geometry_label(40, None), lib.geometry_label(-5, None), flush=True)
 lib.geometry_total.argtypes = [ctypes.c_char_p]
 lib.geometry_total.restype = ctypes.c_int64
 print(lib.geometry_total(b'[1, 2, 3]'), flush=True)
+class Pixel(ctypes.Structure):
+    _fields_ = [('x', ctypes.c_int16), ('lit', ctypes.c_bool), ('level', ctypes.c_float), ('at', ctypes.c_int64)]
+lib.geometry_brighter.argtypes = [Pixel]
+lib.geometry_brighter.restype = Pixel
+p = lib.geometry_brighter(Pixel(3, True, 1.5, 9))
+print(p.x, p.lit, p.level, p.at, flush=True)
 ";
 
 #[test]
@@ -128,6 +145,8 @@ fn other_languages_call_a_kavach_library() {
         "#define GEOMETRY_PANICKED -1",
         "/* JSON text: xs: [Int] */\nint64_t geometry_total(const char* xs);",
         "/* uses Console */\nint64_t geometry_fib(int64_t n);",
+        "typedef struct geometry_Pixel {\n    int16_t x;\n    bool lit;\n    float level;\n    int64_t at;\n} geometry_Pixel;",
+        "geometry_Pixel geometry_brighter(geometry_Pixel p);",
     ] {
         assert!(header.contains(line), "{header}");
     }
@@ -150,7 +169,7 @@ fn other_languages_call_a_kavach_library() {
     assert_eq!(
         String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n"),
         "7.0\nfib(50) from Kavach\n12586269025\nFalse True\nhello Zoë, 3 letters\n\
-         0 30\n2 TooOld(age: 200)\n1\n0 age 40\n0 1\n6\n",
+         0 30\n2 TooOld(age: 200)\n1\n0 age 40\n0 1\n6\n4 False 3.0 9\n",
         "{said}"
     );
     std::fs::remove_dir_all(&dir).unwrap();

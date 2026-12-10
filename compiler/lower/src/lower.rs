@@ -388,6 +388,10 @@ fn lower_all(
     }
     // A library's exports (decision 0026) are kept, as `main` is.
     let roots: Vec<FuncId> = exports.iter().filter_map(|n| l.top_level_fn(n)).collect();
+    // Through a function made for each that takes records by value (0228).
+    let (roots, shapes): (Vec<FuncId>, Vec<String>) =
+        l.c_exports(&roots, &functions)?.into_iter().unzip();
+    collect_functions(&mut l, &mut functions, &mut failed)?;
     let mut kept = vec![entry];
     kept.extend(&roots);
     // After the exports, which `exports` below pairs with their names.
@@ -403,7 +407,9 @@ fn lower_all(
     let exports = kept[1..]
         .iter()
         .copied()
-        .zip(exports.iter().map(|n| n.to_string()));
+        .zip(exports.iter().map(|n| n.to_string()))
+        .zip(shapes)
+        .map(|((id, name), shape)| (id, name, shape));
     Ok(Program {
         // `first line<TAB>path`, one line per file, and `<TAB>std` after a
         // standard library module's: runtime messages map a line of the

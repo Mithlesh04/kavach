@@ -23,6 +23,9 @@ pub struct Crossing {
     pub kavach: String,
     /// Whether it crosses as JSON text.
     pub json: bool,
+    /// Whether it is a record crossing by value as a C struct (its C
+    /// type names the struct, decision 0228).
+    pub record: bool,
 }
 
 /// A parameter of an export.

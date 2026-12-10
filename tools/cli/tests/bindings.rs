@@ -4,9 +4,10 @@
 
 //! `kavach build --lib --bind <language>` (spec 10.10, decision 0221):
 //! each language calls one library through the bindings written for it,
-//! with numbers, text, errors, a panic caught as an error, and records,
-//! lists and dicts crossing as JSON. Each program prints the same lines;
-//! Java, which has no JSON of its own, prints JSON as text.
+//! with numbers, text, errors, a panic caught as an error, records,
+//! lists and dicts crossing as JSON, and records of numbers by value as C
+//! structs (decision 0228). Each program prints the same lines; Java and
+//! Rust, which have no JSON of their own, print JSON as text.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -74,11 +75,40 @@ pub(out) fn prices(items: [Item]) -> {String: Int} {
     }
     m
 }
+
+pub type Point {
+    x: Float
+    y: Float
+}
+
+pub type Frame {
+    corner: Point
+    size: Point
+    shown: Bool
+    depth: Int32
+}
+
+pub(out) fn mid(a: Point, b: Point) -> Point {
+    Point(x: (a.x + b.x) / 2.0, y: (a.y + b.y) / 2.0)
+}
+
+pub(out) fn moved(f: Frame, by: Float) -> Frame {
+    const corner = Point(x: f.corner.x + by, y: f.corner.y + by)
+    Frame(corner: corner, size: f.size, shown: not f.shown, depth: f.depth + 1)
+}
+
+pub(out) fn grown(f: Frame, by: Float) -> Frame ! AgeError {
+    if by < 0.0 {
+        fail AgeError.Negative
+    }
+    const size = Point(x: f.size.x * by, y: f.size.y * by)
+    Frame(corner: f.corner, size: size, shown: f.shown, depth: f.depth)
+}
 ";
 
 const SAID: &str = "area 7\ngreet hello Zoë\neven no yes\nage 30\n\
 error AgeError TooOld TooOld(age: 200)\nlabel age 40\npick 20\npanic Panicked yes\n\
-total 7\ncheap 1 tea\nprices 3 4\nafter 6\n";
+total 7\ncheap 1 tea\nprices 3 4\nmid 2 3\nmoved 11 no 8\ngrown 4 6\ngrown Negative\nafter 6\n";
 
 /// Builds the library with bindings for `lang` into a folder of its own,
 /// writes `files` there, runs `run` in it and checks it printed `said`.
@@ -161,6 +191,18 @@ c = shop.cheap(items, 4)
 print("cheap", len(c), c[0]["name"])
 p = shop.prices(items)
 print("prices", p["tea"], p["cake"])
+P = shop.Point
+m = shop.mid(P(1.0, 2.0), P(3.0, 4.0))
+print("mid", int(m.x), int(m.y))
+f = shop.Frame(P(1.0, 1.0), P(2.0, 3.0), True, 7)
+g = shop.moved(f, 10.0)
+print("moved", int(g.corner.x), yn(g.shown), g.depth)
+h = shop.grown(f, 2.0)
+print("grown", int(h.size.x), int(h.size.y))
+try:
+    shop.grown(f, -1.0)
+except shop.AgeError as e:
+    print("grown", e.variant)
 print("after", int(shop.area(2.0, 3.0)))
 "#;
 
@@ -207,6 +249,14 @@ const c = shop.cheap(items, 4);
 console.log('cheap', c.length, c[0].name);
 const p = shop.prices(items);
 console.log('prices', p.tea, p.cake);
+const m = shop.mid({ x: 1, y: 2 }, { x: 3, y: 4 });
+console.log('mid', m.x, m.y);
+const f = { corner: { x: 1, y: 1 }, size: { x: 2, y: 3 }, shown: true, depth: 7 };
+const g = shop.moved(f, 10);
+console.log('moved', g.corner.x, yn(g.shown), g.depth);
+const h = shop.grown(f, 2);
+console.log('grown', h.size.x, h.size.y);
+try { shop.grown(f, -1); } catch (e) { console.log('grown', e.variant); }
 console.log('after', Math.trunc(shop.area(2.0, 3.0)));
 "#;
 
@@ -256,6 +306,16 @@ func main() {
 	fmt.Println("cheap", len(c), c[0].(map[string]any)["name"])
 	p := shop.Prices(items).(map[string]any)
 	fmt.Println("prices", p["tea"], p["cake"])
+	m := shop.Mid(shop.Point{X: 1, Y: 2}, shop.Point{X: 3, Y: 4})
+	fmt.Println("mid", m.X, m.Y)
+	f := shop.Frame{Corner: shop.Point{X: 1, Y: 1}, Size: shop.Point{X: 2, Y: 3}, Shown: true, Depth: 7}
+	g := shop.Moved(f, 10)
+	fmt.Println("moved", g.Corner.X, yn(g.Shown), g.Depth)
+	h, _ := shop.Grown(f, 2)
+	fmt.Println("grown", h.Size.X, h.Size.Y)
+	_, err = shop.Grown(f, -1)
+	errors.As(err, &e)
+	fmt.Println("grown", e.Variant)
 	fmt.Println("after", int(shop.Area(2.0, 3.0)))
 }
 "#;
@@ -292,6 +352,14 @@ var c = Shop.Cheap(items, 4)!.AsArray();
 Console.WriteLine($"cheap {c.Count} {c[0]!["name"]}");
 var p = Shop.Prices(items)!;
 Console.WriteLine($"prices {p["tea"]} {p["cake"]}");
+var m = Shop.Mid(new Shop.Point { X = 1, Y = 2 }, new Shop.Point { X = 3, Y = 4 });
+Console.WriteLine($"mid {m.X} {m.Y}");
+var f = new Shop.Frame { Corner = new Shop.Point { X = 1, Y = 1 }, Size = new Shop.Point { X = 2, Y = 3 }, Shown = true, Depth = 7 };
+var g = Shop.Moved(f, 10);
+Console.WriteLine($"moved {g.Corner.X} {Yn(g.Shown)} {g.Depth}");
+var h = Shop.Grown(f, 2);
+Console.WriteLine($"grown {h.Size.X} {h.Size.Y}");
+try { Shop.Grown(f, -1); } catch (Shop.AgeError e) { Console.WriteLine($"grown {e.Variant}"); }
 Console.WriteLine($"after {(int)Shop.Area(2.0, 3.0)}");
 
 static string Yn(bool b) => b ? "yes" : "no";
@@ -338,18 +406,83 @@ const JAVA: &str = r#"public class Main {
         System.out.println("total " + Shop.total("{\"items\":" + items + ",\"note\":null}"));
         System.out.println("cheap " + Shop.cheap(items, 4));
         System.out.println("prices " + Shop.prices(items));
+        Shop.Point m = Shop.mid(new Shop.Point(1, 2), new Shop.Point(3, 4));
+        System.out.println("mid " + (int) m.x() + " " + (int) m.y());
+        Shop.Frame f = new Shop.Frame(new Shop.Point(1, 1), new Shop.Point(2, 3), true, 7);
+        Shop.Frame g = Shop.moved(f, 10);
+        System.out.println("moved " + (int) g.corner().x() + " " + yn(g.shown()) + " " + g.depth());
+        Shop.Frame h = Shop.grown(f, 2);
+        System.out.println("grown " + (int) h.size().x() + " " + (int) h.size().y());
+        try { Shop.grown(f, -1); } catch (Shop.AgeError e) { System.out.println("grown " + e.variant); }
         System.out.println("after " + (int) Shop.area(2.0, 3.0));
     }
 }
 "#;
 
+/// What Java and Rust print: JSON as text.
+#[cfg(unix)]
+fn said_as_text() -> String {
+    SAID.replace("cheap 1 tea", r#"cheap [{"name":"tea","price":3}]"#)
+        .replace("prices 3 4", r#"prices {"tea":3,"cake":4}"#)
+}
+
 #[test]
 #[cfg(unix)]
 fn java_calls_a_library_through_its_bindings() {
-    let said = SAID
-        .replace("cheap 1 tea", r#"cheap [{"name":"tea","price":3}]"#)
-        .replace("prices 3 4", r#"prices {"tea":3,"cake":4}"#);
+    let said = said_as_text();
     let run = "javac -encoding UTF-8 -d classes Shop.java Main.java && \
                java --enable-native-access=ALL-UNNAMED -Dstdout.encoding=UTF-8 -cp classes Main";
     check("java", &[("Main.java", JAVA)], &["sh", "-c", run], &said);
+}
+
+#[cfg(unix)]
+const RUST: &str = r##"mod shop;
+
+fn yn(b: bool) -> &'static str {
+    if b { "yes" } else { "no" }
+}
+
+fn main() {
+    println!("area {}", shop::area(2.0, 3.5) as i64);
+    println!("greet {}", shop::greet("Zoë"));
+    println!("even {} {}", yn(shop::is_even(7)), yn(shop::is_even(-4)));
+    println!("age {}", shop::check_age(30).unwrap());
+    let e = shop::check_age(200).unwrap_err();
+    println!("error {} {} {e}", e.kind, e.variant);
+    println!("label {}", shop::label(40).unwrap());
+    println!("pick {}", shop::pick("[10,20,30]", 1).unwrap());
+    let e = shop::pick("[10,20,30]", 5).unwrap_err();
+    println!("panic {} {}", e.kind, yn(e.text.starts_with("panicked: index 5")));
+    let items = r#"[{"name":"tea","price":3},{"name":"cake","price":4}]"#;
+    println!("total {}", shop::total(&format!(r#"{{"items":{items},"note":null}}"#)));
+    println!("cheap {}", shop::cheap(items, 4));
+    println!("prices {}", shop::prices(items));
+    let m = shop::mid(shop::Point { x: 1.0, y: 2.0 }, shop::Point { x: 3.0, y: 4.0 });
+    println!("mid {} {}", m.x, m.y);
+    let size = shop::Point { x: 2.0, y: 3.0 };
+    let f = shop::Frame { corner: shop::Point { x: 1.0, y: 1.0 }, size, shown: true, depth: 7 };
+    let g = shop::moved(f, 10.0);
+    println!("moved {} {} {}", g.corner.x, yn(g.shown), g.depth);
+    let h = shop::grown(f, 2.0).unwrap();
+    println!("grown {} {}", h.size.x, h.size.y);
+    println!("grown {}", shop::grown(f, -1.0).unwrap_err().variant);
+    println!("after {}", shop::area(2.0, 3.0) as i64);
+}
+"##;
+
+#[test]
+#[cfg(unix)]
+fn rust_calls_a_library_through_its_bindings() {
+    let manifest = "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\
+                    [[bin]]\nname = \"app\"\npath = \"main.rs\"\n\n[workspace]\n";
+    let build = "fn main() {\n    let here = std::env::var(\"CARGO_MANIFEST_DIR\").unwrap();\n    \
+                 println!(\"cargo:rustc-link-search=native={here}\");\n}\n";
+    let files = [
+        ("Cargo.toml", manifest),
+        ("build.rs", build),
+        ("main.rs", RUST),
+    ];
+    // A target folder of its own: the test's own build holds the other.
+    let run = "CARGO_TARGET_DIR=target cargo run -q --offline";
+    check("rust", &files, &["sh", "-c", run], &said_as_text());
 }

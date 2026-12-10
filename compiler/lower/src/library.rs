@@ -6,10 +6,13 @@
 //! and 0221): every `pub(out) fn` of the library's own file that C can
 //! call, under the name `<package>_<fn>`; `<package>_free` for the text
 //! it gives; and `<package>_last_error` with a number for each error
-//! variant, for functions that can fail. A value of another type crosses
-//! as JSON text, through a wrapper function (`library_json.rs`).
+//! variant, for functions that can fail. A record of numbers and `Bool`s
+//! crosses by value as a C struct (`library_struct.rs`); a value of
+//! another type crosses as JSON text, through a wrapper function
+//! (`library_json.rs`).
 
 use crate::library_json::{Crossing, Export, Param, wrappers};
+use crate::library_struct::{CStruct, c_struct, typedefs};
 use kavach_ast::{FnDecl, ItemKind, TypeBody, TypeExpr, TypeKind};
 use kavach_driver::Compiled;
 use kavach_resolver::DefKind;
@@ -30,6 +33,8 @@ pub struct Library {
     pub prefix: String,
     /// What each export takes and gives, for bindings (decision 0221).
     pub items: Vec<Export>,
+    /// The records that cross by value, inner ones first (decision 0228).
+    pub structs: Vec<CStruct>,
     /// The wrapper functions of exports whose values cross as JSON, as
     /// Kavach source to add to the library's file; empty when none.
     pub wrappers: String,
@@ -103,6 +108,7 @@ fn c_type(c: &Compiled, t: &TypeExpr, out: bool) -> Option<String> {
         ("UInt16", []) => "uint16_t".into(),
         ("UInt8", []) => "uint8_t".into(),
         ("Float", []) => "double".into(),
+        ("Float32", []) => "float".into(),
         ("Bool", []) => "bool".into(),
         ("String", []) if out => "char*".into(),
         ("String", []) => "const char*".into(),
@@ -116,16 +122,29 @@ fn c_type(c: &Compiled, t: &TypeExpr, out: bool) -> Option<String> {
     })
 }
 
-/// How a value of written type `t` crosses: as its C type, or as JSON
-/// text (decision 0221). A function or a pointer inside another type
-/// can't.
-fn crossing(c: &Compiled, t: &TypeExpr, out: bool) -> Result<Crossing, String> {
+/// Where a library's C names start, and its structs so far.
+type Structs<'s> = (&'s str, &'s mut Vec<CStruct>);
+
+/// How a value of written type `t` crosses: as its C type, as a C struct
+/// (decision 0228), or as JSON text (decision 0221). A function or a
+/// pointer inside another type can't.
+fn crossing(c: &Compiled, t: &TypeExpr, out: bool, s: &mut Structs) -> Result<Crossing, String> {
     let shown = c.src[t.span.start as usize..t.span.end as usize].to_string();
     if let Some(ty) = c_type(c, t, out) {
         return Ok(Crossing {
             c: ty,
             kavach: shown,
             json: false,
+            record: false,
+        });
+    }
+    let number = |f: &TypeExpr| c_type(c, f, false).filter(|t| !t.ends_with('*'));
+    if let Some(name) = c_struct(c, t, s.0, &mut *s.1, &number) {
+        return Ok(Crossing {
+            c: name,
+            kavach: shown,
+            json: false,
+            record: true,
         });
     }
     if matches!(t.kind, TypeKind::Fn { .. }) || shown.contains("Ptr<") {
@@ -137,12 +156,13 @@ fn crossing(c: &Compiled, t: &TypeExpr, out: bool) -> Result<Crossing, String> {
         c: c.into(),
         kavach: shown,
         json: true,
+        record: false,
     })
 }
 
 /// What `f` takes and gives, under C name `c_name`, or why it can't be
 /// exported.
-fn export(c: &Compiled, f: &FnDecl, c_name: &str) -> Result<Export, String> {
+fn export(c: &Compiled, f: &FnDecl, c_name: &str, s: &mut Structs) -> Result<Export, String> {
     if !f.generics.is_empty() {
         return Err("it has type parameters".into());
     }
@@ -154,10 +174,10 @@ fn export(c: &Compiled, f: &FnDecl, c_name: &str) -> Result<Export, String> {
         let ty = p.ty.as_ref().ok_or("it takes `self`")?;
         params.push(Param {
             name: p.name.name.clone(),
-            crossing: crossing(c, ty, false)?,
+            crossing: crossing(c, ty, false, s)?,
         });
     }
-    let ret = f.ret.as_ref().map(|t| crossing(c, t, true)).transpose()?;
+    let ret = (f.ret.as_ref().map(|t| crossing(c, t, true, s))).transpose()?;
     let uses = (f.uses.iter())
         .map(|p| {
             p.segments
@@ -226,6 +246,7 @@ pub fn library(c: &Compiled, package: &str, refused: &[(String, String)]) -> Lib
     let prefix = package.replace('-', "_");
     let (mut exports, mut skipped, mut prototypes) = (Vec::new(), Vec::new(), Vec::new());
     let (mut codes, mut items): (Vec<String>, Vec<Export>) = (Vec::new(), Vec::new());
+    let mut structs = Vec::new();
     for item in c.own_items() {
         let ItemKind::Fn(f) = &item.kind else {
             continue;
@@ -239,8 +260,11 @@ pub fn library(c: &Compiled, package: &str, refused: &[(String, String)]) -> Lib
             skipped.push(r.clone());
             continue;
         }
-        match export(c, f, &c_name) {
+        // A function that isn't exported adds no struct.
+        let mut its = structs.clone();
+        match export(c, f, &c_name, &mut (prefix.as_str(), &mut its)) {
             Ok(mut e) => {
+                structs = its;
                 e.docs.clone_from(&item.docs);
                 prototypes.push(prototype(&e));
                 exports.push((e.kavach_name(), c_name));
@@ -268,6 +292,9 @@ pub fn library(c: &Compiled, package: &str, refused: &[(String, String)]) -> Lib
         codes.push(String::new());
         prototypes.insert(0, codes.join("\n"));
     }
+    if !structs.is_empty() {
+        prototypes.insert(0, typedefs(&structs));
+    }
     let guard = format!("{}_H", prefix.to_uppercase());
     let header = format!(
         "/* {package}.h: the C interface of the Kavach library `{package}`,\n   made by `kavach build --lib` (spec 10.10). */\n\n\
@@ -284,5 +311,6 @@ pub fn library(c: &Compiled, package: &str, refused: &[(String, String)]) -> Lib
         wrappers: wrappers(&items),
         prefix,
         items,
+        structs,
     }
 }

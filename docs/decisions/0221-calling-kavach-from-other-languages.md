@@ -92,6 +92,8 @@ The host is native code in the same process: it can already do anything the libr
 
 Not yet: records of C types by value, as a C `struct` (option B of values); they cross as JSON for now.
 
+Built 2026-12-10: records by value as C structs, and Rust as a sixth `--bind` language ([decision 0228](0228-records-by-value-and-rust-bindings.md)).
+
 ## Consequences
 
 - Python, C#, Java, Go and Node.js programs call a Kavach library with one import and no glue of their own.

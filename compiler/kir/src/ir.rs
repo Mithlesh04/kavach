@@ -242,8 +242,8 @@ pub struct Program {
     pub functions: Vec<Function>,
     /// `main`, or the top-level statements (spec 1.3).
     pub entry: FuncId,
-    /// A library's exported functions, with their names (decision 0026).
-    pub exports: Vec<(FuncId, String)>,
+    /// A library's exports: function, C name, `c_abi::export_descriptor` (0026, 0228).
+    pub exports: Vec<(FuncId, String, String)>,
     /// The layout of every heap type, by `TypeId`.
     pub shapes: Vec<Shape>,
     /// Functions from this index on are `quiet` loop chunks (decision

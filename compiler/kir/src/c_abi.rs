@@ -255,6 +255,18 @@ pub fn descriptor(result: &str, operands: &[String]) -> String {
     format!("{result}|{}", operands.join(","))
 }
 
+/// The text the backends read for an export of a library that takes or
+/// gives records by value (spec 10.10, decision 0228), in `descriptor`'s
+/// form, one word per parameter of the function made for it: `n` a plain
+/// argument (each part of a record in registers is one), `s<size>` the
+/// address of the copy C put on the stack, `h<size>` the hidden result
+/// pointer, `m<size>` memory the export makes for the result, which isn't
+/// an argument. Result: `n` the function's own, or the parts the export
+/// gives back (`ff`, …), read from the `m` memory.
+pub fn export_descriptor(result: &str, words: &[String]) -> String {
+    descriptor(result, words)
+}
+
 /// The result word for `returned`.
 pub fn result_word(r: &Returned) -> String {
     match r {

@@ -36,6 +36,7 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_value_methods.rs` | Built-in methods that are one run-time operation each: those the catalog gives an op (with tasks' and channels'), then sockets, optionals and whole numbers |
 | `src/lower_c.rs` | C functions (`extern c`, spec 10.7): a function with no body, called as the C symbol of its name; calls through a `Ptr` to a function, and C variables' addresses |
 | `src/lower_c_entry.rs` | What C calls for a callback taking a `Shared` or a record (spec 10.7): a function made to take them as C passes them |
+| `src/lower_c_export.rs` | What C calls for a library's export taking or giving records by value (spec 10.10, decision 0228): a function made to take them as C passes them, with the descriptor the backends follow |
 | `src/lower_c_layout.rs` | Records and C unions laid out as C lays them out (spec 6.4, 10.7), records and unions inside too; a union made from one field |
 | `src/lower_ptr.rs` | Raw memory (`Ptr<T>`, spec 6.4): `alloc`, `free`, the address of a `read` or `write`, records laid out as C structs, `p.text()`; text copied for a C call, and callbacks as bare addresses (10.7) |
 | `src/lower_ptr_syntax.rs` | C's pointer syntax on `Ptr<T>` (spec 6.4): `*p`, `p[i]` and `p + n`, the loads and stores of `lower_ptr.rs` |
@@ -112,6 +113,8 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_gpu_range.rs` | `(a..b).map(f)` that may run on the GPU (spec 15.2): `GpuMap` gets the range's ends, not a list of its numbers |
 | `src/passes.rs` | The passes after lowering, in order: files and tasks, inlining, dropping what no root reaches, then each function's own (tests of the lowering speedups' switches in `src/passes/tests.rs`) |
 | `src/library.rs` | What a library exports (`pub fn`s C can call) and its C header (spec 10.10) |
+| `src/library_json.rs` | What each export takes and gives, and the wrappers of exports whose values cross as JSON (decision 0221) |
+| `src/library_struct.rs` | Records that cross a library's C interface by value: their C struct layout and the header's `typedef`s (decision 0228) |
 | `src/collect.rs` | Lowering every function; one native code can't lower yet stops the build only when the program reaches it |
 | `src/lower_optional.rs` | `a ?? b`: one map lookup when it can be, and `x ?? break` |
 | `src/lower_closure.rs` | Function values: closures, named functions as values, calls through them |

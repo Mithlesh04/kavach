@@ -8,16 +8,21 @@
 //! text into Kavach text, calls it, turns a text result into C text, and
 //! writes out what it printed (`kv_lib_leave`). A function that can fail
 //! returns its error's number instead, its value through one more
-//! parameter (`kv_lib_error`). With `free` and `last_error`, the object
-//! is linked into a shared library.
+//! parameter (`kv_lib_error`). Records C passes by value come and go as
+//! the export's descriptor says (`c_abi::export_descriptor`, decision
+//! 0228). With `free` and `last_error`, the object is linked into a
+//! shared library.
 
 use crate::abi::signature;
 use crate::blobs::place_text;
 use crate::{compile, new_isa};
-use cranelift_codegen::ir::{AbiParam, InstBuilder, MemFlags, types};
+use cranelift_codegen::ir::{
+    AbiParam, ArgumentPurpose, InstBuilder, MemFlags, StackSlotData, StackSlotKind, types,
+};
 use cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
 use cranelift_module::{DataId, Linkage, Module, default_libcall_names};
 use cranelift_object::{ObjectBuilder, ObjectModule};
+use kavach_kir::c_abi::Part;
 use kavach_kir::{Program, Shape, Type, encode_shapes};
 use kavach_link as link;
 use kavach_runtime_native::rt::type_code;
@@ -43,8 +48,8 @@ pub fn build_library(
     let shapes_text = encode_shapes(&program.shapes);
     let shapes = place_text(&mut module, &shapes_text);
     let texts = [(path, program.path.len()), (shapes, shapes_text.len())];
-    for (id, name) in &program.exports {
-        export(&mut module, program, *id as usize, name, texts)?;
+    for (id, name, shape) in &program.exports {
+        export(&mut module, program, (*id as usize, name, shape), texts)?;
     }
     pass_on(&mut module, free_name, "kv_lib_free", (1, false))?;
     pass_on(&mut module, last_error_name, "kv_lib_last_error", (0, true))?;
@@ -65,7 +70,9 @@ pub fn build_library(
         .collect();
     libs.sort();
     libs.dedup();
-    let mut names: Vec<&str> = program.exports.iter().map(|(_, n)| n.as_str()).collect();
+    let mut names: Vec<&str> = (program.exports.iter())
+        .map(|(_, n, _)| n.as_str())
+        .collect();
     names.push(free_name);
     names.push(last_error_name);
     let linked = link::link_library(&object, out, &names, &libs);
@@ -73,16 +80,17 @@ pub fn build_library(
     linked
 }
 
-/// The exported C function `name` in front of program function `i`.
+/// The exported C function `name` in front of program function `i`,
+/// whose records C passes as `shape` says.
 fn export(
     module: &mut ObjectModule,
     program: &Program,
-    i: usize,
-    name: &str,
+    (i, name, shape): (usize, &str, &str),
     texts: [(DataId, usize); 2],
 ) -> Result<(), String> {
     let f = &program.functions[i];
     let params: Vec<_> = f.params.iter().map(|p| f.locals[*p as usize]).collect();
+    let (parts, words) = words(shape, params.len());
     // The Kavach function follows the C calling convention already. One
     // that can fail also returns its error; the C function returns the
     // error's number instead, and the value through one more parameter.
@@ -90,7 +98,7 @@ fn export(
     let inner = module
         .declare_function(&format!("kv_fn_{i}"), Linkage::Local, &inner_sig)
         .map_err(|e| e.to_string())?;
-    let mut sig = signature(module, &params, f.ret, false);
+    let mut sig = c_side(module, &params, f.ret, &words, &parts);
     if f.fails {
         if f.ret != Type::Unit {
             sig.params.push(AbiParam::new(types::I64));
@@ -117,7 +125,23 @@ fn export(
     let block = b.create_block();
     b.append_block_params_for_function_params(block);
     b.switch_to_block(block);
-    let mut args = b.block_params(block).to_vec();
+    let mut given = b.block_params(block).to_vec().into_iter();
+    let mut out = None;
+    let mut args = Vec::new();
+    for w in &words {
+        if let Some(size) = w.strip_prefix('m') {
+            // Room for the record the function gives, read back in parts.
+            let size = size.parse().unwrap_or(16);
+            let slot = StackSlotData::new(StackSlotKind::ExplicitSlot, size, 4);
+            let slot = b.create_sized_stack_slot(slot);
+            let at = b.ins().stack_addr(types::I64, slot, 0);
+            out = Some(at);
+            args.push(at);
+        } else {
+            args.extend(given.next());
+        }
+    }
+    args.extend(given);
     let result_at = (f.fails && f.ret != Type::Unit)
         .then(|| args.pop())
         .flatten();
@@ -183,6 +207,14 @@ fn export(
         b.ins().jump(done, &[]);
         b.switch_to_block(done);
     }
+    if let Some(out) = out {
+        results = (Part::offsets(&parts).into_iter())
+            .map(|(p, offset)| {
+                let t = crate::abi::cl_type(p.ty()).unwrap_or(types::I64);
+                b.ins().load(t, MemFlags::trusted(), out, offset as i32)
+            })
+            .collect();
+    }
     b.ins().call(leave, &[]);
     if f.fails {
         let ok = b.ins().iconst(types::I32, 0);
@@ -194,6 +226,51 @@ fn export(
     module
         .define_function(outer, &mut ctx)
         .map_err(|e| format!("{name}: {e:?}"))
+}
+
+/// The parts of the record result an export gives back (none when it
+/// gives its function's own value), and one word per parameter of the
+/// function, from its descriptor (`c_abi::export_descriptor`).
+fn words(shape: &str, params: usize) -> (Vec<Part>, Vec<String>) {
+    let Some((result, words)) = shape.split_once('|') else {
+        return (Vec::new(), vec!["n".into(); params]);
+    };
+    let parts = result.chars().filter_map(Part::from_letter).collect();
+    let words = words.split(',').filter(|w| !w.is_empty());
+    (parts, words.map(str::to_string).collect())
+}
+
+/// The signature C calls an export with: its parameters as `words` say,
+/// and its result, or the `parts` of the record it gives.
+fn c_side(
+    module: &ObjectModule,
+    params: &[Type],
+    ret: Type,
+    words: &[String],
+    parts: &[Part],
+) -> cranelift_codegen::ir::Signature {
+    let mut sig = signature(module, &[], ret, false);
+    for (w, t) in words.iter().zip(params) {
+        let size = w[1..].parse().unwrap_or(0);
+        match &w[..1] {
+            "m" => {}
+            "s" => (sig.params).push(AbiParam::special(
+                types::I64,
+                ArgumentPurpose::StructArgument(size),
+            )),
+            "h" => (sig.params).push(AbiParam::special(types::I64, ArgumentPurpose::StructReturn)),
+            _ => sig
+                .params
+                .extend(crate::abi::cl_type(*t).map(AbiParam::new)),
+        }
+    }
+    if !parts.is_empty() {
+        sig.returns = (parts.iter())
+            .filter_map(|p| crate::abi::cl_type(p.ty()))
+            .map(AbiParam::new)
+            .collect();
+    }
+    sig
 }
 
 /// The runtime function `name` with `params` 64-bit parameters, giving a

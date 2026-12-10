@@ -6,10 +6,12 @@
 //! export shims the Cranelift backend builds — `kv_lib_enter_ahead`, text in
 //! and out, errors as return codes, `kv_lib_leave` — written as LLVM IR
 //! around the optimized functions, then linked as the Cranelift path
-//! links its object.
+//! links its object. Records C passes by value come and go as the
+//! export's descriptor says (`c_abi::export_descriptor`, decision 0228).
 
 use crate::module::{Module, llvm_type};
 use crate::{NotBuilt, c_libraries, run, tools};
+use kavach_kir::c_abi::Part;
 use kavach_kir::{Program, Shape, Type, encode_shapes, type_code};
 use std::fmt::Write;
 use std::path::Path;
@@ -46,8 +48,8 @@ pub fn build_library(
     let enter = format!(
         "call void @kv_lib_enter_ahead(i64 {path}, i64 {path_len}, i64 {shapes}, i64 {shapes_len}, ptr @kv_limit_slot)"
     );
-    for (id, name) in &program.exports {
-        shims.push_str(&shim(&mut m, program, *id as usize, name, &enter));
+    for (id, name, shape) in &program.exports {
+        shims.push_str(&shim(&mut m, program, (*id as usize, name, shape), &enter));
     }
     m.declare("kv_lib_free", "void", &["i64"], false);
     m.declare("kv_lib_last_error", "i64", &[], false);
@@ -78,21 +80,46 @@ pub(crate) fn is_text(program: &Program, t: Type) -> bool {
 /// The exported C function `name` in front of program function `i`:
 /// the runtime setup and text conversions. One that can fail gives its
 /// errors, and its panics, as codes (`library_guard.rs`).
-fn shim(m: &mut Module, program: &Program, i: usize, name: &str, enter: &str) -> String {
+fn shim(m: &mut Module, program: &Program, export: (usize, &str, &str), enter: &str) -> String {
+    let (i, name, shape) = export;
     let f = &program.functions[i];
     if f.fails {
-        return crate::library_guard::guarded(m, program, i, name, enter);
+        return crate::library_guard::guarded(m, program, export, enter);
     }
     let params: Vec<Type> = f.params.iter().map(|p| f.locals[*p as usize]).collect();
-    let sig: Vec<String> = (params.iter().enumerate())
-        .map(|(k, t)| format!("{} %a{k}", llvm_type(*t)))
-        .collect();
+    let (sig, prologue, parts) = c_params(&params, shape);
     let mut out = String::new();
-    let ret = llvm_type(f.ret);
+    let mut ret = llvm_type(f.ret).to_string();
+    if !parts.is_empty() {
+        ret = part_types(&parts);
+    }
     let _ = writeln!(out, "define dso_local {ret} @{name}({}) {{", sig.join(", "));
-    let _ = writeln!(out, "  {enter}");
+    let _ = writeln!(out, "  {enter}\n{prologue}");
     let args = text_in(m, program, &params, &mut out, "%a");
-    let call = format!("call {ret} @kv_fn_{i}({})", args.join(", "));
+    let call = format!("call {} @kv_fn_{i}({})", llvm_type(f.ret), args.join(", "));
+    if !parts.is_empty() {
+        // The record, read back in parts from the memory it was written to.
+        let _ = writeln!(out, "  {call}");
+        let mut value = "undef".to_string();
+        for (k, (p, offset)) in Part::offsets(&parts).into_iter().enumerate() {
+            let t = llvm_type(p.ty());
+            let _ = writeln!(
+                out,
+                "  %q{k} = getelementptr inbounds i8, ptr %m, i64 {offset}\n  %v{k} = load {t}, ptr %q{k}, align 1"
+            );
+            if parts.len() == 1 {
+                value = format!("%v{k}");
+            } else {
+                let _ = writeln!(out, "  %r{k} = insertvalue {ret} {value}, {t} %v{k}, {k}");
+                value = format!("%r{k}");
+            }
+        }
+        let _ = writeln!(
+            out,
+            "  call void @kv_lib_leave()\n  ret {ret} {value}\n}}\n"
+        );
+        return out;
+    }
     if f.ret == Type::Unit {
         let _ = writeln!(
             out,
@@ -112,6 +139,45 @@ fn shim(m: &mut Module, program: &Program, i: usize, name: &str, enter: &str) ->
         "  call void @kv_lib_leave()\n  ret {ret} {value}\n}}\n"
     );
     out
+}
+
+/// The LLVM type of a record given back in `parts`.
+fn part_types(parts: &[Part]) -> String {
+    let types: Vec<&str> = parts.iter().map(|p| llvm_type(p.ty())).collect();
+    match types.as_slice() {
+        [one] => one.to_string(),
+        _ => format!("{{ {} }}", types.join(", ")),
+    }
+}
+
+/// An export's C parameters, as its descriptor `shape` says
+/// (`c_abi::export_descriptor`); the lines that make each parameter
+/// `%a<k>` of the Kavach function from them; and the parts of the record
+/// it gives back, from the memory `%m`.
+pub(crate) fn c_params(params: &[Type], shape: &str) -> (Vec<String>, String, Vec<Part>) {
+    let (mut sig, mut lines) = (Vec::new(), String::new());
+    let (result, words) = shape.split_once('|').unwrap_or(("n", ""));
+    let words: Vec<&str> = words.split(',').filter(|w| !w.is_empty()).collect();
+    for (k, t) in params.iter().enumerate() {
+        let w = words.get(k).copied().unwrap_or("n");
+        let size = &w[1..];
+        match &w[..1] {
+            "m" => {
+                let _ = writeln!(
+                    lines,
+                    "  %m = alloca [{size} x i8], align 16\n  %a{k} = ptrtoint ptr %m to i64"
+                );
+            }
+            kind @ ("s" | "h") => {
+                let how = if kind == "s" { "byval" } else { "sret" };
+                sig.push(format!("ptr {how}([{size} x i8]) align 8 %p{k}"));
+                let _ = writeln!(lines, "  %a{k} = ptrtoint ptr %p{k} to i64");
+            }
+            _ => sig.push(format!("{} %a{k}", llvm_type(*t))),
+        }
+    }
+    let parts = result.chars().filter_map(Part::from_letter).collect();
+    (sig, lines, parts)
 }
 
 /// Each parameter `{from}k` as the Kavach function takes it, typed: C
@@ -171,7 +237,9 @@ fn compile(
         llc.arg("-relocation-model=pic");
     }
     run(llc.arg(&bc).arg("-o").arg(&object))?;
-    let mut names: Vec<&str> = program.exports.iter().map(|(_, n)| n.as_str()).collect();
+    let mut names: Vec<&str> = (program.exports.iter())
+        .map(|(_, n, _)| n.as_str())
+        .collect();
     names.push(free_name);
     names.push(last_error_name);
     kavach_link::link_library(&object, out, &names, &c_libraries(program))
