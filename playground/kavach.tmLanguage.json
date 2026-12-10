@@ -5,6 +5,7 @@
   "fileTypes": ["kav"],
   "patterns": [
     { "include": "#comments" },
+    { "include": "#clause-lines" },
     { "include": "#strings" },
     { "include": "#chars" },
     { "include": "#numbers" },
@@ -60,22 +61,14 @@
       "patterns": [{ "include": "#tagged-strings" }, { "include": "#plain-strings" }]
     },
     "tagged-strings": {
-      "comment": "A tagged literal, `sql\"…\"` (spec 10.15): the tag right before the quote, colored as a function; the text is exactly what is written, as any text in quotes. A tagged template, `sql` followed by text in backticks, reads escapes, spans lines, and its `{…}` are parameters, colored as a template's are. Inside `sql`, the text is colored as SQL",
+      "comment": "A tagged literal, `sql\"…\"` (spec 10.15): the tag right before the quote, colored as a function; the text is exactly what is written, as any text in quotes. A tagged template, `sql` followed by text in backticks, reads escapes, spans lines, and its `{…}` are parameters under a tag with `param`, colored as a template's are. Inside `sql`, the text is colored as SQL, by kavach-embedded.tmLanguage.json",
       "patterns": [
-        {
-          "name": "string.template.tagged.kavach",
-          "begin": "\\b(sql)(`)",
-          "end": "`",
-          "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
-          "contentName": "meta.embedded.block.sql",
-          "patterns": [{ "include": "#template-parts" }, { "include": "source.sql" }]
-        },
         {
           "name": "string.template.tagged.kavach",
           "begin": "\\b([\\p{L}_][\\p{L}\\p{N}_]*)(`)",
           "end": "`",
           "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
-          "patterns": [{ "include": "#template-parts" }]
+          "patterns": [{ "include": "#tagged-template-parts" }]
         },
         {
           "comment": "`sql\"\"\"…\"\"\"` is a compile error (spec 1.7, decision 0143): text over lines is written `` sql`…` ``. Its quotes are marked, and its text is read up to the closing quotes, so the code after it is coloured as code",
@@ -87,14 +80,6 @@
             "2": { "name": "invalid.illegal.triple-quote.kavach" }
           },
           "endCaptures": { "0": { "name": "invalid.illegal.triple-quote.kavach" } }
-        },
-        {
-          "name": "string.quoted.double.tagged.kavach",
-          "begin": "\\b(sql)(\")",
-          "end": "\"",
-          "beginCaptures": { "1": { "name": "entity.name.function.tag.kavach" } },
-          "contentName": "meta.embedded.line.sql",
-          "patterns": [{ "include": "source.sql" }]
         },
         {
           "name": "string.quoted.double.tagged.kavach",
@@ -132,6 +117,14 @@
           "name": "invalid.illegal.unclosed-brace.kavach",
           "match": "\\{(?![^\\n]*\\})"
         },
+        { "include": "#interpolation" }
+      ]
+    },
+    "tagged-template-parts": {
+      "comment": "Inside a tagged template: escapes, and each `{…}` closed on its line, colored as a parameter (spec 10.15). Under a tag without `param` braces are text, which the grammar can't tell from the tag's name, so a `{` with no `}` on its line, as in CSS over lines, stays text instead of an error",
+      "patterns": [
+        { "include": "#escapes" },
+        { "match": "\\{(?![^\\n]*\\})" },
         { "include": "#interpolation" }
       ]
     },
@@ -182,7 +175,7 @@
     "declarations": {
       "patterns": [
         {
-          "comment": "A tag's declaration, `pub literal sql: Query check check_sql param pg_param language \"sql\"` (spec 10.15): `literal`, `check`, `param` and `language` are keywords only on this line, so names already called `literal` keep their color",
+          "comment": "A tag's declaration, `pub literal sql: Query check check_sql param pg_param schema \"db/schema.sql\" language \"sql\"` (spec 10.15): `literal`, `check`, `param`, `schema` (or `schema?`) and `language` are keywords only on this line, so names already called `literal` keep their color",
           "begin": "^\\s*(?:(?:(pub\\s*\\(\\s*out\\s*\\))|(pub))\\s+)?(literal)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*:)",
           "end": "$",
           "beginCaptures": {
@@ -199,7 +192,7 @@
                 "2": { "name": "entity.name.function.kavach" }
               }
             },
-            { "match": "\\blanguage\\b(?=\\s*\")", "name": "keyword.other.kavach" },
+            { "match": "\\b(?:schema\\??|language)(?=\\s*\")", "name": "keyword.other.kavach" },
             { "include": "$self" }
           ]
         },
@@ -227,6 +220,24 @@
         }
       ]
     },
+    "clause-lines": {
+      "comment": "Lines whose words are keywords only there (spec 1.6): `result` and `fails` in `ensure` and `example` clauses, `fix` in a `deprecated` line, `when` and `by` in an `approve` rule. Elsewhere each is an ordinary name",
+      "begin": "^\\s*(?:(ensure|example)|(deprecated)|(approve)(?=\\s+[\\p{L}_]))\\b",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.contract.kavach" },
+        "2": { "name": "storage.modifier.kavach" },
+        "3": { "name": "keyword.other.agent.kavach" }
+      },
+      "end": "(?=$)",
+      "patterns": [
+        { "name": "variable.language.result.kavach", "match": "(?<!\\.)\\bresult\\b(?!\\s*:)" },
+        { "name": "keyword.control.contract.kavach", "match": "(?<!\\.)\\bfails\\b(?!\\s*:)" },
+        { "name": "keyword.other.kavach", "match": "(?<=[\"`])\\s*\\bfix\\b" },
+        { "name": "keyword.control.kavach", "match": "(?<!\\.)\\bwhen\\b(?!\\s*(:|=(?!=)))" },
+        { "name": "keyword.other.agent.kavach", "match": "(?<!\\.)\\bby\\b(?!\\s*(:|=(?!=)))" },
+        { "include": "$self" }
+      ]
+    },
     "keywords": {
       "patterns": [
         {
@@ -236,11 +247,11 @@
         },
         {
           "name": "keyword.control.kavach",
-          "match": "\\b(if|else|match|for|in|while|break|continue|return|try|catch|fail|when)\\b"
+          "match": "\\b(if|else|match|for|in|while|break|continue|return|try|catch|fail)\\b"
         },
         {
           "name": "keyword.control.contract.kavach",
-          "match": "\\b(require|ensure|invariant|example|fails|assert)\\b"
+          "match": "\\b(require|ensure|invariant|example|assert)\\b"
         },
         {
           "comment": "A limit's window, `per day` (spec 8.5): the unit is part of the keyword",
@@ -282,9 +293,9 @@
           }
         },
         {
-          "comment": "`by`, `per`, `within` and `uses` inside a clause or signature (`within`: an approval's deadline, decision 0072); not after a dot, and not a name given a value (`per: 3`, `by = 2`)",
+          "comment": "`within` and `uses` inside a clause or signature (`within`: an approval's deadline, decision 0072); not after a dot, and not a name given a value (`within: 3`); `by` is with `approve` in #clause-lines, `per` with its unit above",
           "name": "keyword.other.agent.kavach",
-          "match": "(?<!\\.)\\b(by|per|within|uses)\\b(?!\\s*(:|=(?!=)))"
+          "match": "(?<!\\.)\\b(within|uses)\\b(?!\\s*(:|=(?!=)))"
         },
         {
           "comment": "`const` is a declaration keyword, scoped as TypeScript's `const` is, so themes color both alike (owner, 2026-11-03)",
@@ -294,11 +305,6 @@
         {
           "name": "storage.type.kavach",
           "match": "\\b(fn|type|interface|extend|agent|capability|let)\\b"
-        },
-        {
-          "comment": "`test` is a keyword only at the start of a top-level line, before its name in quotes: `test \"adds two numbers\" {` (spec 1.6, 11.8); elsewhere it is an ordinary name",
-          "name": "storage.type.kavach",
-          "match": "^test\\b(?=\\s+\")"
         },
         {
           "comment": "`pub(out)`: a name a library offers to other packages (spec 10.1), coloured apart from plain `pub`",
@@ -314,83 +320,10 @@
           "name": "storage.modifier.kavach",
           "match": "\\b(pub|secret|extern|deprecated)\\b"
         },
-        {
-          "comment": "`inout` is a keyword only before a parameter's name (spec 3.9)",
-          "name": "storage.modifier.kavach",
-          "match": "\\binout\\b(?=\\s+[a-z_])"
-        },
-        {
-          "comment": "`where` is a keyword only on a method's signature, before a bound such as `T: Floating` (spec 2.9)",
-          "name": "keyword.other.kavach",
-          "match": "\\bwhere\\b(?=\\s+[A-Z]\\w*\\s*:)"
-        },
-        {
-          "comment": "`is` is a keyword only between a value and a type: `x is Circle`, a type check (spec 1.6, 2.15); elsewhere it is an ordinary name",
-          "name": "keyword.operator.kavach",
-          "match": "(?<=[\\w)\\]]\\s)\\bis\\b(?=\\s+(?:[A-Z\\[{(]|fn\\b))"
-        },
-        {
-          "comment": "`context` is a keyword only after a `try` expression, before its note text (spec 1.6, 5.7); elsewhere it is an ordinary name",
-          "name": "keyword.control.kavach",
-          "match": "\\bcontext\\b(?=\\s+r?\")"
-        },
-        {
-          "comment": "`gpu(1) fn`: `gpu` is a keyword before a device's number and `fn` (spec 15.6)",
-          "name": "storage.modifier.kavach",
-          "match": "\\bgpu(?=\\s*\\(\\s*\\d+\\s*\\)\\s+fn\\b)"
-        },
-        {
-          "comment": "`gpu` is a keyword only before `fn` (spec 15.1), and `vertex` and `fragment` only between `gpu` and `fn` (spec 15.3)",
-          "match": "\\b(gpu)(?:\\s+(vertex|fragment))?(?=\\s+fn\\b)",
-          "captures": {
-            "1": { "name": "storage.modifier.kavach" },
-            "2": { "name": "storage.modifier.kavach" }
-          }
-        },
-        {
-          "comment": "`audited` is a keyword only before `fn` (spec 10.15)",
-          "name": "storage.modifier.kavach",
-          "match": "\\baudited\\b(?=\\s+fn\\b)"
-        },
-        {
-          "comment": "`hook` is a keyword only before `fn` (spec 3.11)",
-          "name": "storage.modifier.kavach",
-          "match": "\\bhook\\b(?=\\s+fn\\b)"
-        },
-        {
-          "comment": "`provide` is a keyword only before a type's name and `=` (spec 3.12)",
-          "name": "keyword.other.kavach",
-          "match": "\\bprovide\\b(?=\\s+[A-Za-z_]\\w*\\s*=(?!=))"
-        },
-        {
-          "comment": "`distinct` is a keyword only after `type Name =`, before the type it holds: `type NetId = distinct Int` (spec 2.21); elsewhere it is an ordinary name",
-          "name": "keyword.other.kavach",
-          "match": "(?<==\\s)\\bdistinct\\b(?=\\s+[A-Z])"
-        },
-        {
-          "comment": "`union` is a keyword only before a type's name and `{`, inside an `extern` block: C's union (spec 10.7); elsewhere it is an ordinary name",
-          "name": "storage.type.kavach",
-          "match": "\\bunion\\b(?=\\s+[A-Z]\\w*\\s*\\{)"
-        },
-        {
-          "comment": "`on cores` and `on threads` before a loop say where its rounds run (spec 4.9), and `on gpu(n)` before a value which GPU (spec 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
-          "match": "\\b(on)\\s+(cores|threads|gpu)\\b(?=\\s*(?:\\(|for\\b))",
-          "captures": {
-            "1": { "name": "keyword.other.place.kavach" },
-            "2": { "name": "keyword.other.place.kavach" }
-          }
-        },
-        {
-          "comment": "`thread`, `cores` and `process` are keywords only right after `spawn`, before a name or a block (spec 9.8); elsewhere they are ordinary names",
-          "match": "\\b(spawn)\\s+(thread|cores|process)\\b(?=\\s*[A-Za-z_{])",
-          "captures": {
-            "1": { "name": "keyword.other.kavach" },
-            "2": { "name": "keyword.other.kavach" }
-          }
-        },
+        { "include": "source.kavach.contextual" },
         {
           "name": "keyword.other.kavach",
-          "match": "\\b(use|as|with|arena|unsafe|spawn|fix)\\b"
+          "match": "\\b(use|as|with|arena|unsafe|spawn)\\b"
         },
         {
           "comment": "`and`, `or`, `not` are words, so they read like keywords: themes colour `keyword.operator.wordlike` as a keyword, plain `keyword.operator` as a symbol",
@@ -402,8 +335,7 @@
     "constants": {
       "patterns": [
         { "name": "constant.language.kavach", "match": "\\b(true|false|none|infinity)\\b" },
-        { "name": "variable.language.self.kavach", "match": "\\bself\\b" },
-        { "name": "variable.language.result.kavach", "match": "\\bresult\\b" }
+        { "name": "variable.language.self.kavach", "match": "\\bself\\b" }
       ]
     },
     "builtin-types": {
@@ -414,7 +346,7 @@
         },
         {
           "name": "support.type.kavach",
-          "match": "\\b(List|Map|Set|Ring|StrView|TextBuilder|Shared|Weak|Task|Channel|Sender|Receiver|Duration|Ptr|Error|Self)\\b"
+          "match": "\\b(List|Map|Set|Ring|Range|StrView|TextBuilder|Shared|Weak|Task|Channel|Sender|Receiver|Duration|Ptr|Error|Self)\\b"
         },
         {
           "name": "support.class.capability.kavach",

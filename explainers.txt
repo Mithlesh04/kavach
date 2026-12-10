@@ -205,11 +205,11 @@ It prints, checked against a real run:
 ```
 
 1. Line 1, `const prices = [120, 40, 300, 75]`: Four prices: one list object and its buffer.
-2. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: kavach run --native (Cranelift) runs the chain as written. The compiler, while compiling, wrote each lambda straight into a loop: no call per item, no closure object. First map's loop builds a new list: each price times 2, each multiply checked for overflow.
+2. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: First the chain as written: what native code runs with the fuse pass off (KAVACH_PASSES=-fuse). The compiler, while compiling, wrote each lambda straight into a loop: no call per item, no closure object. First map's loop builds a new list: each price times 2, each multiply checked for overflow.
 3. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: Then filter's loop reads that list and builds another: 240, 600 and 150 pass p > 100, and 80 doesn't. Nothing reads map's list after this, but filter's loop keeps it in a local of main. In native code, Cranelift or LLVM alike, main lets go of nothing its locals still hold: the operating system takes that memory back when the program ends. The compiler decided that while compiling.
 4. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: Then sum's loop adds the items up in a register, each + checked for overflow. No list this time. Two lists were built on the way, each written item by item and read once.
 5. Line 3, `print(total)`: 990 is printed.
-6. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: The same line in a program built with kavach build (LLVM). While compiling, the compiler saw that each list in between is read only by the next loop, and fused the three loops into one. Each price goes through map, then filter, then into the total, in registers: 120 × 2 = 240, kept, total 240.
+6. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: The same line as kavach run --native and kavach build run it, Cranelift and LLVM alike. While compiling, the compiler saw that each list in between is read only by the next loop, and fused the three loops into one. Each price goes through map, then filter, then into the total, in registers: 120 × 2 = 240, kept, total 240.
 7. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: 40 × 2 = 80 fails p > 100 and is left out at once; 300 × 2 = 600 is added: total 840. No item is written to memory.
 8. Line 2, `const total = prices.map(p => p * 2).filter(p => p > 100).sum(p => p)`: 75 × 2 = 150 is added: 990, the same answer, and no list was ever built. A fused loop does the work in a new order, so a failed check could stop at another place. So the compiler keeps the code as written beside it: if a check in the fused loop fails, that code runs instead, and the panic names the right line.
 9. Line 3, `print(total)`: 990 again: both ways print the same.
@@ -219,8 +219,8 @@ It prints, checked against a real run:
 Caveman says: Dict keep things in order. Each key keep its hash. Few things? Check hashes one by one. Many things? Index say where. Few steps. Seed new each run.
 
 ```kavach
-let ages = {"asha": 31, "ravi": 27, "omar": 45}
-print(ages["ravi"] ?? 0)
+let ages = {"anna": 31, "liam": 27, "omar": 45}
+print(ages["liam"] ?? 0)
 print(ages["zoe"] ?? 0)
 for name in ["bo", "cy", "di", "ed", "fay", "gus"] {
     ages[name] = 20
@@ -236,9 +236,9 @@ It prints, checked against a real run:
 45
 ```
 
-1. Line 1, `let ages = {"asha": 31, "ravi": 27, "omar": 45}`: The runtime makes the dict while running: one 64-byte object with the count, pointing to its table. The entries sit in the order they were added, key then value, and each key's hash is kept beside them. A key is a pointer to its text. With up to 8 entries, and keys that aren't whole numbers, there is no index.
-2. Line 2, `print(ages["ravi"] ?? 0)`: To find "ravi", the core hashes its bytes, 8 at a time, mixed with this run's seed. The runtime picked the seed at random when the program started, so nobody can know ahead which keys collide.
-3. Line 2, `print(ages["ravi"] ?? 0)`: No index, so the runtime compares the stored hashes in order: h(asha) differs, h(ravi) matches. It compares the key's text too, to be sure, then reads the value beside it: 27. With text keys and plain values, whole numbers here, a read with ?? is one runtime call that makes no optional value.
+1. Line 1, `let ages = {"anna": 31, "liam": 27, "omar": 45}`: The runtime makes the dict while running: one 64-byte object with the count, pointing to its table. The entries sit in the order they were added, key then value, and each key's hash is kept beside them. A key is a pointer to its text. With up to 8 entries, and keys that aren't whole numbers, there is no index.
+2. Line 2, `print(ages["liam"] ?? 0)`: To find "liam", the core hashes its bytes, 8 at a time, mixed with this run's seed. The runtime picked the seed at random when the program started, so nobody can know ahead which keys collide.
+3. Line 2, `print(ages["liam"] ?? 0)`: No index, so the runtime compares the stored hashes in order: h(anna) differs, h(liam) matches. It compares the key's text too, to be sure, then reads the value beside it: 27. With text keys and plain values, whole numbers here, a read with ?? is one runtime call that makes no optional value.
 4. Line 3, `print(ages["zoe"] ?? 0)`: h(zoe) matches none of the three stored hashes, so "zoe" isn't there, and no key text needed comparing. The read gives none, and ?? gives 0.
 5. Line 5, `ages[name] = 20`: Five rounds add bo to fay. Nobody else holds the dict: the runtime sees count 1 while running, so each new entry goes at the end, in place, with its hash. 8 entries: still no index. When a buffer is full the runtime grows it while running, and it may move; it is drawn in place.
 6. Line 5, `ages[name] = 20`: The 9th entry, "gus": past 8, the runtime builds an index while running. 32 positions, a power of two at least twice the entries, so it stays at most half full. Each entry goes in at its hash's position, or the next free one. Here "fay" found position 12 taken, so it went on to 13. The hashes were kept, so no key is hashed again.
