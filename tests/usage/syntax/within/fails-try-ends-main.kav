@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: spawn, task.wait, try
+// Stages: check, run
 // expect output: waiting
 // expect stderr: error: timed out after 30 ms
 // expect stderr:   at fails-try-ends-main.kav:25

@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: try, fail
+// Stages: check, run
 // expect exit: 1
 // expect stderr: error: starting: no file x.toml
 // expect stderr:   at fails-ends-main-with-the-context.kav:21

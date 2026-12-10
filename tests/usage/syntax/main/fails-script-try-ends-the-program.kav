@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: try, fail, let
+// Stages: check, run
 // expect output: checking
 // expect stderr: error: age can't be negative: -4
 // expect stderr:   at fails-script-try-ends-the-program.kav:22

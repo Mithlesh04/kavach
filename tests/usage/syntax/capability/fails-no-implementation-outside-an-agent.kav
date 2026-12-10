@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: try
+// Stages: check, run
 // expect exit: 1
 // expect stderr: error: Denied(reason: "no implementation of Refunds")
 // expect stderr:   at fails-no-implementation-outside-an-agent.kav:21
