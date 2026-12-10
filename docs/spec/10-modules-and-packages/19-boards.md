@@ -136,7 +136,7 @@ fn main() {
 
 ## What it forbids
 
-Each is an error of `kavach build` and `kavach run`, at the line that needs it:
+Each is an error of `kavach build`, `kavach run` and `kavach check`, at the line that needs it, with the code `board` (13.6):
 
 - a value it doesn't allow (above), whatever makes it;
 - `alloc` and `free` (6.4), which use C's heap;

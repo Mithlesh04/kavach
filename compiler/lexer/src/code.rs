@@ -43,6 +43,8 @@ pub enum Code {
     Deprecated,
     NeverRuns,
     Unwrap,
+    Select,
+    Board,
     Check,
 }
 
@@ -83,6 +85,8 @@ impl Code {
             Code::Deprecated => "deprecated",
             Code::NeverRuns => "never-runs",
             Code::Unwrap => "unwrap",
+            Code::Select => "select",
+            Code::Board => "board",
             Code::Check => "check",
         }
     }

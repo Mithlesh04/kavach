@@ -194,7 +194,9 @@ fn cli() -> ExitCode {
             Ok(c) => match rooted(c) {
                 Ok(c) => {
                     print!("{}", kavach_ai::messages_json(&c));
-                    ExitCode::from(u8::from(c.has_errors()))
+                    // A board's refusals (spec 10.19), once the rest is clean.
+                    let refused = !c.has_errors() && board::refused_json(path, &c);
+                    ExitCode::from(u8::from(c.has_errors() || refused))
                 }
                 Err(code) => code,
             },

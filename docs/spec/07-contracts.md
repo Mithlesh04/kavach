@@ -243,6 +243,20 @@ print(test.is_close(a, b, ulps: -1))                  // error: always breaks `r
 
 A value the compiler can't know (read from input, worked out in a loop) is still checked when the program runs (7.4).
 
+## 7.8 Where contracts go
+
+`require` and `ensure` go in a function's signature, after `->`, `!` and `uses`, before `example` and the body's `{` (3.5). `invariant` goes in a type's body, after its fields. Written anywhere else, a contract is a compile error with the code `contract` (13.6), whose message says where it goes:
+
+```kavach
+fn half(n: Int) -> Int {
+    require n > 0           // error: `require` goes in the function's signature, before its `{`
+    n / 2
+}
+```
+
+- A `require` or `ensure` inside a body, or an `invariant` in a function, is refused. A check inside a body is an `assert`.
+- A clause out of order around a `require` or `ensure`, such as `ensure` before `uses`, is refused: `` `uses` must come before `ensure` ``.
+
 ## Open questions
 
 - Loop invariants for the static checker (Phase 3).

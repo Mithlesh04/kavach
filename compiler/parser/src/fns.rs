@@ -156,12 +156,31 @@ impl Parser<'_> {
                 TokenKind::Keyword(Keyword::Require) => 3,
                 TokenKind::Keyword(Keyword::Ensure) => 4,
                 TokenKind::Keyword(Keyword::Example) => 5,
+                // An invariant is a type's (spec 7.8): refused, and read.
+                TokenKind::Keyword(Keyword::Invariant) => {
+                    self.skip_newlines();
+                    self.error_here(
+                        Code::Contract,
+                        "`invariant` goes in a type's body, after its fields; a function states its rules with `require` and `ensure` (spec 7.8)",
+                    );
+                    self.bump();
+                    let _ = self.expr();
+                    continue;
+                }
                 _ => return,
             };
             self.skip_newlines();
             if rank < stage {
+                // A `require` or `ensure` out of its place is a contract's
+                // mistake (spec 7.8); the other clauses' order is syntax.
+                let contract = [rank, stage].iter().any(|r| (3..=4).contains(r));
+                let code = if contract {
+                    Code::Contract
+                } else {
+                    Code::Syntax
+                };
                 self.error_here(
-                    Code::Syntax,
+                    code,
                     format!("`{}` must come before `{}`", CLAUSES[rank], CLAUSES[stage]),
                 );
             } else if rank == stage

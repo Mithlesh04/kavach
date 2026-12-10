@@ -5,7 +5,8 @@
 //! `select { … }` (spec 9.10): each arm waits on a channel with
 //! `receive.take()` or `send.put(v)`, or is `after d` or `else`. Every wait
 //! is checked first, as the `select` works them out at its start; then
-//! each arm's pattern and body, as a `match` arm's.
+//! each arm's pattern and body, as a `match` arm's. Each of its own
+//! mistakes has the code `select` (spec 13.6).
 
 use crate::checker::Checker;
 use crate::ty::Ty;
@@ -49,14 +50,14 @@ impl Checker<'_> {
         if waits == 0 {
             self.error(
                 span,
-                Code::WrongPlace,
+                Code::Select,
                 "a `select` waits on at least one channel: `Taken.Item(v) = receive.take() => …` or `send.put(v) => …` (spec 9.10)",
             );
         }
         if let (Some(at), 0) = (otherwise, item_arms) {
             self.error(
                 at,
-                Code::NeverRuns,
+                Code::Select,
                 "this `else` never runs: it runs when every `Taken.Item(…) = receive.take()` arm is left out, and this `select` has none (spec 9.10)",
             );
         }
@@ -79,7 +80,7 @@ impl Checker<'_> {
         if seen.is_some() {
             self.error(
                 at,
-                Code::Duplicate,
+                Code::Select,
                 format!("a `select` has at most one `{word}` arm (spec 9.10)"),
             );
         }
@@ -109,7 +110,7 @@ impl Checker<'_> {
                 if let Some(p) = pattern {
                     self.error(
                         p.span,
-                        Code::WrongPlace,
+                        Code::Select,
                         "a `put` gives nothing to take apart: write the arm without `… =` (spec 9.10)",
                     );
                 }
@@ -120,7 +121,7 @@ impl Checker<'_> {
         if let Some(p) = pattern.filter(|p| !every_taken(p)) {
             self.error(
                 p.span,
-                Code::NotCovered,
+                Code::Select,
                 "this pattern may not match what `take()` gives: write a name, `_`, or `Taken.Item(p)` where `p` matches every value (spec 9.10)",
             );
         }
@@ -129,7 +130,7 @@ impl Checker<'_> {
     fn not_a_wait(&mut self, span: Span) {
         self.error(
             span,
-            Code::WrongPlace,
+            Code::Select,
             "a `select` arm waits with `receive.take()` or `send.put(v)` on a channel's end (spec 9.10)",
         );
     }

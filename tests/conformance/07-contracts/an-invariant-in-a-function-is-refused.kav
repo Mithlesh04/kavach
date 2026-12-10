@@ -1,0 +1,12 @@
+// Rule: `invariant` goes in a type's body: written in a function, it is a compile error that says where it goes.
+// Spec: 7.8
+// expect compile error
+
+fn twice(n: Int) -> Int {
+    invariant n > 0           // error: `invariant` goes in a type's body, after its fields
+    n * 2
+}
+
+fn main() {
+    print(twice(4))
+}

@@ -69,7 +69,7 @@ select {
 }
 ```
 
-**Rules the compiler checks:**
+**Rules the compiler checks** (each mistake has the code `select`, 13.6):
 
 - A wait is written as the call itself: `receive.take()` or `send.put(v)`. Any other expression, such as `try_take()`, `take().timeout(d)` or a task's `.wait()`, is a compile error.
 - The pattern of a `take` arm is one every `Taken<T>` matches (a name, `_`), or `Taken.Item(p)` where every value matches `p` (1.12). A `put` arm has no pattern.

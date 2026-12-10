@@ -115,6 +115,25 @@ pub(crate) fn check(path: &str) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+/// `kavach check --format json`, after the program's own messages: for
+/// a project with a board, the lines its `no_heap` profile refuses, one
+/// JSON line each with the code `board` (spec 10.19, 13.6). Whether there
+/// was one.
+pub(crate) fn refused_json(path: &str, compiled: &kavach_driver::Compiled) -> bool {
+    let Ok(Some(_)) = board_of(path) else {
+        return false;
+    };
+    let Err(BoardError::NoHeap(lines)) = kavach_pipeline::board_program(compiled) else {
+        return false;
+    };
+    for (line, why) in &lines {
+        let (shown, at) = crate::native::place(compiled, path, *line);
+        let code = kavach_ast::Code::Board.as_str();
+        print!("{}", kavach_ai::line_json(shown, at, code, why));
+    }
+    !lines.is_empty()
+}
+
 /// Checks the program for the `no_heap` profile and builds it into `file`.
 fn built(path: &str, file: &std::path::Path, board: &Board) -> Result<(), ExitCode> {
     let compiled = crate::load(path)?;

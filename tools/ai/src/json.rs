@@ -70,6 +70,16 @@ pub fn unchecked_json(error: &str) -> String {
     )
 }
 
+/// One error found after the front end, at a file's line, as one JSON
+/// line: a board's `no_heap` refusal (code `board`, spec 10.19).
+pub fn line_json(file: &str, line: usize, code: &str, message: &str) -> String {
+    format!(
+        "{{\"file\":{},\"line\":{line},\"col\":1,\"severity\":\"error\",\"code\":\"{code}\",\"message\":{}}}\n",
+        quote(file),
+        quote(message)
+    )
+}
+
 /// A JSON string literal.
 fn quote(text: &str) -> String {
     let mut out = String::from("\"");

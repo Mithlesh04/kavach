@@ -398,6 +398,36 @@ fn common_mistakes_have_the_codes_the_spec_names() {
             "takes the field of that name",
             "arguments",
         ),
+        (
+            "fn main() {\n    fn double(n: Int) -> Int {\n        n * 2\n    }\n    print(double(4))\n}\n",
+            "can't be declared inside a function",
+            "wrong-place",
+        ),
+        (
+            "fn main() {\n    const (_s, r) = Channel<Int>(capacity: 1)\n    select {\n        r.try_take() => print(1),\n    }\n}\n",
+            "a `select` arm waits with",
+            "select",
+        ),
+        (
+            "fn main() {\n    const (s, _r) = Channel<Int>(capacity: 1)\n    select {\n        s.put(1) => print(1),\n        else => print(2),\n    }\n}\n",
+            "this `else` never runs",
+            "select",
+        ),
+        (
+            "fn half(n: Int) -> Int {\n    require n > 0\n    n / 2\n}\n\nfn main() {\n    print(half(4))\n}\n",
+            "goes in the function's signature",
+            "contract",
+        ),
+        (
+            "fn twice(n: Int) -> Int {\n    invariant n > 0\n    n * 2\n}\n\nfn main() {\n    print(twice(4))\n}\n",
+            "goes in a type's body",
+            "contract",
+        ),
+        (
+            "fn show(n: Int) -> Int\n    ensure result == n\n    uses Console\n{\n    print(n)\n    n\n}\n\nfn main() {\n    print(show(4))\n}\n",
+            "`uses` must come before `ensure`",
+            "contract",
+        ),
     ];
     for (src, words, code) in cases {
         let (got, text) = first_error(src, "main.kav");

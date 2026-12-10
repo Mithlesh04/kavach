@@ -117,6 +117,7 @@ kavach check --format json
 | `embedded-file` | A file or folder named by `embed`, `embed_text` or `embed_dir`, or its path, that is wrong: missing or unreadable, a file where a folder goes or the other way round, outside the package, not written as text with `/` from the package's root, or not UTF-8 (10.16) |
 | `settings` | A mistake in `kavach.toml`: a section or setting that is unknown, of the wrong type or out of range, or a dependency that can't be used (10.4, 10.11, 10.12) |
 | `read-once` | A stream read again after it was read (2.22) |
+| `select`, `board` | The rules of `select` (9.10): its waits, patterns and arms; and what a program built for a board can't have, the `no_heap` profile's refusals (10.19) |
 | `deprecated`, `never-runs`, `unwrap` | Warnings: a call to a deprecated function (12.6), code that never runs (4.7), `.unwrap()` outside `test` and `example` (2.7) |
 | `check` | Any other |
 
@@ -137,6 +138,7 @@ kavach check --format json
 | `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
+| A `fn` declared inside a function's body | `wrong-place` | `fn main() { fn double(n: Int) -> Int { n * 2 } }`: write `const double = (n: Int) => n * 2`, or move `fn double` to the top of the file (3.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
 | A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
 | A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |
@@ -148,6 +150,9 @@ kavach check --format json
 | An `is` check that is always true (a warning) | `check` | `n is Int` where `n` is an `Int` (2.15) |
 | A `pub(read)` field changed outside its type's module: assigned, changed in place, passed `inout` or set with `with` | `private` | `a.balance = 100`, `a.history.push(3)` (10.1) |
 | A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |
+| A `select` arm whose wait isn't `take()` or `put(v)`; a `select` with no wait, two `after`s or two `else`s; an `else` with no `Taken.Item(…)` arm; a pattern that may not match; a pattern on a `put` | `select` | `select { r.try_take() => … }` (9.10) |
+| A value, call or capability a board doesn't have, in a project built for a board | `board` | `const xs = [1, 2, 3]` (10.19) |
+| A contract in the wrong place: `require` or `ensure` in a body, `invariant` in a function, a clause out of order around a `require` or `ensure` | `contract` | `ensure` before `uses` (7.8) |
 
 **Habits from other languages.** Each is a `not-kavach` error whose message names Kavach's way. A word is refused only where it is the habit: `public fn` is refused, and a variable named `public` or `console` is the program's own.
 

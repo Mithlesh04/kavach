@@ -383,6 +383,24 @@ fn what_needs_the_heap_is_refused_at_its_line() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// `kavach check --format json` gives each refusal as a message with the
+/// code `board` (spec 13.6), at its line.
+#[test]
+fn refusals_have_the_code_board() {
+    let (name, main, why) = REFUSED[0];
+    let dir = project(&format!("json-{name}"), main);
+    let out = kavach(&dir, &["check", "--format", "json", "main.kav"], None);
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("\"code\":\"board\""), "{stdout}");
+    assert!(
+        stdout.contains("\"line\":2") || stdout.contains("\"line\":3"),
+        "{stdout}"
+    );
+    assert!(stdout.contains(why), "{stdout}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn a_board_that_isnt_a_dependency_is_named() {
     let dir = project("missing", "fn main() {\n    print(1)\n}\n");

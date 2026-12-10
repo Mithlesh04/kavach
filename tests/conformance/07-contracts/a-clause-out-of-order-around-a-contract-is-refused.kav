@@ -1,0 +1,15 @@
+// Rule: a signature's clause written after an `ensure` it must come before is a contract's compile error.
+// Spec: 7.8
+// expect compile error
+
+fn show(n: Int) -> Int
+    ensure result == n
+    uses Console              // error: `uses` must come before `ensure`
+{
+    print(n)
+    n
+}
+
+fn main() {
+    print(show(4))
+}

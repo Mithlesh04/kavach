@@ -1,0 +1,12 @@
+// Rule: `require` and `ensure` go in a function's signature: written inside its body, each is a compile error that says where it goes.
+// Spec: 7.8
+// expect compile error
+
+fn half(n: Int) -> Int {
+    require n > 0             // error: `require` goes in the function's signature, before its `{`
+    n / 2
+}
+
+fn main() {
+    print(half(4))
+}
