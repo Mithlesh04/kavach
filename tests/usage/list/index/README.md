@@ -12,7 +12,7 @@
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | then `upper`, `len`, `starts_with`, a text index, `split` |
 | [places.cases.toml](places.cases.toml) | places | positive, 6 rows | a function, a lambda, a `for` loop, a `match` arm, a spawned task, a function with a `require` |
 | [mix-stops-in-a-while-loop](mix-stops-in-a-while-loop.kav) | mix | positive | records read by index in a `while`, a `match` with a guard, `break` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one item, `#len`, the last by length, Devanagari text, the smallest `Int`, a list of 100 000 |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one item, `#len`, the last by length, Japanese and Korean text, the smallest `Int`, a list of 100 000 |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 3 rows | a text position, a `Float` position, setting an item of a `const` |
 | [misuse-set-an-item-of-another-type](misuse-set-an-item-of-another-type.kav) | misuse | negative | text set into a list of `Int` |
 | [fails-hash-before-the-first](fails-hash-before-the-first.kav) | fails | failure | `#k` worked out longer than the list panics |

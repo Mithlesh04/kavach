@@ -71,7 +71,7 @@ fn count_tags(line: String) -> Int ! TagError {
 }''', '''const a = spawn distinct(["x", "y", "x"])
     const b = spawn distinct(["z", "z"])
     print((a.wait() catch []) + (b.wait() catch []))''', '["x", "y", "z"]'],
-  ["in-a-while-loop-with-break", "counts the people in a growing slice of a module constant, until a break", "1.13, 4.5, 4.6, 2.19", "module-constant, while, break, if, list, list.len", '''const visits = ["asha", "ravi", "asha", "mei", "ravi", "dev"]''', '''let n = 0
+  ["in-a-while-loop-with-break", "counts the people in a growing slice of a module constant, until a break", "1.13, 4.5, 4.6, 2.19", "module-constant, while, break, if, list, list.len", '''const visits = ["anna", "liam", "anna", "mei", "liam", "ben"]''', '''let n = 0
     while n < visits.len() {
         n += 1
         if visits[:n].unique().len() == 3 {
@@ -83,7 +83,7 @@ fn count_tags(line: String) -> Int ! TagError {
     example distinct_count(["a", "b", "a"]) == 2
 {
     names.unique().len()
-}''', '''const count = distinct_count(["Asha", "Ravi", "Asha"])
+}''', '''const count = distinct_count(["Anna", "Liam", "Anna"])
     print(`{count} names`)''', "2 names"],
   ["in-a-test-block", "is checked by a test block beside main", "11.8", "test, assert", '''fn dedupe(xs: [Int]) -> [Int] {
     xs.unique()

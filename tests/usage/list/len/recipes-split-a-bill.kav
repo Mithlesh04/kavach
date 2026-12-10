@@ -1,12 +1,12 @@
 // Item: list.len
 // Category: recipes
-// About: A bill is split evenly between friends, with the rupees left over; with no one there, it says so.
+// About: A bill is split evenly between friends, with the euros left over; with no one there, it says so.
 // Spec: 14.2, 2.2, 4.1, 1.8
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: if, return, list.is_empty, list.join, operator.arithmetic, fn
-// expect output: Asha, Ravi, Meena: 333 each, 1 left over
+// expect output: Anna, Liam, Marta: 333 each, 1 left over
 // expect output: no one to split with
 
 fn split_bill(total: Int, people: [String]) -> String {
@@ -19,6 +19,6 @@ fn split_bill(total: Int, people: [String]) -> String {
 }
 
 fn main() {
-    print(split_bill(1000, ["Asha", "Ravi", "Meena"]))
+    print(split_bill(1000, ["Anna", "Liam", "Marta"]))
     print(split_bill(1000, []))
 }

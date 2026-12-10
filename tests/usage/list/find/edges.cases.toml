@@ -20,5 +20,5 @@ rows = [
   ["bools",         "Bools",                              "[Bool]",    "[false, true]",            "b => b",                 "true"],
   ["lists",         "a list of lists",                    "[[Int]]",   "[[], [1], [2, 3]]",        "r => r.len() > 1",       "[2, 3]"],
   ["int-max",       "the largest Int",                    "[Int]",     "[0, 9223372036854775807]", "n => n > 0",             "9223372036854775807"],
-  ["unicode",       "text in two scripts",                "[String]",  '["chai", "नमस्ते"]',        'w => w.starts_with("न")', "नमस्ते"],
+  ["unicode",       "text in two scripts",                "[String]",  '["soda", "日本語한국어"]',        'w => w.starts_with("日")', "日本語한국어"],
 ]

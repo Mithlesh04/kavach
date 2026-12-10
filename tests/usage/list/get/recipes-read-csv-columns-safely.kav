@@ -6,15 +6,15 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, for, operator.default
-// expect output: Asha: Pune
-// expect output: Ravi: no city
-// expect output: Meena: Delhi
+// expect output: Anna: Oslo
+// expect output: Liam: no city
+// expect output: Marta: Paris
 
 fn main() {
     const lines = [
-        "Asha,31,Pune",
-        "Ravi,27",
-        "Meena,40,Delhi,extra",
+        "Anna,31,Oslo",
+        "Liam,27",
+        "Marta,40,Paris,extra",
     ]
     for line in lines {
         const cols = line.split(",")

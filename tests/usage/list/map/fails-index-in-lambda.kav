@@ -12,5 +12,5 @@ fn pick(names: [String], places: [Int]) -> [String] {
 }
 
 fn main() {
-    print(pick(["Asha", "Ravi"], [1, 2]))
+    print(pick(["Anna", "Liam"], [1, 2]))
 }

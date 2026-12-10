@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: for, dict
-// expect output: asha: mon 1, tue 1
-// expect output: ravi: mon 1, tue 0
+// expect output: anna: mon 1, tue 1
+// expect output: liam: mon 1, tue 0
 
 fn main() {
-    const marks = [("asha", "mon"), ("ravi", "mon"), ("asha", "tue")]
+    const marks = [("anna", "mon"), ("liam", "mon"), ("anna", "tue")]
     const table = marks.pivot(m => m.0, m => m.1, g => g.len())
-    for name in ["asha", "ravi"] {
+    for name in ["anna", "liam"] {
         const row = table[name] ?? {:}
         print(`{name}: mon {row["mon"] ?? 0}, tue {row["tue"] ?? 0}`)
     }

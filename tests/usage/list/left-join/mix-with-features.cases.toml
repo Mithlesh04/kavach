@@ -25,10 +25,10 @@ rows = [
 type User {
     id: Int
     name: String
-}''', '''const users = [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+}''', '''const users = [User(id: 1, name: "Anna"), User(id: 2, name: "Liam")]
     const orders = [Order(id: 10, user: 2, total: 40), Order(id: 11, user: 7, total: 90), Order(id: 12, user: 1, total: 15), Order(id: 13, user: 1, total: 60)]
     const big = orders.filter(o => o.total >= 40).left_join(users, .user, .id, (o, u) => (o.total, u?.name ?? "guest")).sort_by(r => -r.0)[:2]
-    print(big)''', '[(90, "guest"), (60, "Asha")]'],
+    print(big)''', '[(90, "guest"), (60, "Anna")]'],
   ["optional-union-matched-with-a-guard", "passes an optional union field to a function that matches none and each variant, one with a guard", "2.4, 2.6, 4.3, 4.4", "record, union, match, optional, operator.optional-chain, for", '''type Plan = Free | Pro(seats: Int)
 
 type Account {
@@ -86,14 +86,14 @@ fn print_labels(orders: [Int], addresses: [(Int, String)]) -> Int ! ShipError {
         print(line)
     }
     done.len()
-}''', '''const book = [(1, "Pune"), (2, "Agra")]
+}''', '''const book = [(1, "Oslo"), (2, "Lima")]
     const shipped = print_labels([2, 1], book) catch _ => 0
     print(`{shipped} shipped`)
     const failed = print_labels([1, 3], book) catch e => {
         print(`error: {e}`)
         0
     }
-    print(`{failed} shipped`)''', "#2 to Agra\n#1 to Pune\n2 shipped\nerror: NoAddress(order: 3)\n0 shipped"],
+    print(`{failed} shipped`)''', "#2 to Lima\n#1 to Oslo\n2 shipped\nerror: NoAddress(order: 3)\n0 shipped"],
   ["in-a-generic-function", "runs in a generic function whose key type is a type parameter, the optional half read with if let", "2.9, 4.2, 2.3, 1.11", "generics, if let, tuple", '''fn with_default<K: Comparable>(keys: [K], known: [(K, Int)], fallback: Int) -> [Int] {
     keys.left_join(known, k => k, p => p.0, (k, p) => if let found = p { found.1 } else { fallback })
 }''', '''print(with_default([1, 4, 2], [(2, 20), (1, 10)], 0))

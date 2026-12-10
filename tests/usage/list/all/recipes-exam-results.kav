@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, if, list.min, operator.default
-// expect output: Asha: passed
-// expect output: Ravi: failed, lowest 30
-// expect output: Meena: passed
+// expect output: Anna: passed
+// expect output: Liam: failed, lowest 30
+// expect output: Marta: passed
 
 type Student {
     name: String
@@ -17,9 +17,9 @@ type Student {
 
 fn main() {
     const students = [
-        Student(name: "Asha", marks: [78, 64, 91]),
-        Student(name: "Ravi", marks: [55, 30, 72]),
-        Student(name: "Meena", marks: [35, 40, 99]),
+        Student(name: "Anna", marks: [78, 64, 91]),
+        Student(name: "Liam", marks: [55, 30, 72]),
+        Student(name: "Marta", marks: [35, 40, 99]),
     ]
     for s in students {
         if s.marks.all(m => m >= 35) {

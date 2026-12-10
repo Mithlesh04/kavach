@@ -11,7 +11,7 @@ fn shout(word: String) -> String {
 }
 
 fn words() -> [String] {
-    ["tea", "chai", "kava"]
+    ["tea", "soda", "kava"]
 }
 
 fn main() {
@@ -21,9 +21,9 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "what", "f", "shown"]
 rows = [
-  ["named-function",   "a named function",                     "shout",                           '["TEA!", "CHAI!", "KAVA!"]'],
+  ["named-function",   "a named function",                     "shout",                           '["TEA!", "SODA!", "KAVA!"]'],
   ["lambda",           "a lambda",                             "w => shout(w).len()",             "[4, 5, 5]"],
-  ["lambda-and-max",   "a lambda and `max: 2`",                "w => shout(w)[:2], max: 2",       '["TE", "CH", "KA"]'],
-  ["max-from-a-call",  "`max` worked out by a call",           "shout, max: words().len()",       '["TEA!", "CHAI!", "KAVA!"]'],
+  ["lambda-and-max",   "a lambda and `max: 2`",                "w => shout(w)[:2], max: 2",       '["TE", "SO", "KA"]'],
+  ["max-from-a-call",  "`max` worked out by a call",           "shout, max: words().len()",       '["TEA!", "SODA!", "KAVA!"]'],
   ["max-zero",         "`max: 0`, every task at once",         "w => shout(w).len() * 2, max: 0", "[8, 10, 10]"],
 ]

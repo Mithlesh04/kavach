@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, list.max_by, list.len, operator.optional-chain, operator.default
-// expect output: 8A: 3 students, top Asha
+// expect output: 8A: 3 students, top Anna
 // expect output: 8B: 2 students, top John
 
 type Student {
@@ -17,9 +17,9 @@ type Student {
 
 fn main() {
     const students = [
-        Student(name: "Asha", class: "8A", score: 91),
-        Student(name: "Ravi", class: "8B", score: 78),
-        Student(name: "Meena", class: "8A", score: 85),
+        Student(name: "Anna", class: "8A", score: 91),
+        Student(name: "Liam", class: "8B", score: 78),
+        Student(name: "Marta", class: "8A", score: 85),
         Student(name: "John", class: "8B", score: 88),
         Student(name: "Sara", class: "8A", score: 70),
     ]

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, anonymous-record, list.filter, for, operator.default
-// expect output: Asha: short by 40
-// expect output: Meena: short by 90
+// expect output: Anna: short by 40
+// expect output: Marta: short by 90
 
 type Target {
     rep: String
@@ -20,8 +20,8 @@ type Sale {
 }
 
 fn main() {
-    const targets = [Target(rep: "Asha", goal: 100), Target(rep: "Ravi", goal: 80), Target(rep: "Meena", goal: 90)]
-    const sales = [Sale(rep: "Ravi", amount: 95), Sale(rep: "Asha", amount: 60)]
+    const targets = [Target(rep: "Anna", goal: 100), Target(rep: "Liam", goal: 80), Target(rep: "Marta", goal: 90)]
+    const sales = [Sale(rep: "Liam", amount: 95), Sale(rep: "Anna", amount: 60)]
     const rows = targets.left_join(sales, t => t.rep, s => s.rep, (t, s) => (rep: t.rep, sold: s?.amount ?? 0, goal: t.goal))
     for r in rows.filter(r => r.sold < r.goal) {
         print(`{r.rep}: short by {r.goal - r.sold}`)

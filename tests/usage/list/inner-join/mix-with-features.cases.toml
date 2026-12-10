@@ -24,10 +24,10 @@ rows = [
 type Mark {
     student: Int
     score: Int
-}''', '''const students = [Student(id: 1, name: "Asha"), Student(id: 2, name: "Ravi"), Student(id: 3, name: "Meera")]
+}''', '''const students = [Student(id: 1, name: "Anna"), Student(id: 2, name: "Liam"), Student(id: 3, name: "Maria")]
     const marks = [Mark(student: 2, score: 71), Mark(student: 1, score: 88), Mark(student: 3, score: 64), Mark(student: 1, score: 93)]
     const best = marks.filter(m => m.score >= 70).inner_join(students, .student, .id, (m, s) => (s.name, m.score)).sort_by(r => -r.1)[:2]
-    print(best)''', '[("Asha", 93), ("Asha", 88)]'],
+    print(best)''', '[("Anna", 93), ("Anna", 88)]'],
   ["union-field-matched-with-a-guard", "gives rows whose union field a match takes apart with a guard, in a for loop", "2.4, 2.6, 4.3, 4.4, 1.12", "record, union, match, for, tuple", '''type Status = Paid | Due(days: Int)
 
 type Bill {
@@ -52,11 +52,11 @@ type Shop {
     id: Int
     name: String
     nickname?: String
-}''', '''const users = [User(id: 1, name: "Asha", nickname: "Ash"), User(id: 2, name: "Ravi")]
+}''', '''const users = [User(id: 1, name: "Anna", nickname: "Ann"), User(id: 2, name: "Liam")]
     const posts = [(2, "hello"), (1, "hi"), (2, "bye")]
     for line in posts.inner_join(users, p => p.0, .id, (p, u) => `{u.nickname ?? u.name}: {p.1}`) {
         print(line)
-    }''', "Ravi: hello\nAsh: hi\nRavi: bye"],
+    }''', "Liam: hello\nAnn: hi\nLiam: bye"],
   ["in-an-error-function-with-try", "runs in a function that fails when a row has no match, which try passes on and main catches", "2.3, 5.1, 5.2, 5.3, 1.11", "tuple, if, fail, try, catch, error-type, list.len, list.sum", '''type JoinError = Unmatched(count: Int)
 
 fn priced(items: [(String, Int)], prices: [(String, Int)]) -> [Int] ! JoinError {
@@ -84,9 +84,9 @@ fn total(items: [(String, Int)], prices: [(String, Int)]) -> Int ! JoinError {
     print(pairs([("x", "ex")], [("y", 5)]))''', "[(\"one\", 10), (\"two\", 20), (\"two\", 22)]\n[]"],
   ["in-a-spawned-task", "runs in a spawned task, whose result prints after the wait", "9.1, 5.3, 2.3", "spawn, task.wait, catch, tuple", '''fn names_for(ids: [Int], users: [(Int, String)]) -> [String] {
     ids.inner_join(users, i => i, u => u.0, (i, u) => u.1)
-}''', '''const users = [(1, "Asha"), (2, "Ravi")]
+}''', '''const users = [(1, "Anna"), (2, "Liam")]
     const task = spawn names_for([2, 3, 1], users)
-    print(task.wait() catch [])''', '["Ravi", "Asha"]'],
+    print(task.wait() catch [])''', '["Liam", "Anna"]'],
   ["with-a-dict-as-pairs", "joins a list with a module constant dict's pairs, and join makes one line", "1.13, 2.3", "module-constant, dict.to_list, list.join, tuple", '''const stock = {"pen": 12, "ink": 0, "pad": 4}''', '''const wanted = ["pad", "pen", "cap"]
     const rows = wanted.inner_join(stock.to_list(), w => w, s => s.0, (w, s) => `{w} x{s.1}`)
     print(rows.join("; "))''', "pad x4; pen x12"],

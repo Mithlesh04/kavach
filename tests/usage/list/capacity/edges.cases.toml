@@ -19,7 +19,7 @@ expect_output = ["{shown}"]
 columns = ["id", "type", "n", "first", "shown"]
 rows = [
   ["zero-empty",     "Int",     "0",  "[]",              "[] true"],
-  ["one-unicode",    "String",  "1",  "[\"नमस्ते\"]",    "[\"नमस्ते\"] true"],
+  ["one-unicode",    "String",  "1",  "[\"日本語한국어\"]",    "[\"日本語한국어\"] true"],
   ["nested-full",    "[Int]",   "2",  "[[1], []]",       "[[1], []] true"],
   ["room-left",      "Float",   "5",  "[0.5]",           "[0.5] false"],
   ["optionals",      "Int?",    "2",  "[none]",          "[none] false"],

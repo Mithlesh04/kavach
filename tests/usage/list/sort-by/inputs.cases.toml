@@ -17,10 +17,10 @@ fn name_of(p: Person) -> String {{
 
 fn main() {{
     const people = [
-        Person(name: "Asha", age: 31),
-        Person(name: "Ravi", age: 27),
-        Person(name: "Meera", age: 31),
-        Person(name: "Dev", age: 19),
+        Person(name: "Anna", age: 31),
+        Person(name: "Liam", age: 27),
+        Person(name: "Maria", age: 31),
+        Person(name: "Ben", age: 19),
     ]
     print(people.sort_by({key}).map(name_of))
 }}
@@ -28,10 +28,10 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "what", "key", "shown"]
 rows = [
-  ["field-lambda",    "a .field lambda; equal ages keep their order",   ".age",                     '["Dev", "Ravi", "Asha", "Meera"]'],
-  ["named-function",  "a named function",                               "name_of",                  '["Asha", "Dev", "Meera", "Ravi"]'],
-  ["negated-key",     "a negated number, for largest first",            "p => -p.age",              '["Asha", "Meera", "Ravi", "Dev"]'],
-  ["tuple-key",       "a tuple of age and name",                        "p => (p.age, p.name)",     '["Dev", "Ravi", "Asha", "Meera"]'],
-  ["mixed-tuple",     "a tuple of oldest first, then name",             "p => (-p.age, p.name)",    '["Asha", "Meera", "Ravi", "Dev"]'],
-  ["call-in-key",     "a key that calls a method",                      "p => p.name.len()",        '["Dev", "Asha", "Ravi", "Meera"]'],
+  ["field-lambda",    "a .field lambda; equal ages keep their order",   ".age",                     '["Ben", "Liam", "Anna", "Maria"]'],
+  ["named-function",  "a named function",                               "name_of",                  '["Anna", "Ben", "Liam", "Maria"]'],
+  ["negated-key",     "a negated number, for largest first",            "p => -p.age",              '["Anna", "Maria", "Liam", "Ben"]'],
+  ["tuple-key",       "a tuple of age and name",                        "p => (p.age, p.name)",     '["Ben", "Liam", "Anna", "Maria"]'],
+  ["mixed-tuple",     "a tuple of oldest first, then name",             "p => (-p.age, p.name)",    '["Anna", "Maria", "Liam", "Ben"]'],
+  ["call-in-key",     "a key that calls a method",                      "p => p.name.len()",        '["Ben", "Anna", "Liam", "Maria"]'],
 ]

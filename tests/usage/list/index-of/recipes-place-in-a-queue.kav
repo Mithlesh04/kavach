@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: if let, for, list.len
-// expect output: Meena is number 3 of 3
+// expect output: Marta is number 3 of 3
 // expect output: John is not in the queue
 
 fn main() {
-    const queue = ["Asha", "Ravi", "Meena"]
-    for name in ["Meena", "John"] {
+    const queue = ["Anna", "Liam", "Marta"]
+    for name in ["Marta", "John"] {
         if let i = queue.index_of(name) {
             print(`{name} is number {i + 1} of {queue.len()}`)
         } else {

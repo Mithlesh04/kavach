@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, list.len, lambda
-// expect output: Asha: Gitanjali, 12 rupees
-// expect output: Meena: Malgudi Days, 2 rupees
+// expect output: Anna: Moby-Dick, 12 euros
+// expect output: Marta: Little Women, 2 euros
 // expect output: 2 books overdue
 
 type Loan {
@@ -18,13 +18,13 @@ type Loan {
 
 fn main() {
     const loans = [
-        Loan(title: "Gitanjali", member: "Asha", days_out: 20),
-        Loan(title: "Godaan", member: "Ravi", days_out: 5),
-        Loan(title: "Malgudi Days", member: "Meena", days_out: 15),
+        Loan(title: "Moby-Dick", member: "Anna", days_out: 20),
+        Loan(title: "Hamlet", member: "Liam", days_out: 5),
+        Loan(title: "Little Women", member: "Marta", days_out: 15),
     ]
     const overdue = loans.filter(l => l.days_out > 14)
     for loan in overdue {
-        print(`{loan.member}: {loan.title}, {(loan.days_out - 14) * 2} rupees`)
+        print(`{loan.member}: {loan.title}, {(loan.days_out - 14) * 2} euros`)
     }
     print(`{overdue.len()} books overdue`)
 }

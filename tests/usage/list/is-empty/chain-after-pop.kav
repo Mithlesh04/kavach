@@ -10,7 +10,7 @@
 // expect output: true
 
 fn main() {
-    let names = ["Asha", "ravi"].filter(n => n.len() > 3).map(n => n.upper())
+    let names = ["Anna", "liam"].filter(n => n.len() > 3).map(n => n.upper())
     print(names.is_empty())
     const _ = names.pop()
     const _ = names.pop()

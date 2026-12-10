@@ -23,7 +23,7 @@ fn run(job: Job) -> String {
         Job.Square(n) => `{n * n}`,
         Job.Greet(name) => `hello {name}`,
     }
-}''', '''print([Job.Square(n: 4), Job.Greet(name: "Asha"), Job.Square(n: 7)].parallel_map(run, max: 2))''', '["16", "hello Asha", "49"]'],
+}''', '''print([Job.Square(n: 4), Job.Greet(name: "Anna"), Job.Square(n: 7)].parallel_map(run, max: 2))''', '["16", "hello Anna", "49"]'],
   ["fails-with-the-first-error-under-try", "is given a function that can fail, passes its first error in the items' order on with try, and main catches it", "5.1, 5.2, 5.3, 4.3, 1.11", "fail, try, catch, error-type, match, list.sum, function-values", '''type PriceError = Unknown(item: String)
 
 fn price(item: String) -> Int ! PriceError {
@@ -75,7 +75,7 @@ fn cost(p: Parcel) -> (Int, Int) {
         w.len()
     })
 }''', '''const seen = Shared(0)
-    print(count_long(["tea", "chapati", "dal", "paratha"], seen), seen.get())''', "[3, 7, 3, 7] 2"],
+    print(count_long(["tea", "pancake", "pie", "biscuit"], seen), seen.get())''', "[3, 7, 3, 7] 2"],
   ["in-a-for-loop-with-break", "runs on each batch of a module constant in a for loop that breaks", "1.13, 4.4, 4.6, 1.11", "module-constant, for, if, break, list.any", '''const batches = [[1, 2], [30, 40], [5]]''', '''for batch in batches {
         const doubled = batch.parallel_map(n => n * 2)
         if doubled.any(d => d > 50) {
@@ -88,7 +88,7 @@ fn cost(p: Parcel) -> (Int, Int) {
     example shout(["hi", "ok"]) == ["HI", "OK"]
 {
     words.parallel_map(w => w.upper())
-}''', '''print(shout(["namaste"]))''', '["NAMASTE"]'],
+}''', '''print(shout(["bonjour"]))''', '["BONJOUR"]'],
   ["in-a-test-block", "is checked by a test block that its results keep the lines' order", "11.8", "test, assert, string.words, list.len", '''fn word_counts(lines: [String]) -> [Int] {
     lines.parallel_map(l => l.words().len(), max: 1)
 }

@@ -29,25 +29,25 @@ fn cheap_count(b: Basket) -> Int {
     title: String
     pages: Int
 }''', '''const books = [
-        Book(title: "Gita", pages: 700),
-        Book(title: "Panchatantra", pages: 300),
-        Book(title: "Kural", pages: 120),
-        Book(title: "Ramayana", pages: 900),
+        Book(title: "Emma", pages: 700),
+        Book(title: "Aesop Fables", pages: 300),
+        Book(title: "Iliad", pages: 120),
+        Book(title: "Kalevala", pages: 900),
     ]
-    print(books.filter(b => b.pages >= 300).map(b => b.title).sort_by(t => t.len())[:2])''', '["Gita", "Ramayana"]'],
+    print(books.filter(b => b.pages >= 300).map(b => b.title).sort_by(t => t.len())[:2])''', '["Emma", "Kalevala"]'],
   ["optional-field-then-if-let", "keeps the records whose optional field holds a value, then if let reads it in a for loop", "2.4, 2.7, 4.2, 4.4", "record, optional, if let, for", '''type Contact {
     name: String
     phone?: String
-}''', '''const contacts = [Contact(name: "Asha", phone: "98200"), Contact(name: "Ravi"), Contact(name: "Meera", phone: "99870")]
+}''', '''const contacts = [Contact(name: "Anna", phone: "98200"), Contact(name: "Liam"), Contact(name: "Maria", phone: "99870")]
     for c in contacts.filter(x => x.phone != none) {
         if let phone = c.phone {
             print(`{c.name}: {phone}`)
         }
-    }''', "Asha: 98200\nMeera: 99870"],
-  ["tuples-in-a-for-loop", "keeps tuples by a module constant, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const pass_mark = 50''', '''const marks = [("Asha", 82), ("Ravi", 45), ("Meera", 67)]
+    }''', "Anna: 98200\nMaria: 99870"],
+  ["tuples-in-a-for-loop", "keeps tuples by a module constant, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const pass_mark = 50''', '''const marks = [("Anna", 82), ("Liam", 45), ("Maria", 67)]
     for (name, mark) in marks.filter(m => m.1 >= pass_mark) {
         print(`{name} passed with {mark}`)
-    }''', "Asha passed with 82\nMeera passed with 67"],
+    }''', "Anna passed with 82\nMaria passed with 67"],
   ["after-try-in-an-error-function", "runs in a function that can fail, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 1.11", "fail, try, catch, error-type, for, if, dict.contains_key, operator.default", '''type StockError = Missing(name: String)
 
 fn in_stock(names: [String], stock: {String: Int}) -> [String] ! StockError {
@@ -88,7 +88,7 @@ fn report(names: [String], stock: {String: Int}) -> String ! StockError {
     fn short_titles(self) -> [String] {
         self.books.filter(b => b.len() <= 4)
     }
-}''', '''print(Shelf(books: ["Gita", "Mahabharata", "Kural"]).short_titles())''', '["Gita"]'],
+}''', '''print(Shelf(books: ["Emma", "Don Quixote", "Iliad"]).short_titles())''', '["Emma"]'],
   ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example", '''fn adults(ages: [Int]) -> [Int]
     example adults([12, 30, 18]) == [30, 18]
 {

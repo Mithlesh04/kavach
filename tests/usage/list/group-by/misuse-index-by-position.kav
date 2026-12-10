@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const names = ["asha", "ravi", "amit"]
+//     const names = ["anna", "liam", "omar"]
 //     const groups = names.group_by(n => n[0:1])
 //     print(groups.values()[0])
 // expect compile error
 
 fn main() {
-    const names = ["asha", "ravi", "amit"]
+    const names = ["anna", "liam", "omar"]
     const groups = names.group_by(n => n[0:1])
     print(groups[0])                    // error: type-mismatch
 }

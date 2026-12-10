@@ -18,7 +18,7 @@ rows = [
   ["empty",          "an empty list",             "[Int]",       "[]",                                  "[]"],
   ["one",            "a list of one",             "[Int]",       "[7]",                                 "[(7, 1)]"],
   ["all-equal",      "equal items",               "[Int]",       "[0, 0, 0]",                           "[(0, 3)]"],
-  ["unicode-text",   "Unicode text",              "[String]",    "[\"नमस्ते\", \"chai\", \"नमस्ते\"]",  "[(\"नमस्ते\", 2), (\"chai\", 1)]"],
+  ["unicode-text",   "Unicode text",              "[String]",    "[\"日本語한국어\", \"soda\", \"日本語한국어\"]",  "[(\"日本語한국어\", 2), (\"soda\", 1)]"],
   ["list-keys",      "lists as keys",             "[[Int]]",     "[[1], [1], []]",                      "[([1], 2), ([], 1)]"],
   ["optionals",      "optional items",            "[Int?]",      "[1, none, none]",                     "[(1, 1), (none, 2)]"],
   ["bools",          "Bools",                     "[Bool]",      "[true, false, true]",                 "[(true, 2), (false, 1)]"],

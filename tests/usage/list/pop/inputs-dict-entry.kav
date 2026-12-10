@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: dict
-// expect output: Ravi
-// expect output: {"early": ["Asha"]}
+// expect output: Liam
+// expect output: {"early": ["Anna"]}
 
 fn main() {
-    let shifts = {"early": ["Asha", "Ravi"]}
+    let shifts = {"early": ["Anna", "Liam"]}
     print(shifts["early"].pop() ?? "nobody")
     print(shifts)
 }

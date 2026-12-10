@@ -1,6 +1,6 @@
 // Item: list.map
 // Category: recipes
-// About: map adds 18% tax to each price, in whole rupees.
+// About: map adds 18% tax to each price, in whole euros.
 // Spec: 2.2, 1.8
 // Since: 1.0.0
 // Source: ai

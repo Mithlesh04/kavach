@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ["Ravi", "Asha", "Mei"]
+// expect output: ["Liam", "Anna", "Mei"]
 
 fn main() {
-    let ranking = ["Asha", "Ravi", "Mei"]
+    let ranking = ["Anna", "Liam", "Mei"]
     ranking.swap(0, 1)
     print(ranking)
 }

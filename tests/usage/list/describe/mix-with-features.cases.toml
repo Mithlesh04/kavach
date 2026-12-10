@@ -54,10 +54,10 @@ fn width(xs: [Int]) -> Float ! Error {
 }''', '''const a = spawn q3_of([1, 2, 3, 4, 5])
     const b = spawn q3_of([10, 20])
     print(a.wait() catch 0.0, b.wait() catch 0.0)''', "4.0 17.5"],
-  ["dict-values-in-a-template", "sums up each list of a module constant dict in a for loop, std none for one value", "1.13, 4.4, 2.7, 1.11", "module-constant, dict, for, operator.optional-chain, operator.default", '''const times = {"asha": [10, 12], "ravi": [7]}''', '''for (name, laps) in times {
+  ["dict-values-in-a-template", "sums up each list of a module constant dict in a for loop, std none for one value", "1.13, 4.4, 2.7, 1.11", "module-constant, dict, for, operator.optional-chain, operator.default", '''const times = {"anna": [10, 12], "liam": [7]}''', '''for (name, laps) in times {
         const s = laps.describe(l => l)
         print(`{name}: mean {s?.mean ?? 0.0}, std {s?.std ?? 0.0}`)
-    }''', "asha: mean 11.0, std 1.4142135623730951\nravi: mean 7.0, std 0.0"],
+    }''', "anna: mean 11.0, std 1.4142135623730951\nliam: mean 7.0, std 0.0"],
   ["in-examples", "is checked by example lines, the empty list among them", "7.6, 2.7", "example, operator.optional-chain, operator.default", '''fn median_of(xs: [Int]) -> Float
     example median_of([5, 1, 3]) == 3.0
     example median_of([]) == 0.0

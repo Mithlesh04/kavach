@@ -16,7 +16,7 @@ columns = ["id", "what", "type", "code", "shown"]
 rows = [
   ["empty",         "an empty list",                 "[Int]",       "[]",                    "none"],
   ["one",           "a list of one",                 "[Int]",       "[-1]",                  "-1"],
-  ["unicode-text",  "a list of Unicode text",        "[String]",    "[\"नमस्ते\", \"chai\"]", "नमस्ते"],
+  ["unicode-text",  "a list of Unicode text",        "[String]",    "[\"日本語한국어\", \"soda\"]", "日本語한국어"],
   ["nested-empty",  "a list whose first item is []", "[[Int]]",     "[[], [1]]",             "[]"],
   ["largest-int",   "a list of the largest Int",     "[Int]",       "[9223372036854775807]", "9223372036854775807"],
 ]

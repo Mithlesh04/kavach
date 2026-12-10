@@ -25,7 +25,7 @@ rows = [
         picked.push(name)
     }
     picked
-}''', '''print(first_fits(["Asha", "Ravi", "Meera"], 2))''', '["Asha", "Ravi"]'],
+}''', '''print(first_fits(["Anna", "Liam", "Maria"], 2))''', '["Anna", "Liam"]'],
   ["as-a-record-field", "makes a record's field, which keeps its limit after a push through a let", "2.4", "record, list.push, list.is_full", '''type Queue {
     name: String
     items: [Int]
@@ -65,7 +65,7 @@ fn new_queue(name: String, size: Int) -> Queue {
         }
     }
     teams
-}''', '''print(make_teams(["Asha", "Ravi", "Dev", "Meera", "Isha"], 2))''', '{"even": ["Asha", "Ravi"], "odd": ["Dev", "Meera"]}'],
+}''', '''print(make_teams(["Anna", "Liam", "Ben", "Maria", "Yuki"], 2))''', '{"even": ["Anna", "Liam"], "odd": ["Ben", "Maria"]}'],
   ["filled-in-a-task", "makes a list in a spawned task, whose result keeps its limit after wait", "9.1, 4.4, 5.3", "spawn, task.wait, catch, for, list.push, list.is_full", '''fn fill(n: Int) -> [Int] {
     let xs: [Int] = List.capacity(n)
     for i in 0..n {
@@ -82,8 +82,8 @@ fn new_queue(name: String, size: Int) -> Queue {
 {
     List.capacity(n)
 }''', '''let seats = room(2)
-    seats.push("Asha")
-    print(seats, seats.is_full())''', '["Asha"] false'],
+    seats.push("Anna")
+    print(seats, seats.is_full())''', '["Anna"] false'],
   ["size-from-a-default-argument", "takes its size from a parameter with a default, passed by name or left out", "3.2", "named-arguments, list.push, list.is_full, list.len", '''fn buffer(size: Int = 4) -> [Float] {
     List.capacity(size)
 }''', '''let small = buffer(size: 1)
@@ -101,9 +101,9 @@ test "a batch of one is full after one push" {
     assert b.is_full()
 }''', '''print(batch(5).is_full())''', "false"],
   ["frozen", "makes a list with its first items that is then frozen, and still says it is full", "2.20", "freeze, list.is_full", '''fn seats(n: Int) -> [String] {
-    List.capacity(n, ["Asha"])
+    List.capacity(n, ["Anna"])
 }''', '''const fixed = seats(1).freeze()
-    print(fixed, fixed.is_full())''', '["Asha"] true'],
+    print(fixed, fixed.is_full())''', '["Anna"] true'],
   ["in-a-match-arm", "is the value of one match arm on a union's payload, and a plain list the other's", "4.3, 2.6", "match, union, list.push, list.is_full", '''type Plan = Fixed(n: Int) | Open
 
 fn make(plan: Plan) -> [Int] {

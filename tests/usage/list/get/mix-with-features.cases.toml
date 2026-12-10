@@ -32,10 +32,10 @@ rows = [
   ["optional-field-through-a-chain", "on records with an optional field, read with ?. and ?? in a for loop over a range past the end", "2.4, 4.4, 1.8", "record, for, operator.optional-chain, operator.default, operator.range", '''type Seat {
     row: Int
     holder?: String
-}''', '''const seats = [Seat(row: 1, holder: "Asha"), Seat(row: 2)]
+}''', '''const seats = [Seat(row: 1, holder: "Anna"), Seat(row: 2)]
     for i in 0..3 {
         print(seats.get(i)?.holder ?? "free")
-    }''', "Asha\nfree\nfree"],
+    }''', "Anna\nfree\nfree"],
   ["in-an-error-function", "reads arguments in a function that fails when one is missing, passed on with try and caught in main", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type", '''type ArgError = Missing(index: Int)
 
 fn arg(args: [String], index: Int) -> String ! ArgError {
@@ -61,10 +61,10 @@ fn copy_command(args: [String]) -> String ! ArgError {
     }''', "date: 12\ntime: ?"],
   ["in-spawned-tasks", "runs in two spawned tasks, one with a negative index, whose results print after both waits", "9.1, 5.3, 2.19", "spawn, task.wait, catch, operator.default", '''fn pick(names: [String], i: Int) -> String {
     names.get(i) ?? "nobody"
-}''', '''const names = ["Asha", "Ravi"]
+}''', '''const names = ["Anna", "Liam"]
     const a = spawn pick(names, 1)
     const b = spawn pick(names, -1)
-    print(a.wait() catch "?", b.wait() catch "?")''', "Ravi nobody"],
+    print(a.wait() catch "?", b.wait() catch "?")''', "Liam nobody"],
   ["in-a-method-with-a-default", "runs in a record's method whose parameter has a default, called with and without it", "2.4, 2.5, 3.2, 1.11", "record, named-arguments", '''type Deck {
     cards: [String]
 

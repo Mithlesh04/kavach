@@ -9,7 +9,7 @@
 // expect panic: the dict has no key `late`
 
 fn main() {
-    let shifts = {"early": ["Asha"]}
+    let shifts = {"early": ["Anna"]}
     const _ = shifts["late"].pop()
     print(shifts)
 }

@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: RAVI
+// expect output: LIAM
 
 fn main() {
-    const scores = [("asha", 71), ("ravi", 88), ("mei", 88)]
+    const scores = [("anna", 71), ("liam", 88), ("mei", 88)]
     print((scores.max_by(s => s.1) ?? ("nobody", 0)).0.upper())
 }

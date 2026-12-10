@@ -8,6 +8,6 @@
 // expect output: Mei
 
 fn main() {
-    const names = ["Asha", "Ravi", "Mei"]
+    const names = ["Anna", "Liam", "Mei"]
     print(names[names.len() - 1])
 }

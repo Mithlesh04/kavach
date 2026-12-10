@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: fail, catch, string.contains, string.lower, fn
-// expect output: ["asha@example.com", "no @ in ravi.example.com", "meena@example.com"]
+// expect output: ["anna@example.com", "no @ in liam.example.com", "marta@example.com"]
 
 fn check(email: String) -> String ! Error {
     if not email.contains("@") {
@@ -20,6 +20,6 @@ fn checked(email: String) -> String {
 }
 
 fn main() {
-    const emails = ["Asha@Example.com", "ravi.example.com", "meena@example.com"]
+    const emails = ["Anna@Example.com", "liam.example.com", "marta@example.com"]
     print(emails.parallel_map(checked, max: 2))
 }

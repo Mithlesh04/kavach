@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, operator.optional-chain, operator.default, for
-// expect output: Asha: A-04
-// expect output: Ravi: no desk yet
-// expect output: Meena: B-12
+// expect output: Anna: A-04
+// expect output: Liam: no desk yet
+// expect output: Marta: B-12
 
 type Employee {
     id: Int
@@ -21,7 +21,7 @@ type Desk {
 }
 
 fn main() {
-    const staff = [Employee(id: 1, name: "Asha"), Employee(id: 2, name: "Ravi"), Employee(id: 3, name: "Meena")]
+    const staff = [Employee(id: 1, name: "Anna"), Employee(id: 2, name: "Liam"), Employee(id: 3, name: "Marta")]
     const desks = [Desk(employee: 3, code: "B-12"), Desk(employee: 1, code: "A-04")]
     const rows = staff.left_join(desks, e => e.id, d => d.employee, (e, d) => `{e.name}: {d?.code ?? "no desk yet"}`)
     for row in rows {

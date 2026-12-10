@@ -40,12 +40,12 @@ fn size_of(weight: Int) -> Size {
   ["optional-field-with-a-default", "takes a key that reads an optional field with ??", "2.4, 2.7", "record, optional, operator.default, list.map", '''type Contact {
     name: String
     city?: String
-}''', '''const people = [Contact(name: "Asha"), Contact(name: "Ravi", city: "Pune"), Contact(name: "Mei"), Contact(name: "Dev", city: "Pune")]
-    print(people.unique_by(p => p.city ?? "unknown").map(p => p.name))''', '["Asha", "Ravi"]'],
-  ["tuple-key-in-a-for-loop", "takes a tuple key over tuples, taken apart in a for loop with a module constant", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const currency = "Rs"''', '''const rows = [("tea", "S", 10), ("tea", "M", 15), ("tea", "S", 11), ("jam", "S", 40)]
+}''', '''const people = [Contact(name: "Anna"), Contact(name: "Liam", city: "Oslo"), Contact(name: "Mei"), Contact(name: "Ben", city: "Oslo")]
+    print(people.unique_by(p => p.city ?? "unknown").map(p => p.name))''', '["Anna", "Liam"]'],
+  ["tuple-key-in-a-for-loop", "takes a tuple key over tuples, taken apart in a for loop with a module constant", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const currency = "EUR"''', '''const rows = [("tea", "S", 10), ("tea", "M", 15), ("tea", "S", 11), ("jam", "S", 40)]
     for (item, size, price) in rows.unique_by(r => (r.0, r.1)) {
         print(`{item} {size}: {currency} {price}`)
-    }''', "tea S: Rs 10\ntea M: Rs 15\njam S: Rs 40"],
+    }''', "tea S: EUR 10\ntea M: EUR 15\njam S: EUR 40"],
   ["in-an-error-function", "runs in a function that can fail, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 2.19", "fail, try, catch, error-type, if, list.is_empty, list.join, string.slice", '''type PickError = NothingGiven
 
 fn first_per_initial(names: [String]) -> [String] ! PickError {
@@ -58,18 +58,18 @@ fn first_per_initial(names: [String]) -> [String] ! PickError {
 fn initials(names: [String]) -> String ! PickError {
     const firsts = try first_per_initial(names)
     firsts.join(" ")
-}''', '''print(initials(["Asha", "Arun", "Bela", "Bina", "Chet"]) catch e => `error: {e}`)
-    print(initials([]) catch e => `error: {e}`)''', "Asha Bela Chet\nerror: NothingGiven"],
+}''', '''print(initials(["Anna", "Alex", "Bela", "Beth", "Chet"]) catch e => `error: {e}`)
+    print(initials([]) catch e => `error: {e}`)''', "Anna Bela Chet\nerror: NothingGiven"],
   ["in-a-generic-function", "runs in a generic function that takes the key as a function value with a Comparable result", "2.9, 3.4", "generics, function-values, list.map, list.sort", '''fn keys_in_order<T, K: Comparable>(items: [T], key: fn(T) -> K) -> [K] {
     items.unique_by(key).map(key).sort()
 }''', '''print(keys_in_order(["kiwi", "fig", "plum", "pea"], w => w.len()))''', "[3, 4]"],
   ["fills-a-dict-in-a-for-loop", "gives the first record of each key, put into a dict in a for loop", "2.2, 2.4, 4.4", "record, dict, for", '''type Price {
     item: String
-    rupees: Int
-}''', '''const prices = [Price(item: "tea", rupees: 20), Price(item: "jam", rupees: 90), Price(item: "tea", rupees: 25)]
+    euros: Int
+}''', '''const prices = [Price(item: "tea", euros: 20), Price(item: "jam", euros: 90), Price(item: "tea", euros: 25)]
     let first_seen: {String: Int} = {:}
     for p in prices.unique_by(.item) {
-        first_seen[p.item] = p.rupees
+        first_seen[p.item] = p.euros
     }
     print(first_seen)''', '{"tea": 20, "jam": 90}'],
   ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch, string.len", '''fn one_per_length(words: [String]) -> [String] {
@@ -96,5 +96,5 @@ fn user_of(e: Event) -> String {
 
 test "one event for each user" {
     assert [Event.Login(user: "a"), Event.Logout(user: "a")].unique_by(user_of).len() == 1
-}''', '''print([Event.Login(user: "asha"), Event.Login(user: "ravi"), Event.Logout(user: "asha")].unique_by(user_of))''', '[Login(user: "asha"), Login(user: "ravi")]'],
+}''', '''print([Event.Login(user: "anna"), Event.Login(user: "liam"), Event.Logout(user: "anna")].unique_by(user_of))''', '[Login(user: "anna"), Login(user: "liam")]'],
 ]

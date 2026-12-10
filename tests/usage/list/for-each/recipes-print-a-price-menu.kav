@@ -7,12 +7,12 @@
 // Schema: 1
 // Uses: fn, dict.to_list, list.sort_by, string.pad_right, tuple
 // expect output: breakfast
-// expect output: vada....30
-// expect output: idli....40
-// expect output: dosa....60
+// expect output: taco....30
+// expect output: stew....40
+// expect output: soup....60
 // expect output: drinks
-// expect output: chai....15
-// expect output: lassi...50
+// expect output: soda....15
+// expect output: juice...50
 
 fn print_menu(title: String, menu: {String: Int}) {
     print(title)
@@ -20,6 +20,6 @@ fn print_menu(title: String, menu: {String: Int}) {
 }
 
 fn main() {
-    print_menu("breakfast", {"dosa": 60, "idli": 40, "vada": 30})
-    print_menu("drinks", {"lassi": 50, "chai": 15})
+    print_menu("breakfast", {"soup": 60, "stew": 40, "taco": 30})
+    print_menu("drinks", {"juice": 50, "soda": 15})
 }

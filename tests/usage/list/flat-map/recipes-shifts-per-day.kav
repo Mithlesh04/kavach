@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: record, operator.range, list.map, for, list.len
-// expect output: day 1: Asha
-// expect output: day 2: Asha
-// expect output: day 3: Asha
-// expect output: day 3: Ravi
-// expect output: day 4: Ravi
+// expect output: day 1: Anna
+// expect output: day 2: Anna
+// expect output: day 3: Anna
+// expect output: day 3: Liam
+// expect output: day 4: Liam
 // expect output: 5 person-days
 
 type Shift {
@@ -20,7 +20,7 @@ type Shift {
 }
 
 fn main() {
-    const shifts = [Shift(name: "Asha", first: 1, last: 3), Shift(name: "Ravi", first: 3, last: 4)]
+    const shifts = [Shift(name: "Anna", first: 1, last: 3), Shift(name: "Liam", first: 3, last: 4)]
     const days = shifts.flat_map(s => (s.first..=s.last).map(d => `day {d}: {s.name}`))
     for line in days {
         print(line)

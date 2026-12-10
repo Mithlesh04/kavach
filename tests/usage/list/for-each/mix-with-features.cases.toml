@@ -28,21 +28,21 @@ rows = [
         }
     })
 }''', '''const counter = Shared(0)
-    count_long(["tea", "chai", "coffee"], counter)
+    count_long(["tea", "soda", "coffee"], counter)
     print(counter.get())''', "2"],
-  ["optionals-with-if-let", "on a list of optionals, with if let and else in its lambda and a module constant", "1.13, 2.7, 4.2", "module-constant, optional, if let", '''const missing = "?"''', '''const names: [String?] = ["Asha", none, "Ravi"]
+  ["optionals-with-if-let", "on a list of optionals, with if let and else in its lambda and a module constant", "1.13, 2.7, 4.2", "module-constant, optional, if let", '''const missing = "?"''', '''const names: [String?] = ["Anna", none, "Liam"]
     names.for_each(n => {
         if let name = n {
             print(name)
         } else {
             print(missing)
         }
-    })''', "Asha\n?\nRavi"],
+    })''', "Anna\n?\nLiam"],
   ["named-function-on-dict-pairs", "given a named function that takes a tuple apart, on a dict's pairs sorted by key", "3.4, 2.3, 1.12, 14.2", "function-values, tuple, destructuring, dict.to_list, list.sort_by", '''fn show(pair: (String, Int)) {
     const (name, score) = pair
     print(`{name}: {score}`)
-}''', '''const scores = {"ravi": 40, "asha": 75}
-    scores.to_list().sort_by(p => p.0).for_each(show)''', "asha: 75\nravi: 40"],
+}''', '''const scores = {"liam": 40, "anna": 75}
+    scores.to_list().sort_by(p => p.0).for_each(show)''', "anna: 75\nliam: 40"],
   ["puts-into-a-channel", "puts each item into a channel in a spawned task, taken by a for loop in main", "9.1, 9.4, 9.7, 5.3", "channel, sender.put, sender.close, spawn, task.wait, catch, for", '''fn send_all(items: [Int], send: Sender<Int>) {
     items.for_each(i => send.put(i * 10))
     send.close()
@@ -86,6 +86,6 @@ fn check_all(ages: [Int]) ! AgeError {
 
 test "letters counts every word" {
     assert letters(["ab", "cde"]) == 5
-}''', '''print(letters(["chai", "dosa", "idli"]))''', "12"],
+}''', '''print(letters(["soda", "soup", "stew"]))''', "12"],
   ["on-a-range", "on a range, as a range has the methods that read a list, with a module constant", "1.13, 1.8, 14.2", "module-constant, operator.range, string.repeat", '''const mark = "*"''', '''(1..=3).for_each(i => print(mark.repeat(i)))''', "*\n**\n***"],
 ]

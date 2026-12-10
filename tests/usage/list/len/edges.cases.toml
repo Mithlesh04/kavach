@@ -17,7 +17,7 @@ rows = [
   ["empty",          "an empty list",                        "[Int]",           "[]",                 "0"],
   ["one",            "a list of one item",                   "[Int]",           "[0]",                "1"],
   ["one-empty-text", "a list holding one empty text",        "[String]",        "[\"\"]",             "1"],
-  ["unicode-text",   "a list of one text of many characters", "[String]",       "[\"नमस्ते\"]",       "1"],
+  ["unicode-text",   "a list of one text of many characters", "[String]",       "[\"日本語한국어\"]",       "1"],
   ["nested",         "a list of lists, counting only the outer", "[[Int]]",     "[[1, 2], [3], []]",  "3"],
   ["optionals",      "a list holding none items",            "[Int?]",          "[none, none]",       "2"],
   ["limited",        "a list below its max",                 "[Int]<max: 5>",   "[1, 2]",             "2"],

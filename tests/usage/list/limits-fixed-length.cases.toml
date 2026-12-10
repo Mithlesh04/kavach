@@ -18,6 +18,6 @@ rows = [
   ["len-1",          "[Float]<len: 1>",         "[2.5]",                  "1", "[2.5]"],
   ["len-3",          "[Float]<len: 3>",         "[1.0, 2.0, 3.0]",        "3", "[3.0, 2.0, 3.0]"],
   ["list-spelling",  "List<Int, len: 2>",       "[4, 9]",                 "2", "[9, 9]"],
-  ["text-items",     "[String]<len: 2>",        "[\"chai\", \"nimbu\"]",  "2", "[\"nimbu\", \"nimbu\"]"],
+  ["text-items",     "[String]<len: 2>",        "[\"soda\", \"lemon\"]",  "2", "[\"lemon\", \"lemon\"]"],
   ["nested-lists",   "[[Int]]<len: 2>",         "[[1], [2, 3]]",          "2", "[[2, 3], [2, 3]]"],
 ]

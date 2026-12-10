@@ -13,6 +13,6 @@ type Item {
 }
 
 fn main() {
-    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 15), Item(name: "chai", price: 25)]
+    const items = [Item(name: "tea", price: 20), Item(name: "rusk", price: 15), Item(name: "soda", price: 25)]
     print(items.min_by(.price)?.name ?? "nothing")
 }

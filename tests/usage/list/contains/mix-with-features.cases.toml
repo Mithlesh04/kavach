@@ -24,10 +24,10 @@ fn gate(v: Visitor, invited: [String]) -> String {
         Visitor.Guest(name) => `{name} is not invited`,
         Visitor.Staff(id) => `staff {id}`,
     }
-}''', '''const invited = ["Asha", "Ravi"]
-    for v in [Visitor.Guest(name: "Ravi"), Visitor.Guest(name: "Dev"), Visitor.Staff(id: 7)] {
+}''', '''const invited = ["Anna", "Liam"]
+    for v in [Visitor.Guest(name: "Liam"), Visitor.Guest(name: "Ben"), Visitor.Staff(id: 7)] {
         print(gate(v, invited))
-    }''', "welcome Ravi\nDev is not invited\nstaff 7"],
+    }''', "welcome Liam\nBen is not invited\nstaff 7"],
   ["none-in-a-list-of-optionals", "looks for none in a list of optionals", "2.7", "optional", '''fn complete(answers: [String?]) -> Bool {
     not answers.contains(none)
 }''', '''print(complete(["yes", none]), complete(["yes", "no"]))''', "false true"],
@@ -49,8 +49,8 @@ fn gate(v: Visitor, invited: [String]) -> String {
 fn grant(user: String, role: String) -> String ! Error {
     const r = try check_role(role)
     `{user} is {r}`
-}''', '''print(grant("Asha", "editor") catch e => `{e}`)
-    print(grant("Ravi", "owner") catch e => `{e}`)''', "Asha is editor\nunknown role owner"],
+}''', '''print(grant("Anna", "editor") catch e => `{e}`)
+    print(grant("Liam", "owner") catch e => `{e}`)''', "Anna is editor\nunknown role owner"],
   ["in-a-generic-function", "runs on a type parameter with no bound, inside filter's lambda", "2.9", "generics, list.filter", '''fn missing<T>(wanted: [T], have: [T]) -> [T] {
     wanted.filter(w => not have.contains(w))
 }''', '''print(missing(["tea", "milk"], ["milk"]), missing([1, 2, 3], [2]))''', '["tea"] [1, 3]'],
@@ -62,9 +62,9 @@ fn grant(user: String, role: String) -> String ! Error {
   ["on-optional-fields-of-dict-values", "looks for a text and for none among optional fields read from a dict's values", "2.4, 2.7", "dict, dict.values, record, list.map, optional", '''type Seat {
     row: Int
     taken_by?: String
-}''', '''const seats = {"A1": Seat(row: 1, taken_by: "Asha"), "A2": Seat(row: 1)}
+}''', '''const seats = {"A1": Seat(row: 1, taken_by: "Anna"), "A2": Seat(row: 1)}
     const takers = seats.values().map(s => s.taken_by)
-    print(takers.contains("Asha"), takers.contains(none))''', "true true"],
+    print(takers.contains("Anna"), takers.contains(none))''', "true true"],
   ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn has_admin(names: [String]) -> Bool {
     names.contains("admin")
 }''', '''const a = spawn has_admin(["root", "admin"])

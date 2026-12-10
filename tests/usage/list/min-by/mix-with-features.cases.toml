@@ -19,8 +19,8 @@ rows = [
   ["optional-chain-on-a-tie", "gives the first of two equal keys, read through ?. with a default", "2.4, 2.7", "record, operator.optional-chain, operator.default", '''type Fare {
     airline: String
     price: Int
-}''', '''const fares = [Fare(airline: "Indigo", price: 4200), Fare(airline: "Vistara", price: 3900), Fare(airline: "Akasa", price: 3900)]
-    print(fares.min_by(.price)?.airline ?? "none")''', "Vistara"],
+}''', '''const fares = [Fare(airline: "SkyJet", price: 4200), Fare(airline: "AirNova", price: 3900), Fare(airline: "Orbit", price: 3900)]
+    print(fares.min_by(.price)?.airline ?? "none")''', "AirNova"],
   ["matched-with-a-guard", "of records is matched on none, then on the record with a guard on its field", "2.4, 4.3, 2.7", "record, match, optional", '''type Job {
     name: String
     due: Int

@@ -10,7 +10,7 @@
 
 fn groups(size: Int) {
     let teams: {String: [String]} = {"red": List.capacity(size)}
-    teams["red"].push("Asha")
+    teams["red"].push("Anna")
     print(teams["red"]?.is_full())
 }
 

@@ -31,8 +31,8 @@ rows = [
 fn line(entry: (Int, Player)) -> String {
     const (place, p) = entry
     `{place + 1}. {p.name}`
-}''', '''const players = [Player(name: "Asha", score: 30), Player(name: "Ravi", score: 50), Player(name: "Meera", score: 40)]
-    print(players.sort_by(p => -p.score).enumerate().map(line))''', '["1. Ravi", "2. Meera", "3. Asha"]'],
+}''', '''const players = [Player(name: "Anna", score: 30), Player(name: "Liam", score: 50), Player(name: "Maria", score: 40)]
+    print(players.sort_by(p => -p.score).enumerate().map(line))''', '["1. Liam", "2. Maria", "3. Anna"]'],
   ["returns-an-optional-tuple", "is walked by a for loop that returns the first match as an optional tuple, read with if let", "4.4, 2.7, 4.2, 2.3, 3.1", "for, if, return, if let, optional, tuple", '''fn first_over(xs: [Int], limit: Int) -> (Int, Int)? {
     for (i, x) in xs.enumerate() {
         if x > limit {
@@ -66,11 +66,11 @@ fn total(lines: [String]) -> Int ! Error {
   ["in-a-generic-function", "runs in a generic function with no bound, then filter and map on the pairs", "2.9, 1.8", "generics, list.filter, list.map", '''fn positions<T>(items: [T], wanted: T) -> [Int] {
     items.enumerate().filter(e => e.1 == wanted).map(e => e.0)
 }''', '''print(positions(["a", "b", "a"], "a"), positions([1, 2], 3))''', "[0, 2] []"],
-  ["builds-a-dict-in-a-loop", "fills a dict from a module constant list in a for loop, read back with ??", "1.13, 2.2, 1.11", "module-constant, dict, for, operator.default", '''const names = ["Asha", "Ravi"]''', '''let index: {String: Int} = {:}
+  ["builds-a-dict-in-a-loop", "fills a dict from a module constant list in a for loop, read back with ??", "1.13, 2.2, 1.11", "module-constant, dict, for, operator.default", '''const names = ["Anna", "Liam"]''', '''let index: {String: Int} = {:}
     for (i, name) in names.enumerate() {
         index[name] = i
     }
-    print(index, index["Ravi"] ?? -1)''', '{"Asha": 0, "Ravi": 1} 1'],
+    print(index, index["Liam"] ?? -1)''', '{"Anna": 0, "Liam": 1} 1'],
   ["pairs-given-to-tasks", "gives each pair to a spawned task, the tasks kept in a list and waited for in order", "9.1, 5.3, 2.3, 1.12", "for, spawn, task.wait, catch, list.push, list.map, string.upper, tuple, destructuring", '''fn shout(pair: (Int, String)) -> String {
     const (i, word) = pair
     `{i}:{word.upper()}`
@@ -91,11 +91,11 @@ fn total(lines: [String]) -> Int ! Error {
 test "the diagonal of a square" {
     assert diagonal([[1, 2], [3, 4]]) == [1, 4]
 }''', '''print(diagonal([[5], [6, 7, 8], []]))''', "[5, 7, 0]"],
-  ["frozen-with-break", "walks a frozen list in a for loop that break leaves at the first match", "2.20, 1.13, 4.6", "freeze, module-constant, for, if, break", '''const stops = ["Pune", "Lonavala", "Karjat", "Mumbai"]''', '''const route = stops.freeze()
+  ["frozen-with-break", "walks a frozen list in a for loop that break leaves at the first match", "2.20, 1.13, 4.6", "freeze, module-constant, for, if, break", '''const stops = ["Oslo", "Lausanne", "Bergen", "Berlin"]''', '''const route = stops.freeze()
     for (i, stop) in route.enumerate() {
-        if stop == "Karjat" {
-            print(`Karjat is stop {i}`)
+        if stop == "Bergen" {
+            print(`Bergen is stop {i}`)
             break
         }
-    }''', "Karjat is stop 2"],
+    }''', "Bergen is stop 2"],
 ]

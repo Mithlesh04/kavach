@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: list.len, list.filter, list.count, for
 // expect output: 6 orders from 3 customers
-// expect output: asha: 3 orders
-// expect output: ravi: 2 orders
+// expect output: anna: 3 orders
+// expect output: liam: 2 orders
 
 fn main() {
-    const orders = ["asha", "ravi", "asha", "meena", "ravi", "asha"]
+    const orders = ["anna", "liam", "anna", "marta", "liam", "anna"]
     const customers = orders.unique()
     print(`{orders.len()} orders from {customers.len()} customers`)
     const returning = customers.filter(c => orders.count(o => o == c) > 1)

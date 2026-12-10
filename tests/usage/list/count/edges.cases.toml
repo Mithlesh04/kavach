@@ -17,7 +17,7 @@ rows = [
   ["empty",        "an empty list",                   "[String]",  "[]",                          "w => w.len() > 0",         "0"],
   ["one",          "one item that passes",            "[Int]",     "[5]",                         "n => n == 5",              "1"],
   ["bools",        "Bools",                           "[Bool]",    "[true, false, true]",         "b => b",                   "2"],
-  ["unicode",      "text in two scripts",             "[String]",  '["नमस्ते", "chai", "नमक"]',     'w => w.starts_with("न")',  "2"],
+  ["unicode",      "text in two scripts",             "[String]",  '["日本語한국어", "soda", "日本人"]',     'w => w.starts_with("日")',  "2"],
   ["many",         "a thousand numbers",              "[Int]",     "(1..=1000).to_list()",        "n => n % 7 == 0",          "142"],
   ["lists",        "a list of lists",                 "[[Int]]",   "[[], [1], []]",               "r => r.is_empty()",        "2"],
 ]

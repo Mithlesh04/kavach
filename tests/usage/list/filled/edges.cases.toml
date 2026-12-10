@@ -15,7 +15,7 @@ columns = ["id", "type", "n", "value", "shown"]
 rows = [
   ["len-0",          "Int",       "0",   "7",              "[]"],
   ["len-1",          "Int",       "1",   "7",              "[7]"],
-  ["unicode-text",   "String",    "2",   "\"नमस्ते\"",     "[\"नमस्ते\", \"नमस्ते\"]"],
+  ["unicode-text",   "String",    "2",   "\"日本語한국어\"",     "[\"日本語한국어\", \"日本語한국어\"]"],
   ["empty-lists",    "[Int]",     "2",   "[]",             "[[], []]"],
   ["none",           "Int?",      "2",   "none",           "[none, none]"],
   ["largest-uint8",  "UInt8",     "2",   "255",            "[255, 255]"],

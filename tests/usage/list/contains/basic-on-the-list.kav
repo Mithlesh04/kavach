@@ -8,6 +8,6 @@
 // expect output: true false
 
 fn main() {
-    const guests = ["Asha", "Ravi"]
-    print(`{guests.contains("Ravi")} {guests.contains("ravi")}`)
+    const guests = ["Anna", "Liam"]
+    print(`{guests.contains("Liam")} {guests.contains("liam")}`)
 }

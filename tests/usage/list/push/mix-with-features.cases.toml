@@ -48,10 +48,10 @@ rows = [
     name: String
     nick?: String
 }''', '''let labels: [String] = []
-    for u in [User(name: "Asha", nick: "ash"), User(name: "Ravi")] {
+    for u in [User(name: "Anna", nick: "ann"), User(name: "Liam")] {
         labels.push(u.nick?.upper() ?? u.name)
     }
-    print(labels)''', '["ASH", "Ravi"]'],
+    print(labels)''', '["ANN", "Liam"]'],
   ["in-a-generic-function", "runs in nested loops of a generic function, given text and numbers", "2.9, 4.4", "generics, for", '''fn repeat_each<T>(items: [T], times: Int) -> [T] {
     let out: [T] = []
     for item in items {

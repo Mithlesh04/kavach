@@ -20,6 +20,6 @@ rows = [
   ["uint64",       "the largest UInt64",                "[UInt64]",    "[18446744073709551615, 0]",            "18446744073709551615"],
   ["bools",        "Bools",                             "[Bool]",      "[false, true, false]",                 "true"],
   ["text-accent",  "text: accents come after letters",  "[String]",    '["zebra", "Éclair", "apple"]',         "Éclair"],
-  ["text-scripts", "text in two scripts",               "[String]",    '["chai", "नमस्ते"]',                    "नमस्ते"],
+  ["text-scripts", "text in two scripts",               "[String]",    '["soda", "日本語한국어"]',                    "日本語한국어"],
   ["lists",        "lists: the first difference wins",  "[[Int]]",     "[[1, 9], [2]]",                        "[2]"],
 ]

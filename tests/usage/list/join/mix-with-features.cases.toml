@@ -19,8 +19,8 @@ rows = [
   ["chain-over-records", "ends a chain of filter, sort_by, map and a slice over records", "2.4, 2.19, 3.3", "record, list.filter, list.sort_by, list.map, list", '''type City {
     name: String
     people: Int
-}''', '''const cities = [City(name: "Pune", people: 7), City(name: "Agra", people: 2), City(name: "Delhi", people: 33), City(name: "Surat", people: 8)]
-    print(cities.filter(c => c.people > 5).sort_by(c => -c.people).map(c => c.name)[:2].join(" > "))''', "Delhi > Surat"],
+}''', '''const cities = [City(name: "Oslo", people: 7), City(name: "Lima", people: 2), City(name: "Paris", people: 33), City(name: "Cairo", people: 8)]
+    print(cities.filter(c => c.people > 5).sort_by(c => -c.people).map(c => c.name)[:2].join(" > "))''', "Paris > Cairo"],
   ["parts-from-match-arms", "joins the text each match arm gives for a union variant", "2.6, 4.3, 3.3", "union, match, list.map, lambda", '''type Part = Word(text: String) | Number(value: Int) | Gap
 
 fn render(parts: [Part]) -> String {
@@ -30,8 +30,8 @@ fn render(parts: [Part]) -> String {
         Part.Gap => "_",
     }).join(" ")
 }''', '''print(render([Part.Word(text: "room"), Part.Number(value: 12), Part.Gap]))''', "room 12 _"],
-  ["optional-items-with-a-default", "joins optional cells given a module constant's text by ??", "1.13, 2.7", "module-constant, optional, operator.default, list.map", '''const missing = "-"''', '''const cells: [String?] = ["Asha", none, "Pune"]
-    print(cells.map(c => c ?? missing).join(" | "))''', "Asha | - | Pune"],
+  ["optional-items-with-a-default", "joins optional cells given a module constant's text by ??", "1.13, 2.7", "module-constant, optional, operator.default, list.map", '''const missing = "-"''', '''const cells: [String?] = ["Anna", none, "Oslo"]
+    print(cells.map(c => c ?? missing).join(" | "))''', "Anna | - | Oslo"],
   ["parts-built-in-a-for-loop-over-a-dict", "joins parts pushed in a for loop over a dict's keys and values", "2.2, 4.4, 1.12", "dict, for, tuple, list.push", '''fn query(params: {String: Int}) -> String {
     let parts: [String] = []
     for (key, value) in params {
@@ -59,9 +59,9 @@ fn normalised(line: String) -> String ! Error {
     print(listed(["b", "a"]))''', "1, 2, 3\na, b"],
   ["chars-in-a-for-loop", "joins a list of Chars, each name's initials, in a for loop", "2.19, 4.4", "string.words, string.index, list.map, for", '''fn initials(name: String) -> String {
     name.words().map(w => w[0]).join(".")
-}''', '''for name in ["Asha Rani Kumar", "Mei"] {
+}''', '''for name in ["Anna Rose Smith", "Mei"] {
         print(initials(name))
-    }''', "A.R.K\nM"],
+    }''', "A.R.S\nM"],
   ["in-spawned-tasks", "runs in spawned tasks, and the results are joined again after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn line_of(words: [String]) -> String {
     words.join(" ")
 }''', '''const first = spawn line_of(["kavach", "runs"])
@@ -73,9 +73,9 @@ fn normalised(line: String) -> String ! Error {
     fn show(self, sep: String = "/") -> String {
         self.parts.join(sep)
     }
-}''', '''const p = Path(parts: ["home", "asha", "notes"])
+}''', '''const p = Path(parts: ["home", "anna", "notes"])
     print(p.show())
-    print(p.show(sep: " > "))''', "home/asha/notes\nhome > asha > notes"],
+    print(p.show(sep: " > "))''', "home/anna/notes\nhome > anna > notes"],
   ["in-a-test-block", "is checked by a test block beside main", "11.8", "test, assert", '''fn csv(row: [String]) -> String {
     row.join(",")
 }

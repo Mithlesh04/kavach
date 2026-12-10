@@ -16,13 +16,13 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
 rows = [
-  ["if-let-over-dict-values", "of each dict value is read with if let in a for loop, odd and even counts and an empty list", "1.13, 4.2, 4.4", "module-constant, dict, for, if let", '''const prices: {String: [Int]} = {"Pune": [40, 10, 30], "Goa": [5, 7, 9, 11], "Leh": []}''', '''for (city, values) in prices {
+  ["if-let-over-dict-values", "of each dict value is read with if let in a for loop, odd and even counts and an empty list", "1.13, 4.2, 4.4", "module-constant, dict, for, if let", '''const prices: {String: [Int]} = {"Oslo": [40, 10, 30], "Rio": [5, 7, 9, 11], "Ulm": []}''', '''for (city, values) in prices {
         if let m = values.median(v => v) {
             print(`{city}: {m}`)
         } else {
             print(`{city}: no data`)
         }
-    }''', "Pune: 30.0\nGoa: 8.0\nLeh: no data"],
+    }''', "Oslo: 30.0\nRio: 8.0\nUlm: no data"],
   ["matched-with-a-guard", "of floats is matched on none, then on its value with a guard", "4.3, 2.7, 3.4", "match, optional, list.map, function-values", '''fn speed_note(times: [Float]) -> String {
     match times.median(t => t) {
         none => "no runs",
@@ -33,8 +33,8 @@ rows = [
   ["of-a-field-after-filter", "of a record field, after filter keeps one city's houses", "2.4, 3.3, 2.7", "record, list.filter, operator.default", '''type House {
     area: Int
     city: String
-}''', '''const houses = [House(area: 900, city: "Pune"), House(area: 1500, city: "Goa"), House(area: 600, city: "Pune"), House(area: 1200, city: "Pune")]
-    print(houses.filter(h => h.city == "Pune").median(.area) ?? 0.0)''', "900.0"],
+}''', '''const houses = [House(area: 900, city: "Oslo"), House(area: 1500, city: "Rio"), House(area: 600, city: "Oslo"), House(area: 1200, city: "Oslo")]
+    print(houses.filter(h => h.city == "Oslo").median(.area) ?? 0.0)''', "900.0"],
   ["in-an-error-function", "runs in a function that fails on too few values, whose error try passes on and main catches", "5.1, 5.2, 5.3, 2.7", "error-type, fail, try, catch, if, list.len, operator.default", '''type DataError = TooFew(count: Int)
 
 fn middle(values: [Int]) -> Float ! DataError {

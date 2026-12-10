@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ravi
+// expect output: liam
 
 fn main() {
-    const scores = [("asha", 71), ("ravi", 88), ("mei", 64)]
+    const scores = [("anna", 71), ("liam", 88), ("mei", 64)]
     print((scores.max_by(s => s.1) ?? ("nobody", 0)).0)
 }

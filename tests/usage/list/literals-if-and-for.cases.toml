@@ -21,7 +21,7 @@ rows = [
   ["if-false", "an `if` item with no `else` whose condition is false: no item there", "signed_in: Bool", "String", '["Home", if signed_in { "Profile" }, "Help"]', "false", '["Home", "Help"]'],
   ["else-if", "an `if` with `else if` and `else`, of which one branch gives the item", "score: Int", "String", '["score", if score > 90 { "top" } else if score > 50 { "pass" } else { "retry" }]', "70", '["score", "pass"]'],
   ["if-let-none", "an `if let` with an `else`, given `none`", "name: String?", "String", '[if let n = name { n } else { "guest" }]', "none", '["guest"]'],
-  ["if-let-some", "an `if let` with an `else`, given a name", "name: String?", "String", '[if let n = name { n } else { "guest" }]', '"Asha"', '["Asha"]'],
+  ["if-let-some", "an `if let` with an `else`, given a name", "name: String?", "String", '[if let n = name { n } else { "guest" }]', '"Anna"', '["Anna"]'],
   ["optional-items", "an `if` whose `else` gives `none`, so the items are `Int?`", "flag: Bool", "Int?", "[1, if flag { 2 } else { none }]", "false", "[1, none]"],
   ["for-each-round", "a `for` item, one item each round", "pages: [String]", "String", '[for p in pages { p + "!" }]', '["a", "b"]', '["a!", "b!"]'],
   ["for-no-rounds", "a `for` item over an empty list", "pages: [String]", "String", '[for p in pages { p + "!" }]', "[]", "[]"],

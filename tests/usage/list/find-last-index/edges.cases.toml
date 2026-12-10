@@ -18,6 +18,6 @@ rows = [
   ["one",          "one item that passes",                   "[Int]",      "[3]",                        "n => n > 0",           "0"],
   ["only-first",   "a list where only the first passes",     "[Int]",      "[9, 1, 2]",                  "n => n > 5",           "0"],
   ["all-pass",     "a list where every item passes",         "[Int]",      "[1, 2, 3]",                  "n => n > 0",           "2"],
-  ["unicode",      "text in two scripts",                    "[String]",   '["नमस्ते", "chai", "नमक"]',     'w => w.starts_with("न")', "2"],
+  ["unicode",      "text in two scripts",                    "[String]",   '["日本語한국어", "soda", "日本人"]',     'w => w.starts_with("日")', "2"],
   ["lists",        "a list of lists",                        "[[Int]]",    "[[1], [], [2], []]",         "r => r.is_empty()",    "3"],
 ]

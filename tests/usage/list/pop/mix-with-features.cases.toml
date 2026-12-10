@@ -52,12 +52,12 @@ fn top_sum(a: [Int], b: [Int]) -> Int ! Error {
         -1
     }
     print(missing)''', "15\nerror: empty stack\n-1"],
-  ["dict-entries-in-a-for-loop", "takes from a dict's lists in place, for each key a for loop gives", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const names = ["early", "late"]''', '''let queues = {"early": ["Asha", "Ravi"], "late": ["Meera"]}
+  ["dict-entries-in-a-for-loop", "takes from a dict's lists in place, for each key a for loop gives", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const names = ["early", "late"]''', '''let queues = {"early": ["Anna", "Liam"], "late": ["Maria"]}
     for name in names {
         const next = queues[name].pop() ?? "nobody"
         print(`{name}: {next}`)
     }
-    print(queues)''', "early: Ravi\nlate: Meera\n{\"early\": [\"Asha\"], \"late\": []}"],
+    print(queues)''', "early: Liam\nlate: Maria\n{\"early\": [\"Anna\"], \"late\": []}"],
   ["in-a-generic-function", "runs twice in a generic function that gives a tuple of optionals", "2.9, 2.3, 1.11", "generics, tuple, optional", '''fn last_two<T>(items: [T]) -> (T?, T?) {
     let rest = items
     const b = rest.pop()

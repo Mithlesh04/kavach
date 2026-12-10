@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, if let, fn, for
-// expect output: next: Deccan Queen at 06:15
+// expect output: next: Coast Express at 06:15
 // expect output: next: Intercity at 17:30
 // expect output: no more trains today
 
@@ -26,8 +26,8 @@ fn next_train(trains: [Train], now: Int) -> String {
 
 fn main() {
     const trains = [
-        Train(name: "Deccan Queen", leaves: "06:15", minute: 375),
-        Train(name: "Pragati", leaves: "09:40", minute: 580),
+        Train(name: "Coast Express", leaves: "06:15", minute: 375),
+        Train(name: "Night Star", leaves: "09:40", minute: 580),
         Train(name: "Intercity", leaves: "17:30", minute: 1050),
     ]
     for now in [360, 600, 1100] {

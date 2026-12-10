@@ -14,11 +14,11 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "what", "type", "code", "sep", "shown"]
 rows = [
-  ["unicode-text",     "Unicode text",                         "[String]",  '["नमस्ते", "chai"]',   '" · "',     "नमस्ते · chai"],
+  ["unicode-text",     "Unicode text",                         "[String]",  '["日本語한국어", "soda"]',   '" · "',     "日本語한국어 · soda"],
   ["long-separator",   "two items with a word between",        "[String]",  '["salt", "pepper"]',   '" and "',   "salt and pepper"],
   ["only-empty-items", "two empty items",                      "[String]",  '["", ""]',             '"-"',       "-"],
   ["item-holds-sep",   "an item that holds the separator",     "[String]",  '["a,b", "c"]',         '","',       "a,b,c"],
-  ["chars",            "characters with no separator",         "[Char]",    "['c', 'h', 'a', 'i']", '""',        "chai"],
-  ["one-char",         "one character",                        "[Char]",    "['क']",                '", "',      "क"],
+  ["chars",            "characters with no separator",         "[Char]",    "['s', 'o', 'd', 'a']", '""',        "soda"],
+  ["one-char",         "one character",                        "[Char]",    "['語']",                '", "',      "語"],
   ["two-with-dash",    "two letters with a dash",              "[String]",  '["a", "b"]',           '"-"',       "a-b"],
 ]

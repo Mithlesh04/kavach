@@ -18,7 +18,7 @@ rows = [
   ["one",            "a list of one",                  "[Int]",             "[4]",                         "n => n",           "4"],
   ["tie-first",      "a tie, the first winning",       "[(Int, String)]",   "[(1, \"a\"), (1, \"b\")]",    "p => p.0",         "(1, \"a\")"],
   ["int8-smallest",  "the smallest Int8",              "[Int8]",            "[127, -128, 0]",              "n => n",           "-128"],
-  ["unicode-text",   "Unicode text, by code point",    "[String]",          "[\"नमस्ते\", \"chai\"]",      "w => w",           "chai"],
+  ["unicode-text",   "Unicode text, by code point",    "[String]",          "[\"日本語한국어\", \"soda\"]",      "w => w",           "soda"],
   ["bool-key",       "a Bool key, false first",        "[Int]",             "[3, 4, 5]",                   "n => n.is_odd()",  "4"],
   ["negated-key",    "a negated key",                  "[Int]",             "[1, 9, 5]",                   "n => -n",          "9"],
 ]

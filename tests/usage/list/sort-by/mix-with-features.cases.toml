@@ -22,8 +22,8 @@ rows = [
   ["an-optional-field-with-a-default", "takes a key that ?? gives for an optional field, as an optional has no order", "2.4, 2.7", "record, optional, operator.default, list.map", '''type Runner {
     name: String
     time?: Int
-}''', '''const runners = [Runner(name: "Asha", time: 52), Runner(name: "Ravi"), Runner(name: "Meera", time: 49)]
-    print(runners.sort_by(r => r.time ?? 999).map(r => r.name))''', '["Meera", "Asha", "Ravi"]'],
+}''', '''const runners = [Runner(name: "Anna", time: 52), Runner(name: "Liam"), Runner(name: "Maria", time: 49)]
+    print(runners.sort_by(r => r.time ?? 999).map(r => r.name))''', '["Maria", "Anna", "Liam"]'],
   ["a-key-a-match-works-out", "takes a key that a function works out with a match on union variants, one with a guard", "4.3, 2.6, 2.3", "match, union, tuple, list.map", '''type Priority = Low | High | Urgent(minutes: Int)
 
 fn rank(p: Priority) -> Int {
@@ -58,8 +58,8 @@ fn rank(p: Priority) -> Int {
         const sign = if best_first { -1 } else { 1 }
         self.players.sort_by(p => p.1 * sign).map(p => p.0)
     }
-}''', '''const team = Team(players: [("Asha", 12), ("Ravi", 30), ("Dev", 7)])
-    print(team.ranked(), team.ranked(best_first: false))''', '["Ravi", "Asha", "Dev"] ["Dev", "Asha", "Ravi"]'],
+}''', '''const team = Team(players: [("Anna", 12), ("Liam", 30), ("Ben", 7)])
+    print(team.ranked(), team.ranked(best_first: false))''', '["Liam", "Anna", "Ben"] ["Ben", "Anna", "Liam"]'],
   ["cheapest-first-until-a-break", "orders prices for a for loop that buys until a module constant's budget, then breaks", "1.13, 4.4, 4.6, 2.3", "module-constant, for, if, break, tuple", '''const budget = 50''', '''const prices = [("rice", 40), ("tea", 20), ("jam", 25), ("salt", 5)]
     let spent = 0
     for (name, price) in prices.sort_by(p => p.1) {
@@ -74,12 +74,12 @@ fn rank(p: Priority) -> Int {
     example by_length(["ccc", "a", "bb"]) == ["a", "bb", "ccc"]
 {
     words.sort_by(w => w.len())
-}''', '''print(by_length(["Gita", "Om"]))''', '["Om", "Gita"]'],
+}''', '''print(by_length(["Sara", "Om"]))''', '["Om", "Sara"]'],
   ["equal-keys-in-a-test-block", "keeps equal keys in their order, checked by a test block", "11.8, 2.19", "test, assert, string.slice", '''fn by_first_letter(names: [String]) -> [String] {
     names.sort_by(n => n[:1])
 }
 
 test "equal keys keep their order" {
     assert by_first_letter(["bob", "amy", "bea", "al"]) == ["amy", "al", "bob", "bea"]
-}''', '''print(by_first_letter(["ravi", "asha"]))''', '["asha", "ravi"]'],
+}''', '''print(by_first_letter(["liam", "anna"]))''', '["anna", "liam"]'],
 ]

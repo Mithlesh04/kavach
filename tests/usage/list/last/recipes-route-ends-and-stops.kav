@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: fn, list.first, operator.default, list.len, if, list.slice, list.join
-// expect output: Pune to Goa
-// expect output: via Satara, Kolhapur, Belgaum
-// expect output: Pune to Mumbai
+// expect output: Oslo to Rio
+// expect output: via Zurich, Salzburg, Lucerne
+// expect output: Oslo to Berlin
 // expect output: non-stop
 
 fn show(stops: [String]) {
@@ -23,6 +23,6 @@ fn show(stops: [String]) {
 }
 
 fn main() {
-    show(["Pune", "Satara", "Kolhapur", "Belgaum", "Goa"])
-    show(["Pune", "Mumbai"])
+    show(["Oslo", "Zurich", "Salzburg", "Lucerne", "Rio"])
+    show(["Oslo", "Berlin"])
 }

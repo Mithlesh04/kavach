@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.len, for, if
-// expect output: Asha gets back 700
-// expect output: Ravi owes 200
-// expect output: Meena owes 500
+// expect output: Anna gets back 700
+// expect output: Liam owes 200
+// expect output: Marta owes 500
 
 type Expense {
     paid_by: String
@@ -16,11 +16,11 @@ type Expense {
 }
 
 fn main() {
-    const friends = ["Asha", "Ravi", "Meena"]
+    const friends = ["Anna", "Liam", "Marta"]
     const expenses = [
-        Expense(paid_by: "Asha", amount: 900),
-        Expense(paid_by: "Ravi", amount: 300),
-        Expense(paid_by: "Asha", amount: 300),
+        Expense(paid_by: "Anna", amount: 900),
+        Expense(paid_by: "Liam", amount: 300),
+        Expense(paid_by: "Anna", amount: 300),
     ]
     const share = expenses.sum(e => e.amount) / friends.len()
     for name in friends {

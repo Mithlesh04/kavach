@@ -24,9 +24,9 @@ rows = [
         n => `a crowd of {n}`,
     }
 }''', '''print(describe([]))
-    print(describe(["Asha"]))
-    print(describe(["Asha", "Ravi", "Meera"]))
-    print(describe(["a", "b", "c", "d", "e"]))''', "nobody\njust Asha\n3 people\na crowd of 5"],
+    print(describe(["Anna"]))
+    print(describe(["Anna", "Liam", "Maria"]))
+    print(describe(["a", "b", "c", "d", "e"]))''', "nobody\njust Anna\n3 people\na crowd of 5"],
   ["while-pop-shrinks-it", "is a while loop's condition while pop takes items off", "1.13, 4.5, 14.2", "module-constant, while, list.pop, operator.default", '''const start = [3, 8, 1]''', '''let stack = start
     while stack.len() > 1 {
         const top = stack.pop() ?? 0
@@ -62,7 +62,7 @@ fn check_team(players: [String]) -> Int ! FormError {
 fn team_line(players: [String]) -> String ! FormError {
     const n = try check_team(players)
     `team of {n}`
-}''', '''for team in [["Asha", "Ravi"], ["Meera"], ["a", "b", "c", "d", "e"]] {
+}''', '''for team in [["Anna", "Liam"], ["Maria"], ["a", "b", "c", "d", "e"]] {
         print(team_line(team) catch e => `refused: {e}`)
     }''', "team of 2\nrefused: TooFew(got: 1)\nrefused: TooMany(got: 5)"],
   ["in-a-generic-number-function", "converts to the type parameter of a function bounded by Number", "2.9, 4.4, 1.8", "generics, for, list.is_empty, return", '''fn per_item<T: Number>(items: [T]) -> T {
@@ -91,7 +91,7 @@ fn team_line(players: [String]) -> String ! FormError {
 fn fits(cart: [String], room: Int = max_items) -> Bool {
     cart.len() <= room
 }''', '''print(fits(["tea", "jam"]), fits(["a", "b", "c", "d"]), fits(["a", "b", "c", "d"], room: 5))''', "true false true"],
-  ["of-dict-values-in-if", "of each dict value decides an if in a for loop over the dict", "1.13, 4.1, 4.4", "module-constant, dict, for, if", '''const shelves = {"poetry": ["Kural", "Gitanjali"], "drama": ["Shakuntala"]}''', '''for (name, books) in shelves {
+  ["of-dict-values-in-if", "of each dict value decides an if in a for loop over the dict", "1.13, 4.1, 4.4", "module-constant, dict, for, if", '''const shelves = {"poetry": ["Iliad", "Odyssey"], "drama": ["Hamlet"]}''', '''for (name, books) in shelves {
         if books.len() > 1 {
             print(`{name}: {books.len()} books`)
         } else {

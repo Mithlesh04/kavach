@@ -28,12 +28,12 @@ rows = [
     discount?: Int
 }''', '''const items = [Item(name: "pen", discount: 5), Item(name: "ink"), Item(name: "cap", discount: 2)]
     print(items.sum(i => i.discount ?? 0))''', "7"],
-  ["a-lambda-that-matches", "takes a lambda that matches each union variant", "4.3, 2.6, 1.11", "match, union, lambda", '''type Coin = Paisa(count: Int) | Rupee(count: Int)''', '''const purse = [Coin.Rupee(count: 2), Coin.Paisa(count: 50), Coin.Rupee(count: 1)]
-    const paise = purse.sum(c => match c {
-        Coin.Paisa(count) => count,
-        Coin.Rupee(count) => count * 100,
+  ["a-lambda-that-matches", "takes a lambda that matches each union variant", "4.3, 2.6, 1.11", "match, union, lambda", '''type Coin = Cent(count: Int) | Euro(count: Int)''', '''const purse = [Coin.Euro(count: 2), Coin.Cent(count: 50), Coin.Euro(count: 1)]
+    const cents = purse.sum(c => match c {
+        Coin.Cent(count) => count,
+        Coin.Euro(count) => count * 100,
     })
-    print(`{paise / 100} rupees {paise % 100} paise`)''', "3 rupees 50 paise"],
+    print(`{cents / 100} euros {cents % 100} cents`)''', "3 euros 50 cents"],
   ["a-function-that-can-fail-under-try", "is given a function that can fail, passes its error on with try, and main catches it", "5.2, 5.3, 5.5, 4.3", "try, catch, fail, match, function-values", '''fn price(item: String) -> Int ! Error {
     match item {
         "tea" => 20,
@@ -81,7 +81,7 @@ fn bill(items: [String]) -> Int ! Error {
     example letters(["ab", "cde"]) == 5
 {
     words.sum(w => w.len())
-}''', '''print(letters(["namaste", ""]))''', "7"],
+}''', '''print(letters(["bonjour", ""]))''', "7"],
   ["floats-in-a-test-block", "of floats is exact and rounded once, printed and checked by a test block with near", "11.8, 14.2", "test, assert, float.near", '''fn total_cost(prices: [Float]) -> Float {
     prices.sum(p => p)
 }

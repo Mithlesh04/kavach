@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, tuple
-// expect output: ["Ravi", "unknown", "Asha"]
+// expect output: ["Liam", "unknown", "Anna"]
 
 fn main() {
-    const customers = [(1, "Asha"), (2, "Ravi")]
+    const customers = [(1, "Anna"), (2, "Liam")]
     const order_ids = [2, 3, 1]
     print(order_ids.map(id => (customers.find(c => c.0 == id) ?? (0, "unknown")).1))
 }

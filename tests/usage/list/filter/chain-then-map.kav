@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, string.starts_with, string.upper
-// expect output: ["ASHA", "ANIL"]
+// expect output: ["ANNA", "IVAN"]
 
 fn main() {
-    const names = ["Asha", "Ravi", "Anil"]
+    const names = ["Anna", "Liam", "Ivan"]
     print(names.filter(n => n.starts_with("A")).map(n => n.upper()))
 }

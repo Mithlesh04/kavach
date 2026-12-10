@@ -8,7 +8,7 @@
 // expect output: [1] false
 
 fn main() {
-    const size = "chai!".len()
+    const size = "soda!".len()
     let seats: [Int] = List.capacity(size)
     seats.push(1)
     print(`{seats} {seats.is_full()}`)

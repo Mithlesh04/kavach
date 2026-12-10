@@ -28,11 +28,11 @@ rows = [
     kg: Int
     fragile: Bool
 }''', '''const parcels = [
-        Parcel(city: "Pune", kg: 2, fragile: false),
-        Parcel(city: "Pune", kg: 8, fragile: true),
-        Parcel(city: "Goa", kg: 30, fragile: false),
+        Parcel(city: "Oslo", kg: 2, fragile: false),
+        Parcel(city: "Oslo", kg: 8, fragile: true),
+        Parcel(city: "Rio", kg: 30, fragile: false),
     ]
-    print(parcels.filter(p => p.city == "Pune").any(.fragile), parcels.filter(p => p.kg > 10).any(.fragile))''', "true false"],
+    print(parcels.filter(p => p.city == "Oslo").any(.fragile), parcels.filter(p => p.kg > 10).any(.fragile))''', "true false"],
   ["after-try-with-continue", "tests numbers read with try, where a batch that fails is skipped with continue", "2.1, 5.2, 5.3, 4.6", "for, try, catch, continue, list.push, int", '''fn parse_all(lines: [String]) -> [Int] ! Error {
     let out: [Int] = []
     for line in lines {
@@ -79,18 +79,18 @@ rows = [
   ["through-an-optional-chain", "is called through ?. on a record's optional list, with ?? when it is none", "2.4, 2.7", "record, optional, operator.optional-chain, operator.default, string.starts_with, for", '''type Team {
     name: String
     members?: [String]
-}''', '''const teams = [Team(name: "red", members: ["Asha", "Ravi"]), Team(name: "blue")]
+}''', '''const teams = [Team(name: "red", members: ["Anna", "Liam"]), Team(name: "blue")]
     for team in teams {
-        print(`{team.name}: {team.members?.any(m => m.starts_with("R")) ?? false}`)
+        print(`{team.name}: {team.members?.any(m => m.starts_with("L")) ?? false}`)
     }''', "red: true\nblue: false"],
   ["tuples-in-a-test-block", "tests tuples, checked by a test block", "2.3, 11.8", "tuple, test, assert", '''fn has_zero(pairs: [(String, Int)]) -> Bool {
     pairs.any(p => p.1 == 0)
 }
 
 test "a zero score is found" {
-    assert has_zero([("Asha", 3), ("Ravi", 0)])
+    assert has_zero([("Anna", 3), ("Liam", 0)])
     assert not has_zero([])
-}''', '''print(has_zero([("Meera", 5)]))''', "false"],
+}''', '''print(has_zero([("Maria", 5)]))''', "false"],
   ["inside-filter-over-nested-lists", "runs inside filter's lambda over a list of lists, against a module constant list", "1.13", "module-constant, list.filter, list.contains, list.len", '''const banned = ["spam", "scam"]''', '''const messages = [["hi", "spam"], ["hello"], ["scam", "ok"]]
     print(messages.filter(words => not words.any(w => banned.contains(w))).len())''', "1"],
 ]

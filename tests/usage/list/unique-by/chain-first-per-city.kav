@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.join
-// expect output: asha, ravi
+// expect output: anna, liam
 
 fn main() {
-    const visitors = [("asha", "Pune"), ("ravi", "Goa"), ("mei", "Pune")]
+    const visitors = [("anna", "Oslo"), ("liam", "Rio"), ("mei", "Oslo")]
     print(visitors.unique_by(v => v.1).map(v => v.0).join(", "))
 }

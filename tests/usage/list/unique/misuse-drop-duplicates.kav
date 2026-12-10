@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const cities = ["Pune", "Goa", "Pune"]
+//     const cities = ["Oslo", "Rio", "Oslo"]
 //     print(cities.unique())
 // expect compile error
 
 fn main() {
-    const cities = ["Pune", "Goa", "Pune"]
+    const cities = ["Oslo", "Rio", "Oslo"]
     print(cities.drop_duplicates())     // error: not-kavach
 }

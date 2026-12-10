@@ -5,7 +5,7 @@ about = "`if` and `for` items of a list literal written {layout} give the same i
 spec = "1.1, 1.2, 2.2, 4.1, 4.4"
 since = "1.0.0"
 source = "ai"
-uses = "if, for, comments, operator.arithmetic,list.filter, string.upper, string.len"
+uses = "if, for, comments, operator.arithmetic, list.filter, string.upper, string.len"
 template = '''
 fn menu(paid: Bool, pages: [String]) -> [String] {
     {code}

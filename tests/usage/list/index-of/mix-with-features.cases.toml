@@ -30,8 +30,8 @@ rows = [
         1..=2 => "medal",
         _ => "finished",
     }
-}''', '''print(["Ravi", "Asha", "Kiran", "Meera"].map(n => rank(["Ravi", "Asha", "Dev", "Kiran"], n)))''', '["gold", "medal", "finished", "not placed"]'],
-  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key or item, in a for loop over tuples", "1.13, 2.2, 2.3, 4.4", "module-constant, dict, tuple, for, operator.optional-chain, operator.default", '''const queues = {"desk": ["Asha", "Ravi"], "door": ["Mei"]}''', '''for (place, who) in [("desk", "Ravi"), ("door", "Ravi"), ("gate", "Mei")] {
+}''', '''print(["Liam", "Anna", "Kenji", "Maria"].map(n => rank(["Liam", "Anna", "Ben", "Kenji"], n)))''', '["gold", "medal", "finished", "not placed"]'],
+  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key or item, in a for loop over tuples", "1.13, 2.2, 2.3, 4.4", "module-constant, dict, tuple, for, operator.optional-chain, operator.default", '''const queues = {"desk": ["Anna", "Liam"], "door": ["Mei"]}''', '''for (place, who) in [("desk", "Liam"), ("door", "Liam"), ("gate", "Mei")] {
         print(`{place}: {queues[place]?.index_of(who) ?? -1}`)
     }''', "desk: 1\ndoor: -1\ngate: -1"],
   ["in-an-error-function-with-try", "turns none into an error with fail, which try passes on and main catches", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type", '''type MenuError = NotOnMenu(dish: String)
@@ -46,9 +46,9 @@ fn position(menu: [String], dish: String) -> Int ! MenuError {
 fn order_line(menu: [String], dish: String) -> String ! MenuError {
     const i = try position(menu, dish)
     `#{i}: {dish}`
-}''', '''const menu = ["dosa", "idli", "vada"]
-    print(order_line(menu, "vada") catch e => `error: {e}`)
-    print(order_line(menu, "pizza") catch e => `error: {e}`)''', "#2: vada\nerror: NotOnMenu(dish: \"pizza\")"],
+}''', '''const menu = ["soup", "stew", "taco"]
+    print(order_line(menu, "taco") catch e => `error: {e}`)
+    print(order_line(menu, "pizza") catch e => `error: {e}`)''', "#2: taco\nerror: NotOnMenu(dish: \"pizza\")"],
   ["in-a-generic-function", "runs in a generic function bounded by Comparable, given text and numbers", "2.9, 1.8", "generics, operator.default, list.len", '''fn before<T: Comparable>(items: [T], a: T, b: T) -> Bool {
     const i = items.index_of(a) ?? items.len()
     const j = items.index_of(b) ?? items.len()
@@ -69,7 +69,7 @@ fn order_line(menu: [String], dish: String) -> String ! MenuError {
     print(a.wait() catch none, b.wait() catch none)''', "2 none"],
   ["default-argument", "falls back to a parameter with a default, passed by name or left out", "3.2", "named-arguments, operator.default", '''fn seat(row: [String], name: String, missing: Int = -1) -> Int {
     row.index_of(name) ?? missing
-}''', '''print(seat(["Asha", "Ravi"], "Ravi"), seat(["Asha", "Ravi"], "Mei"), seat(["Asha"], "Mei", missing: 99))''', "1 -1 99"],
+}''', '''print(seat(["Anna", "Liam"], "Liam"), seat(["Anna", "Liam"], "Mei"), seat(["Anna"], "Mei", missing: 99))''', "1 -1 99"],
   ["record-items", "finds a record equal field by field", "2.4, 1.8, 1.11", "record", '''type Point {
     x: Int
     y: Int

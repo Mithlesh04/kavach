@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.map_values, list.len
-// expect output: {"asha": 2, "ravi": 1}
+// expect output: {"anna": 2, "liam": 1}
 
 fn main() {
-    const orders = [("asha", 120), ("ravi", 80), ("asha", 40)]
+    const orders = [("anna", 120), ("liam", 80), ("anna", 40)]
     print(orders.group_by(o => o.0).map_values(g => g.len()))
 }

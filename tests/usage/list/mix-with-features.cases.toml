@@ -23,8 +23,8 @@ rows = [
     } else {
         "nobody"
     }
-}''', '''print(describe(["Asha", "Ravi", "Mei"]))
-    print(describe([]))''', "Asha and 2 more\nnobody"],
+}''', '''print(describe(["Anna", "Liam", "Mei"]))
+    print(describe([]))''', "Anna and 2 more\nnobody"],
   ["grows-with-plus-equals-in-a-loop", "grows with += in a for loop that skips with continue, then + joins one more", "1.13, 4.4, 4.6, 1.8", "module-constant, for, continue, if, list.filter, list.contains, list.is_empty, operator.compound-assignment", '''const blocked = ["spam"]''', '''let inbox: [String] = []
     for batch in [["hi", "spam"], ["news"], ["spam"]] {
         const kept = batch.filter(m => not blocked.contains(m))
@@ -45,8 +45,8 @@ fn last_line(r: Reply) -> String {
   ["get-then-optional-chain", "of records is read with get, ?. into an optional field, and ??", "2.7, 2.4", "list.get, record, operator.optional-chain, operator.default", '''type User {
     name: String
     nick?: String
-}''', '''const users = [User(name: "Asha", nick: "ash"), User(name: "Ravi")]
-    print(users.get(0)?.nick ?? "-", users.get(1)?.nick ?? "no nick", users.get(5)?.name ?? "no user")''', "ash no nick no user"],
+}''', '''const users = [User(name: "Anna", nick: "ann"), User(name: "Liam")]
+    print(users.get(0)?.nick ?? "-", users.get(1)?.nick ?? "no nick", users.get(5)?.name ?? "no user")''', "ann no nick no user"],
   ["slices-as-dict-values", "of a module constant is cut into slices with a step and from the end, kept in a dict and joined in a for loop", "1.13, 2.19, 4.4", "module-constant, dict, for, list.join", '''const week = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]''', '''const parts = {"odd days": week[::2], "weekend": week[#2:]}
     for (name, days) in parts {
         print(`{name}: {days.join(" ")}`)
@@ -71,9 +71,9 @@ fn pick(xs: [String], at: Int) -> String ! PickError {
 
 fn pick_pair(xs: [String], a: Int, b: Int) -> (String, String) ! PickError {
     (try pick(xs, a), try pick(xs, b))
-}''', '''const names = ["Asha", "Ravi"]
+}''', '''const names = ["Anna", "Liam"]
     print(pick_pair(names, 1, 0) catch _ => ("?", "?"))
-    print(pick_pair(names, 0, 2) catch e => (`{e}`, "?"))''', "(\"Ravi\", \"Asha\")\n(\"OutOfRange(at: 2, len: 2)\", \"?\")"],
+    print(pick_pair(names, 0, 2) catch e => (`{e}`, "?"))''', "(\"Liam\", \"Anna\")\n(\"OutOfRange(at: 2, len: 2)\", \"?\")"],
   ["of-tasks-waited-in-order", "of tasks is filled in one for loop and waited for in another, giving results in the list's order", "9.1, 9.7, 4.4, 5.3", "spawn, task.wait, task, catch, for, list.push, list.sum", '''fn total(xs: [Int]) -> Int {
     xs.sum(x => x)
 }''', '''const parts = [[1, 2], [3], [4, 5, 6]]

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, anonymous-record, list.group_by, dict.map_values, list.map, list.join, for, list.len
-// expect output: Mrs Rao: Asha, Meena
-// expect output: Mr Das: Ravi
+// expect output: Mrs Lee: Anna, Marta
+// expect output: Mr Kim: Liam
 // expect output: 3 of 4 placed
 
 type Student {
@@ -22,12 +22,12 @@ type Teacher {
 
 fn main() {
     const students = [
-        Student(name: "Asha", class: "8A"),
-        Student(name: "Ravi", class: "8B"),
-        Student(name: "Meena", class: "8A"),
+        Student(name: "Anna", class: "8A"),
+        Student(name: "Liam", class: "8B"),
+        Student(name: "Marta", class: "8A"),
         Student(name: "John", class: "9C"),
     ]
-    const teachers = [Teacher(class: "8A", name: "Mrs Rao"), Teacher(class: "8B", name: "Mr Das")]
+    const teachers = [Teacher(class: "8A", name: "Mrs Lee"), Teacher(class: "8B", name: "Mr Kim")]
     const rows = students.inner_join(teachers, s => s.class, t => t.class, (s, t) => (student: s.name, teacher: t.name))
     const per_teacher = rows.group_by(r => r.teacher).map_values(g => g.map(r => r.student).join(", "))
     for (teacher, names) in per_teacher {

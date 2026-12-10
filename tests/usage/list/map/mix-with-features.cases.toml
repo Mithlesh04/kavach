@@ -71,10 +71,10 @@ fn bill(names: [String]) -> Int ! PriceError {
     print(task.wait() catch [])''', "[1, 4, 9, 16]"],
   ["dict-reads-in-the-lambda", "reads a module constant dict for each name, with a default for a missing key", "1.13, 2.7, 1.11", "module-constant, dict, operator.default", '''const stock = {"tea": 4, "jam": 0}''', '''print(["tea", "jam", "rice"].map(n => stock[n] ?? -1))''', "[4, 0, -1]"],
   ["in-an-example", "is checked by an example line of the function that uses it", "7.6, 2.19, 1.11", "example, string.slice", '''fn initials(names: [String]) -> [String]
-    example initials(["Asha Rao", "ravi"]) == ["A", "r"]
+    example initials(["Anna Lee", "liam"]) == ["A", "l"]
 {
     names.map(n => n[:1])
-}''', '''print(initials(["Meera", "Dev"]))''', '["M", "D"]'],
+}''', '''print(initials(["Maria", "Ben"]))''', '["M", "B"]'],
   ["to-records-printed", "makes records, and the whole list prints", "2.4, 1.11", "record, print", '''type Point {
     x: Int
     y: Int

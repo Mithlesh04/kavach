@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.sort_by, for, match, tuple
-// expect output: 1. Asha 150 (gold)
-// expect output: 2. Ravi 120 (silver)
+// expect output: 1. Anna 150 (gold)
+// expect output: 2. Liam 120 (silver)
 // expect output: 3. John 120
-// expect output: 4. Meena 90
+// expect output: 4. Marta 90
 
 type Player {
     name: String
@@ -18,9 +18,9 @@ type Player {
 
 fn main() {
     const players = [
-        Player(name: "Ravi", score: 120),
-        Player(name: "Asha", score: 150),
-        Player(name: "Meena", score: 90),
+        Player(name: "Liam", score: 120),
+        Player(name: "Anna", score: 150),
+        Player(name: "Marta", score: 90),
         Player(name: "John", score: 120),
     ]
     for (i, p) in players.sort_by(p => -p.score).enumerate() {

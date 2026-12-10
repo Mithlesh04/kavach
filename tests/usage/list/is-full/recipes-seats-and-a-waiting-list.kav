@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: list.push, for, if
-// expect output: seated ["asha", "ravi"], waiting ["mei"]
+// expect output: seated ["anna", "liam"], waiting ["mei"]
 
 fn main() {
     let seats: [String]<max: 2> = []
     let waiting: [String] = []
-    for name in ["asha", "ravi", "mei"] {
+    for name in ["anna", "liam", "mei"] {
         if seats.is_full() {
             waiting.push(name)
         } else {

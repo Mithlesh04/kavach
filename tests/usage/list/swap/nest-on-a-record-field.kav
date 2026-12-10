@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record
-// expect output: Team(name: "blue", order: ["Mei", "Asha"])
+// expect output: Team(name: "blue", order: ["Mei", "Anna"])
 
 type Team {
     name: String
@@ -14,7 +14,7 @@ type Team {
 }
 
 fn main() {
-    let team = Team(name: "blue", order: ["Asha", "Mei"])
+    let team = Team(name: "blue", order: ["Anna", "Mei"])
     team.order.swap(0, 1)
     print(team)
 }

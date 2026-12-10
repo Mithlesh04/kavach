@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, for, list.last, operator.default, if let
-// expect output: Asha: halfway after lap 3
-// expect output: Ravi: halfway after lap 5
+// expect output: Anna: halfway after lap 3
+// expect output: Liam: halfway after lap 5
 
 fn main() {
     const runs = {
-        "Asha": [3, 7, 12, 18, 21],
-        "Ravi": [2, 4, 6, 8, 10, 20],
+        "Anna": [3, 7, 12, 18, 21],
+        "Liam": [2, 4, 6, 8, 10, 20],
     }
     for (runner, km) in runs {
         const total = km.last() ?? 0

@@ -6,14 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: for, if, list.push, list.len
-// expect output: MH12: parked, 2 left
-// expect output: KA01: parked, 1 left
-// expect output: DL05: parked, 0 left
-// expect output: TN09: lot full
+// expect output: AB12: parked, 2 left
+// expect output: CD34: parked, 1 left
+// expect output: EF56: parked, 0 left
+// expect output: GH78: lot full
 
 fn main() {
     let lot: [String]<max: 3> = []
-    const arriving = ["MH12", "KA01", "DL05", "TN09"]
+    const arriving = ["AB12", "CD34", "EF56", "GH78"]
     for car in arriving {
         if lot.is_full() {
             print(`{car}: lot full`)

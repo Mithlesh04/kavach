@@ -14,8 +14,8 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "what", "type", "code", "shown"]
 rows = [
-  ["unicode-text",  "Unicode text",       "[String]",          '["नमस्ते"]',        "नमस्ते"],
-  ["char",          "character",          "[Char]",            "['क']",            "क"],
+  ["unicode-text",  "Unicode text",       "[String]",          '["日本語한국어"]',        "日本語한국어"],
+  ["char",          "character",          "[Char]",            "['語']",            "語"],
   ["tuple",         "tuple",              "[(Int, String)]",   '[(1, "a")]',       '(1, "a")'],
   ["inner-list",    "list",               "[[String]]",        '[["a"]]',          '["a"]'],
   ["optional",      "none",               "[Int?]",            "[none]",           "none"],

@@ -26,7 +26,7 @@ rows = [
   ["chained-order",         "[1] < [1, 0] < [2]",                     "true"],
   ["index-first",           "[10, 20, 30][0]",                        "10"],
   ["index-from-end",        "[10, 20, 30][#1]",                       "30"],
-  ["index-text-item",       "[\"chai\", \"nimbu\"][#1]",              "nimbu"],
+  ["index-text-item",       "[\"soda\", \"lemon\"][#1]",              "lemon"],
   ["index-nested",          "[[1, 2], [3, 4]][1][0]",                 "3"],
   ["slice-to-from-end",     "[10, 20, 30, 40][1:#1]",                 "[20, 30]"],
   ["slice-from-end-step",   "[10, 20, 30, 40][#3::2]",                "[20, 40]"],

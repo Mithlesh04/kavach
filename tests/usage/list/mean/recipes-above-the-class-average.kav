@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, operator.default, list.filter, list.sum, list.len, list.map, list.join
 // expect output: average 74.0
-// expect output: above average: Asha, Meena
+// expect output: above average: Anna, Marta
 
 type Score {
     name: String
@@ -16,9 +16,9 @@ type Score {
 
 fn main() {
     const scores = [
-        Score(name: "Asha", marks: 80),
-        Score(name: "Ravi", marks: 65),
-        Score(name: "Meena", marks: 90),
+        Score(name: "Anna", marks: 80),
+        Score(name: "Liam", marks: 65),
+        Score(name: "Marta", marks: 90),
         Score(name: "John", marks: 61),
     ]
     print(`average {scores.mean(s => s.marks) ?? 0.0}`)

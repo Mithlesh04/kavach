@@ -35,7 +35,7 @@ rows = [
         o => `{o.len()} orders, some big`,
     }
 }''', '''print([[], [20, 40], [20, 500]].map(summary))''', '["no orders", "2 small orders", "2 orders, some big"]'],
-  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key, as an if's condition", "1.13, 2.2, 2.7, 4.1", "module-constant, dict, for, if, operator.optional-chain, operator.default", '''const teams: {String: [String]} = {"red": ["Asha"], "blue": []}''', '''for name in ["red", "blue", "green"] {
+  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key, as an if's condition", "1.13, 2.2, 2.7, 4.1", "module-constant, dict, for, if, operator.optional-chain, operator.default", '''const teams: {String: [String]} = {"red": ["Anna"], "blue": []}''', '''for name in ["red", "blue", "green"] {
         const label = if teams[name]?.is_empty() ?? true { "needs players" } else { "ready" }
         print(`{name}: {label}`)
     }''', "red: ready\nblue: needs players\ngreen: needs players"],
@@ -63,9 +63,9 @@ fn shout_first(line: String) -> String ! Error {
     print(a.wait() catch false, b.wait() catch false)''', "true false"],
   ["default-argument", "chooses a parameter with a default, passed by name or left out", "3.2, 4.1", "named-arguments, if, list.join", '''fn greet_all(names: [String], nobody: String = "no one to greet") -> String {
     if names.is_empty() { nobody } else { `hello {names.join(" and ")}` }
-}''', '''print(greet_all(["Asha", "Ravi"]))
+}''', '''print(greet_all(["Anna", "Liam"]))
     print(greet_all([]))
-    print(greet_all([], nobody: "empty room"))''', "hello Asha and Ravi\nno one to greet\nempty room"],
+    print(greet_all([], nobody: "empty room"))''', "hello Anna and Liam\nno one to greet\nempty room"],
   ["in-require-and-ensure", "is a require, and an ensure counts what is left", "7.1, 7.2, 2.19", "require, ensure, list, list.len", '''fn rest(items: [Int]) -> [Int]
     require not items.is_empty()
     ensure result.len() == items.len() - 1

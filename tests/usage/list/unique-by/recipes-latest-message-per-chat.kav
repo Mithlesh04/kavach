@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, list.len
-// expect output: asha: on my way
-// expect output: ravi: ok
-// expect output: meena: hi
+// expect output: anna: on my way
+// expect output: liam: ok
+// expect output: marta: hi
 // expect output: 3 chats
 
 type Message {
@@ -18,10 +18,10 @@ type Message {
 
 fn main() {
     const inbox = [
-        Message(sender: "asha", text: "on my way"),
-        Message(sender: "ravi", text: "ok"),
-        Message(sender: "asha", text: "leaving now"),
-        Message(sender: "meena", text: "hi"),
+        Message(sender: "anna", text: "on my way"),
+        Message(sender: "liam", text: "ok"),
+        Message(sender: "anna", text: "leaving now"),
+        Message(sender: "marta", text: "hi"),
     ]
     const chats = inbox.unique_by(m => m.sender)
     for m in chats {

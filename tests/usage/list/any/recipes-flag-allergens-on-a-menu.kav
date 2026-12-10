@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, if, list.contains
-// expect output: kheer: contains an allergen
-// expect output: dal: safe
+// expect output: crepe: contains an allergen
+// expect output: pie: safe
 // expect output: satay: contains an allergen
 
 type Dish {
@@ -18,8 +18,8 @@ type Dish {
 fn main() {
     const allergens = ["peanut", "milk"]
     const menu = [
-        Dish(name: "kheer", ingredients: ["rice", "milk", "sugar"]),
-        Dish(name: "dal", ingredients: ["lentils", "salt"]),
+        Dish(name: "crepe", ingredients: ["rice", "milk", "sugar"]),
+        Dish(name: "pie", ingredients: ["lentils", "salt"]),
         Dish(name: "satay", ingredients: ["chicken", "peanut"]),
     ]
     for dish in menu {

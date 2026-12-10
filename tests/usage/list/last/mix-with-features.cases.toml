@@ -79,9 +79,9 @@ fn tail(file: String, lines: [String]) -> String ! LogError {
 }''', '''const a = spawn final_score([3, 7, 9])
     const b = spawn final_score([])
     print(a.wait() catch -1, b.wait() catch -1)''', "9 0"],
-  ["dict-values-in-a-for-loop", "reads each list of a module constant dict in a for loop, with ??", "1.13, 2.2, 4.4", "module-constant, dict, for, tuple, operator.default", '''const history: {String: [Int]} = {"asha": [3, 8], "ravi": [5], "mei": []}''', '''for (name, scores) in history {
+  ["dict-values-in-a-for-loop", "reads each list of a module constant dict in a for loop, with ??", "1.13, 2.2, 4.4", "module-constant, dict, for, tuple, operator.default", '''const history: {String: [Int]} = {"anna": [3, 8], "liam": [5], "mei": []}''', '''for (name, scores) in history {
         print(`{name}: {scores.last() ?? 0}`)
-    }''', "asha: 8\nravi: 5\nmei: 0"],
+    }''', "anna: 8\nliam: 5\nmei: 0"],
   ["in-a-test-block", "is checked by a test block, and main gives it an empty list", "11.8", "test, assert, operator.default", '''fn latest(versions: [String]) -> String {
     versions.last() ?? "none"
 }

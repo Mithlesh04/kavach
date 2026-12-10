@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.trim, string.lower
-// expect output: Ravi
+// expect output: Liam
 
 type User {
     name: String
@@ -14,8 +14,8 @@ type User {
 }
 
 fn main() {
-    const users = [User(name: "Asha", email: "asha@shop.in"), User(name: "Ravi", email: "ravi@shop.in")]
-    const typed = " RAVI@shop.in "
+    const users = [User(name: "Anna", email: "anna@shop.example"), User(name: "Liam", email: "liam@shop.example")]
+    const typed = " LIAM@shop.example "
     const user = users.find(u => u.email == typed.trim().lower())
     print(user?.name ?? "no such user")
 }

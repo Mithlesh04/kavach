@@ -17,7 +17,7 @@ type Order {{
 }}
 
 fn main() {{
-    const users = [User(id: 1, name: "asha"), User(id: 2, name: "ravi")]
+    const users = [User(id: 1, name: "anna"), User(id: 2, name: "liam")]
     const orders = [Order(user_id: 2, total: 5.0), Order(user_id: 1, total: 2.5)]
     print(orders.inner_join({other}, {keys}, {row}))
 }}
@@ -25,9 +25,9 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "what", "other", "keys", "row", "shown"]
 rows = [
-  ["field-lambdas",  "`.field` keys",                    "users",                                 ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"ravi\", 5.0), (\"asha\", 2.5)]"],
-  ["full-lambdas",   "lambda keys",                      "users",                                 "o => o.user_id, u => u.id",            "(o, u) => u.name",             "[\"ravi\", \"asha\"]"],
+  ["field-lambdas",  "`.field` keys",                    "users",                                 ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"liam\", 5.0), (\"anna\", 2.5)]"],
+  ["full-lambdas",   "lambda keys",                      "users",                                 "o => o.user_id, u => u.id",            "(o, u) => u.name",             "[\"liam\", \"anna\"]"],
   ["worked-out-keys", "keys worked out by arithmetic",   "users",                                 "o => o.user_id * 10, u => u.id * 10",  "(o, u) => o.total",            "[5.0, 2.5]"],
-  ["slice",          "a slice as the other list",        "users[:1]",                             ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"asha\", 2.5)]"],
-  ["two-matches",    "an other list with a key twice",   "users + [User(id: 2, name: \"ravi2\")]", ".user_id, .id",                       "(o, u) => u.name",             "[\"ravi\", \"ravi2\", \"asha\"]"],
+  ["slice",          "a slice as the other list",        "users[:1]",                             ".user_id, .id",                        "(o, u) => (u.name, o.total)",  "[(\"anna\", 2.5)]"],
+  ["two-matches",    "an other list with a key twice",   "users + [User(id: 2, name: \"liam2\")]", ".user_id, .id",                       "(o, u) => u.name",             "[\"liam\", \"liam2\", \"anna\"]"],
 ]

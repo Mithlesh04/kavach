@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const names = ["Asha", "Ravi"]
-//     print(names.find(n => n == "Ravi") ?? "nobody")
+//     const names = ["Anna", "Liam"]
+//     print(names.find(n => n == "Liam") ?? "nobody")
 // expect compile error
 
 fn main() {
-    const names = ["Asha", "Ravi"]
-    print(names.find("Ravi") ?? "nobody")       // error: type-mismatch
+    const names = ["Anna", "Liam"]
+    print(names.find("Liam") ?? "nobody")       // error: type-mismatch
 }

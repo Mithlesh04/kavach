@@ -19,14 +19,14 @@ rows = [
   ["break-out-of-a-for-loop", "stops a for loop with break once a list of records is full", "2.4, 4.4, 4.6", "record, for, if, break, list.push, list.map", '''type Guest {
     name: String
 }''', '''let table: [Guest]<max: 2> = []
-    for g in [Guest(name: "Asha"), Guest(name: "Ravi"), Guest(name: "Mei")] {
+    for g in [Guest(name: "Anna"), Guest(name: "Liam"), Guest(name: "Mei")] {
         if table.is_full() {
             print(`{g.name} waits`)
             break
         }
         table.push(g)
     }
-    print(table.map(.name))''', "Mei waits\n[\"Asha\", \"Ravi\"]"],
+    print(table.map(.name))''', "Mei waits\n[\"Anna\", \"Liam\"]"],
   ["record-field-in-a-method-giving-an-optional", "guards a method that gives none when a record's limited field is full, read with if let", "2.4, 2.5, 2.7, 4.2, 4.4", "record, optional, return, if let, for, list.push", '''type Shelf {
     books: [String]<max: 3>
 
@@ -38,15 +38,15 @@ rows = [
         copy.books.push(title)
         copy
     }
-}''', '''let shelf = Shelf(books: ["Gita", "Kural"])
-    for title in ["Veda", "Purana"] {
+}''', '''let shelf = Shelf(books: ["Emma", "Iliad"])
+    for title in ["Dune", "Hamlet"] {
         if let next = shelf.add(title) {
             shelf = next
         } else {
             print(`no room for {title}`)
         }
     }
-    print(shelf.books)''', "no room for Purana\n[\"Gita\", \"Kural\", \"Veda\"]"],
+    print(shelf.books)''', "no room for Hamlet\n[\"Emma\", \"Iliad\", \"Dune\"]"],
   ["matched-in-a-tuple", "is matched with the length in a tuple, the limit kept when the list is passed as a plain one", "2.3, 4.3", "match, tuple, list.len, list.push", '''fn status(seats: [String]) -> String {
     match (seats.is_full(), seats.len()) {
         (true, _) => "full",
@@ -55,9 +55,9 @@ rows = [
     }
 }''', '''let seats: [String]<max: 2> = []
     print(status(seats))
-    seats.push("Asha")
+    seats.push("Anna")
     print(status(seats))
-    seats.push("Ravi")
+    seats.push("Liam")
     print(status(seats))''', "empty\n1 taken\nfull"],
   ["in-an-error-function-with-try", "makes a function fail on a full list, which try passes on and main catches", "5.1, 5.2, 5.3, 1.11", "if, fail, try, catch, error-type, list.push", '''type RoomError = Full(guest: String)
 
@@ -74,14 +74,14 @@ fn book_two(beds: [String]<max: 2>, a: String, b: String) -> [String]<max: 2> ! 
     const once = try book(beds, a)
     try book(once, b)
 }''', '''const empty: [String]<max: 2> = []
-    const full: [String]<max: 2> = ["Asha"]
-    const pair = book_two(empty, "Ravi", "Mei") catch _ => empty
+    const full: [String]<max: 2> = ["Anna"]
+    const pair = book_two(empty, "Liam", "Mei") catch _ => empty
     print(pair)
-    const tried = book_two(full, "Ravi", "Mei") catch e => {
+    const tried = book_two(full, "Liam", "Mei") catch e => {
         print(`refused: {e}`)
         full
     }
-    print(tried)''', "[\"Ravi\", \"Mei\"]\nrefused: Full(guest: \"Mei\")\n[\"Asha\"]"],
+    print(tried)''', "[\"Liam\", \"Mei\"]\nrefused: Full(guest: \"Mei\")\n[\"Anna\"]"],
   ["in-a-generic-function", "guards a push in a generic function bounded by Comparable, over limited lists of Ints and Strings", "2.9, 1.11", "generics, if, list.contains, list.push", '''fn add_if_room<T: Comparable>(items: [T]<max: 3>, x: T) -> [T]<max: 3> {
     let out = items
     if not out.is_full() and not out.contains(x) {

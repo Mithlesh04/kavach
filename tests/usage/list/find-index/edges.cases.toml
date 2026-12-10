@@ -16,7 +16,7 @@ columns = ["id", "what", "type", "code", "test", "shown"]
 rows = [
   ["empty",        "an empty list",                          "[Int]",              "[]",                           "n => n > 0",           "none"],
   ["one",          "one item that passes",                   "[Int]",              "[3]",                          "n => n > 0",           "0"],
-  ["only-last",    "a list where only the last passes",      "[String]",           '["a", "b", "नमस्ते"]',          "w => w.len() > 1",     "2"],
+  ["only-last",    "a list where only the last passes",      "[String]",           '["a", "b", "日本語한국어"]',          "w => w.len() > 1",     "2"],
   ["chars",        "characters",                             "[Char]",             "['k', 'é', 'a']",              "c => c > 'z'",         "1"],
   ["tuples",       "tuples",                                 "[(String, Int)]",    '[("tea", 2), ("milk", 0)]',    "t => t.1 == 0",        "1"],
   ["optionals",    "optionals",                              "[Int?]",             "[1, none, 3]",                 "n => n == none",       "1"],

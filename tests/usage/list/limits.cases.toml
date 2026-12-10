@@ -18,9 +18,9 @@ rows = [
   ["max-2-one",          "[Int]<max: 2>",              "[4]",              "1", "false"],
   ["max-2-full",         "[Int]<max: 2>",              "[4, 9]",           "2", "true"],
   ["max-0-empty",        "[Int]<max: 0>",              "[]",               "0", "true"],
-  ["max-1-text-full",    "[String]<max: 1>",           "[\"chai\"]",       "1", "true"],
+  ["max-1-text-full",    "[String]<max: 1>",           "[\"soda\"]",       "1", "true"],
   ["list-spelling-full", "List<Float, max: 3>",        "[0.5, 1.5, 2.5]",  "3", "true"],
   ["inferred-item-type", "List<max: 2>",               "[7]",              "1", "false"],
   ["nested-inner-limit", "[[Int]<max: 1>]<max: 2>",    "[[1], [2]]",       "2", "true"],
-  ["unicode-text",       "[String]<max: 3>",           "[\"नमस्ते\", \"é\"]", "2", "false"],
+  ["unicode-text",       "[String]<max: 3>",           "[\"日本語한국어\", \"é\"]", "2", "false"],
 ]

@@ -20,5 +20,5 @@ rows = [
   ["one",            "one item",                          "[(\"a\", 1)]",                               "1 [\"a\"]"],
   ["one-row",        "one row key, two column keys",      "[(\"a\", 1), (\"a\", 2)]",                   "1 [\"a\"]"],
   ["first-seen",     "row keys in the order first seen",  "[(\"b\", 1), (\"a\", 1), (\"b\", 2)]",       "2 [\"b\", \"a\"]"],
-  ["unicode-text",   "Unicode row keys",                  "[(\"नमस्ते\", 1), (\"chai\", 1)]",          "2 [\"नमस्ते\", \"chai\"]"],
+  ["unicode-text",   "Unicode row keys",                  "[(\"日本語한국어\", 1), (\"soda\", 1)]",          "2 [\"日本語한국어\", \"soda\"]"],
 ]

@@ -30,7 +30,7 @@ rows = [
         best => `best {best}`,
     }
 }''', '''print([[95, 40], [70], []].map(grade))''', '["top 95", "best 70", "no marks"]'],
-  ["of-tuples", "of tuples in a module constant compares them item by item, the names breaking a tie", "1.13, 2.3, 1.11", "module-constant, tuple", '''const runners = [(12, "Asha"), (9, "Ravi"), (12, "Dev")]''', '''print(runners.max())''', '(12, "Dev")'],
+  ["of-tuples", "of tuples in a module constant compares them item by item, the names breaking a tie", "1.13, 2.3, 1.11", "module-constant, tuple", '''const runners = [(12, "Anna"), (9, "Liam"), (12, "Ben")]''', '''print(runners.max())''', '(12, "Ben")'],
   ["of-nested-lists", "of lists compares them item by item, a shorter list being smaller", "1.11", "operator.default", '''fn top_row(grid: [[Int]]) -> [Int] {
     grid.max() ?? []
 }''', '''print(top_row([[1, 2], [1, 2, 3], [0, 9]]))''', "[1, 2, 3]"],
@@ -57,9 +57,9 @@ rows = [
     const evening = spawn peak([19, 28])
     const both = [morning.wait() catch 0, evening.wait() catch 0]
     print(both.max() ?? 0)''', "28"],
-  ["of-dict-values", "of each dict value in a for loop over a module constant", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const scores = {"Asha": [72, 91], "Ravi": [65]}''', '''for (name, marks) in scores {
+  ["of-dict-values", "of each dict value in a for loop over a module constant", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const scores = {"Anna": [72, 91], "Liam": [65]}''', '''for (name, marks) in scores {
         print(`{name}: {marks.max() ?? 0}`)
-    }''', "Asha: 91\nRavi: 65"],
+    }''', "Anna: 91\nLiam: 65"],
   ["in-a-test-block", "is checked by a test block, the empty list too", "11.8, 2.7", "test, assert, operator.default", '''fn highest_score(scores: [Int]) -> Int {
     scores.max() ?? 0
 }

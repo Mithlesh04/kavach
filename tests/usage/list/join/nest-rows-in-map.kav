@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: name,city;Asha,Pune;Ravi,Goa
+// expect output: name,city;Anna,Oslo;Liam,Rio
 
 fn main() {
-    const rows = [["name", "city"], ["Asha", "Pune"], ["Ravi", "Goa"]]
+    const rows = [["name", "city"], ["Anna", "Oslo"], ["Liam", "Rio"]]
     print(rows.map(row => row.join(",")).join(";"))
 }

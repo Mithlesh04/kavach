@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: [["asha"], ["?"]]
+// expect output: [["anna"], ["?"]]
 
 type User {
     id: Int
@@ -19,7 +19,7 @@ type Order {
 }
 
 fn main() {
-    const users = [User(id: 1, name: "asha")]
+    const users = [User(id: 1, name: "anna")]
     const days = [[Order(user_id: 1, total: 1.0)], [Order(user_id: 5, total: 2.0)]]
     print(days.map(d => d.left_join(users, .user_id, .id, (o, u) => u?.name ?? "?")))
 }

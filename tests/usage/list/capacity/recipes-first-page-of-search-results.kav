@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: list.is_full, list.push, string.contains, for, if, break
 // expect output: ["green tea", "tea cups"]
-// expect output: ["green tea", "tea cups", "masala tea", "tea pot"]
+// expect output: ["green tea", "tea cups", "herbal tea", "tea pot"]
 
 fn first_page(products: [String], query: String, size: Int) -> [String] {
     let page: [String] = List.capacity(size)
@@ -23,7 +23,7 @@ fn first_page(products: [String], query: String, size: Int) -> [String] {
 }
 
 fn main() {
-    const products = ["green tea", "tea cups", "coffee", "masala tea", "tea pot"]
+    const products = ["green tea", "tea cups", "coffee", "herbal tea", "tea pot"]
     for size in [2, 5] {
         print(first_page(products, "tea", size))
     }

@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: for, if let, dict
-// expect output: {"Asha": "10", "Ravi": "J", "Meena": "Q"}
+// expect output: {"Anna": "10", "Liam": "J", "Marta": "Q"}
 // expect output: left: ["A", "K"]
 
 fn main() {
     let deck = ["A", "K", "Q", "J", "10"]
     let hands: {String: String} = {:}
-    for player in ["Asha", "Ravi", "Meena"] {
+    for player in ["Anna", "Liam", "Marta"] {
         if let card = deck.pop() {
             hands[player] = card
         }

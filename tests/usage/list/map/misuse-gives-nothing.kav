@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const names = ["Asha", "Ravi"]
+//     const names = ["Anna", "Liam"]
 //     names.for_each(n => print(n))
 // expect compile error
 
 fn main() {
-    const names = ["Asha", "Ravi"]
+    const names = ["Anna", "Liam"]
     const shown = names.map(n => print(n))      // error: no-value
     print(shown)
 }

@@ -26,7 +26,7 @@ rows = [
   ["optional-field-with-a-default", "tests a record's optional field read with ??", "2.4, 2.7", "record, optional, operator.default", '''type Order {
     id: Int
     coupon?: String
-}''', '''const orders = [Order(id: 1, coupon: "DIWALI"), Order(id: 2), Order(id: 3, coupon: "")]
+}''', '''const orders = [Order(id: 1, coupon: "SPRING"), Order(id: 2), Order(id: 3, coupon: "")]
     print(orders.count(o => (o.coupon ?? "") != ""))''', "1"],
   ["dict-values-in-a-template", "counts each dict value in a for loop, against a module constant, inside a template", "1.13, 4.4", "module-constant, dict, for", '''const quiet = 0''', '''const visits = {"mon": [3, 0, 5], "tue": [0, 0]}
     for (day, counts) in visits {

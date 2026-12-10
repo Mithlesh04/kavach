@@ -5,11 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: RAVI
+// expect output: LIAM
 // expect output: ?
 
 fn main() {
-    const names = ["asha", "ravi"]
+    const names = ["anna", "liam"]
     print(names.get(1)?.upper() ?? "?")
     print(names.get(5)?.upper() ?? "?")
 }

@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {4: ["asha", "ravi", "amit"], 2: ["om"]}
+// expect output: {4: ["anna", "liam", "omar"], 2: ["om"]}
 
 fn main() {
-    const names = ["asha", "ravi", "om", "amit"]
+    const names = ["anna", "liam", "om", "omar"]
     print(names.group_by(n => n.len()))
 }

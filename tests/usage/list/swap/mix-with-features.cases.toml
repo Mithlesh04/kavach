@@ -52,7 +52,7 @@ fn apply(order: [String], m: Move) -> [String] {
         }
     }
     out
-}''', '''print(flip_pairs({"red": ["Asha", "Ravi"], "blue": ["Mei"]}))''', '{"red": ["Ravi", "Asha"], "blue": ["Mei"]}'],
+}''', '''print(flip_pairs({"red": ["Anna", "Liam"], "blue": ["Mei"]}))''', '{"red": ["Liam", "Anna"], "blue": ["Mei"]}'],
   ["on-an-item-of-a-record-field", "changes one row of a record's list of lists, in place", "2.4, 1.11", "record, char", '''type Board {
     rows: [[Char]]
 }''', '''let board = Board(rows: [['x', 'o', '.'], ['.', 'x', 'o']])
@@ -86,8 +86,8 @@ fn apply(order: [String], m: Move) -> [String] {
         out.swap(0, at)
     }
     out
-}''', '''print(promote(["Ravi", "Asha", "Mei"], "As"))
-    print(promote(["Ravi"], "Zo"))''', "[\"Asha\", \"Ravi\", \"Mei\"]\n[\"Ravi\"]"],
+}''', '''print(promote(["Liam", "Anna", "Mei"], "An"))
+    print(promote(["Liam"], "Zo"))''', "[\"Anna\", \"Liam\", \"Mei\"]\n[\"Liam\"]"],
   ["in-a-test-block", "is checked by a test block, with one item and three", "11.8", "test, assert, if, list.len", '''fn swap_ends(xs: [Int]) -> [Int] {
     let out = xs
     if out.len() > 1 {

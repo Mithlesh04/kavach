@@ -21,18 +21,18 @@ rows = [
         none => "no one waiting",
         name => `next: {name}`,
     }
-}''', '''print(greet(["Asha", "Ravi"]))
-    print(greet([]))''', "next: Asha\nno one waiting"],
+}''', '''print(greet(["Anna", "Liam"]))
+    print(greet([]))''', "next: Anna\nno one waiting"],
   ["in-a-generic-function", "after sort, in a generic function bounded by Comparable, given Ints, Strings and an empty list", "2.9, 2.16, 14.2, 1.11", "generics, list.sort", '''fn smallest<T: Comparable>(items: [T]) -> T? {
     items.sort().first()
 }''', '''print(smallest([5, 2, 8]), smallest(["pear", "fig"]), smallest<Int>([]))''', "2 fig none"],
-  ["if-let-in-a-while-loop", "is read with if let in a while loop that slices the list each round", "1.13, 4.2, 4.5, 2.19", "module-constant, while, if let, list, list.len", '''const stops = ["Pune", "Lonavala", "Mumbai"]''', '''let left = stops
+  ["if-let-in-a-while-loop", "is read with if let in a while loop that slices the list each round", "1.13, 4.2, 4.5, 2.19", "module-constant, while, if let, list, list.len", '''const stops = ["Oslo", "Lausanne", "Berlin"]''', '''let left = stops
     while left.len() > 0 {
         if let here = left.first() {
             print(`at {here}`)
         }
         left = left[1:]
-    }''', "at Pune\nat Lonavala\nat Mumbai"],
+    }''', "at Oslo\nat Lausanne\nat Berlin"],
   ["in-an-error-function", "gives a command in a function that fails on an empty list, passed on with try and caught in main", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type, list.len", '''type ArgsError = Missing
 
 fn command(args: [String]) -> String ! ArgsError {
@@ -47,10 +47,10 @@ fn run(args: [String]) -> String ! ArgsError {
     `running {c} with {args.len() - 1} arguments`
 }''', '''print(run(["build", "--release"]) catch e => `error: {e}`)
     print(run([]) catch e => `error: {e}`)''', "running build with 1 arguments\nerror: Missing"],
-  ["dict-of-lists-with-a-default", "of each list of a dict, in a for loop, with ?? and a module constant in a template", "1.13, 2.2, 4.4", "module-constant, dict, for, operator.default", '''const nobody = "-"''', '''const queues = {"bank": ["Asha", "Ravi"], "post": []}
+  ["dict-of-lists-with-a-default", "of each list of a dict, in a for loop, with ?? and a module constant in a template", "1.13, 2.2, 4.4", "module-constant, dict, for, operator.default", '''const nobody = "-"''', '''const queues = {"bank": ["Anna", "Liam"], "post": []}
     for (place, people) in queues {
         print(`{place}: {people.first() ?? nobody}`)
-    }''', "bank: Asha\npost: -"],
+    }''', "bank: Anna\npost: -"],
   ["in-spawned-tasks", "of a text's words runs in two spawned tasks, whose results print after both waits", "9.1, 5.3, 14.2", "spawn, task.wait, catch, string.words, operator.default", '''fn first_word(text: String) -> String {
     text.words().first() ?? ""
 }''', '''const a = spawn first_word("hello there")
@@ -62,7 +62,7 @@ fn run(args: [String]) -> String ! ArgsError {
     const top = scores.sort_by(s => -s.1).first() ?? ("nobody", 0)
     const (name, points) = top
     `{name} leads with {points}`
-}''', '''print(leader([("Asha", 40), ("Ravi", 55)]), "/", leader([]))''', "Ravi leads with 55 / nobody leads with 0"],
+}''', '''print(leader([("Anna", 40), ("Liam", 55)]), "/", leader([]))''', "Liam leads with 55 / nobody leads with 0"],
   ["chain-in-a-record-method", "of a record's field, through ?. and ??, in its method", "2.4, 2.5", "record, operator.optional-chain, operator.default, string.upper", '''type Order {
     items: [String]
 
@@ -71,11 +71,11 @@ fn run(args: [String]) -> String ! ArgsError {
     }
 }''', '''print(Order(items: ["tea", "bun"]).headline(), Order(items: []).headline())''', "TEA EMPTY"],
   ["in-an-example", "of a text's characters is checked by example lines, with a Char and with none", "7.6, 1.8, 1.11", "example, string.chars", '''fn initial(name: String) -> Char?
-    example initial("Asha") == 'A'
+    example initial("Anna") == 'A'
     example initial("") == none
 {
     name.chars().first()
-}''', '''print(initial("ravi"), initial(""))''', "r none"],
+}''', '''print(initial("liam"), initial(""))''', "l none"],
   ["frozen-list", "of a frozen list, with ?? and a module constant", "2.20, 1.13", "freeze, module-constant, operator.default", '''const fallback = 0''', '''const readings = [7, 3, 9].freeze()
     print(readings.first() ?? fallback)''', "7"],
 ]

@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: match, list.len, list.slice, fn
 // expect output: nobody liked this
-// expect output: Asha liked this
-// expect output: Asha, Ravi and Meena liked this
+// expect output: Anna liked this
+// expect output: Anna, Liam and Marta liked this
 
 fn and_list(names: [String]) -> String {
     match names.len() {
@@ -20,6 +20,6 @@ fn and_list(names: [String]) -> String {
 
 fn main() {
     print(`{and_list([])} liked this`)
-    print(`{and_list(["Asha"])} liked this`)
-    print(`{and_list(["Asha", "Ravi", "Meena"])} liked this`)
+    print(`{and_list(["Anna"])} liked this`)
+    print(`{and_list(["Anna", "Liam", "Marta"])} liked this`)
 }

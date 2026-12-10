@@ -14,5 +14,5 @@ fn main() {
     const at = 5
     print(scores.get(5))
     print(scores.get(at))
-    print(scores.get("chai!".len()))
+    print(scores.get("soda!".len()))
 }

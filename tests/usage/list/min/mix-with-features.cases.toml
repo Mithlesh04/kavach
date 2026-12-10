@@ -38,7 +38,7 @@ rows = [
     ensure result == fallback or items.contains(result)
 {
     items.min() ?? fallback
-}''', '''print(lowest([8, 3, 5], 0), lowest(["ravi", "asha"], "-"))''', "3 asha"],
+}''', '''print(lowest([8, 3, 5], 0), lowest(["liam", "anna"], "-"))''', "3 anna"],
   ["matched-in-an-error-function", "is matched in a function that fails in two arms, caught in a for loop", "5.1, 5.3, 4.3, 4.6, 1.11", "error-type, match, fail, catch, for, continue", '''type BidError = NoBids | BelowReserve(best: Int)
 
 fn lowest_bid(bids: [Int], reserve: Int) -> Int ! BidError {
@@ -56,11 +56,11 @@ fn lowest_bid(bids: [Int], reserve: Int) -> Int ! BidError {
     }''', "accepted 250\nrefused: NoBids\nrefused: BelowReserve(best: 90)"],
   ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, operator.default", '''fn coldest(temps: [Int]) -> Int {
     temps.min() ?? 0
-}''', '''const delhi = spawn coldest([4, -2, 6])
-    const pune = spawn coldest([11, 9])
-    const low_delhi = delhi.wait() catch 0
-    const low_pune = pune.wait() catch 0
-    print(`Delhi {low_delhi}, Pune {low_pune}`)''', "Delhi -2, Pune 9"],
+}''', '''const paris = spawn coldest([4, -2, 6])
+    const oslo = spawn coldest([11, 9])
+    const low_paris = paris.wait() catch 0
+    const low_oslo = oslo.wait() catch 0
+    print(`Paris {low_paris}, Oslo {low_oslo}`)''', "Paris -2, Oslo 9"],
   ["through-an-optional-field-in-a-method", "is called through ?. on a list field that may be left out, in a record's method", "2.4, 2.5, 2.7, 4.4", "record, operator.optional-chain, operator.default, for", '''type Route {
     name: String
     waits?: [Int]
@@ -80,9 +80,9 @@ test "cheapest of an empty list is none" {
     assert cheapest([]) == none
     assert cheapest([9, 4]) == 4
 }''', '''print(cheapest([20, 15]), cheapest([]))''', "15 none"],
-  ["of-tuples-as-a-default-argument", "of tuples, given by a default argument that is a module constant", "1.13, 3.2, 2.3, 1.11", "module-constant, named-arguments, tuple", '''const deliveries = [(3, "Asha"), (1, "Ravi"), (1, "Dev")]
+  ["of-tuples-as-a-default-argument", "of tuples, given by a default argument that is a module constant", "1.13, 3.2, 2.3, 1.11", "module-constant, named-arguments, tuple", '''const deliveries = [(3, "Anna"), (1, "Liam"), (1, "Ben")]
 
 fn next_stop(stops: [(Int, String)] = deliveries) -> (Int, String)? {
     stops.min()
-}''', '''print(next_stop(), next_stop(stops: []))''', '(1, "Dev") none'],
+}''', '''print(next_stop(), next_stop(stops: []))''', '(1, "Ben") none'],
 ]

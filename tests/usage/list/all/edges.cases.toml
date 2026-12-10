@@ -17,7 +17,7 @@ rows = [
   ["one-true",       "one item that passes",       "[Int]",      "[1]",                     "n => n > 0",              "true"],
   ["one-false",      "one item that fails",        "[Int]",      "[1]",                     "n => n > 1",              "false"],
   ["first-fails",    "only the first item failing", "[Int]",     "[0, 2, 3]",               "n => n > 0",              "false"],
-  ["unicode-text",   "Unicode text",               "[String]",   "[\"chai\", \"नमस्ते\"]",  "w => not w.is_empty()",   "true"],
+  ["unicode-text",   "Unicode text",               "[String]",   "[\"soda\", \"日本語한국어\"]",  "w => not w.is_empty()",   "true"],
   ["nested",         "a list of empty lists",      "[[Int]]",    "[[], []]",                "r => r.is_empty()",       "true"],
   ["optionals",      "a list of optionals",        "[Int?]",     "[none, 4]",               "n => n != none",          "false"],
 ]

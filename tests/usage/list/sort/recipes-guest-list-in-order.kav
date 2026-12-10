@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, string.capitalize, for
-// expect output: Asha
+// expect output: Anna
+// expect output: Liam
 // expect output: Mei
-// expect output: Ravi
 
 fn main() {
-    const guests = ["ravi", "Asha", "mei"]
+    const guests = ["liam", "Anna", "mei"]
     for name in guests.map(g => g.capitalize()).sort() {
         print(name)
     }

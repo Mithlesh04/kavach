@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: for, operator.range, operator.default, list.len
-// expect output: Asha: before -, after Ravi
-// expect output: Ravi: before Asha, after Meena
-// expect output: Meena: before Ravi, after -
+// expect output: Anna: before -, after Liam
+// expect output: Liam: before Anna, after Marta
+// expect output: Marta: before Liam, after -
 
 fn main() {
-    const queue = ["Asha", "Ravi", "Meena"]
+    const queue = ["Anna", "Liam", "Marta"]
     for i in 0..queue.len() {
         const before = queue.get(i - 1) ?? "-"
         const after = queue.get(i + 1) ?? "-"

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.map
-// expect output: ["Dev", "Ravi", "Asha"]
+// expect output: ["Ben", "Liam", "Anna"]
 
 type Person {
     name: String
@@ -14,6 +14,6 @@ type Person {
 }
 
 fn main() {
-    const people = [Person(name: "Asha", age: 31), Person(name: "Ravi", age: 27), Person(name: "Dev", age: 19)]
+    const people = [Person(name: "Anna", age: 31), Person(name: "Liam", age: 27), Person(name: "Ben", age: 19)]
     print(people.sort_by(p => p.age).map(p => p.name))
 }

@@ -9,7 +9,7 @@
 // expect output: ["email is required", "city is required"]
 
 fn main() {
-    const fields = [("name", "Asha"), ("email", ""), ("city", "")]
+    const fields = [("name", "Anna"), ("email", ""), ("city", "")]
     let errors: [String] = []
     for (field, value) in fields {
         if value.is_empty() {

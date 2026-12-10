@@ -38,9 +38,9 @@ rows = [
   ["key-from-an-optional-field", "takes a key that gives a default for an optional field, and map_values keeps the names", "2.4, 2.7", "record, optional, operator.default, dict.map_values, list.map", '''type Member {
     name: String
     city?: String
-}''', '''const members = [Member(name: "Asha", city: "Pune"), Member(name: "Ravi"), Member(name: "Meera", city: "Pune")]
+}''', '''const members = [Member(name: "Anna", city: "Oslo"), Member(name: "Liam"), Member(name: "Maria", city: "Oslo")]
     const by_city = members.group_by(m => m.city ?? "unknown")
-    print(by_city.map_values(g => g.map(.name)))''', '{"Pune": ["Asha", "Meera"], "unknown": ["Ravi"]}'],
+    print(by_city.map_values(g => g.map(.name)))''', '{"Oslo": ["Anna", "Maria"], "unknown": ["Liam"]}'],
   ["groups-read-through-optional-chain", "groups by a Char key, and a for loop reads each group's size through ?. and ??", "1.13, 2.19, 2.7, 1.11", "module-constant, string.index, for, operator.optional-chain, operator.default, dict", '''const words = ["tea", "toast", "jam", "juice", "rice"]''', '''const by_letter = words.group_by(w => w[0])
     for letter in ['t', 'j', 'z'] {
         print(`{letter}: {by_letter[letter]?.len() ?? 0}`)
@@ -87,10 +87,10 @@ fn busiest(sales: [Sale]) -> (String, Int) ! Error {
     fn shelves(self) -> {Int: [String]} {
         self.books.group_by(b => b.len())
     }
-}''', '''const lib = Library(books: ["Gita", "Kural", "Veda", "Ramayana"])
+}''', '''const lib = Library(books: ["Emma", "Iliad", "Dune", "Kalevala"])
     for (size, titles) in lib.shelves() {
         print(`{size} letters: {titles.join(", ")}`)
-    }''', "4 letters: Gita, Veda\n5 letters: Kural\n8 letters: Ramayana"],
+    }''', "4 letters: Emma, Dune\n5 letters: Iliad\n8 letters: Kalevala"],
   ["in-an-example", "is checked by an example line that compares dicts in any order", "7.6, 1.8, 1.11", "example, string.len", '''fn sizes(words: [String]) -> {Int: [String]}
     example sizes(["ab", "cd", "e"]) == {1: ["e"], 2: ["ab", "cd"]}
 {
@@ -109,6 +109,6 @@ fn kind(s: Shape) -> String {
 }
 
 test "names group by their first letter" {
-    assert by_first(["Asha", "Arun", "Ravi"]) == {"A": ["Asha", "Arun"], "R": ["Ravi"]}
+    assert by_first(["Anna", "Alex", "Liam"]) == {"A": ["Anna", "Alex"], "L": ["Liam"]}
 }''', '''print(by_first(["Mei", "Mo"]).keys())''', '["M"]'],
 ]

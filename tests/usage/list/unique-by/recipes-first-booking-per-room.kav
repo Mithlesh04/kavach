@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.sort_by, for
-// expect output: room 102: Meena on day 2
-// expect output: room 101: Asha on day 3
+// expect output: room 102: Marta on day 2
+// expect output: room 101: Anna on day 3
 
 type Booking {
     room: Int
@@ -17,9 +17,9 @@ type Booking {
 
 fn main() {
     const bookings = [
-        Booking(room: 102, guest: "Ravi", day: 5),
-        Booking(room: 101, guest: "Asha", day: 3),
-        Booking(room: 102, guest: "Meena", day: 2),
+        Booking(room: 102, guest: "Liam", day: 5),
+        Booking(room: 101, guest: "Anna", day: 3),
+        Booking(room: 102, guest: "Marta", day: 2),
         Booking(room: 101, guest: "John", day: 7),
     ]
     for b in bookings.sort_by(b => b.day).unique_by(b => b.room) {

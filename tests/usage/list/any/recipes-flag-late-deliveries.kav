@@ -14,7 +14,7 @@ type Delivery {
 }
 
 fn main() {
-    const today = [Delivery(city: "Pune", minutes_late: 0), Delivery(city: "Goa", minutes_late: 35)]
+    const today = [Delivery(city: "Oslo", minutes_late: 0), Delivery(city: "Rio", minutes_late: 35)]
     if today.any(d => d.minutes_late > 30) {
         print("call the courier")
     } else {

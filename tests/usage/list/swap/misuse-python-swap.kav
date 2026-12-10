@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     let ranking = ["Asha", "Ravi"]
+//     let ranking = ["Anna", "Liam"]
 //     ranking.swap(0, 1)
 //     print(ranking)
 // expect compile error
 
 fn main() {
-    let ranking = ["Asha", "Ravi"]
+    let ranking = ["Anna", "Liam"]
     ranking[0], ranking[1] = ranking[1], ranking[0]     // error: not-kavach
     print(ranking)
 }

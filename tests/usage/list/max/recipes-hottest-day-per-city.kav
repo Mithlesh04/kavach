@@ -6,15 +6,15 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, for, if let
-// expect output: Pune: 34
-// expect output: Shimla: 15
-// expect output: Chennai: no readings
+// expect output: Oslo: 34
+// expect output: Geneva: 15
+// expect output: Nairobi: no readings
 
 fn main() {
     const readings: {String: [Int]} = {
-        "Pune": [31, 34, 29],
-        "Shimla": [12, 9, 15],
-        "Chennai": [],
+        "Oslo": [31, 34, 29],
+        "Geneva": [12, 9, 15],
+        "Nairobi": [],
     }
     for (city, temps) in readings {
         if let hottest = temps.max() {

@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: list.count, list.filter, list.len, list.join
 // expect output: present: 3/4
-// expect output: absent: Meena
+// expect output: absent: Marta
 
 fn main() {
-    const roster = ["Asha", "Ravi", "Meena", "John"]
-    const present = ["Ravi", "Asha", "John"]
+    const roster = ["Anna", "Liam", "Marta", "John"]
+    const present = ["Liam", "Anna", "John"]
     const here = roster.count(name => present.contains(name))
     const absent = roster.filter(name => not present.contains(name))
     print(`present: {here}/{roster.len()}`)

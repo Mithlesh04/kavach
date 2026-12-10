@@ -28,13 +28,13 @@ rows = [
     city: String
     paid: Bool
 }''', '''const sales = [
-        Sale(city: "Pune", paid: true),
-        Sale(city: "Goa", paid: true),
-        Sale(city: "Pune", paid: false),
-        Sale(city: "Goa", paid: true),
-        Sale(city: "Delhi", paid: true),
+        Sale(city: "Oslo", paid: true),
+        Sale(city: "Rio", paid: true),
+        Sale(city: "Oslo", paid: false),
+        Sale(city: "Rio", paid: true),
+        Sale(city: "Paris", paid: true),
     ]
-    print(sales.filter(.paid).count_by(.city).to_list().sort_by(p => -p.1))''', '[("Goa", 2), ("Pune", 1), ("Delhi", 1)]'],
+    print(sales.filter(.paid).count_by(.city).to_list().sort_by(p => -p.1))''', '[("Rio", 2), ("Oslo", 1), ("Paris", 1)]'],
   ["most-common-through-if-let", "counts lengths, and the most common one comes back as an optional read with if let and ??", "2.7, 4.2", "if let, dict.to_list, list.max_by, operator.optional-chain, operator.default, string.len", '''fn most_common_len(words: [String]) -> Int? {
     const counts = words.count_by(w => w.len())
     counts.to_list().max_by(p => p.1)?.0

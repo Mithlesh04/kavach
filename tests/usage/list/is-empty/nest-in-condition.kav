@@ -9,7 +9,7 @@
 // expect output: 2 waiting
 
 fn main() {
-    const queue = ["asha", "ravi"]
+    const queue = ["anna", "liam"]
     if not queue.is_empty() {
         print(`{queue.len()} waiting`)
     } else {

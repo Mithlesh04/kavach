@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, if
-// expect output: #1 ships to IN
+// expect output: #1 ships to JP
 // expect output: #2 can't ship to FR
 // expect output: #3 ships to GB
 
@@ -16,9 +16,9 @@ type Order {
 }
 
 fn main() {
-    const ships_to = ["IN", "US", "GB"]
+    const ships_to = ["JP", "US", "GB"]
     const orders = [
-        Order(id: 1, country: "IN"),
+        Order(id: 1, country: "JP"),
         Order(id: 2, country: "FR"),
         Order(id: 3, country: "GB"),
     ]

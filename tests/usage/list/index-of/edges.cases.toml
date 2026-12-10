@@ -19,7 +19,7 @@ rows = [
   ["chars",        "characters with an accent",            "[Char]",     "['a', 'é']",                 "'é'",                       "1"],
   ["bools",        "Bools",                                "[Bool]",     "[true, true, false]",        "false",                     "2"],
   ["int-min",      "the smallest Int",                     "[Int]",      "[0, -9223372036854775808]",  "-9223372036854775808",      "1"],
-  ["unicode",      "text in two scripts",                  "[String]",   '["chai", "नमस्ते"]',          '"नमस्ते"',                   "1"],
-  ["case",         "text that differs only in case",       "[String]",   '["Asha", "asha"]',           '"asha"',                    "1"],
+  ["unicode",      "text in two scripts",                  "[String]",   '["soda", "日本語한국어"]',          '"日本語한국어"',                   "1"],
+  ["case",         "text that differs only in case",       "[String]",   '["Anna", "anna"]',           '"anna"',                    "1"],
   ["nan",          "a NaN, which equals nothing",          "[Float]",    "[1.0, 0.0 / 0.0]",           "0.0 / 0.0",                 "none"],
 ]

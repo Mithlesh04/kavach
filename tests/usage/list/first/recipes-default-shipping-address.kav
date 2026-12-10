@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, operator.default, list.len
-// expect output: Asha (2 saved): 12 MG Road
-// expect output: Ravi (0 saved): ask at checkout
+// expect output: Anna (2 saved): 12 Elm Road
+// expect output: Liam (0 saved): ask at checkout
 
 type User {
     name: String
@@ -16,8 +16,8 @@ type User {
 
 fn main() {
     const users = [
-        User(name: "Asha", addresses: ["12 MG Road", "4 Park Street"]),
-        User(name: "Ravi", addresses: []),
+        User(name: "Anna", addresses: ["12 Elm Road", "4 Park Street"]),
+        User(name: "Liam", addresses: []),
     ]
     for u in users {
         const address = u.addresses.first() ?? "ask at checkout"

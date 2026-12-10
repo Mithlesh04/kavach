@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const guests = ["Asha", "Ravi"]
-//     print(guests.contains("Ravi"))
+//     const guests = ["Anna", "Liam"]
+//     print(guests.contains("Liam"))
 // expect compile error
 
 fn main() {
-    const guests = ["Asha", "Ravi"]
-    print(guests.includes("Ravi"))      // error: not-kavach
+    const guests = ["Anna", "Liam"]
+    print(guests.includes("Liam"))      // error: not-kavach
 }

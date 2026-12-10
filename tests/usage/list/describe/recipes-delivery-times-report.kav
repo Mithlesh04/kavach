@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: if let, fn, anonymous-record
-// expect output: Pune: 5 deliveries, median 40.0 min, middle half 30.0 to 45.0 min
-// expect output: Nagpur: no deliveries yet
+// expect output: Oslo: 5 deliveries, median 40.0 min, middle half 30.0 to 45.0 min
+// expect output: Dublin: no deliveries yet
 
 fn report(city: String, minutes: [Int]) {
     if let s = minutes.describe(m => m) {
@@ -18,6 +18,6 @@ fn report(city: String, minutes: [Int]) {
 }
 
 fn main() {
-    report("Pune", [30, 45, 25, 60, 40])
-    report("Nagpur", [])
+    report("Oslo", [30, 45, 25, 60, 40])
+    report("Dublin", [])
 }

@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.filter
-// expect output: ["Pune", "Goa"]
+// expect output: ["Oslo", "Rio"]
 
 fn main() {
-    const allowed = ["Pune", "Goa"]
-    const cities = ["Pune", "Agra", "Goa"]
+    const allowed = ["Oslo", "Rio"]
+    const cities = ["Oslo", "Lima", "Rio"]
     print(cities.filter(c => allowed.contains(c)))
 }

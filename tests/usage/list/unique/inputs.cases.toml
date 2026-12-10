@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn visits() -> [String] {{
-    ["asha", "ravi", "asha", "om"]
+    ["anna", "liam", "anna", "om"]
 }}
 
 fn main() {{
@@ -17,8 +17,8 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "what", "code", "shown"]
 rows = [
-  ["call-result",   "a call's result",              "visits()",                    "[\"asha\", \"ravi\", \"om\"]"],
-  ["slice",         "a slice",                      "visits()[2:]",                "[\"asha\", \"om\"]"],
-  ["joined",        "two lists joined with `+`",    "(visits() + [\"mei\", \"om\"])", "[\"asha\", \"ravi\", \"om\", \"mei\"]"],
+  ["call-result",   "a call's result",              "visits()",                    "[\"anna\", \"liam\", \"om\"]"],
+  ["slice",         "a slice",                      "visits()[2:]",                "[\"anna\", \"om\"]"],
+  ["joined",        "two lists joined with `+`",    "(visits() + [\"mei\", \"om\"])", "[\"anna\", \"liam\", \"om\", \"mei\"]"],
   ["mapped",        "a mapped list",                "visits().map(n => n.len())",  "[4, 2]"],
 ]

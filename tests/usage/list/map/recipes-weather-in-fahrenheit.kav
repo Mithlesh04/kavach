@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: fn, dict, for, dict.to_list, tuple, list.join, operator.arithmetic
-// expect output: Mon: Pune 77F, Leh -40F, Delhi 104F
-// expect output: Tue: Pune 86F, Leh 41F
+// expect output: Mon: Oslo 77F, Ulm -40F, Paris 104F
+// expect output: Tue: Oslo 86F, Ulm 41F
 
 fn to_fahrenheit(celsius: Int) -> Int {
     celsius * 9 / 5 + 32
@@ -15,8 +15,8 @@ fn to_fahrenheit(celsius: Int) -> Int {
 
 fn main() {
     const week = {
-        "Mon": {"Pune": 25, "Leh": -40, "Delhi": 40},
-        "Tue": {"Pune": 30, "Leh": 5},
+        "Mon": {"Oslo": 25, "Ulm": -40, "Paris": 40},
+        "Tue": {"Oslo": 30, "Ulm": 5},
     }
     for (day, temps) in week {
         const shown = temps.to_list().map(p => `{p.0} {to_fahrenheit(p.1)}F`)

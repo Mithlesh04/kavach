@@ -32,8 +32,8 @@ rows = [
         i if i == names.len() - 1 => "last",
         i => `at {i}`,
     }
-}''', '''const team = ["Asha", "Ravi", "Meera", "Dev"]
-    print(where_is(team, "Asha"), where_is(team, "Dev"), where_is(team, "Meera"), where_is(team, "Zoya"))''', "first last at 2 missing"],
+}''', '''const team = ["Anna", "Liam", "Maria", "Ben"]
+    print(where_is(team, "Anna"), where_is(team, "Ben"), where_is(team, "Maria"), where_is(team, "Zoya"))''', "first last at 2 missing"],
   ["in-an-error-function", "finds a column in a function that fails when there is none, passed on with try and caught in main", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type, string.split, list.get, operator.default", '''type CsvError = NoColumn(name: String)
 
 fn column(header: [String], name: String) -> Int ! CsvError {
@@ -47,8 +47,8 @@ fn cell(row: String, header: [String], name: String) -> String ! CsvError {
     const i = try column(header, name)
     row.split(",").get(i) ?? ""
 }''', '''const header = ["name", "city", "age"]
-    print(cell("Asha,Pune,31", header, "city") catch e => `error: {e}`)
-    print(cell("Asha,Pune,31", header, "zip") catch e => `error: {e}`)''', "Pune\nerror: NoColumn(name: \"zip\")"],
+    print(cell("Anna,Oslo,31", header, "city") catch e => `error: {e}`)
+    print(cell("Anna,Oslo,31", header, "zip") catch e => `error: {e}`)''', "Oslo\nerror: NoColumn(name: \"zip\")"],
   ["in-a-generic-function", "runs in a generic function bounded by Comparable, after max, given Ints, Strings and an empty list", "2.9, 2.16, 1.8, 4.2", "generics, list.max, if let, return", '''fn position_of_max<T: Comparable>(items: [T]) -> Int? {
     if let top = items.max() {
         return items.find_index(x => x == top)
@@ -95,6 +95,6 @@ fn cell(row: String, header: [String], name: String) -> String ! CsvError {
 }
 
 test "names match in any case" {
-    assert index_of_name(["Asha", "RAVI"], "ravi") == 1
-}''', '''print(index_of_name(["Asha", "RAVI"], "asha"))''', "0"],
+    assert index_of_name(["Anna", "LIAM"], "liam") == 1
+}''', '''print(index_of_name(["Anna", "LIAM"], "anna"))''', "0"],
 ]
