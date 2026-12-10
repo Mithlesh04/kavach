@@ -18,6 +18,7 @@
 pub mod show;
 #[cfg(target_os = "none")]
 mod text;
+pub mod text_read;
 
 #[cfg(target_os = "none")]
 mod exports;

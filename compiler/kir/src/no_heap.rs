@@ -38,6 +38,15 @@ const ON_A_BOARD: &[RtOp] = &[
     RtOp::BoardCaptured,
     RtOp::BoardText,
     RtOp::BoardLiteral,
+    RtOp::BoardTextEq,
+    RtOp::BoardTextChars,
+    RtOp::BoardTextHas,
+    RtOp::BoardTextOffset,
+    RtOp::BoardCharAt,
+    RtOp::BoardCharWidth,
+    RtOp::BoardQuoted,
+    RtOp::BoardTryRoom,
+    RtOp::BoardTryItem,
 ];
 
 /// Takes out what every program's start does that a board has no use

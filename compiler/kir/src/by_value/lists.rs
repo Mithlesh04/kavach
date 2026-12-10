@@ -185,7 +185,7 @@ impl Rewriter<'_, '_> {
             }
             let Some(n) = n else { continue };
             let buffer = self.new_local(Type::I64);
-            let bytes = int(n * size(item), f.line);
+            let bytes = int(n * self.stride(item), f.line);
             out.push(Stmt::Let(
                 buffer,
                 rt(RtOp::BoardBuffer, vec![bytes], Type::I64, f.line),
@@ -235,6 +235,14 @@ impl Rewriter<'_, '_> {
     /// Copies `len` items from `from` to `to`.
     fn copy(&mut self, from: &Expr, len: &Expr, to: &Expr, item: Type, out: &mut Vec<Stmt>) {
         let line = len.line;
+        // Items kept as words: as many words as they have.
+        let (len, item) = match self.words(item) {
+            Some(w) => (
+                op(FastOp::Mul, len.clone(), int(w.len() as i64, line)),
+                Type::I64,
+            ),
+            None => (len.clone(), item),
+        };
         let k = self.new_local(Type::I64);
         out.push(Stmt::Let(k, int(0, line)));
         let at = local(k, Type::I64, line);
@@ -261,17 +269,16 @@ impl Rewriter<'_, '_> {
                 let item = item?;
                 let n = items.len() as i64;
                 let room = self.new_local(Type::I64);
-                let bytes = int(n * size(item), line);
+                let bytes = int(n * self.stride(item), line);
                 out.push(Stmt::Let(
                     room,
                     rt(RtOp::BoardBuffer, vec![bytes], Type::I64, line),
                 ));
                 let at = local(room, Type::I64, line);
                 for (k, x) in items.iter().enumerate() {
-                    let mut pre = Vec::new();
-                    let v = self.scalar_in(x, &mut pre);
-                    out.extend(pre);
-                    out.push(write(&at, int(k as i64, line), v));
+                    let v = self.item_leaves(x, out);
+                    let writes = self.write_item(&at, &int(k as i64, line), &v, item);
+                    out.extend(writes);
                 }
                 Some(vec![int(n, line), int(n, line), at])
             }
@@ -280,7 +287,7 @@ impl Rewriter<'_, '_> {
                 let item = item?;
                 let first = self.agg(&args[1], out);
                 let room = self.new_local(Type::I64);
-                let bytes = int(n as i64 * size(item), line);
+                let bytes = int(n as i64 * self.stride(item), line);
                 out.push(Stmt::Let(
                     room,
                     rt(RtOp::BoardBuffer, vec![bytes], Type::I64, line),
@@ -301,7 +308,15 @@ impl Rewriter<'_, '_> {
                 let K::Local(len) = list[0].kind else {
                     return None;
                 };
-                let parts: Vec<Expr> = args[1..].iter().map(|a| self.scalar(a)).collect();
+                let parts: Vec<Expr> = match o {
+                    RtOp::ListPush => self.item_leaves(&args[1], out),
+                    RtOp::ListSet => {
+                        let mut parts = vec![self.scalar(&args[1])];
+                        parts.extend(self.item_leaves(&args[2], out));
+                        parts
+                    }
+                    _ => args[1..].iter().map(|a| self.scalar(a)).collect(),
+                };
                 match o {
                     RtOp::ListPush => {
                         let full = vec![
@@ -313,7 +328,8 @@ impl Rewriter<'_, '_> {
                             cmp(BinOp::Ge, list[0].clone(), list[1].clone()),
                             vec![panic(full, line)],
                         ));
-                        out.push(write(&list[2], list[0].clone(), parts[0].clone()));
+                        let writes = self.write_item(&list[2], &list[0], &parts, item);
+                        out.extend(writes);
                         out.push(Stmt::Let(
                             len,
                             op(FastOp::Add, list[0].clone(), int(1, line)),
@@ -322,7 +338,8 @@ impl Rewriter<'_, '_> {
                     RtOp::ListSet => {
                         let i = self.materialize(parts[0].clone(), out);
                         out.push(self.index_check(&i, &list[0]));
-                        out.push(write(&list[2], i, parts[1].clone()));
+                        let writes = self.write_item(&list[2], &i, &parts[1..], item);
+                        out.extend(writes);
                     }
                     _ => {
                         let n = self.materialize(parts[0].clone(), out);
@@ -366,11 +383,19 @@ impl Rewriter<'_, '_> {
                     line,
                 };
                 let present = self.materialize(inside, out);
-                let value = self.new_local(item);
-                out.push(Stmt::Let(value, zero(item, line)));
-                let get = Stmt::Let(value, read(&list[2], at, item));
-                out.push(if_then(present.clone(), vec![get]));
-                Some(vec![present, local(value, item, line)])
+                let types = self.words(item).unwrap_or_else(|| vec![item]);
+                let values: Vec<Local> = types.iter().map(|t| self.new_local(*t)).collect();
+                for (v, t) in values.iter().zip(&types) {
+                    out.push(Stmt::Let(*v, zero(*t, line)));
+                }
+                let read = self.read_item(&list[2], &at, item);
+                let gets = (values.iter().zip(read))
+                    .map(|(v, r)| Stmt::Let(*v, r))
+                    .collect();
+                out.push(if_then(present.clone(), gets));
+                let mut leaves = vec![present];
+                leaves.extend(values.iter().zip(&types).map(|(v, t)| local(*v, *t, line)));
+                Some(leaves)
             }
             _ => None,
         }
@@ -413,35 +438,6 @@ impl Rewriter<'_, '_> {
             line,
         });
         if_then(outside, vec![which])
-    }
-
-    /// `for var in list`, `index` counting from 0, as a `while` loop
-    /// over the items.
-    pub(super) fn for_each(
-        &mut self,
-        var: Local,
-        index: Local,
-        list: Local,
-        body: &Block,
-        out: &mut Vec<Stmt>,
-    ) {
-        let line = self.line;
-        let leaves: Vec<Expr> = (self.split[&list].clone().iter())
-            .map(|l| local(*l, self.locals[*l as usize], line))
-            .collect();
-        let item = self.locals[var as usize];
-        out.push(Stmt::Let(index, int(-1, line)));
-        let at = local(index, Type::I64, line);
-        let next = op(FastOp::Add, at.clone(), int(1, line));
-        let mut stmts = vec![
-            Stmt::Let(index, next.clone()),
-            Stmt::Let(var, read(&leaves[2], at, item)),
-        ];
-        stmts.extend(self.block(body).stmts);
-        out.push(Stmt::While {
-            cond: cmp(BinOp::Lt, next, leaves[0].clone()),
-            body: Block { stmts, value: None },
-        });
     }
 }
 

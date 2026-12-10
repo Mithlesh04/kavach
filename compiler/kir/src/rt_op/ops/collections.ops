@@ -297,6 +297,24 @@ BoardCapture,
 BoardCaptured,
 BoardText,
 BoardLiteral,
+/// Reading a board's text kept by value (`runtime/bare/src/text.rs`),
+/// each text given as its address and length: whether texts `a`, `b`
+/// and `c`, `d` are equal; how many characters text `a`, `b` has;
+/// whether text `d`, `e` (a `Char` `d` when `e` is -1) starts (`a` 0),
+/// ends (1) or is in (2) text `b`, `c`; the byte where character `c` of
+/// text `a`, `b` starts; the character at byte `c`, and its width;
+/// text `a`, `b` printed between quotes.
+BoardTextEq,
+BoardTextChars,
+BoardTextHas,
+BoardTextOffset,
+BoardCharAt,
+BoardCharWidth,
+BoardQuoted,
+/// `try_put` and `try_take` on a board's channel `a`: 1 when it has
+/// room (and is open), or an item; 0 after the other tasks had a turn.
+BoardTryRoom,
+BoardTryItem,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

@@ -8,6 +8,9 @@
 //! errors, which need no emulator. A machine without `qemu-system-arm`
 //! or Rust's `thumbv7m-none-eabi` runs only the errors, and says so.
 
+#[path = "common/board_programs.rs"]
+mod board_programs;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -313,12 +316,17 @@ fn programs_run_on_the_board() {
     let runtime = match board_runtime() {
         Ok(path) => path,
         Err(why) => {
+            // A job that must run them says so (`KAVACH_BOARD_TESTS=1`).
+            assert!(
+                std::env::var_os("KAVACH_BOARD_TESTS").is_none(),
+                "board tests asked for, but {why}"
+            );
             eprintln!("not run here: {why}");
             return;
         }
     };
     let mut wrong = Vec::new();
-    for (name, main, printed, code) in RUNS {
+    for (name, main, printed, code) in RUNS.iter().chain(board_programs::MORE) {
         let dir = project(name, main);
         let out = kavach(&dir, &["run", "main.kav"], Some(&runtime));
         let stdout = String::from_utf8_lossy(&out.stdout);

@@ -69,3 +69,65 @@ pub extern "C" fn kv_board_text(at: u64, len: u64) {
     let bytes = unsafe { core::slice::from_raw_parts(at as usize as *const u8, len as usize) };
     crate::exports::write(bytes);
 }
+
+/// The `len` bytes at `at`: text kept by value.
+fn bytes<'a>(at: i64, len: i64) -> &'a [u8] {
+    if len <= 0 {
+        return &[];
+    }
+    // SAFETY: the generated code gives the address and length of text
+    // in a live room or in the program's read-only data.
+    unsafe { core::slice::from_raw_parts(at as usize as *const u8, len as usize) }
+}
+
+/// Whether two texts have the same bytes (`a == b`).
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_text_eq(a: i64, a_len: i64, b: i64, b_len: i64) -> i64 {
+    i64::from(bytes(a, a_len) == bytes(b, b_len))
+}
+
+/// How many characters a text has (`s.len()`).
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_text_chars(at: i64, len: i64) -> i64 {
+    crate::text_read::chars(bytes(at, len)) as i64
+}
+
+/// Whether `part` starts (`kind` 0), ends (1) or is in (2) the text;
+/// a `part_len` of -1 makes `part` a `Char`.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_text_has(kind: i64, at: i64, len: i64, part: i64, part_len: i64) -> i64 {
+    let mut one = [0u8; 4];
+    let part = match part_len {
+        -1 => char::from_u32(part as u32)
+            .unwrap_or('\u{fffd}')
+            .encode_utf8(&mut one)
+            .as_bytes(),
+        _ => bytes(part, part_len),
+    };
+    i64::from(crate::text_read::has(kind, bytes(at, len), part))
+}
+
+/// The byte where character `k` of the text starts, clamped to it.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_text_offset(at: i64, len: i64, k: i64) -> i64 {
+    crate::text_read::offset(bytes(at, len), k) as i64
+}
+
+/// The character at byte `p` of the text.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_char_at(at: i64, len: i64, p: i64) -> i64 {
+    crate::text_read::char_at(bytes(at, len), p as usize) as i64
+}
+
+/// How many bytes the character at byte `p` of the text takes.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_char_width(at: i64, len: i64, p: i64) -> i64 {
+    crate::text_read::width(bytes(at, len), p as usize) as i64
+}
+
+/// Prints the text between `"`s, as inside a record (spec 1.11).
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_quoted(at: i64, len: i64) {
+    let text = core::str::from_utf8(bytes(at, len)).unwrap_or("?");
+    crate::text_read::quoted(text, &mut |b| crate::exports::write(b));
+}

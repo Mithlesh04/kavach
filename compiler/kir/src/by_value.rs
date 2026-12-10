@@ -15,13 +15,18 @@
 mod exprs;
 mod layout;
 mod list_eq;
+mod list_items;
 mod lists;
 mod print;
 mod rebuild;
+mod results;
 mod tasks;
 #[cfg(test)]
 mod tests;
 mod text;
+mod text_held;
+mod text_info;
+mod text_methods;
 
 use crate::{Block, Expr, ExprKind, FuncId, Function, Local, Program, Stmt, Type};
 use layout::Layouts;
@@ -37,12 +42,13 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
     let mut layouts = Layouts::new(&program.shapes);
     let results: Vec<Option<Vec<Type>>> = (program.functions.iter())
         .map(|f| {
-            layouts
-                .split(f.ret)
-                .then(|| layouts.leaves(f.ret).unwrap_or_default())
+            let text = matches!(layouts.shape(f.ret), Some(crate::Shape::Str));
+            (layouts.split(f.ret) || text).then(|| layouts.value_leaves(f.ret))
         })
         .collect();
     let mut problems = Vec::new();
+    let info = text_info::analyse(program, &mut layouts, &reached);
+    let out_rooms = text_held::out_rooms(&info.results, &program.functions, &mut problems);
     let mut starters = Vec::new();
     let first_starter = program.functions.len() as FuncId;
     for (i, f) in program.functions.iter_mut().enumerate() {
@@ -72,8 +78,13 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
             first_starter,
             problems: &mut problems,
             line: f.line,
+            texts_of: info.locals[i].clone(),
+            held: HashMap::new(),
+            outs: Vec::new(),
+            out_rooms: &out_rooms,
+            chars: HashSet::new(),
         };
-        r.function(f);
+        r.function(f, i);
     }
     for (thunk, types) in starters {
         let line = program.functions[thunk as usize].line;
@@ -164,12 +175,23 @@ pub(super) struct Rewriter<'a, 'b> {
     first_starter: FuncId,
     problems: &'a mut Vec<(u32, String)>,
     line: u32,
+    /// The texts each local holds (`text_info.rs`).
+    texts_of: text_info::Locals,
+    /// The rooms of the texts a variable kept by value holds: where each
+    /// text's leaves start, its room, and its size (`text_held.rs`).
+    held: HashMap<Local, Vec<(usize, Local, i64)>>,
+    /// This function's rooms for the texts it gives back, the same way.
+    outs: Vec<(usize, Local, i64)>,
+    /// Each function's rooms for the texts it gives back.
+    out_rooms: &'a [Vec<Option<i64>>],
+    /// The lists a `for c in s.chars()` loops over (`text_methods.rs`).
+    chars: HashSet<Local>,
 }
 
 impl Rewriter<'_, '_> {
-    fn function(&mut self, f: &mut Function) {
+    fn function(&mut self, f: &mut Function, i: usize) {
         self.own = leaf_count(&self.result, f.ret);
-        let errors = error_locals(&f.body);
+        let errors = results::error_locals(&f.body);
         for l in 0..f.locals.len() as Local {
             let t = f.locals[l as usize];
             if !self.layouts.split(t) {
@@ -189,9 +211,12 @@ impl Rewriter<'_, '_> {
         let mut start = Vec::new();
         self.rooms(f, &mut start);
         self.texts(f, &mut start);
+        self.held_rooms(f, &mut start);
+        self.chars_lists(f);
         f.params = (f.params.iter())
             .flat_map(|p| self.split.get(p).cloned().unwrap_or_else(|| vec![*p]))
             .collect();
+        self.out_params(f, i);
         let mut body = self.block(&f.body);
         start.append(&mut body.stmts);
         body.stmts = start;
@@ -224,6 +249,8 @@ impl Rewriter<'_, '_> {
     /// Leaves the leaves after the first in the `inout` slots from `from`
     /// on, and gives the first.
     fn give(&mut self, leaves: &[Expr], out: &mut Vec<Stmt>, line: u32) -> Option<Box<Expr>> {
+        let mut leaves = leaves.to_vec();
+        self.texts_to_outs(&mut leaves, out);
         if leaves.len() > SLOTS + 1 {
             self.problem(
                 line,
@@ -241,16 +268,20 @@ impl Rewriter<'_, '_> {
         for s in &b.stmts {
             self.stmt(s, &mut stmts);
         }
-        let value = b.value.as_ref().map(|v| match self.layouts.split(v.ty) {
-            // A block's value kept by value is taken by `agg` (exprs.rs).
-            true => v.clone(),
-            false => Box::new(self.scalar(v)),
-        });
+        let value =
+            b.value
+                .as_ref()
+                .map(|v| match self.layouts.split(v.ty) || self.is_text(v.ty) {
+                    // A block's value kept by value is taken by `agg` (exprs.rs).
+                    true => v.clone(),
+                    false => Box::new(self.scalar(v)),
+                });
         Block { stmts, value }
     }
 
     fn stmt(&mut self, s: &Stmt, out: &mut Vec<Stmt>) {
         match s {
+            Stmt::Let(l, e) if self.chars.contains(l) => self.give_chars(*l, e, out),
             Stmt::Let(l, e) if self.list_local(*l) => self.give_list(*l, e, out),
             Stmt::Let(l, e) if self.text_local(*l) => self.give_text(*l, e, out),
             Stmt::Let(l, e) if self.split.contains_key(l) => {
@@ -259,9 +290,10 @@ impl Rewriter<'_, '_> {
                 for (local, leaf) in locals.into_iter().zip(leaves) {
                     out.push(Stmt::Let(local, leaf));
                 }
+                self.keep_held(*l, out);
             }
             Stmt::Let(l, e) => out.push(Stmt::Let(*l, self.scalar(e))),
-            Stmt::Expr(e) if self.layouts.split(e.ty) => {
+            Stmt::Expr(e) if self.layouts.split(e.ty) || self.is_text(e.ty) => {
                 let _ = self.agg(e, out);
             }
             Stmt::Expr(e) => out.push(Stmt::Expr(self.scalar(e))),
@@ -289,6 +321,12 @@ impl Rewriter<'_, '_> {
                 inclusive: *inclusive,
                 body: self.block(body),
             }),
+            Stmt::ForEach {
+                var,
+                index,
+                list,
+                body,
+            } if self.chars.contains(list) => self.chars_loop(*var, *index, *list, body, out),
             Stmt::ForEach {
                 var,
                 index,
@@ -327,68 +365,6 @@ impl Rewriter<'_, '_> {
             Stmt::LetResult { value, error, call } => self.let_result(*value, *error, call, out),
         }
     }
-
-    /// `value, error = call`, the error kept by value: the call gives 1
-    /// as its error when it fails, with the error's leaves in the slots
-    /// after the value's.
-    fn let_result(&mut self, value: Local, error: Local, call: &Expr, out: &mut Vec<Stmt>) {
-        if let ExprKind::Rt(crate::RtOp::TaskWait, args) = &call.kind {
-            return self.task_wait(value, error, &args[0], out);
-        }
-        let ExprKind::Call(f, args) = &call.kind else {
-            let call = self.scalar(call);
-            out.push(Stmt::LetResult { value, error, call });
-            return;
-        };
-        let args = self.args(args, out);
-        let result = self.results[*f as usize].clone();
-        let first = match &result {
-            Some(r) => r.first().copied().unwrap_or(Type::Unit),
-            None => call.ty,
-        };
-        let line = call.line;
-        let call = Expr {
-            kind: ExprKind::Call(*f, args),
-            ty: first,
-            line,
-        };
-        let values = self
-            .split
-            .get(&value)
-            .cloned()
-            .unwrap_or_else(|| vec![value]);
-        let errors = self.split.get(&error).cloned();
-        let word = match errors {
-            Some(_) => self.new_local(Type::I64),
-            None => error,
-        };
-        let given = values.first().copied().unwrap_or(value);
-        out.push(Stmt::LetResult {
-            value: given,
-            error: word,
-            call,
-        });
-        for (k, l) in values.iter().enumerate().skip(1) {
-            let t = self.locals[*l as usize];
-            out.push(Stmt::Let(*l, take(k - 1, t, line)));
-        }
-        let Some(errors) = errors else { return };
-        let failed = Expr {
-            kind: ExprKind::Binary(
-                crate::BinOp::Ne,
-                Box::new(local(word, Type::I64, line)),
-                Box::new(layout::zero(Type::I64, line)),
-            ),
-            ty: Type::Bool,
-            line,
-        };
-        out.push(Stmt::Let(errors[0], failed));
-        let from = leaf_count(&result, first).saturating_sub(1);
-        for (k, l) in errors.iter().enumerate().skip(1) {
-            let t = self.locals[*l as usize];
-            out.push(Stmt::Let(*l, take(from + k - 1, t, line)));
-        }
-    }
 }
 
 /// How many leaves a result has: kept by value, a number, or nothing.
@@ -397,57 +373,6 @@ pub(super) fn leaf_count(result: &Option<Vec<Type>>, ty: Type) -> usize {
         Some(r) => r.len(),
         None => usize::from(ty != Type::Unit),
     }
-}
-
-/// The locals a `LetResult` sets as its error, at any depth.
-fn error_locals(body: &Block) -> HashSet<Local> {
-    fn block(b: &Block, out: &mut HashSet<Local>) {
-        for s in &b.stmts {
-            let mut exprs: Vec<&Expr> = Vec::new();
-            match s {
-                Stmt::LetResult { error, call, .. } => {
-                    out.insert(*error);
-                    exprs.push(call);
-                }
-                Stmt::Let(_, e) | Stmt::Expr(e) | Stmt::Return(Some(e)) => exprs.push(e),
-                Stmt::Check { cond, .. } => exprs.push(cond),
-                Stmt::While { cond, body } => {
-                    exprs.push(cond);
-                    block(body, out);
-                }
-                Stmt::ForRange {
-                    start, end, body, ..
-                } => {
-                    exprs.extend([start, end]);
-                    block(body, out);
-                }
-                Stmt::ForEach { body, .. } => block(body, out),
-                Stmt::Print(parts) => exprs.extend(parts.iter().filter_map(|p| match p {
-                    crate::PrintPart::Value(e) => Some(e),
-                    crate::PrintPart::Text(_) => None,
-                })),
-                Stmt::Return(None) | Stmt::Break | Stmt::Continue => {}
-            }
-            for e in exprs {
-                expr(e, out);
-            }
-        }
-        if let Some(v) = &b.value {
-            expr(v, out);
-        }
-    }
-    fn expr(e: &Expr, out: &mut HashSet<Local>) {
-        let (exprs, blocks) = crate::walk::kids(e);
-        for x in exprs {
-            expr(x, out);
-        }
-        for b in blocks {
-            block(b, out);
-        }
-    }
-    let mut out = HashSet::new();
-    block(body, &mut out);
-    out
 }
 
 pub(super) fn local(l: Local, ty: Type, line: u32) -> Expr {

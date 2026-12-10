@@ -69,6 +69,7 @@ pub(super) fn is_task_op(o: RtOp) -> bool {
             | RtOp::ChanClose
             | RtOp::ChanTakeValue
             | RtOp::ChanEnded
+            | RtOp::ChanTryPut
     )
 }
 
@@ -100,6 +101,24 @@ impl Rewriter<'_, '_> {
                     out.push(Stmt::Expr(rt(RtOp::BoardSetArg, args, Type::Unit, line)));
                 }
                 Some(vec![handle])
+            }
+            // `try_take`: the next item if there is one (spec 9.4).
+            K::Rt(RtOp::ChanTryTake, args) => {
+                let Some(Shape::Optional(item)) = self.layouts.shape(e.ty).cloned() else {
+                    return None;
+                };
+                if item.is_ref() {
+                    return None;
+                }
+                let ch = self.part_of(&args[0], out).remove(0);
+                let got = self.new_local(Type::Bool);
+                let any = rt(RtOp::BoardTryItem, vec![ch.clone()], Type::I64, line);
+                out.push(Stmt::Let(got, cmp(BinOp::Ne, any, int(0, line))));
+                let value = self.new_local(item);
+                out.push(Stmt::Let(value, super::layout::zero(item, line)));
+                let take = self.take_one(&ch, value, item);
+                out.push(if_then(local(got, Type::Bool, line), take));
+                Some(vec![local(got, Type::Bool, line), local(value, item, line)])
             }
             K::Rt(RtOp::ChanNew, args) => {
                 let K::Int(room) = args[0].kind else {
@@ -171,18 +190,20 @@ impl Rewriter<'_, '_> {
                 let v = self.materialize(v, pre);
                 let wait = vec![ch.clone(), int(line as i64, line)];
                 pre.push(Stmt::Expr(rt(RtOp::BoardWaitRoom, wait, Type::Unit, line)));
-                let place = fast(
-                    FastOp::RemPositive,
-                    fast(FastOp::Add, head(&ch, 1), head(&ch, 0)),
-                    head(&ch, 2),
-                );
-                pre.push(write_item(&ch, place, v));
-                pre.push(set_head(
-                    &ch,
-                    0,
-                    fast(FastOp::Add, head(&ch, 0), int(1, line)),
-                ));
+                pre.extend(self.put(&ch, v));
                 unit
+            }
+            // `try_put`: written only when there is room (spec 9.4).
+            RtOp::ChanTryPut => {
+                let ch = self.part_of(&args[0], pre).remove(0);
+                let v = self.scalar_in(&args[1], pre);
+                let v = self.materialize(v, pre);
+                let ok = self.new_local(Type::Bool);
+                let room = rt(RtOp::BoardTryRoom, vec![ch.clone()], Type::I64, line);
+                pre.push(Stmt::Let(ok, cmp(BinOp::Ne, room, int(0, line))));
+                let put = self.put(&ch, v);
+                pre.push(if_then(local(ok, Type::Bool, line), put));
+                local(ok, Type::Bool, line)
             }
             RtOp::ChanClose => {
                 let ch = self.part_of(&args[0], pre).remove(0);
@@ -198,20 +219,7 @@ impl Rewriter<'_, '_> {
                 ));
                 let value = self.new_local(e.ty);
                 pre.push(Stmt::Let(value, super::layout::zero(e.ty, line)));
-                let first = head(&ch, 1);
-                let take = vec![
-                    Stmt::Let(value, read(&items(&ch), first.clone(), e.ty)),
-                    set_head(
-                        &ch,
-                        1,
-                        fast(
-                            FastOp::RemPositive,
-                            fast(FastOp::Add, first, int(1, line)),
-                            head(&ch, 2),
-                        ),
-                    ),
-                    set_head(&ch, 0, fast(FastOp::Sub, head(&ch, 0), int(1, line))),
-                ];
+                let take = self.take_one(&ch, value, e.ty);
                 let any = cmp(BinOp::Ne, local(got, Type::I64, line), int(0, line));
                 pre.push(if_then(any.clone(), take));
                 let ended = self.ended();
@@ -227,6 +235,39 @@ impl Rewriter<'_, '_> {
             }
             _ => e.clone(),
         }
+    }
+
+    /// Puts `v` in channel `ch`, which has room.
+    fn put(&mut self, ch: &Expr, v: Expr) -> Vec<Stmt> {
+        let line = ch.line;
+        let place = fast(
+            FastOp::RemPositive,
+            fast(FastOp::Add, head(ch, 1), head(ch, 0)),
+            head(ch, 2),
+        );
+        vec![
+            write_item(ch, place, v),
+            set_head(ch, 0, fast(FastOp::Add, head(ch, 0), int(1, line))),
+        ]
+    }
+
+    /// Takes the first item of channel `ch`, which has one, into `value`.
+    fn take_one(&mut self, ch: &Expr, value: Local, item: Type) -> Vec<Stmt> {
+        let line = ch.line;
+        let first = head(ch, 1);
+        vec![
+            Stmt::Let(value, read(&items(ch), first.clone(), item)),
+            set_head(
+                ch,
+                1,
+                fast(
+                    FastOp::RemPositive,
+                    fast(FastOp::Add, first, int(1, line)),
+                    head(ch, 2),
+                ),
+            ),
+            set_head(ch, 0, fast(FastOp::Sub, head(ch, 0), int(1, line))),
+        ]
     }
 
     /// `value, error = task.wait()`: on a board a task's error ends the

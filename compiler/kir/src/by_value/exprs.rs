@@ -15,7 +15,25 @@ impl Rewriter<'_, '_> {
     /// The leaves of `e`, whose type is kept by value.
     pub(super) fn agg(&mut self, e: &Expr, out: &mut Vec<Stmt>) -> Vec<Expr> {
         let line = e.line;
-        let want = self.layouts.leaves(e.ty).unwrap_or_default();
+        let want = self.layouts.value_leaves(e.ty);
+        // Text made here: `text.rs` writes it.
+        if self.is_text(e.ty)
+            && !matches!(
+                e.kind,
+                K::Local(_)
+                    | K::Move(_)
+                    | K::GetField(..)
+                    | K::Index(..)
+                    | K::Call(..)
+                    | K::If(..)
+                    | K::Block(_)
+                    | K::Unwrap(_)
+                    | K::Panic(_)
+                    | K::Fail(_)
+            )
+        {
+            return self.text_leaves(e, out);
+        }
         let leaves = match &e.kind {
             K::Local(l) | K::Move(l) => match self.split.get(l).cloned() {
                 Some(mut ls) => {
@@ -49,7 +67,8 @@ impl Rewriter<'_, '_> {
             },
             K::Tuple(items) => items.iter().flat_map(|x| self.part(x, out)).collect(),
             K::Call(f, args) => {
-                let args = self.args(args, out);
+                let mut args = self.args(args, out);
+                self.out_args(*f, &mut args, out, line);
                 let Some(result) = self.results[*f as usize].clone() else {
                     return self.unsupported(e, &want);
                 };
@@ -101,6 +120,22 @@ impl Rewriter<'_, '_> {
                 all.get(at..at + n)
                     .map(<[Expr]>::to_vec)
                     .unwrap_or_default()
+            }
+            // An item of a list of records.
+            K::Index(x, i) if self.item(x.ty).is_some() => {
+                let list = self.agg(x, out);
+                let mut pre = Vec::new();
+                let i = self.scalar_in(i, &mut pre);
+                out.extend(pre);
+                let i = self.materialize(i, out);
+                let check = self.index_check(&i, &list[0]);
+                out.push(check);
+                let item = self.item(x.ty).unwrap_or(Type::I64);
+                let leaves = self.read_item(&list[2], &i, item);
+                leaves
+                    .into_iter()
+                    .map(|l| self.materialize(l, out))
+                    .collect()
             }
             K::Index(x, i) if self.layouts.split(x.ty) => {
                 let K::Int(k) = i.kind else {
@@ -246,6 +281,9 @@ impl Rewriter<'_, '_> {
             let _ = self.agg(e, pre);
             return block_of(Vec::new(), None, Type::Unit, line);
         }
+        if let Some(x) = self.text_scalar(e, pre) {
+            return x;
+        }
         match &e.kind {
             K::GetField(x, i) if self.layouts.split(x.ty) => {
                 let all = self.agg(x, pre);
@@ -304,14 +342,20 @@ impl Rewriter<'_, '_> {
             K::Binary(op @ (BinOp::Eq | BinOp::Ne), a, b)
                 if self.layouts.split(a.ty) && !self.is_list(a.ty) =>
             {
+                let pairs = self.layouts.pairs(a.ty);
                 let (a, b) = (self.agg(a, pre), self.agg(b, pre));
-                let same = a
-                    .into_iter()
-                    .zip(b)
-                    .fold(bool_of(true, line), |all, (x, y)| {
-                        let eq = at(K::Binary(BinOp::Eq, Box::new(x), Box::new(y)), Type::Bool);
-                        at(K::And(Box::new(all), Box::new(eq)), Type::Bool)
-                    });
+                let mut same = bool_of(true, line);
+                for k in 0..a.len().min(b.len()) {
+                    let eq = match pairs.contains(&k) {
+                        true => self.text_eq(&a[k..k + 2], &b[k..k + 2]),
+                        false if k > 0 && pairs.contains(&(k - 1)) => continue,
+                        false => {
+                            let (x, y) = (Box::new(a[k].clone()), Box::new(b[k].clone()));
+                            at(K::Binary(BinOp::Eq, x, y), Type::Bool)
+                        }
+                    };
+                    same = at(K::And(Box::new(same), Box::new(eq)), Type::Bool);
+                }
                 match op {
                     BinOp::Ne => at(K::Unary(UnOp::Not, Box::new(same)), Type::Bool),
                     _ => same,
@@ -360,9 +404,14 @@ impl Rewriter<'_, '_> {
                 for (l, leaf) in locals.into_iter().zip(leaves) {
                     pre.push(Stmt::Let(l, leaf));
                 }
+                self.keep_held(*l, pre);
                 block_of(Vec::new(), None, Type::Unit, line)
             }
-            K::Call(f, args) => at(K::Call(*f, self.args(args, pre)), e.ty),
+            K::Call(f, args) => {
+                let mut args = self.args(args, pre);
+                self.out_args(*f, &mut args, pre, line);
+                at(K::Call(*f, args), e.ty)
+            }
             K::Local(l) | K::Move(l) if self.split.contains_key(l) => {
                 self.unsupported(e, &[Type::I64]).remove(0)
             }

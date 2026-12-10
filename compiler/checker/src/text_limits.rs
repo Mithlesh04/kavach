@@ -51,10 +51,13 @@ impl Checker<'_> {
         if !matches!(self.inf.shallow(actual), Ty::Prim(Prim::String)) {
             return None;
         }
-        // A shorter limit always fits.
+        let key = (e.span.start, e.span.end);
+        // A shorter limit always fits. It is noted all the same: a board
+        // reads the limit where the text is given (spec 10.19).
         if let (Some(Ty::Num(m)), Ty::Num(k)) = (self.text_limit(actual), &n)
             && m <= *k
         {
+            self.sizes.texts.0.insert(key, (TextUse::Fit, n));
             return Some(true);
         }
         if let (Some(len), Ty::Num(k)) = (literal_len(e), &n) {
@@ -68,7 +71,6 @@ impl Checker<'_> {
             }
             return Some(true);
         }
-        let key = (e.span.start, e.span.end);
         self.sizes.texts.0.insert(key, (TextUse::Fit, n));
         Some(true)
     }

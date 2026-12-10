@@ -80,11 +80,20 @@ impl<'a> Layouts<'a> {
             Shape::List(item) if !item.is_ref() && *item != Type::Unit => {
                 out.extend([Type::I64, Type::I64, Type::I64]);
             }
+            // A list of records, tuples, unions or optionals of numbers:
+            // each item is its leaves, a word each (`list_items.rs`).
+            Shape::List(item) if self.record_item(*item) => {
+                out.extend([Type::I64, Type::I64, Type::I64]);
+            }
             // A task's handle, a channel's address (`tasks.rs`).
             Shape::Task(_) | Shape::Channel(_) => out.push(Type::I64),
-            // What a spawned task captured.
+            // What a spawned task captured: no text, whose room may end
+            // before the task does.
             Shape::Closure(captures) => {
                 for t in captures.clone() {
+                    if matches!(self.shape(t), Some(Shape::Str)) {
+                        return None;
+                    }
                     out.extend(self.part(t)?);
                 }
             }
@@ -96,12 +105,60 @@ impl<'a> Layouts<'a> {
     }
 
     /// The leaves of a part of a value: a list is kept only as a value
-    /// of its own, not inside another.
-    fn part(&mut self, t: Type) -> Option<Vec<Type>> {
+    /// of its own, not inside another; text is its length and address.
+    pub(super) fn part(&mut self, t: Type) -> Option<Vec<Type>> {
         match self.shape(t) {
             Some(Shape::List(_)) => None,
+            Some(Shape::Str) => Some(vec![Type::I64, Type::I64]),
             _ => self.leaves(t),
         }
+    }
+
+    /// Whether a list of `t` keeps each item as its leaves: `t` is a
+    /// record, tuple, union or optional of numbers, with no text.
+    pub(super) fn record_item(&mut self, t: Type) -> bool {
+        let shape = matches!(
+            self.shape(t),
+            Some(Shape::Record { .. } | Shape::Tuple(_) | Shape::Union { .. } | Shape::Optional(_))
+        );
+        shape && self.leaves(t).is_some() && self.pairs(t).is_empty()
+    }
+
+    /// The leaves of a value of type `t`, text's too; none when it isn't
+    /// kept by value.
+    pub(super) fn value_leaves(&mut self, t: Type) -> Vec<Type> {
+        match self.shape(t) {
+            Some(Shape::Str) => vec![Type::I64, Type::I64],
+            _ => self.leaves(t).unwrap_or_default(),
+        }
+    }
+
+    /// Where each text's two leaves (its length, then its address) start
+    /// among the leaves of a value of type `t`.
+    pub(super) fn pairs(&mut self, t: Type) -> Vec<usize> {
+        let Some(shape) = self.shape(t) else {
+            return Vec::new();
+        };
+        if matches!(shape, Shape::Str) {
+            return vec![0];
+        }
+        if self.leaves(t).is_none() {
+            return Vec::new();
+        }
+        let (parts, start): (Vec<Type>, usize) = match shape {
+            Shape::Record { fields, .. } => (fields.iter().map(|f| f.ty).collect(), 0),
+            Shape::Tuple(items) => (items.clone(), 0),
+            Shape::Union { .. } => (self.slots(t).into_iter().map(|(_, t)| t).collect(), 1),
+            Shape::Optional(inner) => (vec![*inner], 1),
+            _ => return Vec::new(),
+        };
+        let mut out = Vec::new();
+        let mut at = start;
+        for p in parts {
+            out.extend(self.pairs(p).into_iter().map(|k| k + at));
+            at += self.part(p).map_or(0, |l| l.len());
+        }
+        out
     }
 
     /// A union's field places: each field position and type, once, in
@@ -123,7 +180,7 @@ impl<'a> Layouts<'a> {
     /// Where field `i` of a value of type `t` is among its leaves, and
     /// how many it has; for a union, the place of field `i` of type `ty`.
     pub(super) fn field(&mut self, t: Type, i: u32, ty: Type) -> Option<(usize, usize)> {
-        let count = |s: &mut Self, t: Type| s.leaves(t).map(|l| l.len());
+        let count = |s: &mut Self, t: Type| s.part(t).map(|l| l.len());
         match self.shape(t)? {
             Shape::Record { fields, .. } => {
                 let fields = fields.clone();

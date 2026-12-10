@@ -19,10 +19,13 @@ enum Piece {
     Value(Expr),
     /// Each form with the condition that chooses it; the last has none.
     Choice(Vec<(Option<Expr>, Vec<Piece>)>),
-    /// A list's items: its length, its items' address and their type.
-    Items(Expr, Expr, Type),
-    /// Text kept by value: its length and its bytes' address.
-    Bytes(Expr, Expr),
+    /// A list's items: its length, its items' address and their type;
+    /// for items kept as words (`list_items.rs`), the local counting
+    /// them and how the item it counts prints.
+    Items(Expr, Expr, Type, Option<(u32, Vec<Piece>)>),
+    /// Text kept by value: its length and its bytes' address, and
+    /// whether it is quoted, as inside a record.
+    Bytes(Expr, Expr, bool),
 }
 
 impl Rewriter<'_, '_> {
@@ -59,7 +62,7 @@ impl Rewriter<'_, '_> {
                 }
                 PrintPart::Value(e) if self.is_text(e.ty) => {
                     let leaves = self.text_leaves(e, pre);
-                    pieces.push(Piece::Bytes(leaves[0].clone(), leaves[1].clone()));
+                    pieces.push(Piece::Bytes(leaves[0].clone(), leaves[1].clone(), false));
                 }
                 PrintPart::Value(e) => pieces.push(Piece::Value(self.scalar(e))),
             }
@@ -142,8 +145,19 @@ impl Rewriter<'_, '_> {
                 }
                 vec![Piece::Choice(forms)]
             }
+            Shape::Str => vec![Piece::Bytes(leaves[0].clone(), leaves[1].clone(), inside)],
             Shape::List(item) => {
-                let items = Piece::Items(leaves[0].clone(), leaves[2].clone(), *item);
+                let item = *item;
+                let each = match self.layouts.record_item(item) {
+                    true => {
+                        let k = self.new_local(Type::I64);
+                        let at = super::local(k, Type::I64, leaves[0].line);
+                        let fields = self.read_item(&leaves[2], &at, item);
+                        Some((k, self.pieces(item, &fields, true)))
+                    }
+                    false => None,
+                };
+                let items = Piece::Items(leaves[0].clone(), leaves[2].clone(), item, each);
                 vec![text("["), items, text("]")]
             }
             _ => vec![text("?")],
@@ -203,18 +217,29 @@ fn emit(
                 }
                 return choose(&done, alts, &rest[i + 1..], forms, index);
             }
-            Piece::Items(len, addr, item) => {
+            Piece::Items(len, addr, item, each) => {
                 let mut out: Vec<Stmt> = done.drain(..).map(piece_print).collect();
-                out.extend(items(len, addr, *item, index()));
+                match each {
+                    None => out.extend(items(len, addr, *item, index())),
+                    Some((k, form)) => {
+                        let form: Vec<Piece> = form.iter().map(copy).collect();
+                        let body = unended(emit(Vec::new(), &form, forms, index));
+                        out.extend(each_item(len, *k, body));
+                    }
+                }
                 out.extend(emit(Vec::new(), &rest[i + 1..], forms, index));
                 return out;
             }
-            Piece::Bytes(len, addr) => {
+            Piece::Bytes(len, addr, quoted) => {
                 let mut out: Vec<Stmt> = done.drain(..).map(piece_print).collect();
                 let bytes = vec![addr.clone(), len.clone()];
                 let line = len.line;
+                let op = match quoted {
+                    true => crate::RtOp::BoardQuoted,
+                    false => crate::RtOp::BoardText,
+                };
                 out.push(Stmt::Expr(Expr {
-                    kind: K::Rt(crate::RtOp::BoardText, bytes),
+                    kind: K::Rt(op, bytes),
                     ty: Type::Unit,
                     line,
                 }));
@@ -274,6 +299,23 @@ fn piece_print(part: PrintPart) -> Stmt {
 /// A loop printing `len` items at `addr`, `, ` between them; a `Char`
 /// quoted, as inside any list.
 fn items(len: &Expr, addr: &Expr, item: Type, k: u32) -> Vec<Stmt> {
+    let at = super::local(k, Type::I64, len.line);
+    let value = super::lists::read(addr, at, item);
+    let quote = item == Type::Char;
+    let mut body = Vec::new();
+    if quote {
+        body.push(piece_print(PrintPart::Text("'".into())));
+    }
+    body.push(piece_print(PrintPart::Value(value)));
+    if quote {
+        body.push(piece_print(PrintPart::Text("'".into())));
+    }
+    each_item(len, k, body)
+}
+
+/// A loop over `len` items, `k` counting them, doing `body` for each,
+/// with `, ` printed between them.
+fn each_item(len: &Expr, k: u32, body: Vec<Stmt>) -> Vec<Stmt> {
     let line = len.line;
     let at = super::local(k, Type::I64, line);
     let int = |n| super::lists::int(n, line);
@@ -282,8 +324,7 @@ fn items(len: &Expr, addr: &Expr, item: Type, k: u32) -> Vec<Stmt> {
         ty: Type::Bool,
         line,
     };
-    let value = super::lists::read(addr, at.clone(), item);
-    let mut body = vec![Stmt::Expr(Expr {
+    let mut stmts = vec![Stmt::Expr(Expr {
         kind: K::If(
             Box::new(cmp(BinOp::Gt, at.clone(), int(0))),
             Block {
@@ -295,28 +336,18 @@ fn items(len: &Expr, addr: &Expr, item: Type, k: u32) -> Vec<Stmt> {
         ty: Type::Unit,
         line,
     })];
-    let quote = item == Type::Char;
-    if quote {
-        body.push(piece_print(PrintPart::Text("'".into())));
-    }
-    body.push(piece_print(PrintPart::Value(value)));
-    if quote {
-        body.push(piece_print(PrintPart::Text("'".into())));
-    }
+    stmts.extend(body);
     let next = Expr {
         kind: K::Fast(crate::FastOp::Add, Box::new(at.clone()), Box::new(int(1))),
         ty: Type::I64,
         line,
     };
-    body.push(Stmt::Let(k, next));
+    stmts.push(Stmt::Let(k, next));
     vec![
         Stmt::Let(k, int(0)),
         Stmt::While {
             cond: cmp(BinOp::Lt, at, len.clone()),
-            body: Block {
-                stmts: body,
-                value: None,
-            },
+            body: Block { stmts, value: None },
         },
     ]
 }
@@ -360,8 +391,14 @@ fn copy(p: &Piece) -> Piece {
     match p {
         Piece::Text(t) => Piece::Text(t.clone()),
         Piece::Value(e) => Piece::Value(e.clone()),
-        Piece::Items(len, addr, item) => Piece::Items(len.clone(), addr.clone(), *item),
-        Piece::Bytes(len, addr) => Piece::Bytes(len.clone(), addr.clone()),
+        Piece::Items(len, addr, item, each) => Piece::Items(
+            len.clone(),
+            addr.clone(),
+            *item,
+            each.as_ref()
+                .map(|(k, ps)| (*k, ps.iter().map(copy).collect())),
+        ),
+        Piece::Bytes(len, addr, q) => Piece::Bytes(len.clone(), addr.clone(), *q),
         Piece::Choice(alts) => Piece::Choice(
             alts.iter()
                 .map(|(c, ps)| (c.clone(), ps.iter().map(copy).collect()))

@@ -12,10 +12,9 @@
 //! (`RtOp::BoardCapture`), so no text is made. `s += part` writes on
 //! after what is there.
 
-use super::lists::{cmp, collect, if_then, int, panic, rt, text};
+use super::lists::{cmp, if_then, int, panic, rt, text};
 use super::{Rewriter, local};
 use crate::{BinOp, Expr, ExprKind as K, Function, Local, PrintPart, RtOp, Shape, Stmt, Type};
-use std::collections::HashMap;
 
 impl Rewriter<'_, '_> {
     pub(super) fn is_text(&self, t: Type) -> bool {
@@ -28,58 +27,23 @@ impl Rewriter<'_, '_> {
     }
 
     /// Splits `f`'s text variables into their leaves, and sets aside a
-    /// room for each that is written into, at the function's start.
+    /// room for each that holds text written while running
+    /// (`text_info.rs`), at the function's start.
     pub(super) fn texts(&mut self, f: &Function, out: &mut Vec<Stmt>) {
         let texts: Vec<Local> = (0..f.locals.len() as Local)
             .filter(|l| self.is_text(f.locals[*l as usize]))
             .collect();
-        if texts.is_empty() {
-            return;
-        }
         for &l in &texts {
             let leaves = vec![self.new_local(Type::I64), self.new_local(Type::I64)];
             self.split.insert(l, leaves);
             self.was.insert(l, f.locals[l as usize]);
             self.locals[l as usize] = Type::I64;
         }
-        let mut given = Vec::new();
-        collect(&f.body, &mut given);
-        given.retain(|(l, _)| texts.contains(l));
-        // Whether each variable only points at literals; the most bytes
-        // each holds, when known.
-        let mut shares: HashMap<Local, bool> = texts.iter().map(|l| (*l, true)).collect();
-        let mut most: HashMap<Local, Option<i64>> = HashMap::new();
-        for _ in 0..4 {
-            for (l, e) in &given {
-                let (shared, n) = match &e.kind {
-                    K::Str(t) => (true, Some(t.len() as i64)),
-                    K::Local(m) | K::Move(m) if m == l => continue,
-                    K::Local(m) | K::Move(m) => (
-                        shares.get(m).copied().unwrap_or(false),
-                        most.get(m).copied().flatten(),
-                    ),
-                    K::Rt(RtOp::StrFit, args) => match args[1].kind {
-                        K::Int(n) => (false, Some(n as i64)),
-                        _ => (false, None),
-                    },
-                    _ => (false, None),
-                };
-                if !shared {
-                    shares.insert(*l, false);
-                }
-                let new = match (most.get(l).copied(), n) {
-                    (Some(None), _) | (_, None) => None,
-                    (Some(Some(a)), Some(b)) => Some(a.max(b)),
-                    (None, Some(b)) => Some(b),
-                };
-                most.insert(*l, new);
-            }
-        }
         for l in texts {
-            if shares[&l] {
+            let Some(info) = self.texts_of.get(&l).and_then(|t| t.first().copied()) else {
                 continue;
-            }
-            let Some(Some(n)) = most.get(&l).copied() else {
+            };
+            let (false, Some(n)) = (info.kept, info.most) else {
                 continue;
             };
             let room = self.new_local(Type::I64);
@@ -96,6 +60,11 @@ impl Rewriter<'_, '_> {
         let leaves = self.split[&l].clone();
         let Some(&(room, n)) = self.text_rooms.get(&l) else {
             let from = self.text_leaves(e, out);
+            let info = self.texts_of.get(&l).and_then(|t| t.first().copied());
+            if info.is_some_and(|i| !i.kept) {
+                let why = "text whose size isn't known when building: give the variable a type `String<max: n>` (spec 10.19)";
+                self.problem(e.line, why);
+            }
             for (to, v) in leaves.into_iter().zip(from) {
                 out.push(Stmt::Let(to, v));
             }
@@ -109,15 +78,21 @@ impl Rewriter<'_, '_> {
         let line = e.line;
         let me = |p: &PrintPart| matches!(p, PrintPart::Value(x) if matches!(x.kind, K::Local(m) | K::Move(m) if m == l));
         // `s += part`: written on after what is there.
-        let start = match parts.first().is_some_and(me) {
+        let mine = parts.iter().filter(|p| me(p)).count();
+        let start = match parts.first().is_some_and(me) && mine == 1 {
             true => {
                 parts.remove(0);
                 local(leaves[0], Type::I64, line)
             }
+            // `s = "x" + s`: what it had is copied aside first.
             false if parts.iter().any(me) => {
-                let why =
-                    "text that reads itself while it is written again, not built for boards yet";
-                return self.problem(line, why);
+                let was = self.aside(l, &leaves, n, out);
+                for p in &mut parts {
+                    if me(p) {
+                        *p = PrintPart::Value(was.clone());
+                    }
+                }
+                int(0, line)
             }
             false => int(0, line),
         };
@@ -191,6 +166,14 @@ impl Rewriter<'_, '_> {
             }
             K::Rt(RtOp::StrFit, args) => self.text_parts(&args[0]),
             K::Block(b) if b.stmts.is_empty() => self.text_parts(b.value.as_ref()?),
+            // Text a board reads where it is (`text_leaves`).
+            K::GetField(..)
+            | K::Index(..)
+            | K::Call(..)
+            | K::If(..)
+            | K::Block(_)
+            | K::Unwrap(_)
+            | K::Rt(RtOp::StrSliceRange, _) => Some(vec![PrintPart::Value(e.clone())]),
             _ => None,
         }
     }
@@ -230,8 +213,55 @@ impl Rewriter<'_, '_> {
                 }
                 _ => self.made_while_running(e),
             },
+            K::Rt(RtOp::StrSliceRange, args) => self.slice(args, out),
+            // A `Char` given to a text method, as text.
+            K::Format(items) if items.len() == 1 && items[0].ty == Type::Char => {
+                let parts = vec![PrintPart::Value(items[0].clone())];
+                let room = self.new_local(Type::I64);
+                let bytes = rt(RtOp::BoardBuffer, vec![int(4, line)], Type::I64, line);
+                out.push(Stmt::Let(room, bytes));
+                let at = local(room, Type::I64, line);
+                let total = self.write_into(&parts, at.clone(), 4, int(0, line), out, line);
+                vec![total, at]
+            }
+            K::Local(_)
+            | K::Move(_)
+            | K::GetField(..)
+            | K::Index(..)
+            | K::Call(..)
+            | K::If(..)
+            | K::Block(_)
+            | K::Unwrap(_)
+            | K::Panic(_)
+            | K::Fail(_) => self.agg(e, out),
             _ => self.made_while_running(e),
         }
+    }
+
+    /// Copies what text variable `l` holds aside, into a room of `n`
+    /// bytes: a text that reads it as `l` is written again.
+    fn aside(&mut self, l: Local, leaves: &[Local], n: i64, out: &mut Vec<Stmt>) -> Expr {
+        let line = self.line;
+        let room = self.new_local(Type::I64);
+        let bytes = rt(RtOp::BoardBuffer, vec![int(n, line)], Type::I64, line);
+        out.push(Stmt::Let(room, bytes));
+        let at = local(room, Type::I64, line);
+        let len = local(leaves[0], Type::I64, line);
+        self.copy_text(
+            at.clone(),
+            n,
+            len.clone(),
+            local(leaves[1], Type::I64, line),
+            out,
+        );
+        let (len_was, at_was) = (self.new_local(Type::I64), self.new_local(Type::I64));
+        out.push(Stmt::Let(len_was, len));
+        out.push(Stmt::Let(at_was, at));
+        let was = self.new_local(Type::I64);
+        self.split.insert(was, vec![len_was, at_was]);
+        let ty = self.was[&l];
+        self.was.insert(was, ty);
+        local(was, ty, line)
     }
 
     /// A problem at `e`'s line, and leaves of nothing.

@@ -333,6 +333,31 @@ pub extern "C" fn kv_board_wait_item(ch: i64) -> i64 {
     }
 }
 
+/// `try_put` on channel `ch`: 1 when it has room and is open; 0 when it
+/// is full or closed, after the other tasks had a turn, so a loop that
+/// tries again lets the takers run.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_try_room(ch: i64) -> i64 {
+    if field(ch, 3) == 0 && field(ch, 0) < field(ch, 2) {
+        moved();
+        return 1;
+    }
+    switch(true);
+    0
+}
+
+/// `try_take` on channel `ch`: 1 when it holds an item; 0 when it is
+/// empty, after the other tasks had a turn.
+#[unsafe(no_mangle)]
+pub extern "C" fn kv_board_try_item(ch: i64) -> i64 {
+    if field(ch, 0) > 0 {
+        moved();
+        return 1;
+    }
+    switch(true);
+    0
+}
+
 core::arch::global_asm!(
     ".syntax unified",
     ".global kv_bare_switch",

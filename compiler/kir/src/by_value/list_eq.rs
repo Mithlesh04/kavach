@@ -5,7 +5,7 @@
 //! `==` and `!=` on lists kept by value (`lists.rs`): equal when they
 //! have the same length and equal items in order, as spec 1.8 says.
 
-use super::lists::{cmp, int, read};
+use super::lists::{cmp, int};
 use super::{Rewriter, local};
 use crate::{BinOp, Block, Expr, ExprKind as K, FastOp, Stmt, Type, UnOp};
 
@@ -21,11 +21,11 @@ impl Rewriter<'_, '_> {
         pre.push(Stmt::Let(k, int(0, line)));
         let at = local(k, Type::I64, line);
         let is_same = local(same, Type::Bool, line);
-        let differ = cmp(
-            BinOp::Ne,
-            read(&x[2], at.clone(), item),
-            read(&y[2], at.clone(), item),
+        let (a, b) = (
+            self.read_item(&x[2], &at, item),
+            self.read_item(&y[2], &at, item),
         );
+        let differ = self.items_differ(a, b);
         let next = Expr {
             kind: K::Fast(FastOp::Add, Box::new(at.clone()), Box::new(int(1, line))),
             ty: Type::I64,

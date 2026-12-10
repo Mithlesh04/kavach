@@ -43,7 +43,7 @@ Values whose size is known when building:
 
 - Allowed values are kept by value: in registers, on the stack, and module constants in read-only data. They are never counted. Copying a list copies its items.
 - A list without a limit is allowed while it never grows: a literal such as `const pins = [2, 3, 5]` has a length known when building. Growing one (`push`) is an error: give it a type with `max` (for a maintainer's review, 2026-12-10).
-- A list is kept by value on its own, not inside a record, a union or another list, and a function can't give one back yet.
+- A list's items are numbers, `Bool`s, `Char`s, or records, tuples, unions and optionals of those, each kept as its parts, item after item: `[Reading]<max: 8>`. A list is kept on its own, not inside a record, a union or another list; a function can't give one back, and a list of text isn't built, yet.
 - A template given straight to `print` or `panic` is written piece by piece; no text is made.
 - Functions, loops, `if`, `match`, `!` errors of allowed types, contracts (chapter 7), `Drop` (6.1), `arena` blocks, `unsafe` with `Ptr.at`, pointer reads and writes, volatile access (6.5), C functions (10.7) taking and giving plain values, and modules written by `kavach svd` all work.
 - `print` writes through the board (below). It needs `Console`, as everywhere.
@@ -78,8 +78,32 @@ fn main() {
 ```
 
 - A text literal stays in the program's read-only data. A variable given only literals points at them: `const name = "pump"`.
-- Text is kept on its own, as a list is: not inside a record, a union or a list, and a function can't give it back yet. A function takes it as a parameter, and reads it where it is.
-- On a board, text is printed, joined into a `String<max: n>`, given to a function and asked `is_full()`; its other methods, `==` and `for` over it are not built yet.
+- A function takes text as a parameter, and reads it where it is.
+- Text may be a field of a record, a union, a tuple or an optional. A variable holding such a value has a room for each text written while running, as large as the `max` of what it is given, and the text is copied in when the variable is given a value. Literals are pointed at, not copied.
+- A function gives text back into a room its caller sets aside, as large as the `max` of its result: `-> String<max: 12>`. Text that is only literals is given back as it is. Text given back whose size isn't known when building is an error: `text given back whose size isn't known when building`.
+- `s = "x" + s` works: what `s` had is copied aside first.
+- Text's `len`, `is_empty`, `==`, `!=`, `starts_with`, `ends_with` and `contains` (with a `String` or a `Char`), slices `s[a:b]`, and `for c in s.chars()` work on a board. A slice is the same bytes, read where they are; given to a `String<max: n>` it is copied. Text's other methods are not built yet.
+
+```kavach
+type Pump {
+    name: String<max: 16>
+    flow: Int32
+}
+
+fn label(n: Int32) -> String<max: 12> {
+    if n == 0 {
+        return "none"            // a literal: given back as it is
+    }
+    `n{n}`                       // written into the caller's room
+}
+
+fn main() {
+    let p = Pump(name: "main", flow: 3)
+    p.name = `pump {label(p.flow)}`
+    print(p)                     // Pump(name: "pump n3", flow: 3)
+    print(p.name.starts_with("pump"), p.name[5:])   // true n3
+}
+```
 
 ### Tasks
 
@@ -106,6 +130,7 @@ fn main() {
 - Each task runs on one of `[build] tasks` stacks (default 4), of `[build] task_stack` bytes each (default 2048), set aside when the program is linked. `main` runs on the board's own stack. A `spawn` when every stack is in use panics: `all 4 task stacks are in use: raise [build] tasks`.
 - A channel's items are kept in the function that made it. Its ends can't leave that function: returning one, or storing it in something made outside it, is a compile error, as for an arena's values (6.3).
 - When every task waits and none can go on, the program panics (9.4).
+- `try_put` and `try_take` never wait (9.4). One that finds no room, or no value, first gives the other tasks a turn, so a loop that tries again lets them run (for a maintainer's review, 2026-12-10).
 - A panic in any task ends the program, as one in `main` does. A spawned function that fails with an error ends it too: a board doesn't keep a task's error for `wait` yet (for a maintainer's review, 2026-12-10).
 - There is no clock yet, so no `time.sleep_ms`.
 
@@ -168,4 +193,4 @@ Its C files give three things:
 
 Its Kavach code gives the rest: the chip's registers as a `kavach svd` module (6.5), and safe functions over them, such as `led.on()`. A program uses them as any package's functions.
 
-*Built so far (2026-12-10):* `[build] board`, board packages, `kavach build`, `kavach run` and `kavach check` for a board, and the profile's check (lines that need the heap, functions as values, run-time operations a board doesn't have). On a board: numbers, `Bool`, `Char`, `Ptr` and volatile access, `print` and panics (a template written piece by piece), overflow, contracts and stack overflow; records, tuples, unions and optionals of those, kept by value, as parameters, results, fields, `match` and `==`, printed as 1.11 shows them; and `!` errors of such types, with `try` and `catch`; lists of numbers, `Bool`s or `Char`s with a limit (`push`, `pop`, indexes, `len`, `is_full`, `for`, copies, `==`, printing); text literals and `String<max: n>` (written from literals, templates, `+` and `+=`, printed, given to functions, `is_full`); `spawn`, `wait` and channels (`put`, `take`, `for`, `close`) on the board's scheduler, with `[build] tasks` and `task_stack`, and the deadlock panic. All on a Cortex-M3 in QEMU (`tests/boards/lm3s6965`). *Not built yet:* lists of records, a list inside a record or given back by a function, text's methods but `is_full` and `==` on text, `try_put` and `try_take`, the check that a channel's end stays in the function that made it, a result or error of more than nine numbers, a loop over a list of records, and other boards.
+*Built so far (2026-12-10):* `[build] board`, board packages, `kavach build`, `kavach run` and `kavach check` for a board, and the profile's check (lines that need the heap, functions as values, run-time operations a board doesn't have). On a board: numbers, `Bool`, `Char`, `Ptr` and volatile access, `print` and panics (a template written piece by piece), overflow, contracts and stack overflow; records, tuples, unions and optionals of those and of text, kept by value, as parameters, results, fields, `match` and `==`, printed as 1.11 shows them; and `!` errors of such types, with `try` and `catch`; lists with a limit of numbers, `Bool`s, `Char`s, and of records, tuples, unions and optionals of those (`push`, `pop`, indexes, `len`, `is_full`, `first`, `last`, `get`, `for`, copies, `==`, printing); text literals and `String<max: n>` (written from literals, templates, `+` and `+=`, printed, given to functions and given back, `is_full`, `len`, `is_empty`, `==`, `starts_with`, `ends_with`, `contains`, slices, `for` over `chars()`); `spawn`, `wait` and channels (`put`, `take`, `try_put`, `try_take`, `for`, `close`) on the board's scheduler, with `[build] tasks` and `task_stack`, and the deadlock panic. All on a Cortex-M3 in QEMU (`tests/boards/lm3s6965`). *Not built yet:* a list inside a record, or given back by a function; a list of text; text's other methods; the check that a channel's end stays in the function that made it; a result or error of more than nine numbers; and other boards.

@@ -169,3 +169,43 @@ fn text_made_with_no_limit_is_refused() {
     assert_eq!(problems.len(), 1);
     assert!(problems[0].1.contains("text made while running"));
 }
+
+#[test]
+fn text_and_records_inside_values_have_their_places() {
+    let field = |name: &str, ty: Type| FieldShape {
+        name: name.into(),
+        ty,
+        secret: false,
+    };
+    let shapes = [
+        point(),
+        Shape::Str,
+        Shape::Record {
+            name: "Pump".into(),
+            fields: vec![field("flow", Type::I32), field("name", Type::Ref(1))],
+            drop: false,
+            columns: false,
+        },
+        Shape::Optional(Type::Ref(2)),
+        Shape::List(Type::Ref(0)),
+        Shape::List(Type::Ref(2)),
+    ];
+    let mut layouts = layout::Layouts::new(&shapes);
+    // A text field is its length and address; an optional's come after
+    // whether it is there.
+    let table: [(u32, Option<usize>, Vec<usize>); 4] = [
+        (2, Some(3), vec![1]),
+        (3, Some(4), vec![2]),
+        (1, None, vec![0]),
+        (0, Some(2), vec![]),
+    ];
+    for (id, leaves, pairs) in table {
+        let t = Type::Ref(id);
+        assert_eq!(layouts.leaves(t).map(|l| l.len()), leaves, "{id}");
+        assert_eq!(layouts.pairs(t), pairs, "{id}");
+    }
+    assert_eq!(layouts.field(Type::Ref(2), 1, Type::Ref(1)), Some((1, 2)));
+    // A list of records of numbers is kept by value; of text, not yet.
+    assert!(layouts.split(Type::Ref(4)));
+    assert!(!layouts.split(Type::Ref(5)));
+}
