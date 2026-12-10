@@ -1,0 +1,78 @@
+schema = 1
+item = "string.max"
+category = "types"
+about = "A String<max: n> is written as {what}."
+spec = "2.1, 1.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "spec", "uses", "program", "shown"]
+rows = [
+  ["parameter", "a parameter's type, given a literal that fits", "3.1", "fn, template", '''
+fn greet(name: String<max: 8>) {
+    print(`hi {name}`)
+}
+
+fn main() {
+    greet("Maria")
+}''', "hi Maria"],
+  ["result", "a function's result type, given a template that fits", "3.1", "fn, template", '''
+fn code_of(n: Int) -> String<max: 6> {
+    `C-{n}`
+}
+
+fn main() {
+    print(code_of(42))
+}''', "C-42"],
+  ["record-field", "a record field's type; the record prints its text quoted", "2.4", "record", '''
+type Pump {
+    name: String<max: 16>
+    flow: Int
+}
+
+fn main() {
+    const p = Pump(name: "main", flow: 3)
+    print(p)
+}''', "Pump(name: \"main\", flow: 3)"],
+  ["optional", "the type inside an optional", "2.7", "optional, operator.default", '''
+fn main() {
+    let nick: String<max: 6>? = none
+    print(nick ?? "-")
+    nick = "Kenji"
+    print(nick ?? "-")
+}''', "-\nKenji"],
+  ["list-item", "a list's item type", "2.2", "list", '''
+fn main() {
+    const codes: [String<max: 3>] = ["AB", "XYZ"]
+    print(codes)
+}''', "[\"AB\", \"XYZ\"]"],
+  ["dict-value", "a dict's value type", "2.2", "dict", '''
+fn main() {
+    const names: {Int: String<max: 8>} = {1: "Anna", 2: "Liam"}
+    print(names)
+}''', "{1: \"Anna\", 2: \"Liam\"}"],
+  ["tuple-item", "a tuple's item type", "2.3", "tuple", '''
+fn main() {
+    const pair: (String<max: 4>, Int) = ("AB", 2)
+    print(pair)
+}''', "(\"AB\", 2)"],
+  ["union-payload", "a union variant's field type", "2.6", "union", '''
+type Note = Short(text: String<max: 8>) | Empty
+
+fn main() {
+    print(Note.Short(text: "ok"), Note.Empty)
+}''', "Short(text: \"ok\") Empty"],
+  ["generic-argument", "the type a generic function is given", "2.9", "generics, const", '''
+fn same<T>(value: T) -> T {
+    value
+}
+
+fn main() {
+    const code: String<max: 4> = "AB12"
+    print(same(code))
+}''', "AB12"],
+]

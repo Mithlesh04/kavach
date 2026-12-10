@@ -1,0 +1,26 @@
+// Item: string.max
+// Category: recipes
+// About: Sensors keep their names in a String<max: 10> field, and a function writes each label into a String<max: 16>.
+// Spec: 2.1, 2.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list, for, template
+// expect output: temp=21
+// expect output: humidity=40
+
+type Sensor {
+    name: String<max: 10>
+    reading: Int8
+}
+
+fn label(s: Sensor) -> String<max: 16> {
+    `{s.name}={s.reading}`
+}
+
+fn main() {
+    const sensors = [Sensor(name: "temp", reading: 21), Sensor(name: "humidity", reading: 40)]
+    for s in sensors {
+        print(label(s))
+    }
+}

@@ -1,0 +1,19 @@
+// Item: string.max
+// Category: types
+// About: A let with no written type takes a plain String, so its copy grows past the limit with no panic; a const keeps the String<max: n>.
+// Spec: 2.1, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, const, operator.compound-assignment
+// expect output: sum: 30 and more
+// expect output: false
+
+fn main() {
+    let line: String<max: 8> = "sum: 30"
+    let copy = line
+    copy += " and more"
+    print(copy)
+    const kept = line
+    print(kept.is_full())
+}

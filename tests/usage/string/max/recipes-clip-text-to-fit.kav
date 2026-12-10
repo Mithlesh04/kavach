@@ -1,0 +1,23 @@
+// Item: string.max
+// Category: recipes
+// About: Clip text a character at a time until its bytes fit, so it can be given to a String<max: n> with no panic.
+// Spec: 2.1, 2.9, 2.19, 14.2, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, let, while, string.slice, string.len, string.bytes, bytes.len
+// expect output: Café au
+// expect output: 日本
+
+fn clip<n: Int>(text: String) -> String<max: n> {
+    let cut = text
+    while cut.bytes().len() > n {
+        cut = cut[:cut.len() - 1]
+    }
+    cut
+}
+
+fn main() {
+    print(clip<n: 8>("Café au lait"))
+    print(clip<n: 8>("日本語です"))
+}

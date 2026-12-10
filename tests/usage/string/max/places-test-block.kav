@@ -1,0 +1,23 @@
+// Item: string.max
+// Category: places
+// About: A function giving a String<max: 6> back is checked in a test block; an Int8 always fits, "C--128" being the longest at 6 bytes.
+// Spec: 2.1, 11.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, template
+// expect output: C-7
+// expect test pass
+
+fn code_of(n: Int8) -> String<max: 6> {
+    `C-{n}`
+}
+
+test "a code is C and the number" {
+    assert code_of(42) == "C-42"
+    assert code_of(-128).is_full()
+}
+
+fn main() {
+    print(code_of(7))
+}

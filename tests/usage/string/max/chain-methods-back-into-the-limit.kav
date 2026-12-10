@@ -1,0 +1,15 @@
+// Item: string.max
+// Category: chain
+// About: A chain of String methods on a String<max: n> gives a plain String, which is given back to it and checked there.
+// Spec: 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, string.trim, string.upper, string.replace, string.len
+// expect output: KV_AB 5 false
+
+fn main() {
+    let tag: String<max: 8> = "  kv-ab "
+    tag = tag.trim().upper().replace("-", "_")
+    print(tag, tag.len(), tag.is_full())
+}

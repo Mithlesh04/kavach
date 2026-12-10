@@ -1,0 +1,29 @@
+schema = 1
+item = "string.max"
+category = "misuse"
+about = "The literal {code} has {bytes} bytes, more than {type} holds: a compile error, fixed with a larger limit."
+spec = "2.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "const"
+template = '''
+fn main() {
+    const word: {type} = {code}     // error: type-mismatch
+    print(word)
+}
+'''
+fix = '''
+fn main() {
+    const word: {fixed} = {code}
+    print(word)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "code", "bytes", "fixed"]
+rows = [
+  ["max-0-one-letter",  "String<max: 0>", '"a"',       "1", "String<max: 1>"],
+  ["max-1-accent",      "String<max: 1>", '"é"',       "2", "String<max: 2>"],
+  ["max-3-emoji",       "String<max: 3>", '"😀"',       "4", "String<max: 4>"],
+  ["max-5-six-letters", "String<max: 5>", '"muffin"',  "6", "String<max: 6>"],
+  ["max-8-three-cjk",   "String<max: 8>", '"日本語"',    "9", "String<max: 9>"],
+]

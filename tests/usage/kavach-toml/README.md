@@ -11,7 +11,7 @@ Each folder also writes its section in each TOML form (a header, dotted keys, an
 | [file/](file/README.md) | The file as a whole: missing, empty, unknown sections, sections together, a whole project's settings | 10.4, 10.9, 10.11 |
 | [package/](package/README.md) | `[package]`: `name`, `version`, `edition`, `description`, `unsafe` | 10.4, 10.8, 6.4 |
 | [capabilities/](capabilities/README.md) | `[capabilities] default` | 8.1 |
-| [build/](build/README.md) | `[build]`: `version_flag`, `icon`, `console`, the app settings, the links and files an app opens; `[build.release]` | 10.5, 10.17, 7.4 |
+| [build/](build/README.md) | `[build]` (its board keys are in [board/](board/README.md)): `version_flag`, `icon`, `console`, the app settings, the links and files an app opens; `[build.release]` | 10.5, 10.17, 7.4 |
 | [limits/](limits/README.md) | `[limits]` and `[limits.files]` | 12.1 |
 | [run/](run/README.md) | `[run]`: `cores`, `threads`, `gpu`, `watch_nan` | 4.9, 5.9, 15.2, 15.6 |
 | [test/](test/README.md) | `[test]`: `cases`, `deep_cases`, `time_budget` | 11.9 |
@@ -22,6 +22,7 @@ Each folder also writes its section in each TOML form (a header, dotted keys, an
 | [workspace/](workspace/README.md) | `[workspace] members` | 10.14 |
 | [architecture/](architecture/README.md) | `[architecture]`, accepted but not read yet | 12.4 |
 | [c/](c/README.md) | `[c]`: `sources` (C and C++), `defines`, `includes`, `flags`, `libraries`, `cpp` | 10.7 |
+| [board/](board/README.md) | `[build] board`, `tasks`, `task_stack`, and a board package's `[board]`; the `no_heap` profile `kavach check` applies | 10.19, 10.11 |
 | [dot-env/](dot-env/README.md) | `[env]`: `file`, `vars`, and the `.env` file's lines | 10.13 |
 | [env/](env/README.md) | Environment variables for running programs | 10.11, 4.9, 15.2, 15.6, 14.25, 14.24.6, 14.27, 8.4, 6.1 |
 

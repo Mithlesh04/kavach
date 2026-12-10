@@ -1,0 +1,26 @@
+schema = 1
+item = "string.max"
+category = "misuse"
+about = "A limit of {limit} is outside 0 to 4,294,967,294, as a collection's limit is: a compile error."
+spec = "2.1, 2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "let"
+template = '''
+fn main() {
+    let note: String<max: {limit}> = ""     // error: literal
+    print(note)
+}
+'''
+fix = '''
+fn main() {
+    let note: String<max: {fixed}> = ""
+    print(note)
+}
+'''
+expect_compile_error = true
+columns = ["case", "limit", "fixed"]
+rows = [
+  ["one-past-the-largest", "4_294_967_295", "4_294_967_294"],
+  ["below-zero",           "-1",            "0"],
+]

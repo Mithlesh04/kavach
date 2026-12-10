@@ -1,0 +1,162 @@
+schema = 1
+item = "string.max"
+category = "fails"
+about = "Text worked out while running that is longer than n bytes, given {what}, panics with its length."
+spec = "2.1, 5.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_panic = "text of {bytes} bytes doesn't fit String<max: {max}>"
+columns = ["case", "what", "spec", "uses", "program", "bytes", "max"]
+rows = [
+  ["let-declaration", "with = where a let is declared", "1.4", "let, fn", '''
+fn keep(raw: String) {
+    let code: String<max: 4> = raw
+    print(code)
+}
+
+fn main() {
+    keep("AB123")
+}''', "5", "4"],
+  ["assignment", "with = to a variable that held shorter text", "1.4", "let, fn", '''
+fn rename(raw: String) {
+    let code: String<max: 4> = "AB"
+    code = raw
+    print(code)
+}
+
+fn main() {
+    rename("ABCDEF")
+}''', "6", "4"],
+  ["plus-assign", "with +=, counting the joined text", "1.8", "let, operator.compound-assignment", '''
+fn add(tail: String) {
+    let line: String<max: 8> = "sum: "
+    line += tail
+    print(line)
+}
+
+fn main() {
+    add("1234")
+}''', "9", "8"],
+  ["argument", "as an argument", "3.1", "fn", '''
+fn greet(name: String<max: 4>) {
+    print(name)
+}
+
+fn pass(name: String) {
+    greet(name)
+}
+
+fn main() {
+    pass("Maria")
+}''', "5", "4"],
+  ["record-field", "as a field when the record is made", "2.4", "record, fn", '''
+type Pump {
+    name: String<max: 6>
+    flow: Int
+}
+
+fn make(name: String) -> Pump {
+    Pump(name: name, flow: 1)
+}
+
+fn main() {
+    print(make("backup pump"))
+}''', "11", "6"],
+  ["field-assignment", "to a field of a record already made", "2.4", "record, record.field, let", '''
+type Pump {
+    name: String<max: 6>
+    flow: Int
+}
+
+fn rename(name: String) {
+    let p = Pump(name: "main", flow: 1)
+    p.name = name
+    print(p)
+}
+
+fn main() {
+    rename("backup pump")
+}''', "11", "6"],
+  ["result", "as a function's result", "3.1", "fn", '''
+fn code_of(raw: String) -> String<max: 3> {
+    raw
+}
+
+fn main() {
+    print(code_of("ABCD"))
+}''', "4", "3"],
+  ["larger-limit-into-smaller", "as a String<max: 8> where a String<max: 4> is expected, which is checked as 8 is more than 4", "2.9", "fn", '''
+fn short(code: String<max: 4>) {
+    print(code)
+}
+
+fn pass(code: String<max: 8>) {
+    short(code)
+}
+
+fn main() {
+    pass("ABCDEF")
+}''', "6", "4"],
+  ["three-cjk-into-8", "as three CJK characters, 9 bytes, though they are only 3 characters", "14.2", "let, fn", '''
+fn keep(raw: String) {
+    let word: String<max: 8> = raw
+    print(word)
+}
+
+fn main() {
+    keep("日本語")
+}''', "9", "8"],
+  ["emoji-at-the-edge", "as a letter and an emoji, the emoji's 4 bytes not split to fit", "1.7", "let, fn", '''
+fn keep(raw: String) {
+    let word: String<max: 4> = raw
+    print(word)
+}
+
+fn main() {
+    keep("a😀")
+}''', "5", "4"],
+  ["max-0", "to a String<max: 0>, which holds only empty text", "2.2", "let, fn", '''
+fn keep(raw: String) {
+    let blank: String<max: 0> = raw
+    print(blank)
+}
+
+fn main() {
+    keep("ab")
+}''', "2", "0"],
+  ["pad-left-result", "as pad_left's longer result, given back to the same variable", "14.2", "let, string.pad_left", '''
+fn widen(code: String) {
+    let line: String<max: 6> = code
+    line = line.pad_left(8, '0')
+    print(line)
+}
+
+fn main() {
+    widen("42")
+}''', "8", "6"],
+  ["repeat-result", "as repeat's longer result, given back to the same variable", "14.2", "let, string.repeat", '''
+fn triple(code: String) {
+    let line: String<max: 8> = code
+    line = line.repeat(3)
+    print(line)
+}
+
+fn main() {
+    triple("abc")
+}''', "9", "8"],
+  ["number-parameter", "with += to a String<max: n> whose n is a number parameter, here 4", "2.9", "generics, operator.compound-assignment, const", '''
+fn fill<n: Int>(text: String<max: n>, more: String) {
+    let out: String<max: n> = text
+    out += more
+    print(out)
+}
+
+fn main() {
+    const code: String<max: 4> = "AB"
+    fill(code, "CDE")
+}''', "5", "4"],
+]

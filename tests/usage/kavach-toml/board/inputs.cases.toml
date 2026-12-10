@@ -1,0 +1,171 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "[build] {settings} is a valid value for a board program, and kavach check passes."
+spec = "10.19, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.build.board, kavach-toml.dependencies, spawn, channel, sender.put, sender.close, task.wait, catch, for"
+stages = "check"
+template = '''
+fn count(to: Int32, out: Sender<Int32>) {
+    for i in 1..=to {
+        out.put(i)
+    }
+    out.close()
+}
+
+fn main() {
+    const (send, receive) = Channel<Int32>(capacity: 2)
+    const t = spawn count(3, send)
+    for n in receive {
+        print(n)
+    }
+    t.wait() catch _ => {}
+}
+'''
+columns = ["case", "item", "settings"]
+rows = [
+  ["tasks-2",           "kavach-toml.build.tasks",      "tasks = 2"],
+  ["tasks-default",     "kavach-toml.build.tasks",      "tasks = 4"],
+  ["task-stack-default", "kavach-toml.build.task_stack", "task_stack = 2048"],
+  ["task-stack-4096",   "kavach-toml.build.task_stack", "task_stack = 4096"],
+  ["task-stack-with-underscore", "kavach-toml.build.task_stack", "task_stack = 8_192"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "blink"
+version = "0.1.0"
+
+[dependencies]
+lm3s6965 = { path = "boards/lm3s6965", unsafe = true }
+
+[build]
+board = "lm3s6965"
+{settings}
+'''
+"boards/lm3s6965/kavach.toml" = '''
+[package]
+name = "lm3s6965"
+version = "0.1.0"
+unsafe = true
+
+[board]
+target = "thumbv7m-none-eabi"
+cpu = "cortex-m3"
+linker_script = "link.ld"
+
+[c]
+sources = ["c/startup.c"]
+'''
+"boards/lm3s6965/src/lib.kav" = '''
+// The board's registers Kavach code may use (spec 10.19, 6.5).
+
+// UART0's data register: a byte written there goes to QEMU's output.
+pub fn uart0_data() -> Int {
+    0x4000_C000
+}
+'''
+"boards/lm3s6965/link.ld" = '''
+/* QEMU's lm3s6965evb (spec 10.19): 256 KB of flash, 64 KB of RAM. */
+ENTRY(kv_reset)
+
+MEMORY
+{
+    FLASH (rx) : ORIGIN = 0x00000000, LENGTH = 256K
+    RAM (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+}
+
+/* The main stack: the top 16 KB of RAM. A call below the limit panics. */
+_stack_top = ORIGIN(RAM) + LENGTH(RAM);
+_stack_bottom = _stack_top - 16K;
+_kv_stack_limit = _stack_bottom + 1K;
+
+SECTIONS
+{
+    .vectors : { KEEP(*(.vectors)) } > FLASH
+    .text : { *(.text .text.*) } > FLASH
+    .rodata : { *(.rodata .rodata.*) } > FLASH
+    .ARM.extab : { *(.ARM.extab* .gnu.linkonce.armextab.*) } > FLASH
+    .ARM.exidx : { *(.ARM.exidx* .gnu.linkonce.armexidx.*) } > FLASH
+    .data : ALIGN(4)
+    {
+        _sdata = .;
+        *(.data .data.*)
+        . = ALIGN(4);
+        _edata = .;
+    } > RAM AT > FLASH
+    _sidata = LOADADDR(.data);
+    .bss (NOLOAD) : ALIGN(4)
+    {
+        _sbss = .;
+        *(.bss .bss.* COMMON)
+        . = ALIGN(4);
+        _ebss = .;
+    } > RAM
+}
+
+ASSERT(_ebss <= _stack_bottom, "the program's memory runs into the stack");
+'''
+"boards/lm3s6965/c/startup.c" = '''
+/* The start of a Kavach program on QEMU's lm3s6965evb (spec 10.19):
+   the vector table, the reset handler, and the two functions Kavach's
+   board runtime calls. */
+
+#include <stddef.h>
+#include <stdint.h>
+
+extern uint32_t _sidata, _sdata, _edata, _sbss, _ebss, _stack_top;
+extern void kv_start(void);
+void kv_board_halt(int32_t code);
+void kv_board_write(const uint8_t *bytes, size_t len);
+
+/* UART0, which QEMU connects to its standard output. */
+#define UART0_DR (*(volatile uint32_t *)0x4000C000)
+#define UART0_CR (*(volatile uint32_t *)0x4000C030)
+
+void kv_reset(void) {
+    uint32_t *from = &_sidata;
+    for (uint32_t *to = &_sdata; to < &_edata;) {
+        *to++ = *from++;
+    }
+    for (uint32_t *to = &_sbss; to < &_ebss;) {
+        *to++ = 0;
+    }
+    UART0_CR = 0x301; /* on, sending and receiving */
+    kv_start();
+    kv_board_halt(0);
+}
+
+/* A fault the processor raises: a bug, or memory the program may not touch. */
+void kv_fault(void) {
+    static const char text[] = "panic: the processor stopped the program (a fault)\n";
+    kv_board_write((const uint8_t *)text, sizeof text - 1);
+    kv_board_halt(101);
+}
+
+__attribute__((section(".vectors"), used)) void (*const kv_vectors[16])(void) = {
+    (void (*)(void))&_stack_top, kv_reset, kv_fault, kv_fault, kv_fault, kv_fault, kv_fault,
+    0, 0, 0, 0, kv_fault, kv_fault, 0, kv_fault, kv_fault,
+};
+
+void kv_board_write(const uint8_t *bytes, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        UART0_DR = bytes[i];
+    }
+}
+
+/* Semihosting's SYS_EXIT_EXTENDED: QEMU ends with `code`. */
+void kv_board_halt(int32_t code) {
+    static volatile uint32_t block[2];
+    block[0] = 0x20026; /* ADP_Stopped_ApplicationExit */
+    block[1] = (uint32_t)code;
+    register uint32_t r0 __asm__("r0") = 0x20;
+    register volatile uint32_t *r1 __asm__("r1") = block;
+    __asm__ volatile("bkpt 0xAB" : : "r"(r0), "r"(r1) : "memory");
+    for (;;) {
+    }
+}
+'''

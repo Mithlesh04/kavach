@@ -1,0 +1,30 @@
+schema = 1
+item = "string.max"
+category = "edges"
+about = "{what}: len counts {len} characters, the text has {bytes} bytes, and is_full is {full}."
+spec = "2.1, 2.2, 14.2, 2.13, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "let, string.len, string.bytes, bytes.len"
+template = '''
+fn main() {
+    let text: {type} = {code}
+    print(text.len(), text.bytes().len(), text.is_full())
+}
+'''
+expect_output = ["{len} {bytes} {full}"]
+columns = ["case", "what", "type", "code", "len", "bytes", "full"]
+rows = [
+  ["max-0-empty",          "Empty text in a String<max: 0>, the smallest limit",       "String<max: 0>",              '""',          "0", "0",  "true"],
+  ["max-1-empty",          "Empty text in a String<max: 1>",                           "String<max: 1>",              '""',          "0", "0",  "false"],
+  ["max-1-one-byte",       "One ASCII letter in a String<max: 1>",                     "String<max: 1>",              '"a"',         "1", "1",  "true"],
+  ["max-2-accent",         "One accented letter of 2 bytes in a String<max: 2>",       "String<max: 2>",              '"é"',         "1", "2",  "true"],
+  ["max-3-accent",         "One accented letter in a String<max: 3>, one byte left",   "String<max: 3>",              '"é"',         "1", "2",  "false"],
+  ["max-9-three-cjk",      "Three CJK characters of 3 bytes each in a String<max: 9>", "String<max: 9>",              '"日本語"',     "3", "9",  "true"],
+  ["max-8-two-cjk",        "Two CJK characters in a String<max: 8>, 2 bytes left",     "String<max: 8>",              '"日本"',       "2", "6",  "false"],
+  ["max-4-emoji",          "One emoji of 4 bytes in a String<max: 4>",                 "String<max: 4>",              '"😀"',         "1", "4",  "true"],
+  ["max-10-mixed-scripts", "Latin, accented, CJK and an emoji in a String<max: 10>",   "String<max: 10>",             '"añ日😀"',     "4", "10", "true"],
+  ["max-3-tab",            "A tab from a template's escape in a String<max: 3>",       "String<max: 3>",              '`a\tb`',      "3", "3",  "true"],
+  ["largest-limit",        "Short text in a String<max: 4_294_967_294>, the largest",  "String<max: 4_294_967_294>",  '"hi"',        "2", "2",  "false"],
+  ["largest-no-underscores", "Empty text in a String<max: 4294967294>",               "String<max: 4294967294>",     '""',          "0", "0",  "false"],
+]

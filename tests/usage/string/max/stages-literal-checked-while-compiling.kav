@@ -1,0 +1,17 @@
+// Item: string.max
+// Category: stages
+// About: A text literal given to a String<max: 4> parameter is checked while compiling, so 5 bytes is a compile error; the same text worked out while running panics instead (stages-worked-out-checked-while-running).
+// Spec: 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect compile error
+
+fn greet(name: String<max: 4>) {
+    print(name)
+}
+
+fn main() {
+    greet("Maria")     // error: type-mismatch
+}

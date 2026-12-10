@@ -1,0 +1,59 @@
+schema = 1
+item = "string.max"
+category = "forms"
+about = "The limit of a String<max: n> is written {what}."
+spec = "2.1, 2.9, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "uses", "program", "shown"]
+rows = [
+  ["let-literal", "as a literal, on a let", "let", '''
+fn main() {
+    let code: String<max: 4> = "AB12"
+    print(code, code.is_full())
+}''', "AB12 true"],
+  ["const-literal", "as a literal, on a const", "const", '''
+fn main() {
+    const code: String<max: 4> = "AB"
+    print(code, code.is_full())
+}''', "AB false"],
+  ["hex-literal", "as a hexadecimal literal, 0x10 being 16", "let", '''
+fn main() {
+    let code: String<max: 0x10> = "AB12"
+    print(code, code.is_full())
+}''', "AB12 false"],
+  ["underscores", "as a literal with an underscore", "let", '''
+fn main() {
+    let note: String<max: 1_000> = "ok"
+    print(note, note.is_full())
+}''', "ok false"],
+  ["module-constant", "as a module constant", "module-constant, let", '''
+const code_bytes = 4
+
+fn main() {
+    let code: String<max: code_bytes> = "AB12"
+    print(code, code.is_full())
+}''', "AB12 true"],
+  ["number-parameter-from-argument", "as a number parameter, worked out from the argument's type", "generics, const, string.bytes, bytes.len", '''
+fn room<n: Int>(text: String<max: n>) -> Int {
+    n - text.bytes().len()
+}
+
+fn main() {
+    const code: String<max: 8> = "AB12"
+    print(room(code))
+}''', "4"],
+  ["number-parameter-at-the-call", "as a number parameter written at the call", "generics, string.bytes, bytes.len", '''
+fn room<n: Int>(text: String<max: n>) -> Int {
+    n - text.bytes().len()
+}
+
+fn main() {
+    print(room<n: 6>("AB12"))
+}''', "2"],
+]

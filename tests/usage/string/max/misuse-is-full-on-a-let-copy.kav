@@ -1,0 +1,23 @@
+// Item: string.max
+// Category: misuse
+// About: A let with no written type drops the limit, so its copy is a plain String, which has no is_full; write the type to keep it.
+// Spec: 2.1, 2.9, 14.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, const, operator.compound-assignment
+// Fix:
+//     fn main() {
+//         const line: String<max: 12> = "sum: 30"
+//         let copy: String<max: 12> = line
+//         copy += "!"
+//         print(copy.is_full())
+//     }
+// expect compile error
+
+fn main() {
+    const line: String<max: 12> = "sum: 30"
+    let copy = line
+    copy += "!"
+    print(copy.is_full())     // error: no-method
+}

@@ -1,0 +1,44 @@
+schema = 1
+item = "string.max"
+category = "types"
+about = "A String<max: n> has a String's methods: {call} on a full String<max: 12> gives {shown}, as on a String."
+spec = "2.1, 14.2, 2.19, 2.13, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+fn main() {
+    const word: String<max: 12> = "Café 日本"
+    print({call})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "call", "uses", "shown"]
+rows = [
+  ["len-counts-characters", "word.len()", "string.len", "7"],
+  ["bytes-count-the-limit", "word.bytes().len()", "string.bytes, bytes.len", "12"],
+  ["is-full", "word.is_full()", "const", "true"],
+  ["is-empty", "word.is_empty()", "string.is_empty", "false"],
+  ["is-blank", "word.is_blank()", "string.is_blank", "false"],
+  ["upper", "word.upper()", "string.upper", "CAFÉ 日本"],
+  ["lower", "word.lower()", "string.lower", "café 日本"],
+  ["starts-with", 'word.starts_with("Caf")', "string.starts_with", "true"],
+  ["ends-with-char", "word.ends_with('本')", "string.ends_with", "true"],
+  ["contains", 'word.contains("é")', "string.contains", "true"],
+  ["index-of", 'word.index_of("日")', "string.index_of", "5"],
+  ["last-index-of", 'word.last_index_of("a")', "string.last_index_of", "1"],
+  ["count", 'word.count("a")', "string.count", "1"],
+  ["index", "word[3]", "string.index", "é"],
+  ["index-from-end", "word[#1]", "string.index", "本"],
+  ["slice", "word[:4]", "string.slice", "Café"],
+  ["split", 'word.split(" ")', "string.split", '["Café", "日本"]'],
+  ["words", "word.words()", "string.words", '["Café", "日本"]'],
+  ["chars", "word.chars()", "string.chars", "['C', 'a', 'f', 'é', ' ', '日', '本']"],
+  ["replace", 'word.replace("Café", "Soda")', "string.replace", "Soda 日本"],
+  ["remove-suffix", 'word.remove_suffix(" 日本")', "string.remove_suffix", "Café"],
+  ["repeat-is-a-plain-string", "word.repeat(2)", "string.repeat", "Café 日本Café 日本"],
+  ["pad-left-is-a-plain-string", "word.pad_left(9, '.')", "string.pad_left", "..Café 日本"],
+  ["plus-is-a-plain-string", 'word + "!"', "operator.arithmetic", "Café 日本!"],
+  ["equal-to-a-string", 'word == "Café 日本"', "operator.compare", "true"],
+  ["ordered-as-a-string", 'word < "Soda"', "operator.compare", "true"],
+]

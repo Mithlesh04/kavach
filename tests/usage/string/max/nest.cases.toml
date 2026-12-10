@@ -1,0 +1,27 @@
+schema = 1
+item = "string.max"
+category = "nest"
+about = "A String<max: n> is used {what}, where a String goes."
+spec = "2.1, 14.2, 1.7, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, const, string.upper, {uses}"
+template = '''
+fn shout(text: String) -> String {
+    text.upper() + "!"
+}
+
+fn main() {
+    const code: String<max: 6> = "go"
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "uses", "expr", "shown"]
+rows = [
+  ["argument", "as the argument of a function that takes a String", "print", "shout(code)", "GO!"],
+  ["in-a-template", "inside a template, through a call", "template", "`[{shout(code)}]`", "[GO!]"],
+  ["in-an-if", "in an if's condition and its else branch", "if", "if code.is_full() { \"full\" } else { shout(code) }", "GO!"],
+  ["joined-with-itself", "joined with itself, the result a plain String", "operator.arithmetic", "shout(code + code)", "GOGO!"],
+  ["in-arithmetic", "through len on both sides of +", "string.len", "shout(code).len() + code.len()", "5"],
+]

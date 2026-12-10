@@ -1,0 +1,70 @@
+schema = 1
+item = "string.max"
+category = "places"
+about = "A String<max: n> {what}."
+spec = "2.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "spec", "uses", "program", "shown"]
+rows = [
+  ["module-constant", "is a module constant", "1.13", "module-constant", '''
+const greeting: String<max: 5> = "hello"
+
+fn main() {
+    print(greeting, greeting.is_full())
+}''', "hello true"],
+  ["for-loop", "grows inside a for loop", "4.4", "for, operator.compound-assignment, template", '''
+fn main() {
+    let line: String<max: 12> = ""
+    for n in 1..=3 {
+        line += `{n},`
+    }
+    print(line)
+}''', "1,2,3,"],
+  ["lambda", "is declared inside a lambda's block", "3.3", "lambda, list.map, string.upper", '''
+fn main() {
+    const codes = ["a1", "b22"].map(c => {
+        const code: String<max: 4> = c
+        code.upper()
+    })
+    print(codes)
+}''', "[\"A1\", \"B22\"]"],
+  ["match-arm", "is given back from match arms", "4.3", "match, template", '''
+fn label(level: Int) -> String<max: 8> {
+    match level {
+        0 => "off",
+        1 => "low",
+        _ => `lvl {level}`,
+    }
+}
+
+fn main() {
+    print(label(0), label(1), label(7))
+}''', "off low lvl 7"],
+  ["spawned-task", "is the result of a spawned task", "9.1", "spawn, task.wait, catch, template", '''
+fn code_of(n: Int) -> String<max: 6> {
+    `C-{n}`
+}
+
+fn main() {
+    const t = spawn code_of(42)
+    print(t.wait() catch _ => "none")
+}''', "C-42"],
+  ["record-method", "is a field a record's method reads", "2.5", "record, record.methods, string.upper", '''
+type Sign {
+    text: String<max: 10>
+
+    fn shout(self) -> String {
+        self.text.upper()
+    }
+}
+
+fn main() {
+    print(Sign(text: "open").shout())
+}''', "OPEN"],
+]

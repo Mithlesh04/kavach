@@ -1,0 +1,19 @@
+// Item: string.max
+// Category: misuse
+// About: A String<max: n> takes text only; a number is converted with String first, as there are no implicit conversions.
+// Spec: 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let
+// Fix:
+//     fn main() {
+//         let code: String<max: 4> = String(42)
+//         print(code)
+//     }
+// expect compile error
+
+fn main() {
+    let code: String<max: 4> = 42     // error: type-mismatch
+    print(code)
+}

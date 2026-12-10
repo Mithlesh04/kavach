@@ -1,0 +1,68 @@
+schema = 1
+item = "string.max"
+category = "inputs"
+about = "{what} is given to a String<max: n> and fits."
+spec = "2.1, 14.2, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "uses", "program", "shown"]
+rows = [
+  ["literal", "A text literal", "let", '''
+fn main() {
+    let line: String<max: 12> = "muffin"
+    print(line)
+}''', "muffin"],
+  ["template", "A template with a value in it", "template, const", '''
+fn main() {
+    const count = 3
+    let line: String<max: 12> = `{count} muffins`
+    print(line)
+}''', "3 muffins"],
+  ["plain-variable", "A plain String variable", "let", '''
+fn main() {
+    let item = "soda"
+    let line: String<max: 12> = item
+    print(line)
+}''', "soda"],
+  ["joined-with-plus", "Text joined with +", "operator.arithmetic", '''
+fn main() {
+    let line: String<max: 12> = "soda" + " x2"
+    print(line)
+}''', "soda x2"],
+  ["call-result", "A function's String result", "fn, template", '''
+fn label(n: Int) -> String {
+    `no. {n}`
+}
+
+fn main() {
+    let line: String<max: 12> = label(7)
+    print(line)
+}''', "no. 7"],
+  ["slice", "A slice of longer text, copied in", "string.slice, const", '''
+fn main() {
+    const word = "muffins"
+    let line: String<max: 4> = word[:4]
+    print(line)
+}''', "muff"],
+  ["method-result", "A method's result", "string.trim", '''
+fn main() {
+    let line: String<max: 4> = "  soda ".trim()
+    print(line)
+}''', "soda"],
+  ["smaller-limit", "A String<max: 6>, whose limit is below 12, so it always fits", "const", '''
+fn main() {
+    const short: String<max: 6> = "soda"
+    let line: String<max: 12> = short
+    print(line)
+}''', "soda"],
+  ["number-converted", "A number converted with String", "int", '''
+fn main() {
+    let line: String<max: 4> = String(42)
+    print(line)
+}''', "42"],
+]

@@ -1,0 +1,17 @@
+// Item: string.max
+// Category: basic
+// About: A String<max: n> holds text of at most n bytes; += adds to it, and it prints and counts as a String does.
+// Spec: 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: let, operator.compound-assignment, string.len
+// expect output: Anna K.
+// expect output: 7 false
+
+fn main() {
+    let name: String<max: 8> = "Anna"
+    name += " K."
+    print(name)
+    print(name.len(), name.is_full())
+}

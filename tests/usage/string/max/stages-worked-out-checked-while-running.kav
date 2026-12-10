@@ -1,0 +1,21 @@
+// Item: string.max
+// Category: stages
+// About: Text joined while running passes kavach check, and panics when it is given to a String<max: 4> parameter; the same text as a literal is a compile error (stages-literal-checked-while-compiling).
+// Spec: 2.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, operator.arithmetic
+// expect panic: text of 5 bytes doesn't fit String<max: 4>
+
+fn greet(name: String<max: 4>) {
+    print(name)
+}
+
+fn join(first: String, rest: String) {
+    greet(first + rest)
+}
+
+fn main() {
+    join("Ma", "ria")
+}

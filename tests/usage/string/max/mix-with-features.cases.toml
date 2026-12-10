@@ -1,0 +1,106 @@
+schema = 1
+item = "string.max"
+category = "mix"
+about = "A String<max: n> {what}."
+spec = "2.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{program}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "what", "spec", "uses", "program", "shown"]
+rows = [
+  ["error-function-with-try", "is given back by an error function, after a check that fails with an error instead of a panic", "5.1, 5.2, 5.3, 2.6, 2.13", "fail, try, catch, error-type, union, string.bytes, bytes.len, template", '''
+type CodeError = TooLong(bytes: Int)
+
+fn code_of(raw: String) -> String<max: 4> ! CodeError {
+    const size = raw.bytes().len()
+    if size > 4 {
+        fail CodeError.TooLong(bytes: size)
+    }
+    raw
+}
+
+fn both(first: String, second: String) -> String ! CodeError {
+    const head = try code_of(first)
+    const tail = try code_of(second)
+    head + tail
+}
+
+fn main() {
+    print(both("AB", "12") catch e => `bad: {e}`)
+    print(both("AB", "12345") catch e => `bad: {e}`)
+}''', "AB12\nbad: TooLong(bytes: 5)"],
+  ["optional-with-if-let", "is the value of an optional result, read with if let", "2.7, 4.2, 14.2", "optional, if let, return, string.words, list.is_empty", '''
+fn first_word(text: String) -> String<max: 8>? {
+    const words = text.words()
+    if words.is_empty() {
+        return none
+    }
+    words[0]
+}
+
+fn main() {
+    if let w = first_word("soda and muffins") {
+        print(w)
+    }
+    print(first_word("   "))
+}''', "soda\nnone"],
+  ["while-until-full", "fills a while loop until is_full is true", "4.5", "while, operator.compound-assignment, operator.logic", '''
+fn main() {
+    let bar: String<max: 5> = ""
+    while not bar.is_full() {
+        bar += "#"
+    }
+    print(bar)
+}''', "#####"],
+  ["list-in-a-match-guard", "is an item of a list, matched with a guard in a for loop", "2.2, 4.3, 4.4", "list, for, match, string.len, template", '''
+fn main() {
+    const names: [String<max: 8>] = ["Anna", "Kenji", "Omar"]
+    for name in names {
+        match name.len() {
+            n if n > 4 => print(`{name} (long)`),
+            _ => print(name),
+        }
+    }
+}''', "Anna\nKenji (long)\nOmar"],
+  ["channel-between-tasks", "is the item type of a channel between two tasks", "9.1, 9.4", "channel, spawn, sender.put, sender.close, task.wait, catch, for, template", '''
+fn send_codes(out: Sender<String<max: 4>>) {
+    for n in 1..=2 {
+        out.put(`C{n}`)
+    }
+    out.close()
+}
+
+fn main() {
+    const (send, receive) = Channel<String<max: 4>>(capacity: 2)
+    const t = spawn send_codes(send)
+    for code in receive {
+        print(code)
+    }
+    t.wait() catch _ => {}
+}''', "C1\nC2"],
+  ["closure-over-a-local", "is read by a lambda that closes over it", "3.3", "lambda, list.map, const", '''
+fn main() {
+    const prefix: String<max: 4> = "id-"
+    print(["a", "b"].map(x => prefix + x))
+}''', "[\"id-a\", \"id-b\"]"],
+  ["record-with-update", "is a record field changed with with, checked where it is given", "2.4", "record, with", '''
+type Pump {
+    name: String<max: 8>
+    flow: Int
+}
+
+fn main() {
+    const p = Pump(name: "main", flow: 3)
+    const q = p with { name: "backup" }
+    print(p.name, q.name, q.flow)
+}''', "main backup 3"],
+  ["dict-of-limited-text", "is a dict's value, looked up with ??", "2.2, 2.7", "dict, operator.default", '''
+fn main() {
+    const names: {Int: String<max: 8>} = {1: "Anna", 2: "Liam"}
+    print(names[2] ?? "-", names[9] ?? "-")
+}''', "Liam -"],
+]

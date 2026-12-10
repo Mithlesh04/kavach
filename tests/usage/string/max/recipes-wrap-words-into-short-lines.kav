@@ -1,0 +1,32 @@
+// Item: string.max
+// Category: recipes
+// About: Wrap words into lines of at most 12 bytes for a small display, starting a new line when the next word wouldn't fit.
+// Spec: 2.1, 2.9, 14.2, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, let, const, for, if, string.words, string.bytes, bytes.len, template, operator.compound-assignment
+// expect output: soda and
+// expect output: muffins for
+// expect output: two
+
+fn room<n: Int>(line: String<max: n>) -> Int {
+    n - line.bytes().len()
+}
+
+fn main() {
+    const words = "soda and muffins for two".words()
+    let line: String<max: 12> = ""
+    for word in words {
+        if line != "" and 1 + word.bytes().len() > room(line) {
+            print(line)
+            line = ""
+        }
+        if line == "" {
+            line = word
+        } else {
+            line += ` {word}`
+        }
+    }
+    print(line)
+}
