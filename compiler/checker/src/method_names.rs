@@ -76,6 +76,8 @@ const NAMES: &[&str] = &[
     "rem",
     "replace",
     "replace_all",
+    "round",
+    "round_even",
     "sort",
     "split",
     "starts_with",

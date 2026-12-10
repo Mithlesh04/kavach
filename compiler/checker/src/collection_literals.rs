@@ -60,6 +60,11 @@ impl Checker<'_> {
     }
 
     pub(crate) fn tuple_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
+        // `()` where a `partial` type is wanted: its value with every
+        // field left out (spec 2.24).
+        if items.is_empty() && expected.is_some_and(|t| self.clearable_in(t).is_some()) {
+            return self.record_literal(&[], expected);
+        }
         // Where a tuple of as many parts is expected, each part is
         // checked against its type, as a record literal's fields are.
         let want = match expected.map(|t| self.inf.shallow(t)) {

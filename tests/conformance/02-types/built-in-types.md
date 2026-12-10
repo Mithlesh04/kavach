@@ -134,3 +134,7 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1 | [text-with-a-limit-is-a-string-where-read.kav](text-with-a-limit-is-a-string-where-read.kav) | A `String<max: n>` is a `String` wherever one is read. | runs |
 | 2.1 | [text-given-to-a-limited-parameter-is-checked.kav](text-given-to-a-limited-parameter-is-checked.kav) | Text given to a `String<max: n>` parameter is checked: longer than `n` bytes panics. | panic |
 | 2.1 | [text-with-a-limit-is-full-at-max-bytes.kav](text-with-a-limit-is-full-at-max-bytes.kav) | `is_full()` on a `String<max: n>` says whether it holds `n` bytes, counting bytes, not characters. | runs |
+| 2.1, 14.2 | [decimal-places-round-to-the-same-type.kav](decimal-places-round-to-the-same-type.kav) | `round` and `round_even` on a `Decimal<digits: d, places: p>` give the same type. | runs |
+| 2.1, 5.6 | [decimal-places-round-past-their-digits-panics.kav](decimal-places-round-past-their-digits-panics.kav) | `round` that carries a digit past a `Decimal<digits: d, places: p>`'s digits panics, as overflow does. | panic |
+| 2.1, 14.2 | [a-sum-of-decimal-places-keeps-the-type.kav](a-sum-of-decimal-places-keeps-the-type.kav) | A list's `sum` of `Decimal<digits: d, places: p>` values gives the same type, checked once at the end. | runs |
+| 2.1, 5.6 | [a-sum-past-decimal-places-digits-panics.kav](a-sum-past-decimal-places-digits-panics.kav) | A `sum` of `Decimal<digits: d, places: p>` values whose total has more digits than the type holds panics. | panic |

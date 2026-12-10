@@ -40,6 +40,9 @@ pub(crate) struct Asking {
     pub(crate) line: i32,
     /// `ty` is `Asked<T>` (`ai.ask_full`): an answer fits as its `value`.
     pub(crate) full: bool,
+    /// Where whole numbers with their own limits are in `ty`
+    /// (`rt_json_wholes.rs`): one past them doesn't fit.
+    pub(crate) plan: Vec<i64>,
 }
 
 /// The task was cancelled while it waited.
@@ -80,7 +83,7 @@ impl ai::Side for Asking {
             }
             false => answer,
         };
-        let v = crate::rt_json_decode::decode(answer, self.ty, "", self.templates).ok()?;
+        let v = planned(answer, self.ty, self.templates, &self.plan).ok()?;
         // The value is decoded again with what the `ask` took (`ask`).
         if self.full {
             release(v as i64);
@@ -126,6 +129,15 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
     let full = matches!(field("full"), Some(Tree::Bool(true)));
     let schema = field("schema").unwrap_or(Tree::Null);
     let shape = field("shape").unwrap_or(Tree::Null);
+    let plan = match field("plan") {
+        Some(Tree::Array(ns)) => (ns.iter())
+            .filter_map(|n| match n {
+                Tree::Int(n) => Some(*n),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
     let wires = (1..=models.len()).map(|i| slots(pair)[i] as i64).collect();
     let mut side = Asking {
         wires,
@@ -133,6 +145,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
         templates,
         line,
         full,
+        plan,
     };
     let asked = ai::ask(&mut side, &models, &prompt_text, &schema, wrapped, &shape);
     // The pair holds the closures: they go once the asking is done.
@@ -158,7 +171,7 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
         // With what it took (spec 8.4, *Usage and cost*).
         Ok(_) if full => {
             let whole = ai::full_answer(&asked, &name(asked.used).unwrap_or_default());
-            match crate::rt_json_decode::decode(&whole, type_of(code), "", templates) {
+            match planned(&whole, type_of(code), templates, &side.plan) {
                 Ok(v) => v as i64,
                 Err(_) => crate::rt::panic_with("`Asked` can't hold this answer", line),
             }
@@ -177,6 +190,14 @@ pub fn ask(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i64
     };
     release(templates);
     result
+}
+
+/// `t` decoded as a `ty`, with `plan` in force while it is read.
+fn planned(t: &Tree, ty: Type, templates: i64, plan: &[i64]) -> Result<u64, (String, String)> {
+    crate::rt_json_wholes::begin(plan);
+    let v = crate::rt_json_decode::decode_at(t, ty, "", templates, crate::rt_json_wholes::root());
+    crate::rt_json_wholes::end();
+    v
 }
 
 fn text_type() -> Type {

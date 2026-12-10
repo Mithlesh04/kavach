@@ -259,35 +259,11 @@ impl<'a> Lowerer<'a> {
                 let x = self.expr(x)?;
                 return self.is_test(x, e.span);
             }
-            ExprKind::AnonRecord(fs) => {
-                // The shape's fields are in the order shown (spec 2.14);
-                // build in that order.
-                let Some(Shape::Record { fields, .. }) = self.shapes.shape(ty).cloned() else {
-                    return Err(self.unsupported("this record here", e.span));
-                };
-                let (mut exprs, mut written, mut acts) = (Vec::new(), Vec::new(), Vec::new());
-                for f in &fields {
-                    // A field left out takes its default (spec 2.24).
-                    let Some(at) = fs.iter().position(|(n, _)| n.name == f.name) else {
-                        let v = self.made_default(e, &f.name, f.ty)?;
-                        written.push(None);
-                        acts.push(crate::lower_order::may_act(&v));
-                        exprs.push(self.coerce(v, f.ty)?);
-                        continue;
-                    };
-                    let v = self.expr(&fs[at].1)?;
-                    written.push(Some(at));
-                    acts.push(crate::lower_order::may_act(&v));
-                    exprs.push(self.coerce(v, f.ty)?);
-                }
-                // Worked out as written (spec 3.10).
-                self.in_written_order(&mut exprs, &written, &acts);
-                K::Record {
-                    variant: 0,
-                    fields: exprs,
-                }
+            ExprKind::AnonRecord(fs) => self.anon_record(e, fs, ty)?,
+            ExprKind::Call { callee, args, .. } => {
+                let made = self.call(e, callee, args, ty)?;
+                return Ok(self.places_call(e, callee, made));
             }
-            ExprKind::Call { callee, args, .. } => return self.call(e, callee, args, ty),
             ExprKind::Field {
                 base,
                 name,
@@ -384,6 +360,10 @@ impl<'a> Lowerer<'a> {
                     pairs.push((self.coerce(key, k)?, self.coerce(value, v)?));
                 }
                 K::Map(pairs)
+            }
+            // `()` where a `partial` type is wanted: no field given (2.24).
+            ExprKind::Tuple(items) if items.is_empty() && self.given_index(ty).is_some() => {
+                self.anon_record(e, &[], ty)?
             }
             ExprKind::Tuple(items) => {
                 // Each part made its part's type, as a list's items are:

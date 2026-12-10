@@ -1,0 +1,8 @@
+// Rule: `round` on a `Decimal<digits: d, places: p>` that carries a digit past the type's digits panics, as overflow does.
+// Spec: 2.1, 5.6
+// expect panic: decimal overflow: 100.0 doesn't fit in Decimal<digits: 4, places: 2>
+
+fn main() {
+    const price: Decimal<digits: 4, places: 2> = 99.95
+    print(price.round(1))
+}

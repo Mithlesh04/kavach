@@ -171,12 +171,18 @@ impl<'a> Lowerer<'a> {
         // Each model's settings, with its price, in the order they are
         // tried (spec 8.4, *Fallbacks*), as the interpreter sends them.
         let models = model.in_turn().map(|m| self.c.priced_settings(m));
+        // Where whole numbers with their own limits are in the answer,
+        // so one past them doesn't fit (`lower_json_wholes.rs`).
+        let plan = (self.plan_of(ok, span)?.into_iter())
+            .map(|n| Tree::Int(n as i64))
+            .collect();
         let fields = vec![
             ("models".into(), Tree::Array(models.collect())),
             ("schema".into(), schema),
             ("wrapped".into(), Tree::Bool(wrapped)),
             ("shape".into(), shape),
             ("full".into(), Tree::Bool(full)),
+            ("plan".into(), Tree::Array(plan)),
         ];
         let request = json::write(&Tree::Object(fields), 0);
         // The runtime reads it back when `ask` runs; one it couldn't read

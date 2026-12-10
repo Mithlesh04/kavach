@@ -103,7 +103,7 @@ fn settings_or_default(id: Int) -> Settings ! DbError without NotFound uses Db {
 - **`match`** on it covers only the variants it has. An arm for a variant left out is a compile error: it could never match.
 - **Narrowing:** in a `match` on a declared union, or on its form, a name arm (`other =>`, `err(other)`) after arms that take every value of some variants (no guard, and only names or `_` inside) holds the union without those variants. After `if x is DbError.NotFound { … }`, `else` holds `DbError without NotFound`, as `else` narrows an inline union (2.15), and the `if` branch holds `DbError only NotFound` (for a maintainer's review). A name narrowed this way shows in messages as the union without the variants taken, `DbError without NotFound`, however the arms were written (for a maintainer's review).
 - **What it has:** a value of it is a `DbError`, so it has `DbError`'s methods, `name()` and `value()` too (2.6), and it prints, compares and hashes as a `DbError`. `DbError.all()`, `parse` and `from` stay on the union itself.
-- **JSON** writes it as a `DbError` (2.12). Decoding reads it as a `DbError`, and a variant left out is a `Mismatch` at its path, expecting "a variant of `DbError without NotFound`". Its schema lists only the kept variants.
+- **JSON** writes it as a `DbError` (2.12). Decoding reads it as a `DbError`, and a variant left out is a `Mismatch` at its path, expecting "a variant of `DbError without NotFound`", wherever the form is in the type read: the type itself, a field's type, a list's items. Its schema lists only the kept variants.
 
 ## Every field optional: `partial`
 
@@ -134,6 +134,7 @@ Each field of a `partial` value is in one of three states (a maintainer, 2026-12
 - **A field is given a value of `R`'s field type:** `name` takes a `String`, and `nick`, a `String?`, also takes `none`, which clears it. So only a field that is optional in `R` can be cleared: `(name: none)` is a compile error, as `User`'s `name` is a `String`.
 - **Reading** `changes.nick` gives a `String?`: `none` when it is left out or cleared. `changes.has(nick)` gives `true` when the field was given a value or cleared, and `false` when it was left out. A method the type declares itself named `has` is used instead.
 - **Giving a field only when an optional holds a value** takes an `if let` (a maintainer, 2026-12-06): `(nick: n)` with `n: String?` clears `nick` when `n` is `none`, so to leave it out instead, write `if let v = n { changes.nick = v }`. There is no shorthand.
+- **`()` leaves every field out**, where a `partial` type is wanted: `let c: Changes = ()`, then `c.has(name)` is `false`, and fields are given one by one (`c.nick = "ash"`). Elsewhere `()` stays nothing (2.3). It prints `()` and is written to JSON as `{}`.
 - **Printing** leaves out the fields left out: `print(c)` prints `(email: "asha@new.in")`, and a cleared field prints `nick: none`. `==` compares the states too: `(nick: none)` is not equal to `()`.
 - **`changes.without(a)` and `changes.only(a)`** give a `partial` of the fields kept, in the states they were in.
 

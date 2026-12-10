@@ -133,6 +133,8 @@ pub struct Compiled {
     pub field_types: HashMap<(kavach_resolver::DefId, String), Ty>,
     /// The type of every local variable, by its definition.
     pub local_types: HashMap<kavach_resolver::DefId, Ty>,
+    /// Each function's result and error types (`Checked::fn_results`).
+    pub fn_results: HashMap<kavach_resolver::DefId, (Ty, Option<Ty>)>,
     /// The record types that implement `Drop` (spec 6.1).
     pub drop_types: std::collections::HashSet<kavach_resolver::DefId>,
     /// The types that implement `Display`, shown by their `display` (1.11).
@@ -431,6 +433,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         drop_types: checked.drop_types.clone(),
         display_types: checked.display_types.clone(),
         local_types: checked.local_types,
+        fn_results: checked.fn_results,
         agent_models: checked.agent_models,
         agent_settings: checked.agent_settings,
         ask_models: checked.ask_models,

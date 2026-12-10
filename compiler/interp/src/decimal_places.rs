@@ -65,6 +65,23 @@ impl<'a> Interp<'a> {
             )),
         }
     }
+
+    /// A call's result `v` in type `p`: `d.round(n)` and `xs.sum(f)` can
+    /// give one with more digits than it holds, which panics, as overflow
+    /// does (spec 2.1, 5.6).
+    pub(crate) fn places_held(&mut self, v: Value<'a>, p: Prim, span: Span) -> Eval<'a> {
+        match fit(&v, p) {
+            Some(v) => Ok(v),
+            None => {
+                let why = format!(
+                    "decimal overflow: {} doesn't fit in {}",
+                    v.display(),
+                    p.name()
+                );
+                Err(self.panic(why, span))
+            }
+        }
+    }
 }
 
 /// Decimal `v` as type `p` holds it, rounded; `None` when it doesn't fit.

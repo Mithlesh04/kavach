@@ -174,7 +174,8 @@ impl<'a> Interp<'a> {
                 let list = Value::List(Rc::new(self.list_of(items)?.into()));
                 self.limited(e.span, list)
             }
-            ExprKind::Tuple(items) => Ok(Value::Tuple(self.eval_all(items)?)),
+            ExprKind::Tuple(items) if !items.is_empty() => Ok(Value::Tuple(self.eval_all(items)?)),
+            ExprKind::Tuple(_) => self.empty_parens(e.span),
             ExprKind::Map(entries) => {
                 let mut map = MapValue::default();
                 for (k, v) in entries {

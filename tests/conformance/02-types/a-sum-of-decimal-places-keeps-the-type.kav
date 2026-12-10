@@ -1,0 +1,11 @@
+// Rule: A list's `sum` of `Decimal<digits: d, places: p>` values gives the same type, checked once at the end.
+// Spec: 2.1, 14.2
+// expect output: 90.00
+// expect output: 45.00
+
+fn main() {
+    const xs: [Decimal<digits: 4, places: 2>] = [60.00, 50.00, -20.00]
+    const total: Decimal<digits: 4, places: 2> = xs.sum(x => x)
+    print(total)
+    print(xs.sum(x => x * 0.5))
+}

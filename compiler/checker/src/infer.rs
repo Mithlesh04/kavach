@@ -78,6 +78,20 @@ impl Infer {
         self.map(&self.shallow(ty), &|t| Some(self.resolve_plain(t)))
     }
 
+    /// As `resolve_plain`, but keeping the variants a form of a declared
+    /// union keeps (`DbError without NotFound`, spec 2.24): the type JSON
+    /// decoding reads, which refuses the variants left out.
+    pub(crate) fn resolve_variants(&self, ty: &Ty) -> Ty {
+        match self.shallow_keep(ty) {
+            Ty::Variants(base, kept, made) => {
+                Ty::Variants(Box::new(self.resolve_plain(&base)), kept, made)
+            }
+            Ty::Sized(t, ..) | Ty::Frozen(t, _, None) => self.resolve_variants(&t),
+            t @ Ty::Frozen(..) => self.resolve_plain(&t),
+            t => self.map(&t, &|x| Some(self.resolve_variants(x))),
+        }
+    }
+
     /// Replaces every bound variable, all the way down, keeping the
     /// numbers of collections' types.
     pub(crate) fn resolve_keep(&self, ty: &Ty) -> Ty {

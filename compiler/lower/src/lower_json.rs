@@ -306,7 +306,6 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let at = |kind, ty| ir::Expr { kind, ty, line };
         if matches!(name, "decode" | "decode_value" | "items") {
-            self.no_variants_decoded(span)?;
             return self.json_decode(name, args, ty, line, span);
         }
         if matches!(name, "decode_texts" | "encode_texts") {

@@ -40,6 +40,24 @@ impl Value<'_> {
 }
 
 impl<'a> Interp<'a> {
+    /// `()`: nothing, or where a `partial` type is wanted, its value with
+    /// every field left out (spec 2.3, 2.24).
+    pub(crate) fn empty_parens(&mut self, span: Span) -> Eval<'a> {
+        let mut fields = Vec::new();
+        let name = self.made_literal(&mut fields, span)?;
+        if fields.is_empty() {
+            return Ok(Value::Tuple(Vec::new()));
+        }
+        self.c.made.sort_fields(&mut fields, |f| &f.name);
+        Ok(Value::Record {
+            def: usize::MAX,
+            name,
+            fields,
+            args: None,
+            life: None,
+        })
+    }
+
     /// `changes.has(nick)`, when `e` is that call: whether the field was
     /// given a value or cleared.
     pub(crate) fn has_call(

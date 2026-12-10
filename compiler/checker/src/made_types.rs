@@ -42,6 +42,14 @@ pub struct MadeFacts {
     /// (spec 2.14), by its names sorted and joined with `,`, with where
     /// that order is written.
     pub orders: HashMap<String, (u32, Vec<String>)>,
+    /// The type each `json.decode` or `json.decode_value` reads, by the
+    /// call's span, when it holds a form of a declared union, whose
+    /// left-out variants it refuses (spec 2.24); the call's type has
+    /// only the union.
+    pub decoded: HashMap<(u32, u32), Ty>,
+    /// The same for each field of a record or variant, by its owner and
+    /// name, beside `field_types`.
+    pub fields: HashMap<(DefId, String), Ty>,
 }
 
 impl MadeFacts {

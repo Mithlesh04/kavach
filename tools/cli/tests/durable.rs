@@ -338,3 +338,86 @@ fn a_call_keeps_its_key_after_a_crash() {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
+
+/// A handler that pays twice; the second payment stops the program when
+/// it is run with `crash`, after the first one's outcome is journaled.
+const PAID: &str = "use std.cli
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+type Bank: Payments {
+    fn pay(self, amount: Int) -> Int ! PayError uses Console, Env {
+        if amount == 1 and cli.args().contains(\"crash\") {
+            cli.exit(3)
+        }
+        amount * 1000
+    }
+}
+
+agent Bot {
+    can Payments.pay
+
+    on request(amount: Int) -> Int ! Error {
+        const first = try Payments.pay(amount)
+        const _second = try Payments.pay(1)
+        Int(first)
+    }
+}
+
+fn main() ! Error {
+    const bot = Bot.start(Payments: Bank())
+    if cli.args().contains(\"crash\") {
+        const _paid = try bot.request(5)
+    }
+}
+";
+
+/// A value the journal holds that no longer fits its type, with the
+/// type's limits, stops the event (spec 8.5): an argument of 5 where the
+/// parameter is now an `Int<range: 1..=4>`, or an outcome of 5000 where
+/// the result is now a `UInt<bits: 12>`.
+#[test]
+fn a_journaled_value_past_its_types_limits_is_refused() {
+    let argument = PAID
+        .replace(
+            "on request(amount: Int)",
+            "on request(amount: Int<range: 1..=4>)",
+        )
+        .replace("try Payments.pay(amount)", "try Payments.pay(Int(amount))")
+        .replace("bot.request(5)", "bot.request(4)");
+    let outcome = PAID
+        .replace("-> Int ! PayError", "-> UInt<bits: 12> ! PayError")
+        .replace("amount * 1000", "UInt<bits: 12>(amount)");
+    for (n, changed) in [argument, outcome].iter().enumerate() {
+        for native in [false, true] {
+            let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+                .join(format!("kavach-durable-limits-{n}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(dir.join("src")).unwrap();
+            std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"shop\"\n").unwrap();
+            let file = dir.join("src/main.kav");
+            let run = |program: &str, args: &[&str]| {
+                std::fs::write(&file, program).unwrap();
+                let mut cmd = kavach();
+                cmd.arg("run");
+                if native {
+                    cmd.arg("--native");
+                }
+                let out = cmd.arg(&file).args(args).output().unwrap();
+                String::from_utf8_lossy(&out.stdout).into_owned()
+                    + &String::from_utf8_lossy(&out.stderr)
+            };
+            assert_eq!(run(PAID, &["crash"]), "", "{n} native {native}");
+            let said = run(changed, &[]);
+            assert!(
+                said.contains("panic: the journal holds a value of another type"),
+                "{n} native {native}: {said}"
+            );
+            std::fs::remove_dir_all(&dir).unwrap();
+        }
+    }
+}

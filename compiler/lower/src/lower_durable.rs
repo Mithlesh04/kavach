@@ -10,8 +10,9 @@
 //! (`runtime/native/src/rt_journal.rs`), shared with the interpreter.
 
 use crate::lower::{Lowered, Lowerer, Owner};
-use crate::lower_agents::{Synth, expr, int, rt, when};
+use crate::lower_agents::{Called, Synth, expr, int, rt, when};
 use kavach_ast::{self as ast, AgentMember};
+use kavach_checker::Ty;
 use kavach_kir::RtOp;
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, FuncId, Stmt, Type};
 use kavach_resolver::DefId;
@@ -114,7 +115,12 @@ impl<'a> Lowerer<'a> {
                 let ty = self.written_type(t)?;
                 let templates = self.templates(ty, line, p.name.span)?;
                 let x = self.new_local(ty);
-                let arg = vec![handle(self, a, line), int(i, line), templates];
+                let checked = (self.decl.get(&p.name.span.start))
+                    .and_then(|d| self.c.local_types.get(d))
+                    .cloned();
+                let words =
+                    self.journal_words(Some(i as i128), checked.as_ref(), line, p.name.span)?;
+                let arg = vec![handle(self, a, line), words, templates];
                 then.push(Stmt::Let(x, rt(RtOp::JournalArg, arg, ty, line)));
                 values.push(self.local_expr(x, line));
             }
@@ -202,22 +208,26 @@ impl<'a> Lowerer<'a> {
         a: ir::Local,
         call: &str,
         (ret, err): (Type, Type),
+        called: &Called,
         line: u32,
         span: ast::Span,
     ) -> Lowered<Vec<Stmt>> {
         let text = self.str_type();
         let found = self.new_local(Type::I64);
         let ask = vec![handle(self, a, line), expr(K::Str(call.into()), text, line)];
-        let value = |l: &mut Self, ty: Type| -> Lowered<ir::Expr> {
+        let (ret_ty, err_ty) = self.journal_types(called, span)?;
+        let value = |l: &mut Self, ty: Type, checked: Option<&Ty>| -> Lowered<ir::Expr> {
             let templates = l.templates(ty, line, span)?;
-            let ops = vec![handle(l, a, line), templates];
+            let words = l.journal_words(None, checked, line, span)?;
+            let ops = vec![handle(l, a, line), templates, words];
             Ok(rt(RtOp::JournalValue, ops, ty, line))
         };
         let back = match ret {
             Type::Unit => None,
-            ty => Some(value(self, ty)?),
+            ty => Some(value(self, ty, ret_ty.as_ref())?),
         };
-        let fail = expr(K::Fail(Box::new(value(self, err)?)), Type::Unit, line);
+        let fail = value(self, err, err_ty.as_ref())?;
+        let fail = expr(K::Fail(Box::new(fail)), Type::Unit, line);
         Ok(vec![
             Stmt::Let(found, rt(RtOp::JournalRecorded, ask, Type::I64, line)),
             when(
@@ -231,6 +241,42 @@ impl<'a> Lowerer<'a> {
                 line,
             ),
         ])
+    }
+
+    /// The checker's result and error types of guarded call `called`.
+    fn journal_types(&self, called: &Called, span: ast::Span) -> Lowered<(Option<Ty>, Option<Ty>)> {
+        Ok(match called {
+            Called::Cap { cap, method } => {
+                let decl = self.cap_method(*cap, method, span)?;
+                let def = self.decl.get(&decl.name.span.start);
+                match def.and_then(|d| self.c.fn_results.get(d)).cloned() {
+                    Some((ret, err)) => (Some(ret), err),
+                    None => (None, None),
+                }
+            }
+            Called::Ask { ok, err, .. } => (Some(ok.clone()), Some(err.clone())),
+        })
+    }
+
+    /// The numbers a journal op reads a value back with: `first`, then
+    /// the plan of whole numbers with their own limits in `checked`, its
+    /// type (`lower_json_wholes.rs`), so one past them is refused.
+    fn journal_words(
+        &mut self,
+        first: Option<i128>,
+        checked: Option<&Ty>,
+        line: u32,
+        span: ast::Span,
+    ) -> Lowered<ir::Expr> {
+        let mut words: Vec<i128> = first.into_iter().collect();
+        if let Some(t) = checked {
+            words.extend(self.plan_of(t, span)?);
+        }
+        let items = (words.into_iter())
+            .map(|n| expr(K::Int(n), Type::I64, line))
+            .collect();
+        let list = self.list_type(Type::I64);
+        Ok(expr(K::List(items), list, line))
     }
 
     /// The guarded call ran: its value (`ok`) or error, in `outcome`.

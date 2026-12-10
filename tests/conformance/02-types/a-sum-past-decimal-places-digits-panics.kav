@@ -1,0 +1,8 @@
+// Rule: A `sum` of `Decimal<digits: d, places: p>` values whose total has more digits than the type holds panics.
+// Spec: 2.1, 5.6
+// expect panic: decimal overflow: 110.00 doesn't fit in Decimal<digits: 4, places: 2>
+
+fn main() {
+    const xs: [Decimal<digits: 4, places: 2>] = [60.00, 50.00]
+    print(xs.sum(x => x))
+}

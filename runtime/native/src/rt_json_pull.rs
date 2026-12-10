@@ -105,7 +105,7 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
         Shape::Decimal | Shape::BigInt if r.peek() == Some(b'"') => {
             let text = r.text().map_err(|_| Wrong)?;
             match kavach_runtime_core::json::is_number(&text) {
-                true => crate::rt_json_decode::exact_number(&text, ty).ok_or(Wrong),
+                true => crate::rt_json_wholes::exact_number(&text, ty).ok_or(Wrong),
                 false => Err(Wrong),
             }
         }
@@ -114,11 +114,11 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
             let (text, _) = number(r)?;
             match Decimal::parse(text) {
                 Some(d) => Ok(decimal(d, ty)),
-                None => crate::rt_json_decode::exact_number(text, ty).ok_or(Wrong),
+                None => crate::rt_json_wholes::exact_number(text, ty).ok_or(Wrong),
             }
         }
         Shape::BigInt => match number(r)? {
-            (text, true) => crate::rt_json_decode::exact_number(text, ty).ok_or(Wrong),
+            (text, true) => crate::rt_json_wholes::exact_number(text, ty).ok_or(Wrong),
             _ => Err(Wrong),
         },
         Shape::Optional(_) if r.peek() == Some(b'n') => r.null().map(|_| 0).map_err(|_| Wrong),
@@ -187,8 +187,10 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
                 _ => r.number().map_err(|_| Wrong)?,
             };
             match crate::rt_json::plain_variant_at(variants, &t) {
-                Some(i) => Ok(fixed(ty, i as u32, &[])),
-                None => Err(Wrong),
+                Some(i) if crate::rt_json_wholes::left_out(node, i).is_none() => {
+                    Ok(fixed(ty, i as u32, &[]))
+                }
+                _ => Err(Wrong),
             }
         }
         // `{"Variant": {fields}}`: an object with one field.
@@ -197,6 +199,9 @@ fn read(r: &mut Pull<'_>, ty: Type, templates: i64, node: usize) -> Read {
             r.object().map_err(|_| Wrong)?;
             let name = r.field(&mut keys).map_err(|_| Wrong)?.ok_or(Wrong)?;
             let i = variants.iter().position(|x| x.name == *name).ok_or(Wrong)?;
+            if crate::rt_json_wholes::left_out(node, i).is_some() {
+                return Err(Wrong);
+            }
             r.object().map_err(|_| Wrong)?;
             let nodes = crate::rt_json_wholes::variant(node, i);
             let built = fields_of(r, &variants[i].fields, Type::Unit, templates, &nodes)?;

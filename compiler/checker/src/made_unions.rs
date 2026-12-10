@@ -292,3 +292,21 @@ impl Checker<'_> {
         Some(Ty::Variants(Box::new(base), left, made))
     }
 }
+
+/// Whether `t` is or holds a form of a declared union (`DbError without
+/// NotFound`), whose left-out variants JSON decoding refuses (spec 2.24).
+/// A record's own fields are noted by the record (`MadeFacts::fields`).
+pub(crate) fn holds_variants(t: &Ty) -> bool {
+    match t {
+        Ty::Variants(..) => true,
+        Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Sized(x, ..) | Ty::Frozen(x, ..) => {
+            holds_variants(x)
+        }
+        Ty::Map(k, v) | Ty::Result(k, v) => holds_variants(k) || holds_variants(v),
+        Ty::Tuple(ts) | Ty::Union(ts) | Ty::Adt(_, ts) | Ty::Builtin(_, ts) => {
+            ts.iter().any(holds_variants)
+        }
+        Ty::Anon(fs, _) => fs.iter().any(|(_, t)| holds_variants(t)),
+        _ => false,
+    }
+}

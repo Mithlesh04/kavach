@@ -8,7 +8,9 @@
 //! the type the runtime reads doesn't say their limits. The same holds
 //! for a `Decimal<digits: d, places: p>`, kept in a `Decimal`. The call passes
 //! a *plan* of where they are, which the decoder walks beside the type
-//! (`runtime/native/src/rt_json_wholes.rs` describes its numbers).
+//! (`runtime/native/src/rt_json_wholes.rs` describes its numbers). The
+//! plan also says where a form of a declared union is (`DbError without
+//! NotFound`, spec 2.24), whose left-out variants decoding refuses.
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -28,18 +30,26 @@ impl<'a> Lowerer<'a> {
     /// The plan for the decode at `span`, as numbers: empty when its type
     /// holds no whole number with its own limits.
     pub(crate) fn whole_plan(&mut self, span: ast::Span) -> Lowered<Vec<i128>> {
-        let Some(t) = self.c.expr_types.get(&(span.start, span.end)).cloned() else {
-            return Ok(Vec::new());
+        // With its forms of declared unions, when it holds one (2.24).
+        let key = (span.start, span.end);
+        let t = match self.c.made.decoded.get(&key) {
+            Some(t) => t.clone(),
+            None => match self.c.expr_types.get(&key).cloned() {
+                Some(Ty::Result(ok, _)) => *ok,
+                Some(t) => t,
+                None => return Ok(Vec::new()),
+            },
         };
-        let t = match t {
-            Ty::Result(ok, _) => *ok,
-            t => t,
-        };
+        self.plan_of(&t, span)
+    }
+
+    /// The plan for a value of type `t`, as `whole_plan`.
+    pub(crate) fn plan_of(&mut self, t: &Ty, span: ast::Span) -> Lowered<Vec<i128>> {
         let mut plan = Plan {
             nodes: vec![vec![0]],
             made: Vec::new(),
         };
-        if self.plan_node(&t, &mut plan, span)? == 0 {
+        if self.plan_node(t, &mut plan, span)? == 0 {
             return Ok(Vec::new());
         }
         Ok(plan.nodes.concat())
@@ -87,6 +97,26 @@ impl<'a> Lowerer<'a> {
                 for t in ts {
                     node.push(self.plan_node(t, plan, span)? as i128);
                 }
+                node
+            }
+            // `DbError without NotFound`: the variants kept, by their
+            // place, and the type as written, for the problem (2.24).
+            Ty::Variants(base, kept, made) => {
+                let mut node = vec![8, self.plan_node(base, plan, span)? as i128];
+                let ty = self.kir_type(base, span)?;
+                let names: Vec<String> = match self.shapes.shape(ty) {
+                    Some(Shape::Union { variants, .. }) => {
+                        variants.iter().map(|v| v.name.clone()).collect()
+                    }
+                    _ => Vec::new(),
+                };
+                let at = |k: &String| names.iter().position(|n| n == k);
+                let kept: Vec<i128> = kept.iter().filter_map(at).map(|i| i as i128).collect();
+                node.push(kept.len() as i128);
+                node.extend(kept);
+                let written = made.written().unwrap_or_default();
+                node.push(written.len() as i128);
+                node.extend(written.bytes().map(i128::from));
                 node
             }
             Ty::Anon(..) | Ty::Adt(..) => {
@@ -161,7 +191,8 @@ impl<'a> Lowerer<'a> {
 
     /// The type of field `name` of record or variant `owner`.
     fn field_ty(&self, owner: DefId, name: &str, params: &HashMap<DefId, Ty>) -> Option<Ty> {
-        let t = self.c.field_types.get(&(owner, name.to_string()))?;
+        let key = (owner, name.to_string());
+        let t = (self.c.made.fields.get(&key)).or_else(|| self.c.field_types.get(&key))?;
         Some(substitute(t, params))
     }
 
@@ -170,6 +201,7 @@ impl<'a> Lowerer<'a> {
     pub(crate) fn holds_whole(&self, t: &Ty, fields: bool, seen: &mut HashSet<DefId>) -> bool {
         match t {
             Ty::Prim(p) => p.is_narrow() || matches!(p, kavach_checker::Prim::Places(..)),
+            Ty::Variants(..) => true,
             Ty::Param(d) => self.wholes.contains_key(d),
             Ty::List(x) | Ty::Set(x) | Ty::Optional(x) => self.holds_whole(x, fields, seen),
             Ty::Map(k, v) | Ty::Result(k, v) => {
@@ -189,6 +221,7 @@ impl<'a> Lowerer<'a> {
                     d == *def || matches!(defs[d].kind, DefKind::Variant { of } if of == *def)
                 };
                 args.iter().any(|a| self.holds_whole(a, fields, seen))
+                    || (fields && self.c.made.fields.keys().any(|(d, _)| of_def(*d)))
                     || (fields
                         && (self.c.field_types.iter())
                             .any(|((d, _), t)| of_def(*d) && self.holds_whole(t, true, seen)))
@@ -212,6 +245,7 @@ fn substitute(t: &Ty, params: &HashMap<DefId, Ty>) -> Ty {
         Ty::Adt(d, ts) => Ty::Adt(*d, all(ts)),
         Ty::Builtin(n, ts) => Ty::Builtin(n, all(ts)),
         Ty::Sized(x, k, n) => Ty::Sized(one(x), *k, n.clone()),
+        Ty::Variants(x, kept, m) => Ty::Variants(one(x), kept.clone(), m.clone()),
         Ty::Anon(fs, m) => Ty::Anon(
             fs.iter()
                 .map(|(n, t)| (n.clone(), substitute(t, params)))

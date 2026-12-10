@@ -42,9 +42,13 @@ impl<'a> Lowerer<'a> {
 
     /// The mask of a `partial` literal `e`'s fields written in it.
     pub(crate) fn literal_given(&self, e: &ast::Expr, ty: Type) -> Option<i128> {
-        let (ast::ExprKind::AnonRecord(written), Some(Shape::Record { fields, .. })) =
-            (&e.kind, self.shapes.shape(ty))
-        else {
+        let written: &[(ast::Ident, ast::Expr)] = match &e.kind {
+            ast::ExprKind::AnonRecord(written) => written,
+            // `()`: none given.
+            ast::ExprKind::Tuple(items) if items.is_empty() => &[],
+            _ => return None,
+        };
+        let Some(Shape::Record { fields, .. }) = self.shapes.shape(ty) else {
             return None;
         };
         let given = (fields.iter().enumerate())

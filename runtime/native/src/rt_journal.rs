@@ -68,9 +68,21 @@ fn items(t: i64) -> Vec<Tree> {
     out
 }
 
-/// `t` as a value of type `ty`, with the decoding `templates` (owned).
-fn value(t: &Tree, ty: Type, templates: i64, line: i32) -> i64 {
-    let decoded = crate::rt_json_decode::decode(t, ty, "", templates);
+/// The numbers of list `p` (owned).
+fn words(p: i64) -> Vec<i64> {
+    let words = slots(p).iter().map(|n| *n as i64).collect();
+    release(p);
+    words
+}
+
+/// `t` as a value of type `ty`, with the decoding `templates` (owned)
+/// and the `plan` of whole numbers with their own limits in it
+/// (`rt_json_wholes.rs`): one past them is of another type.
+fn value(t: &Tree, ty: Type, templates: i64, plan: &[i64], line: i32) -> i64 {
+    crate::rt_json_wholes::begin(plan);
+    let root = crate::rt_json_wholes::root();
+    let decoded = crate::rt_json_decode::decode_at(t, ty, "", templates, root);
+    crate::rt_json_wholes::end();
     release(templates);
     match decoded {
         Ok(v) => v as i64,
@@ -119,15 +131,16 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
             with(a, |d| d.again = Some(u));
             i as i64
         }
-        // Argument `b` of the event starting again.
+        // An argument of the event starting again: `b` holds its place,
+        // then its plan.
         RtOp::JournalArg => {
+            let words = words(b);
+            let at = words.first().map_or(0, |n| *n as usize);
             let arg = with(a, |d| {
-                d.again
-                    .as_ref()
-                    .and_then(|u| u.args.get(b as usize))
-                    .cloned()
+                d.again.as_ref().and_then(|u| u.args.get(at)).cloned()
             });
-            value(&arg.unwrap_or(Tree::Null), type_of(code), c, line)
+            let plan = words.get(1..).unwrap_or_default();
+            value(&arg.unwrap_or(Tree::Null), type_of(code), c, plan, line)
         }
         // Handler `b` starts with the arguments in tuple `c`: a new event,
         // or the one starting again.
@@ -168,14 +181,16 @@ pub fn journal_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 Err(why) => panic_with(&why, line),
             }
         }
-        // The value or error found, with the decoding templates `b`.
+        // The value or error found, with the decoding templates `b` and
+        // the plan `c`.
         RtOp::JournalValue => {
+            let plan = words(c);
             let found = with(a, |d| d.found.take());
             let tree = match found {
                 Some(Outcome::Ok(t) | Outcome::Err(t)) => t,
                 None => Tree::Null,
             };
-            value(&tree, type_of(code), b, line)
+            value(&tree, type_of(code), b, &plan, line)
         }
         // The call ran: its value (`b` is 1) or error (2), in tuple `c`.
         RtOp::JournalRecord => {

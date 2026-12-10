@@ -15,7 +15,10 @@
 //! `2 x` a list's, set's or optional's item; `3 k v` a dict's key and
 //! value; `4 n x…` a tuple's items; `5 n x…` a record's fields, in the
 //! order of its shape; `6 n` then, for each of `n` variants, `m x…`;
-//! `7 d p` a `Decimal<digits: d, places: p>`.
+//! `7 d p` a `Decimal<digits: d, places: p>`; `8 x k v… w c…` a form of
+//! a declared union (`DbError without NotFound`, spec 2.24): the union's
+//! node `x`, the places of the `k` variants kept, and the `w` bytes of
+//! the type as written.
 
 use kavach_runtime_core::AnyDecimal;
 use std::cell::RefCell;
@@ -37,6 +40,9 @@ enum Node {
     Variants(Vec<Vec<usize>>),
     /// A `Decimal<digits: d, places: p>`.
     Places(u32, u32),
+    /// A form of a declared union: its node, the variants kept, and the
+    /// type as written.
+    Kept(usize, Vec<usize>, String),
 }
 
 thread_local! {
@@ -83,6 +89,16 @@ fn parse(words: &[i64]) -> Option<Vec<Node>> {
                 Node::Variants(variants)
             }
             7 => Node::Places(u32::try_from(next()?).ok()?, u32::try_from(next()?).ok()?),
+            8 => {
+                let union = index(next()?)?;
+                let k = next()?;
+                let kept = (0..k).map(|_| index(next()?)).collect::<Option<_>>()?;
+                let w = next()?;
+                let bytes = (0..w)
+                    .map(|_| u8::try_from(next()?).ok())
+                    .collect::<Option<_>>()?;
+                Node::Kept(union, kept, String::from_utf8(bytes).ok()?)
+            }
             _ => return None,
         });
     }
@@ -131,11 +147,26 @@ pub(crate) fn variant(n: usize, v: usize) -> Vec<usize> {
     if n == 0 {
         return Vec::new();
     }
+    let fields = with_node(n, |node| match node {
+        Node::Variants(all) => Ok(all.get(v).cloned().unwrap_or_default()),
+        Node::Kept(union, ..) => Err(*union),
+        _ => Ok(Vec::new()),
+    });
+    match fields {
+        Some(Ok(fields)) => fields,
+        Some(Err(union)) => variant(union, v),
+        None => Vec::new(),
+    }
+}
+
+/// The type as written when node `n` is a form of a declared union that
+/// leaves variant `v` out (spec 2.24): decoding refuses it.
+pub(crate) fn left_out(n: usize, v: usize) -> Option<String> {
     with_node(n, |node| match node {
-        Node::Variants(all) => all.get(v).cloned().unwrap_or_default(),
-        _ => Vec::new(),
+        Node::Kept(_, kept, written) if !kept.contains(&v) => Some(written.clone()),
+        _ => None,
     })
-    .unwrap_or_default()
+    .flatten()
 }
 
 /// Each field's node of record node `n`, `count` fields in all: none
@@ -204,6 +235,23 @@ pub(crate) fn decimal_at(n: usize, text: &str, ty: kavach_kir::Type) -> Option<u
     Some(crate::rt_big_decimal::new_decimal(d, crate::rt::type_code(ty)) as u64)
 }
 
+/// The number written as `text` as a `Decimal` or `BigInt` of type `ty`,
+/// exactly (decision 0071): `None` when it isn't one, or its exponent is
+/// past `EXPONENT_LIMIT`.
+pub(crate) fn exact_number(text: &str, ty: kavach_kir::Type) -> Option<u64> {
+    let code = crate::rt::type_code(ty);
+    match crate::shapes::shape(ty) {
+        kavach_kir::Shape::Decimal if kavach_runtime_core::json::exponent_fits(text) => {
+            let d = kavach_runtime_core::AnyDecimal::parse(text)?;
+            Some(crate::rt_big_decimal::new_decimal(d, code) as u64)
+        }
+        kavach_kir::Shape::BigInt => {
+            Some(crate::rt_bigint::new_big(text.parse().ok()?, code) as u64)
+        }
+        _ => None,
+    }
+}
+
 /// JSON value `t` as node `n`'s `Decimal<digits: d, places: p>`, or the
 /// problem at `path`; `None` when the node is no such type.
 pub(crate) fn decimal_tree(
@@ -266,5 +314,37 @@ mod tests {
         assert!(parse(&[0, 2]).is_none());
         assert!(parse(&[]).is_none());
         assert!(parse(&[0, 6, 1, 2, 5]).is_none());
+    }
+
+    #[test]
+    fn a_union_form_refuses_its_left_out_variants() {
+        // `E without A` of `type E = A(n: UInt8) | B(n: UInt8)`: node 2
+        // is the union, node 3 its field's number; `B` (1) is kept.
+        let plan = [
+            0,
+            8,
+            2,
+            1,
+            1,
+            1,
+            b'E' as i64,
+            6,
+            2,
+            1,
+            3,
+            1,
+            3,
+            1,
+            0,
+            255,
+            8,
+            0,
+        ];
+        begin(&plan);
+        assert_eq!(left_out(ROOT, 0), Some("E".to_string()));
+        assert_eq!(left_out(ROOT, 1), None);
+        assert_eq!(variant(ROOT, 1), vec![3]);
+        assert_eq!(left_out(2, 0), None);
+        end();
     }
 }

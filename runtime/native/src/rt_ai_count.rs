@@ -95,6 +95,7 @@ pub fn count(pair: i64, request: i64, templates: i64, code: i64, line: i32) -> i
         templates,
         line,
         full: false,
+        plan: Vec::new(),
     };
     let counted = ai::count(&mut side, &model, &prompt);
     // The pair holds the closures: they go once the counting is done.

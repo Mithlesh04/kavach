@@ -197,18 +197,12 @@ impl<'a> Interp<'a> {
     }
 
     /// The type `json.decode<T>` call `e` reads, `ty` as the checker gave
-    /// it, but with `T` as written when it is `DbError without NotFound`,
-    /// whose left-out variants decoding refuses (spec 2.24).
+    /// it, but with `T` keeping its forms of declared unions, as
+    /// `DbError without NotFound`, whose left-out variants decoding
+    /// refuses (spec 2.24).
     pub(crate) fn decoded_as(&self, e: &Expr, ty: Option<Ty>) -> Option<Ty> {
-        let ExprKind::Call { generics, .. } = &e.kind else {
-            return ty;
-        };
-        let written =
-            (generics.first()).and_then(|g| self.c.made.types.get(&(g.span.start, g.span.end)));
-        match (written, ty) {
-            (Some(v @ Ty::Variants(..)), Some(Ty::Result(_, err))) => {
-                Some(Ty::Result(Box::new(v.clone()), err))
-            }
+        match (self.c.made.decoded.get(&(e.span.start, e.span.end)), ty) {
+            (Some(read), Some(Ty::Result(_, err))) => Some(Ty::Result(Box::new(read.clone()), err)),
             (_, ty) => ty,
         }
     }

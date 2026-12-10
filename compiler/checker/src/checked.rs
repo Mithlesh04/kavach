@@ -70,6 +70,9 @@ pub struct Checked {
     /// pattern takes (spec 1.12), whose types depend on what may be
     /// missing.
     pub local_types: HashMap<DefId, Ty>,
+    /// Each function's result and error types, by its definition: what a
+    /// durable agent's journal reads back for a call (spec 8.5).
+    pub fn_results: HashMap<DefId, (Ty, Option<Ty>)>,
     /// The record types that implement `Drop` (spec 6.1).
     pub drop_types: HashSet<DefId>,
     /// The types that implement `Display`, printed by their `display`

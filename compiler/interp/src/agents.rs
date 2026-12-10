@@ -219,10 +219,15 @@ impl<'a> Interp<'a> {
         let call = format!("{cap_name}.{method}");
         // An event run again after a crash: a call the journal has gives
         // its recorded outcome, without running (spec 8.5).
-        let (ok_ty, err_ty) = (
-            decl.ret.as_ref().and_then(|t| self.ty_of(t)),
-            decl.errors.as_ref().and_then(|t| self.ty_of(t)),
-        );
+        // Its types as the checker gave them, with their limits (2.1).
+        let checked = (self.decl.get(&decl.name.span.start)).and_then(|d| self.c.fn_results.get(d));
+        let (ok_ty, err_ty) = match checked.cloned() {
+            Some((ok, err)) => (Some(ok), err),
+            None => (
+                decl.ret.as_ref().and_then(|t| self.ty_of(t)),
+                decl.errors.as_ref().and_then(|t| self.ty_of(t)),
+            ),
+        };
         if let Some(recorded) = self.journal_recorded(&call, ok_ty, err_ty, span) {
             return recorded;
         }

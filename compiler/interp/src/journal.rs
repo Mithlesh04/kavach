@@ -247,12 +247,17 @@ impl<'a> Interp<'a> {
             };
             let mut args = Vec::new();
             for (p, t) in f.params.iter().zip(&u.args) {
-                let Some(ty) = p.ty.as_ref().and_then(|t| self.ty_of(t)) else {
+                // The parameter's type as the checker gave it, with its
+                // limits (`UInt<bits: 12>`, spec 2.1).
+                let checked = (self.decl.get(&p.name.span.start))
+                    .and_then(|d| self.c.local_types.get(d))
+                    .cloned();
+                let Some(ty) = checked.or_else(|| p.ty.as_ref().and_then(|t| self.ty_of(t))) else {
                     return Err(self.panic("the journal can't hold this handler's arguments", span));
                 };
-                let v = self.decode(t, &ty, "").map_err(|_| {
-                    self.panic("the journal holds an argument of another type", span)
-                })?;
+                let v = self
+                    .decode(t, &ty, "")
+                    .map_err(|_| self.panic("the journal holds a value of another type", span))?;
                 args.push((None, v));
             }
             let (handler, trees) = (u.handler.clone(), u.args.clone());

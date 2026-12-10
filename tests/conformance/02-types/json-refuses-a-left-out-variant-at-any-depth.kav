@@ -1,0 +1,49 @@
+// Rule: Decoding JSON into a form of a declared union refuses a variant it leaves out, wherever the form is in the type read.
+// Spec: 2.24, 2.12
+// expect output: Down(reason: "disk")
+// expect output: a variant of `DbError without NotFound` at error
+// expect output: a variant of `DbError without NotFound` at [1]
+// expect output: a variant of `Level without High` at level
+
+use std.json
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+type Level = Low | High
+
+type Report {
+    error: DbError without NotFound
+}
+
+type Alert {
+    level: Level without High
+}
+
+fn show(e: JsonError) {
+    match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`{p.expected} at {p.path}`)
+            }
+        }
+        _ => print("another error"),
+    }
+}
+
+fn main() {
+    match json.decode<Report>(`\{"error": \{"Down": \{"reason": "disk"}}}`) {
+        ok(r) => print(r.error),
+        err(e) => show(e),
+    }
+    match json.decode<Report>(`\{"error": \{"NotFound": \{"key": "a"}}}`) {
+        ok(r) => print(r.error),
+        err(e) => show(e),
+    }
+    match json.decode<[DbError without NotFound]>(`[\{"Down": \{"reason": "x"}}, \{"NotFound": \{"key": "a"}}]`) {
+        ok(xs) => print(xs.len()),
+        err(e) => show(e),
+    }
+    match json.decode<Alert>(`\{"level": "High"}`) {
+        ok(a) => print(a.level),
+        err(e) => show(e),
+    }
+}

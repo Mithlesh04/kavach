@@ -267,6 +267,10 @@ impl Checker<'_> {
                 }
                 self.check_decode_access(&t, span, &format!("`json.{name}`"));
                 self.json_reads.push((self.current_fn, t.clone(), span));
+                if crate::made_unions::holds_variants(&t) {
+                    let read = self.inf.resolve_variants(&t);
+                    (self.made.facts.decoded).insert((span.start, span.end), read);
+                }
                 let unknown = self.builtin_ty("JsonUnknown");
                 // `json.items` reads a `Stream<Bytes>` (spec 2.12, 2.22).
                 let bytes = Ty::Builtin("Stream", vec![Ty::Prim(Prim::Bytes)]);

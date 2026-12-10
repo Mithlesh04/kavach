@@ -49,3 +49,5 @@ Conformance tests for spec section [2.24 Types made from other types](../../../d
 | 2.24, 2.12 | [partial-decodes-json-merge-patch.kav](partial-decodes-json-merge-patch.kav) | JSON into a `partial` follows JSON Merge Patch, and writes back the same. | runs |
 | 2.24 | [partial-is-not-a-record-with-optional-fields.kav](partial-is-not-a-record-with-optional-fields.kav) | A `partial` type is not the anonymous record written with `?:` fields. | compile error |
 | 2.24, 2.12 | [partial-has-a-json-schema-of-no-required-field.kav](partial-has-a-json-schema-of-no-required-field.kav) | A `partial` type's schema requires no field, and allows `null` only where a field can be cleared. | runs |
+| 2.24 | [an-empty-partial-is-written-as-empty-parens.kav](an-empty-partial-is-written-as-empty-parens.kav) | `()` where a `partial` type is wanted is its value with every field left out. | runs |
+| 2.24, 2.12 | [json-refuses-a-left-out-variant-at-any-depth.kav](json-refuses-a-left-out-variant-at-any-depth.kav) | Decoding JSON into a form of a declared union refuses a variant it leaves out, wherever the form is in the type read. | runs |

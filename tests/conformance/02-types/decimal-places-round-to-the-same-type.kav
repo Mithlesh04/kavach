@@ -1,0 +1,15 @@
+// Rule: `round` and `round_even` on a `Decimal<digits: d, places: p>` give the same type.
+// Spec: 2.1, 14.2
+// expect output: 2.4
+// expect output: 2.4
+// expect output: 2.35
+// expect output: 3.4
+
+fn main() {
+    const a: Decimal<digits: 10, places: 2> = 2.35
+    const near: Decimal<digits: 10, places: 2> = a.round(1)
+    print(near)
+    print(a.round_even(1))
+    print(a.round(3))
+    print(near + 1)
+}

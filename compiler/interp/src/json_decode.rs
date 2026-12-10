@@ -465,8 +465,12 @@ impl<'a> Interp<'a> {
         Ok(out)
     }
 
-    /// The checked type of field `name` of record or union `def`.
+    /// The checked type of field `name` of record or union `def`, keeping
+    /// its forms of declared unions (spec 2.24).
     pub(crate) fn field_ty(&self, def: usize, name: &str) -> Option<Ty> {
-        self.c.field_types.get(&(def, name.to_string())).cloned()
+        let key = (def, name.to_string());
+        (self.c.made.fields.get(&key))
+            .or_else(|| self.c.field_types.get(&key))
+            .cloned()
     }
 }

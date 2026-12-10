@@ -183,6 +183,11 @@ impl Checker<'_> {
                 "compare" => sig(vec![t.clone()], Ty::Prim(Prim::Int)),
                 "min" | "max" => sig(vec![t.clone()], t.clone()),
                 "clamp" => sig(vec![t.clone(), t.clone()], t.clone()),
+                // A `Decimal`'s own are in the catalog; these give the
+                // same `Decimal<digits: …, places: …>` (2.1).
+                "round" | "round_even" if matches!(t, Ty::Prim(Prim::Places(..))) => {
+                    sig(vec![int.clone()], t.clone())
+                }
                 // Decision 0051.
                 "div_floor" | "mod" if matches!(t, Ty::Prim(p) if p.is_int()) => {
                     sig(vec![t.clone()], t.clone())

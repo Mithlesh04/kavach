@@ -265,13 +265,15 @@ pub(crate) fn decode_at(
             Ok(decimal(d, ty))
         }
         (Shape::Decimal | Shape::BigInt, Tree::Number(text)) => {
-            exact_number(text, ty).ok_or_else(|| (path.to_string(), wanted(ty).to_string()))
+            crate::rt_json_wholes::exact_number(text, ty)
+                .ok_or_else(|| (path.to_string(), wanted(ty).to_string()))
         }
-        (Shape::BigInt, Tree::Int(n)) => exact_number(&n.to_string(), ty)
+        (Shape::BigInt, Tree::Int(n)) => crate::rt_json_wholes::exact_number(&n.to_string(), ty)
             .ok_or_else(|| (path.to_string(), expected::WHOLE.to_string())),
         // Written as text, as `big_as_text` writes it (decision 0132).
         (Shape::Decimal | Shape::BigInt, Tree::Text(text)) if json::is_number(text) => {
-            exact_number(text, ty).ok_or_else(|| (path.to_string(), wanted(ty).to_string()))
+            crate::rt_json_wholes::exact_number(text, ty)
+                .ok_or_else(|| (path.to_string(), wanted(ty).to_string()))
         }
         (Shape::Decimal, _) => wrong(expected::NUMBER),
         (Shape::BigInt, _) => wrong(expected::WHOLE),
@@ -380,6 +382,10 @@ pub(crate) fn decode_at(
             let Some((i, given)) = found else {
                 return wrong(&expected::variant(name));
             };
+            // A variant its form of the union leaves out (spec 2.24).
+            if let Some(written) = crate::rt_json_wholes::left_out(node, i) {
+                return wrong(&expected::variant(&written));
+            }
             let at = path_field(path, &variants[i].name);
             let nodes = crate::rt_json_wholes::variant(node, i);
             let fields = &variants[i].fields;
@@ -392,21 +398,6 @@ pub(crate) fn decode_at(
 
 pub(crate) fn decimal(d: Decimal, ty: Type) -> u64 {
     alloc(ty, Data::Decimal(Box::new(d))) as u64
-}
-
-/// The number written as `text` as a `Decimal` or `BigInt` of type `ty`,
-/// exactly (decision 0071): `None` when it isn't one, or its exponent is
-/// past `EXPONENT_LIMIT`.
-pub(crate) fn exact_number(text: &str, ty: Type) -> Option<u64> {
-    let code = crate::rt::type_code(ty);
-    match shape(ty) {
-        Shape::Decimal if json::exponent_fits(text) => {
-            let d = kavach_runtime_core::AnyDecimal::parse(text)?;
-            Some(crate::rt_big_decimal::new_decimal(d, code) as u64)
-        }
-        Shape::BigInt => Some(crate::rt_bigint::new_big(text.parse().ok()?, code) as u64),
-        _ => None,
-    }
 }
 
 /// What a `Decimal` or `BigInt` field wants, for a `JsonProblem`.

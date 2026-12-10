@@ -34,7 +34,12 @@ impl<'a> Interp<'a> {
     }
 
     /// `value`, made at `span`, with the limit its type gives it, if any.
+    /// A call's `Decimal<digits: d, places: p>` is checked against its
+    /// digits too (`places_held`).
     pub(crate) fn limited(&mut self, span: Span, value: Value<'a>) -> Eval<'a> {
+        if let Some(p) = self.places_of(&value, span) {
+            return self.places_held(value, p, span);
+        }
         let numbers = &self.c.numbers.limits;
         if numbers.is_empty() {
             return Ok(value);

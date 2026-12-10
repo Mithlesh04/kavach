@@ -61,6 +61,35 @@ impl<'a> Lowerer<'a> {
         self.places_fit(stmts, made, why, p, false, line)
     }
 
+    /// Call `e` lowered as `made`: when it is `d.round(n)`,
+    /// `d.round_even(n)` or `xs.sum(f)` giving a `Decimal<digits: d,
+    /// places: p>`, a result with more digits than it holds panics
+    /// (spec 2.1, 5.6).
+    pub(crate) fn places_call(
+        &mut self,
+        e: &ast::Expr,
+        callee: &ast::Expr,
+        made: ir::Expr,
+    ) -> ir::Expr {
+        let ast::ExprKind::Field { name, .. } = &callee.kind else {
+            return made;
+        };
+        if !matches!(name.name.as_str(), "round" | "round_even" | "sum") {
+            return made;
+        }
+        let Some(p) = self.places_at(e.span) else {
+            return made;
+        };
+        let line = made.line;
+        let held = self.new_local(made.ty);
+        let value = self.local_expr(held, line);
+        let why = vec![
+            self.text_expr("decimal overflow: ", line),
+            self.local_expr(held, line),
+        ];
+        self.places_fit(vec![Stmt::Let(held, made)], value, why, p, false, line)
+    }
+
     /// `Decimal<digits: d, places: p>(arg)`, from any number: rounded, and
     /// a panic when it doesn't fit, or with `checked` a `SizeError`.
     pub(crate) fn places_convert(

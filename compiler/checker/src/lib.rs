@@ -302,11 +302,16 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         .map(|(span, v)| (*span, v.to_f64()))
         .collect();
     let gpu_maps = gpu::chosen_maps(&checker, &expr_types);
-    let mut field_types = HashMap::new();
+    let (mut field_types, mut kept_variants) = (HashMap::new(), HashMap::new());
     for (def, info) in &checker.types {
         let mut add = |owner: DefId, fields: &[checker::FieldInfo]| {
             for f in fields {
                 field_types.insert((owner, f.name.clone()), checker.defaulted(&f.ty));
+                // `DbError without NotFound` as JSON reads it (2.24).
+                let read = checker.inf.resolve_variants(&f.ty);
+                if made_unions::holds_variants(&read) {
+                    kept_variants.insert((owner, f.name.clone()), read);
+                }
             }
         };
         match &info.shape {
@@ -323,6 +328,15 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         .locals
         .iter()
         .map(|(def, ty)| (*def, checker.defaulted(ty)))
+        .collect();
+    // Functions, and methods by their own definitions (a capability's).
+    let methods = (checker.methods.values()).flat_map(|m| m.values());
+    let fn_results = (checker.fns.iter().map(|(d, f)| (Some(*d), f)))
+        .chain(methods.map(|f| (f.def, f)))
+        .filter_map(|(def, f)| {
+            let errors = f.errors.as_ref().map(|e| checker.defaulted(e));
+            Some((def?, (checker.defaulted(&f.ret), errors)))
+        })
         .collect();
     let numbers = checker.settle_numbers();
     let drop_types = checker.drop_types.clone();
@@ -360,6 +374,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         chain_steps: std::mem::take(&mut checker.chain_steps),
         field_types,
         local_types,
+        fn_results,
         drop_types,
         display_types,
         user_ops: std::mem::take(&mut checker.user_ops),
@@ -388,6 +403,9 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
         provided: std::mem::take(&mut checker.provided),
-        made: std::mem::take(&mut checker.made.facts),
+        made: MadeFacts {
+            fields: kept_variants,
+            ..std::mem::take(&mut checker.made.facts)
+        },
     }
 }

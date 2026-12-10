@@ -111,3 +111,30 @@ fn a_key_given_twice_is_asked_again() {
         );
     }
 }
+
+#[test]
+fn a_number_past_its_limits_is_asked_again() {
+    let program = "type Rating {
+    stars: Int<range: 1..=5>
+    price: Decimal<digits: 6, places: 2>
+}
+
+fn main() {
+    const r = ask<Rating>(\"Rate it.\") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(r.stars)
+    print(r.price)
+}
+";
+    // A number past its range, then one with more places than its type.
+    let past = r#"{"stars":9,"price":1.5}"#;
+    let places = r#"{"stars":4,"price":1.234}"#;
+    let fine = r#"{"stars":4,"price":1.25}"#;
+    for native in MODES {
+        let (out, sent) = asked(program, &[past, places, fine], native);
+        assert_eq!(out, "4\n1.25\n", "native: {native}");
+        assert_eq!(sent.len(), 3, "native: {native}");
+    }
+}

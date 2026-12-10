@@ -14,6 +14,42 @@ use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type};
 use kavach_resolver::DefId;
 
 impl<'a> Lowerer<'a> {
+    /// Anonymous record literal `e`, with fields `fs`, of type `ty`; `()`
+    /// where a `partial` type is wanted has none (spec 2.14, 2.24).
+    pub(crate) fn anon_record(
+        &mut self,
+        e: &'a ast::Expr,
+        fs: &'a [(ast::Ident, ast::Expr)],
+        ty: Type,
+    ) -> Lowered<K> {
+        // The shape's fields are in the order shown (spec 2.14); build in
+        // that order.
+        let Some(Shape::Record { fields, .. }) = self.shapes.shape(ty).cloned() else {
+            return Err(self.unsupported("this record here", e.span));
+        };
+        let (mut exprs, mut written, mut acts) = (Vec::new(), Vec::new(), Vec::new());
+        for f in &fields {
+            // A field left out takes its default (spec 2.24).
+            let Some(at) = fs.iter().position(|(n, _)| n.name == f.name) else {
+                let v = self.made_default(e, &f.name, f.ty)?;
+                written.push(None);
+                acts.push(crate::lower_order::may_act(&v));
+                exprs.push(self.coerce(v, f.ty)?);
+                continue;
+            };
+            let v = self.expr(&fs[at].1)?;
+            written.push(Some(at));
+            acts.push(crate::lower_order::may_act(&v));
+            exprs.push(self.coerce(v, f.ty)?);
+        }
+        // Worked out as written (spec 3.10).
+        self.in_written_order(&mut exprs, &written, &acts);
+        Ok(K::Record {
+            variant: 0,
+            fields: exprs,
+        })
+    }
+
     /// `base.without(…)` or `base.only(…)`, of type `ty`: `base` once,
     /// then each kept field read from it, in the new shape's order.
     pub(crate) fn made_call(
@@ -122,17 +158,5 @@ impl<'a> Lowerer<'a> {
             }
         }
         None
-    }
-
-    /// Refusing a union's left-out variants when decoding JSON (spec
-    /// 2.24) is in the interpreter only for now: a `json.decode` call at
-    /// `span` of such a type is a gap here, not read differently.
-    pub(crate) fn no_variants_decoded(&self, span: ast::Span) -> Lowered<()> {
-        let variants = (self.c.made.types.iter())
-            .any(|(at, t)| at.0 >= span.start && at.1 <= span.end && matches!(t, Ty::Variants(..)));
-        match variants {
-            true => Err(self.unsupported("decoding some of a union's variants", span)),
-            false => Ok(()),
-        }
     }
 }
