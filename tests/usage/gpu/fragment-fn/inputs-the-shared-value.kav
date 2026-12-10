@@ -1,0 +1,26 @@
+// Item: gpu fragment fn
+// Category: inputs
+// About: A fragment fn may take the draw's shared value after its input: every pixel reads the same tint.
+// Spec: 15.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: (0.5, 0.25, 1.0, 0.5)
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    alpha: Float32
+}
+
+type Style {
+    tint: Float32
+}
+
+gpu fragment fn tinted(s: Spot, style: Style) -> (Float32, Float32, Float32, Float32) {
+    (style.tint, style.tint * 0.5, 1.0, s.alpha)
+}
+
+fn main() {
+    print(tinted(Spot(position: (0.0, 0.0, 0.0, 1.0), alpha: 0.5), Style(tint: 0.5)))
+}

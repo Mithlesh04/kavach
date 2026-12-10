@@ -1,0 +1,21 @@
+// Item: std.tensor.Tensor.index_set
+// Category: edges
+// About: The only number of a one-number tensor is set, by #1 too, to Int's largest value.
+// Spec: 14.33, 2.19, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.full, std.tensor.Tensor.item
+// expect output: [9223372036854775807]
+// expect output: -0.0
+
+use std.tensor
+
+fn main() {
+    let one = tensor.of([0])
+    one[#1] = 9223372036854775807
+    print(one.items)
+    let scalar = tensor.full([1, 1, 1], 0.0)
+    scalar[0, 0, 0] = -0.0
+    print(scalar.item())
+}

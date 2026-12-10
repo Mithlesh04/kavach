@@ -1,0 +1,21 @@
+// Item: std.gpu.limits
+// Category: places
+// About: `gpu.limits()` in a spawned task: it opens the GPU that draws, as a canvas does, in any task.
+// Spec: 14.24.5, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait
+// Needs: gpu, machine
+// expect output: true
+
+use std.gpu
+
+fn lists_read() -> Bool ! GpuError uses Window {
+    (try gpu.limits()).texture_list >= 0
+}
+
+fn main() ! Error uses Window, Console {
+    const task = spawn lists_read()
+    print(try task.wait())
+}

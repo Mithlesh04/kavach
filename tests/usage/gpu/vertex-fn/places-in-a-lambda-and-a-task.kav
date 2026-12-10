@@ -1,0 +1,32 @@
+// Item: gpu vertex fn
+// Category: places
+// About: A vertex fn is an ordinary function on the CPU too: called in a lambda given to `map`, and in a spawned task.
+// Spec: 15.3, 15.1, 15.2, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map, spawn, task.wait
+// Needs: gpu
+// expect output: [0.25, 0.5]
+// expect output: 0.125
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    Lit(position: (c.x * 2.0, c.y, 0.0, 1.0), heat: c.x)
+}
+
+fn main() ! Error {
+    const corners = [Corner(x: 0.25, y: 0.0), Corner(x: 0.5, y: 1.0)]
+    print(corners.map(c => place(c).heat))
+    const task = spawn place(Corner(x: 0.125, y: 0.0))
+    print((try task.wait()).heat)
+}

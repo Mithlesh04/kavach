@@ -1,0 +1,23 @@
+// Item: std.gpu.atomic_max
+// Category: inputs
+// About: The value given to `gpu.atomic_max` is worked out from the run's item and a value every run gets.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [16]
+
+use std.gpu
+
+gpu kernel fn highest_shifted(i: Int32, inout highest: [Int32], values: [Int32], offset: Int32) {
+    const _ = gpu.atomic_max(highest[0], values[i] + offset)
+}
+
+fn main() {
+    const values: [Int32] = [4, -2, 6]
+    let highest: [Int32] = [-100]
+    gpu.run(highest_shifted, values.len(), highest, values, 10)
+    print(highest)
+}

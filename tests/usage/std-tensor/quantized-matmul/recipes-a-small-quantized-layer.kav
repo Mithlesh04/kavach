@@ -1,0 +1,29 @@
+// Item: std.tensor.Quantized.matmul
+// Category: recipes
+// About: A layer's weights are quantized to 8 bits, multiplied by an input, checked against the dequantized product, and kept in 4 bits too.
+// Spec: 14.35, 14.33, 14.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.quantize, std.tensor.Quant, std.tensor.Quantized, std.tensor.Quantized.dequantize, std.tensor.full, std.tensor.assert_close, try
+// expect output: Q8 [2, 32] 68
+// expect output: [2032.0, -1016.0]
+// expect output: matches the dequantized product
+// expect output: 36
+
+use std.tensor
+
+fn main() ! Error {
+    const row_a = (0..32).map(_ => 127.0)
+    const row_b = (0..32).map(_ => -63.5)
+    const weights = tensor.of_rows([row_a, row_b])
+    const q = weights.quantize(Quant.Q8)
+    print(q.format, q.shape, q.blocks.len())
+    const x = tensor.full([32], Float32(0.5))
+    const y = q @ x
+    print(y.items)
+    try tensor.assert_close(y, q.dequantize() @ x)
+    print("matches the dequantized product")
+    const small = Quantized(format: Quant.Q4, shape: [2, 32], blocks: weights.quantize(Quant.Q4).blocks)
+    print(small.blocks.len())
+}

@@ -1,0 +1,58 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Refused when compiling: {what}."
+spec = "14.28, 2.9, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.vec
+
+fn main() {
+    print({expr})     // error: {code}
+}
+'''
+fix = '''
+use std.vec
+
+fn main() {
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "what", "expr", "code", "fixed"]
+rows = [
+  ["dot", "std.vec.Vec2.dot", "a `Vec3` given to a `Vec2`'s `dot`", "Vec2(x: 1, y: 2).dot(Vec3(x: 1, y: 2, z: 3))", "type-mismatch", "Vec2(x: 1, y: 2).dot(Vec2(x: 1, y: 2))"],
+  ["length", "std.vec.Vec2.length", "`length` on whole numbers: it needs `T: Floating`", "Vec2(x: 3, y: 4).length()", "type-mismatch", "Vec2(x: 3.0, y: 4.0).length()"],
+  ["length-squared", "std.vec.Vec3.length_squared", "a whole-number literal among floats", "Vec3(x: 1.0, y: 2, z: 2.0).length_squared()", "type-mismatch", "Vec3(x: 1.0, y: 2.0, z: 2.0).length_squared()"],
+  ["normalized", "std.vec.Vec2.normalized", "`normalized` on whole numbers: it needs `T: Floating`", "Vec3(x: 0, y: 0, z: 2).normalized()", "type-mismatch", "Vec3(x: 0.0, y: 0.0, z: 2.0).normalized()"],
+  ["distance", "std.vec.Vec2.distance", "`distance` on whole numbers: it needs `T: Floating`", "Vec2(x: 0, y: 0).distance(Vec2(x: 3, y: 4))", "type-mismatch", "Vec2(x: 0.0, y: 0.0).distance(Vec2(x: 3.0, y: 4.0))"],
+  ["lerp", "std.vec.Vec2.lerp", "`lerp` on whole numbers: it needs `T: Floating`", "Vec2(x: 0, y: 0).lerp(Vec2(x: 4, y: 4), 0.5)", "type-mismatch", "Vec2(x: 0.0, y: 0.0).lerp(Vec2(x: 4.0, y: 4.0), 0.5)"],
+  ["cross", "std.vec.Vec3.cross", "`cross` on a `Vec2`: only a `Vec3` has it", "Vec2(x: 1.0, y: 0.0).cross(Vec2(x: 0.0, y: 1.0))", "no-method", "Vec3(x: 1.0, y: 0.0, z: 0.0).cross(Vec3(x: 0.0, y: 1.0, z: 0.0))"],
+  ["scale", "std.vec.Vec3.scale", "a number given to `scale`, which takes a vector", "Vec3(x: 1.0, y: 2.0, z: 3.0).scale(2.0)", "type-mismatch", "Vec3(x: 1.0, y: 2.0, z: 3.0) * 2.0"],
+  ["mat4-identity", "std.vec.Mat4.identity", "a `Mat4` times a `Vec3`", "Mat4.identity() @ Vec3(x: 1.0, y: 2.0, z: 3.0)", "type-mismatch", "Mat4.identity() @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)"],
+  ["mat4-translation", "std.vec.Mat4.translation", "a `Vec4` given to `translation`, which takes a `Vec3`", "Mat4.translation(Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "type-mismatch", "Mat4.translation(Vec3(x: 1.0, y: 0.0, z: 0.0)) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-scaling", "std.vec.Mat4.scaling", "one number given to `scaling`, which takes a `Vec3`", "Mat4.scaling(2.0) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "type-mismatch", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-rotation-x", "std.vec.Mat4.rotation_x", "a whole number of degrees where radians, a float, go", "Mat4.rotation_x(90) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "type-mismatch", "Mat4.rotation_x(1.5707963267948966) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-rotation-y", "std.vec.Mat4.rotation_y", "an axis given too: the axis is in the name", "Mat4.rotation_y(Vec3(x: 0.0, y: 1.0, z: 0.0), 1.0) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "arguments", "Mat4.rotation_y(1.0) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-rotation-z", "std.vec.Mat4.rotation_z", "no angle", "Mat4.rotation_z() @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "arguments", "Mat4.rotation_z(0.5) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-look-at", "std.vec.Mat4.look_at", "no `up`", "Mat4.look_at(Vec3(x: 0.0, y: 0.0, z: 5.0), Vec3(x: 0.0, y: 0.0, z: 0.0)) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "arguments", "Mat4.look_at(Vec3(x: 0.0, y: 0.0, z: 5.0), Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0)) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-perspective", "std.vec.Mat4.perspective", "no `far`", "Mat4.perspective(1.0, 1.5, 0.1) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "arguments", "Mat4.perspective(1.0, 1.5, 0.1, 100.0) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-product", "std.vec.Mat4.product", "a `Mat3` given to a `Mat4`'s `product`", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).product(Mat3.identity()) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "type-mismatch", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).product(Mat4.identity()) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["mat4-mat3", "std.vec.Mat4.mat3", "`mat3` on a `Mat3`: only a `Mat4` has it", "Mat3.scaling(Vec3(x: 1.0, y: 1.0, z: 1.0)).mat3()", "no-method", "Mat4.scaling(Vec3(x: 1.0, y: 1.0, z: 1.0)).mat3()"],
+  ["mat4-inverse", "std.vec.Mat4.inverse", "the optional `inverse` gives, used as a matrix", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).inverse() @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "type-mismatch", "(Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).inverse() ?? Mat4.identity()) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["transposed", "std.vec.Mat3.transposed", "`transposed` on a vector", "Vec3(x: 1.0, y: 2.0, z: 3.0).transposed()", "no-method", "Mat3.scaling(Vec3(x: 1.0, y: 2.0, z: 3.0)).transposed()"],
+  ["mat3-determinant", "std.vec.Mat3.determinant", "`determinant` on a `Mat4`: only a `Mat3` has it", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).determinant()", "no-method", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).mat3().determinant()"],
+  ["mat3-inverse", "std.vec.Mat3.inverse", "the optional `inverse` gives, used as a matrix", "Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).inverse() @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "type-mismatch", "(Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).inverse() ?? Mat3.identity()) @ Vec3(x: 1.0, y: 1.0, z: 1.0)"],
+  ["mat3-identity", "std.vec.Mat3.identity", "a `Mat3` times a `Vec4`", "Mat3.identity() @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "type-mismatch", "Mat3.identity() @ Vec3(x: 1.0, y: 2.0, z: 3.0)"],
+  ["mat3-scaling", "std.vec.Mat3.scaling", "a matrix of whole numbers: a matrix's `T` is `Float` or `Float32`", "Mat3.scaling(Vec3(x: 2, y: 2, z: 2)) @ Vec3(x: 1, y: 1, z: 1)", "type-mismatch", "Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)) @ Vec3(x: 1.0, y: 1.0, z: 1.0)"],
+  ["mat3-rotation-x", "std.vec.Mat3.rotation_x", "a `Mat3` times a `Vec4`", "Mat3.rotation_x(1.0) @ Vec4(x: 0.0, y: 1.0, z: 0.0, w: 1.0)", "type-mismatch", "Mat3.rotation_x(1.0) @ Vec3(x: 0.0, y: 1.0, z: 0.0)"],
+  ["mat3-rotation-y", "std.vec.Mat3.rotation_y", "a `Bool` where an angle goes", "Mat3.rotation_y(true) @ Vec3(x: 1.0, y: 0.0, z: 0.0)", "type-mismatch", "Mat3.rotation_y(1.0) @ Vec3(x: 1.0, y: 0.0, z: 0.0)"],
+  ["mat3-rotation-z", "std.vec.Mat3.rotation_z", "two angles", "Mat3.rotation_z(1.0, 2.0) @ Vec3(x: 1.0, y: 0.0, z: 0.0)", "arguments", "Mat3.rotation_z(3.0) @ Vec3(x: 1.0, y: 0.0, z: 0.0)"],
+  ["mat3-product", "std.vec.Mat3.product", "a `Mat4` given to a `Mat3`'s `product`", "Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).product(Mat4.identity()) @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "type-mismatch", "Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).product(Mat3.identity()) @ Vec3(x: 1.0, y: 1.0, z: 1.0)"],
+  ["quat-identity", "std.vec.Quat.identity", "a `Vec4` given to `rotate`, which takes a `Vec3`", "Quat.identity().rotate(Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0))", "type-mismatch", "Quat.identity().rotate(Vec3(x: 1.0, y: 0.0, z: 0.0))"],
+  ["quat-around", "std.vec.Quat.around", "a whole number of degrees where radians, a float, go", "Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), 90)", "type-mismatch", "Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), 1.5707963267948966)"],
+  ["quat-rotate", "std.vec.Quat.rotate", "the parts of a vector given one by one", "Quat.identity().rotate(1.0, 0.0, 0.0)", "arguments", "Quat.identity().rotate(Vec3(x: 1.0, y: 0.0, z: 0.0))"],
+  ["quat-normalized", "std.vec.Quat.normalized", "a quaternion of whole numbers: its `T` is `Float` or `Float32`", "Quat(x: 0, y: 0, z: 0, w: 2).normalized()", "type-mismatch", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 2.0).normalized()"],
+  ["quat-matrix", "std.vec.Quat.matrix", "a `Mat4` times a `Vec3`", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0).matrix() @ Vec3(x: 1.0, y: 0.0, z: 0.0)", "type-mismatch", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0).matrix() @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)"],
+]

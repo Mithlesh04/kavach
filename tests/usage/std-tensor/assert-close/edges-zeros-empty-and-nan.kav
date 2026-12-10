@@ -1,0 +1,28 @@
+// Item: std.tensor.assert_close
+// Category: edges
+// About: 0.0 and -0.0 are close, two empty tensors are close, and NaN is close to nothing, not even NaN.
+// Spec: 14.33, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, std.tensor.Tensor.map
+// expect output: close
+// expect output: close
+// expect output: not close
+
+use std.tensor
+
+fn check(a: Tensor<Float>, b: Tensor<Float>) -> String {
+    let shown = "close"
+    tensor.assert_close(a, b) catch _ => {
+        shown = "not close"
+    }
+    shown
+}
+
+fn main() {
+    print(check(tensor.of([0.0]), tensor.of([-0.0])))
+    print(check(tensor.of<Float>([]), tensor.of<Float>([])))
+    const nan = tensor.of([0.0]).map(x => x / x)
+    print(check(nan, nan))
+}

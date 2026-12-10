@@ -1,0 +1,24 @@
+// Item: std.gpu.GpuError.Lost
+// Category: fails
+// About: `canvas.pixels()` of a canvas made on the lost GPU has no error to give, so it panics.
+// Spec: 14.24.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=2
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(1, 1)
+    const first = try canvas.frame()
+    first.show()
+    const lost = canvas.frame() catch _ => {
+        print(canvas.pixels())
+        return
+    }
+    lost.show()
+}

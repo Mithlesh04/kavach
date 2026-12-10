@@ -1,0 +1,35 @@
+// Item: std.gpu.atomic_min
+// Category: mix
+// About: Readings of two sensors are records; each run's `gpu.atomic_min` changes its own sensor's item, and main prints them with their names.
+// Spec: 15.7, 2.4, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, record, for, list.enumerate, template
+// Needs: gpu
+// expect output: north: 2
+// expect output: south: 4
+// expect output: [2, 4]
+
+use std.gpu
+
+type Reading {
+    sensor: Int32
+    value: Int32
+}
+
+gpu kernel fn per_sensor(i: Int32, inout lowest: [Int32], readings: [Reading]) {
+    const r = readings[i]
+    const _ = gpu.atomic_min(lowest[r.sensor], r.value)
+}
+
+fn main() {
+    const readings = [Reading(sensor: 0, value: 5), Reading(sensor: 1, value: 9), Reading(sensor: 0, value: 2), Reading(sensor: 1, value: 4)]
+    let lowest: [Int32] = [1000, 1000]
+    gpu.run(per_sensor, readings.len(), lowest, readings)
+    const names = ["north", "south"]
+    for (k, v) in lowest.enumerate() {
+        print(`{names[k]}: {v}`)
+    }
+    print(lowest)
+}

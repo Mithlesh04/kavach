@@ -1,0 +1,45 @@
+// Item: std.gpu.pipeline
+// Category: misuse
+// About: A pipeline whose vertex fn takes an instance needs `instances:` in each draw; a draw without it is refused.
+// Spec: 14.24, 15.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//         frame.draw(gpu.pipeline(place, white), cover(), instances: [Dot(x: 0.0)])
+// expect compile error
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Dot {
+    x: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner, d: Dot) -> Spot {
+    Spot(position: (c.x + d.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.draw(gpu.pipeline(place, white), cover())     // error: arguments
+    frame.show()
+}

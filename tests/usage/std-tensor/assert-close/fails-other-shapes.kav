@@ -1,0 +1,14 @@
+// Item: std.tensor.assert_close
+// Category: fails
+// About: Tensors of two shapes are never close: assert_close fails with NotClose, an error value, not a panic.
+// Spec: 14.33, 14.7, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: not close
+
+use std.tensor
+
+fn main() {
+    tensor.assert_close(tensor.of([1.0, 2.0]), tensor.of([1.0, 2.0]).reshape([2, 1])) catch _ => print("not close")
+}

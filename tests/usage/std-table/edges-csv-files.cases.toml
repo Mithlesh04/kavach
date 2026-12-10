@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "`{func}` on the fake disk of a test: a file of a header only, a table of no rows, and a file written twice."
+spec = "14.34, 14.3, 8.1, 11.5"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.fs.write_text, std.fs.read_text"
+needs = "files"
+template = '''
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+test "{case}" uses Fs with Fs = fake {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "body"]
+rows = [
+  ["read-csv", "std.table.read_csv", "try fs.write_text(\"h.csv\", `region,month,amount\\n`)\n    assert (try table.read_csv<Sale>(\"h.csv\")).len() == 0"],
+  ["write-csv", "std.table.Table.write_csv", "try table.of([Sale(region: \"west\", month: 3, amount: 9.5), Sale(region: \"east\", month: 4, amount: 1.5)])[0:0].write_csv(\"e.csv\")\n    assert (try fs.read_text(\"e.csv\")) == `region,month,amount\\n`\n    try table.of([Sale(region: \"west\", month: 3, amount: 9.5), Sale(region: \"east\", month: 4, amount: 1.5)])[1:].write_csv(\"e.csv\")\n    assert (try fs.read_text(\"e.csv\")) == `region,month,amount\\neast,4,1.5\\n`"],
+]

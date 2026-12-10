@@ -1,0 +1,62 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` called in a loop or a branch: the row `{case}`."
+spec = "14.24.1, 4.4, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn, for, if"
+needs = "gpu"
+template = '''
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const flat = gpu.pipeline(place, white)
+    {steps}
+    frame.show()
+    print(reds(canvas.pixels()))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "steps", "shown"]
+rows = [
+  ["set-clip-in-a-loop", "std.gpu.Frame.set_clip", "for x in [0, 3] {\n        frame.set_clip(x, 0, 1, 1)\n        frame.draw(flat, band(-1.0, 1.0))\n    }", "[255, 0, 0, 255]"],
+  ["clear-clip-in-a-loop", "std.gpu.Frame.clear_clip", "for x in 0..2 {\n        frame.set_clip(x * 2, 0, 1, 1)\n        frame.draw(flat, band(-1.0, 1.0))\n        frame.clear_clip()\n    }\n    frame.draw(flat, band(0.5, 1.0))", "[255, 0, 255, 255]"],
+  ["set-mask-in-a-branch", "std.gpu.Frame.set_mask", "frame.set_mask(Mask.Write)\n    frame.draw(flat, band(0.0, 1.0))\n    if canvas.height == 1 {\n        frame.set_mask(Mask.Inside)\n    }\n    frame.draw(flat, band(-1.0, 1.0))", "[0, 0, 255, 255]"],
+  ["clear-mask-in-a-loop", "std.gpu.Frame.clear_mask", "const starts: [Float32] = [-1.0, 0.0]\n    for x in starts {\n        frame.clear_mask()\n        frame.set_mask(Mask.Write)\n        frame.draw(flat, band(x, x + 0.5))\n    }\n    frame.set_mask(Mask.Inside)\n    frame.draw(flat, band(-1.0, 1.0))", "[0, 0, 255, 0]"],
+]

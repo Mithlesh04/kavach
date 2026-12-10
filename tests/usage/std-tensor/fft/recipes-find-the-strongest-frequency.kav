@@ -1,0 +1,24 @@
+// Item: std.tensor.Tensor.fft
+// Category: recipes
+// About: A sampled wave's strongest frequency is found from its spectrum, and all but the constant part filtered out.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Spectrum.abs, std.tensor.Tensor.slice, std.tensor.Tensor.argmax, std.tensor.Spectrum.ifft
+// expect output: [1.0, 4.0, 0.0, 4.0]
+// expect output: 1
+// expect output: [0.25, 0.25, 0.25, 0.25]
+
+use std.tensor
+
+fn main() {
+    const signal = tensor.of([2.25, 0.25, -1.75, 0.25])
+    const spectrum = signal.fft()
+    const sizes = spectrum.abs()
+    print(sizes.items)
+    print(sizes[0:3].argmax() ?? 0)
+    const keep = tensor.of([1.0, 0.0, 0.0, 0.0])
+    const smooth = tensor.Spectrum(re: spectrum.re * keep, im: spectrum.im * keep).ifft()
+    print(smooth.re.items)
+}

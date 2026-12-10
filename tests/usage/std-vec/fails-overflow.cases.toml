@@ -1,0 +1,27 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "`{func}` on whole numbers worked out while running panics on overflow: {what}."
+spec = "14.28, 1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.vec
+
+fn size() -> {elem} {
+    {value}
+}
+
+fn main() {
+    const n = size()
+    print({call})
+}
+'''
+expect_panic = ""
+columns = ["case", "func", "elem", "value", "call", "what"]
+rows = [
+  ["dot", "std.vec.Vec2.dot", "Int8", "100", "Vec2(x: n, y: n).dot(Vec2(x: n, y: n))", "100 × 100 doesn't fit an `Int8`"],
+  ["length-squared", "std.vec.Vec3.length_squared", "Int", "3037000500", "Vec2(x: n, y: 0).length_squared()", "3037000500 squared passes the largest `Int`"],
+  ["cross", "std.vec.Vec3.cross", "Int8", "100", "Vec3(x: n, y: 0, z: 0).cross(Vec3(x: 0, y: n, z: 0))", "100 × 100 doesn't fit an `Int8`"],
+  ["scale", "std.vec.Vec3.scale", "UInt8", "16", "Vec2(x: n, y: n).scale(Vec2(x: n, y: 1))", "16 × 16 doesn't fit a `UInt8`"],
+]

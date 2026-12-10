@@ -1,0 +1,23 @@
+// Item: std.tensor.Tensor.solve
+// Category: fails
+// About: Solving with a matrix whose pivot is exactly 0 fails with tensor.Singular; try passes it on to main's caller.
+// Spec: 14.33, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch, std.tensor.eye
+// expect output: [1.0, 2.0]
+// expect output: [-1.0]
+
+use std.tensor
+
+fn mix(a: Tensor<Float>, b: Tensor<Float>) -> [Float] ! tensor.Singular {
+    const x = try a.solve(b)
+    x.items
+}
+
+fn main() {
+    const flat = tensor.of_rows([[2.0, 4.0], [1.0, 2.0]])
+    print(mix(tensor.eye<Float>(2), tensor.of([1.0, 2.0])) catch [])
+    print(mix(flat, tensor.of([1.0, 2.0])) catch _ => [-1.0])
+}

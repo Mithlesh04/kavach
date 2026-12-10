@@ -1,0 +1,42 @@
+schema = 1
+item = "std.table.parse_csv"
+category = "fails"
+about = "CSV text from outside that doesn't fit `Sale` fails with the `CsvError` the row `{case}` names."
+spec = "14.34, 5.3, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "match, union, template"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn text() -> String {
+    {text}
+}
+
+fn main() {
+    match table.parse_csv<Sale>(text()) {
+        ok(read) => print(read.len()),
+        err(CsvError.Syntax(line, _)) => print(`syntax, line {{line}}`),
+        err(CsvError.Missing(column)) => print(`missing {{column}}`),
+        err(CsvError.Unknown(column)) => print(`unknown {{column}}`),
+        err(CsvError.Value(line, column, _, found)) => print(`line {{line}}, {{column}}: [{{found}}]`),
+        err(CsvError.File(_)) => print("file"),
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "text", "shown"]
+rows = [
+  ["syntax-more-cells", "`region,month,amount\\nnorth,1,1.0,extra\\n`", "syntax, line 2"],
+  ["missing-column", "`region,month\\nnorth,1\\n`", "missing amount"],
+  ["unknown-column", "`region,month,amount,shop\\nnorth,1,1.0,a\\n`", "unknown shop"],
+  ["value-not-a-number", "`region,month,amount\\nnorth,1,1.0\\nsouth,two,2.0\\n`", "line 3, month: [two]"],
+  ["value-empty-cell", "`region,month,amount\\nnorth,,1.0\\n`", "line 2, month: []"],
+  ["quote-left-open", "`region,month,amount\\n\"north,1,1.0\\n`", "syntax, line 2"],
+]

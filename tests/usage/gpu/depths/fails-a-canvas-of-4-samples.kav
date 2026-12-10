@@ -1,0 +1,18 @@
+// Item: std.gpu.Canvas.depths
+// Category: fails
+// About: A canvas of 4 samples a pixel keeps a depth for each sample and has none to give: `depths()` breaks its contract.
+// Spec: 14.24.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, require
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const smooth = try gpu.canvas(2, 2, samples: 4)
+    const shadow = smooth.depths()
+    print(shadow.width)
+}

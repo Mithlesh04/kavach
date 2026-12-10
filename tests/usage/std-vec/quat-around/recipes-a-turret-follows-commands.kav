@@ -1,0 +1,42 @@
+// Item: std.vec.Quat.around
+// Category: recipes
+// About: A turret turns a quarter left or right for each command, keeping its rotation as one quaternion, and its matrix points the same way.
+// Spec: 14.28, 4.4, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Quat.identity, std.vec.Quat.rotate, std.vec.Quat.normalized, std.vec.Quat.matrix, std.vec.Vec2.distance, for, if, template
+// expect output: after left: north
+// expect output: after left: west
+// expect output: after right: north
+// expect output: the matrix agrees: true
+
+use std.vec
+
+/// The name of the way `facing` points, on the ground.
+fn heading(facing: Vec3<Float>) -> String {
+    if facing.distance(Vec3(x: 1.0, y: 0.0, z: 0.0)) < 0.000001 {
+        "east"
+    } else if facing.distance(Vec3(x: 0.0, y: 0.0, z: -1.0)) < 0.000001 {
+        "north"
+    } else if facing.distance(Vec3(x: -1.0, y: 0.0, z: 0.0)) < 0.000001 {
+        "west"
+    } else {
+        "elsewhere"
+    }
+}
+
+fn main() {
+    const up = Vec3(x: 0.0, y: 1.0, z: 0.0)
+    const left = Quat.around(up, 1.5707963267948966)
+    const right = Quat.around(up, -1.5707963267948966)
+    let turn: Quat<Float> = Quat.identity()
+    for command in ["left", "left", "right"] {
+        const step = if command == "left" { left } else { right }
+        turn = (step * turn).normalized()
+        print(`after {command}: {heading(turn.rotate(Vec3(x: 1.0, y: 0.0, z: 0.0)))}`)
+    }
+    const aim = turn.matrix() @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 0.0)
+    const agrees = heading(Vec3(x: aim.x, y: aim.y, z: aim.z)) == "north"
+    print(`the matrix agrees: {agrees}`)
+}

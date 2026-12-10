@@ -1,0 +1,23 @@
+schema = 1
+item = "{func}"
+category = "chain"
+about = "The result of `{func}` feeds the next call."
+spec = "14.33, 14.15, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["random-from", "std.tensor.random_from", "tensor.random_from<Float32>(random.key(3), [2, 2]).transpose().shape", "[2, 2]"],
+  ["normal-from", "std.tensor.normal_from", "tensor.normal_from<Float>(random.key(3), [3], mean: 2.0, std: 0.0).sum()", "6.0"],
+  ["sample", "std.tensor.Tensor.sample", "tensor.of([1.0, 9.0]).sample(random.key(0), temperature: 0.0).max(0)", "1"],
+]

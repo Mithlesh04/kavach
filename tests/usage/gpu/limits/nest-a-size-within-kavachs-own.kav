@@ -1,0 +1,18 @@
+// Item: std.gpu.limits
+// Category: nest
+// About: `gpu.limits()` is called inside an expression: a texture size never above Kavach's own 8192 makes a canvas of that width.
+// Spec: 14.24.5, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas
+// Needs: gpu, machine
+// expect output: true
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const width = (try gpu.limits()).texture_size.min(8192)
+    const canvas = try gpu.canvas(width, 1)
+    print(canvas.width == width)
+}

@@ -1,0 +1,43 @@
+// Item: std.gpu.pipeline
+// Category: nest
+// About: `gpu.pipeline` is called inside `frame.draw`'s arguments, and its triangle covers the picture.
+// Spec: 14.24, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: 255
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(2, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, white), cover())
+    frame.show()
+    print(canvas.pixels()[4])
+}

@@ -1,0 +1,26 @@
+// Item: std.gpu.compare_exchange
+// Category: nest
+// About: `gpu.compare_exchange(…).1` sits inside an `if`: the run that swaps counts itself; called directly in order, run 0 wins.
+// Spec: 15.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if, for, tuple
+// expect output: [0] [1, 0, 0]
+
+use std.gpu
+
+gpu kernel fn claim(i: Int32, inout owner: [Int32], inout wins: [Int32]) {
+    if gpu.compare_exchange(owner[0], -1, i).1 {
+        wins[i] = 1
+    }
+}
+
+fn main() {
+    let owner: [Int32] = [-1]
+    let wins: [Int32] = [0, 0, 0]
+    for i in 0..3 {
+        claim(Int32(i), owner, wins)
+    }
+    print(owner, wins)
+}

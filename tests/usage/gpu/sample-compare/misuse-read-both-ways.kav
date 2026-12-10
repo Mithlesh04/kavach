@@ -1,0 +1,29 @@
+// Item: std.gpu.Texture.sample_compare
+// Category: misuse
+// About: A fragment fn's texture is read with `sample_compare` as depths or with `sample` as a picture, never both.
+// Spec: 15.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fragment fn lit(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+//         const light = shadow.sample_compare(0.5, 0.5, s.depth)
+//         (light, light, light, 1.0)
+//     }
+// expect compile error
+
+use std.gpu
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    depth: Float32
+}
+
+gpu fragment fn lit(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = shadow.sample_compare(0.5, 0.5, s.depth)
+    const tint = shadow.sample(0.5, 0.5)     // error: gpu
+    (light * tint.0, light, light, 1.0)
+}
+
+fn main() {
+}

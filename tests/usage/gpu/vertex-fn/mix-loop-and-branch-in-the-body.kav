@@ -1,0 +1,40 @@
+// Item: gpu vertex fn
+// Category: mix
+// About: A vertex fn's body may loop over a range and choose with `if`; main matches on what it gives.
+// Spec: 15.3, 15.1, 4.4, 4.1, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, match, let, template
+// expect output: warm at 0.25
+// expect output: cold at -1.0
+
+type Corner {
+    x: Float32
+    y: Float32
+    steps: Int32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    let x = c.x
+    for _ in 0..c.steps {
+        x = x * 0.5
+    }
+    const heat = if x > 0.0 { 1.0 } else { 0.0 }
+    Lit(position: (x, c.y, 0.0, 1.0), heat: heat)
+}
+
+fn main() {
+    for c in [Corner(x: 1.0, y: 0.0, steps: 2), Corner(x: -1.0, y: 0.5, steps: 0)] {
+        const lit = place(c)
+        match lit.heat > 0.5 {
+            true => print(`warm at {lit.position.0}`),
+            false => print(`cold at {lit.position.0}`),
+        }
+    }
+}

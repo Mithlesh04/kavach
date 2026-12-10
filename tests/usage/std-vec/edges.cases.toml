@@ -1,0 +1,56 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "`{func}` at an edge: {what}."
+spec = "14.28, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.vec
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "what", "expr", "shown"]
+rows = [
+  ["dot-zero", "std.vec.Vec2.dot", "a zero vector", "Vec2(x: 0, y: 0).dot(Vec2(x: 5, y: 7))", "0"],
+  ["dot-largest-int", "std.vec.Vec2.dot", "the largest `Int` times 1", "Vec2(x: 9223372036854775807, y: 0).dot(Vec2(x: 1, y: 0))", "9223372036854775807"],
+  ["length-zero", "std.vec.Vec2.length", "a zero vector", "Vec3(x: 0.0, y: 0.0, z: 0.0).length()", "0.0"],
+  ["length-negative-parts", "std.vec.Vec2.length", "negative parts", "Vec2(x: -3.0, y: -4.0).length()", "5.0"],
+  ["length-squared-zero", "std.vec.Vec3.length_squared", "a zero vector", "Vec3(x: 0, y: 0, z: 0).length_squared()", "0"],
+  ["length-squared-negative", "std.vec.Vec3.length_squared", "a negative part", "Vec2(x: -5, y: 12).length_squared()", "169"],
+  ["normalized-zero", "std.vec.Vec2.normalized", "a vector of length 0, which stays as it is", "Vec2(x: 0.0, y: 0.0).normalized()", "Vec2(x: 0.0, y: 0.0)"],
+  ["normalized-length-one", "std.vec.Vec2.normalized", "a vector already of length 1", "Vec3(x: 0.0, y: -1.0, z: 0.0).normalized()", "Vec3(x: 0.0, y: -1.0, z: 0.0)"],
+  ["distance-same-point", "std.vec.Vec2.distance", "the same point", "Vec2(x: 2.5, y: -1.0).distance(Vec2(x: 2.5, y: -1.0))", "0.0"],
+  ["lerp-at-0", "std.vec.Vec2.lerp", "`t` 0, which gives `a`", "Vec2(x: 1.0, y: 2.0).lerp(Vec2(x: 5.0, y: 10.0), 0.0)", "Vec2(x: 1.0, y: 2.0)"],
+  ["lerp-at-1", "std.vec.Vec2.lerp", "`t` 1, which gives `b`", "Vec2(x: 1.0, y: 2.0).lerp(Vec2(x: 5.0, y: 10.0), 1.0)", "Vec2(x: 5.0, y: 10.0)"],
+  ["cross-parallel", "std.vec.Vec3.cross", "parallel vectors, whose cross product is zero", "Vec3(x: 2, y: 4, z: 6).cross(Vec3(x: 1, y: 2, z: 3))", "Vec3(x: 0, y: 0, z: 0)"],
+  ["scale-zero", "std.vec.Vec3.scale", "a zero vector", "Vec3(x: 4, y: 5, z: 6).scale(Vec3(x: 0, y: 0, z: 0))", "Vec3(x: 0, y: 0, z: 0)"],
+  ["mat4-identity-direction", "std.vec.Mat4.identity", "a direction, `w` 0", "Mat4.identity() @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 0.0)", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 0.0)"],
+  ["mat4-translation-direction", "std.vec.Mat4.translation", "a direction, `w` 0, which isn't moved", "Mat4.translation(Vec3(x: 5.0, y: 5.0, z: 5.0)) @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 0.0)", "Vec4(x: 1.0, y: 0.0, z: 0.0, w: 0.0)"],
+  ["mat4-scaling-zero", "std.vec.Mat4.scaling", "a factor of 0", "Mat4.scaling(Vec3(x: 0.0, y: 1.0, z: 1.0)) @ Vec4(x: 7.0, y: 2.0, z: 3.0, w: 1.0)", "Vec4(x: 0.0, y: 2.0, z: 3.0, w: 1.0)"],
+  ["mat4-rotation-x-zero", "std.vec.Mat4.rotation_x", "an angle of 0", "Mat4.rotation_x(0.0) @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)"],
+  ["mat4-rotation-y-full-turn", "std.vec.Mat4.rotation_y", "a full turn", "(Mat4.rotation_y(6.283185307179586) @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)).distance(Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-rotation-z-negative", "std.vec.Mat4.rotation_z", "a negative angle, which turns clockwise", "(Mat4.rotation_z(-1.5707963267948966) @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)).distance(Vec4(x: 0.0, y: -1.0, z: 0.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-look-at-slanted-up", "std.vec.Mat4.look_at", "an `up` not at right angles to the view", "(Mat4.look_at(Vec3(x: 0.0, y: 0.0, z: 5.0), Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 1.0)) @ Vec4(x: 0.0, y: 0.0, z: 5.0, w: 1.0)).distance(Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-perspective-tall", "std.vec.Mat4.perspective", "a view twice as high as wide", "(Mat4.perspective(1.5707963267948966, 0.5, 0.1, 100.0).c0.x - 2.0).abs() < 0.000001", "true"],
+  ["mat4-product-identity", "std.vec.Mat4.product", "the identity on the right", "Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0)).product(Mat4.identity()) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)"],
+  ["mat4-mat3-mirror", "std.vec.Mat4.mat3", "a scaling by -1", "Mat4.scaling(Vec3(x: -1.0, y: -1.0, z: -1.0)).mat3() @ Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: -1.0, y: -2.0, z: -3.0)"],
+  ["mat4-inverse-all-zero", "std.vec.Mat4.inverse", "a scaling by 0 on every axis, which has none", "Mat4.scaling(Vec3(x: 0.0, y: 0.0, z: 0.0)).inverse()", "none"],
+  ["transposed-symmetric", "std.vec.Mat3.transposed", "a symmetric matrix, which stays as it is", "Mat3.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0)).transposed() @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "Vec3(x: 2.0, y: 3.0, z: 4.0)"],
+  ["mat3-determinant-flat", "std.vec.Mat3.determinant", "a matrix that flattens space", "Mat3.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0)).determinant()", "0.0"],
+  ["mat3-inverse-flat", "std.vec.Mat3.inverse", "a matrix that flattens space, which has none", "Mat3.scaling(Vec3(x: 1.0, y: 1.0, z: 0.0)).inverse()", "none"],
+  ["mat3-identity-zero-part", "std.vec.Mat3.identity", "a vector with a zero part", "Mat3.identity() @ Vec3(x: -1.0, y: 0.0, z: 1.0)", "Vec3(x: -1.0, y: 0.0, z: 1.0)"],
+  ["mat3-scaling-mirror", "std.vec.Mat3.scaling", "a factor of -1", "Mat3.scaling(Vec3(x: -1.0, y: 1.0, z: 1.0)) @ Vec3(x: 2.0, y: 3.0, z: 4.0)", "Vec3(x: -2.0, y: 3.0, z: 4.0)"],
+  ["mat3-rotation-x-zero", "std.vec.Mat3.rotation_x", "an angle of 0", "Mat3.rotation_x(0.0) @ Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: 1.0, y: 2.0, z: 3.0)"],
+  ["mat3-rotation-y-full-turn", "std.vec.Mat3.rotation_y", "a full turn", "(Mat3.rotation_y(6.283185307179586) @ Vec3(x: 1.0, y: 2.0, z: 3.0)).distance(Vec3(x: 1.0, y: 2.0, z: 3.0)) < 0.000001", "true"],
+  ["mat3-rotation-z-negative", "std.vec.Mat3.rotation_z", "a negative angle, which turns clockwise", "(Mat3.rotation_z(-1.5707963267948966) @ Vec3(x: 1.0, y: 0.0, z: 0.0)).distance(Vec3(x: 0.0, y: -1.0, z: 0.0)) < 0.000001", "true"],
+  ["mat3-product-identity", "std.vec.Mat3.product", "the identity on the right", "Mat3.scaling(Vec3(x: 1.0, y: 2.0, z: 3.0)).product(Mat3.identity()) @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "Vec3(x: 1.0, y: 2.0, z: 3.0)"],
+  ["quat-identity-zero-vector", "std.vec.Quat.identity", "a zero vector", "Quat.identity().rotate(Vec3(x: 0.0, y: 0.0, z: 0.0)).length()", "0.0"],
+  ["quat-around-zero-angle", "std.vec.Quat.around", "an angle of 0, around an axis of length 2", "Quat.around(Vec3(x: 0.0, y: 0.0, z: 2.0), 0.0)", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["quat-rotate-along-the-axis", "std.vec.Quat.rotate", "a vector along the axis, which stays", "(Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), 1.0).rotate(Vec3(x: 0.0, y: 0.0, z: 3.0))).distance(Vec3(x: 0.0, y: 0.0, z: 3.0)) < 0.000001", "true"],
+  ["quat-normalized-length-one", "std.vec.Quat.normalized", "a quaternion already of length 1", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0).normalized()", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["quat-matrix-identity", "std.vec.Quat.matrix", "no rotation, which gives the identity", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0).matrix() @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)"],
+]

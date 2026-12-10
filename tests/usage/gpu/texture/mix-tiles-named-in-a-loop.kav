@@ -1,0 +1,32 @@
+// Item: std.gpu.texture
+// Category: mix
+// About: A palette of three colours is a texture; a loop samples the middle of each tile's pixel and a `match` names it.
+// Spec: 14.24, 15.3, 4.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, tuple, list.push
+// Needs: gpu
+// expect output: ["blue", "red", "green"]
+
+use std.gpu
+
+/// The name of a colour whose parts are each 0 or 1.
+fn name(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "red",
+        (false, true, false) => "green",
+        (false, false, true) => "blue",
+        _ => "other",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const palette = try gpu.texture(3, 1, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255], nearest: true)
+    const tiles = [2, 0, 1]
+    let names: [String] = []
+    for t in tiles {
+        names.push(name(palette.sample((Float32(t) + 0.5) / 3.0, 0.5)))
+    }
+    print(names)
+}

@@ -1,0 +1,51 @@
+// Item: std.gpu.pipeline
+// Category: places
+// About: A pipeline made once in a function is used by the frames of a loop, each a frame of its own canvas.
+// Spec: 14.24, 15.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn, for
+// Needs: gpu
+// expect output: 4 255
+// expect output: 16 255
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn solid() -> Pipeline<Corner, NoInput, NoInput, NoInput> {
+    gpu.pipeline(place, white)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const flat = solid()
+    for size in [1, 2] {
+        const canvas = try gpu.canvas(size, size)
+        const frame = try canvas.frame()
+        frame.clear(0.0, 0.0, 0.0)
+        frame.draw(flat, cover())
+        frame.show()
+        print(canvas.pixels().len(), canvas.pixels()[0])
+    }
+}

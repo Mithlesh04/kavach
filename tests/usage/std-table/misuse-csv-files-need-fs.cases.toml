@@ -1,0 +1,43 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "A `pub` function that calls `{func}` must list `Fs` in its `uses`."
+spec = "14.34, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+pub type Sale {
+    region: String
+    amount: Float
+}
+
+pub fn {name}({params}) {result}! CsvError {     // error: capability
+    try {call}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.table
+
+pub type Sale {
+    region: String
+    amount: Float
+}
+
+pub fn {name}({params}) {result}! CsvError uses Fs {
+    try {call}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "name", "params", "result", "call"]
+rows = [
+  ["read-csv", "std.table.read_csv", "load", "", "-> Table<Sale> ", "table.read_csv<Sale>(\"sales.csv\")"],
+  ["write-csv", "std.table.Table.write_csv", "save", "sales: Table<Sale>", "", "sales.write_csv(\"sales.csv\")"],
+]

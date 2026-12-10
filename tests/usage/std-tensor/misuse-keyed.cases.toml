@@ -1,0 +1,30 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Refused when compiling: {what}."
+spec = "14.33, 14.15, 2.9, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.random
+use std.tensor
+
+fn main() {
+    print({expr})     // error: {code}
+}
+'''
+fix = '''
+use std.random
+use std.tensor
+
+fn main() {
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "what", "expr", "code", "fixed"]
+rows = [
+  ["random-from", "std.tensor.random_from", "the shape and the key swapped", "tensor.random_from<Float>([3], random.key(1)).len()", "type-mismatch", "tensor.random_from<Float>(random.key(1), [3]).len()"],
+  ["normal-from", "std.tensor.normal_from", "`Int`: it needs `T: Floating`", "tensor.normal_from<Int>(random.key(1), [3]).len()", "type-mismatch", "tensor.normal_from<Float>(random.key(1), [3]).len()"],
+  ["sample", "std.tensor.Tensor.sample", "a seed where a `random.Key` goes", "tensor.of([1.0, 2.0]).sample(5)", "type-mismatch", "tensor.of([1.0, 2.0]).sample(random.key(5))"],
+]

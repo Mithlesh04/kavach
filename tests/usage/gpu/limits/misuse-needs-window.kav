@@ -1,0 +1,19 @@
+// Item: std.gpu.limits
+// Category: misuse
+// About: `gpu.limits()` opens the GPU that draws, so it needs `Window`, and a `pub` function must say so.
+// Spec: 14.24.5, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn texture_size() -> Int ! GpuError uses Window {
+// expect compile error
+
+use std.gpu
+
+pub fn texture_size() -> Int ! GpuError {     // error: capability
+    (try gpu.limits()).texture_size
+}
+
+fn main() {
+}

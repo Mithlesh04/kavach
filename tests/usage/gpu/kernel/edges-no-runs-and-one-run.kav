@@ -1,0 +1,26 @@
+// Item: gpu kernel fn
+// Category: edges
+// About: With n 0 a kernel never runs and the list stays as it was; with n 1 only number 0 runs.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// Needs: gpu
+// expect output: [1, 2, 3]
+// expect output: [2, 2, 3]
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let none_run: [Int32] = [1, 2, 3]
+    gpu.run(double_at, 0, none_run)
+    print(none_run)
+    let one_run: [Int32] = [1, 2, 3]
+    gpu.run(double_at, 1, one_run)
+    print(one_run)
+}

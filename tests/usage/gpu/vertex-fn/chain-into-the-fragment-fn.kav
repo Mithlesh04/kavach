@@ -1,0 +1,31 @@
+// Item: gpu vertex fn
+// Category: chain
+// About: What a vertex fn gives is what its fragment fn takes, so on the CPU one call feeds the next.
+// Spec: 15.3, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fragment fn, tuple
+// expect output: (0.25, 0.5, 0.75, 1.0)
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    Lit(position: (c.x * 2.0, c.y, 0.0, 1.0), heat: c.x)
+}
+
+gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.heat, 0.5, 1.0 - l.heat, 1.0)
+}
+
+fn main() {
+    print(glow(place(Corner(x: 0.25, y: -0.5))))
+}

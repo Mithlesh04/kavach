@@ -1,0 +1,108 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Refused when compiling: `{steps}`."
+spec = "14.24.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const flat = gpu.pipeline(place, white)
+    {steps}     // error: {code}
+    frame.draw(flat, band(-1.0, 1.0))
+    frame.show()
+    print(reds(canvas.pixels()))
+}
+'''
+fix = '''
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const flat = gpu.pipeline(place, white)
+    {fixed}
+    frame.draw(flat, band(-1.0, 1.0))
+    frame.show()
+    print(reds(canvas.pixels()))
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "steps", "code", "fixed"]
+rows = [
+  ["set-clip", "std.gpu.Frame.set_clip", "frame.set_clip(0.0, 0.0, 2.0, 1.0)", "type-mismatch", "frame.set_clip(0, 0, 2, 1)"],
+  ["clear-clip", "std.gpu.Frame.clear_clip", "frame.clear_clip(0, 0, 4, 1)", "arguments", "frame.clear_clip()"],
+  ["set-mask", "std.gpu.Frame.set_mask", "frame.set_mask(true)", "type-mismatch", "frame.set_mask(Mask.Write)"],
+  ["clear-mask", "std.gpu.Frame.clear_mask", "frame.clear_mask(Mask.Off)", "arguments", "frame.clear_mask()"],
+  ["set-premultiplied", "std.gpu.Frame.set_premultiplied", "frame.set_premultiplied(1)", "type-mismatch", "frame.set_premultiplied(true)"],
+]

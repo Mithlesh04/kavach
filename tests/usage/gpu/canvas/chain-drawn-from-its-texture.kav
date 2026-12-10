@@ -1,0 +1,49 @@
+// Item: std.gpu.canvas
+// Category: chain
+// About: A canvas cleared white is read as a texture by a fragment fn drawing into a second canvas, which turns white too.
+// Spec: 14.24.1, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: [255, 255, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: 0.5, v: 0.5)
+}
+
+gpu fragment fn copy(s: Spot, picture: Texture) -> (Float32, Float32, Float32, Float32) {
+    picture.sample(s.u, s.v)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const first = try gpu.canvas(2, 2)
+    const a = try first.frame()
+    a.clear(1.0, 1.0, 1.0)
+    a.show()
+    const second = try gpu.canvas(2, 2)
+    const b = try second.frame()
+    b.clear(0.0, 0.0, 0.0)
+    b.draw(gpu.pipeline(place, copy), cover(), textures: [first.texture()])
+    b.show()
+    print(second.pixels()[0:4])
+}

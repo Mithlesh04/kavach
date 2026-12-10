@@ -1,0 +1,22 @@
+// Item: std.gpu.texture
+// Category: places
+// About: Textures may be made in any task: a spawned task makes one, and main gets it, as a game loads between frames.
+// Spec: 14.24, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, template
+// Needs: gpu
+// expect output: 2 x 2
+
+use std.gpu
+
+fn load() -> Texture ! GpuError uses Window {
+    gpu.texture(2, 2, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
+}
+
+fn main() ! Error uses Window, Console {
+    const loading = spawn load()
+    const tex = try loading.wait()
+    print(`{tex.width} x {tex.height}`)
+}

@@ -1,0 +1,37 @@
+schema = 1
+item = "std.table.of"
+category = "misuse"
+about = "A table of records with a `{type}` field is refused when compiling: a cell holds only plain values."
+spec = "14.34, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+type Basket {
+    owner: String
+    items: {type}
+}
+
+fn main() {
+    print(table.of([Basket(owner: "Anna", items: {value})]).len())     // error: type-mismatch
+}
+'''
+fix = '''
+use std.table
+
+type Basket {
+    owner: String
+    items: {fixed_type}
+}
+
+fn main() {
+    print(table.of([Basket(owner: "Anna", items: {fixed_value})]).len())
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value", "fixed_type", "fixed_value"]
+rows = [
+  ["dict", "{String: Int}", "{\"soda\": 2}", "Int", "2"],
+  ["record", "(name: String, qty: Int)", "(name: \"soda\", qty: 2)", "String", "\"soda\""],
+]

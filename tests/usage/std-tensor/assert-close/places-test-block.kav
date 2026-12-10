@@ -1,0 +1,24 @@
+// Item: std.tensor.assert_close
+// Category: places
+// About: In a test block, try turns a NotClose into the test's failure; close tensors pass.
+// Spec: 14.33, 14.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, try
+// expect output: [0.5]
+// expect test pass
+
+use std.tensor
+
+fn halves(t: Tensor<Float>) -> Tensor<Float> {
+    t / 2.0
+}
+
+test "halves of a vector" {
+    try tensor.assert_close(halves(tensor.of([1.0, 3.0])), tensor.of([0.5, 1.5]))
+}
+
+fn main() {
+    print(halves(tensor.of([1.0])).items)
+}

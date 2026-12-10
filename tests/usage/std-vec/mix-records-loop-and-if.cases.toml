@@ -1,0 +1,66 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{func}` on a record's field, in a `for` loop over a list of records, with an `if` choosing what a template prints."
+spec = "14.28, 2.4, 4.4, 4.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, for, if, template"
+template = '''
+use std.vec
+
+type Probe {
+    name: String
+    value: {in_type}
+}
+
+fn main() {
+    const probes = [Probe(name: "first", value: {a}), Probe(name: "second", value: {b})]
+    for probe in probes {
+        const value = probe.value
+        const result = {call}
+        if {test} {
+            print(`{{probe.name}}: {{result}}`)
+        } else {
+            print(`{{probe.name}}: below`)
+        }
+    }
+}
+'''
+expect_output = ["first: {line_a}", "second: {line_b}"]
+columns = ["case", "func", "in_type", "a", "b", "call", "test", "line_a", "line_b"]
+rows = [
+  ["dot", "std.vec.Vec2.dot", "Vec2<Int>", "Vec2(x: 1, y: -1)", "Vec2(x: -1, y: 1)", "Vec2(x: 3, y: 4).dot(value + value)", "result > 0", "below", "2"],
+  ["length", "std.vec.Vec2.length", "Vec2<Float>", "Vec2(x: 3.0, y: 4.0)", "Vec2(x: 0.5, y: 0.0)", "(value * 2.0).length()", "result > 5.0", "10.0", "below"],
+  ["length-squared", "std.vec.Vec3.length_squared", "Vec3<Int>", "Vec3(x: 1, y: 2, z: 2)", "Vec3(x: 1, y: 0, z: 0)", "(value - Vec3(x: 1, y: 0, z: 0)).length_squared()", "result > 0", "8", "below"],
+  ["normalized", "std.vec.Vec2.normalized", "Vec2<Float>", "Vec2(x: 0.0, y: 2.0)", "Vec2(x: 0.0, y: 0.0)", "(value * 3.0).normalized()", "result.length() > 0.5", "Vec2(x: 0.0, y: 1.0)", "below"],
+  ["distance", "std.vec.Vec2.distance", "Vec2<Float>", "Vec2(x: 1.0, y: 1.0)", "Vec2(x: 4.0, y: 5.0)", "value.distance(Vec2(x: 4.0, y: 5.0))", "result > 1.0", "5.0", "below"],
+  ["lerp", "std.vec.Vec2.lerp", "Vec2<Float>", "Vec2(x: 4.0, y: 8.0)", "Vec2(x: -2.0, y: 0.0)", "Vec2(x: 0.0, y: 0.0).lerp(value, 0.5)", "result.x > 0.0", "Vec2(x: 2.0, y: 4.0)", "below"],
+  ["cross", "std.vec.Vec3.cross", "Vec3<Int>", "Vec3(x: 0, y: 0, z: 1)", "Vec3(x: 0, y: 1, z: 0)", "Vec3(x: 1, y: 0, z: 0).cross(value * 2)", "result.z > 0", "below", "Vec3(x: 0, y: 0, z: 2)"],
+  ["scale", "std.vec.Vec3.scale", "Vec3<Float>", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: -1.0, y: -1.0, z: -1.0)", "Vec3(x: 2.0, y: 2.0, z: 2.0).scale(-value)", "result.x > 0.0", "below", "Vec3(x: 2.0, y: 2.0, z: 2.0)"],
+  ["mat4-identity", "std.vec.Mat4.identity", "Vec4<Float>", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "Vec4(x: 0.0, y: 0.0, z: 0.0, w: 0.0)", "Mat4.identity() @ value", "result.w > 0.0", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "below"],
+  ["mat4-translation", "std.vec.Mat4.translation", "Vec3<Float>", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: -1.0, y: 0.0, z: 0.0)", "Mat4.translation(value) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)", "result.x > 0.0", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "below"],
+  ["mat4-scaling", "std.vec.Mat4.scaling", "Vec3<Float>", "Vec3(x: 2.0, y: 3.0, z: 4.0)", "Vec3(x: 0.0, y: 0.0, z: 0.0)", "Mat4.scaling(value) @ Vec4(x: 1.0, y: 1.0, z: 1.0, w: 1.0)", "result.x > 0.0", "Vec4(x: 2.0, y: 3.0, z: 4.0, w: 1.0)", "below"],
+  ["mat4-rotation-x", "std.vec.Mat4.rotation_x", "Float", "1.5707963267948966", "0.0", "(Mat4.rotation_x(value) @ Vec4(x: 0.0, y: 0.0, z: 1.0, w: 1.0)).distance(Vec4(x: 0.0, y: -1.0, z: 0.0, w: 1.0)) < 0.000001", "result", "true", "below"],
+  ["mat4-rotation-y", "std.vec.Mat4.rotation_y", "Float", "1.5707963267948966", "0.0", "(Mat4.rotation_y(value) @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)).distance(Vec4(x: 0.0, y: 0.0, z: -1.0, w: 1.0)) < 0.000001", "result", "true", "below"],
+  ["mat4-rotation-z", "std.vec.Mat4.rotation_z", "Float", "1.5707963267948966", "0.0", "(Mat4.rotation_z(value) @ Vec4(x: 0.0, y: 1.0, z: 0.0, w: 1.0)).distance(Vec4(x: -1.0, y: 0.0, z: 0.0, w: 1.0)) < 0.000001", "result", "true", "below"],
+  ["mat4-look-at", "std.vec.Mat4.look_at", "Vec3<Float>", "Vec3(x: 0.0, y: 0.0, z: 5.0)", "Vec3(x: 0.0, y: 0.0, z: 10.0)", "(Mat4.look_at(value, Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0)) @ Vec4(x: 0.0, y: 0.0, z: 5.0, w: 1.0)).distance(Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)) < 0.000001", "result", "true", "below"],
+  ["mat4-perspective", "std.vec.Mat4.perspective", "Float", "1.5707963267948966", "1.0", "(Mat4.perspective(value, 1.0, 0.1, 100.0).c1.y - 1.0).abs() < 0.000001", "result", "true", "below"],
+  ["mat4-product", "std.vec.Mat4.product", "Mat4<Float>", "Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0))", "Mat4.scaling(Vec3(x: 0.0, y: 0.0, z: 0.0))", "Mat4.translation(Vec3(x: 1.0, y: 0.0, z: 0.0)).product(value) @ Vec4(x: 1.0, y: 1.0, z: 1.0, w: 1.0)", "result.y > 0.0", "Vec4(x: 3.0, y: 2.0, z: 2.0, w: 1.0)", "below"],
+  ["mat4-mat3", "std.vec.Mat4.mat3", "Mat4<Float>", "Mat4.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0))", "Mat4.translation(Vec3(x: 5.0, y: 5.0, z: 5.0))", "value.mat3() @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "result.x > 1.0", "Vec3(x: 2.0, y: 3.0, z: 4.0)", "below"],
+  ["mat4-inverse", "std.vec.Mat4.inverse", "Mat4<Float>", "Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0))", "Mat4.scaling(Vec3(x: 0.0, y: 0.0, z: 0.0))", "(value.inverse() ?? Mat4.identity()) @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)", "result.x > 0.0", "below", "Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)"],
+  ["transposed", "std.vec.Mat3.transposed", "Mat3<Float>", "Mat3(c0: Vec3(x: 1.0, y: 2.0, z: 3.0), c1: Vec3(x: 4.0, y: 5.0, z: 6.0), c2: Vec3(x: 7.0, y: 8.0, z: 9.0))", "Mat3.scaling(Vec3(x: 1.0, y: 1.0, z: -1.0))", "value.transposed().c2", "result.x > 0.0", "Vec3(x: 3.0, y: 6.0, z: 9.0)", "below"],
+  ["mat3-determinant", "std.vec.Mat3.determinant", "Mat3<Float>", "Mat3.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0))", "Mat3.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0))", "value.determinant()", "result > 0.0", "24.0", "below"],
+  ["mat3-inverse", "std.vec.Mat3.inverse", "Mat3<Float>", "Mat3.scaling(Vec3(x: 2.0, y: 4.0, z: 8.0))", "Mat3.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0))", "(value.inverse() ?? Mat3.identity()) @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "result.x < 1.0", "Vec3(x: 0.5, y: 0.25, z: 0.125)", "below"],
+  ["mat3-identity", "std.vec.Mat3.identity", "Vec3<Float>", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: 0.0, y: 0.0, z: 0.0)", "Mat3.identity() @ value", "result.x > 0.0", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "below"],
+  ["mat3-scaling", "std.vec.Mat3.scaling", "Vec3<Float>", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "Vec3(x: 0.0, y: 0.0, z: 0.0)", "Mat3.scaling(value) @ Vec3(x: 1.0, y: 1.0, z: 1.0)", "result.x > 0.0", "Vec3(x: 1.0, y: 2.0, z: 3.0)", "below"],
+  ["mat3-rotation-x", "std.vec.Mat3.rotation_x", "Float", "1.5707963267948966", "0.0", "(Mat3.rotation_x(value) @ Vec3(x: 0.0, y: 1.0, z: 0.0)).distance(Vec3(x: 0.0, y: 0.0, z: 1.0)) < 0.000001", "result", "true", "below"],
+  ["mat3-rotation-y", "std.vec.Mat3.rotation_y", "Float", "1.5707963267948966", "0.0", "(Mat3.rotation_y(value) @ Vec3(x: 0.0, y: 0.0, z: 1.0)).distance(Vec3(x: 1.0, y: 0.0, z: 0.0)) < 0.000001", "result", "true", "below"],
+  ["mat3-rotation-z", "std.vec.Mat3.rotation_z", "Float", "1.5707963267948966", "0.0", "(Mat3.rotation_z(value) @ Vec3(x: 1.0, y: 0.0, z: 0.0)).distance(Vec3(x: 0.0, y: 1.0, z: 0.0)) < 0.000001", "result", "true", "below"],
+  ["mat3-product", "std.vec.Mat3.product", "Mat3<Float>", "Mat3.scaling(Vec3(x: 3.0, y: 3.0, z: 3.0))", "Mat3.scaling(Vec3(x: 0.0, y: 0.0, z: 0.0))", "value.product(Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0))) @ Vec3(x: 1.0, y: 2.0, z: 3.0)", "result.x > 0.0", "Vec3(x: 6.0, y: 12.0, z: 18.0)", "below"],
+  ["quat-identity", "std.vec.Quat.identity", "Vec3<Float>", "Vec3(x: 2.0, y: 3.0, z: 6.0)", "Vec3(x: 0.0, y: 0.0, z: 0.0)", "Quat.identity().rotate(value).length()", "result > 0.0", "7.0", "below"],
+  ["quat-around", "std.vec.Quat.around", "Float", "1.5707963267948966", "0.0", "(Quat.around(Vec3(x: 1.0, y: 0.0, z: 0.0), value).rotate(Vec3(x: 0.0, y: 1.0, z: 0.0))).distance(Vec3(x: 0.0, y: 0.0, z: 1.0)) < 0.000001", "result", "true", "below"],
+  ["quat-rotate", "std.vec.Quat.rotate", "Vec3<Float>", "Vec3(x: 2.0, y: 0.0, z: 0.0)", "Vec3(x: 0.0, y: 0.0, z: 2.0)", "(Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), 1.5707963267948966).rotate(value)).distance(Vec3(x: 0.0, y: 2.0, z: 0.0)) < 0.000001", "result", "true", "below"],
+  ["quat-normalized", "std.vec.Quat.normalized", "Quat<Float>", "Quat(x: 1.0, y: 1.0, z: 1.0, w: 1.0)", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 3.0)", "value.normalized()", "result.w > 0.75", "below", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0)"],
+  ["quat-matrix", "std.vec.Quat.matrix", "Float", "1.5707963267948966", "0.0", "(Quat.around(Vec3(x: 0.0, y: 1.0, z: 0.0), value).matrix() @ Vec4(x: 0.0, y: 0.0, z: 1.0, w: 1.0)).distance(Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)) < 0.000001", "result", "true", "below"],
+]

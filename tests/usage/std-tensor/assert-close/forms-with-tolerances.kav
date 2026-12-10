@@ -1,0 +1,20 @@
+// Item: std.tensor.assert_close
+// Category: forms
+// About: assert_close takes the defaults of close, or a share, a gap or steps apart, each named.
+// Spec: 14.33, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// expect output: close
+
+use std.tensor
+
+fn main() ! Error {
+    const got = tensor.of([1.0, 2.0])
+    const want = tensor.of([1.0, 2.0001])
+    try tensor.assert_close(got, want, rel: 0.001)
+    try tensor.assert_close(got, want, abs: 0.001)
+    try tensor.assert_close(got, got, ulps: 1)
+    print("close")
+}

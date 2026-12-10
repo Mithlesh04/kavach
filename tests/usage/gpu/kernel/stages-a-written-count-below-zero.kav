@@ -1,0 +1,21 @@
+// Item: gpu kernel fn
+// Category: stages
+// About: The same broken count written as a literal is a call the compiler sees always fails: refused when compiling, not a panic.
+// Spec: 15.7, 7.7, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2]
+    gpu.run(double_at, -1, xs)     // error: always-fails
+    print(xs)
+}

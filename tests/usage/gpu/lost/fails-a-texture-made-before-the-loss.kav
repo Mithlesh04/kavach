@@ -1,0 +1,47 @@
+// Item: std.gpu.GpuError.Lost
+// Category: fails
+// About: After a loss, drawing with a texture made before it is a panic: the texture must be made again too.
+// Spec: 14.24.6, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.texture, std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn, catch
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=1
+// expect panic
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, skin: Texture) -> (Float32, Float32, Float32, Float32) {
+    skin.sample(0.5, 0.5)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const skin = try gpu.texture(1, 1, [255, 255, 255, 255])
+    let canvas = try gpu.canvas(1, 1)
+    const _ = canvas.frame() catch _ => {
+        canvas = try gpu.canvas(1, 1)
+        try canvas.frame()
+    }
+    const frame = try canvas.frame()
+    frame.draw(gpu.pipeline(place, paint), cover(), textures: [skin])
+    frame.show()
+}

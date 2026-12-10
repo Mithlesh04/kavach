@@ -1,0 +1,37 @@
+// Item: gpu vertex fn
+// Category: inputs
+// About: A vertex fn takes the vertex, the instance and the value shared by the draw, in that order; called on the CPU it gives where the corner lands.
+// Spec: 15.3, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: Lit(position: (1.0, 0.5, 0.0, 1.0), heat: 0.75)
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Dot {
+    x: Float32
+    y: Float32
+    heat: Float32
+}
+
+type Camera {
+    zoom: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner, d: Dot, cam: Camera) -> Lit {
+    Lit(position: ((c.x + d.x) * cam.zoom, (c.y + d.y) * cam.zoom, 0.0, 1.0), heat: d.heat)
+}
+
+fn main() {
+    print(place(Corner(x: 0.25, y: 0.5), Dot(x: 0.25, y: -0.25, heat: 0.75), Camera(zoom: 2.0)))
+}

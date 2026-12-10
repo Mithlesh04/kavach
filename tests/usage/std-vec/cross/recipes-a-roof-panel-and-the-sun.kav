@@ -1,0 +1,27 @@
+// Item: std.vec.Vec3.cross
+// Category: recipes
+// About: A solar panel's area and facing come from the cross product of two of its edges; its corners are first stretched with `scale`.
+// Spec: 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Vec3.scale, std.vec.Vec2.length, std.vec.Vec3.length_squared, std.vec.Vec2.normalized, std.vec.Vec2.dot, std.vec.Vec2.distance, template
+// expect output: longest edge: 5.0
+// expect output: area: 6.0
+// expect output: twice the area, squared: 144.0
+// expect output: facing the sun: 1.0
+
+use std.vec
+
+fn main() {
+    const stretch = Vec3(x: 2.0, y: 3.0, z: 1.0)
+    const a = Vec3(x: 0.0, y: 0.0, z: 0.0).scale(stretch)
+    const b = Vec3(x: 2.0, y: 0.0, z: 0.0).scale(stretch)
+    const c = Vec3(x: 0.0, y: 1.0, z: 0.0).scale(stretch)
+    print(`longest edge: {b.distance(c)}`)
+    const across = (b - a).cross(c - a)
+    print(`area: {across.length() / 2.0}`)
+    print(`twice the area, squared: {across.length_squared()}`)
+    const sun = Vec3(x: 0.0, y: 0.0, z: 1.0)
+    print(`facing the sun: {across.normalized().dot(sun)}`)
+}

@@ -1,0 +1,26 @@
+// Item: std.gpu.GpuError.Lost
+// Category: edges
+// About: With the loss set past the frames the program asks for, every frame draws: nothing is lost.
+// Spec: 14.24.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=100
+// expect output: drawn
+// expect output: drawn
+// expect output: 255
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(1, 1)
+    for _ in 0..2 {
+        const frame = try canvas.frame()
+        frame.clear(1.0, 0.0, 0.0)
+        frame.show()
+        print("drawn")
+    }
+    print(canvas.pixels()[0])
+}

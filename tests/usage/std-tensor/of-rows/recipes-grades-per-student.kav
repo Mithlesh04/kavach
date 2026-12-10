@@ -1,0 +1,30 @@
+// Item: std.tensor.of_rows
+// Category: recipes
+// About: Each student's average, the best student, each test's top score, the passes and the median score.
+// Spec: 14.33, 1.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.mean, std.tensor.Tensor.argmax, std.tensor.Tensor.max, std.tensor.Tensor.count, std.tensor.Tensor.percentile, template, list
+// expect output: [85.0, 60.0, 87.5]
+// expect output: best: Maria
+// expect output: [90.0, 95.0, 90.0, 100.0]
+// expect output: 8
+// expect output: 80.0
+
+use std.tensor
+
+fn main() {
+    const names = ["Anna", "Liam", "Maria"]
+    const anna = [70.0, 80.0, 90.0, 100.0]
+    const liam = [60.0, 60.0, 60.0, 60.0]
+    const maria = [90.0, 95.0, 85.0, 80.0]
+    const scores = tensor.of_rows([anna, liam, maria])
+    const averages = scores.mean(axis: 1)
+    print(averages.items)
+    const best = averages.argmax() ?? 0
+    print(`best: {names[best]}`)
+    print(scores.max(axis: 0).items)
+    print(scores.count(score => score >= 65.0))
+    print(scores.percentile(50.0) ?? 0.0)
+}

@@ -1,0 +1,31 @@
+// Item: gpu vertex fn
+// Category: misuse
+// About: A vertex fn follows the rules of a `gpu fn`: `print` in its body is refused.
+// Spec: 15.3, 15.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu vertex fn place(c: Corner) -> Lit {
+//         Lit(position: (c.x * 2.0, c.y, 0.0, 1.0), heat: c.x)
+//     }
+// expect compile error
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    print(c.x)     // error: gpu
+    Lit(position: (c.x * 2.0, c.y, 0.0, 1.0), heat: c.x)
+}
+
+fn main() {
+    print(place(Corner(x: 0.25, y: 0.0)))
+}

@@ -1,0 +1,30 @@
+// Item: std.tensor.Tensor.solve
+// Category: recipes
+// About: A line through three points is fitted by least squares: the normal equations, solved without the inverse.
+// Spec: 14.33, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.stack, std.tensor.ones, std.tensor.Tensor.transpose, std.tensor.Tensor.matmul, std.tensor.Tensor.to_rows, std.tensor.Tensor.det, std.tensor.Tensor.inv, std.tensor.Tensor.item, std.tensor.Tensor.norm, catch
+// expect output: [[2.0, 0.0], [0.0, 3.0]]
+// expect output: 6.0
+// expect output: 0.5
+// expect output: [2.0, 1.0]
+// expect output: 11.0
+// expect output: 0.0
+
+use std.tensor
+
+fn main() {
+    const xs = tensor.of([-1.0, 0.0, 1.0])
+    const ys = tensor.of([-1.0, 1.0, 3.0])
+    const a = tensor.stack([xs, tensor.ones<Float>([3])], axis: 1)
+    const normal = a.transpose() @ a
+    print(normal.to_rows())
+    print(normal.det())
+    print((normal.inv() catch normal)[0, 0])
+    const fit = normal.solve(a.transpose() @ ys) catch tensor.zeros<Float>([2])
+    print(fit.items)
+    print((tensor.of([5.0, 1.0]) @ fit).item())
+    print((a @ fit - ys).norm())
+}

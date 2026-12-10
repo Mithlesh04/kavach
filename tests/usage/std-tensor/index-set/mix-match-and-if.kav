@@ -1,0 +1,29 @@
+// Item: std.tensor.Tensor.index_set
+// Category: mix
+// About: Each order sets its cell by a match on its status, skipping orders an if rules out.
+// Spec: 14.33, 2.5, 4.3, 4.4, 4.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, if, continue, list.enumerate
+// expect output: [1, 3, 2, 0]
+
+use std.tensor
+
+type Status = Paid | Late | Lost
+
+fn main() {
+    const statuses = [Status.Paid, Status.Lost, Status.Late, Status.Paid]
+    let codes = tensor.zeros<Int>([4])
+    for (i, status) in statuses.enumerate() {
+        if i == 3 {
+            continue
+        }
+        codes[i] = match status {
+            Status.Paid => 1,
+            Status.Late => 2,
+            Status.Lost => 3,
+        }
+    }
+    print(codes.items)
+}

@@ -1,0 +1,36 @@
+// Item: std.vec.Mat4.look_at
+// Category: recipes
+// About: A camera checks which marker posts, placed by a model matrix, lie on its line of sight from its eye to its target.
+// Spec: 14.28, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Mat4.translation, std.vec.Mat4.scaling, std.vec.Mat4.product, for, if, template
+// expect output: post 1: ahead
+// expect output: post 2: off to the side
+// expect output: post 3: ahead
+
+use std.vec
+
+/// Whether a point lands on the camera's line of sight.
+fn ahead(view: Mat4<Float>, point: Vec4<Float>) -> Bool {
+    const seen = view @ point
+    seen.x.abs() < 0.000001 and seen.y.abs() < 0.000001
+}
+
+fn main() {
+    const eye = Vec3(x: 0.0, y: 2.0, z: 10.0)
+    const view = Mat4.look_at(eye, Vec3(x: 0.0, y: 2.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0))
+    const place = Mat4.translation(Vec3(x: 0.0, y: 2.0, z: 0.0)).product(Mat4.scaling(Vec3(x: 1.0, y: 1.0, z: 3.0)))
+    const posts = [Vec3(x: 0.0, y: 0.0, z: 1.0), Vec3(x: 1.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 0.0, z: -2.0)]
+    let number = 1
+    for post in posts {
+        const at = place @ Vec4(x: post.x, y: post.y, z: post.z, w: 1.0)
+        if ahead(view, at) {
+            print(`post {number}: ahead`)
+        } else {
+            print(`post {number}: off to the side`)
+        }
+        number += 1
+    }
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "`{func}` on a tensor whose number of dimensions is known while compiling, with an axis or a call it can't have: a compile error, where a plain `Tensor<T>` panics."
+spec = "14.33, 7.7, 13.6"
+since = "1.0.0"
+source = "ai"
+known_bug = { "transpose" = "not built (spec 14.33)", "sum" = "not built (spec 14.33)", "cumsum" = "not built (spec 14.33)" }
+template = '''
+use std.tensor
+
+fn main() {
+    print({expr})     // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "expr"]
+rows = [
+  ["transpose", "std.tensor.Tensor.transpose", "tensor.of([1.0, 2.0]).transpose().shape"],
+  ["sum", "std.tensor.Tensor.sum", "tensor.of_rows([[1, 2]]).sum(axis: 2).items"],
+  ["cumsum", "std.tensor.Tensor.cumsum", "tensor.of_rows([[1, 2]]).cumsum(axis: 2).items"],
+]

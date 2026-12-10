@@ -1,0 +1,26 @@
+// Item: std.gpu.canvas
+// Category: edges
+// About: A canvas of 1 × 1 and one of 8192 × 1, the widest there is, read back; a clear of opacity 0 keeps a transparent black.
+// Spec: 14.24.1, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: [0, 0, 0, 0]
+// expect output: 32768 255
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const tiny = try gpu.canvas(1, 1)
+    const a = try tiny.frame()
+    a.clear(0.0, 0.0, 0.0, 0.0)
+    a.show()
+    print(tiny.pixels())
+    const wide = try gpu.canvas(8192, 1)
+    const b = try wide.frame()
+    b.clear(1.0, 1.0, 1.0)
+    b.show()
+    const pixels = wide.pixels()
+    print(pixels.len(), pixels[#1])
+}

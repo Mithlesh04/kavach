@@ -1,0 +1,31 @@
+// Item: gpu fragment fn
+// Category: forms
+// About: A fragment fn's colour may be four `Float32`s as a tuple or a `Vec4<Float32>`; called on the CPU, each gives its value.
+// Spec: 15.3, 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: (0.25, 0.5, 0.75, 1.0)
+// expect output: Vec4(x: 0.25, y: 0.5, z: 0.75, w: 1.0)
+
+use std.vec
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    shade: Float32
+}
+
+gpu fragment fn as_tuple(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (s.shade, 0.5, 0.75, 1.0)
+}
+
+gpu fragment fn as_vector(s: Spot) -> Vec4<Float32> {
+    Vec4(x: s.shade, y: 0.5, z: 0.75, w: 1.0)
+}
+
+fn main() {
+    const spot = Spot(position: (0.0, 0.0, 0.0, 1.0), shade: 0.25)
+    print(as_tuple(spot))
+    print(as_vector(spot))
+}

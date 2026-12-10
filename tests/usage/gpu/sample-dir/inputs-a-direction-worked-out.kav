@@ -1,0 +1,31 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: inputs
+// About: The direction is worked out from a point and the cube's middle: only its direction counts, not its length.
+// Spec: 15.3, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, match
+// Needs: gpu
+// expect output: -y
+
+use std.gpu
+
+/// The name of the colour of each face of the sky.
+fn face(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "+x",
+        (false, true, false) => "-x",
+        (false, false, true) => "+y",
+        (true, true, true) => "-y",
+        (false, false, false) => "+z",
+        _ => "-z",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    const point: (Float32, Float32, Float32) = (3.0, -40.0, 5.0)
+    print(face(sky.sample_dir(point.0, point.1 * 2.0, point.2)))
+}

@@ -1,0 +1,22 @@
+// Item: std.gpu.canvas
+// Category: fails
+// About: A canvas's samples are 1 or 4; 2, worked out while running, breaks the contract.
+// Spec: 14.24.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+/// Half of `n`, worked out while running.
+fn half_of(n: Int) -> Int {
+    n / 2
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(2, 2, samples: half_of(4))
+    print(canvas.samples)
+}

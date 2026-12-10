@@ -1,0 +1,20 @@
+// Item: std.gpu.texture
+// Category: inputs
+// About: The pixels are lists joined with `+`, the width worked out from their length, and the spot sampled from the width.
+// Spec: 14.24, 2.2, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 3 (0.0, 0.0, 1.0, 1.0)
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const red: [UInt8] = [255, 0, 0, 255]
+    const blue: [UInt8] = [0, 0, 255, 255]
+    const strip = red + blue + red
+    const tex = try gpu.texture(strip.len() / 4, 1, strip, nearest: true)
+    const u = 1.5 / Float32(tex.width)
+    print(tex.width, tex.sample(u, 0.5))
+}

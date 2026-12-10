@@ -1,0 +1,33 @@
+// Item: std.gpu.compare_exchange
+// Category: types
+// About: `gpu.compare_exchange` works on `UInt32` items, and on `UInt64` items where `gpu.features().atomics64` says so; both claim the item once.
+// Spec: 15.7, 15.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if
+// Needs: gpu
+// expect output: true true
+
+use std.gpu
+
+gpu kernel fn claim(i: Int32, inout owner: [UInt32]) {
+    const _ = gpu.compare_exchange(owner[0], 0, UInt32(i) + 1)
+}
+
+gpu kernel fn claim_wide(i: Int32, inout owner: [UInt64]) {
+    const _ = gpu.compare_exchange(owner[0], 0, UInt64(UInt32(i) + 1))
+}
+
+fn main() {
+    let owner: [UInt32] = [0]
+    gpu.run(claim, 5, owner)
+    const narrow = owner[0] >= 1 and owner[0] <= 5
+    if gpu.features().atomics64 {
+        let wide: [UInt64] = [0]
+        gpu.run(claim_wide, 5, wide)
+        print(narrow, wide[0] >= 1 and wide[0] <= 5)
+    } else {
+        print(narrow, narrow)
+    }
+}

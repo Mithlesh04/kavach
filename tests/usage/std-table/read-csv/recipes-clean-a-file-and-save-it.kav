@@ -1,0 +1,29 @@
+// Item: std.table.read_csv
+// Category: recipes
+// About: A raw report is read from a file, rows of no amount dropped, the rest sorted by month and saved; the saved file holds what `to_csv` gives.
+// Spec: 14.34, 14.3, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.Table.filter, std.table.Table.sort_by, std.table.Table.write_csv, std.table.Table.to_csv, std.table.Table.column, std.table.Table.rows, std.fs.write_text, std.fs.read_text, test
+// Needs: files
+// expect test pass
+
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+test "a cleaned report is saved" uses Fs with Fs = fake {
+    try fs.write_text("raw.csv", `region,month,amount\nnorth,2,100.0\nsouth,1,0.0\nnorth,1,120.0\n`)
+    const raw = try table.read_csv<Sale>("raw.csv")
+    const clean = raw.filter(.amount > 0.0).sort_by(.month)
+    try clean.write_csv("clean.csv")
+    assert (try fs.read_text("clean.csv")) == clean.to_csv()
+    assert clean["month"] == [1, 2]
+    assert clean.rows()[0].amount > 110.0
+}

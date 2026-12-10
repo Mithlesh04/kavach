@@ -1,0 +1,20 @@
+// Item: std.tensor.Tensor.slice
+// Category: fails
+// About: Setting a slice from a shape that doesn't broadcast to it is a panic naming both shapes.
+// Spec: 14.33, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic: can't set a slice of shape [2, 3] from [2]
+
+use std.tensor
+
+fn fill(part: Tensor<Int>) -> [Int] {
+    let m = tensor.zeros<Int>([2, 3])
+    m[0:2, :] = part
+    m.items
+}
+
+fn main() {
+    print(fill(tensor.of([1, 2])))
+}

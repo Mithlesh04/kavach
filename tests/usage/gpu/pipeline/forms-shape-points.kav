@@ -1,0 +1,47 @@
+// Item: std.gpu.pipeline
+// Category: forms
+// About: `shape: Shape.Points` draws a point of each vertex, one pixel each.
+// Spec: 15.3, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: [255, 0, 255, 0]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, white, shape: Shape.Points), [Corner(x: -0.75, y: 0.0), Corner(x: 0.25, y: 0.0)])
+    frame.show()
+    print(reds(canvas.pixels()))
+}

@@ -1,0 +1,26 @@
+// Item: std.gpu.compressed_texture
+// Category: inputs
+// About: The bytes are worked out by joining two `Bytes`: the start of a KTX2 file's name is not its header.
+// Spec: 14.24, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, string.bytes
+// Needs: gpu
+// expect output: not a KTX2 file
+
+use std.gpu
+
+/// What making a compressed texture of `bytes` gave.
+fn outcome(bytes: Bytes, edges: Edges) -> String uses Window {
+    match gpu.compressed_texture(bytes, edges: edges) {
+        ok(tex) => `{tex.width} x {tex.height}`,
+        err(GpuError.BadTexture(_)) => "not a KTX2 file",
+        err(GpuError.Unavailable(_)) => "no GPU",
+        err(GpuError.Lost(_)) => "lost",
+    }
+}
+
+fn main() uses Window, Console {
+    print(outcome("KTX".bytes() + " 20".bytes(), Edges.Mirror))
+}

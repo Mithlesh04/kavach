@@ -1,0 +1,49 @@
+// Item: std.table.Table.inner_join
+// Category: recipes
+// About: Orders are joined to their customers' names; a left join keeps the orders of guests, and the joined table is read by row, by column and as a summary.
+// Spec: 14.34, 14.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.of, std.table.Table.left_join, std.table.Table.columns, std.table.Table.len, std.table.Table.column, std.table.Table.get, std.table.Table.index, std.table.Table.slice, std.table.Table.rows, std.table.Table.describe
+// expect output: ["order", "name", "total"]
+// expect output: 3
+// expect output: ["Anna", "Omar", "guest", "Anna"]
+// expect output: guest
+// expect output: Omar
+// expect output: [25.0, 40.0]
+// expect output: 4
+// expect output: 23.333333333333332
+
+use std.table
+
+type Order {
+    id: Int
+    customer: Int
+    total: Float
+}
+
+type Customer {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const orders = table.of([
+        Order(id: 1, customer: 10, total: 25.0),
+        Order(id: 2, customer: 11, total: 40.0),
+        Order(id: 3, customer: 12, total: 15.0),
+        Order(id: 4, customer: 10, total: 5.0),
+    ])
+    const customers = table.of([Customer(id: 10, name: "Anna"), Customer(id: 11, name: "Omar")])
+    const named = orders.inner_join(customers, .customer, .id, (o, c) => (order: o.id, name: c.name, total: o.total))
+    print(named.columns())
+    print(named.len())
+    const all = orders.left_join(customers, .customer, .id, (o, c) => (order: o.id, name: c?.name ?? "guest"))
+    print(all["name"])
+    print(all.get(2)?.name ?? "none")
+    print(named[1].name)
+    print(named[0:2]["total"])
+    print(named.rows()[#1].order)
+    print(named.describe()["total"]?.mean ?? 0.0)
+}

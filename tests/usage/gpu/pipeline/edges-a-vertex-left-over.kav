@@ -1,0 +1,48 @@
+// Item: std.gpu.pipeline
+// Category: edges
+// About: Vertices left over at the end draw nothing: a triangle over the left half and one more vertex leave the right half dark.
+// Spec: 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: [255, 255, 0, 0]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const corners = [Corner(x: -1.0, y: -1.0), Corner(x: 0.4, y: -1.0), Corner(x: -1.0, y: 5.0), Corner(x: 1.0, y: 1.0)]
+    frame.draw(gpu.pipeline(place, white), corners)
+    frame.show()
+    print(reds(canvas.pixels()))
+}

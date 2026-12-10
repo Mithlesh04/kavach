@@ -1,0 +1,18 @@
+// Item: std.tensor.assert_close
+// Category: misuse
+// About: assert_close can fail with NotClose, so its call needs try, catch or match.
+// Spec: 14.33, 14.7, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try tensor.assert_close(tensor.of([1.0]), tensor.of([1.0]))
+//     print("close")
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    tensor.assert_close(tensor.of([1.0]), tensor.of([1.0]))     // error: can-fail
+    print("close")
+}

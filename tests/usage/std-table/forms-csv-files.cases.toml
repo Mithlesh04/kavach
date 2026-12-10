@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "forms"
+about = "`{func}` on the fake disk of a test: named arguments: `sep:` for tab or semicolon files, and `unknown: CsvUnknown.Ignore`."
+spec = "14.34, 14.3, 8.1, 11.5"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.fs.write_text, std.fs.read_text"
+needs = "files"
+template = '''
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+test "{case}" uses Fs with Fs = fake {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "body"]
+rows = [
+  ["read-csv", "std.table.read_csv", "try fs.write_text(\"sales.tsv\", `region\\tmonth\\tamount\\tshop\\nwest\\t3\\t9.5\\ta\\n`)\n    const read = try table.read_csv<Sale>(\"sales.tsv\", sep: '\\t', unknown: CsvUnknown.Ignore)\n    assert read[0].region == \"west\""],
+  ["write-csv", "std.table.Table.write_csv", "try table.of([Sale(region: \"west\", month: 3, amount: 9.5), Sale(region: \"east\", month: 4, amount: 1.5)]).write_csv(\"s.csv\", sep: ';')\n    assert (try fs.read_text(\"s.csv\")).lines()[1] == \"west;3;9.5\""],
+]

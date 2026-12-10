@@ -1,0 +1,21 @@
+// Item: std.gpu.screen
+// Category: inputs
+// About: `latency:` may be worked out: a fighting game asks for 1, the fewest frames waiting.
+// Spec: 14.24.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "a latency worked out" uses Window with Window = fake {
+    const win = try window.open("Fight", 640, 480)
+    const waiting = 3 - 2
+    const screen = try gpu.screen(win, latency: waiting)
+    const frame = try screen.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.show()
+}

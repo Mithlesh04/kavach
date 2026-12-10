@@ -1,0 +1,26 @@
+// Item: gpu kernel fn
+// Category: nest
+// About: A kernel may call a `gpu fn` inside the value it writes: each item tripled, then capped at 10.
+// Spec: 15.7, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, inout
+// Needs: gpu
+// expect output: [3, 6, 9, 10]
+
+use std.gpu
+
+gpu fn capped(v: Int32, top: Int32) -> Int32 {
+    v.min(top)
+}
+
+gpu kernel fn triple(i: Int32, inout xs: [Int32]) {
+    xs[i] = capped(xs[i] * 3, 10)
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4]
+    gpu.run(triple, xs.len(), xs)
+    print(xs)
+}

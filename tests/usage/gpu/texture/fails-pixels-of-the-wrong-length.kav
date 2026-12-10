@@ -1,0 +1,21 @@
+// Item: std.gpu.texture
+// Category: fails
+// About: A texture takes `width * height * 4` bytes; another length, worked out while running, is a panic.
+// Spec: 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+/// One pixel's bytes, for a texture that needs four pixels.
+fn one_pixel() -> [UInt8] {
+    [255, 255, 255, 255]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const tex = try gpu.texture(2, 2, one_pixel())
+    print(tex.width)
+}

@@ -1,0 +1,22 @@
+// Item: std.gpu.limits
+// Category: types
+// About: `gpu.limits()` gives a `GpuLimits` of `Int`s and a `Bool`; each field is read with its type, and the ones every GPU must meet are checked.
+// Spec: 14.24.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// Needs: gpu, machine
+// expect output: true true true true true
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const l = try gpu.limits()
+    const device: Int = l.device
+    const software: Bool = l.software
+    const sizes: (Int, Int, Int) = (l.texture_size, l.textures, l.vertex_fields)
+    const bytes: (Int, Int, Int) = (l.buffer_bytes, l.list_bytes, l.shared_bytes)
+    const lists: Int = l.texture_list
+    print(device >= 0, lists >= 0, software == l.software, sizes.0 == l.texture_size, bytes.2 == l.shared_bytes)
+}

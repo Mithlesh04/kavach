@@ -1,0 +1,21 @@
+// Item: std.tensor.Tensor.index_set
+// Category: places
+// About: Numbers are set one by one in a for loop over the rows, making a multiplication table.
+// Spec: 14.33, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, std.tensor.Tensor.to_rows
+// expect output: [[1, 2, 3], [2, 4, 6], [3, 6, 9]]
+
+use std.tensor
+
+fn main() {
+    let table = tensor.zeros<Int>([3, 3])
+    for row in 0..3 {
+        for column in 0..3 {
+            table[row, column] = (row + 1) * (column + 1)
+        }
+    }
+    print(table.to_rows())
+}

@@ -1,0 +1,93 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` runs in a function of a spawned task, and main waits for its result."
+spec = "14.33, 14.35, 9.1, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch"
+template = '''
+use std.tensor
+
+fn work(value: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    const task = spawn work({value})
+    print(task.wait() catch {fallback})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "in_type", "out_type", "call", "value", "fallback", "shown"]
+rows = [
+  ["tensor", "std.tensor.Tensor", "Tensor<Float>", "Tensor<Float>", "value", "tensor.of([1.0, 2.0])", "tensor.of([0.0])", "Tensor(shape: [2], items: [1.0, 2.0])"],
+  ["of", "std.tensor.of", "[Int]", "[Int]", "tensor.of(value + [4]).items", "[3, 1, 2]", "[]", "[3, 1, 2, 4]"],
+  ["of-rows", "std.tensor.of_rows", "[[Int]]", "[Int]", "tensor.of_rows(value).shape", "[[1, 2], [3, 4]]", "[]", "[2, 2]"],
+  ["full", "std.tensor.full", "[Int]", "[Float]", "tensor.full(value, 0.5).items", "[2, 2]", "[]", "[0.5, 0.5, 0.5, 0.5]"],
+  ["zeros", "std.tensor.zeros", "[Int]", "[Int]", "tensor.zeros<Int>(value).items", "[3]", "[]", "[0, 0, 0]"],
+  ["ones", "std.tensor.ones", "[Int]", "[Int]", "tensor.ones<Float>(value + [2]).shape", "[2, 1]", "[]", "[2, 1, 2]"],
+  ["eye", "std.tensor.eye", "Int", "[[Int]]", "tensor.eye<Int>(value + 1).to_rows()", "2", "[]", "[[1, 0, 0], [0, 1, 0], [0, 0, 1]]"],
+  ["arange", "std.tensor.arange", "Int", "[Int]", "tensor.arange(0, value * 2, value / 2).items", "4", "[]", "[0, 2, 4, 6]"],
+  ["linspace", "std.tensor.linspace", "Int", "[Float]", "tensor.linspace(0.0, 1.0, value).items", "3", "[]", "[0.0, 0.5, 1.0]"],
+  ["random", "std.tensor.random", "[Int]", "[Int] uses Random", "tensor.random<Float>(value).shape", "[2, 3]", "[]", "[2, 3]"],
+  ["normal", "std.tensor.normal", "[Int]", "[Float] uses Random", "tensor.normal<Float>(value, mean: 2.0, std: 0.0).items", "[4]", "[]", "[2.0, 2.0, 2.0, 2.0]"],
+  ["random-int", "std.tensor.random_int", "[Int]", "[Int] uses Random", "tensor.random_int(value, 5, 6).items", "[3]", "[]", "[5, 5, 5]"],
+  ["from-bytes", "std.tensor.from_bytes", "Bytes", "[Int16]", "tensor.from_bytes<Int16>(value, [2]).items", "Bytes.of_list<Int16>([7, -2])", "[]", "[7, -2]"],
+  ["len", "std.tensor.Tensor.len", "Tensor<Int>", "Int", "value.len()", "tensor.zeros<Int>([2, 5])", "0", "10"],
+  ["dims", "std.tensor.Tensor.dims", "Tensor<Int>", "Int", "value.dims()", "tensor.zeros<Int>([2, 5, 1])", "0", "3"],
+  ["item", "std.tensor.Tensor.item", "Tensor<Float>", "Float", "value.item() * 2.0", "tensor.full([1, 1], 2.5)", "0.0", "5.0"],
+  ["index", "std.tensor.Tensor.index", "Tensor<Int>", "Int", "value[1, #1] + value[0, 0]", "tensor.arange(0, 6, 1).reshape([2, 3])", "0", "5"],
+  ["slice", "std.tensor.Tensor.slice", "Tensor<Int>", "[[Int]]", "value[:, 1:].to_rows()", "tensor.arange(0, 6, 1).reshape([2, 3])", "[]", "[[1, 2], [4, 5]]"],
+  ["get", "std.tensor.Tensor.get", "Tensor<Int>", "Int?", "value.get(at: [1])", "tensor.of([4, 5])", "none", "5"],
+  ["reshape", "std.tensor.Tensor.reshape", "Tensor<Int>", "[[Int]]", "value.reshape([3, 2]).to_rows()", "tensor.arange(0, 6, 1)", "[]", "[[0, 1], [2, 3], [4, 5]]"],
+  ["transpose", "std.tensor.Tensor.transpose", "Tensor<Int>", "[[Int]]", "value.transpose().to_rows()", "tensor.of_rows([[1, 2, 3]])", "[]", "[[1], [2], [3]]"],
+  ["map", "std.tensor.Tensor.map", "Tensor<Int>", "[Int]", "value.map(n => n * 10).items", "tensor.of([1, 2, 3])", "[]", "[10, 20, 30]"],
+  ["to-rows", "std.tensor.Tensor.to_rows", "Tensor<Int>", "[[Int]]", "value.to_rows()", "tensor.arange(1, 5, 1).reshape([2, 2])", "[]", "[[1, 2], [3, 4]]"],
+  ["convert", "std.tensor.Tensor.convert", "Tensor<Float>", "[Int]", "Tensor<Int>(value).items", "tensor.of([1.9, -1.9])", "[]", "[1, -1]"],
+  ["clamp", "std.tensor.Tensor.clamp", "Tensor<Int>", "[Int]", "value.clamp(0, 10).items", "tensor.of([-5, 3, 12])", "[]", "[0, 3, 10]"],
+  ["broadcasting", "std.tensor.broadcasting", "Tensor<Int>", "[[Int]]", "(value * tensor.of([1, 10])).to_rows()", "tensor.of([1, 2]).reshape([2, 1])", "[]", "[[1, 10], [2, 20]]"],
+  ["where", "std.tensor.where", "Tensor<Int>", "[Int]", "tensor.where(value > 0, value, -value).items", "tensor.of([1, -2, 3])", "[]", "[1, 2, 3]"],
+  ["eq", "std.tensor.Tensor.eq", "Tensor<Int>", "[Bool]", "value.eq(1).items", "tensor.of([1, 2, 1])", "[]", "[true, false, true]"],
+  ["ne", "std.tensor.Tensor.ne", "Tensor<Int>", "[Bool]", "value.ne(tensor.of([1, 0, 0])).items", "tensor.of([1, 2, 1])", "[]", "[false, true, true]"],
+  ["mask", "std.tensor.Tensor.mask", "Tensor<Int>", "[Int]", "value[value > 0].items", "tensor.of([5, -1, 7])", "[]", "[5, 7]"],
+  ["any", "std.tensor.Tensor.any", "Tensor<Int>", "Bool", "value.any(n => n % 2 == 0)", "tensor.of([1, 3, 5])", "true", "false"],
+  ["all", "std.tensor.Tensor.all", "Tensor<Int>", "Bool", "value.all(n => n > 0)", "tensor.of([1, 3, 5])", "false", "true"],
+  ["count", "std.tensor.Tensor.count", "Tensor<Int>", "Int", "value.count(n => n > 2)", "tensor.of([1, 3, 5])", "0", "2"],
+  ["sum", "std.tensor.Tensor.sum", "Tensor<Int>", "[Int]", "value.sum(axis: 0).items", "tensor.of_rows([[1, 2], [3, 4]])", "[]", "[4, 6]"],
+  ["prod", "std.tensor.Tensor.prod", "Tensor<Int>", "Int", "value.prod()", "tensor.of([2, 3, 4])", "0", "24"],
+  ["min", "std.tensor.Tensor.min", "Tensor<Float>", "Float?", "value.min()", "tensor.of([2.5, -1.0, 3.0])", "none", "-1.0"],
+  ["max", "std.tensor.Tensor.max", "Tensor<Float>", "Float?", "value.max()", "tensor.of([2.5, -1.0, 3.0])", "none", "3.0"],
+  ["argmin", "std.tensor.Tensor.argmin", "Tensor<Float>", "Int?", "value.argmin()", "tensor.of([2.5, -1.0, 3.0])", "none", "1"],
+  ["argmax", "std.tensor.Tensor.argmax", "Tensor<Float>", "Int?", "value.argmax()", "tensor.of([2.5, -1.0, 3.0])", "none", "2"],
+  ["mean", "std.tensor.Tensor.mean", "Tensor<Float>", "Float?", "value.mean()", "tensor.of([1.0, 2.0, 3.0, 6.0])", "none", "3.0"],
+  ["var", "std.tensor.Tensor.var", "Tensor<Float>", "Float?", "value.var(correction: 0)", "tensor.of([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])", "none", "4.0"],
+  ["std", "std.tensor.Tensor.std", "Tensor<Float>", "Float?", "value.std(correction: 0)", "tensor.of([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0])", "none", "2.0"],
+  ["cumsum", "std.tensor.Tensor.cumsum", "Tensor<Int>", "[Int]", "value.cumsum().items", "tensor.of([1, 2, 3])", "[]", "[1, 3, 6]"],
+  ["sort", "std.tensor.Tensor.sort", "Tensor<Int>", "[Int]", "value.sort().items", "tensor.of([3, 1, 2])", "[]", "[1, 2, 3]"],
+  ["argsort", "std.tensor.Tensor.argsort", "Tensor<Int>", "[Int]", "value.argsort().items", "tensor.of([3, 1, 2])", "[]", "[1, 2, 0]"],
+  ["unique", "std.tensor.Tensor.unique", "Tensor<Int>", "[Int]", "value.unique().items", "tensor.of([2, 1, 2, 1])", "[]", "[1, 2]"],
+  ["percentile", "std.tensor.Tensor.percentile", "Tensor<Float>", "Float?", "value.percentile(25.0)", "tensor.of([1.0, 2.0, 3.0, 4.0])", "none", "1.75"],
+  ["concatenate", "std.tensor.concatenate", "Tensor<Int>", "[Int]", "tensor.concatenate([value, value * 2]).items", "tensor.of([1, 2])", "[]", "[1, 2, 2, 4]"],
+  ["stack", "std.tensor.stack", "Tensor<Int>", "[[Int]]", "tensor.stack([value, value]).to_rows()", "tensor.of([1, 2])", "[]", "[[1, 2], [1, 2]]"],
+  ["split", "std.tensor.Tensor.split", "Tensor<Int>", "[Int]", "value.split(2)[1].items", "tensor.arange(0, 6, 1)", "[]", "[3, 4, 5]"],
+  ["split-at", "std.tensor.Tensor.split_at", "Tensor<Int>", "[Int]", "value.split_at([1, 4])[1].items", "tensor.arange(0, 6, 1)", "[]", "[1, 2, 3]"],
+  ["matmul", "std.tensor.Tensor.matmul", "Tensor<Float>", "[[Float]]", "(value @ value).to_rows()", "tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])", "[]", "[[7.0, 10.0], [15.0, 22.0]]"],
+  ["inv", "std.tensor.Tensor.inv", "Tensor<Float>", "Float", "(value.inv() catch value)[1, 1]", "tensor.of_rows([[2.0, 0.0], [0.0, 4.0]])", "0.0", "0.25"],
+  ["solve", "std.tensor.Tensor.solve", "Tensor<Float>", "[Float]", "(value.solve(tensor.of([2.0, 8.0])) catch tensor.of([0.0, 0.0])).items", "tensor.of_rows([[2.0, 0.0], [0.0, 4.0]])", "[]", "[1.0, 2.0]"],
+  ["det", "std.tensor.Tensor.det", "Tensor<Float>", "Float", "value.det()", "tensor.of_rows([[2.0, 1.0], [1.0, 3.0]])", "0.0", "5.0"],
+  ["norm", "std.tensor.Tensor.norm", "Tensor<Float>", "Float", "(value * 2.0).norm()", "tensor.of([3.0, 4.0])", "0.0", "10.0"],
+  ["eig", "std.tensor.Tensor.eig", "Tensor<Float>", "[Float]", "value.eig().values.items", "tensor.of_rows([[3.0, 0.0], [0.0, 1.0]])", "[]", "[1.0, 3.0]"],
+  ["svd", "std.tensor.Tensor.svd", "Tensor<Float>", "[Float]", "value.svd().s.items", "tensor.of_rows([[1.0, 0.0], [0.0, 4.0]])", "[]", "[4.0, 1.0]"],
+  ["fft", "std.tensor.Tensor.fft", "Tensor<Float>", "[Float]", "value.fft().re.items", "tensor.of([1.0, 2.0, 3.0, 4.0])", "[]", "[10.0, -2.0, -2.0, -2.0]"],
+  ["ifft", "std.tensor.Spectrum.ifft", "Tensor<Float>", "[Float]", "value.fft().ifft().re.items", "tensor.of([1.0, 2.0, 3.0, 4.0])", "[]", "[1.0, 2.0, 3.0, 4.0]"],
+  ["spectrum-abs", "std.tensor.Spectrum.abs", "Tensor<Float>", "[Float]", "value.fft().abs().items", "tensor.of([1.0, 0.0, -1.0, 0.0])", "[]", "[0.0, 2.0, 0.0, 2.0]"],
+  ["softmax", "std.tensor.Tensor.softmax", "Tensor<Float>", "[Float]", "value.softmax().items", "tensor.of([7.0, 7.0])", "[]", "[0.5, 0.5]"],
+  ["log-softmax", "std.tensor.Tensor.log_softmax", "Tensor<Float>", "[Float]", "value.log_softmax().items", "tensor.of([4.0])", "[]", "[0.0]"],
+  ["logsumexp", "std.tensor.Tensor.logsumexp", "Tensor<Float>", "Float", "value.logsumexp()", "tensor.of([2.5])", "0.0", "2.5"],
+  ["quant", "std.tensor.Quant", "Quant", "Quant", "value", "Quant.Q4", "Quant.Q8", "Q4"],
+  ["quantize", "std.tensor.Tensor.quantize", "Tensor<Float>", "Float32", "value.quantize(Quant.Q8).dequantize()[0]", "tensor.of([127.0] + (0..31).map(_ => 0.0))", "Float32(0.0)", "127.0"],
+  ["quantized", "std.tensor.Quantized", "Bytes", "Float32", "Quantized(format: Quant.Q8, shape: [32], blocks: value).dequantize()[5]", "Bytes([0x00, 0x3C] + (0..32).map(_ => UInt8(2)))", "Float32(0.0)", "2.0"],
+  ["quantized-dequantize", "std.tensor.Quantized.dequantize", "Quantized", "Float32", "value.dequantize()[0]", "tensor.of([-8.0] + (0..31).map(_ => 1.0)).quantize(Quant.Q4)", "Float32(0.0)", "-8.0"],
+  ["quantized-matmul", "std.tensor.Quantized.matmul", "Quantized", "[Float32]", "(value @ tensor.full([32], Float32(1.0))).items", "tensor.of_rows([(0..32).map(_ => 127.0)]).quantize(Quant.Q8)", "[]", "[4064.0]"],
+]

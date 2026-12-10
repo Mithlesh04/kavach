@@ -73,7 +73,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-system/](std-system/README.md) | Usage cases for `std.system`: what machine the program runs on, every part of it, its programs, ports and users, and its events (spec… | 32 | 246 |
 | [std-table/](std-table/README.md) | Usage cases for `std.table`: tables of records kept as columns, with the methods of a list. | 21 | 246 |
 | [std-tasks/](std-tasks/README.md) | Usage cases for `std.tasks`: a thread's priority, asked of the system for `main` or a `spawn thread` block. | 2 | 64 |
-| [std-tensor/](std-tensor/README.md) | Usage cases for `std.tensor`, Kavach's one array type. | 74 | 103 |
+| [std-tensor/](std-tensor/README.md) | Usage cases for `std.tensor`, Kavach's one array type. | 74 | 1108 |
 | [std-term/](std-term/README.md) | Usage cases for `std.term` (spec 14.13): colors and styles, progress bars and prompts. | 23 | 394 + 1 matrix |
 | [std-test/](std-test/README.md) | Usage cases for `std.test` (spec 14.7): the one rule of close floats (`is_close`, `assert_close`, `assert_all_close`, with… | 8 | 141 |
 | [std-text/](std-text/README.md) | The `std.text` module (14.9): finding numbers inside text, and the four Unicode normal forms. | 7 | 149 |
@@ -91,7 +91,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **25100** (7978 hand-written, 17122 table rows) + 296 matrices |
+| **All** | | | **26105** (8015 hand-written, 18090 table rows) + 296 matrices |
 
 ## Not covered yet
 

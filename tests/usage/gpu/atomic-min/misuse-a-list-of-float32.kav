@@ -1,0 +1,24 @@
+// Item: std.gpu.atomic_min
+// Category: misuse
+// About: Atomics work on items of `Int32`s or `UInt32`s (and 64-bit whole numbers); a list of `Float32`s is refused.
+// Spec: 15.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu kernel fn lowest_of(i: Int32, inout lowest: [Int32], values: [Int32]) {
+//         const _ = gpu.atomic_min(lowest[0], values[i])
+//     }
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn lowest_of(i: Int32, inout lowest: [Float32], values: [Float32]) {
+    const _ = gpu.atomic_min(lowest[0], values[i])     // error: gpu
+}
+
+fn main() {
+    let lowest: [Float32] = [1.0]
+    gpu.run(lowest_of, 1, lowest, [0.5])
+    print(lowest)
+}

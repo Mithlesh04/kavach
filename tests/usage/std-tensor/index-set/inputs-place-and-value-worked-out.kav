@@ -1,0 +1,22 @@
+// Item: std.tensor.Tensor.index_set
+// Category: inputs
+// About: The place and the new number come from a function and an expression.
+// Spec: 14.33, 3.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, std.tensor.Tensor.to_rows
+// expect output: [[0.0, 0.0], [0.0, 0.0], [3.0, 0.0]]
+
+use std.tensor
+
+fn last_row(t: Tensor<Float>) -> Int {
+    t.shape[0] - 1
+}
+
+fn main() {
+    let grid = tensor.zeros<Float>([3, 2])
+    const row = last_row(grid)
+    grid[row, 0] = Float(row) * 1.5
+    print(grid.to_rows())
+}

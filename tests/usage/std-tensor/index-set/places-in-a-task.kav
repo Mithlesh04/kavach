@@ -1,0 +1,25 @@
+// Item: std.tensor.Tensor.index_set
+// Category: places
+// About: A spawned task changes its own copy of a tensor: the caller's tensor stays as it was.
+// Spec: 14.33, 6.1, 9.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch
+// expect output: [99, 2]
+// expect output: [1, 2]
+
+use std.tensor
+
+fn marked(start: Tensor<Int>) -> [Int] {
+    let copy = start
+    copy[0] = 99
+    copy.items
+}
+
+fn main() {
+    const start = tensor.of([1, 2])
+    const task = spawn marked(start)
+    print(task.wait() catch [])
+    print(start.items)
+}

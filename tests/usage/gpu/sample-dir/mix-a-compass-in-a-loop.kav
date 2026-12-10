@@ -1,0 +1,35 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: mix
+// About: A loop reads the sky in each direction of a list of tuples and prints the face a `match` names.
+// Spec: 15.3, 14.24, 4.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple, match, destructuring
+// Needs: gpu
+// expect output: +y
+// expect output: +z
+// expect output: -x
+
+use std.gpu
+
+/// The name of the colour of each face of the sky.
+fn face(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "+x",
+        (false, true, false) => "-x",
+        (false, false, true) => "+y",
+        (true, true, true) => "-y",
+        (false, false, false) => "+z",
+        _ => "-z",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    const looks: [(Float32, Float32, Float32)] = [(0.0, 9.0, 0.0), (0.0, 0.0, 0.5), (-2.0, 1.0, 1.0)]
+    for (x, y, z) in looks {
+        print(face(sky.sample_dir(x, y, z)))
+    }
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "`{func}` given values known while compiling that break its `require`: a compile error; the same values worked out while running panic (fails.cases.toml)."
+spec = "14.33, 14.15, 7.7, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.random
+use std.tensor
+
+fn main() {
+    print({expr})     // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "expr"]
+rows = [
+  ["random-from", "std.tensor.random_from", "tensor.random_from<Float>(random.key(0), [1073741825]).len()"],
+  ["normal-from", "std.tensor.normal_from", "tensor.normal_from<Float>(random.key(0), [1073741825]).len()"],
+  ["sample-temperature", "std.tensor.Tensor.sample", "tensor.of([1.0, 2.0]).sample(random.key(0), temperature: -0.5)"],
+  ["sample-top-k", "std.tensor.Tensor.sample", "tensor.of([1.0, 2.0]).sample(random.key(0), top_k: 0)"],
+  ["sample-top-p", "std.tensor.Tensor.sample", "tensor.of([1.0, 2.0]).sample(random.key(0), top_p: 0.0)"],
+]

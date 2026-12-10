@@ -1,0 +1,27 @@
+// Item: std.gpu.atomic_min
+// Category: nest
+// About: `gpu.atomic_min` sits inside an `if`'s condition, its old value compared with the new one; called directly in order, the count is fixed.
+// Spec: 15.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if, for, template
+// expect output: 2 new lows, now 2
+
+use std.gpu
+
+gpu kernel fn track(i: Int32, inout lowest: [Int32], inout changes: [Int32], values: [Int32]) {
+    if gpu.atomic_min(lowest[0], values[i]) > values[i] {
+        changes[0] = changes[0] + 1
+    }
+}
+
+fn main() {
+    const values: [Int32] = [5, 8, 2]
+    let lowest: [Int32] = [10]
+    let changes: [Int32] = [0]
+    for i in 0..3 {
+        track(Int32(i), lowest, changes, values)
+    }
+    print(`{changes[0]} new lows, now {lowest[0]}`)
+}

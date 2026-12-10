@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "`{func}` given values known while compiling that break its `require`: a compile error; the same values worked out while running panic (fails.cases.toml)."
+spec = "14.33, 7.7, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {
+    print({expr})     // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "expr"]
+rows = [
+  ["full", "std.tensor.full", "tensor.full([-1], 1.0).len()"],
+  ["zeros", "std.tensor.zeros", "tensor.zeros<Int>([2, -1]).len()"],
+  ["ones", "std.tensor.ones", "tensor.ones<Int>([-3]).len()"],
+  ["eye", "std.tensor.eye", "tensor.eye<Int>(-1).len()"],
+  ["arange", "std.tensor.arange", "tensor.arange(0, 10, 0).len()"],
+  ["linspace", "std.tensor.linspace", "tensor.linspace(0.0, 1.0, -1).len()"],
+  ["random", "std.tensor.random", "tensor.random<Float>([-2]).len()"],
+  ["normal", "std.tensor.normal", "tensor.normal<Float>([-2]).len()"],
+  ["random-int", "std.tensor.random_int", "tensor.random_int([16777217], 0, 2).len()"],
+  ["clamp", "std.tensor.Tensor.clamp", "tensor.of([1, 5]).clamp(3, 0).items"],
+  ["percentile", "std.tensor.Tensor.percentile", "tensor.of([1.0, 2.0]).percentile(100.5)"],
+]

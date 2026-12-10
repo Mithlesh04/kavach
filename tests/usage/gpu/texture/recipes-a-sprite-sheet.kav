@@ -1,0 +1,34 @@
+// Item: std.gpu.texture
+// Category: recipes
+// About: A sprite sheet keeps a walk cycle's frames as layers; the game reads the frame for each tick, wrapping past the last.
+// Spec: 14.24, 15.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, template, tuple
+// Needs: gpu
+// expect output: tick 0: red
+// expect output: tick 1: green
+// expect output: tick 2: blue
+// expect output: tick 3: red
+// expect output: tick 4: green
+
+use std.gpu
+
+/// The name of a colour whose parts are each 0 or 1.
+fn name(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "red",
+        (false, true, false) => "green",
+        (false, false, true) => "blue",
+        _ => "other",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const frames = try gpu.texture(1, 1, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255], layers: 3)
+    for tick in 0..5 {
+        const layer = Int32(tick % frames.layers)
+        print(`tick {tick}: {name(frames.sample(0.5, 0.5, layer))}`)
+    }
+}

@@ -1,0 +1,18 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: nest
+// About: Two reads by direction sit inside one sum: the `+x` face's red and the `-x` face's green.
+// Spec: 15.3, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// Needs: gpu
+// expect output: 2.0
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    print(sky.sample_dir(1.0, 0.0, 0.0).0 + sky.sample_dir(-1.0, 0.0, 0.0).1)
+}

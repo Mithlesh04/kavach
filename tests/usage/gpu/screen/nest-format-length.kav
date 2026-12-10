@@ -1,0 +1,17 @@
+// Item: std.gpu.screen
+// Category: nest
+// About: A screen is made inside an expression, and its format's length read at once.
+// Spec: 14.24.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, string.len
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "the format's length" uses Window with Window = fake {
+    const win = try window.open("Viewer", 640, 480)
+    assert (try gpu.screen(win)).format.len() == 14
+}

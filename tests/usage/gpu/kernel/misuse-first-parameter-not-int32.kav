@@ -1,0 +1,22 @@
+// Item: gpu kernel fn
+// Category: misuse
+// About: A kernel takes the item's number as an `Int32` first; an `Int` is refused.
+// Spec: 15.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int, inout xs: [Int32]) {     // error: gpu
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2]
+    gpu.run(double_at, xs.len(), xs)
+    print(xs)
+}

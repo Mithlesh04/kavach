@@ -1,0 +1,20 @@
+// Item: std.gpu.screen
+// Category: misuse
+// About: `present:` takes a `Present`, not text.
+// Spec: 14.24.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// Fix:
+//         const screen = try gpu.screen(win, present: Present.Mailbox)
+// expect compile error
+
+use std.gpu
+use std.window
+
+test "a mode written as text" uses Window with Window = fake {
+    const win = try window.open("Game", 640, 480)
+    const screen = try gpu.screen(win, present: "mailbox")     // error: type-mismatch
+    assert screen.hdr == false
+}

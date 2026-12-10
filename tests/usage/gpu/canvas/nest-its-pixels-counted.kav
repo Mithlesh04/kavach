@@ -1,0 +1,19 @@
+// Item: std.gpu.canvas
+// Category: nest
+// About: A canvas's pixels are read inside an expression, the first part of each pixel added up.
+// Spec: 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 510
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(2, 1)
+    const frame = try canvas.frame()
+    frame.clear(1.0, 0.0, 0.0)
+    frame.show()
+    print(Int(canvas.pixels()[0]) + Int(canvas.pixels()[4]))
+}

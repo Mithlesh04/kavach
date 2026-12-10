@@ -1,0 +1,20 @@
+// Item: std.gpu.canvas
+// Category: fails
+// About: `pixels()` on a canvas of floats breaks its contract: such a canvas is read with `floats()`.
+// Spec: 14.24.1, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const lit = try gpu.canvas(1, 1, format: PixelFormat.Float16)
+    const frame = try lit.frame()
+    frame.clear(1.0, 1.0, 1.0)
+    frame.show()
+    print(lit.pixels())
+}

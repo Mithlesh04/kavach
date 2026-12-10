@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "`{func}` at an edge value: empty, one, no dimensions, the largest, `NaN` or an infinity."
+spec = "14.33, 14.15, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["random-from-no-dimensions", "std.tensor.random_from", "tensor.random_from<Float>(random.key(0), []).dims()", "0"],
+  ["normal-from-empty", "std.tensor.normal_from", "tensor.normal_from<Float>(random.key(0), [0]).len()", "0"],
+  ["sample-masked-by-minus-inf", "std.tensor.Tensor.sample", "tensor.of([0.0, 1.0]).map(x => x - 1.0 / x).sample(random.key(6))", "1"],
+  ["sample-top-k-past-the-length", "std.tensor.Tensor.sample", "tensor.of([5.0, 1.0]).sample(random.key(6), temperature: 0.0, top_k: 10)", "0"],
+  ["sample-smallest-top-p", "std.tensor.Tensor.sample", "tensor.of([1.0, 4.0, 2.0]).sample(random.key(6), top_p: 0.01)", "1"],
+]

@@ -1,0 +1,54 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` works out a module constant, before `main` starts."
+spec = "14.28, 1.13, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant"
+template = '''
+use std.vec
+
+const result = {expr}
+
+fn main() {
+    print(result)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["dot", "std.vec.Vec2.dot", "Vec2(x: -3, y: -4).dot(Vec2(x: 1, y: 1)).abs()", "7"],
+  ["length", "std.vec.Vec2.length", "Vec2(x: 6.0, y: 8.0).length().min(5.0)", "5.0"],
+  ["length-squared", "std.vec.Vec3.length_squared", "Vec3(x: 1, y: 2, z: 2).length_squared().clamp(0, 5)", "5"],
+  ["normalized", "std.vec.Vec2.normalized", "Vec2(x: 0.0, y: 5.0).normalized().length()", "1.0"],
+  ["distance", "std.vec.Vec2.distance", "Vec2(x: 2.0, y: 3.0).distance(Vec2(x: 5.0, y: 7.0)).max(1.0)", "5.0"],
+  ["lerp", "std.vec.Vec2.lerp", "Vec2(x: 0.0, y: 0.0).lerp(Vec2(x: 6.0, y: 8.0), 0.5).length()", "5.0"],
+  ["cross", "std.vec.Vec3.cross", "Vec3(x: 2, y: 0, z: 0).cross(Vec3(x: 0, y: 3, z: 0)).length_squared()", "36"],
+  ["scale", "std.vec.Vec3.scale", "Vec3(x: 1.0, y: 2.0, z: 2.0).scale(Vec3(x: 2.0, y: 2.0, z: 2.0)).length()", "6.0"],
+  ["mat4-identity", "std.vec.Mat4.identity", "(Mat4.identity() @ Vec4(x: 1.0, y: 2.0, z: 2.0, w: 4.0)).length()", "5.0"],
+  ["mat4-translation", "std.vec.Mat4.translation", "(Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0)).inverse() ?? Mat4.identity()).c3", "Vec4(x: -1.0, y: -2.0, z: -3.0, w: 1.0)"],
+  ["mat4-scaling", "std.vec.Mat4.scaling", "Mat4.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0)).mat3().determinant()", "24.0"],
+  ["mat4-rotation-x", "std.vec.Mat4.rotation_x", "(Mat4.rotation_x(1.5707963267948966).mat3().determinant() - 1.0).abs() < 0.000001", "true"],
+  ["mat4-rotation-y", "std.vec.Mat4.rotation_y", "(Mat4.rotation_y(1.5707963267948966) @ Vec4(x: 1.0, y: 0.0, z: 0.0, w: 1.0)).distance(Vec4(x: 0.0, y: 0.0, z: -1.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-rotation-z", "std.vec.Mat4.rotation_z", "(Mat4.rotation_z(1.5707963267948966).transposed().product(Mat4.rotation_z(1.5707963267948966)) @ Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)).distance(Vec4(x: 1.0, y: 2.0, z: 3.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-look-at", "std.vec.Mat4.look_at", "(Mat4.look_at(Vec3(x: 0.0, y: 0.0, z: 5.0), Vec3(x: 0.0, y: 0.0, z: 0.0), Vec3(x: 0.0, y: 1.0, z: 0.0)).product(Mat4.translation(Vec3(x: 0.0, y: 0.0, z: 5.0))) @ Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)).distance(Vec4(x: 0.0, y: 0.0, z: 0.0, w: 1.0)) < 0.000001", "true"],
+  ["mat4-perspective", "std.vec.Mat4.perspective", "(Mat4.perspective(1.5707963267948966, 2.0, 0.1, 100.0).c0.x - 0.5).abs() < 0.000001", "true"],
+  ["mat4-product", "std.vec.Mat4.product", "Mat4.translation(Vec3(x: 1.0, y: 2.0, z: 3.0)).product(Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0))).mat3().determinant()", "8.0"],
+  ["mat4-mat3", "std.vec.Mat4.mat3", "(Mat4.scaling(Vec3(x: 2.0, y: 4.0, z: 8.0)).mat3().inverse() ?? Mat3.identity()).determinant()", "0.015625"],
+  ["mat4-inverse", "std.vec.Mat4.inverse", "(Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).inverse() ?? Mat4.identity()).mat3().determinant()", "0.125"],
+  ["transposed", "std.vec.Mat3.transposed", "Mat3(c0: Vec3(x: 1.0, y: 2.0, z: 3.0), c1: Vec3(x: 4.0, y: 5.0, z: 6.0), c2: Vec3(x: 7.0, y: 8.0, z: 10.0)).transposed().determinant()", "-3.0"],
+  ["mat3-determinant", "std.vec.Mat3.determinant", "Mat3.scaling(Vec3(x: -2.0, y: 2.0, z: 2.0)).determinant().abs()", "8.0"],
+  ["mat3-inverse", "std.vec.Mat3.inverse", "(Mat3.scaling(Vec3(x: 4.0, y: 2.0, z: 1.0)).inverse() ?? Mat3.identity()).transposed().determinant()", "0.125"],
+  ["mat3-identity", "std.vec.Mat3.identity", "(Mat3.identity() @ Vec3(x: 2.0, y: 3.0, z: 6.0)).length()", "7.0"],
+  ["mat3-scaling", "std.vec.Mat3.scaling", "Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)).transposed().determinant()", "8.0"],
+  ["mat3-rotation-x", "std.vec.Mat3.rotation_x", "(Mat3.rotation_x(1.5707963267948966).determinant() - 1.0).abs() < 0.000001", "true"],
+  ["mat3-rotation-y", "std.vec.Mat3.rotation_y", "(Mat3.rotation_y(1.5707963267948966).transposed().product(Mat3.rotation_y(1.5707963267948966)) @ Vec3(x: 1.0, y: 2.0, z: 3.0)).distance(Vec3(x: 1.0, y: 2.0, z: 3.0)) < 0.000001", "true"],
+  ["mat3-rotation-z", "std.vec.Mat3.rotation_z", "(Mat3.rotation_z(1.5707963267948966) @ Vec3(x: 0.0, y: 1.0, z: 0.0)).distance(Vec3(x: -1.0, y: 0.0, z: 0.0)) < 0.000001", "true"],
+  ["mat3-product", "std.vec.Mat3.product", "Mat3.scaling(Vec3(x: 2.0, y: 1.0, z: 1.0)).product(Mat3.scaling(Vec3(x: 1.0, y: 3.0, z: 1.0))).determinant()", "6.0"],
+  ["quat-identity", "std.vec.Quat.identity", "Quat.identity().rotate(Vec3(x: 3.0, y: 4.0, z: 0.0)).length()", "5.0"],
+  ["quat-around", "std.vec.Quat.around", "Quat.around(Vec3(x: 0.0, y: 0.0, z: 1.0), 1.5707963267948966).normalized().rotate(Vec3(x: 1.0, y: 0.0, z: 0.0)).distance(Vec3(x: 0.0, y: 1.0, z: 0.0)) < 0.000001", "true"],
+  ["quat-rotate", "std.vec.Quat.rotate", "(Quat.around(Vec3(x: 0.0, y: 1.0, z: 0.0), 3.141592653589793).rotate(Vec3(x: 3.0, y: 0.0, z: 4.0)).length() - 5.0).abs() < 0.000001", "true"],
+  ["quat-normalized", "std.vec.Quat.normalized", "Quat(x: 0.0, y: 0.0, z: 0.0, w: 2.0).normalized().rotate(Vec3(x: 1.0, y: 2.0, z: 2.0)).length()", "3.0"],
+  ["quat-matrix", "std.vec.Quat.matrix", "Quat.around(Vec3(x: 1.0, y: 0.0, z: 0.0), 0.0).matrix().mat3().determinant()", "1.0"],
+]

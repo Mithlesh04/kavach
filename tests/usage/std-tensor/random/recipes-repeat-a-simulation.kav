@@ -1,0 +1,29 @@
+// Item: std.tensor.random
+// Category: recipes
+// About: A simulation's random numbers repeat under one seed, and each lies from 0 up to, not including, 1.
+// Spec: 14.33, 14.15, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor, std.tensor.Tensor.eq, std.tensor.Tensor.all, std.tensor.Tensor.count, std.tensor.Tensor.len, std.tensor.Tensor.min, std.tensor.Tensor.max, std.random.seeded, fn
+// expect output: true
+// expect output: true
+// expect output: true true
+
+use std.random
+use std.tensor
+
+fn draws(seed: Int) -> Tensor<Float> uses Random {
+    random.seeded(seed) {
+        tensor.random<Float>([1000])
+    }
+}
+
+fn main() {
+    const first = draws(11)
+    const again = draws(11)
+    print(first.eq(again).all(same => same))
+    const share = Float(first.count(x => x < 0.25)) / Float(first.len())
+    print(share >= 0.0 and share <= 1.0)
+    print((first.min() ?? -1.0) >= 0.0, (first.max() ?? 1.0) < 1.0)
+}

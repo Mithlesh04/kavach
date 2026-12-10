@@ -1,0 +1,24 @@
+// Item: std.tensor.Tensor.clamp
+// Category: recipes
+// About: An 8-bit image is brightened without overflow, its hottest pixel blanked, and its colours inverted.
+// Spec: 14.33, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.from_bytes, std.tensor.Tensor.convert, std.tensor.broadcasting, std.tensor.Tensor.to_rows, std.tensor.Tensor.argmax, std.tensor.Tensor.index_set, std.tensor.Tensor.slice, std.tensor.Tensor.map
+// expect output: [[50, 240, 255], [70, 168, 40]]
+// expect output: [50, 240, 0]
+// expect output: [205, 15, 255, 185, 87, 215]
+
+use std.tensor
+
+fn main() {
+    const pixels = tensor.from_bytes<UInt8>(Bytes([10, 200, 250, 30, 128, 0]), [2, 3])
+    const lifted = (Tensor<Int>(pixels) + 40).clamp(0, 255)
+    let bright = Tensor<UInt8>(lifted)
+    print(bright.to_rows())
+    const hottest = bright.argmax() ?? 0
+    bright[hottest / 3, hottest % 3] = 0
+    print(bright[0, :].items)
+    print(bright.map(p => 255 - p).items)
+}

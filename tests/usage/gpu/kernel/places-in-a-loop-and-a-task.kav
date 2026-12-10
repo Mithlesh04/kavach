@@ -1,0 +1,33 @@
+// Item: gpu kernel fn
+// Category: places
+// About: `gpu.run` works in a loop, each run seeing the last one's writes, and in a function a spawned task runs.
+// Spec: 15.7, 9.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, for, spawn, task.wait
+// Needs: gpu
+// expect output: [8, 16]
+// expect output: [10, 12]
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn doubled(start: [Int32]) -> [Int32] {
+    let out = start
+    gpu.run(double_at, out.len(), out)
+    out
+}
+
+fn main() ! Error {
+    let xs: [Int32] = [1, 2]
+    for _ in 0..3 {
+        gpu.run(double_at, xs.len(), xs)
+    }
+    print(xs)
+    const task = spawn doubled([5, 6])
+    print(try task.wait())
+}

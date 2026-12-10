@@ -1,0 +1,94 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Refused when compiling: {what}."
+spec = "14.33, 14.35, 2.9, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {
+    print({expr})     // error: {code}
+}
+'''
+fix = '''
+use std.tensor
+
+fn main() {
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "what", "expr", "code", "fixed"]
+rows = [
+  ["tensor", "std.tensor.Tensor", "`values:`, a name no field of a tensor has: it is `items:`", "Tensor(shape: [2], values: [1.0, 2.0])", "arguments", "Tensor(shape: [2], items: [1.0, 2.0])"],
+  ["of", "std.tensor.of", "the numbers given one by one, not as a list", "tensor.of(1, 2, 3).items", "arguments", "tensor.of([1, 2, 3]).items"],
+  ["of-rows", "std.tensor.of_rows", "one row where a list of rows goes", "tensor.of_rows([1, 2]).shape", "type-mismatch", "tensor.of_rows([[1, 2]]).shape"],
+  ["full", "std.tensor.full", "a number where the shape, a list, goes", "tensor.full(2, 0.5).items", "type-mismatch", "tensor.full([2], 0.5).items"],
+  ["zeros", "std.tensor.zeros", "a number where the shape, a list, goes", "tensor.zeros<Float>(3).items", "type-mismatch", "tensor.zeros<Float>([3]).items"],
+  ["ones", "std.tensor.ones", "a tensor of `String`: only numbers and `Bool`", "tensor.ones<String>([2]).items", "type-mismatch", "tensor.ones<Int>([2]).items"],
+  ["eye", "std.tensor.eye", "two sizes: an identity matrix is square, one `n`", "tensor.eye<Float>(2, 2).items", "arguments", "tensor.eye<Float>(2).items"],
+  ["arange", "std.tensor.arange", "a whole-number start among floats", "tensor.arange(0, 1.0, 0.25).items", "type-mismatch", "tensor.arange(0.0, 1.0, 0.25).items"],
+  ["linspace", "std.tensor.linspace", "whole numbers: it needs `T: Floating`", "tensor.linspace(0, 10, 5).items", "type-mismatch", "tensor.linspace(0.0, 10.0, 5).items"],
+  ["random", "std.tensor.random", "`Int`: it needs `T: Floating`", "tensor.random<Int>([3]).len()", "type-mismatch", "tensor.random<Float>([3]).len()"],
+  ["normal", "std.tensor.normal", "`sd:`, a name no parameter has: it is `std:`", "tensor.normal<Float>([3], sd: 2.0).len()", "arguments", "tensor.normal<Float>([3], std: 2.0).len()"],
+  ["random-int", "std.tensor.random_int", "floats for `from` and `until`, which are `Int`s", "tensor.random_int([3], 1.0, 6.0).len()", "type-mismatch", "tensor.random_int([3], 1, 6).len()"],
+  ["from-bytes", "std.tensor.from_bytes", "`Decimal`, which has no fixed size in bytes", "tensor.from_bytes<Decimal>(Bytes([1, 2]), [2]).len()", "type-mismatch", "tensor.from_bytes<UInt8>(Bytes([1, 2]), [2]).len()"],
+  ["len", "std.tensor.Tensor.len", "`length()`, another language's name for `len()`", "tensor.of([1, 2]).length()", "not-kavach", "tensor.of([1, 2]).len()"],
+  ["dims", "std.tensor.Tensor.dims", "an argument: `dims()` takes none", "tensor.of([1]).dims(0)", "arguments", "tensor.of([1]).dims()"],
+  ["item", "std.tensor.Tensor.item", "an index: `item()` takes none, as the tensor holds one number", "tensor.of([2.5]).item(0)", "arguments", "tensor.of([2.5]).item()"],
+  ["index", "std.tensor.Tensor.index", "a written negative index", "tensor.of([1, 2])[-1]", "not-kavach", "tensor.of([1, 2])[#1]"],
+  ["slice", "std.tensor.Tensor.slice", "a written slice step of 0", "tensor.of([1, 2, 3])[::0].items", "always-fails", "tensor.of([1, 2, 3])[::1].items"],
+  ["get", "std.tensor.Tensor.get", "one number where `at:`, a list of indexes, goes", "tensor.of([1, 2]).get(1)", "type-mismatch", "tensor.of([1, 2]).get(at: [1])"],
+  ["reshape", "std.tensor.Tensor.reshape", "the sizes one by one, not as a list", "tensor.of([1, 2]).reshape(2, 1).shape", "arguments", "tensor.of([1, 2]).reshape([2, 1]).shape"],
+  ["transpose", "std.tensor.Tensor.transpose", "axes: `transpose()` swaps the last two and takes none", "tensor.of_rows([[1, 2]]).transpose(0, 1).shape", "arguments", "tensor.of_rows([[1, 2]]).transpose().shape"],
+  ["map", "std.tensor.Tensor.map", "a function that gives `String`: a tensor holds numbers or `Bool`", "tensor.of([1, 2]).map(n => `{n}`).len()", "type-mismatch", "tensor.of([1, 2]).map(n => n * 2).len()"],
+  ["to-rows", "std.tensor.Tensor.to_rows", "an axis: `to_rows()` takes none", "tensor.eye<Int>(2).to_rows(axis: 0)", "arguments", "tensor.eye<Int>(2).to_rows()"],
+  ["convert", "std.tensor.Tensor.convert", "a conversion to `String`", "Tensor<String>(tensor.of([1, 2])).len()", "type-mismatch", "Tensor<Float>(tensor.of([1, 2])).len()"],
+  ["clamp", "std.tensor.Tensor.clamp", "float limits for a tensor of whole numbers", "tensor.of([1, 5]).clamp(0.0, 3.0).items", "type-mismatch", "tensor.of([1, 5]).clamp(0, 3).items"],
+  ["broadcasting", "std.tensor.broadcasting", "a `Tensor<Int>` and a `Tensor<Float>` added", "(tensor.of([1, 2]) + tensor.of([1.5])).items", "type-mismatch", "(Tensor<Float>(tensor.of([1, 2])) + tensor.of([1.5])).items"],
+  ["where", "std.tensor.where", "a tensor of whole numbers where the mask goes", "tensor.where(tensor.of([1, 0]), 1, 2).items", "type-mismatch", "tensor.where(tensor.of([1, 0]) > 0, 1, 2).items"],
+  ["eq", "std.tensor.Tensor.eq", "text compared with a tensor of whole numbers", "tensor.of([1, 2]).eq(\"1\").items", "type-mismatch", "tensor.of([1, 2]).eq(1).items"],
+  ["ne", "std.tensor.Tensor.ne", "`!=` with a number: it compares whole tensors; item by item is `ne`", "tensor.of([1, 2]) != 1", "type-mismatch", "tensor.of([1, 2]).ne(1).items"],
+  ["mask", "std.tensor.Tensor.mask", "a tensor of whole numbers as the mask", "tensor.of([1, 2])[tensor.of([1, 0])].items", "type-mismatch", "tensor.of([1, 2])[tensor.of([true, false])].items"],
+  ["any", "std.tensor.Tensor.any", "a test that gives an `Int`, not a `Bool`", "tensor.of([1, 2]).any(n => n)", "type-mismatch", "tensor.of([1, 2]).any(n => n > 1)"],
+  ["all", "std.tensor.Tensor.all", "no test", "tensor.of([1, 2]).all()", "arguments", "tensor.of([1, 2]).all(n => n > 0)"],
+  ["count", "std.tensor.Tensor.count", "a number where the test goes", "tensor.of([1, 2]).count(2)", "type-mismatch", "tensor.of([1, 2]).count(n => n == 2)"],
+  ["sum", "std.tensor.Tensor.sum", "the sum of a mask: it needs `T: Number`", "tensor.of([true, false]).sum()", "type-mismatch", "tensor.of([1, 0]).sum()"],
+  ["prod", "std.tensor.Tensor.prod", "text as the axis", "tensor.of([1, 2]).prod(axis: \"rows\")", "type-mismatch", "tensor.of([1, 2]).prod()"],
+  ["min", "std.tensor.Tensor.min", "a float as the axis", "tensor.of([1, 2]).min(axis: 0.5)", "type-mismatch", "tensor.of([1, 2]).min()"],
+  ["max", "std.tensor.Tensor.max", "the optional `max` gives, added to a number", "tensor.of([2, 1]).max() + 1", "type-mismatch", "(tensor.of([2, 1]).max() ?? 0) + 1"],
+  ["argmin", "std.tensor.Tensor.argmin", "the optional `argmin` gives, used as an index", "[10, 20][tensor.of([2.0, 1.0]).argmin()]", "type-mismatch", "[10, 20][tensor.of([2.0, 1.0]).argmin() ?? 0]"],
+  ["argmax", "std.tensor.Tensor.argmax", "a `Bool` as the axis", "tensor.of([1.0]).argmax(axis: true)", "type-mismatch", "tensor.of([1.0]).argmax()"],
+  ["mean", "std.tensor.Tensor.mean", "the mean of `Decimal`s: it needs `T: Floating`", "tensor.of<Decimal>([1.5, 2.5]).mean()", "type-mismatch", "tensor.of([1.5, 2.5]).mean()"],
+  ["var", "std.tensor.Tensor.var", "a float as the correction", "tensor.of([1.0, 2.0]).var(correction: 0.5)", "type-mismatch", "tensor.of([1.0, 2.0]).var(correction: 0)"],
+  ["std", "std.tensor.Tensor.std", "the standard deviation of whole numbers: it needs `T: Floating`", "tensor.of<Int>([1, 2, 3]).std()", "type-mismatch", "tensor.of([1.0, 2.0, 3.0]).std()"],
+  ["cumsum", "std.tensor.Tensor.cumsum", "running sums of a mask: it needs `T: Number`", "tensor.of([true]).cumsum().items", "type-mismatch", "tensor.of([1]).cumsum().items"],
+  ["sort", "std.tensor.Tensor.sort", "`reverse:`, a name no parameter has", "tensor.of([2, 1]).sort(reverse: true).items", "arguments", "tensor.of([2, 1]).sort().items"],
+  ["argsort", "std.tensor.Tensor.argsort", "`key:`, a name no parameter has", "tensor.of([2, 1]).argsort(key: n => n).items", "arguments", "tensor.of([2, 1]).argsort().items"],
+  ["unique", "std.tensor.Tensor.unique", "an axis: `unique()` takes none", "tensor.of([1, 1]).unique(axis: 0).items", "arguments", "tensor.of([1, 1]).unique().items"],
+  ["percentile", "std.tensor.Tensor.percentile", "a whole-number literal where `q`, a `Float`, goes", "tensor.of([1.0, 2.0]).percentile(50)", "type-mismatch", "tensor.of([1.0, 2.0]).percentile(50.0)"],
+  ["concatenate", "std.tensor.concatenate", "the parts given one by one, not as a list", "tensor.concatenate(tensor.of([1]), tensor.of([2])).items", "type-mismatch", "tensor.concatenate([tensor.of([1]), tensor.of([2])]).items"],
+  ["stack", "std.tensor.stack", "parts of two item types in one list", "tensor.stack([tensor.of([1]), tensor.of([1.0])]).shape", "type-mismatch", "tensor.stack([tensor.of([1]), tensor.of([1])]).shape"],
+  ["split", "std.tensor.Tensor.split", "a float count", "tensor.of([1, 2]).split(2.0).len()", "type-mismatch", "tensor.of([1, 2]).split(2).len()"],
+  ["split-at", "std.tensor.Tensor.split_at", "one number where `points:`, a list, goes", "tensor.of([1, 2, 3]).split_at(1).len()", "type-mismatch", "tensor.of([1, 2, 3]).split_at([1]).len()"],
+  ["matmul", "std.tensor.Tensor.matmul", "`product`, NumPy's name for `matmul`", "tensor.of([1, 2]).product(tensor.of([3, 4]), fast: true).item()", "not-kavach", "tensor.of([1, 2]).matmul(tensor.of([3, 4]), fast: true).item()"],
+  ["inv", "std.tensor.Tensor.inv", "`inv()`'s `Singular` not handled", "tensor.of_rows([[2.0]]).inv().items", "can-fail", "(tensor.of_rows([[2.0]]).inv() catch tensor.of_rows([[0.0]])).items"],
+  ["solve", "std.tensor.Tensor.solve", "`solve`'s `Singular` not handled", "tensor.of_rows([[2.0]]).solve(tensor.of([4.0])).items", "can-fail", "(tensor.of_rows([[2.0]]).solve(tensor.of([4.0])) catch tensor.of([0.0])).items"],
+  ["det", "std.tensor.Tensor.det", "the determinant of whole numbers: it needs `T: Floating`", "tensor.of_rows([[2, 1], [1, 3]]).det()", "type-mismatch", "tensor.of_rows([[2.0, 1.0], [1.0, 3.0]]).det()"],
+  ["norm", "std.tensor.Tensor.norm", "the norm of whole numbers: it needs `T: Floating`", "tensor.of([3, 4]).norm()", "type-mismatch", "tensor.of([3.0, 4.0]).norm()"],
+  ["eig", "std.tensor.Tensor.eig", "`vals`, a field `Eig` doesn't have: it is `values`", "tensor.eye<Float>(2).eig().vals.items", "no-field", "tensor.eye<Float>(2).eig().values.items"],
+  ["svd", "std.tensor.Tensor.svd", "`sigma`, a field `Svd` doesn't have: it is `s`", "tensor.eye<Float>(2).svd().sigma.items", "no-field", "tensor.eye<Float>(2).svd().s.items"],
+  ["fft", "std.tensor.Tensor.fft", "the transform of whole numbers: `T` is `Float` or `Float32`", "tensor.of([1, 2]).fft().re.items", "type-mismatch", "tensor.of([1.0, 2.0]).fft().re.items"],
+  ["ifft", "std.tensor.Spectrum.ifft", "`ifft` on a tensor: it is a method of a `Spectrum`", "tensor.of([1.0, 2.0]).ifft().re.items", "no-method", "tensor.of([1.0, 2.0]).fft().ifft().re.items"],
+  ["spectrum-abs", "std.tensor.Spectrum.abs", "whole numbers as the imaginary parts", "tensor.Spectrum(re: tensor.of([3.0]), im: tensor.of([4])).abs().items", "type-mismatch", "tensor.Spectrum(re: tensor.of([3.0]), im: tensor.of([4.0])).abs().items"],
+  ["softmax", "std.tensor.Tensor.softmax", "the softmax of whole numbers: it needs `T: Floating`", "tensor.of([1, 1]).softmax().items", "type-mismatch", "tensor.of([1.0, 1.0]).softmax().items"],
+  ["log-softmax", "std.tensor.Tensor.log_softmax", "a float as the axis", "tensor.of([2.0]).log_softmax(axis: 0.0).items", "type-mismatch", "tensor.of([2.0]).log_softmax().items"],
+  ["logsumexp", "std.tensor.Tensor.logsumexp", "whole numbers: it needs `T: Floating`", "tensor.of([1, 2]).logsumexp()", "type-mismatch", "tensor.of([1.5]).logsumexp()"],
+  ["quant", "std.tensor.Quant", "the variant written without its type", "tensor.zeros<Float>([32]).quantize(Q8).blocks.len()", "variant", "tensor.zeros<Float>([32]).quantize(Quant.Q8).blocks.len()"],
+  ["quantize", "std.tensor.Tensor.quantize", "whole numbers quantized: it needs `T: Floating`", "tensor.zeros<Int>([32]).quantize(Quant.Q8).blocks.len()", "type-mismatch", "tensor.zeros<Float>([32]).quantize(Quant.Q8).blocks.len()"],
+  ["quantized", "std.tensor.Quantized", "no `blocks`", "Quantized(format: Quant.Q8, shape: [32]).shape", "arguments", "Quantized(format: Quant.Q8, shape: [32], blocks: Bytes((0..34).map(_ => UInt8(0)))).shape"],
+  ["quantized-dequantize", "std.tensor.Quantized.dequantize", "a format given to `dequantize`, which takes none", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize(Quant.Q8).len()", "arguments", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize().len()"],
+  ["quantized-matmul", "std.tensor.Quantized.matmul", "a vector of `Float`s: the product takes `Float32`s", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], 1.0)).items", "type-mismatch", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], Float32(1.0))).items"],
+]

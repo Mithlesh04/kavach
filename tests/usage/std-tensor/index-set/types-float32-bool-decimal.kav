@@ -1,0 +1,20 @@
+// Item: std.tensor.Tensor.index_set
+// Category: types
+// About: A number is set in tensors of Float32, Bool and Decimal, each keeping its item type.
+// Spec: 14.33, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0.75, 0.0] [false, true] [9.99, 2.25]
+
+use std.tensor
+
+fn main() {
+    let small = tensor.zeros<Float32>([2])
+    small[0] = 0.75
+    let flags = tensor.of([false, false])
+    flags[1] = true
+    let prices = tensor.of<Decimal>([1.50, 2.25])
+    prices[0] = 9.99
+    print(small.items, flags.items, prices.items)
+}

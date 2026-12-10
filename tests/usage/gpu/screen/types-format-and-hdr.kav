@@ -1,0 +1,20 @@
+// Item: std.gpu.screen
+// Category: types
+// About: `screen.format` is a `String` and `screen.hdr` a `Bool`: a fake window's screen has the format `Bgra8UnormSrgb` and no HDR, even when asked.
+// Spec: 14.24.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "format and HDR" uses Window with Window = fake {
+    const win = try window.open("Viewer", 640, 480)
+    const screen = try gpu.screen(win, hdr: true)
+    const format: String = screen.format
+    const hdr: Bool = screen.hdr
+    assert format == "Bgra8UnormSrgb" and not hdr
+}

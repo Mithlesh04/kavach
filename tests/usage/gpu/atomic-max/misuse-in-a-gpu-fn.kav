@@ -1,0 +1,22 @@
+// Item: std.gpu.atomic_max
+// Category: misuse
+// About: Atomics work only in a `gpu kernel fn`'s own body: in a `gpu fn` it is refused.
+// Spec: 15.7, 15.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fn top(a: Int32, b: Int32) -> Int32 {
+//         a.max(b)
+//     }
+// expect compile error
+
+use std.gpu
+
+gpu fn top(a: Int32, b: Int32) -> Int32 {
+    gpu.atomic_max(a, b)     // error: gpu
+}
+
+fn main() {
+    print(top(1, 2))
+}

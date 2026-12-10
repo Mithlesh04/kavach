@@ -1,0 +1,37 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{func}` on a union variant's payload, taken out in a `match` arm, next to a variant with none."
+spec = "14.33, 14.15, 2.5, 4.3, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, match, template, std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+type Reading = Taken(value: {in_type}) | Lost
+
+fn taken(value: {in_type}) -> String {
+    const result = {call}
+    `taken {{result}}`
+}
+
+fn shown(reading: Reading) -> String {
+    match reading {
+        Reading.Taken(value: value) => taken(value),
+        Reading.Lost => "lost",
+    }
+}
+
+fn main() {
+    print(shown(Reading.Taken(value: {value})), shown(Reading.Lost))
+}
+'''
+expect_output = ["taken {shown} lost"]
+columns = ["case", "func", "in_type", "value", "call", "shown"]
+rows = [
+  ["random-from", "std.tensor.random_from", "random.Key", "random.key(9).fold(2)", "tensor.random_from<Float>(value, [3]).items[0] - value.uniform<Float>()", "0.0"],
+  ["normal-from", "std.tensor.normal_from", "random.Key", "random.key(9)", "tensor.normal_from<Float>(value, [2], mean: -1.5, std: 0.0).items", "[-1.5, -1.5]"],
+  ["sample", "std.tensor.Tensor.sample", "Float", "0.0", "tensor.of([0.5, 2.0, 1.0]).sample(random.key(4), temperature: value)", "1"],
+]

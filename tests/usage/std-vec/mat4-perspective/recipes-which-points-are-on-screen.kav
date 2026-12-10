@@ -1,0 +1,31 @@
+// Item: std.vec.Mat4.perspective
+// Category: recipes
+// About: Points seen by a camera moved along x are projected, and a point is on screen when x and y divided by w are within 1, whichever way the view looks.
+// Spec: 14.28, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Mat4.identity, std.vec.Mat4.rotation_x, std.vec.Mat4.rotation_y, std.vec.Mat4.rotation_z, std.vec.Mat4.translation, std.vec.Mat4.inverse, std.vec.Mat4.product, for, if, template
+// expect output: (14, 2, -8): on screen
+// expect output: (50, 2, -8): off screen
+// expect output: (10, -9, 8): off screen
+
+use std.vec
+
+fn main() {
+    const turn = 6.283185307179586
+    const model = Mat4.rotation_x(turn).product(Mat4.rotation_y(turn)).product(Mat4.rotation_z(turn))
+    const camera = Mat4.translation(Vec3(x: 10.0, y: 0.0, z: 0.0))
+    const view = camera.inverse() ?? Mat4.identity()
+    const lens = Mat4.perspective(1.5707963267948966, 2.0, 1.0, 100.0)
+    const points = [Vec3(x: 14.0, y: 2.0, z: -8.0), Vec3(x: 50.0, y: 2.0, z: -8.0), Vec3(x: 10.0, y: -9.0, z: 8.0)]
+    for p in points {
+        const clip = lens.product(view).product(model) @ Vec4(x: p.x, y: p.y, z: p.z, w: 1.0)
+        const shown = `({p.x}, {p.y}, {p.z})`.replace(".0", "")
+        if (clip.x / clip.w).abs() <= 1.0 and (clip.y / clip.w).abs() <= 1.0 {
+            print(`{shown}: on screen`)
+        } else {
+            print(`{shown}: off screen`)
+        }
+    }
+}

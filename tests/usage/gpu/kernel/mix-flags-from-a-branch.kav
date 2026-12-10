@@ -1,0 +1,30 @@
+// Item: gpu kernel fn
+// Category: mix
+// About: A kernel writes a flag for each reading above a limit with `if`; main counts the flags in a loop and names them with a `match`.
+// Spec: 15.7, 4.1, 4.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, if, for, match, template
+// Needs: gpu
+// expect output: 2 above the limit
+
+use std.gpu
+
+gpu kernel fn above(i: Int32, inout flags: [UInt32], readings: [Int32], limit: Int32) {
+    flags[i] = if readings[i] > limit { 1 } else { 0 }
+}
+
+fn main() {
+    const readings: [Int32] = [12, 40, 7, 55]
+    let flags: [UInt32] = [0, 0, 0, 0]
+    gpu.run(above, readings.len(), flags, readings, 30)
+    let count = 0
+    for f in flags {
+        count += Int(f)
+    }
+    match count {
+        0 => print("all within the limit"),
+        n => print(`{n} above the limit`),
+    }
+}

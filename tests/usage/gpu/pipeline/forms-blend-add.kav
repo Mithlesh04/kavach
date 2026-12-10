@@ -1,0 +1,53 @@
+// Item: std.gpu.pipeline
+// Category: forms
+// About: `blend: Blend.Add` adds white to a green picture: red becomes 255.
+// Spec: 15.3, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: [255, 255, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 1.0, 0.0)
+    frame.draw(gpu.pipeline(place, white, blend: Blend.Add), band(-1.0, 1.0))
+    frame.show()
+    print(reds(canvas.pixels()))
+}

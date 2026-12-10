@@ -2,9 +2,21 @@
 
 `t.write_csv(path) ! CsvError`: writes the table as CSV, atomically; needs `Fs`. Spec [14.34](../../../../docs/spec/14-standard-library/34-table.md).
 
-Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it has `basic` cases only. The other categories wait until `std.table` is stable.
+Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): it is covered in every category, as a stable item is, and its cases are rewritten when it changes ([format.md](../../format.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-a-file-on-the-fake-disk](basic-a-file-on-the-fake-disk.kav) | basic | positive | a table written to a file |
-| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.table` is experimental (spec 12.8): basic cases only until it is stable |
+| [forms-csv-files.cases.toml](../forms-csv-files.cases.toml) | forms | positive, 1 row | the row `write-csv`: `sep:` and `unknown:`, on a fake disk |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [inputs-csv-files.cases.toml](../inputs-csv-files.cases.toml) | inputs | positive, 1 row | the row `write-csv`: a path and a table worked out by expressions, on a fake disk |
+| [types-csv-files.cases.toml](../types-csv-files.cases.toml) | types | positive, 1 row | the row `write-csv`: a declared and an anonymous row type, on a fake disk |
+| [nest-csv-files.cases.toml](../nest-csv-files.cases.toml) | nest | positive, 1 row | the row `write-csv`: inside another expression, on a fake disk |
+| [chain-csv-files.cases.toml](../chain-csv-files.cases.toml) | chain | positive, 1 row | the row `write-csv`: in a chain, on a fake disk |
+| n/a | places | | it needs `Fs` (8.1): every case runs it in a `test` block on a fake disk, as the basic case does; a function that uses it is in misuse-csv-files-need-fs.cases.toml |
+| [mix-csv-files.cases.toml](../mix-csv-files.cases.toml) | mix | positive, 1 row | the row `write-csv`: in a `for` loop, with `catch`, on a fake disk |
+| [edges-csv-files.cases.toml](../edges-csv-files.cases.toml) | edges | positive, 1 row | the row `write-csv`: a header only, no rows, a file written twice, on a fake disk |
+| [misuse-csv-files-need-fs.cases.toml](../misuse-csv-files-need-fs.cases.toml) | misuse | negative, 1 row | the row `write-csv`: a `pub` function without `uses Fs`, refused |
+| n/a | fails | | the spec names no write failure a case can make on a fake disk: `File` holds the file's own error (14.3, 14.34) |
+| [recipes-clean-a-file-and-save-it](../read-csv/recipes-clean-a-file-and-save-it.kav) | recipes | positive | a raw file cleaned, sorted and saved |
+| n/a | stages | | it needs `Fs`, so a case runs it only under `kavach test` on a fake disk (11.5); a `pub` function without `uses Fs` is refused at `check` (misuse-csv-files-need-fs.cases.toml) |

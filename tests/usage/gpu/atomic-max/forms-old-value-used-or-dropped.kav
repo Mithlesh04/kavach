@@ -1,0 +1,35 @@
+// Item: std.gpu.atomic_max
+// Category: forms
+// About: `gpu.atomic_max` gives the item's old value, which a kernel keeps or drops with `const _ =`; called directly, one number at a time on the CPU, the old values are fixed.
+// Spec: 15.7, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, for
+// expect output: [0, 7, 7] [9]
+// expect output: [9]
+
+use std.gpu
+
+gpu kernel fn keep_old(i: Int32, inout highest: [Int32], inout seen: [Int32], values: [Int32]) {
+    seen[i] = gpu.atomic_max(highest[0], values[i])
+}
+
+gpu kernel fn drop_old(i: Int32, inout highest: [Int32], values: [Int32]) {
+    const _ = gpu.atomic_max(highest[0], values[i])
+}
+
+fn main() {
+    const values: [Int32] = [7, 2, 9]
+    let highest: [Int32] = [0]
+    let seen: [Int32] = [0, 0, 0]
+    for i in 0..3 {
+        keep_old(Int32(i), highest, seen, values)
+    }
+    print(seen, highest)
+    let again: [Int32] = [0]
+    for i in 0..3 {
+        drop_old(Int32(i), again, values)
+    }
+    print(again)
+}

@@ -1,0 +1,34 @@
+// Item: gpu fragment fn
+// Category: mix
+// About: A fragment fn chooses its colour with `if`; a loop on the CPU names the colour of each heat.
+// Spec: 15.3, 15.1, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for, return, template, tuple
+// expect output: 0.5: green 0.5
+// expect output: 2.0: red
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu fragment fn warning(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    if l.heat > 1.0 {
+        return (1.0, 0.0, 0.0, 1.0)
+    }
+    (0.0, l.heat, 0.0, 1.0)
+}
+
+fn main() {
+    const heats: [Float32] = [0.5, 2.0]
+    for heat in heats {
+        const c = warning(Lit(position: (0.0, 0.0, 0.0, 1.0), heat: heat))
+        if c.0 > 0.5 {
+            print(`{heat}: red`)
+        } else {
+            print(`{heat}: green {c.1}`)
+        }
+    }
+}

@@ -1,0 +1,68 @@
+// Item: std.gpu.Frame.set_clip
+// Category: recipes
+// About: A list box four rows tall shows three: it is clipped to them, its shape marked in the mask, the selected row lit inside it; then the clip and mask are cleared and a scroll bar drawn beside it.
+// Spec: 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.Frame.clear_clip, std.gpu.Frame.set_mask, std.gpu.Frame.clear_mask, std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: [0, 0, 255, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+/// Where row `k` of a 4 × 1 picture starts, from -1 to 1.
+fn row_start(k: Int) -> Float32 {
+    -1.0 + 0.5 * Float32(k)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const selected = 2
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const flat = gpu.pipeline(place, white)
+    frame.set_clip(0, 0, 3, 1)
+    frame.set_mask(Mask.Write)
+    frame.draw(flat, band(-1.0, 0.5))
+    frame.set_mask(Mask.Inside)
+    frame.draw(flat, band(row_start(selected), row_start(selected + 1)))
+    frame.set_mask(Mask.Off)
+    frame.clear_mask()
+    frame.clear_clip()
+    frame.draw(flat, band(0.5, 1.0))
+    frame.show()
+    print(reds(canvas.pixels()))
+}

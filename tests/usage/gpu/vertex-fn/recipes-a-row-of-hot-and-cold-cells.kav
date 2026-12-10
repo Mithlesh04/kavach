@@ -1,0 +1,65 @@
+// Item: gpu vertex fn
+// Category: recipes
+// About: One quad a pixel wide is drawn once for each instance, moved along a 4 × 1 canvas: two hot cells are red, one cold cell blue, and the last pixel stays black.
+// Spec: 15.3, 14.24, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fragment fn, std.gpu.pipeline, std.gpu.canvas, record
+// Needs: gpu
+// expect output: red: [255, 255, 0, 0]
+// expect output: blue: [0, 0, 255, 0]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Dot {
+    x: Float32
+    heat: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+/// Each corner moved by its instance, which also gives its heat.
+gpu vertex fn place(c: Corner, d: Dot) -> Lit {
+    Lit(position: (c.x + d.x, c.y, 0.0, 1.0), heat: d.heat)
+}
+
+/// Hot is red, cold is blue.
+gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.heat, 0.0, 1.0 - l.heat, 1.0)
+}
+
+/// A quad over the first pixel of four, top to bottom.
+fn quad() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: -0.5, y: -1.0), Corner(x: -0.5, y: 1.0),
+        Corner(x: -1.0, y: -1.0), Corner(x: -0.5, y: 1.0), Corner(x: -1.0, y: 1.0)]
+}
+
+/// One part of each pixel: 0 red, 1 green, 2 blue.
+fn part(pixels: [UInt8], which: Int) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4 + which])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const cells = [Dot(x: 0.0, heat: 1.0), Dot(x: 0.5, heat: 1.0), Dot(x: 1.0, heat: 0.0)]
+    frame.draw(gpu.pipeline(place, glow), quad(), instances: cells)
+    frame.show()
+    const pixels = canvas.pixels()
+    print(`red: {part(pixels, 0)}`)
+    print(`blue: {part(pixels, 2)}`)
+}

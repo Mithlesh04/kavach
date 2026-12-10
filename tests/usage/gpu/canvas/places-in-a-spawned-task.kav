@@ -1,0 +1,25 @@
+// Item: std.gpu.canvas
+// Category: places
+// About: Canvases work in any task: one is made, cleared and read back in a spawned task, and main waits for its pixels.
+// Spec: 14.24, 14.24.1, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait
+// Needs: gpu
+// expect output: [0, 0, 255, 255]
+
+use std.gpu
+
+fn blue_pixel() -> [UInt8] ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 1.0)
+    frame.show()
+    canvas.pixels()
+}
+
+fn main() ! Error uses Window, Console {
+    const task = spawn blue_pixel()
+    print(try task.wait())
+}

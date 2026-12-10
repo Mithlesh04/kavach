@@ -1,0 +1,28 @@
+// Item: std.tensor.Tensor.sample
+// Category: recipes
+// About: The next word is picked from logits: greedily, from the top two, and with their probabilities shown.
+// Spec: 14.33, 14.15, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.mask, std.tensor.Tensor.softmax, std.tensor.Tensor.log_softmax, std.tensor.Tensor.argmax, std.tensor.Tensor.slice, std.tensor.Tensor.logsumexp, std.random.key, std.random.Key.fold, list
+// expect output: green
+// expect output: [0.5, 0.5]
+// expect output: true
+// expect output: 1
+// expect output: 1.0
+
+use std.random
+use std.tensor
+
+fn main() {
+    const words = ["red", "green", "blue", "grey"]
+    const logits = tensor.of([1.0, 3.0, 3.0, 0.0])
+    const key = random.key(42)
+    print(words[logits.sample(key, temperature: 0.0)])
+    print(logits[logits > 2.0].softmax().items)
+    const pick = logits.sample(key.fold(1), top_k: 2)
+    print(pick == 1 or pick == 2)
+    print(logits.log_softmax().argmax() ?? 0)
+    print(logits[0:1].logsumexp())
+}

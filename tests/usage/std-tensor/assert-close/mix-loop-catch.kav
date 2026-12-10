@@ -1,0 +1,19 @@
+// Item: std.tensor.assert_close
+// Category: mix
+// About: For each pair in a loop, catch turns a NotClose into a message; only the pair that differs is reported.
+// Spec: 14.33, 14.7, 4.4, 5.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, tuple, list.enumerate, template
+// expect output: pair 1 is not close
+
+use std.tensor
+
+fn main() {
+    const pairs = [(tensor.of([1.0]), tensor.of([1.0])), (tensor.of([1.0]), tensor.of([1.5]))]
+    for (i, pair) in pairs.enumerate() {
+        const (got, want) = pair
+        tensor.assert_close(got, want) catch _ => print(`pair {i} is not close`)
+    }
+}

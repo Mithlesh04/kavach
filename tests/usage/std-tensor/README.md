@@ -2,7 +2,7 @@
 
 Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../docs/spec/14-standard-library/33-tensor.md).
 
-`std.tensor` is experimental (spec 12.8, decision 0190), so each item has a `basic` case only; the other categories wait until it is stable. Many more of its rules are in the conformance tests (`tests/conformance/14-standard-library/tensor-*.kav`).
+`std.tensor` is experimental (spec 12.8, decision 0190), and covered in every category as a stable module is ([format.md](../format.md)); its cases are rewritten when it changes. A file whose name ends in `-keyed` holds the rows that need `use std.random` for a key. Many more of its rules are in the conformance tests (`tests/conformance/14-standard-library/tensor-*.kav`).
 
 | Folder | Item | About |
 |---|---|---|
@@ -83,9 +83,43 @@ Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../doc
 
 NumPy's names (`ndim`, `astype`, `tolist` and the rest of 14.33's table) are not methods: they are compile errors that name Kavach's, so they are habits, in [habits/python](../habits/python/README.md).
 
+## Tables across the items
+
+Each row of these tables is a case of the item its `func` column names.
+
+| Item or file | Category or dimension | Cases | About |
+|---|---|---|---|
+| [chain-keyed.cases.toml](chain-keyed.cases.toml) | chain | positive, 3 rows | its result feeds the next call, with a key |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 66 rows | its result feeds the next call |
+| [edges-keyed.cases.toml](edges-keyed.cases.toml) | edges | positive, 5 rows | at an edge value, with a key |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 126 rows | at an edge value, as each row's name says |
+| [fails-keyed.cases.toml](fails-keyed.cases.toml) | fails | failure, 3 rows | a value worked out while running breaks its contract or a shape rule: a panic |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 60 rows | a value worked out while running breaks its contract or a shape rule: a panic |
+| [forms-keyed.cases.toml](forms-keyed.cases.toml) | forms | positive, 3 rows | two ways to write it, with a key |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 44 rows | two ways to write it, as each row's name says |
+| [inputs-keyed.cases.toml](inputs-keyed.cases.toml) | inputs | positive, 3 rows | a key or a number a function gave, in a variable |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 69 rows | a value a function gave, in a variable and an expression |
+| [misuse-keyed.cases.toml](misuse-keyed.cases.toml) | misuse | negative, 3 rows | refused when compiling, with its fix |
+| [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 69 rows | refused when compiling, with its fix |
+| [mix-records-in-a-loop-keyed.cases.toml](mix-records-in-a-loop-keyed.cases.toml) | mix | positive, 3 rows | on a record's field in a `for` loop over a list, with a key |
+| [mix-records-in-a-loop.cases.toml](mix-records-in-a-loop.cases.toml) | mix | positive, 69 rows | on a record's field in a `for` loop over a list, shown in a template |
+| [mix-union-payload-keyed.cases.toml](mix-union-payload-keyed.cases.toml) | mix | positive, 3 rows | on a union variant's payload in a `match` arm, with a key |
+| [mix-union-payload.cases.toml](mix-union-payload.cases.toml) | mix | positive, 66 rows | on a union variant's payload in a `match` arm |
+| [nest-keyed.cases.toml](nest-keyed.cases.toml) | nest | positive, 3 rows | inside another expression, with a key |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 69 rows | inside another expression |
+| [places-in-a-task-keyed.cases.toml](places-in-a-task-keyed.cases.toml) | places | positive, 3 rows | in a spawned task, with a key, waited for |
+| [places-in-a-task.cases.toml](places-in-a-task.cases.toml) | places | positive, 69 rows | in a spawned task, waited for |
+| [places-module-constant-keyed.cases.toml](places-module-constant-keyed.cases.toml) | places | positive, 3 rows | worked out in a module constant, from a key: no capability |
+| [places-module-constant.cases.toml](places-module-constant.cases.toml) | places | positive, 66 rows | worked out in a module constant |
+| [stages-known-dims.cases.toml](stages-known-dims.cases.toml) | stages | negative, 3 rows | with its dimensions known while compiling: a compile error (not built yet) |
+| [stages-known-values-keyed.cases.toml](stages-known-values-keyed.cases.toml) | stages | negative, 5 rows | known values that break its `require` are a compile error; the `fails` row gives them while running: a panic |
+| [stages-known-values.cases.toml](stages-known-values.cases.toml) | stages | negative, 11 rows | known values that break its `require` are a compile error; the `fails` row gives them while running: a panic |
+| [types-generic.cases.toml](types-generic.cases.toml) | types | positive, 16 rows | in a generic function, for two item types |
+| [types-keyed.cases.toml](types-keyed.cases.toml) | types | positive, 3 rows | on `Float32`, with a key |
+| [types.cases.toml](types.cases.toml) | types | positive, 122 rows | on another item type, as each row's name says |
+
 ## Not covered yet
 
 - The `dims:` and `shape:` in the type: not built yet.
-- Setting a slice or a mask (`t[0:2, :] = u`, `t[mask] = x`): only through conformance tests.
 - Tensors on the GPU, and slicing them there (14.33, 15.4): not built yet, and their results are the CPU's, so no output would show it.
-- `fft`'s exact real and imaginary parts: a zero part may be `-0.0` (14.33), so the basic case prints sizes.
+- `fft` of a length that is not a power of two: Bluestein's multiplications give parts that are not exact and may be `-0.0` (14.33), so only their count is printed. Lengths that are powers of two give exact parts, printed in full.

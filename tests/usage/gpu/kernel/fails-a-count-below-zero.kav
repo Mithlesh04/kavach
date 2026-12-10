@@ -1,0 +1,27 @@
+// Item: gpu kernel fn
+// Category: fails
+// About: `gpu.run`'s count is 0 to 2,147,483,647; one worked out below 0 breaks its contract while running.
+// Spec: 15.7, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, require
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+/// How many items to run: here one fewer than none.
+fn count_for(xs: [Int32]) -> Int {
+    xs.len() - 3
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2]
+    gpu.run(double_at, count_for(xs), xs)
+    print(xs)
+}

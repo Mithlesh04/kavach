@@ -1,0 +1,45 @@
+schema = 1
+item = "{func}"
+category = "forms"
+about = "Each way to write `{func}` gives the same result."
+spec = "14.34, 14.2, 2.19, 3.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["column", "std.table.Table.column", "[data[\"month\"], data.map(.month)]", "[[1, 1, 2], [1, 1, 2]]"],
+  ["filter", "std.table.Table.filter", "[data.filter(.amount > 90.0).len(), data.filter(s => s.amount > 90.0).len()]", "[2, 2]"],
+  ["sort-by", "std.table.Table.sort_by", "[data.sort_by(.amount)[\"month\"], data.sort_by(s => s.amount)[\"month\"]]", "[[1, 2, 1], [1, 2, 1]]"],
+  ["group-by", "std.table.Table.group_by", "[data.group_by(.region).len(), data.group_by(s => s.region).len()]", "[2, 2]"],
+  ["inner-join", "std.table.Table.inner_join", "[data.inner_join([(code: \"north\", manager: \"Anna\"), (code: \"south\", manager: \"Liam\")], .region, .code, (s, m) => (who: m.manager)).len(), data.inner_join([(code: \"north\", manager: \"Anna\"), (code: \"south\", manager: \"Liam\")], s => s.region, m => m.code, (s, m) => (who: m.manager)).len()]", "[3, 3]"],
+  ["left-join", "std.table.Table.left_join", "[data.left_join(table.of([(code: \"south\", x: 1)]), .region, .code, (s, o) => (x: o?.x ?? 0))[\"x\"], data.left_join([(code: \"south\", x: 1)], .region, .code, (s, o) => (x: o?.x ?? 0))[\"x\"]]", "[[0, 1, 0], [0, 1, 0]]"],
+  ["pivot", "std.table.Table.pivot", "[data.pivot(.region, .month, g => g.len()), data.pivot(s => s.region, s => s.month, g => g.len())]", "[{\"north\": {1: 1, 2: 1}, \"south\": {1: 1}}, {\"north\": {1: 1, 2: 1}, \"south\": {1: 1}}]"],
+  ["slice", "std.table.Table.slice", "[data[0:2][\"month\"], data[#2:][\"month\"], data[::2][\"month\"]]", "[[1, 1], [1, 2], [1, 2]]"],
+  ["index", "std.table.Table.index", "[data[2].month, data[#1].month]", "[2, 2]"],
+  ["parse-csv", "std.table.parse_csv", "[(table.parse_csv<Sale>(data.to_csv(sep: ';'), sep: ';') catch data[0:0]).len(), (table.parse_csv<Sale>(data.to_csv()) catch data[0:0]).len()]", "[3, 3]"],
+  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: '\\t').split(\"\\n\")[1]", "north\t1\t120.0"],
+  ["describe", "std.table.Table.describe", "[data.describe()[\"amount\"]?.median ?? 0.0, data[\"amount\"].describe(a => a)?.median ?? 0.0]", "[100.0, 100.0]"],
+]

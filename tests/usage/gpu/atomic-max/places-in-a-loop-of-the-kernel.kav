@@ -1,0 +1,25 @@
+// Item: std.gpu.atomic_max
+// Category: places
+// About: `gpu.atomic_max` inside a `for` loop of the kernel's body: each run offers its value times 0, 1 and 2.
+// Spec: 15.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, for
+// Needs: gpu
+// expect output: [18]
+
+use std.gpu
+
+gpu kernel fn widest(i: Int32, inout highest: [Int32], values: [Int32]) {
+    for k in 0..3 {
+        const _ = gpu.atomic_max(highest[0], values[i] * k)
+    }
+}
+
+fn main() {
+    const values: [Int32] = [5, 9, 2]
+    let highest: [Int32] = [0]
+    gpu.run(widest, values.len(), highest, values)
+    print(highest)
+}

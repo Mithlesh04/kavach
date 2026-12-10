@@ -1,0 +1,22 @@
+// Item: std.tensor.assert_close
+// Category: stages
+// About: The same ulps below 0, worked out while running, breaks the contract: a panic, not a NotClose.
+// Spec: 14.33, 14.7, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect panic
+
+use std.tensor
+
+fn check(steps: Int) -> String {
+    let shown = "close"
+    tensor.assert_close(tensor.of([1.0]), tensor.of([1.0]), ulps: steps) catch _ => {
+        shown = "not close"
+    }
+    shown
+}
+
+fn main() {
+    print(check(-1))
+}

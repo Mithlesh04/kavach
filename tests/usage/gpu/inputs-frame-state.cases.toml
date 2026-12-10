@@ -1,0 +1,60 @@
+schema = 1
+item = "{func}"
+category = "inputs"
+about = "`{func}` takes values worked out from the canvas: the row `{case}`."
+spec = "14.24.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn"
+needs = "gpu"
+template = '''
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// Two triangles from `x0` to `x1` across the picture, top to bottom.
+fn band(x0: Float32, x1: Float32) -> [Corner] {
+    [Corner(x: x0, y: -1.0), Corner(x: x1, y: -1.0), Corner(x: x1, y: 1.0),
+        Corner(x: x0, y: -1.0), Corner(x: x1, y: 1.0), Corner(x: x0, y: 1.0)]
+}
+
+/// The red part of each pixel of a canvas, left to right.
+fn reds(pixels: [UInt8]) -> [UInt8] {
+    let out: [UInt8] = []
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4])
+    }
+    out
+}
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(4, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    const flat = gpu.pipeline(place, white)
+    {steps}
+    frame.show()
+    print(reds(canvas.pixels()))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "steps", "shown"]
+rows = [
+  ["set-clip-last-pixel", "std.gpu.Frame.set_clip", "frame.set_clip(canvas.width - 1, 0, 1, canvas.height)\n    frame.draw(flat, band(-1.0, 1.0))", "[0, 0, 0, 255]"],
+  ["set-mask-chosen-by-a-test", "std.gpu.Frame.set_mask", "frame.set_mask(Mask.Write)\n    frame.draw(flat, band(-1.0, 0.0))\n    const wide = canvas.width > 2\n    frame.set_mask(if wide { Mask.Inside } else { Mask.Outside })\n    frame.draw(flat, band(-1.0, 1.0))", "[255, 255, 0, 0]"],
+]

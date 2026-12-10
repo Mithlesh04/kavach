@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` runs in a function of a spawned task, and main waits for its result."
+spec = "14.33, 14.15, 9.1, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+fn work(value: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    const task = spawn work({value})
+    print(task.wait() catch {fallback})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "in_type", "out_type", "call", "value", "fallback", "shown"]
+rows = [
+  ["random-from", "std.tensor.random_from", "random.Key", "Float", "tensor.random_from<Float>(value, [3]).items[0] - value.uniform<Float>()", "random.key(9).fold(2)", "1.0", "0.0"],
+  ["normal-from", "std.tensor.normal_from", "random.Key", "[Float]", "tensor.normal_from<Float>(value, [2], mean: -1.5, std: 0.0).items", "random.key(9)", "[]", "[-1.5, -1.5]"],
+  ["sample", "std.tensor.Tensor.sample", "Float", "Int", "tensor.of([0.5, 2.0, 1.0]).sample(random.key(4), temperature: value)", "0.0", "-1", "1"],
+]

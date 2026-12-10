@@ -1,0 +1,21 @@
+// Item: std.gpu.texture
+// Category: types
+// About: A texture keeps what it was made with: `Int`s for its size, channels, bits and layers, `Bool`s and its `Edges`.
+// Spec: 14.24, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple
+// Needs: gpu
+// expect output: (2, 1) (4, 8, 1) (false, false, Clamp)
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const pixels: [UInt8] = [255, 0, 0, 255, 0, 0, 255, 255]
+    const tex = try gpu.texture(2, 1, pixels)
+    const size: (Int, Int) = (tex.width, tex.height)
+    const kind: (Int, Int, Int) = (tex.channels, tex.bits, tex.layers)
+    const ways: (Bool, Bool, Edges) = (tex.nearest, tex.mipmaps, tex.edges)
+    print(size, kind, ways)
+}

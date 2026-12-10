@@ -2,7 +2,7 @@
 
 Usage cases for `std.vec`: vectors, matrices and quaternions over any number type. Spec [14.28](../../../docs/spec/14-standard-library/28-vec.md).
 
-`std.vec` is experimental (spec 12.8, decision 0190), so each item has a `basic` case only; the other categories wait until it is stable. Turns by irrational angles are checked to be within 0.000001 of the result, as the spec gives no rounding for them.
+`std.vec` is experimental (spec 12.8, decision 0190), and covered in every category as a stable module is ([format.md](../format.md)); its cases are rewritten when it changes. Turns by irrational angles are checked to be within 0.000001 of the result, as the spec gives no rounding for them.
 
 | Folder | Item | About |
 |---|---|---|
@@ -40,6 +40,25 @@ Usage cases for `std.vec`: vectors, matrices and quaternions over any number typ
 | [mat3-rotation-z](mat3-rotation-z/README.md) | `std.vec.Mat3.rotation_z` | turning around z |
 | [mat3-product](mat3-product/README.md) | `std.vec.Mat3.product` | one matrix after another |
 
+
+## Tables across the items
+
+Each row of these tables is a case of the item its `func` column names.
+
+| Item or file | Category or dimension | Cases | About |
+|---|---|---|---|
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 33 rows | its result feeds the next call |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 38 rows | at an edge value |
+| [fails-overflow.cases.toml](fails-overflow.cases.toml) | fails | failure, 4 rows | whole numbers worked out while running overflow: a panic |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 30 rows | a value a function gave, in a variable and an expression |
+| [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 33 rows | refused when compiling, with its fix |
+| [mix-records-loop-and-if.cases.toml](mix-records-loop-and-if.cases.toml) | mix | positive, 33 rows | on a record's field in a `for` loop, an `if` choosing the template printed |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 33 rows | inside another expression |
+| [places-in-a-task.cases.toml](places-in-a-task.cases.toml) | places | positive, 33 rows | in a spawned task, waited for |
+| [places-module-constant.cases.toml](places-module-constant.cases.toml) | places | positive, 33 rows | worked out in a module constant |
+| [stages-same-bits-native.cases.toml](stages-same-bits-native.cases.toml) | stages | positive, 33 rows | `Float32`s in a loop: `build` gives the bits `run` gives |
+| [types-generic.cases.toml](types-generic.cases.toml) | types | positive, 4 rows | in a generic function bound by `Floating`, on `Float` and `Float32` |
+| [types.cases.toml](types.cases.toml) | types | positive, 38 rows | on `Float32`, `Int` and other number types, each compiled for its type |
 ## Not covered yet
 
 - `Mat4.perspective`: the spec gives depth from 0 to 1 but not which way the view looks, so its basic case checks only how x and y are scaled.

@@ -1,0 +1,23 @@
+// Item: std.gpu.texture
+// Category: forms
+// About: A texture red then blue, sampled to the nearest pixel past its right edge: `Clamp`, the default, reads the edge, `Repeat` the texture again, `Mirror` it mirrored.
+// Spec: 14.24, 15.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: (0.0, 0.0, 1.0, 1.0)
+// expect output: (1.0, 0.0, 0.0, 1.0)
+// expect output: (0.0, 0.0, 1.0, 1.0)
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const pixels: [UInt8] = [255, 0, 0, 255, 0, 0, 255, 255]
+    const clamp = try gpu.texture(2, 1, pixels, nearest: true)
+    const repeat = try gpu.texture(2, 1, pixels, nearest: true, edges: Edges.Repeat)
+    const mirror = try gpu.texture(2, 1, pixels, nearest: true, edges: Edges.Mirror)
+    print(clamp.sample(1.25, 0.5))
+    print(repeat.sample(1.25, 0.5))
+    print(mirror.sample(1.25, 0.5))
+}

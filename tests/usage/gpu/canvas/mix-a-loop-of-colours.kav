@@ -1,0 +1,29 @@
+// Item: std.gpu.canvas
+// Category: mix
+// About: A loop clears one canvas to each colour of a list of tuples and names the colour it reads back.
+// Spec: 14.24.1, 4.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple, match, destructuring
+// Needs: gpu
+// expect output: red
+// expect output: blue
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(1, 1)
+    const colours: [(Float32, Float32, Float32)] = [(1.0, 0.0, 0.0), (0.0, 0.0, 1.0)]
+    for (r, g, b) in colours {
+        const frame = try canvas.frame()
+        frame.clear(r, g, b)
+        frame.show()
+        const p = canvas.pixels()
+        match (p[0], p[2]) {
+            (255, 0) => print("red"),
+            (0, 255) => print("blue"),
+            _ => print("other"),
+        }
+    }
+}

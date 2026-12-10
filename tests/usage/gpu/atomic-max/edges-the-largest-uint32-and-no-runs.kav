@@ -1,0 +1,27 @@
+// Item: std.gpu.atomic_max
+// Category: edges
+// About: The largest `UInt32` is kept once offered; with no runs the item stays as it was.
+// Spec: 15.7, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [4294967295]
+// expect output: [3]
+
+use std.gpu
+
+gpu kernel fn highest_of(i: Int32, inout highest: [UInt32], values: [UInt32]) {
+    const _ = gpu.atomic_max(highest[0], values[i])
+}
+
+fn main() {
+    const values: [UInt32] = [0, 4294967295, 12]
+    let highest: [UInt32] = [0]
+    gpu.run(highest_of, values.len(), highest, values)
+    print(highest)
+    let untouched: [UInt32] = [3]
+    gpu.run(highest_of, 0, untouched, values)
+    print(untouched)
+}

@@ -1,0 +1,34 @@
+// Item: std.gpu.GpuError.Lost
+// Category: places
+// About: A function passes the loss on with `try`; its caller matches `Lost` and makes the canvas again.
+// Spec: 14.24.6, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, match, fail
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=1
+// expect output: painted after a loss
+// expect output: 255
+
+use std.gpu
+
+fn paint(canvas: Canvas) ! GpuError uses Window {
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 1.0)
+    frame.show()
+}
+
+fn main() ! GpuError uses Window, Console {
+    let canvas = try gpu.canvas(1, 1)
+    match paint(canvas) {
+        ok(_) => print("painted"),
+        err(GpuError.Lost(_)) => {
+            canvas = try gpu.canvas(1, 1)
+            try paint(canvas)
+            print("painted after a loss")
+        },
+        err(e) => fail e,
+    }
+    print(canvas.pixels()[2])
+}

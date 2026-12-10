@@ -1,0 +1,28 @@
+// Item: gpu vertex fn
+// Category: types
+// About: A vertex's fields may be `Int32`s and `UInt32`s; the vertex fn converts them, as its other fields must be `Float32`s.
+// Spec: 15.3, 15.1, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: Lit(position: (1.0, -0.5, 0.0, 1.0), shade: 0.2)
+
+type Corner {
+    x: Int32
+    y: Int32
+    tint: UInt32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    shade: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    Lit(position: (Float32(c.x) * 0.5, Float32(c.y) * 0.5, 0.0, 1.0), shade: Float32(c.tint) / 255.0)
+}
+
+fn main() {
+    print(place(Corner(x: 2, y: -1, tint: 51)))
+}

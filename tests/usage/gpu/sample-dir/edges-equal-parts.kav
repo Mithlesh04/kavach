@@ -1,0 +1,30 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: edges
+// About: Where two parts are equally large, the CPU takes `z`'s face before `y`'s, and `y`'s before `x`'s.
+// Spec: 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, match
+// Needs: gpu
+// expect output: +z -z +y
+
+use std.gpu
+
+/// The name of the colour of each face of the sky.
+fn face(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "+x",
+        (false, true, false) => "-x",
+        (false, false, true) => "+y",
+        (true, true, true) => "-y",
+        (false, false, false) => "+z",
+        _ => "-z",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    print(face(sky.sample_dir(1.0, 1.0, 1.0)), face(sky.sample_dir(0.0, -1.0, -1.0)), face(sky.sample_dir(1.0, 1.0, 0.0)))
+}

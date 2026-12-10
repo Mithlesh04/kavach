@@ -1,0 +1,23 @@
+// Item: gpu kernel fn
+// Category: inputs
+// About: A kernel takes values after its lists, given to every run; `n` may be any expression, so a run can leave the last item alone.
+// Spec: 15.7, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// Needs: gpu
+// expect output: [3, 6, 3]
+
+use std.gpu
+
+gpu kernel fn scale_all(i: Int32, inout xs: [Int32], factor: Int32) {
+    xs[i] = xs[i] * factor
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    const factor = Int32(xs.len())
+    gpu.run(scale_all, xs.len() - 1, xs, factor)
+    print(xs)
+}

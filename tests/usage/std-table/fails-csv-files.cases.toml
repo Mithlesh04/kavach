@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "`{func}` on the fake disk of a test: a missing file fails with `File`, and a cell that isn't a number with `Value`."
+spec = "14.34, 14.3, 8.1, 11.5"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.fs.write_text, std.fs.read_text"
+needs = "files"
+template = '''
+use std.fs
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+test "{case}" uses Fs with Fs = fake {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "body"]
+rows = [
+  ["read-csv-missing-file", "std.table.read_csv", "const missing = match table.read_csv<Sale>(\"missing.csv\") {\n        ok(_) => false,\n        err(CsvError.File(_)) => true,\n        err(_) => false,\n    }\n    assert missing and not fs.exists(\"missing.csv\")"],
+  ["read-csv-bad-cell", "std.table.read_csv", "try fs.write_text(\"bad.csv\", `region,month,amount\\nwest,three,9.5\\n`)\n    const bad = match table.read_csv<Sale>(\"bad.csv\") {\n        ok(_) => \"\",\n        err(CsvError.Value(line, column, _, found)) => `{line} {column} {found}`,\n        err(_) => \"other\",\n    }\n    assert bad == \"2 month three\""],
+]

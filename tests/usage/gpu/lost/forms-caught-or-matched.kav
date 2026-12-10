@@ -1,0 +1,26 @@
+// Item: std.gpu.GpuError.Lost
+// Category: forms
+// About: A lost frame is matched as `GpuError.Lost`, or caught: here the first frame asked for is lost, so `catch` gives the fallback.
+// Spec: 14.24.6, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, return, match
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=1
+// expect output: caught: lost
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(1, 1)
+    const first = canvas.frame() catch e => {
+        match e {
+            GpuError.Lost(_) => print("caught: lost"),
+            _ => print("caught: another error"),
+        }
+        return
+    }
+    first.show()
+    print("drawn")
+}

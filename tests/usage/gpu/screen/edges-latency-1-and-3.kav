@@ -1,0 +1,18 @@
+// Item: std.gpu.screen
+// Category: edges
+// About: `latency:` is 1 to 3: both ends are taken, with 4 samples a pixel too.
+// Spec: 14.24.2, 14.24.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "the fewest and the most frames waiting" uses Window with Window = fake {
+    const quick = try gpu.screen(try window.open("Quick", 640, 480), latency: 1)
+    const smooth = try gpu.screen(try window.open("Smooth", 640, 480), latency: 3, samples: 4)
+    assert quick.present_mode == Present.Vsync and smooth.present_mode == Present.Vsync
+}

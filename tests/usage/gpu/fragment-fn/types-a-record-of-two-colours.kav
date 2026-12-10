@@ -1,0 +1,27 @@
+// Item: gpu fragment fn
+// Category: types
+// About: A fragment fn may give a record of 2 to 4 colours, for several pictures at once; on the CPU it gives the record.
+// Spec: 15.3, 14.24.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: Surface(color: (0.5, 0.25, 1.0, 1.0), normal: (0.0, 0.0, 1.0, 1.0))
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    shade: Float32
+}
+
+type Surface {
+    color: (Float32, Float32, Float32, Float32)
+    normal: (Float32, Float32, Float32, Float32)
+}
+
+gpu fragment fn surface(s: Spot) -> Surface {
+    Surface(color: (s.shade, s.shade * 0.5, 1.0, 1.0), normal: (0.0, 0.0, 1.0, 1.0))
+}
+
+fn main() {
+    print(surface(Spot(position: (0.0, 0.0, 0.0, 1.0), shade: 0.5)))
+}

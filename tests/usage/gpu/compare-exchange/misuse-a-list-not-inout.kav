@@ -1,0 +1,24 @@
+// Item: std.gpu.compare_exchange
+// Category: misuse
+// About: An atomic changes an item of an `inout` list; a list the kernel only reads is refused.
+// Spec: 15.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu kernel fn claim(i: Int32, inout owner: [Int32]) {
+//         const _ = gpu.compare_exchange(owner[0], -1, i)
+//     }
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn claim(i: Int32, owner: [Int32]) {
+    const _ = gpu.compare_exchange(owner[0], -1, i)     // error: gpu
+}
+
+fn main() {
+    let owner: [Int32] = [-1]
+    gpu.run(claim, 2, owner)
+    print(owner)
+}

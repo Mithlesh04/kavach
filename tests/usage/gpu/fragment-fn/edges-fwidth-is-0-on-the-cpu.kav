@@ -1,0 +1,24 @@
+// Item: gpu fragment fn
+// Category: edges
+// About: `math.fwidth` compares neighbouring pixels; on the CPU, where none are drawn, it is 0.
+// Spec: 15.3, 14.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.fwidth, tuple
+// expect output: (0.0, 0.0, 0.0, 1.0)
+
+use std.math
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+}
+
+gpu fragment fn edge(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (math.fwidth(s.u), 0.0, 0.0, 1.0)
+}
+
+fn main() {
+    print(edge(Spot(position: (0.0, 0.0, 0.0, 1.0), u: 0.75)))
+}

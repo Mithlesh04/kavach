@@ -1,0 +1,33 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{func}` on a record's field, for each record of a list in a `for` loop, shown in a template."
+spec = "14.33, 14.15, 2.4, 2.2, 4.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, list, for, template, std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+type Probe {
+    name: String
+    value: {in_type}
+}
+
+fn main() {
+    const probes = [Probe(name: "first", value: {value}), Probe(name: "second", value: {value})]
+    for probe in probes {
+        const value = probe.value
+        const result = {call}
+        print(`{{probe.name}}: {{result}}`)
+    }
+}
+'''
+expect_output = ["first: {shown}", "second: {shown}"]
+columns = ["case", "func", "in_type", "value", "call", "shown"]
+rows = [
+  ["random-from", "std.tensor.random_from", "random.Key", "random.key(9).fold(2)", "tensor.random_from<Float>(value, [3]).items[0] - value.uniform<Float>()", "0.0"],
+  ["normal-from", "std.tensor.normal_from", "random.Key", "random.key(9)", "tensor.normal_from<Float>(value, [2], mean: -1.5, std: 0.0).items", "[-1.5, -1.5]"],
+  ["sample", "std.tensor.Tensor.sample", "Float", "0.0", "tensor.of([0.5, 2.0, 1.0]).sample(random.key(4), temperature: value)", "1"],
+]

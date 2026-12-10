@@ -1,0 +1,36 @@
+// Item: std.gpu.compare_exchange
+// Category: mix
+// About: Orders are records; each run tries to book its seat, and main matches each seat's owner to say who got it.
+// Spec: 15.7, 2.4, 4.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, record, for, list.enumerate, match, template
+// Needs: gpu
+// expect output: seat 0: buyer 7
+// expect output: seat 1: free
+// expect output: seat 2: buyer 9
+
+use std.gpu
+
+type Order {
+    seat: Int32
+    buyer: Int32
+}
+
+gpu kernel fn book(i: Int32, inout seats: [Int32], orders: [Order]) {
+    const o = orders[i]
+    const _ = gpu.compare_exchange(seats[o.seat], 0, o.buyer)
+}
+
+fn main() {
+    const orders = [Order(seat: 0, buyer: 7), Order(seat: 2, buyer: 9)]
+    let seats: [Int32] = [0, 0, 0]
+    gpu.run(book, orders.len(), seats, orders)
+    for (k, owner) in seats.enumerate() {
+        match owner {
+            0 => print(`seat {k}: free`),
+            b => print(`seat {k}: buyer {b}`),
+        }
+    }
+}

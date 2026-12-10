@@ -1,0 +1,17 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: fails
+// About: A cube map is six square layers: six layers 2 × 1 are not one, and `sample_dir` breaks its contract.
+// Spec: 15.3, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, list.map
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const strips = try gpu.texture(2, 1, (0..2 * 1 * 4 * 6).map(_ => UInt8(255)), layers: 6)
+    print(strips.sample_dir(1.0, 0.0, 0.0))
+}

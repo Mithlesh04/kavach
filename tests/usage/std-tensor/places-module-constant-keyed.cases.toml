@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` works out a module constant, before `main` starts."
+spec = "14.33, 14.15, 1.13, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, std.random.key"
+template = '''
+use std.random
+use std.tensor
+
+const result = {expr}
+
+fn main() {
+    print(result)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["random-from", "std.tensor.random_from", "tensor.random_from<Float>(random.key(5), [4]).len()", "4"],
+  ["normal-from", "std.tensor.normal_from", "tensor.normal_from<Float>(random.key(5), [2], mean: 3.0, std: 0.0).items", "[3.0, 3.0]"],
+  ["sample", "std.tensor.Tensor.sample", "tensor.of([1.0, 2.0, 3.0]).sample(random.key(5), temperature: 0.0)", "2"],
+]

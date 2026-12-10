@@ -1,0 +1,25 @@
+// Item: std.vec.Mat4.mat3
+// Category: recipes
+// About: Lighting a moved and scaled model: its normals go through the inverse transposed of the model's `mat3`, and each face's light is the dot with the light's direction.
+// Spec: 14.28, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Mat4.translation, std.vec.Mat4.scaling, std.vec.Mat4.product, std.vec.Mat3.inverse, std.vec.Mat3.identity, std.vec.Mat3.transposed, std.vec.Vec2.normalized, std.vec.Vec2.dot, for, template
+// expect output: front: 1.0
+// expect output: side: 0.0
+// expect output: back: 0.0
+
+use std.vec
+
+fn main() {
+    const model = Mat4.translation(Vec3(x: 5.0, y: 0.0, z: 0.0)).product(Mat4.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)))
+    const undo = model.mat3().inverse() ?? Mat3.identity()
+    const normals = undo.transposed()
+    const light = Vec3(x: 0.0, y: 0.0, z: 1.0)
+    const faces = [("front", Vec3(x: 0.0, y: 0.0, z: 1.0)), ("side", Vec3(x: 1.0, y: 0.0, z: 0.0)), ("back", Vec3(x: 0.0, y: 0.0, z: -1.0))]
+    for (name, normal) in faces {
+        const turned = (normals @ normal).normalized()
+        print(`{name}: {turned.dot(light).max(0.0)}`)
+    }
+}

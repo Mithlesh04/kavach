@@ -1,0 +1,33 @@
+// Item: std.gpu.atomic_max
+// Category: types
+// About: `gpu.atomic_max` works on a list of `UInt32`s, and on `UInt64`s where `gpu.features().atomics64` says so; the program checks first, and both give the same answer.
+// Spec: 15.7, 15.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if
+// Needs: gpu
+// expect output: 9 9
+
+use std.gpu
+
+gpu kernel fn narrow(i: Int32, inout best: [UInt32], values: [UInt32]) {
+    const _ = gpu.atomic_max(best[0], values[i])
+}
+
+gpu kernel fn wide(i: Int32, inout best: [UInt64], values: [UInt32]) {
+    const _ = gpu.atomic_max(best[0], UInt64(values[i]))
+}
+
+fn main() {
+    const values: [UInt32] = [9, 4, 7]
+    let small: [UInt32] = [0]
+    gpu.run(narrow, values.len(), small, values)
+    if gpu.features().atomics64 {
+        let big: [UInt64] = [0]
+        gpu.run(wide, values.len(), big, values)
+        print(small[0], big[0])
+    } else {
+        print(small[0], small[0])
+    }
+}

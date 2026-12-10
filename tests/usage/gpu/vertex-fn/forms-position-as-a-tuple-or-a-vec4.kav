@@ -1,0 +1,39 @@
+// Item: gpu vertex fn
+// Category: forms
+// About: A vertex fn's `position` may be four `Float32`s as a tuple or a `Vec4<Float32>`; called on the CPU, each gives its record.
+// Spec: 15.3, 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: Lit(position: (0.5, -0.25, 0.0, 1.0))
+// expect output: Seen(position: Vec4(x: 0.5, y: -0.25, z: 0.0, w: 1.0))
+
+use std.vec
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Seen {
+    position: Vec4<Float32>
+}
+
+gpu vertex fn as_tuple(c: Corner) -> Lit {
+    Lit(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu vertex fn as_vector(c: Corner) -> Seen {
+    Seen(position: Vec4(x: c.x, y: c.y, z: 0.0, w: 1.0))
+}
+
+fn main() {
+    const corner = Corner(x: 0.5, y: -0.25)
+    print(as_tuple(corner))
+    print(as_vector(corner))
+}

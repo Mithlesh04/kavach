@@ -1,0 +1,57 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "`{func}` runs in a function of a spawned task, and main waits for its result."
+spec = "14.34, 9.1, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn work(data: Table<Sale>) -> {out} {
+    {expr}
+}
+
+fn main() {
+    const task = spawn work(sales())
+    print(task.wait() catch {fallback})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "out", "expr", "fallback", "shown"]
+rows = [
+  ["of", "std.table.of", "Int", "table.of(data.rows() + [Sale(region: \"east\", month: 3, amount: 50.0)]).len()", "-1", "4"],
+  ["parse-csv", "std.table.parse_csv", "[Float]", "(table.parse_csv<Sale>(data.to_csv()) catch table.of([]))[\"amount\"]", "[]", "[120.0, 80.0, 100.0]"],
+  ["to-csv", "std.table.Table.to_csv", "Int", "data.filter(.month == 2).to_csv().len()", "-1", "34"],
+  ["len", "std.table.Table.len", "Int", "data.filter(.amount > 90.0).len()", "-1", "2"],
+  ["columns", "std.table.Table.columns", "[String]", "table.of(data.rows()[0:1]).columns()", "[]", "[\"region\", \"month\", \"amount\"]"],
+  ["index", "std.table.Table.index", "Int", "data[data.len() - 1].month", "-1", "2"],
+  ["get", "std.table.Table.get", "String", "data.get(data.len() - 2)?.region ?? \"none\"", "\"none\"", "south"],
+  ["slice", "std.table.Table.slice", "[Float]", "data[data.len() - 2:][\"amount\"]", "[]", "[80.0, 100.0]"],
+  ["column", "std.table.Table.column", "[Float]", "data.filter(.region == \"north\")[\"amount\"]", "[]", "[120.0, 100.0]"],
+  ["rows", "std.table.Table.rows", "Float", "data.sort_by(.amount).rows()[0].amount", "-1.0", "80.0"],
+  ["filter", "std.table.Table.filter", "[String]", "data.filter(s => s.amount > data[\"amount\"].mean(a => a))[\"region\"]", "[]", "[\"north\"]"],
+  ["map", "std.table.Table.map", "[Float]", "data.map(s => (region: s.region, share: s.amount / 400.0))[\"share\"]", "[]", "[0.3, 0.2, 0.25]"],
+  ["sort-by", "std.table.Table.sort_by", "[Int]", "data.sort_by(s => -s.amount)[\"month\"]", "[]", "[1, 2, 1]"],
+  ["group-by", "std.table.Table.group_by", "{Int: Int}", "data.group_by(s => s.month).map_values(g => g.len())", "{:}", "{1: 2, 2: 1}"],
+  ["inner-join", "std.table.Table.inner_join", "[String]", "data.inner_join(table.of([(code: \"north\", manager: \"Anna\"), (code: \"south\", manager: \"Liam\")]), .region, .code, (s, m) => (who: m.manager, amount: s.amount))[\"who\"]", "[]", "[\"Anna\", \"Liam\", \"Anna\"]"],
+  ["left-join", "std.table.Table.left_join", "[String]", "data.left_join([(code: \"north\", manager: \"Anna\")], .region, .code, (s, m) => (who: m?.manager ?? \"nobody\", month: s.month))[\"who\"]", "[]", "[\"Anna\", \"nobody\", \"Anna\"]"],
+  ["pivot", "std.table.Table.pivot", "{Int: {String: Int}}", "data.pivot(.month, .region, g => g.len())", "{:}", "{1: {\"north\": 1, \"south\": 1}, 2: {\"north\": 1}}"],
+  ["describe", "std.table.Table.describe", "Float", "data.filter(.month < 3).describe()[\"month\"]?.max ?? 0.0", "-1.0", "2.0"],
+  ["print", "std.table.Table.print", "Int", "print(table.of(data.rows()[0:1]))\n    data.len()", "-1", "region  month  amount\nnorth       1   120.0\n[1 row × 3 columns]\n3"],
+]

@@ -1,0 +1,65 @@
+// Item: std.gpu.Texture.sample_compare
+// Category: nest
+// About: `sample_compare` sits inside the colour's expression, turned around with `1.0 -`: what is in shadow comes out bright.
+// Spec: 15.3, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.Canvas.depths, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: in shadow at 0.6: true
+// expect output: in shadow at 0.1: false
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    depth: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    depth: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, c.depth, 1.0), depth: c.depth)
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// A triangle over the whole picture, at `depth`.
+fn cover(depth: Float32) -> [Corner] {
+    [Corner(x: -1.0, y: -1.0, depth: depth), Corner(x: 3.0, y: -1.0, depth: depth), Corner(x: -1.0, y: 3.0, depth: depth)]
+}
+
+gpu fragment fn shadowed(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    (1.0 - shadow.sample_compare(0.5, 0.5, s.depth), 0.0, 0.0, 1.0)
+}
+
+/// Whether a surface at `depth` comes out bright, by the depths `shadow` keeps.
+fn bright_at(shadow: Texture, depth: Float32) -> Bool ! GpuError uses Window {
+    const scene = try gpu.canvas(2, 2)
+    const frame = try scene.frame()
+    frame.draw(gpu.pipeline(place, shadowed), cover(depth), textures: [shadow])
+    frame.show()
+    scene.pixels()[0] > 128
+}
+
+/// A canvas whose depths were drawn at `depth`.
+fn drawn_at(depth: Float32) -> Canvas ! GpuError uses Window {
+    const from_light = try gpu.canvas(2, 2)
+    const frame = try from_light.frame()
+    frame.draw(gpu.pipeline(place, white, depth: true), cover(depth))
+    frame.show()
+    from_light
+}
+
+fn main() ! GpuError uses Window, Console {
+    const map = try drawn_at(0.3)
+    print(`in shadow at 0.6: {try bright_at(map.depths(), 0.6)}`)
+    print(`in shadow at 0.1: {try bright_at(map.depths(), 0.1)}`)
+}

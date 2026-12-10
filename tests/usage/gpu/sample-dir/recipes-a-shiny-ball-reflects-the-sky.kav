@@ -1,0 +1,37 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: recipes
+// About: A shiny ball reflects the sky: each view direction bounces off the surface's normal, `d - 2 (d · n) n`, and the reflected direction reads the sky.
+// Spec: 15.3, 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Vec2.dot, for, match
+// Needs: gpu
+// expect output: +z
+// expect output: -z
+
+use std.gpu
+use std.vec
+
+/// The name of the colour of each face of the sky.
+fn face(c: (Float32, Float32, Float32, Float32)) -> String {
+    match (c.0 > 0.5, c.1 > 0.5, c.2 > 0.5) {
+        (true, false, false) => "+x",
+        (false, true, false) => "-x",
+        (false, false, true) => "+y",
+        (true, true, true) => "-y",
+        (false, false, false) => "+z",
+        _ => "-z",
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    const view = Vec3(x: 0.0, y: 0.0, z: -1.0)
+    const normals = [Vec3(x: 0.0, y: 0.0, z: 1.0), Vec3(x: 0.0, y: 1.0, z: 0.0)]
+    for n in normals {
+        const r = view - n * (2.0 * view.dot(n))
+        print(face(sky.sample_dir(Float32(r.x), Float32(r.y), Float32(r.z))))
+    }
+}

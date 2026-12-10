@@ -1,0 +1,25 @@
+// Item: std.gpu.canvas
+// Category: forms
+// About: A canvas may be made with `samples: 4` or with `format: PixelFormat.Float16`; a clear reads back the same from both, the float one through `floats()`.
+// Spec: 14.24.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: [0, 255, 0, 255]
+// expect output: [1.0, 0.0, 0.0, 1.0]
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const smooth = try gpu.canvas(2, 2, samples: 4)
+    const a = try smooth.frame()
+    a.clear(0.0, 1.0, 0.0)
+    a.show()
+    print(smooth.pixels()[0:4])
+    const lit = try gpu.canvas(2, 2, format: PixelFormat.Float16)
+    const b = try lit.frame()
+    b.clear(1.0, 0.0, 0.0)
+    b.show()
+    print(lit.floats()[0:4])
+}

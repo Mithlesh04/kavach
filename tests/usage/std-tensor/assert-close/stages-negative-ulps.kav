@@ -1,0 +1,15 @@
+// Item: std.tensor.assert_close
+// Category: stages
+// About: An ulps below 0 written out always breaks require ulps >= 0: a compile error.
+// Spec: 14.33, 14.7, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+use std.tensor
+
+fn main() ! Error {
+    try tensor.assert_close(tensor.of([1.0]), tensor.of([1.0]), ulps: -1)     // error: always-fails
+    print("close")
+}

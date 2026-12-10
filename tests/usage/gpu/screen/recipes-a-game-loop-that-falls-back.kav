@@ -1,0 +1,29 @@
+// Item: std.gpu.screen
+// Category: recipes
+// About: A game asks for `Mailbox`, says which mode it got, and draws a few frames; on a fake window it gets what it asked for.
+// Spec: 14.24.2, 11.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, for, if
+// expect test pass
+
+use std.gpu
+use std.window
+
+fn draw_frames(screen: Screen, count: Int) ! GpuError uses Window {
+    for k in 0..count {
+        const frame = try screen.frame()
+        const shade = Float32(k) / Float32(count)
+        frame.clear(shade, shade, shade)
+        frame.show()
+    }
+}
+
+test "a game loop on a mailbox screen" uses Window with Window = fake {
+    const win = try window.open("Game", 640, 480)
+    const screen = try gpu.screen(win, present: Present.Mailbox)
+    const fell_back = screen.present_mode != Present.Mailbox
+    try draw_frames(screen, 4)
+    assert not fell_back
+}

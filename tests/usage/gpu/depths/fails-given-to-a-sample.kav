@@ -1,0 +1,43 @@
+// Item: std.gpu.Canvas.depths
+// Category: fails
+// About: A canvas's depths are read only by `sample_compare`: a draw giving them to a fragment fn that reads its texture with `sample` panics.
+// Spec: 15.3, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn copy(s: Spot, picture: Texture) -> (Float32, Float32, Float32, Float32) {
+    picture.sample(0.5, 0.5)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const from_light = try gpu.canvas(2, 2)
+    const scene = try gpu.canvas(2, 2)
+    const frame = try scene.frame()
+    frame.draw(gpu.pipeline(place, copy), cover(), textures: [from_light.depths()])
+    frame.show()
+    print(scene.pixels()[0])
+}

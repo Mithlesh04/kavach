@@ -1,0 +1,44 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: places
+// About: `sample_dir` in a fragment fn: a sky drawn looking straight down `-z` shows that face, yellow.
+// Spec: 15.3, 14.24, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fragment fn, gpu vertex fn, std.gpu.canvas, std.gpu.pipeline
+// Needs: gpu
+// expect output: [255, 255, 0, 255]
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn sky_ahead(s: Spot, sky: Texture) -> (Float32, Float32, Float32, Float32) {
+    sky.sample_dir(0.0, 0.0, -1.0)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.draw(gpu.pipeline(place, sky_ahead), cover(), textures: [sky])
+    frame.show()
+    print(canvas.pixels())
+}

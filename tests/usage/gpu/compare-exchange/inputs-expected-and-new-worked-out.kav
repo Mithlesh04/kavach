@@ -1,0 +1,22 @@
+// Item: std.gpu.compare_exchange
+// Category: inputs
+// About: The expected and new values are worked out: each run tries to raise its slot from its own number to that number plus 10, and only runs whose slot holds their number succeed.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [10, 5, 12, 7]
+
+use std.gpu
+
+gpu kernel fn raise(i: Int32, inout slots: [Int32]) {
+    const _ = gpu.compare_exchange(slots[i], i, i + 10)
+}
+
+fn main() {
+    let slots: [Int32] = [0, 5, 2, 7]
+    gpu.run(raise, slots.len(), slots)
+    print(slots)
+}

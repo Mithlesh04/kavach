@@ -1,0 +1,35 @@
+// Item: std.gpu.atomic_min
+// Category: forms
+// About: `gpu.atomic_min` gives the item's old value, which a kernel keeps or drops with `const _ =`; called directly, one number at a time on the CPU, the old values are fixed.
+// Spec: 15.7, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, for
+// expect output: [10, 7, 7] [3]
+// expect output: [3]
+
+use std.gpu
+
+gpu kernel fn keep_old(i: Int32, inout lowest: [Int32], inout seen: [Int32], values: [Int32]) {
+    seen[i] = gpu.atomic_min(lowest[0], values[i])
+}
+
+gpu kernel fn drop_old(i: Int32, inout lowest: [Int32], values: [Int32]) {
+    const _ = gpu.atomic_min(lowest[0], values[i])
+}
+
+fn main() {
+    const values: [Int32] = [7, 12, 3]
+    let lowest: [Int32] = [10]
+    let seen: [Int32] = [0, 0, 0]
+    for i in 0..3 {
+        keep_old(Int32(i), lowest, seen, values)
+    }
+    print(seen, lowest)
+    let again: [Int32] = [10]
+    for i in 0..3 {
+        drop_old(Int32(i), again, values)
+    }
+    print(again)
+}

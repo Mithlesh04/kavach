@@ -5,8 +5,19 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-size-of-a-texture](basic-size-of-a-texture.kav) | basic | positive | its width and height |
-| [chain-from-an-image](chain-from-an-image.kav) | chain | positive | made from an `Image`'s fields |
+| [forms-edges-past-the-right](forms-edges-past-the-right.kav) | forms | positive | edges past the right |
+| [forms-one-channel-and-layers](forms-one-channel-and-layers.kav) | forms | positive | one channel and layers |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what it means |
+| [inputs-pixels-and-spot-worked-out](inputs-pixels-and-spot-worked-out.kav) | inputs | positive | pixels and spot worked out |
+| [types-what-a-texture-keeps](types-what-a-texture-keeps.kav) | types | positive | what a texture keeps |
+| [nest-two-samples-added](nest-two-samples-added.kav) | nest | positive | two samples added |
+| [chain-from-an-image](chain-from-an-image.kav) | chain | positive | from an image |
+| [places-made-in-a-loading-task](places-made-in-a-loading-task.kav) | places | positive | made in a loading task |
+| [mix-tiles-named-in-a-loop](mix-tiles-named-in-a-loop.kav) | mix | positive | tiles named in a loop |
+| [edges-one-pixel-and-the-widest](edges-one-pixel-and-the-widest.kav) | edges | positive | one pixel and the widest |
+| [misuse-pixels-are-uint8](misuse-pixels-are-uint8.kav) | misuse | negative | pixels are uint8 |
 | [conformance: gpu-texture-pixels-are-four-per-pixel](../../../conformance/15-gpu/README.md) | fails | conformance | another length than `width * height * 4` panics: already a conformance test, linked, not copied |
-| [misuse-pixels-are-uint8](misuse-pixels-are-uint8.kav) | misuse | negative | a `[Float32]` of pixels |
-| n/a | edges | | `sample` gives the GPU's colours only up to rounding (15.3), so no exact output; an experimental item needs only `basic` (12.8) |
-| n/a | forms, layout, inputs, types, nest, places, mix, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
+| [fails-pixels-of-the-wrong-length](fails-pixels-of-the-wrong-length.kav) | fails | failure | pixels of the wrong length |
+| [recipes-a-sprite-sheet](recipes-a-sprite-sheet.kav) | recipes | positive | a sprite sheet |
+| [recipes-a-viewer-recovers](../lost/recipes-a-viewer-recovers.kav) | recipes | positive | a viewer recovers |
+| n/a | stages | | a texture is made on the GPU while running; `check` refuses only a wrong argument type (misuse) |

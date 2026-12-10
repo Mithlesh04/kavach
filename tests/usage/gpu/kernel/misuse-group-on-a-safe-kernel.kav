@@ -1,0 +1,22 @@
+// Item: gpu kernel fn
+// Category: misuse
+// About: `group:` is given only to an `unsafe gpu kernel fn`, which takes a `Group`; on any other kernel it is refused.
+// Spec: 15.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//         gpu.run(double_at, xs.len(), xs)
+// expect compile error
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4]
+    gpu.run(double_at, xs.len(), xs, group: 4)     // error: gpu
+    print(xs)
+}

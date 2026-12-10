@@ -1,0 +1,25 @@
+// Item: std.tensor.Tensor.std
+// Category: recipes
+// About: Two features on different scales are standardized: each column minus its mean, over its standard deviation.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.Tensor.mean, std.tensor.broadcasting, std.tensor.Tensor.to_rows, std.tensor.Tensor.sum, std.tensor.Tensor.unique
+// expect output: [2.0, 20.0] [1.0, 10.0]
+// expect output: [[-1.0, -1.0], [0.0, 0.0], [1.0, 1.0]]
+// expect output: [0.0, 0.0]
+// expect output: [-1.0, 0.0, 1.0]
+
+use std.tensor
+
+fn main() {
+    const features = tensor.of_rows([[1.0, 10.0], [2.0, 20.0], [3.0, 30.0]])
+    const centre = features.mean(axis: 0)
+    const spread = features.std(axis: 0)
+    print(centre.items, spread.items)
+    const scaled = (features - centre) / spread
+    print(scaled.to_rows())
+    print(scaled.sum(axis: 0).items)
+    print(scaled.unique().items)
+}

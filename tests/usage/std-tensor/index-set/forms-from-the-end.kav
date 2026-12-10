@@ -1,0 +1,20 @@
+// Item: std.tensor.Tensor.index_set
+// Category: forms
+// About: A number is changed by its place counted from the start or, with #, from the end; both change the same number.
+// Spec: 14.33, 2.19, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [0, 0, 0, 0, 0, 7]
+// expect output: [0, 0, 0, 0, 0, 7]
+
+use std.tensor
+
+fn main() {
+    let a = tensor.zeros<Int>([2, 3])
+    let b = tensor.zeros<Int>([2, 3])
+    a[1, 2] = 7
+    b[#1, #1] = 7
+    print(a.items)
+    print(b.items)
+}

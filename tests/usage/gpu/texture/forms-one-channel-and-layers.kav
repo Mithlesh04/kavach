@@ -1,0 +1,19 @@
+// Item: std.gpu.texture
+// Category: forms
+// About: `channels: 1` keeps one byte a pixel, sampled as red; `layers: 2` keeps two pictures, read by layer.
+// Spec: 14.24.1, 15.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: (1.0, 0.0, 0.0, 1.0)
+// expect output: (0.0, 0.0, 1.0, 1.0)
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const coverage = try gpu.texture(2, 1, [0, 255], channels: 1, nearest: true)
+    print(coverage.sample(0.75, 0.5))
+    const frames = try gpu.texture(1, 1, [255, 0, 0, 255, 0, 0, 255, 255], layers: 2)
+    print(frames.sample(0.5, 0.5, 1))
+}

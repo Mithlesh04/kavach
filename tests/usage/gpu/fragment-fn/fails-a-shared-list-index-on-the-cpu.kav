@@ -1,0 +1,36 @@
+// Item: gpu fragment fn
+// Category: fails
+// About: A fragment fn reading its shared value's list past the end panics on the CPU, as any index does; on the GPU it would give the item's zero value.
+// Spec: 15.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.index
+// expect panic
+
+type Light {
+    power: Float32
+}
+
+type World {
+    lights: [Light]
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    pick: Int32
+}
+
+gpu fragment fn lit(s: Spot, w: World) -> (Float32, Float32, Float32, Float32) {
+    const p = w.lights[s.pick].power
+    (p, p, p, 1.0)
+}
+
+/// A spot whose light is past the end of a list of one.
+fn far_spot() -> Spot {
+    Spot(position: (0.0, 0.0, 0.0, 1.0), pick: 3)
+}
+
+fn main() {
+    print(lit(far_spot(), World(lights: [Light(power: 0.5)])))
+}

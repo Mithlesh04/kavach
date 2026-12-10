@@ -1,0 +1,20 @@
+// Item: std.gpu.texture
+// Category: edges
+// About: A texture of one pixel gives its colour at every spot; one 8192 pixels wide, the widest there is, is made too.
+// Spec: 14.24, 15.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda
+// Needs: gpu
+// expect output: (0.0, 0.0, 1.0, 1.0) (0.0, 0.0, 1.0, 1.0)
+// expect output: 8192
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const dot = try gpu.texture(1, 1, [0, 0, 255, 255])
+    print(dot.sample(0.0, 0.0), dot.sample(1.0, 1.0))
+    const wide = try gpu.texture(8192, 1, (0..8192 * 4).map(_ => UInt8(255)))
+    print(wide.width)
+}

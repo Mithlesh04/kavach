@@ -1,0 +1,21 @@
+// Item: std.tensor.Tensor.inv
+// Category: fails
+// About: A matrix whose pivot is exactly 0 has no inverse: inv fails with tensor.Singular, which catch handles.
+// Spec: 14.33, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, std.tensor.eye
+// expect output: singular
+// expect output: [1.0, 0.0, 0.0, 1.0]
+
+use std.tensor
+
+fn main() {
+    const flat = tensor.of_rows([[1.0, 2.0], [2.0, 4.0]])
+    const inverse = flat.inv() catch _ => {
+        print("singular")
+        tensor.eye<Float>(2)
+    }
+    print(inverse.items)
+}

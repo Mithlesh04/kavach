@@ -1,0 +1,26 @@
+// Item: gpu kernel fn
+// Category: forms
+// About: `gpu.run` runs a kernel for each number from 0 to n - 1; called directly, it runs one number on the CPU, as an ordinary function.
+// Spec: 15.7, 3.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout
+// Needs: gpu
+// expect output: [2, 4, 6]
+// expect output: [1, 4, 3]
+
+use std.gpu
+
+gpu kernel fn double_at(i: Int32, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let all: [Int32] = [1, 2, 3]
+    gpu.run(double_at, all.len(), all)
+    print(all)
+    let one: [Int32] = [1, 2, 3]
+    double_at(1, one)
+    print(one)
+}

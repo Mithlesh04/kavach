@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "`{func}` breaks its contract or a shape rule with a value worked out while running: a panic."
+spec = "14.33, 14.15, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.random
+use std.tensor
+
+fn run(value: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    print(run({value}))
+}
+'''
+expect_panic = "{panic}"
+columns = ["case", "func", "in_type", "out_type", "call", "value", "panic"]
+rows = [
+  ["random-from", "std.tensor.random_from", "[Int]", "Int", "tensor.random_from<Float>(random.key(0), value).len()", "[1073741825]", ""],
+  ["normal-from", "std.tensor.normal_from", "[Int]", "Int", "tensor.normal_from<Float>(random.key(0), value).len()", "[1073741825]", ""],
+  ["sample", "std.tensor.Tensor.sample", "Float", "Int", "tensor.of([1.0, 2.0]).sample(random.key(0), temperature: value)", "-0.5", ""],
+]

@@ -1,0 +1,27 @@
+// Item: std.gpu.compare_exchange
+// Category: edges
+// About: When the item is the expected value it is swapped; when it isn't, it stays and `swapped` is false: the old value comes back both times.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, destructuring, if
+// expect output: [50] [5, 1]
+// expect output: [50] [50, 0]
+
+use std.gpu
+
+gpu kernel fn swap_if(i: Int32, inout item: [Int32], inout answers: [Int32], expected: Int32) {
+    const (old, swapped) = gpu.compare_exchange(item[0], expected, 50)
+    answers[0] = old
+    answers[1] = if swapped { 1 } else { 0 }
+}
+
+fn main() {
+    let item: [Int32] = [5]
+    let answers: [Int32] = [0, 0]
+    swap_if(0, item, answers, 5)
+    print(item, answers)
+    swap_if(0, item, answers, 5)
+    print(item, answers)
+}

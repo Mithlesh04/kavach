@@ -1,0 +1,30 @@
+// Item: gpu kernel fn
+// Category: types
+// About: A kernel's list may hold records of `Float32`s: each run moves one dot by its speed.
+// Spec: 15.7, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: inout, record
+// Needs: gpu
+// expect output: [Dot(x: 2.0, y: 0.0, vx: 2.0, vy: -4.0), Dot(x: 0.25, y: 0.125, vx: 0.5, vy: 0.25)]
+
+use std.gpu
+
+type Dot {
+    x: Float32
+    y: Float32
+    vx: Float32
+    vy: Float32
+}
+
+gpu kernel fn move(i: Int32, inout dots: [Dot], dt: Float32) {
+    const d = dots[i]
+    dots[i] = Dot(x: d.x + d.vx * dt, y: d.y + d.vy * dt, vx: d.vx, vy: d.vy)
+}
+
+fn main() {
+    let dots = [Dot(x: 1.0, y: 2.0, vx: 2.0, vy: -4.0), Dot(x: 0.0, y: 0.0, vx: 0.5, vy: 0.25)]
+    gpu.run(move, dots.len(), dots, 0.5)
+    print(dots)
+}

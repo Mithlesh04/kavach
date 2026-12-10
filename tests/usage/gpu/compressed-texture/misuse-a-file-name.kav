@@ -1,0 +1,17 @@
+// Item: std.gpu.compressed_texture
+// Category: misuse
+// About: `gpu.compressed_texture` takes a KTX2 file's bytes, not its name.
+// Spec: 14.24, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//         const tex = try gpu.compressed_texture("grass.ktx2".bytes())
+// expect compile error
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const tex = try gpu.compressed_texture("grass.ktx2")     // error: type-mismatch
+    print(tex.width)
+}

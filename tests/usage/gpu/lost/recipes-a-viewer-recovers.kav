@@ -1,0 +1,60 @@
+// Item: std.gpu.GpuError.Lost
+// Category: recipes
+// About: An image viewer's frame loop meets a lost GPU at its third frame, makes its canvas and texture again from the pixels it kept, and goes on.
+// Spec: 14.24.6, 4.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.texture, std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn, for, match, fail, template
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=3
+// expect output: made again
+// expect output: 3 frames drawn, green 255
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, picture: Texture) -> (Float32, Float32, Float32, Float32) {
+    picture.sample(0.5, 0.5)
+}
+
+/// One triangle over the whole picture.
+fn cover() -> [Corner] {
+    [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)]
+}
+
+fn main() ! GpuError uses Window, Console {
+    const kept: [UInt8] = [0, 255, 0, 255]
+    let picture = try gpu.texture(1, 1, kept)
+    let canvas = try gpu.canvas(1, 1)
+    const show = gpu.pipeline(place, paint)
+    let drawn = 0
+    for _ in 0..4 {
+        match canvas.frame() {
+            ok(frame) => {
+                frame.draw(show, cover(), textures: [picture])
+                frame.show()
+                drawn += 1
+            },
+            err(GpuError.Lost(_)) => {
+                canvas = try gpu.canvas(1, 1)
+                picture = try gpu.texture(1, 1, kept)
+                print("made again")
+            },
+            err(e) => fail e,
+        }
+    }
+    print(`{drawn} frames drawn, green {canvas.pixels()[1]}`)
+}

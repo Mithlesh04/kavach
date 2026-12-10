@@ -1,0 +1,20 @@
+// Item: std.tensor.assert_close
+// Category: inputs
+// About: assert_close compares a tensor a function worked out with the one it should give.
+// Spec: 14.33, 14.7, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fn, std.tensor.arange, std.tensor.Tensor.map
+// expect output: close
+
+use std.tensor
+
+fn tenths(count: Int) -> Tensor<Float> {
+    tensor.arange(0, count, 1).map(n => Float(n) * 0.1)
+}
+
+fn main() ! Error {
+    try tensor.assert_close(tenths(4), tensor.of([0.0, 0.1, 0.2, 0.3]))
+    print("close")
+}

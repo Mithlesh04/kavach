@@ -1,0 +1,29 @@
+// Item: std.gpu.screen
+// Category: mix
+// About: A loop asks for three frames, matches each result, and counts the frames it showed.
+// Spec: 14.24, 14.24.2, 4.4, 4.3, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, for, match
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "three frames" uses Window with Window = fake {
+    const win = try window.open("Loop", 640, 480)
+    const screen = try gpu.screen(win, present: Present.Mailbox)
+    let shown = 0
+    for _ in 0..3 {
+        match screen.frame() {
+            ok(frame) => {
+                frame.clear(0.0, 0.0, 0.0)
+                frame.show()
+                shown += 1
+            },
+            err(_) => {},
+        }
+    }
+    assert shown == 3
+}

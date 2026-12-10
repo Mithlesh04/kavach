@@ -1,0 +1,25 @@
+// Item: gpu fragment fn
+// Category: misuse
+// About: A fragment fn's colour is red, green, blue and opacity: a tuple of three parts is refused.
+// Spec: 15.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
+//         (l.heat, 0.5, 1.0 - l.heat, 1.0)
+//     }
+// expect compile error
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32) {     // error: gpu
+    (l.heat, 0.5, 1.0 - l.heat)
+}
+
+fn main() {
+    print(glow(Lit(position: (0.0, 0.0, 0.0, 1.0), heat: 0.25)))
+}

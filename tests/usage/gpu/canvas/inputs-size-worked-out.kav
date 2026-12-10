@@ -1,0 +1,20 @@
+// Item: std.gpu.canvas
+// Category: inputs
+// About: A canvas's width and height may be worked out: its pixels are four bytes for each.
+// Spec: 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 48
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const width = 3
+    const canvas = try gpu.canvas(width * 2, width - 1)
+    const frame = try canvas.frame()
+    frame.clear(1.0, 1.0, 1.0)
+    frame.show()
+    print(canvas.pixels().len())
+}

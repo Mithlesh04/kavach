@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "types"
+about = "A generic function bound by `Floating` calls `{func}` on a `Vec2<Float>` and on a `Vec2<Float32>`."
+spec = "14.28, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, float"
+template = '''
+use std.vec
+
+fn apply<T: Floating>(v: {param}) -> {result} {
+    {call}
+}
+
+fn main() {
+    const small: Vec2<Float32> = {b}
+    print(apply({a}), apply(small))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "param", "result", "call", "a", "b", "shown"]
+rows = [
+  ["length", "std.vec.Vec2.length", "Vec2<T>", "T", "v.length()", "Vec2(x: 6.0, y: 8.0)", "Vec2(x: 0.0, y: 0.5)", "10.0 0.5"],
+  ["normalized", "std.vec.Vec2.normalized", "Vec2<T>", "Vec2<T>", "v.normalized()", "Vec2(x: 0.0, y: 4.0)", "Vec2(x: -2.0, y: 0.0)", "Vec2(x: 0.0, y: 1.0) Vec2(x: -1.0, y: 0.0)"],
+  ["distance", "std.vec.Vec2.distance", "Vec2<T>", "T", "v.distance(v * 2.0)", "Vec2(x: 3.0, y: 4.0)", "Vec2(x: 0.0, y: -0.25)", "5.0 0.25"],
+  ["lerp", "std.vec.Vec2.lerp", "Vec2<T>", "Vec2<T>", "v.lerp(v * 3.0, 0.5)", "Vec2(x: 1.0, y: 2.0)", "Vec2(x: 0.5, y: -1.0)", "Vec2(x: 2.0, y: 4.0) Vec2(x: 1.0, y: -2.0)"],
+]

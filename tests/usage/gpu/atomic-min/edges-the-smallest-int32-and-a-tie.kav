@@ -1,0 +1,28 @@
+// Item: std.gpu.atomic_min
+// Category: edges
+// About: The smallest `Int32` is kept once offered; a value equal to the item leaves it as it is.
+// Spec: 15.7, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [-2147483648]
+// expect output: [7]
+
+use std.gpu
+
+gpu kernel fn lowest_of(i: Int32, inout lowest: [Int32], values: [Int32]) {
+    const _ = gpu.atomic_min(lowest[0], values[i])
+}
+
+fn main() {
+    const extremes: [Int32] = [5, -2147483648, 2147483647]
+    let lowest: [Int32] = [0]
+    gpu.run(lowest_of, extremes.len(), lowest, extremes)
+    print(lowest)
+    const ties: [Int32] = [7, 7]
+    let tie: [Int32] = [7]
+    gpu.run(lowest_of, ties.len(), tie, ties)
+    print(tie)
+}

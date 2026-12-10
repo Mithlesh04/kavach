@@ -1,0 +1,36 @@
+// Item: gpu kernel fn
+// Category: recipes
+// About: Scores from 0 to 99 are counted into ten buckets with `atomic_add`, and the lowest and highest kept with `atomic_min` and `atomic_max`, all in one run.
+// Spec: 15.7, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.atomic_min, std.gpu.atomic_max, inout, for, list.enumerate, if, template
+// Needs: gpu
+// expect output: 0-9: 2
+// expect output: 40-49: 3
+// expect output: 60-69: 1
+// expect output: 90-99: 1
+// expect output: lowest 3, highest 99
+
+use std.gpu
+
+gpu kernel fn tally(i: Int32, inout buckets: [UInt32], inout bounds: [Int32], scores: [Int32]) {
+    const s = scores[i]
+    const _ = gpu.atomic_add(buckets[s / 10], 1)
+    const _ = gpu.atomic_min(bounds[0], s)
+    const _ = gpu.atomic_max(bounds[1], s)
+}
+
+fn main() {
+    const scores: [Int32] = [42, 7, 99, 45, 61, 40, 3]
+    let buckets: [UInt32] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    let bounds: [Int32] = [100, -1]
+    gpu.run(tally, scores.len(), buckets, bounds, scores)
+    for (k, count) in buckets.enumerate() {
+        if count > 0 {
+            print(`{k * 10}-{k * 10 + 9}: {count}`)
+        }
+    }
+    print(`lowest {bounds[0]}, highest {bounds[1]}`)
+}

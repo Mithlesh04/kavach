@@ -1,0 +1,60 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{func}` on the rows a `filter` kept, in a `for` loop, with an `if` for when none are kept."
+spec = "14.34, 14.2, 4.4, 4.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, if, template"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    for limit in [90.0, 200.0] {
+        const picked = data.filter(.amount > limit)
+        if picked.len() > 0 {
+            print({expr})
+        } else {
+            print(`none above {{limit}}`)
+        }
+    }
+}
+'''
+expect_output = ["{shown}", "none above 200.0"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["of", "std.table.of", "table.of(picked.rows()).len()", "2"],
+  ["parse-csv", "std.table.parse_csv", "(table.parse_csv<Sale>(picked.to_csv()) catch picked)[\"month\"]", "[1, 2]"],
+  ["to-csv", "std.table.Table.to_csv", "picked.to_csv().split(\"\\n\")[1]", "north,1,120.0"],
+  ["len", "std.table.Table.len", "picked.len()", "2"],
+  ["columns", "std.table.Table.columns", "picked.columns().len()", "3"],
+  ["index", "std.table.Table.index", "picked[#1].amount", "100.0"],
+  ["get", "std.table.Table.get", "picked.get(1)?.month ?? 0", "2"],
+  ["slice", "std.table.Table.slice", "picked[1:][\"amount\"]", "[100.0]"],
+  ["column", "std.table.Table.column", "picked[\"amount\"]", "[120.0, 100.0]"],
+  ["rows", "std.table.Table.rows", "picked.rows().len()", "2"],
+  ["filter", "std.table.Table.filter", "picked.filter(.month == 2)[\"amount\"]", "[100.0]"],
+  ["map", "std.table.Table.map", "picked.map(s => s.amount / 2.0)", "[60.0, 50.0]"],
+  ["sort-by", "std.table.Table.sort_by", "picked.sort_by(.amount)[\"month\"]", "[2, 1]"],
+  ["group-by", "std.table.Table.group_by", "picked.group_by(.region).map_values(g => g.len())", "{\"north\": 2}"],
+  ["inner-join", "std.table.Table.inner_join", "picked.inner_join(picked, .month, .month, (a, b) => (sum: a.amount + b.amount))[\"sum\"]", "[240.0, 200.0]"],
+  ["left-join", "std.table.Table.left_join", "picked.left_join([(month: 2, label: \"late\")], .month, .month, (s, l) => (label: l?.label ?? \"early\"))[\"label\"]", "[\"early\", \"late\"]"],
+  ["pivot", "std.table.Table.pivot", "picked.pivot(.region, .month, g => g.len())", "{\"north\": {1: 1, 2: 1}}"],
+  ["describe", "std.table.Table.describe", "picked.describe()[\"amount\"]?.mean ?? 0.0", "110.0"],
+  ["print", "std.table.Table.print", "picked", "region  month  amount\nnorth       1   120.0\nnorth       2   100.0\n[2 rows × 3 columns]"],
+]

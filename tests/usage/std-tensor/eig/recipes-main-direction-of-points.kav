@@ -1,0 +1,31 @@
+// Item: std.tensor.Tensor.eig
+// Category: recipes
+// About: The main direction of points on a line is found from their covariance, by eig and by svd.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.Tensor.mean, std.tensor.broadcasting, std.tensor.Tensor.to_rows, std.tensor.Tensor.var, std.tensor.Tensor.transpose, std.tensor.Tensor.matmul, std.tensor.Tensor.svd, std.tensor.Tensor.norm
+// expect output: [[-1.0, -1.0], [0.0, 0.0], [1.0, 1.0]]
+// expect output: [1.0, 1.0]
+// expect output: [[1.0, 1.0], [1.0, 1.0]]
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: 0.0
+
+use std.tensor
+
+fn main() {
+    const points = tensor.of_rows([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])
+    const centered = points - points.mean(axis: 0)
+    print(centered.to_rows())
+    print(points.var(axis: 0).items)
+    const cov = (centered.transpose() @ centered) / 2.0
+    print(cov.to_rows())
+    const parts = cov.eig()
+    print((parts.values[1] - 2.0).abs() < 0.000000001)
+    print(parts.vectors[0, 1] > 0.0 and parts.vectors[1, 1] > 0.0)
+    print((centered.svd().s[0] - 2.0).abs() < 0.000000001)
+    print(centered.norm(axis: 1)[1])
+}

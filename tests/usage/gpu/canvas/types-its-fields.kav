@@ -1,0 +1,20 @@
+// Item: std.gpu.canvas
+// Category: types
+// About: A canvas's `width`, `height` and `samples` are `Int`s and its `format` a `PixelFormat`, as it was made.
+// Spec: 14.24.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: gpu
+// expect output: 3 2 1 Srgb8
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(3, 2)
+    const w: Int = canvas.width
+    const h: Int = canvas.height
+    const s: Int = canvas.samples
+    const f: PixelFormat = canvas.format
+    print(w, h, s, f)
+}

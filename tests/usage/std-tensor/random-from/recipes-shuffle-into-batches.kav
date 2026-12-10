@@ -1,0 +1,35 @@
+// Item: std.tensor.random_from
+// Category: recipes
+// About: A dataset is shuffled by keyed random numbers, cut into batches and joined again; the weights come from the same key.
+// Spec: 14.33, 14.15, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.normal_from, std.tensor.Tensor.all, std.tensor.Tensor.argsort, std.tensor.Tensor.sort, std.tensor.arange, std.tensor.Tensor.split, std.tensor.concatenate, std.tensor.stack, std.tensor.Tensor.split_at, std.random.key, std.random.Key.fold, list.map
+// expect output: [4, 2]
+// expect output: true
+// expect output: [0, 1, 2, 3, 4, 5]
+// expect output: 3 2
+// expect output: [10, 20, 30, 40, 50, 60]
+// expect output: [3, 2]
+// expect output: [10, 90, 110]
+
+use std.random
+use std.tensor
+
+fn main() {
+    const key = random.key(7)
+    const weights = tensor.normal_from<Float32>(key.fold(0), [4, 2], std: 0.02)
+    print(weights.shape)
+    const noise = tensor.random_from<Float>(key.fold(1), [6])
+    print(noise.all(x => x >= 0.0 and x < 1.0))
+    const order = noise.argsort()
+    print(order.sort().items)
+    const data = tensor.arange(10, 70, 10)
+    const shuffled = tensor.of(order.items.map(i => data[i]))
+    const batches = shuffled.split(3)
+    print(batches.len(), batches[0].len())
+    print(tensor.concatenate(batches).sort().items)
+    print(tensor.stack(batches).shape)
+    print(data.split_at([1, 4]).map(part => part.sum()))
+}

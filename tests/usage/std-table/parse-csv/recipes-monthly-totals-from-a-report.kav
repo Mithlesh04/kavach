@@ -1,0 +1,40 @@
+// Item: std.table.parse_csv
+// Category: recipes
+// About: A sales report comes as CSV text, as from a web response; the program reads it, then prints each month's total, the best sale, a pivot and a smaller table.
+// Spec: 14.34, 14.2, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.Table.group_by, std.table.Table.sort_by, std.table.Table.index, std.table.Table.pivot, std.table.Table.filter, std.table.Table.map, std.table.Table.print, catch, return
+// expect output: {1: 200.0, 2: 140.0}
+// expect output: best sale: north in month 1
+// expect output: {"north": {1: 120.0, 2: 100.0}, "south": {1: 80.0, 2: 40.0}}
+// expect output: region  amount
+// expect output: north    100.0
+// expect output: south     40.0
+// expect output: [2 rows × 2 columns]
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+/// The report's text, as a web response's body would give it.
+fn report() -> String {
+    `region,month,amount\nnorth,1,120.0\nsouth,1,80.0\nnorth,2,100.0\nsouth,2,40.0\n`
+}
+
+fn main() {
+    const sales = table.parse_csv<Sale>(report()) catch e => {
+        print(`the report can't be read: {e}`)
+        return
+    }
+    print(sales.group_by(.month).map_values(g => g.sum(.amount)))
+    const best = sales.sort_by(s => -s.amount)[0]
+    print(`best sale: {best.region} in month {best.month}`)
+    print(sales.pivot(.region, .month, g => g.sum(.amount)))
+    print(sales.filter(.month == 2).map(s => (region: s.region, amount: s.amount)))
+}

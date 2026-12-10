@@ -1,0 +1,24 @@
+// Item: std.gpu.screen
+// Category: places
+// About: A screen made in a function of the program's own, which lists `Window` in its `uses`, and drawn by the test.
+// Spec: 14.24, 8.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.gpu
+use std.window
+
+fn open_screen(title: String) -> Screen ! Error uses Window {
+    const win = try window.open(title, 320, 240)
+    try gpu.screen(win, samples: 4)
+}
+
+test "a screen from a function" uses Window with Window = fake {
+    const screen = try open_screen("Menu")
+    const frame = try screen.frame()
+    frame.clear(0.2, 0.4, 0.6)
+    frame.show()
+}

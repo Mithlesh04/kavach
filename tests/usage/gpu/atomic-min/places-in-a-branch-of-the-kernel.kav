@@ -1,0 +1,25 @@
+// Item: std.gpu.atomic_min
+// Category: places
+// About: `gpu.atomic_min` inside an `if` of the kernel's body: only the negative readings reach it.
+// Spec: 15.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, if
+// Needs: gpu
+// expect output: [-4]
+
+use std.gpu
+
+gpu kernel fn coldest(i: Int32, inout lowest: [Int32], readings: [Int32]) {
+    if readings[i] < 0 {
+        const _ = gpu.atomic_min(lowest[0], readings[i])
+    }
+}
+
+fn main() {
+    const readings: [Int32] = [3, -4, -1, 7]
+    let lowest: [Int32] = [0]
+    gpu.run(coldest, readings.len(), lowest, readings)
+    print(lowest)
+}

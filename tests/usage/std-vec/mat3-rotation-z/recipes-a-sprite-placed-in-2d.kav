@@ -1,0 +1,24 @@
+// Item: std.vec.Mat3.rotation_z
+// Category: recipes
+// About: A 2D sprite's corner is scaled, turned a quarter and moved by one `Mat3`, whose last column holds the move; its determinant is how much it grows the sprite's area.
+// Spec: 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.vec.Mat3.scaling, std.vec.Mat3.product, std.vec.Mat3.determinant, std.vec.Mat3.rotation_x, std.vec.Mat3.rotation_y, std.vec.Vec2.distance, template
+// expect output: the corner lands at (3, 6): true
+// expect output: area grows 4 times: true
+// expect output: turns keep volume: true
+
+use std.vec
+
+fn main() {
+    const quarter = 1.5707963267948966
+    const move = Mat3(c0: Vec3(x: 1.0, y: 0.0, z: 0.0), c1: Vec3(x: 0.0, y: 1.0, z: 0.0), c2: Vec3(x: 3.0, y: 4.0, z: 1.0))
+    const place = move.product(Mat3.rotation_z(quarter).product(Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 1.0))))
+    const corner = place @ Vec3(x: 1.0, y: 0.0, z: 1.0)
+    print(`the corner lands at (3, 6): {corner.distance(Vec3(x: 3.0, y: 6.0, z: 1.0)) < 0.000001}`)
+    print(`area grows 4 times: {(place.determinant() - 4.0).abs() < 0.000001}`)
+    const tumble = Mat3.rotation_x(quarter).product(Mat3.rotation_y(quarter))
+    print(`turns keep volume: {(tumble.determinant() - 1.0).abs() < 0.000001}`)
+}

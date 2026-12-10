@@ -1,0 +1,22 @@
+// Item: std.tensor.Tensor.slice
+// Category: forms
+// About: A slice is set from a tensor broadcast to its shape, or from one number; the slice is read whole first.
+// Spec: 14.33, 2.19, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.index_set, std.tensor.broadcasting
+// expect output: [[1, 2, 9], [0, 0, 9]]
+// expect output: [[1, 1], [1, 1], [2, 2]]
+
+use std.tensor
+
+fn main() {
+    let m = tensor.zeros<Int>([2, 3])
+    m[0, :] = tensor.of([1, 2, 3])
+    m[:, #1] = 9
+    print(m.to_rows())
+    let shifted = tensor.of_rows([[1, 1], [2, 2], [3, 3]])
+    shifted[1:, :] = shifted[:#1, :]
+    print(shifted.to_rows())
+}

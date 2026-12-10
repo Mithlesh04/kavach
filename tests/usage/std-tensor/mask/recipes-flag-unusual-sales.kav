@@ -1,0 +1,33 @@
+// Item: std.tensor.Tensor.mask
+// Category: recipes
+// About: Days of unusual sales are flagged, capped and counted, and the week's totals read.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of, std.tensor.Tensor.count, std.tensor.where, std.tensor.Tensor.cumsum, std.tensor.Tensor.index, std.tensor.Tensor.eq, std.tensor.Tensor.ne, std.tensor.Tensor.any, std.tensor.Tensor.all, std.tensor.Tensor.unique, std.tensor.Tensor.get, std.tensor.Tensor.len, std.tensor.Tensor.dims, std.tensor.Tensor.min, std.tensor.Tensor.argmin, tuple
+// expect output: [300, 410]
+// expect output: 2
+// expect output: [120, 95, 250, 95, 250, 80]
+// expect output: 1100
+// expect output: true true
+// expect output: [80, 95, 120, 300, 410]
+// expect output: -1
+// expect output: 6 1 300
+// expect output: (80, 5)
+
+use std.tensor
+
+fn main() {
+    const sales = tensor.of([120, 95, 300, 95, 410, 80])
+    const big = sales > 250
+    print(sales[big].items)
+    print(big.count(day => day))
+    print(tensor.where(big, 250, sales).items)
+    print(sales.cumsum()[#1])
+    print(sales.eq(95).any(day => day), sales.ne(0).all(day => day))
+    print(sales.unique().items)
+    print(sales.get(at: [10]) ?? -1)
+    print(sales.len(), sales.dims(), sales[2])
+    print((sales.min() ?? 0, sales.argmin() ?? 0))
+}

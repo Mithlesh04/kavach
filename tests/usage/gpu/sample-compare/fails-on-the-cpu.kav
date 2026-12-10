@@ -1,0 +1,18 @@
+// Item: std.gpu.Texture.sample_compare
+// Category: fails
+// About: Only the GPU reads depths: `sample_compare` called on the CPU breaks its contract.
+// Spec: 15.3, 14.24, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.Canvas.depths, require
+// Needs: gpu
+// expect panic
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(2, 2)
+    const shadow = canvas.depths()
+    print(shadow.sample_compare(0.5, 0.5, 0.5))
+}

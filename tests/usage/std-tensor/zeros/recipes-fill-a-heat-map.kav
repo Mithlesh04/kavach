@@ -1,0 +1,37 @@
+// Item: std.tensor.zeros
+// Category: recipes
+// About: A heat map's grid is made, filled row by row, and edited with the other makers.
+// Spec: 14.33, 5.10, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.linspace, std.tensor.full, std.tensor.Tensor.index_set, std.tensor.Tensor.to_rows, std.tensor.Tensor.sum, std.tensor.ones, std.tensor.eye, std.tensor.Tensor.slice, std.tensor.broadcasting, std.tensor.arange, std.tensor.Tensor.prod, std.tensor.Tensor.reshape, std.tensor.Tensor.transpose, std.tensor.random_int, std.tensor.normal, catch, fn
+// expect output: [[0.0, 0.5, 1.0], [0.5, 0.5, 0.5]]
+// expect output: 3.0
+// expect output: [0.0, 1.0, 1.0, 1.0, 0.0, 1.0]
+// expect output: 24
+// expect output: [2, 3]
+// expect output: true
+// expect output: [0.0, 0.5, 1.0]
+
+use std.tensor
+
+fn grid(rows: Int, columns: Int) -> Tensor<Float> {
+    tensor.zeros<Float>([rows, columns]) catch _ => tensor.zeros<Float>([1, 1])
+}
+
+fn main() {
+    let heat = grid(2, 3)
+    heat[0, :] = tensor.linspace(0.0, 1.0, 3)
+    heat[1, :] = tensor.full([3], 0.5)
+    print(heat.to_rows())
+    print(heat.sum())
+    const border = tensor.ones<Float>([2, 3]) - tensor.eye<Float>(3)[0:2, :]
+    print(border.items)
+    print(tensor.arange(1, 5, 1).prod())
+    print(tensor.arange(0, 6, 1).reshape([3, 2]).transpose().shape)
+    const dice = tensor.random_int([50], 1, 7)
+    print(dice.all(face => face >= 1 and face <= 6))
+    const jitter = tensor.normal<Float>([3], mean: 0.0, std: 0.0)
+    print((heat[0, :] + jitter).items)
+}

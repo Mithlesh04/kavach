@@ -1,0 +1,74 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "Refused when compiling: `{func}` written as `{expr}`."
+spec = "14.34, 14.2, 2.19, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    print({expr})     // error: {code}
+}
+'''
+fix = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "expr", "code", "fixed"]
+rows = [
+  ["of", "std.table.of", "table.of([1, 2, 3]).len()", "type-mismatch", "table.of([(n: 1), (n: 2), (n: 3)]).len()"],
+  ["parse-csv", "std.table.parse_csv", "table.parse_csv<Sale>(42) catch data", "type-mismatch", "table.parse_csv<Sale>(data.to_csv()) catch data"],
+  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: \";\")", "type-mismatch", "data.to_csv(sep: ';')"],
+  ["len", "std.table.Table.len", "data.length()", "not-kavach", "data.len()"],
+  ["columns", "std.table.Table.columns", "data.columns(1)", "arguments", "data.columns()"],
+  ["index", "std.table.Table.index", "data[-1].month", "not-kavach", "data[#1].month"],
+  ["get", "std.table.Table.get", "data.get(\"north\")", "type-mismatch", "data.get(0)"],
+  ["slice", "std.table.Table.slice", "data[::0].len()", "always-fails", "data[::1].len()"],
+  ["column", "std.table.Table.column", "data[\"amont\"]", "no-field", "data[\"amount\"]"],
+  ["rows", "std.table.Table.rows", "data.rows(2)", "arguments", "data.rows()[0:2]"],
+  ["filter", "std.table.Table.filter", "data.filter(.amount).len()", "type-mismatch", "data.filter(.amount > 0.0).len()"],
+  ["map", "std.table.Table.map", "data.select(s => s.amount)", "not-kavach", "data.map(s => s.amount)"],
+  ["sort-by", "std.table.Table.sort_by", "data.sort_by(.note)", "no-field", "data.sort_by(.amount)"],
+  ["group-by", "std.table.Table.group_by", "data.group_by(.region).map_values(g => g.sum_by(.amount))", "not-kavach", "data.group_by(.region).map_values(g => g.sum(.amount))"],
+  ["inner-join", "std.table.Table.inner_join", "data.merge([(code: \"north\", manager: \"Anna\"), (code: \"south\", manager: \"Liam\")], .region, .code, (s, m) => (who: m.manager))", "not-kavach", "data.inner_join([(code: \"north\", manager: \"Anna\"), (code: \"south\", manager: \"Liam\")], .region, .code, (s, m) => (who: m.manager))"],
+  ["left-join", "std.table.Table.left_join", "data.left_join([(code: \"north\", name: \"Anna\")], .region, .code, (s, u) => (who: u.name))", "type-mismatch", "data.left_join([(code: \"north\", name: \"Anna\")], .region, .code, (s, u) => (who: u?.name ?? \"nobody\"))"],
+  ["pivot", "std.table.Table.pivot", "data.pivot(.region, .month)", "arguments", "data.pivot(.region, .month, g => g.len())"],
+  ["describe", "std.table.Table.describe", "data.describe()[\"amount\"].mean", "type-mismatch", "data.describe()[\"amount\"]?.mean ?? 0.0"],
+  ["print", "std.table.Table.print", "data, end: 5", "type-mismatch", "data, end: \"\""],
+]

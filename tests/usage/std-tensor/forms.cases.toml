@@ -1,0 +1,63 @@
+schema = 1
+item = "{func}"
+category = "forms"
+about = "`{func}` written two ways that mean the same, as the row's name says; both print the same."
+spec = "14.33, 3.2, 2.19, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn main() {
+    print({one})
+    print({other})
+}
+'''
+expect_output = ["{shown}", "{shown}"]
+columns = ["case", "func", "one", "other", "shown"]
+rows = [
+  ["tensor", "std.tensor.Tensor", "Tensor(shape: [2], items: [1.0, 2.0])", "tensor.of([1.0, 2.0])", "Tensor(shape: [2], items: [1.0, 2.0])"],
+  ["of", "std.tensor.of", "tensor.of([1, 2]).items", "tensor.of(items: [1, 2]).items", "[1, 2]"],
+  ["of-type-argument", "std.tensor.of", "tensor.of<Int8>([1, 2]).items", "Tensor<Int8>(tensor.of([1, 2])).items", "[1, 2]"],
+  ["of-rows", "std.tensor.of_rows", "tensor.of_rows([[1], [2]]).shape", "tensor.of_rows(rows: [[1], [2]]).shape", "[2, 1]"],
+  ["full", "std.tensor.full", "tensor.full([2], 0.5).items", "tensor.full(shape: [2], value: 0.5).items", "[0.5, 0.5]"],
+  ["zeros", "std.tensor.zeros", "tensor.zeros<Float>([2]).items", "tensor.zeros<Float>(shape: [2]).items", "[0.0, 0.0]"],
+  ["ones", "std.tensor.ones", "tensor.ones<Int>([2]).items", "tensor.ones<Int>(shape: [2]).items", "[1, 1]"],
+  ["eye", "std.tensor.eye", "tensor.eye<Int>(2).items", "tensor.eye<Int>(n: 2).items", "[1, 0, 0, 1]"],
+  ["arange-default-step", "std.tensor.arange", "tensor.arange(0, 4).items", "tensor.arange(0, 4, 1).items", "[0, 1, 2, 3]"],
+  ["arange-named", "std.tensor.arange", "tensor.arange(1.0, 2.0, 0.5).items", "tensor.arange(start: 1.0, end: 2.0, step: 0.5).items", "[1.0, 1.5]"],
+  ["linspace", "std.tensor.linspace", "tensor.linspace(0.0, 1.0, 3).items", "tensor.linspace(start: 0.0, end: 1.0, count: 3).items", "[0.0, 0.5, 1.0]"],
+  ["random", "std.tensor.random", "tensor.random<Float>([2]).len()", "tensor.random<Float>(shape: [2]).len()", "2"],
+  ["normal-defaults", "std.tensor.normal", "tensor.normal<Float>([2]).len()", "tensor.normal<Float>([2], mean: 0.0, std: 1.0).len()", "2"],
+  ["random-int", "std.tensor.random_int", "tensor.random_int([2], 4, 5).items", "tensor.random_int(shape: [2], from: 4, until: 5).items", "[4, 4]"],
+  ["from-bytes", "std.tensor.from_bytes", "tensor.from_bytes<UInt8>(Bytes([3, 4]), [2]).items", "tensor.from_bytes<UInt8>(b: Bytes([3, 4]), shape: [2]).items", "[3, 4]"],
+  ["index-from-the-end", "std.tensor.Tensor.index", "tensor.of_rows([[1, 2, 3]])[0, #1]", "tensor.of_rows([[1, 2, 3]])[0, 2]", "3"],
+  ["slice-rest-whole", "std.tensor.Tensor.slice", "tensor.of_rows([[1, 2], [3, 4]])[0:1].to_rows()", "tensor.of_rows([[1, 2], [3, 4]])[0:1, :].to_rows()", "[[1, 2]]"],
+  ["slice-a-number-drops-the-dimension", "std.tensor.Tensor.slice", "tensor.of_rows([[1, 2], [3, 4]])[:, 1].items", "tensor.of_rows([[1, 2], [3, 4]])[:, #1].items", "[2, 4]"],
+  ["get", "std.tensor.Tensor.get", "tensor.of([4, 5]).get([1])", "tensor.of([4, 5]).get(at: [1])", "5"],
+  ["reshape", "std.tensor.Tensor.reshape", "tensor.of([1, 2]).reshape([2, 1]).shape", "tensor.of([1, 2]).reshape(shape: [2, 1]).shape", "[2, 1]"],
+  ["clamp", "std.tensor.Tensor.clamp", "tensor.of([-1, 9]).clamp(0, 5).items", "tensor.of([-1, 9]).clamp(lo: 0, hi: 5).items", "[0, 5]"],
+  ["broadcasting-number-or-tensor", "std.tensor.broadcasting", "(tensor.of([1, 2]) + 1).items", "(tensor.of([1, 2]) + tensor.full([], 1)).items", "[2, 3]"],
+  ["where-number-or-tensor", "std.tensor.where", "tensor.where(tensor.of([true, false]), 1, 0).items", "tensor.where(tensor.of([true, false]), tensor.of([1, 1]), tensor.of([0, 0])).items", "[1, 0]"],
+  ["eq-number-or-tensor", "std.tensor.Tensor.eq", "tensor.of([2, 3]).eq(2).items", "tensor.of([2, 3]).eq(tensor.of([2, 2])).items", "[true, false]"],
+  ["ne-number-or-tensor", "std.tensor.Tensor.ne", "tensor.of([2, 3]).ne(2).items", "tensor.of([2, 3]).ne(tensor.full([], 2)).items", "[false, true]"],
+  ["mask-or-where", "std.tensor.Tensor.mask", "tensor.of([1, -2, 3])[tensor.of([1, -2, 3]) > 0].items", "tensor.of([1, -2, 3])[tensor.of([true, false, true])].items", "[1, 3]"],
+  ["var-default-correction", "std.tensor.Tensor.var", "tensor.of([1.0, 3.0]).var()", "tensor.of([1.0, 3.0]).var(correction: 1)", "2.0"],
+  ["std-default-correction", "std.tensor.Tensor.std", "tensor.of([1.0, 2.0, 3.0]).std()", "tensor.of([1.0, 2.0, 3.0]).std(correction: 1)", "1.0"],
+  ["cumsum-last-axis", "std.tensor.Tensor.cumsum", "tensor.of_rows([[1, 2], [3, 4]]).cumsum().items", "tensor.of_rows([[1, 2], [3, 4]]).cumsum(axis: 1).items", "[1, 3, 3, 7]"],
+  ["sort-last-axis", "std.tensor.Tensor.sort", "tensor.of_rows([[2, 1], [4, 3]]).sort().items", "tensor.of_rows([[2, 1], [4, 3]]).sort(axis: 1).items", "[1, 2, 3, 4]"],
+  ["argsort-last-axis", "std.tensor.Tensor.argsort", "tensor.of_rows([[2, 1], [3, 4]]).argsort().items", "tensor.of_rows([[2, 1], [3, 4]]).argsort(axis: 1).items", "[1, 0, 0, 1]"],
+  ["percentile", "std.tensor.Tensor.percentile", "tensor.of([1.0, 3.0]).percentile(50.0)", "tensor.of([1.0, 3.0]).percentile(q: 50.0)", "2.0"],
+  ["concatenate-default-axis", "std.tensor.concatenate", "tensor.concatenate([tensor.of([1]), tensor.of([2])]).items", "tensor.concatenate(parts: [tensor.of([1]), tensor.of([2])], axis: 0).items", "[1, 2]"],
+  ["stack-default-axis", "std.tensor.stack", "tensor.stack([tensor.of([1]), tensor.of([2])]).shape", "tensor.stack(parts: [tensor.of([1]), tensor.of([2])], axis: 0).shape", "[2, 1]"],
+  ["split", "std.tensor.Tensor.split", "tensor.of([1, 2, 3, 4]).split(2)[0].items", "tensor.of([1, 2, 3, 4]).split(count: 2, axis: 0)[0].items", "[1, 2]"],
+  ["split-at", "std.tensor.Tensor.split_at", "tensor.of([1, 2, 3]).split_at([1])[1].items", "tensor.of([1, 2, 3]).split_at(points: [1], axis: 0)[1].items", "[2, 3]"],
+  ["matmul-operator-or-fast", "std.tensor.Tensor.matmul", "(tensor.of_rows([[1, 2], [3, 4]]) @ tensor.of([1, 1])).items", "tensor.of_rows([[1, 2], [3, 4]]).matmul(tensor.of([1, 1]), fast: true).items", "[3, 7]"],
+  ["fft-last-axis", "std.tensor.Tensor.fft", "tensor.of([1.0, 1.0]).fft().re.items", "tensor.of([1.0, 1.0]).fft(axis: 0).re.items", "[2.0, 0.0]"],
+  ["ifft-last-axis", "std.tensor.Spectrum.ifft", "tensor.of([1.0, 3.0]).fft().ifft().re.items", "tensor.of([1.0, 3.0]).fft().ifft(axis: 0).re.items", "[1.0, 3.0]"],
+  ["softmax-last-axis", "std.tensor.Tensor.softmax", "tensor.of([0.0, 0.0]).softmax().items", "tensor.of([0.0, 0.0]).softmax(axis: 0).items", "[0.5, 0.5]"],
+  ["log-softmax-last-axis", "std.tensor.Tensor.log_softmax", "tensor.of([0.5]).log_softmax().items", "tensor.of([0.5]).log_softmax(axis: 0).items", "[0.0]"],
+  ["sum-axis-of-one-dimension", "std.tensor.Tensor.sum", "tensor.of([1, 2]).sum()", "tensor.of([1, 2]).sum(axis: 0).item()", "3"],
+  ["logsumexp-axis-of-one-dimension", "std.tensor.Tensor.logsumexp", "tensor.of([4.0]).logsumexp()", "tensor.of([4.0]).logsumexp(axis: 0).item()", "4.0"],
+  ["spectrum-named-or-from-fft", "std.tensor.Spectrum.abs", "tensor.Spectrum(re: tensor.of([2.0, 0.0]), im: tensor.of([0.0, 0.0])).abs().items", "tensor.of([1.0, 1.0]).fft().abs().items", "[2.0, 0.0]"],
+]

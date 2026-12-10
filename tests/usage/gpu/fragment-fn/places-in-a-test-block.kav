@@ -1,0 +1,23 @@
+// Item: gpu fragment fn
+// Category: places
+// About: A fragment fn called in a `test` block checks its colour on the CPU.
+// Spec: 15.3, 11.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, tuple
+// expect test pass
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.heat, 0.5, 1.0 - l.heat, 1.0)
+}
+
+test "a cold spot is blue and opaque" {
+    const c = glow(Lit(position: (0.0, 0.0, 0.0, 1.0), heat: 0.0))
+    assert c.0 == 0.0 and c.2 == 1.0 and c.3 == 1.0
+}

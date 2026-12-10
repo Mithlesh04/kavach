@@ -1,0 +1,27 @@
+// Item: gpu vertex fn
+// Category: edges
+// About: On the CPU, a vertex fn that doubles the largest `Float32` gives `inf`, as any `Float32` worked out past its largest is.
+// Spec: 15.3, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: Lit(position: (inf, -1.0, 0.0, 1.0), heat: 3.4028235e38)
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Lit {
+    Lit(position: (c.x * 2.0, c.y, 0.0, 1.0), heat: c.x)
+}
+
+fn main() {
+    print(place(Corner(x: 3.4028235e38, y: -1.0)))
+}

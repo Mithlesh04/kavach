@@ -1,0 +1,52 @@
+schema = 1
+item = "{func}"
+category = "nest"
+about = "`{func}` is called inside another expression."
+spec = "14.34, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    print({expr})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "expr", "shown"]
+rows = [
+  ["of", "std.table.of", "table.of([Sale(region: \"west\", month: 4, amount: 10.0)]).len() + data.len()", "4"],
+  ["parse-csv", "std.table.parse_csv", "(table.parse_csv<Sale>(data.to_csv()) catch table.of([])).len() == data.len()", "true"],
+  ["to-csv", "std.table.Table.to_csv", "[data.to_csv().len(), data.len()]", "[61, 3]"],
+  ["len", "std.table.Table.len", "data.len() * 10", "30"],
+  ["columns", "std.table.Table.columns", "data.columns().len() + data.len()", "6"],
+  ["index", "std.table.Table.index", "data[0].amount + data[1].amount", "200.0"],
+  ["get", "std.table.Table.get", "(data.get(0)?.amount ?? 0.0) + (data.get(5)?.amount ?? 0.0)", "120.0"],
+  ["slice", "std.table.Table.slice", "data[0:2].len() + data[::2].len()", "4"],
+  ["column", "std.table.Table.column", "data[\"month\"].sum(m => m) * 2", "8"],
+  ["rows", "std.table.Table.rows", "data.rows().len() + 1", "4"],
+  ["filter", "std.table.Table.filter", "data.filter(.region == \"north\").len() * 100", "200"],
+  ["map", "std.table.Table.map", "[data.map(s => s.month), [9]]", "[[1, 1, 2], [9]]"],
+  ["sort-by", "std.table.Table.sort_by", "data.sort_by(.amount)[0].amount", "80.0"],
+  ["group-by", "std.table.Table.group_by", "data.group_by(.region)[\"north\"]?.len() ?? 0", "2"],
+  ["inner-join", "std.table.Table.inner_join", "data.inner_join(data, .month, .month, (a, b) => (pair: a.amount + b.amount)).len()", "5"],
+  ["left-join", "std.table.Table.left_join", "data.left_join([(month: 1, label: \"first\")], .month, .month, (s, l) => (label: l?.label ?? \"-\", amount: s.amount)).len()", "3"],
+  ["pivot", "std.table.Table.pivot", "data.pivot(.region, .month, g => g.len()).len()", "2"],
+  ["describe", "std.table.Table.describe", "data.describe().len()", "2"],
+  ["print", "std.table.Table.print", "table.of(data.rows()[1:2])", "region  month  amount\nsouth       1    80.0\n[1 row × 3 columns]"],
+]

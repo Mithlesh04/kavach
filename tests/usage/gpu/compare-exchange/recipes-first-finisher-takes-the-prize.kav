@@ -1,0 +1,29 @@
+// Item: std.gpu.compare_exchange
+// Category: recipes
+// About: Runners finish in any order; each run tries to claim the prize, so exactly one runner gets it, and every other run counts itself as too late.
+// Spec: 15.7, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout, destructuring, if, template
+// Needs: gpu
+// expect output: one winner: true
+// expect output: too late: 5
+
+use std.gpu
+
+gpu kernel fn finish(i: Int32, inout prize: [Int32], inout late: [UInt32]) {
+    const (_, won) = gpu.compare_exchange(prize[0], -1, i)
+    if not won {
+        const _ = gpu.atomic_add(late[0], 1)
+    }
+}
+
+fn main() {
+    const runners = 6
+    let prize: [Int32] = [-1]
+    let late: [UInt32] = [0]
+    gpu.run(finish, runners, prize, late)
+    print(`one winner: {prize[0] >= 0 and prize[0] < 6}`)
+    print(`too late: {late[0]}`)
+}

@@ -1,0 +1,21 @@
+// Item: std.gpu.screen
+// Category: forms
+// About: `present:` may be `Vsync`, the default, `Mailbox` or `Immediate`; under `kavach test` a fake window's screen reports the mode it asked for.
+// Spec: 14.24.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "each present mode" uses Window with Window = fake {
+    const plain = try gpu.screen(try window.open("Plain", 640, 480))
+    const mailbox = try gpu.screen(try window.open("Mailbox", 640, 480), present: Present.Mailbox)
+    const immediate = try gpu.screen(try window.open("Immediate", 640, 480), present: Present.Immediate)
+    assert plain.present_mode == Present.Vsync
+    assert mailbox.present_mode == Present.Mailbox
+    assert immediate.present_mode == Present.Immediate
+}

@@ -1,0 +1,20 @@
+// Item: std.tensor.Tensor.index_set
+// Category: misuse
+// About: A Float can't be put into a tensor of whole numbers.
+// Spec: 14.33, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     let counts = tensor.zeros<Float>([2])
+//     counts[0] = 1.5
+//     print(counts.items)
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    let counts = tensor.zeros<Int>([2])
+    counts[0] = 1.5     // error: type-mismatch
+    print(counts.items)
+}

@@ -1,0 +1,82 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "`{func}` breaks its contract or a shape rule with a value worked out while running: a panic."
+spec = "14.33, 14.35, 7.1, 7.3, 5.6, 5.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tensor
+
+fn run(value: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    print(run({value}))
+}
+'''
+expect_panic = "{panic}"
+columns = ["case", "func", "in_type", "out_type", "call", "value", "panic"]
+rows = [
+  ["tensor", "std.tensor.Tensor", "[Float]", "Tensor<Float>", "Tensor(shape: [2], items: value)", "[1.0]", ""],
+  ["of-rows", "std.tensor.of_rows", "[[Int]]", "[Int]", "tensor.of_rows(value).shape", "[[1, 2], [3]]", ""],
+  ["full", "std.tensor.full", "[Int]", "Int", "tensor.full(value, 1.0).len()", "[-1]", ""],
+  ["zeros", "std.tensor.zeros", "Int", "Int", "tensor.zeros<Float>([value]).len()", "1 << 62", "out of memory: no room for 4611686018427387904 items"],
+  ["ones", "std.tensor.ones", "[Int]", "Int", "tensor.ones<Int>(value).len()", "[2, -3]", ""],
+  ["eye", "std.tensor.eye", "Int", "Int", "tensor.eye<Int>(value).len()", "-1", ""],
+  ["arange", "std.tensor.arange", "Int", "Int", "tensor.arange(0, 10, value).len()", "0", ""],
+  ["linspace", "std.tensor.linspace", "Int", "Int", "tensor.linspace(0.0, 1.0, value).len()", "-1", ""],
+  ["random", "std.tensor.random", "[Int]", "Int uses Random", "tensor.random<Float>(value).len()", "[-2]", ""],
+  ["normal", "std.tensor.normal", "[Int]", "Int uses Random", "tensor.normal<Float>(value).len()", "[-2]", ""],
+  ["random-int", "std.tensor.random_int", "[Int]", "Int uses Random", "tensor.random_int(value, 0, 2).len()", "[16777217]", ""],
+  ["from-bytes", "std.tensor.from_bytes", "Bytes", "Int", "tensor.from_bytes<Int32>(value, [2]).len()", "Bytes([1, 2, 3, 4, 5])", ""],
+  ["item", "std.tensor.Tensor.item", "Tensor<Int>", "Int", "value.item()", "tensor.of([1, 2])", ""],
+  ["index", "std.tensor.Tensor.index", "Int", "Int", "tensor.of([1, 2])[value]", "2", ""],
+  ["slice", "std.tensor.Tensor.slice", "Tensor<Int>", "Int", "value[0:1, 0:1].len()", "tensor.of([1, 2])", ""],
+  ["reshape", "std.tensor.Tensor.reshape", "[Int]", "Int", "tensor.of([1, 2, 3]).reshape(value).len()", "[2, 2]", ""],
+  ["transpose", "std.tensor.Tensor.transpose", "Tensor<Int>", "Int", "value.transpose().len()", "tensor.of([1, 2])", ""],
+  ["to-rows", "std.tensor.Tensor.to_rows", "Tensor<Int>", "[[Int]]", "value.to_rows()", "tensor.of([1, 2])", ""],
+  ["convert", "std.tensor.Tensor.convert", "Tensor<Int>", "[Int8]", "Tensor<Int8>(value).items", "tensor.of([300])", ""],
+  ["clamp", "std.tensor.Tensor.clamp", "Int", "[Int]", "tensor.of([1, 5]).clamp(value, 0).items", "3", ""],
+  ["broadcasting", "std.tensor.broadcasting", "Tensor<Int>", "[Int]", "(value + tensor.of([1, 2])).items", "tensor.zeros<Int>([2, 3])", "`+` can't broadcast [2, 3] with [2]: sizes 3 and 2 don't fit, and neither is 1"],
+  ["where", "std.tensor.where", "Tensor<Bool>", "[Int]", "tensor.where(value, tensor.of([1, 2, 3]), 0).items", "tensor.of([true, false])", ""],
+  ["eq", "std.tensor.Tensor.eq", "Tensor<Int>", "[Bool]", "value.eq(tensor.of([1, 2, 3])).items", "tensor.of([1, 2])", ""],
+  ["ne", "std.tensor.Tensor.ne", "Tensor<Int>", "[Bool]", "value.ne(tensor.of([1, 2, 3])).items", "tensor.of([1, 2])", ""],
+  ["mask", "std.tensor.Tensor.mask", "Tensor<Bool>", "[Int]", "tensor.of([1, 2, 3])[value].items", "tensor.of([true, false])", ""],
+  ["sum", "std.tensor.Tensor.sum", "Tensor<Int>", "Int", "value.sum()", "tensor.of([9223372036854775807, 1])", ""],
+  ["prod", "std.tensor.Tensor.prod", "Tensor<Int>", "Int", "value.prod()", "tensor.of([4611686018427387904, 2])", ""],
+  ["min", "std.tensor.Tensor.min", "Int", "[Int]", "tensor.zeros<Int>([2, value]).min(axis: 1).items", "0", ""],
+  ["max", "std.tensor.Tensor.max", "Int", "[Int]", "tensor.zeros<Int>([value, 2]).max(axis: 0).items", "0", ""],
+  ["argmin", "std.tensor.Tensor.argmin", "Int", "[Int]", "tensor.zeros<Int>([value, 2]).argmin(axis: 0).items", "0", ""],
+  ["argmax", "std.tensor.Tensor.argmax", "Int", "[Int]", "tensor.zeros<Int>([2, 2]).argmax(axis: value).items", "2", ""],
+  ["mean", "std.tensor.Tensor.mean", "Int", "[Float]", "tensor.zeros<Float>([value, 3]).mean(axis: 0).items", "0", ""],
+  ["var", "std.tensor.Tensor.var", "Tensor<Float>", "[Float]", "value.var(axis: 0).items", "tensor.of_rows([[1.0, 2.0]])", ""],
+  ["std", "std.tensor.Tensor.std", "Tensor<Float>", "[Float]", "value.std(axis: 1).items", "tensor.of_rows([[1.0], [2.0]])", ""],
+  ["cumsum", "std.tensor.Tensor.cumsum", "Int", "[Int]", "tensor.zeros<Int>([2]).cumsum(axis: value).items", "1", ""],
+  ["sort", "std.tensor.Tensor.sort", "Int", "[Int]", "tensor.zeros<Int>([2]).sort(axis: value).items", "3", ""],
+  ["argsort", "std.tensor.Tensor.argsort", "Int", "[Int]", "tensor.zeros<Int>([2]).argsort(axis: value).items", "1", ""],
+  ["percentile", "std.tensor.Tensor.percentile", "Float", "Float?", "tensor.of([1.0, 2.0]).percentile(value)", "100.5", ""],
+  ["concatenate", "std.tensor.concatenate", "[Tensor<Int>]", "[Int]", "tensor.concatenate(value).items", "[]", ""],
+  ["stack", "std.tensor.stack", "[Tensor<Int>]", "[Int]", "tensor.stack(value).items", "[]", ""],
+  ["split", "std.tensor.Tensor.split", "Int", "Int", "tensor.of([1, 2, 3]).split(value).len()", "2", ""],
+  ["split-at", "std.tensor.Tensor.split_at", "[Int]", "Int", "tensor.of([1, 2, 3]).split_at(value).len()", "[2, 1]", ""],
+  ["matmul", "std.tensor.Tensor.matmul", "Tensor<Int>", "[Int]", "(value @ tensor.zeros<Int>([3, 3])).items", "tensor.zeros<Int>([2, 2])", ""],
+  ["inv", "std.tensor.Tensor.inv", "Tensor<Float>", "[Float]", "(value.inv() catch value).items", "tensor.of_rows([[1.0, 2.0]])", ""],
+  ["solve", "std.tensor.Tensor.solve", "Tensor<Float>", "[Float]", "(value.solve(tensor.of([1.0, 2.0, 3.0])) catch value).items", "tensor.eye<Float>(2)", ""],
+  ["det", "std.tensor.Tensor.det", "Tensor<Float>", "Float", "value.det()", "tensor.of_rows([[1.0, 2.0]])", ""],
+  ["norm", "std.tensor.Tensor.norm", "Int", "[Float]", "tensor.of([3.0, 4.0]).norm(axis: value).items", "1", ""],
+  ["eig", "std.tensor.Tensor.eig", "Tensor<Float>", "[Float]", "value.eig().values.items", "tensor.of_rows([[1.0, 2.0], [0.0, 1.0]])", ""],
+  ["svd", "std.tensor.Tensor.svd", "Tensor<Float>", "[Float]", "value.svd().s.items", "tensor.of([1.0, 2.0])", ""],
+  ["fft", "std.tensor.Tensor.fft", "Int", "[Float]", "tensor.of([1.0, 2.0]).fft(axis: value).re.items", "1", ""],
+  ["ifft", "std.tensor.Spectrum.ifft", "Int", "[Float]", "tensor.of([1.0, 2.0]).fft().ifft(axis: value).re.items", "1", ""],
+  ["spectrum-abs", "std.tensor.Spectrum.abs", "Tensor<Float>", "[Float]", "tensor.Spectrum(re: value, im: tensor.of([0.0])).abs().items", "tensor.of([1.0, 2.0])", ""],
+  ["softmax", "std.tensor.Tensor.softmax", "Int", "[Float]", "tensor.of([1.0, 2.0]).softmax(axis: value).items", "1", ""],
+  ["log-softmax", "std.tensor.Tensor.log_softmax", "Int", "[Float]", "tensor.of([1.0, 2.0]).log_softmax(axis: value).items", "1", ""],
+  ["logsumexp", "std.tensor.Tensor.logsumexp", "Int", "[Float]", "tensor.of([1.0, 2.0]).logsumexp(axis: value).items", "1", ""],
+  ["quantize-not-32", "std.tensor.Tensor.quantize", "Int", "Int", "tensor.zeros<Float>([value]).quantize(Quant.Q8).blocks.len()", "31", ""],
+  ["quantize-q8-one-past-largest", "std.tensor.Tensor.quantize", "Float", "Int", "tensor.of([value] + (0..31).map(_ => 0.0)).quantize(Quant.Q8).blocks.len()", "8319009.0", ""],
+  ["quantize-q4-one-past-largest", "std.tensor.Tensor.quantize", "Float", "Int", "tensor.of([value] + (0..31).map(_ => 0.0)).quantize(Quant.Q4).blocks.len()", "524033.0", ""],
+  ["quantized", "std.tensor.Quantized", "Bytes", "[Int]", "Quantized(format: Quant.Q8, shape: [32], blocks: value).shape", "Bytes((0..33).map(_ => UInt8(0)))", ""],
+  ["quantized-matmul", "std.tensor.Quantized.matmul", "Tensor<Float32>", "[Float32]", "(tensor.zeros<Float>([2, 64]).quantize(Quant.Q8) @ value).items", "tensor.zeros<Float32>([32])", "`@` needs [2, 64]'s last size (64) to match [32]'s size (32)"],
+]

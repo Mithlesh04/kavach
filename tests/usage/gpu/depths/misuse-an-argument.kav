@@ -1,0 +1,19 @@
+// Item: std.gpu.Canvas.depths
+// Category: misuse
+// About: `depths()` takes nothing: a canvas has one set of depths.
+// Spec: 14.24.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas
+// Fix:
+//         const shadow = canvas.depths()
+// expect compile error
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(2, 2)
+    const shadow = canvas.depths(0)     // error: arguments
+    print(shadow.width)
+}

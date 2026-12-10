@@ -1,0 +1,39 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "`{func}` with a value worked out while running panics: the row `{case}`."
+spec = "14.34, 14.2, 2.19, 1.8, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn sales() -> Table<Sale> {
+    table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+}
+
+fn main() {
+    const data = sales()
+    const big = 9223372036854775807
+    print({expr})
+}
+'''
+expect_panic = ""
+columns = ["case", "func", "expr"]
+rows = [
+  ["index", "std.table.Table.index", "data[data.len()].month"],
+  ["slice", "std.table.Table.slice", "data[::data.len() - 3].len()"],
+  ["group-by", "std.table.Table.group_by", "data.map(s => (region: s.region, n: big - s.month)).group_by(.region).map_values(g => g.sum(.n))"],
+  ["pivot", "std.table.Table.pivot", "data.map(s => (region: s.region, month: s.month, n: big - s.month)).pivot(.region, .region, g => g.sum(.n))"],
+  ["map", "std.table.Table.map", "data.map(s => (region: s.region, n: big - s.month + 2))[\"n\"]"],
+]

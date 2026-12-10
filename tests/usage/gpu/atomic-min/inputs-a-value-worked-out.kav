@@ -1,0 +1,23 @@
+// Item: std.gpu.atomic_min
+// Category: inputs
+// About: The value given to `gpu.atomic_min` is worked out from the run's item and a value every run gets.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, inout
+// Needs: gpu
+// expect output: [-6]
+
+use std.gpu
+
+gpu kernel fn lowest_scaled(i: Int32, inout lowest: [Int32], values: [Int32], scale: Int32) {
+    const _ = gpu.atomic_min(lowest[0], values[i] * scale)
+}
+
+fn main() {
+    const values: [Int32] = [4, -2, 6]
+    let lowest: [Int32] = [0]
+    gpu.run(lowest_scaled, values.len(), lowest, values, 3)
+    print(lowest)
+}
