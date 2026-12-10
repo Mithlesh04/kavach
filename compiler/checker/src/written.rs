@@ -165,15 +165,6 @@ impl Checker<'_> {
                 }
                 self.sized_type(what, lowered, &nums)
             }
-            // A number alone where a type goes.
-            TypeKind::Num { .. } => {
-                self.error(
-                    t.span,
-                    Code::Check,
-                    "a number goes in `<…>` after the types (spec 2.9)",
-                );
-                Ty::Error
-            }
             TypeKind::Union(members) => self.lower_union(t, members, self_ty),
             TypeKind::Made { base, only, names } => self.made_type(t, base, *only, names, self_ty),
             TypeKind::Partial(base) => self.partial_type(t, base, self_ty),
@@ -181,7 +172,9 @@ impl Checker<'_> {
                 self.error(t.span, Code::TypeMismatch, "`none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)");
                 Ty::Error
             }
-            TypeKind::Error => Ty::Error,
+            // A number is written only in `<…>`, and the type it is
+            // written for reads it, never as a type alone.
+            TypeKind::Num { .. } | TypeKind::Error => Ty::Error,
         }
     }
 

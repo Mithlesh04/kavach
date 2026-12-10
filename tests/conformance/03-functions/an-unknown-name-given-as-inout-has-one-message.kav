@@ -1,0 +1,11 @@
+// Rule: A name that isn't defined, given to an `inout` parameter, has the one message that says so.
+// Spec: 3.9, 1.4
+// expect compile error
+
+fn grow(inout n: Int) {
+    n += 1
+}
+
+fn main() {
+    grow(nobody)                 // error: `nobody` is not defined
+}

@@ -325,7 +325,7 @@ impl Checker<'_> {
                 _ => None,
             };
             self.c_through = through.is_some();
-            let ret = self.passing_errors_on(m.ret, e.span, |c| {
+            let ret = self.passing_errors_on(m.ret, |c| {
                 if reads {
                     c.frozen.callee = crate::frozen::Callee::Reads;
                 }

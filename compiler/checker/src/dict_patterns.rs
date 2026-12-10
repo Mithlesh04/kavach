@@ -27,7 +27,7 @@ impl Checker<'_> {
     ) {
         self.dict_records.insert((p.span.start, p.span.end));
         let items: Vec<ListItem> = fields.iter().map(keyed).collect();
-        self.map_pattern(&items, None, k, v, true);
+        self.map_pattern(&items, k, v, true);
     }
 
     /// `[port = 8080] = settings` on a dict: its pattern is written with

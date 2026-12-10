@@ -94,14 +94,8 @@ impl Checker<'_> {
             }
             _ => return None,
         };
-        let Some(made) = self.res.builtin_type("std.reflect", "Member") else {
-            self.error(
-                span,
-                Code::TypeMismatch,
-                "this needs `std.reflect` (spec 14.32)",
-            );
-            return Some(Ty::Error);
-        };
+        // Every program has `std.reflect`'s `Member`.
+        let made = self.res.builtin_type("std.reflect", "Member")?;
         self.reflect_texts
             .insert((span.start, span.end), json(&rows));
         Some(Ty::List(Box::new(Ty::Adt(made, Vec::new()))))

@@ -1,9 +1,12 @@
-// Rule: A list pattern in brackets on a dict is a compile error that says to write the dict pattern with braces.
+// Rule: A list pattern in brackets on a dict is a compile error that says to write the dict pattern with braces; that is its one message, with `...rest` or a nested pattern too.
 // Spec: 1.12
 // expect compile error
 
 fn main() {
     const settings = {"port": 8080}
     const [port = 0] = settings      // error: a dict pattern is written with braces
+    const [host, ..._rest] = settings    // error: a dict pattern is written with braces
+    const [[_a, _b]] = settings          // error: a dict pattern is written with braces
     print(port)
+    print(host)
 }

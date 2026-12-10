@@ -81,18 +81,8 @@ impl Checker<'_> {
                 return Ty::Error;
             }
             self.inf.unify(&t, &Ty::Prim(crate::Prim::Int));
-            let duration = self.builtin_ty("Duration");
-            if duration == Ty::Error {
-                self.error(
-                    name.span,
-                    Code::Check,
-                    format!(
-                        "a number of `{}` is a `Duration`, from `std.time`: add `use std.time`",
-                        name.name
-                    ),
-                );
-            }
-            return duration;
+            // Every program has `std.time`'s `Duration`.
+            return self.builtin_ty("Duration");
         }
         let (inner, wrap) = match self.inf.resolve(&t) {
             Ty::Optional(inner) if optional => (*inner, true),

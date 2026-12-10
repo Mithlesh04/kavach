@@ -61,23 +61,16 @@ impl Checker<'_> {
 
     /// Checks a built-in method's arguments with `check`, and gives its
     /// result `ret`, failing with the error of a function given to it.
-    pub(crate) fn passing_errors_on(
-        &mut self,
-        ret: Ty,
-        span: kavach_ast::Span,
-        check: impl FnOnce(&mut Self),
-    ) -> Ty {
+    pub(crate) fn passing_errors_on(&mut self, ret: Ty, check: impl FnOnce(&mut Self)) -> Ty {
         let outer = self.rethrow.replace(Vec::new());
         check(self);
         let errors = std::mem::replace(&mut self.rethrow, outer).unwrap_or_default();
         let Some(first) = errors.first().cloned() else {
             return ret;
         };
+        // No built-in method takes two functions, so there is one error.
         for e in &errors[1..] {
-            if !self.inf.unify(e, &first) {
-                let (a, b) = (self.show(&first), self.show(e));
-                self.error(span, Code::Check, format!("the functions given here fail with `{a}` and `{b}`: give them one error type (spec 5.2)"));
-            }
+            self.inf.unify(e, &first);
         }
         Ty::Result(Box::new(ret), Box::new(first))
     }

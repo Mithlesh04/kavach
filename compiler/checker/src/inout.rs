@@ -44,6 +44,7 @@ impl Checker<'_> {
                     );
                     roots.push((i, def));
                 }
+                Err((_, why)) if why.is_empty() => {}
                 Err((code, why)) => self.error(
                     a.value.span,
                     code,
@@ -86,8 +87,10 @@ impl Checker<'_> {
     fn place_root(&self, e: &Expr) -> Result<DefId, (Code, String)> {
         match &e.kind {
             ExprKind::Name(id) => {
+                // A name not defined has its own message already: nothing
+                // more is said (`String::new()`).
                 let Some(&def) = self.res.uses.get(&id.span.start) else {
-                    return Err((Code::Arguments, "its argument must be a variable".into()));
+                    return Err((Code::UnknownName, String::new()));
                 };
                 match self.res.defs[def].kind {
                     DefKind::Local { mutable: true } => Ok(def),

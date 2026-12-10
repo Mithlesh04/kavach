@@ -233,7 +233,7 @@ impl Checker<'_> {
             // What machine this is (spec 14.25): the basics free.
             ("system", _) => self.system_signature(name)?,
             // `std.tensor`'s product (spec 14.33), for the standard library.
-            ("matrix", _) => self.matrix_signature(name, generics, span)?,
+            ("matrix", _) => self.matrix_signature(name, generics)?,
             ("log", _) => self.log_signature(name)?,
             ("clipboard", _) => self.clipboard_signature(name)?,
             ("cli", "parse") => return Some(self.cli_parse(generics, args, span)),

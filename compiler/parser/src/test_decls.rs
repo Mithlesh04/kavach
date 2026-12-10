@@ -12,19 +12,12 @@ use kavach_lexer::{Keyword, TokenKind};
 impl Parser<'_> {
     pub(crate) fn test_decl(&mut self) -> TestDecl {
         self.bump();
+        // Called only with the name's quotes next (`item`).
         let name_start = self.span();
-        let name = if self.at(&TokenKind::StrStart) {
-            let kind = self.string();
-            Expr {
-                kind,
-                span: self.span_from(name_start),
-            }
-        } else {
-            self.error_here(Code::Syntax, "expected the test's name in quotes");
-            Expr {
-                kind: ExprKind::Error,
-                span: name_start,
-            }
+        let kind = self.string();
+        let name = Expr {
+            kind,
+            span: self.span_from(name_start),
         };
         let uses = if self.eat_kw(Keyword::Uses) {
             self.paths("a capability")

@@ -23,19 +23,12 @@ impl Checker<'_> {
         &mut self,
         name: &str,
         generics: &[TypeExpr],
-        span: Span,
     ) -> Option<Signature> {
         if !name.ends_with("_id") {
             return None;
         }
-        let Some(t) = generics.first().map(|g| self.lower(g, None)) else {
-            self.error(
-                span,
-                Code::TypeMismatch,
-                format!("`matrix.{name}` needs its item type: `matrix.{name}<T>(…)`"),
-            );
-            return Some((Vec::new(), Ty::Error));
-        };
+        // Only the standard library calls these, always with the type.
+        let t = generics.first().map_or(Ty::Error, |g| self.lower(g, None));
         let items = Ty::List(Box::new(t));
         let ints = Ty::List(Box::new(Ty::Prim(Prim::Int)));
         let p = |n: &str, t: &Ty| (n.to_string(), t.clone(), false);

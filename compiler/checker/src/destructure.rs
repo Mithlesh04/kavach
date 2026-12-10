@@ -70,7 +70,7 @@ impl Checker<'_> {
                     if items.iter().all(|i| i.key.is_none()) {
                         self.dict_in_brackets(p);
                     }
-                    self.map_pattern(items, rest.as_ref(), &k, &v, missing)
+                    self.map_pattern(items, &k, &v, missing)
                 }
                 _ => self.list_pattern(p, items, rest.as_ref(), ty, missing, known),
             },
@@ -180,21 +180,9 @@ impl Checker<'_> {
     /// `const {"anna": a, port = 8080} = m` on a map from `k` to `v`: a
     /// key may be missing, so a name is a `v?`, or a `v` with a default.
     /// A bare name is a text key.
-    pub(crate) fn map_pattern(
-        &mut self,
-        items: &[ListItem],
-        rest: Option<&Ident>,
-        k: &Ty,
-        v: &Ty,
-        missing: bool,
-    ) {
-        if let Some(r) = rest {
-            self.error(
-                r.span,
-                Code::TypeMismatch,
-                "a dict pattern has no `...rest` (spec 1.12)",
-            );
-        }
+    pub(crate) fn map_pattern(&mut self, items: &[ListItem], k: &Ty, v: &Ty, missing: bool) {
+        // `...rest` and an item with no key come only in brackets, which
+        // `dict_in_brackets` has refused: one mistake, one message.
         let _ = missing; // Every value of a map may be missing anyway.
         for it in items {
             match &it.key {
@@ -206,14 +194,7 @@ impl Checker<'_> {
                 None if matches!(it.pattern.kind, PatternKind::Binding(_)) => {
                     self.text_key(k, it.pattern.span)
                 }
-                None => {
-                    self.error(
-                        it.pattern.span,
-                        Code::TypeMismatch,
-                        "this part of a dict pattern needs its key: `\"home\": [city]` (spec 1.12)",
-                    );
-                    continue;
-                }
+                None => continue,
             }
             self.take_part(&it.pattern, v, it.default.as_ref(), true, false);
         }

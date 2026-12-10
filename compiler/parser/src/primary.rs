@@ -189,11 +189,8 @@ impl Parser<'_> {
                     self.bump();
                     break;
                 }
-                TokenKind::Eof => break,
-                _ => {
-                    self.error_here(Code::Syntax, "unexpected token inside a string");
-                    self.bump();
-                }
+                // The lexer gives nothing else inside a string.
+                _ => break,
             }
         }
         ExprKind::Str(parts)
