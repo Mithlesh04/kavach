@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: dict.is_full
 // expect output: false
-// expect output: {"ravi": 2, "mei": 3}
+// expect output: {"liam": 2, "mei": 3}
 
 fn main() {
-    let seats: {String: Int}<max: 2> = {"asha": 1, "ravi": 2}
-    seats.remove("asha")
+    let seats: {String: Int}<max: 2> = {"anna": 1, "liam": 2}
+    seats.remove("anna")
     print(seats.is_full())
     seats["mei"] = 3
     print(seats)

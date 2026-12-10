@@ -16,7 +16,7 @@ expect_output = ["{shown}"]
 columns = ["name", "value", "shown"]
 rows = [
   ['empty-text',        '""',                       '""'],
-  ['unicode-text',      '"नमस्ते"',                 '"नमस्ते"'],
+  ['unicode-text',      '"สวัสดี"',                 '"สวัสดี"'],
   ['a-quote-in-text',   '`say "hi"`',               '"say \"hi\""'],
   ['a-line-break',      '`a\nb`',                   '"a\nb"'],
   ['the-largest-int',   '9223372036854775807',      '9223372036854775807'],

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: set.add, set.is_full, for
-// expect output: Set.of("asha", "ravi")
+// expect output: Set.of("anna", "liam")
 
 fn winners(count: Int, entries: [String]) -> Set<String> {
     let picked: Set<String> = Set.capacity(count)
@@ -19,5 +19,5 @@ fn winners(count: Int, entries: [String]) -> Set<String> {
 }
 
 fn main() {
-    print(winners(2, ["asha", "asha", "ravi", "mei"]))
+    print(winners(2, ["anna", "anna", "liam", "mei"]))
 }

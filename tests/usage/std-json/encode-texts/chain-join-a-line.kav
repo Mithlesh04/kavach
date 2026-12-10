@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.join
-// expect output: Asha;;Pune
+// expect output: Anna;;Rome
 
 use std.json
 
@@ -17,5 +17,5 @@ type Person {
 }
 
 fn main() {
-    print(json.encode_texts(Person(name: "Asha", phone: none, city: "Pune")).map(t => t ?? "").join(";"))
+    print(json.encode_texts(Person(name: "Anna", phone: none, city: "Rome")).map(t => t ?? "").join(";"))
 }

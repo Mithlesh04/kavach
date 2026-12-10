@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.push
-// expect output: ["asha", "ravi", "mei"]
+// expect output: ["anna", "liam", "mei"]
 
 fn main() {
-    const seats: {String: Int}<max: 2> = {"asha": 1, "ravi": 2}
+    const seats: {String: Int}<max: 2> = {"anna": 1, "liam": 2}
     let names = seats.keys()
     names.push("mei")
     print(names)

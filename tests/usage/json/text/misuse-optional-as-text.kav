@@ -10,7 +10,7 @@
 // expect compile error
 
 fn main() {
-    const doc: Json = {"name": "Asha"}
+    const doc: Json = {"name": "Anna"}
     const name: String = doc["name"].text()      // error: type-mismatch
     print(name)
 }

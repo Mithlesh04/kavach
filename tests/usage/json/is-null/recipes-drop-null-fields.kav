@@ -9,7 +9,7 @@
 // expect output: ["name", "city"]
 
 fn main() {
-    const row: Json = {"name": "Asha", "phone": none, "city": "Pune"}
+    const row: Json = {"name": "Anna", "phone": none, "city": "Rome"}
     let kept: [String] = []
     for (key, value) in row.object() ?? {:} {
         if not value.is_null() {

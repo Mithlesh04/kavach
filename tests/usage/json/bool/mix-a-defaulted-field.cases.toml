@@ -39,7 +39,7 @@ fn main() ! JsonError {
 expect_output = ["{shown}"]
 columns = ["name", "text", "shown"]
 rows = [
-  ["one-done-one-left",   '`[\{"title": "buy rice", "done": true}, \{"title": "call Ravi"}]`', "[x] buy rice\n[ ] call Ravi\n1 done"],
+  ["one-done-one-left",   '`[\{"title": "buy rice", "done": true}, \{"title": "call Liam"}]`', "[x] buy rice\n[ ] call Liam\n1 done"],
   ["a-text-flag",         '`[\{"title": "pay", "done": "yes"}]`',                             "[ ] pay\n0 done"],
   ["a-title-missing",     '`[\{"done": false}, \{"title": "ship", "done": true}]`',          "[ ] ?\n[x] ship\n1 done"],
   ["an-empty-array",      '"[]"',                                                             "0 done"],

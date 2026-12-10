@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const seats: {String: Int}<max: 2> = {"asha": 1}
+//     const seats: {String: Int}<max: 2> = {"anna": 1}
 //     print(seats.is_full())
 // expect compile error
 
 fn main() {
-    const seats: {String: Int}<max: 2> = {"asha": 1}
+    const seats: {String: Int}<max: 2> = {"anna": 1}
     print(seats.is_full(2))     // error: arguments
 }

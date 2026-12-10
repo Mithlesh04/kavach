@@ -20,6 +20,6 @@ rows = [
   ["equal-tuple",       "Set<(Int, String)>",    'Set.of((1, "a"))',   '(1, "a")',   "1"],
   ["list-other-order",  "Set<[Int]>",            "Set.of([1, 2])",     "[2, 1]",     "2"],
   ["held-in-full-set",  "Set<Int, max: 1>",      "Set.of(7)",          "7",          "1"],
-  ["unicode",           "Set<String>",           'Set.of("chai")',     '"नमस्ते"',   "2"],
+  ["unicode",           "Set<String>",           'Set.of("soda")',     '"สวัสดี"',   "2"],
   ["none",              "Set<Int?>",             "Set.of(1)",          "none",       "2"],
 ]

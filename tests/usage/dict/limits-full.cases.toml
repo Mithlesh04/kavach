@@ -7,8 +7,8 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {{
-    let ages: {type} = {{"asha": 31}}
-    ages["asha"] = 32
+    let ages: {type} = {{"anna": 31}}
+    ages["anna"] = 32
     ages[{key}] = 27
     print(ages)
 }}
@@ -16,8 +16,8 @@ fn main() {{
 expect_panic = ""
 columns = ["id", "type", "key"]
 rows = [
-  ["dict-spelling-max-1",  "Dict<String, Int, max: 1>", '"ravi"'],
-  ["inferred-types-max-1", "Dict<max: 1>",              '"ravi"'],
-  ["brace-spelling-max-1", '{String: Int}<max: 1>',     '"ravi"'],
-  ["key-differs-in-case",  "Dict<String, Int, max: 1>", '"Asha"'],
+  ["dict-spelling-max-1",  "Dict<String, Int, max: 1>", '"liam"'],
+  ["inferred-types-max-1", "Dict<max: 1>",              '"liam"'],
+  ["brace-spelling-max-1", '{String: Int}<max: 1>',     '"liam"'],
+  ["key-differs-in-case",  "Dict<String, Int, max: 1>", '"Anna"'],
 ]

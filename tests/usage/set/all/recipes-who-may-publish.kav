@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: set.of, set.contains, dict, for, fn
-// expect output: asha true
-// expect output: ravi false
+// expect output: anna true
+// expect output: liam false
 
 fn can_publish(granted: Set<String>) -> Bool {
     Set.of("write", "review").all(p => granted.contains(p))
@@ -15,8 +15,8 @@ fn can_publish(granted: Set<String>) -> Bool {
 
 fn main() {
     const users = {
-        "asha": Set.of("read", "write", "review"),
-        "ravi": Set.of("read", "write"),
+        "anna": Set.of("read", "write", "review"),
+        "liam": Set.of("read", "write"),
     }
     for (name, granted) in users {
         print(name, can_publish(granted))

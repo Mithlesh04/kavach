@@ -21,15 +21,15 @@ type Mailing {
 }
 
 fn main() {
-    const news = Mailing(name: "news", members: Set.of("asha", "ravi", "mina"))
+    const news = Mailing(name: "news", members: Set.of("anna", "liam", "mina"))
     print(news.without({gone}))
 }
 '''
 expect_output = ["Mailing(name: \"news\", members: {left})"]
 columns = ["id", "gone", "left"]
 rows = [
-  ["one-name",       '["ravi"]',                  'Set.of("asha", "mina")'],
-  ["two-names",      '["mina", "asha"]',          'Set.of("ravi")'],
-  ["every-name",     '["asha", "ravi", "mina"]',  "Set.of()"],
-  ["nobody",         "[]",                        'Set.of("asha", "ravi", "mina")'],
+  ["one-name",       '["liam"]',                  'Set.of("anna", "mina")'],
+  ["two-names",      '["mina", "anna"]',          'Set.of("liam")'],
+  ["every-name",     '["anna", "liam", "mina"]',  "Set.of()"],
+  ["nobody",         "[]",                        'Set.of("anna", "liam", "mina")'],
 ]

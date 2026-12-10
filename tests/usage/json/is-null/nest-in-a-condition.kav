@@ -8,7 +8,7 @@
 // expect output: no email
 
 fn main() {
-    const doc: Json = {"name": "Asha"}
+    const doc: Json = {"name": "Anna"}
     if doc["email"].is_null() {
         print("no email")
     }

@@ -10,6 +10,6 @@
 fn main() {
     const size = 3
     let seen: Set<String> = Set.capacity(size)     // error: literal
-    seen.add("asha")
+    seen.add("anna")
     print(seen)
 }

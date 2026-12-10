@@ -28,9 +28,9 @@ fn main() ! JsonError {
 expect_output = ["{shown}"]
 columns = ["name", "text", "shown"]
 rows = [
-  ["one-without-a-name",  '`\{"users": [\{"name": "Asha"}, \{"id": 2}, \{"name": "Ravi"}]}`', '["Asha", "Ravi"] 2 of 3'],
+  ["one-without-a-name",  '`\{"users": [\{"name": "Anna"}, \{"id": 2}, \{"name": "Liam"}]}`', '["Anna", "Liam"] 2 of 3'],
   ["a-name-not-text",     '`\{"users": [\{"name": 7}]}`',                                     '["#1"] 1 of 1'],
   ["null-and-empty",      '`\{"users": [\{"name": null}, \{"name": ""}]}`',                   '[""] 1 of 2'],
   ["users-an-object",     '`\{"users": \{"a": \{"name": "x"}, "b": 1}}`',                     '[] 0 of 2'],
-  ["users-a-text",        '`\{"users": "Asha"}`',                                             '[] 0 of 0'],
+  ["users-a-text",        '`\{"users": "Anna"}`',                                             '[] 0 of 0'],
 ]

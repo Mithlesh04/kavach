@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: match, list.map, list.join, for, record
-// expect output: created Asha
+// expect output: created Anna
 // expect output: at "": a field `name`
 // expect output: at "admin": no field of this name
 
@@ -26,7 +26,7 @@ fn register(body: String) -> String {
 }
 
 fn main() {
-    const bodies = [`\{"name": "Asha", "age": 30}`, `\{"age": 30}`, `\{"name": "Ravi", "age": 30, "admin": true}`]
+    const bodies = [`\{"name": "Anna", "age": 30}`, `\{"age": 30}`, `\{"name": "Liam", "age": 30, "admin": true}`]
     for body in bodies {
         print(register(body))
     }

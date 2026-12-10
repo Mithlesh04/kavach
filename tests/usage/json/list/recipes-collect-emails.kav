@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse, json.text, if let, list.push, list.join
-// expect output: asha@example.com, ravi@example.com
+// expect output: anna@example.com, liam@example.com
 
 use std.json
 
 fn main() ! JsonError {
-    const users = try json.parse(`[\{"email": "asha@example.com"}, \{"name": "no mail"}, \{"email": "ravi@example.com"}]`)
+    const users = try json.parse(`[\{"email": "anna@example.com"}, \{"name": "no mail"}, \{"email": "liam@example.com"}]`)
     let emails: [String] = []
     for user in users.list() ?? [] {
         if let email = user["email"].text() {

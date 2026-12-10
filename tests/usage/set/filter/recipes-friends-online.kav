@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.contains
-// expect output: Set.of("asha", "mei")
+// expect output: Set.of("anna", "mei")
 
 fn main() {
-    const friends = Set.of("asha", "ravi", "mei")
-    const online = ["mei", "zoe", "asha"]
+    const friends = Set.of("anna", "liam", "mei")
+    const online = ["mei", "zoe", "anna"]
     print(friends.filter(f => online.contains(f)))
 }

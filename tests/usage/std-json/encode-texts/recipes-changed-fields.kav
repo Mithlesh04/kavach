@@ -6,20 +6,20 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.schema, json.object, with, list.enumerate, for, if, operator.default
-// expect output: city: Pune -> Mumbai
-// expect output: pin: 411001 -> 400001
+// expect output: city: Paris -> Berlin
+// expect output: zip: 75001 -> 10115
 
 use std.json
 
 type Address {
     street: String
     city: String
-    pin: Int
+    zip: Int
 }
 
 fn main() {
-    const before = Address(street: "MG Road", city: "Pune", pin: 411001)
-    const after = before with { city: "Mumbai", pin: 400001 }
+    const before = Address(street: "Main St", city: "Paris", zip: 75001)
+    const after = before with { city: "Berlin", zip: 10115 }
     const names = (json.schema<Address>()["properties"].object() ?? {:}).keys()
     const old_texts = json.encode_texts(before)
     const new_texts = json.encode_texts(after)

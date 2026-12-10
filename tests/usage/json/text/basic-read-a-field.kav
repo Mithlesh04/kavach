@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Asha
+// expect output: Anna
 
 fn main() {
-    const doc: Json = {"name": "Asha"}
+    const doc: Json = {"name": "Anna"}
     print(doc["name"].text() ?? "guest")
 }

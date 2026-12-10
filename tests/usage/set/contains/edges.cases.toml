@@ -20,5 +20,5 @@ rows = [
   ["list-other-order", "Set<[Int]>",        "Set.of([1, 2])",       "[2, 1]",     "false"],
   ["set-other-order",  "Set<Set<Int>>",     "Set.of(Set.of(1, 2))", "Set.of(2, 1)", "true"],
   ["none",             "Set<Int?>",         "Set.of(1, none)",      "none",       "true"],
-  ["unicode",          "Set<String>",       'Set.of("नमस्ते")',      '"नमस्ते"',   "true"],
+  ["unicode",          "Set<String>",       'Set.of("สวัสดี")',      '"สวัสดี"',   "true"],
 ]

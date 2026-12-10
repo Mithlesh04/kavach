@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(json.stringify(User(name: "Asha"), indent: 2))
+//     print(json.stringify(User(name: "Anna"), indent: 2))
 // expect compile error
 
 use std.json
@@ -16,5 +16,5 @@ type User {
 }
 
 fn main() {
-    print(json.of(User(name: "Asha"), indent: 2))     // error: arguments
+    print(json.of(User(name: "Anna"), indent: 2))     // error: arguments
 }

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, dict.get, if let, lambda, if, for
-// expect output: to ravi: asha edited plan.md
-// expect output: to meera: ravi edited budget.xls
+// expect output: to liam: anna edited plan.md
+// expect output: to maria: liam edited budget.xls
 
 type Change {
     doc: String
@@ -25,11 +25,11 @@ fn notify(change: Change, watchers: {String: Set<String>}) {
 }
 
 fn main() {
-    const watchers = {"plan.md": Set.of("asha", "ravi"), "budget.xls": Set.of("meera")}
+    const watchers = {"plan.md": Set.of("anna", "liam"), "budget.xls": Set.of("maria")}
     const changes = [
-        Change(doc: "plan.md", author: "asha"),
-        Change(doc: "notes.txt", author: "ravi"),
-        Change(doc: "budget.xls", author: "ravi"),
+        Change(doc: "plan.md", author: "anna"),
+        Change(doc: "notes.txt", author: "liam"),
+        Change(doc: "budget.xls", author: "liam"),
     ]
     for change in changes {
         notify(change, watchers)

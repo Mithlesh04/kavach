@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: for
-// expect output: Set.of("asha@x.in", "mei@x.in")
+// expect output: Set.of("anna@x.org", "mei@x.org")
 
 fn main() {
-    let subscribers = Set.of("asha@x.in", "ravi@x.in", "mei@x.in")
-    for email in ["ravi@x.in", "zoe@x.in"] {
+    let subscribers = Set.of("anna@x.org", "liam@x.org", "mei@x.org")
+    for email in ["liam@x.org", "zoe@x.org"] {
         subscribers.remove(email)
     }
     print(subscribers)

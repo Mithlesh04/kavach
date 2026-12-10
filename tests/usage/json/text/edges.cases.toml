@@ -17,9 +17,9 @@ fn main() ! JsonError {
 expect_output = ["{shown}"]
 columns = ["name", "text", "shown"]
 rows = [
-  ["text",          "`\"chai\"`",   "chai"],
+  ["text",          "`\"soda\"`",   "soda"],
   ["empty-text",    "`\"\"`",       ""],
-  ["unicode",       "`\"नमस्ते\"`", "नमस्ते"],
+  ["unicode",       "`\"สวัสดี\"`", "สวัสดี"],
   ["a-number",      "\"7\"",        "none"],
   ["a-bool",        "\"true\"",     "none"],
   ["null",          "\"null\"",     "none"],

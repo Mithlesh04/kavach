@@ -20,8 +20,8 @@ columns = ["id", "args", "len", "full"]
 rows = [
   ["parameter",            "size",                              "0", "false"],
   ["expression-zero",      "size * 0",                          "0", "true"],
-  ["first-entries",        'size, {"asha": 1}',                 "1", "false"],
-  ["first-entries-fill",   'size, {"asha": 1, "ravi": 2}',      "2", "true"],
-  ["expression-and-first", 'size - 1, {"asha": 1}',             "1", "true"],
+  ["first-entries",        'size, {"anna": 1}',                 "1", "false"],
+  ["first-entries-fill",   'size, {"anna": 1, "liam": 2}',      "2", "true"],
+  ["expression-and-first", 'size - 1, {"anna": 1}',             "1", "true"],
   ["below-zero",           "size - 5",                          "0", "true"],
 ]

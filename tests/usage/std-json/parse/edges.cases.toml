@@ -20,7 +20,7 @@ rows = [
   ['a-number-past-int',      '"12345678901234567890"',    '12345678901234567890'],
   ['an-exponent',            '"-2.5e10"',                 '-2.5e10'],
   ['a-negative-zero',        '"-0.0"',                    '-0.0'],
-  ['unicode-text',           '`"नमस्ते"`',                '"नमस्ते"'],
+  ['unicode-text',           '`"สวัสดี"`',                '"สวัสดี"'],
   ['an-escape-in-the-text',  '`"a\\u0041"`',              '"aA"'],
   ['keys-keep-their-order',  '`\{"b": 1, "a": 2}`',       '{"b":1,"a":2}'],
 ]

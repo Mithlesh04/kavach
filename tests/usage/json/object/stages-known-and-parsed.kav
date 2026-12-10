@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse
-// expect output: {"id": 7, "name": "Asha"} {"id": 7, "name": "Asha"}
+// expect output: {"id": 7, "name": "Anna"} {"id": 7, "name": "Anna"}
 
 use std.json
 
 fn main() ! JsonError {
-    const known: Json = {"id": 7, "name": "Asha"}
-    const parsed = try json.parse(`\{"id": 7, "name": "Asha"}`)
+    const known: Json = {"id": 7, "name": "Anna"}
+    const parsed = try json.parse(`\{"id": 7, "name": "Anna"}`)
     print(known.object() ?? {:}, parsed.object() ?? {:})
 }

@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: set.add, list, list.len, list.join, for
 // expect output: 4 addresses
-// expect output: asha@x.in;ravi@x.in;meera@x.in;kiran@x.in
+// expect output: anna@x.org;liam@x.org;maria@x.org;kenji@x.org
 
 fn main() {
-    const newsletter = ["asha@x.in", "ravi@x.in"]
-    const customers = ["ravi@x.in", "meera@x.in", "asha@x.in", "kiran@x.in"]
+    const newsletter = ["anna@x.org", "liam@x.org"]
+    const customers = ["liam@x.org", "maria@x.org", "anna@x.org", "kenji@x.org"]
     let everyone: Set<String> = Set.of()
     for email in newsletter + customers {
         everyone.add(email)

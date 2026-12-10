@@ -6,14 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse, json.list, for
-// expect output: Hello, Asha!
-// expect output: Hello, Ravi!
+// expect output: Hello, Anna!
+// expect output: Hello, Liam!
 // expect output: Hello, guest!
 
 use std.json
 
 fn main() ! JsonError {
-    const users = try json.parse(`[\{"name": "Asha"}, \{"name": "Ravi"}, \{"id": 3}]`)
+    const users = try json.parse(`[\{"name": "Anna"}, \{"name": "Liam"}, \{"id": 3}]`)
     for user in users.list() ?? [] {
         print(`Hello, {user["name"].text() ?? "guest"}!`)
     }

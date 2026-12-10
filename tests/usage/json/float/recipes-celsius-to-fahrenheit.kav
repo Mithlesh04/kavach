@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: json.object, for, match, operator.arithmetic
-// expect output: Pune: 68.0 F
-// expect output: Delhi: 99.5 F
+// expect output: Rome: 68.0 F
+// expect output: Paris: 99.5 F
 // expect output: Yakutsk: -40.0 F
 // expect output: Mars: no reading
 
 fn main() {
-    const cities: Json = {"Pune": 20.0, "Delhi": 37.5, "Yakutsk": -40.0, "Mars": "unknown"}
+    const cities: Json = {"Rome": 20.0, "Paris": 37.5, "Yakutsk": -40.0, "Mars": "unknown"}
     for (city, c) in cities.object() ?? {:} {
         match c.float() {
             none => print(`{city}: no reading`),

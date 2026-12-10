@@ -8,7 +8,7 @@
 // Uses: for, list.len, fn, print
 // expect output: add: Adds two numbers. (params: 2)
 // expect output: greet: Says hello to someone. (params: 1)
-// expect output: 5 Hello, Asha
+// expect output: 5 Hello, Anna
 
 use std.json
 
@@ -26,5 +26,5 @@ fn main() {
     for tool in [json.describe(add), json.describe(greet)] {
         print(`{tool.name}: {tool.doc} (params: {tool.params.len()})`)
     }
-    print(add(2, 3), greet("Asha"))
+    print(add(2, 3), greet("Anna"))
 }

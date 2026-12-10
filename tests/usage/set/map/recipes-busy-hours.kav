@@ -11,7 +11,7 @@
 // expect output: 20:00 - 21:00
 
 fn main() {
-    const logins = [("asha", 545), ("ravi", 590), ("meera", 615), ("asha", 1250)]
+    const logins = [("anna", 545), ("liam", 590), ("maria", 615), ("anna", 1250)]
     let minutes: Set<Int> = Set.of()
     for (_, minute) in logins {
         minutes.add(minute)

@@ -7,13 +7,13 @@
 // Schema: 1
 // Uses: std.io.read_line, operator.compare
 // Stdin:
-//     {"name": "Asha", "tags": ["a"]}
+//     {"name": "Anna", "tags": ["a"]}
 // expect output: true
 
 use std.io
 use std.json
 
-const written = `\{"name": "Asha", "tags": ["a"]}`
+const written = `\{"name": "Anna", "tags": ["a"]}`
 
 fn main() ! JsonError {
     const typed = io.read_line() ?? ""

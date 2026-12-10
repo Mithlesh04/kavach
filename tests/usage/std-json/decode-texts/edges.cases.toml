@@ -24,5 +24,5 @@ rows = [
   ['names-in-another-order', '["value", "sensor"]',   '["7", "b2"]',        'Reading(sensor: "b2", value: 7.0)'],
   ['nan',                    '["sensor", "value"]',   '["c", "NaN"]',       'Reading(sensor: "c", value: NaN)'],
   ['a-negative-zero',        '["sensor", "value"]',   '["d", "-0.0"]',      'Reading(sensor: "d", value: -0.0)'],
-  ['unicode-text',           '["sensor"]',            '["तापमान"]',          'Reading(sensor: "तापमान", value: 0.0)'],
+  ['unicode-text',           '["sensor"]',            '["온도"]',          'Reading(sensor: "온도", value: 0.0)'],
 ]

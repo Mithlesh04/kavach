@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: set.add, list.sort, list.slice, list.enumerate, list.filter, list.map, list.join, tuple, for
-// expect output: 1. 90: asha, meera
-// expect output: 2. 75: ravi, dev
-// expect output: 3. 60: kiran
+// expect output: 1. 90: anna, maria
+// expect output: 2. 75: liam, dev
+// expect output: 3. 60: kenji
 
 fn main() {
-    const scores = [("asha", 90), ("ravi", 75), ("meera", 90), ("kiran", 60), ("dev", 75)]
+    const scores = [("anna", 90), ("liam", 75), ("maria", 90), ("kenji", 60), ("dev", 75)]
     let distinct: Set<Int> = Set.of()
     for (_, score) in scores {
         distinct.add(score)

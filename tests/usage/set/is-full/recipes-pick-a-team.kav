@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: set.add, for, if
 // expect output: zoe waits
-// expect output: Set.of("asha", "ravi", "mei")
+// expect output: Set.of("anna", "liam", "mei")
 
 fn main() {
     let team: Set<String, max: 3> = Set.of()
-    for name in ["asha", "ravi", "asha", "mei", "zoe"] {
+    for name in ["anna", "liam", "anna", "mei", "zoe"] {
         if team.is_full() {
             print(`{name} waits`)
         } else {

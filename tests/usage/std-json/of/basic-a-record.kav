@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {"name":"Asha","age":31}
+// expect output: {"name":"Anna","age":31}
 
 use std.json
 
@@ -15,5 +15,5 @@ type User {
 }
 
 fn main() {
-    print(json.of(User(name: "Asha", age: 31)))
+    print(json.of(User(name: "Anna", age: 31)))
 }

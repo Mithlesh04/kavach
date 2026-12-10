@@ -8,6 +8,6 @@
 // expect output: 31
 
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
-    print(ages["asha"])
+    const ages = {"anna": 31, "liam": 27}
+    print(ages["anna"])
 }

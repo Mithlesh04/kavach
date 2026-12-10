@@ -8,6 +8,6 @@
 // expect output: 3
 
 fn main() {
-    const visitors = Set.of("asha", "ravi", "asha", "mei")
+    const visitors = Set.of("anna", "liam", "anna", "mei")
     print(visitors.len())
 }

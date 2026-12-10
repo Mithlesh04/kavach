@@ -23,5 +23,5 @@ rows = [
   ["a-list-of-int",    "\"[1, 2]\"",                    "try json.decode_value<[Int]>(value)",            "[1, 2]"],
   ["a-dict",           "`\\{\"a\": 1}`",               "try json.decode_value<{String: Int}>(value)",    "{\"a\": 1}"],
   ["of-a-value",       "\"[]\"",                        "json.of([value, json.of(2)])",                   "[[],2]"],
-  ["text-value",       "`\"chai\"`",                    "value.text() ?? \"-\"",                          "chai"],
+  ["text-value",       "`\"soda\"`",                    "value.text() ?? \"-\"",                          "soda"],
 ]

@@ -17,7 +17,7 @@ rows = [
   ["ints-in-order",   "Set<Int>",            "Set.of(3, 1, 2)",                 "Set.of(3, 1, 2)"],
   ["equal-once",      "Set<Int>",            "Set.of(3, 1, 3, 1)",              "Set.of(3, 1)"],
   ["text",            "Set<String>",         'Set.of("new", "sale")',           'Set.of("new", "sale")'],
-  ["unicode-text",    "Set<String>",         'Set.of("नमस्ते", "chai")',        'Set.of("नमस्ते", "chai")'],
+  ["unicode-text",    "Set<String>",         'Set.of("สวัสดี", "soda")',        'Set.of("สวัสดี", "soda")'],
   ["bools",           "Set<Bool>",           "Set.of(true, false, true)",       "Set.of(true, false)"],
   ["floats",          "Set<Float>",          "Set.of(2.5, 0.5)",                "Set.of(2.5, 0.5)"],
   ["tuples",          "Set<(Int, String)>",  'Set.of((1, "a"), (2, "b"))',      'Set.of((1, "a"), (2, "b"))'],

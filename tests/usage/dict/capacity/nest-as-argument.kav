@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.is_full
-// expect output: {"asha": 4, "ravi": 4}
+// expect output: {"anna": 4, "liam": 4}
 
 fn fill(seats: {String: Int}, names: [String]) -> {String: Int} {
     let out = seats
@@ -19,7 +19,7 @@ fn fill(seats: {String: Int}, names: [String]) -> {String: Int} {
 }
 
 fn plan(size: Int) {
-    print(fill(Dict.capacity(size), ["asha", "ravi", "mei"]))
+    print(fill(Dict.capacity(size), ["anna", "liam", "mei"]))
 }
 
 fn main() {

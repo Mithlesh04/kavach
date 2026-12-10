@@ -31,6 +31,6 @@ expect_output = ["{shown}"]
 columns = ["name", "lines", "shown"]
 rows = [
   ["default-and-every-field",  '[Line(sku: "p-1", qty: 2), Line(sku: "p-2", qty: 5, size: Size.Large, note: "gift")]', "p-1;2;Small;- true\np-2;5;Large;gift true"],
-  ["below-zero-and-unicode",   '[Line(sku: "क", qty: -3, size: Size.Large)]',                                          "क;-3;Large;- true"],
+  ["below-zero-and-unicode",   '[Line(sku: "한", qty: -3, size: Size.Large)]',                                          "한;-3;Large;- true"],
   ["the-largest-int",          '[Line(sku: "big", qty: 9223372036854775807, note: "x y")]',                           "big;9223372036854775807;Small;x y true"],
 ]

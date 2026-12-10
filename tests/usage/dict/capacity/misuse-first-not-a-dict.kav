@@ -7,12 +7,12 @@
 // Schema: 1
 // Fix:
 //     fn make(size: Int) -> {String: Int} {
-//         Dict.capacity(size, {"asha": 1})
+//         Dict.capacity(size, {"anna": 1})
 //     }
 // expect compile error
 
 fn make(size: Int) -> {String: Int} {
-    Dict.capacity(size, ["asha"])     // error: type-mismatch
+    Dict.capacity(size, ["anna"])     // error: type-mismatch
 }
 
 fn main() {

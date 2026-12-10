@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: PUNE -
+// expect output: ROME -
 
 fn main() {
-    const cities = {"asha": "pune"}
-    print(`{cities.get("asha")?.upper() ?? "-"} {cities.get("ravi")?.upper() ?? "-"}`)
+    const cities = {"anna": "rome"}
+    print(`{cities.get("anna")?.upper() ?? "-"} {cities.get("liam")?.upper() ?? "-"}`)
 }

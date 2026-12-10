@@ -19,5 +19,5 @@ rows = [
   ["negative-zero",    "Set<Float>",          "Set.of(0.0, 1.5)",        "-0.0",         "1"],
   ["dict-other-order", "Set<Dict<String, Int>>", 'Set.of({"a": 1, "b": 2})', '{"b": 2, "a": 1}', "0"],
   ["list-other-order", "Set<[Int]>",          "Set.of([1, 2])",          "[2, 1]",       "1"],
-  ["unicode",          "Set<String>",         'Set.of("नमस्ते", "chai")', '"नमस्ते"',     "1"],
+  ["unicode",          "Set<String>",         'Set.of("สวัสดี", "soda")', '"สวัสดี"',     "1"],
 ]

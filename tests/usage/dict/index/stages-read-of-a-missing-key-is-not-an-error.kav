@@ -8,6 +8,6 @@
 // expect output: none
 
 fn main() {
-    const ages = {"asha": 31}
-    print(ages["ravi"])
+    const ages = {"anna": 31}
+    print(ages["liam"])
 }

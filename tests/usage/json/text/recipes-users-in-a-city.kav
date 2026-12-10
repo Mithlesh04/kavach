@@ -1,17 +1,17 @@
 // Item: json.text
 // Category: recipes
-// About: Find the users who live in Pune, however the city's name is capitalised.
+// About: Find the users who live in Rome, however the city's name is capitalised.
 // Spec: 2.12, 14.2, 1.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse, json.list, list.filter, list.map, string.lower
-// expect output: ["Asha", "Meera"]
+// expect output: ["Anna", "Maria"]
 
 use std.json
 
 fn main() ! JsonError {
-    const users = try json.parse(`[\{"name": "Asha", "city": "Pune"}, \{"name": "Ravi", "city": "Delhi"}, \{"name": "Meera", "city": "pune"}]`)
-    const in_pune = (users.list() ?? []).filter(u => (u["city"].text() ?? "").lower() == "pune")
-    print(in_pune.map(u => u["name"].text() ?? "?"))
+    const users = try json.parse(`[\{"name": "Anna", "city": "Rome"}, \{"name": "Liam", "city": "Paris"}, \{"name": "Maria", "city": "rome"}]`)
+    const in_rome = (users.list() ?? []).filter(u => (u["city"].text() ?? "").lower() == "rome")
+    print(in_rome.map(u => u["name"].text() ?? "?"))
 }

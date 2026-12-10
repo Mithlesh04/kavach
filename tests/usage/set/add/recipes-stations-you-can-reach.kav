@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: set.contains, set.len, dict, while, for, if, list.push, operator.default
-// expect output: Set.of("Andheri", "Bandra", "Goregaon", "Dadar")
+// expect output: Set.of("Airport", "Bridge", "Garden", "Docks")
 // expect output: 2
 
 fn reachable(lines: {String: [String]}, start: String) -> Set<String> {
@@ -28,11 +28,11 @@ fn reachable(lines: {String: [String]}, start: String) -> Set<String> {
 
 fn main() {
     const lines = {
-        "Andheri": ["Bandra", "Goregaon"],
-        "Bandra": ["Dadar"],
-        "Dadar": ["Andheri"],
-        "Thane": ["Mulund"],
+        "Airport": ["Bridge", "Garden"],
+        "Bridge": ["Docks"],
+        "Docks": ["Airport"],
+        "Hill": ["Mill"],
     }
-    print(reachable(lines, "Andheri"))
-    print(reachable(lines, "Thane").len())
+    print(reachable(lines, "Airport"))
+    print(reachable(lines, "Hill").len())
 }

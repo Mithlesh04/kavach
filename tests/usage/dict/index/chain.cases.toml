@@ -8,15 +8,15 @@ source = "ai"
 uses = "{next}, operator.optional-chain, operator.default"
 template = '''
 fn main() {
-    const notes = {"tea": "Assam, strong", "milk": ""}
+    const notes = {"tea": "Black, strong", "milk": ""}
     print({expr})
 }
 '''
 expect_output = ["{out}"]
 columns = ["next", "expr", "out"]
 rows = [
-  ["string.upper", "notes[\"tea\"]?.upper()", "ASSAM, STRONG"],
-  ["string.split", "(notes[\"tea\"] ?? \"\").split(\", \")", "[\"Assam\", \"strong\"]"],
+  ["string.upper", "notes[\"tea\"]?.upper()", "BLACK, STRONG"],
+  ["string.split", "(notes[\"tea\"] ?? \"\").split(\", \")", "[\"Black\", \"strong\"]"],
   ["string.is_empty", "notes[\"milk\"]?.is_empty()", "true"],
   ["string.len", "notes[\"sugar\"]?.len() ?? -1", "-1"],
 ]

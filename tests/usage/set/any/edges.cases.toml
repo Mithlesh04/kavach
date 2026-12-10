@@ -17,6 +17,6 @@ rows = [
   ["empty",        "Set<Int>",          "Set.of()",                "n => n > 0",           "false"],
   ["one-passes",   "Set<Int>",          "Set.of(5)",               "n => n > 0",           "true"],
   ["none-value",   "Set<Int?>",         "Set.of(1, none)",         "n => n == none",       "true"],
-  ["unicode",      "Set<String>",       'Set.of("chai", "नमस्ते")', 'w => w.starts_with("न")', "true"],
+  ["unicode",      "Set<String>",       'Set.of("soda", "สวัสดี")', 'w => w.starts_with("ส")', "true"],
   ["lists",        "Set<[Int]>",        "Set.of([1], [])",         "xs => xs.is_empty()",  "true"],
 ]

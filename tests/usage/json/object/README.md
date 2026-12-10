@@ -22,4 +22,4 @@
 | [recipes-labelled-fields](recipes-labelled-fields.kav) | recipes | positive | An object's fields shown with friendly labels |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |
 
-Changing a `Json` object in place (`doc["name"] = "Ravi"`) is undecided (chapter 2, Open questions), so no case does it.
+Changing a `Json` object in place (`doc["name"] = "Liam"`) is undecided (chapter 2, Open questions), so no case does it.

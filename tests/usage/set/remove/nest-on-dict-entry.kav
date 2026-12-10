@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {"asha": Set.of("admin"), "ravi": Set.of("read")}
+// expect output: {"anna": Set.of("admin"), "liam": Set.of("read")}
 
 fn main() {
-    let roles = {"asha": Set.of("admin", "read"), "ravi": Set.of("read")}
-    roles["asha"].remove("read")
+    let roles = {"anna": Set.of("admin", "read"), "liam": Set.of("read")}
+    roles["anna"].remove("read")
     print(roles)
 }

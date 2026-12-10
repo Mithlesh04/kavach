@@ -12,15 +12,15 @@ fn main() {{
     for (shop, stock) in shops {{
         print(`{{shop}}: {{stock.keys()}}`)
     }}
-    print(shops.get("goa")?.keys() ?? ["closed"])
+    print(shops.get("rio")?.keys() ?? ["closed"])
 }}
 '''
 expect_output = ["{shown}"]
 columns = ["id", "shops", "shown"]
 rows = [
-  ["two-shops",         '{"pune": {"tea": 3, "jam": 1}, "goa": {"rusk": 2}}',  'pune: ["tea", "jam"]\ngoa: ["rusk"]\n["rusk"]'],
-  ["no-goa",            '{"pune": {"tea": 3}}',                                'pune: ["tea"]\n["closed"]'],
-  ["goa-empty",         '{"goa": {:}}',                                        'goa: []\n[]'],
+  ["two-shops",         '{"rome": {"tea": 3, "jam": 1}, "rio": {"rusk": 2}}',  'rome: ["tea", "jam"]\nrio: ["rusk"]\n["rusk"]'],
+  ["no-rio",            '{"rome": {"tea": 3}}',                                'rome: ["tea"]\n["closed"]'],
+  ["rio-empty",         '{"rio": {:}}',                                        'rio: []\n[]'],
   ["no-shops",          '{:}',                                                 '["closed"]'],
-  ["inner-key-twice",   '{"goa": {"tea": 1, "jam": 2, "tea": 3}}',             'goa: ["tea", "jam"]\n["tea", "jam"]'],
+  ["inner-key-twice",   '{"rio": {"tea": 1, "jam": 2, "tea": 3}}',             'rio: ["tea", "jam"]\n["tea", "jam"]'],
 ]

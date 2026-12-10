@@ -13,7 +13,7 @@ fn top_two(scores: {String: Int}) -> {String: Int}<max: 2> ! SizeError {
 
 fn main() {
     const fallback: {String: Int}<max: 2> = {:}
-    const small = top_two({"asha": 9, "ravi": 7}) catch _ => fallback
-    const big = top_two({"asha": 9, "ravi": 7, "mei": 8}) catch _ => fallback
+    const small = top_two({"anna": 9, "liam": 7}) catch _ => fallback
+    const big = top_two({"anna": 9, "liam": 7, "mei": 8}) catch _ => fallback
     print(`{small.len()} {big.len()}`)
 }

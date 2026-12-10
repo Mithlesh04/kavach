@@ -15,10 +15,10 @@ type Event {
 
 fn main() {
     const events = [
-        Event(day: "mon", user: "asha"),
-        Event(day: "mon", user: "ravi"),
-        Event(day: "mon", user: "asha"),
-        Event(day: "tue", user: "meera"),
+        Event(day: "mon", user: "anna"),
+        Event(day: "mon", user: "liam"),
+        Event(day: "mon", user: "anna"),
+        Event(day: "tue", user: "maria"),
     ]
     let users: {String: Set<String>} = {:}
     for e in events {

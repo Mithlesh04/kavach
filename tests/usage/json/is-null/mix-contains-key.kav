@@ -10,7 +10,7 @@
 // expect output: fax is missing
 
 fn main() {
-    const contact: Json = {"name": "Asha", "phone": none}
+    const contact: Json = {"name": "Anna", "phone": none}
     const fields = contact.object() ?? {:}
     for key in ["phone", "fax"] {
         if contact[key].is_null() {

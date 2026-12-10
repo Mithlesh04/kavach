@@ -17,7 +17,7 @@ columns = ["name", "value", "shown"]
 rows = [
   ['an-int',        '42',          '["42"]'],
   ['text',          '"tea"',       '["tea"]'],
-  ['unicode-text',  '"चाय"',       '["चाय"]'],
+  ['unicode-text',  '"日本語"',       '["日本語"]'],
   ['a-list',        '[1, 2]',      '["[1, 2]"]'],
   ['a-float',       '0.5',         '["0.5"]'],
 ]

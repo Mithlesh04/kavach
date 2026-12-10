@@ -5,14 +5,14 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Set.of("asha") false
+// expect output: Set.of("anna") false
 
 fn make(names: [String]) -> Set<String> {
     Set.capacity(names.len())
 }
 
 fn main() {
-    let seen = make(["asha", "ravi", "mei"])
-    seen.add("asha")
+    let seen = make(["anna", "liam", "mei"])
+    seen.add("anna")
     print(`{seen} {seen.is_full()}`)
 }

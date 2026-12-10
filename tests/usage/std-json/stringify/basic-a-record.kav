@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {"name":"Asha","tags":["admin"]}
+// expect output: {"name":"Anna","tags":["admin"]}
 
 use std.json
 
@@ -15,6 +15,6 @@ type User {
 }
 
 fn main() {
-    const text = json.stringify(User(name: "Asha", tags: ["admin"]))
+    const text = json.stringify(User(name: "Anna", tags: ["admin"]))
     print(text)
 }

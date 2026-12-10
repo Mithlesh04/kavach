@@ -20,6 +20,6 @@ rows = [
   ['an-empty-array',        '[Int]',          '"[]"',            '[]'],
   ['an-empty-object',       '{String: Int}',  '"{}"',            '{:}'],
   ['json-stays-json',       'Json',           '`[1, "a"]`',      '[1,"a"]'],
-  ['unicode-text',          'String',         '`"नमस्ते"`',      'नमस्ते'],
+  ['unicode-text',          'String',         '`"สวัสดี"`',      'สวัสดี'],
   ['an-exponent-as-float',  'Float',          '"1e2"',           '100.0'],
 ]

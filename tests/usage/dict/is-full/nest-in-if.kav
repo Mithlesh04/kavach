@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {"asha": 1, "ravi": 2}
+// expect output: {"anna": 1, "liam": 2}
 
 fn seat(guests: {String: Int}<max: 2>, name: String) -> {String: Int}<max: 2> {
     let more = guests
@@ -17,7 +17,7 @@ fn seat(guests: {String: Int}<max: 2>, name: String) -> {String: Int}<max: 2> {
 
 fn main() {
     let guests: {String: Int}<max: 2> = {:}
-    for name in ["asha", "ravi", "mei"] {
+    for name in ["anna", "liam", "mei"] {
         guests = seat(guests, name)
     }
     print(guests)

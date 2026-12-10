@@ -9,19 +9,19 @@ uses = "dict, for, destructuring, lambda, dict.get, operator.optional-chain, ope
 template = '''
 fn main() {
     const limit = {limit}
-    const langs = {"asha": Set.of("go", "rust", "kavach"), "ravi": Set.of("go", "go")}
+    const langs = {"anna": Set.of("go", "rust", "kavach"), "liam": Set.of("go", "go")}
     for (name, known) in langs {
         print(name, known.count(l => l.len() <= limit))
     }
     print(langs.get("{who}")?.count(l => l.len() <= limit) ?? 0)
 }
 '''
-expect_output = ["asha {asha}", "ravi {ravi}", "{who_count}"]
-columns = ["id", "limit", "who", "asha", "ravi", "who_count"]
+expect_output = ["anna {anna}", "liam {liam}", "{who_count}"]
+columns = ["id", "limit", "who", "anna", "liam", "who_count"]
 rows = [
   ["short-names",      "2", "mina", "1", "1", "0"],
-  ["up-to-four",       "4", "asha", "2", "1", "2"],
-  ["none-short",       "0", "ravi", "0", "0", "0"],
-  ["all-names",        "6", "asha", "3", "1", "3"],
-  ["key-other-case",   "6", "Asha", "3", "1", "0"],
+  ["up-to-four",       "4", "anna", "2", "1", "2"],
+  ["none-short",       "0", "liam", "0", "0", "0"],
+  ["all-names",        "6", "anna", "3", "1", "3"],
+  ["key-other-case",   "6", "Anna", "3", "1", "0"],
 ]

@@ -16,7 +16,7 @@ columns = ["id", "what", "type", "code", "shown"]
 rows = [
   ["empty",        "an empty dict",          "Dict<String, Int>",        '{:}',                            '[]'],
   ["one",          "a dict of one key",      "Dict<String, Int>",        '{"tea": 4}',                     '["tea"]'],
-  ["unicode",      "Unicode keys",           "Dict<String, Int>",        '{"नमस्ते": 1, "chai": 2}',       '["नमस्ते", "chai"]'],
+  ["unicode",      "Unicode keys",           "Dict<String, Int>",        '{"สวัสดี": 1, "soda": 2}',       '["สวัสดี", "soda"]'],
   ["tuple-keys",   "tuple keys",             "Dict<(Int, Int), String>", '{(2, 1): "end", (0, 0): "start"}', '[(2, 1), (0, 0)]'],
   ["bool-keys",    "Bool keys, false first", "Dict<Bool, String>",       '{false: "no", true: "yes"}',     '[false, true]'],
 ]

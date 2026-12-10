@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: for
-// expect output: name "Asha"
+// expect output: name "Anna"
 // expect output: city null
 
 fn main() {
-    const user: Json = {"name": "Asha", "age": 31}
+    const user: Json = {"name": "Anna", "age": 31}
     for key in ["name", "city"] {
         print(key, user[key])
     }

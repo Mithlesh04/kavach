@@ -5,14 +5,14 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: invite sent to a@x.in
-// expect output: invite sent to b@x.in
+// expect output: invite sent to a@x.org
+// expect output: invite sent to b@x.org
 
 fn invite(email: String) {
     print(`invite sent to {email}`)
 }
 
 fn main() {
-    const guests = Set.of("a@x.in", "b@x.in", "a@x.in")
+    const guests = Set.of("a@x.org", "b@x.org", "a@x.org")
     guests.for_each(invite)
 }

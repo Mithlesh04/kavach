@@ -20,8 +20,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "items", "stock", "out"]
 rows = [
-  ["one-in-stock",   'Set.of("rice", "dal", "salt")', '{"rice": 3, "dal": 0}',  'Set.of("rice")'],
+  ["one-in-stock",   'Set.of("rice", "beans", "salt")', '{"rice": 3, "beans": 0}',  'Set.of("rice")'],
   ["all-in-stock",   'Set.of("tea", "milk")',         '{"milk": 2, "tea": 1}',  'Set.of("tea", "milk")'],
   ["no-stock-at-all", 'Set.of("tea")',                "{:}",                    "Set.of()"],
-  ["below-zero",     'Set.of("ghee", "oil")',         '{"oil": -1, "ghee": 5}', 'Set.of("ghee")'],
+  ["below-zero",     'Set.of("flour", "oil")',        '{"oil": -1, "flour": 5}', 'Set.of("flour")'],
 ]

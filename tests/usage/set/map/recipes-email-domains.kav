@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split
-// expect output: Set.of("shop.in", "mail.com")
+// expect output: Set.of("shop.org", "mail.com")
 
 fn main() {
-    const users = Set.of("asha@shop.in", "ravi@mail.com", "mei@shop.in")
+    const users = Set.of("anna@shop.org", "liam@mail.com", "mei@shop.org")
     print(users.map(u => u.split("@")[1]))
 }

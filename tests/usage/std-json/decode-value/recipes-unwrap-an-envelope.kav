@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse, json.index, json.text, catch
-// expect output: [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+// expect output: [User(id: 1, name: "Anna"), User(id: 2, name: "Liam")]
 // expect output: []
 
 use std.json
@@ -24,6 +24,6 @@ fn users(reply: Json) -> [User] {
 }
 
 fn main() ! JsonError {
-    print(users(try json.parse(`\{"status": "ok", "data": [\{"id": 1, "name": "Asha"}, \{"id": 2, "name": "Ravi"}]}`)))
+    print(users(try json.parse(`\{"status": "ok", "data": [\{"id": 1, "name": "Anna"}, \{"id": 2, "name": "Liam"}]}`)))
     print(users(try json.parse(`\{"status": "error", "message": "try later"}`)))
 }

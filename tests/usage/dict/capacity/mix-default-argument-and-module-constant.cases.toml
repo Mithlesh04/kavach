@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "module-constant, named-arguments, for, if, break, dict.is_full, dict.contains_key, string.len"
 template = '''
-const cities = ["pune", "goa", "agra"]
+const cities = ["rome", "rio", "lima"]
 
 fn cache(size: Int, first: {{String: Int}} = {{:}}) -> {{String: Int}} {{
     Dict.capacity(size, first)
@@ -29,9 +29,9 @@ fn main() {{
 expect_output = ["{shown}"]
 columns = ["id", "call", "shown"]
 rows = [
-  ["room-for-two",          'cache(2)',                                     '{"pune": 40, "goa": 30} true'],
-  ["room-for-all",          'cache(5)',                                     '{"pune": 40, "goa": 30, "agra": 40} false'],
-  ["first-entry-by-name",   'cache(2, first: {"goa": 1})',                  '{"goa": 1, "pune": 40} true'],
+  ["room-for-two",          'cache(2)',                                     '{"rome": 40, "rio": 30} true'],
+  ["room-for-all",          'cache(5)',                                     '{"rome": 40, "rio": 30, "lima": 40} false'],
+  ["first-entry-by-name",   'cache(2, first: {"rio": 1})',                  '{"rio": 1, "rome": 40} true'],
   ["below-zero",            'cache(-1)',                                    '{:} true'],
-  ["every-argument-named",  'cache(size: 3, first: {"agra": 7, "pune": 2})', '{"agra": 7, "pune": 2, "goa": 30} true'],
+  ["every-argument-named",  'cache(size: 3, first: {"lima": 7, "rome": 2})', '{"lima": 7, "rome": 2, "rio": 30} true'],
 ]

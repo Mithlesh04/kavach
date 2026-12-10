@@ -16,7 +16,7 @@ columns = ["name", "code", "shown"]
 rows = [
   ["a-whole-number",      "1042",                       "1042"],
   ["a-negative-fraction", "-12.5",                      "-12.5"],
-  ["text",                "\"Asha\"",                   "\"Asha\""],
+  ["text",                "\"Anna\"",                   "\"Anna\""],
   ["true",                "true",                       "true"],
   ["false",               "false",                      "false"],
   ["none",                "none",                       "null"],

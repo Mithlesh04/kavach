@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.len, dict.is_full, for, tuple, operator.default, fn
-// expect output: {"asha": 5, "ravi": 7, "meera": 0}
+// expect output: {"anna": 5, "liam": 7, "maria": 0}
 // expect output: full: true
 
 fn scoreboard(players: [String]) -> {String: Int} {
@@ -18,8 +18,8 @@ fn scoreboard(players: [String]) -> {String: Int} {
 }
 
 fn main() {
-    let board = scoreboard(["asha", "ravi", "meera"])
-    const rounds = [("ravi", 3), ("asha", 5), ("ravi", 4)]
+    let board = scoreboard(["anna", "liam", "maria"])
+    const rounds = [("liam", 3), ("anna", 5), ("liam", 4)]
     for (player, points) in rounds {
         board[player] = (board[player] ?? 0) + points
     }

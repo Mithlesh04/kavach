@@ -9,7 +9,7 @@
 // expect output: true
 
 fn make_index(size: Int) -> {String: Int} {
-    Dict.capacity(size, {"asha": 1})
+    Dict.capacity(size, {"anna": 1})
 }
 
 fn main() {

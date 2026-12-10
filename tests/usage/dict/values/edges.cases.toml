@@ -19,5 +19,5 @@ rows = [
   ["equal-values",   "two keys with one value", "Dict<String, Int>",  '{"tea": 1, "milk": 1}',  '[1, 1]'],
   ["none-values",    "optional values",        "Dict<String, Int?>",  '{"tea": none, "milk": 2}', '[none, 2]'],
   ["list-values",    "list values",            "Dict<String, [Int]>", '{"a": [1], "b": []}',    '[[1], []]'],
-  ["unicode-values", "Unicode text values",    "Dict<String, String>", '{"hi": "नमस्ते"}',      '["नमस्ते"]'],
+  ["unicode-values", "Unicode text values",    "Dict<String, String>", '{"hi": "สวัสดี"}',      '["สวัสดี"]'],
 ]

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: set.contains, set.is_full, set.add, for, continue, if, fn
-// expect output: full: meera is on the waiting list
-// expect output: Set.of("asha", "ravi")
+// expect output: full: maria is on the waiting list
+// expect output: Set.of("anna", "liam")
 
 fn book(seats: Int, requests: [String]) -> Set<String> {
     let booked: Set<String> = Set.capacity(seats)
@@ -25,5 +25,5 @@ fn book(seats: Int, requests: [String]) -> Set<String> {
 }
 
 fn main() {
-    print(book(2, ["asha", "ravi", "asha", "meera"]))
+    print(book(2, ["anna", "liam", "anna", "maria"]))
 }

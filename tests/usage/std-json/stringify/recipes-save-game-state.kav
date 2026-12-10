@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.push, operator.compound-assignment, string.len
-// expect output: {"name":"Asha","level":4,"items":["sword","map"]}
+// expect output: {"name":"Anna","level":4,"items":["sword","map"]}
 // expect output: 49 characters
 
 use std.json
@@ -18,7 +18,7 @@ type Player {
 }
 
 fn main() {
-    let hero = Player(name: "Asha", level: 3, items: ["sword"])
+    let hero = Player(name: "Anna", level: 3, items: ["sword"])
     hero.items.push("map")
     hero.level += 1
     const saved = json.stringify(hero)

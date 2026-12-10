@@ -27,7 +27,7 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "events", "out"]
 rows = [
-  ["every-arm",       '[Event.Login(user: "asha"), Event.Login(user: "eve"), Event.Ping, Event.Logout(user: "asha")]', 'welcome asha\nrefused eve\nping\nbye asha'],
+  ["every-arm",       '[Event.Login(user: "anna"), Event.Login(user: "eve"), Event.Ping, Event.Logout(user: "anna")]', 'welcome anna\nrefused eve\nping\nbye anna'],
   ["case-matters",    '[Event.Login(user: "Eve")]',                                                                    "welcome Eve"],
   ["banned-leaving",  '[Event.Logout(user: "mallory")]',                                                               "bye mallory"],
   ["both-banned",     '[Event.Login(user: "mallory"), Event.Login(user: "eve")]',                                      'refused mallory\nrefused eve'],

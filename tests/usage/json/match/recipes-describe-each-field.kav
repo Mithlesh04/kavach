@@ -25,7 +25,7 @@ fn kind(value: Json) -> String {
 }
 
 fn main() {
-    const row: Json = {"id": 7, "name": "Asha", "admin": false, "tags": ["a", "b"], "manager": none, "address": {"city": "Pune"}}
+    const row: Json = {"id": 7, "name": "Anna", "admin": false, "tags": ["a", "b"], "manager": none, "address": {"city": "Rome"}}
     for (key, field) in row.object() ?? {:} {
         print(`{key}: {kind(field)}`)
     }

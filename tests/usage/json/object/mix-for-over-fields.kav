@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: for, destructuring
 // expect output: id 7
-// expect output: name "Asha"
+// expect output: name "Anna"
 
 fn main() {
-    const user: Json = {"id": 7, "name": "Asha"}
+    const user: Json = {"id": 7, "name": "Anna"}
     for (key, value) in user.object() ?? {:} {
         print(key, value)
     }

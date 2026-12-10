@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: {"role": "admin", "roles": "admins", "owner": "Asha"}
+// expect output: {"role": "admin", "roles": "admins", "owner": "Anna"}
 
 fn owner_key() -> String {
     "owner"
@@ -13,6 +13,6 @@ fn owner_key() -> String {
 
 fn main() {
     const key = "role"
-    const roles = {[key]: "admin", [key + "s"]: "admins", [owner_key()]: "Asha"}
+    const roles = {[key]: "admin", [key + "s"]: "admins", [owner_key()]: "Anna"}
     print(roles)
 }

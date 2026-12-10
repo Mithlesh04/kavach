@@ -9,7 +9,7 @@
 
 fn main() {
     let visits: {String: Int} = {:}
-    for name in ["asha", "ravi", "asha"] {
+    for name in ["anna", "liam", "anna"] {
         visits[name] = (visits[name] ?? 0) + 1
     }
     print(visits.len())

@@ -18,6 +18,6 @@ rows = [
   ["the-only-key",    "a dict of one key",        "Dict<String, Int>",        '{"tea": 4}',            '"tea"',    "0"],
   ["negative-zero",   "a dict with the key 0.0",  "Dict<Float, Int>",         '{0.0: 1, 2.5: 2}',      "-0.0",     "1"],
   ["tuple-key",       "a dict of tuple keys",     "Dict<(Int, Int), String>", '{(0, 0): "a", (1, 1): "b"}', "(1, 1)", "1"],
-  ["unicode-key",     "a dict of Unicode keys",   "Dict<String, Int>",        '{"नमस्ते": 1, "chai": 2}', '"नमस्ते"', "1"],
+  ["unicode-key",     "a dict of Unicode keys",   "Dict<String, Int>",        '{"สวัสดี": 1, "soda": 2}', '"สวัสดี"', "1"],
   ["full-limited",    "a full limited dict",      "Dict<String, Int, max: 2>", '{"a": 1, "b": 2}',     '"a"',      "1"],
 ]

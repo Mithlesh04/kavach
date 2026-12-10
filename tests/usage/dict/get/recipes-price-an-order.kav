@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: if let, for, tuple, operator.compound-assignment
-// expect output: not on the menu: vada
+// expect output: not on the menu: pizza
 // expect output: total: 220
 
 fn main() {
-    const menu = {"dosa": 80, "idli": 50, "coffee": 30}
-    const order = [("dosa", 2), ("coffee", 2), ("vada", 1)]
+    const menu = {"pasta": 80, "salad": 50, "coffee": 30}
+    const order = [("pasta", 2), ("coffee", 2), ("pizza", 1)]
     let total = 0
     for (dish, qty) in order {
         if let price = menu.get(dish) {

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.is_full
-// expect output: {"asha": 1, "ravi": 2} true
+// expect output: {"anna": 1, "liam": 2} true
 
 fn new_index(size: Int) -> {String: Int} {
     Dict.capacity(size)
@@ -14,7 +14,7 @@ fn new_index(size: Int) -> {String: Int} {
 
 fn main() {
     let index = new_index(2)
-    index["asha"] = 1
-    index["ravi"] = 2
+    index["anna"] = 1
+    index["liam"] = 2
     print(`{index} {index.is_full()}`)
 }

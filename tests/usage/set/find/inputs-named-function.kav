@@ -5,13 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ravi@shop.in
+// expect output: liam@shop.org
 
 fn is_email(text: String) -> Bool {
     text.contains("@")
 }
 
 fn main() {
-    const contacts = Set.of("98400 12345", "ravi@shop.in", "asha@shop.in")
+    const contacts = Set.of("555 0100", "liam@shop.org", "anna@shop.org")
     print(contacts.find(is_email) ?? "none")
 }

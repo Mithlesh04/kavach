@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper, operator.optional-chain
-// expect output: PUNE
+// expect output: ROME
 // expect output: none
 
 fn main() {
-    const doc: Json = {"user": {"city": "Pune"}}
+    const doc: Json = {"user": {"city": "Rome"}}
     print(doc["user"]["city"].text()?.upper())
     print(doc["user"]["zip"].text()?.upper())
 }

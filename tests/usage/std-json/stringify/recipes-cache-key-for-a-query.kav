@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, dict.contains_key, dict.len, for, if
-// expect output: cached: {"city":"Pune","max_price":5000}
+// expect output: cached: {"city":"Rome","max_price":5000}
 // expect output: 2
 
 use std.json
@@ -19,9 +19,9 @@ type Query {
 fn main() {
     let cache: {String: Int} = {:}
     const queries = [
-        Query(city: "Pune", max_price: 5000),
-        Query(city: "Goa", max_price: 3000),
-        Query(city: "Pune", max_price: 5000),
+        Query(city: "Rome", max_price: 5000),
+        Query(city: "Oslo", max_price: 3000),
+        Query(city: "Rome", max_price: 5000),
     ]
     for q in queries {
         const key = json.stringify(q)

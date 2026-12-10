@@ -7,13 +7,13 @@
 // Schema: 1
 // Uses: list.map, list.join, operator.default, for
 // expect output: name,city,age
-// expect output: Asha,Pune,31
-// expect output: Ravi,,27
+// expect output: Anna,Rome,31
+// expect output: Liam,,27
 
 fn main() {
     const rows = [
-        {"name": "Asha", "city": "Pune", "age": "31"},
-        {"name": "Ravi", "age": "27"},
+        {"name": "Anna", "city": "Rome", "age": "31"},
+        {"name": "Liam", "age": "27"},
     ]
     const header = rows[0].keys()
     print(header.join(","))

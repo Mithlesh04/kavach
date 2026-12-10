@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, json.index, json.text, if, operator.logic, fn
-// expect output: Profile(name: "Asha", city: "Mumbai")
+// expect output: Profile(name: "Anna", city: "Berlin")
 
 type Profile {
     name: String
@@ -25,6 +25,6 @@ fn apply(p: Profile, patch: Json) -> Profile {
 }
 
 fn main() {
-    const patch: Json = {"city": "Mumbai"}
-    print(apply(Profile(name: "Asha", city: "Pune"), patch))
+    const patch: Json = {"city": "Berlin"}
+    print(apply(Profile(name: "Anna", city: "Rome"), patch))
 }

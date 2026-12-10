@@ -21,7 +21,7 @@ rows = [
   ['a-decimal-keeps-places',    'Decimal',        '"2.50"',                                '2.50'],
   ['a-bigint-from-text',        'BigInt',         '`"123456789012345678901234567890"`',    '123456789012345678901234567890'],
   ['a-bool',                    'Bool',           '"true"',                                'true'],
-  ['a-string',                  'String',         '`"chai"`',                              'chai'],
+  ['a-string',                  'String',         '`"soda"`',                              'soda'],
   ['a-list',                    '[Int]',          '"[1, 2]"',                              '[1, 2]'],
   ['a-dict',                    '{String: Int}',  '`\{"a": 1}`',                           '{"a": 1}'],
   ['an-optional-null',          'Int?',           '"null"',                                'none'],

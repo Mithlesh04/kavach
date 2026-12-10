@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.keys
-// expect output: ["ravi", "asha"]
+// expect output: ["liam", "anna"]
 
 fn names(size: Int) -> [String] {
-    Dict.capacity(size, {"ravi": 2, "asha": 1}).keys()
+    Dict.capacity(size, {"liam": 2, "anna": 1}).keys()
 }
 
 fn main() {

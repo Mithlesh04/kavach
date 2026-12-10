@@ -20,7 +20,7 @@ columns = ["id", "type", "first", "len", "full"]
 rows = [
   ["empty-first",        "Set<Int>",       "[]",                       "0", "false"],
   ["zero-and-negative",  "Set<Float>",     "[0.0, -0.0]",              "1", "false"],
-  ["unicode",            "Set<String>",    '["नमस्ते", "chai"]',        "2", "true"],
+  ["unicode",            "Set<String>",    '["สวัสดี", "soda"]',        "2", "true"],
   ["equal-lists",        "Set<[Int]>",     "[[1, 2], [1, 2], [3]]",    "2", "true"],
   ["int8-limits",        "Set<Int8>",      "[-128, 127]",              "2", "true"],
 ]

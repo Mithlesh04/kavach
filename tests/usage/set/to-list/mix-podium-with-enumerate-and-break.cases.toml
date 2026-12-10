@@ -21,8 +21,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "finishers", "podium", "out"]
 rows = [
-  ["a-name-twice",  'Set.of("asha", "ravi", "asha", "mina", "zara")', "3", '1. asha\n2. ravi\n3. mina\nzara'],
-  ["one-finisher",  'Set.of("ravi")',                                 "3", '1. ravi\nno one else'],
+  ["a-name-twice",  'Set.of("anna", "liam", "anna", "mina", "zara")', "3", '1. anna\n2. liam\n3. mina\nzara'],
+  ["one-finisher",  'Set.of("liam")',                                 "3", '1. liam\nno one else'],
   ["nobody",        "Set.of()",                                       "2", "no one else"],
   ["podium-of-one", 'Set.of("b", "a")',                               "1", '1. b\na'],
   ["podium-of-none", 'Set.of("x")',                                   "0", "x"],

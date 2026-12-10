@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: json.list, json.int, json.text, list.enumerate, if, for
-// expect output: day 1 in Pune: 31 C, dry
-// expect output: day 2 in Pune: 28 C, take an umbrella
+// expect output: day 1 in Rome: 31 C, dry
+// expect output: day 2 in Rome: 28 C, take an umbrella
 
 fn main() {
-    const reply: Json = {"city": "Pune", "days": [{"max": 31, "rain": 0}, {"max": 28, "rain": 12}]}
+    const reply: Json = {"city": "Rome", "days": [{"max": 31, "rain": 0}, {"max": 28, "rain": 12}]}
     const city = reply["city"].text() ?? "?"
     for (n, day) in (reply["days"].list() ?? []).enumerate() {
         const note = if (day["rain"].int() ?? 0) > 5 { "take an umbrella" } else { "dry" }

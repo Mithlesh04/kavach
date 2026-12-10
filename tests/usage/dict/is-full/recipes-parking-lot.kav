@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: union, match, dict.remove, for, operator.compound-assignment
-// expect output: DL01: lot full
-// expect output: {"KA05": 2, "DL01": 3}
+// expect output: EF01: lot full
+// expect output: {"CD05": 2, "EF01": 3}
 
 type Event = Arrive(plate: String) | Leave(plate: String)
 
@@ -15,11 +15,11 @@ fn main() {
     let lot: {String: Int}<max: 2> = {:}
     let ticket = 0
     const events = [
-        Event.Arrive(plate: "MH12"),
-        Event.Arrive(plate: "KA05"),
-        Event.Arrive(plate: "DL01"),
-        Event.Leave(plate: "MH12"),
-        Event.Arrive(plate: "DL01"),
+        Event.Arrive(plate: "AB12"),
+        Event.Arrive(plate: "CD05"),
+        Event.Arrive(plate: "EF01"),
+        Event.Leave(plate: "AB12"),
+        Event.Arrive(plate: "EF01"),
     ]
     for event in events {
         match event {

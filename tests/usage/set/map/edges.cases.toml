@@ -16,7 +16,7 @@ columns = ["id", "type", "values", "f", "shown"]
 rows = [
   ["empty",          "Set<Int>",     "Set.of()",            "n => n * 2",        "Set.of()"],
   ["all-to-one",     "Set<Int>",     "Set.of(1, 2, 3)",     "n => 0",            "Set.of(0)"],
-  ["unicode",        "Set<String>",  'Set.of("नमस्ते")',    'w => w + "!"',      'Set.of("नमस्ते!")'],
+  ["unicode",        "Set<String>",  'Set.of("สวัสดี")',    'w => w + "!"',      'Set.of("สวัสดี!")'],
   ["to-lists",       "Set<Int>",     "Set.of(2, 0)",        "n => (0..n).to_list()", "Set.of([0, 1], [])"],
   ["to-optionals",   "Set<Int>",     "Set.of(0, 5)",        "n => [7].get(n)",   "Set.of(7, none)"],
 ]

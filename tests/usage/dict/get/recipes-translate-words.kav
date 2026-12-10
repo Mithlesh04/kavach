@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.join
-// expect output: chai and paani
+// expect output: té and agua
 
 fn main() {
-    const hindi = {"water": "paani", "tea": "chai"}
+    const spanish = {"water": "agua", "tea": "té"}
     const words = ["tea", "and", "water"]
-    print(words.map(w => hindi.get(w) ?? w).join(" "))
+    print(words.map(w => spanish.get(w) ?? w).join(" "))
 }

@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: set.contains, set.len, dict, for, operator.logic
-// expect output: asha: 4 of 4
-// expect output: ravi: 1 of 4
-// expect output: meera: -1 of 4
+// expect output: anna: 4 of 4
+// expect output: liam: 1 of 4
+// expect output: maria: -1 of 4
 
 fn score(chosen: Set<String>, correct: Set<String>) -> Int {
     chosen.count(c => correct.contains(c)) - chosen.count(c => not correct.contains(c))
@@ -17,9 +17,9 @@ fn score(chosen: Set<String>, correct: Set<String>) -> Int {
 fn main() {
     const correct = Set.of("Mercury", "Venus", "Earth", "Mars")
     const answers = {
-        "asha": Set.of("Mercury", "Venus", "Earth", "Mars"),
-        "ravi": Set.of("Venus", "Pluto", "Mars"),
-        "meera": Set.of("Moon"),
+        "anna": Set.of("Mercury", "Venus", "Earth", "Mars"),
+        "liam": Set.of("Venus", "Pluto", "Mars"),
+        "maria": Set.of("Moon"),
     }
     for (name, chosen) in answers {
         print(`{name}: {score(chosen, correct)} of {correct.len()}`)

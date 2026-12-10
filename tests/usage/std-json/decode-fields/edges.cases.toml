@@ -24,6 +24,6 @@ rows = [
   ['no-fields-given',        '[]',                '[]',                                   'Row(id: 0, name: "-", note: none)'],
   ['names-in-another-order', '["name", "id"]',    '[json.of("pen"), json.of(4)]',         'Row(id: 4, name: "pen", note: none)'],
   ['null-for-an-optional',   '["note"]',          '[Json.Null]',                          'Row(id: 0, name: "-", note: none)'],
-  ['unicode-text',           '["note"]',          '[json.of("चाय")]',                     'Row(id: 0, name: "-", note: "चाय")'],
+  ['unicode-text',           '["note"]',          '[json.of("日本語")]',                     'Row(id: 0, name: "-", note: "日本語")'],
   ['the-largest-int',        '["id"]',            '[json.of(9223372036854775807)]',       'Row(id: 9223372036854775807, name: "-", note: none)'],
 ]

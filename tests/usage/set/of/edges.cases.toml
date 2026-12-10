@@ -18,7 +18,7 @@ rows = [
   ["one",              "Set<Int>",           "7",                     "1"],
   ["all-equal",        "Set<Int>",           "7, 7, 7",               "1"],
   ["zero-and-negative-zero", "Set<Float>",   "0.0, -0.0",             "1"],
-  ["unicode-equal",    "Set<String>",        '"नमस्ते", "नमस्ते"',     "1"],
+  ["unicode-equal",    "Set<String>",        '"สวัสดี", "สวัสดี"',     "1"],
   ["case-differs",     "Set<String>",        '"Tea", "tea"',          "2"],
   ["equal-dicts",      "Set<Dict<String, Int>>", '{"a": 1, "b": 2}, {"b": 2, "a": 1}', "1"],
   ["largest-and-smallest", "Set<Int8>",      "-128, 127",             "2"],

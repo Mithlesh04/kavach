@@ -10,6 +10,6 @@
 fn main() {
     const size = 3
     let index: {String: Int} = Dict.capacity(size)     // error: literal
-    index["asha"] = 1
+    index["anna"] = 1
     print(index)
 }

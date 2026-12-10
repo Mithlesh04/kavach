@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: list.sort_by, for
-// expect output: ravi 95
-// expect output: asha 82
+// expect output: liam 95
+// expect output: anna 82
 
 fn main() {
-    const scores = {"asha": 82, "ravi": 95, "mei": 77}
+    const scores = {"anna": 82, "liam": 95, "mei": 77}
     const ranked = scores.to_list().sort_by(p => -p.1)
     for (name, score) in ranked[:2] {
         print(`{name} {score}`)

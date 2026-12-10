@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split
-// expect output: Contact(name: "Asha", phone: none)
+// expect output: Contact(name: "Anna", phone: none)
 
 use std.json
 
@@ -17,6 +17,6 @@ type Contact {
 
 fn main() ! JsonError {
     const header = "name,phone"
-    const cells: [String?] = ["Asha", none]
+    const cells: [String?] = ["Anna", none]
     print(try json.decode_texts<Contact>(header.split(","), cells))
 }

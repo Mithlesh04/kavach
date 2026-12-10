@@ -6,15 +6,15 @@
 // Source: ai
 // Schema: 1
 // Uses: set.remove, set.to_list, list.join, dict, for, if
-// expect output: fix-login: waiting for ravi
+// expect output: fix-login: waiting for liam
 // expect output: new-logo: ready to merge
 
 fn main() {
     let pending = {
-        "fix-login": Set.of("asha", "ravi"),
-        "new-logo": Set.of("meera"),
+        "fix-login": Set.of("anna", "liam"),
+        "new-logo": Set.of("maria"),
     }
-    const approvals = [("fix-login", "asha"), ("new-logo", "meera")]
+    const approvals = [("fix-login", "anna"), ("new-logo", "maria")]
     for (pr, reviewer) in approvals {
         pending[pr].remove(reviewer)
     }

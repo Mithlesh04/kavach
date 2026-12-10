@@ -23,8 +23,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "visits", "out"]
 rows = [
-  ["one-user-twice",   '[("asha", "home"), ("asha", "cart"), ("asha", "home")]',                    '{"asha": Set.of("home", "cart")}'],
-  ["two-users",        '[("asha", "home"), ("ravi", "cart"), ("asha", "cart"), ("ravi", "cart")]', '{"asha": Set.of("home", "cart"), "ravi": Set.of("cart")}'],
-  ["first-seen-order", '[("ravi", "b"), ("asha", "a"), ("ravi", "a"), ("ravi", "b")]',             '{"ravi": Set.of("b", "a"), "asha": Set.of("a")}'],
+  ["one-user-twice",   '[("anna", "home"), ("anna", "cart"), ("anna", "home")]',                    '{"anna": Set.of("home", "cart")}'],
+  ["two-users",        '[("anna", "home"), ("liam", "cart"), ("anna", "cart"), ("liam", "cart")]', '{"anna": Set.of("home", "cart"), "liam": Set.of("cart")}'],
+  ["first-seen-order", '[("liam", "b"), ("anna", "a"), ("liam", "a"), ("liam", "b")]',             '{"liam": Set.of("b", "a"), "anna": Set.of("a")}'],
   ["no-visits",        "[]",                                                                         "{:}"],
 ]

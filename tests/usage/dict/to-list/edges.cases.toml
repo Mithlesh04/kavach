@@ -18,5 +18,5 @@ rows = [
   ["tuple-keys",     "tuple keys",           "Dict<(Int, Int), String>",  '{(0, 0): "start"}',     '[((0, 0), "start")]'],
   ["none-values",    "optional values",      "Dict<String, Int?>",        '{"a": none, "b": 2}',   '[("a", none), ("b", 2)]'],
   ["dict-values",    "dict values",          "Dict<String, Dict<String, Int>>", '{"n": {"jan": 1}}', '[("n", {"jan": 1})]'],
-  ["unicode",        "Unicode keys",         "Dict<String, Int>",         '{"नमस्ते": 1}',         '[("नमस्ते", 1)]'],
+  ["unicode",        "Unicode keys",         "Dict<String, Int>",         '{"สวัสดี": 1}',         '[("สวัสดี", 1)]'],
 ]

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.map, list.join, set.contains, operator.logic
-// expect output: vegetarian: dal, paneer tikka
+// expect output: vegetarian: lentil soup, cheese pizza
 
 type Dish {
     name: String
@@ -14,12 +14,12 @@ type Dish {
 }
 
 fn main() {
-    const meat = Set.of("chicken", "mutton", "fish")
+    const meat = Set.of("chicken", "lamb", "fish")
     const menu = [
-        Dish(name: "biryani", ingredients: Set.of("rice", "chicken", "onion")),
-        Dish(name: "dal", ingredients: Set.of("lentils", "garlic")),
-        Dish(name: "fish curry", ingredients: Set.of("fish", "coconut")),
-        Dish(name: "paneer tikka", ingredients: Set.of("paneer", "pepper")),
+        Dish(name: "paella", ingredients: Set.of("rice", "chicken", "onion")),
+        Dish(name: "lentil soup", ingredients: Set.of("lentils", "garlic")),
+        Dish(name: "fish stew", ingredients: Set.of("fish", "tomato")),
+        Dish(name: "cheese pizza", ingredients: Set.of("cheese", "pepper")),
     ]
     const veg = menu.filter(d => not d.ingredients.any(i => meat.contains(i)))
     print(`vegetarian: {veg.map(d => d.name).join(", ")}`)

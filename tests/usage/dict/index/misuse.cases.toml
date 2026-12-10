@@ -8,20 +8,20 @@ source = "ai"
 expect_compile_error = true
 template = '''
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
+    const ages = {"anna": 31, "liam": 27}
     {line}    // error: {code}
 }
 '''
 fix = '''
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
-    const age: Int = ages["asha"] ?? 0
+    const ages = {"anna": 31, "liam": 27}
+    const age: Int = ages["anna"] ?? 0
     print(age)
 }
 '''
 columns = ["case", "line", "code", "why"]
 rows = [
-  ["read-kept-as-a-plain-value", "const age: Int = ages[\"asha\"]", "type-mismatch", "a read gives an Int?, which needs ?? before it is an Int"],
+  ["read-kept-as-a-plain-value", "const age: Int = ages[\"anna\"]", "type-mismatch", "a read gives an Int?, which needs ?? before it is an Int"],
   ["a-key-of-another-type", "print(ages[1])", "type-mismatch", "the keys are text"],
   ["set-a-key-of-a-const", "ages[\"mei\"] = 40", "cannot-change", "a const dict never changes"],
 ]

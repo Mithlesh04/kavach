@@ -13,8 +13,8 @@
 use std.json
 
 fn main() ! JsonError {
-    const doc = try json.parse(`\{"count": 2, "name": "chai"}`)
+    const doc = try json.parse(`\{"count": 2, "name": "soda"}`)
     print(doc["count"] == 2)
     print(doc["count"] == 3)
-    print(doc["name"] == "chai")
+    print(doc["name"] == "soda")
 }

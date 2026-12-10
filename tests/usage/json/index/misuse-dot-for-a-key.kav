@@ -10,6 +10,6 @@
 // expect compile error
 
 fn main() {
-    const doc: Json = {"name": "Asha"}
+    const doc: Json = {"name": "Anna"}
     print(doc.name)                      // error: no-field
 }

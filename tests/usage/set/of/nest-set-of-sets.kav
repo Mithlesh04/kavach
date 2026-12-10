@@ -8,6 +8,6 @@
 // expect output: 1
 
 fn main() {
-    const teams = Set.of(Set.of("asha", "ravi"), Set.of("ravi", "asha"))
+    const teams = Set.of(Set.of("anna", "liam"), Set.of("liam", "anna"))
     print(teams.len())
 }

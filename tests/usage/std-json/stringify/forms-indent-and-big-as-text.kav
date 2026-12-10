@@ -7,7 +7,7 @@
 // Schema: 1
 // expect output: {
 // expect output:   "id": "9007199254740993",
-// expect output:   "owner": "Ravi"
+// expect output:   "owner": "Liam"
 // expect output: }
 
 use std.json
@@ -18,6 +18,6 @@ type Account {
 }
 
 fn main() {
-    const account = Account(id: BigInt("9007199254740993"), owner: "Ravi")
+    const account = Account(id: BigInt("9007199254740993"), owner: "Liam")
     print(json.stringify(account, indent: 2, big_as_text: true))
 }

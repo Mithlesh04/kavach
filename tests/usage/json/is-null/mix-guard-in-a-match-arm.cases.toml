@@ -25,7 +25,7 @@ fn main() ! JsonError {
 expect_output = ["{shown}"]
 columns = ["name", "text", "shown"]
 rows = [
-  ["one-null-field",       '`\{"name": "Asha", "phone": null, "age": 31}`', "name=Asha\nage=31\n[\"phone\"]"],
+  ["one-null-field",       '`\{"name": "Anna", "phone": null, "age": 31}`', "name=Anna\nage=31\n[\"phone\"]"],
   ["every-field-null",     '`\{"a": null, "b": null}`',                     "[\"a\", \"b\"]"],
   ["null-inside-and-text", '`\{"tags": ["x", null], "note": "null"}`',      "tags=[\"x\",null]\nnote=null\n[]"],
   ["a-null-document",      '"null"',                                        "[]"],

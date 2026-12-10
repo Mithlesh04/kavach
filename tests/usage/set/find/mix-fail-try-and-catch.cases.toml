@@ -23,17 +23,17 @@ fn pair(names: Set<String>, a: String, b: String) -> String ! LookupError {
 }
 
 fn main() {
-    const users = Set.of("ravi", "asha", "arjun")
+    const users = Set.of("liam", "anna", "elena")
     print(pair(users, "{a}", "{b}") catch e => `missing {{e}}`)
 }
 '''
 expect_output = ["{out}"]
 columns = ["id", "a", "b", "out"]
 rows = [
-  ["both-found",         "a",  "r",  "asha and ravi"],
-  ["longer-prefixes",    "ar", "as", "arjun and asha"],
-  ["same-twice",         "r",  "r",  "ravi and ravi"],
-  ["empty-prefix-first", "",   "a",  "ravi and asha"],
+  ["both-found",         "a",  "l",  "anna and liam"],
+  ["longer-prefixes",    "el", "an", "elena and anna"],
+  ["same-twice",         "l",  "l",  "liam and liam"],
+  ["empty-prefix-first", "",   "a",  "liam and anna"],
   ["first-missing",      "z",  "a",  'missing NoMatch(prefix: "z")'],
   ["second-missing",     "a",  "A",  'missing NoMatch(prefix: "A")'],
 ]

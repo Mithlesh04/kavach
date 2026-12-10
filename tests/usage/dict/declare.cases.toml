@@ -7,11 +7,11 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {{
-    {bind} ages{annot} = {{"asha": 31, "ravi": 27}}
+    {bind} ages{annot} = {{"anna": 31, "liam": 27}}
     print(ages)
 }}
 '''
-expect_output = ['{{"asha": 31, "ravi": 27}}']
+expect_output = ['{{"anna": 31, "liam": 27}}']
 columns = ["id", "bind", "annot"]
 rows = [
   ["const-inferred",       "const", ""],

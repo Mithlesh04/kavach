@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: set.contains, set.add, list.push, for, continue, if
-// expect output: Set.of("asha", "ravi", "meera")
-// expect output: waiting list: ["kiran", "dev"]
+// expect output: Set.of("anna", "liam", "maria")
+// expect output: waiting list: ["kenji", "dev"]
 
 fn main() {
-    let beta: Set<String, max: 3> = Set.of("asha")
-    const requests = ["ravi", "asha", "meera", "kiran", "dev"]
+    let beta: Set<String, max: 3> = Set.of("anna")
+    const requests = ["liam", "anna", "maria", "kenji", "dev"]
     let waiting: [String] = []
     for name in requests {
         if beta.contains(name) {

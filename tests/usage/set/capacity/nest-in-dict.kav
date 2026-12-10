@@ -10,8 +10,8 @@
 
 fn plan(size: Int) {
     let rooms: {String: Set<String>} = {"small": Set.capacity(size), "large": Set.capacity(size * 2)}
-    rooms["small"].add("asha")
-    rooms["large"].add("ravi")
+    rooms["small"].add("anna")
+    rooms["large"].add("liam")
     print(`{rooms["small"]?.is_full()} {rooms["large"]?.is_full()}`)
 }
 

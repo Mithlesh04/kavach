@@ -17,8 +17,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "rooms", "out"]
 rows = [
-  ["two-rooms",      '{"a": Set.of("asha", "ravi"), "b": Set.of("mina")}', 'a: asha\na: ravi\nb: mina'],
+  ["two-rooms",      '{"a": Set.of("anna", "liam"), "b": Set.of("mina")}', 'a: anna\na: liam\nb: mina'],
   ["an-empty-room",  '{"a": Set.of(), "b": Set.of("zara")}',               "b: zara"],
-  ["a-name-twice",   '{"hall": Set.of("ravi", "asha", "ravi")}',           'hall: ravi\nhall: asha'],
+  ["a-name-twice",   '{"hall": Set.of("liam", "anna", "liam")}',           'hall: liam\nhall: anna'],
   ["keys-in-order",  '{"z": Set.of("one"), "a": Set.of("two")}',           'z: one\na: two'],
 ]

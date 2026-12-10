@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const allowed = Set.of("asha", "ravi")
-//     print(allowed.contains("ravi"))
+//     const allowed = Set.of("anna", "liam")
+//     print(allowed.contains("liam"))
 // expect compile error
 
 fn main() {
-    const allowed = Set.of("asha", "ravi")
-    print(allowed.includes("ravi"))     // error: not-kavach
+    const allowed = Set.of("anna", "liam")
+    print(allowed.includes("liam"))     // error: not-kavach
 }

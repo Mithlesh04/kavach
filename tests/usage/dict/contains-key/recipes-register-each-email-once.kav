@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: for, dict.len
-// expect output: a@x.in is taken
+// expect output: a@x.org is taken
 // expect output: 2
 
 fn main() {
     let emails: {String: String} = {:}
-    for (email, name) in [("a@x.in", "Asha"), ("r@x.in", "Ravi"), ("a@x.in", "Anil")] {
+    for (email, name) in [("a@x.org", "Anna"), ("l@x.org", "Liam"), ("a@x.org", "Ivan")] {
         if emails.contains_key(email) {
             print(`{email} is taken`)
         } else {

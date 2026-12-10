@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const ages = {"asha": 31}
+//     const ages = {"anna": 31}
 //     const first: String = ages.keys().first() ?? ""
 //     print(first)
 // expect compile error
 
 fn main() {
-    const ages = {"asha": 31}
+    const ages = {"anna": 31}
     const first: String = ages.keys()     // error: type-mismatch
     print(first)
 }

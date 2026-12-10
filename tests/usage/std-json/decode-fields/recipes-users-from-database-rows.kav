@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: match, for, record, operator.default
-// expect output: 1 Asha <asha@x.in>
-// expect output: 2 Ravi <no email>
+// expect output: 1 Anna <anna@x.org>
+// expect output: 2 Liam <no email>
 // expect output: row 3 is broken
 
 use std.json
@@ -20,7 +20,7 @@ type User {
 
 fn main() {
     const columns = ["id", "name", "email"]
-    const rows: [[Json]] = [[1, "Asha", "asha@x.in"], [2, "Ravi", none], [3, 42, none]]
+    const rows: [[Json]] = [[1, "Anna", "anna@x.org"], [2, "Liam", none], [3, 42, none]]
     for row in rows {
         match json.decode_fields<User>(columns, row) {
             ok(user) => print(`{user.id} {user.name} <{user.email ?? "no email"}>`),

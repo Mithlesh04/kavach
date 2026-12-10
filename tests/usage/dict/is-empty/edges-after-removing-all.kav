@@ -10,8 +10,8 @@
 // expect output: true
 
 fn main() {
-    let orders = {"asha": 2}
+    let orders = {"anna": 2}
     print(orders.is_empty())
-    orders.remove("asha")
+    orders.remove("anna")
     print(orders.is_empty())
 }

@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.sort, list.join
-// expect output: asha, mei, ravi
+// expect output: anna, liam, mei
 
 fn main() {
-    const ages = {"ravi": 27, "asha": 31, "mei": 40}
+    const ages = {"liam": 27, "anna": 31, "mei": 40}
     print(ages.keys().sort().join(", "))
 }

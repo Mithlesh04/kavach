@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, string.lines, list.map, catch
-// expect output: Person(name: "Asha", age: 31, city: "Pune")
-// expect output: Person(name: "Ravi", age: 40, city: none)
+// expect output: Person(name: "Anna", age: 31, city: "Rome")
+// expect output: Person(name: "Liam", age: 40, city: none)
 // expect output: 1 line skipped
 
 use std.json
@@ -23,7 +23,7 @@ fn cells(line: String) -> [String?] {
 }
 
 fn main() {
-    const text = `name,age,city\nAsha,31,Pune\nRavi,40,\nMeera,old,Goa`
+    const text = `name,age,city\nAnna,31,Rome\nLiam,40,\nMaria,old,Oslo`
     const lines = text.lines()
     const header = lines[0].split(",")
     let skipped = 0

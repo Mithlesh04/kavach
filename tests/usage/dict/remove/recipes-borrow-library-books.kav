@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: fn, operator.default, if, for
-// expect output: {"Gitanjali": 1}
+// expect output: {"Dracula": 1}
 
 fn borrow(shelf: {String: Int}, title: String) -> {String: Int} {
     let books = shelf
@@ -20,8 +20,8 @@ fn borrow(shelf: {String: Int}, title: String) -> {String: Int} {
 }
 
 fn main() {
-    let shelf = {"Gitanjali": 2, "Godaan": 1}
-    for title in ["Godaan", "Gitanjali", "Godaan"] {
+    let shelf = {"Dracula": 2, "Emma": 1}
+    for title in ["Emma", "Dracula", "Emma"] {
         shelf = borrow(shelf, title)
     }
     print(shelf)

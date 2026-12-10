@@ -27,7 +27,7 @@ fn check(form: SignUp) -> {String: String} {
 }
 
 fn main() {
-    for form in [SignUp(name: "Asha", age: 30), SignUp(name: " ", age: 15)] {
+    for form in [SignUp(name: "Anna", age: 30), SignUp(name: " ", age: 15)] {
         const errors = check(form)
         if errors.is_empty() {
             print("saved")

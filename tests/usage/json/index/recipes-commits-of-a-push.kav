@@ -7,14 +7,14 @@
 // Schema: 1
 // Uses: std.json.parse, json.len, json.text, json.is_null, for
 // expect output: 2 commits to kavach
-// expect output: - Fix parser by Asha
+// expect output: - Fix parser by Anna
 // expect output: - Docs by unknown
 // expect output: true
 
 use std.json
 
 fn main() ! JsonError {
-    const event = try json.parse(`\{"repo": "kavach", "commits": [\{"author": \{"name": "Asha"}, "message": "Fix parser"}, \{"author": \{}, "message": "Docs"}]}`)
+    const event = try json.parse(`\{"repo": "kavach", "commits": [\{"author": \{"name": "Anna"}, "message": "Fix parser"}, \{"author": \{}, "message": "Docs"}]}`)
     const count = event["commits"].len()
     print(`{count} commits to {event["repo"].text() ?? "?"}`)
     for i in 0..count {

@@ -8,6 +8,6 @@
 // expect output: true false
 
 fn main() {
-    const allowed = Set.of("asha", "ravi")
-    print(`{allowed.contains("ravi")} {allowed.contains("mei")}`)
+    const allowed = Set.of("anna", "liam")
+    print(`{allowed.contains("liam")} {allowed.contains("mei")}`)
 }

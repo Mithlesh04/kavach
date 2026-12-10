@@ -9,7 +9,7 @@
 // expect output: {"mei": 70}
 
 fn main() {
-    let sessions = {"asha": 50, "ravi": 5, "mei": 70}
+    let sessions = {"anna": 50, "liam": 5, "mei": 70}
     const now = 60
     for (user, expires) in sessions.to_list() {
         if expires < now {

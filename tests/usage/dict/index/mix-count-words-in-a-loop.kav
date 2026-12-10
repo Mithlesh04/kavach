@@ -6,17 +6,17 @@
 // Source: ai
 // Schema: 1
 // Uses: for, operator.default, if let, string.words, string.lower
-// expect output: {"chai": 2, "and": 1, "samosa": 2, "more": 1}
-// expect output: samosa twice
+// expect output: {"soda": 2, "and": 1, "muffin": 2, "more": 1}
+// expect output: muffin twice
 
 fn main() {
-    const order = "Chai and samosa more chai samosa"
+    const order = "Soda and muffin more soda muffin"
     let counts: {String: Int} = {:}
     for word in order.lower().words() {
         counts[word] = (counts[word] ?? 0) + 1
     }
     print(counts)
-    if let n = counts["samosa"] {
-        print(if n == 2 { "samosa twice" } else { "samosa" })
+    if let n = counts["muffin"] {
+        print(if n == 2 { "muffin twice" } else { "muffin" })
     }
 }

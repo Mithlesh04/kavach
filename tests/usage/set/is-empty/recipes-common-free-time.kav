@@ -9,9 +9,9 @@
 // expect output: no common time
 
 fn main() {
-    const asha = Set.of("10:00", "14:00")
-    const ravi = Set.of("11:00", "15:00")
-    const both = asha.filter(t => ravi.contains(t))
+    const anna = Set.of("10:00", "14:00")
+    const liam = Set.of("11:00", "15:00")
+    const both = anna.filter(t => liam.contains(t))
     if both.is_empty() {
         print("no common time")
     } else {

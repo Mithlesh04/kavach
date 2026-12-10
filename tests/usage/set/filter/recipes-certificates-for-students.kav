@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, operator.default, set.contains, set.to_list, list.join
-// expect output: certificates: Asha, Kiran
-// expect output: attendance too low: Meera
+// expect output: certificates: Anna, Kenji
+// expect output: attendance too low: Maria
 
 fn main() {
-    const attendance = {"Asha": 90, "Ravi": 95, "Meera": 60, "Kiran": 80}
-    const passed = Set.of("Asha", "Meera", "Kiran")
+    const attendance = {"Anna": 90, "Liam": 95, "Maria": 60, "Kenji": 80}
+    const passed = Set.of("Anna", "Maria", "Kenji")
     const certified = passed.filter(name => (attendance[name] ?? 0) >= 75)
     const held_back = passed.filter(name => not certified.contains(name))
     print(`certificates: {certified.to_list().join(", ")}`)

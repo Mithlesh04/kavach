@@ -26,7 +26,7 @@ rows = [
   ['a-float-infinity',  'Float',    '"-inf"',     '-inf'],
   ['a-decimal',         'Decimal',  '"19.90"',    '19.90'],
   ['a-bool',            'Bool',     '"false"',    'false'],
-  ['a-string',          'String',   '"चाय"',      'चाय'],
+  ['a-string',          'String',   '"日本語"',      '日本語'],
   ['a-char',            'Char',     '"k"',        'k'],
   ['an-optional-none',  'Int?',     'none',       'none'],
 ]

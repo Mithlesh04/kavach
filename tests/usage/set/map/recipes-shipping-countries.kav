@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, operator.default, set.len, set.of
-// expect output: 4 cities in 3 countries: Set.of("IN", "US", "GB")
+// expect output: 4 cities in 3 countries: Set.of("IT", "US", "GB")
 
 fn main() {
-    const country_of = {"Pune": "IN", "Delhi": "IN", "Austin": "US", "Leeds": "GB"}
-    const cities = Set.of("Pune", "Austin", "Delhi", "Leeds", "Pune")
+    const country_of = {"Rome": "IT", "Milan": "IT", "Austin": "US", "Leeds": "GB"}
+    const cities = Set.of("Rome", "Austin", "Milan", "Leeds", "Rome")
     const countries = cities.map(c => country_of[c] ?? "??")
     print(`{cities.len()} cities in {countries.len()} countries: {countries}`)
 }

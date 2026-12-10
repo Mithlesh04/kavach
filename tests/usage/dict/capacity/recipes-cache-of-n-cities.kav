@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.is_full, for
-// expect output: {"pune": "sunny", "goa": "rain"}
+// expect output: {"rome": "sunny", "rio": "rain"}
 
 fn make_cache(size: Int) -> {String: String} {
     Dict.capacity(size)
@@ -14,7 +14,7 @@ fn make_cache(size: Int) -> {String: String} {
 
 fn main() {
     let cache = make_cache(2)
-    for (city, weather) in [("pune", "sunny"), ("goa", "rain"), ("agra", "hot")] {
+    for (city, weather) in [("rome", "sunny"), ("rio", "rain"), ("lima", "hot")] {
         if not cache.is_full() {
             cache[city] = weather
         }

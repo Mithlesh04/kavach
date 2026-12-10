@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: json.index, json.text, string.upper
-// expect output: ASHA
+// expect output: ANNA
 
 use std.json
 
 fn main() ! JsonError {
-    const body = `\{"user": \{"name": "asha"}}`
+    const body = `\{"user": \{"name": "anna"}}`
     print((try json.parse(body))["user"]["name"].text()?.upper() ?? "?")
 }

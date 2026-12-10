@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, dict.contains_key, set.add, set.contains, for, if
-// expect output: asha: ok
-// expect output: ravi: check
+// expect output: anna: ok
+// expect output: liam: check
 
 type Login {
     user: String
@@ -17,9 +17,9 @@ type Login {
 fn main() {
     const blocked = Set.of("XX", "YY")
     const logins = [
-        Login(user: "asha", country: "IN"),
-        Login(user: "ravi", country: "XX"),
-        Login(user: "asha", country: "US"),
+        Login(user: "anna", country: "IN"),
+        Login(user: "liam", country: "XX"),
+        Login(user: "anna", country: "US"),
     ]
     let countries: {String: Set<String>} = {:}
     for login in logins {

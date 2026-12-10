@@ -35,7 +35,7 @@ fn main() ! JsonError {
 expect_output = ["{shown}"]
 columns = ["name", "first", "second", "shown"]
 rows = [
-  ["two-pieces-split-in-a-word", '`[\{"kind": "view", "user": "asha", "count": 3}, \{"kind": "vi`', '`ew"}]`',                                        "asha viewed 3 times\nanonymous viewed once\n2 events"],
-  ["a-null-user",                '`[\{"kind": "buy", "user": null},`',                             '` \{"kind": "view", "count": 1, "user": "ravi"}]`', "anonymous: buy\nravi viewed once\n2 events"],
+  ["two-pieces-split-in-a-word", '`[\{"kind": "view", "user": "anna", "count": 3}, \{"kind": "vi`', '`ew"}]`',                                        "anna viewed 3 times\nanonymous viewed once\n2 events"],
+  ["a-null-user",                '`[\{"kind": "buy", "user": null},`',                             '` \{"kind": "view", "count": 1, "user": "liam"}]`', "anonymous: buy\nliam viewed once\n2 events"],
   ["an-empty-array",             '"["',                                                            '"]"',                                              "0 events"],
 ]

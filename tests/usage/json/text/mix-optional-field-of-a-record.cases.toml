@@ -21,7 +21,7 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["name", "doc", "shown"]
 rows = [
-  ["one-with-and-one-without", '{"people": [{"name": "Asha", "email": "ASHA@X.IN"}, {"name": "Ravi"}]}', 'asha@x.in; no email for Ravi'],
+  ["one-with-and-one-without", '{"people": [{"name": "Anna", "email": "ANNA@X.ORG"}, {"name": "Liam"}]}', 'anna@x.org; no email for Liam'],
   ["an-email-that-is-a-number", '{"people": [{"name": "Mei", "email": 42}]}',                            'no email for Mei'],
   ["a-name-missing",            '{"people": [{"email": "a@b.c"}]}',                                       'a@b.c'],
   ["both-null",                 '{"people": [{"name": none, "email": none}]}',                            'no email for ?'],

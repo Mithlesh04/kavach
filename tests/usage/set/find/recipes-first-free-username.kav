@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: set.contains
-// expect output: asha2
+// expect output: anna2
 
 fn main() {
-    const taken = Set.of("asha", "asha1")
-    const tries = Set.of("asha", "asha1", "asha2", "asha3")
+    const taken = Set.of("anna", "anna1")
+    const tries = Set.of("anna", "anna1", "anna2", "anna3")
     print(tries.find(name => not taken.contains(name)) ?? "none")
 }

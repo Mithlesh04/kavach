@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: set.add, set.is_full
-// expect output: Set.of("asha", "ravi") true
+// expect output: Set.of("anna", "liam") true
 
 fn new_seen(size: Int) -> Set<String> {
     Set.capacity(size)
@@ -14,7 +14,7 @@ fn new_seen(size: Int) -> Set<String> {
 
 fn main() {
     let seen = new_seen(2)
-    seen.add("asha")
-    seen.add("ravi")
+    seen.add("anna")
+    seen.add("liam")
     print(`{seen} {seen.is_full()}`)
 }

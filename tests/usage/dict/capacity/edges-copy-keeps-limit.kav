@@ -9,7 +9,7 @@
 // expect output: true true
 
 fn check(size: Int) {
-    const index: {String: Int} = Dict.capacity(size, {"asha": 1})
+    const index: {String: Int} = Dict.capacity(size, {"anna": 1})
     const copy = index
     print(`{index.is_full()} {copy.is_full()}`)
 }

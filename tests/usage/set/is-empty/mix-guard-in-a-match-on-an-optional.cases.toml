@@ -25,8 +25,8 @@ fn main() {
 expect_output = ["admins {admins}", "guests {guests}", "staff {staff}"]
 columns = ["id", "groups", "admins", "guests", "staff"]
 rows = [
-  ["one-of-each",  '{"admins": Set.of("asha"), "guests": Set.of()}',                 "size 1",        "empty",         "no such group"],
+  ["one-of-each",  '{"admins": Set.of("anna"), "guests": Set.of()}',                 "size 1",        "empty",         "no such group"],
   ["no-groups",    "{:}",                                                            "no such group", "no such group", "no such group"],
-  ["held-once",    '{"staff": Set.of("asha", "ravi", "asha")}',                      "no such group", "no such group", "size 2"],
+  ["held-once",    '{"staff": Set.of("anna", "liam", "anna")}',                      "no such group", "no such group", "size 2"],
   ["all-empty",    '{"admins": Set.of(), "guests": Set.of(), "staff": Set.of()}',    "empty",         "empty",         "empty"],
 ]

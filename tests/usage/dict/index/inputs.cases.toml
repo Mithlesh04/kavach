@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 template = '''
 {top}fn main() {
-    const prices = {"tea": 10, "chai": 15, "coffee": 25}
+    const prices = {"tea": 10, "soda": 15, "coffee": 25}
     {prep}
     print(prices[{key}])
 }
@@ -15,10 +15,10 @@ template = '''
 expect_output = ["{out}"]
 columns = ["given", "top", "prep", "key", "out"]
 rows = [
-  ["a-literal", "", "print(prices.len())", "\"chai\"", "3\n15"],
+  ["a-literal", "", "print(prices.len())", "\"soda\"", "3\n15"],
   ["a-const", "", "const drink = \"coffee\"", "drink", "25"],
-  ["a-template", "", "const base = \"ch\"", "`{base}ai`", "15"],
+  ["a-template", "", "const base = \"so\"", "`{base}da`", "15"],
   ["a-call-result", "fn favourite() -> String {\n    \"tea\"\n}\n\n", "print(\"asking\")", "favourite()", "asking\n10"],
   ["a-method-result", "", "const shouted = \"TEA\"", "shouted.lower()", "10"],
-  ["a-let-set-in-a-branch", "", "let drink = \"tea\"\n    if prices.len() > 2 {\n        drink = \"chai\"\n    }", "drink", "15"],
+  ["a-let-set-in-a-branch", "", "let drink = \"tea\"\n    if prices.len() > 2 {\n        drink = \"soda\"\n    }", "drink", "15"],
 ]

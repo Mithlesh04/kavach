@@ -20,6 +20,6 @@ rows = [
   ['an-empty-array',                    '["[]".bytes()]',                                         '[]'],
   ['an-item-split-across-pieces',       '[`["te`.bytes(), `a", "cup"]`.bytes()]',                 '["tea", "cup"]'],
   ['a-piece-per-character',             '["[".bytes(), `"`.bytes(), "a".bytes(), `"`.bytes(), "]".bytes()]', '["a"]'],
-  ['unicode-split-inside-a-character',  '[`["च`.bytes()[0:3], `["च`.bytes()[3:], `"]`.bytes()]',   '["च"]'],
+  ['unicode-split-inside-a-character',  '[`["한`.bytes()[0:3], `["한`.bytes()[3:], `"]`.bytes()]',   '["한"]'],
   ['white-space-around',                '[`\n [ "a" ,`.bytes(), ` "b" ] \n`.bytes()]',            '["a", "b"]'],
 ]

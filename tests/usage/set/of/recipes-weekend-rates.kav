@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: module-constant, set.contains, record, list.sum, if, for
-// expect output: Asha: 5000
-// expect output: Ravi: 3000
+// expect output: Anna: 5000
+// expect output: Liam: 3000
 // expect output: total: 8000
 
 type Booking {
@@ -24,7 +24,7 @@ fn price(b: Booking) -> Int {
 }
 
 fn main() {
-    const bookings = [Booking(guest: "Asha", day: "fri", nights: 2), Booking(guest: "Ravi", day: "sat", nights: 1)]
+    const bookings = [Booking(guest: "Anna", day: "fri", nights: 2), Booking(guest: "Liam", day: "sat", nights: 1)]
     for b in bookings {
         print(`{b.guest}: {price(b)}`)
     }

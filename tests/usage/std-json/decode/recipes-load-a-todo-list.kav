@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, try, for, if, list.count
 // expect output: [x] buy milk
-// expect output: [ ] call Ravi
+// expect output: [ ] call Liam
 // expect output: 1 left
 
 use std.json
@@ -18,7 +18,7 @@ type Task {
 }
 
 fn main() ! JsonError {
-    const tasks = try json.decode<[Task]>(`[\{"title": "buy milk", "done": true}, \{"title": "call Ravi"}]`)
+    const tasks = try json.decode<[Task]>(`[\{"title": "buy milk", "done": true}, \{"title": "call Liam"}]`)
     for t in tasks {
         const mark = if t.done { "x" } else { " " }
         print(`[{mark}] {t.title}`)

@@ -25,10 +25,10 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["id", "args", "out"]
 rows = [
-  ["default-size",       'queue: ["asha", "ravi", "mina"]',          'Set.of("asha", "ravi")'],
-  ["a-name-twice",       'queue: ["asha", "asha", "ravi", "mina"]',  'Set.of("asha", "ravi")'],
-  ["room-to-spare",      'queue: ["zara", "anil"], size: 5',         'Set.of("zara", "anil")'],
-  ["size-zero",          'queue: ["asha"], size: 0',                 "Set.of()"],
-  ["size-below-zero",    'queue: ["asha"], size: -1',                "Set.of()"],
+  ["default-size",       'queue: ["anna", "liam", "mina"]',          'Set.of("anna", "liam")'],
+  ["a-name-twice",       'queue: ["anna", "anna", "liam", "mina"]',  'Set.of("anna", "liam")'],
+  ["room-to-spare",      'queue: ["zara", "ivan"], size: 5',         'Set.of("zara", "ivan")'],
+  ["size-zero",          'queue: ["anna"], size: 0',                 "Set.of()"],
+  ["size-below-zero",    'queue: ["anna"], size: -1',                "Set.of()"],
   ["nobody-waiting",     "queue: [], size: 3",                       "Set.of()"],
 ]

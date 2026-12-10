@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: for, if let, list.push, list.is_empty, list.join, operator.compound-assignment
 // expect output: total 55
-// expect output: not on the menu: lassi
+// expect output: not on the menu: juice
 
 fn main() {
-    const menu = {"tea": 10, "samosa": 15, "chai": 20}
-    const order = ["chai", "samosa", "lassi", "chai"]
+    const menu = {"tea": 10, "muffin": 15, "soda": 20}
+    const order = ["soda", "muffin", "juice", "soda"]
     let total = 0
     let unknown: [String] = []
     for item in order {

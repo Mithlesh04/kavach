@@ -21,7 +21,7 @@ fn badge(cart: Json) -> String {
 }
 
 fn main() {
-    const carts: [Json] = [{"items": []}, {"items": ["pen"]}, {"items": ["pen", "ink", "pad"]}, {"user": "asha"}]
+    const carts: [Json] = [{"items": []}, {"items": ["pen"]}, {"items": ["pen", "ink", "pad"]}, {"user": "anna"}]
     for cart in carts {
         print(badge(cart))
     }

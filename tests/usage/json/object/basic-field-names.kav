@@ -9,6 +9,6 @@
 // expect output: ["id", "name"]
 
 fn main() {
-    const doc: Json = {"id": 7, "name": "Asha"}
+    const doc: Json = {"id": 7, "name": "Anna"}
     print((doc.object() ?? {:}).keys())
 }

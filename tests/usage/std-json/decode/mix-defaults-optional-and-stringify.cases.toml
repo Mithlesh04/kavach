@@ -37,7 +37,7 @@ expect_output = ["{shown}"]
 columns = ["name", "text", "shown"]
 rows = [
   ["only-the-id",              '`\{"id": 1}`',                                          "open, unassigned\n{\"id\":1,\"status\":\"open\",\"owner\":null}"],
-  ["every-field",              '`\{"id": 2, "status": "closed", "owner": "Ravi"}`',     "closed\n{\"id\":2,\"status\":\"closed\",\"owner\":\"Ravi\"}"],
+  ["every-field",              '`\{"id": 2, "status": "closed", "owner": "Liam"}`',     "closed\n{\"id\":2,\"status\":\"closed\",\"owner\":\"Liam\"}"],
   ["fields-in-another-order",  '`\{"owner": "Mei", "id": 3}`',                          "open, with Mei\n{\"id\":3,\"status\":\"open\",\"owner\":\"Mei\"}"],
   ["owner-null",               '`\{"id": 4, "owner": null}`',                           "open, unassigned\n{\"id\":4,\"status\":\"open\",\"owner\":null}"],
   ["status-null",              '`\{"id": 5, "status": null}`',                          "refused"],

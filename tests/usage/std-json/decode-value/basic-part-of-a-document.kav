@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.parse, json.index
-// expect output: User(name: "Ravi", age: 40)
+// expect output: User(name: "Liam", age: 40)
 
 use std.json
 
@@ -16,6 +16,6 @@ type User {
 }
 
 fn main() ! JsonError {
-    const doc = try json.parse(`\{"user": \{"name": "Ravi", "age": 40}, "ok": true}`)
+    const doc = try json.parse(`\{"user": \{"name": "Liam", "age": 40}, "ok": true}`)
     print(try json.decode_value<User>(doc["user"]))
 }
