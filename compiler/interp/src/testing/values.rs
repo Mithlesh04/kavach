@@ -145,10 +145,14 @@ impl<'a> Interp<'a> {
                 let n = match edge(edges.len()) {
                     Some(i) => edges[i],
                     // Small values most often; a range far from 0 has none.
+                    // The middle ones up to 1,000, 10,000, 100,000 or a
+                    // million, as often each: every size is tried, and a
+                    // count of a million rounds isn't the usual case.
                     None => match rng.below(10) {
                         0..=4 if lo <= 100 && hi >= -100 => rng.range(lo.max(-100), hi.min(100)),
                         5..=7 if lo <= 1_000_000 && hi >= -1_000_000 => {
-                            rng.range(lo.max(-1_000_000), hi.min(1_000_000))
+                            let most = 10_i128.pow(3 + rng.below(4) as u32).max(lo).max(-hi);
+                            rng.range(lo.max(-most), hi.min(most))
                         }
                         _ => rng.range(lo, hi),
                     },

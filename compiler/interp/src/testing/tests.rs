@@ -251,3 +251,21 @@ fn only_the_named_functions_tests_run() {
         out.stdout
     );
 }
+
+/// Random whole numbers come in every size up to a million, not mostly
+/// near a million: a bug only between 1,000 and 10,000 is found, with
+/// any seed (spec 11.3).
+#[test]
+fn whole_numbers_of_every_size_are_tried() {
+    let src = "fn middle(n: Int) {\n    if n > 1000 and n < 10_000 {\n        panic(\"middle\")\n    }\n}\n";
+    let compiled = kavach_driver::compile(src, "middle.kav", Default::default());
+    assert!(!compiled.has_errors(), "{}", compiled.render());
+    for seed in 1..=5 {
+        let opts = crate::TestOptions {
+            seed,
+            ..Default::default()
+        };
+        let out = crate::test(&compiled, &opts).stdout;
+        assert!(out.contains("✗ middle: panicked"), "seed {seed}: {out}");
+    }
+}
