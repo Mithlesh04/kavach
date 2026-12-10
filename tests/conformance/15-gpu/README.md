@@ -145,6 +145,7 @@ Conformance tests for spec chapter [15. GPU](../../../docs/spec/15-gpu/README.md
 | 15.9 | [gpu-group-kernels-match-the-cpu/](gpu-group-kernels-match-the-cpu/src/main.kav) | An `unsafe gpu kernel fn` runs in groups: its numbers share group memory and wait for each other at `gpu.barrier()`, in loops too, and give the CPU's results. | runs |
 | 15.9, 6.4 | [gpu-unsafe-kernel-needs-opt-in.kav](gpu-unsafe-kernel-needs-opt-in.kav) | An `unsafe gpu kernel fn` is `unsafe`: its package needs `unsafe = true` in kavach.toml. | compile error |
 | 15.9 | [gpu-barrier-in-a-branch-is-an-error/](gpu-barrier-in-a-branch-is-an-error/src/main.kav) | `gpu.barrier()` inside an `if` is a compile error, as some numbers of the group may never reach it. | compile error |
+| 15.9 | [gpu-group-memory-in-a-branch-is-an-error/](gpu-group-memory-in-a-branch-is-an-error/src/main.kav) | Group memory is made in a `let` in an unsafe kernel's body itself, after other statements too; inside an `if` it is a compile error. | compile error |
 | 15.9 | [gpu-barrier-only-in-an-unsafe-kernel.kav](gpu-barrier-only-in-an-unsafe-kernel.kav) | `gpu.barrier()` works only in an `unsafe gpu kernel fn`. | compile error |
 | 15.9 | [gpu-return-in-an-unsafe-kernel-is-an-error/](gpu-return-in-an-unsafe-kernel-is-an-error/src/main.kav) | `return` is a compile error in an unsafe kernel. | compile error |
 | 15.9 | [gpu-run-group-is-for-unsafe-kernels.kav](gpu-run-group-is-for-unsafe-kernels.kav) | `group:` in `gpu.run` given for a kernel that isn't unsafe is a compile error. | compile error |

@@ -21,7 +21,7 @@ const GROUP_BYTES: u64 = 16_384;
 
 const BARRIER_PLACE: &str = "`gpu.barrier()` stands only at the top of an unsafe kernel's body, or at the top of a `for` or `while` loop placed so: every number of the group must reach it, and in a branch some may not (spec 15.9)";
 
-const MEMORY_PLACE: &str = "`gpu.group_memory<T>(n)` is made only in a `let` at the top of an unsafe kernel's body, with `n` a number written there: the GPU sets it aside before the group starts (spec 15.9)";
+const MEMORY_PLACE: &str = "`gpu.group_memory<T>(n)` is made only in a `let` in an unsafe kernel's body itself, after any statement but not inside a branch, a loop or a block, with `n` a number written there: the GPU sets it aside before the group starts (spec 15.9)";
 
 /// Whether `name` is one of `std.gpu`'s calls for groups.
 pub(crate) fn group_name(name: &str) -> bool {
