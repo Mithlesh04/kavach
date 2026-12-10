@@ -100,7 +100,7 @@ pub fn next(r: i64, code: i64, line: i32) -> Option<i64> {
         release(r);
         let mut p = pull.lock().unwrap_or_else(|e| e.into_inner());
         let next = p.next;
-        return Some(next(&mut *p, code, line));
+        return Some(next(&mut p, code, line));
     }
     let item = match &mut *data(r).borrow_mut() {
         Data::Items(_, at, end) if *at >= *end => None,

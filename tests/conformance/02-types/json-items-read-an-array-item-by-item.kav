@@ -27,5 +27,5 @@ fn main() ! JsonError {
         print(`order {o.id}`)
     }
     const again = try json.items<Order>(pieces)
-    print(again.map(o => o.total).sum())
+    print(again.sum(o => o.total))
 }
