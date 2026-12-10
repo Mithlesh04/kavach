@@ -1,0 +1,20 @@
+// Item: std.time.Zone.moment
+// Category: misuse
+// About: moment takes a DateTime; a Date has no time of day, so it is refused.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Date
+// Fix:
+//     const midnight = time.DateTime(date: day, time: time.Time(hour: 0, minute: 0, second: 0, ms: 0))
+//     print(berlin.moment(midnight))
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const day = time.Date(year: 2026, month: 11, day: 4)
+    print(berlin.moment(day))      // error: type-mismatch
+}

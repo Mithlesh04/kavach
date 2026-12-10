@@ -1,0 +1,18 @@
+// Item: std.term.Progress.step
+// Category: chain
+// About: step gives a bar, so a second step can follow it in the same expression.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done
+// expect output: 4 of 4
+
+use std.term
+
+fn main() {
+    let bar = term.progress(4)
+    bar = bar.step(1).step(3)
+    bar.done()
+    print("4 of 4")
+}

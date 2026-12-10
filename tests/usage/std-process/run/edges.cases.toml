@@ -26,7 +26,7 @@ expect_output = ["0", "true"]
 columns = ["case", "what", "name"]
 rows = [
   ["space",         "a space",         '"two words.txt"'],
-  ["devanagari",    "Devanagari",      '"नमस्ते.txt"'],
+  ["unicode",       "Japanese",        '"日本語.txt"'],
   ["semicolon",     "a semicolon",     '"a;b.txt"'],
   ["dollar-sign",   "a dollar sign",   '"$HOME.txt"'],
   ["quote",         "a quote",         "\"it's.txt\""],

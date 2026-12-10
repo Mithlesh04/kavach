@@ -1,0 +1,38 @@
+// Item: std.time.now_ms
+// Category: recipes
+// About: A rate limiter lets three requests through in any minute, by the moments now_ms gave; a test on a frozen clock checks the fourth is refused and a later one let through.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, list.count, list.all, list.push, for, if, std.time.freeze, std.time.sleep
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn allowed(sent: [Int], now: Int) -> Bool
+    require sent.len() <= 100
+    require sent.all(at => at >= 0 and at <= 4_000_000_000_000)
+    require now >= 0 and now <= 4_000_000_000_000
+{
+    sent.count(at => now - at < 60_000) < 3
+}
+
+test "three requests a minute" {
+    time.freeze(1_767_225_600_000)
+    let sent: [Int] = []
+    let answers: [Bool] = []
+    for _ in 0..4 {
+        const now = time.now_ms()
+        const granted = allowed(sent, now)
+        if granted {
+            sent.push(now)
+        }
+        answers.push(granted)
+        time.sleep(10.seconds)
+    }
+    assert answers == [true, true, true, false]
+    time.sleep(30.seconds)
+    assert allowed(sent, time.now_ms())
+}

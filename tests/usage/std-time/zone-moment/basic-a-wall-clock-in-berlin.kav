@@ -1,0 +1,16 @@
+// Item: std.time.Zone.moment
+// Category: basic
+// About: moment gives the moment, in milliseconds since 1970 UTC, at which the clocks of a zone show a DateTime.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime
+// expect output: 1793783130000
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.moment(try time.parse_datetime("2026-11-04T10:05:30")))
+}

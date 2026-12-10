@@ -1,0 +1,24 @@
+// Item: std.time.sleep_ms
+// Category: recipes
+// About: An installer prints a numbered status line for each step and pauses a few milliseconds between steps, never after the last.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.enumerate, if, template
+// Needs: clock
+// expect output: [1/3] checking files
+// expect output: [2/3] copying 3 files
+// expect output: [3/3] done
+
+use std.time
+
+fn main() {
+    const steps = ["checking files", "copying 3 files", "done"]
+    for (i, step) in steps.enumerate() {
+        print(`[{i + 1}/{steps.len()}] {step}`)
+        if i < steps.len() - 1 {
+            time.sleep_ms(2)
+        }
+    }
+}

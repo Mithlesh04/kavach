@@ -20,6 +20,6 @@ expect_output = ["UnknownZone(name: \"{zone}\")"]
 columns = ["name", "zone"]
 rows = [
   ["a-name-the-database-lacks", "Atlantis/Capital"],
-  ["a-city-without-its-region", "Kolkata"],
+  ["a-city-without-its-region", "Lisbon"],
   ["an-offset-of-60-minutes", "+05:60"],
 ]

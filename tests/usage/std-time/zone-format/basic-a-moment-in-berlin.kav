@@ -1,0 +1,16 @@
+// Item: std.time.Zone.format
+// Category: basic
+// About: format writes a moment as the clocks of a zone show it, in the pattern given.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone
+// expect output: 4 Nov 2026 10:05
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(1_793_783_130_000, "D MMM YYYY HH:mm"))
+}

@@ -1,0 +1,22 @@
+// Item: std.term.Progress.done
+// Category: places
+// About: done is called in a helper function given the bar.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step
+// expect output: backup finished
+
+use std.term
+
+fn finish(bar: Progress, job: String) {
+    bar.done()
+    print(`{job} finished`)
+}
+
+fn main() {
+    let bar = term.progress(3)
+    bar = bar.step(3)
+    finish(bar, "backup")
+}

@@ -1,0 +1,27 @@
+// Item: std.cli.StopHold.asked
+// Category: recipes
+// About: A client retries until it connects or a stop is asked for, and says how many tries it took.
+// Spec: 14.6, 5.8, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, while, operator.logic, operator.compound-assignment
+// expect output: connected after 3 tries
+
+use std.cli
+
+fn connected(attempt: Int) -> Bool {
+    attempt >= 3
+}
+
+fn main() {
+    const hold = cli.on_stop()
+    let tries = 0
+    let ok = false
+    while not ok and not hold.asked() {
+        tries += 1
+        ok = connected(tries)
+    }
+    hold.done()
+    print(`connected after {tries} tries`)
+}

@@ -1,0 +1,29 @@
+// Item: std.cli.StopHold.done
+// Category: mix
+// About: A function that can fail lets go of its hold before fail as well as at its end; the caller catches the error.
+// Spec: 14.6, 5.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, union, fail, catch, if
+// expect output: 2
+// expect output: 0
+
+use std.cli
+
+type SaveError = Full
+
+fn save(rows: [Int]) -> Int ! SaveError {
+    const hold = cli.on_stop(grace: 2.seconds)
+    if rows.len() > 3 {
+        hold.done()
+        fail SaveError.Full
+    }
+    hold.done()
+    rows.len()
+}
+
+fn main() {
+    print(save([1, 2]) catch 0)
+    print(save([1, 2, 3, 4]) catch 0)
+}

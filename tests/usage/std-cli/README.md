@@ -10,6 +10,8 @@ A case gives its arguments with the `// args:` header (the conformance tests' ow
 | `std.cli.exit` | [exit/](exit/README.md) | 8 (2 positive, 4 failure, 2 negative) | - |
 | `std.cli.parse` | [parse/](parse/README.md) | 9 (7 positive, 1 failure, 1 negative) | - |
 | `std.cli.on_stop` | [on-stop/](on-stop/README.md) | 8 (7 positive, 1 negative) | - |
+| `std.cli.StopHold.asked` | [stop-hold-asked/](stop-hold-asked/README.md) | 10 (8 positive, 2 negative) | - |
+| `std.cli.StopHold.done` | [stop-hold-done/](stop-hold-done/README.md) | 10 (8 positive, 2 negative) | edges: `done` twice on one hold (spec silent) |
 | `stages`: `args`, `exit`, `parse` | [stages-test-needs-env.cases.toml](stages-test-needs-env.cases.toml) | 3 (3 negative) | - |
 | `places`: `args`, `on_stop` | [places-in-a-helper.cases.toml](places-in-a-helper.cases.toml) | 2 (2 positive) | - |
 

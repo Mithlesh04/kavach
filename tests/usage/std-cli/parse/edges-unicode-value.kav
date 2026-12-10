@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// args: --drink चाय
-// expect output: चाय
+// args: --drink 抹茶
+// expect output: 抹茶
 
 use std.cli
 

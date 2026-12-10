@@ -1,0 +1,24 @@
+// Item: std.time.sleep_ms
+// Category: recipes
+// About: A client paces its requests 5 ms apart so a server isn't flooded, and checks with monotonic_ms that the three took at least 15 ms.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, template, std.time.monotonic_ms
+// Needs: clock
+// expect output: GET /a
+// expect output: GET /b
+// expect output: GET /c
+// expect output: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ms()
+    for path in ["/a", "/b", "/c"] {
+        print(`GET {path}`)
+        time.sleep_ms(5)
+    }
+    print(time.monotonic_ms() - start >= 15)
+}

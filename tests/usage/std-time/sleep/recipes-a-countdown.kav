@@ -1,0 +1,29 @@
+// Item: std.time.sleep
+// Category: recipes
+// About: A launcher counts down a second at a time before it starts; a test on a frozen clock checks the numbers shown and that three seconds passed.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, for, operator.range, list.push, std.time.freeze, std.time.now_ms, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn countdown(from: Int) -> [String]
+    require from >= 0 and from <= 60
+{
+    let shown: [String] = []
+    for i in 0..from {
+        shown.push(String(from - i))
+        time.sleep(1.seconds)
+    }
+    shown
+}
+
+test "three, two, one" {
+    time.freeze(1_767_225_600_000)
+    assert countdown(3) == ["3", "2", "1"]
+    assert time.now_ms() == 1_767_225_603_000
+}

@@ -1,0 +1,20 @@
+// Item: std.time.Zone.moment
+// Category: places
+// About: moment is called in a lambda that map runs over three times of the night Berlin's clocks jump; the skipped 02:30 becomes 03:30.
+// Spec: 14.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, list.map, lambda
+// expect output: ["2026-03-29T01:30:00+01:00", "2026-03-29T03:30:00+02:00", "2026-03-29T03:30:00+02:00"]
+
+use std.time
+
+fn on_the_night(hour: Int) -> time.DateTime {
+    time.DateTime(date: time.Date(year: 2026, month: 3, day: 29), time: time.Time(hour: hour, minute: 30, second: 0, ms: 0))
+}
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print([1, 2, 3].map(h => berlin.iso(berlin.moment(on_the_night(h)))))
+}

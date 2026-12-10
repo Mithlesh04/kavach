@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: INFO SignedIn(user: "Asha")
+// expect output: INFO SignedIn(user: "Anna")
 // expect output: INFO SignedIn(user: "Ben")
 
 use std.log
@@ -19,7 +19,7 @@ fn signed_in(name: String) -> SignedIn {
 }
 
 fn main() {
-    const first = SignedIn(user: "Asha")
+    const first = SignedIn(user: "Anna")
     log.info(first)
     log.info(signed_in("Ben"))
 }

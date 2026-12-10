@@ -1,0 +1,27 @@
+schema = 1
+item = "std.term.Progress.step"
+category = "edges"
+about = "A bar of {total} steps stepped by {n}: {what}; it prints nothing off a terminal and never panics."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.term.progress, std.term.Progress.done"
+template = '''
+use std.term
+
+fn main() {
+    let bar = term.progress({total})
+    bar = bar.step({n})
+    bar.done()
+    print("done")
+}
+'''
+expect_output = ["done"]
+columns = ["edge", "total", "n", "what"]
+rows = [
+  ["zero-steps",         "3", "0",             "no step is done"],
+  ["exactly-the-total",  "3", "3",             "the job is done at once"],
+  ["past-the-total",     "3", "5",             "steps past the total leave the bar full"],
+  ["far-past-the-total", "1", "1_000_000_000", "a billion steps past the total"],
+  ["zero-total",         "0", "1",             "a job of no steps draws no bar, even stepped"],
+]

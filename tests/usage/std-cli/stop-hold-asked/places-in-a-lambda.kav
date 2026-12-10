@@ -1,0 +1,19 @@
+// Item: std.cli.StopHold.asked
+// Category: places
+// About: asked is called in a lambda that filter calls, once for each job.
+// Spec: 14.6, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, list.filter, lambda, string.is_empty, operator.logic
+// expect output: ["a", "b", "c"]
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    const jobs = ["a", "b", "c"]
+    const started = jobs.filter(j => not j.is_empty() and not hold.asked())
+    hold.done()
+    print(started)
+}

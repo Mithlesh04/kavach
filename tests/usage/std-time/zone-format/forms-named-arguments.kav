@@ -1,0 +1,16 @@
+// Item: std.time.Zone.format
+// Category: forms
+// About: format takes its moment and its pattern by name, ms: and pattern:.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone
+// expect output: 10:05 +01:00
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(ms: 1_793_783_130_000, pattern: "HH:mm Z"))
+}

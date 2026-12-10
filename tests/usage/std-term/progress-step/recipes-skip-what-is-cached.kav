@@ -1,0 +1,25 @@
+// Item: std.term.Progress.step
+// Category: recipes
+// About: A site build steps over its cached pages in one go, then one step per page it builds.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done, set.of, set.contains, list.count, list.filter, list.push, list.join, for
+// expect output: built about, shop; 2 from cache
+
+use std.term
+
+fn main() {
+    const pages = ["home", "about", "shop", "blog"]
+    const cached = Set.of("home", "blog")
+    let bar = term.progress(pages.len())
+    bar = bar.step(pages.count(p => cached.contains(p)))
+    let built: [String] = []
+    for page in pages.filter(p => not cached.contains(p)) {
+        built.push(page)
+        bar = bar.step(1)
+    }
+    bar.done()
+    print(`built {built.join(", ")}; {pages.len() - built.len()} from cache`)
+}

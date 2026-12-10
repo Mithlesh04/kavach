@@ -11,6 +11,6 @@ use std.time
 
 fn main() ! Error {
     const london = try time.parse_moment("2026-11-04T09:00:00Z")
-    const delhi = try time.parse_moment("2026-11-04T15:00:00+05:30")
-    print(`{(delhi - london) / 60_000} minutes`)
+    const remote = try time.parse_moment("2026-11-04T15:00:00+05:30")
+    print(`{(remote - london) / 60_000} minutes`)
 }

@@ -1,0 +1,17 @@
+// Item: std.time.Zone.format
+// Category: stages
+// About: The same wrong pattern written in quotes is known while compiling, so breaking format's require is a compile error, not the panic it is when read while running.
+// Spec: 14.4, 7.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone
+// Stages: check
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(1_793_783_130_000, "HH:MM"))      // error: always-fails
+}

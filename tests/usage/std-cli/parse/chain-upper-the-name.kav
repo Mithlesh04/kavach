@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// args: --name asha
-// expect output: ASHA
+// args: --name anna
+// expect output: ANNA
 
 use std.cli
 

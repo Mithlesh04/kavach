@@ -1,0 +1,27 @@
+// Item: std.time.monotonic_ms
+// Category: recipes
+// About: A benchmark runs a step three times, times each run with monotonic_ms, and checks the mean; on a frozen clock the runs take 10, 20 and 30 ms.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, list.map, list.sum, list.len, lambda, std.time.freeze, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn timed(wait_ms: Int) -> Int
+    require wait_ms >= 0 and wait_ms <= 1_000
+{
+    const start = time.monotonic_ms()
+    time.sleep(wait_ms.ms)
+    time.monotonic_ms() - start
+}
+
+test "the mean of three runs" {
+    time.freeze(0)
+    const runs = [10, 20, 30].map(wait_ms => timed(wait_ms))
+    assert runs == [10, 20, 30]
+    assert runs.sum(ms => ms) / runs.len() == 20
+}

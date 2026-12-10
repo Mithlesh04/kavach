@@ -12,7 +12,7 @@
 | [nest-the-year](nest-the-year.kav) | nest | positive | `.date.year` of what it gives |
 | [chain-then-format](chain-then-format.kav) | chain | positive | `format` with a 12-hour clock |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside a lambda `map` runs, with `catch` |
-| [mix-a-wall-clock-to-a-moment](mix-a-wall-clock-to-a-moment.kav) | mix | positive | read, made a moment in Berlin, written in India |
+| [mix-a-wall-clock-to-a-moment](mix-a-wall-clock-to-a-moment.kav) | mix | positive | read, made a moment in Berlin, written in Asia/Kolkata |
 | [mix-count-log-lines-per-hour.cases.toml](mix-count-log-lines-per-hour.cases.toml) | mix | positive, 4 rows | a `match` gives `DateTime?`, lines counted per hour in a dict with `if let` and `??` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | no seconds, milliseconds, nine digits, midnight, a year's last second, a leap day |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error not handled |

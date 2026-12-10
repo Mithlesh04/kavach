@@ -1,0 +1,31 @@
+schema = 1
+item = "std.time.Zone.moment"
+category = "inputs"
+about = "moment takes {way}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.zone, std.time.parse_datetime, operator.arithmetic"
+template = '''
+use std.time
+
+fn opening() -> time.DateTime {
+    time.DateTime(date: time.Date(year: 2026, month: 11, day: 4), time: time.Time(hour: 9, minute: 0, second: 0, ms: 0))
+}
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const wall = try time.parse_datetime("2026-11-04T10:05:30")
+    print(berlin.moment({dt}))
+    print(wall.iso(), opening().iso())
+}
+'''
+expect_output = ["{out}", "2026-11-04T10:05:30 2026-11-04T09:00:00"]
+columns = ["case", "way", "dt", "out"]
+rows = [
+  ["read-from-text",  "a DateTime read from text",          'try time.parse_datetime("2026-11-04T10:05:30")', "1793783130000"],
+  ["variable",        "a DateTime in a variable",           "wall",                                           "1793783130000"],
+  ["call-result",     "a DateTime a function gives",        "opening()",                                      "1793779200000"],
+  ["made-from-parts", "a DateTime made from a date and a time", "time.DateTime(date: time.Date(year: 2026, month: 7, day: 1), time: time.Time(hour: 14, minute: 0, second: 0, ms: 0))", "1782907200000"],
+  ["period-added",    "a DateTime a period moved",          "wall + time.Period(days: 1)",                    "1793869530000"],
+]

@@ -1,0 +1,16 @@
+// Item: std.time.Zone.format
+// Category: places
+// About: format is called in a lambda that map runs over three moments, here on a 12-hour clock in New York.
+// Spec: 14.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, list.map, lambda
+// expect output: ["7 PM", "8 PM", "9 PM"]
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    print([0, 3_600_000, 7_200_000].map(ms => new_york.format(ms, "h A")))
+}

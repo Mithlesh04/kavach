@@ -1,0 +1,16 @@
+// Item: std.time.Zone.format
+// Category: nest
+// About: format is called inside a template that builds a line of text.
+// Spec: 14.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, template
+// expect output: the call starts at 10:05 in Berlin
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(`the call starts at {berlin.format(1_793_783_130_000, "HH:mm")} in Berlin`)
+}

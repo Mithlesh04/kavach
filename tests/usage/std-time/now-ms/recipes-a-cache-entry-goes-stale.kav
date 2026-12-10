@@ -1,0 +1,32 @@
+// Item: std.time.now_ms
+// Category: recipes
+// About: A cache entry is fresh for five minutes after it was saved, measured from now_ms; a test moves a frozen clock to just before and just past the limit.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, record, require, std.time.freeze, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+type Entry {
+    saved_ms: Int
+}
+
+fn fresh(entry: Entry, now: Int) -> Bool
+    require entry.saved_ms >= 0 and entry.saved_ms <= 4_000_000_000_000
+    require now >= 0 and now <= 4_000_000_000_000
+{
+    now - entry.saved_ms < 5.minutes.ms
+}
+
+test "fresh for five minutes" {
+    time.freeze(1_767_225_600_000)
+    const entry = Entry(saved_ms: time.now_ms())
+    time.sleep(4.minutes + 59.seconds)
+    assert fresh(entry, time.now_ms())
+    time.sleep(1.seconds)
+    assert not fresh(entry, time.now_ms())
+}

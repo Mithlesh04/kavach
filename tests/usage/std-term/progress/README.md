@@ -15,7 +15,7 @@
 | [mix-job-that-fails-midway](mix-job-that-fails-midway.kav) | mix | positive | stepped in a function that can fail; `catch` with `continue` in a `for` loop |
 | [mix-optional-sizes-in-a-while](mix-optional-sizes-in-a-while.kav) | mix | positive | stepped in a `while` loop over a list of optionals read with `if let` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | One step of one, a million steps at once, and a total of 0, which prints nothing even on a terminal |
-| not written | edges | | Steps past the total: the spec doesn't say what they do (open question) |
+| [../progress-step/edges.cases.toml](../progress-step/edges.cases.toml) | edges | positive, 5 rows | Steps past the total leave the bar full (14.13): rows `past-the-total`, `far-past-the-total` |
 | [misuse-const-bar](misuse-const-bar.kav) | misuse | negative | `step` gives a new bar, so a `const` bar can't take it |
 | [misuse-step-without-count](misuse-step-without-count.kav) | misuse | negative | `step` needs how many steps were done |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |

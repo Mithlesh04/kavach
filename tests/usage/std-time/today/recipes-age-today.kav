@@ -1,0 +1,30 @@
+// Item: std.time.today
+// Category: recipes
+// About: A profile shows a person's age from their birth date and today, a year less while the birthday is still to come; a test freezes the clock on 1 March 2026.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, if, operator.logic, std.time.freeze, std.time.Date
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn age(born: time.Date) -> Int
+    require born.year >= 1900 and born.year <= 2100
+{
+    const today = time.today()
+    let years = today.year - born.year
+    if today.month < born.month or (today.month == born.month and today.day < born.day) {
+        years -= 1
+    }
+    years
+}
+
+test "ages on 1 March 2026" {
+    time.freeze(1_772_323_200_000)
+    assert age(time.Date(year: 1990, month: 3, day: 1)) == 36
+    assert age(time.Date(year: 1990, month: 3, day: 2)) == 35
+    assert age(time.Date(year: 2000, month: 2, day: 29)) == 26
+}

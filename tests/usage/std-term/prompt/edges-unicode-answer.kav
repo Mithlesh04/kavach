@@ -1,13 +1,13 @@
 // Item: std.term.prompt
 // Category: edges
-// About: Text in Hindi typed as the answer comes back as typed; the question and its space print first, as standard input is not shown.
+// About: Text in Cyrillic typed as the answer comes back as typed; the question and its space print first, as standard input is not shown.
 // Spec: 14.13, 14.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Stdin:
-//     आशा
-// expect output: Your name? Hello, आशा
+//     Анна
+// expect output: Your name? Hello, Анна
 
 use std.term
 

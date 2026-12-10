@@ -24,7 +24,9 @@ fn main() {
         const parts = line.split(" ")
         match parts[0] {
             "add" => items.push(parts[1])
-            "done" => items = items.filter(i => i != parts[1])
+            "done" => {
+                items = items.filter(i => i != parts[1])
+            }
             "list" => print(`todo: {items.join(", ")}`)
             _ => print(`unknown command: {parts[0]}`)
         }

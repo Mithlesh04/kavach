@@ -1,0 +1,17 @@
+// Item: std.time.Zone.moment
+// Category: nest
+// About: The moment New York's 09:00 is, passed straight to time.utc, is 14:00 in UTC in November.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.utc, std.time.parse_datetime
+// expect output: 2026-11-04T14:00:00
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const nine = try time.parse_datetime("2026-11-04T09:00")
+    print(time.utc(new_york.moment(nine)).iso())
+}

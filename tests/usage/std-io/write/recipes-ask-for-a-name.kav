@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: std.io.read_line
 // Stdin:
-//     Asha
-// expect output: Name? hello, Asha
+//     Anna
+// expect output: Name? hello, Anna
 
 use std.io
 

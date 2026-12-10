@@ -25,7 +25,9 @@ Two facts shape every case here:
 | `std.term.italic` | [italic/](italic/README.md) | 14 (13 positive, 1 negative) | - |
 | `std.term.underline` | [underline/](underline/README.md) | 14 (13 positive, 1 negative) | - |
 | `std.term.style` | [style/](style/README.md) | 16 (14 positive, 2 negative) | - |
-| `std.term.progress` | [progress/](progress/README.md) | 11 (9 positive, 2 negative) | edges: a total of 0 or steps past it (spec silent) |
+| `std.term.progress` | [progress/](progress/README.md) | 11 (9 positive, 2 negative) | - |
+| `std.term.Progress.step` | [progress-step/](progress-step/README.md) | 20 (16 positive, 1 failure, 3 negative) | - |
+| `std.term.Progress.done` | [progress-done/](progress-done/README.md) | 11 (9 positive, 2 negative) | edges: `done` twice on one bar (spec silent) |
 | `std.term.prompt` | [prompt/](prompt/README.md) | 11 (10 positive, 1 negative) | - |
 | `std.term.prompt_int` | [prompt-int/](prompt-int/README.md) | 8 (7 positive, 1 negative) | edges: an answer that isn't a whole number (spec silent on the line end) |
 | `std.term.prompt_float` | [prompt-float/](prompt-float/README.md) | 8 (7 positive, 1 negative) | edges: an answer that isn't a number (spec silent on the line end) |

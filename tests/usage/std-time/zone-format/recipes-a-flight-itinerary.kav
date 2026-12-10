@@ -1,0 +1,22 @@
+// Item: std.time.Zone.format
+// Category: recipes
+// About: An itinerary shows a nine-hour flight's departure on Berlin's clocks and its arrival on New York's, each with its offset.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Duration, try
+// expect output: departs Wed 1 Jul 10:00 +02:00 (Berlin)
+// expect output: arrives Wed 1 Jul 13:00 -04:00 (New York)
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const new_york = try time.zone("America/New_York")
+    const pattern = "ddd D MMM HH:mm Z"
+    const departs = 1_782_892_800_000
+    const arrives = departs + 9.hours.ms
+    print(`departs {berlin.format(departs, pattern)} (Berlin)`)
+    print(`arrives {new_york.format(arrives, pattern)} (New York)`)
+}

@@ -23,7 +23,7 @@ fn main() {
 expect_output = ["1. {first}", "2. {second}", "{label}"]
 columns = ["name", "tz", "first", "second", "label"]
 rows = [
-  ["india",                "Asia/Kolkata",     "4 Nov 14:35 +05:30", "1 Jul 17:30 +05:30", "Asia/Kolkata"],
+  ["half-hour-offset",                "Asia/Kolkata",     "4 Nov 14:35 +05:30", "1 Jul 17:30 +05:30", "Asia/Kolkata"],
   ["berlin-after-a-colon", ":Europe/Berlin",   "4 Nov 10:05 +01:00", "1 Jul 14:00 +02:00", "Europe/Berlin"],
   ["new-york",             "America/New_York", "4 Nov 04:05 -05:00", "1 Jul 08:00 -04:00", "America/New_York"],
   ["utc",                  "UTC",              "4 Nov 09:05 +00:00", "1 Jul 12:00 +00:00", "on UTC"],

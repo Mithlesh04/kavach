@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, string.capitalize
-// expect output: Name? Asha
+// expect output: Name? Anna
 
 use std.term
 
 fn main() {
-    print((term.prompt("Name?") ?? "  asha ").trim().capitalize())
+    print((term.prompt("Name?") ?? "  anna ").trim().capitalize())
 }

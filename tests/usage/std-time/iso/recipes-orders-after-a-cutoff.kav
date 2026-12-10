@@ -1,0 +1,22 @@
+// Item: std.time.Date.iso
+// Category: recipes
+// About: ISO text compares in date order, so orders on or after a cutoff are found by comparing the text.
+// Spec: 14.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, lambda, operator.compare, std.time.Date
+// expect output: ["2026-03-01", "2026-12-01"]
+
+use std.time
+
+fn main() {
+    const cutoff = "2026-03-01"
+    const placed = [
+        time.Date(year: 2026, month: 2, day: 28),
+        time.Date(year: 2026, month: 3, day: 1),
+        time.Date(year: 2026, month: 12, day: 1),
+        time.Date(year: 2025, month: 12, day: 31),
+    ]
+    print(placed.map(d => d.iso()).filter(text => text >= cutoff))
+}

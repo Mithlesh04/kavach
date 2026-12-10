@@ -1,0 +1,35 @@
+schema = 1
+item = "std.time.Zone.format"
+category = "inputs"
+about = "format takes {way}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.zone, module-constant, operator.arithmetic"
+template = '''
+use std.time
+
+const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
+
+fn noon_ms() -> Int {
+    1_782_907_200_000
+}
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const at = 1_793_783_130_000
+    const short = "HH:mm"
+    print(berlin.format({ms}, {pattern}))
+    print(at < noon_ms(), short.len(), mail.len())
+}
+'''
+expect_output = ["{out}", "false 5 27"]
+columns = ["case", "way", "ms", "pattern", "out"]
+rows = [
+  ["literals",        "a written moment and a written pattern",  "1_793_783_130_000", '"HH:mm"',                "10:05"],
+  ["variables",       "a moment and a pattern in variables",     "at",                "short",                  "10:05"],
+  ["module-constant", "a pattern from a module constant",        "at",                "mail",                   "Wed, 4 Nov 2026 10:05:30 +0100"],
+  ["call-result",     "a moment a function gives",               "noon_ms()",         '"D MMM HH:mm Z"',        "1 Jul 14:00 +02:00"],
+  ["expression",      "a moment worked out in place",            "at + 3_600_000",    "short",                  "11:05"],
+  ["joined-pattern",  "a pattern joined from parts",             "at",                '"D MMM" + " " + short',  "4 Nov 10:05"],
+]

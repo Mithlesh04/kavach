@@ -1,0 +1,21 @@
+// Item: std.cli.StopHold.done
+// Category: edges
+// About: A hold let go can be followed by a new one, taken and let go in turn.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.asked
+// expect output: first let go
+// expect output: second asked: false
+
+use std.cli
+
+fn main() {
+    const first = cli.on_stop()
+    first.done()
+    print("first let go")
+    const second = cli.on_stop()
+    print(`second asked: {second.asked()}`)
+    second.done()
+}

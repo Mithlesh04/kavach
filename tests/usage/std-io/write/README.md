@@ -14,7 +14,7 @@
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside a lambda `for_each` runs |
 | [mix-with-match](mix-with-match.kav) | mix | positive | a `match` picks the text it prints |
 | [mix-control-flow.cases.toml](../mix-control-flow.cases.toml) | mix | positive, 4 rows | in a `for` loop over `enumerate`, a `while` loop, a `for` loop over a dict, and with `??`: rows `write-…` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | empty text, Devanagari, an emoji |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | empty text, mixed scripts, an emoji |
 | [edges-several-writes-one-line](edges-several-writes-one-line.kav) | edges | positive | many writes make one line |
 | [misuse-a-number](misuse-a-number.kav) | misuse | negative | a number where text goes |
 | [misuse-its-result-kept](misuse-its-result-kept.kav) | misuse | negative | its result kept in a name |

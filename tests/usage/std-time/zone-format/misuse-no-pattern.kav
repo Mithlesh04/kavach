@@ -1,0 +1,18 @@
+// Item: std.time.Zone.format
+// Category: misuse
+// About: format needs a pattern; to write a moment in ISO 8601 with its offset, the zone has iso.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone
+// Fix:
+//     print(berlin.iso(1_793_783_130_000))
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(1_793_783_130_000))      // error: arguments
+}

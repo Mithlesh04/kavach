@@ -1,0 +1,21 @@
+// Item: std.time.Zone.moment
+// Category: recipes
+// About: A night shift from 22:00 to 06:00 in New York, on the night the clocks go back, reads 8 hours on the wall clock but lasts 9, as the two moments show.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime, try, operator.arithmetic
+// expect output: on the wall clock: 480 minutes
+// expect output: worked: 540 minutes
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const start = try time.parse_datetime("2026-10-31T22:00")
+    const end = try time.parse_datetime("2026-11-01T06:00")
+    const utc = try time.zone("UTC")
+    print(`on the wall clock: {(utc.moment(end) - utc.moment(start)) / 60_000} minutes`)
+    print(`worked: {(new_york.moment(end) - new_york.moment(start)) / 60_000} minutes`)
+}

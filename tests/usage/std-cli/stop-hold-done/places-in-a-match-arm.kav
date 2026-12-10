@@ -1,0 +1,28 @@
+// Item: std.cli.StopHold.done
+// Category: places
+// About: Each arm of a match lets go of the hold taken for that round before it prints its own line.
+// Spec: 14.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, match, for
+// expect output: saved
+// expect output: not saved: full
+
+use std.cli
+
+fn main() {
+    for result in ["ok", "full"] {
+        const hold = cli.on_stop()
+        match result {
+            "ok" => {
+                hold.done()
+                print("saved")
+            }
+            _ => {
+                hold.done()
+                print(`not saved: {result}`)
+            }
+        }
+    }
+}

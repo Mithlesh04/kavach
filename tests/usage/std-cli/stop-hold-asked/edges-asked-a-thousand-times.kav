@@ -1,0 +1,23 @@
+// Item: std.cli.StopHold.asked
+// Category: edges
+// About: Asking a thousand times changes nothing: with no stop asked, every answer is false.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, for, operator.range, if, operator.compound-assignment
+// expect output: 0
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    let stops = 0
+    for _ in 0..1_000 {
+        if hold.asked() {
+            stops += 1
+        }
+    }
+    hold.done()
+    print(stops)
+}

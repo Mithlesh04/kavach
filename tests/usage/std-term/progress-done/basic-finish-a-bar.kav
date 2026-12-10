@@ -1,0 +1,18 @@
+// Item: std.term.Progress.done
+// Category: basic
+// About: done ends a bar's job; off a terminal it prints nothing.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step
+// expect output: finished
+
+use std.term
+
+fn main() {
+    let bar = term.progress(2)
+    bar = bar.step(2)
+    bar.done()
+    print("finished")
+}

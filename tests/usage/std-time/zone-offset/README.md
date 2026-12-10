@@ -4,7 +4,7 @@
 
 | Case | Category | Check | About |
 |---|---|---|---|
-| [basic-india](basic-india.kav) | basic | positive | Asia/Kolkata at the moment 0 |
+| [basic-a-half-hour-zone](basic-a-half-hour-zone.kav) | basic | positive | Asia/Kolkata at the moment 0 |
 | [forms-named-arguments](forms-named-arguments.kav) | forms | positive | `name:` and `ms:` by name |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | variables, a joined name, a literal moment |

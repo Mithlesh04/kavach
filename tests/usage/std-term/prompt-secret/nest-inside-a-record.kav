@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Token? asha
+// expect output: Token? anna
 
 use std.term
 
@@ -15,6 +15,6 @@ type Login {
 }
 
 fn main() {
-    const login = Login(user: "asha", token: term.prompt_secret("Token?") ?? Secret(text: "dev"))
+    const login = Login(user: "anna", token: term.prompt_secret("Token?") ?? Secret(text: "dev"))
     print(login.user)
 }

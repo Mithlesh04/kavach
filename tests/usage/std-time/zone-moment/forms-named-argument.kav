@@ -1,0 +1,16 @@
+// Item: std.time.Zone.moment
+// Category: forms
+// About: moment takes its DateTime by name, dt:.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime
+// expect output: 1767225600000
+
+use std.time
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    print(utc.moment(dt: try time.parse_datetime("2026-01-01T00:00:00")))
+}

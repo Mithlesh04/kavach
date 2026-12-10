@@ -17,6 +17,6 @@ expect_output = ["{shown}|"]
 columns = ["name", "text", "shown"]
 rows = [
   ["empty-text", '""', ""],
-  ["devanagari", '"नमस्ते"', "नमस्ते"],
+  ["mixed-scripts", '"日本語 Привет"', "日本語 Привет"],
   ["emoji", '"☕"', "☕"],
 ]

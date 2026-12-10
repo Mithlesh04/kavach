@@ -1,0 +1,34 @@
+// Item: std.time.Zone.moment
+// Category: mix
+// About: Each booking may name its guest's zone; a missing name defaults to UTC with ??, an unknown one falls back with catch, and a for loop shows the moment 09:00 is for each guest.
+// Spec: 14.4, 2.7, 5.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.default, catch, for, std.time.zone, std.time.parse_datetime
+// expect output: Anna: 2026-11-04T08:00:00Z
+// expect output: Omar: 2026-11-04T09:00:00Z
+// expect output: Kenji: 2026-11-04T00:00:00Z
+// expect output: Elena: 2026-11-04T09:00:00Z
+
+use std.time
+
+type Booking {
+    guest: String
+    zone_name: String?
+}
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    const nine = try time.parse_datetime("2026-11-04T09:00")
+    const bookings = [
+        Booking(guest: "Anna", zone_name: "Europe/Berlin"),
+        Booking(guest: "Omar", zone_name: none),
+        Booking(guest: "Kenji", zone_name: "Asia/Tokyo"),
+        Booking(guest: "Elena", zone_name: "Atlantis/Capital"),
+    ]
+    for booking in bookings {
+        const z = time.zone(booking.zone_name ?? "UTC") catch _ => utc
+        print(`{booking.guest}: {utc.iso(z.moment(nine))}`)
+    }
+}

@@ -1,0 +1,17 @@
+// Item: std.cli.StopHold.asked
+// Category: basic
+// About: asked says whether a stop was asked for; with no Ctrl+C or SIGTERM it is false.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done
+// expect output: false
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    print(hold.asked())
+    hold.done()
+}

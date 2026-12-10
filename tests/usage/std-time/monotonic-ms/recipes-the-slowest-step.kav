@@ -1,0 +1,25 @@
+// Item: std.time.monotonic_ms
+// Category: recipes
+// About: A job times each of its steps with monotonic_ms and names the slowest; on a frozen clock each step takes exactly the sleep it is given.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, tuple, for, list.push, list.sort_by, std.time.freeze, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "the slowest step" {
+    time.freeze(0)
+    const steps = [("load", 30), ("parse", 120), ("save", 45)]
+    let took: [(String, Int)] = []
+    for (name, cost) in steps {
+        const start = time.monotonic_ms()
+        time.sleep(cost.ms)
+        took.push((name, time.monotonic_ms() - start))
+    }
+    assert took == [("load", 30), ("parse", 120), ("save", 45)]
+    assert took.sort_by(t => -t.1)[0].0 == "parse"
+}

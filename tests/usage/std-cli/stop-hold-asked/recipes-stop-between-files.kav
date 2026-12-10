@@ -1,0 +1,26 @@
+// Item: std.cli.StopHold.asked
+// Category: recipes
+// About: An upload checks for a stop before each file, so a stop never cuts a file in half; with none asked, every file is sent.
+// Spec: 14.6, 5.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, for, if, break, list.push, list.join
+// expect output: sent a.csv, b.csv, c.csv
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop(grace: 5.seconds)
+    const files = ["a.csv", "b.csv", "c.csv"]
+    let sent: [String] = []
+    for name in files {
+        if hold.asked() {
+            print(`stop asked after {sent.len()} files`)
+            break
+        }
+        sent.push(name)
+    }
+    hold.done()
+    print(`sent {sent.join(", ")}`)
+}

@@ -1,0 +1,16 @@
+// Item: std.time.Zone.format
+// Category: chain
+// About: The text format gives is split at its space into the day and the time.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, string.split
+// expect output: ["2026-11-04", "10:05"]
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(1_793_783_130_000, "YYYY-MM-DD HH:mm").split(" "))
+}

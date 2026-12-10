@@ -27,7 +27,7 @@
 | [mix-an-event-from-an-if-expression.cases.toml](../mix-an-event-from-an-if-expression.cases.toml) | mix | positive, 1 row | an event a function gives, a field chosen by `if`: row `info` |
 | [mix-in-a-tested-function.cases.toml](../mix-in-a-tested-function.cases.toml) | mix | positive, 1 row | in a function a `test` block checks: row `info` |
 | [mix-a-field-of-each-shape.cases.toml](../mix-a-field-of-each-shape.cases.toml) | mix | positive, 2 rows | a tuple, dict, set, frozen list, list of optionals, `Char` or tiny float as a field: rows `a-dict`, `a-frozen-list` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty text, Devanagari, a list, `none`, `0.00` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty text, mixed scripts, a list, `none`, `0.00` |
 | [misuse-a-list-of-events](misuse-a-list-of-events.kav) | misuse | negative | a list of events |
 | n/a | fails | | logging never fails: no error and no `require` |
 | [recipes-log-each-order-placed](recipes-log-each-order-placed.kav) | recipes | positive | one event per order placed |

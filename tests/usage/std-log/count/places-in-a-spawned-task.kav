@@ -18,6 +18,6 @@ fn send_all(emails: [String]) -> Int {
 }
 
 fn main() {
-    const task = spawn send_all(["a@x.in", "b@x.in", "c@x.in"])
+    const task = spawn send_all(["a@x.io", "b@x.io", "c@x.io"])
     print(`{task.wait() catch 0} sent`)
 }

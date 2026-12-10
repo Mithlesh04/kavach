@@ -1,0 +1,17 @@
+// Item: std.cli.StopHold.done
+// Category: basic
+// About: done lets go of the hold; with no stop asked, the program goes on as usual.
+// Spec: 14.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop
+// expect output: let go
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    hold.done()
+    print("let go")
+}

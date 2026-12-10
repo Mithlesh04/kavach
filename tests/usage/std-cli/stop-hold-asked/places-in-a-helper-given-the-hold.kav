@@ -1,0 +1,24 @@
+// Item: std.cli.StopHold.asked
+// Category: places
+// About: A helper given the hold reads asked before it hands out the next job.
+// Spec: 14.6, 3.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, list.first, operator.default, if
+// expect output: first job: a
+
+use std.cli
+
+fn next_job(hold: StopHold, queue: [String]) -> String? {
+    if hold.asked() {
+        return none
+    }
+    queue.first()
+}
+
+fn main() {
+    const hold = cli.on_stop()
+    print(`first job: {next_job(hold, ["a", "b"]) ?? "none"}`)
+    hold.done()
+}

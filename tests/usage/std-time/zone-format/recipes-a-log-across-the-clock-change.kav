@@ -1,0 +1,20 @@
+// Item: std.time.Zone.format
+// Category: recipes
+// About: A log viewer shows two events an hour apart in New York on the night the clocks go back; both read 01:30, and only the offset tells them apart.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, tuple, for, try
+// expect output: 2026-11-01 01:30:00 -04:00 backup started
+// expect output: 2026-11-01 01:30:00 -05:00 backup finished
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const events = [(1_793_511_000_000, "backup started"), (1_793_514_600_000, "backup finished")]
+    for (at, text) in events {
+        print(`{new_york.format(at, "YYYY-MM-DD HH:mm:ss Z")} {text}`)
+    }
+}

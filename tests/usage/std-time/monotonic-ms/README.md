@@ -16,4 +16,6 @@
 | [misuse-not-a-duration](misuse-not-a-duration.kav) | misuse | negative | kept as a `Duration` |
 | n/a | fails | | it never fails, and needs no capability (14.4) |
 | [recipes-a-deadline-for-a-batch](recipes-a-deadline-for-a-batch.kav) | recipes | positive | a batch stops when its time budget is used |
+| [recipes-the-slowest-step](recipes-the-slowest-step.kav) | recipes | positive | each step timed, the slowest named |
+| [recipes-the-mean-of-three-runs](recipes-the-mean-of-three-runs.kav) | recipes | positive | the mean of three timed runs |
 | [stages-a-test-counts-only-its-sleep](stages-a-test-counts-only-its-sleep.kav) | stages | positive | frozen: a minute's sleep reads as 60000 |

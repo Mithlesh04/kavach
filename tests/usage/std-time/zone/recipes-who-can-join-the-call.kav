@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.time.parse_moment, record, for, if, try
-// expect output: asha: Wed 18:30, outside working hours
+// expect output: anna: Wed 18:30, outside working hours
 // expect output: ben: Wed 13:00, in working hours
 // expect output: chen: Wed 08:00, outside working hours
 // expect output: dana: Wed 14:00, in working hours
@@ -22,7 +22,7 @@ type Mate {
 fn main() ! Error {
     const call = try time.parse_moment("2026-11-04T13:00:00Z")
     const team = [
-        Mate(name: "asha", zone: "Asia/Kolkata"),
+        Mate(name: "anna", zone: "Asia/Kolkata"),
         Mate(name: "ben", zone: "Europe/London"),
         Mate(name: "chen", zone: "America/New_York"),
         Mate(name: "dana", zone: "Europe/Berlin"),

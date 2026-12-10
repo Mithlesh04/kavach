@@ -16,7 +16,7 @@
 | [chain-out-is-not-empty](chain-out-is-not-empty.kav) | chain | positive | `out.trim().is_empty()` |
 | [places-in-a-spawned-task.cases.toml](../places-in-a-spawned-task.cases.toml) | places | positive, 1 row | the call a spawned task makes: row `run` |
 | [mix-match-on-the-code.cases.toml](../mix-match-on-the-code.cases.toml) | mix | positive, 1 row | a `for` loop and a `match` on the code: row `run` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an argument with a space, Devanagari, `;`, `$`, a quote |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an argument with a space, Japanese, `;`, `$`, a quote |
 | [edges-nothing-printed](edges-nothing-printed.kav) | edges | positive | empty `out` |
 | [misuse-args-are-a-list](misuse-args-are-a-list.kav) | misuse | negative | one text in place of the list |
 | [conformance: process-needs-process](../../../conformance/14-standard-library/process-needs-process.kav) | misuse | negative | it needs `uses Process` |

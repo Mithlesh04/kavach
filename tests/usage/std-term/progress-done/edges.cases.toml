@@ -1,0 +1,23 @@
+schema = 1
+item = "std.term.Progress.done"
+category = "edges"
+about = "done on {what} prints nothing off a terminal."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.term.progress, std.term.Progress.step"
+template = '''
+use std.term
+
+fn main() {
+    {code}
+    print("closed")
+}
+'''
+expect_output = ["closed"]
+columns = ["edge", "what", "code"]
+rows = [
+  ["no-steps",   "a bar never stepped",            "term.progress(5).done()"],
+  ["part-done",  "a bar only one step of five in", "term.progress(5).step(1).done()"],
+  ["zero-total", "a bar of no steps",              "term.progress(0).done()"],
+]

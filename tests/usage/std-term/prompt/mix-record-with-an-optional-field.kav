@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: record, operator.default, fail, catch, return, for, operator.range
 // Stdin:
-//     Asha
-// expect output: Name? City? Signup(name: "Asha", city: none)
+//     Anna
+// expect output: Name? City? Signup(name: "Anna", city: none)
 // expect output: Name? stopped: a name is needed
 
 use std.term

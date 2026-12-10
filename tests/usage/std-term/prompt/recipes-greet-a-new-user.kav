@@ -7,9 +7,9 @@
 // Schema: 1
 // Uses: string.trim, string.capitalize
 // Stdin:
-//     asha
-//     Pune
-// expect output: Name? City? Welcome, Asha from Pune!
+//     anna
+//     Oslo
+// expect output: Name? City? Welcome, Anna from Oslo!
 
 use std.term
 

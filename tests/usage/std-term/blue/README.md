@@ -14,7 +14,7 @@
 | [chain-then-repeat](chain-then-repeat.kav) | chain | positive | `repeat` on the result repeats the plain text |
 | [places-in-a-task](places-in-a-task.kav) | places | positive | Called in a task: `wait` gives the plain text |
 | [mix-styles.matrix.toml](../mix-styles.matrix.toml) | mix | positive, 13 combinations | in `if`, `match` with a guard, `for` with `continue`, `while` with `break`, a function that can fail (`try`, `catch`), `??`, `?.` and `if let`, lambdas and a closure, a generic function with a bound, a record's method, named arguments with defaults, lists, dicts, tuples, sets, records, union variants, a frozen list and a channel: combinations `func=blue` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Empty text, Hindi, symbols and 10,000 characters come back unchanged |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Empty text, mixed scripts, symbols and 10,000 characters come back unchanged |
 | [misuse-list-for-text](misuse-list-for-text.kav) | misuse | negative | A list of text in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-log-info-lines](recipes-log-info-lines.kav) | recipes | positive | A logging function that tags lines with a blue `[info]` |

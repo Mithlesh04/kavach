@@ -1,0 +1,37 @@
+// Item: std.term.Progress.done
+// Category: mix
+// About: A copy that fails midway ends its bar with done before fail passes the error on; the caller catches it and goes on.
+// Spec: 14.13, 5.1, 5.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step, union, fail, catch, continue, for, string.ends_with
+// expect output: copied 2
+// expect output: stopped: Unreadable(name: "c.lock")
+
+use std.term
+
+type CopyError = Unreadable(name: String)
+
+fn copy_all(names: [String]) -> Int ! CopyError {
+    let bar = term.progress(names.len())
+    for name in names {
+        if name.ends_with(".lock") {
+            bar.done()
+            fail CopyError.Unreadable(name: name)
+        }
+        bar = bar.step(1)
+    }
+    bar.done()
+    names.len()
+}
+
+fn main() {
+    for job in [["a.txt", "b.txt"], ["a.txt", "c.lock"]] {
+        const copied = copy_all(job) catch e => {
+            print(`stopped: {e}`)
+            continue
+        }
+        print(`copied {copied}`)
+    }
+}

@@ -1,0 +1,21 @@
+// Item: std.term.Progress.step
+// Category: recipes
+// About: A download makes a bar of all its bytes and steps it by each chunk's size.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done, list.sum, for
+// expect output: downloaded 1000 bytes in 3 chunks
+
+use std.term
+
+fn main() {
+    const chunks = [400, 400, 200]
+    let bar = term.progress(chunks.sum(c => c))
+    for chunk in chunks {
+        bar = bar.step(chunk)
+    }
+    bar.done()
+    print(`downloaded {chunks.sum(c => c)} bytes in {chunks.len()} chunks`)
+}

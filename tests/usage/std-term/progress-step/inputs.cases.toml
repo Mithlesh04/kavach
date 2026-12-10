@@ -1,0 +1,26 @@
+schema = 1
+item = "std.term.Progress.step"
+category = "inputs"
+about = "step takes {what} as how many more steps are done."
+spec = "14.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.term.progress, std.term.Progress.done, list.len"
+template = '''
+use std.term
+
+fn main() {
+    const parts = ["a", "b", "c"]
+    let bar = term.progress(parts.len())
+    bar = bar.step({n})
+    bar.done()
+    print(`{{parts.len()}} parts`)
+}
+'''
+expect_output = ["3 parts"]
+columns = ["how", "what", "n"]
+rows = [
+  ["literal",     "a literal",                   "1"],
+  ["call-result", "a call's result",             "parts.len()"],
+  ["expression",  "an expression",               "parts.len() - 1"],
+]

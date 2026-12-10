@@ -1,0 +1,34 @@
+// Item: std.time.sleep
+// Category: recipes
+// About: A mailer sends its list in batches and pauses half a second between batches, never before the first; a test on a frozen clock checks five items in batches of two take three batches and two pauses.
+// Spec: 14.4, 11.8, 4.5, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, while, if, operator.compound-assignment, std.time.freeze, std.time.now_ms, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn send_in_batches(items: [String], size: Int) -> Int
+    require size >= 1 and size <= 100
+    require items.len() <= 1_000
+{
+    let batches = 0
+    let next = 0
+    while next < items.len() {
+        if batches > 0 {
+            time.sleep(500.ms)
+        }
+        batches += 1
+        next += size
+    }
+    batches
+}
+
+test "five items in batches of two" {
+    time.freeze(0)
+    assert send_in_batches(["a", "b", "c", "d", "e"], 2) == 3
+    assert time.now_ms() == 1_000
+}

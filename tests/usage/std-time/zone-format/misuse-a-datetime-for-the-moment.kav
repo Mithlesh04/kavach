@@ -1,0 +1,19 @@
+// Item: std.time.Zone.format
+// Category: misuse
+// About: format takes a moment in milliseconds, not a DateTime; a DateTime, which has no zone, has its own format.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.utc
+// Fix:
+//     print(berlin.format(at.utc_ms(), "HH:mm Z"))
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const at = time.utc(1_793_783_130_000)
+    print(berlin.format(at, "HH:mm Z"))      // error: type-mismatch
+}

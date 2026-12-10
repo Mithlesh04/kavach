@@ -14,8 +14,8 @@
 | n/a | places | | Covered by the `recipes` and `edges` cases |
 | [mix.cases.toml](mix.cases.toml) | mix | positive, 11 rows | in `if`/`else`, a `match` on the optional with a guard, `while` with `break`, `for` over a range with `continue`, `if let`, `?.` and `??`, a closure `map` calls, a dict and a tuple printed whole, and a spawned task |
 | [mix-record-with-an-optional-field](mix-record-with-an-optional-field.kav) | mix | positive | in a function that can fail (`fail`, `catch` with `return`), a missing answer kept in a `String?` field |
-| [edges-hindi-question](edges-hindi-question.kav) | edges | positive | A question in Hindi is printed as written |
-| [edges-hindi-answer](edges-hindi-answer.kav) | edges | positive | An answer in Hindi comes back as typed |
+| [edges-mixed-script-question](edges-mixed-script-question.kav) | edges | positive | A question in Japanese and Cyrillic is printed as written |
+| [edges-unicode-answer](edges-unicode-answer.kav) | edges | positive | An answer in Cyrillic comes back as typed |
 | [edges-input-ends-after-two-lines](edges-input-ends-after-two-lines.kav) | edges | positive | Two prompts read two lines; the third meets the end of input |
 | [misuse-answer-as-plain-text](misuse-answer-as-plain-text.kav) | misuse | negative | The answer is optional: it can't be kept as `String` without a default |
 | [conformance: term-old-ask-names-are-errors](../../../conformance/14-standard-library/term-old-ask-names-are-errors.kav) | misuse | negative | `term.ask` is refused and names `term.prompt` |

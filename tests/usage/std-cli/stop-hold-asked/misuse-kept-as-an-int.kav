@@ -1,0 +1,19 @@
+// Item: std.cli.StopHold.asked
+// Category: misuse
+// About: asked gives a Bool, which an Int constant can't hold.
+// Spec: 14.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done
+// Fix:
+//     const stopping: Bool = hold.asked()
+// expect compile error
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    const stops: Int = hold.asked()       // error: type-mismatch
+    hold.done()
+}

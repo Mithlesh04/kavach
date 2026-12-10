@@ -1,0 +1,19 @@
+// Item: std.term.Progress.step
+// Category: basic
+// About: Each step gives the bar back with one more step done; off a terminal the bar prints nothing.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done
+// expect output: 2 steps done
+
+use std.term
+
+fn main() {
+    let bar = term.progress(2)
+    bar = bar.step(1)
+    bar = bar.step(1)
+    bar.done()
+    print("2 steps done")
+}

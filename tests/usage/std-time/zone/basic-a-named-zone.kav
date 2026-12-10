@@ -10,6 +10,6 @@
 use std.time
 
 fn main() ! Error {
-    const india = try time.zone("Asia/Kolkata")
-    print(india.iso(1_793_783_130_000))
+    const kolkata = try time.zone("Asia/Kolkata")
+    print(kolkata.iso(1_793_783_130_000))
 }

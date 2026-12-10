@@ -1,0 +1,18 @@
+// Item: std.cli.StopHold.done
+// Category: misuse
+// About: done takes no argument.
+// Spec: 14.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop
+// Fix:
+//     hold.done()
+// expect compile error
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    hold.done(true)               // error: arguments
+}

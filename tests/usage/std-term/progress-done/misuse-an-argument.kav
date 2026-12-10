@@ -1,0 +1,19 @@
+// Item: std.term.Progress.done
+// Category: misuse
+// About: done takes no argument: the bar is drawn full whatever was stepped.
+// Spec: 14.13, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step
+// Fix:
+//     bar.done()
+// expect compile error
+
+use std.term
+
+fn main() {
+    let bar = term.progress(3)
+    bar = bar.step(2)
+    bar.done(3)               // error: arguments
+}

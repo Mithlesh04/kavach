@@ -1,0 +1,22 @@
+// Item: std.term.Progress.step
+// Category: fails
+// About: A negative count worked out while running breaks step's require, a panic.
+// Spec: 14.13, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done
+// expect panic
+
+use std.term
+
+fn rewind(bar: Progress, steps: Int) -> Progress {
+    bar.step(0 - steps)
+}
+
+fn main() {
+    let bar = term.progress(3)
+    bar = rewind(bar, 2)
+    bar.done()
+    print("not reached")
+}

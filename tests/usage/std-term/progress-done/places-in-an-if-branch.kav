@@ -1,0 +1,26 @@
+// Item: std.term.Progress.done
+// Category: places
+// About: Each branch of an if ends the bar with done before it prints its own line.
+// Spec: 14.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step, if
+// expect output: all 3 checked
+
+use std.term
+
+fn main() {
+    const checks = [true, true, true]
+    let bar = term.progress(checks.len())
+    for _ in checks {
+        bar = bar.step(1)
+    }
+    if checks.all(c => c) {
+        bar.done()
+        print(`all {checks.len()} checked`)
+    } else {
+        bar.done()
+        print("some checks failed")
+    }
+}

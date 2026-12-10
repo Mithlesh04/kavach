@@ -1,0 +1,25 @@
+// Item: std.term.Progress.step
+// Category: places
+// About: A spawned task makes its own bar and steps it in a loop; main prints the task's result.
+// Spec: 14.13, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done, spawn, task.wait, catch, for, operator.range
+// expect output: exported 4 rows
+
+use std.term
+
+fn export(rows: Int) -> Int {
+    let bar = term.progress(rows)
+    for _ in 0..rows {
+        bar = bar.step(1)
+    }
+    bar.done()
+    rows
+}
+
+fn main() {
+    const task = spawn export(4)
+    print(`exported {task.wait() catch 0} rows`)
+}

@@ -16,7 +16,7 @@ expect_output = ["true"]
 columns = ["edge", "text"]
 rows = [
   ["empty",   '""'],
-  ["hindi",   '"नमस्ते"'],
+  ["mixed-scripts", '"日本語 Привет"'],
   ["symbols", '"✓ 100% [ok]"'],
   ["long",    '"ab".repeat(5000)'],
 ]

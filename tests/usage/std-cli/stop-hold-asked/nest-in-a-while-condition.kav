@@ -1,0 +1,21 @@
+// Item: std.cli.StopHold.asked
+// Category: nest
+// About: asked is read inside a while condition, joined to another test with and.
+// Spec: 14.6, 4.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, while, operator.logic, operator.compound-assignment
+// expect output: left 0
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop()
+    let left = 3
+    while not hold.asked() and left > 0 {
+        left -= 1
+    }
+    hold.done()
+    print(`left {left}`)
+}

@@ -1,0 +1,20 @@
+// Item: std.time.Zone.moment
+// Category: recipes
+// About: A shop in Tokyo opens 09:00 to 17:30 on its own clocks; the server stores each as a moment and writes it in UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.utc, std.time.parse_datetime, for, try
+// expect output: opens 2026-11-04T00:00:00 UTC
+// expect output: closes 2026-11-04T08:30:00 UTC
+
+use std.time
+
+fn main() ! Error {
+    const tokyo = try time.zone("Asia/Tokyo")
+    for (label, wall) in [("opens", "2026-11-04T09:00"), ("closes", "2026-11-04T17:30")] {
+        const at = tokyo.moment(try time.parse_datetime(wall))
+        print(`{label} {time.utc(at).iso()} UTC`)
+    }
+}

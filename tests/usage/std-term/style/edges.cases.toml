@@ -17,5 +17,5 @@ columns = ["edge", "text", "fg", "bg"]
 rows = [
   ["empty-text",      '""',        "Color.White", "Color.Red"],
   ["same-fg-and-bg",  '"hidden"',  "Color.Black", "Color.Black"],
-  ["hindi-text",      '"चेतावनी"', "Color.Yellow", "Color.Blue"],
+  ["mixed-script-text", '"警告 Achtung"', "Color.Yellow", "Color.Blue"],
 ]

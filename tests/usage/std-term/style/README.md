@@ -14,7 +14,7 @@
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | `upper` on the result changes the plain text |
 | [places-in-a-task](places-in-a-task.kav) | places | positive | Called in a task: `wait` gives the plain text |
 | [mix-styles.matrix.toml](../mix-styles.matrix.toml) | mix | positive, 13 combinations | in `if`, `match` with a guard, `for` with `continue`, `while` with `break`, a function that can fail (`try`, `catch`), `??`, `?.` and `if let`, lambdas and a closure, a generic function with a bound, a record's method, named arguments with defaults, lists, dicts, tuples, sets, records, union variants, a frozen list and a channel: combinations `func=style` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | Empty text with both colors, the same color on itself, Hindi text |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | Empty text with both colors, the same color on itself, mixed-script text |
 | [misuse-color-as-text](misuse-color-as-text.kav) | misuse | negative | A color written as text is refused: it is a `Color` |
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | Colors without the text to style are refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |

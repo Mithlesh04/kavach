@@ -1,6 +1,6 @@
 // Item: std.time.zone
 // Category: mix
-// About: A meeting at 09:00 on New York's clocks is turned into a moment with moment, then shown on India's clocks.
+// About: A meeting at 09:00 on New York's clocks is turned into a moment with moment, then shown on the clocks of Asia/Kolkata.
 // Spec: 14.4
 // Since: 1.0.0
 // Source: ai
@@ -12,7 +12,7 @@ use std.time
 
 fn main() ! Error {
     const new_york = try time.zone("America/New_York")
-    const india = try time.zone("Asia/Kolkata")
+    const kolkata = try time.zone("Asia/Kolkata")
     const meeting = time.DateTime(date: time.Date(year: 2026, month: 11, day: 4), time: time.Time(hour: 9, minute: 0, second: 0, ms: 0))
-    print(india.iso(new_york.moment(meeting)))
+    print(kolkata.iso(new_york.moment(meeting)))
 }

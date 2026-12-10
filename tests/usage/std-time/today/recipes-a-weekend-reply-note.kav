@@ -1,0 +1,27 @@
+// Item: std.time.today
+// Category: recipes
+// About: A help desk's note says when it will reply, from today's weekday; a test freezes the clock on a Saturday and on a Monday.
+// Spec: 14.4, 11.8, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, match, std.time.freeze, std.time.Date.weekday
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn reply_note() -> String {
+    match time.today().weekday() {
+        time.Weekday.Saturday => "We reply on Monday",
+        time.Weekday.Sunday => "We reply on Monday",
+        _ => "We reply today",
+    }
+}
+
+test "weekend and weekday notes" {
+    time.freeze(1_767_398_400_000)
+    assert reply_note() == "We reply on Monday"
+    time.freeze(1_767_571_200_000)
+    assert reply_note() == "We reply today"
+}

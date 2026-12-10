@@ -1,0 +1,22 @@
+// Item: std.time.Zone.format
+// Category: recipes
+// About: A mailer writes the Date header of a message as RFC 2822 does, with the sender's offset, and reads it back to the same moment.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_moment, try
+// expect output: Date: Wed, 4 Nov 2026 10:05:30 +0100
+// expect output: read back: true
+
+use std.time
+
+const mail = "ddd, D MMM YYYY HH:mm:ss ZZ"
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const sent = 1_793_783_130_000
+    const header = berlin.format(sent, mail)
+    print(`Date: {header}`)
+    print(`read back: {(try time.parse_moment(header, mail)) == sent}`)
+}

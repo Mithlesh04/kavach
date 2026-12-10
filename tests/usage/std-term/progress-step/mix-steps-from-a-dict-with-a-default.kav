@@ -1,0 +1,21 @@
+// Item: std.term.Progress.step
+// Category: mix
+// About: Each day's steps come from a dict, read with ?? 0 for a day with none.
+// Spec: 14.13, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done, dict, operator.default, for, dict.values, list.sum
+// expect output: 5 of 7 done
+
+use std.term
+
+fn main() {
+    const done_per_day = {"mon": 3, "tue": 2}
+    let bar = term.progress(7)
+    for day in ["mon", "tue", "wed"] {
+        bar = bar.step(done_per_day[day] ?? 0)
+    }
+    bar.done()
+    print(`{done_per_day.values().sum(n => n)} of 7 done`)
+}

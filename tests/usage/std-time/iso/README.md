@@ -17,6 +17,8 @@
 | [misuse-no-pattern](misuse-no-pattern.kav) | misuse | negative | a pattern given, which `format` takes |
 | n/a | fails | | it never fails: every `Date` that exists has its text (14.4) |
 | [recipes-a-dated-backup-name](recipes-a-dated-backup-name.kav) | recipes | positive | backup names that sort by date |
+| [recipes-expenses-per-day](recipes-expenses-per-day.kav) | recipes | positive | spending per day, keyed by ISO text |
+| [recipes-orders-after-a-cutoff](recipes-orders-after-a-cutoff.kav) | recipes | positive | ISO text compared in date order |
 | [stages-today-under-an-example](stages-today-under-an-example.kav) | stages | positive | today's iso under an example's frozen clock |
 
 Not written: years before 1000 or after 9999, whose ISO form 14.4 doesn't give.

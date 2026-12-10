@@ -16,4 +16,6 @@
 | [misuse-not-text](misuse-not-text.kav) | misuse | negative | kept as a `String` |
 | n/a | fails | | it never fails, and needs no capability (14.4) |
 | [recipes-days-left-in-a-trial](recipes-days-left-in-a-trial.kav) | recipes | positive | a trial banner counts down |
+| [recipes-a-weekend-reply-note](recipes-a-weekend-reply-note.kav) | recipes | positive | a note chosen by today's weekday |
+| [recipes-age-today](recipes-age-today.kav) | recipes | positive | an age from a birth date and today |
 | [stages-an-example-starts-on-new-year](stages-an-example-starts-on-new-year.kav) | stages | positive | an example's day is 2026-01-01, a Thursday |

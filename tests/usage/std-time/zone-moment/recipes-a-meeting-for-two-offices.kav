@@ -1,0 +1,20 @@
+// Item: std.time.Zone.moment
+// Category: recipes
+// About: A meeting set for 09:00 on New York's clocks is made a moment once, then shown on the clocks of the Berlin office.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime, std.time.Zone.format, try
+// expect output: New York: 09:00
+// expect output: Berlin: 15:00
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const berlin = try time.zone("Europe/Berlin")
+    const meeting = new_york.moment(try time.parse_datetime("2026-11-04T09:00"))
+    print(`New York: {new_york.format(meeting, "HH:mm")}`)
+    print(`Berlin: {berlin.format(meeting, "HH:mm")}`)
+}

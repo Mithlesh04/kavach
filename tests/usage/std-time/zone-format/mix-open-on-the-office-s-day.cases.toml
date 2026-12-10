@@ -1,0 +1,37 @@
+schema = 1
+item = "std.time.Zone.format"
+category = "mix"
+about = "An office record names its zone, got with catch and a UTC fallback; a match on the weekday format writes says whether the office is open at one Friday-night moment: {name}."
+spec = "14.4, 2.4, 5.2, 4.3, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "record, catch, match, if, std.time.zone"
+template = '''
+use std.time
+
+type Office {
+    city: String
+    zone_name: String
+}
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    const office = Office(city: "{city}", zone_name: "{zone}")
+    const z = time.zone(office.zone_name) catch _ => utc
+    const open = match z.format(1_794_007_800_000, "dddd") {
+        "Saturday" => false,
+        "Sunday" => false,
+        _ => true,
+    }
+    print(`{{office.city}}: {{z.format(1_794_007_800_000, "ddd HH:mm Z")}}, {{if open { "open" } else { "closed" }}}`)
+}
+'''
+expect_output = ["{city}: {out}"]
+columns = ["name", "city", "zone", "out"]
+rows = [
+  ["tokyo-is-on-saturday",   "Tokyo",    "Asia/Tokyo",       "Sat 08:30 +09:00, closed"],
+  ["new-york-is-on-friday",  "New York", "America/New_York", "Fri 18:30 -05:00, open"],
+  ["berlin-just-past-midnight", "Berlin", "Europe/Berlin",   "Sat 00:30 +01:00, closed"],
+  ["a-fixed-offset",         "Remote",   "-08:00",           "Fri 15:30 -08:00, open"],
+  ["an-unknown-name-is-utc", "Atlantis", "Atlantis/Capital", "Fri 23:30 +00:00, open"],
+]

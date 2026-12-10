@@ -1,0 +1,21 @@
+// Item: std.cli.StopHold.done
+// Category: places
+// About: A helper given the hold saves its work and lets the hold go.
+// Spec: 14.6, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, list.len
+// expect output: saved 3 rows
+
+use std.cli
+
+fn save(hold: StopHold, rows: [Int]) {
+    print(`saved {rows.len()} rows`)
+    hold.done()
+}
+
+fn main() {
+    const hold = cli.on_stop(grace: 2.seconds)
+    save(hold, [1, 2, 3])
+}

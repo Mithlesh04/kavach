@@ -1,0 +1,21 @@
+// Item: std.cli.StopHold.asked
+// Category: mix
+// About: A match on what asked gives covers true and false.
+// Spec: 14.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, std.cli.StopHold.done, match
+// expect output: running
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop(grace: 3.seconds)
+    const state = match hold.asked() {
+        true => "stopping"
+        false => "running"
+    }
+    print(state)
+    hold.done()
+}

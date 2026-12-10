@@ -16,6 +16,8 @@
 | [misuse-not-a-duration](misuse-not-a-duration.kav) | misuse | negative | kept as a `Duration` |
 | n/a | fails | | it never fails, and needs no capability (14.4) |
 | [recipes-session-expiry](recipes-session-expiry.kav) | recipes | positive | a session expires after 30 minutes |
+| [recipes-three-requests-a-minute](recipes-three-requests-a-minute.kav) | recipes | positive | a rate limiter over the last minute |
+| [recipes-a-cache-entry-goes-stale](recipes-a-cache-entry-goes-stale.kav) | recipes | positive | a cache entry fresh for five minutes |
 | [stages-an-example-starts-at-2026](stages-an-example-starts-at-2026.kav) | stages | positive | an example's clock starts at 2026-01-01 |
 
 More frozen-clock uses are in [freeze](../freeze/README.md).

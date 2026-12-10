@@ -1,0 +1,30 @@
+schema = 1
+item = "std.time.Zone.format"
+category = "edges"
+about = "{zone} writes the moment {ms} with the pattern {pattern} as {out}: {why}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.zone"
+template = '''
+use std.time
+
+fn main() ! Error {
+    const z = try time.zone("{zone}")
+    print(z.format({ms}, "{pattern}"))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "zone", "ms", "pattern", "out", "why"]
+rows = [
+  ["offset-zero-with-a-colon",  "UTC",                 "0",                 "YYYY-MM-DD HH:mm Z",      "1970-01-01 00:00 +00:00",  "an offset of zero is +00:00, never Z, in a pattern"],
+  ["offset-zero-without",       "UTC",                 "0",                 "HH:mm ZZ",                "00:00 +0000",              "ZZ writes the offset without a colon"],
+  ["moment-zero-west",          "America/Los_Angeles", "0",                 "YYYY-MM-DD HH:mm Z",      "1969-12-31 16:00 -08:00",  "west of Greenwich the moment 0 is still the day before"],
+  ["one-ms-before-1970",        "UTC",                 "-1",                "YYYY-MM-DD HH:mm:ss.SSS", "1969-12-31 23:59:59.999",  "a moment before 1970"],
+  ["midnight-on-12-hours",      "UTC",                 "0",                 "h:mm A",                  "12:00 AM",                 "midnight is 12 AM on a 12-hour clock"],
+  ["noon-on-12-hours",          "UTC",                 "43_200_000",        "hh:mm A",                 "12:00 PM",                 "noon is 12 PM"],
+  ["summer-time",               "Europe/Berlin",       "1_782_907_200_000", "HH:mm Z",                 "14:00 +02:00",             "the offset is the zone's at that moment"],
+  ["quarter-hour-offset",       "Asia/Kathmandu",      "1_793_783_130_000", "HH:mm ZZ",                "14:50 +0545",              "an offset of 5 hours 45 minutes"],
+  ["quoted-letters",            "UTC",                 "0",                 "'at' HH:mm",              "at 00:00",                 "text in single quotes is written as it is"],
+  ["one-quote",                 "UTC",                 "0",                 "HH 'o''clock'",           "00 o'clock",               "two quotes are one"],
+]

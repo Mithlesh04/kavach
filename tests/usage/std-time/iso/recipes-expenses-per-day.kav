@@ -1,0 +1,30 @@
+// Item: std.time.Date.iso
+// Category: recipes
+// About: An expense report adds up each day's spending in a dict keyed by the day's ISO text.
+// Spec: 14.4, 2.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, operator.default, for, std.time.Date
+// expect output: {"2026-03-02": 1650, "2026-03-03": 300}
+
+use std.time
+
+type Expense {
+    day: time.Date
+    cents: Int
+}
+
+fn main() {
+    const expenses = [
+        Expense(day: time.Date(year: 2026, month: 3, day: 2), cents: 450),
+        Expense(day: time.Date(year: 2026, month: 3, day: 2), cents: 1_200),
+        Expense(day: time.Date(year: 2026, month: 3, day: 3), cents: 300),
+    ]
+    let per_day: {String: Int} = {:}
+    for expense in expenses {
+        const key = expense.day.iso()
+        per_day[key] = (per_day[key] ?? 0) + expense.cents
+    }
+    print(per_day)
+}

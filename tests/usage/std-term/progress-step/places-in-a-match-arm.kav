@@ -1,0 +1,30 @@
+// Item: std.term.Progress.step
+// Category: places
+// About: step is called in the block of a match arm, for every result, copied or skipped.
+// Spec: 14.13, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done, match, for, operator.compound-assignment
+// expect output: copied 2 of 3
+
+use std.term
+
+fn main() {
+    const results = ["ok", "skip", "ok"]
+    let bar = term.progress(results.len())
+    let copied = 0
+    for result in results {
+        match result {
+            "ok" => {
+                copied += 1
+                bar = bar.step(1)
+            }
+            _ => {
+                bar = bar.step(1)
+            }
+        }
+    }
+    bar.done()
+    print(`copied {copied} of {results.len()}`)
+}

@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: test
 // Stdin:
-//     asha
-// expect output: hello, asha
+//     anna
+// expect output: hello, anna
 // expect test pass
 
 use std.io

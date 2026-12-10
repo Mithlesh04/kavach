@@ -1,0 +1,26 @@
+// Item: std.term.Progress.done
+// Category: recipes
+// About: A setup runs two phases one after the other, each with a bar of its own ended by done.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step, for, operator.range
+// expect output: download: 3 steps
+// expect output: unpack: 2 steps
+
+use std.term
+
+fn run_phase(name: String, steps: Int) {
+    let bar = term.progress(steps)
+    for _ in 0..steps {
+        bar = bar.step(1)
+    }
+    bar.done()
+    print(`{name}: {steps} steps`)
+}
+
+fn main() {
+    run_phase("download", 3)
+    run_phase("unpack", 2)
+}

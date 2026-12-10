@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Stdin:
-//     Asha
-//     Pune
-// expect output: Name? City? Country? Asha, Pune, none
+//     Anna
+//     Oslo
+// expect output: Name? City? Country? Anna, Oslo, none
 
 use std.term
 

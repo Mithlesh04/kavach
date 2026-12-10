@@ -1,0 +1,20 @@
+// Item: std.time.Zone.format
+// Category: fails
+// About: A pattern chosen while running that breaks the rules of patterns, MM for minutes with no day or year, breaks the require of format: a panic.
+// Spec: 14.4, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, if
+// expect panic: contract failed
+
+use std.time
+
+fn pattern_for(style: String) -> String {
+    if style == "clock" { "HH:MM" } else { "HH:mm" }
+}
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    print(berlin.format(1_793_783_130_000, pattern_for("clock")))
+}

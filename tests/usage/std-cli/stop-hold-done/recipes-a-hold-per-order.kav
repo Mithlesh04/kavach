@@ -1,0 +1,22 @@
+// Item: std.cli.StopHold.done
+// Category: recipes
+// About: A shop takes a short hold around saving each order, so a stop can come only between orders.
+// Spec: 14.6, 5.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.on_stop, for, list.push, list.last, operator.default
+// expect output: saved 3 orders, last 103
+
+use std.cli
+
+fn main() {
+    const orders = [101, 102, 103]
+    let saved: [Int] = []
+    for order in orders {
+        const hold = cli.on_stop(grace: 1.seconds)
+        saved.push(order)
+        hold.done()
+    }
+    print(`saved {saved.len()} orders, last {saved.last() ?? 0}`)
+}

@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// args: चाय café
-// expect output: ["चाय", "café"]
+// args: 日本語 café
+// expect output: ["日本語", "café"]
 
 use std.cli
 

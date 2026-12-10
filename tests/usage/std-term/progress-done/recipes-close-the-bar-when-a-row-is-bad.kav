@@ -1,0 +1,28 @@
+// Item: std.term.Progress.done
+// Category: recipes
+// About: An import stops at the first row that is no number, and still ends its bar with done before printing the total.
+// Spec: 14.13, 2.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.step, int, catch, break, for, operator.compound-assignment
+// expect output: bad row: x
+// expect output: total 19
+
+use std.term
+
+fn main() {
+    const rows = ["7", "12", "x", "5"]
+    let bar = term.progress(rows.len())
+    let total = 0
+    for row in rows {
+        const n = Int(row) catch _ => {
+            print(`bad row: {row}`)
+            break
+        }
+        total += n
+        bar = bar.step(1)
+    }
+    bar.done()
+    print(`total {total}`)
+}

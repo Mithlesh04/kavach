@@ -19,6 +19,8 @@
 | [misuse-pub-without-uses-clock](misuse-pub-without-uses-clock.kav) | misuse | negative | a `pub` function that sleeps with no `uses` clause |
 | n/a | fails | | it never fails (14.4); a duration too large fails where it is made, in `Duration`'s own cases |
 | [recipes-a-reminder-after-a-day](recipes-a-reminder-after-a-day.kav) | recipes | positive | daily nudges, checked on a frozen clock |
+| [recipes-a-countdown](recipes-a-countdown.kav) | recipes | positive | a second at a time, on a frozen clock |
+| [recipes-a-pause-between-batches](recipes-a-pause-between-batches.kav) | recipes | positive | a pause between batches, never before the first |
 | [stages-a-month-in-no-time](stages-a-month-in-no-time.kav) | stages | positive | under `kavach test`, 30 days pass at once |
 
 Not written: a negative duration (14.4 doesn't say what a sleep of one does). More frozen-clock uses are in [freeze](../freeze/README.md).

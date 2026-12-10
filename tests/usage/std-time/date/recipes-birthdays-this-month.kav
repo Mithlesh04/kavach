@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.sort_by, for
-// expect output: meera turns 25 on 5 Nov
-// expect output: asha turns 36 on 24 Nov
+// expect output: maria turns 25 on 5 Nov
+// expect output: anna turns 36 on 24 Nov
 // expect output: john turns 47 on 30 Nov
 
 use std.time
@@ -19,9 +19,9 @@ type Person {
 
 fn main() {
     const team = [
-        Person(name: "asha", born: time.Date(year: 1990, month: 11, day: 24)),
-        Person(name: "ravi", born: time.Date(year: 1985, month: 3, day: 2)),
-        Person(name: "meera", born: time.Date(year: 2001, month: 11, day: 5)),
+        Person(name: "anna", born: time.Date(year: 1990, month: 11, day: 24)),
+        Person(name: "liam", born: time.Date(year: 1985, month: 3, day: 2)),
+        Person(name: "maria", born: time.Date(year: 2001, month: 11, day: 5)),
         Person(name: "john", born: time.Date(year: 1979, month: 11, day: 30)),
     ]
     const this_month = team.filter(p => p.born.month == 11).sort_by(p => p.born.day)

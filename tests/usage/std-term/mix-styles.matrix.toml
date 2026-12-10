@@ -118,7 +118,7 @@ decl = ""
 out = "guest\nASHA\nasha is here"
 code = '''
     const nick: String? = none
-    const name: String? = "asha"
+    const name: String? = "anna"
     print({func.open}nick ?? "guest"{func.close})
     print({func.open}name?.upper() ?? "nobody"{func.close})
     if let found = name {

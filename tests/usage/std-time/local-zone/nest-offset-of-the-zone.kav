@@ -1,6 +1,6 @@
 // Item: std.time.local_zone
 // Category: nest
-// About: The zone local_zone gives can be asked its offset in the same expression, here India's 5 hours 30 minutes.
+// About: The zone local_zone gives can be asked its offset in the same expression, here Asia/Kolkata's 5 hours 30 minutes.
 // Spec: 14.4
 // Since: 1.0.0
 // Source: ai

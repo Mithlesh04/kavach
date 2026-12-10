@@ -11,9 +11,9 @@
 use std.time
 
 fn main() ! Error {
-    const india = try time.zone("Asia/Kolkata")
+    const kolkata = try time.zone("Asia/Kolkata")
     const meeting = try time.parse_datetime("2026-11-04T09:05:00")
-    match india.resolve(meeting) {
+    match kolkata.resolve(meeting) {
         time.Local.Exact(_) => print("exact"),
         time.Local.Skipped(_, _) => print("skipped"),
         time.Local.Repeated(_, _) => print("repeated"),

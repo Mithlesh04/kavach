@@ -1,0 +1,14 @@
+// Item: std.term.prompt
+// Category: edges
+// About: A question that mixes Japanese and Cyrillic is printed as written, followed by a space.
+// Spec: 14.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 都市 / Город? none
+
+use std.term
+
+fn main() {
+    print(term.prompt("都市 / Город?"))
+}

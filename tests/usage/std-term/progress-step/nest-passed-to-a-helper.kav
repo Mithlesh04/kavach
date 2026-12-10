@@ -1,0 +1,21 @@
+// Item: std.term.Progress.step
+// Category: nest
+// About: The bar step gives back is passed straight to a helper, which finishes it.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.progress, std.term.Progress.done
+// expect output: export finished
+
+use std.term
+
+fn finish(bar: Progress, job: String) {
+    bar.done()
+    print(`{job} finished`)
+}
+
+fn main() {
+    const bar = term.progress(2)
+    finish(bar.step(2), "export")
+}
