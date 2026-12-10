@@ -212,6 +212,7 @@ print(half(-4))     // error: this call always breaks `require x > 0` of `half`:
 ```
 
 - A literal default that the call leaves out is a known argument too: with `fn half(x: Int = -4)`, `half()` is the same error.
+- A method of the program's own is checked the same way: with `fn add(self, n: Int) require n > 0` on `Meter`, `meter.add(-4)` is the same error. A `require` that reads `self` is checked only while running.
 - A call through a function value is checked only while running, even when the value is known: `const f = half`, then `f(-4)`, compiles and panics.
 
 The same goes for a value a function returns. When the compiler knows it (the last expression of the body, of a branch at the end of it, or a `return`), and an `ensure` that compares `result` with a number is false for it, that is a compile error, even in a branch that may not run: whenever it runs, it panics.

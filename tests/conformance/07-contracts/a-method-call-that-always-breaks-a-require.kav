@@ -1,0 +1,18 @@
+// Rule: A call of a program's own method whose known arguments make a `require` false is a compile error, as for a function.
+// Spec: 7.7
+// expect compile error
+
+type Meter {
+    total: Int
+
+    fn add(self, n: Int) -> Int
+        require n > 0
+    {
+        self.total + n
+    }
+}
+
+fn main() {
+    const meter = Meter(total: 1)
+    print(meter.add(-4))    // error: always breaks `require n > 0` of `add`
+}

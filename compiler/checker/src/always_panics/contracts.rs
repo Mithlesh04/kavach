@@ -69,33 +69,56 @@ pub(super) struct Contract {
     requires: Vec<Expr>,
 }
 
-/// The contracts of the file's functions with a `require`, by definition.
+/// The contracts of the file's functions with a `require`, by definition,
+/// and of the program's own methods: a standard method's calls are
+/// checked by the interpreter instead (`std_contracts`).
 pub(super) fn contracts(
     k: &Known<'_, '_>,
     file: &File,
 ) -> HashMap<kavach_resolver::DefId, Contract> {
-    let mut out = HashMap::new();
+    let res = k.checker.res;
+    let own = |f: &FnDecl| {
+        let module = &res.modules[res.module_at(f.name.span.start)];
+        !(module.package == "std" || module.name.starts_with("std."))
+    };
+    let mut fns: Vec<&FnDecl> = Vec::new();
     for item in &file.items {
-        let ItemKind::Fn(f) = &item.kind else {
-            continue;
-        };
-        if f.requires.is_empty() {
-            continue;
+        match &item.kind {
+            ItemKind::Fn(f) => fns.push(f),
+            ItemKind::Extend(e) => fns.extend(methods(&e.methods).filter(|f| own(f))),
+            ItemKind::Type(t) => {
+                if let TypeBody::Record(r) = &t.body {
+                    fns.extend(methods(&r.methods).filter(|f| own(f)));
+                }
+            }
+            _ => {}
         }
+    }
+    let mut out = HashMap::new();
+    for f in fns.into_iter().filter(|f| !f.requires.is_empty()) {
         if let Some(d) = k.checker.decl.get(&f.name.span.start) {
+            // A method's `self` is its receiver, not an argument.
+            let params = f.params.iter().filter(|p| p.name.name != "self");
             out.insert(
                 *d,
                 Contract {
                     name: f.name.name.clone(),
-                    module: k.checker.res.module_at(f.name.span.start),
-                    params: f.params.iter().map(|p| p.name.name.clone()).collect(),
-                    defaults: f.params.iter().map(|p| p.default.clone()).collect(),
+                    module: res.module_at(f.name.span.start),
+                    params: params.clone().map(|p| p.name.name.clone()).collect(),
+                    defaults: params.map(|p| p.default.clone()).collect(),
                     requires: f.requires.clone(),
                 },
             );
         }
     }
     out
+}
+
+fn methods(items: &[Item]) -> impl Iterator<Item = &FnDecl> {
+    items.iter().filter_map(|i| match &i.kind {
+        ItemKind::Fn(f) => Some(f),
+        _ => None,
+    })
 }
 
 /// The file's functions with an `inout` parameter, by definition.
@@ -207,18 +230,17 @@ impl Known<'_, '_> {
     }
 
     pub(super) fn call(&mut self, e: &Expr, callee: &Expr, args: &[Arg]) {
-        let ExprKind::Name(f) = &callee.kind else {
+        // A function by its name, or a method of the program's own
+        // (`x.method(-4)`), as the checker resolved it.
+        let def = match &callee.kind {
+            ExprKind::Name(f) => self.checker.res.uses.get(&f.span.start),
+            ExprKind::Field { name, .. } => self.checker.method_calls.get(&name.span.start),
+            _ => None,
+        };
+        let Some(c) = def.and_then(|d| self.contracts.get(d)) else {
             return;
         };
-        let Some(c) = self
-            .checker
-            .res
-            .uses
-            .get(&f.span.start)
-            .and_then(|d| self.contracts.get(d))
-        else {
-            return;
-        };
+        let method = matches!(callee.kind, ExprKind::Field { .. });
         // Each parameter's known value: positional arguments in order,
         // then named ones by name.
         let mut known: HashMap<&str, Number> = HashMap::new();
@@ -258,7 +280,7 @@ impl Known<'_, '_> {
                     .collect();
                 // Another module's function, as it is called: `audio.sound`.
                 let res = self.checker.res;
-                let name = match res.module_at(e.span.start) == c.module {
+                let name = match method || res.module_at(e.span.start) == c.module {
                     true => c.name.clone(),
                     false => {
                         let module = &res.modules[c.module].name;
