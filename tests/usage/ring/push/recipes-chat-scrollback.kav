@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, ring.len
-// expect output: ravi: hello
-// expect output: asha: lunch?
+// expect output: liam: hello
+// expect output: anna: lunch?
 // expect output: 2 shown
 
 type Message {
@@ -17,9 +17,9 @@ type Message {
 
 fn main() {
     let scrollback = Ring<Message, max: 2>()
-    scrollback.push(Message(sender: "asha", text: "hi"))
-    scrollback.push(Message(sender: "ravi", text: "hello"))
-    scrollback.push(Message(sender: "asha", text: "lunch?"))
+    scrollback.push(Message(sender: "anna", text: "hi"))
+    scrollback.push(Message(sender: "liam", text: "hello"))
+    scrollback.push(Message(sender: "anna", text: "lunch?"))
     for m in scrollback {
         print(`{m.sender}: {m.text}`)
     }

@@ -7,12 +7,12 @@
 // Schema: 1
 // Uses: sender.close, for
 // expect output: []
-// expect output: [नमस्ते]
+// expect output: [日本語한국어]
 
 fn main() {
     const (send, receive) = Channel<String>(capacity: 2)
     send.put("")
-    send.put("नमस्ते")
+    send.put("日本語한국어")
     send.close()
     for word in receive {
         print(`[{word}]`)

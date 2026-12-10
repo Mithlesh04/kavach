@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: shared.get, if let, record
-// expect output: asha plays for blue
+// expect output: anna plays for blue
 
 type Team {
     name: String
@@ -19,7 +19,7 @@ type Player {
 
 fn main() {
     const team = Shared(Team(name: "blue"))
-    const player = Player(name: "asha", team: team.weak())
+    const player = Player(name: "anna", team: team.weak())
     if let found = player.team.shared() {
         print(`{player.name} plays for {found.get().name}`)
     }

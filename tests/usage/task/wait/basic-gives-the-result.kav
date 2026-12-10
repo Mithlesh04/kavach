@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: spawn, try
-// expect output: hello asha
+// expect output: hello anna
 
 fn greet(name: String) -> String {
     `hello {name}`
 }
 
 fn main() ! Error {
-    const job = spawn greet("asha")
+    const job = spawn greet("anna")
     print(try job.wait())
 }

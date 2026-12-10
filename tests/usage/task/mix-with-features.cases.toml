@@ -74,13 +74,13 @@ fn size_of(name: String) -> Int {
 }
 
 fn name_of(id: Int) -> String {
-    if id == 1 { "Asha" } else { "guest" }
+    if id == 1 { "Anna" } else { "guest" }
 }
 
 fn age_of(id: Int) -> Int {
     id + 30
 }''', '''const pair = try both(spawn name_of(1), spawn age_of(1))
-    print(pair)''', "(\"Asha\", 31)"],
+    print(pair)''', "(\"Anna\", 31)"],
   ["that-prints-in-its-turn", "that prints runs only when main waits, and the task made ready first runs first", "9.7", "print", '''fn report(name: String) -> Int {
     print(`{name} runs`)
     name.len()

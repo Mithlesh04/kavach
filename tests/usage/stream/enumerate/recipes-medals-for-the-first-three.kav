@@ -7,9 +7,9 @@
 // Schema: 1
 // Uses: match, for, destructuring, break, string.is_empty
 // Only: interp
-// expect output: gold: Meera
-// expect output: silver: Kabir
-// expect output: bronze: Asha
+// expect output: gold: Maria
+// expect output: silver: Lucas
+// expect output: bronze: Anna
 
 fn medal(place: Int) -> String {
     match place {
@@ -31,5 +31,5 @@ fn podium(finishers: Stream<String>) {
 }
 
 fn main() {
-    podium(["Meera", "Kabir", "Asha", "Ravi", "John"])
+    podium(["Maria", "Lucas", "Anna", "Liam", "John"])
 }

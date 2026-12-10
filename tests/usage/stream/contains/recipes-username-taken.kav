@@ -13,5 +13,5 @@ fn is_taken(names: Stream<String>, wanted: String) -> Bool {
 }
 
 fn main() {
-    print(is_taken(["asha", "ravi"], "ravi"))
+    print(is_taken(["anna", "liam"], "liam"))
 }

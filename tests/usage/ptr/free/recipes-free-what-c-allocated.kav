@@ -13,7 +13,7 @@
 //     version = "0.1.0"
 //     edition = "2026"
 //     unsafe = true
-// expect output: masala chai
+// expect output: cherry soda
 
 extern c "c" {
     fn strdup(text: String) -> Ptr<UInt8>
@@ -21,7 +21,7 @@ extern c "c" {
 
 fn main() {
     unsafe {
-        const copy = strdup("masala chai")
+        const copy = strdup("cherry soda")
         print(copy.text() ?? "?")
         free(copy)
     }

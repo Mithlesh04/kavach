@@ -37,11 +37,11 @@ type Cart {
 }
 
 ''', '''
-    const cart = Shared(Cart(owner: "asha", items: []))
+    const cart = Shared(Cart(owner: "anna", items: []))
     cart.update(c => c with { items: c.items + ["tea"] })
     cart.update(c => c with { items: c.items + ["cake"] })
     print(`{cart.get().owner} has {cart.get().items.len()} items`)
-    print(cart.get())''', "asha has 2 items\nCart(owner: \"asha\", items: [\"tea\", \"cake\"])", "of a record that update changed with with, read field by field and printed whole"],
+    print(cart.get())''', "anna has 2 items\nCart(owner: \"anna\", items: [\"tea\", \"cake\"])", "of a record that update changed with with, read field by field and printed whole"],
   ["of-an-optional-with-chain-and-default", "", '''
     const nickname: Shared<String?> = Shared(none)
     print(nickname.get() ?? "guest")

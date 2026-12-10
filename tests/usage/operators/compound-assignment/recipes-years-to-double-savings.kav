@@ -1,6 +1,6 @@
 // Item: operator.compound-assignment
 // Category: recipes
-// About: Savings grow by whole rupees of interest each year with `+=`, and `years += 1` counts the years until they double.
+// About: Savings grow by whole euros of interest each year with `+=`, and `years += 1` counts the years until they double.
 // Spec: 1.8, 4.5, 4.4
 // Since: 1.0.0
 // Source: ai

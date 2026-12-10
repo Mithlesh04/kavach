@@ -45,12 +45,12 @@ rows = [
     unsafe { free(word) }''', "OK -"],
   ["in-a-template", "the text, with a fallback, is filled into a string template", "", '''unsafe {
         const user: Ptr<UInt8> = alloc(4)
-        user[0] = 114
-        user[1] = 97
+        user[0] = 116
+        user[1] = 111
         user[2] = 109
         print(`user: {user.text_ansi() ?? "nobody"}`)
         free(user)
-    }''', "user: ram"],
+    }''', "user: tom"],
 ]
 files = { "kavach.toml" = '''
 [package]

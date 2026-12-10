@@ -70,12 +70,12 @@ fn lookup(code: String) -> String ! Error {
 }
 
 fn find_city(name: String) -> City? {
-    if name == "Pune" { City(name: "Pune", pin: 411001) } else { none }
-}''', '''const job = spawn find_city("Pune")
-    const other = spawn find_city("Agra")
-    const pune = job.wait() catch none
-    const agra = other.wait() catch none
-    print(pune?.pin ?? 0, agra?.name ?? "not found")''', "411001 not found"],
+    if name == "Rome" { City(name: "Rome", pin: 118) } else { none }
+}''', '''const job = spawn find_city("Rome")
+    const other = spawn find_city("Oslo")
+    const rome = job.wait() catch none
+    const oslo = other.wait() catch none
+    print(rome?.pin ?? 0, oslo?.name ?? "not found")''', "118 not found"],
   ["on-tasks-of-a-record-method", "on tasks that call a record's method, inside map's lambda", "2.5, 3.3, 5.3", "record, list.map, lambda, catch", '''type Pair {
     left: Int
     right: Int

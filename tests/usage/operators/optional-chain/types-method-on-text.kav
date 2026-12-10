@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper, operator.default
-// expect output: CHAI
+// expect output: SODA
 // expect output: nothing
 
 fn main() {
-    const drink: String? = "chai"
+    const drink: String? = "soda"
     const empty: String? = none
     print(drink?.upper())
     print(empty?.upper() ?? "nothing")

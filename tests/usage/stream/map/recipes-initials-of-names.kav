@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.words, string.upper, list.map, list.join, stream.to_list
-// expect output: ["AR", "RKS"]
+// expect output: ["AR", "LKS"]
 
 type Member {
     name: String
@@ -19,8 +19,8 @@ fn initials(names: Stream<String>) -> [String] {
 
 fn main() {
     const members = [
-        Member(name: "asha rao", team: "web"),
-        Member(name: "ravi kumar singh", team: "data"),
+        Member(name: "anna ruiz", team: "web"),
+        Member(name: "liam kim scott", team: "data"),
     ]
     print(initials(members.map(m => m.name)))
 }

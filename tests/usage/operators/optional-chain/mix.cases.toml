@@ -23,8 +23,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["with", "body", "out"]
 rows = [
-  ["map-over-customers", "const people = [Customer(name: \"asha\", address: Address(city: \"Pune\")), Customer(name: \"ravi\", address: none)]\n    print(people.map(p => p.address?.city ?? \"-\"))", "[\"Pune\", \"-\"]"],
-  ["if-let-on-a-chain", "const asha: Customer? = Customer(name: \"asha\", address: Address(city: \"Pune\"))\n    if let city = asha?.address?.city {\n        print(city)\n    }", "Pune"],
-  ["dict-lookup-then-field", "const by_id = {7: Customer(name: \"asha\", address: none)}\n    print(by_id.get(7)?.name, by_id.get(8)?.name)", "asha none"],
-  ["count-in-a-loop", "const people: [Customer?] = [none, Customer(name: \"ravi\", address: none)]\n    let named = 0\n    for p in people {\n        if p?.name != none {\n            named += 1\n        }\n    }\n    print(named)", "1"],
+  ["map-over-customers", "const people = [Customer(name: \"anna\", address: Address(city: \"Rome\")), Customer(name: \"liam\", address: none)]\n    print(people.map(p => p.address?.city ?? \"-\"))", "[\"Rome\", \"-\"]"],
+  ["if-let-on-a-chain", "const anna: Customer? = Customer(name: \"anna\", address: Address(city: \"Rome\"))\n    if let city = anna?.address?.city {\n        print(city)\n    }", "Rome"],
+  ["dict-lookup-then-field", "const by_id = {7: Customer(name: \"anna\", address: none)}\n    print(by_id.get(7)?.name, by_id.get(8)?.name)", "anna none"],
+  ["count-in-a-loop", "const people: [Customer?] = [none, Customer(name: \"liam\", address: none)]\n    let named = 0\n    for p in people {\n        if p?.name != none {\n            named += 1\n        }\n    }\n    print(named)", "1"],
 ]

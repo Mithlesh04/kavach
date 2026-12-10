@@ -97,7 +97,7 @@ code = '''
 name = "from the values of a dict"
 top = ""
 code = '''
-    const tabs = {"asha": 40, "ravi": 90, "mina": 20}
+    const tabs = {"anna": 40, "liam": 90, "mina": 20}
     for amount in tabs.values() {
         send.put(amount)
     }'''

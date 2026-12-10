@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: shared.get, if let, for, record
-// expect output: active: asha
+// expect output: active: anna
 // expect output: ended
 
 type Session {
@@ -26,8 +26,8 @@ fn describe(link: Weak<Session>) -> String {
 }
 
 fn main() {
-    const kept = Shared(Session(user: "asha"))
-    const links = [kept.weak(), open_session("ravi")]
+    const kept = Shared(Session(user: "anna"))
+    const links = [kept.weak(), open_session("liam")]
     for link in links {
         print(describe(link))
     }

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: tuple, operator.compare, operator.default
 // Only: interp
-// expect output: Gupta at 399
+// expect output: Lopez at 399
 // expect output: (0, "nobody")
 
 fn cheapest(quotes: Stream<(Int, String)>) -> (Int, String)? {
@@ -15,7 +15,7 @@ fn cheapest(quotes: Stream<(Int, String)>) -> (Int, String)? {
 }
 
 fn main() {
-    const quotes = [(450, "Sharma"), (399, "Patel"), (399, "Gupta"), (520, "Rao")]
+    const quotes = [(450, "Weber"), (399, "Novak"), (399, "Lopez"), (520, "Kim")]
     const best = cheapest(quotes) ?? (0, "nobody")
     print(`{best.1} at {best.0}`)
     print(cheapest([]) ?? (0, "nobody"))

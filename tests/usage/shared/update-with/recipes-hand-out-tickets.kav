@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: shared.get, spawn, task.wait, try
-// expect output: asha has ticket 100
-// expect output: ravi has ticket 101
+// expect output: anna has ticket 100
+// expect output: liam has ticket 101
 // expect output: next ticket: 102
 
 fn issue(next: Shared<Int>, name: String) -> String {
@@ -17,9 +17,9 @@ fn issue(next: Shared<Int>, name: String) -> String {
 
 fn main() ! Error {
     const next = Shared(100)
-    const asha = spawn issue(next, "asha")
-    const ravi = spawn issue(next, "ravi")
-    print(try asha.wait())
-    print(try ravi.wait())
+    const anna = spawn issue(next, "anna")
+    const liam = spawn issue(next, "liam")
+    print(try anna.wait())
+    print(try liam.wait())
     print(`next ticket: {next.get()}`)
 }

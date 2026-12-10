@@ -20,10 +20,10 @@ fn ship_today(orders: Stream<Order>, city: String) -> [Int] {
 
 fn main() {
     const orders = [
-        Order(id: 101, paid: true, city: "Pune"),
-        Order(id: 102, paid: false, city: "Pune"),
-        Order(id: 103, paid: true, city: "Delhi"),
-        Order(id: 104, paid: true, city: "Pune"),
+        Order(id: 101, paid: true, city: "Rome"),
+        Order(id: 102, paid: false, city: "Rome"),
+        Order(id: 103, paid: true, city: "Paris"),
+        Order(id: 104, paid: true, city: "Rome"),
     ]
-    print(ship_today(orders, "Pune"))
+    print(ship_today(orders, "Rome"))
 }

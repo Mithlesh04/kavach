@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: stream.filter, operator.compare, operator.default, dict, dict.to_list, for, destructuring
 // Only: interp
-// expect output: Pune: 07:05
-// expect output: Lonavala: none today
+// expect output: Oslo: 07:05
+// expect output: Kyoto: none today
 
 fn earliest(departures: Stream<String>) -> String {
     departures.filter(t => t >= "06:00").min() ?? "none today"
@@ -16,8 +16,8 @@ fn earliest(departures: Stream<String>) -> String {
 
 fn main() {
     const stations: {String: [String]} = {
-        "Pune": ["09:15", "05:40", "07:05", "18:30"],
-        "Lonavala": ["04:30"],
+        "Oslo": ["09:15", "05:40", "07:05", "18:30"],
+        "Kyoto": ["04:30"],
     }
     for (station, times) in stations.to_list() {
         print(`{station}: {earliest(times)}`)

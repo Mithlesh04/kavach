@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Asha
+// expect output: Anna
 // expect output: guest
 
 fn display_name(nick: String?) -> String {
@@ -13,6 +13,6 @@ fn display_name(nick: String?) -> String {
 }
 
 fn main() {
-    print(display_name("Asha"))
+    print(display_name("Anna"))
     print(display_name(none))
 }

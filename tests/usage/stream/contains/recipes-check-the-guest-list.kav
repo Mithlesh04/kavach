@@ -15,9 +15,9 @@ fn on_list(guests: Stream<String>, name: String) -> Bool {
 }
 
 fn main() {
-    const guests = ["asha", "ravi", "meera"]
+    const guests = ["anna", "liam", "maria"]
     let admitted = 0
-    for arrival in [" Asha", "RAVI ", "john"] {
+    for arrival in [" Anna", "LIAM ", "john"] {
         if on_list(guests, arrival) {
             admitted += 1
         } else {

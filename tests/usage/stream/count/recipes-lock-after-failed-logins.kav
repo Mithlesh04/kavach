@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, operator.logic, for, if
-// expect output: asha: 2 failed, lock
-// expect output: ravi: 1 failed, allow
+// expect output: anna: 2 failed, lock
+// expect output: liam: 1 failed, allow
 
 type Attempt {
     user: String
@@ -20,13 +20,13 @@ fn failures(attempts: Stream<Attempt>, user: String) -> Int {
 
 fn main() {
     const log = [
-        Attempt(user: "asha", ok: false),
-        Attempt(user: "ravi", ok: true),
-        Attempt(user: "asha", ok: false),
-        Attempt(user: "asha", ok: true),
-        Attempt(user: "ravi", ok: false),
+        Attempt(user: "anna", ok: false),
+        Attempt(user: "liam", ok: true),
+        Attempt(user: "anna", ok: false),
+        Attempt(user: "anna", ok: true),
+        Attempt(user: "liam", ok: false),
     ]
-    for user in ["asha", "ravi"] {
+    for user in ["anna", "liam"] {
         const failed = failures(log, user)
         const action = if failed >= 2 { "lock" } else { "allow" }
         print(`{user}: {failed} failed, {action}`)

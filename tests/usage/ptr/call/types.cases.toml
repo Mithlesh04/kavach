@@ -25,5 +25,5 @@ columns = ["case", "lib", "symbol", "kind", "args", "out", "says"]
 rows = [
   ["int32",      "c", "abs",    "fn(Int32) -> Int32",          "-7",        "7",   "An Int32 goes as C's int."],
   ["two-floats", "m", "fmax",   "fn(Float, Float) -> Float",   "2.5, 4.0",  "4.0", "Two Floats go as C's doubles."],
-  ["text",       "c", "strlen", "fn(String) -> UInt64",        '"chai"',    "4",   "Text is copied for C, as for a function declared in extern c."],
+  ["text",       "c", "strlen", "fn(String) -> UInt64",        '"soda"',    "4",   "Text is copied for C, as for a function declared in extern c."],
 ]

@@ -35,7 +35,7 @@ rows = [
     print(send.try_put(3))''', "false\n1\ntrue"],
   ["empty-and-unicode-text", "gives empty text and Devanagari text unchanged", '''const (send, receive) = Channel<String>(capacity: 2)
     send.put("")
-    send.put("नमस्ते")
+    send.put("日本語한국어")
     print(receive.try_take()?.len() ?? -1)
-    print(receive.try_take() ?? "-")''', "0\nनमस्ते"],
+    print(receive.try_take() ?? "-")''', "0\n日本語한국어"],
 ]

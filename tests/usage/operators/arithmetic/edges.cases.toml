@@ -21,6 +21,6 @@ rows = [
   ["float-over-zero",          '1.0 / 0.0',                 'inf',                  "a float divided by zero is infinity"],
   ["float-over-negative-zero", '1.0 / -0.0',                '-inf',                 "`-0.0` is negative zero"],
   ["exact-constant",           '0.1 + 0.2',                 '0.3',                  "a constant of literals is rounded once"],
-  ["text-plus-empty",          '"chai" + ""',               'chai',                 "joining empty text changes nothing"],
+  ["text-plus-empty",          '"soda" + ""',               'soda',                 "joining empty text changes nothing"],
   ["list-plus-empty",          '[1] + []',                  '[1]',                  "joining an empty list changes nothing"],
 ]

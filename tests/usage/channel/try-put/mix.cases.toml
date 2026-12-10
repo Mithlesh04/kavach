@@ -58,9 +58,9 @@ fn offer_all(send: Sender<String>, lines: [String]) -> Int {
     }
     print(`{dropped} dropped, {kept} kept`)''', "3 dropped, 2 kept", "in a spawned task with an if in a for loop, which counts the values that don't fit while nobody takes"],
   ["to-every-inbox-of-a-dict", "", '''
-    const (asha, asha_in) = Channel<String>(capacity: 1)
-    const (ravi, ravi_in) = Channel<String>(capacity: 2)
-    const inboxes = {"asha": asha, "ravi": ravi}
+    const (anna, anna_in) = Channel<String>(capacity: 1)
+    const (liam, liam_in) = Channel<String>(capacity: 2)
+    const inboxes = {"anna": anna, "liam": liam}
     for message in ["hi", "lunch?"] {
         for (name, inbox) in inboxes {
             if not inbox.try_put(message) {
@@ -68,17 +68,17 @@ fn offer_all(send: Sender<String>, lines: [String]) -> Int {
             }
         }
     }
-    asha.close()
-    ravi.close()
-    let asha_got = 0
-    for _ in asha_in {
-        asha_got += 1
+    anna.close()
+    liam.close()
+    let anna_got = 0
+    for _ in anna_in {
+        anna_got += 1
     }
-    let ravi_got = 0
-    for _ in ravi_in {
-        ravi_got += 1
+    let liam_got = 0
+    for _ in liam_in {
+        liam_got += 1
     }
-    print(`asha has {asha_got}, ravi has {ravi_got}`)''', "asha missed lunch?\nasha has 1, ravi has 2", "to each sender kept as a dict's value, visited in insertion order, where the smaller inbox misses the second message"],
+    print(`anna has {anna_got}, liam has {liam_got}`)''', "anna missed lunch?\nanna has 1, liam has 2", "to each sender kept as a dict's value, visited in insertion order, where the smaller inbox misses the second message"],
   ["with-record-with-updates-in-an-if", '''
 type Stats {
     sent: Int

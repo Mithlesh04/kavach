@@ -14,5 +14,5 @@ fn longest(names: Stream<String>) -> Int {
 }
 
 fn main() {
-    print(longest(["asha", "ravindra"]))
+    print(longest(["anna", "isabella"]))
 }

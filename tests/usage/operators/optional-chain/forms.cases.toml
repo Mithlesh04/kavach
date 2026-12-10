@@ -12,7 +12,7 @@ type Customer {
 }
 
 fn main() {
-    const found: Customer? = Customer(name: "asha")
+    const found: Customer? = Customer(name: "anna")
     const missing: Customer? = none
     {body}
 }
@@ -20,12 +20,12 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["form", "method", "body", "out"]
 rows = [
-  ["a-field", "", "print(found?.name, missing?.name)", "asha none"],
-  ["a-field-by-if-let", "", "print(if let c = found { c.name } else { none }, if let c = missing { c.name } else { none })", "asha none"],
-  ["a-field-by-match", "", "print(match found { none => none, c => c.name }, match missing { none => none, c => c.name })", "asha none"],
-  ["a-method-at-each-step", "", "print(found?.name?.upper(), missing?.name?.upper())", "ASHA none"],
+  ["a-field", "", "print(found?.name, missing?.name)", "anna none"],
+  ["a-field-by-if-let", "", "print(if let c = found { c.name } else { none }, if let c = missing { c.name } else { none })", "anna none"],
+  ["a-field-by-match", "", "print(match found { none => none, c => c.name }, match missing { none => none, c => c.name })", "anna none"],
+  ["a-method-at-each-step", "", "print(found?.name?.upper(), missing?.name?.upper())", "ANNA none"],
   ["a-method-with-an-argument", "", "print(found?.name?.starts_with(\"a\"), missing?.name?.starts_with(\"a\"))", "true none"],
-  ["with-a-default", "", "print(found?.name ?? \"guest\", missing?.name ?? \"guest\")", "asha guest"],
+  ["with-a-default", "", "print(found?.name ?? \"guest\", missing?.name ?? \"guest\")", "anna guest"],
   ["own-method", "\n\n    fn initial(self) -> String {\n        self.name[0:1]\n    }","print(found?.initial(), missing?.initial())", "a none"],
-  ["a-call-on-its-own-line", "\n\n    fn greet(self) {\n        print(`hello {self.name}`)\n    }","found?.greet()\n    missing?.greet()", "hello asha"],
+  ["a-call-on-its-own-line", "\n\n    fn greet(self) {\n        print(`hello {self.name}`)\n    }","found?.greet()\n    missing?.greet()", "hello anna"],
 ]

@@ -55,7 +55,7 @@ rows = [
         }
         print(`hello, {name.text() ?? "?"}`)
         free(name)
-    }''', "hello, Asha"],
+    }''', "hello, Anna"],
   ["utf16-from-a-list-of-units", "a for loop writes UTF-16 units from a list, and an accented letter is one unit", "", '''unsafe {
         const word: Ptr<UInt16> = alloc(5)
         const units: [UInt16] = [99, 97, 102, 233]

@@ -8,6 +8,6 @@
 // expect output: 6
 
 fn main() {
-    const words = Ring<String, max: 2>(["to", "be", "नमस्ते"])
+    const words = Ring<String, max: 2>(["to", "be", "日本語한국어"])
     print(words.last()?.len() ?? 0)
 }

@@ -5,13 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Ravi
+// expect output: Liam
 // expect output: guest
 // expect output: none
 
 fn main() {
     const nick: String? = none
-    const name: String? = "Ravi"
+    const name: String? = "Liam"
     const missing: String? = none
     print(nick ?? name ?? "guest")
     print(nick ?? missing ?? "guest")

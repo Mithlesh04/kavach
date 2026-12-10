@@ -25,6 +25,6 @@ rows = [
   ["BigInt",   "BigInt",    "123456789012345678901234567890",   "0",        "123456789012345678901234567890 0"],
   ["Bool",     "Bool",      "false",                            "true",     "false true"],
   ["Char",     "Char",      "'k'",                              "'?'",      "k ?"],
-  ["String",   "String",    '"chai"',                           '"tea"',    "chai tea"],
+  ["String",   "String",    '"soda"',                           '"tea"',    "soda tea"],
   ["list",     "[Int]",     "[1]",                              "[]",       "[1] []"],
 ]

@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, optional, for
-// expect output: ash
-// expect output: Ravi Kumar
+// expect output: ann
+// expect output: Liam Novak
 // expect output: guest
 
 type Profile {
@@ -21,8 +21,8 @@ fn display_name(p: Profile) -> String {
 
 fn main() {
     const profiles = [
-        Profile(nickname: "ash", full_name: "Asha Rao"),
-        Profile(nickname: none, full_name: "Ravi Kumar"),
+        Profile(nickname: "ann", full_name: "Anna Lee"),
+        Profile(nickname: none, full_name: "Liam Novak"),
         Profile(nickname: none, full_name: none),
     ]
     for p in profiles {

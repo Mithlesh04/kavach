@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, tuple, list.sort_by, list.map, list.count
-// expect output: ["Kabir", "Asha", "Ravi"]
+// expect output: ["Lucas", "Anna", "Liam"]
 // expect output: 3 working age
 
 type Person {
@@ -16,9 +16,9 @@ type Person {
 
 fn main() {
     const people = [
-        Person(name: "Ravi", age: 30),
-        Person(name: "Asha", age: 30),
-        Person(name: "Kabir", age: 25),
+        Person(name: "Liam", age: 30),
+        Person(name: "Anna", age: 30),
+        Person(name: "Lucas", age: 25),
     ]
     const sorted = people.sort_by(p => (p.age, p.name))
     print(sorted.map(p => p.name))

@@ -81,10 +81,10 @@ type Event = Deposit(amount: Int) | Withdraw(amount: Int)
     print(balance.get())''', "120", "with a match on a union variant inside its lambda, where a guard refuses a withdrawal larger than the balance"],
   ["of-an-optional-that-keeps-the-first", "", '''
     const first_seen: Shared<String?> = Shared(none)
-    for name in ["asha", "ravi"] {
+    for name in ["anna", "liam"] {
         first_seen.update(seen => seen ?? name)
     }
-    print(first_seen.get() ?? "nobody")''', "asha", "of an optional, with ?? keeping the first name it was given"],
+    print(first_seen.get() ?? "nobody")''', "anna", "of an optional, with ?? keeping the first name it was given"],
   ["in-tasks-of-a-function-that-can-fail", '''
 fn charge(total: Shared<Int>, amount: Int) -> Int ! Error {
     if amount <= 0 {

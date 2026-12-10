@@ -8,7 +8,7 @@ source = "ai"
 uses = "for, operator.compound-assignment, if, operator.logic, list.filter, string.upper"
 template = '''
 fn main() {
-    const cells: [Int | String] = [3, "tea", 40, "chai"]
+    const cells: [Int | String] = [3, "tea", 40, "soda"]
     {body}
 }
 '''
@@ -16,7 +16,7 @@ expect_output = ["{out}"]
 columns = ["with", "body", "out"]
 rows = [
   ["a-sum-in-a-for-loop", "let total = 0\n    for cell in cells {\n        if cell is Int {\n            total += cell\n        }\n    }\n    print(total)", "43"],
-  ["else-narrows-to-the-rest", "let words: [String] = []\n    for cell in cells {\n        if cell is Int {\n            continue\n        } else {\n            words.push(cell.upper())\n        }\n    }\n    print(words)", "[\"TEA\", \"CHAI\"]"],
+  ["else-narrows-to-the-rest", "let words: [String] = []\n    for cell in cells {\n        if cell is Int {\n            continue\n        } else {\n            words.push(cell.upper())\n        }\n    }\n    print(words)", "[\"TEA\", \"SODA\"]"],
   ["and-narrows-the-rest-of-the-condition", "let big = 0\n    for cell in cells {\n        if cell is Int and cell > 10 {\n            big += 1\n        }\n    }\n    print(big)", "1"],
   ["filter-and-count", "print(cells.filter(c => c is String).len(), cells.filter(c => c is Int).len())", "2 2"],
 ]

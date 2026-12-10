@@ -5,13 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: asha
-// expect output: ravi
+// expect output: anna
+// expect output: liam
 
 fn run(s: Stream<String>) {
     s.for_each(n => print(n))
 }
 
 fn main() {
-    run(["asha", "ravi"])
+    run(["anna", "liam"])
 }

@@ -19,7 +19,7 @@ rows = [
   ["max-1-replaces",    "Int",    "1", "[4]",         "5",          "[5]"],
   ["max-0-keeps-none",  "Int",    "0", "[]",          "5",          "[]"],
   ["full-drops-oldest", "Int",    "3", "[1, 2, 3]",   "4",          "[2, 3, 4]"],
-  ["unicode-text",      "String", "2", '["chai"]',    '"नमस्ते"',    '["chai", "नमस्ते"]'],
+  ["unicode-text",      "String", "2", '["soda"]',    '"日本語한국어"',    '["soda", "日本語한국어"]'],
   ["smallest-int8",     "Int8",   "2", "[127]",       "-128",       "[127, -128]"],
   ["none-item",         "Int?",   "2", "[1]",         "none",       "[1, none]"],
   ["empty-list-item",   "[Int]",  "2", "[[1]]",       "[]",         "[[1], []]"],

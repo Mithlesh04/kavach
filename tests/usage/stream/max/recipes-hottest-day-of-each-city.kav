@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: dict, dict.to_list, for, destructuring, if let
 // Only: interp
-// expect output: Pune: 33.0
-// expect output: Shimla: 14.0
+// expect output: Lima: 33.0
+// expect output: Oslo: 14.0
 // expect output: Nowhere: no readings
 
 fn peak(readings: Stream<Float>) -> Float? {
@@ -16,7 +16,7 @@ fn peak(readings: Stream<Float>) -> Float? {
 }
 
 fn main() {
-    const week: {String: [Float]} = {"Pune": [31.5, 33.0, 32.2], "Shimla": [14.0, 12.5], "Nowhere": []}
+    const week: {String: [Float]} = {"Lima": [31.5, 33.0, 32.2], "Oslo": [14.0, 12.5], "Nowhere": []}
     for (city, temps) in week.to_list() {
         if let top = peak(temps) {
             print(`{city}: {top}`)

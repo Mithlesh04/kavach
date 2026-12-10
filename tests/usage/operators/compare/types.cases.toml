@@ -25,7 +25,7 @@ rows = [
   ["String",              "String",        '"Apple"',                         '"apple"',               "true false false"],
   ["Char",                "Char",          "'Z'",                             "'a'",                   "true false false"],
   ["Bool",                "Bool",          "false",                           "true",                  "true false false"],
-  ["tuple",               "(Int, String)", '(30, "Asha")',                    '(30, "Ravi")',          "true false false"],
+  ["tuple",               "(Int, String)", '(30, "Anna")',                    '(30, "Liam")',          "true false false"],
   ["list-shorter",        "[Int]",         "[1, 2]",                          "[1, 2, 3]",             "true false false"],
   ["list-first-differs",  "[Int]",         "[1, 5]",                          "[2, 3]",                "true false false"],
 ]

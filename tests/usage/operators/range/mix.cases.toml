@@ -15,7 +15,7 @@ expect_output = ["{out}"]
 columns = ["with", "body", "out"]
 rows = [
   ["a-match-pattern", "const score = 7\n    const band = match score {\n        0..=4 => \"low\",\n        5..=8 => \"mid\",\n        _ => \"high\",\n    }\n    print(band)", "mid"],
-  ["indexes-of-a-list", "const names = [\"asha\", \"ravi\", \"meena\"]\n    let picked: [String] = []\n    for i in 0..names.len() {\n        if i % 2 == 0 {\n            picked.push(names[i])\n        }\n    }\n    print(picked)", "[\"asha\", \"meena\"]"],
+  ["indexes-of-a-list", "const names = [\"anna\", \"liam\", \"sofia\"]\n    let picked: [String] = []\n    for i in 0..names.len() {\n        if i % 2 == 0 {\n            picked.push(names[i])\n        }\n    }\n    print(picked)", "[\"anna\", \"sofia\"]"],
   ["counting-until-a-break", "let found = 0\n    for n in 1..infinity {\n        if n * n > 50 {\n            found = n\n            break\n        }\n    }\n    print(found)", "8"],
   ["slicing-a-list-by-the-ends", "const prices = [10, 20, 30, 40]\n    const first = 1\n    const last = 3\n    print(prices[first:last], (first..last).to_list())", "[20, 30] [1, 2]"],
 ]

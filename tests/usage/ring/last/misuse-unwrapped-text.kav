@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const names = Ring<String, max: 2>(["asha"])
+//     const names = Ring<String, max: 2>(["anna"])
 //     print(names.last()?.upper() ?? "")
 // expect compile error
 
 fn main() {
-    const names = Ring<String, max: 2>(["asha"])
+    const names = Ring<String, max: 2>(["anna"])
     print(names.last().upper())     // error: type-mismatch
 }

@@ -7,12 +7,12 @@
 // Schema: 1
 // Uses: stream.map, string.trim
 // Only: interp
-// expect output: asha,31,pune
+// expect output: anna,31,rome
 
 fn csv_line(fields: Stream<String>) -> String {
     fields.map(f => f.trim()).join(",")
 }
 
 fn main() {
-    print(csv_line([" asha", "31 ", "pune"]))
+    print(csv_line([" anna", "31 ", "rome"]))
 }

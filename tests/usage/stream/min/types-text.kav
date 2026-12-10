@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Only: interp
-// expect output: asha
+// expect output: anna
 
 fn first_name(names: Stream<String>) -> String? {
     names.min()
 }
 
 fn main() {
-    print(first_name(["ravi", "asha", "zoya"]))
+    print(first_name(["liam", "anna", "zoya"]))
 }

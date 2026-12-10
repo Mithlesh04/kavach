@@ -1,6 +1,6 @@
 // Item: operator.arithmetic
 // Category: recipes
-// About: A bill is split among friends with `/`, and `%` gives the rupees left over.
+// About: A bill is split among friends with `/`, and `%` gives the euros left over.
 // Spec: 1.8, 1.7
 // Since: 1.0.0
 // Source: ai

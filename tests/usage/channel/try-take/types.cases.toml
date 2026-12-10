@@ -17,7 +17,7 @@ template = '''
 expect_output = ["{shown}", "none"]
 columns = ["case", "type", "top", "value", "shown", "says"]
 rows = [
-  ["text",      "String",         "", '"chai"',                        "chai",                         "printed as the text itself"],
+  ["text",      "String",         "", '"soda"',                        "soda",                         "printed as the text itself"],
   ["char",      "Char",           "", "'k'",                           "k",                            "printed as the character"],
   ["bool",      "Bool",           "", "false",                         "false",                        "false being a value, not none"],
   ["sized",     "UInt8",          "", "255",                           "255",                          "its largest value"],

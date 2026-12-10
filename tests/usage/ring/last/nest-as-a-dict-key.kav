@@ -8,7 +8,7 @@
 // expect output: 31
 
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
-    const seen = Ring<String, max: 2>(["ravi", "asha"])
+    const ages = {"anna": 31, "liam": 27}
+    const seen = Ring<String, max: 2>(["liam", "anna"])
     print(ages[seen.last() ?? ""] ?? 0)
 }

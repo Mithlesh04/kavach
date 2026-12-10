@@ -67,15 +67,15 @@ fn total_of_two(inbox: Receiver<Int>) -> Int ! InboxError {
     for number in 1..=2 {
         print(Frame(number: number, message: inbox.try_take()))
     }''', "Frame(number: 1, message: \"jump\")\nFrame(number: 2, message: none)"],
-  ["for-over-a-dict-of-inboxes", "reads each receiver kept as a dict's value, in insertion order, into a template", "", '''const (to_asha, asha) = Channel<String>(capacity: 1)
-    const (to_ravi, ravi) = Channel<String>(capacity: 1)
-    to_asha.close()
-    to_ravi.put("lunch?")
-    const inboxes = {"asha": asha, "ravi": ravi}
+  ["for-over-a-dict-of-inboxes", "reads each receiver kept as a dict's value, in insertion order, into a template", "", '''const (to_anna, anna) = Channel<String>(capacity: 1)
+    const (to_liam, liam) = Channel<String>(capacity: 1)
+    to_anna.close()
+    to_liam.put("lunch?")
+    const inboxes = {"anna": anna, "liam": liam}
     for (name, inbox) in inboxes {
         const message = inbox.try_take() ?? "nothing"
         print(`{name}: {message}`)
-    }''', "asha: nothing\nravi: lunch?"],
+    }''', "anna: nothing\nliam: lunch?"],
   ["in-a-generic-function", "is called in a generic function on a Receiver<T>, for text and for numbers", '''fn next_or<T>(inbox: Receiver<T>, fallback: T) -> T {
     inbox.try_take() ?? fallback
 }

@@ -26,7 +26,7 @@ columns = ["case", "type", "units", "show", "out", "says"]
 rows = [
   ["empty",            "UInt8",  "[]",                '(p.text() ?? "?").len()', "0",  "A zero byte first is empty text."],
   ["stops-at-zero",    "UInt8",  "[97, 98, 0, 99]",   'p.text() ?? "?"',         "ab", "The text ends at the first zero byte; what follows is not read."],
-  ["devanagari-utf8",  "UInt8",  "[224, 164, 149]",   'p.text() ?? "?"',         "क",  "Three UTF-8 bytes are one character."],
+  ["kanji-utf8",       "UInt8",  "[232, 170, 158]",   'p.text() ?? "?"',         "語",  "Three UTF-8 bytes are one character."],
   ["utf16",            "UInt16", "[104, 105]",        'p.text() ?? "?"',         "hi", "A Ptr<UInt16> reads UTF-16 text, up to the first zero unit, as Windows keeps it."],
-  ["utf16-devanagari", "UInt16", "[2325]",            'p.text() ?? "?"',         "क",  "One UTF-16 unit is one character of Devanagari."],
+  ["utf16-kanji",      "UInt16", "[35486]",           'p.text() ?? "?"',         "語",  "One UTF-16 unit is one kanji character."],
 ]

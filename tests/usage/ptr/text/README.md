@@ -8,13 +8,13 @@
 | n/a | forms | | one way to write it: a method call |
 | n/a | layout | | made by the tool from other cases |
 | n/a | inputs | | it takes no argument |
-| [edges.cases.toml](edges.cases.toml) | types | positive, rows `utf16`, `utf16-devanagari` | a `Ptr<UInt16>` reads UTF-16 |
+| [edges.cases.toml](edges.cases.toml) | types | positive, rows `utf16`, `utf16-kanji` | a `Ptr<UInt16>` reads UTF-16 |
 | n/a | nest | | it gives a `String?`; the chain case reads it through `?.` |
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | `?.upper()` on what it gives |
 | n/a | places | | it goes only inside `unsafe`; where an `unsafe` block may go (a safe function, a loop) is in [syntax/unsafe](../../syntax/unsafe/README.md) |
 | [mix-text-from-c-memory](../../syntax/unsafe/mix-text-from-c-memory.kav) | mix | positive | `none` for a null pointer |
 | [mix-optionals-matches-and-lists.cases.toml](mix-optionals-matches-and-lists.cases.toml) | mix | positive, 6 rows | `if let`, a `match` on the text, a template, UTF-16 from a list, texts collected in a list, `?.` to a length |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, a zero in the middle, Devanagari in UTF-8 and UTF-16 |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, a zero in the middle, a kanji in UTF-8 and UTF-16 |
 | [misuse-given-a-count](misuse-given-a-count.kav) | misuse | negative | a count, which `bytes` takes |
 | [fails-bytes-not-utf8](fails-bytes-not-utf8.kav) | fails | failure | bytes that aren't UTF-8 panic |
 | [edges-null-pointer-result](../../syntax/extern-c/edges-null-pointer-result.kav) | recipes | positive | a setting read with C's `getenv` |

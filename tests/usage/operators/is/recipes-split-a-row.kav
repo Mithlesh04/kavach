@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: for, if, let, list.push, list.join
-// expect output: Asha Pune 65
+// expect output: Anna Rome 65
 
 fn main() {
-    const row: [String | Int] = ["Asha", 40, "Pune", 25]
+    const row: [String | Int] = ["Anna", 40, "Rome", 25]
     let total = 0
     let labels: [String] = []
     for cell in row {

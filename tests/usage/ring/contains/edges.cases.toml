@@ -16,8 +16,8 @@ columns = ["id", "type", "max", "items", "value", "shown"]
 rows = [
   ["empty",           "Int",           "2", "[]",                      "0",              "false"],
   ["size-0",          "Int",           "0", "[1]",                     "1",              "false"],
-  ["unicode-text",    "String",        "2", '["नमस्ते"]',               '"नमस्ते"',        "true"],
-  ["text-is-exact",   "String",        "2", '["Asha"]',                '"asha"',         "false"],
+  ["unicode-text",    "String",        "2", '["日本語한국어"]',               '"日本語한국어"',        "true"],
+  ["text-is-exact",   "String",        "2", '["Anna"]',                '"anna"',         "false"],
   ["none-item",       "Int?",          "2", "[1, none]",               "none",           "true"],
   ["list-by-value",   "[Int]",         "2", "[[1, 2]]",                "[1, 2]",         "true"],
   ["list-order",      "[Int]",         "2", "[[1, 2]]",                "[2, 1]",         "false"],

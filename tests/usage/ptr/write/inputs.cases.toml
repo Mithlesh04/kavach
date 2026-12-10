@@ -23,6 +23,6 @@ columns = ["case", "value", "says"]
 rows = [
   ["literal",         "7",                        "The value is a literal, which takes the pointer's type."],
   ["expression",      "3 + 4",                    "The value is worked out by an expression."],
-  ["conversion",      'Int32("chai".len() + 3)',  "The value is a call's result, converted to the pointer's type."],
+  ["conversion",      'Int32("soda".len() + 3)',  "The value is a call's result, converted to the pointer's type."],
   ["read-of-itself",  "cells.read(0) + 7",        "The value is worked out from what the pointer holds now."],
 ]

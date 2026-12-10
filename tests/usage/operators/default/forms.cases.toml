@@ -9,17 +9,17 @@ uses = "if let, match"
 template = '''
 fn main() {
     const nick: String? = none
-    const city: String? = "Pune"
+    const city: String? = "Rome"
     {body}
 }
 '''
 expect_output = ["{out}"]
 columns = ["form", "body", "out"]
 rows = [
-  ["the-operator-on-none", "print(nick ?? \"guest\", city ?? \"-\")", "guest Pune"],
-  ["if-let-on-none", "print(if let n = nick { n } else { \"guest\" }, if let c = city { c } else { \"-\" })", "guest Pune"],
-  ["match-on-none", "print(match nick { none => \"guest\", n => n }, match city { none => \"-\", c => c })", "guest Pune"],
-  ["chained-right-to-left", "print(nick ?? city ?? \"guest\")", "Pune"],
-  ["chained-spelled-out", "print(nick ?? (city ?? \"guest\"))", "Pune"],
-  ["ending-with-an-optional", "const shown: String? = nick ?? city\n    print(shown)", "Pune"],
+  ["the-operator-on-none", "print(nick ?? \"guest\", city ?? \"-\")", "guest Rome"],
+  ["if-let-on-none", "print(if let n = nick { n } else { \"guest\" }, if let c = city { c } else { \"-\" })", "guest Rome"],
+  ["match-on-none", "print(match nick { none => \"guest\", n => n }, match city { none => \"-\", c => c })", "guest Rome"],
+  ["chained-right-to-left", "print(nick ?? city ?? \"guest\")", "Rome"],
+  ["chained-spelled-out", "print(nick ?? (city ?? \"guest\"))", "Rome"],
+  ["ending-with-an-optional", "const shown: String? = nick ?? city\n    print(shown)", "Rome"],
 ]

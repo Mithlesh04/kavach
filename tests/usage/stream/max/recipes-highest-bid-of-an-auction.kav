@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, stream.map, list.find, operator.optional-chain, operator.default
 // Only: interp
-// expect output: sold for 750 to ravi
+// expect output: sold for 750 to liam
 // expect output: no bids: 0
 
 type Bid {
@@ -21,9 +21,9 @@ fn highest(bids: Stream<Bid>) -> Int {
 
 fn main() {
     const bids = [
-        Bid(bidder: "asha", amount: 500),
-        Bid(bidder: "ravi", amount: 750),
-        Bid(bidder: "meera", amount: 620),
+        Bid(bidder: "anna", amount: 500),
+        Bid(bidder: "liam", amount: 750),
+        Bid(bidder: "maria", amount: 620),
     ]
     const top = highest(bids)
     const winner = bids.find(b => b.amount == top)

@@ -23,8 +23,8 @@ type Point {
 }
 
 fn main() {
-    const words = Seen(items: ["tea", "chai"])
-    print(words.has("chai"), words.has("coffee"))
+    const words = Seen(items: ["tea", "soda"])
+    print(words.has("soda"), words.has("coffee"))
     const points = Seen(items: [Point(x: 1, y: 2)])
     print(points.has(Point(x: 1, y: 2)))
 }

@@ -14,5 +14,5 @@ fn youngest(s: Stream<(name: String, age: Int)>) {
 }
 
 fn main() {
-    youngest([(name: "Asha", age: 31), (name: "Ravi", age: 25)])
+    youngest([(name: "Anna", age: 31), (name: "Liam", age: 25)])
 }

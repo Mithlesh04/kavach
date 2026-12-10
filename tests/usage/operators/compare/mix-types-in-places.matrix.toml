@@ -31,7 +31,7 @@ num = [
   { name = "String", type = "String", a = "\"Éclair\"", b = "\"apple\"", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
   { name = "Char", type = "Char", a = "'Z'", b = "'a'", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
   { name = "Bool", type = "Bool", a = "true", b = "false", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
-  { name = "tuple", type = "(Int, String)", a = "(30, \"Asha\")", b = "(30, \"Asha\")", eq = "true", ne = "false", lt = "false", le = "true", gt = "false", ge = "true" },
+  { name = "tuple", type = "(Int, String)", a = "(30, \"Anna\")", b = "(30, \"Anna\")", eq = "true", ne = "false", lt = "false", le = "true", gt = "false", ge = "true" },
   { name = "list", type = "[Int]", a = "[1, 2]", b = "[1, 2, 3]", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
   { name = "Bytes", type = "Bytes", a = "Bytes([1, 5])", b = "Bytes([2])", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
 ]

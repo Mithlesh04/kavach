@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: operator.default
-// expect output: Pune
+// expect output: Rome
 // expect output: unknown
 // expect output: unknown
 
@@ -23,7 +23,7 @@ fn shipping_city(customer: Customer?) -> String {
 }
 
 fn main() {
-    print(shipping_city(Customer(address: Address(city: "Pune"))))
+    print(shipping_city(Customer(address: Address(city: "Rome"))))
     print(shipping_city(Customer(address: none)))
     print(shipping_city(none))
 }

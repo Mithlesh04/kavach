@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, optional, if, return, operator.default, for
-// expect output: Asha: ok
-// expect output: Kabir: needs a guardian
-// expect output: Meera: email is missing or wrong
+// expect output: Anna: ok
+// expect output: Lucas: needs a guardian
+// expect output: Maria: email is missing or wrong
 
 type Signup {
     name: String
@@ -32,9 +32,9 @@ fn problem(s: Signup) -> String? {
 
 fn main() {
     const forms = [
-        Signup(name: "Asha", age: 30, email: "asha@example.org", guardian_ok: false),
-        Signup(name: "Kabir", age: 15, email: "k@example.org", guardian_ok: false),
-        Signup(name: "Meera", age: 16, email: none, guardian_ok: true),
+        Signup(name: "Anna", age: 30, email: "anna@example.org", guardian_ok: false),
+        Signup(name: "Lucas", age: 15, email: "l@example.org", guardian_ok: false),
+        Signup(name: "Maria", age: 16, email: none, guardian_ok: true),
     ]
     for f in forms {
         print(`{f.name}: {problem(f) ?? "ok"}`)

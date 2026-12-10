@@ -26,7 +26,7 @@ rows = [
   ["equal-after-parentheses",       "const saved: Int? = none",                              "(saved ?? 0) == 0",           "true",      "the default is compared"],
   ["optional-chain-first-held",     "const word: String? = \"tea\"",                         "word?.len() ?? 0 + 1",        "3",         "`?.` binds tightest and gives 3, so the default `0 + 1` is not used"],
   ["optional-chain-first-none",     "const word: String? = none",                            "word?.len() ?? 0 + 1",        "1",         "`?.` gives none, so the default `0 + 1` is used"],
-  ["text-join-is-the-default",      "const name: String? = \"Asha\"",                        "name ?? \"guest\" + \"!\"",   "Asha",      "`+` binds tighter, so only the default gets the `!`"],
+  ["text-join-is-the-default",      "const name: String? = \"Anna\"",                        "name ?? \"guest\" + \"!\"",   "Anna",      "`+` binds tighter, so only the default gets the `!`"],
   ["text-join-after-parentheses",   "const name: String? = none",                            "(name ?? \"guest\") + \"!\"", "guest!",    "the parentheses give the text, then `+` joins"],
   ["three-with-a-sum-at-the-end",   "const saved: Int? = none\n    const spare: Int? = 7",   "saved ?? spare ?? 0 + 1",     "7",         "right to left, the first value present wins, before the default `0 + 1`"],
   ["range-end-in-parentheses",      "const saved: Int? = none",                              "(1..(saved ?? 4)).to_list()", "[1, 2, 3]", "the parentheses give the range its end, 4, left out"],

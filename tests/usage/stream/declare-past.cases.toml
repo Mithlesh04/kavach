@@ -11,7 +11,7 @@ fn shortest(names: [String]) -> Int {
 }
 
 fn main() {
-    const names: Stream<String> = ["asha", "ravi"]
+    const names: Stream<String> = ["anna", "liam"]
     {code}      // error: {err}
 }
 '''

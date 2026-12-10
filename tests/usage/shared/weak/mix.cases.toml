@@ -70,9 +70,9 @@ fn ended_session(user: String) -> Weak<Session> {
 }
 
 ''', '''
-    const asha = Shared(Session(user: "asha"))
+    const anna = Shared(Session(user: "anna"))
     const mina = Shared(Session(user: "mina"))
-    const links = [asha.weak(), ended_session("ravi"), mina.weak()]
+    const links = [anna.weak(), ended_session("liam"), mina.weak()]
     const active = links.filter(link => link.shared() != none).len()
     print(`{active} of {links.len()} active`)''', "2 of 3 active", "in a list is tested in a lambda given to filter, which keeps the links whose Shared still lives"],
   ["passed-to-a-task-with-a-time-limit", '''
@@ -96,14 +96,14 @@ fn owner_text(owner: Owner) -> String {
 }
 
 fn lost_owner() -> Owner {
-    const ravi = Shared("ravi")
-    Owner.Person(link: ravi.weak())
+    const liam = Shared("liam")
+    Owner.Person(link: liam.weak())
 }
 
 ''', '''
-    const asha = Shared("asha")
-    const owners = {"cup": Owner.Person(link: asha.weak()), "pen": Owner.Nobody, "mug": lost_owner()}
+    const anna = Shared("anna")
+    const owners = {"cup": Owner.Person(link: anna.weak()), "pen": Owner.Nobody, "mug": lost_owner()}
     for (thing, owner) in owners {
         print(`{thing}: {owner_text(owner)}`)
-    }''', "cup: asha\npen: nobody\nmug: left", "in a union variant's payload, kept as a dict's value, is matched in a for loop in insertion order"],
+    }''', "cup: anna\npen: nobody\nmug: left", "in a union variant's payload, kept as a dict's value, is matched in a for loop in insertion order"],
 ]

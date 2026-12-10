@@ -15,7 +15,7 @@ fn starts_with_header(rows: [String]) -> Bool {
 }
 
 fn main() {
-    const files: [[String]] = [["id,name", "1,asha"], ["1,asha"], []]
+    const files: [[String]] = [["id,name", "1,anna"], ["1,anna"], []]
     for rows in files {
         print(starts_with_header(rows))
     }

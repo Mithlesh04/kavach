@@ -8,7 +8,7 @@
 // expect panic
 
 fn main() {
-    const names = ["asha", "ravi"]
+    const names = ["anna", "liam"]
     const recent = Ring<Int, max: 3>([7, 8])
     print(names[recent.len()])
 }

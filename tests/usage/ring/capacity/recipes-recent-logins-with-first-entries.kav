@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: ring.push, ring.to_list, for, let
-// expect output: limit 2: ["meera", "john"]
-// expect output: limit 5: ["asha", "ravi", "meera", "john"]
+// expect output: limit 2: ["maria", "john"]
+// expect output: limit 5: ["anna", "liam", "maria", "john"]
 
 fn recent_logins(limit: Int, known: [String]) -> Ring<String> {
     Ring.capacity(limit, known)
@@ -15,7 +15,7 @@ fn recent_logins(limit: Int, known: [String]) -> Ring<String> {
 
 fn main() {
     for limit in [2, 5] {
-        let logins = recent_logins(limit, ["asha", "ravi", "meera"])
+        let logins = recent_logins(limit, ["anna", "liam", "maria"])
         logins.push("john")
         print(`limit {limit}: {logins.to_list()}`)
     }

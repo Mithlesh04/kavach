@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: record, list.sort_by, list.map, operator.default, for
 // Only: interp
-// expect output: ravi #1
-// expect output: asha #3
+// expect output: liam #1
+// expect output: anna #3
 // expect output: john unranked
 
 type Score {
@@ -23,12 +23,12 @@ fn rank(ranking: Stream<String>, player: String) -> String {
 
 fn main() {
     const scores = [
-        Score(player: "asha", points: 70),
-        Score(player: "ravi", points: 95),
-        Score(player: "meera", points: 80),
+        Score(player: "anna", points: 70),
+        Score(player: "liam", points: 95),
+        Score(player: "maria", points: 80),
     ]
     const ranking = scores.sort_by(s => -s.points).map(s => s.player)
-    for player in ["ravi", "asha", "john"] {
+    for player in ["liam", "anna", "john"] {
         print(player, rank(ranking, player))
     }
 }

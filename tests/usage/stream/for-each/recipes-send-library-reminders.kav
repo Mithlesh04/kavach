@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: union, match, anonymous-record
-// expect output: Asha: due today
-// expect output: Ravi: 3 days late
+// expect output: Anna: due today
+// expect output: Liam: 3 days late
 
 type Due = Today | Overdue(days: Int)
 
@@ -23,5 +23,5 @@ fn send_all(books: Stream<(name: String, due: Due)>) {
 }
 
 fn main() {
-    send_all([(name: "Asha", due: Due.Today), (name: "Ravi", due: Due.Overdue(days: 3))])
+    send_all([(name: "Anna", due: Due.Today), (name: "Liam", due: Due.Overdue(days: 3))])
 }

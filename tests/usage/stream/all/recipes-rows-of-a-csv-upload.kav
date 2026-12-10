@@ -13,7 +13,7 @@ fn same_width(rows: Stream<String>, width: Int) -> Bool {
 }
 
 fn main() {
-    const upload = `name,city,age\nAsha,Pune,31\nRavi,Delhi`
+    const upload = `name,city,age\nAnna,Rome,31\nLiam,Paris`
     const lines = upload.lines()
     const header = lines[0].split(",")
     if same_width(lines[1:], header.len()) {

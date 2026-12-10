@@ -1,6 +1,6 @@
 // Item: stream.map
 // Category: recipes
-// About: Each price of a cart gets its tax, in whole rupees cut down, before the cart is added up, for two tax rates.
+// About: Each price of a cart gets its tax, in whole euros cut down, before the cart is added up, for two tax rates.
 // Spec: 2.22, 14.2, 1.8, 4.4
 // Since: 1.0.0
 // Source: ai

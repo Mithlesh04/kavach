@@ -21,7 +21,7 @@ expect_output = ["{state.out}"]
 [axes]
 state = [
   { name = "is none", value = "none", out = "none" },
-  { name = "holds asha", value = "Customer(name: \"asha\")", out = "asha" },
+  { name = "holds anna", value = "Customer(name: \"anna\")", out = "anna" },
 ]
 holder = [
   { name = "const", about = "a const", top = "", prep = "const found: Customer? = {state.value}\n    ", code = "found" },
