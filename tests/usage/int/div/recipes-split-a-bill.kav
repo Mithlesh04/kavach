@@ -1,6 +1,6 @@
 // Item: int.div
 // Category: recipes
-// About: A bill in paise is split evenly between friends, and what can't be split is shown.
+// About: A bill in cents is split evenly between friends, and what can't be split is shown.
 // Spec: 2.16, 1.8, 1.7
 // Since: 1.0.0
 // Source: ai

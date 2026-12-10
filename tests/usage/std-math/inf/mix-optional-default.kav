@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, operator.default, for, if, float.is_finite, string, list.map, list.min
-// expect output: Pune: 148.5 km
-// expect output: Goa: no road, inf
+// expect output: Lyon: 148.5 km
+// expect output: Rio: no road, inf
 // expect output: 148.5
 
 use std.math
@@ -22,7 +22,7 @@ fn distance(route: Route) -> Float {
 }
 
 fn main() {
-    const routes = [Route(to: "Pune", km: 148.5), Route(to: "Goa", km: none)]
+    const routes = [Route(to: "Lyon", km: 148.5), Route(to: "Rio", km: none)]
     for route in routes {
         const km = distance(route)
         if km.is_finite() {

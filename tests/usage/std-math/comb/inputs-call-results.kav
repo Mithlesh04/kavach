@@ -14,5 +14,5 @@ fn count(names: [String]) -> Int {
 }
 
 fn main() {
-    print(math.comb(count(["asha", "ravi", "meera", "john"]), 2) ?? 0)
+    print(math.comb(count(["anna", "liam", "maria", "john"]), 2) ?? 0)
 }

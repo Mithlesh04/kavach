@@ -14,5 +14,5 @@ fn guests(names: [String]) -> Int {
 }
 
 fn main() {
-    print(math.factorial(guests(["asha", "ravi", "meera", "john"])))
+    print(math.factorial(guests(["anna", "liam", "maria", "john"])))
 }
