@@ -9,6 +9,7 @@ use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
+use std::collections::HashSet;
 
 const STRING: Ty = Ty::Prim(Prim::String);
 
@@ -177,7 +178,14 @@ impl Checker<'_> {
         expected: Option<&Ty>,
     ) -> Ty {
         let checked = self.checked_construction(expr, expected);
-        match checked.unwrap_or_else(|| self.infer(expr, expected)) {
+        let operands = catch_operands(expr).iter().map(|o| key(o.span)).collect();
+        self.catching.open.push((operands, None));
+        let t = checked.unwrap_or_else(|| self.infer(expr, expected));
+        let t = match (t, self.catching.open.pop().and_then(|(_, err)| err)) {
+            (t @ Ty::Result(..), _) | (t, None) => t,
+            (t, Some(err)) => Ty::Result(Box::new(t), Box::new(err)),
+        };
+        match t {
             Ty::Result(ok, err) => {
                 if let Some(def) = binding.and_then(|b| self.decl.get(&b.span.start).copied()) {
                     self.locals.insert(def, *err);
@@ -224,5 +232,72 @@ impl Checker<'_> {
         );
         self.expr_types.push((expr.span, failing.clone()));
         Some(failing)
+    }
+}
+
+/// One `catch` being checked: the spans of its operands
+/// (`catch_operands`), and the error of those that fail.
+type OpenCatch = (HashSet<(u32, u32)>, Option<Ty>);
+
+/// What the `catch`es being checked cover, innermost last.
+#[derive(Default)]
+pub(crate) struct Catching {
+    pub(crate) open: Vec<OpenCatch>,
+    /// Every failing operand a `catch` handles (`Checked::caught_operands`).
+    pub(crate) operands: HashSet<(u32, u32)>,
+}
+
+impl Catching {
+    /// Whether the innermost `catch` handles a failure with `err` at
+    /// `span`: one of its operands, failing as any others do. Operands
+    /// that fail with two error types are left to the usual error.
+    pub(crate) fn takes(&mut self, span: Span, err: &Ty) -> bool {
+        let Some((spans, seen)) = self.open.last_mut() else {
+            return false;
+        };
+        if !spans.contains(&key(span)) || seen.as_ref().is_some_and(|s| s != err) {
+            return false;
+        }
+        *seen = Some(err.clone());
+        self.operands.insert(key(span));
+        true
+    }
+}
+
+fn key(s: Span) -> (u32, u32) {
+    (s.start, s.end)
+}
+
+/// The operands a `catch` around `e` covers (spec 1.8): `catch` is the
+/// loosest operator, so `count(p) + 1 catch 0` handles `count(p)`. They
+/// are what operators, a field, an index or a method work on, down to
+/// each call; a call's arguments are its own (5.3).
+pub fn catch_operands(e: &Expr) -> Vec<&Expr> {
+    let mut out = Vec::new();
+    spine(e, &mut out);
+    out.retain(|o| o.span != e.span);
+    out
+}
+
+fn spine<'e>(e: &'e Expr, out: &mut Vec<&'e Expr>) {
+    match &e.kind {
+        ExprKind::Binary(_, l, r)
+        | ExprKind::Index {
+            base: l, index: r, ..
+        } => {
+            spine(l, out);
+            spine(r, out);
+        }
+        ExprKind::Unary(_, x)
+        | ExprKind::Is(x, _)
+        | ExprKind::TupleField { base: x, .. }
+        | ExprKind::Field { base: x, .. } => spine(x, out),
+        ExprKind::Call { callee, .. } => {
+            out.push(e);
+            if let ExprKind::Field { base, .. } = &callee.kind {
+                spine(base, out);
+            }
+        }
+        _ => {}
     }
 }

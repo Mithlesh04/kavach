@@ -168,6 +168,7 @@ pub use always_panics::{KnownCall, widened};
 pub use catalog::{changes_in_place, is_function, timed_wait};
 pub use checked::Checked;
 pub use embeds::{EmbedKind, EmbedUse};
+pub use failures::catch_operands;
 pub use frozen::{FrozenCall, WRONG_KEY};
 pub use grouped_sums::{GroupedSum, PerKey, grouped_sum, per_key};
 pub use hooks::SITE_STEP;
@@ -400,6 +401,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
         frozen_reads: std::mem::take(&mut checker.frozen.reads),
         range_lists: std::mem::take(&mut checker.range_lists),
         unhandled_memory: std::mem::take(&mut checker.unhandled_memory),
+        caught_operands: std::mem::take(&mut checker.catching.operands),
         unions: std::mem::take(&mut checker.unions.facts),
         hook_sites,
         provided: std::mem::take(&mut checker.provided),

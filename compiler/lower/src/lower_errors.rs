@@ -253,7 +253,14 @@ impl<'a> Lowerer<'a> {
         line: u32,
     ) -> Lowered<ir::Expr> {
         if !self.can_fail(call) {
-            return self.expr(call);
+            // `Int(text) + 1 catch 0` (spec 1.8): an operand fails.
+            let caught = kavach_checker::catch_operands(call)
+                .into_iter()
+                .find(|o| (self.c.caught_operands).contains(&(o.span.start, o.span.end)));
+            return match caught {
+                Some(first) => self.catch_around(call, first, binding, handler, line),
+                None => self.expr(call),
+            };
         }
         let o = self.outcome(call)?;
         let mut on_error = Block::default();

@@ -64,6 +64,9 @@ pub(crate) struct Lowerer<'a> {
     /// The error a range's list past 1 GB sets instead of panicking,
     /// while a failing `to_list()` is lowered (spec 5.10).
     pub(crate) range_error: Option<Local>,
+    /// The error local of each `catch` around operators being lowered,
+    /// innermost last (`lower_caught.rs`).
+    pub(crate) catching: Vec<Local>,
     pub(crate) shapes: Shapes,
     /// Locals of the function being lowered.
     pub(crate) locals: Vec<Type>,
@@ -249,6 +252,7 @@ fn lower_all(
         checked_ctor: None,
         failing_call: None,
         range_error: None,
+        catching: Vec::new(),
         generic_fns: HashMap::new(),
         c_variables: HashMap::new(),
         c_entries: HashMap::new(),

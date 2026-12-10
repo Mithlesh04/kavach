@@ -24,6 +24,8 @@ impl Checker<'_> {
     pub(crate) fn handled(&mut self, e: &Expr, t: Ty) -> Ty {
         match t {
             Ty::Result(ok, _) if self.in_example => *ok,
+            // `Int(text) + 1 catch 0`: the `catch` handles it (spec 1.8).
+            Ty::Result(ok, err) if self.catching.takes(e.span, &err) => *ok,
             // The one error a call may leave unhandled: a failure there
             // is a panic with its message (spec 5.10).
             Ty::Result(ok, err) if matches!(*err, Ty::Builtin("MemoryError", _)) => {

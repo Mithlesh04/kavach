@@ -1,0 +1,14 @@
+// Rule: `catch` is the loosest operator: `count(text) + 1 catch 0` is `(count(text) + 1) catch 0`, so when `count` fails, the whole is the handler's value.
+// Spec: 1.8, 5.3
+// expect output: 42
+// expect output: 0
+
+fn count(text: String) -> Int ! ParseError {
+    try Int(text)
+}
+
+fn main() {
+    for text in ["41", "x"] {
+        print(count(text) + 1 catch 0)
+    }
+}

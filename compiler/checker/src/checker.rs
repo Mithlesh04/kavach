@@ -259,6 +259,8 @@ pub(crate) struct Checker<'a> {
     /// Calls whose only error, `MemoryError`, is left unhandled: a
     /// failure there is a panic (spec 5.10, `exprs.rs`).
     pub(crate) unhandled_memory: HashSet<(u32, u32)>,
+    /// What a `catch` over operators covers (spec 1.8, `failures.rs`).
+    pub(crate) catching: crate::failures::Catching,
     /// Constants typed `BigInt`, with their digits (`constants.rs`).
     pub(crate) big_constants: HashMap<(u32, u32), String>,
     /// Constants with an operator, exactly, for those that turn out to be
@@ -425,6 +427,7 @@ impl<'a> Checker<'a> {
             range_lists: HashSet::new(),
             dict_records: HashSet::new(),
             unhandled_memory: HashSet::new(),
+            catching: Default::default(),
             big_constants: HashMap::new(),
             exact_constants: Vec::new(),
             gpu_fns: HashSet::new(),

@@ -29,6 +29,9 @@ impl<'a> Lowerer<'a> {
         if self.c.unhandled_memory.contains(&key) && self.failing_call != Some(key) {
             return self.memory_panic(e);
         }
+        if self.c.caught_operands.contains(&key) && self.failing_call != Some(key) {
+            return self.caught_operand(e);
+        }
         let ty = self.ty_of(e)?;
         let value = self.expr_as(e, ty)?;
         let value = self.fit_text(value, e.span)?;

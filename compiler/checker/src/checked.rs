@@ -139,6 +139,9 @@ pub struct Checked {
     /// Calls whose only error is `MemoryError`, left unhandled: a failure
     /// there is a panic with its message (spec 5.10).
     pub unhandled_memory: HashSet<(u32, u32)>,
+    /// Failing calls a `catch` around their operator handles, as in
+    /// `Int(text) + 1 catch 0` (spec 1.8, `catch_operands`).
+    pub caught_operands: HashSet<(u32, u32)>,
     /// Inline unions and type checks, for running code (spec 2.6, 2.15).
     pub unions: UnionFacts,
     /// The number of each place a hook is called, by span (spec 3.11).

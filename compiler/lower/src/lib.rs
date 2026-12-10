@@ -31,6 +31,7 @@ mod lower_c_export;
 mod lower_c_layout;
 mod lower_c_records;
 mod lower_calls;
+mod lower_caught;
 mod lower_chain;
 mod lower_cli;
 mod lower_closure;

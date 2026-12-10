@@ -192,6 +192,8 @@ pub struct Compiled {
     /// Calls whose only error, `MemoryError`, is left unhandled: a
     /// failure there is a panic (spec 5.10).
     pub unhandled_memory: std::collections::HashSet<(u32, u32)>,
+    /// Failing calls a `catch` around their operator handles (spec 1.8).
+    pub caught_operands: std::collections::HashSet<(u32, u32)>,
     /// The program's `kavach.toml` (spec 10.4), read once when compiling:
     /// the defaults without one, or when it can't be read. Lowering takes
     /// its `[log]`, `[run]`, `[build]` and agent settings from here.
@@ -468,6 +470,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         provided: checked.provided,
         range_lists: checked.range_lists,
         unhandled_memory: checked.unhandled_memory,
+        caught_operands: checked.caught_operands,
         watch_nan: run_config::watch_nan_in(&config),
         contracts: build_config::contracts_in(&config),
         error_trace: build_config::is_error_trace(),
