@@ -1,0 +1,15 @@
+// Rule: `http.read_json<T>`'s parameter is named `request`, as 14.11's table names it, so it can be passed by name.
+// Spec: 14.11
+// expect output: 7
+
+use std.http
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    const r = Request(method: "POST", path: "/orders", headers: [], body: `\{"id": 7}`.bytes())
+    const order = http.read_json<Order>(request: r) catch _ => Order(id: 0)
+    print(order.id)
+}

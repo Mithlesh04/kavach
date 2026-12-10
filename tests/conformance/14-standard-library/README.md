@@ -384,3 +384,4 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [text-methods-take-a-char-as-contains-does.kav](text-methods-take-a-char-as-contains-does.kav) | `starts_with`, `ends_with`, `split`, `remove_prefix` and `remove_suffix` take a `Char`, as `contains` does. | runs |
 | 14.2 | [index-of-nan-is-none.kav](index-of-nan-is-none.kav) | `index_of(NaN)` is `none`: a NaN equals nothing. | runs |
 | 14.2, 1.8 | [sort-takes-every-ordered-type.kav](sort-takes-every-ordered-type.kav) | `sort`, `sort_by`, `min` and `max` take a list of any type `<` compares: lists, `Bytes` and text views too. | runs |
+| 14.11 | [http-read-json-takes-request-by-name.kav](http-read-json-takes-request-by-name.kav) | `http.read_json<T>`'s parameter is named `request`, as 14.11's table names it. | runs |

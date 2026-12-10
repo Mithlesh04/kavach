@@ -315,8 +315,8 @@ pub fn json_response(status: Int, value: Json) -> Response {
 }
 
 /// A request's JSON body decoded into a `T`.
-pub fn read_json<T>(r: Request) -> T ! JsonError {
-    const text = r.body.text() ?? fail JsonError.Invalid(problems: [JsonProblem(path: "", expected: "UTF-8 text")])
+pub fn read_json<T>(request: Request) -> T ! JsonError {
+    const text = request.body.text() ?? fail JsonError.Invalid(problems: [JsonProblem(path: "", expected: "UTF-8 text")])
     try json.decode<T>(text)
 }
 
