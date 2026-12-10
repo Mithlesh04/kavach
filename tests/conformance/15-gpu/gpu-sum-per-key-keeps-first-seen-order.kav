@@ -1,0 +1,26 @@
+// Rule: A sum per key of records gives each key's exact sum, keys in the order first seen, wherever it runs.
+// Spec: 15.5
+// expect output: {7: 9, 2: -4, 4294967295: 1}
+// expect output: {true: 2.5, false: -0.0}
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+    weight: Float32
+}
+
+gpu fn heavier(h: Hit) -> Hit {
+    Hit(sensor: h.sensor, energy: h.energy, weight: h.weight * 2.0)
+}
+
+fn main() {
+    let hits = [
+        Hit(sensor: 7, energy: 4, weight: 0.5),
+        Hit(sensor: 2, energy: -4, weight: -0.0),
+        Hit(sensor: 7, energy: 5, weight: 0.75),
+        Hit(sensor: 4294967295, energy: 1, weight: -0.0),
+    ]
+    hits = hits.map(heavier)
+    print(hits.group_by(.sensor).map_values(g => g.sum(.energy)))
+    print(hits.group_by(h => h.energy > 0).map_values(g => g.sum(.weight)))
+}

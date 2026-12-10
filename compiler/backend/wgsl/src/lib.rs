@@ -31,8 +31,10 @@ mod convert;
 mod cost;
 mod expr;
 mod filter;
+mod frame;
 mod function;
 mod group;
+mod grouped;
 mod kernel;
 mod ops;
 mod prelude;
@@ -49,6 +51,8 @@ mod tests_draw;
 mod tests_draw_lists;
 #[cfg(test)]
 mod tests_group;
+#[cfg(test)]
+mod tests_grouped;
 #[cfg(test)]
 mod tests_kernel;
 #[cfg(test)]
@@ -67,6 +71,7 @@ mod wide;
 use kavach_kir::{Expr, ExprKind, FuncId, Program, RtOp, Shape, Stmt, Type, walk};
 use std::collections::HashMap;
 
+pub(crate) use frame::frame;
 pub(crate) use prelude::{PRELUDE, load, store, wgsl_type};
 
 /// The line of a kernel whose every loop surely ends (decision 0077).
@@ -200,53 +205,8 @@ pub(crate) fn chain_parts(
         let name = w.function(next, Some(g.params[0]))?;
         calls = format!("{name}({calls})");
     }
-    let mut captures: Vec<(u32, Type)> = w.captures.iter().map(|(k, t)| (*k, *t)).collect();
-    captures.sort_by_key(|(k, _)| *k);
     let work: u64 = stages.iter().map(|(f, _)| cost::work(program, *f)).sum();
-    let mut text = format!("// work {work}\n");
-    if !w.open_loop {
-        text.push_str(LOOPS_END);
-        text.push('\n');
-    }
-    for (code, message) in w.panics.iter().enumerate() {
-        text.push_str(&format!(
-            "// stop {}: {}\n",
-            100 + code,
-            message.replace('\n', " ")
-        ));
-    }
-    text.push_str(PRELUDE);
-    for &id in &w.structs {
-        let fields = struct_fields(program, Type::Ref(id))?;
-        let typed: Vec<String> = (fields.iter().enumerate())
-            .map(|(k, t)| Some(format!("f{k}: {}", wgsl_type(*t)?)))
-            .collect::<Option<_>>()?;
-        text.push_str(&format!("struct S{id} {{ {} }}\n", typed.join(", ")));
-    }
-    for (k, t) in &captures {
-        text.push_str(&format!("var<private> cap{k}: {};\n", wgsl_type(*t)?));
-    }
-    text.push_str(&w.out);
-    let mut setup = String::new();
-    // Field `k` of the closure is `info[k]`: the runtime sends them all.
-    for (k, t) in &captures {
-        setup.push_str(&format!(
-            "    cap{k} = {};\n",
-            load(&format!("info[{k}u]"), *t)
-        ));
-    }
-    let item = match (range, fields.len()) {
-        // A range's number: its start plus the thread's place (spec 15.2).
-        (Some(at), 0) => load(&format!("(info[{at}u] + i)"), item_ty),
-        (Some(_), _) => return None,
-        (None, 0) => load("items[i]", item_ty),
-        (None, width) => fields
-            .iter()
-            .enumerate()
-            .map(|(k, t)| load(&format!("items[i * {width}u + {k}u]"), *t))
-            .collect::<Vec<_>>()
-            .join(", "),
-    };
+    let (text, setup, item) = frame(program, &w, work, item_ty, &fields, range)?;
     Some(Parts {
         text,
         setup,
@@ -375,6 +335,7 @@ fn kernel_key(e: &Expr) -> Option<String> {
     let op = match op {
         RtOp::GpuMap | RtOp::GpuMapStay => "map",
         RtOp::GpuFilter | RtOp::GpuFilterStay => "filter",
+        RtOp::GpuGroupSum => "group sum",
         RtOp::GpuSum | RtOp::GpuSumLater => "sum",
         RtOp::GpuMin | RtOp::GpuMinLater => "min",
         RtOp::GpuMax | RtOp::GpuMaxLater => "max",
@@ -408,8 +369,12 @@ fn kernel_of(program: &Program, e: &Expr) -> Option<String> {
             let ExprKind::Closure { func, captures, .. } = &args.get(1)?.kind else {
                 return None;
             };
-            wgsl_type(item)?;
+            ty_name(program, item)?;
             filter::kernel(program, *func, captures.len() as u32)
+        }
+        RtOp::GpuGroupSum => {
+            let arg = args.get(1)?;
+            grouped::kernel(program, &stages(arg)?, item, captured(arg)?)
         }
         RtOp::GpuSum | RtOp::GpuSumLater => reduce::kernel(
             program,

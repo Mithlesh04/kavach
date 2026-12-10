@@ -21,12 +21,15 @@ KIR to WGSL: the kernel of each `map` that may run on the GPU (spec [chapter 15]
 | [src/convert.rs](src/convert.rs) | Conversions, checked as the CPU checks them, and the `std.math` calls a `Float32` power or root arrives as |
 | [src/ops.rs](src/ops.rs) | Operators as WGSL, checked and unchecked, and whether written code can stop an item |
 | [src/cost.rs](src/cost.rs) | The work per item, roughly, which the runtime weighs against starting the GPU |
-| [src/filter.rs](src/filter.rs) | The kernel of `filter`: run once to count each workgroup's kept items, then to write them in order |
+| [src/frame.rs](src/frame.rs) | The frame of a kernel of items: its header, the prelude, its structs and captured values, and how it reads an item |
+| [src/filter.rs](src/filter.rs) | The kernel of `filter`: run once to count each workgroup's kept items, then to write them (or, for records and tuples, their places) in order |
+| [src/grouped.rs](src/grouped.rs) | The kernel of a sum per key (spec 15.5): each item's key and value, its key's slot found or claimed in a hash table, and atomic 64-bit counts |
 | [src/random.rs](src/random.rs) | `std.random`'s keys (spec 14.15, decision 0181): Threefry-2x32-20, the `Float32` uniform, and the `Float32` normal from the table in `stdlib/random/quantile.kav`, for `fold`, `uniform` and `normal` on a key and `std.random`'s `word` and `normal_of_word`; its tests |
 | [src/reduce.rs](src/reduce.rs) | Kernels for `sum`, `min` and `max` of 32-bit whole numbers: one ordered partial per workgroup |
 | [src/tests.rs](src/tests.rs) | Kernels written from whole programs: the work estimate, record items |
 | [src/tests_kernel.rs](src/tests_kernel.rs) | The kernels of `gpu.run`, written from whole programs and checked as WGSL with no GPU (spec 15.7) |
 | [src/tests_group.rs](src/tests_group.rs) | The kernels of unsafe kernels run in groups, checked as WGSL for several sizes, and their run on the CPU (spec 15.9) |
+| [src/tests_grouped.rs](src/tests_grouped.rs) | The kernels of sums per key and `filter` of records, on lists and tables, checked as WGSL (spec 15.5) |
 | [src/tests_draw.rs](src/tests_draw.rs) | Depth, textures, indices and `std.vec`, written and drawn off-screen (spec 15.3, 14.24, 14.28) |
 | [src/tests_draw_lists.rs](src/tests_draw_lists.rs) | Lists of a draw's shared value read by index, written and drawn off-screen (spec 15.3) |
 | [src/tests_targets.rs](src/tests_targets.rs) | Several colours at once, canvases of floats and canvases' depths compared with, written and drawn off-screen (spec 15.3, 14.24.1) |

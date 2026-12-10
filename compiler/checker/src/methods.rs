@@ -154,6 +154,13 @@ impl Checker<'_> {
                 self.note_gpu_map(e.span, item, args, kind);
             }
         }
+        // A sum per key, and a table's `filter`, on the GPU (spec 15.5).
+        if name.name == "map_values" && matches!(recv, Ty::Map(..)) {
+            self.note_gpu_group_sum(e);
+        }
+        if let ("filter", Some(row)) = (name.name.as_str(), self.table_row(&recv)) {
+            self.note_gpu_map(e.span, &row, args, crate::gpu::GpuCall::Filter);
+        }
         let found = match &recv {
             Ty::Adt(def, targs) => {
                 // A method written more than once (`op_impls.rs`).

@@ -64,7 +64,7 @@ for chunk in try fs.chunks(path, 67_108_864) {
 print(total)                                         // every chunk's sum has been added
 ```
 
-`filter` of a list in GPU memory, of one of the four types, runs there too, with a lambda that fits a `gpu fn` (it may call one). It keeps the items the CPU keeps, in their order, and its result stays in GPU memory like a `map`'s, so a pipeline can go on after it.
+`filter` of a list in GPU memory, of one of the four types, or of records and tuples of them (15.5), runs there too, with a lambda that fits a `gpu fn` (it may call one). It keeps the items the CPU keeps, in their order, and its result stays in GPU memory like a `map`'s, so a pipeline can go on after it.
 
 ```kavach
 const lit = xs.filter(x => x > 0)   // on the GPU: the kept items stay there

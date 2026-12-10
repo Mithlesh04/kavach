@@ -35,8 +35,12 @@ pub(crate) enum GpuCall {
     Sum,
     /// `min()` or `max()` of whole numbers.
     MinMax,
-    /// `filter(f)` of a list of one of the four types.
+    /// `filter(f)` of a list of one of the four types, or of records and
+    /// tuples of them (spec 15.5).
     Filter,
+    /// `items.group_by(key).map_values(g => g.sum(f))` (spec 15.5): the
+    /// key's and the sum's types are checked when lowered.
+    GroupSum,
 }
 
 /// Whether `t` is `Int32` or `UInt32`: a GPU `sum`, `min` or `max` gives
@@ -59,7 +63,7 @@ pub(crate) fn chosen_maps(
                 GpuCall::Map => gpu_item(c, &item),
                 GpuCall::Sum => gpu_item(c, &item) && expr_types.get(span).is_some_and(whole32),
                 GpuCall::MinMax => whole32(&item),
-                GpuCall::Filter => gpu_type(&item),
+                GpuCall::Filter | GpuCall::GroupSum => gpu_item(c, &item),
             };
             fits && captures.iter().all(|d| {
                 let t = c.locals.get(d).map(|t| c.defaulted(t));
@@ -337,20 +341,7 @@ impl Checker<'_> {
         }
         let [arg] = args else { return };
         let (mut captures, mut fields) = (Vec::new(), Vec::new());
-        let ok = match &arg.value.kind {
-            ExprKind::Name(id) => self
-                .res
-                .uses
-                .get(&id.span.start)
-                .is_some_and(|d| self.gpu_fns.contains(d)),
-            ExprKind::Lambda { params, body } if params.len() == 1 => {
-                let param = self.decl.get(&params[0].name.span.start).copied();
-                let mut calls_gpu = false;
-                self.lambda_fits(body, param, &mut captures, &mut calls_gpu, &mut fields)
-                    && (calls_gpu || matches!(kind, GpuCall::Sum | GpuCall::Filter))
-            }
-            _ => false,
-        };
+        let ok = self.item_fn_fits(&arg.value, kind != GpuCall::Map, &mut captures, &mut fields);
         if ok {
             self.gpu_candidates.push((
                 (call.start, call.end),
@@ -362,8 +353,39 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether lambda body `e` is only `param`, numbers, captured names
-    /// and calls to `gpu fn`s, joined by operators.
+    /// Whether `f`, given each item, fits the GPU: a `gpu fn`, or a lambda
+    /// of one parameter (`x => …` or `.field …`) that `lambda_fits`, and
+    /// that calls a `gpu fn` unless `plain` (a `filter`'s or a sum's).
+    pub(crate) fn item_fn_fits(
+        &self,
+        f: &Expr,
+        plain: bool,
+        captures: &mut Vec<DefId>,
+        fields: &mut Vec<(u32, u32)>,
+    ) -> bool {
+        let mut calls_gpu = false;
+        match &f.kind {
+            ExprKind::Name(id) => self
+                .res
+                .uses
+                .get(&id.span.start)
+                .is_some_and(|d| self.gpu_fns.contains(d)),
+            ExprKind::Lambda { params, body } if params.len() == 1 => {
+                let param = self.decl.get(&params[0].name.span.start).copied();
+                self.lambda_fits(body, param, captures, &mut calls_gpu, fields)
+                    && (calls_gpu || plain)
+            }
+            ExprKind::DotLambda(body) => {
+                self.lambda_fits(body, None, captures, &mut calls_gpu, fields)
+                    && (calls_gpu || plain)
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether lambda body `e` is only `param` (or the item of a dot
+    /// lambda), numbers, captured names and calls to `gpu fn`s, joined by
+    /// operators.
     /// `fields` gets each field of a captured record it reads, which
     /// fits when it is a number: lowering captures it as one (spec 15.2).
     fn lambda_fits(
@@ -375,7 +397,7 @@ impl Checker<'_> {
         fields: &mut Vec<(u32, u32)>,
     ) -> bool {
         match &e.kind {
-            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) => true,
+            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::It => true,
             ExprKind::Name(id) => match self.res.uses.get(&id.span.start).copied() {
                 Some(d) if Some(d) == param => true,
                 Some(d)
@@ -399,6 +421,10 @@ impl Checker<'_> {
                 ..
             }
             | ExprKind::TupleField { base, .. } => {
+                // `.x` of a dot lambda's item.
+                if matches!(base.kind, ExprKind::It) {
+                    return true;
+                }
                 let ExprKind::Name(id) = &base.kind else {
                     return false;
                 };

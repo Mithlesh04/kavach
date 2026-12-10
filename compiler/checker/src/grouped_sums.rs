@@ -5,9 +5,12 @@
 //! `xs.group_by(key).map_values(g => g.sum(f))` on a list or a table (spec 14.2,
 //! decision 0135): a sum per key, which the interpreter and native code
 //! run as one pass over the items, with no groups made. Here: whether a
-//! call is one, so both decide alike.
+//! call is one, so both decide alike, and whether it may run on the GPU
+//! (spec 15.5).
 
 use crate::Ty;
+use crate::checker::Checker;
+use crate::gpu::GpuCall;
 use kavach_ast::{Expr, ExprKind};
 use kavach_resolver::Resolution;
 use std::collections::HashMap;
@@ -31,24 +34,30 @@ pub fn grouped_sum<'e>(
     types: &HashMap<(u32, u32), Ty>,
     res: &Resolution,
 ) -> Option<GroupedSum<'e>> {
-    let (outer, "map_values", [lambda]) = method_call(e)? else {
-        return None;
-    };
-    let (items, "group_by", [key]) = method_call(outer)? else {
-        return None;
-    };
+    let parts = sum_parts(e, res)?;
     // A list, or a `Table` (14.34), whose rows are kept as a list.
     let table = res.builtin_type("std.table", "Table");
+    let items = parts.items;
     // From a call whose `MemoryError` goes unhandled (spec 5.10): its value.
     let items_ty = match types.get(&(items.span.start, items.span.end)) {
         Some(Ty::Result(ok, _)) => Some(&**ok),
         t => t,
     };
     match items_ty {
-        Some(Ty::List(_)) => {}
-        Some(Ty::Adt(d, _)) if Some(*d) == table => {}
-        _ => return None,
+        Some(Ty::List(_)) => Some(parts),
+        Some(Ty::Adt(d, _)) if Some(*d) == table => Some(parts),
+        _ => None,
     }
+}
+
+/// `e` as a sum per key by its form alone, whatever `items` is.
+fn sum_parts<'e>(e: &'e Expr, res: &Resolution) -> Option<GroupedSum<'e>> {
+    let (outer, "map_values", [lambda]) = method_call(e)? else {
+        return None;
+    };
+    let (items, "group_by", [key]) = method_call(outer)? else {
+        return None;
+    };
     let ExprKind::Lambda { params, body } = &lambda.kind else {
         return None;
     };
@@ -73,6 +82,32 @@ pub fn grouped_sum<'e>(
         value,
         sum: body,
     })
+}
+
+impl Checker<'_> {
+    /// A `map_values` call `e` that is a sum per key of a list or table
+    /// whose items and lambdas fit the GPU (spec 15.5): a candidate,
+    /// whose key and sum types lowering checks.
+    pub(crate) fn note_gpu_group_sum(&mut self, e: &Expr) {
+        let Some(parts) = sum_parts(e, self.res) else {
+            return;
+        };
+        let item = match self.type_at(parts.items.span).map(|t| self.inf.resolve(&t)) {
+            Some(Ty::List(item)) => *item,
+            Some(t) => match self.table_row(&t) {
+                Some(row) => row,
+                None => return,
+            },
+            None => return,
+        };
+        let (mut captures, mut fields) = (Vec::new(), Vec::new());
+        let fits = self.item_fn_fits(parts.key, true, &mut captures, &mut fields)
+            && self.item_fn_fits(parts.value, true, &mut captures, &mut fields);
+        if fits {
+            let span = (e.span.start, e.span.end);
+            (self.gpu_candidates).push((span, item, captures, fields, GpuCall::GroupSum));
+        }
+    }
 }
 
 /// `base.name(args)`: the base, the method's name and the arguments'

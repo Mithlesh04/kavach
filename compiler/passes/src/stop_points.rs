@@ -102,6 +102,7 @@ fn on_gpu(op: RtOp) -> bool {
             | RtOp::GpuFilterStay
             | RtOp::GpuSum
             | RtOp::GpuMin
+            | RtOp::GpuGroupSum
             | RtOp::GpuMax
             | RtOp::GpuSumLater
             | RtOp::GpuMinLater

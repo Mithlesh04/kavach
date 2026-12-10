@@ -1,0 +1,21 @@
+// Rule: `filter` of records keeps the rows the CPU keeps, in their order, wherever it runs.
+// Spec: 15.5
+// expect output: [Hit(sensor: 7, energy: 8), Hit(sensor: 4, energy: 10)]
+// expect output: 0
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+gpu fn doubled(h: Hit) -> Hit {
+    Hit(sensor: h.sensor, energy: h.energy * 2)
+}
+
+fn main() {
+    let hits = [Hit(sensor: 7, energy: 4), Hit(sensor: 2, energy: -3), Hit(sensor: 4, energy: 5)]
+    hits = hits.map(doubled)
+    const limit: Int32 = 6
+    print(hits.filter(.energy > limit))
+    print(hits.filter(h => h.sensor > 100).len())
+}

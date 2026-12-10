@@ -8,9 +8,11 @@
 //! the runtime adds the counts up into where each group's items start,
 //! after the mode word. Then each kept item is written at its group's
 //! start plus how many the group kept before it, so the items keep their
-//! order.
+//! order. For records and tuples (spec 15.5), the place of each kept
+//! item is written instead, and the CPU takes the items from the list;
+//! the kernel's second line, `// places`, says so.
 
-use crate::{chain_parts, store};
+use crate::{chain_parts, store, wgsl_type};
 use kavach_kir::{FuncId, Program, Type};
 
 /// The kernel for predicate function `fid`, whose closure has `fields`
@@ -21,7 +23,14 @@ pub(crate) fn kernel(program: &Program, fid: FuncId, fields: u32) -> Option<Stri
         return None;
     }
     let mode = fields + 1;
+    let f = program.functions.get(fid as usize)?;
+    let item = f.locals[*f.params.get(1)? as usize];
+    let places = wgsl_type(item).is_none();
     let mut text = p.text;
+    if places {
+        let second = text.find('\n').map_or(0, |i| i + 1);
+        text.insert_str(second, "// places\n");
+    }
     text.push_str("var<workgroup> kept: array<u32, 256>;\n");
     text.push_str("@compute @workgroup_size(256)\nfn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {\n    let i = id.x + id.y * groups.x * 256u;\n    let g = wid.x + wid.y * groups.x;\n");
     text.push_str(&p.setup);
@@ -32,7 +41,8 @@ pub(crate) fn kernel(program: &Program, fid: FuncId, fields: u32) -> Option<Stri
     // How many of the group's items up to each one it keeps.
     text.push_str("    kept[t] = keep;\n    workgroupBarrier();\n    for (var gap = 1u; gap < 256u; gap = gap * 2u) {\n        var before = 0u;\n        if (t >= gap) { before = kept[t - gap]; }\n        workgroupBarrier();\n        kept[t] = kept[t] + before;\n        workgroupBarrier();\n    }\n");
     text.push_str(&format!(
-        "    if (info[{mode}u] == 0u) {{\n        if (t == 255u) {{ out[g] = kept[255]; }}\n    }} else if (keep == 1u) {{\n        out[info[{mode}u + 1u + g] + kept[t] - 1u] = items[i];\n    }}\n}}\n"
+        "    if (info[{mode}u] == 0u) {{\n        if (t == 255u) {{ out[g] = kept[255]; }}\n    }} else if (keep == 1u) {{\n        out[info[{mode}u + 1u + g] + kept[t] - 1u] = {};\n    }}\n}}\n",
+        if places { "i" } else { "items[i]" }
     ));
     Some(text)
 }

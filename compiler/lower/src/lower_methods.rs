@@ -163,6 +163,13 @@ impl<'a> Lowerer<'a> {
             return Ok(read);
         }
         let receiver = self.expr(base)?;
+        // A table's `filter` on the GPU: its rows' (spec 15.5).
+        if let ("filter", [f]) = (name.name.as_str(), args)
+            && self.c.gpu_maps.contains(&(span.start, span.end))
+            && self.table_rows(receiver.ty).is_some()
+        {
+            return self.gpu_table_filter(receiver, &f.value, ty, span);
+        }
         if let Some(m) = self.collection_method(base, &name.name) {
             return self.collection_method_call(m, receiver, args, ty, line, call);
         }

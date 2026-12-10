@@ -7,7 +7,8 @@
 //! already in GPU memory (unless `KAVACH_GPU=on`): copying a list over
 //! costs more than the CPU's pass. It gives the new list, or 0 for the
 //! CPU to filter it; the kept items may stay in GPU memory only, as a
-//! `map`'s do.
+//! `map`'s do. Records and tuples (spec 15.5): the GPU gives the places
+//! of the rows it keeps, and the rows are taken here, from the list.
 
 use super::{captures_of, fetch, keep, message, resident, with_kernel_bytes};
 use crate::heap::{obj, release, shape, with_str};
@@ -22,9 +23,10 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
     let mode = kavach_runtime_core::gpu_mode();
     let on_gpu = resident(list);
     let ty = obj(list).ty();
+    let places = kavach_runtime_gpu::gives_places(&kernel);
     let wanted = !kernel.is_empty()
         && n > 0
-        && crate::flat::item_size(ty) == 4
+        && (places || crate::flat::item_size(ty) == 4)
         && !matches!(mode.as_str(), "off" | "check")
         && (on_gpu.is_some() || mode == "on");
     let captures = if wanted {
@@ -44,9 +46,13 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
         _ => Type::Unit,
     };
     let res = match on_gpu {
-        Some(r) => kavach_runtime_gpu::filter(&kernel, Items::Resident(&r), n, &captures, stay),
+        Some(r) => {
+            let width = r.bytes() / 4 / n;
+            kavach_runtime_gpu::filter(&kernel, Items::Resident(&r), (n, width), &captures, stay)
+        }
         None => with_kernel_bytes(list, item, n, |b| {
-            kavach_runtime_gpu::filter(&kernel, Items::Bytes(b), n, &captures, stay)
+            let width = b.len() / 4 / n;
+            kavach_runtime_gpu::filter(&kernel, Items::Bytes(b), (n, width), &captures, stay)
         }),
     };
     // It waited for the GPU: an earlier `map` that didn't is done too.
@@ -55,6 +61,10 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
         Ok((len, kept, words)) => {
             if let Some(sent) = kept.items {
                 keep(list, sent, false);
+            }
+            if places {
+                let at = words.unwrap_or_default();
+                return take_rows(list, &at, len, line);
             }
             release(list);
             let list_ty = match shape(type_of(code)) {
@@ -86,4 +96,36 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
             panic_with(&message(code, a, b, &kernel), at)
         }
     }
+}
+
+/// The rows of `list` at the `len` places in `at` (little-endian words),
+/// in order, as a new list of its type; lets go of `list`.
+fn take_rows(list: i64, at: &[u8], len: usize, line: i32) -> i64 {
+    // The CPU reads the list's rows now.
+    fetch(list, line);
+    let ty = obj(list).ty();
+    let places = (at.as_chunks::<4>().0.iter().take(len)).map(|w| u32::from_le_bytes(*w) as usize);
+    let made = match crate::flat::width(ty) {
+        // A flat list: each row's fields, side by side.
+        w @ 1.. => {
+            let words: Vec<u64> = crate::flat::with_rows(list, |rows| {
+                places
+                    .flat_map(|i| rows[i * w..(i + 1) * w].iter().copied())
+                    .collect()
+            });
+            crate::heap::alloc_words(ty, words)
+        }
+        // One object a row: shared by both lists.
+        _ => {
+            let slots = crate::heap::slots(list);
+            let picked: Vec<u64> = places.map(|i| slots[i]).collect();
+            let item = match shape(ty) {
+                Shape::List(t) => *t,
+                _ => Type::Unit,
+            };
+            crate::rt_text::list_of(&picked, item, crate::rt::type_code(ty))
+        }
+    };
+    release(list);
+    made
 }

@@ -31,7 +31,7 @@ impl Checker<'_> {
     }
 
     /// `R` of a `Table<R>`.
-    fn table_row(&self, t: &Ty) -> Option<Ty> {
+    pub(crate) fn table_row(&self, t: &Ty) -> Option<Ty> {
         match self.inf.resolve(t) {
             Ty::Adt(d, args) if Some(d) == self.table_def() => args.first().cloned(),
             _ => None,

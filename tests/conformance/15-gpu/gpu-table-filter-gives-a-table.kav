@@ -1,0 +1,20 @@
+// Rule: A table's `filter` and its sum per key run as those of its rows do, and the `filter` gives a table.
+// Spec: 15.5, 14.34
+// expect output: 2
+// expect output: Hit(sensor: 7, energy: 9)
+// expect output: {7: 13, 2: -3}
+
+use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const t = table.of([Hit(sensor: 7, energy: 4), Hit(sensor: 2, energy: -3), Hit(sensor: 7, energy: 9)])
+    const strong = t.filter(.energy > 3)
+    print(strong.len())
+    print(strong[#1])
+    print(t.group_by(.sensor).map_values(g => g.sum(.energy)))
+}

@@ -46,6 +46,10 @@ GpuFilter,
 /// `GpuFilter` whose result may stay in GPU memory only, as
 /// `GpuMapStay`.
 GpuFilterStay,
+/// `items.group_by(key).map_values(g => g.sum(f))` on the GPU (spec
+/// 15.5): the rows, the key's and the value's closures as a pair, and
+/// the kernel's WGSL; gives the dict, or `none` for the CPU to do it.
+GpuGroupSum,
 /// `xs[a:b:step]` of a list in a program with GPU `map`s (spec 15.4):
 /// the list and the slice's words, as `ListSlicePart`. Made on the GPU
 /// when the list's items are only in GPU memory, else on the CPU.

@@ -397,7 +397,9 @@ fn dispatch(n: usize) -> (u32, u32) {
 }
 
 mod filter;
-pub use filter::filter;
+pub use filter::{filter, gives_places};
+mod grouped;
+pub use grouped::{slot_words, slots_for, sums_per_key};
 mod map;
 pub use map::{map, map_range, out_width, prepare, read};
 mod indirect;

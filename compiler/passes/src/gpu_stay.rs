@@ -173,7 +173,8 @@ fn read_on_gpu(b: &Block) -> bool {
                         | RtOp::GpuSliceStay
                         | RtOp::GpuSum
                         | RtOp::GpuMin
-                        | RtOp::GpuMax,
+                        | RtOp::GpuMax
+                        | RtOp::GpuGroupSum,
                     _
                 ),
                 ..

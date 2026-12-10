@@ -142,7 +142,7 @@ north       2   100.0
 
 ## On the GPU
 
-*Not built yet.*
+*Built so far:* `filter` and the sum per key (15.5), for a table whose fields are all of the four types; the rest of this section is *not built yet*. Today the rows go to the GPU whole, packed into words.
 
 A table keeps its columns side by side, which is how a GPU reads data, so a column of `Float32`, `Int32`, `UInt32` or `Bool` goes to the GPU with no packing. Its methods run there under the rules of 15.5, as a list's do: `filter`, `map`, `count_by`, `group_by` followed by `map_values` of a sum, count, minimum or maximum, `unique`, `sort_by`, `min_by`, `max_by`, `median` and the joins.
 

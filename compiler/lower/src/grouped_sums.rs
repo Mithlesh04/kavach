@@ -8,7 +8,8 @@
 //! checked; floats into an exact sum for each key (`ExactNew`), each
 //! rounded once at the end. The checker's `grouped_sum` says which calls
 //! are one; a sum of `Decimal`s, or an `f` that can fail, is left to the
-//! methods themselves.
+//! methods themselves. One the checker chose for the GPU tries it there
+//! first (`lower_gpu_tables.rs`, spec 15.5).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
@@ -56,6 +57,13 @@ impl<'a> Lowerer<'a> {
         let Some(Shape::List(item_ty)) = self.shapes.shape(list.ty).cloned() else {
             return Err(self.unsupported("`group_by` here", span));
         };
+        // The GPU's try reads the rows held, as the CPU's loop does.
+        let mut hold = None;
+        if self.gpu_group_sum_fits(span, key_ty, sum_ty) {
+            let held = self.new_local(list.ty);
+            let rows = std::mem::replace(&mut list, self.local_expr(held, line));
+            hold = Some((Stmt::Let(held, rows), held));
+        }
         let float = sum_ty.is_float();
         // Floats: each key's exact sum, by its address; else the sums.
         let held_ty = if float {
@@ -187,6 +195,13 @@ impl<'a> Lowerer<'a> {
             stmts,
             value: Some(Box::new(self.local_expr(out, line))),
         };
-        Ok(self.at(K::Block(block), ty, line))
+        let cpu = self.at(K::Block(block), ty, line);
+        match hold {
+            Some((hold, held)) => {
+                let rows = self.local_expr(held, line);
+                self.gpu_group_sum(hold, rows, parts.key, parts.value, cpu, ty, span)
+            }
+            None => Ok(cpu),
+        }
     }
 }

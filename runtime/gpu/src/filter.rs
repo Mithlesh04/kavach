@@ -6,25 +6,33 @@
 //! `compiler/backend/wgsl/src/filter.rs`, run twice over the same items.
 //! The first run counts each workgroup's kept items; their running total
 //! says where each group writes; the second run writes them there, in
-//! order.
+//! order. A kernel whose header says `// places` writes the places of
+//! the items it keeps (records and tuples, spec 15.5): they come back,
+//! for the CPU to take those items, and don't stay.
 
 use crate::{Gpu, GpuError};
 use crate::{Items, Kept, Resident, dispatch};
 use std::sync::Arc;
 
-/// The items of `items` (`n` one-word items) kernel `wgsl` keeps, with
-/// `captures` for its lambda: how many, what stays in GPU memory, and
-/// their words, unless `stay` leaves them only there.
+/// The items of `items` (`n` items of `width` words) kernel `wgsl`
+/// keeps, with `captures` for its lambda: how many, what stays in GPU
+/// memory, and their words (or places), unless `stay` leaves them only
+/// there.
 pub fn filter(
     wgsl: &str,
     items: Items,
-    n: usize,
+    (n, width): (usize, usize),
     captures: &[u32],
     stay: bool,
 ) -> Result<(usize, Kept, Option<Vec<u8>>), GpuError> {
     crate::map::on_device(wgsl, items, |gpu, items| {
-        filter_on(gpu, wgsl, items, n, captures, stay)
+        filter_on(gpu, wgsl, items, (n, width), captures, stay)
     })
+}
+
+/// Whether kernel `wgsl` gives the places of the items it keeps.
+pub fn gives_places(wgsl: &str) -> bool {
+    (wgsl.lines().take_while(|l| l.starts_with("//"))).any(|l| l == "// places")
 }
 
 /// `filter` on device `gpu`.
@@ -32,11 +40,13 @@ fn filter_on(
     gpu: &'static Gpu,
     wgsl: &str,
     items: Items,
-    n: usize,
+    (n, width): (usize, usize),
     captures: &[u32],
     stay: bool,
 ) -> Result<(usize, Kept, Option<Vec<u8>>), GpuError> {
-    if n == 0 || n > gpu.max_items {
+    let places = gives_places(wgsl);
+    let stay = stay && !places;
+    if n == 0 || n * width > gpu.max_items {
         return Err(GpuError::Unavailable);
     }
     let pipeline = gpu.pipeline(wgsl, false);
@@ -46,7 +56,7 @@ fn filter_on(
             let buffer = Arc::new(gpu.load(b));
             let sent = Resident {
                 buffer: buffer.clone(),
-                words: n,
+                words: n * width,
                 gpu,
             };
             (buffer, Some(sent))
@@ -90,7 +100,7 @@ fn filter_on(
     )?;
     let kept = Kept {
         items: sent,
-        results: Some(Resident {
+        results: (!places).then(|| Resident {
             buffer: Arc::new(results),
             words: len,
             gpu,

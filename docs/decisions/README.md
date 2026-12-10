@@ -229,6 +229,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0222](0222-embedded-no-heap.md) | Microcontrollers: `[build] board` names a board package (`[board]` target, CPU, linker script, emulator command; C start code) and turns on the `no_heap` profile: only plain values, kept by value, checked on the lowered KIR before optional passes; LLVM only, `rust-lld`, a `no_std` `runtime/bare`; first Cortex-M3 on QEMU `lm3s6965evb` | Accepted |
 | [0226](0226-select-over-channels.md) | `select` over several channels (spec 9.10): arms `p = r.take()`, `s.put(v)`, `after d` and `else`, tried in the order written; a `Taken.Item(…)` arm is left out once its channel is closed, and `else` runs when all are; `after 0.ms` never waits | Accepted (built) |
 | [0228](0228-records-by-value-and-rust-bindings.md) | A library's records of numbers and `Bool`s cross its C interface by value, as C structs laid out as `extern c` lays them out, and as each binding language's own struct; `--bind rust` writes a module with the standard library only | Proposed |
+| [0240](0240-grouping-on-the-gpu.md) | Grouping and filtering rows on the GPU: a sum per key in one pass over a hash table in GPU memory (first place kept, exact 64-bit counts, the CPU again when a part leaves the type), `filter` of records gives the kept rows' places, tables through their rows | Proposed |
 
 ## Open decisions
 
