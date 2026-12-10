@@ -4,17 +4,17 @@
 
 //! A slice of a list in GPU memory, made there (spec 15.4): one kernel
 //! copies item `start + i * step` of the list into item `i` of the
-//! slice, so nothing comes back to the CPU. A `map` of the slice reads
-//! those items where they are instead, with no copy first. The ends and
-//! the step are worked out on the CPU first, as
-//! `kavach_runtime_core::slices` does.
+//! slice, so nothing comes back to the CPU. A `map`, `filter`, `sum`,
+//! `min` or `max` of the slice reads those items where they are instead,
+//! with no copy first ([`in_place`]). The ends and the step are worked
+//! out on the CPU first, as `kavach_runtime_core::slices` does.
 
 use crate::{GpuError, Items, Kept, Resident, devices, map, out_width};
 use std::sync::Arc;
 
 /// The line of a `map`'s kernel saying which item result `i` comes from
 /// (`ITEM_AT` of `compiler/backend/wgsl`).
-pub(crate) const ITEM_AT: &str = "    let k = i;\n";
+pub const ITEM_AT: &str = "    let k = i;\n";
 
 /// `map` with kernel `wgsl` of the slice of `items` from item `start`,
 /// every `step`th, each item `width` words, read where the items are:
@@ -37,13 +37,9 @@ pub fn map_slice(
     let n = words / out_width(wgsl);
     match devices::pick(wgsl, Some(items.device())) {
         Some(gpu) if items.is_on(gpu) && wgsl.contains(ITEM_AT) => {
-            let c = captures.len();
-            let at = format!("    let k = info[{}u] + i * info[{}u];\n", c + 1, c + 2);
-            let wgsl = wgsl.replacen(ITEM_AT, &at, 1);
-            // As in `slice`: a negative step wraps, and one item has none.
-            let step = if n > 1 { step as i32 as u32 } else { 0 };
+            let wgsl = in_place(wgsl, captures.len()).unwrap_or_default();
             let mut info = captures.to_vec();
-            info.extend([start as u32, step]);
+            info.extend(slice_words(start, step, n));
             let pipeline = gpu.pipeline(&wgsl, false);
             let results = gpu.run(
                 &pipeline,
@@ -69,6 +65,50 @@ pub fn map_slice(
             map(wgsl, Items::Resident(&made), captures, out, stay, false)
         }
     }
+}
+
+/// Kernel `wgsl`, of a `map`, `filter`, `sum`, `min` or `max` whose
+/// lambda captured `captures` words, made to read a slice in place:
+/// result `i` comes from item `info[c + 1] + i * info[c + 2]` of the
+/// whole list, the two words [`slice_words`] gives, put right after the
+/// captured ones. The words the kernel read after those (a `filter`'s)
+/// move two along. `None` for a kernel that doesn't say which item it
+/// reads.
+pub fn in_place(wgsl: &str, captures: usize) -> Option<String> {
+    let c = captures;
+    let mut text = String::with_capacity(wgsl.len() + 64);
+    let mut rest = wgsl.split_once(ITEM_AT).map(|(a, b)| {
+        text.push_str(a);
+        text.push_str(&format!(
+            "    let k = info[{}u] + i * info[{}u];\n",
+            c + 1,
+            c + 2
+        ));
+        b
+    })?;
+    // The kernel before the item line reads no `info` past the captures.
+    while let Some(at) = rest.find("info[") {
+        let (before, after) = rest.split_at(at + 5);
+        text.push_str(before);
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        match after[..digits].parse::<usize>() {
+            Ok(j) if j > c && after[digits..].starts_with('u') => {
+                text.push_str(&(j + 2).to_string())
+            }
+            _ => text.push_str(&after[..digits]),
+        }
+        rest = &after[digits..];
+    }
+    text.push_str(rest);
+    Some(text)
+}
+
+/// The two words after the captured ones when a kernel reads a slice of
+/// `n` items in place ([`in_place`]): its first item and its step. A
+/// negative step wraps as a `u32`, as does `start + i * step` back into
+/// the list; one item has no step.
+pub fn slice_words(start: usize, step: i64, n: usize) -> [u32; 2] {
+    [start as u32, if n > 1 { step as i32 as u32 } else { 0 }]
 }
 
 /// The kernel for items of `width` words. `info` holds the slice's
@@ -220,6 +260,24 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) g
         let mut back = vec![0u8; 16];
         read(&kept.results.unwrap(), &mut back).unwrap();
         assert_eq!(words(&back), [11, 14, 17, 20]);
+    }
+
+    /// The item line reads the slice's two words after the captured
+    /// ones; a `filter`'s words after those move two along.
+    #[test]
+    fn a_kernel_is_made_to_read_in_place() {
+        let filter = format!(
+            "fn f(x: u32) -> u32 {{ return x + info[1u]; }}\n{}    if (info[2u] == 0u) {{ out[g] = info[2u + 1u + g]; }}\n    let y = info[12u];\n",
+            super::ITEM_AT
+        );
+        let text = super::in_place(&filter, 1).unwrap();
+        assert_eq!(
+            text,
+            "fn f(x: u32) -> u32 { return x + info[1u]; }\n    let k = info[2u] + i * info[3u];\n    if (info[4u] == 0u) { out[g] = info[4u + 1u + g]; }\n    let y = info[14u];\n"
+        );
+        assert_eq!(super::in_place("out[i] = items[i];", 0), None);
+        assert_eq!(super::slice_words(7, -2, 3), [7, u32::MAX - 1]);
+        assert_eq!(super::slice_words(7, -2, 1), [7, 0]);
     }
 
     #[test]

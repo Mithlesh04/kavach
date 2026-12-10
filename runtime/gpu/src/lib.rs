@@ -414,7 +414,7 @@ mod run;
 pub use pipeline::wgsl_errors;
 pub use run::{run, run_lists, run_textures, run_varies};
 mod slice;
-pub use slice::{map_slice, slice};
+pub use slice::{ITEM_AT, in_place, map_slice, slice, slice_words};
 mod spare;
 mod split;
 pub use split::{cpu_ns, work_per_item};

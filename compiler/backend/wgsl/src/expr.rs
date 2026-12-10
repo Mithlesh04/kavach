@@ -261,6 +261,20 @@ impl<'p> Body<'p> {
             }
             Stmt::Break => self.line("break;"),
             Stmt::Continue => self.line("continue;"),
+            // A `require` that fails stops the work with its message, as
+            // on the CPU (spec 15.4).
+            Stmt::Check {
+                cond,
+                message,
+                line,
+            } => {
+                let c = self.expr(w, cond)?;
+                w.panics.push(message.clone());
+                let code = 99 + w.panics.len();
+                self.line(&format!(
+                    "if (!({c})) {{ halt({code}u, 0u, 0u, {line}u); }}"
+                ));
+            }
             _ => return None,
         }
         Some(())

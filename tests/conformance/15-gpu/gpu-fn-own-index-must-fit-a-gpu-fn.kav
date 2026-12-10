@@ -1,0 +1,29 @@
+// Rule: `v[k]` in a `gpu fn` is a compile error that says why when the type's `index` method doesn't fit a `gpu fn`, or when it counts from the end (`v[#k]`).
+// Spec: 15.4
+// expect compile error
+
+type Steps: Index<Int, Float32> {
+    first: Float32
+    size: Float32
+
+    fn index(self, k: Int) -> Float32 {
+        self.first + self.size * Float32(k)
+    }
+
+    fn len(self) -> Int {
+        10
+    }
+}
+
+gpu fn third(s: Steps) -> Float32 {
+    s[2]                            // error: doesn't fit a `gpu fn`
+}
+
+gpu fn last(s: Steps) -> Float32 {
+    s[#1]                           // error: it calls `len`
+}
+
+fn main() {
+    print(third(Steps(first: 1.0, size: 2.0)))
+    print(last(Steps(first: 1.0, size: 2.0)))
+}

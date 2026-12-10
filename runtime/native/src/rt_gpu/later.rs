@@ -86,7 +86,8 @@ pub(super) fn add(op: RtOp, list: i64, closure: i64, text: i64, code: i64, line:
                 .on_gpu
                 .as_ref()
                 .map_or(0, kavach_runtime_gpu::Resident::bytes),
-            items: take_alone(list),
+            // A slice read in place stays a slice not made yet.
+            items: (!p.in_place).then(|| take_alone(list)).flatten(),
             flags: kavach_runtime_gpu::flags_so_far(),
             kernel: p.kernel,
         }),

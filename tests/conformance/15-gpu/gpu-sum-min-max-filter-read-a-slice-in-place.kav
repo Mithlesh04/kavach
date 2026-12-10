@@ -1,0 +1,30 @@
+// Rule: `sum`, `min`, `max` and `filter` of a slice of a list in GPU memory read the slice's items where they are, and give the CPU's results.
+// Spec: 15.4, 2.19
+// expect output: 4950300
+// expect output: 1666616655
+// expect output: 7 49994
+// expect output: 3333 [99990, 99960, 99930]
+// expect output: 999975
+// expect output: [16, 22, 28, 34, 40]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for i in 0..100000 {
+        xs.push(Int32(i))
+    }
+    for _ in 0..3 {
+        xs = xs.map(step)                 // stays in GPU memory on a GPU
+    }
+    print(xs[::1000].sum(x => x))
+    print(xs[7:#3:3].sum(x => x))
+    print(`{xs[::-7].min()} {xs[5:50000:9].max()}`)
+    const odds = xs[1::2]                 // read in place below
+    const fives = odds[::-3].filter(x => x % 5 == 0)
+    print(`{fives.len()} {fives[0:3]}`)
+    print(xs[#10:].sum(x => x))
+    print(xs[10:40:3].filter(x => x % 2 == 0))
+}

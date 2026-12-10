@@ -432,3 +432,53 @@ fn a_vector_result_goes_out_by_its_parts() {
     );
     assert_eq!(text, "");
 }
+
+/// The kernel texts of every GPU `map`, `filter`, `sum`, `min` and `max`
+/// in `src`, empty for those the CPU runs.
+fn kernels_of(src: &str) -> Vec<String> {
+    let c = kavach_driver::compile(src, "main.kav", Default::default());
+    let mut program = kavach_lower::lower(&c).expect("lowered");
+    crate::attach(&mut program);
+    let mut texts = Vec::new();
+    for f in &program.functions {
+        walk::any_in_block(&f.body, &mut |e| {
+            if let ExprKind::Rt(RtOp::GpuMap | RtOp::GpuFilter | RtOp::GpuSum | RtOp::GpuMin, args) =
+                &e.kind
+                && let Some(ExprKind::Str(s)) = args.get(2).map(|a| &a.kind)
+            {
+                texts.push(s.clone());
+            }
+            false
+        });
+    }
+    texts
+}
+
+#[test]
+fn reductions_and_filters_say_which_item_they_read() {
+    // So the runtime can make them read a slice in place (spec 15.4).
+    let texts = kernels_of(
+        "gpu fn step(x: Int32) -> Int32 {\n    x + 1\n}\n\nfn main() {\n    let xs: [Int32] = [1, 2, 3]\n    xs = xs.map(step)\n    print(xs[::2].sum(x => x * 2))\n    print(xs[1:].min())\n    print(xs[::-1].filter(x => x > 2))\n}\n",
+    );
+    // The `map`, the `sum`, the `min` and the `filter`.
+    let has = |part: &str| texts.iter().filter(|t| t.contains(part)).count();
+    assert_eq!(has("var<workgroup> rs:"), 2, "{texts:?}");
+    assert_eq!(has("var<workgroup> kept:"), 1, "{texts:?}");
+    for text in &texts {
+        assert_eq!(text.matches(crate::ITEM_AT).count(), 1, "{text}");
+        assert!(text.contains("items[k"), "{text}");
+        assert!(!text.contains("items[i"), "{text}");
+    }
+}
+
+#[test]
+fn a_types_own_index_and_its_require_go_to_the_gpu() {
+    let text = kernel_of(
+        "type Pair: Index<Int32, Float32> {\n    a: Float32\n    b: Float32\n\n    fn index(self, k: Int32) -> Float32\n        require k >= 0 and k < 2\n    {\n        if k == 0 { self.a } else { self.b }\n    }\n}\n\ngpu fn larger(p: Pair) -> Float32 {\n    p[0].max(p[1])\n}\n\nfn main() {\n    const ps = [Pair(a: 1.0, b: 2.0)]\n    print(ps.map(larger))\n}\n",
+    );
+    assert!(
+        text.contains("// stop 100: contract failed: require k >= 0 and k < 2"),
+        "{text}"
+    );
+    assert!(text.contains("halt(100u, 0u, 0u, 6u)"), "{text}");
+}

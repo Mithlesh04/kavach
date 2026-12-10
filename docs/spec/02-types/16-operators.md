@@ -155,7 +155,7 @@ print(r[::-1].cells)      // [3.0, 2.0, 9.0]
 - **`IndexSet` once for each key and value.** A type may implement `IndexSet` several times for one key type, each for another value type: the key's type chooses, then the value's. A tensor has `IndexSet<[Part], T>` for `t[1, 2] = 0.5` and `IndexSet<[Part], Tensor<T>>` for `t[0:2, :] = u`. Two for the same key and value types are a compile error.
 - `x[k] = v` needs `IndexSet` and a `let`, as `x += v` needs `Add` and a `let`.
 - Built-in types keep their own indexing and slicing (2.19); `extend [T]: Index` is a compile error.
-- In a `gpu fn`, `x[k]` calls `index` when that method fits a `gpu fn` (15.4; not built yet). A slice there, `x[a:b]`, is a compile error (15.4).
+- In a `gpu fn`, `x[k]` calls `index` when that method fits a `gpu fn` (15.4). A slice there, `x[a:b]`, is a compile error (15.4).
 
 ## Open questions
 

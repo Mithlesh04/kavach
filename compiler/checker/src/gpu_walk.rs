@@ -52,18 +52,6 @@ fn is_fwidth(c: &Checker<'_>, def: DefId) -> bool {
 /// Why a `gpu fn` can't touch the world outside it (spec 15.1).
 const OUTSIDE: &str = "it reaches outside the program (files, the network, the terminal, time, AI), and on the GPU a `gpu fn` runs alone, item by item, with only its own values";
 
-/// Why a `gpu fn` can't slice (spec 15.4).
-const SLICE: &str = "a `gpu fn` can't slice (`x[a:b:step]`): it holds no lists, and a `Slice` method takes a `Part`, whose ends are `Int?`s, which a `gpu fn` can't hold either. Slice the list before the `map` (`xs[a:b].map(f)`), or read the fields you need (spec 15.4)";
-
-/// Whether `index` is a slice, or a key of many dimensions with one.
-fn is_slice(index: &Expr) -> bool {
-    match &index.kind {
-        ExprKind::Part { .. } => true,
-        ExprKind::Tuple(keys) => keys.iter().any(is_slice),
-        _ => false,
-    }
-}
-
 /// Built-ins that reach outside the program.
 const PRINTS: [&str; 4] = ["print", "debug", "ask", "env"];
 
@@ -112,7 +100,7 @@ pub(crate) struct Walk<'t> {
     pub(crate) types: &'t HashMap<(u32, u32), Ty>,
     /// Whether each plain function would fit the GPU (`gpu_fit.rs`), for
     /// the message when one is called.
-    fits: &'t crate::gpu_fit::Fits,
+    pub(crate) fits: &'t crate::gpu_fit::Fits,
     pub(crate) calls: Vec<DefId>,
     pub(crate) errors: Vec<(Span, String)>,
     /// The types already said to be wrong for the GPU, in the signature
@@ -230,10 +218,7 @@ impl<'t> Walk<'t> {
             self.no(e.span, &format!("`{what}`: {OUTSIDE}"));
             return;
         }
-        if let ExprKind::Index { index, .. } = &e.kind
-            && is_slice(index)
-        {
-            self.errors.push((e.span, SLICE.to_string()));
+        if self.slicing(e) {
             return;
         }
         if let Some(t) = self.types.get(&(e.span.start, e.span.end))
@@ -274,7 +259,8 @@ impl<'t> Walk<'t> {
             return;
         }
         match &e.kind {
-            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) => {}
+            // `self`, in a type's own `index` method (spec 15.4).
+            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::SelfValue => {}
             ExprKind::Break(_) | ExprKind::Continue(_) | ExprKind::Return(None) => {}
             ExprKind::Name(id) => {
                 let kind = c.res.uses.get(&id.span.start).map(|d| c.res.defs[*d].kind);
@@ -334,6 +320,7 @@ impl<'t> Walk<'t> {
             ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => self.expr(c, base),
             ExprKind::Tuple(items) => items.iter().for_each(|x| self.expr(c, x)),
             ExprKind::Call { callee, args, .. } => self.call(c, e, callee, args),
+            ExprKind::Index { base, index } if self.own_index(c, e, base, index) => {}
             // A `gpu fn` can't fail: on the GPU there's no error to give
             // back, only a panic (spec 15.1).
             ExprKind::Try { .. } | ExprKind::Catch { .. } | ExprKind::Fail(_) => self.no(

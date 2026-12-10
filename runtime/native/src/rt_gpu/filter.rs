@@ -10,18 +10,23 @@
 //! `map`'s do. Records and tuples (spec 15.5): the GPU gives the places
 //! of the rows it keeps, and the rows are taken here, from the list.
 
-use super::{captures_of, fetch, keep, message, resident, with_kernel_bytes};
+use super::{captures_of, fetch, keep, message, resident, view_of, with_kernel_bytes};
 use crate::heap::{obj, release, shape, with_str};
 use crate::rt::{panic_with, type_of};
 use kavach_kir::{Shape, Type};
 use kavach_runtime_gpu::{GpuError, Items};
 
 pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, stay: bool) -> i64 {
-    let kernel = with_str(text, str::to_string);
+    let mut kernel = with_str(text, str::to_string);
     release(text);
     let n = crate::heap::list_len_items_pub(list);
     let mode = kavach_runtime_core::gpu_mode();
-    let on_gpu = resident(list);
+    // A slice not made yet is read where its list's items are.
+    let view = view_of(list).filter(|_| kernel.contains(kavach_runtime_gpu::ITEM_AT));
+    let on_gpu = match &view {
+        Some((whole, _)) => Some(whole.clone()),
+        None => resident(list),
+    };
     let ty = obj(list).ty();
     let places = kavach_runtime_gpu::gives_places(&kernel);
     let wanted = !kernel.is_empty()
@@ -29,12 +34,17 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
         && (places || crate::flat::item_size(ty) == 4)
         && !matches!(mode.as_str(), "off" | "check")
         && (on_gpu.is_some() || mode == "on");
-    let captures = if wanted {
+    let mut captures = if wanted {
         captures_of(closure)
     } else {
         Vec::new()
     };
     release(closure);
+    let in_place = wanted && view.is_some();
+    if let (true, Some((_, v))) = (wanted, view) {
+        kernel = kavach_runtime_gpu::in_place(&kernel, captures.len()).unwrap_or_default();
+        captures.extend(kavach_runtime_gpu::slice_words(v.start, v.step, n));
+    }
     if !wanted {
         // The CPU reads it next.
         fetch(list, line);
@@ -59,7 +69,8 @@ pub(super) fn filter(list: i64, closure: i64, text: i64, code: i64, line: i32, s
     super::finish_late();
     match res {
         Ok((len, kept, words)) => {
-            if let Some(sent) = kept.items {
+            // A slice read in place sent its whole list, not its items.
+            if let (Some(sent), false) = (kept.items, in_place) {
                 keep(list, sent, false);
             }
             if places {

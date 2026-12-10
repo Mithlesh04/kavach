@@ -5,8 +5,8 @@
 //! `xs[a:b:step]` of a list in GPU memory (spec 15.4): `GpuSlice` and
 //! `GpuSliceStay`. When the slice stays there for the GPU to read next,
 //! it isn't made: it is kept as where its items are in the list's, which
-//! a `map` reads in place, and made there only when something else reads
-//! it. When the list's items are only in GPU memory, the GPU makes the
+//! a `map`, `filter`, `sum`, `min` or `max` reads in place, and made there
+//! only when the CPU reads it. When the list's items are only in GPU memory, the GPU makes the
 //! slice there, and only its items come back. Otherwise the CPU makes
 //! it, as `ListSlicePart` does. The ends and the step are worked out here
 //! first, so the panics are the CPU's.

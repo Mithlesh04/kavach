@@ -1,0 +1,29 @@
+// Rule: A `require` of a type's own `index` method that fails in a `gpu fn` panics with the CPU's message, wherever the `gpu fn` runs.
+// Spec: 15.4
+// Checks: misuse
+// expect panic: contract failed: require k >= 0 and k < 2
+// expect stderr: panic: contract failed: require k >= 0 and k < 2
+// expect stderr:   at gpu-fn-own-index-require-panics.kav:13
+
+type Pair: Index<Int32, Float32> {
+    a: Float32
+    b: Float32
+
+    fn index(self, k: Int32) -> Float32
+        require k >= 0 and k < 2
+    {
+        if k == 0 { self.a } else { self.b }
+    }
+}
+
+gpu fn pick(p: Pair) -> Float32 {
+    p[Int32(p.a)]
+}
+
+fn main() {
+    let pairs: [Pair] = []
+    for i in 0..100000 {
+        pairs.push(Pair(a: Float32(i % 3), b: 1.0))
+    }
+    print(pairs.map(pick).len())
+}

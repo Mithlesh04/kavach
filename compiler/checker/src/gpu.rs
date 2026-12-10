@@ -142,7 +142,8 @@ impl Checker<'_> {
             .iter()
             .map(|(s, t)| ((s.start, s.end), self.defaulted(t)))
             .collect();
-        let fits = self.gpu_fits(file, &types);
+        let mut fits = self.gpu_fits(file, &types);
+        self.gpu_index_fits(file, &types, &mut fits);
         let mut calls: HashMap<DefId, Vec<DefId>> = HashMap::new();
         for item in &file.items {
             let ItemKind::Fn(f) = &item.kind else {

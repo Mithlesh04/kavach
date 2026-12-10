@@ -10,7 +10,7 @@
 //! sum that overflowed means the CPU adds the list again, in order, so
 //! an overflow panics at the right item; `GpuReduced` tells it.
 
-use super::{captures_of, fetch, message, resident, slot, with_kernel_bytes};
+use super::{captures_of, fetch, message, resident, slot, view_of, with_kernel_bytes};
 use crate::heap::{obj, release, shape, with_str};
 use crate::rt::{panic_with, type_of};
 use kavach_kir::{RtOp, Shape, Type};
@@ -42,25 +42,37 @@ pub(super) struct Plan {
     pub(super) on_gpu: Option<kavach_runtime_gpu::Resident>,
     pub(super) captures: Vec<u32>,
     pub(super) item: Type,
+    /// Whether it reads a slice not made yet in place (spec 15.4).
+    pub(super) in_place: bool,
 }
 
 /// Decides where a reduction of `list` runs, using up `closure` and `text`.
 pub(super) fn plan(op: RtOp, list: i64, closure: i64, text: i64) -> Plan {
-    let kernel = with_str(text, str::to_string);
+    let mut kernel = with_str(text, str::to_string);
     release(text);
     let n = crate::heap::list_len_items_pub(list);
     let mode = kavach_runtime_core::gpu_mode();
-    let on_gpu = resident(list);
+    // A slice not made yet is read where its list's items are.
+    let view = view_of(list).filter(|_| kernel.contains(kavach_runtime_gpu::ITEM_AT));
+    let on_gpu = match &view {
+        Some((whole, _)) => Some(whole.clone()),
+        None => resident(list),
+    };
     let wanted = !kernel.is_empty()
         && n > 0
         && !matches!(mode.as_str(), "off" | "check")
         && (on_gpu.is_some() || mode == "on");
-    let captures = match (op, wanted) {
+    let mut captures = match (op, wanted) {
         (RtOp::GpuSum, true) => captures_of(closure),
         _ => Vec::new(),
     };
     if op == RtOp::GpuSum {
         release(closure);
+    }
+    let in_place = wanted && view.is_some();
+    if let (true, Some((_, v))) = (wanted, view) {
+        kernel = kavach_runtime_gpu::in_place(&kernel, captures.len()).unwrap_or_default();
+        captures.extend(kavach_runtime_gpu::slice_words(v.start, v.step, n));
     }
     let item = match shape(obj(list).ty()) {
         Shape::List(t) => *t,
@@ -73,6 +85,7 @@ pub(super) fn plan(op: RtOp, list: i64, closure: i64, text: i64) -> Plan {
         on_gpu,
         captures,
         item,
+        in_place,
     }
 }
 
@@ -85,6 +98,7 @@ pub(super) fn reduce(op: RtOp, list: i64, closure: i64, text: i64, code: i64, li
         on_gpu,
         captures,
         item,
+        ..
     } = plan(op, list, closure, text);
     // The CPU reads the list unless the GPU gives the value.
     let cpu = |list: i64| {

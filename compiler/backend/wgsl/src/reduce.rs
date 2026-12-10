@@ -14,7 +14,7 @@
 //! the kernel with code 1, and the CPU adds the list again in order, so
 //! a real overflow panics at the right item (decision 0031's rule).
 
-use crate::{PRELUDE, Parts, chain_parts, load, store, wgsl_type};
+use crate::{ITEM_AT, PRELUDE, Parts, chain_parts, load, store, wgsl_type};
 use kavach_kir::{FuncId, Program, Type};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -62,6 +62,8 @@ pub(crate) fn kernel(
         "var<workgroup> rs: array<{t}, 256>;\nvar<workgroup> rl: array<{t}, 256>;\nvar<workgroup> rh: array<{t}, 256>;\n"
     ));
     text.push_str("@compute @workgroup_size(256)\nfn main(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wid: vec3<u32>, @builtin(num_workgroups) groups: vec3<u32>) {\n    let i = id.x + id.y * groups.x * 256u;\n");
+    // Item `k` is reduced: a slice's, read in place (spec 15.4).
+    text.push_str(ITEM_AT);
     text.push_str(&p.setup);
     let empty = match kind {
         Reduce::Sum => zero,
@@ -70,7 +72,7 @@ pub(crate) fn kernel(
     };
     text.push_str(&format!(
         "    var v: {t} = {empty};\n    if (i < info[0]) {{ v = {}; }}\n",
-        p.value
+        p.value.replace("items[i", "items[k")
     ));
     let combine = match kind {
         Reduce::Sum => {

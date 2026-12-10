@@ -6,6 +6,7 @@
 //! when a `gpu fn` calls one: mark it `gpu fn`, or what stops it.
 
 use crate::checker::Checker;
+use crate::decl_info::FnSig;
 use crate::gpu::gpu_item;
 use crate::gpu_walk::Walk;
 use crate::ty::Ty;
@@ -27,18 +28,19 @@ impl Checker<'_> {
                 continue;
             };
             if let (false, Some(&def)) = (f.is_gpu, self.decl.get(&f.name.span.start)) {
-                fits.insert(def, self.gpu_misfit(f, def, types, &none));
+                fits.insert(def, self.gpu_misfit(f, self.fns.get(&def), types, &none));
             }
         }
         fits
     }
 
-    /// What keeps plain function `f` off the GPU, or `None` when nothing
-    /// does. Its calls to other plain functions count against it.
-    fn gpu_misfit(
+    /// What keeps plain function or method `f`, of signature `sig`, off
+    /// the GPU, or `None` when nothing does. Its calls to other plain
+    /// functions count against it.
+    pub(crate) fn gpu_misfit(
         &self,
         f: &FnDecl,
-        def: DefId,
+        sig: Option<&FnSig>,
         types: &HashMap<(u32, u32), Ty>,
         none: &Fits,
     ) -> Option<String> {
@@ -51,7 +53,7 @@ impl Checker<'_> {
         if let Some(p) = f.params.iter().find(|p| p.is_inout) {
             return Some(format!("its parameter `{}` is `inout`", p.name.name));
         }
-        let sig = self.fns.get(&def)?;
+        let sig = sig?;
         let typed = f.params.iter().filter(|p| p.name.name != "self");
         for (p, info) in typed.zip(&sig.params) {
             let t = self.inf.resolve(&info.ty);

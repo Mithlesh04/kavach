@@ -32,7 +32,8 @@ struct Kept {
     items: kavach_runtime_gpu::Resident,
     stale: bool,
     /// A slice not made yet (spec 15.4): `items` are its list's, and its
-    /// item `i` is their item `start + i * step`. A `map` reads it there.
+    /// item `i` is their item `start + i * step`. A `map`, `filter`,
+    /// `sum`, `min` or `max` reads it there.
     view: Option<View>,
     /// When a GPU call last used it: the oldest leaves first.
     used: u64,
