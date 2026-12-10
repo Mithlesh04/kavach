@@ -331,9 +331,11 @@ fn ignore_broken_pipes() {
 /// machine, during which no thread can open a file or socket. With a
 /// worker per core, each with its own readiness queue, a program's first
 /// socket crossed 64 and 128 at once (`benchmarks/net`). Grown before
-/// the first thread, the table needs no such wait until 1,024.
+/// the first thread, the table needs no such wait until 1,024. `kv_main`
+/// calls it, and the CLI before `kavach run` (native code in its own
+/// process).
 #[cfg(target_os = "linux")]
-fn room_for_files() {
+pub fn room_for_files() {
     use std::os::fd::AsRawFd;
     let Ok(null) = std::fs::File::open("/dev/null") else {
         return;
@@ -350,7 +352,7 @@ fn room_for_files() {
 }
 
 #[cfg(not(target_os = "linux"))]
-fn room_for_files() {}
+pub fn room_for_files() {}
 
 /// The start of an executable made by `kavach build`: its generated C
 /// `main` calls this with the entry function, the program's file path and

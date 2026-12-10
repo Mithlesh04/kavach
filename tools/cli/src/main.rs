@@ -39,6 +39,9 @@ use std::process::ExitCode;
 const COMPILER_STACK: usize = 256 * 1024 * 1024;
 
 fn main() -> ExitCode {
+    // Before any thread starts: a program run here opens its sockets in
+    // this process.
+    kavach_runtime_native::room_for_files();
     // Ctrl+C and SIGTERM end a program as `cli.exit` does (spec 5.8),
     // caught before any other thread starts, the compiler's own included
     // (decision 0063): on Unix every thread then has them blocked.
