@@ -135,9 +135,9 @@ impl<'a> Interp<'a> {
                     let Some(got) = self.poll_take(c) else {
                         continue;
                     };
-                    let item = pattern.as_ref().is_some_and(|p| {
-                        matches!(p.kind, kavach_ast::PatternKind::Variant { .. })
-                    });
+                    let item = pattern
+                        .as_ref()
+                        .is_some_and(|p| matches!(p.kind, kavach_ast::PatternKind::Variant { .. }));
                     if got.is_none() && item {
                         left_out[i] = true;
                         continue;
@@ -155,9 +155,12 @@ impl<'a> Interp<'a> {
 
     /// Runs the chosen arm, its pattern's names bound to what it took.
     fn select_body(&mut self, arm: &'a SelectArm, taken: Option<Value<'a>>) -> Eval<'a> {
-        let (SelectWait::Call {
-            pattern: Some(p), ..
-        }, Some(taken)) = (&arm.wait, taken)
+        let (
+            SelectWait::Call {
+                pattern: Some(p), ..
+            },
+            Some(taken),
+        ) = (&arm.wait, taken)
         else {
             return self.eval(&arm.body);
         };

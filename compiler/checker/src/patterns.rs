@@ -430,7 +430,9 @@ impl Checker<'_> {
                 }
                 self.check_coverage(arms, &read, e.span);
             }
-            ExprKind::Select(arms) => self.select_arms(arms, e.span, expected, want_value, &mut types),
+            ExprKind::Select(arms) => {
+                self.select_arms(arms, e.span, expected, want_value, &mut types)
+            }
             _ => return Ty::Error,
         }
         if !want_value {

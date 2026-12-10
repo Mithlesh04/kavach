@@ -228,7 +228,10 @@ pub fn chan_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     crate::rt_tasks::turn();
     if let Some(result) = select::op(op, a, b, code, line) {
         // Only these have a channel to let go of (`a`).
-        if matches!(op, RtOp::ChanSelectTake | RtOp::ChanSelectPut | RtOp::ChanSelectWatch) {
+        if matches!(
+            op,
+            RtOp::ChanSelectTake | RtOp::ChanSelectPut | RtOp::ChanSelectWatch
+        ) {
             release(a);
         }
         return result;

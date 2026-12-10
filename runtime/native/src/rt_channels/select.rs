@@ -89,7 +89,7 @@ fn take(c: i64, code: i64) -> i64 {
     };
     let Some(got) = got else { return 0 };
     let taken = match shape(type_of(code)) {
-        Shape::Optional(t) => t,
+        Shape::Optional(t) => *t,
         _ => type_of(code),
     };
     let v = match got {

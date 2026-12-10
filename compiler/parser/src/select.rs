@@ -59,7 +59,7 @@ impl Parser<'_> {
         });
         SelectWait::Call {
             pattern,
-            call: self.expr(),
+            call: Box::new(self.expr()),
         }
     }
 

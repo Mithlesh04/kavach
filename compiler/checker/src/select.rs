@@ -61,7 +61,13 @@ impl Checker<'_> {
             );
         }
         for (arm, t) in arms.iter().zip(given) {
-            if let (SelectWait::Call { pattern: Some(p), .. }, Some(t)) = (&arm.wait, &t) {
+            if let (
+                SelectWait::Call {
+                    pattern: Some(p), ..
+                },
+                Some(t),
+            ) = (&arm.wait, &t)
+            {
                 self.bind(p, t);
             }
             types.push(self.branch(&arm.body, expected, want_value));
@@ -133,9 +139,7 @@ impl Checker<'_> {
 /// closed and empty.
 fn item_pattern(p: &Pattern) -> bool {
     match &p.kind {
-        PatternKind::Variant { path, .. } => {
-            path.segments.last().is_some_and(|s| s.name == "Item")
-        }
+        PatternKind::Variant { path, .. } => path.segments.last().is_some_and(|s| s.name == "Item"),
         _ => false,
     }
 }

@@ -90,16 +90,34 @@ impl<'a> Lowerer<'a> {
             let chan = local(w.chan.0, w.chan.1, line);
             let Some((got, got_ty)) = w.got else {
                 let value = self.local_expr(w.value.expect("a put's value"), line);
-                let put = at(K::Rt(RtOp::ChanSelectPut, vec![chan, value]), Type::Bool, line);
+                let put = at(
+                    K::Rt(RtOp::ChanSelectPut, vec![chan, value]),
+                    Type::Bool,
+                    line,
+                );
                 round.push(when(put, choose(i), Vec::new(), line));
                 continue;
             };
             let opt_ty = self.locals[got as usize];
             let take = at(K::Rt(RtOp::ChanSelectTake, vec![chan]), opt_ty, line);
-            let mut try_arm = vec![Stmt::Expr(at(K::Assign(got, Box::new(take)), Type::Unit, line))];
-            let present = at(K::IsSome(Box::new(local(got, opt_ty, line))), Type::Bool, line);
+            let mut try_arm = vec![Stmt::Expr(at(
+                K::Assign(got, Box::new(take)),
+                Type::Unit,
+                line,
+            ))];
+            let present = at(
+                K::IsSome(Box::new(local(got, opt_ty, line))),
+                Type::Bool,
+                line,
+            );
             let mut chose = choose(i);
-            if let (Some(out), SelectWait::Call { pattern: Some(p), .. }) = (w.out, &arm.wait) {
+            if let (
+                Some(out),
+                SelectWait::Call {
+                    pattern: Some(p), ..
+                },
+            ) = (w.out, &arm.wait)
+            {
                 // An `Item` arm: `Closed` leaves it out instead.
                 let t = self.new_local(got_ty);
                 let unwrap = K::Unwrap(Box::new(local(got, opt_ty, line)));
@@ -139,7 +157,11 @@ impl<'a> Lowerer<'a> {
         for w in waits.iter().flatten() {
             let put = at(K::Int(i128::from(w.got.is_none())), Type::I64, line);
             let chan = local(w.chan.0, w.chan.1, line);
-            let watch = at(K::Rt(RtOp::ChanSelectWatch, vec![chan, put]), Type::Unit, line);
+            let watch = at(
+                K::Rt(RtOp::ChanSelectWatch, vec![chan, put]),
+                Type::Unit,
+                line,
+            );
             round.extend(self.unless_out(w.out, vec![Stmt::Expr(watch)], line));
         }
         let limit = match end {
@@ -244,7 +266,12 @@ impl<'a> Lowerer<'a> {
         let mut rest = None;
         for (i, (arm, w)) in arms.iter().zip(waits).enumerate().rev() {
             let mut body = Block::default();
-            if let (Some(w), SelectWait::Call { pattern: Some(p), .. }) = (w, &arm.wait)
+            if let (
+                Some(w),
+                SelectWait::Call {
+                    pattern: Some(p), ..
+                },
+            ) = (w, &arm.wait)
                 && let Some((got, taken)) = w.got
             {
                 let t = self.new_local(taken);
@@ -252,7 +279,8 @@ impl<'a> Lowerer<'a> {
                 let unwrap = K::Unwrap(Box::new(local(got, opt_ty, line)));
                 body.stmts.push(Stmt::Let(t, at(unwrap, taken, line)));
                 let (_, binds) = self.pattern_parts(p, t, taken)?;
-                body.stmts.extend(binds.into_iter().map(|(l, e)| Stmt::Let(l, e)));
+                body.stmts
+                    .extend(binds.into_iter().map(|(l, e)| Stmt::Let(l, e)));
             }
             if want_value {
                 let v = self.expr(&arm.body)?;
@@ -264,9 +292,17 @@ impl<'a> Lowerer<'a> {
                 None => at(K::Block(body), ty, line),
                 Some(other) => {
                     let n = at(K::Int(i as i128), Type::I64, line);
-                    let c = K::Binary(BinOp::Eq, Box::new(local(chosen, Type::I64, line)), Box::new(n));
+                    let c = K::Binary(
+                        BinOp::Eq,
+                        Box::new(local(chosen, Type::I64, line)),
+                        Box::new(n),
+                    );
                     let other = crate::lower_expr::wrap(other, want_value);
-                    at(K::If(Box::new(at(c, Type::Bool, line)), body, other), ty, line)
+                    at(
+                        K::If(Box::new(at(c, Type::Bool, line)), body, other),
+                        ty,
+                        line,
+                    )
                 }
             });
         }

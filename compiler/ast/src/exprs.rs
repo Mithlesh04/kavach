@@ -351,7 +351,7 @@ pub enum SelectWait {
     /// `receive.take()` or `send.put(v)`, after `pattern =` when written.
     Call {
         pattern: Option<Pattern>,
-        call: Expr,
+        call: Box<Expr>,
     },
     /// `after d`: the time limit.
     After(Expr),

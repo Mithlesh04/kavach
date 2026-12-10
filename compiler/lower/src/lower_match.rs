@@ -13,6 +13,9 @@ use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, Shape, Stmt, Type, UnOp};
 use kavach_resolver::{DefId, DefKind};
 
+/// The names a pattern binds, each with the part of the value it takes.
+pub(crate) type Binds = Vec<(ir::Local, ir::Expr)>;
+
 /// One step from a matched value to a part of it, with the part's type.
 #[derive(Clone, Copy)]
 enum Step {
@@ -262,7 +265,7 @@ impl<'a> Lowerer<'a> {
         p: &'a ast::Pattern,
         whole: ir::Local,
         ty: Type,
-    ) -> Lowered<(Vec<ir::Expr>, Vec<(ir::Local, ir::Expr)>)> {
+    ) -> Lowered<(Vec<ir::Expr>, Binds)> {
         let (mut conds, mut binds) = (Vec::new(), Vec::new());
         self.pattern(p, whole, &mut Vec::new(), ty, &mut conds, &mut binds)?;
         Ok((conds, binds))
