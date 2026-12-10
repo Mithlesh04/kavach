@@ -30,6 +30,7 @@ pub(crate) fn test_fakes(
                 for a in args {
                     match a.name.as_ref().map(|n| n.name.as_str()) {
                         Some("events") => events.push((capability.name.clone(), &a.value)),
+                        Some("frames") => events.push(("Frames".to_string(), &a.value)),
                         Some("tray") => events.push(("Tray".to_string(), &a.value)),
                         // `answers:`, `Ai`'s scripted answers (11.8).
                         Some("answers") => events.push(("Ai".to_string(), &a.value)),
@@ -96,12 +97,30 @@ impl<'a> Interp<'a> {
         Some(Err(self.panic(why, span)))
     }
 
-    /// A list of `Event`s, as the runtime numbers them (spec 11.8).
-    pub(crate) fn script_of(&self, events: &Value<'a>) -> Vec<crate::fake_window::Raw> {
+    /// A list of `Event`s, as the runtime numbers them, one a frame
+    /// (spec 11.8).
+    pub(crate) fn script_of(&self, events: &Value<'a>) -> Vec<Vec<crate::fake_window::Raw>> {
         let Value::List(items) = events else {
             return Vec::new();
         };
-        items.iter().filter_map(raw_event).collect()
+        items
+            .iter()
+            .filter_map(raw_event)
+            .map(|e| vec![e])
+            .collect()
+    }
+
+    /// A list of frames, each a list of `Event`s, as the runtime numbers
+    /// them (`frames:`, spec 11.8).
+    pub(crate) fn frames_of(&self, frames: &Value<'a>) -> Vec<Vec<crate::fake_window::Raw>> {
+        let Value::List(items) = frames else {
+            return Vec::new();
+        };
+        let frame = |f: &Value<'a>| match f {
+            Value::List(events) => events.iter().filter_map(raw_event).collect(),
+            _ => Vec::new(),
+        };
+        items.iter().map(frame).collect()
     }
 
     /// A list of `SystemEvent`s (spec 14.25), each its name and text, as
@@ -119,9 +138,9 @@ impl<'a> Interp<'a> {
 
 /// The clicks of a list of `TrayEvent`s (spec 14.30), as the runtime
 /// numbers them: the inverse of `click_of` in `std.app.tray`.
-pub(crate) fn tray_script_of(events: &Value<'_>) -> std::collections::VecDeque<i64> {
+pub(crate) fn tray_script_of(events: &Value<'_>) -> Vec<i64> {
     let Value::List(items) = events else {
-        return std::collections::VecDeque::new();
+        return Vec::new();
     };
     let number = |e: &Value<'_>| match e {
         Value::Variant { name, .. } => match &**name {

@@ -93,6 +93,24 @@ fn a_missing_module_is_an_unknown_name() {
     assert_eq!(first.code, "unknown-name");
 }
 
+/// Changing a `pub(read)` field outside its module, and making a record
+/// with one there, are `private` mistakes (spec 13.6, 10.1).
+#[test]
+fn pub_read_mistakes_are_private() {
+    let main = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+        "../../tests/conformance/10-modules/pub-read-fields-change-only-in-their-module/src/main.kav",
+    );
+    let sources = kavach_driver::project_sources(&main).expect("the project");
+    let c = kavach_driver::compile_sources(sources, Options::default());
+    let errors: Vec<_> = (c.messages.iter())
+        .filter(|m| m.severity == Severity::Error)
+        .collect();
+    assert_eq!(errors.len(), 6, "one for each marked line");
+    for e in errors {
+        assert_eq!(e.code, "private", "{}", e.text);
+    }
+}
+
 /// The first error's code and text for `src`, compiled as `name`.
 fn first_error(src: &str, name: &str) -> (&'static str, String) {
     let c = compile(src, name, Options::default());

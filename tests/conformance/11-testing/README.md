@@ -49,6 +49,9 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8, 14.22 | [a-test-may-script-window-events.kav](a-test-may-script-window-events.kav) | `with Window = fake(events: [...])` gives the first window those events, one at each `events()`; then `[]`. | tests pass |
 | 11.8, 14.22 | [scripted-input-needs-listening.kav](scripted-input-needs-listening.kav) | A scripted input event before `listen_input()` is lost, as on a real window. | tests pass |
 | 11.8 | [only-window-and-system-fakes-take-arguments.kav](only-window-and-system-fakes-take-arguments.kav) | Only `Window`'s, `System`'s and `Ai`'s fakes take arguments; the first two take only `events:`, a list of `Event`s or of `SystemEvent`s. | compile error |
+| 11.8 | [a-test-may-script-frames.kav](a-test-may-script-frames.kav) | `fake(frames: [...])` gives each frame's events together, one frame a call; an empty frame gives `[]`. | tests pass |
+| 11.8, 14.26 | [scripted-pad-events-move-the-pads.kav](scripted-pad-events-move-the-pads.kav) | `input.pads()` follows the scripted pad events, lost ones too. | tests pass |
+| 11.8 | [frames-and-events-dont-mix.kav](frames-and-events-dont-mix.kav) | A fake `Window` takes `events:` or `frames:`, not both; `frames:` is a list of lists of `Event`s. | compile error |
 | 11.8, 11.5 | [ask-in-a-test-gets-generated-answers.kav](ask-in-a-test-gets-generated-answers.kav) | In a `test` block, `ask<T>` gives a generated `T`: no model is called. | tests pass |
 | 11.8 | [only-ai-takes-real.kav](only-ai-takes-real.kav) | Only `Ai` takes `real`: `with Ai = real` asks a real model in a test, and no other capability can be given `real`. | compile error |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |

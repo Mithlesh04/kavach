@@ -3,7 +3,30 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Reading what a person types, unseen (`io.read_hidden`, spec 14.6,
-//! decision 0036), for the interpreter and native code alike.
+//! decision 0036), for the interpreter and native code alike; and the
+//! gamepads' buttons, for real pads and the fake ones of `kavach test`.
+
+/// The buttons of the standard layout, by place (spec 14.26); button `k`
+/// of a pad is bit `k` of its buttons.
+pub const BUTTONS: [&str; 17] = [
+    "South",
+    "East",
+    "North",
+    "West",
+    "LeftBumper",
+    "RightBumper",
+    "LeftTrigger",
+    "RightTrigger",
+    "Select",
+    "Start",
+    "Mode",
+    "LeftStick",
+    "RightStick",
+    "DPadUp",
+    "DPadDown",
+    "DPadLeft",
+    "DPadRight",
+];
 
 #[cfg(feature = "devices")]
 use std::io::IsTerminal;

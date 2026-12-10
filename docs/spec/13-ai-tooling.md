@@ -109,7 +109,7 @@ kavach check --format json
 | `can-fail` | An error not handled with `try`, `catch` or `match`, or handled where nothing fails |
 | `cannot-change` | A change to a `const` or to what isn't a variable |
 | `not-covered` | A `match` that misses a case |
-| `private`, `secret` | A private name used outside its module, or a secret value leaving (8.7) |
+| `private`, `secret` | A private name used outside its module, a `pub(read)` field changed there, or a record with a private or `pub(read)` field made there (10.1); a secret value leaving (8.7) |
 | `always-fails` | A call or index that would always fail, found at compile time (7.7) |
 | `operators`, `variant`, `duplicate`, `no-value`, `wrong-place` | An operator a type doesn't have, or an operator's rules (1.8, 2.16), a variant written without its type, a name declared twice, a value from a function that gives none, something used where it doesn't go |
 | `unsafe`, `gpu`, `contract`, `agent-setting`, `literal` | The rules of `unsafe` (6.4), `gpu fn` (15), contracts (7), agents' settings (8.4), and literals: a literal checker's (10.15), or a collection's limit (2.2) |
@@ -145,6 +145,8 @@ kavach check --format json
 | `=` in a condition | `not-kavach` | `if x = 4`: write `==` (4.1) |
 | Something Kavach has taken away | `not-kavach` | `Int.parse(text)`: write `Int(text)` (12.7) |
 | An `is` check that is always true (a warning) | `check` | `n is Int` where `n` is an `Int` (2.15) |
+| A `pub(read)` field changed outside its type's module: assigned, changed in place, passed `inout` or set with `with` | `private` | `a.balance = 100`, `a.history.push(3)` (10.1) |
+| A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |
 
 **Habits from other languages.** Each is a `not-kavach` error whose message names Kavach's way. A word is refused only where it is the habit: `public fn` is refused, and a variable named `public` or `console` is the program's own.
 
@@ -280,3 +282,4 @@ fn work() {
 - Should `context` also include the generated test cases of a function, so an assistant sees its behaviour without reading the body?
 - Refreshing the index (13.9) as files change, from the language server or `kavach check --watch`, and only for the files that changed. Today one changed file means checking the whole program again on the next call.
 - Checking file by file (13.12) is for a maintainer's review: a saved file, or a declaration changed, checks the whole program; a body changed checks its file against the others' declarations and the bodies it reaches. A finer rule, by function, would need the checker to keep its work between checks.
+- For a maintainer's review (13.6, 2026-12-10, asked by the Swarm test corpus): changing a `pub(read)` field outside its module, and making a record with one there, are `private`, not `cannot-change`: the fix is the same as for a private name, a `pub fn` of the type's module, while `cannot-change`'s is to make the name a variable.

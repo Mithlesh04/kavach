@@ -6,9 +6,10 @@
 //! one native program, as `kavach build` builds, and each runs in a
 //! process of its own, so a panic or a crash inside C stops only that
 //! test. Native code has the `Env`, `Clock`, `Fs` and `Net` fakes
-//! (`with Env = fake`; an example's clock is always the fake one) and
-//! seeds random numbers as the interpreter does, so a test that uses
-//! another capability but `Console` isn't run.
+//! (`with Env = fake`; an example's clock is always the fake one), a
+//! `test` block's `Window` and `Input` fakes with the events it scripted,
+//! and `time.freeze`, and seeds random numbers as the interpreter does,
+//! so a test that uses another capability but `Console` isn't run.
 
 use crate::test_source::{self, MARK};
 use kavach_driver::{Compiled, Severity, Source};
@@ -18,7 +19,11 @@ use std::time::{Duration, Instant};
 
 /// The fakes of 11.5 native code has: a test given one with `with`
 /// gets it, named to its process in `KAVACH_TEST_FAKES`.
-const NATIVE_FAKES: [&str; 4] = ["Env", "Clock", "Fs", "Net"];
+const NATIVE_FAKES: [&str; 6] = ["Env", "Clock", "Fs", "Net", "Window", "Input"];
+
+/// The fakes every `test` block gets, as the machine's devices are never
+/// reached (spec 11.8), that native code has.
+const DEVICES: [&str; 2] = ["Window", "Input"];
 
 /// What every native test may use: its output is captured, and its
 /// random numbers come from its seed, given in `KAVACH_TEST_SEED`.
@@ -55,12 +60,6 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         let checked = compile(&sources, texts, options.clone());
         match first_error(&checked) {
             None => break checked,
-            // `time.freeze` (14.4) is only for a test block's own body,
-            // and a native test's body is a function of its own.
-            Some((Some(i), why)) if outcomes[i].is_none() && why.contains("`time.freeze`") => {
-                let why = "uses `time.freeze`, which native tests don't have yet";
-                outcomes[i] = Some(NativeOutcome::NotRun(why.to_string()));
-            }
             Some((Some(i), why)) if outcomes[i].is_none() => {
                 outcomes[i] = Some(NativeOutcome::NotRun(not_built(&why)));
             }
@@ -77,8 +76,12 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
             .and_then(|d| checked.uses.get(&d))
             .cloned()
             .unwrap_or_default();
-        // What `with` fakes is no real capability.
-        let given = fakes(&tests[i]);
+        // What `with` fakes is no real capability, and a test that
+        // freezes the clock reads a fake one from then on (14.4).
+        let mut given = fakes(&tests[i]);
+        if freezes(c, &tests[i]) {
+            given.push("Clock");
+        }
         let cap = uses
             .iter()
             .map(|u| u.split('.').next().unwrap_or(u))
@@ -140,7 +143,13 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         return all_not_run(outcomes, &not_built(&e));
     }
     for i in todo {
-        outcomes[i] = Some(run_one(&exe, i, &tests[i], limit));
+        // What the test scripted for its fake window (spec 11.8).
+        let script = folder.join(format!("script-{i}.txt"));
+        if let Err(e) = std::fs::write(&script, &tests[i].script) {
+            outcomes[i] = Some(NativeOutcome::NotRun(not_built(&e.to_string())));
+            continue;
+        }
+        outcomes[i] = Some(run_one(&exe, i, &tests[i], &script, limit));
     }
     let _ = std::fs::remove_dir_all(&folder);
     finish(outcomes)
@@ -183,12 +192,31 @@ fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
 }
 
 /// The fakes test `t` is given: a `test` block's with `with`, as `with
-/// Env = fake`; an example's clock is the fake one, as the interpreter's
-/// frozen clock (7.6).
+/// Env = fake`, and those of the machine's devices; an example's clock is
+/// the fake one, as the interpreter's frozen clock (7.6).
 pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
     match &t.kind {
-        NativeKind::Block { with, .. } => with.iter().map(String::as_str).collect(),
+        NativeKind::Block { with, .. } => {
+            let mut all: Vec<&str> = with.iter().map(String::as_str).collect();
+            let more = DEVICES
+                .iter()
+                .copied()
+                .filter(|d| with.iter().all(|w| w != d));
+            all.extend(more);
+            all
+        }
         NativeKind::Example { .. } => vec!["Clock"],
+    }
+}
+
+/// Whether test `t` is a `test` block that freezes the clock (14.4): its
+/// clock is fake from then on, so it may read the clock and sleep.
+pub(crate) fn freezes(c: &Compiled, t: &NativeTest) -> bool {
+    match &t.kind {
+        NativeKind::Block { body, .. } => {
+            c.src[body.start as usize..body.end as usize].contains("time.freeze(")
+        }
+        NativeKind::Example { .. } => false,
     }
 }
 
@@ -218,14 +246,15 @@ fn finish(outcomes: Vec<Option<NativeOutcome>>) -> Vec<NativeOutcome> {
 }
 
 /// Runs test `i` of `exe`, which is `t`, in a process of its own, with
-/// its fakes and its seed, stopped after `limit`.
-fn run_one(exe: &Path, i: usize, t: &NativeTest, limit: Duration) -> NativeOutcome {
+/// its fakes, its seed and its script, stopped after `limit`.
+fn run_one(exe: &Path, i: usize, t: &NativeTest, script: &Path, limit: Duration) -> NativeOutcome {
     use std::io::Read;
     use std::process::{Command, Stdio};
     let child = Command::new(exe)
         .arg(i.to_string())
         .env("KAVACH_TEST_FAKES", fakes(t).join(","))
         .env("KAVACH_TEST_SEED", t.seed.to_string())
+        .env("KAVACH_TEST_SCRIPT", script)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

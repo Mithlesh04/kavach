@@ -16,6 +16,8 @@ sdl3 = { version = "0.22", features = ["build-from-source-static", "hidapi"] }
 # building SDL needs no X11 or Wayland files.
 sdl3-sys = { version = "0.7", features = ["no-sdl-video", "no-sdl-audio", "no-sdl-gpu", "no-sdl-render", "no-sdl-camera", "no-sdl-dialog", "no-sdl-tray", "no-sdl-power", "sdl-unix-console-build"] }
 kavach-runtime-window = { path = "../window" }
+# The layout's button names, shared with the fake pads of `kavach test`.
+kavach-runtime-core = { path = "../core", default-features = false }
 
 [lints]
 workspace = true

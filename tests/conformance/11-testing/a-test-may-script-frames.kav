@@ -1,0 +1,14 @@
+// Rule: `with Window = fake(frames: [...])` gives the first window the test opens each frame's events together, one frame at each `events()` or `poll()`; an empty frame gives `[]`.
+// Spec: 11.8
+// expect test pass
+
+use std.window
+
+test "two moves come in one frame" uses Window, Input with Window = fake(frames: [[Event.MouseMoved(x: 1.0, y: 2.0), Event.MouseMoved(x: 3.0, y: 4.0)], [], [Event.Closed]]) {
+    const win = try window.open("Game", 320, 200)
+    win.listen_input()
+    assert win.poll() == [Event.MouseMoved(x: 1.0, y: 2.0), Event.MouseMoved(x: 3.0, y: 4.0)]
+    assert win.poll().is_empty()
+    assert win.poll() == [Event.Closed]
+    assert win.poll().is_empty()
+}

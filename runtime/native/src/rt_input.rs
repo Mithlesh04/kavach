@@ -22,6 +22,10 @@ fn item(code: i64) -> Type {
 // `a` is a pad's number for `InputRumble`, `b` the list of its motors'
 // strengths (owned) and `c` the milliseconds.
 crate::rt_data::entry!(kv_rt_input, |op, a, b, c, code, _line| {
+    // Under `kavach test`, no real pad (spec 11.2, 11.5).
+    if crate::rt_std::faking("Input") {
+        return crate::rt_fake_window::input_op(op, b, code);
+    }
     match op {
         RtOp::InputStart => {
             input::start();

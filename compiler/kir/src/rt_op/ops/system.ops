@@ -373,7 +373,6 @@ MachineTrayClose,
 CallbackThread,
 // Lowered without an op of their own (`compiler/lower/src/lower_std.rs`).
 _,
-    time.freeze(ms: Int)
     time.sleep(d: Duration)
     time.after(d: Duration, f: fn() -> T) -> Task<T>
     time.every(d: Duration) -> Ticker
@@ -404,3 +403,7 @@ AppFolder,
 /// `runtime/native/src/rt_streams.rs`).
 ReaderFromFn,
     std net.pieces_id(next: fn() -> Bytes?) -> Stream<Bytes>
+/// `time.freeze(ms)` (spec 14.4), in a native test (spec 11.2): from now
+/// on the test's clock is fake, at `ms` (`runtime/native/src/rt_std.rs`).
+TimeFreeze,
+    time.freeze(ms: Int)

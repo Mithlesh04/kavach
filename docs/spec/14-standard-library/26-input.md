@@ -47,7 +47,7 @@ The buttons are named by their place, not by the letter printed on them, as keys
 - A small movement around a stick's middle counts as no movement, so a pad left alone reads 0.
 - The gyroscope is state only: it comes as no events, which would arrive a thousand times a second. A game reads it once a frame, multiplied by the frame's time, to turn its camera.
 - A machine where gamepads can't be read (no udev on Linux, as in a container) has no pads: `input.pads()` is empty and no pad events come. That is not an error.
-- Under `kavach test`, `Input` is faked (11.5): no real pad is read, `input.pads()` gives none or one generated pad, and `rumble` does nothing.
+- Under `kavach test`, `Input` is faked (11.5): no real pad is read, `input.pads()` gives none or one generated pad, or in a `test` block the pads its scripted pad events move (11.8), and `rumble` does nothing.
 
 ## Open questions
 

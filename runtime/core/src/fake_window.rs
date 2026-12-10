@@ -7,27 +7,25 @@
 //! their events are generated from the case, and end in `Closed`, or are
 //! the ones a `test` block scripts. Events are kept as the runtime gives
 //! them (`kavach_runtime_window`): a kind and four numbers, and a text,
-//! which `std.window` turns into `Event`s.
-
-// A build without windows (decision 0170) keeps the fakes `kavach test`
-// is given, but has no `std.window` to read them.
-#![cfg_attr(not(feature = "system"), allow(dead_code))]
+//! which `std.window` turns into `Event`s. One fake for the interpreter
+//! and native code (spec 11.2), so a test sees the same windows in both.
 
 use std::collections::{BTreeMap, VecDeque};
 
-#[path = "fake_one_window.rs"]
 mod one_window;
 use one_window::FakeWindow;
+mod script;
+pub use script::Script;
 
 /// Fake screens and frames of `std.gpu` are numbered from here, apart
 /// from the real ones (a canvas's) that the same case may have.
-pub(crate) const FAKE_BASE: i64 = 1 << 40;
+pub const FAKE_BASE: i64 = 1 << 40;
 
 /// The two fake monitors (spec 11.5), as `std.window` reads each: where
 /// it is, its size, its scale, 1 for the main one, its work area and its
 /// refresh rate. The main one's task bar takes 40 pixels at its bottom;
 /// the second, on its right, has none.
-pub(crate) const MONITORS: [[f64; 11]; 2] = [
+pub const MONITORS: [[f64; 11]; 2] = [
     [
         0.0, 0.0, 1920.0, 1080.0, 1.0, 1.0, 0.0, 0.0, 1920.0, 1040.0, 60.0,
     ],
@@ -37,16 +35,16 @@ pub(crate) const MONITORS: [[f64; 11]; 2] = [
 ];
 
 /// Their names.
-pub(crate) const MONITOR_NAMES: [&str; 2] = ["Fake", "Fake 2"];
+pub const MONITOR_NAMES: [&str; 2] = ["Fake", "Fake 2"];
 
 /// The main fake monitor, which windows open on and fill in full screen.
-pub(crate) const MONITOR: [f64; 11] = MONITORS[0];
+pub const MONITOR: [f64; 11] = MONITORS[0];
 
 /// The preferences a `test` block's fake gives (spec 11.5): light,
 /// Windows' default blue, no high contrast, no reduced motion, text at
 /// scale 1, and the default caret, wheel and double click, as
 /// `kavach_runtime_process::desktop` numbers them.
-pub(crate) const PREFERENCES: [f64; 11] = [
+pub const PREFERENCES: [f64; 11] = [
     0.0,
     0.0,
     120.0 / 255.0,
@@ -65,13 +63,13 @@ const MOST_EVENTS: u64 = 24;
 
 /// One event, as the runtime numbers it (`event_of` in `std.window`).
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Raw {
-    pub(crate) numbers: [f64; 5],
-    pub(crate) text: String,
+pub struct Raw {
+    pub numbers: [f64; 5],
+    pub text: String,
 }
 
 impl Raw {
-    pub(crate) fn new(kind: u8, a: f64, b: f64, more: [f64; 2], text: &str) -> Raw {
+    pub fn new(kind: u8, a: f64, b: f64, more: [f64; 2], text: &str) -> Raw {
         let numbers = [f64::from(kind), a, b, more[0], more[1]];
         let text = text.to_string();
         Raw { numbers, text }
@@ -101,7 +99,10 @@ const MOUSE_MOVED: u8 = 6;
 const BUTTON: u8 = 7;
 const WHEEL: u8 = 8;
 const MOTION: u8 = 9;
+const PAD_CONNECTED: u8 = 10;
+const PAD_GONE: u8 = 11;
 const PAD_BUTTON: u8 = 12;
+const PAD_AXIS: u8 = 13;
 const TOUCH: u8 = 14;
 const REDRAW: u8 = 15;
 const WOKEN: u8 = 16;
@@ -117,17 +118,19 @@ const ROTATE: u8 = 27;
 
 /// The case's windows.
 #[derive(Debug)]
-pub(crate) struct Windows {
+pub struct Windows {
     rng: u64,
     windows: BTreeMap<i64, FakeWindow>,
-    /// A `test` block's events (11.8): `None` generates them.
-    script: Option<VecDeque<Raw>>,
+    /// A `test` block's events (11.8), frame by frame: `None` generates
+    /// them.
+    script: Option<VecDeque<Vec<Raw>>>,
     /// The window the script goes to: the first one opened.
     scripted: Option<i64>,
     /// Fake screens and frames made so far.
     made: i64,
     /// The case's gamepads, decided at the first look: twelve numbers and
-    /// a name each.
+    /// a name each. A `test` block's follow the pad events its script
+    /// reaches (`script.rs`).
     pads: Option<(Vec<f64>, Vec<String>)>,
     /// The case's desktop preferences, decided at the first look and
     /// again at each generated `PreferencesChanged` (spec 14.22.4).
@@ -136,7 +139,7 @@ pub(crate) struct Windows {
 
 impl Windows {
     /// A generated test's windows, their events from `seed`.
-    pub(crate) fn generated(seed: u64) -> Windows {
+    pub fn generated(seed: u64) -> Windows {
         Windows {
             rng: seed ^ 0x57_1D_0F_FA_CE,
             windows: BTreeMap::new(),
@@ -148,10 +151,12 @@ impl Windows {
         }
     }
 
-    /// A `test` block's windows: `events` to the first one, and no pad.
-    pub(crate) fn scripted(events: Vec<Raw>) -> Windows {
+    /// A `test` block's windows: `frames` to the first one, a frame at
+    /// each `events()` or `poll()`, and no pad but those its pad events
+    /// connect.
+    pub fn scripted(frames: Vec<Vec<Raw>>) -> Windows {
         Windows {
-            script: Some(events.into()),
+            script: Some(frames.into()),
             pads: Some((Vec::new(), Vec::new())),
             preferences: Some(PREFERENCES),
             ..Windows::generated(1)
@@ -160,7 +165,7 @@ impl Windows {
 
     /// `window.open_id`: `ints` are the width, height, flags, position,
     /// smallest and largest size, and owner, as `std.window` gives them.
-    pub(crate) fn open(&mut self, ints: &[i64]) -> i64 {
+    pub fn open(&mut self, ints: &[i64]) -> i64 {
         let at = |k: usize| ints.get(k).copied().unwrap_or(0);
         let n = self.windows.keys().last().copied().unwrap_or(0) + 1;
         let left = self.pick(MOST_EVENTS + 1);
@@ -185,7 +190,7 @@ impl Windows {
 
     /// The events that came to window `n`: at least one when `wait`,
     /// until `Closed` came; none once it is closed.
-    pub(crate) fn events(&mut self, n: i64, wait: bool) -> Vec<Raw> {
+    pub fn events(&mut self, n: i64, wait: bool) -> Vec<Raw> {
         let mut out = Vec::new();
         let Some(w) = self.windows.get_mut(&n) else {
             return out;
@@ -197,15 +202,10 @@ impl Windows {
         out.extend(w.own.drain(..));
         // The window's own changes are made already.
         let own = out.len();
-        if let Some(script) = self.script.as_mut() {
+        if self.script.is_some() {
             if self.scripted == Some(n) {
-                // Input before `listen_input()` is lost, as on a system.
-                while let Some(e) = script.pop_front() {
-                    if w.listening || !e.is_input() {
-                        out.push(e);
-                        break;
-                    }
-                }
+                let listening = w.listening;
+                self.next_frame(listening, &mut out);
             }
         } else {
             let count = if wait { 1 + self.pick(3) } else { self.pick(4) };
@@ -233,7 +233,7 @@ impl Windows {
     }
 
     /// The texts of the events window `n` gave last.
-    pub(crate) fn texts(&self, n: i64) -> Vec<String> {
+    pub fn texts(&self, n: i64) -> Vec<String> {
         self.windows
             .get(&n)
             .map(|w| w.texts.clone())
@@ -241,7 +241,7 @@ impl Windows {
     }
 
     /// The inside of window `n`; `(0, 0)` once it is closed.
-    pub(crate) fn size(&self, n: i64) -> (i64, i64) {
+    pub fn size(&self, n: i64) -> (i64, i64) {
         match self.windows.get(&n) {
             Some(w) if !w.closed => w.size,
             _ => (0, 0),
@@ -249,12 +249,12 @@ impl Windows {
     }
 
     /// Whether window `n` is open.
-    pub(crate) fn is_open(&self, n: i64) -> bool {
+    pub fn is_open(&self, n: i64) -> bool {
         self.windows.get(&n).is_some_and(|w| !w.closed)
     }
 
     /// `window.set_id`: setting `what` (as `std.window` numbers them).
-    pub(crate) fn set(&mut self, n: i64, what: i64, ints: &[i64]) {
+    pub fn set(&mut self, n: i64, what: i64, ints: &[i64]) {
         let at = |k: usize| ints.get(k).copied().unwrap_or(0);
         let Some(w) = self.windows.get_mut(&n).filter(|w| !w.closed) else {
             return;
@@ -290,7 +290,7 @@ impl Windows {
 
     /// `window.info_id`: where it is (0), its native handle (1), which a
     /// fake window has none of, or its state (2, spec 14.22.6).
-    pub(crate) fn info(&self, n: i64, what: i64) -> Vec<i64> {
+    pub fn info(&self, n: i64, what: i64) -> Vec<i64> {
         let open = self.windows.get(&n).filter(|w| !w.closed);
         match (what, open) {
             (0, Some(w)) => vec![w.position.0, w.position.1],
@@ -301,29 +301,21 @@ impl Windows {
     }
 
     /// Fills the fake monitor, or gives back the size before.
-    pub(crate) fn set_fullscreen(&mut self, n: i64, on: bool) {
+    pub fn set_fullscreen(&mut self, n: i64, on: bool) {
         if let Some(w) = self.windows.get_mut(&n).filter(|w| !w.closed) {
             w.changing(|w| w.fullscreen(on));
         }
     }
 
-    /// Window `n`'s accessibility tree; `None` once it is closed (spec
-    /// 14.22.8).
-    #[cfg(feature = "system")]
-    pub(crate) fn access(&mut self, n: i64) -> Option<&mut kavach_runtime_window::AccessTree> {
-        let w = self.windows.get_mut(&n).filter(|w| !w.closed)?;
-        Some(&mut w.access)
-    }
-
     /// From now on, input events come to window `n`.
-    pub(crate) fn listen(&mut self, n: i64) {
+    pub fn listen(&mut self, n: i64) {
         if let Some(w) = self.windows.get_mut(&n) {
             w.listening = true;
         }
     }
 
     /// A `Woken` comes next; several wakes before it give one.
-    pub(crate) fn wake(&mut self, n: i64) {
+    pub fn wake(&mut self, n: i64) {
         if let Some(w) = self.windows.get_mut(&n).filter(|w| !w.closed)
             && !w.own.iter().any(|e| e.kind() == WOKEN)
         {
@@ -332,7 +324,7 @@ impl Windows {
     }
 
     /// Closes window `n`, and the windows it owns.
-    pub(crate) fn close(&mut self, n: i64) {
+    pub fn close(&mut self, n: i64) {
         if let Some(w) = self.windows.get_mut(&n) {
             w.closed = true;
         }
@@ -345,7 +337,7 @@ impl Windows {
 
     /// Window `n` is drawn with `pixels`, or by a GPU screen: `false`
     /// when it was drawn the other way, which is a panic (spec 14.22.5).
-    pub(crate) fn draw_by(&mut self, n: i64, pixels: bool) -> bool {
+    pub fn draw_by(&mut self, n: i64, pixels: bool) -> bool {
         let Some(w) = self.windows.get_mut(&n) else {
             return true;
         };
@@ -361,15 +353,13 @@ impl Windows {
     }
 
     /// The number of a new fake screen or frame.
-    pub(crate) fn made(&mut self) -> i64 {
+    pub fn made(&mut self) -> i64 {
         self.made += 1;
         FAKE_BASE + self.made
     }
 }
 
-#[path = "fake_events.rs"]
-mod fake_events;
+mod generated;
 
 #[cfg(test)]
-#[path = "fake_window_tests.rs"]
 mod tests;

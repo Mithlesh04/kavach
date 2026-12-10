@@ -194,6 +194,7 @@ impl<'a> Interp<'a> {
                         i.fake_ai = !real_ai;
                         // The devices are always faked (spec 11.8).
                         let mut world = crate::fakes::World::for_block(&fakes);
+                        let mut script = crate::fake_window::Script::default();
                         for (capability, e) in &events {
                             // `with Ai = fake(answers: [...])` (spec 11.8).
                             if capability == "Ai" {
@@ -203,15 +204,21 @@ impl<'a> Interp<'a> {
                                 continue;
                             }
                             let events = i.eval(e)?;
-                            if capability == "System" {
-                                world.system_events = i.system_script_of(&events);
-                            } else if capability == "Tray" {
-                                world.tray_clicks = crate::fake_script::tray_script_of(&events);
-                            } else {
-                                world.windows =
-                                    crate::fake_window::Windows::scripted(i.script_of(&events));
+                            match capability.as_str() {
+                                "System" => world.system_events = i.system_script_of(&events),
+                                "Tray" => {
+                                    script.tray = crate::fake_script::tray_script_of(&events);
+                                }
+                                // `frames:`, the events of each frame.
+                                "Frames" => script.frames = i.frames_of(&events),
+                                _ => script.frames = i.script_of(&events),
                             }
                         }
+                        world.windows =
+                            crate::fake_window::Windows::scripted(script.frames.clone());
+                        world.tray_clicks = script.tray.iter().copied().collect();
+                        // A native test is handed the same (spec 11.2).
+                        i.native_script = script.to_text();
                         let world = std::rc::Rc::new(std::cell::RefCell::new(world));
                         let outer = i.fake.replace(world);
                         let ran = i.test_body(&t.body).map(|_| true);
@@ -242,6 +249,7 @@ impl<'a> Interp<'a> {
                 self.frozen = (!label.starts_with("test ")).then(std::rc::Rc::default);
                 let id = running(label.clone());
                 self.reached_c = false;
+                self.native_script.clear();
                 let printed = self.out.len();
                 let outcome = run(self);
                 self.fake_ai = false;
@@ -251,7 +259,14 @@ impl<'a> Interp<'a> {
                 if self.reached_native(&outcome) {
                     self.out.truncate(printed);
                     let seed = salt;
-                    native.push((printed, NativeTest { label, kind, seed }));
+                    let script = std::mem::take(&mut self.native_script);
+                    let test = NativeTest {
+                        label,
+                        kind,
+                        seed,
+                        script,
+                    };
+                    native.push((printed, test));
                     continue;
                 }
                 match outcome {

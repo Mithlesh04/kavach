@@ -132,7 +132,7 @@ pub(crate) fn check_indices(list: i64, vertices: usize) -> Result<(), String> {
 }
 
 /// The items of index list `list`, read on the CPU.
-fn indices(list: i64) -> Vec<u32> {
+pub(crate) fn indices(list: i64) -> Vec<u32> {
     super::fetch(list, 0);
     let item = match shape(obj(list).ty()) {
         Shape::List(t) => *t,

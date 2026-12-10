@@ -46,7 +46,7 @@ impl<'a> Interp<'a> {
                     _ => Vec::new(),
                 };
                 let done = match fake {
-                    Some(world) => match world.borrow_mut().windows.access(n) {
+                    Some(world) => match world.borrow_mut().access(n) {
                         Some(tree) => tree.apply(&numbers, &texts).map(|_| ()),
                         None => Ok(()),
                     },
@@ -61,7 +61,7 @@ impl<'a> Interp<'a> {
             }
             "access_numbers_id" => {
                 let numbers = match fake {
-                    Some(world) => (world.borrow_mut().windows.access(n))
+                    Some(world) => (world.borrow_mut().access(n))
                         .map(|t| t.numbers())
                         .unwrap_or_default(),
                     None => win::access_numbers(n),
@@ -72,7 +72,7 @@ impl<'a> Interp<'a> {
             }
             _ => {
                 let texts = match fake {
-                    Some(world) => (world.borrow_mut().windows.access(n))
+                    Some(world) => (world.borrow_mut().access(n))
                         .map(|t| t.texts())
                         .unwrap_or_default(),
                     None => win::access_texts(n),

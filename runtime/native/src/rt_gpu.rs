@@ -29,7 +29,7 @@ mod written;
 
 use kept::{bring_back, drawn, fetch, forget, keep, take_alone, view_of, viewed};
 pub(crate) use kept::{resident, shown};
-pub(crate) use written::{check_indices, for_draw};
+pub(crate) use written::{check_indices, for_draw, indices};
 
 /// The least work worth sending to an open GPU, in nanoseconds of the
 /// CPU: below it, starting the GPU costs more than it saves.

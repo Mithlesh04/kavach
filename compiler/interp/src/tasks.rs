@@ -333,6 +333,7 @@ impl<'a> Interp<'a> {
             args: self.args.clone(),
             entry: None,
             ai_script: None,
+            native_script: String::new(),
             scene: None,
             testing: self.testing,
             fake_ai: self.fake_ai,

@@ -11,6 +11,11 @@ fn open(w: &mut Windows, width: i64, height: i64) -> i64 {
     w.open(&[width, height, 1, 0, 0, 0, 0, 0, 0, 0])
 }
 
+/// `events`, one a frame, as `fake(events: [...])` scripts them.
+fn each(events: Vec<Raw>) -> Vec<Vec<Raw>> {
+    events.into_iter().map(|e| vec![e]).collect()
+}
+
 fn kinds(events: &[Raw]) -> Vec<u8> {
     events.iter().map(Raw::kind).collect()
 }
@@ -129,7 +134,7 @@ fn generated_events_keep_to_the_window() {
 fn scripted_events_come_one_a_call_and_input_needs_listening() {
     let key = Raw::new(KEY, 1.0, 0.0, [0.0, 0.0], "KeyA\ta");
     let script = vec![key.clone(), Raw::of(REDRAW), key.clone(), Raw::of(CLOSED)];
-    let mut w = Windows::scripted(script);
+    let mut w = Windows::scripted(each(script));
     let n = open(&mut w, 640, 480);
     let other = open(&mut w, 100, 100);
     // The key before `listen_input()` is lost.
@@ -147,7 +152,7 @@ fn scripted_events_come_one_a_call_and_input_needs_listening() {
 
 #[test]
 fn a_scripted_resize_is_what_size_reads() {
-    let mut w = Windows::scripted(vec![Raw::new(RESIZED, 320.0, 200.0, [0.0, 0.0], "")]);
+    let mut w = Windows::scripted(vec![vec![Raw::new(RESIZED, 320.0, 200.0, [0.0, 0.0], "")]]);
     let n = open(&mut w, 640, 480);
     w.events(n, true);
     assert_eq!(w.size(n), (320, 200));
@@ -271,7 +276,7 @@ fn a_scripted_state_changed_is_what_state_reads() {
         Raw::new(STATE_CHANGED, 3.0, 0.0, [0.0, 0.0], ""),
         Raw::new(STATE_CHANGED, 1.0, 0.0, [0.0, 0.0], ""),
     ];
-    let mut w = Windows::scripted(script);
+    let mut w = Windows::scripted(each(script));
     let n = open(&mut w, 640, 480);
     w.events(n, true);
     assert_eq!(w.info(n, 2), vec![3]);

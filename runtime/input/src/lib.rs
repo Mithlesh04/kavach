@@ -23,25 +23,7 @@ mod tests;
 
 /// The buttons of the standard layout, by place; button `k` of a pad is
 /// bit `k` of `Pad::buttons`.
-pub const BUTTONS: [&str; 17] = [
-    "South",
-    "East",
-    "North",
-    "West",
-    "LeftBumper",
-    "RightBumper",
-    "LeftTrigger",
-    "RightTrigger",
-    "Select",
-    "Start",
-    "Mode",
-    "LeftStick",
-    "RightStick",
-    "DPadUp",
-    "DPadDown",
-    "DPadLeft",
-    "DPadRight",
-];
+pub use kavach_runtime_core::input::BUTTONS;
 
 /// A connected pad now: its number and name, the buttons held (bits, as
 /// `BUTTONS`), its sticks (x right, y up, each -1 to 1) and its triggers

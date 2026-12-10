@@ -65,6 +65,10 @@ fn wait_for_events(n: i64, line: i32) {
 }
 
 crate::rt_data::entry!(kv_rt_window, |op, a, b, c, code, line| {
+    // Under `kavach test`, windows live in memory (spec 11.2, 11.5).
+    if crate::rt_fake_window::faking_windows() {
+        return crate::rt_fake_window::window_op(op, a, b, c, code, line);
+    }
     match op {
         // `b` is the list (owned) of the settings (spec 14.22.3).
         RtOp::WindowOpen => {

@@ -10,7 +10,7 @@
 //! wrapper that prints how it ended. A new `main` runs the test its
 //! argument names.
 
-use crate::native_tests::{ALWAYS, fakes};
+use crate::native_tests::{ALWAYS, fakes, freezes};
 use kavach_ast::{ItemKind, Span};
 use kavach_driver::{Compiled, Source};
 use kavach_interp::{NativeKind, NativeTest};
@@ -81,7 +81,7 @@ pub(crate) fn texts(
         if !whole {
             continue;
         }
-        texts[f].push_str(&wrapper(i, t));
+        texts[f].push_str(&wrapper(i, t, freezes(c, t)));
         let module = c.resolution.module_at(sources[f].1);
         if module != entry {
             let name = &c.resolution.modules[module].name;
@@ -132,10 +132,15 @@ pub(crate) fn body(c: &Compiled, i: usize, t: &NativeTest) -> String {
 }
 
 /// The `pub` wrapper of test `i`, which prints how it ended. It uses
-/// what every native test has and the fakes it is given, as `Env`.
-pub(crate) fn wrapper(i: usize, t: &NativeTest) -> String {
+/// what every native test has and the fakes it is given, as `Env`, and
+/// the clock when it `freezes` it (14.4).
+pub(crate) fn wrapper(i: usize, t: &NativeTest, freezes: bool) -> String {
     let error = format!("print(`{MARK}error {{e}}`)");
-    let uses = [&ALWAYS[..], &fakes(t)].concat().join(", ");
+    let mut uses = [&ALWAYS[..], &fakes(t)].concat();
+    if freezes && !uses.contains(&"Clock") {
+        uses.push("Clock");
+    }
+    let uses = uses.join(", ");
     let (call, end) = match t.kind {
         NativeKind::Example { .. } => (
             format!("const ok = kavach_native_body_{i}()"),

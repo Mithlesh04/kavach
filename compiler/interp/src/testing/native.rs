@@ -21,6 +21,9 @@ pub struct NativeTest {
     /// The seed of its random numbers (spec 11.5), made from the run's
     /// seed and its label: native code draws the same numbers from it.
     pub seed: u64,
+    /// What a `test` block scripts for its fake window and tray (11.8),
+    /// as `kavach_runtime_core::fake_window::Script` writes it.
+    pub script: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]

@@ -1,0 +1,19 @@
+// Rule: In a `test` block, `input.pads()` gives the pads the scripted pad events moved: connected, buttons held, sticks and triggers where they were moved, gone; lost events before `listen_input()` move them too.
+// Spec: 11.8, 14.26
+// expect test pass
+
+use std.input
+use std.window
+
+test "a pad moves as its events say" uses Window, Input with Window = fake(frames: [[Event.PadConnected(pad: 0, name: "Pad"), Event.PadButton(pad: 0, button: "South", down: true), Event.PadAxis(pad: 0, axis: "LeftX", value: 0.5), Event.PadAxis(pad: 0, axis: "RightTrigger", value: 1.0), Event.Redraw], [Event.PadGone(pad: 0)]]) {
+    const win = try window.open("Game", 320, 200)
+    assert input.pads().is_empty()
+    assert win.poll() == [Event.Redraw]
+    const pad = input.pads()[0]
+    assert pad.name == "Pad" and pad.is_down("South")
+    assert pad.left == (x: 0.5, y: 0.0) and pad.right_trigger == 1.0
+    assert pad.gyro == none
+    win.listen_input()
+    assert win.poll() == [Event.PadGone(pad: 0)]
+    assert input.pads().is_empty()
+}

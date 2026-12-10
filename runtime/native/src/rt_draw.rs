@@ -16,7 +16,7 @@ use kavach_runtime_window as win;
 
 /// Leaves `why` as a `GpuError.Unavailable` for `kv_take_error`, or
 /// `Lost` when the GPU was lost (spec 14.24.6).
-fn fail(why: &str) -> i64 {
+pub(crate) fn fail(why: &str) -> i64 {
     fail_as(kavach_runtime_gpu::lost::variant(why), why)
 }
 
@@ -46,6 +46,10 @@ fn ints(list: i64) -> Vec<i64> {
 // `a` is a window, screen or frame number; `b` the screen's window, or
 // the list of colors (owned) for `DrawClear`.
 crate::rt_data::entry!(kv_rt_draw, |op, a, b, c, _code, line| {
+    // A fake window's screen draws nothing (spec 11.2, 11.5).
+    if let Some(v) = crate::rt_fake_window::draw_op(op, a, b, c, _code, line) {
+        return v;
+    }
     let fit = |v: i64| u32::try_from(v).unwrap_or(0);
     match op {
         // `a` the window, `b` the samples a pixel and the present mode

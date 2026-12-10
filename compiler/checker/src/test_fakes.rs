@@ -6,7 +6,8 @@
 //! `with Window = fake(events: [...])` and `with System = fake(events:
 //! [...])`, whose events are checked as a list of `std.window`'s `Event`s
 //! and of `std.system`'s `SystemEvent`s, and a fake `Window`'s `tray:`
-//! clicks, a list of `std.app`'s `TrayEvent`s; and `with Ai = real`.
+//! clicks, a list of `std.app`'s `TrayEvent`s, or its `frames:`, a list
+//! of lists of `Event`s; and `with Ai = real`.
 
 use crate::checker::Checker;
 use crate::ty::Ty;
@@ -56,11 +57,28 @@ impl Checker<'_> {
             let tray = (capability.name == "Window")
                 .then(|| self.res.builtin_type("std.app.tray", "TrayEvent"))
                 .flatten();
+            let named = |n: &str| {
+                args.iter()
+                    .any(|a| a.name.as_ref().is_some_and(|x| x.name == n))
+            };
+            let window = capability.name == "Window";
+            if window && named("events") && named("frames") {
+                self.error(
+                    value.span,
+                    Code::Arguments,
+                    "a fake `Window` takes `events:`, one an `events()` call, or `frames:`, a list of them a call, not both (spec 11.8)",
+                );
+            }
             for a in args {
                 match (&a.name, event, tray) {
                     (Some(n), Some(def), _) if n.name == "events" => {
                         let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
                         self.check_expect(&a.value, &list);
+                    }
+                    // A fake `Window`'s events, frame by frame.
+                    (Some(n), Some(def), _) if window && n.name == "frames" => {
+                        let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
+                        self.check_expect(&a.value, &Ty::List(Box::new(list)));
                     }
                     (Some(n), _, Some(def)) if n.name == "tray" => {
                         let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
@@ -69,13 +87,18 @@ impl Checker<'_> {
                     _ if tray.is_some() => self.error(
                         a.value.span,
                         Code::Arguments,
-                        "a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, and `tray:`, a list of `std.app`'s `TrayEvent`s (spec 11.8)",
+                        "a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, or `frames:`, a list of lists of them, and `tray:`, a list of `std.app`'s `TrayEvent`s (spec 11.8)",
                     ),
                     _ => self.error(
                         a.value.span,
                         Code::Arguments,
                         format!(
-                            "`fake` takes `events:`, a list of `{shown}`'s `{ty}`s (spec 11.8)"
+                            "`fake` takes `events:`, a list of `{shown}`'s `{ty}`s{} (spec 11.8)",
+                            if window {
+                                ", or `frames:`, a list of lists of them"
+                            } else {
+                                ""
+                            }
                         ),
                     ),
                 }

@@ -5,7 +5,8 @@
 //! `std.window` in the interpreter (spec 14.22), from
 //! `kavach_runtime_window`, as native code does: windows by number; and
 //! `std.input`'s gamepads (spec 14.26), from `kavach_runtime_input`.
-//! Under `kavach test`, from the fakes of `fake_window.rs` (spec 11.5).
+//! Under `kavach test`, from the fakes of `kavach_runtime_core::fake_window`
+//! (spec 11.5).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};

@@ -24,7 +24,12 @@ impl Checker<'_> {
         // `fn test()` is no test block (1.6).
         let reads_zone =
             module == "time" && matches!(name, "zone_offset" | "machine_text_id" | "freeze");
-        let in_test = self.ctx.as_ref().is_some_and(|c| c.name == "a test block");
+        // `kavach test` writes a test block that reaches C as a function
+        // of this name in its native program (spec 11.2).
+        let in_test = self
+            .ctx
+            .as_ref()
+            .is_some_and(|c| c.name == "a test block" || c.name.starts_with("kavach_native_body_"));
         if module == "time" && name == "freeze" && !in_test {
             self.error(
                 span,

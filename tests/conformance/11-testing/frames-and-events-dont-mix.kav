@@ -1,0 +1,11 @@
+// Rule: A fake `Window` takes `events:` or `frames:`, not both; `frames:` is a list of lists of `Event`s.
+// Spec: 11.8
+// expect compile error
+
+use std.window
+
+test "both" uses Window with Window = fake(events: [Event.Redraw], frames: [[Event.Redraw]]) { // error: not both
+}
+
+test "not frames" uses Window with Window = fake(frames: [Event.Redraw]) { // error: Event
+}

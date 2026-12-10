@@ -163,7 +163,7 @@ impl<'a> Interp<'a> {
     /// Whether generated tests have a fake for capability `c` (11.5): the
     /// console (its output is hidden), `Ai`, files, the network, the
     /// clock and the environment (`fakes.rs`), windows and input
-    /// (`fake_window.rs`), the secret store (`World::secrets`), `Random`
+    /// (`kavach_runtime_core::fake_window`), the secret store (`World::secrets`), `Random`
     /// and `System`
     /// (nothing to fake: they only read), and the program's own. Never
     /// `System.critical` or its parts (spec 14.25): a generated call would

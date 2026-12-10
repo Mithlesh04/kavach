@@ -29,7 +29,7 @@ mod enums;
 mod eval;
 mod fake_net;
 mod fake_script;
-mod fake_window;
+use kavach_runtime_core::fake_window;
 mod fakes;
 mod files;
 mod frozen;

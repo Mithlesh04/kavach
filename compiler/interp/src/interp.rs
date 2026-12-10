@@ -101,6 +101,9 @@ pub(crate) struct Interp<'a> {
     /// A `test` block's scripted answers, `with Ai = fake(answers: [...])`
     /// (spec 11.8): those left, and how many were given.
     pub(crate) ai_script: Option<(std::collections::VecDeque<Value<'a>>, usize)>,
+    /// What the running `test` block scripted for its fake window, as
+    /// text, for native code if it reaches C (spec 11.2).
+    pub(crate) native_script: String,
     /// The scenario an agent's exploration runs now (spec 11.6).
     pub(crate) scene: Option<crate::testing::explore::Scene>,
     /// Running a generated test: the terminal gives no input.
@@ -237,6 +240,7 @@ impl<'a> Interp<'a> {
             args: Vec::new(),
             entry: None,
             ai_script: None,
+            native_script: String::new(),
             scene: None,
             testing: false,
             fake_ai: false,

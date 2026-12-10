@@ -112,6 +112,9 @@ crate::rt_data::entry!(kv_rt_app, |op, a, b, c, code, _line| {
 
 // `a` is which dialog, `b` its title and `c` its text (both owned).
 crate::rt_data::entry!(kv_rt_dialog, |_op, a, b, c, code, _line| {
+    if let Some(cancelled) = crate::rt_fake_window::dialog(b, c, code) {
+        return cancelled;
+    }
     let (title, text) = (take(b), take(c));
     new_str(kavach_runtime_dialog::show(a, &title, &text), type_of(code))
 });

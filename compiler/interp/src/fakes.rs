@@ -40,8 +40,12 @@ pub(crate) struct World {
     /// value by its service and name.
     #[cfg_attr(not(feature = "system"), allow(dead_code))]
     pub(crate) secrets: std::collections::BTreeMap<(String, String), String>,
-    /// The case's windows and gamepads (`fake_window.rs`).
+    /// The case's windows and gamepads (`kavach_runtime_core::fake_window`).
     pub(crate) windows: crate::fake_window::Windows,
+    /// Each fake window's accessibility tree, checked as a real one is
+    /// (spec 14.22.8).
+    #[cfg(feature = "system")]
+    access: std::collections::BTreeMap<i64, kavach_runtime_window::AccessTree>,
     /// The machine's changes a `test` block scripted (spec 14.25, 11.8),
     /// each its name and text, as `system.events` takes them.
     #[cfg_attr(not(feature = "system"), allow(dead_code))]
@@ -59,6 +63,14 @@ impl World {
         kavach_runtime_core::env_file::fake(self.seed, name)
     }
 
+    /// Fake window `n`'s accessibility tree; `None` once it is closed
+    /// (spec 14.22.8).
+    #[cfg(feature = "system")]
+    pub(crate) fn access(&mut self, n: i64) -> Option<&mut kavach_runtime_window::AccessTree> {
+        let open = self.windows.is_open(n);
+        open.then(|| self.access.entry(n).or_default())
+    }
+
     /// What the case's world is decided from.
     #[cfg(feature = "system")]
     pub(crate) fn seed(&self) -> u64 {
@@ -74,6 +86,8 @@ impl World {
             secrets: Default::default(),
             only: None,
             windows: crate::fake_window::Windows::generated(seed),
+            #[cfg(feature = "system")]
+            access: Default::default(),
             system_events: std::collections::VecDeque::new(),
             tray_clicks: std::collections::VecDeque::new(),
             trays: 0,

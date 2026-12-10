@@ -73,12 +73,12 @@ fn next_click(id: i64, line: i32) -> Option<tray::Click> {
 
 crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
     match op {
-        // The zone on a fake clock, and the languages, region and the
+        // The zone on a fake or frozen clock, and the languages, region and the
         // system's fonts under a fake `System`, are the fakes' (spec 14.4,
         // 14.30, 14.31.2, 11.5).
         RtOp::MachineText => {
             let fake = match a {
-                6 => crate::rt_std::faking("Clock"),
+                6 => crate::rt_fake_clock::clock_faked(),
                 7..=10 => crate::rt_std::faking("System"),
                 _ => false,
             };
@@ -142,18 +142,21 @@ crate::rt_data::entry!(kv_rt_machine, |op, a, b, c, code, line| {
         }
         // A tray icon `a` pixels across, its RGBA bytes `b` and tooltip
         // `c` (both owned), shown (spec 14.30); under `kavach test`'s
-        // fake `Window` (11.5) none is shown, and it hears no clicks.
+        // fake `Window` (11.5) none is shown, and it hears only the clicks
+        // the test scripted.
         RtOp::MachineTrayOpen => {
             let tip = crate::heap::str_of(c);
             crate::heap::release(c);
             let width = usize::try_from(a).unwrap_or(0);
             let opened = match crate::rt_std::faking("Window") {
-                true => Ok(-1),
+                true => Ok(crate::rt_fake_window::tray_open()),
                 false => crate::rt_bytes::with_bytes(b, |px| tray::open(width, px, &tip)),
             };
             crate::heap::release(b);
             opened.unwrap_or_else(|why| crate::rt_app::fail(&why))
         }
+        // A fake tray hears the clicks the test scripted (spec 11.8).
+        RtOp::MachineTrayNext if a < 0 => crate::rt_fake_window::tray_next(a),
         RtOp::MachineTrayNext => next_click(a, line).map_or(0, |c| c as i64),
         RtOp::MachineTrayClose => {
             tray::close(a);

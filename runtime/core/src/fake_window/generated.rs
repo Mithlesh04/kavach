@@ -111,7 +111,7 @@ impl Windows {
 
     /// The case's desktop preferences, as eleven numbers (spec 11.5):
     /// the same at every look, until a generated `PreferencesChanged`.
-    pub(crate) fn preferences(&mut self) -> [f64; 11] {
+    pub fn preferences(&mut self) -> [f64; 11] {
         if let Some(p) = self.preferences {
             return p;
         }
@@ -155,7 +155,7 @@ impl Windows {
 
     /// The case's gamepads: none, or one with generated state; the same
     /// at every look.
-    pub(crate) fn pads(&mut self) -> (Vec<f64>, Vec<String>) {
+    pub fn pads(&mut self) -> (Vec<f64>, Vec<String>) {
         if let Some(p) = &self.pads {
             return p.clone();
         }
