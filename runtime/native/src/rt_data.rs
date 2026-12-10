@@ -194,6 +194,15 @@ pub extern "C-unwind" fn kv_rt(op: i64, a: i64, b: i64, c: i64, code: i64, line:
             crate::rt::call_line(a as i32);
             0
         }
+        // The error trace of `kavach run --native` (spec 5.8).
+        RtOp::ErrorTried | RtOp::ErrorCaught => {
+            match op {
+                RtOp::ErrorTried => crate::rt_errors::tried(a, line),
+                _ => crate::rt_errors::caught(a),
+            }
+            release(a);
+            0
+        }
         RtOp::PanicText => {
             // Let go of before the panic, which may unwind (decision 0160).
             let message = with_str(a, str::to_string);

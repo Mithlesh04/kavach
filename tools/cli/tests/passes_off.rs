@@ -26,6 +26,7 @@
 // For `Running`, which `programs::each` uses; not its interpreter run.
 #[allow(dead_code)]
 mod common;
+#[allow(dead_code)]
 #[path = "common/programs.rs"]
 mod programs;
 

@@ -15,6 +15,7 @@ use crate::lower::{Lowered, Lowerer};
 use crate::lower_expr::wrap;
 use kavach_ast as ast;
 use kavach_checker::Ty;
+use kavach_kir::RtOp;
 use kavach_kir::ir::{self, Block, ExprKind as K, Shape, Stmt, Type, UnOp};
 
 /// A call that can fail, lowered into locals for its value and its error.
@@ -217,10 +218,16 @@ impl<'a> Lowerer<'a> {
             ty: Type::Unit,
             line,
         };
+        let mut on_error = wrap(fail, false);
+        if self.traces(call) {
+            on_error
+                .stmts
+                .insert(0, self.trace_op(RtOp::ErrorTried, o.error, line));
+        }
         let check = ir::Expr {
             kind: K::If(
                 Box::new(self.failed(o.error, line)),
-                wrap(fail, false),
+                on_error,
                 Block::default(),
             ),
             ty: Type::Unit,
@@ -250,6 +257,11 @@ impl<'a> Lowerer<'a> {
         }
         let o = self.outcome(call)?;
         let mut on_error = Block::default();
+        if self.c.error_trace {
+            on_error
+                .stmts
+                .push(self.trace_op(RtOp::ErrorCaught, o.error, line));
+        }
         if let Some(name) = binding.filter(|b| b.name != "_") {
             let bound = self.new_local(o.plain.unwrap_or(o.err));
             self.bind(name, bound);
@@ -290,6 +302,21 @@ impl<'a> Lowerer<'a> {
                 value: Some(Box::new(choice)),
             }),
             ty: o.ok,
+            line,
+        })
+    }
+
+    /// Whether a `try` of `call` adds a line to the error trace (spec
+    /// 5.8): in `kavach run --native`'s code, outside the standard library.
+    fn traces(&self, call: &ast::Expr) -> bool {
+        self.c.error_trace && !self.c.in_std(call.span.start)
+    }
+
+    /// `op` on the error in local `error`: the error trace (spec 5.8).
+    fn trace_op(&self, op: RtOp, error: ir::Local, line: u32) -> Stmt {
+        Stmt::Expr(ir::Expr {
+            kind: K::Rt(op, vec![self.local_expr(error, line)]),
+            ty: Type::Unit,
             line,
         })
     }

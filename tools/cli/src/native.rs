@@ -288,6 +288,8 @@ fn host_beside(compiled: &kavach_driver::Compiled, out: &std::path::Path) -> Res
 
 /// `kavach run --native`: KIR → Cranelift → machine code, run in memory.
 pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
+    // A debug kind: its code records the error trace (spec 5.8).
+    kavach_driver::set_error_trace();
     let (compiled, program) = match load(path).and_then(|c| Ok((lowered(&c, path)?, c))) {
         Ok((p, c)) => (c, p),
         Err(code) => return code,

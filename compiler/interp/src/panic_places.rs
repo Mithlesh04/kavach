@@ -60,6 +60,15 @@ impl<'a> Interp<'a> {
         t.tries.push((depth, at));
     }
 
+    /// A `catch` handles `err`: its error trace ends (spec 5.8).
+    pub(crate) fn caught(&mut self, err: &Value<'a>) {
+        let t = &self.panic_trail;
+        if !t.tries.is_empty() && t.error == crate::map::key_hash(err) {
+            self.panic_trail.error = 0;
+            self.panic_trail.tries.clear();
+        }
+    }
+
     /// The error trace `main` prints under `err`: `  at file:line` for
     /// each `try` it passed, innermost first.
     pub(crate) fn trace_lines(&self, err: &Value<'a>) -> String {

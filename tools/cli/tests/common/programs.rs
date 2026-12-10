@@ -4,7 +4,8 @@
 
 //! What the test targets that run many programs natively share
 //! (`native.rs`, `passes_off.rs`): finding the programs, which of them
-//! run, their arguments, the first line of a panic, and running a check on each
+//! run, their arguments, how a program stopped (a panic, or an error and
+//! its trace), and running a check on each
 //! program, several at once. A module of its own (`#[path]`), so the
 //! targets that don't run programs this way don't see it unused.
 
@@ -59,6 +60,29 @@ pub fn panic_line(stderr: &str) -> Option<(&str, Option<&str>)> {
     // recursion, either function, as each mode's frames differ in size.
     let at = at.filter(|_| !first.contains("stack overflow"));
     Some((first, at))
+}
+
+/// Whether a native run stopped as the interpreter did: the same panic
+/// or error line (`panic_line`), and the same error trace, which an
+/// executable from `kavach build` never prints (spec 5.8).
+pub fn stops_alike(native: &str, interpreter: &str, built: bool) -> bool {
+    let want = if built {
+        Vec::new()
+    } else {
+        error_trace(interpreter)
+    };
+    panic_line(native) == panic_line(interpreter) && error_trace(native) == want
+}
+
+/// The places of the error trace under `main`'s error, each its file's
+/// name and line, without the folders (written differently by each mode).
+fn error_trace(stderr: &str) -> Vec<&str> {
+    let mut lines = stderr.lines().skip_while(|l| !l.starts_with("error:"));
+    lines.next();
+    lines
+        .map_while(|l| l.strip_prefix("  at "))
+        .map(|at| at.rsplit(['/', '\\']).next().unwrap_or(at))
+        .collect()
 }
 
 /// The arguments a test's `// args:` header gives the program.

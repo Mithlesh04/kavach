@@ -343,6 +343,7 @@ impl<'a> Interp<'a> {
                     // One raised by `fail` or `try` in an argument leaves the
                     // function instead (spec 5.3).
                     Err(Flow::Fail(err)) if !self.leaving => {
+                        self.caught(&err);
                         if let Some(def) = binding
                             .as_ref()
                             .and_then(|b| self.decl.get(&b.span.start).copied())

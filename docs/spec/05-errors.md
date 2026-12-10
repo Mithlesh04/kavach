@@ -282,12 +282,20 @@ fn main() uses Clock {
 - A spot instance, a preempted cloud machine or a Kubernetes pod being taken away gets `SIGTERM`, so it needs no name.
 - Windows has no `SIGUSR1` or `SIGUSR2`: naming them does nothing there, so the same program runs on a laptop and on a cluster. Windows' own stops (Ctrl+C, Ctrl+Break, closing the console, logging off, shutting down) stop the program as the table above says.
 
-In a debug build, `kavach run` and `kavach run --native` ([decision 0258](../decisions/0258-debug-and-release-builds.md)), an error also records every `try` it passed through. When `main` returns the error, this **error trace** is printed below the message, so you can see the path the error took without a debugger. An executable from `kavach build`, with `--release` or without, prints the message only. *Not built yet:* the trace in `kavach run --native`. `kavach run` prints it as one `  at <file>:<line>` line for each `try`, the innermost first, in the form of a panic's place (above):
+In a debug build, `kavach run` and `kavach run --native` ([decision 0258](../decisions/0258-debug-and-release-builds.md)), an error also records every `try` it passed through. When `main` returns the error, this **error trace** is printed below the message, so you can see the path the error took without a debugger. An executable from `kavach build`, with `--release` or without, prints the message only, and its code records nothing. Both debug kinds print the same trace: one `  at <file>:<line>` line for each `try`, the innermost first, in the form of a panic's place (above):
 
 ```
 error: NotFound(path: "app.toml")
   at config.kav:12
   at main.kav:4
+```
+
+A `try` in the standard library's own code adds no line. A `context` keeps the trace: the error it wraps is the same error. A `catch` that handles the error ends its trace, so an error a handler fails with again starts a new one, from the next `try` it passes (for a maintainer's review):
+
+```kavach
+fn load() -> Config ! Error {
+    read_config() catch e => fail e     // the trace of `read_config`'s tries ends here
+}
 ```
 
 These messages never go to standard output, so a program's real output stays clean.

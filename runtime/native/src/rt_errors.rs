@@ -2,18 +2,73 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Run-time functions for errors as values (spec 5): `context`, and the
-//! error a failed built-in call (`parse`) leaves behind.
+//! Run-time functions for errors as values (spec 5): `context`, the
+//! error a failed built-in call (`parse`) leaves behind, and the error
+//! trace of `kavach run --native` (spec 5.8).
 
 use crate::display::display;
 use crate::heap::{Data, alloc, release};
 use crate::rt::type_of;
 use kavach_kir::Type;
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 thread_local! {
     /// The error of the last built-in call that failed, until taken.
     static LAST_ERROR: Cell<i64> = const { Cell::new(0) };
+    /// The running task's error trace (spec 5.8): the error the last
+    /// `try` passed on, past any `context`, and the line of each `try` it
+    /// passed, innermost first. Only `kavach run --native`'s code records
+    /// one (`RtOp::ErrorTried`).
+    static TRACE: RefCell<Trace> = const { RefCell::new((0, Vec::new())) };
+}
+
+/// An error, by its address, and the lines of the `try`s it passed.
+pub(crate) type Trace = (i64, Vec<i32>);
+
+/// Puts `t` in place of this thread's error trace, giving that one: each
+/// task keeps its own (`rt_coroutines.rs`).
+pub(crate) fn swap_trace(t: Trace) -> Trace {
+    TRACE.replace(t)
+}
+
+/// A `try` at `line` passes `error` (borrowed) on. Another error starts
+/// a new trace; a `context` around the same one keeps it.
+pub(crate) fn tried(error: i64, line: i32) {
+    let p = crate::shapes::innermost(error);
+    TRACE.with_borrow_mut(|(traced, lines)| {
+        if *traced != p {
+            *traced = p;
+            lines.clear();
+        }
+        lines.push(line);
+    });
+}
+
+/// A `catch` handles `error` (borrowed): its trace ends, so an error at
+/// the same address later starts a new one.
+pub(crate) fn caught(error: i64) {
+    let p = crate::shapes::innermost(error);
+    TRACE.with_borrow_mut(|(traced, lines)| {
+        if *traced == p {
+            *traced = 0;
+            lines.clear();
+        }
+    });
+}
+
+/// The error trace `main` prints under `error` (borrowed): `  at
+/// file:line` for each `try` it passed, innermost first.
+pub(crate) fn trace_lines(error: i64) -> String {
+    let p = crate::shapes::innermost(error);
+    TRACE.with_borrow(|(traced, lines)| {
+        let lines = lines.iter().filter(|_| *traced == p);
+        lines
+            .map(|&line| {
+                let (path, at) = crate::rt::location(line);
+                format!("  at {path}:{at}\n")
+            })
+            .collect()
+    })
 }
 
 /// Puts `p` in place of this thread's last error, giving that one: tasks

@@ -1,4 +1,4 @@
-// Rule: `kavach run` prints an error `main` returns with its error trace below it: an `  at <file>:<line>` line for each `try` it passed, innermost first.
+// Rule: `kavach run` and `kavach run --native` print an error `main` returns with its error trace below it: an `  at <file>:<line>` line for each `try` it passed, innermost first.
 // Spec: 5.8
 // expect exit: 1
 // expect stderr: error: Bad(code: 4)

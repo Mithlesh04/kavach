@@ -28,7 +28,8 @@ The questions: what a debug build is, what `--release` changes, and whether `kav
 - A private function's broken `require` goes unnoticed in a release build: the body runs with the value. That is the trade 7.4 always described.
 - CI can build with `--release` to refuse warnings.
 - `"none"` keeps invariants, since a program can catch their error (7.3) and leaving them out would change what it does (for a maintainer's review).
-- Not built yet: the error trace and line tables in `kavach run --native`, whose code runs in memory. The interpreter prints the trace today.
+- Not built yet: line tables a debugger reads for `kavach run --native`, whose code runs in memory.
+- Built 2026-12-10: the error trace in `kavach run --native`, recorded only by its code (spec 5.8); a `catch` that handles an error ends its trace, in both debug kinds.
 
 ## Alternatives considered
 

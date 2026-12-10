@@ -1,0 +1,28 @@
+// Rule: A `try` with `context` keeps the error's trace: the wrapped error is the same error, so its trace goes on.
+// Spec: 5.8
+// expect exit: 1
+// expect stderr: error: reading the settings: Bad(code: 7)
+// expect stderr:   at an-error-trace-keeps-its-context.kav:18
+// expect stderr:   at an-error-trace-keeps-its-context.kav:22
+// expect stderr:   at an-error-trace-keeps-its-context.kav:27
+
+type Bad: Error {
+    code: Int
+}
+
+fn read() -> Int ! Error {
+    fail Bad(code: 7)
+}
+
+fn parse() -> Int ! Error {
+    try read()
+}
+
+fn load() -> Int ! Error {
+    const n = try parse() context "reading the settings"
+    n * 2
+}
+
+fn main() ! Error {
+    print(try load())
+}

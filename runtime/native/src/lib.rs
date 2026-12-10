@@ -235,7 +235,14 @@ pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     let exit_code = if error != 0 {
         // A task's panic printed already isn't printed again (9.1).
         let text = display::show_error(error);
-        eprintln!("{}", kavach_runtime_core::tasks::main_error_line(&text));
+        let line = kavach_runtime_core::tasks::main_error_line(&text);
+        // Its trace, which only `kavach run --native`'s code records
+        // (spec 5.8); a panic printed above shows its own place.
+        let trace = match line.ends_with("the panic above ended the program") {
+            true => String::new(),
+            false => rt_errors::trace_lines(error),
+        };
+        eprint!("{line}\n{trace}");
         heap::release(error);
         1
     } else {

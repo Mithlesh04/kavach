@@ -1,0 +1,28 @@
+// Rule: A `catch` that handles an error ends its trace: a later error's trace starts at its own first `try`.
+// Spec: 5.8
+// expect output: 0
+// expect exit: 1
+// expect stderr: error: Bad(code: 1)
+// expect stderr:   at a-catch-ends-an-error-trace.kav:27
+
+type Bad: Error {
+    code: Int
+}
+
+fn inner() -> Int ! Error {
+    fail Bad(code: 1)
+}
+
+fn outer() -> Int ! Error {
+    try inner()
+}
+
+fn again() -> Int ! Error {
+    fail Bad(code: 1)
+}
+
+fn main() ! Error {
+    const first = outer() catch 0
+    print(first)
+    print(try again())
+}

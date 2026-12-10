@@ -12,7 +12,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, panic_line, runnable, test_args};
+use programs::{kav_files, runnable, stops_alike, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -114,7 +114,7 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
         let timed = TIMED.iter().any(|t| name.replace('\\', "/").ends_with(t));
         if stdout != expected.stdout
             || code != expected.exit_code
-            || (!timed && panic_line(&stderr) != panic_line(&expected.stderr))
+            || (!timed && !stops_alike(&stderr, &expected.stderr, how == "build"))
         {
             mismatches.push(format!(
                 "{name} ({how})\n  interpreter: exit {} stdout {:?} stderr {:?}\n  native:      exit {code} stdout {stdout:?} stderr {stderr:?}",

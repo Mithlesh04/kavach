@@ -114,6 +114,20 @@ pub fn is_release() -> bool {
     RELEASE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// `kavach run --native` asked for the native code: a debug kind, whose
+/// code records the error trace (spec 5.8, decision 0258).
+static ERROR_TRACE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Makes this run of the compiler record the error trace in native code.
+pub fn set_error_trace() {
+    ERROR_TRACE.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether native code records the error trace. `Compiled::error_trace`.
+pub(crate) fn is_error_trace() -> bool {
+    ERROR_TRACE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The contracts a program with this `kavach.toml` checks: `[build.release]`
 /// `contracts` in a release build, else all. `Compiled::contracts`.
 pub(crate) fn contracts_in(config: &crate::Config) -> Contracts {

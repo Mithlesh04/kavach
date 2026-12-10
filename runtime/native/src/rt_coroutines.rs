@@ -93,6 +93,7 @@ impl TaskState {
 struct Context {
     state: TaskState,
     error: i64,
+    trace: crate::rt_errors::Trace,
     line: String,
     agents: Vec<crate::rt_agents::Inside>,
     scopes: Vec<kavach_runtime_core::fs_scope::Scope>,
@@ -106,6 +107,7 @@ impl Context {
         Context {
             state: TaskState::take(),
             error: crate::rt_errors::swap_error(0),
+            trace: crate::rt_errors::swap_trace((0, Vec::new())),
             line: crate::rt::swap_line(String::new()),
             agents: crate::rt_agents::swap_agents(Vec::new()),
             scopes: crate::rt_scopes::swap_scopes(Vec::new()),
@@ -116,6 +118,7 @@ impl Context {
     fn put(self, shared: bool) {
         self.state.put(shared);
         crate::rt_errors::swap_error(self.error);
+        crate::rt_errors::swap_trace(self.trace);
         crate::rt::swap_line(self.line);
         crate::rt_agents::swap_agents(self.agents);
         crate::rt_scopes::swap_scopes(self.scopes);

@@ -64,4 +64,6 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.10, 14.2 | [repeat-past-1-gb-can-be-caught.kav](repeat-past-1-gb-can-be-caught.kav) | `repeat` asking for more than 1 GB of text fails with a `MemoryError` that `catch` handles, instead of panicking. | runs |
 | 5.10 | [a-wide-range-list-past-1-gb-can-be-caught.kav](a-wide-range-list-past-1-gb-can-be-caught.kav) | A range of numbers wider than 64 bits made into a list past 1 GB fails with a `MemoryError` that `catch` handles, as a range of `Int`s does. | runs |
 | 5.1 | [an-errors-message-is-as-print-shows-it.kav](an-errors-message-is-as-print-shows-it.kav) | An error with fields gives its message as `print` shows it. | runs |
-| 5.8 | [an-error-trace-names-each-try.kav](an-error-trace-names-each-try.kav) | `kavach run` prints an error `main` returns with an `  at <file>:<line>` line for each `try` it passed, innermost first. | runs |
+| 5.8 | [an-error-trace-names-each-try.kav](an-error-trace-names-each-try.kav) | `kavach run` and `kavach run --native` print an error `main` returns with an `  at <file>:<line>` line for each `try` it passed, innermost first. | runs |
+| 5.8 | [an-error-trace-keeps-its-context.kav](an-error-trace-keeps-its-context.kav) | A `try` with `context` keeps the error's trace. | runs |
+| 5.8 | [a-catch-ends-an-error-trace.kav](a-catch-ends-an-error-trace.kav) | A `catch` that handles an error ends its trace. | runs |

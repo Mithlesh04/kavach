@@ -196,7 +196,7 @@ A built program also carries which runtime operations its compiler knew, and whi
 | Command | Kind | Contracts (7.4) | Error trace (5.8) | Warnings (12.7) | Symbols |
 |---|---|---|---|---|---|
 | `kavach run` | debug, interpreted | every one | printed | printed | none needed: the interpreter knows each line |
-| `kavach run --native` | debug, machine code in memory | every one | printed (not built yet) | printed | line tables (not built yet) |
+| `kavach run --native` | debug, machine code in memory | every one | printed | printed | the program's line table, for panics and the error trace; none for debuggers yet |
 | `kavach build` | optimized | every one | no | printed | the symbol file (below) |
 | `kavach build --release` | release, optimized | `[build.release] contracts`: `pub` functions' and invariants by default | no | stop the build | the symbol file (below) |
 

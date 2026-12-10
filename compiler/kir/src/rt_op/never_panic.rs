@@ -31,8 +31,8 @@ impl RtOp {
         "kv_field_of",
     ];
 
-    /// Ops that never panic: flags, the line a call is made from, and the
-    /// constants kept once per thread.
+    /// Ops that never panic: flags, the line a call is made from, the
+    /// error trace, and the constants kept once per thread.
     pub fn never_panics(self) -> bool {
         matches!(
             self,
@@ -40,6 +40,8 @@ impl RtOp {
                 | RtOp::TaskStopPoint
                 | RtOp::CallLineSet
                 | RtOp::CallLineSwap
+                | RtOp::ErrorTried
+                | RtOp::ErrorCaught
                 | RtOp::ConstHas
                 | RtOp::ConstGet
                 | RtOp::ConstKeep

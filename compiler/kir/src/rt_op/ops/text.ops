@@ -305,6 +305,11 @@ StrFit,
 /// `s.is_full()` on a `String<max: b>` `a` (owned): whether it has `b`
 /// bytes or more (spec 2.1).
 StrIsFull,
+/// The error trace (spec 5.8), only in `kavach run --native`'s code: a
+/// `try` passes the error in `a` (owned) on from its line; a `catch`
+/// handles the error in `a` (owned), which ends its trace.
+ErrorTried,
+ErrorCaught,
 // A `TextBuilder`'s other methods (spec 2.18), lowered by name
 // (`compiler/lower/src/lower_views.rs`): `push` and `push_char` join text
 // on, `clear` is `remove(0, len)`. The checker takes a `StrView` where
