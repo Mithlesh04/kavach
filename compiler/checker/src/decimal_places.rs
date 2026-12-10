@@ -67,7 +67,7 @@ impl Checker<'_> {
         if !(1..=65_535).contains(&d) {
             self.error(
                 span,
-                Code::TypeMismatch,
+                Code::Check,
                 format!("`digits` is from 1 to 65,535, not {d} (spec 2.1)"),
             );
             return fallback;
@@ -75,7 +75,7 @@ impl Checker<'_> {
         if !(0..=d).contains(&p) {
             self.error(
                 span,
-                Code::TypeMismatch,
+                Code::Check,
                 format!("`places` is from 0 to `digits`, which is {d}, not {p} (spec 2.1)"),
             );
             return fallback;

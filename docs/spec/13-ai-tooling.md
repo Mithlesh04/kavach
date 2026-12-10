@@ -139,6 +139,7 @@ kavach check --format json
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
 | A `fn` declared inside a function's body | `wrong-place` | `fn main() { fn double(n: Int) -> Int { n * 2 } }`: write `const double = (n: Int) => n * 2`, or move `fn double` to the top of the file (3.1) |
+| A `Decimal`'s `digits` or `places` out of its range | `check` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
 | A channel capacity of 0 or less, written or a constant | `literal` | `Channel<Int>(capacity: 0)` (9.4) |
 | A written slice step of 0; a written index past a `Bytes<len: n>` | `always-fails` | `xs[::0]`, `key[32]` (2.19, 2.13) |

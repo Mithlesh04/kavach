@@ -30,6 +30,10 @@ fn compile_error_tests() -> Vec<std::path::PathBuf> {
     found
 }
 
+/// Messages spec 13.6's table gives `check` on purpose: a `Decimal`'s
+/// numbers out of their range (a maintainer, 2026-12-10).
+const CHECK_ON_PURPOSE: &[&str] = &["`digits` is from", "`places` is from"];
+
 #[test]
 fn every_expected_error_has_a_known_kind() {
     let tests = compile_error_tests();
@@ -42,7 +46,7 @@ fn every_expected_error_has_a_known_kind() {
         let Some(first) = c.messages.iter().find(|m| m.severity == Severity::Error) else {
             continue;
         };
-        if first.code == "check" {
+        if first.code == "check" && !CHECK_ON_PURPOSE.iter().any(|t| first.text.starts_with(t)) {
             unknown.push(format!("{name}: {}", first.text));
         }
     }
