@@ -37,6 +37,9 @@ impl<'a> Lowerer<'a> {
                 line,
             });
         }
+        if let Some(full) = self.text_is_full(base, line, span) {
+            return full;
+        }
         if let Some(on) = self.map_on_device(base, name, args, ty, line, call) {
             return on;
         }

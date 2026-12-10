@@ -209,6 +209,7 @@ impl<'a> Interp<'a> {
                 None => self.arith(bin, current, v, span)?,
             },
         };
+        let v = self.appended_text(v, target.span, span)?;
         self.store(&place, v, span)
     }
 

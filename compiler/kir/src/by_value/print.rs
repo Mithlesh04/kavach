@@ -21,17 +21,45 @@ enum Piece {
     Choice(Vec<(Option<Expr>, Vec<Piece>)>),
     /// A list's items: its length, its items' address and their type.
     Items(Expr, Expr, Type),
+    /// Text kept by value: its length and its bytes' address.
+    Bytes(Expr, Expr),
 }
 
 impl Rewriter<'_, '_> {
     pub(super) fn print(&mut self, parts: &[PrintPart], out: &mut Vec<Stmt>) {
+        let prints = self.prints(parts, out);
+        out.extend(prints);
+    }
+
+    /// `parts` written with no line end into `out`, what they need worked
+    /// out first in `pre`: into text kept by value (`text.rs`).
+    pub(super) fn write_parts(
+        &mut self,
+        parts: &[PrintPart],
+        pre: &mut Vec<Stmt>,
+        out: &mut Vec<Stmt>,
+    ) {
+        let prints = self.prints(parts, pre);
+        out.extend(unended(prints));
+    }
+
+    /// The statements that print `parts`, with what they need worked out
+    /// first put in `pre`.
+    fn prints(&mut self, parts: &[PrintPart], pre: &mut Vec<Stmt>) -> Vec<Stmt> {
         let mut pieces = Vec::new();
         for p in parts {
             match p {
                 PrintPart::Text(t) => pieces.push(Piece::Text(t.clone())),
+                PrintPart::Value(Expr {
+                    kind: K::Str(t), ..
+                }) => pieces.push(Piece::Text(t.clone())),
                 PrintPart::Value(e) if self.layouts.split(e.ty) => {
-                    let leaves = self.agg(e, out);
+                    let leaves = self.agg(e, pre);
                     pieces.extend(self.pieces(e.ty, &leaves, false));
+                }
+                PrintPart::Value(e) if self.is_text(e.ty) => {
+                    let leaves = self.text_leaves(e, pre);
+                    pieces.push(Piece::Bytes(leaves[0].clone(), leaves[1].clone()));
                 }
                 PrintPart::Value(e) => pieces.push(Piece::Value(self.scalar(e))),
             }
@@ -47,7 +75,7 @@ impl Rewriter<'_, '_> {
                 "a `print` of more forms of unions and optionals than a board prints yet",
             );
         }
-        out.extend(stmts);
+        stmts
     }
 
     /// How a value of type `t`, with these leaves, prints; `inside` a
@@ -181,10 +209,48 @@ fn emit(
                 out.extend(emit(Vec::new(), &rest[i + 1..], forms, index));
                 return out;
             }
+            Piece::Bytes(len, addr) => {
+                let mut out: Vec<Stmt> = done.drain(..).map(piece_print).collect();
+                let bytes = vec![addr.clone(), len.clone()];
+                let line = len.line;
+                out.push(Stmt::Expr(Expr {
+                    kind: K::Rt(crate::RtOp::BoardText, bytes),
+                    ty: Type::Unit,
+                    line,
+                }));
+                out.extend(emit(Vec::new(), &rest[i + 1..], forms, index));
+                return out;
+            }
         }
     }
     *forms += 1;
     vec![Stmt::Print(done)]
+}
+
+/// `stmts` with no line end: each `print` becomes its parts printed one
+/// by one, inside each `if` too.
+fn unended(stmts: Vec<Stmt>) -> Vec<Stmt> {
+    let block = |b: Block| Block {
+        stmts: unended(b.stmts),
+        value: b.value,
+    };
+    let mut out = Vec::new();
+    for s in stmts {
+        match s {
+            Stmt::Print(parts) => out.extend(parts.into_iter().map(piece_print)),
+            Stmt::Expr(Expr {
+                kind: K::If(c, a, b),
+                ty,
+                line,
+            }) => out.push(Stmt::Expr(Expr {
+                kind: K::If(c, block(a), block(b)),
+                ty,
+                line,
+            })),
+            s => out.push(s),
+        }
+    }
+    out
 }
 
 /// One part printed with no line end.
@@ -295,6 +361,7 @@ fn copy(p: &Piece) -> Piece {
         Piece::Text(t) => Piece::Text(t.clone()),
         Piece::Value(e) => Piece::Value(e.clone()),
         Piece::Items(len, addr, item) => Piece::Items(len.clone(), addr.clone(), *item),
+        Piece::Bytes(len, addr) => Piece::Bytes(len.clone(), addr.clone()),
         Piece::Choice(alts) => Piece::Choice(
             alts.iter()
                 .map(|(c, ps)| (c.clone(), ps.iter().map(copy).collect()))

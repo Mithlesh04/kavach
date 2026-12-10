@@ -6,7 +6,7 @@
 //! tests run whole programs in QEMU (`tools/cli/tests/boards.rs`).
 
 use super::*;
-use crate::{FieldShape, PrintPart, Shape};
+use crate::{FieldShape, PrintPart, RtOp, Shape};
 
 fn at(kind: ExprKind, ty: Type) -> Expr {
     Expr { kind, ty, line: 2 }
@@ -110,4 +110,62 @@ fn a_type_that_holds_text_stays_on_the_heap() {
         Some(vec![Type::I32, Type::I32])
     );
     assert_eq!(layouts.field(Type::Ref(0), 1, Type::I32), Some((1, 1)));
+}
+
+/// `let s = <text>` for a text local `s`, then `print(s)`, rewritten.
+fn text_program(value: Expr) -> Program {
+    let text = Type::Ref(1);
+    let mut p = program(vec![
+        Stmt::Let(0, value),
+        Stmt::Print(vec![PrintPart::Value(at(ExprKind::Local(0), text))]),
+    ]);
+    p.shapes.push(Shape::Str);
+    p.functions[0].locals = vec![text];
+    p
+}
+
+#[test]
+fn text_given_to_a_limit_is_written_into_a_room() {
+    let text = Type::Ref(1);
+    let made = at(
+        ExprKind::Format(vec![
+            at(ExprKind::Str("n = ".into()), text),
+            at(ExprKind::Int(4), Type::I64),
+        ]),
+        text,
+    );
+    let fit = at(
+        ExprKind::Rt(RtOp::StrFit, vec![made, at(ExprKind::Int(8), Type::I64)]),
+        text,
+    );
+    let mut p = text_program(fit);
+    assert_eq!(run(&mut p), vec![]);
+    assert!(!any_ref(&p));
+    let ops = |op: RtOp| {
+        let mut n = 0;
+        crate::walk::any_in_block(&p.functions[0].body, &mut |e| {
+            n += usize::from(matches!(e.kind, ExprKind::Rt(o, _) if o == op));
+            false
+        });
+        n
+    };
+    assert_eq!(ops(RtOp::BoardBuffer), 1);
+    assert_eq!(ops(RtOp::BoardCapture), 1);
+    assert_eq!(ops(RtOp::BoardText), 1);
+}
+
+#[test]
+fn text_made_with_no_limit_is_refused() {
+    let text = Type::Ref(1);
+    let made = at(
+        ExprKind::Format(vec![
+            at(ExprKind::Str("n = ".into()), text),
+            at(ExprKind::Int(4), Type::I64),
+        ]),
+        text,
+    );
+    let mut p = text_program(made);
+    let problems = run(&mut p);
+    assert_eq!(problems.len(), 1);
+    assert!(problems[0].1.contains("text made while running"));
 }

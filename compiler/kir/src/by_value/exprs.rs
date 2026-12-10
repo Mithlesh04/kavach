@@ -168,6 +168,9 @@ impl Rewriter<'_, '_> {
         if self.layouts.split(e.ty) {
             return self.agg(e, out);
         }
+        if self.is_text(e.ty) {
+            return self.text_leaves(e, out);
+        }
         let mut pre = Vec::new();
         let x = self.scalar_in(e, &mut pre);
         out.extend(pre);
@@ -191,9 +194,11 @@ impl Rewriter<'_, '_> {
     fn unsupported(&mut self, e: &Expr, want: &[Type]) -> Vec<Expr> {
         let kind = format!("{:?}", e.kind);
         let kind = kind.split(['(', ' ']).next().unwrap_or("");
-        let why = format!(
-            "this use of a record, tuple, union or optional (`{kind}`), not built for boards yet"
-        );
+        let what = match e.kind {
+            K::Local(l) | K::Move(l) if self.text_local(l) => "text",
+            _ => "a record, tuple, union or optional",
+        };
+        let why = format!("this use of {what} (`{kind}`), not built for boards yet");
         self.problem(e.line, &why);
         want.iter().map(|t| zero(*t, e.line)).collect()
     }
@@ -211,7 +216,7 @@ impl Rewriter<'_, '_> {
 
     /// A call's arguments, each value kept by value given as its leaves.
     pub(super) fn args(&mut self, args: &[Expr], out: &mut Vec<Stmt>) -> Vec<Expr> {
-        if !args.iter().any(|a| self.layouts.split(a.ty)) {
+        if !(args.iter()).any(|a| self.layouts.split(a.ty) || self.is_text(a.ty)) {
             let refs: Vec<&Expr> = args.iter().collect();
             return self.ordered(&refs, out);
         }
@@ -327,9 +332,24 @@ impl Rewriter<'_, '_> {
                 let one = at(K::Int(1), Type::I64);
                 at(K::Fail(Box::new(one)), e.ty)
             }
+            K::Assign(l, v) if self.text_local(*l) => {
+                self.give_text(*l, v, pre);
+                block_of(Vec::new(), None, Type::Unit, line)
+            }
+            // `s.is_full()` on a `String<max: n>` (spec 2.1).
+            K::Rt(RtOp::StrIsFull, args) if self.is_text(args[0].ty) => {
+                let len = self.text_leaves(&args[0], pre).remove(0);
+                at(
+                    K::Binary(BinOp::Ge, Box::new(len), Box::new(args[1].clone())),
+                    Type::Bool,
+                )
+            }
             K::Assign(l, v) if self.was.get(l).is_some_and(|t| self.is_list(*t)) => {
                 self.give_list(*l, v, pre);
                 block_of(Vec::new(), None, Type::Unit, line)
+            }
+            K::Binary(op @ (BinOp::Eq | BinOp::Ne), a, b) if self.item(a.ty).is_some() => {
+                self.list_eq(a, b, *op == BinOp::Ne, pre)
             }
             K::Binary(BinOp::Eq | BinOp::Ne, a, _) if self.is_list(a.ty) => {
                 self.unsupported(e, &[Type::Bool]).remove(0)

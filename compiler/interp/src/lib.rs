@@ -131,6 +131,7 @@ mod task_errors;
 mod task_waits;
 mod tasks;
 mod testing;
+mod text_limits;
 mod text_methods;
 mod text_views;
 mod timeouts;

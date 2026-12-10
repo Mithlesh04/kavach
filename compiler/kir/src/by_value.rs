@@ -14,12 +14,14 @@
 
 mod exprs;
 mod layout;
+mod list_eq;
 mod lists;
 mod print;
 mod rebuild;
 mod tasks;
 #[cfg(test)]
 mod tests;
+mod text;
 
 use crate::{Block, Expr, ExprKind, FuncId, Function, Local, Program, Stmt, Type};
 use layout::Layouts;
@@ -60,6 +62,7 @@ pub fn run(program: &mut Program) -> Vec<(u32, String)> {
             result: results[i].clone(),
             own: 0,
             rooms: HashMap::new(),
+            text_rooms: HashMap::new(),
             was: HashMap::new(),
             single: HashSet::new(),
             mutated: HashSet::new(),
@@ -143,6 +146,8 @@ pub(super) struct Rewriter<'a, 'b> {
     was: HashMap<Local, Type>,
     /// Each list variable's room: the local with its address.
     rooms: HashMap<Local, Local>,
+    /// Each text variable written into: its room's address, and size.
+    text_rooms: HashMap<Local, (Local, i64)>,
     /// Lists set once, or parameters: moving one shares its items.
     single: HashSet<Local>,
     /// Lists changed in place.
@@ -183,6 +188,7 @@ impl Rewriter<'_, '_> {
         }
         let mut start = Vec::new();
         self.rooms(f, &mut start);
+        self.texts(f, &mut start);
         f.params = (f.params.iter())
             .flat_map(|p| self.split.get(p).cloned().unwrap_or_else(|| vec![*p]))
             .collect();
@@ -246,6 +252,7 @@ impl Rewriter<'_, '_> {
     fn stmt(&mut self, s: &Stmt, out: &mut Vec<Stmt>) {
         match s {
             Stmt::Let(l, e) if self.list_local(*l) => self.give_list(*l, e, out),
+            Stmt::Let(l, e) if self.text_local(*l) => self.give_text(*l, e, out),
             Stmt::Let(l, e) if self.split.contains_key(l) => {
                 let leaves = self.agg(e, out);
                 let locals = self.split[l].clone();

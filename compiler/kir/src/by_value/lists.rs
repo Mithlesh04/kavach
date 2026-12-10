@@ -42,7 +42,7 @@ fn op(o: FastOp, a: Expr, b: Expr) -> Expr {
     }
 }
 
-fn cmp(o: BinOp, a: Expr, b: Expr) -> Expr {
+pub(super) fn cmp(o: BinOp, a: Expr, b: Expr) -> Expr {
     let line = a.line;
     Expr {
         kind: K::Binary(o, Box::new(a), Box::new(b)),
@@ -51,7 +51,7 @@ fn cmp(o: BinOp, a: Expr, b: Expr) -> Expr {
     }
 }
 
-fn rt(o: RtOp, args: Vec<Expr>, ty: Type, line: u32) -> Expr {
+pub(super) fn rt(o: RtOp, args: Vec<Expr>, ty: Type, line: u32) -> Expr {
     Expr {
         kind: K::Rt(o, args),
         ty,
@@ -59,7 +59,7 @@ fn rt(o: RtOp, args: Vec<Expr>, ty: Type, line: u32) -> Expr {
     }
 }
 
-fn text(t: &str, line: u32) -> Expr {
+pub(super) fn text(t: &str, line: u32) -> Expr {
     Expr {
         kind: K::Str(t.into()),
         ty: Type::Unit,
@@ -67,7 +67,7 @@ fn text(t: &str, line: u32) -> Expr {
     }
 }
 
-fn if_then(cond: Expr, then: Vec<Stmt>) -> Stmt {
+pub(super) fn if_then(cond: Expr, then: Vec<Stmt>) -> Stmt {
     let line = cond.line;
     Stmt::Expr(Expr {
         kind: K::If(
@@ -84,7 +84,7 @@ fn if_then(cond: Expr, then: Vec<Stmt>) -> Stmt {
 }
 
 /// `panic` with a message of these parts, written one by one.
-fn panic(parts: Vec<Expr>, line: u32) -> Stmt {
+pub(super) fn panic(parts: Vec<Expr>, line: u32) -> Stmt {
     let message = Expr {
         kind: K::Format(parts),
         ty: Type::Unit,
@@ -447,7 +447,7 @@ impl Rewriter<'_, '_> {
 
 /// Every `let` and assignment in `b`, at any depth: the local and its
 /// value.
-fn collect(b: &Block, out: &mut Vec<(Local, Expr)>) {
+pub(super) fn collect(b: &Block, out: &mut Vec<(Local, Expr)>) {
     for s in &b.stmts {
         if let Stmt::Let(l, e) = s {
             out.push((*l, e.clone()));

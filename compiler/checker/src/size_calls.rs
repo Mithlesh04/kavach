@@ -251,6 +251,7 @@ impl Checker<'_> {
             consts: self.sizes.consts.clone(),
             defaults,
             wholes: self.sizes.wholes.clone(),
+            texts: self.settled_texts(),
         }
     }
 }
@@ -277,4 +278,7 @@ pub struct Settled {
     /// Each written whole-number type with its own limits, by its span:
     /// `UInt<bits: 12>`, `Int<range: 1..=65535>` (spec 2.1).
     pub wholes: HashMap<(u32, u32), crate::ty::Prim>,
+    /// Each place a `String<max: n>` is given text or asked `is_full()`,
+    /// by span, with its `n` (spec 2.1).
+    pub texts: HashMap<(u32, u32), (crate::TextUse, Ty)>,
 }

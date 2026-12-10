@@ -334,7 +334,7 @@ impl<'a> Lowerer<'a> {
             def.filter(|d| self.c.resolution.defs[*d].kind == kavach_resolver::DefKind::Type)
         else {
             let types: Vec<ast::TypeExpr> = args.iter().filter(|a| !is_num(a)).cloned().collect();
-            if types.is_empty() && !matches!(last.name.as_str(), "Bytes" | "Decimal") {
+            if types.is_empty() && !matches!(last.name.as_str(), "Bytes" | "Decimal" | "String") {
                 return Err(self.unsupported("a type whose item types are left out", t.span));
             }
             let plain = ast::TypeExpr {

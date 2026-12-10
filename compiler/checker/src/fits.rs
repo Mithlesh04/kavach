@@ -69,6 +69,12 @@ impl Checker<'_> {
         {
             return fits;
         }
+        // Text given to a `String<max: n>` (spec 2.1).
+        if let Flow::Value(e) = flow
+            && let Some(fits) = self.text_fits(e, actual, expected)
+        {
+            return fits;
+        }
         let made = match flow {
             Flow::Value(e) => Some(self.made(e)),
             Flow::Typed => None,

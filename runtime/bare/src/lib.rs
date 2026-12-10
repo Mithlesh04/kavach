@@ -16,6 +16,8 @@
 #![allow(unsafe_code)]
 
 pub mod show;
+#[cfg(target_os = "none")]
+mod text;
 
 #[cfg(target_os = "none")]
 mod exports;

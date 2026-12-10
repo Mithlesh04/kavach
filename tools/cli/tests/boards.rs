@@ -108,6 +108,7 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
     ("records", RECORDS, RECORDS_PRINT, 0),
     ("lists", LISTS, LISTS_PRINT, 101),
     ("tasks", TASKS, TASKS_PRINT, 0),
+    ("text", TEXT, TEXT_PRINT, 101),
     // Spec 10.19's own programs.
     (
         "spec-readings",
@@ -122,12 +123,55 @@ const RUNS: &[(&str, &str, &str, i32)] = &[
         0,
     ),
     (
+        "list-equal",
+        "fn main() {\n    let xs: [Int32]<max: 4> = [1, 2]\n    let ys: [Int32]<max: 4> = [1, 2]\n    print(xs == ys, xs != ys)\n    xs.push(3)\n    print(xs == ys)\n    ys.push(4)\n    print(xs == ys)\n}\n",
+        "true false\nfalse\nfalse\n",
+        0,
+    ),
+    (
+        "spec-text",
+        "fn main() {\n    const total: Int32 = 30\n    let line: String<max: 32> = \"sum: \"\n    line += `{total}`\n    print(line)\n    print(line.is_full())\n}\n",
+        "sum: 30\nfalse\n",
+        0,
+    ),
+    (
         "deadlock",
         "fn main() {\n    const (send, _receive) = Channel<Int32>(capacity: 1)\n    send.put(1)\n    print(1)\n    send.put(2)\n    print(2)\n}\n",
         "1\npanic: every task is waiting for another one (a deadlock)",
         101,
     ),
 ];
+
+/// Text literals and `String<max: n>`, kept by value.
+const TEXT: &str = r#"type Point {
+    x: Int32
+    y: Int32
+}
+
+fn show(label: String, n: Int32) {
+    print(`{label}: {n}`)
+}
+
+fn main() {
+    let line: String<max: 24> = "sum: "
+    const total: Int32 = 30
+    line += `{total}`
+    print(line)
+    print(line.is_full())
+    const name = "board"
+    show(name, 7)
+    let copy: String<max: 24> = line
+    copy += "!"
+    print(line, copy)
+    const p = Point(x: 1, y: 2)
+    line = `at {p}`
+    print(line)
+    line += " and more text past it"
+    print(line)
+}
+"#;
+
+const TEXT_PRINT: &str = "sum: 30\nfalse\nboard: 7\nsum: 30 sum: 30!\nat Point(x: 1, y: 2)\npanic: text of 42 bytes doesn't fit String<max: 24>\n  at main.kav:24\n";
 
 /// Tasks and a channel, on the board's scheduler (spec 9.7).
 const TASKS: &str = r#"fn count(to: Int32, out: Sender<Int32>) {

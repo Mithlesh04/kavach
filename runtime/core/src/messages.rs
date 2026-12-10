@@ -53,6 +53,13 @@ pub fn size_error(what: &str, count: usize, shown: &str) -> String {
     }
 }
 
+/// The panic of text of `len` bytes given to a `String<max: n>` (spec
+/// 2.1). A board writes the same words (`kavach_kir::by_value`).
+pub fn text_too_long(len: usize, n: i64) -> String {
+    let s = if len == 1 { "" } else { "s" };
+    format!("text of {len} byte{s} doesn't fit String<max: {n}>")
+}
+
 /// The panic of index `i` past the end of a list of `n` items.
 pub fn list_index_panic(i: i128, n: usize) -> String {
     let items = if n == 1 { "item" } else { "items" };

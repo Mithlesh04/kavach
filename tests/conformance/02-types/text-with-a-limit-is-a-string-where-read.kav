@@ -1,0 +1,16 @@
+// Rule: A `String<max: n>` is a `String` wherever one is read.
+// Spec: 2.1
+// expect output: 4
+// expect output: abcd!
+// expect output: true
+
+fn shout(s: String) -> String {
+    s + "!"
+}
+
+fn main() {
+    const word: String<max: 4> = "abcd"
+    print(word.len())
+    print(shout(word))
+    print(word == "abcd")
+}

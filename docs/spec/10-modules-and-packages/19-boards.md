@@ -65,13 +65,21 @@ fn main() {
 
 ### Text buffers: `String<max: n>`
 
-*For a maintainer's review (2026-12-10); not built yet.* `String<max: n>` is text of at most `n` bytes of UTF-8, in every program, not only on boards. It is a `String` wherever one is read. Giving it a value that is too long, with `=` or `+=`, panics: `text of 40 bytes doesn't fit String<max: 32>`. `is_full()` says whether another byte would fit. A literal that is too long is a compile error.
+`String<max: n>` is text of at most `n` bytes (2.1), in every program. On a board it is kept in place: `n` bytes in the frame of the function whose variable it is. Text given to it, a literal, a template, `+` or `+=`, is written straight into those bytes, piece by piece, as `print` writes a template; no text is made. Text that doesn't fit panics, as everywhere: `text of 40 bytes doesn't fit String<max: 32>`.
 
+```kavach
+fn main() {
+    const total: Int32 = 30
+    let line: String<max: 32> = "sum: "
+    line += `{total}`
+    print(line)                  // sum: 30
+    print(line.is_full())        // false
+}
 ```
-let line: String<max: 32> = "sum: "
-line += `{total}`
-print(line)                  // sum: 30
-```
+
+- A text literal stays in the program's read-only data. A variable given only literals points at them: `const name = "pump"`.
+- Text is kept on its own, as a list is: not inside a record, a union or a list, and a function can't give it back yet. A function takes it as a parameter, and reads it where it is.
+- On a board, text is printed, joined into a `String<max: n>`, given to a function and asked `is_full()`; its other methods, `==` and `for` over it are not built yet.
 
 ### Tasks
 
@@ -160,4 +168,4 @@ Its C files give three things:
 
 Its Kavach code gives the rest: the chip's registers as a `kavach svd` module (6.5), and safe functions over them, such as `led.on()`. A program uses them as any package's functions.
 
-*Built so far (2026-12-10):* `[build] board`, board packages, `kavach build`, `kavach run` and `kavach check` for a board, and the profile's check (lines that need the heap, functions as values, run-time operations a board doesn't have). On a board: numbers, `Bool`, `Char`, `Ptr` and volatile access, `print` and panics (a template written piece by piece), overflow, contracts and stack overflow; records, tuples, unions and optionals of those, kept by value, as parameters, results, fields, `match` and `==`, printed as 1.11 shows them; and `!` errors of such types, with `try` and `catch`; lists of numbers, `Bool`s or `Char`s with a limit (`push`, `pop`, indexes, `len`, `is_full`, `for`, copies, printing); `spawn`, `wait` and channels (`put`, `take`, `for`, `close`) on the board's scheduler, with `[build] tasks` and `task_stack`, and the deadlock panic. All on a Cortex-M3 in QEMU (`tests/boards/lm3s6965`). *Not built yet:* lists of records, a list inside a record or given back by a function, `==` on lists, `String<max: n>`, `try_put` and `try_take`, the check that a channel's end stays in the function that made it, a result or error of more than nine numbers, a loop over a list of records, and other boards.
+*Built so far (2026-12-10):* `[build] board`, board packages, `kavach build`, `kavach run` and `kavach check` for a board, and the profile's check (lines that need the heap, functions as values, run-time operations a board doesn't have). On a board: numbers, `Bool`, `Char`, `Ptr` and volatile access, `print` and panics (a template written piece by piece), overflow, contracts and stack overflow; records, tuples, unions and optionals of those, kept by value, as parameters, results, fields, `match` and `==`, printed as 1.11 shows them; and `!` errors of such types, with `try` and `catch`; lists of numbers, `Bool`s or `Char`s with a limit (`push`, `pop`, indexes, `len`, `is_full`, `for`, copies, `==`, printing); text literals and `String<max: n>` (written from literals, templates, `+` and `+=`, printed, given to functions, `is_full`); `spawn`, `wait` and channels (`put`, `take`, `for`, `close`) on the board's scheduler, with `[build] tasks` and `task_stack`, and the deadlock panic. All on a Cortex-M3 in QEMU (`tests/boards/lm3s6965`). *Not built yet:* lists of records, a list inside a record or given back by a function, text's methods but `is_full` and `==` on text, `try_put` and `try_take`, the check that a channel's end stays in the function that made it, a result or error of more than nine numbers, a loop over a list of records, and other boards.

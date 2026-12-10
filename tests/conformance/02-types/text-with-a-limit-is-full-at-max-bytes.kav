@@ -1,0 +1,11 @@
+// Rule: `is_full()` on a `String<max: n>` says whether it holds `n` bytes, counting bytes, not characters.
+// Spec: 2.1
+// expect output: false
+// expect output: true
+
+fn main() {
+    let name: String<max: 4> = "né"
+    print(name.is_full())
+    name += "e"
+    print(name.is_full())
+}

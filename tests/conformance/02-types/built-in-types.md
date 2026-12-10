@@ -129,3 +129,8 @@ Conformance tests for spec section [2.1 Built-in types](../../../docs/spec/02-ty
 | 2.1, 13.6 | [known-decimal-places-overflow-is-an-error.kav](known-decimal-places-overflow-is-an-error.kav) | Arithmetic on known `Decimal<digits: d, places: p>` values whose result doesn't fit always panics, so it is a compile error. | compile error |
 | 2.1 | [a-decimal-division-that-ends-keeps-the-fewest-places.kav](a-decimal-division-that-ends-keeps-the-fewest-places.kav) | A `Decimal` division that ends keeps the fewest places that hold its result exactly. | runs |
 | 2.1, 14.2 | [decimal-places-have-abs-min-max-and-clamp.kav](decimal-places-have-abs-min-max-and-clamp.kav) | A `Decimal<digits: d, places: p>` has `abs`, `min`, `max` and `clamp`, which give the same type. | runs |
+| 2.1 | [text-past-its-max-panics.kav](text-past-its-max-panics.kav) | Text longer than `n` bytes given to a `String<max: n>` panics, naming its length. | panic |
+| 2.1 | [a-text-literal-longer-than-max-is-an-error.kav](a-text-literal-longer-than-max-is-an-error.kav) | A text literal longer than `n` bytes given to a `String<max: n>` is a compile error. | compile error |
+| 2.1 | [text-with-a-limit-is-a-string-where-read.kav](text-with-a-limit-is-a-string-where-read.kav) | A `String<max: n>` is a `String` wherever one is read. | runs |
+| 2.1 | [text-given-to-a-limited-parameter-is-checked.kav](text-given-to-a-limited-parameter-is-checked.kav) | Text given to a `String<max: n>` parameter is checked: longer than `n` bytes panics. | panic |
+| 2.1 | [text-with-a-limit-is-full-at-max-bytes.kav](text-with-a-limit-is-full-at-max-bytes.kav) | `is_full()` on a `String<max: n>` says whether it holds `n` bytes, counting bytes, not characters. | runs |

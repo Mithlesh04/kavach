@@ -15,8 +15,12 @@ unsafe extern "C" {
     fn kv_board_halt(code: i32) -> !;
 }
 
-/// Writes `bytes` through the board.
+/// Writes `bytes` through the board, or into the text being written
+/// (`kv_board_capture`).
 pub(crate) fn write(bytes: &[u8]) {
+    if crate::text::capture(bytes) {
+        return;
+    }
     // SAFETY: the board's function reads `len` bytes from `bytes`, which
     // is a live slice, and keeps nothing (spec 10.19).
     unsafe { kv_board_write(bytes.as_ptr(), bytes.len()) }
@@ -55,9 +59,11 @@ pub extern "C" fn kv_bare_files(ptr: u64, len: u64) {
     FILES[1].store(len as usize, Relaxed);
 }
 
-/// Starts a panic's message: what follows is printed after `panic: `.
+/// Starts a panic's message: what follows is printed after `panic: `,
+/// through the board, even while text is being written.
 #[unsafe(no_mangle)]
 pub extern "C" fn kv_panic_start() {
+    crate::text::kv_board_captured();
     write(b"panic: ");
 }
 

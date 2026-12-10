@@ -1,0 +1,14 @@
+// Rule: Text longer than `n` bytes given to a `String<max: n>` panics, naming its length.
+// Spec: 2.1
+// expect output: sum: 30
+// expect output: false
+// expect panic: text of 16 bytes doesn't fit String<max: 12>
+
+fn main() {
+    let line: String<max: 12> = "sum: "
+    line += `{30}`
+    print(line)
+    print(line.is_full())
+    line += " and more"
+    print(line)
+}

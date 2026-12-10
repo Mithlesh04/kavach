@@ -311,6 +311,9 @@ impl<'a> Interp<'a> {
         first: Receiver<'a>,
     ) -> Eval<'a> {
         let span = call.span;
+        if let Some(full) = self.text_is_full(&first, span) {
+            return full;
+        }
         // A type's own `timeout` method, which the checker found, first.
         if name.name == "timeout"
             && !self.c.method_calls.contains_key(&name.span.start)

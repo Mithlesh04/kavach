@@ -180,3 +180,22 @@ fn cents(n: Int) -> Decimal<digits: 10, places: 2> ! SizeError {
     try Decimal<digits: 10, places: 2>(Decimal(n) / 100)
 }
 ```
+
+**Text with a limit: `String<max: n>`** ([decision 0222](../../decisions/0222-embedded-no-heap.md), 2.9). Text of at most `n` bytes of UTF-8. `n` is from 0 to 4,294,967,294, as a collection's limit (2.2): a literal, a constant or a number parameter. It is a `String` wherever one is read: it prints, compares and joins as one, and has a `String`'s methods. A board keeps its text in one, in place (10.19).
+
+```kavach
+let line: String<max: 12> = "sum: "
+line += `{30}`
+print(line)                        // sum: 30
+print(line.is_full())              // false
+line += " and more"                // panics: text of 16 bytes doesn't fit String<max: 12>
+```
+
+- Any `String` may be given to one, with `=` or `+=`, as an argument, a field or a result. Text longer than `n` bytes panics (5.6), with its length: `text of 16 bytes doesn't fit String<max: 12>`. Unlike a list's limit (2.2), no `try` is needed: the text is checked where it is given, as a number given to an `Int8` is (for a maintainer's review, 2026-12-10).
+- A text literal longer than `n` bytes is a compile error.
+- `is_full()` says whether it holds `n` bytes, so that no other byte fits.
+- The limit is in the type, not in the value: `let copy = line` is a plain `String`, as a `let` with no written type takes its value's type without its number (2.9); a `const` keeps it. A `String<max: n>` goes where a `String` is expected, and where a `String<max: m>` is, checked unless `n` is at most `m`.
+
+```kavach
+const short: String<max: 4> = "hello"     // error: text of 5 bytes doesn't fit `String<max: 4>`
+```

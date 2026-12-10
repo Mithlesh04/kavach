@@ -31,6 +31,7 @@ impl<'a> Lowerer<'a> {
         }
         let ty = self.ty_of(e)?;
         let value = self.expr_as(e, ty)?;
+        let value = self.fit_text(value, e.span)?;
         // Put into an `Unknown` here (spec 2.23).
         self.put_in_unknown(value, e.span)
     }

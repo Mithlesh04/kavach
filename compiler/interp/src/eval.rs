@@ -14,6 +14,11 @@ use std::rc::Rc;
 
 impl<'a> Interp<'a> {
     pub(crate) fn eval(&mut self, e: &'a Expr) -> Eval<'a> {
+        // Text given to a `String<max: n>` (spec 2.1): `text_limits.rs`.
+        let texts = &self.c.numbers.texts;
+        if !texts.is_empty() && texts.contains_key(&(e.span.start, e.span.end)) {
+            return self.eval_noted(e);
+        }
         // A value made an inline union's member, or read out of one
         // (spec 2.6, 2.15): `members.rs`.
         if self.c.unions.has_wraps() {

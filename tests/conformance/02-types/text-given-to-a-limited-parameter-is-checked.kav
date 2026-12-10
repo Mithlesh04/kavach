@@ -1,0 +1,15 @@
+// Rule: Text given to a `String<max: n>` parameter is checked: longer than `n` bytes panics.
+// Spec: 2.1
+// expect output: abc
+// expect panic: text of 4 bytes doesn't fit String<max: 3>
+
+fn code(c: String<max: 3>) {
+    print(c)
+}
+
+fn main() {
+    let s = "abc"
+    code(s)
+    s += "d"
+    code(s)
+}

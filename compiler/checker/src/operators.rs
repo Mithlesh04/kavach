@@ -93,6 +93,7 @@ impl Checker<'_> {
         // `v += xs` on a list of fixed length (spec 2.2).
         if op == BinaryOp::Add {
             self.check_fixed_change(t, "+=", target.span);
+            self.note_text_append(t, target.span);
         }
         let t = match self.inf.resolve(t) {
             Ty::Optional(inner) => *inner,

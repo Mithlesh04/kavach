@@ -1,0 +1,8 @@
+// Rule: A text literal longer than `n` bytes given to a `String<max: n>` is a compile error.
+// Spec: 2.1
+// expect compile error
+
+fn main() {
+    const short: String<max: 4> = "hello"     // error: text of 5 bytes doesn't fit `String<max: 4>`
+    print(short)
+}

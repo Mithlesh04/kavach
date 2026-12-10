@@ -154,6 +154,7 @@ impl<'a> Lowerer<'a> {
         }
         if let Some(bin) = op.binary() {
             value = self.compound(bin, target, value, line, span)?;
+            value = self.appended_text(value, target.span)?;
         }
         out.push(self.assign_path(target, value)?);
         Ok(())

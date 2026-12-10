@@ -67,6 +67,9 @@ impl Checker<'_> {
             }
         }
         self.check_fixed_change(&recv, &name.name, name.span);
+        if let Some(t) = self.text_is_full(&recv, name, args, e.span) {
+            return t;
+        }
         let held = recv.clone();
         let recv = self.inf.resolve(&recv);
         // A range has the list methods that read it (spec 2.2): it is the

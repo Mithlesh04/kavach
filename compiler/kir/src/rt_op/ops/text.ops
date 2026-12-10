@@ -298,6 +298,13 @@ BuilderReplace,
 /// `TextBuilder.capacity(n)` (spec 2.18): an empty builder with room for
 /// `a` bytes, clamped to `0..=2^30` as in the interpreter.
 BuilderRoom,
+/// Text `a` (owned) given to a `String<max: b>` (spec 2.1): `a` back, or
+/// a panic when it has more than `b` bytes. On a board, the value is
+/// written into the variable's room instead (`kavach_kir::by_value`).
+StrFit,
+/// `s.is_full()` on a `String<max: b>` `a` (owned): whether it has `b`
+/// bytes or more (spec 2.1).
+StrIsFull,
 // A `TextBuilder`'s other methods (spec 2.18), lowered by name
 // (`compiler/lower/src/lower_views.rs`): `push` and `push_char` join text
 // on, `clear` is `remove(0, len)`. The checker takes a `StrView` where

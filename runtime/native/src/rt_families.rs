@@ -121,6 +121,15 @@ crate::rt_data::entry!(kv_rt_text, |op, a, b, c, code, line| {
     match op {
         RtOp::StrLen => read(a, |s| s.chars().count()) as i64,
         RtOp::StrIsEmpty => i64::from(read(a, str::is_empty)),
+        // Text given to a `String<max: b>` (spec 2.1): passed on.
+        RtOp::StrFit => match with_str(a, str::len) {
+            len if len as i64 > b => {
+                release(a);
+                panic_with(&kavach_runtime_core::text_too_long(len, b), line)
+            }
+            _ => a,
+        },
+        RtOp::StrIsFull => i64::from(read(a, str::len) as i64 >= b),
         RtOp::StrUpper => new_str(read(a, str::to_uppercase), result),
         RtOp::StrLower => new_str(read(a, str::to_lowercase), result),
         // Text with nothing to trim is given back as it is (Sakshi's S8).

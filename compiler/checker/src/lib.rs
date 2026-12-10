@@ -146,6 +146,7 @@ mod streams_once;
 mod table_methods;
 mod tagged_templates;
 mod test_fakes;
+mod text_limits;
 mod text_views;
 mod tuple_assign;
 mod ty;
@@ -185,6 +186,7 @@ use std::collections::HashMap;
 pub use stdlib::MODULES as STD_MODULES;
 pub use streams::{STREAM_READS, STREAM_STEPS, is_stream};
 pub use tagged_templates::{Hole, ParamConv};
+pub use text_limits::TextUse;
 pub use ty::{Made, MadeFrom, Prim, SizeKind, Ty, UNKNOWN};
 pub use type_of::{TypeName, TypeOf};
 

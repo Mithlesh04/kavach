@@ -1,0 +1,123 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+//! Text with a limit, `String<max: n>` (spec 2.1, decision 0222): any
+//! `String` may be given to one, and is checked while running where it is
+//! given; a literal is checked here. The places to check, and the
+//! `is_full()` calls, are noted by span for lowering and the interpreter.
+
+use crate::checker::Checker;
+use crate::ty::{Prim, SizeKind, Ty};
+use kavach_ast::Code;
+use kavach_ast::*;
+use std::collections::HashMap;
+
+/// What a program does with a `String<max: n>` at a place.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextUse {
+    /// The value at this span is given to one: it must fit.
+    Fit,
+    /// `target += part` on one, at the target's span: the joined text
+    /// must fit.
+    Append,
+    /// `s.is_full()`, at the call's span.
+    IsFull,
+}
+
+/// Each place a `String<max: n>` is given text or asked `is_full()`,
+/// by span, with its `n`.
+#[derive(Default)]
+pub(crate) struct Texts(pub(crate) HashMap<(u32, u32), (TextUse, Ty)>);
+
+impl Checker<'_> {
+    /// The `n` of `t`, when it is a `String<max: n>`.
+    fn text_limit(&self, t: &Ty) -> Option<Ty> {
+        match self.inf.shallow_keep(t) {
+            Ty::Sized(base, SizeKind::Max, n)
+                if matches!(self.inf.shallow(&base), Ty::Prim(Prim::String)) =>
+            {
+                Some(self.inf.shallow_keep(&n))
+            }
+            _ => None,
+        }
+    }
+
+    /// Text `e`, of type `actual`, given where `expected` is a
+    /// `String<max: n>`: a literal must fit now, other text is checked
+    /// while running. `None` when `expected` isn't one or `e` isn't text.
+    pub(crate) fn text_fits(&mut self, e: &Expr, actual: &Ty, expected: &Ty) -> Option<bool> {
+        let n = self.text_limit(expected)?;
+        if !matches!(self.inf.shallow(actual), Ty::Prim(Prim::String)) {
+            return None;
+        }
+        // A shorter limit always fits.
+        if let (Some(Ty::Num(m)), Ty::Num(k)) = (self.text_limit(actual), &n)
+            && m <= *k
+        {
+            return Some(true);
+        }
+        if let (Some(len), Ty::Num(k)) = (literal_len(e), &n) {
+            if len > *k {
+                let shown = self.show(expected);
+                self.error(
+                    e.span,
+                    Code::TypeMismatch,
+                    format!("text of {len} bytes doesn't fit `{shown}` (spec 2.1)"),
+                );
+            }
+            return Some(true);
+        }
+        let key = (e.span.start, e.span.end);
+        self.sizes.texts.0.insert(key, (TextUse::Fit, n));
+        Some(true)
+    }
+
+    /// `target += part`, where `target`, of type `t`, may be a
+    /// `String<max: n>`.
+    pub(crate) fn note_text_append(&mut self, t: &Ty, target: Span) {
+        if let Some(n) = self.text_limit(t) {
+            let key = (target.start, target.end);
+            self.sizes.texts.0.insert(key, (TextUse::Append, n));
+        }
+    }
+
+    /// `s.is_full()` on a `String<max: n>` `s` of type `recv`: a `Bool`.
+    pub(crate) fn text_is_full(
+        &mut self,
+        recv: &Ty,
+        name: &Ident,
+        args: &[Arg],
+        span: Span,
+    ) -> Option<Ty> {
+        if name.name != "is_full" || !args.is_empty() {
+            return None;
+        }
+        let n = self.text_limit(recv)?;
+        let key = (span.start, span.end);
+        self.sizes.texts.0.insert(key, (TextUse::IsFull, n));
+        Some(Ty::Prim(Prim::Bool))
+    }
+
+    /// The places to check, settled now every type is known.
+    pub(crate) fn settled_texts(&self) -> HashMap<(u32, u32), (TextUse, Ty)> {
+        (self.sizes.texts.0.iter())
+            .map(|(k, (u, t))| (*k, (*u, self.inf.resolve_keep(t))))
+            .collect()
+    }
+}
+
+/// How many bytes a text literal with no `{…}` has.
+fn literal_len(e: &Expr) -> Option<i64> {
+    let ExprKind::Str(parts) = &e.kind else {
+        return None;
+    };
+    let mut len = 0;
+    for p in parts {
+        match p {
+            StrPart::Text(t) => len += t.len() as i64,
+            StrPart::Expr(_) => return None,
+        }
+    }
+    Some(len)
+}

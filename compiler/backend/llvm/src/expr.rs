@@ -75,6 +75,9 @@ impl FnEmit<'_> {
                 Some(self.ref_binary(*op, l.ty, &a, &b))
             }
             ExprKind::Rt(kavach_kir::RtOp::BoardBuffer, args) => Some(self.board_buffer(&args[0])),
+            ExprKind::Rt(kavach_kir::RtOp::BoardLiteral, args) => {
+                Some(self.board_literal(&args[0]))
+            }
             ExprKind::Rt(kavach_kir::RtOp::BoardPrint, args) => {
                 self.board_print(&args[0]);
                 None

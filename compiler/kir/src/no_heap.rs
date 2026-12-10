@@ -34,6 +34,10 @@ const ON_A_BOARD: &[RtOp] = &[
     RtOp::BoardCancelling,
     RtOp::BoardWaitRoom,
     RtOp::BoardWaitItem,
+    RtOp::BoardCapture,
+    RtOp::BoardCaptured,
+    RtOp::BoardText,
+    RtOp::BoardLiteral,
 ];
 
 /// Takes out what every program's start does that a board has no use

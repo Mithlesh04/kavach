@@ -288,6 +288,15 @@ BoardJoin,
 BoardCancelling,
 BoardWaitRoom,
 BoardWaitItem,
+/// A board's text kept by value (spec 10.19, `kavach_kir::by_value`):
+/// write what is printed next into the `b` bytes at address `a`, from
+/// byte `c` on, as far as it fits; stop, giving how many bytes were
+/// written, those that didn't fit counted too; print the `b` bytes at
+/// address `a`; the address of text literal `a`'s bytes.
+BoardCapture,
+BoardCaptured,
+BoardText,
+BoardLiteral,
 // Lowered without an op of their own: `b.is_empty()` is `b.len() == 0`;
 // a set's walks are loops (`compiler/lower/src/lower_set_loops.rs`), and
 // so are a list's (`lower_lambda.rs`); `pop`, `enumerate` and

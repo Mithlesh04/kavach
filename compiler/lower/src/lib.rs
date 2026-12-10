@@ -118,6 +118,7 @@ mod lower_streams;
 mod lower_tagged;
 mod lower_tasks;
 mod lower_text;
+mod lower_texts;
 mod lower_threads;
 mod lower_tls;
 mod lower_tuple_assign;

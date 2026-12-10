@@ -37,6 +37,16 @@ impl FnEmit<'_> {
         self.val(format!("ptrtoint ptr {slot} to i64"))
     }
 
+    /// `BoardLiteral(text)`: the address of a text literal's bytes, in
+    /// the program's read-only data (text kept by value).
+    pub(crate) fn board_literal(&mut self, text: &Expr) -> String {
+        let ExprKind::Str(text) = &text.kind else {
+            panic!("a board's literal is text");
+        };
+        let (ptr, _) = self.m.text(text);
+        self.val(format!("add i64 {ptr}, 0"))
+    }
+
     /// `BoardPrint(x)`: `x` printed with no line end, a text literal as
     /// it is.
     pub(crate) fn board_print(&mut self, x: &Expr) {

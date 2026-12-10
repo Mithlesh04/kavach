@@ -49,6 +49,8 @@ pub(crate) struct Sizes {
     /// Each written `Int<bits: n>`, `UInt<bits: n>` or `Int<range: …>`
     /// with its own limits, by the written type's span.
     pub(crate) wholes: HashMap<(u32, u32), crate::ty::Prim>,
+    /// Text given to a `String<max: n>` (`text_limits.rs`).
+    pub(crate) texts: crate::text_limits::Texts,
 }
 
 impl Checker<'_> {
@@ -197,7 +199,7 @@ impl Checker<'_> {
         let allowed: &[SizeKind] = match what {
             "List" => &[SizeKind::Max, SizeKind::Len],
             "Bytes" => &[SizeKind::Len],
-            "Dict" | "Set" | "Ring" => &[SizeKind::Max],
+            "Dict" | "Set" | "Ring" | "String" => &[SizeKind::Max],
             _ => &[],
         };
         let takes = match allowed {
