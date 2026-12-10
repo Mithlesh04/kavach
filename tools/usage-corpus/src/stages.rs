@@ -261,6 +261,17 @@ impl Runner<'_> {
         }
         args.extend([self.case.main_path(), "-o", &shown]);
         let built = self.kavach(&args, 4);
+        // A release build stops on a warning (spec 12.7, decision 0258),
+        // unless `[build.release]` allows them.
+        let warned = self.case.marks().iter().any(|m| m.severity == "warning");
+        let allowed =
+            (self.case.files.iter()).any(|(_, text)| text.contains("warnings = \"allow\""));
+        if release && warned && !allowed {
+            return match built.exit() {
+                0 => Stage::Fail("kavach build --release built a program with a warning".into()),
+                _ => Stage::Pass,
+            };
+        }
         if built.exit() != 0 || !program.is_file() {
             let why = if built.timed_out {
                 "timed out".to_string()

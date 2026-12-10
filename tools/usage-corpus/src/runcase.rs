@@ -203,9 +203,7 @@ fn read(id: &str, file: &str, text: &str) -> RunCase {
                 None
             }
             "Env" => {
-                let pairs = value.split_whitespace().filter_map(|p| p.split_once('='));
-                case.env
-                    .extend(pairs.map(|(k, v)| (k.to_string(), v.to_string())));
+                case.env.extend(env_pairs(value));
                 None
             }
             _ => {
@@ -223,6 +221,30 @@ fn read(id: &str, file: &str, text: &str) -> RunCase {
         close(&mut case, block, lines);
     }
     case
+}
+
+/// `NAME=value` pairs separated by spaces; a word that isn't `NAME=…`
+/// belongs to the value before it, as in `KAVACH_FAKE_GPUS=Iris Xe;…`.
+fn env_pairs(text: &str) -> Vec<(String, String)> {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    for word in text.split(' ') {
+        let named = word.split_once('=').filter(|(name, _)| {
+            let mut chars = name.chars();
+            chars
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+                && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+        });
+        match (named, pairs.last_mut()) {
+            (Some((name, value)), _) => pairs.push((name.to_string(), value.to_string())),
+            (None, Some((_, value))) => {
+                value.push(' ');
+                value.push_str(word);
+            }
+            (None, None) => {}
+        }
+    }
+    pairs
 }
 
 /// A finished block: its lines as a file's text, ending with one line break.
@@ -296,6 +318,17 @@ fn main() {
     print(1) // warning: unwrap
 }
 ";
+
+    #[test]
+    fn an_env_value_may_hold_spaces() {
+        assert_eq!(
+            env_pairs("KAVACH_FAKE_GPUS=Iris Xe;RTX 4090 TZ=UTC"),
+            [
+                ("KAVACH_FAKE_GPUS".into(), "Iris Xe;RTX 4090".into()),
+                ("TZ".into(), "UTC".into())
+            ]
+        );
+    }
 
     #[test]
     fn every_header_and_block_is_read() {
