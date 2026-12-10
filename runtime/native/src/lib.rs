@@ -123,6 +123,7 @@ pub mod rt_stop;
 mod rt_streams;
 mod rt_strings;
 mod rt_task_errors;
+mod rt_task_joins;
 mod rt_tasks;
 pub mod rt_tracy;
 mod rt_under_way;

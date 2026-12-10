@@ -171,6 +171,7 @@ impl<'a> Interp<'a> {
             self_value: None,
             its: Vec::new(),
             spawned: Vec::new(),
+            returned: None,
             generics: std::collections::HashMap::new(),
             site: None,
         });

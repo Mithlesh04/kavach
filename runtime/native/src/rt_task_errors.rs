@@ -113,8 +113,16 @@ fn say(t: &TaskObj, shown: &str) {
 /// What `.wait()` gives once task object `task` (borrowed), of value type
 /// `value_ty`, has ended: its value (owned), or 0 with its error set.
 pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
-    crate::rt_tasks::with_task(task, |t| t.read.store(true, Ordering::Relaxed));
-    if crate::rt_tasks::with_task(task, |t| t.called_off.load(Ordering::Relaxed)) {
+    // Cancelled before it ended, or handed out of the function that
+    // spawned it, which cancelled it as it returned (spec 9.2), unless a
+    // `.wait()` already got its result (9.1): its value is not given (9.6).
+    let off = crate::rt_tasks::with_task(task, |t| {
+        let was_read = t.read.swap(true, Ordering::Relaxed);
+        let returned = t.returned.as_ref();
+        t.called_off.load(Ordering::Relaxed)
+            || (!was_read && returned.is_some_and(|r| r.load(Ordering::Relaxed)))
+    });
+    if off {
         let text = crate::heap::first_of(&kavach_kir::Shape::Str);
         let error = crate::shapes::new_text("the task was cancelled", text);
         crate::rt_errors::set_error(error);
@@ -309,6 +317,7 @@ mod tests {
             event: RefCell::new(None),
             text: std::sync::OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
+            returned: None,
         })
     }
 

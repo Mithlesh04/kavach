@@ -25,6 +25,9 @@ pub(crate) struct Frame<'a> {
     /// The tasks spawned by this call, waited for when it returns
     /// (spec 9.2).
     pub(crate) spawned: Vec<std::sync::Arc<crate::tasks::TaskHandle<'a>>>,
+    /// Set when this call returns: a `Task` it handed out was cancelled
+    /// then (spec 9.2, 9.6). Made at its first spawn.
+    pub(crate) returned: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
     /// The type arguments of this call of a generic function
     /// (`generics.rs`).
     pub(crate) generics: HashMap<DefId, kavach_checker::Ty>,
@@ -226,6 +229,7 @@ impl<'a> Interp<'a> {
                 self_value: None,
                 its: Vec::new(),
                 spawned: Vec::new(),
+                returned: None,
                 generics: HashMap::new(),
                 site: None,
             }],

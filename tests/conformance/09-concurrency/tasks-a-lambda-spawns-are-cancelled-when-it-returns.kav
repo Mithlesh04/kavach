@@ -1,0 +1,19 @@
+// Rule: a lambda is the function that spawned the tasks it spawns: `xs.map(n => spawn f(n))` hands out tasks that were cancelled as each call of the lambda returned.
+// Spec: 9.6
+// expect output: the task was cancelled
+// expect output: the task was cancelled
+// expect output: the task was cancelled
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const tasks = [1, 2, 3].map(n => spawn double(n))
+    for t in tasks {
+        const _n = t.wait() catch e => {
+            print(e)
+            -1
+        }
+    }
+}

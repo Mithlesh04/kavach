@@ -1,0 +1,20 @@
+// Rule: a `Task` handed out of the function that spawned it was cancelled when that function returned: a task that only computes still runs its work to the end, but `.wait()` on it fails with `the task was cancelled`.
+// Spec: 9.2, 9.6
+// expect output: computed 10
+// expect output: the task was cancelled
+
+fn start(n: Int) -> Task<Int> {
+    spawn {
+        const total = n * 2
+        print(`computed {total}`)
+        total
+    }
+}
+
+fn main() {
+    const t = start(5)
+    const _n = t.wait() catch e => {
+        print(e)
+        -1
+    }
+}

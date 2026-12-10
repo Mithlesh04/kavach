@@ -28,6 +28,10 @@ pub(crate) struct Unread {
     /// with "the task was cancelled", even if it ended before it stopped
     /// (spec 9.6).
     pub(crate) called_off: AtomicBool,
+    /// Set when the function that spawned it returns: a `Task` handed out
+    /// of it was cancelled then, so `.wait()` fails, unless a `.wait()`
+    /// had already got its result (spec 9.2, 9.6).
+    pub(crate) returned: Option<Arc<AtomicBool>>,
     /// Where it was spawned: `main.kav:6`.
     pub(crate) at: String,
     /// The event it runs again after a restart: `event #17 of request`.

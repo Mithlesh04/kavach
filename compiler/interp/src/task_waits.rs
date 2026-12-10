@@ -36,9 +36,13 @@ impl<'a> Interp<'a> {
         }
         let result = t.result.lock().unwrap_or_else(|e| e.into_inner());
         let relaxed = std::sync::atomic::Ordering::Relaxed;
-        t.unread.read.store(true, relaxed);
-        // Cancelled before it ended: its value is not given (9.6).
-        if t.unread.called_off.load(relaxed) {
+        let was_read = t.unread.read.swap(true, relaxed);
+        // Cancelled before it ended, or handed out of the function that
+        // spawned it, which cancelled it as it returned (9.2), unless a
+        // `.wait()` already got its result (9.1): its value is not given.
+        let returned = t.unread.returned.as_ref();
+        let returned = !was_read && returned.is_some_and(|r| r.load(relaxed));
+        if t.unread.called_off.load(relaxed) || returned {
             let why = "the task was cancelled";
             return Err(Flow::Fail(Value::BuiltinError(why.into())));
         }
@@ -88,6 +92,8 @@ impl<'a> Interp<'a> {
             Some(f) if !f.spawned.is_empty() => std::mem::take(&mut f.spawned),
             _ => return result,
         };
+        // A `Task` this call handed out was cancelled as it returned.
+        let returned = self.frames.last_mut().and_then(|f| f.returned.take());
         let Some(sched) = self.tasks.as_ref().map(|t| Arc::clone(&t.sched)) else {
             return result;
         };
@@ -102,6 +108,9 @@ impl<'a> Interp<'a> {
             if let Err(stop) = sched.join(self.task, t.id) {
                 return Err(self.stopped(stop, span));
             }
+        }
+        if let Some(r) = returned {
+            r.store(true, std::sync::atomic::Ordering::Relaxed);
         }
         result
     }

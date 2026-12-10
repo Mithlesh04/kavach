@@ -1,6 +1,6 @@
 # 9.6 Timeouts and cancellation
 
-A task is **cancelled** when the function that spawned it returns while the task still runs (9.2), or by `task.cancel()`. Every kind of task can be cancelled (9.8). A task cancelled because its function returned stops at its next wait (9.7): a task that only computes finishes its work first. A task cancelled with `task.cancel()` stops at the first of these points: a wait, the end of a loop's round, or the start of a function call, so it stops even while it computes. Either way it ends there, as if every function it is in returned at once. What they hold is released, and their `Drop` cleanup runs; nothing after that point runs. The tasks a cancelled task spawned are cancelled in turn. Cancelling a task that has ended does nothing ([decision 0075](../../decisions/0075-cancelling-tasks.md)).
+A task is **cancelled** when the function that spawned it returns while the task still runs (9.2), or by `task.cancel()`. Every kind of task can be cancelled (9.8). A task cancelled because its function returned stops at its next wait (9.7); a task that only computes runs its work to the end, as the function waits for it (9.2). Either way it was cancelled: its value is not given out (below). A task cancelled with `task.cancel()` stops at the first of these points: a wait, the end of a loop's round, or the start of a function call, so it stops even while it computes. Either way it ends there, as if every function it is in returned at once. What they hold is released, and their `Drop` cleanup runs; nothing after that point runs. The tasks a cancelled task spawned are cancelled in turn. Cancelling a task that has ended does nothing ([decision 0075](../../decisions/0075-cancelling-tasks.md)).
 
 ```kavach
 fn main() {
@@ -82,7 +82,25 @@ fn main() {
 // watching stopped
 ```
 
-Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a task cancelled before it ended (one given `cancel()` while it ran, or a `Task` handed out of the function that spawned it) fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`. A task that has already ended is not cancelled: `.wait()` gives its value, or its own error.
+Cancelling is not an error: `catch` and `match` don't see it, so a task can't refuse to stop. `.wait()` on a task given `cancel()` while it ran fails with the error `the task was cancelled`: `t.cancel()`, then `t.wait() catch e => print(e)`, prints `the task was cancelled`. A task that has already ended is not cancelled by `cancel()`: `.wait()` gives its value, or its own error.
+
+A `Task` handed out of the function that spawned it (returned, or put in a list, a channel or a field) was cancelled when that function returned (9.2), whether or not its work had ended by then. `.wait()` on it fails with `the task was cancelled`, so a task never gives a value after its function returned. Only a result a `.wait()` already got inside the function stays: waiting again gives it (9.1). So `xs.map(n => spawn f(n))` gives tasks that all fail, as the lambda is the function that spawned them. Wait for tasks in the function that spawns them, or use `parallel_map` (9.3):
+
+```kavach
+fn start(n: Int) -> Task<Int> {
+    spawn { n * 2 }
+}
+
+fn main() {
+    const t = start(4)
+    const n = t.wait() catch e => {
+        print(e)                    // the task was cancelled
+        -1
+    }
+    print(n)                        // -1
+    print([1, 2, 3].parallel_map(x => x * 2))   // [2, 4, 6]
+}
+```
 
 A wait can be given a time limit, a `Duration` (14.4), with `.timeout(d)` on `task.wait()`, `receive.take()`, `send.put(v)` and the network waits of [14.10](../14-standard-library/10-net.md#1410-stdnet). It waits at most `d`; then it stops waiting and fails with an error, `timed out after 5000 ms` (a network wait fails with `NetError.TimedOut`). A `.wait()` that timed out leaves the task running (it is still cancelled when its function returns); a `put` that timed out puts nothing.
 

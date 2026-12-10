@@ -254,6 +254,8 @@ impl<'a> Interp<'a> {
             return Ok(Value::Task(Arc::new(TaskRef(Arc::new(handle)))));
         };
         let id = tasks.sched.add();
+        let frame = self.frames.last_mut().expect("a frame");
+        let returned = Arc::clone(frame.returned.get_or_insert_with(Default::default));
         let handle = Arc::new(TaskHandle {
             id,
             result: Mutex::new(None),
@@ -261,6 +263,7 @@ impl<'a> Interp<'a> {
                 at,
                 event,
                 sink: Some((Arc::clone(&tasks.err), tasks.live)),
+                returned: Some(returned),
                 ..Default::default()
             }),
         });
@@ -294,6 +297,7 @@ impl<'a> Interp<'a> {
             self_value: top.self_value.clone(),
             its: top.its.clone(),
             spawned: Vec::new(),
+            returned: None,
             generics: top.generics.clone(),
             site: None,
         };

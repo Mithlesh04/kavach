@@ -186,6 +186,7 @@ impl<'a> Interp<'a> {
                     self_value: c.self_value.clone(),
                     its: Vec::new(),
                     spawned: Vec::new(),
+                    returned: None,
                     generics,
                     site: None,
                 };

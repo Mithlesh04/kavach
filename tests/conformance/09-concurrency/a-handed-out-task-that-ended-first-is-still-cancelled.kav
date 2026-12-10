@@ -1,0 +1,19 @@
+// Rule: a `Task` handed out of the function that spawned it is cancelled even when its work ended before the function returned, so it never gives a value after its function returned.
+// Spec: 9.2, 9.6
+// expect output: the task was cancelled
+
+use std.time
+
+fn start() -> Task<Int> {
+    const t = spawn { 5 }
+    time.sleep_ms(20)
+    t
+}
+
+fn main() {
+    const t = start()
+    const _n = t.wait() catch e => {
+        print(e)
+        -1
+    }
+}

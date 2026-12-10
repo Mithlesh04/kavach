@@ -75,3 +75,4 @@ Recommendation: only `task.cancel()` stops computing tasks; a function's end kee
 - **Errors aren't lost.** A failed task nobody waits for is the quiet bug of Go goroutines and JavaScript promises; printing it costs nothing when nothing fails.
 
 - **2026-12-09, a maintainer:** cancelling a task that has already ended does nothing, so `.wait()` gives its value or its own error; spec 9.6's later sentence was fixed to match, and the code follows (branch cancel-ended).
+- **2026-12-10, a maintainer:** a `Task` handed out of the function that spawned it was cancelled when that function returned, even one that only computes or had already ended: `.wait()` on it fails with `the task was cancelled` (spec 9.6), as `xs.map(n => spawn f(n))` shows; a computing task still runs its work to the end.

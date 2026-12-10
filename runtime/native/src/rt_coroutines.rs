@@ -37,7 +37,7 @@ pub(crate) struct TaskState {
     cancelling: bool,
     has_turn: bool,
     spawned: Vec<i64>,
-    marks: Vec<usize>,
+    marks: Vec<crate::rt_task_joins::Mark>,
     events: Vec<Option<(u64, i64)>>,
 }
 

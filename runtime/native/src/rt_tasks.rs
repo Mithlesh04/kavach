@@ -27,6 +27,7 @@
 
 use crate::heap::{Data, alloc, release, retain};
 use crate::rt::{panic_with, type_of};
+use crate::rt_task_joins::{join, let_go_of_finished, owner_flag};
 use crate::shapes::shape;
 use kavach_kir::{RtOp, Shape, Type};
 use kavach_runtime_core::tasks::{Scheduler, TaskId};
@@ -63,6 +64,10 @@ pub struct TaskObj {
     /// (tagged [`RUNTIME`]) aren't counted. When the last goes, the value
     /// the task gave goes with it (`rt_task_errors::let_go`).
     pub(crate) handles: std::sync::atomic::AtomicUsize,
+    /// Set when the function that spawned it returns (spec 9.2): a
+    /// `Task` handed out of it was cancelled then, so `.wait()` fails
+    /// (9.6), unless a `.wait()` had already got its result.
+    pub(crate) returned: Option<Arc<std::sync::atomic::AtomicBool>>,
 }
 
 /// The tag of the runtime's own objects around a task's cell: the one
@@ -97,7 +102,7 @@ thread_local! {
     pub(crate) static EVENTS: RefCell<Vec<Option<(u64, i64)>>> = const { RefCell::new(Vec::new()) };
     /// The marks of the functions running on this task that spawn tasks,
     /// innermost last: `SPAWNED` from the last one on is that function's.
-    pub(crate) static MARKS: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
+    pub(crate) static MARKS: RefCell<Vec<crate::rt_task_joins::Mark>> = const { RefCell::new(Vec::new()) };
 }
 
 /// This thread's task is `me` (a worker's placeholder, `rt_workers.rs`).
@@ -186,13 +191,18 @@ pub fn task_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
         }
         RtOp::TaskMark => {
             let mark = SPAWNED.with(|s| s.borrow().len());
-            MARKS.with(|m| m.borrow_mut().push(mark));
+            MARKS.with(|m| m.borrow_mut().push((mark, None)));
             mark as i64
         }
         // Waiting is in `turn` order, and copies share the task's cell.
         RtOp::TaskJoin => {
-            MARKS.with(|m| m.borrow_mut().pop());
+            let owner = MARKS.with(|m| m.borrow_mut().pop()).and_then(|(_, o)| o);
             join(a.max(0) as usize, b == 0, line);
+            // The function returned: a task it handed out was cancelled
+            // (spec 9.2, 9.6). An arena's end (`b` 1) is no return.
+            if let Some(owner) = owner.filter(|_| b == 0) {
+                owner.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
             0
         }
         RtOp::TaskDone | RtOp::TaskFail => {
@@ -270,6 +280,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
     // And runs inside the agent running where it was spawned (spec 8.3).
     let agent = crate::rt_agents::inherited();
     let ty = type_of(code);
+    let returned = owner_flag();
     // The program's task object; the runtime's own, which the join of
     // the function that spawned it holds, so the program's objects alone
     // say when it lets go of the task (spec 9.1); and the task's own
@@ -286,6 +297,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             event: std::cell::RefCell::new(None),
             text: OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
+            returned: returned.clone(),
         });
         let task = alloc(ty, Data::Task(Arc::clone(&cell)));
         let ours = crate::heap::new_obj(ty, RUNTIME, Vec::new(), Data::Task(cell));
@@ -403,57 +415,6 @@ fn wait(id: TaskId, limit: Limit, line: i32) -> bool {
     resumed(waited, limit, line)
 }
 
-/// A loop that never returns (a server's) would keep every task it
-/// spawned until its function returns. As the running function's share of
-/// `SPAWNED` doubles, its finished tasks are let go of: the join would
-/// skip them anyway, and a handle the program holds keeps the result.
-fn let_go_of_finished() {
-    let from = MARKS.with(|m| m.borrow().last().copied().unwrap_or(0));
-    SPAWNED.with(|s| {
-        let mut s = s.borrow_mut();
-        let mine = s.len().saturating_sub(from);
-        if mine < 64 || !mine.is_power_of_two() {
-            return;
-        }
-        let sched = sched();
-        let kept: Vec<i64> = s
-            .drain(from..)
-            .filter(|&task| {
-                let done = sched.is_done(task_of(task).0);
-                if done {
-                    release(task);
-                }
-                !done
-            })
-            .collect();
-        s.extend(kept);
-    });
-}
-
-/// The tasks this task spawned after the first `mark`: those still
-/// running are cancelled, then each is waited for, in order, and let go
-/// of (spec 9.2).
-/// Waits for the tasks spawned since `mark`; a function's end cancels them
-/// first (9.2), an arena's end (`cancel` false) lets them finish (6.3).
-fn join(mark: usize, cancel: bool, line: i32) {
-    let tasks = SPAWNED.with(|s| {
-        let mut s = s.borrow_mut();
-        let from = mark.min(s.len());
-        s.split_off(from)
-    });
-    let s = sched();
-    // A task cancelled with `cancel()` stops its tasks at once too.
-    for &task in tasks.iter().filter(|_| cancel) {
-        s.cancel_with(ME.get(), task_of(task).0);
-    }
-    for task in tasks {
-        let (id, _) = task_of(task);
-        let joined = s.join(ME.get(), id);
-        resumed(joined, None, line);
-        release(task);
-    }
-}
-
 pub(crate) fn with_task<R>(task: i64, f: impl FnOnce(&TaskObj) -> R) -> R {
     match &*crate::heap::data(task).borrow() {
         Data::Task(t) => f(t),
@@ -462,7 +423,7 @@ pub(crate) fn with_task<R>(task: i64, f: impl FnOnce(&TaskObj) -> R) -> R {
 }
 
 /// The task's id and value type.
-fn task_of(task: i64) -> (TaskId, Type) {
+pub(crate) fn task_of(task: i64) -> (TaskId, Type) {
     let value_ty = match shape(crate::heap::obj(task).ty()) {
         Shape::Task(t) => *t,
         _ => Type::Unit,

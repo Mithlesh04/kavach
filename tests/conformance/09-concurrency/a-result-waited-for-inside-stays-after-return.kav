@@ -1,0 +1,15 @@
+// Rule: a result a `.wait()` already got inside the function that spawned the task stays: waiting again on the handed-out `Task` gives it, not a cancel.
+// Spec: 9.1, 9.6
+// expect output: 10
+// expect output: 10
+
+fn start() -> Task<Int> ! Error {
+    const t = spawn { 10 }
+    print(try t.wait())
+    t
+}
+
+fn main() ! Error {
+    const t = try start()
+    print(try t.wait())
+}

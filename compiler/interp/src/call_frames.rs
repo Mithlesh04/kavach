@@ -82,6 +82,7 @@ impl<'a> Interp<'a> {
             self_value,
             its: Vec::new(),
             spawned: Vec::new(),
+            returned: None,
             generics,
             site,
         });
