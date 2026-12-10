@@ -1,0 +1,20 @@
+// Rule: `transpose` of a tensor in GPU memory moves its numbers there, batch by batch, and `reshape` keeps the same numbers.
+// Spec: 15.10, 14.33
+// expect output: [3, 2] [1.0, 4.0, 2.0, 5.0, 3.0, 6.0]
+// expect output: [2, 2, 1] [0, 1, 2, 3]
+// expect output: [2, 1, 2] [0, 1, 2, 3]
+
+use std.tensor
+
+fn main() {
+    const xs: [Float32] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+    const m = tensor.of(xs).reshape([2, 3]) * 1.0
+    const t = m.transpose()
+    print(`{t.shape} {t.items}`)
+    const ns: [UInt32] = [0, 1, 2, 3]
+    const batch = tensor.of(ns).reshape([2, 1, 2])
+    const turned = batch.transpose()
+    print(`{turned.shape} {turned.items}`)
+    const back = turned.reshape([2, 1, 2])
+    print(`{back.shape} {back.items}`)
+}

@@ -1,0 +1,23 @@
+// Rule: `a @ b` of `Int32` or `Float32` tensors of one or two dimensions gives the CPU's product on the GPU, each number's products added in order.
+// Spec: 15.10, 14.33
+// expect output: [2, 2] [58, 64, 139, 154]
+// expect output: [2] [58, 139]
+// expect output: [] [33.0]
+
+use std.tensor
+
+fn main() {
+    const xs: [Int32] = [1, 2, 3, 4, 5, 6]
+    const ys: [Int32] = [7, 8, 9, 10, 11, 12]
+    const a = tensor.of(xs).reshape([2, 3])
+    const b = tensor.of(ys).reshape([3, 2])
+    const c = a @ b
+    print(`{c.shape} {c.items}`)
+    const v: [Int32] = [7, 9, 11]
+    const av = a @ tensor.of(v)
+    print(`{av.shape} {av.items}`)
+    const u: [Float32] = [1.5, 2.0, 4.0]
+    const w: [Float32] = [3.0, 0.25, 7.0]
+    const dot = tensor.of(u) @ tensor.of(w)
+    print(`{dot.shape} {dot.items}`)
+}

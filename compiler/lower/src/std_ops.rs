@@ -42,6 +42,8 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("system", "events_close_id") => RtOp::MachineEventsClose,
         ("matrix", "product_id") => RtOp::MatrixProduct,
         ("matrix", "view_id") => RtOp::BytesView,
+        ("matrix", "gpu_id") => RtOp::GpuTensor,
+        ("matrix", "checked_id") => RtOp::GpuCheck,
         ("log", "metric_id") => RtOp::OtlpMetric,
         ("log", "trace_id_text") => RtOp::ScopeTraceId,
         ("log", "traceparent_text") => RtOp::ScopeTraceparent,

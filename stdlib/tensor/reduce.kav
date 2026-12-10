@@ -12,6 +12,7 @@
 
 use std.math
 use std.tensor.exact
+use std.tensor.ops
 use std.tensor.shapes
 
 extend<T> Tensor<T> {
@@ -23,7 +24,7 @@ extend<T> Tensor<T> {
     pub fn sum(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis)
     {
-        lanes_to(self, axis, "sum", false, xs => total(xs))
+        gpu_lanes(self, axis, 10) ?? ops.checked(lanes_to(self, axis, "sum", false, xs => total(xs)))
     }
 
     /// The product of every number, in order from index 0 up.
@@ -46,7 +47,7 @@ extend<T> Tensor<T> {
     pub fn min(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        lanes_to(self, axis, "min", true, xs => xs[smallest(xs) ?? 0])
+        gpu_lanes(self, axis, 11) ?? ops.checked(lanes_to(self, axis, "min", true, xs => xs[smallest(xs) ?? 0]))
     }
 
     /// The largest number, or `none` for no numbers; `NaN` if there is one.
@@ -57,7 +58,7 @@ extend<T> Tensor<T> {
     pub fn max(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        lanes_to(self, axis, "max", true, xs => xs[largest(xs) ?? 0])
+        gpu_lanes(self, axis, 12) ?? ops.checked(lanes_to(self, axis, "max", true, xs => xs[largest(xs) ?? 0]))
     }
 
     /// The place in `items` of the first smallest number.
@@ -327,6 +328,19 @@ fn variance<T: Number>(xs: [T], correction: Int) -> T?
     }
     const m = exact.sum(xs, xs.len())
     exact.sum(xs.map(x => (x - m) * (x - m)), xs.len() - correction)
+}
+
+/// Reduction `code` of each lane along `axis` (10 `sum`, 11 `min`, 12
+/// `max`) on the GPU (spec 15.10), or `none` for the CPU to work it out.
+/// The CPU's panic for a lane of no numbers comes first.
+fn gpu_lanes<T>(t: Tensor<T>, axis: Int, code: Int) -> Tensor<T>?
+    require shapes.has_axis(t.shape.len(), axis)
+{
+    if t.shape[axis] == 0 {
+        return none
+    }
+    const (outer, inner) = (shapes.sized(t.shape[:axis]), shapes.sized(t.shape[axis + 1:]))
+    ops.gpu_of(t, [code, outer, t.shape[axis], inner], shapes.without(t.shape, axis))
 }
 
 /// `f` of each lane along `axis`, as a tensor with that dimension taken

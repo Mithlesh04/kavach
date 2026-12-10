@@ -186,7 +186,7 @@ fn whole_sum(w: &[u32], signed: bool) -> Option<u32> {
 
 /// The exact sum of a `Float32` slot, rounded once as the CPU's is: its
 /// flags and pieces fed into the same `ExactSum` as exact `Float`s.
-fn float_sum(w: &[u32]) -> f32 {
+pub(super) fn float_sum(w: &[u32]) -> f32 {
     let mut sum = ExactSum::compact();
     let flags = w[0];
     for (bit, x) in [(1, f64::NAN), (2, f64::INFINITY), (4, f64::NEG_INFINITY)] {

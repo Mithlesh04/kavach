@@ -46,4 +46,4 @@ gpu fn turn(p: Pair) -> Pair {
 
 *Not built yet:*
 
-- **Tensors** in GPU memory, once they can stay there (14.33), sliced there the same way: `t[0:2, 1:]`, `t[:, #1]`.
+- **Tensors** in GPU memory (15.10), sliced there the same way: `t[0:2, 1:]`, `t[:, #1]`.

@@ -27,6 +27,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 15.7 Lists kept on the GPU | [07-lists-kept-on-the-gpu.md](07-lists-kept-on-the-gpu.md) |
 | 15.8 GPU features | [08-gpu-features.md](08-gpu-features.md) |
 | 15.9 Groups in unsafe kernels | [09-groups-in-unsafe-kernels.md](09-groups-in-unsafe-kernels.md) |
+| 15.10 Tensors on the GPU | [10-tensors-on-the-gpu.md](10-tensors-on-the-gpu.md) |
 
 ## Open questions
 
@@ -39,3 +40,4 @@ Each section is a file of its own: new sections go at the end, with the next num
 - **Accepted by a maintainer** (15.8, 2026-12-09): `gpu.features()` describes the program's GPU, the first that GPU work goes to, and needs no capability; on the CPU each number of a kernel is a subgroup of one; a subgroup operation is a panic wherever it runs when that GPU has no subgroups; subgroups only on `Int32`, `UInt32` and `Bool`, with no broadcasts, shuffles, size or place yet.
 - **Accepted by a maintainer** (15.8, 2026-12-09): 64-bit atomics in the smallest form, 64-bit values only for atomics (literals, `Int(x)` and `UInt64(x)` of 32-bit numbers, `<< >> | &`), behind `atomics64`, which means all four atomics; the fuller form, `Int` and `UInt64` as ordinary values in a kernel, waits. Such lists come back after each run, and the GPU's overflow panics don't show the values.
 - **Accepted by a maintainer** (15.9, decision 0220, 2026-12-09): the group's size given at `gpu.run` (`group: 256`), 1 to 256, and `n` a whole number of groups, else a panic; no `unsafe { … }` around the call; `Group` with `local` and `size` only; group memory made only in a `let` at the top of the kernel, sized by a number written there, 16,384 bytes at most; a barrier only at the top of the body or of a loop placed so, `return` refused in an unsafe kernel; on the CPU, a group's numbers run in order from barrier to barrier.
+- **For a maintainer's review** (15.10, decision 0254, 2026-12-10): tensor operations run on the GPU only when a tensor's numbers are in GPU memory already (or with `KAVACH_GPU=on`), never chosen by size; each result comes back to the CPU at once as well as staying there; a whole-number overflow sends the operation back to the CPU, which panics; a `Float32` `/` and `@` on the GPU follow 15.2's float rules, not the CPU's last bit, which 14.33 asked before.

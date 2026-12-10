@@ -187,15 +187,19 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
             return Tensor(shape: shape, items: [])
         }
         const plane = rows * cols
+        const batch = self.items.len() / plane.max(1)
+        if let made = ops.gpu_of(self, [30, batch, rows, cols], shape) {
+            return made
+        }
         let out: [T] = []
-        for b in 0..(self.items.len() / plane.max(1)) {
+        for b in 0..batch {
             for j in 0..cols {
                 for i in 0..rows {
                     out.push(self.items[b * plane + i * cols + j])
                 }
             }
         }
-        Tensor(shape: shape, items: out)
+        ops.checked(Tensor(shape: shape, items: out))
     }
 
     /// Each number through `f`, the shape kept.

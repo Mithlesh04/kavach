@@ -417,6 +417,7 @@ mod slice;
 pub use slice::{ITEM_AT, in_place, map_slice, slice, slice_words};
 mod spare;
 mod split;
+pub mod tensor;
 pub use split::{cpu_ns, work_per_item};
 mod timers;
 mod upload;

@@ -2,7 +2,7 @@
 
 A `Tensor<T>` holds numbers in any number of dimensions. It is Kavach's one array type, as NumPy's `ndarray` is Python's: a vector is a tensor of one dimension, a matrix one of two ([decision 0136](../../decisions/0136-tensor-the-one-array-type.md)). It serves science, data work and machine learning ([decision 0125](../../decisions/0125-kavach-for-ai-work.md)).
 
-Every operation checks its shapes. A tensor always holds as many numbers as its shape counts: that is its invariant (7.3), so `Tensor(shape: [2], items: [1.0])` is a panic where it is made. What a method needs of its own tensor and its other arguments, as an axis it has or a square matrix, is its `require` (7.1), so breaking it is a contract failure naming the condition, and generated tests (11.2) try only what meets it. Two tensors whose shapes don't fit each other are a panic naming both shapes. Every result has the same bits on every machine, at every thread count, and on the CPU or the GPU (2.1).
+Every operation checks its shapes. A tensor always holds as many numbers as its shape counts: that is its invariant (7.3), so `Tensor(shape: [2], items: [1.0])` is a panic where it is made. What a method needs of its own tensor and its other arguments, as an axis it has or a square matrix, is its `require` (7.1), so breaking it is a contract failure naming the condition, and generated tests (11.2) try only what meets it. Two tensors whose shapes don't fit each other are a panic naming both shapes. Every result has the same bits on every machine and at every thread count (2.1), and on the GPU too, but for the float operations 15.10 names.
 
 ```kavach
 use std.tensor
@@ -366,16 +366,7 @@ print(s.ifft().re.items)          // [1.0, 0.0, -1.0, 0.0]
 
 ## On the GPU
 
-*Not built yet.*
-
-Tensors run on the GPU as lists do (chapter 15), with no code changed.
-
-- An operation on a large tensor of `Float32`, `Int32`, `UInt32` or `Bool` may run on the GPU, chosen by size as a GPU `map` is (15.2). Its result stays in GPU memory, so the next operation starts there. Reading `t.items`, a number or `print(t)` brings it back.
-- A tensor of `Float` (64 bits) stays on the CPU, as do `Decimal` and the other whole-number types: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
-- **The results are the CPU's, to the last bit** (decision 0125, D3). On the GPU a float sum is the same exact sum, rounded once, and `/`, and `std.math`'s functions in a `map` (`math.sqrt`, `math.exp` …), use Kavach's own exact routines, not the GPU's. An operation that a GPU can't work out with the CPU's bits runs on the CPU instead.
-- Slices (`t[0:2, :]`) and masks of a tensor in GPU memory are made there.
-- `KAVACH_GPU` and `[run] gpu` choose the device as for `map` (15.2). With `KAVACH_GPU=check`, tensor results are compared bit for bit.
-- `a.matmul(b, fast: true)` may use the GPU's own fast products, with its own order of sums.
+Tensors of `Float32`, `Int32` and `UInt32` run on the GPU as lists do, with no code changed: their operators, `@`, `transpose` and reductions along an axis, when their numbers are in GPU memory already. What runs there, and how its results match the CPU's, is in 15.10 ([decision 0254](../../decisions/0254-tensors-on-the-gpu.md)). A tensor of `Float` (64 bits), `Decimal` or another whole-number type stays on the CPU: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
 
 ## NumPy's names
 
@@ -479,7 +470,7 @@ for step in 0..20 {
 - **Choices made where this page said nothing, closest to NumPy, for review:** `normal`'s order of draws (above); a `Float32` draw of 1.0 drawn again; `percentile` of numbers with a `NaN` is `NaN`, as NumPy's; `percentile` interpolates as NumPy's `_lerp`, from the upper number when the fraction is 0.5 or more; `split_at` panics on points outside `0` to the size; and `cumsum`, `sort` and `argsort` take `axis: Int? = none`, `none` meaning the last axis, as a default can't name `self`.
 - **How `dims:` rules are written.** `@` and `sum(axis:)` work out the result's `dims` from the operands'. This needs arithmetic on numbers in types (`dims: n - 1`) or rules the checker knows for `std.tensor` (to-do 29).
 - **Passing a plain `Tensor<T>` where `dims: 2` is asked for.** Written here as `try Tensor<T, dims: 2>(t)`, as to-do 29 does for limited lists; it could instead be checked as the program runs, with no `try`.
-- **Exact routines on every GPU.** Some GPUs fuse a multiply with an add (15.2). Whether every vendor can be made not to, or such GPUs fall back to the CPU for floats, needs testing on real hardware.
+- **Exact routines on every GPU.** Some GPUs fuse a multiply with an add, and a GPU's `/` may differ in the last bits (15.2, 15.10). Whether every vendor can be made to give the CPU's bits, or such GPUs leave floats to the CPU, needs testing on real hardware.
 - **Random tensors on the GPU.** Making them there with the CPU's numbers needs a generator that can jump ahead. Keyed tensors (`random_from`, `normal_from`) have one, Threefry ([decision 0181](../../decisions/0181-keyed-random-numbers.md)), and a `Float32` one is made by a `map` that may run on the GPU; a `Float` one stays on the CPU, as a `gpu fn` holds no `Float`. `random`, `normal` and `random_int` draw from xoshiro256** inside `random.seeded`, which can't jump ahead, so they stay on the CPU.
 - **Choices made for linear algebra and the FFT, closest to NumPy, for review:** `Singular` is a record holding the matrix's shape; `solve`'s `x` has `b`'s shape; `det` of a `[0, 0]` matrix is 1.0 and its `inv` is `[0, 0]`, as NumPy's; the pivot of each column is the first number of largest size; a vector's sign is set by its number of largest size, and for `svd` by `u`'s column, `vt`'s row turned with it; `svd` fills a column of `u` for a singular value of 0 with the first unit vector not in the others' span, made orthogonal to them, so `u` stays orthonormal; `eig` and `svd` stop after 100 sweeps if they have not settled; `fft`'s `axis` is `Int? = none`, `none` meaning the last, as `cumsum`'s; the products and sums inside `solve`, `eig`, `svd` and the FFT go in order, not exactly as `sum` does, while `norm` sums its squares exactly; `@` of a tensor of shape `[]` is a panic naming both shapes.
 - **`cumsum` without an axis.** NumPy's flattens the tensor first; here it runs along the last axis, as `sort` does.

@@ -107,7 +107,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/catalog.rs` | Methods of built-in types from the built-in catalog (`kavach_kir::catalog`, decision 0168), their signatures made into types for one receiver, and `changes_in_place`, whether a method changes its receiver |
 | `src/stdlib.rs` | The standard library: `Set`, `use std.<module>` and its functions (spec 14) |
 | `src/std_caps.rs` | The capability each call into the standard library needs (spec 8.1) |
-| `src/std_matrix.rs` | The signature of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33); only the standard library may use it |
+| `src/std_matrix.rs` | The signatures of `matrix.product_id<T>`, behind `std.tensor`'s `@` (spec 14.33), and of `matrix.gpu_id<T>` and `matrix.checked_id<T>`, behind tensors on the GPU (spec 15.10); only the standard library may use them |
 | `src/std_table.rs` | `std.table`'s rules that need types (spec 14.34): a row type's fields are cells, and `t["name"]` is typed by its field |
 | `src/std_tensor.rs` | What the checker knows of `std.tensor` (spec 14.33): items are numbers or `Bool`s, `Tensor<U>(t)`, and numbers given where a tensor is asked for |
 | `src/joined_chains.rs` | Each step of a chain over a list or range (`map`, `filter`, …, `sum`, `any`, …): loud or quiet, and whether it can fail or panic (spec 6.1), the one answer both engines join chains by |

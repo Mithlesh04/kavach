@@ -1,0 +1,21 @@
+// Rule: `sum`, `min` and `max` along an axis give the CPU's numbers on the GPU: whole sums in order, `Float32` sums exact and rounded once, `NaN` last, `-0.0` not below `0.0`.
+// Spec: 15.10, 14.33
+// expect output: [5, 3, -3] [2, 3]
+// expect output: [1.0, 0.75]
+// expect output: [-1.0, 0.0] [NaN, 5.0]
+// expect output: [3, 7]
+
+use std.tensor
+
+fn main() {
+    const xs: [Int32] = [1, -2, 3, 4, 5, -6]
+    const m = tensor.of(xs).reshape([2, 3])
+    print(`{m.sum(axis: 0).items} {m.sum(axis: 1).items}`)
+    const fs: [Float32] = [1e30, 1.0, -1e30, 0.5, 0.25, 0.0]
+    print(tensor.of(fs).reshape([2, 3]).sum(axis: 1).items)
+    const ns: [Float32] = [2.0, 0.0 / 0.0, -1.0, 0.0, -0.0, 5.0]
+    const n = tensor.of(ns).reshape([2, 3])
+    print(`{n.min(axis: 1).items} {n.max(axis: 1).items}`)
+    const us: [UInt32] = [1, 3, 7, 2]
+    print(tensor.of(us).reshape([2, 2]).max(axis: 1).items)
+}

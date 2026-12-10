@@ -91,6 +91,23 @@ pub fn no_broadcast(a: [Int], b: [Int], op: String) -> String {
     `\`{op}\` can broadcast {a} with {b}`
 }
 
+/// How far apart in the flat list of a tensor of shape `s` two places
+/// are, one apart along each dimension of `out`, the shape it is
+/// broadcast to: 0 where it is broadcast.
+pub fn steps(s: [Int], out: [Int]) -> [Int]
+    require count(s) != none and s.len() <= out.len()
+    example steps([3], [2, 3]) == [0, 1]
+    example steps([2, 1], [2, 4]) == [1, 0]
+{
+    const pad = out.len() - s.len()
+    const own = strides(s)
+    let steps: [Int] = []
+    for d in 0..out.len() {
+        steps.push(if d < pad or s[d - pad] == 1 { 0 } else { own[d - pad] })
+    }
+    steps
+}
+
 /// The numbers `items` of a tensor of shape `s`, broadcast to shape
 /// `out`, in order: a size of 1 is used again for every place of the
 /// larger size.
@@ -104,12 +121,7 @@ pub fn spread<T>(s: [Int], items: [T], out: [Int]) -> [T]
     if s == out {
         return items
     }
-    const pad = out.len() - s.len()
-    const own = strides(s)
-    let steps: [Int] = []
-    for d in 0..out.len() {
-        steps.push(if d < pad or s[d - pad] == 1 { 0 } else { own[d - pad] })
-    }
+    const moves = steps(s, out)
     let result: [T] = []
     let at: [Int] = []
     for _ in out {
@@ -121,11 +133,11 @@ pub fn spread<T>(s: [Int], items: [T], out: [Int]) -> [T]
         let d = out.len() - 1
         while d >= 0 {
             at[d] += 1
-            pos += steps[d]
+            pos += moves[d]
             if at[d] < out[d] {
                 break
             }
-            pos -= steps[d] * at[d]
+            pos -= moves[d] * at[d]
             at[d] = 0
             d -= 1
         }

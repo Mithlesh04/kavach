@@ -235,6 +235,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0241](0241-counts-and-first-rows-on-the-gpu.md) | Counts per key, first rows and `Float32` keys on the GPU: the same hash table with other jobs, first rows as places, `-0.0` kept by the place of the first, tuple keys and `var` later | Proposed |
 | [0246](0246-http-serving-helpers.md) | std.http's serving helpers: functions a handler calls, not a server that decides | Proposed |
 | [0248](0248-http-tests-and-live-connections.md) | HTTP test helpers (`http.call`, `http.test_server` scoped to a block, 9.2), `r.body_chunks()` as a channel the server fills one piece ahead, a response's `stream` as `Stream<Bytes>`, an event client that reconnects with `last-event-id`, WebSocket subprotocols, `Origin` check by default, close codes and pings | Proposed |
+| [0254](0254-tensors-on-the-gpu.md) | Tensors on the GPU: the runtime's own kernels behind `matrix.gpu_id`, only where the numbers already are, results kept and brought back, the CPU again for every stop | Proposed |
 | [0258](0258-debug-and-release-builds.md) | Debug and release builds: `kavach run` and `run --native` are the debug kind (every contract, the error trace, line tables); `kavach build` stays optimized and checks every contract; `kavach build --release` checks `pub` functions' contracts and invariants (`[build.release] contracts`), stops on warnings (`warnings = "allow"`) and keeps the symbol file | Accepted (a maintainer's choice, 2026-12-10) |
 
 ## Open decisions

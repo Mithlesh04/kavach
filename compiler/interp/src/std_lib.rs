@@ -162,8 +162,10 @@ impl<'a> Interp<'a> {
             "process" => return self.process_call(name, &args, span),
             #[cfg(feature = "system")]
             "system" => return self.system_call(name, &args, span),
-            // The interpreter copies a mapped file's numbers (decision 0184).
-            "matrix" if name == "view_id" => return Ok(Value::None),
+            // The interpreter copies a mapped file's numbers (decision 0184),
+            // and runs tensors on the CPU (spec 15.10).
+            "matrix" if name == "view_id" || name == "gpu_id" => return Ok(Value::None),
+            "matrix" if name == "checked_id" => return Ok(args[0].clone()),
             "matrix" => return self.matrix_call(&args, span),
             #[cfg(feature = "system")]
             "gpu" => return self.gpu_call(name, &args, span),

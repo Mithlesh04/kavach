@@ -25,6 +25,7 @@ mod range;
 mod reduce;
 mod run;
 mod slice;
+mod tensor;
 mod written;
 
 use kept::{bring_back, drawn, fetch, forget, keep, take_alone, view_of, viewed};
@@ -72,6 +73,7 @@ crate::rt_data::entry!(kv_rt_gpu, |op, a, b, c, code, line| match op {
     RtOp::GpuGroupCount => keyed::group_count(a, b, c, code, line),
     RtOp::GpuUnique => keyed::unique(a, b, c, line),
     RtOp::GpuCheck => check::check(a, line),
+    RtOp::GpuTensor => tensor::tensor(a, b, c, code),
     RtOp::GpuWarm => warm(a),
     RtOp::GpuPlace => choice::place(a, line),
     RtOp::GpuStart => choice::start(a, b, c),

@@ -1,0 +1,14 @@
+// Rule: A whole-number tensor operation that overflows on the GPU is done again on the CPU, so it panics with the CPU's message and line.
+// Spec: 15.10, 5.6
+// expect output: [3, 3]
+// expect panic: integer overflow: 2147483647 + 1 doesn't fit in Int32
+
+use std.tensor
+
+fn main() {
+    const xs: [Int32] = [2, 2147483647]
+    const ones: [Int32] = [1, 1]
+    const t = tensor.of(xs)
+    print((tensor.of(ones) * 3).items)
+    print((t + tensor.of(ones)).items)
+}

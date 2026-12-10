@@ -1,0 +1,21 @@
+// Rule: `+`, `-`, `*` and `/` of `Float32` tensors, broadcast or with a number on the right, and `-a`, give the CPU's numbers on the GPU.
+// Spec: 15.10
+// expect output: [11.5, 22.0, 32.75, 14.0, 25.0, 35.5]
+// expect output: [-8.5, -18.0, -27.25, -6.0, -15.0, -24.5]
+// expect output: [3.0, 4.0, 5.5, 8.0, 10.0, 11.0]
+// expect output: [0.375, 0.5, 0.6875, 1.0, 1.25, 1.375]
+// expect output: [-1.5, -2.0, -2.75, -4.0, -5.0, -5.5]
+
+use std.tensor
+
+fn main() {
+    const xs: [Float32] = [1.5, 2.0, 2.75, 4.0, 5.0, 5.5]
+    const ys: [Float32] = [10.0, 20.0, 30.0]
+    const m = tensor.of(xs).reshape([2, 3])
+    const row = tensor.of(ys)
+    print((m + row).items)
+    print((m - row).items)
+    print((m * 2.0).items)
+    print((m / 4.0).items)
+    print((-m).items)
+}

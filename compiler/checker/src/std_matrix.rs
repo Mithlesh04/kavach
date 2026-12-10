@@ -5,7 +5,9 @@
 //! The signature of `matrix.product_id<T>(a, b, sizes)`, the product of
 //! `std.tensor`'s `a @ b` on flat lists of items (spec 14.33, decisions
 //! 0111 and 0136), and of `matrix.view_id<T>(b)`, behind
-//! `tensor.view_bytes` (decision 0184). The item type comes as a type
+//! `tensor.view_bytes` (decision 0184), and of `matrix.gpu_id<T>(a, b,
+//! plan)` and `matrix.checked_id<T>(items)`, behind tensors on the GPU
+//! (spec 15.10, decision 0254). The item type comes as a type
 //! argument. Only the standard library may `use std.matrix` (`stdlib.rs`).
 
 use crate::checker::Checker;
@@ -42,8 +44,15 @@ impl Checker<'_> {
             let bytes = p("b", &Ty::Prim(Prim::Bytes));
             return Some((vec![bytes], Ty::Optional(Box::new(items))));
         }
-        // The sizes: rows, inner, columns, and 1 for `fast`.
-        (name == "product_id").then(|| (vec![a, b, p("sizes", &ints)], items))
+        match name {
+            // The sizes: rows, inner, columns, and 1 for `fast`.
+            "product_id" => Some((vec![a, b, p("sizes", &ints)], items)),
+            // What the GPU works out, or `none` for the CPU to.
+            "gpu_id" => Some((vec![a, b, p("plan", &ints)], Ty::Optional(Box::new(items)))),
+            // The CPU's numbers, compared with the GPU's under `check`.
+            "checked_id" => Some((vec![a], items)),
+            _ => None,
+        }
     }
 
     /// `use std.matrix` outside the standard library: an error, as
