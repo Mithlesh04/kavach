@@ -280,7 +280,7 @@ fn run_all(
                     let dir = work.join(n.to_string());
                     note(format!("start {}\n", case.id));
                     let result = one(ctx, case, &dir);
-                    note(format!("{} {}\n", result.status.word(), case.id));
+                    note(format!("{} {}  {}\n", result.status.word(), case.id, result.reason));
                     let _ = std::fs::remove_dir_all(&dir);
                     let mut all = done.lock().unwrap_or_else(|e| e.into_inner());
                     all.push(result);
