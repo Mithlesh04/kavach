@@ -7,6 +7,7 @@
 //! while a sound plays, and starts watching gamepads; interpreted, with
 //! `run --native`, and as an executable `kavach build` wrote, which
 //! links only the C library's parts and loads the rest when first used.
+//! `kavach` itself links only the C and C++ libraries.
 //!
 //! Linux only. The test machines run it in a container, under Xvfb,
 //! with Mesa's software Vulkan (lavapipe, `KAVACH_GPU=software`) and
@@ -158,20 +159,34 @@ fn a_window_draws_60_frames_while_a_sound_plays() {
     // so the program starts on a machine with none of their libraries.
     let libs = needed(&exe);
     let _ = std::fs::remove_dir_all(&dir);
-    let c_library = [
-        "libc.so.6",
-        "libm.so.6",
-        "libpthread.so.0",
-        "libdl.so.2",
-        "libgcc_s.so.1",
-        "ld-linux-x86-64.so.2",
-        "ld-linux-aarch64.so.1",
-    ];
+    links_only(&libs, &C_LIBRARY);
+}
+
+/// The parts of the C library every Linux program may link.
+const C_LIBRARY: [&str; 7] = [
+    "libc.so.6",
+    "libm.so.6",
+    "libpthread.so.0",
+    "libdl.so.2",
+    "libgcc_s.so.1",
+    "ld-linux-x86-64.so.2",
+    "ld-linux-aarch64.so.1",
+];
+
+fn links_only(libs: &[String], allowed: &[&str]) {
     assert!(!libs.is_empty(), "readelf found no libraries");
-    for lib in &libs {
-        assert!(
-            c_library.contains(&lib.as_str()),
-            "it links {lib}: {libs:?}"
-        );
+    for lib in libs {
+        assert!(allowed.contains(&lib.as_str()), "it links {lib}: {libs:?}");
     }
+}
+
+/// `kavach` itself loads ALSA, X11, Wayland, Vulkan and the rest when a
+/// program first uses them (decision 0151), so it starts on a machine
+/// with none of them. It links C++'s library too, for LLVM.
+#[test]
+fn kavach_links_only_the_c_and_cxx_libraries() {
+    let libs = needed(Path::new(env!("CARGO_BIN_EXE_kavach")));
+    let mut allowed = C_LIBRARY.to_vec();
+    allowed.push("libstdc++.so.6");
+    links_only(&libs, &allowed);
 }
