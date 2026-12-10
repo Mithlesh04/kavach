@@ -1,0 +1,26 @@
+// Rule: `start` takes each implementation by its capability's name; one given with no name is that one mistake, not a missing implementation too.
+// Spec: 8.8
+// expect compile error
+
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String) ! EmailError
+}
+
+type Outbox: Email {
+    fn send(self, to: String) ! EmailError {}
+}
+
+agent Bot {
+    can Email.send
+
+    on ping(to: String) ! EmailError {
+        try Email.send(to)
+    }
+}
+
+fn main() {
+    const bot = Bot.start(Outbox())       // error: `start` takes each implementation by its capability's name: `start(Email: …)`
+    print(bot)
+}

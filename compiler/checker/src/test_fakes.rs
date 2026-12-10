@@ -84,22 +84,24 @@ impl Checker<'_> {
                         let list = Ty::List(Box::new(Ty::Adt(def, Vec::new())));
                         self.check_expect(&a.value, &list);
                     }
-                    _ if tray.is_some() => self.error(
-                        a.value.span,
-                        Code::Arguments,
-                        "a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, or `frames:`, a list of lists of them, and `tray:`, a list of `std.app`'s `TrayEvent`s (spec 11.8)",
-                    ),
+                    // `tray:` is named even before `use std.app` makes it
+                    // usable (spec 14.30).
+                    _ if window => {
+                        let app = if tray.is_none() {
+                            ", with `use std.app`"
+                        } else {
+                            ""
+                        };
+                        self.error(
+                            a.value.span,
+                            Code::Arguments,
+                            format!("a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, or `frames:`, a list of lists of them, and `tray:`, a list of `std.app`'s `TrayEvent`s{app} (spec 11.8)"),
+                        )
+                    }
                     _ => self.error(
                         a.value.span,
                         Code::Arguments,
-                        format!(
-                            "`fake` takes `events:`, a list of `{shown}`'s `{ty}`s{} (spec 11.8)",
-                            if window {
-                                ", or `frames:`, a list of lists of them"
-                            } else {
-                                ""
-                            }
-                        ),
+                        format!("`fake` takes `events:`, a list of `{shown}`'s `{ty}`s (spec 11.8)"),
                     ),
                 }
             }

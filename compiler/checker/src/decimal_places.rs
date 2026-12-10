@@ -95,14 +95,20 @@ impl Checker<'_> {
         if name != "Decimal" || generics.is_empty() {
             return None;
         }
-        for g in generics {
-            if !matches!(g.kind, TypeKind::Num { .. }) {
-                self.error(
-                    g.span,
-                    Code::Arguments,
-                    format!("`Decimal` takes no type: write {WRITTEN} (spec 2.1)"),
-                );
+        // A type given is the one mistake: no message about the numbers.
+        if let Some(g) = generics
+            .iter()
+            .find(|g| !matches!(g.kind, TypeKind::Num { .. }))
+        {
+            self.error(
+                g.span,
+                Code::Arguments,
+                format!("`Decimal` takes no type: write {WRITTEN} (spec 2.1)"),
+            );
+            for a in args {
+                self.value(&a.value, None);
             }
+            return Some(Ty::Error);
         }
         let nums: Vec<&TypeExpr> = generics.iter().collect();
         match self.decimal_type(&nums, span) {

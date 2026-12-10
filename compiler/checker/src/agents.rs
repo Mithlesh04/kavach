@@ -40,13 +40,18 @@ impl Checker<'_> {
         let needs = self.agent_needs.get(&agent).cloned().unwrap_or_default();
         let agent_name = self.res.defs[agent].name.clone();
         let mut given = BTreeSet::new();
+        // An implementation given with no name is that one mistake: the
+        // capability it was for is not missing too.
+        let mut unnamed = false;
         for a in args {
             let t = self.value(&a.value, None);
             let Some(name) = &a.name else {
+                let cap = needs.keys().next().map_or("Payments", String::as_str);
                 self.error(
                     a.value.span,
-                    Code::Capability, "`start` takes each implementation by its capability's name: `start(Payments: …)`",
+                    Code::Capability, format!("`start` takes each implementation by its capability's name: `start({cap}: …)`"),
                 );
+                unnamed = true;
                 continue;
             };
             let Some(&cap) = needs.get(&name.name) else {
@@ -71,7 +76,7 @@ impl Checker<'_> {
                 );
             }
         }
-        for name in needs.keys().filter(|n| !given.contains(*n)) {
+        for name in needs.keys().filter(|n| !given.contains(*n) && !unnamed) {
             self.error(
                 span,
                 Code::TypeMismatch,
