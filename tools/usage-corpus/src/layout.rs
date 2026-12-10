@@ -5,8 +5,9 @@
 //! Layout variants of a positive case (docs/architecture/usage-tests.md,
 //! "Reading and expanding"): the same program with its spaces, line
 //! breaks and comments changed, which must print the same, and which
-//! `kavach fmt` must turn back into the case (all but `comments`: fmt
-//! keeps comments). The rewrite is lexical: the code is split into
+//! `kavach fmt` must accept, changing at most the indentation and blank
+//! lines: it never changes what is on a line (spec 12.7), so it can't
+//! turn a variant back into the case. The rewrite is lexical: the code is split into
 //! tokens (strings and templates whole), and only the space between
 //! tokens changes. Where a rewrite can't apply, the variant isn't made.
 //! The variants that break brackets over lines are in `layout_lines.rs`.
@@ -22,11 +23,6 @@ pub(super) const VARIANTS: [&str; 8] = [
     "comments",
     "tight",
 ];
-
-/// Whether `kavach fmt` must turn the variant back into the case.
-pub(super) fn fmt_restores(variant: &str) -> bool {
-    variant != "comments"
-}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Kind {

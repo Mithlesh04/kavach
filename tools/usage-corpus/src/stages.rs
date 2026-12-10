@@ -299,7 +299,9 @@ impl Runner<'_> {
     }
 
     /// Each layout variant must print what the case prints, and `kavach
-    /// fmt` must turn it back into the case (`layout.rs`).
+    /// fmt` must accept it: it sets only the layout of lines, never what
+    /// is on them (spec 12.7), so it may change only the indentation and
+    /// blank lines of a variant (`layout.rs`).
     fn layouts(&self) -> Vec<(String, Stage)> {
         let main = self.proj.join(self.case.main_path());
         let mut out = Vec::new();
@@ -313,14 +315,24 @@ impl Runner<'_> {
             }
             let result = match compare(self.case, &self.ran_interp(), false) {
                 Err(why) => Stage::Fail(format!("variant {name}: {why}")),
-                Ok(()) if !super::layout::fmt_restores(name) => Stage::Pass,
                 Ok(()) => {
-                    self.kavach(&["fmt", self.case.main_path()], 1);
-                    match super::read(&main) == self.case.text {
-                        true => Stage::Pass,
-                        false => Stage::Fail(format!(
-                            "variant {name}: kavach fmt doesn't turn it back into the case"
-                        )),
+                    let ran = self.kavach(&["fmt", self.case.main_path()], 1);
+                    let back = super::read(&main);
+                    let content = |t: &str| -> String {
+                        let lines = t.lines().map(str::trim).filter(|l| !l.is_empty());
+                        lines.collect::<Vec<_>>().join("\n")
+                    };
+                    if ran.exit() != 0 {
+                        Stage::Fail(format!(
+                            "variant {name}: kavach fmt failed: {}",
+                            first(&ran.stderr)
+                        ))
+                    } else if let Some(at) = first_difference(&content(&back), &content(&text)) {
+                        Stage::Fail(format!(
+                            "variant {name}: kavach fmt changed what is on a line: {at}"
+                        ))
+                    } else {
+                        Stage::Pass
                     }
                 }
             };
@@ -435,4 +447,25 @@ impl Runner<'_> {
             .find(|(path, want)| super::read(&self.proj.join(path)).replace("\r\n", "\n") != *want)
             .map(|(path, _)| format!("{path} doesn't hold its Expect-file: text"))
     }
+}
+
+/// The first line where `got` differs from `want`, both shown.
+fn first_difference(got: &str, want: &str) -> Option<String> {
+    if got == want {
+        return None;
+    }
+    let (mut g, mut w) = (got.lines(), want.lines());
+    for n in 1.. {
+        match (g.next(), w.next()) {
+            (None, None) => return Some("the line ends differ".into()),
+            (a, b) if a != b => {
+                let cut = |l: Option<&str>| {
+                    l.map_or("(none)".to_string(), |l| l.chars().take(100).collect())
+                };
+                return Some(format!("line {n} is {:?}, want {:?}", cut(a), cut(b)));
+            }
+            _ => {}
+        }
+    }
+    None
 }
