@@ -1,6 +1,6 @@
 # 0228. Records by value across a library's C interface, and Rust bindings
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-10)
 - **Date:** 2026-12-10
 - **Builds on:** [decision 0221](0221-calling-kavach-from-other-languages.md) (bindings, JSON values), [decision 0026](0026-a-library-for-other-languages.md) (`kavach build --lib`); spec [10.7](../spec/10-modules-and-packages/07-interop.md), [10.10](../spec/10-modules-and-packages/10-a-library-for-other-languages.md)
 
@@ -57,5 +57,6 @@ Decision 0221 left one value kind for later: "records of C types by value, as a 
 
 ## Open questions
 
-1. Should JSON values in the Rust bindings become `serde_json::Value`, behind a choice the crate makes (for a maintainer's review)?
-2. Records C passes on the stack after Arm64's registers run out go as words (`Pushed`, 10.7); exports take them the same way, untested on Arm64 hardware.
+1. Records C passes on the stack after Arm64's registers run out go as words (`Pushed`, 10.7); exports take them the same way, untested on Arm64 hardware.
+
+- 2026-12-10: a maintainer accepted this record and chose JSON values as text in the Rust bindings, not `serde_json::Value`.

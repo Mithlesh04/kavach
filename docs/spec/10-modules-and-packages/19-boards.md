@@ -42,7 +42,7 @@ Values whose size is known when building:
 | `Task<T>`, and the two ends of a `Channel<T>(capacity: n)`, `n` known when building | `Shared`, `Weak` |
 
 - Allowed values are kept by value: in registers, on the stack, and module constants in read-only data. They are never counted. Copying a list copies its items.
-- A list without a limit is allowed while it never grows: a literal such as `const pins = [2, 3, 5]` has a length known when building. Growing one (`push`) is an error: give it a type with `max` (for a maintainer's review, 2026-12-10).
+- A list without a limit is allowed while it never grows: a literal such as `const pins = [2, 3, 5]` has a length known when building. Growing one (`push`) is an error: give it a type with `max` (a maintainer's choice, 2026-12-10).
 - A list's items are numbers, `Bool`s, `Char`s, or records, tuples, unions and optionals of those, each kept as its parts, item after item: `[Reading]<max: 8>`. A list is kept on its own, not inside a record, a union or another list; a function can't give one back, and a list of text isn't built, yet.
 - A template given straight to `print` or `panic` is written piece by piece; no text is made.
 - Functions, loops, `if`, `match`, `!` errors of allowed types, contracts (chapter 7), `Drop` (6.1), `arena` blocks, `unsafe` with `Ptr.at`, pointer reads and writes, volatile access (6.5), C functions (10.7) taking and giving plain values, and modules written by `kavach svd` all work.
@@ -130,8 +130,8 @@ fn main() {
 - Each task runs on one of `[build] tasks` stacks (default 4), of `[build] task_stack` bytes each (default 2048), set aside when the program is linked. `main` runs on the board's own stack. A `spawn` when every stack is in use panics: `all 4 task stacks are in use: raise [build] tasks`.
 - A channel's items are kept in the function that made it. Its ends can't leave that function: returning one, or storing it in something made outside it, is a compile error, as for an arena's values (6.3).
 - When every task waits and none can go on, the program panics (9.4).
-- `try_put` and `try_take` never wait (9.4). One that finds no room, or no value, first gives the other tasks a turn, so a loop that tries again lets them run (for a maintainer's review, 2026-12-10).
-- A panic in any task ends the program, as one in `main` does. A spawned function that fails with an error ends it too: a board doesn't keep a task's error for `wait` yet (for a maintainer's review, 2026-12-10).
+- `try_put` and `try_take` never wait (9.4). One that finds no room, or no value, first gives the other tasks a turn, so a loop that tries again lets them run (a maintainer's choice, 2026-12-10).
+- A panic in any task ends the program, as one in `main` does. A spawned function that fails with an error ends it too: a board doesn't keep a task's error for `wait` yet (a maintainer's choice, 2026-12-10).
 - There is no clock yet, so no `time.sleep_ms`.
 
 ## What it forbids
