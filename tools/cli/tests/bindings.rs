@@ -117,6 +117,7 @@ fn check_with(backend: &str, lang: &str, files: &[(&str, &str)], run: &[&str], s
         .env("NODE_PATH", node_path())
         .env("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
         .env("DOTNET_NOLOGO", "1")
+        .env("DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK", "1")
         .output()
         .unwrap_or_else(|e| panic!("{lang}: `{}` is needed to run this test: {e}", run[0]));
     let stdout = String::from_utf8_lossy(&ran.stdout).replace("\r\n", "\n");
