@@ -216,6 +216,8 @@ impl Checker<'_> {
                             self.c_fns.insert(def, own);
                         }
                         self.only_c_takes_more(f);
+                        // Only a method has `where` (spec 2.9).
+                        self.note_wheres(f, None);
                         self.fns.insert(def, sig);
                     }
                 }

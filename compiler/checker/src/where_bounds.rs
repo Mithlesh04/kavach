@@ -37,7 +37,7 @@ impl Checker<'_> {
         }
         let Some(Ty::Adt(owner, params)) = self_ty else {
             let span = f.where_bounds[0].name.span;
-            self.error(span, Code::Check, "only a method of a generic type has `where`: a function writes its bounds in `<T: …>` (spec 2.9)");
+            self.error(span, Code::WrongPlace, "only a method of a generic type has `where`: a function writes its bounds in `<T: …>` (spec 2.9)");
             return;
         };
         let mut found = Vec::new();

@@ -239,6 +239,7 @@ The tests are listed in eight files, by section:
 | 2.9 | [generic-calls-whose-types-dont-grow-run.kav](generic-calls-whose-types-dont-grow-run.kav) | A generic function may call itself, directly or through others, with its own type parameters, in any order, or with types written out. | runs |
 | 2.9 | [a-number-bound-is-floating-not-float.kav](a-number-bound-is-floating-not-float.kav) | A bound is an interface: `Float` is a type, so `<T: Float>` is an error, and the bound for floating-point numbers is `Floating`. | compile error |
 | 2.9 | [a-where-bound-is-a-number-bound.kav](a-where-bound-is-a-number-bound.kav) | A method's `where` bound is `Number`, `Floating` or an operator's interface; another interface there is an error. | compile error |
+| 2.9 | [where-is-only-on-a-method.kav](where-is-only-on-a-method.kav) | Only a method of a generic type has `where`; a function writes its bounds in `<T: …>`. | compile error |
 | 2.9 | [one-type-parameter-is-one-type.kav](one-type-parameter-is-one-type.kav) | Every use of a type parameter in one call is the same type: `same(1, "one")` finds no `T`. | compile error |
 | 2.9 | [a-type-parameter-is-not-a-value.kav](a-type-parameter-is-not-a-value.kav) | A type parameter names a type, not a value: using it as a value is a compile error. | compile error |
 | 2.9 | [an-interface-bound-is-met-by-a-type-parameters-bounds.kav](an-interface-bound-is-met-by-a-type-parameters-bounds.kav) | A type parameter meets an interface bound only when its own bounds include that interface. | compile error |

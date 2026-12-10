@@ -1,0 +1,11 @@
+// Rule: Only a method of a generic type has `where`: a function writes its bounds in `<T: …>`.
+// Spec: 2.9
+// expect compile error
+
+fn same<T>(x: T) -> T where T: Number {      // error: only a method of a generic type has `where`
+    x
+}
+
+fn main() {
+    print(same(2))
+}
