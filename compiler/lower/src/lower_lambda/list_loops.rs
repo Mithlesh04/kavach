@@ -201,7 +201,7 @@ impl<'a> Lowerer<'a> {
     /// of its own keeps the error as the loop's and leaves the loop. The
     /// round's value is kept in a local, so leaving never cuts short the
     /// statement that uses it. `None` when `f` can't fail, is not a lambda
-    /// written here, has a `return` of its own, or fails inside a loop of
+    /// written here, has a `return` or `spawn` of its own, or fails inside a loop of
     /// its own, which a `break` would leave instead.
     #[allow(clippy::type_complexity)]
     fn inlined_failing(
@@ -210,7 +210,7 @@ impl<'a> Lowerer<'a> {
         item: ir::Expr,
     ) -> Lowered<Option<(Vec<Stmt>, Vec<Stmt>, ir::Expr)>> {
         let written = match &f.kind {
-            ast::ExprKind::Lambda { body, .. } => !super::called::own_return(body),
+            ast::ExprKind::Lambda { body, .. } => !super::called::must_call(body),
             ast::ExprKind::DotLambda(_) => true,
             _ => false,
         };

@@ -3,22 +3,26 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Lambdas and functions called, not inlined: a named function given
-//! where a lambda goes, and a lambda with a `return` of its own, which
-//! must end only its own call (spec 3.3), not the function it is in.
+//! where a lambda goes, a lambda with a `return` of its own, which must
+//! end only its own call (spec 3.3), not the function it is in, and one
+//! that spawns, whose tasks are its own call's (9.6).
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast::{self as ast, ExprKind};
 use kavach_kir::ir::{self, ExprKind as K};
 use kavach_resolver::DefKind;
 
-/// Whether `body` has a `return` of its own: one outside any lambda
-/// written inside it.
-pub(super) fn own_return(body: &ast::Expr) -> bool {
+/// Whether a lambda with `body` must be called, not inlined: it has a
+/// `return` of its own, which must end only its own call (spec 3.3), or
+/// a `spawn` of its own, whose task is the lambda's and is cancelled
+/// when its call returns (9.2, 9.6). Lambdas written inside it don't
+/// count.
+pub(super) fn must_call(body: &ast::Expr) -> bool {
     struct Find(bool);
     impl kavach_ast::visit::VisitMut for Find {
         fn expr(&mut self, e: &mut ast::Expr) {
             match &e.kind {
-                ExprKind::Return(_) => self.0 = true,
+                ExprKind::Return(_) | ExprKind::Spawn(..) => self.0 = true,
                 ExprKind::Lambda { .. } | ExprKind::DotLambda(_) => {}
                 _ => kavach_ast::visit::walk_expr(self, e),
             }

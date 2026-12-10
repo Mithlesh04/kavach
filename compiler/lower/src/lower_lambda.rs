@@ -46,8 +46,9 @@ impl<'a> Lowerer<'a> {
     ) -> Lowered<ir::Expr> {
         let inline = self.passes.on("lambdas");
         let (stmts, body) = match &f.kind {
-            // A `return` inside ends the lambda's own call (spec 3.3).
-            ExprKind::Lambda { body, .. } if called::own_return(body) => {
+            // A `return` inside ends the lambda's own call (spec 3.3), and
+            // a task it spawns is its call's (9.6).
+            ExprKind::Lambda { body, .. } if called::must_call(body) => {
                 return self.called_lambda(f, args, line);
             }
             // `KAVACH_PASSES=-lambdas`: a closure, called, as a lambda
