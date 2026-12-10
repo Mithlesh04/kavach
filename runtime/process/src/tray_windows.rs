@@ -9,7 +9,8 @@
 //! and turns its messages into clicks. A top-level window, as Explorer
 //! tells only those that the tray started again (`TaskbarCreated`), after
 //! which every icon is added again. Each `unsafe` call has its `SAFETY:`
-//! comment. Never called by a test: it would show a real icon.
+//! comment. No test adds an icon, which would show; one test posts a
+//! click to the window, which is never shown.
 #![allow(unsafe_code)]
 
 use super::{Click, click_of, show_again, tell};
@@ -193,15 +194,42 @@ mod tests {
         use windows_sys::Win32::UI::Shell::{NIN_SELECT, NINF_KEY};
         use windows_sys::Win32::UI::WindowsAndMessaging as w;
         let ours = [
-            super::super::LEFT_UP,
+            super::super::SELECT,
             super::super::LEFT_DOUBLE,
             super::super::MENU,
         ];
-        assert_eq!(
-            ours,
-            [w::WM_LBUTTONUP, w::WM_LBUTTONDBLCLK, w::WM_CONTEXTMENU]
-        );
+        assert_eq!(ours, [NIN_SELECT, w::WM_LBUTTONDBLCLK, w::WM_CONTEXTMENU]);
         // `NIN_KEYSELECT` is `NIN_SELECT | NINF_KEY`.
         assert_eq!(super::super::KEY_SELECT, NIN_SELECT | NINF_KEY);
+    }
+
+    /// A selection posted to the trays' window, as Windows posts a left
+    /// click, reaches the tray's inbox as a click. No icon is added: the
+    /// tray is only noted, so nothing shows.
+    #[test]
+    fn a_selection_posted_to_the_window_is_a_click() {
+        use super::super::{Click, Shown, count, next, trays};
+        use windows_sys::Win32::UI::Shell::NIN_SELECT;
+        use windows_sys::Win32::UI::WindowsAndMessaging::PostMessageW;
+        let hwnd = super::window().expect("the trays' window");
+        let id = u16::MAX - 7;
+        let shown = Shown {
+            inbox: Default::default(),
+            icon: 0,
+            tip: vec![0],
+        };
+        trays().insert(id, shown);
+        let lparam = (u32::from(id) << 16 | NIN_SELECT) as isize;
+        // SAFETY: `hwnd` is this program's own window, alive for as long
+        // as the program; a posted message carries only numbers.
+        let posted = unsafe { PostMessageW(hwnd, super::CALLBACK, 0, lparam) };
+        assert_ne!(posted, 0);
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while count(i64::from(id)) == 0 && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let got = next(i64::from(id));
+        trays().remove(&id);
+        assert_eq!(got, Some(Click::Clicked));
     }
 }

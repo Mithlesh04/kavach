@@ -171,9 +171,11 @@ pub fn close(id: i64) {
 
 // The messages a tray's clicks come as on Windows, in the low word of
 // the message's `lparam` (`NOTIFYICON_VERSION_4`); `tray_windows.rs`
-// checks them against `windows-sys`.
+// checks them against `windows-sys`. A click with the main button is
+// `NIN_SELECT`, which comes after the button's release: Windows 11 sends
+// no `WM_LBUTTONUP` at all, so the release itself is no click.
 #[cfg(any(windows, test))]
-const LEFT_UP: u32 = 0x0202; // WM_LBUTTONUP
+const SELECT: u32 = 0x0400; // NIN_SELECT: the main button
 #[cfg(any(windows, test))]
 const LEFT_DOUBLE: u32 = 0x0203; // WM_LBUTTONDBLCLK
 #[cfg(any(windows, test))]
@@ -181,14 +183,14 @@ const MENU: u32 = 0x007b; // WM_CONTEXTMENU: the right button, or the menu key
 #[cfg(any(windows, test))]
 const KEY_SELECT: u32 = 0x0401; // NIN_KEYSELECT: Enter or Space
 
-/// The click Windows' message `event` is, if any. A double click's
-/// button comes up once more after it: `after_double` notes that, so
-/// that release is no click of its own.
+/// The click Windows' message `event` is, if any. A double click selects
+/// the icon once more after it: `after_double` notes that, so that
+/// selection is no click of its own.
 #[cfg(any(windows, test))]
 fn click_of(event: u32, after_double: &mut bool) -> Option<Click> {
     match event {
-        LEFT_UP if std::mem::take(after_double) => None,
-        LEFT_UP | KEY_SELECT => Some(Click::Clicked),
+        SELECT if std::mem::take(after_double) => None,
+        SELECT | KEY_SELECT => Some(Click::Clicked),
         LEFT_DOUBLE => {
             *after_double = true;
             Some(Click::DoubleClicked)
@@ -257,21 +259,29 @@ mod tests {
         }
     }
 
-    /// A click is the main button's release; a double click gives a
-    /// click first, then itself, and its own release nothing more; the
-    /// menu and the keyboard are told too, and other messages not.
+    /// A click is the icon selected, after the main button's release; a
+    /// double click gives a click first, then itself, and its own
+    /// selection nothing more; the menu and the keyboard are told too,
+    /// and other messages, the button's release among them, not. Windows
+    /// 11 sends no release at all (bug: a left click gave nothing).
     #[test]
     fn messages_become_clicks() {
         use Click::*;
-        let cases: [(&[u32], &[Click]); 5] = [
-            (&[0x0201, LEFT_UP], &[Clicked]),
-            (&[LEFT_UP, LEFT_DOUBLE, LEFT_UP], &[Clicked, DoubleClicked]),
+        const UP: u32 = 0x0202; // WM_LBUTTONUP
+        let cases: [(&[u32], &[Click]); 7] = [
+            (&[0x0201, UP, SELECT], &[Clicked]),
+            (&[0x0201, SELECT], &[Clicked]),
             (
-                &[LEFT_UP, LEFT_DOUBLE, LEFT_UP, LEFT_UP],
+                &[UP, SELECT, LEFT_DOUBLE, UP, SELECT],
+                &[Clicked, DoubleClicked],
+            ),
+            (&[SELECT, LEFT_DOUBLE, SELECT], &[Clicked, DoubleClicked]),
+            (
+                &[SELECT, LEFT_DOUBLE, SELECT, UP, SELECT],
                 &[Clicked, DoubleClicked, Clicked],
             ),
             (&[0x0204, 0x0205, MENU], &[RightClicked]),
-            (&[0x0200, KEY_SELECT, 0x0400], &[Clicked]),
+            (&[0x0200, KEY_SELECT], &[Clicked]),
         ];
         for (events, want) in cases {
             let mut after_double = false;
