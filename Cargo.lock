@@ -2263,6 +2263,7 @@ dependencies = [
 name = "kavach-runtime-input"
 version = "0.2.0"
 dependencies = [
+ "kavach-runtime-core",
  "kavach-runtime-window",
  "sdl3",
  "sdl3-sys",
