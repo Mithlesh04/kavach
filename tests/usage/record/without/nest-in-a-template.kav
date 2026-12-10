@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: shown: (id: 1, name: "Asha")
+// expect output: shown: (id: 1, name: "Anna")
 
 type User {
     id: Int
@@ -14,6 +14,6 @@ type User {
 }
 
 fn main() {
-    const asha = User(id: 1, name: "Asha", password: "s3cret")
-    print(`shown: {asha.without(password)}`)
+    const anna = User(id: 1, name: "Anna", password: "s3cret")
+    print(`shown: {anna.without(password)}`)
 }

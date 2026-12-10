@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.join
-// expect output: Asha,Ravi
+// expect output: Anna,Liam
 
 fn main() {
-    const people = [(name: "Asha", age: 31), (name: "Ravi", age: 25)]
+    const people = [(name: "Anna", age: 31), (name: "Liam", age: 25)]
     print(people.map(p => p.name).join(","))
 }

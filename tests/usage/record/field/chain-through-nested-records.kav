@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: PUNE
+// expect output: OSLO
 
 type Address {
     city: String
@@ -18,6 +18,6 @@ type Customer {
 }
 
 fn main() {
-    const asha = Customer(name: "Asha", address: Address(city: "Pune"))
-    print(asha.address.city.upper())
+    const anna = Customer(name: "Anna", address: Address(city: "Oslo"))
+    print(anna.address.city.upper())
 }

@@ -17,6 +17,6 @@ fn deposit(account: Account, amount: Int) -> Account {
 }
 
 fn main() {
-    const start = Account(owner: "Asha", balance: 100)
+    const start = Account(owner: "Anna", balance: 100)
     print(deposit(start, 10).balance)
 }

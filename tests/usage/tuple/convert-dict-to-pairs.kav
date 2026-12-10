@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.to_list, list.sort_by
-// expect output: [("ravi", 27), ("asha", 31)]
-// expect output: asha
+// expect output: [("liam", 27), ("anna", 31)]
+// expect output: anna
 
 fn main() {
-    const ages = {"asha": 31, "ravi": 27}
+    const ages = {"anna": 31, "liam": 27}
     const pairs = ages.to_list().sort_by(p => p.1)
     print(pairs)
     print(pairs[#1].0)

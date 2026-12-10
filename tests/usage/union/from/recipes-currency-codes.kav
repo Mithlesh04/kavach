@@ -6,22 +6,22 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, if let, match, for, fn
-// expect output: ₹499
+// expect output: ¥499
 // expect output: $12
 // expect output: unknown currency GBP
 
-type Currency = Rupee = "INR" | Dollar = "USD" | Euro = "EUR"
+type Currency = Yen = "JPY" | Dollar = "USD" | Euro = "EUR"
 
 fn symbol(c: Currency) -> String {
     match c {
-        Currency.Rupee => "₹",
+        Currency.Yen => "¥",
         Currency.Dollar => "$",
         Currency.Euro => "€",
     }
 }
 
 fn main() {
-    for line in ["INR 499", "USD 12", "GBP 9"] {
+    for line in ["JPY 499", "USD 12", "GBP 9"] {
         const parts = line.split(" ")
         if let currency = Currency.from(parts[0]) {
             print(`{symbol(currency)}{parts[1]}`)

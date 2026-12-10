@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: list.push, list.swap, list.join, let
-// expect output: menu: dosa, idli
-// expect output: today: upma, idli, dosa
+// expect output: menu: bagel, toast
+// expect output: today: salad, toast, bagel
 
 fn main() {
-    const menu = ["dosa", "idli"].freeze()
+    const menu = ["bagel", "toast"].freeze()
     let today = menu.unfreeze()
-    today.push("upma")
+    today.push("salad")
     today.swap(0, 2)
     print(`menu: {menu.join(", ")}`)
     print(`today: {today.join(", ")}`)

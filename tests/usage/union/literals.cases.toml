@@ -15,7 +15,7 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["name", "decl", "shown"]
 rows = [
-  ["devanagari-text", "Pick = \"हिन्दी\" | Other = \"x\"",                     "हिन्दी"],
+  ["cjk-text", "Pick = \"日本語の文字\" | Other = \"x\"",                     "日本語の文字"],
   ["empty-text",      "Pick = \"\" | Other = \"x\"",                            ""],
   ["text-in-backticks-with-a-quote", "Pick = `\"` | Other = \"x\"",            "\""],
   ["text-with-spaces-and-dots", "Pick = \"text/html; charset=utf-8\" | Other = \"x\"", "text/html; charset=utf-8"],

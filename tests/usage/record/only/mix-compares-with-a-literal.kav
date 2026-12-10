@@ -14,6 +14,6 @@ type User {
 }
 
 fn main() {
-    const asha = User(id: 1, name: "Asha", email: "a@x.in")
-    print(asha.only(id, name) == (id: 1, name: "Asha"), asha.only(id, name) == (id: 2, name: "Asha"))
+    const anna = User(id: 1, name: "Anna", email: "a@x.io")
+    print(anna.only(id, name) == (id: 1, name: "Anna"), anna.only(id, name) == (id: 2, name: "Anna"))
 }

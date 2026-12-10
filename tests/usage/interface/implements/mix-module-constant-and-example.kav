@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: module-constant, example, list.map, list.join
-// expect output: Good day, Dr Ravi / Hi Ravi!
+// expect output: Good day, Dr Liam / Hi Liam!
 // expect test pass
 
 interface Greeter {
@@ -32,11 +32,11 @@ type Casual: Greeter {
 const greeters: [Greeter] = [Formal(title: "Dr"), Casual(mark: "!")]
 
 fn greet_all(name: String) -> [String]
-    example greet_all("Asha") == ["Good day, Dr Asha", "Hi Asha!"]
+    example greet_all("Anna") == ["Good day, Dr Anna", "Hi Anna!"]
 {
     greeters.map(g => g.greet(name))
 }
 
 fn main() {
-    print(greet_all("Ravi").join(" / "))
+    print(greet_all("Liam").join(" / "))
 }

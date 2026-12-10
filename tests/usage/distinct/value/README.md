@@ -19,7 +19,7 @@
 | n/a | fails | | Reading it never fails; one past the largest is in [../limits-past.cases.toml](../limits-past.cases.toml) |
 | [recipes-total-per-customer](recipes-total-per-customer.kav) | recipes | positive | Orders totalled per customer id |
 | [recipes-next-order-id](recipes-next-order-id.kav) | recipes | positive | typed ids read through value to make the next one |
-| [recipes-money-in-paise](recipes-money-in-paise.kav) | recipes | positive | amounts in paise added through their value and shown in rupees |
+| [recipes-money-in-paise](recipes-money-in-paise.kav) | recipes | positive | amounts in cents added through their value and shown in euros |
 | [conformance: distinct-types-hold-a-value](../../../conformance/02-types/distinct-types-hold-a-value.kav) | basic | conformance | Already a conformance test, linked, not copied |
 | [stages-known-past-the-largest](stages-known-past-the-largest.kav) | stages | negative | Known values past the largest: refused while compiling |
 | [stages-worked-out-past-the-largest](stages-worked-out-past-the-largest.kav) | stages | failure | The same worked out while running: a panic |

@@ -27,7 +27,7 @@ rows = [
         c if c.has(email) => "verify the email again",
         _ => "saved",
     }
-}''', '''print(next_step((email: "asha@new.in")))
+}''', '''print(next_step((email: "anna@new.io")))
     print(next_step((nick: none)))''', "verify the email again\nsaved"],
   ["joined-with-or-in-an-if", "for two fields joined with or, in an if with an else", "1.8, 4.1", ", if, operator.logic", '''fn note(changes: partial User) -> String {
     if changes.has(name) or changes.has(nick) {
@@ -36,12 +36,12 @@ rows = [
         "the shown name stays"
     }
 }''', '''print(note((nick: none)))
-    print(note((email: "a@x.in")))''', "the shown name changes\nthe shown name stays"],
-  ["in-a-template", "inside a template, for a field given and one left out", "1.7", "", '''const given_name: partial User = (name: "Asha")''', '''print(`name: {given_name.has(name)}, email: {given_name.has(email)}`)''', "name: true, email: false"],
+    print(note((email: "a@x.io")))''', "the shown name changes\nthe shown name stays"],
+  ["in-a-template", "inside a template, for a field given and one left out", "1.7", "", '''const given_name: partial User = (name: "Anna")''', '''print(`name: {given_name.has(name)}, email: {given_name.has(email)}`)''', "name: true, email: false"],
   ["in-an-example-line", "in a function whose example lines kavach test checks", "7.6", ", example", '''fn changes_login(changes: partial User) -> Bool
-    example changes_login((email: "a@x.in"))
+    example changes_login((email: "a@x.io"))
     example not changes_login((nick: "ash"))
 {
     changes.has(email)
-}''', '''print(changes_login((name: "Asha", email: "a@y.in")))''', "true"],
+}''', '''print(changes_login((name: "Anna", email: "a@y.io")))''', "true"],
 ]

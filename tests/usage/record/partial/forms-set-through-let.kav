@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: (name: "Asha R", nick: "ash")
+// expect output: (name: "Anna R", nick: "ash")
 
 type User {
     id: Int
@@ -14,7 +14,7 @@ type User {
 }
 
 fn main() {
-    let changes: partial User without id = (name: "Asha R")
+    let changes: partial User without id = (name: "Anna R")
     changes.nick = "ash"
     print(changes)
 }

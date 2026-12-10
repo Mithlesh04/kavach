@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: USER ASHA
+// expect output: USER ANNA
 // expect output: TAG NEW
 
 interface Describe {
@@ -34,6 +34,6 @@ fn shout<T: Describe>(item: T) -> String {
 }
 
 fn main() {
-    print(shout(User(name: "Asha")))
+    print(shout(User(name: "Anna")))
     print(shout(Tag(text: "new")))
 }

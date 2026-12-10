@@ -39,9 +39,9 @@ fn rename(u: User, wanted: String?) -> User {
     } else {
         u
     }
-}''', '''const asha = User(name: "Asha")
-    print(rename(asha, "ash"))
-    print(rename(asha, none))''', "User(name: \"Asha\", nick: \"ash\")\nUser(name: \"Asha\", nick: none)"],
+}''', '''const anna = User(name: "Anna")
+    print(rename(anna, "ash"))
+    print(rename(anna, none))''', "User(name: \"Anna\", nick: \"ash\")\nUser(name: \"Anna\", nick: none)"],
   ["in-a-method-checked-by-an-example", "in a method whose example line kavach test checks", "2.5, 7.6, 1.11", "record.methods, example", '''type Counter {
     count: Int
 
@@ -73,9 +73,9 @@ fn label(o: Order) -> Order {
   ["in-a-closure", "in a lambda given to map, closing over a local", "3.3, 14.2, 1.11", "lambda, list.map", '''type Staff {
     name: String
     pay: Int
-}''', '''const staff = [Staff(name: "Asha", pay: 100), Staff(name: "Ravi", pay: 80)]
+}''', '''const staff = [Staff(name: "Anna", pay: 100), Staff(name: "Liam", pay: 80)]
     const raise = 5
-    print(staff.map(s => s with { pay: s.pay + raise }))''', '[Staff(name: "Asha", pay: 105), Staff(name: "Ravi", pay: 85)]'],
+    print(staff.map(s => s with { pay: s.pay + raise }))''', '[Staff(name: "Anna", pay: 105), Staff(name: "Liam", pay: 85)]'],
   ["in-an-error-function-in-a-loop", "in a function that fails, called with try in a for loop, the result matched with ok and err", "5.1, 5.2, 5.3, 5.4, 4.4, 1.11", "fail, try, catch, match, for, error-type", '''type Account {
     owner: String
     balance: Int
@@ -96,12 +96,12 @@ fn deposit_all(a: Account, amounts: [Int]) -> Account ! BankError {
         now = try deposit(now, amount)
     }
     now
-}''', '''const asha = Account(owner: "Asha", balance: 10)
-    print(deposit_all(asha, [5, 20]) catch asha)
-    match deposit_all(asha, [5, -3]) {
+}''', '''const anna = Account(owner: "Anna", balance: 10)
+    print(deposit_all(anna, [5, 20]) catch anna)
+    match deposit_all(anna, [5, -3]) {
         ok(a) => print(a.balance),
         err(e) => print(`refused: {e}`),
-    }''', "Account(owner: \"Asha\", balance: 35)\nrefused: Bad(amount: -3)"],
+    }''', "Account(owner: \"Anna\", balance: 35)\nrefused: Bad(amount: -3)"],
   ["in-spawned-tasks", "in two spawned tasks, waited for in order", "9.1, 5.3, 1.11", "spawn, task.wait, catch", '''type Report {
     name: String
     pages: Int

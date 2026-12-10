@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, fn, list.map, for
-// expect output: Asha, Pune 411001
-// expect output: Ravi, Delhi 110001
-// expect output: (name: "Asha", city: "Pune", pin: "411001")
+// expect output: Anna, Oslo 0150
+// expect output: Liam, Paris 75001
+// expect output: (name: "Anna", city: "Oslo", pin: "0150")
 
 type Customer {
     name: String
@@ -25,8 +25,8 @@ fn label(c: Customer) -> Label {
 
 fn main() {
     const customers = [
-        Customer(name: "Asha", phone: "98450", city: "Pune", pin: "411001"),
-        Customer(name: "Ravi", phone: "98860", city: "Delhi", pin: "110001"),
+        Customer(name: "Anna", phone: "98450", city: "Oslo", pin: "0150"),
+        Customer(name: "Liam", phone: "98860", city: "Paris", pin: "75001"),
     ]
     for l in customers.map(label) {
         print(`{l.name}, {l.city} {l.pin}`)

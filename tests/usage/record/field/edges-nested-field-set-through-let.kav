@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Pune Mumbai
+// expect output: Oslo Berlin
 
 type Address {
     city: String
@@ -17,8 +17,8 @@ type Customer {
 }
 
 fn main() {
-    const asha = Customer(name: "Asha", address: Address(city: "Pune"))
-    let moved = asha
-    moved.address.city = "Mumbai"
-    print(asha.address.city, moved.address.city)
+    const anna = Customer(name: "Anna", address: Address(city: "Oslo"))
+    let moved = anna
+    moved.address.city = "Berlin"
+    print(anna.address.city, moved.address.city)
 }

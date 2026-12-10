@@ -20,7 +20,7 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["name", "decl", "make", "shown"]
 rows = [
-  ["record-that-says-so",  "type User: Describe {\n    name: String\n\n    fn describe(self) -> String {\n        `User {self.name}`\n    }\n}", "User(name: \"Asha\")", "User Asha"],
+  ["record-that-says-so",  "type User: Describe {\n    name: String\n\n    fn describe(self) -> String {\n        `User {self.name}`\n    }\n}", "User(name: \"Anna\")", "User Anna"],
   ["record-extended",      "type Rect {\n    w: Int\n    h: Int\n}\n\nextend Rect: Describe {\n    fn describe(self) -> String {\n        `Rect {self.w}x{self.h}`\n    }\n}", "Rect(w: 2, h: 3)", "Rect 2x3"],
   ["union-extended",       "type Status = Paid | Due\n\nextend Status: Describe {\n    fn describe(self) -> String {\n        `status {self.name()}`\n    }\n}", "Status.Due", "status Due"],
   ["enum-with-values",     "type Code = Ok = 200 | Gone = 410\n\nextend Code: Describe {\n    fn describe(self) -> String {\n        `code {self.value()}`\n    }\n}", "Code.Gone", "code 410"],

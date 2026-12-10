@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: (id: 2, name: "Ravi", email: "ravi@example.com")
+// expect output: (id: 2, name: "Liam", email: "liam@example.com")
 
 type User {
     id: Int
@@ -16,6 +16,6 @@ type User {
 }
 
 fn main() {
-    const card: User without password, nick = (id: 2, name: "Ravi", email: "ravi@example.com")
+    const card: User without password, nick = (id: 2, name: "Liam", email: "liam@example.com")
     print(card)
 }

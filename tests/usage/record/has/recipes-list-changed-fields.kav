@@ -29,5 +29,5 @@ fn touched(changes: partial User) -> [String] {
 }
 
 fn main() {
-    print(touched((email: "asha@new.in", nick: none)))
+    print(touched((email: "anna@new.io", nick: none)))
 }

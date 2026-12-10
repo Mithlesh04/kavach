@@ -19,9 +19,9 @@ rows = [
   ["by-field-name-with-a-rename", "by a const pattern, one field under its own name and one renamed", ", 1.4", "", '''type User {
     name: String
     age: Int
-}''', '''const asha = User(name: "Asha", age: 31)
-    const { name, age: years } = asha
-    print(name, years)''', "Asha 31"],
+}''', '''const anna = User(name: "Anna", age: 31)
+    const { name, age: years } = anna
+    print(name, years)''', "Anna 31"],
   ["of-a-nested-record", "by a pattern inside a pattern, from a record inside a record", "", "", '''type Address {
     city: String
     pin: Int
@@ -30,14 +30,14 @@ rows = [
 type Customer {
     name: String
     home: Address
-}''', '''const ravi = Customer(name: "Ravi", home: Address(city: "Pune", pin: 411001))
-    const { home: { city } } = ravi
-    print(city)''', "Pune"],
+}''', '''const liam = Customer(name: "Liam", home: Address(city: "Oslo", pin: 1500))
+    const { home: { city } } = liam
+    print(city)''', "Oslo"],
   ["with-a-default-for-an-optional-field", "with a default that fills a field left out, so the name is a String", ", 1.7", "", '''type Profile {
     name: String
     nick?: String
-}''', '''const { name, nick = "no nick" } = Profile(name: "Meera")
-    print(`{name}: {nick}`)''', "Meera: no nick"],
+}''', '''const { name, nick = "no nick" } = Profile(name: "Maria")
+    print(`{name}: {nick}`)''', "Maria: no nick"],
   ["by-the-type-name", "by a pattern with the type's name, by place", ", 4.3", "", '''type Point {
     x: Int
     y: Int
@@ -53,10 +53,10 @@ type Customer {
   ["into-let-variables", "into let variables, one changed after, and the record keeps its value", ", 1.4, 1.8", ", let, operator.compound-assignment", '''type User {
     name: String
     age: Int
-}''', '''const asha = User(name: "Asha", age: 31)
-    let { name, age } = asha
+}''', '''const anna = User(name: "Anna", age: 31)
+    let { name, age } = anna
     age += 1
-    print(name, age, asha.age)''', "Asha 32 31"],
+    print(name, age, anna.age)''', "Anna 32 31"],
   ["inside-a-tuple-pattern", "by a pattern with the type's name inside a tuple pattern", ", 2.3, 4.3", ", tuple", '''type Point {
     x: Int
     y: Int

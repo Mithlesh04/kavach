@@ -26,9 +26,9 @@ rows = [
         m if m >= 35 => `{r.name}: pass`,
         _ => `{r.name}: fail`,
     }
-}''', '''for r in [(name: "Asha", mark: 82), (name: "Ravi", mark: 40), (name: "Meera", mark: 20)] {
+}''', '''for r in [(name: "Anna", mark: 82), (name: "Liam", mark: 40), (name: "Maria", mark: 20)] {
         print(grade(r))
-    }''', "Asha: distinction\nRavi: pass\nMeera: fail"],
+    }''', "Anna: distinction\nLiam: pass\nMaria: fail"],
   ["as-an-optional", "as an optional result, read with ?., ?? and if let", "2.7, 4.1, 4.2", "optional, operator.optional-chain, operator.default, if, if let", '''fn find_point(name: String) -> (x: Int, y: Int)? {
     if name == "home" { (x: 1, y: 2) } else { none }
 }''', '''print(find_point("home")?.x ?? -1, find_point("work")?.y ?? -1)
@@ -44,9 +44,9 @@ rows = [
         pos = pos with { x: pos.x + step }
     }
     print(pos.x, pos.y)''', "7 0"],
-  ["holding-a-closure", "holding a lambda that closes over a local, called through its field", "3.3, 3.4", "lambda", '''const tax_name = "gst"''', '''const rate = 3
+  ["holding-a-closure", "holding a lambda that closes over a local, called through its field", "3.3, 3.4", "lambda", '''const tax_name = "vat"''', '''const rate = 3
     const tax = (name: tax_name, apply: (n: Int) => n * rate)
-    print(tax.name, tax.apply(100))''', "gst 300"],
+    print(tax.name, tax.apply(100))''', "vat 300"],
   ["in-a-generic-function-with-a-bound", "as the parameter and result of a function bounded by Comparable, given Ints and Strings", "2.9, 1.8", "generics, if", '''fn order<T: Comparable>(p: (a: T, b: T)) -> (low: T, high: T) {
     if p.a <= p.b { (low: p.a, high: p.b) } else { (low: p.b, high: p.a) }
 }''', '''print(order((a: 9, b: 2)).low, order((a: "pear", b: "fig")).high)''', "2 pear"],
@@ -72,9 +72,9 @@ rows = [
     print(a.count, a.top, b.count, b.top)''', "3 9 0 0"],
   ["as-set-items", "as the items of a set, where equal records count once", "2.2, 1.8", "set, set.of, set.len", '''const origin = (x: 0, y: 0)''', '''const seen = Set.of((x: 1, y: 2), (x: 1, y: 2), (x: 2, y: 1), origin)
     print(seen.len())''', "3"],
-  ["printed-in-a-list-and-a-template", "inside a printed list and inside a template, its text quoted", "1.11, 1.7", "list", '''const board = [(name: "Asha", score: 9), (name: "Ravi", score: 7)]''', '''print(board)
+  ["printed-in-a-list-and-a-template", "inside a printed list and inside a template, its text quoted", "1.11, 1.7", "list", '''const board = [(name: "Anna", score: 9), (name: "Liam", score: 7)]''', '''print(board)
     const top = board[0]
-    print(`top: {top}`)''', "[(name: \"Asha\", score: 9), (name: \"Ravi\", score: 7)]\ntop: (name: \"Asha\", score: 9)"],
+    print(`top: {top}`)''', "[(name: \"Anna\", score: 9), (name: \"Liam\", score: 7)]\ntop: (name: \"Anna\", score: 9)"],
   ["alias-as-a-module-constant", "through an alias, as a module constant a function takes", "1.13", "module-constant", '''type Size = (w: Int, h: Int)
 
 const a4: Size = (w: 210, h: 297)

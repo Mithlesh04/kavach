@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: for
-// expect output: email to asha@example.com: your order shipped
-// expect output: sms to 98450 12345: your order shipped
+// expect output: email to anna@example.com: your order shipped
+// expect output: sms to 555 0142: your order shipped
 
 interface Notifier {
     fn send(self, message: String) -> String
@@ -36,6 +36,6 @@ fn notify_all(channels: [Notifier], message: String) {
 }
 
 fn main() {
-    const channels: [Notifier] = [Email(address: "asha@example.com"), Sms(phone: "98450 12345")]
+    const channels: [Notifier] = [Email(address: "anna@example.com"), Sms(phone: "555 0142")]
     notify_all(channels, "your order shipped")
 }

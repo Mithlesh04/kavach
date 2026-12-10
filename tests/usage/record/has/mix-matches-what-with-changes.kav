@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: with
-// expect output: false Asha
+// expect output: false Anna
 // expect output: true none
 
 type User {
@@ -15,9 +15,9 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", nick: "ash")
+    const anna = User(name: "Anna", nick: "ash")
     const changes: partial User = (nick: none)
-    const updated = asha with changes
+    const updated = anna with changes
     print(changes.has(name), updated.name)
     print(changes.has(nick), updated.nick)
 }

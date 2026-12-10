@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: for, if, operator.compound-assignment, let
 // expect output: overdrawn by 100 after paying 400
-// expect output: Asha's balance: 0
+// expect output: Anna's balance: 0
 
 type Account {
     owner: String
@@ -15,7 +15,7 @@ type Account {
 }
 
 fn main() {
-    let account = Account(owner: "Asha", balance: 0)
+    let account = Account(owner: "Anna", balance: 0)
     for amount in [500, -200, -400, 100] {
         account.balance += amount
         if account.balance < 0 {

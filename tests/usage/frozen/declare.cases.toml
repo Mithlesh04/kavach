@@ -19,7 +19,7 @@ rows = [
   ["{String: Int}",      "{\"cpu\": 2}",         "{\"cpu\": 2}"],
   ["(Int, String)",      "(1, \"a\")",           "(1, \"a\")"],
   ["(w: Int, h: Int)",   "(w: 2, h: 3)",         "(w: 2, h: 3)"],
-  ["String",             "\"chai\"",             "chai"],
+  ["String",             "\"soda\"",             "soda"],
   ["Int",                "42",                   "42"],
   ["[String]",           "[]",                   "[]"],
 ]

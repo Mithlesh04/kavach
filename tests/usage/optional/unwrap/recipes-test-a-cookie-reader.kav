@@ -19,8 +19,8 @@ fn value_of(line: String, key: String) -> String? {
 }
 
 test "reads each key of a cookie line" {
-    const line = "theme=dark; lang = hi; seen"
+    const line = "theme=dark; lang = es; seen"
     assert value_of(line, "theme").unwrap() == "dark"
-    assert value_of(line, "lang").unwrap().upper() == "HI"
+    assert value_of(line, "lang").unwrap().upper() == "ES"
     assert value_of(line, "seen") == none
 }

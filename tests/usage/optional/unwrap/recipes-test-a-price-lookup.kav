@@ -13,8 +13,8 @@ fn find_price(menu: {String: Int}, item: String) -> Int? {
 }
 
 test "prices of the lunch menu" {
-    const menu = {"dosa": 60, "idli": 40}
-    assert find_price(menu, "dosa").unwrap() == 60
-    assert find_price(menu, "idli").unwrap() + find_price(menu, "dosa").unwrap() == 100
-    assert find_price(menu, "vada") == none
+    const menu = {"bagel": 60, "toast": 40}
+    assert find_price(menu, "bagel").unwrap() == 60
+    assert find_price(menu, "toast").unwrap() + find_price(menu, "bagel").unwrap() == 100
+    assert find_price(menu, "soup") == none
 }

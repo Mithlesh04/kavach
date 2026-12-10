@@ -6,19 +6,19 @@
 // Source: ai
 // Schema: 1
 // Uses: list, print
-// expect output: [Rs 50, Rs 120]
-// expect output: total Rs 170
+// expect output: [EUR 50, EUR 120]
+// expect output: total EUR 170
 
 type Money: Display {
-    rupees: Int
+    euros: Int
 
     fn display(self) -> String {
-        `Rs {self.rupees}`
+        `EUR {self.euros}`
     }
 }
 
 fn main() {
-    const prices = [Money(rupees: 50), Money(rupees: 120)]
+    const prices = [Money(euros: 50), Money(euros: 120)]
     print(prices)
-    print(`total {Money(rupees: 170)}`)
+    print(`total {Money(euros: 170)}`)
 }

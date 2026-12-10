@@ -78,8 +78,8 @@ fn urgency(o: Order) -> Int {
 }''', '''const orders = [Order(id: 1, note: "RUSH"), Order(id: 2), Order(id: 3, note: "gift")]
     print(orders.sort_by(urgency).map(o => o.id))''', "[1, 3, 2]"],
   ["a-task-result", "on what a spawned task gave, with catch none for its error, has guarded name arms", "9.1, 5.3", "spawn, task.wait, catch, if", '''fn find_score(name: String) -> Int? {
-    if name == "Asha" { 91 } else { none }
-}''', '''const job = spawn find_score("Asha")
+    if name == "Anna" { 91 } else { none }
+}''', '''const job = spawn find_score("Anna")
     const shown = match (job.wait() catch none) {
         none => "no score",
         s if s >= 90 => `top: {s}`,
@@ -108,5 +108,5 @@ fn urgency(o: Order) -> Int {
         c if c.is_upper() => "name",
         _ => "word",
     }
-}''', '''print(["42", "", "Asha", "tea"].map(first_kind))''', '["number", "empty", "name", "word"]'],
+}''', '''print(["42", "", "Anna", "tea"].map(first_kind))''', '["number", "empty", "name", "word"]'],
 ]

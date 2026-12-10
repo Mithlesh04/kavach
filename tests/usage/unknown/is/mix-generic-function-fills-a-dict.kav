@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: generics, dict, for, if
 // expect output: ids: numbers [7]
-// expect output: names: names ["asha"]
+// expect output: names: names ["anna"]
 // expect output: flag: other true
 
 fn listed<T>(x: T) -> Unknown {
@@ -15,7 +15,7 @@ fn listed<T>(x: T) -> Unknown {
 }
 
 fn main() {
-    const cache: {String: Unknown} = {"ids": listed(7), "names": listed("asha"), "flag": true}
+    const cache: {String: Unknown} = {"ids": listed(7), "names": listed("anna"), "flag": true}
     for (key, value) in cache {
         if value is [Int] {
             print(`{key}: numbers {value}`)

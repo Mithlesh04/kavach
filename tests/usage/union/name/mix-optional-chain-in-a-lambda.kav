@@ -11,7 +11,7 @@
 type Role = Admin | Editor | Viewer
 
 fn main() {
-    const users: {String: Role} = {"asha": Role.Admin, "ravi": Role.Viewer}
-    const roles = ["asha", "meera", "ravi"].map(u => users.get(u)?.name() ?? "guest")
+    const users: {String: Role} = {"anna": Role.Admin, "liam": Role.Viewer}
+    const roles = ["anna", "maria", "liam"].map(u => users.get(u)?.name() ?? "guest")
     print(roles)
 }

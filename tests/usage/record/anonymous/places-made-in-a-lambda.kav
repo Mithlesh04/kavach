@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: [(word: "tea", size: 3), (word: "chai", size: 4)]
+// expect output: [(word: "tea", size: 3), (word: "soda", size: 4)]
 
 fn main() {
-    const words = ["tea", "chai"]
+    const words = ["tea", "soda"]
     print(words.map(w => (word: w, size: w.len())))
 }

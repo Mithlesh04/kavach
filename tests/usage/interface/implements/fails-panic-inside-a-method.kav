@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: dal
+// expect output: soup
 // expect panic
 
 interface Picker {
@@ -25,7 +25,7 @@ fn order(p: Picker, i: Int) -> String {
 }
 
 fn main() {
-    const menu = Menu(dishes: ["dal", "rice"])
+    const menu = Menu(dishes: ["soup", "rice"])
     print(order(menu, 0))
     print(order(menu, 5))
 }

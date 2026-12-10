@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, if, list.map, for, fn
-// expect output: Employee(name: "Asha", years: 6, level: 3, salary: 60)
-// expect output: Employee(name: "Ravi", years: 3, level: 1, salary: 30)
+// expect output: Employee(name: "Anna", years: 6, level: 3, salary: 60)
+// expect output: Employee(name: "Liam", years: 3, level: 1, salary: 30)
 
 type Employee {
     name: String
@@ -26,8 +26,8 @@ fn promote(e: Employee) -> Employee {
 
 fn main() {
     const staff = [
-        Employee(name: "Asha", years: 6, level: 2, salary: 50),
-        Employee(name: "Ravi", years: 3, level: 1, salary: 30),
+        Employee(name: "Anna", years: 6, level: 2, salary: 50),
+        Employee(name: "Liam", years: 3, level: 1, salary: 30),
     ]
     for e in staff.map(promote) {
         print(e)

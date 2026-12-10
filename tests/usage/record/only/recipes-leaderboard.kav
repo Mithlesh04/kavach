@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.sort_by, list.map
-// expect output: [(name: "Ravi", score: 90), (name: "Asha", score: 75)]
+// expect output: [(name: "Liam", score: 90), (name: "Anna", score: 75)]
 
 type Player {
     id: Int
@@ -21,9 +21,9 @@ fn top(players: [Player], count: Int) -> [(Player only name, score)] {
 
 fn main() {
     const players = [
-        Player(id: 1, name: "Asha", score: 75, email: "asha@example.com"),
-        Player(id: 2, name: "Ravi", score: 90, email: "ravi@example.com"),
-        Player(id: 3, name: "Meera", score: 60, email: "meera@example.com"),
+        Player(id: 1, name: "Anna", score: 75, email: "anna@example.com"),
+        Player(id: 2, name: "Liam", score: 90, email: "liam@example.com"),
+        Player(id: 3, name: "Maria", score: 60, email: "maria@example.com"),
     ]
     print(top(players, 2))
 }

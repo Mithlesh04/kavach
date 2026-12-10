@@ -27,14 +27,14 @@ rows = [
 ''', '''print(limits_for(true), limits_for(false).len())''', "{\"cpu\": 1} 2"],
   ["record-pattern-with-a-guard", "a match takes each frozen record apart with a record pattern and a guard", '''type Order {
     id: Int
-    rupees: Int
+    euros: Int
 }
 
-''', '''const orders = [Order(id: 1, rupees: 40), Order(id: 2, rupees: 250), Order(id: 3, rupees: 0)].freeze()
+''', '''const orders = [Order(id: 1, euros: 40), Order(id: 2, euros: 250), Order(id: 3, euros: 0)].freeze()
     for order in orders {
         const size = match order {
-            Order(rupees: 0) => "empty",
-            Order(rupees) if rupees > 100 => "large",
+            Order(euros: 0) => "empty",
+            Order(euros) if euros > 100 => "large",
             _ => "small",
         }
         print(order.id, size)
@@ -99,23 +99,23 @@ fn bill(menu: Frozen<{String: Int}>, items: [String]) -> Int ! PriceError {
     note?: String
 }
 
-''', '''const guests = [Guest(name: "Asha", note: "window seat"), Guest(name: "Ravi")].freeze()
+''', '''const guests = [Guest(name: "Anna", note: "window seat"), Guest(name: "Liam")].freeze()
     for guest in guests {
         print(guest.name, guest.note?.len() ?? 0)
-    }''', "Asha 11\nRavi 0"],
+    }''', "Anna 11\nLiam 0"],
   ["if-let-on-first", "if let takes the first frozen record, and ?. reads past an empty filtered list", '''type Order {
     id: Int
-    rupees: Int
+    euros: Int
 }
 
-''', '''const queue = [Order(id: 4, rupees: 90), Order(id: 5, rupees: 10)].freeze()
+''', '''const queue = [Order(id: 4, euros: 90), Order(id: 5, euros: 10)].freeze()
     if let first = queue.first() {
         print(first)
     } else {
         print("no orders")
     }
-    const large = queue.filter(o => o.rupees > 100)
-    print(large.first()?.id ?? 0)''', "Order(id: 4, rupees: 90)\n0"],
+    const large = queue.filter(o => o.euros > 100)
+    print(large.first()?.id ?? 0)''', "Order(id: 4, euros: 90)\n0"],
   ["lambda-closes-over-it", "a lambda given to map reads a frozen dict held by a local", "", '''const rates = {"tea": 5, "cake": 12}.freeze()
     const items = ["cake", "tea", "soup"]
     print(items.map(item => rates.get(item) ?? 0))''', "[12, 5, 0]"],
@@ -124,8 +124,8 @@ fn bill(menu: Frozen<{String: Int}>, items: [String]) -> Int ! PriceError {
 }
 
 ''', '''const scores = [70, 95, 88, 40].freeze()
-    const names = ["Asha", "Ravi", "Meera"].freeze()
-    print(count_above(scores, 80), count_above(names, "Meera"))''', "2 1"],
+    const names = ["Anna", "Liam", "Maria"].freeze()
+    print(count_above(scores, 80), count_above(names, "Liam"))''', "2 1"],
   ["method-of-a-record", "a record's method that only reads self is called on the frozen record", '''type Cart {
     prices: [Int]
 
@@ -144,16 +144,16 @@ fn bill(menu: Frozen<{String: Int}>, items: [String]) -> Int ! PriceError {
     print(bill(menu, "tea"), bill(menu, "cake", count: 3))''', "20 135"],
   ["with-in-a-loop", "with on each frozen record gives a plain copy that a let list keeps and changes", '''type Order {
     id: Int
-    rupees: Int
+    euros: Int
 }
 
-''', '''const orders = [Order(id: 1, rupees: 100), Order(id: 2, rupees: 40)].freeze()
+''', '''const orders = [Order(id: 1, euros: 100), Order(id: 2, euros: 40)].freeze()
     let raised: [Order] = []
     for order in orders {
-        raised.push(order with { rupees: order.rupees + 10 })
+        raised.push(order with { euros: order.euros + 10 })
     }
     raised[0].id = 9
-    print(raised)''', "[Order(id: 9, rupees: 110), Order(id: 2, rupees: 50)]"],
+    print(raised)''', "[Order(id: 9, euros: 110), Order(id: 2, euros: 50)]"],
   ["values-of-a-dict-and-a-tuple", "frozen lists are the values of a dict and a part of a tuple, and print as their lists", "", '''const menus = {"day": ["tea", "toast"].freeze(), "night": ["soup"].freeze()}
     const pair = ("night", menus["night"] ?? ["none"].freeze())
     print(menus)

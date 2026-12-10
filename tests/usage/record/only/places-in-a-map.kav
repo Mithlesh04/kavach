@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: [(id: 1, name: "Asha"), (id: 2, name: "Ravi")]
+// expect output: [(id: 1, name: "Anna"), (id: 2, name: "Liam")]
 
 type User {
     id: Int
@@ -15,6 +15,6 @@ type User {
 }
 
 fn main() {
-    const users = [User(id: 1, name: "Asha", email: "a@x.in"), User(id: 2, name: "Ravi", email: "r@x.in")]
+    const users = [User(id: 1, name: "Anna", email: "a@x.io"), User(id: 2, name: "Liam", email: "r@x.io")]
     print(users.map(u => u.only(id, name)))
 }

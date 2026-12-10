@@ -21,6 +21,6 @@ columns = ["name", "literal", "result"]
 rows = [
   ["given",              "(nick: \"ash\")",                 "true"],
   ["cleared",            "(nick: none)",                    "true"],
-  ["left-out",           "(name: \"Asha\")",                "false"],
-  ["given-with-another", "(name: \"Asha\", nick: \"ash\")", "true"],
+  ["left-out",           "(name: \"Anna\")",                "false"],
+  ["given-with-another", "(name: \"Anna\", nick: \"ash\")", "true"],
 ]

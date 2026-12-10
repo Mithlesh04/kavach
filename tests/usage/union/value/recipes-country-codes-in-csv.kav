@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, list.join, for, print
 // expect output: name,country
-// expect output: Asha,IN
+// expect output: Anna,IN
 // expect output: Yuki,JP
 
 type Country = India = "IN" | Japan = "JP" | Brazil = "BR"
@@ -19,7 +19,7 @@ type Customer {
 
 fn main() {
     const customers = [
-        Customer(name: "Asha", country: Country.India),
+        Customer(name: "Anna", country: Country.India),
         Customer(name: "Yuki", country: Country.Japan),
     ]
     print("name,country")

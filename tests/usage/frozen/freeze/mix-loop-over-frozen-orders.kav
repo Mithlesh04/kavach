@@ -12,15 +12,15 @@
 
 type Order {
     item: String
-    rupees: Int
+    euros: Int
 }
 
 fn main() {
-    const orders = [Order(item: "tea", rupees: 120), Order(item: "cake", rupees: 80)].freeze()
+    const orders = [Order(item: "tea", euros: 120), Order(item: "cake", euros: 80)].freeze()
     let total = 0
     for order in orders {
-        print(`{order.item} {order.rupees}`)
-        total += order.rupees
+        print(`{order.item} {order.euros}`)
+        total += order.euros
     }
     print(`total {total}`)
 }

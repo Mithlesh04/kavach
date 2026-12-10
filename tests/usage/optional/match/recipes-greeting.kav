@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Hello, Asha Rao
-// expect output: Hi Ravi
+// expect output: Hello, Anna Lee
+// expect output: Hi Liam
 
 type User {
     name: String
@@ -21,6 +21,6 @@ fn greet(user: User) -> String {
 }
 
 fn main() {
-    print(greet(User(name: "Asha Rao")))
-    print(greet(User(name: "Ravi Kumar", nickname: "Ravi")))
+    print(greet(User(name: "Anna Lee")))
+    print(greet(User(name: "Liam Smith", nickname: "Liam")))
 }

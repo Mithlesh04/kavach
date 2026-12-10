@@ -7,14 +7,14 @@
 // Schema: 1
 // Uses: string.upper
 // expect warning
-// expect output: ASHA
+// expect output: ANNA
 
 type User {
     name: String
 }
 
 fn find_user(id: Int) -> User? {
-    if id == 7 { User(name: "Asha") } else { none }
+    if id == 7 { User(name: "Anna") } else { none }
 }
 
 fn main() {

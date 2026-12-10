@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: fn, list.min, list.max, operator.default, dict, for
-// expect output: Pune: (low: 28, high: 35), swing 7
-// expect output: Leh: (low: -2, high: 7), swing 9
+// expect output: Cairo: (low: 28, high: 35), swing 7
+// expect output: Oslo: (low: -2, high: 7), swing 9
 
 fn range_of(temps: [Int]) -> (low: Int, high: Int) {
     (low: temps.min() ?? 0, high: temps.max() ?? 0)
@@ -15,8 +15,8 @@ fn range_of(temps: [Int]) -> (low: Int, high: Int) {
 
 fn main() {
     const week = {
-        "Pune": [31, 28, 35, 30],
-        "Leh": [4, -2, 7],
+        "Cairo": [31, 28, 35, 30],
+        "Oslo": [4, -2, 7],
     }
     for (city, temps) in week {
         const r = range_of(temps)

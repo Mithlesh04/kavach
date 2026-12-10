@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, list.len, list.sort_by
-// expect output: 4 words, longest: masala
+// expect output: 4 words, longest: ginger
 
 fn stats(sentence: String) -> (count: Int, longest: String) {
     const words = sentence.split(" ")
@@ -15,6 +15,6 @@ fn stats(sentence: String) -> (count: Int, longest: String) {
 }
 
 fn main() {
-    const result = stats("one cup masala tea")
+    const result = stats("one cup ginger tea")
     print(`{result.count} words, longest: {result.longest}`)
 }

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // expect output: unchanged
-// expect output: asha@new.in
+// expect output: anna@new.io
 
 type User {
     id: Int
@@ -19,7 +19,7 @@ type User {
 type Changes = partial User without id, password
 
 fn main() {
-    const changes: Changes = (email: "asha@new.in")
+    const changes: Changes = (email: "anna@new.io")
     print(changes.name ?? "unchanged")
     print(changes.email ?? "-")
 }

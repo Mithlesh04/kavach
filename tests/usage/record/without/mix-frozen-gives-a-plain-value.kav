@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: freeze
-// expect output: Asha R
+// expect output: Anna R
 
 type User {
     id: Int
@@ -15,8 +15,8 @@ type User {
 }
 
 fn main() {
-    const frozen = User(id: 1, name: "Asha", password: "s3cret").freeze()
+    const frozen = User(id: 1, name: "Anna", password: "s3cret").freeze()
     let shown = frozen.without(password)
-    shown.name = "Asha R"
+    shown.name = "Anna R"
     print(shown.name)
 }

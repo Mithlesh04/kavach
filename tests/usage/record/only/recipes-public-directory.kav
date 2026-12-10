@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.sort_by, list.map
-// expect output: [(name: "Asha", city: "Pune"), (name: "Ravi", city: "Delhi")]
+// expect output: [(name: "Anna", city: "Oslo"), (name: "Liam", city: "Paris")]
 
 type User {
     id: Int
@@ -18,9 +18,9 @@ type User {
 
 fn main() {
     const users = [
-        User(id: 1, name: "Ravi", email: "ravi@x.in", city: "Delhi", active: true),
-        User(id: 2, name: "Asha", email: "asha@x.in", city: "Pune", active: true),
-        User(id: 3, name: "Meena", email: "meena@x.in", city: "Goa", active: false),
+        User(id: 1, name: "Liam", email: "liam@x.io", city: "Paris", active: true),
+        User(id: 2, name: "Anna", email: "anna@x.io", city: "Oslo", active: true),
+        User(id: 3, name: "Sofia", email: "sofia@x.io", city: "Rio", active: false),
     ]
     const directory = users.filter(u => u.active).sort_by(u => u.name).map(u => u.only(name, city))
     print(directory)

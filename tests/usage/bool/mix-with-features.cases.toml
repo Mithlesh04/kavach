@@ -64,16 +64,16 @@ fn sign_up(name: String, age: Int, agreed: Bool) -> String ! SignUpError {
         fail SignUpError.TooYoung(age: age)
     }
     `welcome {name}`
-}''', '''print(sign_up("Asha", 30, true) catch e => `error: {e}`)
-    print(sign_up("Ravi", 30, false) catch e => `error: {e}`)
-    print(sign_up("Dev", 15, true) catch e => `error: {e}`)''', "welcome Asha\nRavi must agree first\nerror: TooYoung(age: 15)"],
+}''', '''print(sign_up("Anna", 30, true) catch e => `error: {e}`)
+    print(sign_up("Liam", 30, false) catch e => `error: {e}`)
+    print(sign_up("Dev", 15, true) catch e => `error: {e}`)''', "welcome Anna\nLiam must agree first\nerror: TooYoung(age: 15)"],
   ["optional-field-with-a-default", "field that may be left out is read with ?? in a template, in a for loop", "2.4, 2.7, 4.4", "record, optional, operator.default, for", '''type Settings {
     name: String
     notify?: Bool
-}''', '''const people = [Settings(name: "Asha", notify: false), Settings(name: "Ravi")]
+}''', '''const people = [Settings(name: "Anna", notify: false), Settings(name: "Liam")]
     for p in people {
         print(`{p.name}: {p.notify ?? true}`)
-    }''', "Asha: false\nRavi: true"],
+    }''', "Anna: false\nLiam: true"],
   ["result-in-examples-and-map", "result is checked by two example lines, and the function is given to map", "7.6, 3.4, 1.8, 1.11", "example, function-values, list.map, operator.logic", '''fn is_leap(year: Int) -> Bool
     example is_leap(2024)
     example not is_leap(1900)

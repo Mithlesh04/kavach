@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: record, for, fn
-// expect output: Asha: today
-// expect output: Ravi: never logged in
-// expect output: Meena: yesterday
+// expect output: Anna: today
+// expect output: Liam: never logged in
+// expect output: Sofia: yesterday
 // expect output: John: 12 days ago
 
 type User {
@@ -27,9 +27,9 @@ fn last_seen(u: User) -> String {
 
 fn main() {
     const users = [
-        User(name: "Asha", days_since_login: 0),
-        User(name: "Ravi"),
-        User(name: "Meena", days_since_login: 1),
+        User(name: "Anna", days_since_login: 0),
+        User(name: "Liam"),
+        User(name: "Sofia", days_since_login: 1),
         User(name: "John", days_since_login: 12),
     ]
     for u in users {

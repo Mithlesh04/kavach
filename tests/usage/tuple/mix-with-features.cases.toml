@@ -66,9 +66,9 @@ fn header_name(line: String) -> String ! ParseError {
     const (n1, s1) = first.wait() catch (0, 0)
     const (n2, s2) = second.wait() catch (0, 0)
     print(`{n1 + n2} items, total {s1 + s2}`)''', "5 items, total 36"],
-  ["sorted-then-enumerated", "list is sorted by its second item, numbered with enumerate, and taken apart in a nested for pattern", "1.12, 1.13, 4.4, 14.2", "list.sort_by, list.enumerate, for, destructuring, module-constant", '''const runners = [("Ravi", 52), ("Asha", 48), ("Meera", 50)]''', '''for (place, (name, seconds)) in runners.sort_by(r => r.1).enumerate() {
+  ["sorted-then-enumerated", "list is sorted by its second item, numbered with enumerate, and taken apart in a nested for pattern", "1.12, 1.13, 4.4, 14.2", "list.sort_by, list.enumerate, for, destructuring, module-constant", '''const runners = [("Liam", 52), ("Anna", 48), ("Maria", 50)]''', '''for (place, (name, seconds)) in runners.sort_by(r => r.1).enumerate() {
         print(`{place + 1}. {name} in {seconds} s`)
-    }''', "1. Asha in 48 s\n2. Meera in 50 s\n3. Ravi in 52 s"],
+    }''', "1. Anna in 48 s\n2. Maria in 50 s\n3. Liam in 52 s"],
   ["optional-with-if-let-and-default", "found by find is an optional, read with if let, and a tuple is the default of ??", "2.7, 4.2, 1.11, 14.2", "list.find, if let, operator.default, optional", '''fn find_price(items: [(String, Int)], name: String) -> (String, Int)? {
     items.find(i => i.0 == name)
 }''', '''const menu = [("tea", 20), ("coffee", 35)]

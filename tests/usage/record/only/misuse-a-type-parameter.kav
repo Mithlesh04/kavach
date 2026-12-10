@@ -19,5 +19,5 @@ fn greet<T>(u: T only name) -> String {      // error: type-mismatch
 }
 
 fn main() {
-    print(User(id: 1, name: "Asha").name)
+    print(User(id: 1, name: "Anna").name)
 }

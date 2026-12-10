@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: 411001 3
+// expect output: 1500 3
 
 type Pin {
     code: Int
@@ -29,9 +29,9 @@ type Address {
 }
 
 fn main() {
-    const pune = Address(
-        country: Country(state: State(city: City(pin: Pin(code: 411001)))),
+    const oslo = Address(
+        country: Country(state: State(city: City(pin: Pin(code: 1500)))),
         grid: [[[1, 2], [3]], [[4]]],
     )
-    print(pune.country.state.city.pin.code, pune.grid[0][1][0])
+    print(oslo.country.state.city.pin.code, oslo.grid[0][1][0])
 }

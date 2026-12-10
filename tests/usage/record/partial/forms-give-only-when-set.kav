@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: if let
-// expect output: (name: "Asha", nick: "ash")
-// expect output: (name: "Asha")
+// expect output: (name: "Anna", nick: "ash")
+// expect output: (name: "Anna")
 
 type User {
     name: String
@@ -15,7 +15,7 @@ type User {
 }
 
 fn changes_from(new_nick: String?) -> partial User {
-    let changes: partial User = (name: "Asha")
+    let changes: partial User = (name: "Anna")
     if let nick = new_nick {
         changes.nick = nick
     }

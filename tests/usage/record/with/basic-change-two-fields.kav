@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: User(name: "Asha R", email: "asha@example.com", age: 32)
-// expect output: User(name: "Asha", email: "asha@example.com", age: 31)
+// expect output: User(name: "Anna R", email: "anna@example.com", age: 32)
+// expect output: User(name: "Anna", email: "anna@example.com", age: 31)
 
 type User {
     name: String
@@ -15,8 +15,8 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", email: "asha@example.com", age: 31)
-    const renamed = asha with { name: "Asha R", age: 32 }
+    const anna = User(name: "Anna", email: "anna@example.com", age: 31)
+    const renamed = anna with { name: "Anna R", age: 32 }
     print(renamed)
-    print(asha)
+    print(anna)
 }

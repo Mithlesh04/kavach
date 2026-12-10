@@ -14,7 +14,7 @@ type User {
 }
 
 fn main() {
-    const asha = User(id: 1, name: "Asha", password: "s3cret")
-    const only_id: User without name, password = asha.without(name, password)
+    const anna = User(id: 1, name: "Anna", password: "s3cret")
+    const only_id: User without name, password = anna.without(name, password)
     print(only_id)
 }

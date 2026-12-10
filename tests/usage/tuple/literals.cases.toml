@@ -21,7 +21,7 @@ rows = [
   ["optional-none",    "(Int?, Int)",             "(none, 3)",                "(none, 3)"],
   ["decimals",         "(Decimal, Decimal)",      "(19.99, 0.01)",            "(19.99, 0.01)"],
   ["quoted-text",      "(String, Int)",           '(`say "hi"`, 1)',        '("say \"hi\"", 1)'],
-  ["unicode-text",     "(String, String)",        '("नमस्ते", "é")',           '("नमस्ते", "é")'],
+  ["unicode-text",     "(String, String)",        '("日本語の文字", "é")',           '("日本語の文字", "é")'],
   ["five-items",       "(Int, Int, Int, Int, Int)", "(1, 2, 3, 4, 5)",        "(1, 2, 3, 4, 5)"],
   ["float-forms",      "(Float, Float)",          "(0.1, 1.0e21)",            "(0.1, 1e21)"],
   ["bigint",           "(BigInt, Int)",           "(123456789012345678901234567890, 1)", "(123456789012345678901234567890, 1)"],

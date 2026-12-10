@@ -26,10 +26,10 @@ fn find(users: [User], name: String) -> User? {
     users.find(u => u.name == name)
 }
 
-test "Ravi reports to Asha" {
-    const team = [User(name: "Asha"), User(name: "Ravi", manager: "Asha")]
-    assert find(team, "Ravi").unwrap().manager.unwrap() == "Asha"
-}''', '''print(find([User(name: "Meera")], "Meera")?.manager ?? "no manager")''', "no manager"],
+test "Liam reports to Anna" {
+    const team = [User(name: "Anna"), User(name: "Liam", manager: "Anna")]
+    assert find(team, "Liam").unwrap().manager.unwrap() == "Anna"
+}''', '''print(find([User(name: "Maria")], "Maria")?.manager ?? "no manager")''', "no manager"],
   ["dict-read-in-an-example", "reads a dict entry in an example line, beside an example that compares with none", "7.6, 2.2", "example, dict, operator.default", '''fn stock_of(stock: {String: Int}, item: String) -> Int?
     example stock_of({"tea": 4}, "tea").unwrap() == 4
     example stock_of({"tea": 4}, "jam") == none

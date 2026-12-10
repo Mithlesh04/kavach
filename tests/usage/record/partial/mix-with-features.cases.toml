@@ -29,21 +29,21 @@ fn run(p: Profile, c: Command) -> Profile {
         Command.Patch(changes) => p with changes,
         Command.Reset => Profile(name: p.name, city: "unknown"),
     }
-}''', '''const ravi = Profile(name: "Ravi", city: "Pune", nick: "rk")
-    print(run(ravi, Command.Patch(changes: (city: "Agra", nick: none))))
-    print(run(ravi, Command.Reset))''', "Profile(name: \"Ravi\", city: \"Agra\", nick: none)\nProfile(name: \"Ravi\", city: \"unknown\", nick: none)"],
+}''', '''const liam = Profile(name: "Liam", city: "Oslo", nick: "rk")
+    print(run(liam, Command.Patch(changes: (city: "Lima", nick: none))))
+    print(run(liam, Command.Reset))''', "Profile(name: \"Liam\", city: \"Lima\", nick: none)\nProfile(name: \"Liam\", city: \"unknown\", nick: none)"],
   ["checked-in-an-error-function", "as a parameter a function checks before it applies it, failing on an empty name", "5.1, 5.3, 5.5, 2.7, 1.11", "with, fail, catch, string.is_empty, operator.default", '''fn apply(p: Profile, changes: partial Profile) -> Profile ! Error {
     if (changes.name ?? "unchanged").is_empty() {
         fail Error("a name can't be empty")
     }
     p with changes
-}''', '''const asha = Profile(name: "Asha", city: "Pune", nick: "ash")
-    print(apply(asha, (city: "Goa")) catch asha)
-    const kept = apply(asha, (name: "")) catch e => {
+}''', '''const anna = Profile(name: "Anna", city: "Oslo", nick: "ash")
+    print(apply(anna, (city: "Rio")) catch anna)
+    const kept = apply(anna, (name: "")) catch e => {
         print(e)
-        asha
+        anna
     }
-    print(kept.name)''', "Profile(name: \"Asha\", city: \"Goa\", nick: \"ash\")\na name can't be empty\nAsha"],
+    print(kept.name)''', "Profile(name: \"Anna\", city: \"Rio\", nick: \"ash\")\na name can't be empty\nAnna"],
   ["field-read-with-if-let", "whose field, left out or cleared, reads as none in an if let", "4.2, 2.7, 1.7", "if let", '''fn describe(changes: partial Profile) -> String {
     if let n = changes.nick {
         `new nick {n}`
@@ -52,22 +52,22 @@ fn run(p: Profile, c: Command) -> Profile {
     }
 }''', '''print(describe((nick: "ash")))
     print(describe((nick: none)))
-    print(describe((city: "Goa")))''', "new nick ash\nno new nick\nno new nick"],
+    print(describe((city: "Rio")))''', "new nick ash\nno new nick\nno new nick"],
   ["applied-in-a-spawned-task", "as an argument of a spawned task that applies it", "9.1, 5.3, 1.11", "spawn, task.wait, catch, with", '''fn update(p: Profile, changes: partial Profile) -> Profile {
     p with changes
-}''', '''const meera = Profile(name: "Meera", city: "Agra")
-    const task = spawn update(meera, (name: "Meera K", nick: "mk"))
-    print(task.wait() catch meera)''', 'Profile(name: "Meera K", city: "Agra", nick: "mk")'],
-  ["applied-to-a-frozen-record", "applied to a frozen record, which gives a value a let can change", "2.20, 1.11", "freeze, with", '''const moved: partial Profile = (city: "Delhi")''', '''const frozen = Profile(name: "Ravi", city: "Pune").freeze()
+}''', '''const maria = Profile(name: "Maria", city: "Lima")
+    const task = spawn update(maria, (name: "Maria K", nick: "mk"))
+    print(task.wait() catch maria)''', 'Profile(name: "Maria K", city: "Lima", nick: "mk")'],
+  ["applied-to-a-frozen-record", "applied to a frozen record, which gives a value a let can change", "2.20, 1.11", "freeze, with", '''const moved: partial Profile = (city: "Paris")''', '''const frozen = Profile(name: "Liam", city: "Oslo").freeze()
     let plain = frozen with moved
     plain.nick = "rk"
-    print(plain)''', 'Profile(name: "Ravi", city: "Delhi", nick: "rk")'],
+    print(plain)''', 'Profile(name: "Liam", city: "Paris", nick: "rk")'],
   ["checked-by-a-test-block", "applied by a function a test block checks", "11.8", "test, assert, with", '''fn update(p: Profile, changes: partial Profile) -> Profile {
     p with changes
 }
 
 test "a cleared nick is none" {
-    const p = update(Profile(name: "Asha", city: "Pune", nick: "ash"), (nick: none))
+    const p = update(Profile(name: "Anna", city: "Oslo", nick: "ash"), (nick: none))
     assert p.nick == none
-}''', '''print(update(Profile(name: "Asha", city: "Pune"), (city: "Goa")).city)''', "Goa"],
+}''', '''print(update(Profile(name: "Anna", city: "Oslo"), (city: "Rio")).city)''', "Rio"],
 ]

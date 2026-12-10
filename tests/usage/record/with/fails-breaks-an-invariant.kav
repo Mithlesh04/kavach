@@ -20,7 +20,7 @@ fn withdraw(account: Account, amount: Int) -> Account {
 }
 
 fn main() {
-    const asha = Account(owner: "Asha", balance: 100)
-    print(withdraw(asha, 30).balance)
-    print(withdraw(asha, 150).balance)
+    const anna = Account(owner: "Anna", balance: 100)
+    print(withdraw(anna, 30).balance)
+    print(withdraw(anna, 150).balance)
 }

@@ -22,7 +22,7 @@ expect_output = ["{shown}", "true"]
 columns = ["name", "held", "type", "value", "shown"]
 rows = [
   ["an-int",       "Int",    "Held",           "Held(7)",                 "7"],
-  ["text",         "String", "Held",           "Held(\"asha\")",          "\"asha\""],
+  ["text",         "String", "Held",           "Held(\"anna\")",          "\"anna\""],
   ["a-bool",       "Bool",   "Held",           "Held(true)",              "true"],
   ["a-list",       "Int",    "[Held]",         "[Held(7), Held(8)]",      "[7,8]"],
   ["a-dict-value", "Int",    "{String: Held}", "{\"a\": Held(1)}",        "{\"a\":1}"],

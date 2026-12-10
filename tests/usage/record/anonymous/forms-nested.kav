@@ -5,11 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: (name: "Asha", at: (city: "Pune", pin: 411001))
-// expect output: Pune
+// expect output: (name: "Anna", at: (city: "Oslo", pin: 1500))
+// expect output: Oslo
 
 fn main() {
-    const person = (name: "Asha", at: (city: "Pune", pin: 411001))
+    const person = (name: "Anna", at: (city: "Oslo", pin: 1500))
     print(person)
     print(person.at.city)
 }

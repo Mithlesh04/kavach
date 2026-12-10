@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, string.upper, list.join
-// expect output: ASHA, RAVI
+// expect output: ANNA, LIAM
 
 interface Describe {
     fn describe(self) -> String
@@ -21,6 +21,6 @@ type User: Describe {
 }
 
 fn main() {
-    const people: [Describe] = [User(name: "asha"), User(name: "ravi")]
+    const people: [Describe] = [User(name: "anna"), User(name: "liam")]
     print(people.map(p => p.describe().upper()).join(", "))
 }

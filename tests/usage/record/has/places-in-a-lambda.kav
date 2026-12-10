@@ -14,6 +14,6 @@ type User {
 }
 
 fn main() {
-    const steps: [partial User] = [(name: "Asha R"), (nick: "ash"), (nick: none)]
+    const steps: [partial User] = [(name: "Anna R"), (nick: "ash"), (nick: none)]
     print(steps.count(step => step.has(nick)))
 }

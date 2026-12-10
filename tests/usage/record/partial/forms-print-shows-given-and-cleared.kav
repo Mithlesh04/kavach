@@ -5,8 +5,8 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: (email: "asha@new.in")
-// expect output: (email: "asha@new.in", nick: none)
+// expect output: (email: "anna@new.io")
+// expect output: (email: "anna@new.io", nick: none)
 
 type User {
     id: Int
@@ -18,8 +18,8 @@ type User {
 type Changes = partial User without id
 
 fn main() {
-    const given: Changes = (email: "asha@new.in")
-    const cleared: Changes = (email: "asha@new.in", nick: none)
+    const given: Changes = (email: "anna@new.io")
+    const cleared: Changes = (email: "anna@new.io", nick: none)
     print(given)
     print(cleared)
 }

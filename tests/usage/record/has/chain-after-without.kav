@@ -15,6 +15,6 @@ type User {
 }
 
 fn main() {
-    const changes: partial User = (name: "Asha", nick: none)
+    const changes: partial User = (name: "Anna", nick: none)
     print(changes.without(email).has(nick), changes.without(name).has(email))
 }

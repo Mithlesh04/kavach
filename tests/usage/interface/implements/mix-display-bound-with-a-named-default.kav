@@ -6,14 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: generics, named-arguments, list.map, list.join
-// expect output: Rs 5, Rs 12
-// expect output: Rs 5 + Rs 12
+// expect output: EUR 5, EUR 12
+// expect output: EUR 5 + EUR 12
 
 type Money: Display {
-    rupees: Int
+    euros: Int
 
     fn display(self) -> String {
-        `Rs {self.rupees}`
+        `EUR {self.euros}`
     }
 }
 
@@ -22,7 +22,7 @@ fn show_all<T: Display>(items: [T], sep: String = ", ") -> String {
 }
 
 fn main() {
-    const prices = [Money(rupees: 5), Money(rupees: 12)]
+    const prices = [Money(euros: 5), Money(euros: 12)]
     print(show_all(prices))
     print(show_all(prices, sep: " + "))
 }

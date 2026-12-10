@@ -1,33 +1,33 @@
 // Item: distinct.value
 // Category: recipes
-// About: Money is kept as a distinct type of whole paise, added through its value and shown in rupees.
+// About: Money is kept as a distinct type of whole cents, added through its value and shown in euros.
 // Spec: 2.21, 14.2, 4.4, 1.8
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: fn, for, string.pad_left, let
-// expect output: Rs 49.99
-// expect output: Rs 15.01
-// expect output: Rs 2.50
-// expect output: total Rs 67.50
+// expect output: EUR 49.99
+// expect output: EUR 15.01
+// expect output: EUR 2.50
+// expect output: total EUR 67.50
 
-type Paise = distinct Int
+type Cents = distinct Int
 
-fn plus(a: Paise, b: Paise) -> Paise {
-    Paise(a.value + b.value)
+fn plus(a: Cents, b: Cents) -> Cents {
+    Cents(a.value + b.value)
 }
 
-fn rupees(p: Paise) -> String {
+fn euros(p: Cents) -> String {
     const cents = `{p.value % 100}`.pad_left(2, '0')
-    `Rs {p.value / 100}.{cents}`
+    `EUR {p.value / 100}.{cents}`
 }
 
 fn main() {
-    const prices = [Paise(4999), Paise(1501), Paise(250)]
-    let total = Paise(0)
+    const prices = [Cents(4999), Cents(1501), Cents(250)]
+    let total = Cents(0)
     for p in prices {
-        print(rupees(p))
+        print(euros(p))
         total = plus(total, p)
     }
-    print(`total {rupees(total)}`)
+    print(`total {euros(total)}`)
 }

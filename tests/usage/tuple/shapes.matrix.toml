@@ -21,7 +21,7 @@ expect_output = ["true", "true"]
 bind = ["let", "const"]
 elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
 second = [
-  { name = "text",       type = "String", code = "\"chai\"" },
+  { name = "text",       type = "String", code = "\"soda\"" },
   { name = "list",       type = "[Int]",  code = "[1, 2]" },
   { name = "none",       type = "Int?",   code = "none" },
   { name = "none-as-text", type = "String", code = "none     // error: type-mismatch", expect_compile_error = true },

@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: for, while, operator.compound-assignment, let
-// expect output: Kavi reached level 2
-// expect output: Kavi reached level 3
-// expect output: Hero(name: "Kavi", level: 3, xp: 30)
+// expect output: Nora reached level 2
+// expect output: Nora reached level 3
+// expect output: Hero(name: "Nora", level: 3, xp: 30)
 
 type Hero {
     name: String
@@ -17,7 +17,7 @@ type Hero {
 }
 
 fn main() {
-    let hero = Hero(name: "Kavi")
+    let hero = Hero(name: "Nora")
     for gained in [60, 50, 120] {
         hero.xp += gained
         while hero.xp >= 100 {

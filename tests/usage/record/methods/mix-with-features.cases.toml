@@ -31,7 +31,7 @@ type City: Named {
 
 fn names<T: Named>(items: [T]) -> String {
     items.map(i => i.name()).join(", ")
-}''', '''print(names([City(title: "Pune", people: 7), City(title: "Agra", people: 2)]))''', "Pune, Agra"],
+}''', '''print(names([City(title: "Oslo", people: 7), City(title: "Lima", people: 2)]))''', "Oslo, Lima"],
   ["in-match-guards", "in the guards and bodies of match arms", "4.3, 1.7", "match", '''type Box {
     width: Int
     height: Int

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map
-// expect output: [(id: 1, name: "Asha"), (id: 2, name: "Ravi")]
+// expect output: [(id: 1, name: "Anna"), (id: 2, name: "Liam")]
 
 type User {
     id: Int
@@ -15,7 +15,7 @@ type User {
 }
 
 fn main() {
-    const users = [User(id: 1, name: "Asha", password: "a"), User(id: 2, name: "Ravi", password: "b")]
+    const users = [User(id: 1, name: "Anna", password: "a"), User(id: 2, name: "Liam", password: "b")]
     const shown: [User without password] = users.map(u => u.without(password))
     print(shown)
 }

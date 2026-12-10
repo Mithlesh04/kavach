@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, for
-// expect output: a: User Asha
+// expect output: a: User Anna
 // expect output: b: Rect 2x3
 
 interface Describe {
@@ -31,7 +31,7 @@ type Rect: Describe {
 }
 
 fn main() {
-    const items: {String: Describe} = {"a": User(name: "Asha"), "b": Rect(w: 2, h: 3)}
+    const items: {String: Describe} = {"a": User(name: "Anna"), "b": Rect(w: 2, h: 3)}
     for (key, item) in items {
         print(`{key}: {item.describe()}`)
     }

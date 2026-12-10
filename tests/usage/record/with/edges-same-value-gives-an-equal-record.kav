@@ -13,6 +13,6 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", age: 31)
-    print((asha with { age: 31 }) == asha, (asha with { age: 32 }) == asha)
+    const anna = User(name: "Anna", age: 31)
+    print((anna with { age: 31 }) == anna, (anna with { age: 32 }) == anna)
 }

@@ -8,7 +8,7 @@
 // Uses: dict, string.split, list.len, for, if
 // expect output: mode = prod
 // expect output: port = 9000
-// expect output: user = asha
+// expect output: user = anna
 
 fn load(args: [String]) -> Frozen<{String: String}> {
     let config = {"mode": "dev", "port": "8080"}
@@ -22,7 +22,7 @@ fn load(args: [String]) -> Frozen<{String: String}> {
 }
 
 fn main() {
-    const config = load(["port=9000", "verbose", "mode=prod", "user=asha"])
+    const config = load(["port=9000", "verbose", "mode=prod", "user=anna"])
     for (key, value) in config {
         print(`{key} = {value}`)
     }

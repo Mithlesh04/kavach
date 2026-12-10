@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: list.sort_by, list.map
-// expect output: ["Ravi", "Asha", "Meera"]
+// expect output: ["Liam", "Anna", "Maria"]
 
 fn main() {
-    const people = [(name: "Asha", age: 31), (name: "Ravi", age: 25), (name: "Meera", age: 40)]
+    const people = [(name: "Anna", age: 31), (name: "Liam", age: 25), (name: "Maria", age: 40)]
     print(people.sort_by(p => p.age).map(p => p.name))
 }

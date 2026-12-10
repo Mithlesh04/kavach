@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(asha.nick != none)
+//     print(anna.nick != none)
 // expect compile error
 
 type User {
@@ -15,6 +15,6 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha")
-    print(asha.has(nick))      // error: no-method
+    const anna = User(name: "Anna")
+    print(anna.has(nick))      // error: no-method
 }

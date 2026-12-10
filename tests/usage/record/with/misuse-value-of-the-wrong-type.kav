@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const older = asha with { age: 32 }
+//     const older = anna with { age: 32 }
 // expect compile error
 
 type User {
@@ -15,7 +15,7 @@ type User {
 }
 
 fn main() {
-    const asha = User(name: "Asha", age: 31)
-    const older = asha with { age: "32" }      // error: type-mismatch
+    const anna = User(name: "Anna", age: 31)
+    const older = anna with { age: "32" }      // error: type-mismatch
     print(older)
 }

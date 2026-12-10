@@ -15,7 +15,7 @@ fn main() {
 expect_output = ["true true false"]
 columns = ["type", "sample", "other"]
 rows = [
-  ["String",  "\"chai\"",     "\"नमस्ते\""],
+  ["String",  "\"soda\"",     "\"日本語の文字\""],
   ["Char",    "'k'",          "'é'"],
   ["Bool",    "true",         "false"],
   ["Decimal", "19.99",        "0.01"],

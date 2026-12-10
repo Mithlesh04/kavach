@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.decode, with
-// expect output: Profile(name: "Asha", city: "Mumbai", bio: none)
+// expect output: Profile(name: "Anna", city: "Berlin", bio: none)
 
 use std.json
 
@@ -22,6 +22,6 @@ fn patch(profile: Profile, body: String) -> Profile ! JsonError {
 }
 
 fn main() ! JsonError {
-    const asha = Profile(name: "Asha", city: "Pune", bio: "tea lover")
-    print(try patch(asha, `\{"city": "Mumbai", "bio": null}`))
+    const anna = Profile(name: "Anna", city: "Oslo", bio: "tea lover")
+    print(try patch(anna, `\{"city": "Berlin", "bio": null}`))
 }

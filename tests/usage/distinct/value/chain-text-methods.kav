@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: ASHA
+// expect output: ANNA
 
 type Login = distinct String
 
 fn main() {
-    const login = Login("asha")
+    const login = Login("anna")
     print(login.value.upper())
 }

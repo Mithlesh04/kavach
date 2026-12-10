@@ -33,5 +33,5 @@ fn describe_patch(body: String) -> String ! JsonError {
 fn main() ! JsonError {
     print(try describe_patch(`\{}`))
     print(try describe_patch(`\{"bio": null}`))
-    print(try describe_patch(`\{"city": "Goa"}`))
+    print(try describe_patch(`\{"city": "Rio"}`))
 }

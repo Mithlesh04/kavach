@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(shout(User(name: "Asha")))
+//     print(shout(User(name: "Anna")))
 // expect compile error
 
 interface Describe {

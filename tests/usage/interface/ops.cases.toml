@@ -27,7 +27,7 @@ type Tag: Describe {
 }
 
 fn main() {
-    const all: [Describe] = [User(name: "Asha"), Tag(name: "Asha")]
+    const all: [Describe] = [User(name: "Anna"), Tag(name: "Anna")]
     const right: Describe = {right}
     print({left} {op} right)
 }
@@ -35,9 +35,9 @@ fn main() {
 expect_output = ["{result}"]
 columns = ["name", "left", "op", "right", "result"]
 rows = [
-  ["same-type-equal-values",  "all[0]", "==", "User(name: \"Asha\")", "true"],
-  ["same-type-other-values",  "all[0]", "==", "User(name: \"Ravi\")", "false"],
+  ["same-type-equal-values",  "all[0]", "==", "User(name: \"Anna\")", "true"],
+  ["same-type-other-values",  "all[0]", "==", "User(name: \"Liam\")", "false"],
   ["other-types-same-fields", "all[1]", "==", "all[0]",               "false"],
   ["not-equal-other-types",   "all[1]", "!=", "all[0]",               "true"],
-  ["not-equal-same-values",   "all[1]", "!=", "Tag(name: \"Asha\")",  "false"],
+  ["not-equal-same-values",   "all[1]", "!=", "Tag(name: \"Anna\")",  "false"],
 ]

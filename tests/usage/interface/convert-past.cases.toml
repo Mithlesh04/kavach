@@ -19,8 +19,8 @@ expect_compile_error = true
 columns = ["name", "value"]
 rows = [
   ["an-int",              "5"],
-  ["text",                "\"Asha\""],
+  ["text",                "\"Anna\""],
   ["a-list",              "[1, 2]"],
-  ["an-anonymous-record", "(name: \"Asha\")"],
+  ["an-anonymous-record", "(name: \"Anna\")"],
   ["none",                "none"],
 ]

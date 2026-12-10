@@ -30,13 +30,13 @@ rows = [
   ["string-field-through-a-method", "String field is read through ?. with a method, and ?? falls back to another field", "2.4, 4.4", "record, for, operator.optional-chain, operator.default, string.upper", '''type Profile {
     name: String
     nickname?: String
-}''', '''const people = [Profile(name: "Asha", nickname: "ash"), Profile(name: "Ravi")]
+}''', '''const people = [Profile(name: "Anna", nickname: "ann"), Profile(name: "Liam")]
     for p in people {
         print(p.nickname?.upper() ?? p.name)
-    }''', "ASH\nRavi"],
+    }''', "ANN\nLiam"],
   ["char-from-first", "Char from first() is asked a question through ?., and printed with a default", "14.2, 2.2", "string.chars, list.first, char.is_upper, operator.optional-chain, operator.default", '''fn initial(word: String) -> Char? {
     word.chars().first()
-}''', '''print(initial("Asha")?.is_upper() ?? false, initial("") ?? '-')''', "true -"],
+}''', '''print(initial("Anna")?.is_upper() ?? false, initial("") ?? '-')''', "true -"],
   ["bool-in-if-let", "Bool read from a dict is taken with if let, and else runs when the key is missing", "1.13, 4.2, 4.4", "module-constant, dict, if let, for", '''const flags = {"dark": true, "beta": false}''', '''for name in ["dark", "sound"] {
         if let enabled = flags[name] {
             print(`{name}: {enabled}`)
@@ -58,10 +58,10 @@ fn price_after(code: String) -> Decimal {
 type User {
     name: String
     address?: Address
-}''', '''const users = [User(name: "Asha", address: Address(city: "Pune")), User(name: "Ravi")]
-    for name in ["Asha", "Ravi", "Meera"] {
+}''', '''const users = [User(name: "Anna", address: Address(city: "Oslo")), User(name: "Liam")]
+    for name in ["Anna", "Liam", "Maria"] {
         print(users.find(u => u.name == name)?.address?.city ?? "unknown")
-    }''', "Pune\nunknown\nunknown"],
+    }''', "Oslo\nunknown\nunknown"],
   ["union-variants-and-none", "union is matched by its variants and none, each item of a list", "2.6, 4.3, 14.2", "union, match, list.map, list.join, function-values", '''type Payment = Cash | Card(last4: String)
 
 fn describe(p: Payment?) -> String {
@@ -96,10 +96,10 @@ fn hours(shift: String) -> Int {
     a ?? b ?? fallback
 }''', '''print(first_of(none, 4, 0), first_of(none, none, "guest"))''', "4 guest"],
   ["from-spawned-tasks", "String given by spawned tasks is printed after both waits, none and all", "9.1, 5.3, 1.11", "spawn, task.wait, catch, if", '''fn lookup(id: Int) -> String? {
-    if id == 1 { "Asha" } else { none }
+    if id == 1 { "Anna" } else { none }
 }''', '''const found = spawn lookup(1)
     const missing = spawn lookup(2)
-    print(found.wait() catch none, missing.wait() catch none)''', "Asha none"],
+    print(found.wait() catch none, missing.wait() catch none)''', "Anna none"],
   ["default-in-an-example", "dict read with a ?? default is checked by example lines", "7.6, 2.2", "example, dict, operator.default", '''fn port_of(settings: {String: Int}) -> Int
     example port_of({"port": 9000}) == 9000
     example port_of({:}) == 8080

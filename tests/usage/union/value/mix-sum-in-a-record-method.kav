@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, record.methods, list.sum, for
-// expect output: Asha: 12
-// expect output: Ravi: 11
+// expect output: Anna: 12
+// expect output: Liam: 11
 
 type Coin = One = 1 | Two = 2 | Five = 5 | Ten = 10
 
@@ -21,7 +21,7 @@ type Purse {
 }
 
 fn main() {
-    const purses = [Purse(owner: "Asha", coins: [Coin.Ten, Coin.Two]), Purse(owner: "Ravi", coins: [Coin.Five, Coin.Five, Coin.One])]
+    const purses = [Purse(owner: "Anna", coins: [Coin.Ten, Coin.Two]), Purse(owner: "Liam", coins: [Coin.Five, Coin.Five, Coin.One])]
     for p in purses {
         print(`{p.owner}: {p.total()}`)
     }

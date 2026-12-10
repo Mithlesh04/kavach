@@ -26,16 +26,16 @@ fn rate(p: Parcel) -> String {
         Parcel(weight) if weight > 10 => `heavy to {p.city}`,
         Parcel(city) => `light to {city}`,
     }
-}''', '''print(rate(Parcel(weight: 12, city: "Pune")))
-    print(rate(Parcel(weight: 3, city: "Goa")))''', "heavy to Pune\nlight to Goa"],
+}''', '''print(rate(Parcel(weight: 12, city: "Oslo")))
+    print(rate(Parcel(weight: 3, city: "Rio")))''', "heavy to Oslo\nlight to Rio"],
   ["optional-field-in-a-for", "from a field that may be left out, with ?? giving a fallback, in a for loop", "2.7, 4.4, 1.7", "optional, operator.default, for", '''type Contact {
     name: String
     phone?: String
-}''', '''const people = [Contact(name: "Asha", phone: "98200"), Contact(name: "Ravi")]
+}''', '''const people = [Contact(name: "Anna", phone: "98200"), Contact(name: "Liam")]
     for c in people {
         const phone = c.phone ?? "no phone"
         print(`{c.name}: {phone}`)
-    }''', "Asha: 98200\nRavi: no phone"],
+    }''', "Anna: 98200\nLiam: no phone"],
   ["in-an-error-function", "in a function that fails, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 1.11", "fail, try, catch, error-type, with", '''type Account {
     owner: String
     balance: Int
@@ -54,9 +54,9 @@ fn pay_twice(a: Account, amount: Int) -> Int ! BankError {
     const once = try withdraw(a, amount)
     const twice = try withdraw(once, amount)
     twice.balance
-}''', '''const asha = Account(owner: "Asha", balance: 100)
-    print(pay_twice(asha, 30) catch 0)
-    const left = pay_twice(asha, 60) catch e => {
+}''', '''const anna = Account(owner: "Anna", balance: 100)
+    print(pay_twice(anna, 30) catch 0)
+    const left = pay_twice(anna, 60) catch e => {
         print(`error: {e}`)
         0
     }
@@ -75,9 +75,9 @@ fn take(s: Stock, n: Int) -> Stock
   ["in-a-closure", "in a lambda that closes over a local, given to filter, then map", "3.3, 14.2", "lambda, list.filter, list.map", '''type Book {
     title: String
     pages: Int
-}''', '''const books = [Book(title: "Gita", pages: 700), Book(title: "Kural", pages: 120)]
+}''', '''const books = [Book(title: "Emma", pages: 700), Book(title: "Faust", pages: 120)]
     const limit = 200
-    print(books.filter(b => b.pages > limit).map(b => b.title))''', '["Gita"]'],
+    print(books.filter(b => b.pages > limit).map(b => b.title))''', '["Emma"]'],
   ["generic-record-with-a-bound", "from a generic record in a function bounded by Comparable, given Ints and Strings", "2.9, 1.8", "generics, if", '''type Pair<A, B> {
     left: A
     right: B
@@ -89,10 +89,10 @@ fn bigger<T: Comparable>(p: Pair<T, T>) -> T {
   ["records-in-a-dict", "from each record a dict holds, in a for loop over its pairs in insertion order", "2.2, 4.4, 1.7", "dict, for, tuple", '''type Price {
     amount: Int
     currency: String
-}''', '''const prices = {"tea": Price(amount: 20, currency: "INR"), "cake": Price(amount: 3, currency: "USD")}
+}''', '''const prices = {"tea": Price(amount: 20, currency: "EUR"), "cake": Price(amount: 3, currency: "USD")}
     for (item, p) in prices {
         print(`{item}: {p.amount} {p.currency}`)
-    }''', "tea: 20 INR\ncake: 3 USD"],
+    }''', "tea: 20 EUR\ncake: 3 USD"],
   ["inside-a-union-payload", "from records a union variant carries, taken out in a match arm", "2.6, 4.3", "union, match, int.abs", '''type Point {
     x: Int
     y: Int

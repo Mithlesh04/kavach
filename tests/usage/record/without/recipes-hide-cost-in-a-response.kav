@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, list.filter, list.map
-// expect output: [(id: 1, customer: "Asha", total: 200), (id: 3, customer: "Meena", total: 150)]
+// expect output: [(id: 1, customer: "Anna", total: 200), (id: 3, customer: "Sofia", total: 150)]
 
 type Order {
     id: Int
@@ -17,9 +17,9 @@ type Order {
 
 fn main() {
     const orders = [
-        Order(id: 1, customer: "Asha", total: 200, cost_price: 150),
-        Order(id: 2, customer: "Ravi", total: 90, cost_price: 60),
-        Order(id: 3, customer: "Meena", total: 150, cost_price: 100),
+        Order(id: 1, customer: "Anna", total: 200, cost_price: 150),
+        Order(id: 2, customer: "Liam", total: 90, cost_price: 60),
+        Order(id: 3, customer: "Sofia", total: 150, cost_price: 100),
     ]
     const answer = orders.filter(o => o.total >= 100).map(o => o.without(cost_price))
     print(answer)

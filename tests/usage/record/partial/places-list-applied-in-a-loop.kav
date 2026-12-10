@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: with
-// expect output: Asha R none
+// expect output: Anna R none
 
 type User {
     id: Int
@@ -17,8 +17,8 @@ type User {
 type Changes = partial User without id
 
 fn main() {
-    let user = User(id: 1, name: "Asha")
-    const steps: [Changes] = [(name: "Asha R"), (nick: "ash"), (nick: none)]
+    let user = User(id: 1, name: "Anna")
+    const steps: [Changes] = [(name: "Anna R"), (nick: "ash"), (nick: none)]
     for step in steps {
         user = user with step
     }

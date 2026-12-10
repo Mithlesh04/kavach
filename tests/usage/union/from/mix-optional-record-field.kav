@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: record, dict, for
-// expect output: tea: Price(amount: 10, currency: Rupee)
+// expect output: tea: Price(amount: 10, currency: Euro)
 // expect output: book: Price(amount: 10, currency: Dollar)
 // expect output: pen: Price(amount: 10, currency: none)
 
-type Currency = Rupee = "INR" | Dollar = "USD"
+type Currency = Euro = "EUR" | Dollar = "USD"
 
 type Price {
     amount: Int
@@ -18,7 +18,7 @@ type Price {
 }
 
 fn main() {
-    const codes: {String: String} = {"tea": "INR", "book": "USD", "pen": "YEN"}
+    const codes: {String: String} = {"tea": "EUR", "book": "USD", "pen": "YEN"}
     for (item, code) in codes {
         const price = Price(amount: 10, currency: Currency.from(code))
         print(`{item}: {price}`)

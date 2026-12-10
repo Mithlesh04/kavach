@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const changes: Changes = (name: "Asha", nick: "ash")
+//     const changes: Changes = (name: "Anna", nick: "ash")
 // expect compile error
 
 type User {
@@ -17,6 +17,6 @@ type User {
 type Changes = partial User
 
 fn main() {
-    const changes: Changes = User(name: "Asha", nick: "ash")      // error: type-mismatch
+    const changes: Changes = User(name: "Anna", nick: "ash")      // error: type-mismatch
     print(changes)
 }

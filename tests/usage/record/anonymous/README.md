@@ -17,7 +17,7 @@ A record value or type written inline, `(w: 2, h: 3)` and `(w: Int, h: Int)`, wi
 | [places-made-in-a-lambda](places-made-in-a-lambda.kav) | places | positive | Built by a lambda |
 | [mix-sort-by-a-field](mix-sort-by-a-field.kav) | mix | positive | Sorted by a field |
 | [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 13 rows | Taken apart from a result, match guards in a `for`, an optional with `?.` and `if let`, dict values, `with` in a loop, a closure in a field, a generic bound, a function that fails, tasks, set items, printed in a list and a template, an alias as a module constant, inside a tuple |
-| [edges-unicode-and-empty-text](edges-unicode-and-empty-text.kav) | edges | positive | Empty and Hindi text in fields |
+| [edges-unicode-and-empty-text](edges-unicode-and-empty-text.kav) | edges | positive | Empty and Japanese text in fields |
 | [edges-fields-keep-order](edges-fields-keep-order.kav) | edges | positive | An anonymous record's fields keep the order written, not name order, in print, in JSON and in its schema |
 | [misuse-field-of-another-type](misuse-field-of-another-type.kav) | misuse | negative | A field value of another type |
 | [misuse-a-field-it-lacks](misuse-a-field-it-lacks.kav) | misuse | negative | A field it doesn't have |

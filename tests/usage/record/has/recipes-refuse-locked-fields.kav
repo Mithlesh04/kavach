@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: partial, with, if, return, operator.logic, fn
 // expect output: refused: email is locked once verified
-// expect output: ok: asha@x.in, pro
-// expect output: ok: ravi@new.in, free
+// expect output: ok: anna@x.io, pro
+// expect output: ok: liam@new.io, free
 // expect output: refused: only support can verify
 
 type Account {
@@ -29,10 +29,10 @@ fn change(account: Account, c: partial Account) -> String {
 }
 
 fn main() {
-    const asha = Account(email: "asha@x.in", verified: true)
-    const ravi = Account(email: "ravi@x.in")
-    print(change(asha, (email: "asha@new.in")))
-    print(change(asha, (plan: "pro")))
-    print(change(ravi, (email: "ravi@new.in")))
-    print(change(ravi, (verified: true)))
+    const anna = Account(email: "anna@x.io", verified: true)
+    const liam = Account(email: "liam@x.io")
+    print(change(anna, (email: "anna@new.io")))
+    print(change(anna, (plan: "pro")))
+    print(change(liam, (email: "liam@new.io")))
+    print(change(liam, (verified: true)))
 }

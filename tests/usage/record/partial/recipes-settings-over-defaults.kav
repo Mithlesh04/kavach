@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: with, record, fn, for
 // expect output: Settings(theme: "dark", font: 14, lang: "en")
-// expect output: Settings(theme: "light", font: 18, lang: "hi")
+// expect output: Settings(theme: "light", font: 18, lang: "es")
 
 type Settings {
     theme: String
@@ -24,7 +24,7 @@ fn effective(mine: partial Settings) -> Settings {
 }
 
 fn main() {
-    const users: [partial Settings] = [(theme: "dark"), (font: 18, lang: "hi")]
+    const users: [partial Settings] = [(theme: "dark"), (font: 18, lang: "es")]
     for mine in users {
         print(effective(mine))
     }

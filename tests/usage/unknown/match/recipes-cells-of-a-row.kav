@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.join
-// expect output: Asha | 31 | yes | 4.5
+// expect output: Anna | 31 | yes | 4.5
 
 fn cell(value: Unknown) -> String {
     match value {
@@ -17,6 +17,6 @@ fn cell(value: Unknown) -> String {
 }
 
 fn main() {
-    const row: [Unknown] = ["Asha", 31, true, 4.5]
+    const row: [Unknown] = ["Anna", 31, true, 4.5]
     print(row.map(v => cell(v)).join(" | "))
 }

@@ -24,41 +24,41 @@ columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
 rows = [
   ["made-in-map-then-a-for", "after map makes it for each user, in a for loop and a function's parameter", "14.2, 4.4, 1.7", "list.map, for", '''fn line(u: User without password) -> String {
     `{u.id}: {u.name}`
-}''', '''const users = [User(id: 1, name: "Asha", password: "a1"), User(id: 2, name: "Ravi", password: "r2")]
+}''', '''const users = [User(id: 1, name: "Anna", password: "a1"), User(id: 2, name: "Liam", password: "r2")]
     for u in users.map(x => x.without(password)) {
         print(line(u))
-    }''', "1: Asha\n2: Ravi"],
+    }''', "1: Anna\n2: Liam"],
   ["as-a-parameter-in-a-match-guard", "as a parameter's type, its field matched with a guard", "4.3, 1.7", "match", '''fn greet(u: User without password) -> String {
     match u.id {
         0 => "guest",
         i if i < 100 => `staff {u.name}`,
         _ => `user {u.name}`,
     }
-}''', '''const asha = User(id: 7, name: "Asha", password: "pw")
-    print(greet(asha.without(password)))
+}''', '''const anna = User(id: 7, name: "Anna", password: "pw")
+    print(greet(anna.without(password)))
     print(greet((id: 0, name: "anyone")))
-    print(greet((id: 500, name: "Ravi")))''', "staff Asha\nguest\nuser Ravi"],
+    print(greet((id: 500, name: "Liam")))''', "staff Anna\nguest\nuser Liam"],
   ["as-an-optional-result", "as an optional result made with if let, read with ?. and ??", "2.7, 4.2, 14.2", "optional, if let, list.find, operator.optional-chain, operator.default", '''fn find(users: [User], id: Int) -> (User without password)? {
     if let found = users.find(u => u.id == id) {
         found.without(password)
     } else {
         none
     }
-}''', '''const users = [User(id: 1, name: "Asha", password: "a1"), User(id: 2, name: "Ravi", password: "r2")]
-    print(find(users, 2)?.name ?? "nobody", find(users, 9)?.name ?? "nobody")''', "Ravi nobody"],
-  ["as-dict-values", "as the value type of a dict, read with ?. and ??", "2.2, 2.7", "dict, operator.optional-chain, operator.default", '''const guest_id = 0''', '''const asha = User(id: 1, name: "Asha", password: "pw")
-    const shown: {Int: User without password} = {1: asha.without(password), [guest_id]: (id: guest_id, name: "guest")}
-    print(shown[1]?.name ?? "-", shown[0]?.name ?? "-", shown[5]?.name ?? "-")''', "Asha guest -"],
+}''', '''const users = [User(id: 1, name: "Anna", password: "a1"), User(id: 2, name: "Liam", password: "r2")]
+    print(find(users, 2)?.name ?? "nobody", find(users, 9)?.name ?? "nobody")''', "Liam nobody"],
+  ["as-dict-values", "as the value type of a dict, read with ?. and ??", "2.2, 2.7", "dict, operator.optional-chain, operator.default", '''const guest_id = 0''', '''const anna = User(id: 1, name: "Anna", password: "pw")
+    const shown: {Int: User without password} = {1: anna.without(password), [guest_id]: (id: guest_id, name: "guest")}
+    print(shown[1]?.name ?? "-", shown[0]?.name ?? "-", shown[5]?.name ?? "-")''', "Anna guest -"],
   ["from-a-spawned-task", "as the result of a spawned task, with a literal of the type as the fallback", "9.1, 5.3", "spawn, task.wait, catch", '''fn public(u: User) -> User without password {
     u.without(password)
-}''', '''const task = spawn public(User(id: 3, name: "Meera", password: "m3"))
+}''', '''const task = spawn public(User(id: 3, name: "Maria", password: "m3"))
     const shown = task.wait() catch (id: 0, name: "-")
-    print(shown.name)''', "Meera"],
+    print(shown.name)''', "Maria"],
   ["in-an-error-function", "in a function that passes on an error with try, caught in main", "5.1, 5.2, 5.3, 5.5, 1.7", "fail, try, catch", '''fn load(id: Int) -> User ! Error {
     if id != 1 {
         fail Error(`no user {id}`)
     }
-    User(id: 1, name: "Asha", password: "pw")
+    User(id: 1, name: "Anna", password: "pw")
 }
 
 fn public_name(id: Int) -> String ! Error {
@@ -66,10 +66,10 @@ fn public_name(id: Int) -> String ! Error {
     const shown = u.without(password)
     shown.name
 }''', '''print(public_name(1) catch "?")
-    print(public_name(5) catch e => `{e}`)''', "Asha\nno user 5"],
-  ["then-copied-with-with", "then copied with with, which keeps the smaller type", "2.4, 2.14", "with", '''const new_name = "Asha R"''', '''const asha = User(id: 1, name: "Asha", password: "pw")
-    const renamed = asha.without(password) with { name: new_name }
-    print(renamed.id, renamed.name)''', "1 Asha R"],
+    print(public_name(5) catch e => `{e}`)''', "Anna\nno user 5"],
+  ["then-copied-with-with", "then copied with with, which keeps the smaller type", "2.4, 2.14", "with", '''const new_name = "Anna R"''', '''const anna = User(id: 1, name: "Anna", password: "pw")
+    const renamed = anna.without(password) with { name: new_name }
+    print(renamed.id, renamed.name)''', "1 Anna R"],
   ["as-a-module-constant", "as a module constant a function reads through its parameter", "1.13, 1.7", "module-constant", '''const guest = User(id: 0, name: "guest", password: "-").without(password)
 
 fn label(u: User without password) -> String {
@@ -77,8 +77,8 @@ fn label(u: User without password) -> String {
 }''', '''print(label(guest))''', "0-guest"],
   ["compared-in-an-if", "twice, the two values compared with == in an if condition", "1.8, 4.1", "if, operator.compare", '''fn same(a: User, b: User) -> Bool {
     a.without(password) == b.without(password)
-}''', '''const before = User(id: 1, name: "Asha", password: "old")
-    const after = User(id: 1, name: "Asha", password: "new")
+}''', '''const before = User(id: 1, name: "Anna", password: "old")
+    const after = User(id: 1, name: "Anna", password: "new")
     if same(before, after) {
         print("only the password changed")
     } else {
@@ -86,5 +86,5 @@ fn label(u: User without password) -> String {
     }''', "only the password changed"],
   ["printed-in-a-list", "as the item type of a list a function gives, printed with its text quoted and no password", "1.11, 14.2", "list, list.map", '''fn public(users: [User]) -> [User without password] {
     users.map(u => u.without(password))
-}''', '''print(public([User(id: 1, name: "Asha", password: "a1"), User(id: 2, name: "Ravi", password: "r2")]))''', '[(id: 1, name: "Asha"), (id: 2, name: "Ravi")]'],
+}''', '''print(public([User(id: 1, name: "Anna", password: "a1"), User(id: 2, name: "Liam", password: "r2")]))''', '[(id: 1, name: "Anna"), (id: 2, name: "Liam")]'],
 ]

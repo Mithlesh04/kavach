@@ -8,8 +8,8 @@
 // Uses: with, for, let, record
 // expect output: apply (phone: "22222")
 // expect output: apply (note: none)
-// expect output: apply (name: "Asha Rao")
-// expect output: Contact(name: "Asha Rao", phone: "22222", note: none)
+// expect output: apply (name: "Anna Lee")
+// expect output: Contact(name: "Anna Lee", phone: "22222", note: none)
 
 type Contact {
     name: String
@@ -18,8 +18,8 @@ type Contact {
 }
 
 fn main() {
-    let contact = Contact(name: "Asha", phone: "11111", note: "gym friend")
-    const edits: [partial Contact] = [(phone: "22222"), (note: none), (name: "Asha Rao")]
+    let contact = Contact(name: "Anna", phone: "11111", note: "gym friend")
+    const edits: [partial Contact] = [(phone: "22222"), (note: none), (name: "Anna Lee")]
     for edit in edits {
         print(`apply {edit}`)
         contact = contact with edit
