@@ -1,0 +1,32 @@
+// Rule: `http.with_cors(r, cors, response)` adds `access-control-allow-origin` naming `r`'s origin when it is listed, with `access-control-allow-credentials: true` when `credentials` is set and `access-control-expose-headers` for `expose`, and always `vary: origin`; with `origins: ["*"]` it allows `*` and never credentials.
+// Spec: 14.11
+// expect output: listed: origin https://app.example.com, credentials true, expose x-total, vary origin
+// expect output: not listed: origin none, credentials none, expose none, vary origin
+// expect output: no origin: origin none, credentials none, expose none, vary origin
+// expect output: anyone: origin *, credentials none, expose none, vary origin
+
+use std.http
+use std.net
+
+fn api(r: Request) -> Response {
+    const listed = Cors(origins: ["https://app.example.com"], expose: ["x-total"], credentials: true)
+    const anyone = Cors(origins: ["*"], credentials: true)
+    const cors = if r.path == "/public" { anyone } else { listed }
+    http.with_cors(r, cors, http.text(200, "orders"))
+}
+
+fn show(label: String, r: Response) {
+    const h = (name: String) => r.header(name) ?? "none"
+    print(`{label}: origin {h("access-control-allow-origin")}, credentials {h("access-control-allow-credentials")}, expose {h("access-control-expose-headers")}, vary {h("vary")}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, api)
+    const base = `http://{listener.address()}`
+    const from = (origin: String) => [Header(name: "origin", value: origin)]
+    show("listed", try http.request("GET", `{base}/orders`, headers: from("https://app.example.com")))
+    show("not listed", try http.request("GET", `{base}/orders`, headers: from("https://evil.example")))
+    show("no origin", try http.get(`{base}/orders`))
+    show("anyone", try http.request("GET", `{base}/public`, headers: from("https://any.example")))
+}

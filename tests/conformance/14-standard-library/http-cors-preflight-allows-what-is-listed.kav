@@ -1,0 +1,47 @@
+// Rule: `http.preflight(r, cors)` answers an `OPTIONS` request with `origin` and `access-control-request-method` with `204`, allowing the origin, methods, headers and max age only when the origin is listed, the method is one of `methods` and every requested header one of `headers`; it says `vary: origin`, and gives `none` for any other request.
+// Spec: 14.11
+// expect output: allowed: 204 origin https://app.example.com, methods GET, POST, headers content-type, x-id, max-age 600, credentials true
+// expect output: other origin: 204 origin none, methods none, headers none, max-age none, credentials none
+// expect output: other method: 204 origin none, methods none, headers none, max-age none, credentials none
+// expect output: other header: 204 origin none, methods none, headers none, max-age none, credentials none
+// expect output: vary: origin, access-control-request-method, access-control-request-headers
+// expect output: plain OPTIONS: 200 handler
+
+use std.http
+use std.net
+
+fn api(r: Request) -> Response {
+    const cors = Cors(origins: ["https://app.example.com"], methods: ["GET", "POST"], headers: ["Content-Type", "x-id"], credentials: true)
+    if let answer = http.preflight(r, cors) {
+        return answer
+    }
+    http.text(200, "handler")
+}
+
+fn ask(url: String, origin: String, method: String, headers: String) -> Response ! Error uses Net {
+    const sent = [
+        Header(name: "origin", value: origin),
+        Header(name: "access-control-request-method", value: method),
+        Header(name: "access-control-request-headers", value: headers),
+    ]
+    try http.request("OPTIONS", url, headers: sent)
+}
+
+fn show(label: String, r: Response) {
+    const h = (name: String) => r.header(`access-control-{name}`) ?? "none"
+    print(`{label}: {r.status} origin {h("allow-origin")}, methods {h("allow-methods")}, headers {h("allow-headers")}, max-age {h("max-age")}, credentials {h("allow-credentials")}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, api)
+    const url = `http://{listener.address()}/orders`
+    const allowed = try ask(url, "https://app.example.com", "POST", "Content-Type, X-Id")
+    show("allowed", allowed)
+    show("other origin", try ask(url, "https://evil.example", "POST", "content-type"))
+    show("other method", try ask(url, "https://app.example.com", "DELETE", ""))
+    show("other header", try ask(url, "https://app.example.com", "GET", "x-admin"))
+    print(`vary: {allowed.header("vary") ?? "none"}`)
+    const plain = try http.request("OPTIONS", url)
+    print(`plain OPTIONS: {plain.status} {plain.body.text() ?? ""}`)
+}

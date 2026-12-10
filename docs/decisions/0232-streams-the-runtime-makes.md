@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (taken as recommended, for a maintainer's review)
 - **Date:** 2026-12-10
-- **Changes:** spec [2.22](../spec/02-types/22-streams.md), [2.12](../spec/02-types/12-json.md) (`json.items`), [14.3](../spec/14-standard-library/03-fs.md) (`fs.lines`, `fs.chunks`), [14.11](../spec/14-standard-library/11-http.md) (`r.body_chunks()`, a response's `stream`); builds step 2 of [decision 0177](0177-streams.md)
+- **Changes:** spec [2.22](../spec/02-types/22-streams.md), [2.12](../spec/02-types/12-json.md) (`json.items`), [14.3](../spec/14-standard-library/03-fs.md) (`fs.lines`, `fs.chunks`), [14.11](../spec/14-standard-library/11-http/02-server.md) (`r.body_chunks()`, a response's `stream`); builds step 2 of [decision 0177](0177-streams.md)
 
 ## Context
 

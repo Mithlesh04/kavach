@@ -1,0 +1,46 @@
+// Rule: `http.decoded_body(r, most:)` gives a request's body decoded by its `content-encoding`, several codings last first, a body too large to read whole too; past `most` decoded bytes it fails with `TooLarge(field: "most", limit: most)`, and a coding it doesn't know, or a body not in its coding, fails with `BadMessage`.
+// Spec: 14.11
+// expect output: identity: 200 got 5 bytes: hello
+// expect output: gzip: 200 got 1000 bytes: aaaaaaaaaa
+// expect output: gzip, br: 200 got 1000 bytes: aaaaaaaaaa
+// expect output: zstd: 200 got 1000 bytes: aaaaaaaaaa
+// expect output: a bomb: 413 past 5000 bytes
+// expect output: compress: 400 content-encoding `compress` is not one this server reads
+// expect output: not gzip: 400
+
+use std.compress
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response uses Net {
+    const data = http.decoded_body(r, most: 5_000) catch e => match e {
+        HttpError.TooLarge(_, limit) => return http.text(413, `past {limit} bytes`),
+        HttpError.BadMessage(why) => return http.text(400, why),
+        _ => return http.text(500, "something else"),
+    }
+    const text = data.text() ?? ""
+    http.text(200, `got {data.len()} bytes: {text[:10]}`)
+}
+
+fn send(address: String, coding: String, body: Bytes) -> String ! Error uses Net {
+    const headers = if coding == "" { [] } else { [Header(name: "content-encoding", value: coding)] }
+    const r = try http.request("POST", `http://{address}/`, headers: headers, body: body)
+    `{r.status} {r.body.text() ?? ""}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    // Bodies past 20 bytes are left for the handler to read (spec 14.11).
+    const _server = spawn http.serve(listener, upload, limits: ServeLimits(buffered_body: 20))
+    const a = listener.address()
+    const plain = "a".repeat(1000).bytes()
+    print(`identity: {try send(a, "", "hello".bytes())}`)
+    print(`gzip: {try send(a, "gzip", compress.encode(plain, Format.Gzip))}`)
+    const twice = compress.encode(compress.encode(plain, Format.Gzip), Format.Brotli)
+    print(`gzip, br: {try send(a, "gzip, br", twice)}`)
+    print(`zstd: {try send(a, "zstd", compress.encode(plain, Format.Zstd))}`)
+    print(`a bomb: {try send(a, "gzip", compress.encode("x".repeat(1_000_000).bytes(), Format.Gzip))}`)
+    print(`compress: {try send(a, "compress", plain)}`)
+    const broken = try send(a, "gzip", plain)
+    print(`not gzip: {broken.split(" ")[0]}`)
+}

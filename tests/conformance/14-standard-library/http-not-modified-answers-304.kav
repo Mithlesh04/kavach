@@ -1,0 +1,54 @@
+// Rule: `http.not_modified(r, response)` answers `304` with `response`'s headers but its body's own when a `GET` or `HEAD` already holds a `200` response: its `if-none-match` names the `etag` (weakly, `*` for any), or without one, its `if-modified-since` is not before the `last-modified`; otherwise, and for a date it can't read, it gives `response`.
+// Spec: 14.11
+// expect output: no condition: 200 hello
+// expect output: same tag: 304 "v2" type none body 0
+// expect output: weak tag in a list: 304
+// expect output: any tag: 304
+// expect output: other tag: 200
+// expect output: other tag, old date: 200
+// expect output: same date: 304
+// expect output: later date: 304
+// expect output: earlier date: 200
+// expect output: unreadable date: 200
+// expect output: POST: 200
+
+use std.http
+use std.net
+
+fn page(r: Request) -> Response {
+    let answer = http.text(200, "hello")
+    answer.headers.push(Header(name: "etag", value: `"v2"`))
+    answer.headers.push(Header(name: "last-modified", value: http.date(1_793_783_130_000)))
+    http.not_modified(r, answer)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, page)
+    const url = `http://{listener.address()}/`
+    const first = try http.get(url)
+    print(`no condition: {first.status} {first.body.text() ?? ""}`)
+    const tagged = try http.request("GET", url, headers: [Header(name: "if-none-match", value: `"v2"`)])
+    print(`same tag: {tagged.status} {tagged.header("etag") ?? "none"} type {tagged.header("content-type") ?? "none"} body {tagged.body.len()}`)
+    const asked = [
+        ("weak tag in a list", "if-none-match", `"v1", W/"v2"`),
+        ("any tag", "if-none-match", "*"),
+        ("other tag", "if-none-match", `"v1"`),
+        ("same date", "if-modified-since", "Wed, 04 Nov 2026 09:05:30 GMT"),
+        ("later date", "if-modified-since", "Thu, 05 Nov 2026 09:05:30 GMT"),
+        ("earlier date", "if-modified-since", "Tue, 03 Nov 2026 09:05:30 GMT"),
+        ("unreadable date", "if-modified-since", "last week"),
+    ]
+    for (label, name, value) in asked {
+        const r = try http.request("GET", url, headers: [Header(name: name, value: value)])
+        print(`{label}: {r.status}`)
+        if label == "other tag" {
+            // `if-none-match` wins over a date that would match.
+            const both = [Header(name: name, value: value), Header(name: "if-modified-since", value: "Thu, 05 Nov 2026 09:05:30 GMT")]
+            const r2 = try http.request("GET", url, headers: both)
+            print(`other tag, old date: {r2.status}`)
+        }
+    }
+    const posted = try http.request("POST", url, headers: [Header(name: "if-none-match", value: "*")])
+    print(`POST: {posted.status}`)
+}

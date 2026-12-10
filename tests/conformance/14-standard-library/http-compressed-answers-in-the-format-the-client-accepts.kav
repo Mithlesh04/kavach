@@ -1,0 +1,64 @@
+// Rule: `http.compressed(r, response)` compresses a text body in the format `r`'s `accept-encoding` weighs highest of `br`, `zstd` and `gzip` (the first of them on equal weights), says `content-encoding` and `vary: accept-encoding`, and makes the `etag` weak; when `r` accepts none of them the body is sent as it is, still with `vary`.
+// Spec: 14.11
+// expect output: gzip, deflate, br, zstd: br, whole true, etag W/"v1", vary accept-encoding
+// expect output: gzip;q=1, br;q=0.5: gzip, whole true, etag W/"v1", vary accept-encoding
+// expect output: zstd: zstd, whole true, etag W/"v1", vary accept-encoding
+// expect output: *;q=0.1, br;q=0: zstd, whole true, etag W/"v1", vary accept-encoding
+// expect output: identity: none, whole true, etag "v1", vary accept-encoding
+
+use std.compress
+use std.http
+use std.net
+
+fn page() -> String {
+    let lines: [String] = []
+    for i in 0..200 {
+        lines.push(`line {i} of a page that says much the same thing again`)
+    }
+    lines.join(`\n`)
+}
+
+fn site(r: Request) -> Response {
+    const headers = [
+        Header(name: "content-type", value: "text/html; charset=utf-8"),
+        Header(name: "etag", value: `"v1"`),
+    ]
+    http.compressed(r, Response(status: 200, headers: headers, body: page().bytes()))
+}
+
+/// The value of the head's header `name`, or `none`.
+fn header(head: [String], name: String) -> String {
+    for line in head {
+        const colon = line.index_of(":") ?? continue
+        if line[:colon].lower() == name {
+            return line[colon + 1:].trim()
+        }
+    }
+    "none"
+}
+
+/// `GET /` with `accept-encoding: accepted`, sent by hand: the head's
+/// lines and the body as it came.
+fn ask(address: String, accepted: String) -> (head: [String], body: Bytes) ! Error uses Net {
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(address)
+    try conn.write(`GET / HTTP/1.1{crlf}host: x{crlf}accept-encoding: {accepted}{crlf}connection: close{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const end = all.index_of(`{crlf}{crlf}`.bytes()) ?? 0
+    (head: (all[:end].text() ?? "").split(crlf), body: all[end + 4:])
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, site)
+    for accepted in ["gzip, deflate, br, zstd", "gzip;q=1, br;q=0.5", "zstd", "*;q=0.1, br;q=0", "identity"] {
+        const got = try ask(listener.address(), accepted)
+        const coding = header(got.head, "content-encoding")
+        const body = if let format = compress.from_name(coding) { try compress.decode(got.body, format) } else { got.body }
+        const whole = body == page().bytes()
+        print(`{accepted}: {coding}, whole {whole}, etag {header(got.head, "etag")}, vary {header(got.head, "vary")}`)
+    }
+}

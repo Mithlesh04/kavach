@@ -2,6 +2,8 @@
 
 HTTP/1.1, HTTP/2 and HTTP/3 clients and servers, written in Kavach on top of `std.net` (`stdlib/http/`), behind `Net` ([decision 0022](../../../decisions/0022-http2-and-http3.md)).
 
+What a handler calls to answer as browsers and caches expect (compression, cookies, `304`, ranges, a folder of files, CORS) is in [14.11.8](08-serving.md).
+
 ```kavach
 pub type Request { method: String, path: String, query: String = "", headers: [Header], body: Bytes, stream: BodyStream? = none, peer: String = "", client_cert: ClientCert? = none }
 pub type Response { status: Int, headers: [Header], body: Bytes, stream: Stream<Bytes>? = none, file: String? = none, take_over: TakeOver? = none }
@@ -73,8 +75,10 @@ fn main() ! Error {
 | 14.11.5 HTTP/3 | [05-http3.md](05-http3.md) |
 | 14.11.6 WebSockets and events | [06-websockets.md](06-websockets.md) |
 | 14.11.7 Limits and safety | [07-limits-and-safety.md](07-limits-and-safety.md) |
+| 14.11.8 Answering well | [08-serving.md](08-serving.md) |
 
 ## Open questions
 
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
 - A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
+- Answering well (14.11.8), left: precompressed files next to the original (`app.js.br`, `app.js.gz`), sent by `from_dir` in place of compressing each time; `if-match` and `if-unmodified-since` (`412 Precondition Failed`), for writes that must not overwrite another's change; several ranges in one answer (`multipart/byteranges`); signed or encrypted cookie values (with `std.crypto`); a framework can add them; compressing a streamed response (a `stream` or a `file`) as it is sent.

@@ -1,0 +1,194 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.files (spec 14.11.8): a file sent with what caches and players
+// need (`etag`, `last-modified`, `304`, ranges with `206` and `416`),
+// and a folder of files served with nothing outside it ever sent.
+// `std.http` shows these as its own (decision 0246).
+
+use std.fs
+use std.http
+use std.http.caching
+use std.http.message
+
+/// The bytes a `range` asks for, first and last, both within the file.
+type Span {
+    first: Int
+    last: Int
+}
+
+/// What a `range` header asks of a file of `size` bytes (RFC 9110
+/// 14.1.2): one span, `Past` for one that starts past the end, or `Whole`
+/// for a header that isn't one span in bytes, left out.
+type Asked = One(span: Span) | Past | Whole
+
+/// Whether `text` is a number of bytes: digits only.
+fn digits(text: String) -> Bool {
+    not text.is_empty() and text.chars().all(c => c.is_digit())
+}
+
+/// What the `range` header's value `value` asks of a file of `size`
+/// bytes: `bytes=a-b`, `bytes=a-` or `bytes=-n`.
+fn asked(value: String, size: Int) -> Asked
+    example asked("bytes=0-99", 500) == Asked.One(span: Span(first: 0, last: 99))
+    example asked("bytes=400-", 500) == Asked.One(span: Span(first: 400, last: 499))
+    example asked("bytes=-10", 500) == Asked.One(span: Span(first: 490, last: 499))
+    example asked("bytes=0-9999", 500) == Asked.One(span: Span(first: 0, last: 499))
+    example asked("bytes=500-", 500) == Asked.Past
+    example asked("bytes=0-1, 5-6", 500) == Asked.Whole
+    example asked("bytes=9-3", 500) == Asked.Whole
+    example asked("lines=1-2", 500) == Asked.Whole
+{
+    const spec = value.trim()
+    if not spec.starts_with("bytes=") or spec.contains(",") {
+        return Asked.Whole
+    }
+    const pair = spec[6:].trim()
+    const dash = pair.index_of("-") ?? return Asked.Whole
+    const from = pair[:dash].trim()
+    const to = pair[dash + 1:].trim()
+    if from.is_empty() {
+        // The last `n` bytes; none of an empty file, or for `-0`.
+        if not digits(to) {
+            return Asked.Whole
+        }
+        const n = Int(to) catch e => return Asked.Whole
+        if n == 0 or size == 0 {
+            return Asked.Past
+        }
+        return Asked.One(span: Span(first: (size - n).max(0), last: size - 1))
+    }
+    if not digits(from) or (not to.is_empty() and not digits(to)) {
+        return Asked.Whole
+    }
+    const first = Int(from) catch e => return Asked.Whole
+    const last = if to.is_empty() { size - 1 } else { Int(to) catch e => return Asked.Whole }
+    if first >= size {
+        return Asked.Past
+    }
+    if last < first {
+        return Asked.Whole
+    }
+    Asked.One(span: Span(first: first, last: last.min(size - 1)))
+}
+
+/// Whether `if-range`'s value `value` names the file's version exactly:
+/// its strong `etag`, or its `last-modified` date.
+fn same_version(value: String, etag: String, modified: String) -> Bool {
+    const v = value.trim()
+    if v.starts_with("W/") {
+        return false
+    }
+    v == etag or v == modified
+}
+
+/// The file at `path` for `r` (spec 14.11.8): sent as `http.file` sends
+/// it, with `etag`, `last-modified` and `accept-ranges`; `304` when `r`
+/// holds it already, `206` for a range, `416` for one past the end.
+pub fn send_file(r: Request, path: String) -> Response ! FsError uses Fs.read {
+    const info = try fs.info(path)
+    if info.kind == FileKind.Folder {
+        fail FsError.IsFolder(path: path)
+    }
+    let whole = try http.file(path)
+    const etag = caching.file_tag(info.modified_ms, info.size)
+    const modified = caching.date(info.modified_ms)
+    whole.headers.push(Header(name: "etag", value: etag))
+    whole.headers.push(Header(name: "last-modified", value: modified))
+    whole.headers.push(Header(name: "accept-ranges", value: "bytes"))
+    const fresh = caching.not_modified(r, whole)
+    if fresh.status == 304 or r.method != "GET" {
+        return fresh
+    }
+    const range = r.header("range") ?? return whole
+    if let check = r.header("if-range") {
+        if not same_version(check, etag, modified) {
+            return whole
+        }
+    }
+    const size = info.size
+    match asked(range, size) {
+        Asked.Whole => whole,
+        Asked.Past => {
+            let headers = [Header(name: "content-range", value: `bytes */{size}`)]
+            headers.push(Header(name: "content-type", value: "text/plain; charset=utf-8"))
+            Response(status: 416, headers: headers, body: "range not satisfiable".bytes())
+        }
+        Asked.One(span) => {
+            const n = span.last - span.first + 1
+            const part = try fs.map(path, at: span.first, len: n)
+            const kept = whole.headers.filter(h => h.name != "content-length")
+            let headers = kept
+            headers.push(Header(name: "content-range", value: `bytes {span.first}-{span.last}/{size}`))
+            headers.push(Header(name: "content-length", value: `{part.len()}`))
+            Response(status: 206, headers: headers, body: part)
+        }
+    }
+}
+
+/// The parts of `rest`, a request's path below the folder, or none when
+/// one could reach outside it: a part that starts with `.`, or holds a
+/// `\`, a `:` or a control character, or a path that doesn't decode.
+fn safe_parts(rest: String) -> [String]?
+    example safe_parts("/css/app.css") == ["css", "app.css"]
+    example safe_parts("/../etc/passwd") == none
+    example safe_parts("/a/%2e%2e/b") == none
+    example safe_parts("/.env") == none
+    example safe_parts("/a\\b") == none
+    example safe_parts("/c:/x") == none
+    example safe_parts("//a//") == ["a"]
+{
+    let parts: [String] = []
+    for raw in rest.split("/") {
+        if raw.is_empty() {
+            continue
+        }
+        const part = http.percent_decode(raw) catch e => return none
+        const unsafe_char = part.chars().any(c => Int(c) < 32 or Int(c) == 127 or c == '\\' or c == ':' or c == '/')
+        if part.starts_with(".") or unsafe_char {
+            return none
+        }
+        parts.push(part)
+    }
+    parts
+}
+
+/// The file under the folder `root` that `r.path` names, `strip` taken
+/// off its start (spec 14.11.8): never one outside `root`, a folder's
+/// `index.html`, `301` to a folder's path with its final `/`, `405` for
+/// a method but `GET` and `HEAD`, and 404 for anything else, a link
+/// inside `root` too.
+pub fn from_dir(r: Request, root: String, strip: String = "") -> Response uses Fs.read {
+    const missing = http.text(404, "not found")
+    if r.method != "GET" and r.method != "HEAD" {
+        let refused = http.text(405, "method not allowed")
+        refused.headers.push(Header(name: "allow", value: "GET, HEAD"))
+        return refused
+    }
+    const rest = r.path.remove_prefix(strip)
+    if not r.path.starts_with(strip) or not (rest.is_empty() or rest.starts_with("/") or strip.ends_with("/")) {
+        return missing
+    }
+    const parts = safe_parts(rest) ?? return missing
+    // Each part is looked at, so a link inside `root` is never followed.
+    let path = root
+    let folder = true
+    for part in parts {
+        path = `{path}/{part}`
+        const info = fs.info(path) catch e => return missing
+        if info.kind == FileKind.Link {
+            return missing
+        }
+        folder = info.kind == FileKind.Folder
+    }
+    if folder {
+        if not r.path.ends_with("/") {
+            let moved = http.text(301, "moved")
+            moved.headers.push(Header(name: "location", value: `{r.path}/`))
+            return moved
+        }
+        path = `{path}/index.html`
+    }
+    send_file(r, path) catch e => missing
+}

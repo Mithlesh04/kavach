@@ -1,0 +1,75 @@
+// Rule: `http.from_dir(r, root, strip:)` sends the file under `root` that `r.path` names, `strip` taken off first, and nothing outside it: a part that starts with `.`, holds a `\`, a `:` or a control character, or doesn't decode gets 404, as does a path outside `strip` or a file that isn't there; a folder sends its `index.html`, its path without a final `/` gets `301`, and a method but `GET` and `HEAD` gets `405`.
+// Spec: 14.11
+// expect output: GET /static/app.css: 200 body { color: tea }
+// expect output: GET /static/: 200 body home
+// expect output: GET /static/docs: 301 location /static/docs/
+// expect output: GET /static/docs/: 200 body docs
+// expect output: GET /static/docs/%67uide.txt: 200 body a guide
+// expect output: GET /static/../secret.txt: 404
+// expect output: GET /static/docs/../../secret.txt: 404
+// expect output: GET /static/%2e%2e/secret.txt: 404
+// expect output: GET /static/.env: 404
+// expect output: GET /static/docs%5C..%5C..%5Csecret.txt: 404
+// expect output: GET /static/c:/secret.txt: 404
+// expect output: GET /static/%: 404
+// expect output: GET /static/nothing.txt: 404
+// expect output: GET /staticky/app.css: 404
+// expect output: GET /other/app.css: 404
+// expect output: POST /static/app.css: 405 allow GET, HEAD
+
+use std.fs
+use std.http
+use std.net
+
+fn assets(r: Request) -> Response uses Fs.read {
+    http.from_dir(r, "kavach-site/public", strip: "/static")
+}
+
+/// One request sent by hand, so its path goes as written: its status,
+/// and the header or body that matters.
+fn ask(address: String, method: String, path: String) -> String ! Error uses Net {
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(address)
+    try conn.write(`{method} {path} HTTP/1.1{crlf}host: x{crlf}content-length: 0{crlf}connection: close{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    const parts = text.split(`{crlf}{crlf}`)
+    const lines = parts[0].split(crlf)
+    const status = lines[0].split(" ")[1]
+    let shown = `{method} {path}: {status}`
+    for line in lines {
+        if line.starts_with("location:") or line.starts_with("allow:") {
+            shown = `{shown} {line.replace(":", "")}`
+        }
+    }
+    if status == "200" {
+        shown = `{shown} body {parts.get(1) ?? ""}`
+    }
+    shown
+}
+
+fn main() ! Error {
+    try fs.create_dir("kavach-site/public/docs")
+    try fs.write_text("kavach-site/secret.txt", "secret")
+    try fs.write_text("kavach-site/public/.env", "KEY=1")
+    try fs.write_text("kavach-site/public/app.css", "{ color: tea }")
+    try fs.write_text("kavach-site/public/index.html", "home")
+    try fs.write_text("kavach-site/public/docs/index.html", "docs")
+    try fs.write_text("kavach-site/public/docs/guide.txt", "a guide")
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, assets)
+    const a = listener.address()
+    for path in [
+        "/static/app.css", "/static/", "/static/docs", "/static/docs/", "/static/docs/%67uide.txt",
+        "/static/../secret.txt", "/static/docs/../../secret.txt", "/static/%2e%2e/secret.txt",
+        "/static/.env", "/static/docs%5C..%5C..%5Csecret.txt", "/static/c:/secret.txt", "/static/%",
+        "/static/nothing.txt", "/staticky/app.css", "/other/app.css",
+    ] {
+        print(try ask(a, "GET", path))
+    }
+    print(try ask(a, "POST", "/static/app.css"))
+    try fs.remove_all("kavach-site")
+}

@@ -1,0 +1,121 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.cookies (spec 14.11.8): the cookies a request sent (RFC 6265
+// 5.4), and a `set-cookie` header written with safe defaults: `Secure`,
+// `HttpOnly` and `SameSite=Lax`. `std.http` shows these as its own
+// (decision 0246).
+
+use std.http
+use std.http.message
+
+/// A cookie to set with `http.set_cookie` (spec 14.11.8). The defaults are
+/// the safe ones; a cookie that scripts read or plain HTTP carries says
+/// so.
+pub type Cookie {
+    pub name: String
+    pub value: String
+    pub path: String = "/"
+    /// `""`: only the host that set it.
+    pub domain: String = ""
+    /// In seconds; 0 deletes it; `none`: until the browser closes.
+    pub max_age: Int? = none
+    /// Sent over HTTPS only.
+    pub secure: Bool = true
+    /// Hidden from the page's scripts.
+    pub http_only: Bool = true
+    /// `"Strict"`, `"Lax"` or `"None"` (which needs `secure`).
+    pub same_site: String = "Lax"
+    /// Kept apart for each site it is embedded in (CHIPS); needs `secure`.
+    pub partitioned: Bool = false
+}
+
+/// The cookies `r` sent, by name (spec 14.11.8): every `cookie` header's
+/// `name=value` pairs, a value's surrounding quotes left out. A name sent
+/// twice keeps its first value; a pair without `=` or a name that isn't
+/// a token is skipped.
+pub fn cookies(r: Request) -> {String: String} {
+    let out: {String: String} = {:}
+    for line in r.headers_named("cookie") {
+        for pair in line.split(";") {
+            const eq = pair.index_of("=") ?? continue
+            const name = pair[:eq].trim()
+            if not message.token(name) or out.contains_key(name) {
+                continue
+            }
+            let value = pair[eq + 1:].trim()
+            if value.len() >= 2 and value.starts_with(`"`) and value.ends_with(`"`) {
+                value = value[1:value.len() - 1]
+            }
+            out[name] = value
+        }
+    }
+    out
+}
+
+/// Whether `c` may be in a cookie's value (RFC 6265 4.1.1): ASCII but a
+/// control character, a space, `"`, `,`, `;` and `\`.
+fn cookie_char(c: Char) -> Bool
+    example cookie_char('a')
+    example not cookie_char(';')
+    example not cookie_char('é')
+{
+    const n = Int(c)
+    n > 32 and n < 127 and c != '"' and c != ',' and c != ';' and c != '\\'
+}
+
+/// Whether `text` may be a cookie's path or domain: no `;` and no
+/// control character.
+fn attribute_text(text: String) -> Bool {
+    text.chars().all(c => Int(c) >= 32 and Int(c) != 127 and c != ';')
+}
+
+/// The error of a `set-cookie` that would be wrong.
+fn bad(why: String) -> HttpError {
+    HttpError.BadMessage(reason: why)
+}
+
+/// A `set-cookie` header for `cookie` (spec 14.11.8); `BadMessage` when the
+/// header would be wrong or browsers would refuse it.
+pub fn set_cookie(cookie: Cookie) -> Header ! HttpError
+    example set_cookie(Cookie(name: "id", value: "7")).value == "id=7; Path=/; Secure; HttpOnly; SameSite=Lax"
+    example set_cookie(Cookie(name: "a b", value: "7")) fails HttpError.BadMessage(reason: "the cookie's name `a b` is not a token")
+{
+    if not message.token(cookie.name) {
+        fail bad(`the cookie's name \`{cookie.name}\` is not a token`)
+    }
+    if not cookie.value.chars().all(c => cookie_char(c)) {
+        fail bad(`the value of cookie {cookie.name} holds a character a cookie can't hold`)
+    }
+    if not attribute_text(cookie.path) or not attribute_text(cookie.domain) {
+        fail bad(`the path or domain of cookie {cookie.name} holds a ';' or a control character`)
+    }
+    const same_site = ["Strict", "Lax", "None"].find(s => s.lower() == cookie.same_site.lower()) ?? {
+        fail bad(`same_site is Strict, Lax or None, not {cookie.same_site}`)
+    }
+    if (same_site == "None" or cookie.partitioned) and not cookie.secure {
+        fail bad(`cookie {cookie.name} needs secure: browsers refuse SameSite=None and Partitioned without it`)
+    }
+    let parts = [`{cookie.name}={cookie.value}`]
+    if cookie.path != "" {
+        parts.push(`Path={cookie.path}`)
+    }
+    if cookie.domain != "" {
+        parts.push(`Domain={cookie.domain}`)
+    }
+    if let age = cookie.max_age {
+        parts.push(`Max-Age={age.max(0)}`)
+    }
+    if cookie.secure {
+        parts.push("Secure")
+    }
+    if cookie.http_only {
+        parts.push("HttpOnly")
+    }
+    parts.push(`SameSite={same_site}`)
+    if cookie.partitioned {
+        parts.push("Partitioned")
+    }
+    Header(name: "set-cookie", value: parts.join("; "))
+}

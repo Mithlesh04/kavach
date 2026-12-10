@@ -1,0 +1,58 @@
+// Rule: `http.compressed` sends a response as it is when compressing can't help or isn't allowed: a body under 1,024 bytes, a type that isn't text (a picture), a status of 204, 206 or 304, a body that has a `content-encoding` already, or `cache-control: no-transform`; only a response that could be compressed says `vary: accept-encoding`.
+// Spec: 14.11
+// expect output: /small: none, vary none
+// expect output: /picture: none, vary none
+// expect output: /partial: none, vary none
+// expect output: /encoded: identity, vary none
+// expect output: /no-transform: none, vary none
+// expect output: /text: gzip, vary accept-encoding
+
+use std.http
+use std.net
+
+fn site(r: Request) -> Response {
+    const big = "tea and cake, ".repeat(200).bytes()
+    const text = Header(name: "content-type", value: "text/plain")
+    const answer = match r.path {
+        "/small" => Response(status: 200, headers: [text], body: "short".bytes()),
+        "/picture" => Response(status: 200, headers: [Header(name: "content-type", value: "image/png")], body: big),
+        "/partial" => Response(status: 206, headers: [text], body: big),
+        "/encoded" => Response(status: 200, headers: [text, Header(name: "content-encoding", value: "identity")], body: big),
+        "/no-transform" => Response(status: 200, headers: [text, Header(name: "cache-control", value: "no-transform")], body: big),
+        _ => Response(status: 200, headers: [text], body: big),
+    }
+    http.compressed(r, answer)
+}
+
+/// The value of the head's header `name`, or `none`.
+fn header(head: [String], name: String) -> String {
+    for line in head {
+        const colon = line.index_of(":") ?? continue
+        if line[:colon].lower() == name {
+            return line[colon + 1:].trim()
+        }
+    }
+    "none"
+}
+
+/// `GET path` with `accept-encoding: gzip`, sent by hand: the head's lines.
+fn ask(address: String, path: String) -> [String] ! Error uses Net {
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(address)
+    try conn.write(`GET {path} HTTP/1.1{crlf}host: x{crlf}accept-encoding: gzip{crlf}connection: close{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const end = all.index_of(`{crlf}{crlf}`.bytes()) ?? 0
+    (all[:end].text() ?? "").split(crlf)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, site)
+    for path in ["/small", "/picture", "/partial", "/encoded", "/no-transform", "/text"] {
+        const head = try ask(listener.address(), path)
+        print(`{path}: {header(head, "content-encoding")}, vary {header(head, "vary")}`)
+    }
+}

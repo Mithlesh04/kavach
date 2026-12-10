@@ -320,7 +320,7 @@ mod tests {
             ("print(\"hi\")", vec![]),
             ("use std.json\nprint(json.stringify(1))", vec!["std.json"]),
             // A module's own `use`s come along: http needs json, fs (for
-            // `http.file`), net, h2, its forms and its server, which needs
+            // `http.file`), net, h2, its forms, its helpers and its server, which needs
             // cli for its stop hold; h2's client takes turns on a channel,
             // which brings `Taken` from tasks.
             (
@@ -336,6 +336,8 @@ mod tests {
                     "std.net",
                     "std.http",
                     "std.cli",
+                    // Compression both ways (spec 14.11.8).
+                    "std.compress",
                     "std.tasks",
                     "std.http.upgrade",
                     "std.http.multipart",
@@ -353,6 +355,11 @@ mod tests {
                     "std.http.h3.serving",
                     "std.http.remembering",
                     "std.http.url",
+                    "std.http.caching",
+                    "std.http.compressing",
+                    "std.http.cookies",
+                    "std.http.cors",
+                    "std.http.files",
                 ],
             ),
             // Public types and variants are seen everywhere (spec 14).

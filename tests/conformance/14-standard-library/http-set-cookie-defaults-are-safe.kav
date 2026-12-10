@@ -1,0 +1,44 @@
+// Rule: `http.set_cookie(cookie)` writes a `set-cookie` header that is `Secure`, `HttpOnly` and `SameSite=Lax` unless the `Cookie` says otherwise, and fails with `BadMessage` for a header browsers would refuse or that would be wrong: a name that isn't a token, a value with a character a cookie can't hold, a `same_site` other than `Strict`, `Lax` and `None`, and `SameSite=None` or `partitioned` without `secure`.
+// Spec: 14.11
+// Checks: misuse
+// expect output: set-cookie: session=abc123; Path=/; Max-Age=3600; Secure; HttpOnly; SameSite=Lax
+// expect output: set-cookie: theme=dark; Path=/app; Domain=example.com; SameSite=Strict
+// expect output: set-cookie: session=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax
+// expect output: set-cookie: embed=1; Path=/; Secure; HttpOnly; SameSite=None; Partitioned
+// expect output: BadMessage(reason: "the cookie's name `a b` is not a token")
+// expect output: BadMessage(reason: "the value of cookie id holds a character a cookie can't hold")
+// expect output: BadMessage(reason: "same_site is Strict, Lax or None, not Loose")
+// expect output: BadMessage(reason: "cookie id needs secure: browsers refuse SameSite=None and Partitioned without it")
+// expect output: served: session=abc123; Path=/; Max-Age=3600; Secure; HttpOnly; SameSite=Lax
+
+use std.http
+use std.net
+
+fn show(cookie: Cookie) {
+    match http.set_cookie(cookie) {
+        ok(h) => print(`{h.name}: {h.value}`),
+        err(e) => print(e),
+    }
+}
+
+fn login(_r: Request) -> Response {
+    let answer = http.text(200, "welcome")
+    const id = http.set_cookie(Cookie(name: "session", value: "abc123", max_age: 3600)) catch _ => return http.text(500, "no cookie")
+    answer.headers.push(id)
+    answer
+}
+
+fn main() ! Error {
+    show(Cookie(name: "session", value: "abc123", max_age: 3600))
+    show(Cookie(name: "theme", value: "dark", path: "/app", domain: "example.com", secure: false, http_only: false, same_site: "Strict"))
+    show(Cookie(name: "session", value: "", max_age: 0))
+    show(Cookie(name: "embed", value: "1", same_site: "None", partitioned: true))
+    show(Cookie(name: "a b", value: "1"))
+    show(Cookie(name: "id", value: "two words"))
+    show(Cookie(name: "id", value: "1", same_site: "Loose"))
+    show(Cookie(name: "id", value: "1", same_site: "None", secure: false))
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, login)
+    const r = try http.get(`http://{listener.address()}/`)
+    print(`served: {r.header("set-cookie") ?? "none"}`)
+}

@@ -1,0 +1,34 @@
+// Rule: `http.cache_control(c)` writes a `cache-control` header with each field of the `CacheControl` that is set, in the order of its fields, and `no-cache` when none is; `http.date(ms)` writes a moment as an HTTP date in UTC.
+// Spec: 14.11
+// expect output: cache-control: max-age=86400, public, immutable
+// expect output: cache-control: private, no-cache, must-revalidate
+// expect output: cache-control: no-store
+// expect output: cache-control: no-cache
+// expect output: Wed, 04 Nov 2026 09:05:30 GMT
+// expect output: served: max-age=60, public
+
+use std.http
+use std.net
+
+fn logo(_r: Request) -> Response {
+    let answer = http.text(200, "logo")
+    answer.headers.push(http.cache_control(CacheControl(max_age: 60, public: true)))
+    answer
+}
+
+fn main() ! Error {
+    for c in [
+        CacheControl(immutable: true, public: true, max_age: 86400),
+        CacheControl(must_revalidate: true, private: true, no_cache: true),
+        CacheControl(no_store: true),
+        CacheControl(),
+    ] {
+        const h = http.cache_control(c)
+        print(`{h.name}: {h.value}`)
+    }
+    print(http.date(1_793_783_130_000))
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, logo)
+    const r = try http.get(`http://{listener.address()}/`)
+    print(`served: {r.header("cache-control") ?? "none"}`)
+}

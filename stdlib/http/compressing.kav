@@ -1,0 +1,167 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.compressing (spec 14.11.8): a response's body compressed in the
+// format the client accepts (`accept-encoding`), and a request's body
+// decoded by its `content-encoding`, both with `std.compress` (14.21).
+// `std.http` shows these as its own (decision 0246).
+
+use std.compress
+use std.http
+use std.http.caching
+use std.net
+
+/// The smallest body worth compressing, in bytes: below it the headers
+/// cost more than compressing saves (for a maintainer's review).
+fn smallest() -> Int {
+    1_024
+}
+
+/// Whether a body of `content_type` is text, worth compressing: `text/…`,
+/// types ending in `json`, `xml` or `javascript`, and WebAssembly. Not
+/// pictures, video or archives, which are compressed already.
+pub fn compressible(content_type: String) -> Bool
+    example compressible("text/html; charset=utf-8")
+    example compressible("application/ld+json")
+    example compressible("image/svg+xml")
+    example not compressible("image/png")
+    example not compressible("application/zip")
+{
+    const kind = content_type.split(";")[0].trim().lower()
+    kind.starts_with("text/") or kind.ends_with("json") or kind.ends_with("xml") or
+        kind.ends_with("javascript") or kind == "application/wasm"
+}
+
+/// The weight `accept-encoding`'s value `accepted` gives the coding
+/// `name` (RFC 9110 12.5.3): its own `q`, else `*`'s, else 0. A `q`
+/// that isn't a number between 0 and 1 counts as 0.
+fn weight(accepted: String, name: String) -> Float
+    example weight("gzip, br;q=0.5", "br") == 0.5
+    example weight("gzip", "br") == 0.0
+    example weight("*;q=0.2, gzip;q=0", "gzip") == 0.0
+    example weight("*;q=0.2", "zstd") == 0.2
+{
+    let own: Float? = none
+    let any: Float? = none
+    for item in accepted.split(",") {
+        const parts = item.split(";")
+        const coding = parts[0].trim().lower()
+        let q = 1.0
+        for p in parts[1:] {
+            const kv = p.trim().lower()
+            if kv.starts_with("q=") {
+                q = Float(kv[2:]) catch e => 0.0
+                if q < 0.0 or q > 1.0 {
+                    q = 0.0
+                }
+            }
+        }
+        if coding == name and own == none {
+            own = q
+        } else if coding == "*" and any == none {
+            any = q
+        }
+    }
+    own ?? any ?? 0.0
+}
+
+/// The format `accept-encoding`'s value `accepted` weighs highest of
+/// `br`, `zstd` and `gzip`, the first of them on equal weights; none
+/// when it accepts none of them.
+pub fn chosen(accepted: String) -> Format?
+    example chosen("gzip, deflate, br, zstd") == Format.Brotli
+    example chosen("gzip;q=1, br;q=0.5") == Format.Gzip
+    example chosen("identity") == none
+    example chosen("*") == Format.Brotli
+{
+    let best: Format? = none
+    let top = 0.0
+    for f in [Format.Brotli, Format.Zstd, Format.Gzip] {
+        const w = weight(accepted, f.name())
+        if w > top {
+            best = f
+            top = w
+        }
+    }
+    best
+}
+
+/// Whether `response` may be compressed at all, whoever asks: a plain
+/// body of text, large enough, not marked `no-transform`.
+fn worth_it(response: Response) -> Bool {
+    const s = response.status
+    if s < 200 or s == 204 or s == 206 or s == 304 {
+        return false
+    }
+    if response.stream != none or response.file != none or response.take_over != none {
+        return false
+    }
+    if response.body.len() < smallest() or response.header("content-encoding") != none {
+        return false
+    }
+    if (response.header("cache-control") ?? "").lower().contains("no-transform") {
+        return false
+    }
+    compressible(response.header("content-type") ?? "")
+}
+
+/// `response` with its body compressed in the format `r` accepts best
+/// (spec 14.11.8), its `etag` made weak and its `content-length` left to
+/// the server; as it is when that can't help. A response that could be
+/// compressed says `vary: accept-encoding` either way.
+pub fn compressed(r: Request, response: Response) -> Response {
+    if not worth_it(response) {
+        return response
+    }
+    let out = response
+    out.headers = caching.vary(response.headers, "accept-encoding")
+    const format = chosen(r.header("accept-encoding") ?? "") ?? return out
+    const packed = compress.encode(response.body, format)
+    if packed.len() >= response.body.len() {
+        return out
+    }
+    let headers: [Header] = []
+    for h in out.headers {
+        const name = h.name.lower()
+        if name == "etag" {
+            headers.push(Header(name: h.name, value: caching.weakened(h.value)))
+        } else if name != "content-length" {
+            headers.push(h)
+        }
+    }
+    headers.push(Header(name: "content-encoding", value: format.name()))
+    out.headers = headers
+    out.body = packed
+    out
+}
+
+/// `r`'s body decoded by its `content-encoding` (spec 14.11.8), at most
+/// `most` bytes: `TooLarge` past it, `BadMessage` for a coding it
+/// doesn't know or a body that isn't in its coding. A large body is
+/// read first.
+pub fn decoded_body(r: Request, most: Int = 10_000_000) -> Bytes ! HttpError uses Net {
+    let data = r.body
+    if r.stream != none {
+        while true {
+            const piece = r.read_body() catch e => fail HttpError.Network(error: e)
+            data = data + (piece ?? break)
+        }
+    }
+    const too_large = HttpError.TooLarge(field: "most", limit: most)
+    const codings = (r.header("content-encoding") ?? "").split(",").map(c => c.trim().lower()).filter(c => c != "" and c != "identity")
+    for name in codings[::-1] {
+        const format = compress.from_name(name) ?? fail HttpError.BadMessage(reason: `content-encoding \`{name}\` is not one this server reads`)
+        if format == Format.Lz4 {
+            fail HttpError.BadMessage(reason: `content-encoding \`{name}\` is not one this server reads`)
+        }
+        data = compress.decode(data, format, most: most) catch e => match e {
+            CompressError.TooLarge(_) => fail too_large,
+            CompressError.Corrupt(why) => fail HttpError.BadMessage(reason: `the body is not {name}: {why}`),
+        }
+    }
+    if data.len() > most {
+        fail too_large
+    }
+    data
+}

@@ -389,6 +389,31 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/http/url.kav"),
     ),
     (
+        "std/http/caching.kav",
+        "std.http.caching",
+        include_str!("../../../stdlib/http/caching.kav"),
+    ),
+    (
+        "std/http/compressing.kav",
+        "std.http.compressing",
+        include_str!("../../../stdlib/http/compressing.kav"),
+    ),
+    (
+        "std/http/cookies.kav",
+        "std.http.cookies",
+        include_str!("../../../stdlib/http/cookies.kav"),
+    ),
+    (
+        "std/http/cors.kav",
+        "std.http.cors",
+        include_str!("../../../stdlib/http/cors.kav"),
+    ),
+    (
+        "std/http/files.kav",
+        "std.http.files",
+        include_str!("../../../stdlib/http/files.kav"),
+    ),
+    (
         "std/ai.kav",
         "std.ai",
         include_str!("../../../stdlib/ai/ai.kav"),

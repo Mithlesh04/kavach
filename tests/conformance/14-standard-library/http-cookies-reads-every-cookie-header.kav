@@ -1,0 +1,29 @@
+// Rule: `http.cookies(r)` gives the `name=value` pairs of every `cookie` header of `r`, spaces and a value's surrounding quotes left out; a pair with no `=` or a name that isn't a token is skipped, and a name sent twice keeps its first value.
+// Spec: 14.11
+// expect output: a=1 b=two e=5 f=
+// expect output: none sent: 0
+
+use std.http
+use std.net
+
+fn jar(r: Request) -> Response {
+    let pairs: [String] = []
+    for (name, value) in http.cookies(r) {
+        pairs.push(`{name}={value}`)
+    }
+    http.text(200, if pairs.is_empty() { "0" } else { pairs.join(" ") })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, jar)
+    const url = `http://{listener.address()}/`
+    const sent = [
+        Header(name: "cookie", value: `a=1; b="two"; broken; c d=3; a=9`),
+        Header(name: "cookie", value: " e=5 ;f="),
+    ]
+    const r = try http.request("GET", url, headers: sent)
+    print(r.body.text() ?? "")
+    const none_sent = try http.get(url)
+    print(`none sent: {none_sent.body.text() ?? ""}`)
+}

@@ -1,0 +1,93 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.cors (spec 14.11.8): which other origins' pages may call a
+// service (the Fetch standard's CORS): a preflight's answer, and the
+// headers that let a page read a response. `std.http` shows these as
+// its own (decision 0246).
+
+use std.http
+use std.http.caching
+
+/// Which origins may call a service, and how (spec 14.11.8).
+pub type Cors {
+    /// Exact origins (`https://app.example.com`), or `["*"]` for any.
+    pub origins: [String]
+    pub methods: [String] = ["GET", "HEAD", "POST"]
+    /// Request headers a page may send.
+    pub headers: [String] = []
+    /// Response headers a page may read.
+    pub expose: [String] = []
+    /// Cookies and `authorization` may come along; never with `*`.
+    pub credentials: Bool = false
+    /// Seconds a browser keeps a preflight's answer.
+    pub max_age: Int = 600
+}
+
+/// Whether `cors` lets any origin call.
+fn anyone(cors: Cors) -> Bool {
+    cors.origins.contains("*")
+}
+
+/// `headers` with what lets `origin`'s page read the answer: the
+/// origin allowed, and credentials when `cors` allows them.
+fn allowed(headers: [Header], origin: String, cors: Cors) -> [Header] {
+    let out = headers
+    if anyone(cors) {
+        out.push(Header(name: "access-control-allow-origin", value: "*"))
+        return out
+    }
+    out.push(Header(name: "access-control-allow-origin", value: origin))
+    if cors.credentials {
+        out.push(Header(name: "access-control-allow-credentials", value: "true"))
+    }
+    out
+}
+
+/// Whether `cors` lists `origin`.
+fn listed(cors: Cors, origin: String) -> Bool {
+    anyone(cors) or cors.origins.contains(origin)
+}
+
+/// The answer to a CORS preflight (spec 14.11.8), an `OPTIONS` request
+/// with `origin` and `access-control-request-method`: `204`, allowing
+/// what `cors` allows of it, or nothing. `none` for any other request.
+pub fn preflight(r: Request, cors: Cors) -> Response? {
+    if r.method != "OPTIONS" {
+        return none
+    }
+    const origin = r.header("origin") ?? return none
+    const method = r.header("access-control-request-method") ?? return none
+    let headers = caching.vary([], "origin")
+    headers = caching.vary(headers, "access-control-request-method")
+    headers = caching.vary(headers, "access-control-request-headers")
+    const asked = (r.header("access-control-request-headers") ?? "").split(",").map(h => h.trim().lower()).filter(h => h != "")
+    const mine = cors.headers.map(h => h.lower())
+    const ok = listed(cors, origin) and cors.methods.any(m => m.upper() == method.upper()) and asked.all(h => mine.contains(h))
+    if ok {
+        headers = allowed(headers, origin, cors)
+        headers.push(Header(name: "access-control-allow-methods", value: cors.methods.join(", ")))
+        if not asked.is_empty() {
+            headers.push(Header(name: "access-control-allow-headers", value: asked.join(", ")))
+        }
+        headers.push(Header(name: "access-control-max-age", value: `{cors.max_age}`))
+    }
+    Response(status: 204, headers: headers, body: Bytes([]))
+}
+
+/// `response` with the CORS headers `r`'s `origin` may have (spec
+/// 14.11.8), and `vary: origin`.
+pub fn with_cors(r: Request, cors: Cors, response: Response) -> Response {
+    let out = response
+    out.headers = caching.vary(out.headers, "origin")
+    const origin = r.header("origin") ?? return out
+    if not listed(cors, origin) {
+        return out
+    }
+    out.headers = allowed(out.headers, origin, cors)
+    if not cors.expose.is_empty() {
+        out.headers.push(Header(name: "access-control-expose-headers", value: cors.expose.join(", ")))
+    }
+    out
+}

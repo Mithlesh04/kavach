@@ -1,0 +1,163 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.caching (spec 14.11.8): what a cache needs from a response,
+// `etag`, `last-modified` and `cache-control`, and `304 Not Modified`
+// for a request that already holds it (RFC 9110 13, RFC 9111).
+// `std.http` shows these as its own (decision 0246).
+
+use std.http
+use std.http.message
+use std.time
+
+/// What a `cache-control` header says (spec 14.11.8), written by
+/// `http.cache_control`: each field that is set, in this order.
+pub type CacheControl {
+    /// `max-age=N`: fresh for `N` seconds.
+    pub max_age: Int? = none
+    pub public: Bool = false
+    /// Only the browser may keep it, not a shared cache.
+    pub private: Bool = false
+    /// Kept, but asked about again before each use.
+    pub no_cache: Bool = false
+    /// Kept nowhere.
+    pub no_store: Bool = false
+    pub must_revalidate: Bool = false
+    /// Never changes while it is fresh.
+    pub immutable: Bool = false
+}
+
+/// The pattern of an HTTP date (RFC 9110 5.6.7), always in UTC.
+fn pattern() -> String {
+    "ddd, DD MMM YYYY HH:mm:ss 'GMT'"
+}
+
+/// The moment `ms` as an HTTP date: `Wed, 04 Nov 2026 09:05:30 GMT`.
+pub fn date(ms: Int) -> String
+    require ms >= -31_000_000_000_000_000 and ms <= 31_000_000_000_000_000
+    example date(1_793_783_130_000) == "Wed, 04 Nov 2026 09:05:30 GMT"
+    example date(0) == "Thu, 01 Jan 1970 00:00:00 GMT"
+{
+    time.utc(ms).format(pattern())
+}
+
+/// The moment an HTTP date names, or none for text that isn't one.
+pub fn read_date(text: String) -> Int?
+    example read_date("Wed, 04 Nov 2026 09:05:30 GMT") == 1_793_783_130_000
+    example read_date("yesterday") == none
+{
+    const at = time.parse_datetime(text.trim(), pattern()) catch e => return none
+    at.utc_ms()
+}
+
+/// A `cache-control` header for `c`; `no-cache` when it sets nothing.
+pub fn cache_control(c: CacheControl) -> Header
+    example cache_control(CacheControl(max_age: 60, public: true)).value == "max-age=60, public"
+    example cache_control(CacheControl()).value == "no-cache"
+{
+    let parts: [String] = []
+    if let n = c.max_age {
+        parts.push(`max-age={n}`)
+    }
+    const flags = [
+        (c.public, "public"), (c.private, "private"), (c.no_cache, "no-cache"),
+        (c.no_store, "no-store"), (c.must_revalidate, "must-revalidate"), (c.immutable, "immutable"),
+    ]
+    for (on, word) in flags {
+        if on {
+            parts.push(word)
+        }
+    }
+    const value = if parts.is_empty() { "no-cache" } else { parts.join(", ") }
+    Header(name: "cache-control", value: value)
+}
+
+/// `headers` with `name` in their `vary`, added to the first `vary` or
+/// as one of its own; as they were when it is there already.
+pub fn vary(headers: [Header], name: String) -> [Header]
+    example vary([], "origin")[0].value == "origin"
+    example vary([Header(name: "vary", value: "Origin")], "origin")[0].value == "Origin"
+    example vary([Header(name: "vary", value: "origin")], "accept-encoding")[0].value == "origin, accept-encoding"
+{
+    let out: [Header] = []
+    let done = false
+    for h in headers {
+        if not done and h.name.lower() == "vary" {
+            done = true
+            const named = h.value.split(",").any(v => v.trim().lower() == name or v.trim() == "*")
+            out.push(if named { h } else { Header(name: h.name, value: `{h.value}, {name}`) })
+        } else {
+            out.push(h)
+        }
+    }
+    if not done {
+        out.push(Header(name: "vary", value: name))
+    }
+    out
+}
+
+/// An entity tag without its weak mark `W/`, for comparing weakly.
+fn strong_part(tag: String) -> String
+    example strong_part(`W/"a"`) == `"a"`
+    example strong_part(` "a" `) == `"a"`
+{
+    const t = tag.trim()
+    if t.starts_with("W/") { t[2:] } else { t }
+}
+
+/// Whether `if-none-match`'s value `wanted` names the tag `etag`
+/// (RFC 9110 13.1.2): weakly, any of its tags, `*` for any.
+pub fn names_tag(wanted: String, etag: String) -> Bool
+    example names_tag(`"a", W/"b"`, `"b"`)
+    example names_tag("*", `"z"`)
+    example not names_tag(`"a"`, `"b"`)
+{
+    if wanted.trim() == "*" {
+        return true
+    }
+    const mine = strong_part(etag)
+    wanted.split(",").any(t => strong_part(t) == mine)
+}
+
+/// `etag` made weak (`W/"…"`), for a body whose bytes changed but not
+/// what it says (a compressed one); as it is when weak already.
+pub fn weakened(etag: String) -> String
+    example weakened(`"a"`) == `W/"a"`
+    example weakened(`W/"a"`) == `W/"a"`
+{
+    if etag.starts_with("W/") { etag } else { `W/{etag}` }
+}
+
+/// Whether `r` already holds `response`'s version (RFC 9110 13.2.2):
+/// its `if-none-match` names the `etag`, or without one, its
+/// `if-modified-since` is not before the `last-modified`.
+fn held(r: Request, response: Response) -> Bool {
+    if let wanted = r.header("if-none-match") {
+        const etag = response.header("etag") ?? return false
+        return names_tag(wanted, etag)
+    }
+    const since = read_date(r.header("if-modified-since") ?? "") ?? return false
+    const modified = read_date(response.header("last-modified") ?? "") ?? return false
+    modified <= since
+}
+
+/// `304 Not Modified` in place of `response` when `r` (a `GET` or
+/// `HEAD`) already holds it (spec 14.11.8): its headers but the body's
+/// own; else `response`.
+pub fn not_modified(r: Request, response: Response) -> Response {
+    if (r.method != "GET" and r.method != "HEAD") or response.status != 200 or not held(r, response) {
+        return response
+    }
+    const dropped = ["content-type", "content-length", "content-encoding", "transfer-encoding"]
+    const kept = response.headers.filter(h => not dropped.contains(h.name.lower()))
+    Response(status: 304, headers: kept, body: Bytes([]))
+}
+
+/// The `etag` of a file of `size` bytes last changed at `modified_ms`,
+/// as nginx makes one: both in hexadecimal.
+pub fn file_tag(modified_ms: Int, size: Int) -> String
+    example file_tag(255, 16) == `"ff-10"`
+{
+    `"{message.hex(modified_ms.max(0))}-{message.hex(size.max(0))}"`
+}

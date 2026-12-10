@@ -387,7 +387,14 @@ fn send(conn: Connection, response: Response, keep: Bool, head_only: Bool = fals
         return
     }
     const reader = response.stream ?? {
-        try conn.write(head.bytes() + response.body)
+        // A large body (a range mapped from a file, spec 14.11.8) is
+        // written as it is, not copied after the head.
+        if response.body.len() > 65_536 {
+            try conn.write(head.bytes())
+            try conn.write(response.body)
+        } else {
+            try conn.write(head.bytes() + response.body)
+        }
         return
     }
     // Sent as it is read: in chunks, unless the handler gave its length.
