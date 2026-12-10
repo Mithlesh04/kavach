@@ -9,5 +9,5 @@
 | n/a | inputs | | it takes no arguments |
 | [nest-in-text-with-a-default](nest-in-text-with-a-default.kav) | nest | positive | `?? "…"` inside a template |
 | [conformance: agents-call-key-is-none-without-a-journal](../../../conformance/14-standard-library/README.md) | chain | conformance | an implementation's own key when there is none, already a conformance test |
-| n/a | edges | | the key of a durable handler's call needs the event's number, and the spec doesn't say where numbers start: an open question |
+| [edges-two-calls-two-events](edges-two-calls-two-events.kav) | edges | positive | each call's key starts with the agent's name; two calls of an event share its number, another event has another (where numbers start is left open) |
 | [misuse-optional-as-text](misuse-optional-as-text.kav) | misuse | negative | a `String?` kept in a `String` |

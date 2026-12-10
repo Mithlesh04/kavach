@@ -1,0 +1,57 @@
+schema = 1
+item = "agent"
+category = "mix"
+about = "A handler reaches its capability through {how}, and the call still goes to the agent's implementation under its limit."
+spec = "8.8, 8.3, 8.1, 3.3, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "limit, capability, can, fn, lambda, generics, catch, match"
+template = '''
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+{helpers}
+
+agent Desk {
+    can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 100
+    }
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        {body}
+    }
+}
+
+fn main() {
+    const desk = Desk.start(Refunds: TestRefunds())
+    for (order_id, amount) in [(1, {small}), (2, {big})] {
+        const shown = match desk.refund(order_id, amount) {
+            ok(paid) => `paid {{paid}}`
+            err(RefundError.Denied(reason)) => `denied, {{reason}}`
+            err(e) => `{{e}}`
+        }
+        print(`{{order_id}}: {{shown}}`)
+    }
+}
+'''
+expect_output = ["1: paid {paid}", "2: denied, limit broken: amount <= 100"]
+columns = ["name", "how", "helpers", "body", "small", "big", "paid"]
+rows = [
+  ["two-deep", "two functions", "fn pay(order_id: Int, amount: Int) -> Int ! RefundError {\n    try pay_now(order_id, amount)\n}\n\nfn pay_now(order_id: Int, amount: Int) -> Int ! RefundError {\n    try Refunds.refund(order_id, amount)\n}", "try pay(order_id, amount)", "50", "150", "50"],
+  ["three-deep", "three functions", "fn pay(order_id: Int, amount: Int) -> Int ! RefundError {\n    try check_and_pay(order_id, amount)\n}\n\nfn check_and_pay(order_id: Int, amount: Int) -> Int ! RefundError {\n    try pay_now(order_id, amount)\n}\n\nfn pay_now(order_id: Int, amount: Int) -> Int ! RefundError {\n    try Refunds.refund(order_id, amount)\n}", "try pay(order_id, amount)", "60", "101", "60"],
+  ["five-deep", "five functions", "fn step1(order_id: Int, amount: Int) -> Int ! RefundError {\n    try step2(order_id, amount)\n}\n\nfn step2(order_id: Int, amount: Int) -> Int ! RefundError {\n    try step3(order_id, amount)\n}\n\nfn step3(order_id: Int, amount: Int) -> Int ! RefundError {\n    try step4(order_id, amount)\n}\n\nfn step4(order_id: Int, amount: Int) -> Int ! RefundError {\n    try step5(order_id, amount)\n}\n\nfn step5(order_id: Int, amount: Int) -> Int ! RefundError {\n    try Refunds.refund(order_id, amount)\n}", "try step1(order_id, amount)", "100", "200", "100"],
+  ["closure", "a closure over a local fee that sets the amount", "fn pay_now(order_id: Int, amount: Int) -> Int ! RefundError {\n    try Refunds.refund(order_id, amount)\n}", "const fee = 10\n        const with_fee = (n: Int) => n + fee\n        try pay_now(order_id, with_fee(amount))", "40", "91", "50"],
+  ["generic", "a generic function that hands the amount on", "fn same<T>(value: T) -> T {\n    value\n}\n\nfn pay_now(order_id: Int, amount: Int) -> Int ! RefundError {\n    try Refunds.refund(order_id, amount)\n}", "try pay_now(order_id, same(amount))", "70", "170", "70"],
+  ["method", "a method of a record that holds the order", "type Order {\n    id: Int\n    amount: Int\n\n    fn pay(self) -> Int ! RefundError uses Refunds {\n        try Refunds.refund(self.id, self.amount)\n    }\n}", "try Order(id: order_id, amount: amount).pay()", "30", "130", "30"],
+]

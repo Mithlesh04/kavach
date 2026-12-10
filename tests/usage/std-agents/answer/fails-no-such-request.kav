@@ -1,0 +1,23 @@
+// Item: std.agents.answer
+// Category: fails
+// About: Answering a request that never waited fails with ApprovalError.NotWaiting, which names the id.
+// Spec: 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: not waiting: Desk-999-1
+
+use std.agents
+
+fn main() {
+    agents.answer("Desk-999-1", approved: true, by: "Anna") catch e => match e {
+        ApprovalError.NotWaiting(id) => print(`not waiting: {id}`),
+        ApprovalError.Failed(id, reason) => print(`{id} failed: {reason}`),
+    }
+}

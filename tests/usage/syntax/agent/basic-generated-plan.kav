@@ -1,0 +1,41 @@
+// Item: agent
+// Category: basic
+// About: A handler compiles a short Kavach plan granted only Refunds.refund, and runs it under the agent's limits.
+// Spec: 8.9, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, can, limit, try
+// Known-bug: not built (spec 8.9)
+// expect output: plan ran
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 100
+    }
+
+    on follow(source: String) -> String ! Error {
+        const plan = try Plan.compile(source, grant: [Refunds.refund])
+        try plan.run()
+        "plan ran"
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    print(try desk.follow("try Refunds.refund(7, 40)"))
+}

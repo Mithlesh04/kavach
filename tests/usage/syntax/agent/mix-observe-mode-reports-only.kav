@@ -1,0 +1,41 @@
+// Item: agent
+// Category: mix
+// About: In Observe mode a call that breaks a limit and needs an approval still runs, as limits and approvals are only reported.
+// Spec: 8.5, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: limit, approve, capability, can, try
+// expect output: refunded 900
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    settings AgentSettings(mode: AgentMode.Observe)
+    can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 500
+    }
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    print(`refunded {try desk.refund(7, 900)}`)
+}

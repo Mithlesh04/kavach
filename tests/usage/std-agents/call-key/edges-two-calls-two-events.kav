@@ -1,0 +1,51 @@
+// Item: std.agents.call_key
+// Category: edges
+// About: In a durable handler each call gets its own key, starting with the agent's name; two calls of one event share the event's number, and another event has another.
+// Spec: 14.16, 8.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, string.split, string.starts_with
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: true
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.agents
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn pay(n: Int) -> String ! PayError
+}
+
+type Till: Payments {
+    fn pay(self, n: Int) -> String ! PayError {
+        agents.call_key() ?? `none-{n}`
+    }
+}
+
+agent Desk {
+    can Payments.pay
+
+    on charge_twice(n: Int) -> [String] ! PayError {
+        const first = try Payments.pay(n)
+        const second = try Payments.pay(n)
+        [first, second]
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Payments: Till())
+    const keys = try desk.charge_twice(5)
+    const later = try desk.charge_twice(6)
+    print(keys.all(k => k.starts_with("Desk-")))
+    print(keys[0] != keys[1])
+    print(keys[0].split("-")[1] == keys[1].split("-")[1])
+    print(later[0].split("-")[1] != keys[0].split("-")[1])
+}

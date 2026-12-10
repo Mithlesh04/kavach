@@ -1,0 +1,43 @@
+// Item: approve
+// Category: mix
+// About: Under kavach test, two tasks spawned in a handler each make a call that needs approval; each request takes one scripted yes, so both calls run whatever order they ask in.
+// Spec: 8.3, 11.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, spawn, test, assert, try
+// Stages: test
+// expect test pass
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+fn pay(order_id: Int, amount: Int) -> Int ! RefundError {
+    try Refunds.refund(order_id, amount)
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund_pair(first: Int, second: Int) -> [Int] ! Error {
+        const a = spawn pay(1, first)
+        const b = spawn pay(2, second)
+        [try a.wait(), try b.wait()]
+    }
+}
+
+test "each task's request takes one answer" uses Refunds approvals: [yes, yes] {
+    const desk = Desk.start(Refunds: TestRefunds())
+    assert (try desk.refund_pair(60, 70)) == [60, 70]
+}

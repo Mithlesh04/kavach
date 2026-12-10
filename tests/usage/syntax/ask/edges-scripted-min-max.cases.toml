@@ -1,0 +1,25 @@
+schema = 1
+item = "ask"
+category = "edges"
+about = "Under kavach test, ask<{type}> answered with its smallest and its largest value, {min} and {max}, gives both back, as each fits {type}."
+spec = "8.4, 11.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, try"
+stages = "test"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+const lo: {type} = {min}
+const hi: {type} = {max}
+
+test "the smallest and largest values come back" uses Ai with Ai = fake(answers: [lo, hi]) {
+    assert (try ask<{type}>("The smallest?", model: offline())) == lo
+    assert (try ask<{type}>("The largest?", model: offline())) == hi
+}
+'''
+expect_test = "pass"
+rows_from = "values"
+where = { family = ["int", "sized"] }

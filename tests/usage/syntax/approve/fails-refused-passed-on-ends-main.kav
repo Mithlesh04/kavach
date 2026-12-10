@@ -1,0 +1,38 @@
+// Item: approve
+// Category: fails
+// About: With no one to ask, a call whose condition holds is refused at once with Denied; passed on with try, it ends main with exit code 1.
+// Spec: 8.3, 5.2, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, try
+// expect output: refunded 40
+// expect exit: 1
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    print(`refunded {try desk.refund(1, 40)}`)
+    print(`refunded {try desk.refund(2, 90)}`)
+}

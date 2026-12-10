@@ -1,0 +1,49 @@
+// Item: agent
+// Category: forms
+// About: With AuditFormat.JsonLines each record is one JSON object on a line, its fields in the spec's order and prev last.
+// Spec: 8.6, 8.5, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, can, std.fs.read_text, string.lines, list.any
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: paid 5
+// expect output: true
+// expect output: true
+
+use std.fs
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn pay(n: Int) -> Int ! PayError
+}
+
+type Till: Payments {
+    fn pay(self, n: Int) -> Int ! PayError {
+        n
+    }
+}
+
+agent Desk {
+    settings AgentSettings(audit: Audit(format: AuditFormat.JsonLines))
+    can Payments.pay
+
+    on charge(n: Int) -> Int ! PayError {
+        try Payments.pay(n)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Payments: Till())
+    print(`paid {try desk.charge(5)}`)
+    const lines = (try fs.read_text("agents/Desk/audit.log")).lines()
+    const zeros = "0".repeat(64)
+    const tail = `"call":"Payments.pay","shown":"Payments.pay(n: 5)","verdict":"allowed","result":"ok 5","prev":"{zeros}"`
+    print(lines.any(l => l.starts_with(`\{"time":"`) and l.contains(`,"agent":"Desk","request":`)))
+    print(lines.any(l => l.contains(tail) and l.ends_with("}")))
+}

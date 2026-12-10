@@ -1,0 +1,22 @@
+// Item: std.ai.spent
+// Category: basic
+// About: Under kavach test, asks answered from a script reach no model, so ai.spent still counts no asks after them.
+// Spec: 8.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ask, test, assert, try
+// Stages: test
+// expect test pass
+
+use std.ai
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+test "scripted answers add nothing" uses Ai with Ai = fake(answers: [4, 5]) {
+    assert (try ask<Int>("Stars for: soda", model: offline())) == 4
+    assert (try ask<Int>("Stars for: muffin", model: offline())) == 5
+    assert ai.spent().asks == 0
+}

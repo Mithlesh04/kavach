@@ -1,0 +1,43 @@
+// Item: approve
+// Category: mix
+// About: Under kavach test, a call that needs finance and then the director takes two scripted answers; when the director says no, the call is refused with the director's rule.
+// Spec: 8.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, test, assert, try, catch, match
+// Stages: test
+// expect test pass
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+    approve Refunds.refund when amount > 500 by "director"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+test "both roles answer, one after the other" uses Refunds approvals: [yes, yes, yes, no] {
+    const desk = Desk.start(Refunds: TestRefunds())
+    assert (try desk.refund(1, 900)) == 900
+    const refused = desk.refund(2, 800) catch e => match e {
+        RefundError.Denied(reason) => reason,
+        _ => "another error",
+    }
+    assert refused == "not approved by director (amount > 500)"
+}

@@ -1,0 +1,63 @@
+// Item: std.agents.answer
+// Category: basic
+// About: In a project, a refund that needs finance waits in the agents folder; a task finds it with waiting, answers yes as Anna, and the refund runs.
+// Spec: 14.16, 8.3, 8.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.agents.waiting, agent, approve, capability, can, spawn, for, match
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: Desk asks finance about Refunds.refund(order_id: 7, amount: 900), because amount > 50
+// expect output: refunded 900
+
+use std.agents
+use std.time
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn answer_first() ! ApprovalError {
+    for _round in 0..500 {
+        for r in agents.waiting() {
+            print(`{r.agent_name} asks {r.by} about {r.call}, because {r.why}`)
+            try agents.answer(r.id, approved: true, by: "Anna")
+            return
+        }
+        time.sleep(10.ms)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    const answering = spawn answer_first()
+    const shown = match desk.refund(7, 900) {
+        ok(paid) => `refunded {paid}`
+        err(RefundError.Denied(reason)) => `denied, {reason}`
+        err(e) => `{e}`
+    }
+    print(shown)
+    try answering.wait()
+}

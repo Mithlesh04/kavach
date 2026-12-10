@@ -1,0 +1,43 @@
+// Item: agent
+// Category: mix
+// About: A handler gives each capability call a time limit with within; the slow call is cut off and its wait fails, while the quick one gives its value.
+// Spec: 9.6, 8.8, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: within, spawn, capability, can, catch
+// expect output: 1: done 1
+// expect output: 2: timed out after 300 ms
+
+use std.time
+
+type ToolError = Failed | Denied(reason: String)
+
+capability Tools {
+    fn run(job: Int) -> Int ! ToolError
+}
+
+type Work: Tools {
+    fn run(self, job: Int) -> Int ! ToolError {
+        if job > 1 {
+            time.sleep(2.seconds)
+        }
+        job
+    }
+}
+
+agent Lab {
+    can Tools.run
+
+    on run(job: Int) -> String {
+        const task = spawn Tools.run(job) within 300.ms
+        const done = task.wait() catch e => return `{job}: {e}`
+        `{job}: done {done}`
+    }
+}
+
+fn main() ! Error {
+    const lab = Lab.start(Tools: Work())
+    print(try lab.run(1))
+    print(try lab.run(2))
+}

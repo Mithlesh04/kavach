@@ -17,7 +17,8 @@ Models and providers are experimental (spec [12.8](../../../docs/spec/12-maintai
 | [estimate](estimate/README.md) | `std.ai.Anthropic.estimate` | a count made without the network |
 | [count](count/README.md) | `std.ai.count` | a prompt's tokens before sending |
 | [spent](spent/README.md) | `std.ai.spent` | what the run's asks took |
+| [ask-full](ask-full/README.md) | `std.ai.ask_full` | an answer with what it took |
 
 ## Not covered yet
 
-- `ai.ask_full<T>`: a case needs a model's answer, from the network or a fake server whose address is known when the program is built; a case is one program.
+- `ai.ask_full<T>`'s `usage`, `cost` and `model`: they need a model's real answer, from the network or a fake server whose address is known when the program is built; a case is one program. Its `value` is covered with a test's scripted answer (11.8).

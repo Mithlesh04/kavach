@@ -1,0 +1,21 @@
+// Item: std.ai.ask_full
+// Category: basic
+// About: Under kavach test, ai.ask_full asks as ask does, so it takes the scripted answer and gives it as the value of what it returns.
+// Spec: 8.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try
+// Stages: test
+// expect test pass
+
+use std.ai
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+test "the scripted answer is the value" uses Ai with Ai = fake(answers: [4]) {
+    const asked = try ai.ask_full<Int>("Stars for: lovely soda", model: offline())
+    assert asked.value == 4
+}

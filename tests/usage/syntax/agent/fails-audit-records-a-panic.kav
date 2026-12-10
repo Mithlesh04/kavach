@@ -1,0 +1,36 @@
+// Item: agent
+// Category: fails
+// About: A handler that panics gets a line in the audit log with the agent's name, then the handler's, then the panic; the send fails with the same message.
+// Spec: 8.6, 8.8, 5.6, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, string.lines, list.any, match
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: true
+// expect output: true
+
+use std.fs
+
+agent Counter {
+    settings AgentSettings(audit: Audit(), journal: false)
+
+    on pick(items: [Int], at: Int) -> Int {
+        items[at]
+    }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    const shown = match bot.pick([1, 2], 5) {
+        ok(n) => `{n}`
+        err(e) => `{e}`
+    }
+    print(shown.starts_with("panicked: index 5 is out of range: the list has 2 items at "))
+    const lines = (try fs.read_text("agents/Counter/audit.log")).lines()
+    print(lines.any(l => l.contains("Counter pick panicked: index 5 is out of range: the list has 2 items at ")))
+}

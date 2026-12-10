@@ -1,0 +1,39 @@
+// Item: agent
+// Category: misuse
+// About: An agent can't list Approvals in its can, so it can never approve its own requests; only code outside agents answers them.
+// Spec: 8.3, 14.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: can, approve, std.agents.answer
+// Fix:
+//     agent Desk {
+//         can Refunds.refund
+//
+//         approve Refunds.refund when amount > 50 by "finance"
+//
+//         on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+//             try Refunds.refund(order_id, amount)
+//         }
+//     }
+// expect compile error
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+agent Desk {
+    can Refunds.refund, Approvals       // error: capability
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    print("the desk is closed")
+}

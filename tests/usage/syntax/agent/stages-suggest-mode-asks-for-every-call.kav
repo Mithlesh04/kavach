@@ -1,0 +1,41 @@
+// Item: agent
+// Category: stages
+// About: Under kavach test, an agent in Suggest mode asks a person about every call, so even a small refund takes one of the test's scripted approvals.
+// Spec: 8.5, 11.8, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, capability, can, catch, match
+// Stages: test
+// expect test pass
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    settings AgentSettings(mode: AgentMode.Suggest)
+    can Refunds.refund
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+test "every call waits for a person" uses Refunds approvals: [yes, no] {
+    const desk = Desk.start(Refunds: TestRefunds())
+    assert (try desk.refund(1, 5)) == 5
+    const second = desk.refund(2, 6) catch e => match e {
+        RefundError.Denied(_) => -1,
+        _ => -2,
+    }
+    assert second == -1
+}

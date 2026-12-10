@@ -1,0 +1,57 @@
+schema = 1
+item = "agent"
+category = "forms"
+about = "In a project, {how}: after a counted call, {path} {is}."
+spec = "8.5, 8.3, 14.3"
+since = "1.0.0"
+source = "ai"
+uses = "limit, capability, can, std.fs.exists"
+needs = "files"
+files = { "kavach.toml" = '''
+[package]
+name = "desk"
+version = "0.1.0"
+{toml}''' }
+template = '''
+use std.fs
+
+type PayError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn pay(n: Int) -> Int ! PayError
+}
+
+type Till: Payments {
+    fn pay(self, n: Int) -> Int ! PayError {
+        n
+    }
+}
+
+agent Desk {
+    {settings}
+    can Payments.pay
+
+    limit Payments.pay {
+        count <= 10 per day
+    }
+
+    on charge(n: Int) -> Int ! PayError {
+        try Payments.pay(n)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Payments: Till())
+    print(`paid {{try desk.charge(5)}}`)
+    print(fs.exists("{path}"))
+}
+'''
+expect_output = ["paid 5", "{out}"]
+columns = ["name", "how", "path", "is", "toml", "settings", "out"]
+rows = [
+  ["default-state", "an agent keeps its limits' state in agents/<Name>/ by default", "agents/Desk/state.json", "is there", "", "settings AgentSettings()", "true"],
+  ["lock-while-running", "the running program holds the lock file in the agent's folder", "agents/Desk/lock", "is there", "", "settings AgentSettings()", "true"],
+  ["folder-in-toml", "[agents] folder moves every agent's folder", "bots/Desk/state.json", "is there", "\n[agents]\nfolder = \"bots\"\n", "settings AgentSettings()", "true"],
+  ["own-folder", "the agent's own folder setting moves its own files", "desk-files/state.json", "is there", "", "settings AgentSettings(folder: \"desk-files\")", "true"],
+  ["no-state", "state: false keeps no state file", "agents/Desk/state.json", "is not there", "", "settings AgentSettings(state: false)", "false"],
+]

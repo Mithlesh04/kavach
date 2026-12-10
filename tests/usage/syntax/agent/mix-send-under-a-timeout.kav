@@ -1,0 +1,45 @@
+// Item: agent
+// Category: mix
+// About: The caller gives a send a time limit with .timeout; a slow event fails the send with the time-out error, and the caller and the agent go on to the next send.
+// Spec: 9.6, 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: timeout, capability, can, catch
+// expect output: timed out after 300 ms
+// expect output: done 1
+
+use std.time
+
+type ToolError = Failed | Denied(reason: String)
+
+capability Tools {
+    fn run(job: Int) -> Int ! ToolError
+}
+
+type Work: Tools {
+    fn run(self, job: Int) -> Int ! ToolError {
+        if job > 1 {
+            time.sleep(2.seconds)
+        }
+        job
+    }
+}
+
+agent Lab {
+    can Tools.run
+
+    on run(job: Int) -> Int ! ToolError {
+        try Tools.run(job)
+    }
+}
+
+fn main() ! Error {
+    const lab = Lab.start(Tools: Work())
+    const slow = lab.run(2).timeout(300.ms) catch e => {
+        print(e)
+        0
+    }
+    const quick = try lab.run(1)
+    print(`done {quick + slow}`)
+}

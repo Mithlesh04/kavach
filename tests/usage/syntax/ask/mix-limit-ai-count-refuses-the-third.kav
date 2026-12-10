@@ -1,0 +1,38 @@
+// Item: ask
+// Category: mix
+// About: Under kavach test, an agent's limit Ai with count <= 2 per day lets two asks take their scripted answers and refuses the third with AiError.Denied before it takes one.
+// Spec: 8.3, 8.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, limit, can, test, assert, try, catch, match
+// Stages: test
+// expect test pass
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+agent Reviewer {
+    model offline()
+    can Ai
+
+    limit Ai {
+        count <= 2 per day
+    }
+
+    on rate(review: String) -> Int ! AiError {
+        try ask<Int>(`Stars for: {review}`)
+    }
+}
+
+test "the third ask of the day is refused" uses Ai with Ai = fake(answers: [4, 5]) {
+    const reviewer = Reviewer.start()
+    assert (try reviewer.rate("lovely soda")) == 4
+    assert (try reviewer.rate("cold muffin")) == 5
+    const third = reviewer.rate("fine tea") catch e => match e {
+        AiError.Denied(reason) => reason,
+        _ => "another error",
+    }
+    assert third == "limit broken: count <= 2 per day"
+}

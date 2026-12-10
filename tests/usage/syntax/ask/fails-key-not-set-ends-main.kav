@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: try
+// Stages: check, run
 // expect exit: 1
 // expect stderr: error: NoKey(variable: "KAVACH_USAGE_NO_SUCH_KEY")
 // expect stderr:   at fails-key-not-set-ends-main.kav:18

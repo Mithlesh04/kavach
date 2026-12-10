@@ -1,0 +1,39 @@
+// Item: agent
+// Category: fails
+// About: A panic three functions below a handler stops that event only: its send fails with the panic's message, and the next send is served.
+// Spec: 8.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, match
+// expect output: true
+// expect output: next 2
+
+fn choose(items: [Int], at: Int) -> Int {
+    look_up(items, at)
+}
+
+fn look_up(items: [Int], at: Int) -> Int {
+    read_at(items, at)
+}
+
+fn read_at(items: [Int], at: Int) -> Int {
+    items[at]
+}
+
+agent Counter {
+    on pick(items: [Int], at: Int) -> Int {
+        choose(items, at)
+    }
+}
+
+fn main() {
+    const bot = Counter.start()
+    const shown = match bot.pick([1, 2], 5) {
+        ok(n) => `{n}`
+        err(e) => `{e}`
+    }
+    print(shown.starts_with("panicked: index 5 is out of range: the list has 2 items at "))
+    const next = bot.pick([1, 2], 1) catch _ => 0
+    print(`next {next}`)
+}

@@ -4,6 +4,6 @@ Usage tests for `std.agents` ([spec 14.16](../../../docs/spec/14-standard-librar
 
 | Item | Covers | Cases |
 |---|---|---|
-| [call-key](call-key/README.md) | `agents.call_key()` | 2 |
-| [waiting](waiting/README.md) | `agents.waiting()` | 3 |
-| [answer](answer/README.md) | `agents.answer(id, approved:, by:, reason:)` | 2 |
+| [call-key](call-key/README.md) | `agents.call_key()` | 3 |
+| [waiting](waiting/README.md) | `agents.waiting()` | 4 |
+| [answer](answer/README.md) | `agents.answer(id, approved:, by:, reason:)` | 5 |

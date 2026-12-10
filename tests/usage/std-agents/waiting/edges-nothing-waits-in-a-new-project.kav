@@ -1,0 +1,20 @@
+// Item: std.agents.waiting
+// Category: edges
+// About: In a project whose agents never asked a person, waiting gives an empty list.
+// Spec: 14.16, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "desk"
+//     version = "0.1.0"
+// expect output: 0
+
+use std.agents
+
+fn main() {
+    print(agents.waiting().len())
+}

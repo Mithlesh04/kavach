@@ -1,0 +1,53 @@
+schema = 1
+item = "agent"
+category = "forms"
+about = "An agent {how}: a call within its limit {small}, and one past it {big}."
+spec = "8.5, 8.3"
+since = "1.0.0"
+source = "ai"
+uses = "limit, capability, can, catch, match"
+template = '''
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    {settings}can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 100
+    }
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    const desk = Desk.start(Refunds: TestRefunds())
+    for (order_id, amount) in [(1, 50), (2, 150)] {
+        const shown = match desk.refund(order_id, amount) {
+            ok(paid) => `ran {{paid}}`
+            err(RefundError.Denied(_)) => "denied"
+            err(e) => `{{e}}`
+        }
+        print(`{{amount}}: {{shown}}`)
+    }
+}
+'''
+expect_output = ["50: {small_out}", "150: {big_out}"]
+columns = ["name", "how", "small", "big", "settings", "small_out", "big_out"]
+rows = [
+  ["no-mode", "with no mode runs in Enforce mode", "runs", "is refused", "", "ran 50", "denied"],
+  ["enforce", "in Enforce mode enforces its limits", "runs", "is refused", "settings AgentSettings(mode: AgentMode.Enforce)\n\n    ", "ran 50", "denied"],
+  ["observe", "in Observe mode only reports its limits", "runs", "runs too", "settings AgentSettings(mode: AgentMode.Observe)\n\n    ", "ran 50", "ran 150"],
+  ["suggest", "in Suggest mode makes every call wait for a person, and with no one to ask", "is refused", "is refused", "settings AgentSettings(mode: AgentMode.Suggest)\n\n    ", "denied", "denied"],
+]

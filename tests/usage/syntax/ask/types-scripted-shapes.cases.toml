@@ -1,0 +1,41 @@
+schema = 1
+item = "ask"
+category = "types"
+about = "Under kavach test, ask<{shape}>, {what}, takes its scripted answer and gives it back whole."
+spec = "8.4, 11.8, 2.2, 2.3, 2.4, 2.6, 2.7, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, try"
+stages = "test"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+{top}
+const given: {shape} = {value}
+
+test "a scripted answer keeps its shape" uses Ai with Ai = fake(answers: [given]) {
+    const answer = try ask<{shape}>("Answer in this shape.", model: offline())
+    {check}
+}
+'''
+expect_test = "pass"
+columns = ["name", "what", "top", "shape", "value", "check"]
+rows = [
+  ["float", "a Float", "", "Float", "2.5", "assert answer > 2.4 and answer < 2.6"],
+  ["float32", "a Float32", "", "Float32", "2.5", "assert answer > 2.4 and answer < 2.6"],
+  ["record", "a record", "\ntype Line {\n    item: String\n    count: Int\n}\n", "Line", "Line(item: \"pen\", count: 3)", "assert answer.item == \"pen\" and answer.count == 3"],
+  ["record-with-default", "a record whose field has a default", "\ntype Note {\n    text: String\n    tone: String = \"plain\"\n}\n", "Note", "Note(text: \"hi\")", "assert answer.tone == \"plain\""],
+  ["nested-record", "a record holding a record", "\ntype Item {\n    name: String\n}\n\ntype Order {\n    id: Int\n    item: Item\n}\n", "Order", "Order(id: 7, item: Item(name: \"ink\"))", "assert answer.item.name == \"ink\""],
+  ["sized-field", "a record with a sized field at its largest", "\ntype Stock {\n    count: UInt<bits: 12>\n}\n", "Stock", "Stock(count: 4095)", "assert answer.count == 4095"],
+  ["union-with-payload", "a union whose variant holds a value", "\ntype Mood = Calm | Angry(level: Int)\n", "Mood", "Mood.Angry(level: 4)", "const level = match answer {\n        Mood.Angry(level) => level,\n        Mood.Calm => 0,\n    }\n    assert level == 4"],
+  ["generic-record", "a generic record", "\ntype Box<T> {\n    value: T\n}\n", "Box<Int>", "Box(value: 9)", "assert answer.value == 9"],
+  ["optional-some", "an optional with a value", "", "Int?", "7", "assert (answer ?? 0) == 7"],
+  ["optional-none", "an optional with none", "", "Int?", "none", "assert (answer ?? -1) == -1"],
+  ["list", "a list", "", "[Int]", "[4, 5, 6]", "assert answer.len() == 3 and answer[2] == 6"],
+  ["empty-list", "an empty list", "", "[Int]", "[]", "assert answer.is_empty()"],
+  ["dict", "a dict", "", "{String: Int}", "{\"pen\": 3, \"ink\": 1}", "assert (answer[\"ink\"] ?? 0) == 1"],
+  ["dict-int-keys", "a dict with whole-number keys", "", "{Int: String}", "{1: \"one\"}", "assert (answer[1] ?? \"\") == \"one\""],
+  ["tuple", "a tuple", "", "(String, Int)", "(\"pen\", 3)", "assert answer == (\"pen\", 3)"],
+  ["list-of-records", "a list of records", "\ntype Line {\n    item: String\n    count: Int\n}\n", "[Line]", "[Line(item: \"ink\", count: 1)]", "assert answer[0].item == \"ink\""],
+]

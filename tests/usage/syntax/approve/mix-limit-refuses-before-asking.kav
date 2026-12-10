@@ -1,0 +1,46 @@
+// Item: approve
+// Category: mix
+// About: Under kavach test, a call that breaks a limit is refused before anyone is asked, so it takes none of the test's scripted approvals and the next call takes the only one.
+// Spec: 8.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, limit, capability, can, test, assert, try, catch, match
+// Stages: test
+// expect test pass
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    limit Refunds.refund {
+        amount <= 1_000
+    }
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int ! RefundError {
+        try Refunds.refund(order_id, amount)
+    }
+}
+
+test "no one is asked about a call a limit refuses" uses Refunds approvals: [yes] {
+    const desk = Desk.start(Refunds: TestRefunds())
+    const refused = desk.refund(1, 2_000) catch e => match e {
+        RefundError.Denied(reason) => reason,
+        _ => "another error",
+    }
+    assert refused == "limit broken: amount <= 1_000"
+    assert (try desk.refund(2, 80)) == 80
+}

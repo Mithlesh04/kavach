@@ -1,0 +1,24 @@
+schema = 1
+item = "ask"
+category = "types"
+about = "Under kavach test, ask<{type}> takes the scripted answer of with Ai = fake(answers: …) and gives it back as a {type}."
+spec = "8.4, 11.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, try"
+stages = "test"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+const given: {type} = {sample}
+
+test "a scripted answer comes back as it was given" uses Ai with Ai = fake(answers: [given]) {
+    const answer = try ask<{type}>("Give one value.", model: offline())
+    assert answer == given
+}
+'''
+expect_test = "pass"
+rows_from = "values"
+where = { family = ["int", "decimal", "bigint", "bool", "char", "text", "sized"] }

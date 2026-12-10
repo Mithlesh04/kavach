@@ -1,0 +1,26 @@
+// Item: ask
+// Category: mix
+// About: Under kavach test, an ask given a time limit with .timeout or spawned with within gives its scripted answer through it, and a scripted AiError fails it so catch gives the fallback.
+// Spec: 8.4, 9.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: timeout, within, spawn, test, assert, try, catch
+// Stages: test
+// expect test pass
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn rate(review: String) -> Int ! AiError uses Ai {
+    try ask<Int>(`Stars for: {review}`, model: offline())
+}
+
+test "time limits pass the answer through" uses Ai with Ai = fake(answers: [5, 2, AiError.TimedOut(after: 120.seconds)]) {
+    assert (try rate("soda").timeout(5.seconds)) == 5
+    const task = spawn rate("muffin") within 5.seconds
+    assert (try task.wait()) == 2
+    const late = rate("tea").timeout(5.seconds) catch _ => -1
+    assert late == -1
+}

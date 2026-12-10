@@ -1,0 +1,40 @@
+schema = 1
+item = "ask"
+category = "mix"
+about = "Under kavach test, an agent's handler asks {how}, and the test's scripted answers reach that ask."
+spec = "8.4, 8.3, 8.8, 11.8, 3.3, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can, test, assert, try, fn, lambda, generics, for, let"
+stages = "test"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+{helpers}
+agent Reviewer {
+    model offline()
+    can Ai
+
+    on rate(review: String) -> Int ! AiError {
+        {body}
+    }
+}
+
+test "the handler gets the scripted answer" uses Ai with Ai = fake(answers: [{answers}]) {
+    const reviewer = Reviewer.start()
+    assert (try reviewer.rate("lovely soda")) == {want}
+}
+'''
+expect_test = "pass"
+columns = ["name", "how", "helpers", "body", "answers", "want"]
+rows = [
+  ["direct", "with the agent's model", "", "try ask<Int>(`Stars for: {review}`)", "4", "4"],
+  ["two-deep", "two functions down", "\nfn stars(review: String) -> Int ! AiError {\n    try ask_now(`Stars for: {review}`)\n}\n\nfn ask_now(prompt: String) -> Int ! AiError {\n    try ask<Int>(prompt, model: offline())\n}\n", "try stars(review)", "3", "3"],
+  ["three-deep", "three functions down", "\nfn stars(review: String) -> Int ! AiError {\n    try worded(review)\n}\n\nfn worded(review: String) -> Int ! AiError {\n    try ask_now(`Stars for: {review}`)\n}\n\nfn ask_now(prompt: String) -> Int ! AiError {\n    try ask<Int>(prompt, model: offline())\n}\n", "try stars(review)", "5", "5"],
+  ["five-deep", "five functions down", "\nfn step1(review: String) -> Int ! AiError {\n    try step2(review)\n}\n\nfn step2(review: String) -> Int ! AiError {\n    try step3(review)\n}\n\nfn step3(review: String) -> Int ! AiError {\n    try step4(review)\n}\n\nfn step4(review: String) -> Int ! AiError {\n    try step5(review)\n}\n\nfn step5(review: String) -> Int ! AiError {\n    try ask<Int>(`Stars for: {review}`, model: offline())\n}\n", "try step1(review)", "2", "2"],
+  ["lambda", "with a prompt a lambda makes", "", "const prompt_for = (r: String) => `Stars for: {r}`\n        try ask<Int>(prompt_for(review))", "1", "1"],
+  ["closure", "with a prompt from a closure over a local", "", "const shop = \"Corner Shop\"\n        const prompt_for = (r: String) => `Stars for {shop}: {r}`\n        try ask<Int>(prompt_for(review))", "4", "4"],
+  ["generic", "through a generic function", "\nfn ask_for<T>(prompt: String) -> T ! AiError {\n    try ask<T>(prompt, model: offline())\n}\n", "try ask_for<Int>(`Stars for: {review}`)", "5", "5"],
+  ["loop", "once for each part of the review, in a loop, keeping the last answer", "", "let last = 0\n        for part in review.split(\" \") {\n            last = try ask<Int>(`Stars for: {part}`)\n        }\n        last", "4, 1", "1"],
+]

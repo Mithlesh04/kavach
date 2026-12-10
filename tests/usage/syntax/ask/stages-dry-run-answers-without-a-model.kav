@@ -1,0 +1,24 @@
+// Item: ask
+// Category: stages
+// About: kavach run --dry-run answers an ask with a generated value of its type, so no model is called and the answer always fits the type.
+// Spec: 8.5, 8.4, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, kavach-cli.run
+// Command: kavach run --dry-run
+// File: kavach.toml
+//     [package]
+//     name = "reviews"
+//     version = "0.1.0"
+// expect output: true
+// expect exit: 0
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() ! Error {
+    const stars = try ask<Int<range: 1..=5>>("Stars for: lovely soda", model: offline())
+    print(1 <= stars <= 5)
+}

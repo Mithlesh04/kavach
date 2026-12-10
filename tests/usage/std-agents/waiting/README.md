@@ -7,6 +7,7 @@
 | [basic-nothing-waits-under-test](basic-nothing-waits-under-test.kav) | basic | positive | empty under test, mapped to ids |
 | n/a | forms, layout, types, places, mix, fails, recipes, stages | | `std.agents` is experimental (spec 12.8): basic cases only until it is stable; the other cases here were written before that rule |
 | n/a | inputs | | it takes no arguments |
-| n/a | nest, edges | | a request that really waits needs a durable agent in a project and a second program to answer it; a case is one program |
+| [edges-nothing-waits-in-a-new-project](edges-nothing-waits-in-a-new-project.kav) | edges | positive | a project whose agents never asked: an empty list |
+| n/a | nest | | a request that really waits is read in [answer's basic case](../answer/basic-approve-a-waiting-request.kav) |
 | [chain-filter-by-role](chain-filter-by-role.kav) | chain | positive | filtered by `by`, counted |
 | [misuse-needs-approvals](misuse-needs-approvals.kav) | misuse | negative | a function without `Approvals` |
