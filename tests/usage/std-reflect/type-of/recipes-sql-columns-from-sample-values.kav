@@ -1,0 +1,28 @@
+// Item: std.reflect.type_of
+// Category: recipes
+// About: A generic function picks each column's SQL type from the kind of a sample value.
+// Spec: 14.32, 2.9, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, match, list.join, lambda
+// expect output: CREATE TABLE items (id BIGINT, price DOUBLE, title TEXT, tags JSON)
+
+use std.reflect
+use std.reflect.{Kind}
+
+fn column<T>(name: String, sample: T) -> String {
+    const sql = match reflect.type_of(sample).kind {
+        Kind.Int => "BIGINT",
+        Kind.Float => "DOUBLE",
+        Kind.String => "TEXT",
+        Kind.Bool => "BOOLEAN",
+        _ => "JSON",
+    }
+    `{name} {sql}`
+}
+
+fn main() {
+    const columns = [column("id", 7), column("price", 9.5), column("title", "tea"), column("tags", ["hot"])]
+    print(`CREATE TABLE items ({columns.join(", ")})`)
+}

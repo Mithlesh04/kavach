@@ -1,0 +1,43 @@
+// Item: ptr.read
+// Category: recipes
+// About: Points are written to C memory as records and read back to find the box around them.
+// Spec: 6.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, record, ptr.alloc, ptr.write, ptr.free, for, int.min, int.max
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: (-2, -1) to (5, 4)
+
+type Point {
+    x: Int32
+    y: Int32
+}
+
+fn bounds(points: [Point]) -> String {
+    unsafe {
+        const ps: Ptr<Point> = alloc(points.len())
+        for i in 0..points.len() {
+            ps.write(i, points[i])
+        }
+        let low = ps.read(0)
+        let high = ps.read(0)
+        for i in 1..points.len() {
+            const p = ps.read(i)
+            low = Point(x: low.x.min(p.x), y: low.y.min(p.y))
+            high = Point(x: high.x.max(p.x), y: high.y.max(p.y))
+        }
+        free(ps)
+        `({low.x}, {low.y}) to ({high.x}, {high.y})`
+    }
+}
+
+fn main() {
+    print(bounds([Point(x: 3, y: -1), Point(x: -2, y: 4), Point(x: 5, y: 0)]))
+}

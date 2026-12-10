@@ -1,0 +1,25 @@
+// Item: std.http.hpack.huffman
+// Category: recipes
+// About: A tool decodes the Huffman-coded values of RFC 7541 C.4 and shows how many bytes each took coded and as text.
+// Spec: 14.11, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.len, bytes.text, for, operator.default
+// expect output: www.example.com: 12 bytes coded, 15 as text
+// expect output: no-cache: 6 bytes coded, 8 as text
+// expect output: custom-value: 9 bytes coded, 12 as text
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const coded = [
+        Bytes([241, 227, 194, 229, 242, 58, 107, 160, 171, 144, 244, 255]),
+        Bytes([168, 235, 16, 100, 156, 191]),
+        Bytes([37, 168, 73, 233, 91, 184, 232, 180, 191]),
+    ]
+    for value in coded {
+        const text = try hpack.huffman(value)
+        print(`{text.text() ?? "?"}: {value.len()} bytes coded, {text.len()} as text`)
+    }
+}

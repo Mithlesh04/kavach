@@ -26,6 +26,8 @@
 | [conformance: fs-open-of-a-missing-file-or-folder-fails](../../../conformance/14-standard-library/fs-open-of-a-missing-file-or-folder-fails.kav) | fails | failure | `NotFound` and `IsFolder` |
 | [conformance: fs-open-stays-inside-its-folder](../../../conformance/14-standard-library/fs-open-stays-inside-its-folder.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |
 | [recipes-find-a-record-through-the-footer](recipes-find-a-record-through-the-footer.kav) | recipes | positive | a footer read from the end points at the index |
+| [recipes-last-line-of-a-log](recipes-last-line-of-a-log.kav) | recipes | positive | the last line from the last 16 bytes; a short log read whole |
+| [recipes-follow-a-growing-log](recipes-follow-a-growing-log.kav) | recipes | positive | only the lines added since the last size are read |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.open` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.open` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.open` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

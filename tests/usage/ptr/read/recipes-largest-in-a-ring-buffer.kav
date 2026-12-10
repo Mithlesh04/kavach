@@ -1,0 +1,39 @@
+// Item: ptr.read
+// Category: recipes
+// About: Readings go round a C ring buffer of four slots, the fifth over the first, and read finds the largest kept.
+// Spec: 6.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, for, if, operator.arithmetic
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "readings"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: slot 2 holds the largest, 87
+// expect output: slot 0 now holds 63
+
+fn main() {
+    const readings: [Int16] = [12, -40, 87, 5, 63]
+    unsafe {
+        const ring: Ptr<Int16> = alloc(4)
+        for i in 0..readings.len() {
+            ring[i % 4] = readings[i]
+        }
+        let best = ring.read(0)
+        let best_at = 0
+        for i in 1..4 {
+            if ring.read(i) > best {
+                best = ring.read(i)
+                best_at = i
+            }
+        }
+        const first = *ring
+        print(`slot {best_at} holds the largest, {best}`)
+        print(`slot 0 now holds {first}`)
+        free(ring)
+    }
+}

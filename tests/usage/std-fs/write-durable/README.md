@@ -19,6 +19,8 @@
 | [misuse-only-fs-read](misuse-only-fs-read.kav) | misuse | negative | `Fs.read` doesn't allow it |
 | [conformance: durable-writes-force-the-disk](../../../conformance/14-standard-library/durable-writes-force-the-disk.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |
 | [recipes-keep-a-counter-on-disk](recipes-keep-a-counter-on-disk.kav) | recipes | positive | an invoice counter that survives a power cut |
+| [recipes-resume-after-the-last-order](recipes-resume-after-the-last-order.kav) | recipes | positive | the last finished order forced to the disk, to resume from |
+| [recipes-save-settings-from-a-dict](recipes-save-settings-from-a-dict.kav) | recipes | positive | a settings dict saved as key=value lines and loaded back |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.write_durable` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.write_durable` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.write_durable` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

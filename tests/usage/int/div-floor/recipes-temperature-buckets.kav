@@ -1,0 +1,30 @@
+// Item: int.div_floor
+// Category: recipes
+// About: Readings are put in 10-degree buckets with div_floor, so -3 goes with -10 to -1, and counted.
+// Spec: 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, dict.to_list, list.sort_by, string.repeat
+// expect output: -20 to -11: #
+// expect output: -10 to -1: ##
+// expect output: 0 to 9: ###
+// expect output: 10 to 19: ##
+// expect output: 20 to 29: #
+
+fn bucket(celsius: Int) -> Int {
+    celsius.div_floor(10) * 10
+}
+
+fn main() {
+    const readings = [-12, -3, 0, 4, 9, 15, 21, -1, 18]
+    let counts: {Int: Int} = {:}
+    for r in readings {
+        const b = bucket(r)
+        counts[b] = (counts[b] ?? 0) + 1
+    }
+    for (start, n) in counts.to_list().sort_by(p => p.0) {
+        const bar = "#".repeat(n)
+        print(`{start} to {start + 9}: {bar}`)
+    }
+}

@@ -20,7 +20,9 @@
 | [misuse-two-parameters](misuse-two-parameters.kav) | misuse | negative | `f` of two parameters |
 | [misuse-two-memos-compared](misuse-two-memos-compared.kav) | misuse | negative | `==` on two memos |
 | n/a | fails | | making a memo runs nothing, so nothing fails |
-| n/a | recipes | | in [memo-call](../memo-call/README.md) |
+| [recipes-tax-table-for-the-country](recipes-tax-table-for-the-country.kav) | recipes | positive | a tax table built only when the country changes |
+| [recipes-parts-of-a-screen](recipes-parts-of-a-screen.kav) | recipes | positive | a memo for each part of a screen |
+| [recipes-markdown-preview-on-each-key](recipes-markdown-preview-on-each-key.kav) | recipes | positive | a preview rendered only when the text changed |
 | n/a | stages | | a memo is made while running; no stage changes it |
 
 Copies sharing what is kept: conformance [a-memos-copies-share-what-is-kept](../../../conformance/14-standard-library/a-memos-copies-share-what-is-kept.kav).

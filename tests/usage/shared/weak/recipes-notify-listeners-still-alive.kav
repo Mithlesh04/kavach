@@ -1,0 +1,34 @@
+// Item: shared.weak
+// Category: recipes
+// About: A notifier keeps weak links to its listeners' inboxes and delivers only to those still alive.
+// Spec: 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.update, shared.get, if let, for, list
+// expect output: delivered to 2 of 3
+// expect output: ["saved"] ["saved"]
+
+fn notify(listeners: [Weak<[String]>], message: String) -> Int {
+    let delivered = 0
+    for link in listeners {
+        if let inbox = link.shared() {
+            inbox.update(lines => lines + [message])
+            delivered += 1
+        }
+    }
+    delivered
+}
+
+fn short_lived() -> Weak<[String]> {
+    const inbox: Shared<[String]> = Shared([])
+    inbox.weak()
+}
+
+fn main() {
+    const screen: Shared<[String]> = Shared([])
+    const logger: Shared<[String]> = Shared([])
+    const listeners = [screen.weak(), short_lived(), logger.weak()]
+    print(`delivered to {notify(listeners, "saved")} of {listeners.len()}`)
+    print(screen.get(), logger.get())
+}

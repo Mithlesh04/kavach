@@ -1,0 +1,27 @@
+// Item: shared.get
+// Category: recipes
+// About: get gives a copy of the settings: one read before a task makes the text bigger keeps the old size.
+// Spec: 6.2, 6.1, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, shared.update, spawn, task.wait, try
+// expect output: dark 14 -> dark 16
+
+type Settings {
+    theme: String
+    font_size: Int
+}
+
+fn bigger_text(settings: Shared<Settings>, step: Int) {
+    settings.update(s => Settings(theme: s.theme, font_size: s.font_size + step))
+}
+
+fn main() ! Error {
+    const settings = Shared(Settings(theme: "dark", font_size: 14))
+    const before = settings.get()
+    const job = spawn bigger_text(settings, 2)
+    try job.wait()
+    const after = settings.get()
+    print(`{before.theme} {before.font_size} -> {after.theme} {after.font_size}`)
+}

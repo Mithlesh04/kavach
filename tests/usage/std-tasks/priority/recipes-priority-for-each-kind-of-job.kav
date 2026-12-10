@@ -1,0 +1,32 @@
+// Item: std.tasks.Priority
+// Category: recipes
+// About: Each kind of job gets a priority from a match, and the jobs are counted at each priority.
+// Spec: 9.9, 2.6, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, list.count, lambda
+// expect output: Low: 2
+// expect output: Normal: 1
+// expect output: High: 2
+
+use std.tasks
+
+type Job = Audio | Render | Chat | Backup | Upload
+
+fn priority_for(job: Job) -> tasks.Priority {
+    match job {
+        Job.Audio => tasks.Priority.High,
+        Job.Render => tasks.Priority.High,
+        Job.Chat => tasks.Priority.Normal,
+        Job.Backup => tasks.Priority.Low,
+        Job.Upload => tasks.Priority.Low,
+    }
+}
+
+fn main() {
+    const jobs = [Job.Audio, Job.Render, Job.Chat, Job.Backup, Job.Upload]
+    for level in [tasks.Priority.Low, tasks.Priority.Normal, tasks.Priority.High] {
+        print(`{level}: {jobs.count(j => priority_for(j) == level)}`)
+    }
+}

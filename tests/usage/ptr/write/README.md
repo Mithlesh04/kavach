@@ -18,4 +18,6 @@
 | [misuse-write-outside-unsafe](../../syntax/unsafe/misuse-write-outside-unsafe.kav) | misuse | negative | outside `unsafe` |
 | n/a | fails | | an index or count past the memory `alloc` gave is undefined behaviour, which no case may check (6.4) |
 | [recipes-running-totals-in-a-buffer](../../syntax/unsafe/recipes-running-totals-in-a-buffer.kav) | recipes | positive | running totals in a C buffer |
+| [recipes-sort-with-c-qsort](recipes-sort-with-c-qsort.kav) | recipes | positive | numbers written for C's qsort |
+| [recipes-pixels-copied-by-memcpy](recipes-pixels-copied-by-memcpy.kav) | recipes | positive | records written, copied by C |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

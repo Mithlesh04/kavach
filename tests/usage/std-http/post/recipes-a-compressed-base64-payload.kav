@@ -1,0 +1,41 @@
+// Item: std.http.post
+// Category: recipes
+// About: A sensor posts its readings as JSON compressed with zstd and written as base64 text; the server undoes each step in turn and counts the readings over 30.
+// Spec: 14.11, 14.21, 14.20, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.compress.encode, std.compress.decode, std.base64.encode, std.base64.decode, std.json.stringify, std.json.decode, std.net.listen, record, list.filter, catch
+// Needs: net
+// expect output: 200 3 readings, 2 over 30
+
+use std.base64
+use std.compress
+use std.http
+use std.json
+use std.net
+
+type Reading {
+    sensor: String
+    value: Int
+}
+
+fn ingest(r: Request) -> Response {
+    const packed = base64.decode(r.body.text() ?? "") catch _ => return http.text(400, "not base64")
+    const raw = compress.decode(packed, Format.Zstd) catch _ => return http.text(400, "not zstd")
+    const readings = json.decode<[Reading]>(raw.text() ?? "") catch _ => return http.text(400, "not readings")
+    http.text(200, `{readings.len()} readings, {readings.filter(x => x.value > 30).len()} over 30`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, ingest)
+    const readings = [
+        Reading(sensor: "hall", value: 21),
+        Reading(sensor: "oven", value: 180),
+        Reading(sensor: "roof", value: 35),
+    ]
+    const body = base64.encode(compress.encode(json.stringify(readings).bytes(), Format.Zstd))
+    const answer = try http.post(`http://{listener.address()}/readings`, body.bytes())
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

@@ -1,0 +1,32 @@
+// Item: shared.update
+// Category: recipes
+// About: Each player's task works out a score and keeps the best one in a Shared value with update.
+// Spec: 6.2, 9.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, spawn, task.wait, catch, list.sum, int.max, dict, dict.keys, for, operator.default
+// expect output: asha: 70
+// expect output: ravi: 90
+// expect output: mina: 30
+// expect output: best: 90
+
+fn play(best: Shared<Int>, moves: [Int]) -> Int {
+    const score = moves.sum(m => m * 10)
+    best.update(b => b.max(score))
+    score
+}
+
+fn main() {
+    const best = Shared(0)
+    const players = {"asha": [3, 4], "ravi": [9], "mina": [1, 1, 1]}
+    let games: [Task<Int>] = []
+    for name in players.keys() {
+        games.push(spawn play(best, players[name] ?? []))
+    }
+    const names = players.keys()
+    for i in 0..games.len() {
+        print(`{names[i]}: {games[i].wait() catch 0}`)
+    }
+    print(`best: {best.get()}`)
+}

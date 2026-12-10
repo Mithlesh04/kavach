@@ -1,0 +1,33 @@
+schema = 1
+item = "operator.compare"
+category = "layout"
+about = "`{op.sym}` on two equal {elem.type} constants, written {layout.name}, means what it means on one line: a line that ends with `{op.sym}` continues (1.1)."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments, const"
+strength = "pairwise"
+template = '''
+fn main() {
+    const left: {elem.type} = {elem.sample}
+    const right: {elem.type} = {elem.sample}
+    {layout.code}
+    print(same)
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+op = [
+  { name = "equal", sym = "==", out = "true" },
+  { name = "not-equal", sym = "!=", out = "false" },
+  { name = "at-most", sym = "<=", out = "true" },
+  { name = "at-least", sym = ">=", out = "true" },
+]
+layout = [
+  { name = "broken-after-the-operator", code = "const same = left {op.sym}\n        right" },
+  { name = "broken-after-the-operator-and-a-comment", code = "const same = left {op.sym}    // the other one\n        right" },
+  { name = "broken-before-it-inside-parentheses", code = "const same = (left\n        {op.sym} right)" },
+  { name = "a-chain-broken-after-each-operator", code = "const same = left {op.sym}\n        right {op.sym}\n        left" },
+]

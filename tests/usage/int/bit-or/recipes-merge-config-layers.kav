@@ -1,0 +1,42 @@
+// Item: int.bit_or
+// Category: recipes
+// About: Flags from default, site and user settings are merged with bit_or, then each named flag is shown.
+// Spec: 2.16, 2.4, 1.13, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, module-constant, list.enumerate, for, string.pad_right
+// expect output: 3 layers give 5
+// expect output: logging  on
+// expect output: cache    off
+// expect output: metrics  on
+// expect output: tracing  off
+
+type Layer {
+    name: String
+    flags: Int
+}
+
+const names = ["logging", "cache", "metrics", "tracing"]
+
+fn merged(layers: [Layer]) -> Int {
+    let all = 0
+    for layer in layers {
+        all = all.bit_or(layer.flags)
+    }
+    all
+}
+
+fn main() {
+    const layers = [
+        Layer(name: "defaults", flags: 0b0001),
+        Layer(name: "site", flags: 0b0100),
+        Layer(name: "user", flags: 0b0101),
+    ]
+    const flags = merged(layers)
+    print(`{layers.len()} layers give {flags}`)
+    for (i, name) in names.enumerate() {
+        const state = if flags & (1 << i) != 0 { "on" } else { "off" }
+        print(`{name.pad_right(8)} {state}`)
+    }
+}

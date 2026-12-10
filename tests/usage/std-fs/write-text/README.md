@@ -24,6 +24,8 @@
 | [fails-outside-its-folder](fails-outside-its-folder.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |
 | [conformance: fs-a-folder-is-not-a-file](../../../conformance/14-standard-library/fs-a-folder-is-not-a-file.kav) | fails | failure | writing over a folder is refused |
 | [recipes-save-a-sales-report](recipes-save-a-sales-report.kav) | recipes | positive | a report worked out and saved |
+| [recipes-markdown-sales-report](recipes-markdown-sales-report.kav) | recipes | positive | sales totalled per region and saved as a Markdown table |
+| [recipes-saves-leave-no-temporary-files](recipes-saves-leave-no-temporary-files.kav) | recipes | positive | three saves leave only the file, no temporary files |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.write_text` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.write_text` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.write_text` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

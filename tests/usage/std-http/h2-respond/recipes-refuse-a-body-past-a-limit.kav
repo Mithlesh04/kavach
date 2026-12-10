@@ -1,0 +1,50 @@
+// Item: std.http.h2.respond
+// Category: recipes
+// About: An HTTP/2 server answers 413 to a note longer than 20 bytes and counts the words of a shorter one.
+// Spec: 14.11, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, std.net.listen, std.net.connect, if, return, string.split, for
+// Needs: net
+// expect output: 200 3 words
+// expect output: 413 too large
+
+use std.http
+use std.http.h2
+use std.net
+
+fn answer(m: H2Message) -> (String, String) {
+    if m.body.len() > 20 {
+        return ("413", "too large")
+    }
+    ("200", `{(m.body.text() ?? "").split(" ").len()} words`)
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        const (status, text) = answer(m)
+        link = try h2.respond(link, m.stream, [Header(name: ":status", value: status)], text.bytes())
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    for note in ["two teas please", "a much longer note than allowed"] {
+        const reply = try c.request([
+            Header(name: ":method", value: "POST"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/notes"),
+        ], note.bytes())
+        print(`{reply.headers.get(":status") ?? "?"} {reply.body.text() ?? ""}`)
+    }
+    c.close()
+}

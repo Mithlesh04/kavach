@@ -1,0 +1,30 @@
+// Item: std.reflect.type_of
+// Category: recipes
+// About: Before two values are merged, a generic check compares their types by name and says how they differ.
+// Spec: 14.32, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, if, return, list
+// expect output: both [Int]
+// expect output: [Int] and [Float] differ
+// expect output: String and Char differ
+// expect output: both {String: Int}
+
+use std.reflect
+
+fn compare<A, B>(a: A, b: B) -> String {
+    const left = reflect.type_of(a)
+    const right = reflect.type_of(b)
+    if left.name == right.name {
+        return `both {left}`
+    }
+    `{left} and {right} differ`
+}
+
+fn main() {
+    print(compare([1, 2], [3]))
+    print(compare([1], [1.5]))
+    print(compare("a", 'a'))
+    print(compare({"a": 1}, {"b": 2}))
+}

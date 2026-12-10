@@ -1,0 +1,30 @@
+// Item: ptr.bytes
+// Category: recipes
+// About: Half of a buffer is filled by C's memset, then all of it is copied out as Bytes and added up.
+// Spec: 6.4, 10.7, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.alloc, ptr.free, bytes.to_list, list.sum, bytes.len
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "checksum"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 8 bytes, checksum 28
+
+extern c "c" {
+    fn memset(p: Ptr<UInt8>, value: Int32, n: UInt64) -> Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const buffer: Ptr<UInt8> = alloc(8)
+        const _ = memset(buffer, 7, 4)
+        const copy = buffer.bytes(8)
+        print(`{copy.len()} bytes, checksum {copy.to_list().sum(b => Int(b))}`)
+        free(buffer)
+    }
+}

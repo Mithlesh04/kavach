@@ -1,0 +1,24 @@
+schema = 1
+item = "string"
+category = "layout"
+about = "A template over lines {layout} gives the text 1.7 describes: the line breaks at its ends and the common indentation are removed, and each `{…}` on its own line is filled in."
+spec = "1.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "template, list.map, list.len, list.index"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "layout", "code", "out"]
+rows = [
+  ["a-value-on-a-line", "with a value filled in on its first line", "const name = \"Asha\"\n    const note = `\n        Dear {name},\n        thanks.\n        `\n    print(note)", "Dear Asha,\nthanks."],
+  ["a-call-with-a-lambda-inside-braces", "as an argument, with a lambda inside its `{…}`", "const prices = [3, 4]\n    print(`\n        doubled: {prices.map(p => p * 2)}\n        `)", "doubled: [6, 8]"],
+  ["an-empty-line-stays", "with an empty line between two lines", "const name = \"Asha\"\n    print(`\n        to: {name}\n\n        done\n        `)", "to: Asha\n\ndone"],
+  ["a-deeper-line-keeps-the-rest", "with a value on a line indented deeper than the others", "const total = 7\n    print(`\n        total:\n          {total}\n        `)", "total:\n  7"],
+  ["the-closing-backtick-after-the-text", "with its closing backtick right after the last line's text", "const name = \"Asha\"\n    print(`\n        hi {name}\n        bye`)", "hi Asha\nbye"],
+  ["an-escaped-brace-before-a-value", "holding JSON, with `\\{` for the brace and a value inside", "const name = \"Asha\"\n    print(`\n        \\{\"name\": \"{name}\"}\n        `)", "{\"name\": \"Asha\"}"],
+  ["an-item-of-a-list-over-lines", "as an item of a list over lines", "const name = \"Asha\"\n    const notes = [\n        `hi {name}`,\n        `\n        bye {name}\n        `,\n    ]\n    print(notes.len(), notes[1])", "2 bye Asha"],
+]

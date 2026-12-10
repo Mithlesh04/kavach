@@ -1,0 +1,41 @@
+// Item: ptr.alloc
+// Category: recipes
+// About: A grid of cells is kept in one C buffer, row after row, and each row is added up.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.write, ptr.read, ptr.free, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "grid"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [3, 33]
+
+fn row_totals(width: Int, height: Int) -> [Int] {
+    let totals: [Int] = []
+    unsafe {
+        const cells: Ptr<Int32> = alloc(width * height)
+        for row in 0..height {
+            for col in 0..width {
+                cells[row * width + col] = Int32(row * 10 + col)
+            }
+        }
+        for row in 0..height {
+            let total = 0
+            for col in 0..width {
+                total += Int(cells[row * width + col])
+            }
+            totals.push(total)
+        }
+        free(cells)
+    }
+    totals
+}
+
+fn main() {
+    print(row_totals(3, 2))
+}

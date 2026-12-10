@@ -18,4 +18,6 @@
 | [misuse-optional-used-as-the-value](misuse-optional-used-as-the-value.kav) | misuse | negative | an `Int?` used as an `Int` |
 | n/a | fails | | it never fails or waits: an empty or closed channel gives `none` (9.4) |
 | [recipes-drain-the-inbox-each-frame](recipes-drain-the-inbox-each-frame.kav) | recipes | positive | a game loop takes every waiting message each frame |
+| [recipes-workers-drain-a-job-queue](recipes-workers-drain-a-job-queue.kav) | recipes | positive | workers drain a queue without waiting |
+| [recipes-newest-setting-each-frame](recipes-newest-setting-each-frame.kav) | recipes | positive | only the newest update is kept each frame |
 | n/a | stages | | nothing in it is known while compiling: what is in the channel depends on the puts while running |

@@ -18,6 +18,8 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | bit_not never fails |
 | [recipes-umask](recipes-umask.kav) | recipes | positive | a umask taken out of a file mode |
+| [recipes-switch-features-off](recipes-switch-features-off.kav) | recipes | positive | features switched off with a mask |
+| [recipes-invert-an-image](recipes-invert-an-image.kav) | recipes | positive | an image's negative |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `bit-not`: knowing the value while compiling changes nothing |
 | [conformance: bit-operators-in-generic-code](../../../conformance/02-types/bit-operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: bit-operators-work-at-the-width](../../../conformance/02-types/bit-operators-work-at-the-width.kav) | basic | conformance | already a conformance test, linked, not copied |

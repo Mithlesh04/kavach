@@ -1,0 +1,35 @@
+// Item: ptr.write_volatile
+// Category: recipes
+// About: Each colour's brightness, held back to at most 100%, is written to its own PWM register by Ptr.at from a base address.
+// Spec: 6.5, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.at, ptr.address, ptr.alloc, ptr.free, dict, dict.keys, int.clamp, operator.default, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "lights"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 255 127 255
+
+fn duty_for(percent: Int) -> UInt32 {
+    UInt32(percent.clamp(0, 100) * 255 / 100)
+}
+
+fn main() {
+    const levels = {"red": 100, "green": 50, "blue": 130}
+    unsafe {
+        const pwm: Ptr<UInt32> = alloc(3)
+        let channel = 0
+        for color in levels.keys() {
+            const register: Ptr<UInt32> = Ptr.at(pwm.address() + channel * 4)
+            register.write_volatile(duty_for(levels[color] ?? 0))
+            channel += 1
+        }
+        print(pwm[0], pwm[1], pwm[2])
+        free(pwm)
+    }
+}

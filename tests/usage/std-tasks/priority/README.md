@@ -25,4 +25,6 @@ Spec 9.9 writes the type alone, `Priority.High`; 14.1 names a module's types thr
 | [misuse-match-misses-a-variant](misuse-match-misses-a-variant.kav) | misuse | negative | a `match` without `Normal` |
 | n/a | fails | | making or reading a `Priority` can't fail; `parse` gives `none` for text that names no variant |
 | [recipes-levels-from-settings](recipes-levels-from-settings.kav) | recipes | positive | each worker's priority read from settings lines, `Normal` when unknown |
+| [recipes-priority-for-each-kind-of-job](recipes-priority-for-each-kind-of-job.kav) | recipes | positive | jobs counted at each priority |
+| [recipes-workers-with-an-optional-level](recipes-workers-with-an-optional-level.kav) | recipes | positive | a level left out counts as Normal |
 | n/a | stages | | nothing about it changes between compiling and running; the place rule of `set_priority` is in its [stages case](../set-priority/stages-a-helper-called-from-a-thread.kav) |

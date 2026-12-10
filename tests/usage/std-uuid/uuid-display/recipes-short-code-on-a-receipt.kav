@@ -1,0 +1,23 @@
+// Item: std.uuid.Uuid.display
+// Category: recipes
+// About: A receipt shows the first 8 digits of the order id in capitals, with the whole id beside it.
+// Spec: 14.36, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice, string.upper, for, try, std.uuid.parse
+// expect output: #0190163D for order 0190163d-8694-739b-aea5-966c26f8ad91
+// expect output: #919108F7 for order 919108f7-52d1-4320-9bac-f847db4148a8
+
+use std.uuid
+
+fn receipt_code(id: uuid.Uuid) -> String {
+    `#{id.display()[:8].upper()}`
+}
+
+fn main() ! Error {
+    for text in ["0190163d-8694-739b-aea5-966c26f8ad91", "919108f7-52d1-4320-9bac-f847db4148a8"] {
+        const id = try uuid.parse(text)
+        print(`{receipt_code(id)} for order {id}`)
+    }
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "match"
+category = "layout"
+about = "A `match` on a {elem.type}? with a guard, written {layout.name}, takes the same arms as on one line (1.1, 4.3)."
+spec = "1.1, 1.2, 4.3, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "comments, template, operator.logic, fn"
+strength = "pairwise"
+template = '''
+fn label(found: {elem.type}?, loud: Bool, quiet: Bool) -> String {
+    {layout.code}
+}
+
+fn main() {
+    print(label({elem.sample}, true, false))
+    print(label(none, true, false))
+}
+'''
+expect_output = ["got {elem.shown}!", "missing"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "arms-on-lines", code = "match found {\n        none => \"missing\"\n        value if loud and not quiet => `got {{value}}!`\n        value => `got {{value}}`\n    }" },
+  { name = "arms-on-one-line-with-commas", code = "match found { none => \"missing\", value if loud and not quiet => `got {{value}}!`, value => `got {{value}}` }" },
+  { name = "arms-on-lines-with-commas-and-a-last-comma", code = "match found {\n        none => \"missing\",\n        value if loud and not quiet => `got {{value}}!`,\n        value => `got {{value}}`,\n    }" },
+  { name = "guard-broken-after-and", code = "match found {\n        none => \"missing\"\n        value if loud and\n            not quiet => `got {{value}}!`\n        value => `got {{value}}`\n    }" },
+  { name = "guard-in-parentheses-broken-before-and", code = "match found {\n        none => \"missing\"\n        value if (loud\n            and not quiet) => `got {{value}}!`\n        value => `got {{value}}`\n    }" },
+  { name = "arm-bodies-as-blocks-over-lines", code = "match found {\n        none => {\n            \"missing\"\n        }\n        value if loud and not quiet => {\n            const text = `got {{value}}!`\n            text\n        }\n        value => `got {{value}}`\n    }" },
+  { name = "comment-lines-and-a-blank-line-between-arms", code = "match found {\n        // nothing found\n        none => \"missing\"\n\n        // a loud answer\n        value if loud and not quiet => `got {{value}}!`\n        value => `got {{value}}`    // the quiet one\n    }" },
+  { name = "the-subject-over-lines-in-parentheses", code = "match (\n        found\n    ) {\n        none => \"missing\"\n        value if loud and not quiet => `got {{value}}!`\n        value => `got {{value}}`\n    }" },
+]

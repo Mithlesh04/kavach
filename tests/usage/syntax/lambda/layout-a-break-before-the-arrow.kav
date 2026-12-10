@@ -1,0 +1,19 @@
+// Item: lambda
+// Category: layout
+// About: At the start of a statement, a line break before `=>` ends the statement, so the line that starts with `=>` can't be read.
+// Spec: 1.1, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const double = price => price * 2
+//         print(double(4))
+//     }
+// expect compile error
+
+fn main() {
+    const double = price
+        => price * 2    // error: syntax
+    print(double(4))
+}

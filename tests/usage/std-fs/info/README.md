@@ -26,6 +26,8 @@
 | [misuse-pub-fn-without-fs-read](misuse-pub-fn-without-fs-read.kav) | misuse | negative | a `pub fn` must list `Fs.read` |
 | [conformance: fs-missing-paths-are-not-found](../../../conformance/14-standard-library/fs-missing-paths-are-not-found.kav) | fails | failure | a missing path is `NotFound` |
 | [recipes-find-the-largest-file](recipes-find-the-largest-file.kav) | recipes | positive | the largest file of a folder |
+| [recipes-largest-files-first](recipes-largest-files-first.kav) | recipes | positive | sizes gathered in a dict and shown largest first |
+| [recipes-which-files-are-locked](recipes-which-files-are-locked.kav) | recipes | positive | which files are read-only, then unlocked to clean up |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.info` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.info` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.info` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

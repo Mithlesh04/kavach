@@ -1,0 +1,28 @@
+// Item: std.http.percent_decode
+// Category: recipes
+// About: A client puts file names with spaces, brackets and an accent into URL paths with percent_encode, and the server decodes the last part of each path back into the name.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.percent_encode, std.http.serve, std.http.get, std.http.text, std.net.listen, string.remove_prefix, catch, for
+// Needs: net
+// expect output: you asked for my report (2024).pdf
+// expect output: you asked for café menu.txt
+
+use std.http
+use std.net
+
+fn files(r: Request) -> Response {
+    const name = http.percent_decode(r.path.remove_prefix("/files/")) catch _ => return http.text(400, "bad name")
+    http.text(200, `you asked for {name}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, files)
+    for name in ["my report (2024).pdf", "café menu.txt"] {
+        const page = try http.get(`http://{listener.address()}/files/{http.percent_encode(name)}`)
+        print(page.body.text() ?? "")
+    }
+}

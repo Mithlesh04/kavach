@@ -1,0 +1,27 @@
+// Item: std.http.hpack.encode
+// Category: recipes
+// About: A server's response head, written with capitals, is encoded and decoded again: the names come back in lower case and the values as they were.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.hpack.decode, std.http.hpack.new_table, list.map, for
+// expect output: content-type: text/html
+// expect output: cache-control: no-cache
+// expect output: x-request-id: r-42
+// expect output: same values: true
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const head = [
+        Header(name: "Content-Type", value: "text/html"),
+        Header(name: "Cache-Control", value: "no-cache"),
+        Header(name: "X-Request-Id", value: "r-42"),
+    ]
+    const d = try hpack.decode(hpack.encode(head), hpack.new_table(4096))
+    for h in d.headers {
+        print(`{h.name}: {h.value}`)
+    }
+    print(`same values: {d.headers.map(h => h.value) == head.map(h => h.value)}`)
+}

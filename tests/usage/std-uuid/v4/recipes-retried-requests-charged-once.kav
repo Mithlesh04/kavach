@@ -1,0 +1,29 @@
+// Item: std.uuid.v4
+// Category: recipes
+// About: Each request carries a v4 idempotency key, so a payment that arrives three times is charged once.
+// Spec: 14.36, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, dict.contains_key, dict.values, list.sum, for, if
+// expect output: 4 requests, 2 charged, total 300
+
+use std.uuid
+
+type Request {
+    key: uuid.Uuid
+    amount: Int
+}
+
+fn main() {
+    const pay = Request(key: uuid.v4(), amount: 500)
+    const refund = Request(key: uuid.v4(), amount: -200)
+    const arrived = [pay, pay, refund, pay]
+    let charged: {uuid.Uuid: Int} = {:}
+    for request in arrived {
+        if not charged.contains_key(request.key) {
+            charged[request.key] = request.amount
+        }
+    }
+    print(`{arrived.len()} requests, {charged.len()} charged, total {charged.values().sum(a => a)}`)
+}

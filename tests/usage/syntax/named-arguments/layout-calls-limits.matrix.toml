@@ -1,0 +1,94 @@
+schema = 1
+item = "named-arguments"
+category = "layout"
+about = "{elem.type}'s smallest, a typical and its largest value, given {args.say} and written {lay.say}, each reach their own parameter."
+spec = "1.1, 1.2, 3.2, 2.1, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, comments, print"
+strength = "pairwise"
+template = '''
+fn show(low: {elem.type}, mid: {elem.type} = {elem.sample}, high: {elem.type} = {elem.max}) -> String {
+    `{{low}} {{mid}} {{high}}`
+}
+
+fn main() {
+    print(show({args.code}))
+}
+'''
+expect_output = ["{elem.min} {elem.shown} {elem.max}"]
+
+# Only the types values.toml gives a smallest and a largest value. The
+# values only pass through, so nothing overflows.
+[axes]
+elem = { from = "values", family = ["int", "sized"] }
+
+[[axes.args]]
+name = "positional"
+say = "by position"
+code = "{lay.open}{elem.min}{lay.sep}{elem.sample}{lay.sep}{elem.max}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "named"
+say = "by name, in order"
+code = "{lay.open}low{lay.colon}{elem.min}{lay.sep}mid{lay.colon}{elem.sample}{lay.sep}high{lay.colon}{elem.max}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "named-reversed"
+say = "by name, in reverse order"
+code = "{lay.open}high{lay.colon}{elem.max}{lay.sep}mid{lay.colon}{elem.sample}{lay.sep}low{lay.colon}{elem.min}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "mixed"
+say = "the first by position, the last by name, the middle from its default"
+code = "{lay.open}{elem.min}{lay.sep}high{lay.colon}{elem.max}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "defaults-left-out"
+say = "the first alone, the others from their defaults"
+code = "{lay.open}{elem.min}{lay.last}{lay.close}"
+
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+open = ""
+colon = ": "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "own-lines-trailing-comma"
+say = "one a line, a comma after the last, `)` alone"
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+last = ","
+close = "\n    "
+
+[[axes.lay]]
+name = "break-after-colon"
+say = "with a break after each name's `:`"
+open = ""
+colon = ":\n            "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "line-comments"
+say = "with a line comment at the end of each line"
+open = " // the values\n        "
+colon = ": "
+sep = ", // then\n        "
+last = ""
+close = " // the last\n    "
+
+[[axes.lay]]
+name = "leading-commas"
+say = "with each `,` at the start of the next line"
+open = "\n        "
+colon = ": "
+sep = "\n        , "
+last = ""
+close = "\n    "

@@ -17,4 +17,6 @@
 | [misuse-outside-unsafe](misuse-outside-unsafe.kav) | misuse | negative | outside `unsafe` |
 | [fails-record-read-breaks-its-invariant](../../syntax/unsafe/fails-record-read-breaks-its-invariant.kav) | fails | failure | a record read that breaks its `invariant` |
 | [recipes-average-of-samples](recipes-average-of-samples.kav) | recipes | positive | the average of samples in a C buffer |
+| [recipes-largest-in-a-ring-buffer](recipes-largest-in-a-ring-buffer.kav) | recipes | positive | the largest reading in a ring buffer |
+| [recipes-bounds-of-points](recipes-bounds-of-points.kav) | recipes | positive | the box around points read from C memory |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

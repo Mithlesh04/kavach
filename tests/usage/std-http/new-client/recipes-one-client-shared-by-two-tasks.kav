@@ -1,0 +1,37 @@
+// Item: std.http.new_client
+// Category: recipes
+// About: Two tasks check stock through copies of one client, which share what it learns, and main prints their answers in the order it waits for them.
+// Spec: 14.11, 9.2, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Client.get, std.http.serve, std.http.text, std.net.listen, spawn, task.wait, match
+// Needs: net
+// expect output: tea: 200 12 left
+// expect output: cake: 404 unknown item
+
+use std.http
+use std.net
+
+fn stock(r: Request) -> Response {
+    match r.path {
+        "/stock/tea" => http.text(200, "12 left"),
+        _ => http.text(404, "unknown item"),
+    }
+}
+
+fn check(web: Client, base: String, item: String) -> String ! HttpError uses Net {
+    const page = try web.get(`{base}/stock/{item}`)
+    `{item}: {page.status} {page.body.text() ?? ""}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, stock)
+    const base = `http://{listener.address()}`
+    const web = http.new_client()
+    const tea = spawn check(web, base, "tea")
+    const cake = spawn check(web, base, "cake")
+    print(try tea.wait())
+    print(try cake.wait())
+}

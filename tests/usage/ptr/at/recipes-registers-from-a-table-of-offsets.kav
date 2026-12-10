@@ -1,0 +1,32 @@
+// Item: ptr.at
+// Category: recipes
+// About: A driver keeps each register's offset in a dict and reaches it with Ptr.at from the block's base address.
+// Spec: 6.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, dict, dict.keys, operator.default, ptr.write_volatile, ptr.alloc, ptr.address, ptr.free, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "driver"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 10 20 30
+
+fn main() {
+    const offsets = {"control": 0, "count": 4, "limit": 8}
+    unsafe {
+        const block: Ptr<UInt32> = alloc(3)
+        const base = block.address()
+        let value: UInt32 = 10
+        for name in offsets.keys() {
+            const register: Ptr<UInt32> = Ptr.at(base + (offsets[name] ?? 0))
+            register.write_volatile(value)
+            value += 10
+        }
+        print(block[0], block[1], block[2])
+        free(block)
+    }
+}

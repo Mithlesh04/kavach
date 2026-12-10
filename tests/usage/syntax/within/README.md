@@ -6,7 +6,8 @@
 |---|---|---|---|
 | [basic-finishes-in-time](basic-finishes-in-time.kav) | basic | positive | a task that ends in time gives its value |
 | [forms.matrix.toml](forms.matrix.toml) | forms | positive and failure, matrix | every spawn kind × call or block × three ways to write the limit × in time or stuck |
-| n/a | layout | | made by the tool |
+| [layout.cases.toml](layout.cases.toml) | layout | positive, 4 rows | after arguments or a block over lines, the limit over lines in parentheses, a block comment over lines before it |
+| [layout-breaks.cases.toml](layout-breaks.cases.toml) | layout | negative, 2 rows | `within` at the start of the next line, or at the end of a line (1.1) |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | the limit in seconds, ms, minutes, a `const`, a `let`, a whole-number expression with a unit, a call, a sum |
 | [inputs-order](inputs-order.kav) | inputs | positive | the arguments are worked out first, then the limit |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a call or a block giving every type from values.toml |

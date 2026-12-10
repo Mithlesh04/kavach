@@ -1,0 +1,22 @@
+schema = 1
+item = "infinity"
+category = "chain"
+about = "infinity feeds {next}."
+spec = "1.7, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{next}"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["float.is_infinite", "infinity.is_infinite()", "true"],
+  ["float.is_finite", "infinity.is_finite()", "false"],
+  ["float.abs", "(-infinity).abs()", "inf"],
+  ["float.min", "infinity.min(3.5)", "3.5"],
+  ["float.max", "infinity.max(3.5)", "inf"],
+]

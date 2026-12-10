@@ -1,0 +1,36 @@
+// Item: sender.put
+// Category: recipes
+// About: A download task puts its progress as union messages, and main shows each in the order it was put.
+// Spec: 9.4, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, union, match, for, list.sum, sender.close
+// expect output: 20%
+// expect output: 50%
+// expect output: 100%
+// expect output: done: 1000 bytes
+
+type Progress = Step(percent: Int) | Done(bytes: Int)
+
+fn download(sizes: [Int], report: Sender<Progress>) {
+    let got = 0
+    const total = sizes.sum(s => s)
+    for size in sizes {
+        got += size
+        report.put(Progress.Step(percent: got * 100 / total))
+    }
+    report.put(Progress.Done(bytes: got))
+    report.close()
+}
+
+fn main() {
+    const (report, updates) = Channel<Progress>(capacity: 1)
+    const _job = spawn download([200, 300, 500], report)
+    for update in updates {
+        match update {
+            Progress.Step(percent) => print(`{percent}%`),
+            Progress.Done(bytes) => print(`done: {bytes} bytes`),
+        }
+    }
+}

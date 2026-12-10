@@ -1,0 +1,38 @@
+// Item: std.http.h3.encode
+// Category: recipes
+// About: A client packs each request it will send, kept as a record, into a QPACK block, and a debug line decodes the block back to show what goes on the wire.
+// Spec: 14.11, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.decode, record, list.map, list.join, for
+// expect output: :method=GET :scheme=https :authority=shop.example :path=/
+// expect output: :method=POST :scheme=https :authority=shop.example :path=/orders
+
+use std.http.h3
+
+type Target {
+    method: String
+    authority: String
+    path: String
+}
+
+fn head_of(t: Target) -> Bytes {
+    h3.encode([
+        Header(name: ":method", value: t.method),
+        Header(name: ":scheme", value: "https"),
+        Header(name: ":authority", value: t.authority),
+        Header(name: ":path", value: t.path),
+    ])
+}
+
+fn main() ! H3Error {
+    const targets = [
+        Target(method: "GET", authority: "shop.example", path: "/"),
+        Target(method: "POST", authority: "shop.example", path: "/orders"),
+    ]
+    for t in targets {
+        const fields = try h3.decode(head_of(t))
+        print(fields.map(h => `{h.name}={h.value}`).join(" "))
+    }
+}

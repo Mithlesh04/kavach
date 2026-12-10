@@ -1,0 +1,33 @@
+// Item: std.http.Request.headers_named
+// Category: recipes
+// About: A served handler gathers the feature flags a client sent over several x-feature headers, each a comma-separated list, trims them and keeps each one once.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.request, std.http.text, std.net.listen, list.flat_map, list.map, list.filter, list.unique, list.join, string.split, string.trim, string.is_empty
+// Needs: net
+// expect output: dark-mode beta search
+
+use std.http
+use std.net
+
+fn features(r: Request) -> Response {
+    const flags = r.headers_named("x-feature")
+        .flat_map(value => value.split(","))
+        .map(flag => flag.trim())
+        .filter(flag => not flag.is_empty())
+        .unique()
+    http.text(200, flags.join(" "))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, features)
+    const answer = try http.request("GET", `http://{listener.address()}/`, headers: [
+        Header(name: "x-feature", value: "dark-mode, beta"),
+        Header(name: "X-Feature", value: "beta"),
+        Header(name: "x-feature", value: "search,"),
+    ])
+    print(answer.body.text() ?? "")
+}

@@ -1,0 +1,49 @@
+// Item: std.http.get_json
+// Category: recipes
+// About: A shop asks a rates service for today's rate; when the service answers with a status other than 2xx, get_json fails with Status and the shop uses the rate it cached.
+// Spec: 14.11, 2.12, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.http.text, std.json.of, std.net.listen, record, match, for
+// Needs: net
+// expect output: /live: 1 usd = 90 rupees
+// expect output: rates service said 503, using the cached rate
+// expect output: /down: 1 usd = 88 rupees
+
+use std.http
+use std.json
+use std.net
+
+type Rates {
+    usd: Int
+}
+
+fn rates(r: Request) -> Response {
+    match r.path {
+        "/live" => http.json_response(200, json.of(Rates(usd: 90))),
+        _ => http.text(503, "busy"),
+    }
+}
+
+fn rates_or_cached(url: String) -> Rates uses Net {
+    match http.get_json<Rates>(url) {
+        ok(today) => today,
+        err(e) => match e {
+            HttpError.Status(code) => {
+                print(`rates service said {code}, using the cached rate`)
+                Rates(usd: 88)
+            },
+            _ => Rates(usd: 88),
+        },
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, rates)
+    for path in ["/live", "/down"] {
+        const today = rates_or_cached(`http://{listener.address()}{path}`)
+        print(`{path}: 1 usd = {today.usd} rupees`)
+    }
+}

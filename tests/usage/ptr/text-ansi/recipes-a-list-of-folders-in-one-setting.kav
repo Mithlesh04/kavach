@@ -1,0 +1,34 @@
+// Item: ptr.text_ansi
+// Category: recipes
+// About: A setting holding folders separated by ; is read through getenv and split, leaving out empty parts.
+// Spec: 6.4, 10.7, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, if let, string.split, list.filter, return
+// Only: native
+// Env: SHOP_PATHS=/srv/a;;/srv/b
+// File: kavach.toml
+//     [package]
+//     name = "paths"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 2 folders: ["/srv/a", "/srv/b"]
+
+extern c "c" {
+    fn getenv(name: String) -> Ptr<UInt8>
+}
+
+fn folders() -> [String] {
+    const raw = unsafe { getenv("SHOP_PATHS").text_ansi() }
+    if let text = raw {
+        return text.split(";").filter(p => not p.is_empty())
+    }
+    []
+}
+
+fn main() {
+    const found = folders()
+    print(`{found.len()} folders: {found}`)
+}

@@ -1,0 +1,25 @@
+// Item: while
+// Category: layout
+// About: A `while` whose `{` is on the next line is refused: the condition's line doesn't end with an operator or `{`, so the statement ends there without its body (1.1).
+// Spec: 1.1, 4.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         let left = 3
+//         while left > 0 {
+//             left -= 1
+//         }
+//         print(left)
+//     }
+// expect compile error
+
+fn main() {
+    let left = 3
+    while left > 0    // error: syntax
+    {
+        left -= 1
+    }
+    print(left)
+}

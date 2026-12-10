@@ -1,0 +1,53 @@
+// Item: std.http.post_json
+// Category: recipes
+// About: A client asks for a quote at most three times; the first answer is 503, which post_json gives as Status, so it tries again and gets the quote.
+// Spec: 14.11, 2.12, 6.2, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.http.text, std.json.of, std.net.listen, shared, lambda, record, while, match, break, operator.compound-assignment
+// Needs: net
+// expect output: try 1: status 503
+// expect output: try 2: 120 rupees
+
+use std.http
+use std.json
+use std.net
+
+type Ask {
+    item: String
+    qty: Int
+}
+
+type Quote {
+    price: Int
+}
+
+fn main() ! Error {
+    const calls = Shared(0)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        if calls.update(c => c + 1) == 1 {
+            http.text(503, "busy")
+        } else {
+            http.json_response(200, json.of(Quote(price: 120)))
+        }
+    })
+    let tries = 0
+    while tries < 3 {
+        tries += 1
+        match http.post_json<Quote>(`http://{listener.address()}/quote`, json.of(Ask(item: "tea", qty: 6))) {
+            ok(q) => {
+                print(`try {tries}: {q.price} rupees`)
+                break
+            },
+            err(e) => match e {
+                HttpError.Status(code) => print(`try {tries}: status {code}`),
+                _ => {
+                    print(`try {tries}: {e}`)
+                    break
+                },
+            },
+        }
+    }
+}

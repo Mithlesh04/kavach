@@ -20,6 +20,8 @@
 | [misuse-a-name-as-an-argument](misuse-a-name-as-an-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | known while compiling: it never fails |
 | [recipes-a-csv-header-from-a-record](recipes-a-csv-header-from-a-record.kav) | recipes | positive | a CSV header from the fields |
+| [recipes-methods-added-by-extend](recipes-methods-added-by-extend.kav) | recipes | positive | the methods an extend added |
+| [recipes-fields-a-form-asks-for](recipes-fields-a-form-asks-for.kav) | recipes | positive | a form's fields checked against a record |
 | n/a | stages | | always worked out while compiling, so every stage gives the same list |
 
 Extended members, collections' members, modules' members and built-ins: conformance [reflect-lists-members](../../../conformance/14-standard-library/reflect-lists-members.kav), [reflect-std-members-include-built-ins](../../../conformance/14-standard-library/reflect-std-members-include-built-ins.kav), [reflect-std-members-leave-out-hooks](../../../conformance/14-standard-library/reflect-std-members-leave-out-hooks.kav).

@@ -1,0 +1,53 @@
+// Item: std.http.h2.send_trailers
+// Category: recipes
+// About: An export sends its CSV rows one piece each and ends the stream with a trailer that counts them, as it knows the count only at the end; the client gets the whole body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.send_data, std.http.h2.request, std.net.listen, std.net.connect, for, string.lines, operator.compound-assignment
+// Needs: net
+// expect output: 200, 3 rows
+// expect output: tea,2
+
+use std.http
+use std.http.h2
+use std.net
+
+fn export(link: Link, stream: Int) -> Link ! H2Error uses Net {
+    let next = try h2.send_headers(link, stream, [
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "text/csv"),
+    ])
+    let rows = 0
+    for row in ["tea,2", "cake,1", "pen,5"] {
+        next = try h2.send_data(next, stream, `{row}\n`.bytes(), false)
+        rows += 1
+    }
+    try h2.send_trailers(next, stream, [Header(name: "x-rows", value: `{rows}`)])
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try export(link, m.stream)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/export.csv"),
+    ], Bytes([]))
+    const lines = (reply.body.text() ?? "").lines()
+    print(`{reply.headers.get(":status") ?? "?"}, {lines.len()} rows`)
+    print(lines[0])
+}

@@ -24,6 +24,8 @@
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | fails | failure | a path outside `uses Fs("…")` is `Denied` |
 | n/a | fails | | copying a folder: the spec doesn't say which error (open question) |
 | [recipes-keep-a-backup-before-saving](recipes-keep-a-backup-before-saving.kav) | recipes | positive | the old version copied to `.bak` before saving |
+| [recipes-start-from-templates](recipes-start-from-templates.kav) | recipes | positive | template files copied under the names a dict gives |
+| [recipes-keep-three-backups](recipes-keep-three-backups.kav) | recipes | positive | each save makes a numbered backup, and only the three newest stay |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.copy` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.copy` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | stages | conformance | outside `uses Fs(folder)`: `Denied` when it runs |

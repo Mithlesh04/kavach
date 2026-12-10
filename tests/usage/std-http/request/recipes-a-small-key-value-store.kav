@@ -1,0 +1,46 @@
+// Item: std.http.request
+// Category: recipes
+// About: A key-value service keeps its values in a Shared dict; the client stores a value with PUT, reads it and a missing key with GET, and is refused for DELETE, which the service doesn't take.
+// Spec: 14.11, 6.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, shared, shared.update, shared.get, lambda, dict, dict.get, match, return, string.remove_prefix, for, named-arguments
+// Needs: net
+// expect output: PUT /keys/theme: 201 stored
+// expect output: GET /keys/theme: 200 dark
+// expect output: GET /keys/lang: 404 no such key
+// expect output: DELETE /keys/theme: 405 not allowed
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const empty: {String: String} = {:}
+    const store = Shared(empty)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        const key = r.path.remove_prefix("/keys/")
+        match r.method {
+            "PUT" => {
+                const value = r.body.text() ?? ""
+                store.update(d => {
+                    let next = d
+                    next[key] = value
+                    next
+                })
+                http.text(201, "stored")
+            },
+            "GET" => {
+                const value = store.get().get(key) ?? return http.text(404, "no such key")
+                http.text(200, value)
+            },
+            _ => http.text(405, "not allowed"),
+        }
+    })
+    const base = `http://{listener.address()}`
+    for (method, path) in [("PUT", "/keys/theme"), ("GET", "/keys/theme"), ("GET", "/keys/lang"), ("DELETE", "/keys/theme")] {
+        const answer = try http.request(method, `{base}{path}`, body: "dark".bytes())
+        print(`{method} {path}: {answer.status} {answer.body.text() ?? ""}`)
+    }
+}

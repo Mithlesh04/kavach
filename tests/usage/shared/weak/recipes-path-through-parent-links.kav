@@ -1,0 +1,42 @@
+// Item: shared.weak
+// Category: recipes
+// About: Folders link to their parent with a Weak, so the path is found by following the links up; a parent that is gone ends the path.
+// Spec: 6.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.optional-chain, if let, while, break, list.join
+// expect output: home/docs/notes.txt
+// expect output: old.txt
+
+type Folder {
+    name: String
+    parent: Weak<Folder>?
+}
+
+fn path_of(folder: Folder) -> String {
+    let parts = [folder.name]
+    let up = folder.parent
+    while true {
+        if let parent = up?.shared() {
+            const above = parent.get()
+            parts = [above.name] + parts
+            up = above.parent
+        } else {
+            break
+        }
+    }
+    parts.join("/")
+}
+
+fn orphan() -> Folder {
+    const temp = Shared(Folder(name: "tmp", parent: none))
+    Folder(name: "old.txt", parent: temp.weak())
+}
+
+fn main() {
+    const home = Shared(Folder(name: "home", parent: none))
+    const docs = Shared(Folder(name: "docs", parent: home.weak()))
+    print(path_of(Folder(name: "notes.txt", parent: docs.weak())))
+    print(path_of(orphan()))
+}

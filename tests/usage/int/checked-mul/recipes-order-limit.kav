@@ -1,0 +1,47 @@
+// Item: int.checked_mul
+// Category: recipes
+// About: An order's UInt32 total fails with an error naming the line whose quantity times price doesn't fit.
+// Spec: 5.6, 5.1, 5.2, 5.4, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, error-type, fail, try, if let, match, for
+// expect output: total 4500
+// expect output: refused: TooLarge(item: "chips")
+
+type OrderError = TooLarge(item: String)
+
+type OrderLine {
+    item: String
+    quantity: UInt32
+    unit_price: UInt32
+}
+
+fn line_total(line: OrderLine) -> UInt32 ! OrderError {
+    if let t = line.quantity.checked_mul(line.unit_price) {
+        return t
+    }
+    fail OrderError.TooLarge(item: line.item)
+}
+
+fn order_total(lines: [OrderLine]) -> UInt32 ! OrderError {
+    let total: UInt32 = 0
+    for line in lines {
+        total += try line_total(line)
+    }
+    total
+}
+
+fn main() {
+    const small = [
+        OrderLine(item: "pens", quantity: 40, unit_price: 25),
+        OrderLine(item: "paper", quantity: 10, unit_price: 350),
+    ]
+    const bulk = [OrderLine(item: "chips", quantity: 3_000_000, unit_price: 2_000)]
+    for order in [small, bulk] {
+        match order_total(order) {
+            ok(total) => print(`total {total}`)
+            err(e) => print(`refused: {e}`)
+        }
+    }
+}

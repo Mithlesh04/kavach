@@ -1,0 +1,27 @@
+schema = 1
+item = "infinity"
+category = "nest"
+about = "infinity used inside {inside}."
+spec = "1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn top() -> Float {
+    infinity
+}
+
+fn main() {
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "code", "out"]
+rows = [
+  ["a-comparison", "top() > 1e308", "true"],
+  ["a-comparison-with-a-minus", "-top() < -1e308", "true"],
+  ["an-equality-with-no-rounding-warning", "top() == infinity", "true"],
+  ["a-subtraction", "top() - 1e308", "inf"],
+  ["a-division", "1.0 / top()", "0.0"],
+  ["a-template", "`limit: {top()}`", "limit: inf"],
+  ["a-list-min", "[3.5, top()].min()", "3.5"],
+]

@@ -1,0 +1,46 @@
+// Item: std.http.h2.request
+// Category: recipes
+// About: A service gets a JSON price list from another service over HTTP/2 without TLS, decodes it into records and totals it.
+// Spec: 14.11, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.json.decode, std.net.listen, std.net.connect, record, list.sum, list.filter, if, return
+// Needs: net
+// expect output: 3 items, 75 rupees in all, 2 under 30
+
+use std.http
+use std.http.h2
+use std.json
+use std.net
+
+type Price {
+    item: String
+    rupees: Int
+}
+
+fn prices(r: Request) -> Response {
+    http.json_response(200, json.of([
+        Price(item: "tea", rupees: 20),
+        Price(item: "cake", rupees: 45),
+        Price(item: "pen", rupees: 10),
+    ]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, prices)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/prices"),
+    ], Bytes([]))
+    if (reply.headers.get(":status") ?? "?") != "200" {
+        print("no prices today")
+        return
+    }
+    const list = try json.decode<[Price]>(reply.body.text() ?? "[]")
+    const cheap = list.filter(p => p.rupees < 30).len()
+    print(`{list.len()} items, {list.sum(p => p.rupees)} rupees in all, {cheap} under 30`)
+}

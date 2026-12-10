@@ -23,6 +23,8 @@
 | [misuse-pub-fn-without-fs-read](misuse-pub-fn-without-fs-read.kav) | misuse | negative | a `pub fn` must list `Fs.read` |
 | n/a | fails | | it never fails: it gives `false` |
 | [recipes-pick-a-free-file-name](recipes-pick-a-free-file-name.kav) | recipes | positive | the first numbered name not yet taken |
+| [recipes-first-run-makes-settings](recipes-first-run-makes-settings.kav) | recipes | positive | default settings written on the first run, found on the next |
+| [recipes-check-required-files](recipes-check-required-files.kav) | recipes | failure | a CI check lists the missing files and ends with code 1 |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.exists` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.exists` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |
 | [stages-native-test-not-run-on-the-real-disk](stages-native-test-not-run-on-the-real-disk.kav) | stages | positive | A test that reaches C runs in native code, which reaches no real file: a test that would read the real disk is listed as not run there, and doesn't fail kavach test. |

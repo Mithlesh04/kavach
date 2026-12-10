@@ -22,4 +22,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | by zero, for each type |
 | [conformance: div-floor-by-zero-panics](../../../conformance/14-standard-library/div-floor-by-zero-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [recipes-grid-cell](recipes-grid-cell.kav) | recipes | positive | a map point's grid cell |
+| [recipes-temperature-buckets](recipes-temperature-buckets.kav) | recipes | positive | readings counted in 10-degree buckets |
+| [recipes-search-pages](recipes-search-pages.kav) | recipes | positive | results split into pages |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `div-floor`: knowing the value while compiling changes nothing |

@@ -17,4 +17,6 @@
 | [misuse-without-parentheses](misuse-without-parentheses.kav) | misuse | negative | read as a field |
 | n/a | fails | | every `Uuid` has a version |
 | [recipes-count-ids-by-version](recipes-count-ids-by-version.kav) | recipes | positive | a log's ids counted by version |
+| [recipes-accept-only-version-7](recipes-accept-only-version-7.kav) | recipes | positive | only v7 ids accepted |
+| [recipes-ordered-ids-where-asked](recipes-ordered-ids-where-asked.kav) | recipes | positive | v7 where order matters, v4 elsewhere |
 | n/a | stages | | it reads bits while running; no stage changes it |

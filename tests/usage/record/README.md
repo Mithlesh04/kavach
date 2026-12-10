@@ -18,7 +18,15 @@ Records people declare with `type Name { field: Type … }` (spec [2.4](../../..
 | [declare-numbers-past.cases.toml](declare-numbers-past.cases.toml) | declare | negative, 4 rows | Other numbers are another type; literals that don't fit the numbers |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 7 rows | A field given a value of another type |
 | [declare-empty](declare-empty.kav) | declare | positive | A record may have no fields: it is made with empty brackets and prints as its name alone |
+| [declare-layout.matrix.toml](declare-layout.matrix.toml) | declare | positive, pairwise | Fields on lines, blank lines, comments and doc comments between them, braces on a field's line; every type; 1, 2 and 6 fields (1.1) |
+| [declare-layout-edges.matrix.toml](declare-layout-edges.matrix.toml) | declare | positive, pairwise | Every whole-number and sized type's smallest, largest and typical value, in each way to write the field and the value |
+| [declare-layout-defaults.matrix.toml](declare-layout-defaults.matrix.toml) | declare | positive, pairwise | A default after `=` on the same line, on the next line, after comments; left out and given |
+| [declare-layout-breaks.matrix.toml](declare-layout-breaks.matrix.toml) | declare | negative, pairwise | A default whose `=` starts the next line: refused in braces (1.1) |
+| [declare-layout-empty.cases.toml](declare-layout-empty.cases.toml) | declare | positive, 7 rows | No fields: braces with a space, over lines, with a comment; made over lines |
+| [declare-layout-generic.matrix.toml](declare-layout-generic.matrix.toml) | declare | positive, pairwise | `type Pair<A, B>` and `Pair<T, U>` broken after the comma, with comments; every type |
+| [declare-layout-bounds.matrix.toml](declare-layout-bounds.matrix.toml) | declare | positive, pairwise | `<A: Number, B: Number>` broken after the comma, with comments; 13 number types at an edge |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 7 rows | Ways to write a record value |
+| [literals-layout.matrix.toml](literals-layout.matrix.toml) | literals | positive, pairwise | Made on one line, a field a line with and without a last comma, the value after its `:` on the next line, comments, blank lines; every type; 1, 2 and 6 fields |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 6 rows | To text, a template and JSON |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 7 rows | `==` and `!=`, field by field |
 | [ops-past.cases.toml](ops-past.cases.toml) | ops | negative, 3 rows | No order or arithmetic without an operator interface |

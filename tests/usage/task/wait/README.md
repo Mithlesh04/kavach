@@ -11,6 +11,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | `none`, empty list, empty text, zero, smallest and largest `Int` |
 | [misuse-wait-without-handling](misuse-wait-without-handling.kav) | misuse | negative | the error must be handled |
 | [recipes-cheapest-of-several-shops](recipes-cheapest-of-several-shops.kav) | recipes | positive | prices looked up at once, a failed one skipped |
+| [recipes-sum-sales-in-chunks](recipes-sum-sales-in-chunks.kav) | recipes | positive | chunks summed on any core, then added |
+| [recipes-dashboard-from-two-lookups](recipes-dashboard-from-two-lookups.kav) | recipes | positive | two lookups at once, a failed one passed on |
 | n/a | stages | | the same result in run and build at every core count is spawn's [stages matrix](../../syntax/spawn/stages-same-at-every-core-count.matrix.toml) |
 | [fails-after-cancel](fails-after-cancel.kav) | fails | positive | wait on a task that cancel stopped fails with the error "the task was cancelled" |
 | n/a | forms | | one way to write it: `task.wait()`; a time limit on it, `.wait().timeout(d)`, is in [syntax/timeout](../../syntax/timeout/README.md) |

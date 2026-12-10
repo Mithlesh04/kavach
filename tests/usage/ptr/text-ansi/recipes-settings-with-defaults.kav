@@ -1,0 +1,34 @@
+// Item: ptr.text_ansi
+// Category: recipes
+// About: Settings are read from the environment through C's getenv, and one that isn't set falls back to a default.
+// Spec: 6.4, 10.7, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, operator.default, for, list.push, list.join, string.lower
+// Only: native
+// Env: SHOP_CITY=Pune SHOP_CURRENCY=INR
+// File: kavach.toml
+//     [package]
+//     name = "settings"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: shop_city=Pune shop_currency=INR shop_not_set_anywhere=-
+
+extern c "c" {
+    fn getenv(name: String) -> Ptr<UInt8>
+}
+
+fn setting(name: String, fallback: String) -> String {
+    const text = unsafe { getenv(name).text_ansi() }
+    text ?? fallback
+}
+
+fn main() {
+    let parts: [String] = []
+    for name in ["SHOP_CITY", "SHOP_CURRENCY", "SHOP_NOT_SET_ANYWHERE"] {
+        parts.push(`{name.lower()}={setting(name, "-")}`)
+    }
+    print(parts.join(" "))
+}

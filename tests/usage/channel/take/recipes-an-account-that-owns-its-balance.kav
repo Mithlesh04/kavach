@@ -1,0 +1,46 @@
+// Item: receiver.take
+// Category: recipes
+// About: One task owns an account's balance and takes deposit and withdraw commands until the channel closes; a withdrawal past the balance is refused.
+// Spec: 9.4, 2.6, 4.3, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, union, match, while, try, sender.put, sender.close
+// expect output: balance: 75
+
+type Command = Deposit(amount: Int) | Withdraw(amount: Int)
+
+fn apply(balance: Int, command: Command) -> Int {
+    match command {
+        Command.Deposit(amount) => balance + amount,
+        Command.Withdraw(amount) if amount <= balance => balance - amount,
+        Command.Withdraw(_) => balance,
+    }
+}
+
+fn account(commands: Receiver<Command>) -> Int {
+    let balance = 0
+    let open = true
+    while open {
+        match commands.take() {
+            Taken.Item(command) => {
+                balance = apply(balance, command)
+            }
+            Taken.Closed => {
+                open = false
+            }
+        }
+    }
+    balance
+}
+
+fn main() ! Error {
+    const (send, commands) = Channel<Command>(capacity: 4)
+    const owner = spawn account(commands)
+    send.put(Command.Deposit(amount: 100))
+    send.put(Command.Withdraw(amount: 30))
+    send.put(Command.Withdraw(amount: 500))
+    send.put(Command.Deposit(amount: 5))
+    send.close()
+    print(`balance: {try owner.wait()}`)
+}

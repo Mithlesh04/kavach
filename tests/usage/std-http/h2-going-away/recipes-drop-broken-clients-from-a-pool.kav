@@ -1,0 +1,55 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: recipes
+// About: A pool of three HTTP/2 clients sends one request on each, then keeps only the clients going_away says are still good.
+// Spec: 14.11, 14.10, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.connect, std.http.h2.H2Client.request, std.http.h2.accept, std.http.h2.next, std.http.serve, std.http.text, std.net.listen, std.net.connect, list.enumerate, list.filter, catch, for
+// Needs: net
+// expect output: client 0: 200
+// expect output: client 1: failed
+// expect output: client 2: 200
+// expect output: 2 of 3 kept
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hi from {r.path}`)
+}
+
+fn hang_up(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    const link = try h2.accept(conn, Bytes([]))
+    const _first = try h2.next(link)
+    conn.close()
+}
+
+fn status_of(c: H2Client) -> String uses Net {
+    const reply = c.request([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/ping"),
+    ], Bytes([])) catch _ => return "failed"
+    reply.headers.get(":status") ?? "?"
+}
+
+fn main() ! Error {
+    const good = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(good, hello)
+    const bad = try net.listen("127.0.0.1:0")
+    const _breaker = spawn hang_up(bad)
+    const pool = [
+        try h2.connect(try net.connect(good.address())),
+        try h2.connect(try net.connect(bad.address())),
+        try h2.connect(try net.connect(good.address())),
+    ]
+    for (i, c) in pool.enumerate() {
+        print(`client {i}: {status_of(c)}`)
+    }
+    const kept = pool.filter(c => not c.going_away())
+    print(`{kept.len()} of {pool.len()} kept`)
+}

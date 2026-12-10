@@ -1,0 +1,41 @@
+// Item: sender.try_put
+// Category: recipes
+// About: A print queue holds three jobs; try_put turns the rest away at once, and a worker prints the pages of those it took.
+// Spec: 9.4, 9.1, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, spawn, task.wait, for, if, list.push, sender.close, try
+// expect output: rejected jobs: [4, 5]
+// expect output: printed pages: 12
+
+type Job {
+    id: Int
+    pages: Int
+}
+
+fn submit(queue: Sender<Job>, jobs: [Job]) -> [Int] {
+    let rejected: [Int] = []
+    for job in jobs {
+        if not queue.try_put(job) {
+            rejected.push(job.id)
+        }
+    }
+    rejected
+}
+
+fn main() ! Error {
+    const (queue, printer) = Channel<Job>(capacity: 3)
+    const jobs = [1, 2, 3, 4, 5].map(n => Job(id: n, pages: n * 2))
+    const rejected = submit(queue, jobs)
+    queue.close()
+    const printed = spawn {
+        let total = 0
+        for job in printer {
+            total += job.pages
+        }
+        total
+    }
+    print(`rejected jobs: {rejected}`)
+    print(`printed pages: {try printed.wait()}`)
+}

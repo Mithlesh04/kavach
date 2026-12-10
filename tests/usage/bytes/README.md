@@ -32,6 +32,7 @@ Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods a
 | [bytes.len](len/README.md) | 10 | 1 | 0 | 7 |
 | [bytes.of_list](of-list/README.md) | 8 | 1 | 0 | 7 |
 | [bytes.of](of/README.md) | 10 | 1 | 0 | 7 |
+| [bytes.plus](plus/README.md) | 39 | 2 | 0 | 13 |
 | [bytes.push_svarint](push-svarint/README.md) | 9 | 1 | 0 | 6 |
 | [bytes.push_varint](push-varint/README.md) | 8 | 1 | 0 | 6 |
 | [bytes.read_svarint](read-svarint/README.md) | 9 | 1 | 0 | 7 |

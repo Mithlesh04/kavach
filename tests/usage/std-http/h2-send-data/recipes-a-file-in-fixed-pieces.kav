@@ -1,0 +1,51 @@
+// Item: std.http.h2.send_data
+// Category: recipes
+// About: A server sends a payload in pieces of 8 bytes, cut with slices in a while loop and the last one ending the stream; the client gets the same bytes back whole.
+// Spec: 14.11, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.request, std.net.listen, std.net.connect, bytes.slice, while, operator.compound-assignment
+// Needs: net
+// expect output: 43 bytes, as sent: true
+
+use std.http
+use std.http.h2
+use std.net
+
+fn payload() -> Bytes {
+    "the quick brown fox jumps over the lazy dog".bytes()
+}
+
+fn send_in_pieces(link: Link, stream: Int, data: Bytes, size: Int) -> Link ! H2Error uses Net {
+    let next = try h2.send_headers(link, stream, [Header(name: ":status", value: "200")])
+    let at = 0
+    while at + size < data.len() {
+        next = try h2.send_data(next, stream, data[at:at + size], false)
+        at += size
+    }
+    try h2.send_data(next, stream, data[at:], true)
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try send_in_pieces(link, m.stream, payload(), 8)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/file"),
+    ], Bytes([]))
+    print(`{reply.body.len()} bytes, as sent: {reply.body == payload()}`)
+}

@@ -1,0 +1,38 @@
+// Item: std.memo.Memo.call
+// Category: recipes
+// About: A cart's total label is redrawn only when the cart changed, and a Shared counter shows how often it was drawn.
+// Spec: 14.37, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, shared.update, shared.get, lambda, record, list.sum, for
+// expect output: 150 INR
+// expect output: 150 INR
+// expect output: 200 INR
+// expect output: 200 INR
+// expect output: drawn 2 times for 4 frames
+
+use std.memo
+
+type Cart {
+    items: [Int]
+    currency: String
+}
+
+fn main() {
+    const runs = Shared(0)
+    const label = memo.new((cart: Cart) => {
+        runs.update(n => n + 1)
+        `{cart.items.sum(p => p)} {cart.currency}`
+    })
+    const frames = [
+        Cart(items: [120, 30], currency: "INR"),
+        Cart(items: [120, 30], currency: "INR"),
+        Cart(items: [120, 30, 50], currency: "INR"),
+        Cart(items: [120, 30, 50], currency: "INR"),
+    ]
+    for cart in frames {
+        print(label.call(cart))
+    }
+    print(`drawn {runs.get()} times for {frames.len()} frames`)
+}

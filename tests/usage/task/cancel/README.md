@@ -13,6 +13,8 @@
 | [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 7 rows | a `match` arm, a task waiting on a channel, before `Shared` updates, a producer with no end, a generic function, before a `within` limit, a record field |
 | [misuse-cancel-gives-nothing](misuse-cancel-gives-nothing.kav) | misuse | negative | no value to store |
 | [recipes-keep-the-first-answer](recipes-keep-the-first-answer.kav) | recipes | positive | the slower search is cancelled |
+| [recipes-stop-the-checks-after-a-failure](recipes-stop-the-checks-after-a-failure.kav) | recipes | positive | checks still running are cancelled after the first failure |
+| [recipes-search-box-drops-old-queries](recipes-search-box-drops-old-queries.kav) | recipes | positive | each new query cancels the search before it |
 | [stages-stuck-task-of-every-kind.matrix.toml](stages-stuck-task-of-every-kind.matrix.toml) | stages | positive, matrix | a stuck task of each kind, with or without calls, cancelled in run and build, on 1, 2 and all cores |
 | n/a | forms | | one way to write it: a method call on the task |
 | n/a | layout | | made by the tool from the other cases |

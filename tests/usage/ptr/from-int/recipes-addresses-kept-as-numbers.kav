@@ -1,0 +1,33 @@
+// Item: ptr.from_int
+// Category: recipes
+// About: Addresses kept as numbers in a dict are turned back into pointers with Ptr.from_int to read each room's temperature.
+// Spec: 6.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.address, ptr.read, ptr.free, dict, dict.keys, operator.default, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "rooms"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: hall: 21.5
+// expect output: kitchen: 23.0
+// expect output: porch: 19.5
+
+fn main() {
+    unsafe {
+        const temps: Ptr<Float> = alloc(3)
+        temps[0] = 21.5
+        temps[1] = 23.0
+        temps[2] = 19.5
+        const kept = {"hall": temps.address(), "kitchen": temps.address() + 8, "porch": temps.address() + 16}
+        for room in kept.keys() {
+            const p: Ptr<Float> = Ptr.from_int(kept[room] ?? 0)
+            print(`{room}: {p.read(0)}`)
+        }
+        free(temps)
+    }
+}

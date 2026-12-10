@@ -1,0 +1,38 @@
+// Item: std.reflect.has_member
+// Category: recipes
+// About: A loader records in a dict which plugins have a run method, and calls run only where it is there.
+// Spec: 14.32, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, record.methods, dict, dict.keys, for, if, operator.default
+// expect output: resizer: ready
+// expect output: watermark: has no run
+// expect output: resized to 640
+// expect output: watermark text: draft
+
+type Resizer {
+    width: Int
+
+    fn run(self) -> String {
+        `resized to {self.width}`
+    }
+}
+
+type Watermark {
+    text: String
+}
+
+fn main() {
+    const resizer = Resizer(width: 640)
+    const mark = Watermark(text: "draft")
+    const ready = {"resizer": resizer.has_member("run"), "watermark": mark.has_member("run")}
+    for name in ready.keys() {
+        const state = if ready[name] ?? false { "ready" } else { "has no run" }
+        print(`{name}: {state}`)
+    }
+    if resizer.has_member("run") {
+        print(resizer.run())
+    }
+    print(`watermark text: {mark.text}`)
+}

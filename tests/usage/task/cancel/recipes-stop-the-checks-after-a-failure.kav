@@ -1,0 +1,43 @@
+// Item: task.cancel
+// Category: recipes
+// About: Health checks run at once; when one fails, the checks still running are cancelled and the ones that passed are listed.
+// Spec: 9.6, 9.1, 9.7, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, match, for, break, fail, std.time.sleep_ms, list.push
+// Needs: clock
+// expect output: failed: network is broken
+// expect output: passed: ["disk"]
+
+use std.time
+
+fn check(name: String, ms: Int, healthy: Bool) -> String ! Error {
+    time.sleep_ms(ms)
+    if not healthy {
+        fail Error(`{name} is broken`)
+    }
+    name
+}
+
+fn main() {
+    const checks = [
+        spawn check("disk", 10, true),
+        spawn check("network", 20, false),
+        spawn check("backup", 60_000, true),
+    ]
+    let passed: [String] = []
+    for job in checks {
+        match job.wait() {
+            ok(name) => passed.push(name),
+            err(e) => {
+                print(`failed: {e}`)
+                for other in checks {
+                    other.cancel()
+                }
+                break
+            }
+        }
+    }
+    print(`passed: {passed}`)
+}

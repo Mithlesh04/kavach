@@ -1,0 +1,63 @@
+// Item: std.http.h2.send_headers
+// Category: recipes
+// About: An HTTP/2 server sends its headers with the content type the client's accept header asks for, then the same order lines as JSON or as CSV.
+// Spec: 14.11, 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_data, std.http.h2.connect, std.http.h2.H2Client.request, std.json.stringify, std.net.listen, std.net.connect, record, match, list.map, list.join, for
+// Needs: net
+// expect output: application/json: [{"item":"tea","qty":2}]
+// expect output: text/csv: item,qty
+// expect output: tea,2
+
+use std.http
+use std.http.h2
+use std.json
+use std.net
+
+type Line {
+    item: String
+    qty: Int
+}
+
+fn render(accept: String) -> (String, String) {
+    const lines = [Line(item: "tea", qty: 2)]
+    match accept {
+        "text/csv" => ("text/csv", `item,qty\n{lines.map(l => `{l.item},{l.qty}`).join(`\n`)}`),
+        _ => ("application/json", json.stringify(lines)),
+    }
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        const (kind, text) = render(m.headers.get("accept") ?? "")
+        link = try h2.send_headers(link, m.stream, [
+            Header(name: ":status", value: "200"),
+            Header(name: "content-type", value: kind),
+        ])
+        link = try h2.send_data(link, m.stream, text.bytes(), true)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    for wanted in ["application/json", "text/csv"] {
+        const reply = try c.request([
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/orders"),
+            Header(name: "accept", value: wanted),
+        ], Bytes([]))
+        print(`{reply.headers.get("content-type") ?? "?"}: {reply.body.text() ?? ""}`)
+    }
+    c.close()
+}

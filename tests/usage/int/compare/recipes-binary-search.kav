@@ -1,0 +1,38 @@
+// Item: int.compare
+// Category: recipes
+// About: A binary search over chapter start pages steers by compare and gives none when the page isn't one.
+// Spec: 2.16, 4.5, 2.7, 4.3, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, optional, match, for, return
+// expect output: page 58: chapter 4
+// expect output: page 60: not a chapter start
+// expect output: page 1: chapter 1
+
+fn find_page(pages: [Int], wanted: Int) -> Int? {
+    let lo = 0
+    let hi = pages.len() - 1
+    while lo <= hi {
+        const mid = (lo + hi) / 2
+        const order = pages[mid].compare(wanted)
+        if order == 0 {
+            return mid
+        } else if order < 0 {
+            lo = mid + 1
+        } else {
+            hi = mid - 1
+        }
+    }
+    none
+}
+
+fn main() {
+    const starts = [1, 14, 33, 58, 90, 121]
+    for wanted in [58, 60, 1] {
+        match find_page(starts, wanted) {
+            none => print(`page {wanted}: not a chapter start`)
+            i => print(`page {wanted}: chapter {i + 1}`)
+        }
+    }
+}

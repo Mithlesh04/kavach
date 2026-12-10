@@ -1,0 +1,31 @@
+// Item: std.tasks.set_priority
+// Category: recipes
+// About: Each audio stream is mixed on a thread of its own that raises its priority; the levels are added after the waits.
+// Spec: 9.9, 9.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for, list.sum, list.push, int.abs
+// Needs: process
+// expect output: 3 streams mixed, level 33
+
+use std.tasks
+
+fn mix(samples: [Int]) -> Int {
+    samples.sum(s => s.abs())
+}
+
+fn main() {
+    let mixers: [Task<Int>] = []
+    for stream in [[3, -4, 5], [10, -10], [1]] {
+        mixers.push(spawn thread {
+            tasks.set_priority(Priority.High)
+            mix(stream)
+        })
+    }
+    let level = 0
+    for mixer in mixers {
+        level += mixer.wait() catch 0
+    }
+    print(`{mixers.len()} streams mixed, level {level}`)
+}

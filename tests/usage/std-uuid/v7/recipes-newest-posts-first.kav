@@ -1,0 +1,31 @@
+// Item: std.uuid.v7
+// Category: recipes
+// About: On a frozen clock, posts made 2 ms apart get v7 ids, and sorting by id from the end shows the newest first.
+// Spec: 14.36, 14.4, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.freeze, std.time.sleep, list.sort_by, list.slice, list.map, record, for
+// expect test pass
+
+use std.time
+use std.uuid
+
+type Post {
+    id: uuid.Uuid
+    title: String
+}
+
+fn newest(posts: [Post], count: Int) -> [String] {
+    posts.sort_by(p => p.id)[::-1][:count].map(p => p.title)
+}
+
+test "the feed shows the two newest posts first" {
+    time.freeze(1_767_225_600_000)
+    let posts: [Post] = []
+    for title in ["hello", "lunch", "release"] {
+        posts.push(Post(id: uuid.v7(), title: title))
+        time.sleep(2.ms)
+    }
+    assert newest(posts, 2) == ["release", "lunch"]
+}

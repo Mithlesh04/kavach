@@ -1,0 +1,35 @@
+// Item: int.bit_and
+// Category: recipes
+// About: Hosts whose address, masked with the network mask, gives the network are on the local network.
+// Spec: 2.16, 1.8, 2.3, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, operator.bits, list.push
+// expect output: camera is outside the network
+// expect output: router is outside the network
+// expect output: local: ["printer", "laptop"]
+
+fn address(a: Int, b: Int, c: Int, d: Int) -> Int {
+    (a << 24) | (b << 16) | (c << 8) | d
+}
+
+fn main() {
+    const mask = address(255, 255, 255, 0)
+    const network = address(192, 168, 1, 0)
+    const hosts = [
+        ("printer", address(192, 168, 1, 20)),
+        ("laptop", address(192, 168, 1, 77)),
+        ("camera", address(192, 168, 2, 5)),
+        ("router", address(10, 0, 0, 1)),
+    ]
+    let local: [String] = []
+    for (name, ip) in hosts {
+        if ip.bit_and(mask) == network {
+            local.push(name)
+        } else {
+            print(`{name} is outside the network`)
+        }
+    }
+    print(`local: {local}`)
+}

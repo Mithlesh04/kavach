@@ -1,0 +1,212 @@
+schema = 1
+item = "fn"
+category = "layout"
+about = "A function with {count.what} of {elem.type}, its parameter list written {lay.say}, still takes each argument in its place."
+spec = "1.1, 1.2, 3.1, 3.2, 3.13, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, comments, print"
+strength = "pairwise"
+template = '''
+fn show({count.params}) {
+    {count.body}
+}
+
+fn main() {
+    show({count.args})
+}
+'''
+expect_output = ["{count.out}"]
+
+# Inside `( … )` a line break never ends a statement (1.1), and a comment may
+# sit between any two tokens (1.2), so every layout below is allowed. 3.13
+# sets no limit on parameters: `nine` is the spec's own example size.
+
+[axes]
+elem = { from = "values" }
+
+[[axes.count]]
+name = "none"
+what = "no parameters"
+params = "{lay.open}{lay.close}"
+body = "const value: {elem.type} = {elem.sample}\n    print(value)"
+args = ""
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "one"
+what = "one parameter"
+params = "{lay.open}first{lay.colon}{elem.type}{lay.close}"
+body = "print(first)"
+args = "{elem.sample}"
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "one-default-left-out"
+what = "one parameter with a default, left out"
+params = "{lay.open}first{lay.colon}{elem.type}{lay.eq}{elem.sample}{lay.close}"
+body = "print(first)"
+args = ""
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "two"
+what = "two parameters"
+params = "{lay.open}first{lay.colon}{elem.type}{lay.sep}second{lay.colon}{elem.type}{lay.close}"
+body = "print(first, second)"
+args = "{elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown}"
+
+[[axes.count]]
+name = "two-default-left-out"
+what = "two parameters, the second with a default left out"
+params = "{lay.open}first{lay.colon}{elem.type}{lay.sep}second{lay.colon}{elem.type}{lay.eq}{elem.sample}{lay.close}"
+body = "print(first, second)"
+args = "{elem.sample}"
+out = "{elem.shown} {elem.shown}"
+
+[[axes.count]]
+name = "nine"
+what = "nine parameters"
+params = "{lay.open}a{lay.colon}{elem.type}{lay.sep}b{lay.colon}{elem.type}{lay.sep}c{lay.colon}{elem.type}{lay.sep}d{lay.colon}{elem.type}{lay.sep}e{lay.colon}{elem.type}{lay.sep}f{lay.colon}{elem.type}{lay.sep}g{lay.colon}{elem.type}{lay.sep}h{lay.colon}{elem.type}{lay.sep}i{lay.colon}{elem.type}{lay.close}"
+body = "print(a, b, c, d, e, f, g, h, i)"
+args = "{elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown}"
+
+# Where the breaks, comments and spaces go. `open` follows `(`, `colon` is
+# between a name and its type, `sep` between parameters, `eq` around a
+# default's `=`, `close` comes before `)`.
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+open = ""
+colon = ": "
+sep = ", "
+eq = " = "
+close = ""
+
+[[axes.lay]]
+name = "own-lines"
+say = "one parameter a line, `)` alone"
+open = "\n    "
+colon = ": "
+sep = ",\n    "
+eq = " = "
+close = "\n"
+
+[[axes.lay]]
+name = "paren-on-the-last-line"
+say = "one parameter a line, `)` after the last"
+open = "\n    "
+colon = ": "
+sep = ",\n    "
+eq = " = "
+close = ""
+
+[[axes.lay]]
+name = "first-on-the-names-line"
+say = "the first on the name's line, the rest below it, `)` alone"
+open = ""
+colon = ": "
+sep = ",\n        "
+eq = " = "
+close = "\n"
+
+[[axes.lay]]
+name = "break-after-colon"
+say = "with a break after each `:`"
+open = ""
+colon = ":\n        "
+sep = ", "
+eq = " = "
+close = ""
+
+[[axes.lay]]
+name = "break-before-colon"
+say = "with a break before each `:`"
+open = ""
+colon = "\n        : "
+sep = ", "
+eq = " = "
+close = ""
+
+[[axes.lay]]
+name = "break-before-eq"
+say = "one a line, with a break before a default's `=`"
+open = "\n    "
+colon = ": "
+sep = ",\n    "
+eq = "\n        = "
+close = "\n"
+
+[[axes.lay]]
+name = "break-after-eq"
+say = "one a line, with a break after a default's `=`"
+open = "\n    "
+colon = ": "
+sep = ",\n    "
+eq = " =\n        "
+close = "\n"
+
+[[axes.lay]]
+name = "block-comments"
+say = "with a block comment between every two tokens"
+open = "/* in */ "
+colon = ": /* of type */ "
+sep = ", /* then */ "
+eq = " = /* if left out */ "
+close = " /* out */"
+
+[[axes.lay]]
+name = "line-comments"
+say = "with a line comment at the end of each line"
+open = " // what it takes\n    "
+colon = ": "
+sep = ", // then\n    "
+eq = " = "
+close = " // the last one\n"
+
+[[axes.lay]]
+name = "comment-lines-between"
+say = "with a comment on its own line between parameters"
+open = "\n    // the first\n    "
+colon = ": "
+sep = ",\n    // the next\n    "
+eq = " = "
+close = "\n"
+
+[[axes.lay]]
+name = "blank-lines"
+say = "with a blank line around each parameter"
+open = "\n\n    "
+colon = ": "
+sep = ",\n\n    "
+eq = " = "
+close = "\n\n"
+
+[[axes.lay]]
+name = "leading-commas"
+say = "with each `,` at the start of the next line"
+open = "\n    "
+colon = ": "
+sep = "\n    , "
+eq = " = "
+close = "\n"
+
+[[axes.lay]]
+name = "tabs"
+say = "indented with tabs"
+open = " // indented with tabs\n\t"
+colon = ": "
+sep = ",\n\t"
+eq = " = "
+close = "\n"
+
+[[axes.lay]]
+name = "crlf"
+say = "with lines ending in CR LF"
+open = " // lines end with CR LF\r\n    "
+colon = ": "
+sep = ",\r\n    "
+eq = " = "
+close = "\r\n"

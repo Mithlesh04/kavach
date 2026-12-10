@@ -1,0 +1,38 @@
+// Item: ptr.from_int
+// Category: recipes
+// About: A binding tells SQLite-style special addresses, 0 and -1, from a real function's address, made with Ptr.from_int.
+// Spec: 6.4, 6.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.address, if, return, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "binding"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: static: C keeps using the caller's text
+// expect output: transient: C copies the text first
+// expect output: a function C calls to free the text
+
+fn mode_name(destructor: Ptr<UInt8>) -> String {
+    const address = unsafe { destructor.address() }
+    if address == 0 {
+        return "static: C keeps using the caller's text"
+    }
+    if address == -1 {
+        return "transient: C copies the text first"
+    }
+    "a function C calls to free the text"
+}
+
+fn main() {
+    unsafe {
+        const modes: [Ptr<UInt8>] = [Ptr.from_int(0), Ptr.from_int(-1), Ptr.from_int(4096)]
+        for mode in modes {
+            print(mode_name(mode))
+        }
+    }
+}

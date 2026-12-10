@@ -1,0 +1,31 @@
+schema = 1
+item = "spawn"
+category = "layout"
+about = "A task giving a {elem.type}, spawned {layout.name}, gives the same value through .wait() as on one line (1.1, 9.1)."
+spec = "1.1, 1.2, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "comments, task.wait, try"
+strength = "pairwise"
+template = '''
+fn echo(value: {elem.type}) -> {elem.type} {
+    value
+}
+
+fn main() ! Error {
+    {layout.code}
+    print(kept)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "a-call-on-one-line", code = "const task = spawn echo({elem.sample})\n    const kept = try task.wait()" },
+  { name = "the-arguments-over-lines", code = "const task = spawn echo(\n        {elem.sample},\n    )\n    const kept = try task.wait()" },
+  { name = "a-block-over-lines", code = "const task = spawn {\n        const got = echo({elem.sample})\n        got\n    }\n    const kept = try task.wait()" },
+  { name = "wait-on-the-next-line", code = "const task = spawn echo({elem.sample})\n    const kept = try task\n        .wait()" },
+  { name = "a-block-with-comments-and-a-blank-line", code = "const task = spawn {\n        // runs in the task\n\n        echo({elem.sample})    // its value\n    }\n    const kept = try task.wait()" },
+  { name = "spawned-inside-parentheses-over-lines", code = "const kept = try (\n        spawn echo({elem.sample})\n    ).wait()" },
+]

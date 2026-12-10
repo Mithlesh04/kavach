@@ -1,0 +1,222 @@
+schema = 1
+item = "named-arguments"
+category = "layout"
+about = "A call that gives {args.say} of {elem.type}, written {lay.say}, fills each parameter and leaves the rest to their defaults."
+spec = "1.1, 1.2, 3.2, 3.13, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, comments, print"
+strength = "pairwise"
+template = '''
+fn show(
+    a: {elem.type} = {elem.sample},
+    b: {elem.type} = {elem.sample},
+    c: {elem.type} = {elem.sample},
+    d: {elem.type} = {elem.sample},
+    e: {elem.type} = {elem.sample},
+    f: {elem.type} = {elem.sample},
+    g: {elem.type} = {elem.sample},
+    h: {elem.type} = {elem.sample},
+    i: {elem.type} = {elem.sample}
+) -> String {
+    `{{a}} {{b}} {{c}} {{d}} {{e}} {{f}} {{g}} {{h}} {{i}}`
+}
+
+fn main() {
+    print(show{lay.gap}({args.code}))
+}
+'''
+expect_output = ["{elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown}"]
+
+# Every argument is the type's sample, as is every default, so the line is
+# the same however the call is written: the layout is what changes.
+# Which value lands where is checked by layout-calls-limits.matrix.toml.
+# The call stands inside `print( … )`, where a line break never ends a
+# statement (1.1), so a break between `show` and `(` is allowed here. At
+# the start of a statement it ends it: fn/layout-name-then-a-line-break.
+
+[axes]
+elem = { from = "values" }
+
+[[axes.args]]
+name = "none"
+say = "no arguments"
+code = "{lay.open}{lay.close}"
+
+[[axes.args]]
+name = "one-positional"
+say = "one argument by position"
+code = "{lay.open}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "one-named-last"
+say = "the last parameter by name"
+code = "{lay.open}i{lay.colon}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "two-positional"
+say = "two arguments by position"
+code = "{lay.open}{elem.sample}{lay.sep}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "two-named-reversed"
+say = "two arguments by name, in reverse order"
+code = "{lay.open}b{lay.colon}{elem.sample}{lay.sep}a{lay.colon}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "mixed"
+say = "one argument by position, then one by name past a default"
+code = "{lay.open}{elem.sample}{lay.sep}c{lay.colon}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "nine-positional"
+say = "all nine arguments by position"
+code = "{lay.open}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.sep}{elem.sample}{lay.last}{lay.close}"
+
+[[axes.args]]
+name = "nine-named-reversed"
+say = "all nine arguments by name, in reverse order"
+code = "{lay.open}i{lay.colon}{elem.sample}{lay.sep}h{lay.colon}{elem.sample}{lay.sep}g{lay.colon}{elem.sample}{lay.sep}f{lay.colon}{elem.sample}{lay.sep}e{lay.colon}{elem.sample}{lay.sep}d{lay.colon}{elem.sample}{lay.sep}c{lay.colon}{elem.sample}{lay.sep}b{lay.colon}{elem.sample}{lay.sep}a{lay.colon}{elem.sample}{lay.last}{lay.close}"
+
+# `gap` goes between `show` and `(`, `open` after `(`, `colon` after a
+# name, `sep` between arguments, `last` after the last one (a trailing
+# comma, as 8.8 and 9.1 write), `close` before `)`.
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+gap = ""
+open = ""
+colon = ": "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "own-lines-trailing-comma"
+say = "one argument a line, a comma after the last, `)` alone"
+gap = ""
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+last = ","
+close = "\n    "
+
+[[axes.lay]]
+name = "own-lines"
+say = "one argument a line, no comma after the last, `)` alone"
+gap = ""
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+last = ""
+close = "\n    "
+
+[[axes.lay]]
+name = "paren-on-the-last-line"
+say = "one argument a line, `)` after the last"
+gap = ""
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "first-on-the-names-line"
+say = "the first after `(`, the rest below it"
+gap = ""
+open = ""
+colon = ": "
+sep = ",\n            "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "break-after-colon"
+say = "with a break after each name's `:`"
+gap = ""
+open = ""
+colon = ":\n            "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "break-before-colon"
+say = "with a break before each name's `:`"
+gap = ""
+open = ""
+colon = "\n            : "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "block-comments"
+say = "with a block comment between the arguments"
+gap = ""
+open = "/* in */ "
+colon = ": /* is */ "
+sep = ", /* then */ "
+last = ""
+close = " /* out */"
+
+[[axes.lay]]
+name = "line-comments"
+say = "with a line comment at the end of each line"
+gap = ""
+open = " // the values\n        "
+colon = ": "
+sep = ", // then\n        "
+last = ""
+close = " // the last\n    "
+
+[[axes.lay]]
+name = "blank-lines"
+say = "with a blank line around each argument"
+gap = ""
+open = "\n\n        "
+colon = ": "
+sep = ",\n\n        "
+last = ""
+close = "\n\n    "
+
+[[axes.lay]]
+name = "leading-commas"
+say = "with each `,` at the start of the next line"
+gap = ""
+open = "\n        "
+colon = ": "
+sep = "\n        , "
+last = ""
+close = "\n    "
+
+[[axes.lay]]
+name = "name-then-a-break"
+say = "with a line break between `show` and `(`"
+gap = "\n        "
+open = ""
+colon = ": "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "name-then-a-comment"
+say = "with a line comment between `show` and `(`"
+gap = " // the call goes on\n        "
+open = ""
+colon = ": "
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "tabs"
+say = "indented with tabs"
+gap = ""
+open = " // indented with tabs\n\t\t"
+colon = ": "
+sep = ",\n\t\t"
+last = ","
+close = "\n\t"

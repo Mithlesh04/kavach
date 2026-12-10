@@ -1,0 +1,38 @@
+// Item: int.checked_add
+// Category: recipes
+// About: A day's Int32 ledger is totalled with checked_add, and an overflow fails with the entry where it happened.
+// Spec: 5.6, 5.1, 5.4, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: error-type, fail, match, if let, list.enumerate, for
+// expect output: day 1: 1210000
+// expect output: day 2: overflow at entry 2
+
+type LedgerError = Overflow(at: Int)
+
+fn total(amounts: [Int32]) -> Int32 ! LedgerError {
+    let sum: Int32 = 0
+    for (i, amount) in amounts.enumerate() {
+        if let next = sum.checked_add(amount) {
+            sum = next
+        } else {
+            fail LedgerError.Overflow(at: i)
+        }
+    }
+    sum
+}
+
+fn main() {
+    const days: [[Int32]] = [
+        [1_000_000, 250_000, -40_000],
+        [2_000_000_000, 147_483_647, 1],
+    ]
+    for (n, day) in days.enumerate() {
+        const shown = match total(day) {
+            ok(sum) => `{sum}`
+            err(LedgerError.Overflow(at)) => `overflow at entry {at}`
+        }
+        print(`day {n + 1}: {shown}`)
+    }
+}

@@ -15,6 +15,8 @@ Making a pointer reads nothing, so a case may make one to any address; it reads 
 | [misuse-address-as-text](misuse-address-as-text.kav) | misuse | negative | the address as text |
 | [conformance: ptr-at-needs-unsafe](../../../conformance/06-memory/ptr-at-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
 | [recipes-registers-at-offsets](recipes-registers-at-offsets.kav) | recipes | positive | a timer's registers at fixed offsets |
+| [recipes-a-serial-port-on-fake-registers](recipes-a-serial-port-on-fake-registers.kav) | recipes | positive | a serial port's registers by address |
+| [recipes-registers-from-a-table-of-offsets](recipes-registers-from-a-table-of-offsets.kav) | recipes | positive | registers named in a dict of offsets |
 | n/a | chain | | its type comes from where it goes, so a chain starts from a declared pointer |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | making a pointer touches no memory, and a literal address tells the compiler nothing more than one worked out; how `kavach test` runs raw memory is in [read-volatile](../read-volatile/stages-a-test-block-runs-in-native-code.kav) |

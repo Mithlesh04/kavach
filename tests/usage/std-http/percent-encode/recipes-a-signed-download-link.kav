@@ -1,0 +1,49 @@
+// Item: std.http.percent_encode
+// Category: recipes
+// About: A server makes a download link with an expiry and an HMAC of both, URL-safe base64 and percent-encoded into the link; checking it recomputes the HMAC, so a changed expiry fails.
+// Spec: 14.11, 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.percent_decode, std.crypto.hmac_sha256, std.crypto.equal, std.base64.encode, string.split, string.replace, for, if, catch, named-arguments
+// expect output: valid: true
+// expect output: changed expiry: false
+
+use std.base64
+use std.crypto
+use std.http
+
+fn signing_key() -> Bytes {
+    "demo-link-key".bytes()
+}
+
+fn sign(path: String, expires: Int) -> String {
+    base64.encode(crypto.hmac_sha256(signing_key(), `{path}|{expires}`.bytes()), url: true, pad: false)
+}
+
+fn make_link(path: String, expires: Int) -> String {
+    `{http.percent_encode(path)}?expires={expires}&sig={http.percent_encode(sign(path, expires))}`
+}
+
+fn check(link: String) -> Bool ! HttpError {
+    const parts = link.split("?")
+    const path = try http.percent_decode(parts[0])
+    let expires = ""
+    let sig = ""
+    for pair in parts[1].split("&") {
+        const kv = pair.split("=")
+        if kv[0] == "expires" {
+            expires = kv[1]
+        } else if kv[0] == "sig" {
+            sig = try http.percent_decode(kv[1])
+        }
+    }
+    const until = Int(expires) catch _ => return false
+    crypto.equal(sig.bytes(), sign(path, until).bytes())
+}
+
+fn main() ! HttpError {
+    const good = make_link("/reports/q3 sales.pdf", 1767225600)
+    print(`valid: {try check(good)}`)
+    print(`changed expiry: {try check(good.replace("1767225600", "1893456000"))}`)
+}

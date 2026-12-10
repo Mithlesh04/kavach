@@ -1,0 +1,30 @@
+schema = 1
+item = "for"
+category = "layout"
+about = "A `for` over a list of {elem.type}, written {layout.name}, runs the same rounds as on one line (1.1, 4.4)."
+spec = "1.1, 1.2, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "comments, let, list.map, list.enumerate, destructuring"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: [{elem.type}] = [{elem.sample}, {elem.sample}]
+    let rounds = 0
+    {layout.code}
+    print(rounds)
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}", "2"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "body-over-lines", code = "for item in items {\n        rounds += 1\n        print(item)\n    }" },
+  { name = "the-list-over-lines-in-parentheses", code = "for item in (\n        items\n    ) {\n        rounds += 1\n        print(item)\n    }" },
+  { name = "a-method-on-the-next-line", code = "for item in items\n        .map(x => x) {\n        rounds += 1\n        print(item)\n    }" },
+  { name = "pairs-with-enumerate-on-the-next-line", code = "for (index, item) in items\n        .enumerate() {\n        rounds = index + 1\n        print(item)\n    }" },
+  { name = "comments-and-a-blank-line-in-the-body", code = "for item in items {\n        // count it\n        rounds += 1\n\n        print(item)    // then show it\n    }" },
+  { name = "the-closing-brace-after-the-last-statement", code = "for item in items {\n        rounds += 1\n        print(item) }" },
+  { name = "a-block-comment-over-lines-in-the-header", code = "for item /* each\n        one */ in items {\n        rounds += 1\n        print(item)\n    }" },
+]

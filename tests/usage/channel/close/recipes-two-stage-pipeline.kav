@@ -1,0 +1,37 @@
+// Item: sender.close
+// Category: recipes
+// About: Prices go through two stages joined by channels; each stage closes its output when its input ends, so the last loop ends too.
+// Spec: 9.4, 9.1, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, sender.put, for, catch, string.trim
+// expect output: 3 prices, 429 with tax
+
+fn parse_all(lines: [String], out: Sender<Int>) {
+    for line in lines {
+        out.put(Int(line.trim()) catch 0)
+    }
+    out.close()
+}
+
+fn add_tax(input: Receiver<Int>, out: Sender<Int>) {
+    for price in input {
+        out.put(price + price / 10)
+    }
+    out.close()
+}
+
+fn main() {
+    const (raw_send, raw) = Channel<Int>(capacity: 2)
+    const (taxed_send, taxed) = Channel<Int>(capacity: 2)
+    const _reader = spawn parse_all([" 100", "250 ", "40"], raw_send)
+    const _taxer = spawn add_tax(raw, taxed_send)
+    let total = 0
+    let count = 0
+    for price in taxed {
+        total += price
+        count += 1
+    }
+    print(`{count} prices, {total} with tax`)
+}

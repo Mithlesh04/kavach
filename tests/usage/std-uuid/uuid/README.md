@@ -17,6 +17,8 @@
 | [misuse-a-half-left-out](misuse-a-half-left-out.kav) | misuse | negative | `low` left out |
 | n/a | fails | | every two `Int`s make a `Uuid` |
 | [recipes-an-allow-list-from-json](recipes-an-allow-list-from-json.kav) | recipes | positive | user ids read from JSON |
+| [recipes-nil-id-for-no-parent](recipes-nil-id-for-no-parent.kav) | recipes | positive | the nil UUID as the parent of a top comment |
+| [recipes-ids-kept-as-two-columns](recipes-ids-kept-as-two-columns.kav) | recipes | positive | an id built from two database columns |
 | n/a | stages | | a record of two `Int`s: no stage changes it |
 
 A record in JSON, decoding upper case, bad text and the schema: conformance [uuids-are-text-in-json](../../../conformance/14-standard-library/uuids-are-text-in-json.kav).

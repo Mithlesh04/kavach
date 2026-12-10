@@ -1,0 +1,28 @@
+// Item: std.uuid.v7
+// Category: recipes
+// About: Two tasks make order ids; every one is version 7, and their text sorts as their bits do.
+// Spec: 14.36, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, list.all, list.map, list.sort, list.push, for, std.uuid.Uuid.version
+// expect output: 5 true
+// expect output: true
+
+use std.uuid
+
+fn make_ids(count: Int) -> [uuid.Uuid] {
+    let ids: [uuid.Uuid] = []
+    for _ in 0..count {
+        ids.push(uuid.v7())
+    }
+    ids
+}
+
+fn main() ! Error {
+    const shop = spawn make_ids(3)
+    const cafe = spawn make_ids(2)
+    const all = (try shop.wait()) + (try cafe.wait())
+    print(all.len(), all.all(id => id.version() == 7))
+    print(all.map(id => id.display()).sort() == all.sort().map(id => id.display()))
+}

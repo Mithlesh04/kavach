@@ -14,6 +14,8 @@
 | [mix-in-a-test-block](mix-in-a-test-block.kav) | mix | positive | in a `test` block with `assert`, and in `main` |
 | [misuse-gives-the-wrong-type](misuse-gives-the-wrong-type.kav) | misuse | negative | text for an `Int` |
 | [recipes-shared-event-log](recipes-shared-event-log.kav) | recipes | positive | tasks add lines to one log |
+| [recipes-requests-allowed-per-user](recipes-requests-allowed-per-user.kav) | recipes | positive | a rate limit counted per user |
+| [recipes-best-score-of-the-players](recipes-best-score-of-the-players.kav) | recipes | positive | the best score kept by every player's task |
 | n/a | stages | | [mix-from-many-tasks.matrix.toml](mix-from-many-tasks.matrix.toml) already runs every stage on 1, 2 and all cores, repeated |
 | n/a | forms | | one way to write it: a method call |
 | n/a | layout | | made by the tool from the other cases |

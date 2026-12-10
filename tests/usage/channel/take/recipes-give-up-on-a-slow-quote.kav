@@ -1,0 +1,34 @@
+// Item: receiver.take
+// Category: recipes
+// About: A quote is asked of each shop, and a take with a time limit gives up on a shop that doesn't answer in time.
+// Spec: 9.4, 9.6, 9.2, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, timeout, catch, match, std.time.sleep_ms, std.time.Duration, sender.put, for
+// Needs: clock
+// expect output: corner: 60
+// expect output: far away: no answer
+
+use std.time
+
+fn quote(reply: Sender<Int>, ms: Int, price: Int) {
+    time.sleep_ms(ms)
+    reply.put(price)
+}
+
+fn ask(shop: String, ms: Int) -> String {
+    const (reply, replies) = Channel<Int>(capacity: 1)
+    const _worker = spawn quote(reply, ms, shop.len() * 10)
+    const answer = replies.take().timeout(100.ms) catch _ => Taken.Closed
+    match answer {
+        Taken.Item(price) => `{shop}: {price}`,
+        Taken.Closed => `{shop}: no answer`,
+    }
+}
+
+fn main() {
+    for (shop, ms) in [("corner", 10), ("far away", 60_000)] {
+        print(ask(shop, ms))
+    }
+}

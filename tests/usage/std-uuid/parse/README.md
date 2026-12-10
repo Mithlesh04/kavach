@@ -18,6 +18,8 @@
 | [misuse-a-number](misuse-a-number.kav) | misuse | negative | an `Int` for the text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 8 rows | short, long, `urn:uuid:`, `_`, a space, `G`, another script's digit, a dash moved |
 | [recipes-an-id-from-a-url-path](recipes-an-id-from-a-url-path.kav) | recipes | positive, failure | the id at the end of a URL path |
+| [recipes-ids-from-a-csv-column](recipes-ids-from-a-csv-column.kav) | recipes | positive | ids read from a CSV column |
+| [recipes-a-transfer-from-request-fields](recipes-a-transfer-from-request-fields.kav) | recipes | positive | two ids read from request fields |
 | n/a | stages | | `parse` fails with an error value, never a contract, so text known while compiling fails while running, as text read then does |
 
 Reading in either case and writing back: conformance [uuids-read-and-write-their-text](../../../conformance/14-standard-library/uuids-read-and-write-their-text.kav). Braces, missing dashes, `g`, a leading space and empty text: [uuids-refuse-anything-else](../../../conformance/14-standard-library/uuids-refuse-anything-else.kav).

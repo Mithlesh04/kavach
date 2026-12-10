@@ -1,0 +1,29 @@
+// Item: int.abs
+// Category: recipes
+// About: Each lift's total travel is the sum of the distances between its stops, up or down.
+// Spec: 14.2, 2.7, 4.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, if let, dict, for
+// expect output: lift A: 25 floors over 5 stops
+// expect output: lift B: 3 floors over 3 stops
+
+fn travelled(stops: [Int]) -> Int {
+    let total = 0
+    let previous: Int? = none
+    for floor in stops {
+        if let from = previous {
+            total += (floor - from).abs()
+        }
+        previous = floor
+    }
+    total
+}
+
+fn main() {
+    const lifts = {"A": [0, 5, 2, 9, -1], "B": [3, 3, 0]}
+    for (name, stops) in lifts {
+        print(`lift {name}: {travelled(stops)} floors over {stops.len()} stops`)
+    }
+}

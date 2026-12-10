@@ -1,0 +1,33 @@
+// Item: std.uuid.Uuid.version
+// Category: recipes
+// About: An API takes only v7 ids: a match with a guard on version() refuses other versions and text that isn't a UUID.
+// Spec: 14.36, 4.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse, match, for
+// expect output: accepted
+// expect output: refused: version 4
+// expect output: refused: version 0
+// expect output: refused: not a UUID
+
+use std.uuid
+
+fn check(text: String) -> String {
+    match uuid.parse(text) {
+        ok(id) if id.version() == 7 => "accepted",
+        ok(id) => `refused: version {id.version()}`,
+        err(_) => "refused: not a UUID",
+    }
+}
+
+fn main() {
+    for text in [
+        "0190163d-8694-739b-aea5-966c26f8ad91",
+        "919108f7-52d1-4320-9bac-f847db4148a8",
+        "00000000-0000-0000-0000-000000000000",
+        "order-7",
+    ] {
+        print(check(text))
+    }
+}

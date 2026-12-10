@@ -27,5 +27,6 @@ Spec: [4.4 for](../../../../docs/spec/04-control-flow.md#44-for). Usage cases wr
 | [recipes-average-and-best](recipes-average-and-best.kav) | recipes | positive | One for loop over a dict of scores adds them up and finds the best student. |
 | [stages-range-worked-out-while-running](stages-range-worked-out-while-running.kav) | stages | failure | A for over a range whose end is worked out while running is not checked for its rounds, so reading past a list's end panics in the round that does. |
 | [conformance: a-known-loop-that-always-panics-is-an-error](../../../conformance/01-basics/a-known-loop-that-always-panics-is-an-error.kav) | stages | conformance | the same loop over known numbers is refused while compiling; already a conformance test, linked, not copied |
-| n/a | layout | | made by the tool from the cases above; no line break changes a loop's meaning (1.1) |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | a list of every type of values.toml × 7 layouts (body over lines, the list in parentheses, a method or `enumerate` on the next line, comments, `}` after the last statement, a block comment over lines in the header), pairwise |
+| [layout-brace-on-the-next-line](layout-brace-on-the-next-line.kav) | layout | negative | the `{` on the line after the header ends the statement (1.1) |
 | n/a | chain | | `for` is a statement and gives no value (4.4); what it walks may be a chain, as the `inputs` rows `a-method-result` and `a-sorted-copy` show |

@@ -1,0 +1,23 @@
+schema = 1
+item = "infinity"
+category = "types"
+about = "infinity held in a {type}."
+spec = "1.7, 1.11, 2.2, 2.3, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {code}
+    print(value)
+}
+'''
+expect_output = ["{out}"]
+columns = ["type", "code", "out"]
+rows = [
+  ["Float", "infinity", "inf"],
+  ["Float32", "infinity", "inf"],
+  ["Float?", "infinity", "inf"],
+  ["[Float]", "[1.5, infinity]", "[1.5, inf]"],
+  ["[Float32]", "[infinity, -infinity]", "[inf, -inf]"],
+  ["(String, Float)", "(\"top\", infinity)", "(\"top\", inf)"],
+]

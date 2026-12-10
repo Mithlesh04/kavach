@@ -17,4 +17,6 @@
 | [misuse-not-a-pointer](misuse-not-a-pointer.kav) | misuse | negative | an address, not a pointer |
 | n/a | fails | | freeing twice is undefined behaviour, which no case may check |
 | [recipes-free-what-c-allocated](recipes-free-what-c-allocated.kav) | recipes | positive | what C's `strdup` gave |
+| [recipes-a-guard-frees-on-every-way-out](recipes-a-guard-frees-on-every-way-out.kav) | recipes | positive | a Drop guard frees on every way out |
+| [recipes-a-list-of-c-strings](recipes-a-list-of-c-strings.kav) | recipes | positive | each string freed, then the list |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

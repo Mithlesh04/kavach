@@ -11,6 +11,8 @@
 | [conformance: a-weak-gives-back-the-same-shared](../../../conformance/06-memory/a-weak-gives-back-the-same-shared.kav) | edges | conformance | `none` after the block that held the `Shared` ends |
 | [misuse-weak-has-no-get](misuse-weak-has-no-get.kav) | misuse | negative | a `Weak` has no `get` |
 | [recipes-sessions-that-ended](recipes-sessions-that-ended.kav) | recipes | positive | links to a live session and to one that ended |
+| [recipes-path-through-parent-links](recipes-path-through-parent-links.kav) | recipes | positive | a path found through parent links |
+| [recipes-notify-listeners-still-alive](recipes-notify-listeners-still-alive.kav) | recipes | positive | only listeners still alive are told |
 | [stages-lives-to-the-end-of-its-block](stages-lives-to-the-end-of-its-block.kav) | stages | positive | the `Shared` lives to its block's end, not its last use, in native code too |
 | n/a | forms | | one way to write it: a method call |
 | n/a | layout | | made by the tool from the other cases |

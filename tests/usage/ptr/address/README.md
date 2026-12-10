@@ -14,6 +14,8 @@ Where `alloc` puts memory changes from run to run, so the cases print difference
 | [misuse-kept-as-text](misuse-kept-as-text.kav) | misuse | negative | kept in a `String` |
 | [conformance: pointer-address-needs-unsafe](../../../conformance/06-memory/pointer-address-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
 | [recipes-registers-of-mixed-sizes](recipes-registers-of-mixed-sizes.kav) | recipes | positive | a `UInt8` register 4 bytes after a `UInt32` |
+| [recipes-size-of-a-c-record](recipes-size-of-a-c-record.kav) | recipes | positive | a record's size from two addresses |
+| [recipes-where-a-float-may-start](recipes-where-a-float-may-start.kav) | recipes | positive | offsets checked for a Float's alignment |
 | n/a | inputs | | it takes no arguments |
 | n/a | chain | | it gives an `Int`; its uses with `Ptr.at` are in [../at](../at/README.md) |
 | n/a | layout | | made by the tool from other cases |

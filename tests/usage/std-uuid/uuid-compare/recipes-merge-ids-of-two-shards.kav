@@ -1,0 +1,35 @@
+// Item: std.uuid.Uuid.compare
+// Category: recipes
+// About: Two shards give their ids already sorted, and they are merged into one sorted list by comparing ids with <.
+// Spec: 14.36, 2.16, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if, list.push, list.slice, list.map
+// expect output: [1, 2, 3, 4, 9, 10]
+
+use std.uuid
+
+fn merge(a: [uuid.Uuid], b: [uuid.Uuid]) -> [uuid.Uuid] {
+    let out: [uuid.Uuid] = []
+    let i = 0
+    let j = 0
+    while i < a.len() and j < b.len() {
+        if a[i] < b[j] {
+            out.push(a[i])
+            i += 1
+        } else {
+            out.push(b[j])
+            j += 1
+        }
+    }
+    out + a[i:] + b[j:]
+}
+
+fn ids(lows: [Int]) -> [uuid.Uuid] {
+    lows.map(n => uuid.Uuid(high: 0, low: n))
+}
+
+fn main() {
+    print(merge(ids([1, 4, 9]), ids([2, 3, 10])).map(id => id.low))
+}

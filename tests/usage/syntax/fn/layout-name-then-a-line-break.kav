@@ -1,0 +1,21 @@
+// Item: fn
+// Category: layout
+// About: A function's name at the end of a line ends the statement, so a `(` on the next line starts a new one: here a tuple assignment, not a call.
+// Spec: 1.1, 1.14, 3.4, 1.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: function-values, tuple-assignment, let
+// expect output: 2 1 3
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    let low = 1
+    let high = 2
+    const sum = add
+    (low, high) = (high, low)
+    print(low, high, sum(low, high))
+}

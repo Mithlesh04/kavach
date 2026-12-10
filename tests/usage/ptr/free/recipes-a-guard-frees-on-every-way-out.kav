@@ -1,0 +1,59 @@
+// Item: ptr.free
+// Category: recipes
+// About: A Drop guard frees each request's scratch buffer however the function ends, so a failed request frees it too.
+// Spec: 6.4, 6.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.read, shared.update, shared.get, fail, catch, for, continue
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "requests"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 6
+// expect output: nothing to check
+// expect output: 255
+// expect output: 3 buffers freed
+
+type Scratch: Drop {
+    memory: Ptr<UInt8>
+    freed: Shared<Int>
+
+    fn drop(self) {
+        unsafe { free(self.memory) }
+        self.freed.update(n => n + 1)
+    }
+}
+
+fn checksum(data: [UInt8], freed: Shared<Int>) -> Int ! Error {
+    const scratch = Scratch(memory: unsafe { alloc(data.len()) }, freed: freed)
+    if data.is_empty() {
+        fail Error("nothing to check")
+    }
+    let total = 0
+    unsafe {
+        for i in 0..data.len() {
+            scratch.memory[i] = data[i]
+        }
+        for i in 0..data.len() {
+            total += Int(scratch.memory[i])
+        }
+    }
+    total
+}
+
+fn main() {
+    const freed = Shared(0)
+    const requests: [[UInt8]] = [[1, 2, 3], [], [250, 5]]
+    for data in requests {
+        const total = checksum(data, freed) catch e => {
+            print(e)
+            continue
+        }
+        print(total)
+    }
+    print(`{freed.get()} buffers freed`)
+}

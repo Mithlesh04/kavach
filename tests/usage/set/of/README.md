@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [basic-tags](basic-tags.kav) | basic | positive | a tag given twice is held once |
 | n/a | forms | | it has one form: the method call |
-| n/a | layout | | made by the tool from the other cases |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every type of values.toml × 11 layouts (empty, one, two, equal values; own lines with and without a trailing comma, closing on the last line, first on the opening line, commas first, comment lines, a blank line), pairwise |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | variables, expressions, calls, list items |
 | [../len/types.matrix.toml](../len/types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-set-of-sets](nest-set-of-sets.kav) | nest | positive | sets inside a set |

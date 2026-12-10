@@ -1,0 +1,35 @@
+// Item: int.bit_or
+// Category: recipes
+// About: The rights ticked for owner, group and others are joined into one digit each with bit_or.
+// Spec: 2.16, 4.3, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, list, operator.bits
+// expect output: mode 650
+// expect output: owner may write: true
+
+fn bit_of(right: String) -> Int {
+    match right {
+        "read" => 4
+        "write" => 2
+        "run" => 1
+        _ => 0
+    }
+}
+
+fn mode(rights: [String]) -> Int {
+    let m = 0
+    for r in rights {
+        m = m.bit_or(bit_of(r))
+    }
+    m
+}
+
+fn main() {
+    const owner = mode(["read", "write"])
+    const group = mode(["read", "run", "read"])
+    const others = mode(["fly"])
+    print(`mode {owner}{group}{others}`)
+    print(`owner may write: {owner & 2 != 0}`)
+}

@@ -17,4 +17,6 @@
 | [misuse-no-count](misuse-no-count.kav) | misuse | negative | no count |
 | n/a | fails | | an index or count past the memory `alloc` gave is undefined behaviour, which no case may check (6.4) |
 | [recipes-check-a-header](recipes-check-a-header.kav) | recipes | positive | a PNG signature compared |
+| [recipes-checksum-of-a-c-buffer](recipes-checksum-of-a-c-buffer.kav) | recipes | positive | a buffer C filled, copied and added up |
+| [recipes-a-name-that-may-not-be-utf8](recipes-a-name-that-may-not-be-utf8.kav) | recipes | positive | bytes that aren't UTF-8 read without a panic |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

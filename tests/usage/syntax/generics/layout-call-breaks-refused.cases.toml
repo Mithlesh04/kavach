@@ -1,0 +1,34 @@
+schema = 1
+item = "generics"
+category = "layout"
+about = "At the start of a statement, a generic call broken {say} ends the statement where `<` or `>` ends a line, so the code can't be read."
+spec = "1.1, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn same<T>(item: T) -> T {
+    item
+}
+
+fn main() {
+    const kept = {first}
+        {second}
+    print(kept)
+}
+'''
+fix = '''
+fn same<T>(item: T) -> T {
+    item
+}
+
+fn main() {
+    const kept = same<Int>(12)
+    print(kept)
+}
+'''
+expect_compile_error = true
+columns = ["case", "say", "first", "second"]
+rows = [
+  ["after-lt", "after `<`", "same<    // error: syntax", "Int>(12)"],
+  ["before-gt", "before `>`", "same<Int", ">(12)    // error: syntax"],
+]

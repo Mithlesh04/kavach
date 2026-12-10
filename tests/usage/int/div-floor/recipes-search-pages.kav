@@ -1,0 +1,36 @@
+// Item: int.div_floor
+// Category: recipes
+// About: Search results are split into pages of three, the page worked out from each result's rank.
+// Spec: 14.2, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.enumerate, list.map, dict, for, list.join
+// expect output: 7 results on 3 pages
+// expect output: page 1: Intro, Setup, Lists
+// expect output: page 2: Dicts, Loops, Errors
+// expect output: page 3: Tasks
+
+type Hit {
+    rank: Int
+    title: String
+}
+
+fn page_of(rank: Int, per_page: Int) -> Int {
+    (rank - 1).div_floor(per_page) + 1
+}
+
+fn main() {
+    const titles = ["Intro", "Setup", "Lists", "Dicts", "Loops", "Errors", "Tasks"]
+    const hits = titles.enumerate().map(p => Hit(rank: p.0 + 1, title: p.1))
+    let pages: {Int: [String]} = {:}
+    for h in hits {
+        const page = page_of(h.rank, 3)
+        pages[page] = (pages[page] ?? []) + [h.title]
+    }
+    print(`{hits.len()} results on {pages.len()} pages`)
+    for (page, names) in pages {
+        const shown = names.join(", ")
+        print(`page {page}: {shown}`)
+    }
+}

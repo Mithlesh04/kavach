@@ -1,0 +1,44 @@
+// Item: int.clamp
+// Category: recipes
+// About: Star ratings read from text are kept between 1 and 5, unreadable ones are skipped, and each product is averaged.
+// Spec: 14.2, 2.1, 5.3, 2.7, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, catch, optional, if let, dict, for, list.mean
+// expect output: skipped kettle review: x
+// expect output: kettle: [4, 5] average 4.5
+// expect output: toaster: [2, 1] average 1.5
+
+type Review {
+    product: String
+    stars: String
+}
+
+fn stars_of(text: String) -> Int? {
+    const n = Int(text) catch _ => {
+        return none
+    }
+    n.clamp(1, 5)
+}
+
+fn main() {
+    const reviews = [
+        Review(product: "kettle", stars: "4"),
+        Review(product: "kettle", stars: "9"),
+        Review(product: "toaster", stars: "2"),
+        Review(product: "kettle", stars: "x"),
+        Review(product: "toaster", stars: "-3"),
+    ]
+    let by_product: {String: [Int]} = {:}
+    for r in reviews {
+        if let s = stars_of(r.stars) {
+            by_product[r.product] = (by_product[r.product] ?? []) + [s]
+        } else {
+            print(`skipped {r.product} review: {r.stars}`)
+        }
+    }
+    for (product, stars) in by_product {
+        print(`{product}: {stars} average {stars.mean(s => s) ?? 0.0}`)
+    }
+}

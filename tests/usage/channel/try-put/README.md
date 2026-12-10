@@ -11,6 +11,8 @@
 | [edges-after-the-receiver-goes](edges-after-the-receiver-goes.kav) | edges | positive | no receiver left, so `false` |
 | [misuse-on-the-receiver](misuse-on-the-receiver.kav) | misuse | negative | the `Receiver` has no `try_put` |
 | [recipes-drop-log-lines-when-full](recipes-drop-log-lines-when-full.kav) | recipes | positive | log lines that don't fit are counted as dropped |
+| [recipes-chat-room-drops-members-who-left](recipes-chat-room-drops-members-who-left.kav) | recipes | positive | members who left or are too slow are dropped |
+| [recipes-print-queue-turns-jobs-away](recipes-print-queue-turns-jobs-away.kav) | recipes | positive | a full print queue turns jobs away |
 | n/a | stages | | nothing in it is known while compiling: room depends on the takers, and the turns (9.7) make it the same at every stage |
 | n/a | forms | | one way to write it: a method call on its end of the channel |
 | n/a | layout | | made by the tool from the other cases |

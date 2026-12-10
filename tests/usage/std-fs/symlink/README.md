@@ -18,6 +18,8 @@
 | [misuse-only-fs-read](misuse-only-fs-read.kav) | misuse | negative | `Fs.read` doesn't allow it |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | fails | failure | a path outside `uses Fs("…")` is `Denied` |
 | [recipes-point-current-at-a-release](recipes-point-current-at-a-release.kav) | recipes | positive | a `current` link to the release in use |
+| [recipes-one-config-for-two-apps](recipes-one-config-for-two-apps.kav) | recipes | positive | two apps link one config; a change shows through both (Linux, macOS) |
+| [recipes-what-each-entry-is](recipes-what-each-entry-is.kav) | recipes | positive | each entry named a file, a folder or a link (Linux, macOS) |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.symlink` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | stages | conformance | outside `uses Fs(folder)`: `Denied` when it runs |
 | [stages-fake-disk-keeps-details.cases.toml](../stages-fake-disk-keeps-details.cases.toml) | stages (fake disk) | positive, 1 row | the disk in memory keeps it, and `info` reads it back |

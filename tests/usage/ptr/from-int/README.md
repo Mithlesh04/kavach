@@ -18,4 +18,6 @@
 | [misuse-address-as-text](misuse-address-as-text.kav) | misuse | negative | an address as text |
 | n/a | fails | | it only makes a pointer; reading an address nothing owns is undefined behaviour, which no case may check |
 | [recipes-a-table-of-c-functions](../call/recipes-a-table-of-c-functions.kav) | recipes | positive | a table of C functions |
+| [recipes-special-addresses-a-c-library-uses](recipes-special-addresses-a-c-library-uses.kav) | recipes | positive | special addresses told apart |
+| [recipes-addresses-kept-as-numbers](recipes-addresses-kept-as-numbers.kav) | recipes | positive | addresses kept as numbers, read again |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

@@ -22,6 +22,8 @@
 | [misuse-pub-fn-without-fs-write](misuse-pub-fn-without-fs-write.kav) | misuse | negative | a `pub fn` must list `Fs.write` |
 | [fails-outside-its-folder](fails-outside-its-folder.kav) | fails | positive | outside `uses Fs("…")` it is `Denied` |
 | [recipes-save-a-high-score](recipes-save-a-high-score.kav) | recipes | positive | a score saved as four bytes and read back |
+| [recipes-save-a-tiny-image](recipes-save-a-tiny-image.kav) | recipes | positive | a PPM picture saved as a text header and pixel bytes |
+| [recipes-save-scores-as-numbers](recipes-save-scores-as-numbers.kav) | recipes | positive | scores saved as 4-byte numbers and read back as a list |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.write_bytes` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.write_bytes` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.write_bytes` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

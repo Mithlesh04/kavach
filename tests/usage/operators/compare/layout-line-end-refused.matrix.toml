@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.compare"
+category = "layout"
+about = "With {elem.type} constants, a line that ends with `{op.sym}` doesn't continue, as `{op.sym}` also opens or closes types (1.1): the statement ends unread."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const left: {elem.type} = {elem.sample}
+    const right: {elem.type} = {elem.sample}
+    const ordered = left {op.sym}    // error: syntax
+        right
+    print(ordered)
+}
+'''
+expect_compile_error = true
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+op = [
+  { name = "less-than", sym = "<" },
+  { name = "greater-than", sym = ">" },
+]

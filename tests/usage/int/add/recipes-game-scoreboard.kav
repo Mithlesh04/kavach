@@ -1,0 +1,33 @@
+// Item: int.add
+// Category: recipes
+// About: Points from each round are added to each player's score, then the players are ranked.
+// Spec: 2.16, 2.2, 14.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, tuple, dict.to_list, list.sort_by, list.enumerate, for
+// expect output: 1. Asha 17
+// expect output: 2. Ravi 16
+// expect output: 3. Meena 15
+
+fn tally(rounds: [(String, Int)]) -> {String: Int} {
+    let scores: {String: Int} = {:}
+    for (player, points) in rounds {
+        scores[player] = (scores[player] ?? 0).add(points)
+    }
+    scores
+}
+
+fn main() {
+    const rounds = [
+        ("Asha", 12),
+        ("Ravi", 7),
+        ("Asha", 5),
+        ("Meena", 15),
+        ("Ravi", 9),
+    ]
+    const ranked = tally(rounds).to_list().sort_by(p => -p.1)
+    for (place, entry) in ranked.enumerate() {
+        print(`{place + 1}. {entry.0} {entry.1}`)
+    }
+}

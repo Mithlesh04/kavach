@@ -1,0 +1,42 @@
+// Item: std.http.json_response
+// Category: recipes
+// About: A product list is answered in pages of two as JSON, with the next page's number or null on the last page, and the client follows next until it is none.
+// Spec: 14.11, 2.12, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get_json, std.json.of, std.net.listen, module-constant, record, string.remove_prefix, catch, while, operator.default, list.join
+// Needs: net
+// expect output: page 0: tea, cake
+// expect output: page 1: pen, ink
+// expect output: page 2: map
+
+use std.http
+use std.json
+use std.net
+
+const products = ["tea", "cake", "pen", "ink", "map"]
+
+type Page {
+    items: [String]
+    next: Int?
+}
+
+fn list_products(r: Request) -> Response {
+    const page = Int(r.query.remove_prefix("page=")) catch _ => 0
+    const start = page * 2
+    const next: Int? = if start + 2 < products.len() { page + 1 } else { none }
+    http.json_response(200, json.of(Page(items: products[start:start + 2], next: next)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, list_products)
+    let page: Int? = 0
+    while true {
+        const at = page ?? break
+        const got = try http.get_json<Page>(`http://{listener.address()}/products?page={at}`)
+        print(`page {at}: {got.items.join(", ")}`)
+        page = got.next
+    }
+}

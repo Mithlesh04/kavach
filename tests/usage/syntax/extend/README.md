@@ -25,7 +25,7 @@
 | [conformance: added-methods-keep-built-in-names](../../../conformance/02-types/added-methods-keep-built-in-names.kav) | misuse | conformance | a list method named `len` |
 | [conformance: extend-names-only-the-types-parameters](../../../conformance/02-types/extend-names-only-the-types-parameters.kav) | misuse | conformance | `extend<T, U> Box<T>` |
 | [conformance: collections-take-added-methods](../../../conformance/02-types/collections-take-added-methods.kav) | forms | conformance | lists, dicts, sets, rings and ranges take added methods |
-| n/a | layout | | made by the tool from the cases above; no line break changes an `extend` block (1.1) |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, pairwise | Methods and bodies on one line or over lines, comments and doc comments, braces on a method's line, a comment before the type; every type; 1, 2 and 4 methods (1.1) |
 | n/a | inputs | | `extend` takes a type, never a value; the arguments of the methods it adds are those of any method ([record/methods](../../record/methods/README.md)) |
 | n/a | fails | | methods are added while compiling (2.5); an added method fails while running only as its own body does |
 | n/a | stages | | methods are added while compiling and are the same at every stage; the mistakes are compile errors (misuse) |

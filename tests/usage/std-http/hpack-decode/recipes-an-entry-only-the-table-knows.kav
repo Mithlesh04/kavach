@@ -1,0 +1,27 @@
+// Item: std.http.hpack.decode
+// Category: recipes
+// About: The block of RFC 7541 C.3.1 adds :authority to the dynamic table, so a later block that is index 62 alone reads it through the table that decode gave, and fails with a new, empty table.
+// Spec: 14.11, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.hpack.new_table, catch, list.map, list.join
+// expect output: with the table: :authority www.example.com
+// expect output: with a new table: broken block
+
+use std.http.hpack
+
+fn show(block: Bytes, table: HeaderTable) -> String {
+    const d = hpack.decode(block, table) catch _ => return "broken block"
+    d.headers.map(h => `{h.name} {h.value}`).join(", ")
+}
+
+fn main() ! HpackError {
+    const first = try hpack.decode(Bytes([
+        130, 134, 132, 65, 15, 119, 119, 119, 46, 101, 120, 97, 109, 112, 108, 101,
+        46, 99, 111, 109
+    ]), hpack.new_table(4096))
+    const again = Bytes([190])
+    print(`with the table: {show(again, first.table)}`)
+    print(`with a new table: {show(again, hpack.new_table(4096))}`)
+}

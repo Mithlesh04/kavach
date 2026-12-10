@@ -18,5 +18,7 @@
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | a `UInt8` and a `UInt16` |
 | n/a | fails | | bit_or never fails |
 | [recipes-file-mode](recipes-file-mode.kav) | recipes | positive | a file mode built from three sets of rights |
+| [recipes-mode-from-checkboxes](recipes-mode-from-checkboxes.kav) | recipes | positive | a file mode built from ticked rights |
+| [recipes-merge-config-layers](recipes-merge-config-layers.kav) | recipes | positive | flags merged from settings layers |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `bit-or`: knowing the value while compiling changes nothing |
 | [conformance: bit-operators-in-generic-code](../../../conformance/02-types/bit-operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |

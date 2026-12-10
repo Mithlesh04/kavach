@@ -1,0 +1,24 @@
+// Item: std.http.hpack.huffman
+// Category: recipes
+// About: A client decodes a response's coded date and content-encoding from RFC 7541 C.6, takes the date apart, and asks std.compress whether it can decode the body.
+// Spec: 14.11, 14.21, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.from_name, std.compress.Format.name, string.split, operator.optional-chain, operator.default
+// expect output: sent on 21 Oct 2013 at 20:13:21
+// expect output: body coded as gzip
+
+use std.compress
+use std.http.hpack
+
+fn main() ! HpackError {
+    const date = (try hpack.huffman(Bytes([
+        208, 122, 190, 148, 16, 84, 212, 68, 168, 32, 5, 149, 4, 11, 129, 102, 224,
+        130, 166, 45, 27, 255
+    ]))).text() ?? ""
+    const parts = date.split(" ")
+    print(`sent on {parts[1]} {parts[2]} {parts[3]} at {parts[4]}`)
+    const encoding = (try hpack.huffman(Bytes([155, 217, 171]))).text() ?? ""
+    print(`body coded as {compress.from_name(encoding)?.name() ?? "something unknown"}`)
+}

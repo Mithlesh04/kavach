@@ -1,0 +1,39 @@
+// Item: ptr.call
+// Category: recipes
+// About: A dict maps command names to C functions, kept as pointers, and each command calls the one it names.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.from_int, ptr.address, dict, if let, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "commands"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: upper(97) = 65
+// expect output: lower(66) = 98
+// expect output: upper(49) = 49
+
+extern c "c" {
+    const toupper: Ptr<UInt8>
+    const tolower: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const table: {String: Ptr<fn(Int32) -> Int32>} = {
+            "upper": Ptr.from_int(toupper.address()),
+            "lower": Ptr.from_int(tolower.address()),
+        }
+        const names = ["upper", "lower", "upper"]
+        const inputs: [Int32] = [97, 66, 49]
+        for i in 0..names.len() {
+            if let f = table[names[i]] {
+                print(`{names[i]}({inputs[i]}) = {f.call(inputs[i])}`)
+            }
+        }
+    }
+}

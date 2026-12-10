@@ -22,6 +22,8 @@
 | [conformance: watching-files-needs-fs-read](../../../conformance/14-standard-library/watching-files-needs-fs-read.kav) | misuse | negative | it needs `Fs.read` |
 | [conformance: fs-watch-a-missing-path-is-not-found](../../../conformance/14-standard-library/fs-watch-a-missing-path-is-not-found.kav) | fails | failure | a missing path is `NotFound` |
 | [recipes-reload-only-what-changed](recipes-reload-only-what-changed.kav) | recipes | positive | a frame loop reloads only what changed |
+| [recipes-stop-when-closed](recipes-stop-when-closed.kav) | recipes | positive | a `next()` loop ends at once on a closed watcher |
+| [recipes-watch-the-folders-that-exist](recipes-watch-the-folders-that-exist.kav) | recipes | positive | a folder that isn't there reported as not found |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.watch` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.watch` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk-sees-no-changes](stages-fake-disk-sees-no-changes.kav) | stages | positive | Under kavach test the files are the fake disk's, and a watcher of it sees no changes, even after the test writes: poll is empty and next gives none at once. |

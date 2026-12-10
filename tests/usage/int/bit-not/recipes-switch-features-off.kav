@@ -1,0 +1,34 @@
+// Item: int.bit_not
+// Category: recipes
+// About: Features are switched off by clearing their bit with a mask made by bit_not.
+// Spec: 2.16, 2.4, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, for, list.join
+// expect output: flags 5: dark mode, new checkout
+
+type Feature {
+    name: String
+    bit: Int
+}
+
+fn disable(flags: Int, feature: Feature) -> Int {
+    flags.bit_and(feature.bit.bit_not())
+}
+
+fn main() {
+    const features = [
+        Feature(name: "dark mode", bit: 1),
+        Feature(name: "beta search", bit: 2),
+        Feature(name: "new checkout", bit: 4),
+        Feature(name: "chat", bit: 8),
+    ]
+    let flags = 15
+    for f in features.filter(x => x.name.starts_with("beta") or x.name == "chat") {
+        flags = disable(flags, f)
+    }
+    const final = flags
+    const on = features.filter(x => final & x.bit != 0).map(x => x.name).join(", ")
+    print(`flags {final}: {on}`)
+}

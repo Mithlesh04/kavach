@@ -23,6 +23,8 @@
 | [misuse-pub-fn-without-fs-read](misuse-pub-fn-without-fs-read.kav) | misuse | negative | a `pub fn` must list `Fs.read` |
 | [conformance: fs-map-of-a-missing-file-or-folder-fails](../../../conformance/14-standard-library/fs-map-of-a-missing-file-or-folder-fails.kav) | fails | failure | `NotFound` and `IsFolder` |
 | [recipes-read-a-header-by-its-length](recipes-read-a-header-by-its-length.kav) | recipes | positive | only the length, then only the header, mapped |
+| [recipes-read-one-record-at-a-time](recipes-read-one-record-at-a-time.kav) | recipes | positive | fixed-size records mapped one at a time; a part past the end is empty |
+| [recipes-check-a-file-signature](recipes-check-a-file-signature.kav) | recipes | positive | only the first 4 bytes mapped to check a signature |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.map` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.map` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.map` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

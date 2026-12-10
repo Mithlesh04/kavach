@@ -11,6 +11,8 @@
 | [edges-empty-and-unicode-text](edges-empty-and-unicode-text.kav) | edges | positive | empty text and Devanagari text come through unchanged |
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | text into a channel of `Int` |
 | [recipes-total-orders-from-a-worker](recipes-total-orders-from-a-worker.kav) | recipes | positive | a worker puts order totals, main adds them up |
+| [recipes-fan-out-lines-to-two-workers](recipes-fan-out-lines-to-two-workers.kav) | recipes | positive | lines shared out to two workers |
+| [recipes-progress-of-a-download](recipes-progress-of-a-download.kav) | recipes | positive | progress messages of a download |
 | [stages-many-senders-every-core-count.matrix.toml](stages-many-senders-every-core-count.matrix.toml) | stages | positive, matrix | 1, 3 or 8 senders of each kind into one channel, in run and build, on 1, 2 and all cores |
 | n/a | forms | | one way to write it: a method call on its end of the channel |
 | n/a | layout | | made by the tool from the other cases |

@@ -1,0 +1,39 @@
+// Item: ptr.address
+// Category: recipes
+// About: The size C gives a record is read as the distance between the addresses of two records in a row.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.free, record, operator.arithmetic
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "layout"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: Header: 12 bytes
+// expect output: Sample: 16 bytes
+
+type Header {
+    kind: UInt8
+    size: UInt32
+    id: UInt16
+}
+
+type Sample {
+    level: Float
+    flag: Bool
+}
+
+fn main() {
+    unsafe {
+        const headers: Ptr<Header> = alloc(2)
+        const samples: Ptr<Sample> = alloc(2)
+        print(`Header: {(headers + 1).address() - headers.address()} bytes`)
+        print(`Sample: {(samples + 1).address() - samples.address()} bytes`)
+        free(headers)
+        free(samples)
+    }
+}

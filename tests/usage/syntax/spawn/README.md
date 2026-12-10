@@ -6,7 +6,8 @@
 |---|---|---|---|
 | [basic-call-then-wait](basic-call-then-wait.kav) | basic | positive | spawn a call, wait for its value |
 | [forms.matrix.toml](forms.matrix.toml) | forms | positive, matrix | plain, `thread` and `cores` × call, block, method call, worked-out function × const or typed; run on 1, 2 and all cores |
-| n/a | layout | | made by the tool |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | a task giving every type of values.toml × 6 layouts (one line, arguments over lines, a block over lines, `.wait()` on the next line, comments in the block, inside parentheses over lines), pairwise |
+| [layout-spawn-ends-a-line](layout-spawn-ends-a-line.kav) | layout | negative | a line that ends with `spawn` doesn't continue (1.1) |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | literals, a `let` changed after the spawn, calls as arguments worked out at the spawn, a method call, a block, an expression that is no call, a function value, a function worked out from a call, a block reading one field |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a task giving every type from values.toml, its `Task<T>` written or inferred |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | tasks kept in a list by a `for`, spawned blocks that spawn, three deep, an argument that waits for another task, one task from each branch of an `if` |

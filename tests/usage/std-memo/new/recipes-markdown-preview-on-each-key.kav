@@ -1,0 +1,29 @@
+// Item: std.memo.new
+// Category: recipes
+// About: A preview is rendered again only when the text changed, not on keys that only move the cursor.
+// Spec: 14.37, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, string.lines, list.map, string.starts_with, list.join, for
+// expect output: rendering
+// expect output: TODO
+// expect output: TODO
+// expect output: rendering
+// expect output: TODO / milk
+// expect output: TODO / milk
+
+use std.memo
+
+fn render(text: String) -> String {
+    print("rendering")
+    text.lines().map(l => if l.starts_with("# ") { l[2:].upper() } else { l }).join(" / ")
+}
+
+fn main() {
+    const preview = memo.new(render)
+    const edits = ["# todo", "# todo", `# todo\nmilk`, `# todo\nmilk`]
+    for text in edits {
+        print(preview.call(text))
+    }
+}

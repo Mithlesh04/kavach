@@ -11,6 +11,8 @@
 | [edges-empty-list](edges-empty-list.kav) | edges | positive | an empty list |
 | [misuse-push-on-the-copy](misuse-push-on-the-copy.kav) | misuse | negative | `get().push(…)` changes no variable |
 | [recipes-count-page-views](recipes-count-page-views.kav) | recipes | positive | tasks count views, `get` reads the total |
+| [recipes-total-words-of-documents](recipes-total-words-of-documents.kav) | recipes | positive | word counts added by tasks, read at the end |
+| [recipes-settings-before-and-after](recipes-settings-before-and-after.kav) | recipes | positive | a copy read before a task's change keeps the old value |
 | n/a | stages | | a read has nothing known while compiling; reads after many tasks' updates at every core count are update's [mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) |
 | n/a | forms | | one way to write it: a method call |
 | n/a | layout | | made by the tool from the other cases |

@@ -15,6 +15,7 @@ Text: the `String` type ([2.1](../../../docs/spec/02-types/01-built-in-types.md)
 | [limits.cases.toml](limits.cases.toml) | limits | positive, 6 rows |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 13 rows |
 | [literals-unknown-escape](literals-unknown-escape.kav) | literals | negative |
+| [layout-templates.cases.toml](layout-templates.cases.toml) | layout | positive, 7 rows |
 | [ops-assign.cases.toml](ops-assign.cases.toml) | ops | positive, 3 rows |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 6 rows |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 11 rows |

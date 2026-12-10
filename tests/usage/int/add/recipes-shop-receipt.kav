@@ -1,0 +1,42 @@
+// Item: int.add
+// Category: recipes
+// About: A shop receipt adds each line's cost to the total and lines the amounts up on the right.
+// Spec: 2.16, 14.2, 2.4, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.push, string.pad_right, string.pad_left
+// expect output: Tea         80
+// expect output: Bread       55
+// expect output: Eggs        84
+// expect output: TOTAL      219
+
+type Line {
+    name: String
+    quantity: Int
+    price: Int
+}
+
+fn receipt(lines: [Line]) -> [String] {
+    let rows: [String] = []
+    let total = 0
+    for line in lines {
+        const cost = line.quantity * line.price
+        total = total.add(cost)
+        rows.push(`{line.name.pad_right(8)}{String(cost).pad_left(6)}`)
+    }
+    const label = "TOTAL"
+    rows.push(`{label.pad_right(8)}{String(total).pad_left(6)}`)
+    rows
+}
+
+fn main() {
+    const lines = [
+        Line(name: "Tea", quantity: 2, price: 40),
+        Line(name: "Bread", quantity: 1, price: 55),
+        Line(name: "Eggs", quantity: 12, price: 7),
+    ]
+    for row in receipt(lines) {
+        print(row)
+    }
+}

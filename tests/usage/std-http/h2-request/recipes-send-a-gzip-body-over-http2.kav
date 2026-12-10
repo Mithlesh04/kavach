@@ -1,0 +1,39 @@
+// Item: std.http.h2.request
+// Category: recipes
+// About: A client sends a CSV export compressed with gzip over HTTP/2, naming it in content-encoding; the server picks the format from that header, decodes the body and counts its rows.
+// Spec: 14.11, 14.21, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.compress.encode, std.compress.decode, std.compress.from_name, std.compress.Format.name, std.net.listen, std.net.connect, operator.default, catch, for, list.push, list.join, string.lines
+// Needs: net
+// expect output: 200 50 rows, gzip
+
+use std.compress
+use std.http
+use std.http.h2
+use std.net
+
+fn import_rows(r: Request) -> Response {
+    const format = compress.from_name(r.header("content-encoding") ?? "") ?? return http.text(415, "send it compressed")
+    const raw = compress.decode(r.body, format) catch _ => return http.text(400, "not what it says")
+    http.text(200, `{(raw.text() ?? "").lines().len()} rows, {format.name()}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, import_rows)
+    let rows: [String] = []
+    for n in 1..=50 {
+        rows.push(`order-{n},tea,2`)
+    }
+    const body = compress.encode(rows.join(`\n`).bytes(), Format.Gzip)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/import"),
+        Header(name: "content-encoding", value: "gzip"),
+    ], body)
+    print(`{reply.headers.get(":status") ?? "?"} {reply.body.text() ?? ""}`)
+}

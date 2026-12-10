@@ -17,6 +17,8 @@
 | [misuse-compared-with-text](misuse-compared-with-text.kav) | misuse | negative | compared with a `String` |
 | n/a | fails | | every two `Uuid`s compare |
 | [recipes-the-page-after-the-last-id](recipes-the-page-after-the-last-id.kav) | recipes | positive | the next page after the last id seen |
+| [recipes-merge-ids-of-two-shards](recipes-merge-ids-of-two-shards.kav) | recipes | positive | sorted ids of two shards merged |
+| [recipes-events-in-the-order-they-happened](recipes-events-in-the-order-they-happened.kav) | recipes | positive | events put in order by their v7 ids |
 | n/a | stages | | it compares bits while running; no stage changes it |
 
 v7 UUIDs sorted by time, as `Uuid`s and as text: conformance [uuid-v7-sorts-by-time](../../../conformance/14-standard-library/uuid-v7-sorts-by-time.kav).

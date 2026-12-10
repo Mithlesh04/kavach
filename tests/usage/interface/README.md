@@ -5,6 +5,7 @@ Interfaces people declare (`interface Describe { fn describe(self) -> String }`)
 | Item or file | Category or dimension | Cases | About |
 |---|---|---|---|
 | [declare.cases.toml](declare.cases.toml) | declare | 5 rows | A record, an extended record, a union, an enum with values and `Int` implement one interface |
+| [declare-layout.matrix.toml](declare-layout.matrix.toml) | declare | pairwise | Methods on lines, with blank lines, comments and doc comments, braces on a method's line, `self` on its own line; kept by `type T: I` and `extend T: I`; every type; 1, 2 and 4 methods (1.1) |
 | [convert.cases.toml](convert.cases.toml) | convert | 7 rows | A list of interface values mapped, in a dict, an optional, a tuple; printed; back with `is` |
 | [convert-past.cases.toml](convert-past.cases.toml) | convert | 5 rows | Values whose types don't implement it |
 | [ops.cases.toml](ops.cases.toml) | ops | 5 rows | `==` and `!=`: same type and equal values |

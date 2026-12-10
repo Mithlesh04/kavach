@@ -1,0 +1,39 @@
+// Item: sender.close
+// Category: recipes
+// About: Several workers put squares into one channel; a coordinator waits for them all and then closes it, so main's loop ends.
+// Spec: 9.4, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, sender.put, catch, for, try, list.push
+// expect output: 5 numbers, sum of squares 55
+
+fn square_all(numbers: [Int], out: Sender<Int>) -> Int {
+    for n in numbers {
+        out.put(n * n)
+    }
+    numbers.len()
+}
+
+fn run_workers(parts: [[Int]], out: Sender<Int>) -> Int {
+    let jobs: [Task<Int>] = []
+    for part in parts {
+        jobs.push(spawn square_all(part, out))
+    }
+    let done = 0
+    for job in jobs {
+        done += job.wait() catch 0
+    }
+    out.close()
+    done
+}
+
+fn main() ! Error {
+    const (results, receive) = Channel<Int>(capacity: 2)
+    const coordinator = spawn run_workers([[1, 2], [3], [4, 5]], results)
+    let total = 0
+    for square in receive {
+        total += square
+    }
+    print(`{try coordinator.wait()} numbers, sum of squares {total}`)
+}

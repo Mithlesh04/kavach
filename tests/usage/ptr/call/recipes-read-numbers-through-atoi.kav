@@ -1,0 +1,31 @@
+// Item: ptr.call
+// Category: recipes
+// About: The cells of a CSV row are read as numbers by calling C's atoi through a pointer; a cell that isn't a number gives 0.
+// Spec: 10.7, 6.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.from_int, ptr.address, string.split, string.trim, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "cells"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 49
+
+extern c "c" {
+    const atoi: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const parse: Ptr<fn(String) -> Int32> = Ptr.from_int(atoi.address())
+        let total = 0
+        for cell in "12, 7,x, 30".split(",") {
+            total += Int(parse.call(cell.trim()))
+        }
+        print(total)
+    }
+}

@@ -17,4 +17,6 @@
 | [misuse-given-an-argument](misuse-given-an-argument.kav) | misuse | negative | an offset given to it |
 | n/a | fails | | an index or count past the memory `alloc` gave is undefined behaviour, which no case may check (6.4) |
 | [recipes-read-a-packed-record](../offset/recipes-read-a-packed-record.kav) | recipes | positive | a `UInt32` four bytes into a message |
+| [recipes-bytes-of-a-float](recipes-bytes-of-a-float.kav) | recipes | positive | a Float's bytes through a cast |
+| [recipes-a-pixel-read-as-a-record](recipes-a-pixel-read-as-a-record.kav) | recipes | positive | a pixel read as a record of channels |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

@@ -1,0 +1,32 @@
+// Item: std.uuid.Uuid.compare
+// Category: recipes
+// About: Events keyed by v7 ids are sorted by id, which puts them in the order they happened, and the last is the newest.
+// Spec: 14.36, 2.16, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, dict.keys, try, operator.default, list.sort_by, list.map, for, std.uuid.parse
+// expect output: ["signup", "first order", "refund"]
+// expect output: newest: refund
+
+use std.uuid
+
+type Event {
+    id: uuid.Uuid
+    name: String
+}
+
+fn main() ! Error {
+    const raw = {
+        "refund": "019b76da-0000-7000-8000-000000000000",
+        "signup": "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+        "first order": "0190163d-8694-739b-aea5-966c26f8ad91",
+    }
+    let events: [Event] = []
+    for name in raw.keys() {
+        events.push(Event(id: try uuid.parse(raw[name] ?? ""), name: name))
+    }
+    const in_order = events.sort_by(e => e.id)
+    print(in_order.map(e => e.name))
+    print(`newest: {in_order[#1].name}`)
+}

@@ -17,6 +17,8 @@
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | an `Int` compared with a `Float` |
 | n/a | fails | | compare never fails |
 | [recipes-version-order](recipes-version-order.kav) | recipes | positive | two versions ordered by major, then minor |
+| [recipes-price-changes](recipes-price-changes.kav) | recipes | positive | prices marked up, down or the same |
+| [recipes-binary-search](recipes-binary-search.kav) | recipes | positive | a binary search steered by compare |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `compare`: knowing the value while compiling changes nothing |
 | [conformance: operators-in-generic-code](../../../conformance/02-types/operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |
 

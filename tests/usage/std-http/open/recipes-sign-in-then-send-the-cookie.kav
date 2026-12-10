@@ -1,0 +1,38 @@
+// Item: std.http.open
+// Category: recipes
+// About: A session asks for an account page, is refused, signs in, keeps the session cookie the server set, and sends it with the next request on the same connection.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Session.get, std.http.Session.post, std.http.Session.request, std.http.Session.close, std.http.serve, std.http.text, std.net.listen, list.find, operator.optional-chain, operator.default, string.split, match, if
+// Needs: net
+// expect output: before: 401
+// expect output: after: 200 balance: 300
+
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "/login" => Response(status: 200, headers: [Header(name: "set-cookie", value: "session=s1; HttpOnly")], body: "welcome".bytes()),
+        "/account" => if (r.header("cookie") ?? "") == "session=s1" {
+            http.text(200, "balance: 300")
+        } else {
+            http.text(401, "sign in first")
+        },
+        _ => http.text(404, "no route"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const session = try http.open(`http://{listener.address()}`)
+    print(`before: {(try session.get("/account")).status}`)
+    const login = try session.post("/login", "user=asha".bytes())
+    const cookie = (login.headers.find(h => h.name == "set-cookie")?.value ?? "").split(";")[0]
+    const after = try session.request("GET", "/account", headers: [Header(name: "cookie", value: cookie)])
+    print(`after: {after.status} {after.body.text() ?? ""}`)
+    session.close()
+}

@@ -27,6 +27,8 @@
 | [conformance: fs-errors-name-folders](../../../conformance/14-standard-library/fs-errors-name-folders.kav) | fails | failure | a folder is `IsFolder` |
 | [conformance: file-access-stays-inside-its-folder](../../../conformance/08-capabilities/file-access-stays-inside-its-folder.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |
 | [recipes-load-settings-or-defaults](recipes-load-settings-or-defaults.kav) | recipes | positive | settings read, or defaults when the file is missing |
+| [recipes-top-three-words](recipes-top-three-words.kav) | recipes | positive | the three most frequent words, ties in alphabetical order |
+| [recipes-fill-in-letters](recipes-fill-in-letters.kav) | recipes | positive | a letter template filled in for each customer |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.read_text` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.read_text` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.read_text` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

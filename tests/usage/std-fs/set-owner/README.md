@@ -21,6 +21,8 @@
 | [fails-windows-has-no-owners](fails-windows-has-no-owners.kav) | fails | failure | Windows: an id fails |
 | [conformance: fs-set-owner-refuses-ids-below-zero](../../../conformance/14-standard-library/fs-set-owner-refuses-ids-below-zero.kav) | fails | failure | ids below 0 |
 | [recipes-copy-keeping-the-owner](recipes-copy-keeping-the-owner.kav) | recipes | positive | a copy given its original's owner and group |
+| [recipes-give-files-the-folder-owner](recipes-give-files-the-folder-owner.kav) | recipes | positive | each file given the folder's owner and group |
+| [recipes-refuse-an-id-out-of-range](recipes-refuse-an-id-out-of-range.kav) | recipes | positive | owner ids from the arguments outside 0 to 4294967295 refused (Linux, macOS) |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.set_owner` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | n/a | stages (folder) | | on Windows `set_owner` with an id fails with `Failed`; the spec doesn't say whether `Denied` comes first |
 | [stages-fake-disk-fails](stages-fake-disk-fails.kav) | stages (fake disk) | positive | the disk in memory has no owners: `set_owner` with an id fails with `Failed` |

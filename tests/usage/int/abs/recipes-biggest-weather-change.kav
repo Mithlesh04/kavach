@@ -1,0 +1,39 @@
+// Item: int.abs
+// Category: recipes
+// About: The day whose high temperature changed most from the day before, in either direction.
+// Spec: 14.2, 2.4, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, tuple, destructuring
+// expect output: largest change: 9 degrees, on Tue
+
+type Day {
+    name: String
+    high: Int
+}
+
+fn biggest_change(days: [Day]) -> (String, Int) {
+    let best_name = ""
+    let best = 0
+    for i in 1..days.len() {
+        const change = (days[i].high - days[i - 1].high).abs()
+        if change > best {
+            best = change
+            best_name = days[i].name
+        }
+    }
+    (best_name, best)
+}
+
+fn main() {
+    const week = [
+        Day(name: "Mon", high: 6),
+        Day(name: "Tue", high: -3),
+        Day(name: "Wed", high: 4),
+        Day(name: "Thu", high: 12),
+        Day(name: "Fri", high: 9),
+    ]
+    const (day, change) = biggest_change(week)
+    print(`largest change: {change} degrees, on {day}`)
+}

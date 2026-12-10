@@ -26,5 +26,6 @@
 | [a-catch-handler-changes-the-variables-around-it](../../../conformance/05-errors/a-catch-handler-changes-the-variables-around-it.kav) | places | conformance | a handler in a loop changes outer variables |
 | [a-catch-name-is-only-inside-its-handler](../../../conformance/05-errors/a-catch-name-is-only-inside-its-handler.kav) | misuse | conformance | the error's name after its handler |
 | [an-unused-catch-name-warns](../../../conformance/05-errors/an-unused-catch-name-warns.kav) | edges | conformance | an unused error name warns |
-| n/a | layout | | made by the tool from other cases |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | a fallback of every type of values.toml × 7 layouts (one line, a handler block, arguments over lines, `catch` on the next line inside parentheses, a `match` handler, comments, a block comment over lines), pairwise |
+| [layout-catch-starts-a-line](layout-catch-starts-a-line.kav) | layout | negative | `catch` at the start of the next line doesn't continue the call (1.1) |
 | n/a | stages | | `catch` handles error values, the same at every stage, and a panic stays a panic at every stage ([fails-does-not-catch-a-panic](fails-does-not-catch-a-panic.kav)) |

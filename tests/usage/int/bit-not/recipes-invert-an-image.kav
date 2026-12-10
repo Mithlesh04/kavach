@@ -1,0 +1,36 @@
+// Item: int.bit_not
+// Category: recipes
+// About: A grey image of UInt8 pixels is turned into its negative, then shown row by row.
+// Spec: 2.16, 2.1, 2.5, 2.19, 4.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, while, list.slice, list.push
+// expect output: [255, 127, 0]
+// expect output: [245, 55, 191]
+
+type Image {
+    width: Int
+    pixels: [UInt8]
+
+    fn inverted(self) -> Image {
+        Image(width: self.width, pixels: self.pixels.map(p => p.bit_not()))
+    }
+
+    fn rows(self) -> [[UInt8]] {
+        let out: [[UInt8]] = []
+        let start = 0
+        while start < self.pixels.len() {
+            out.push(self.pixels[start:start + self.width])
+            start += self.width
+        }
+        out
+    }
+}
+
+fn main() {
+    const scan = Image(width: 3, pixels: [0, 128, 255, 10, 200, 64])
+    for row in scan.inverted().rows() {
+        print(row)
+    }
+}

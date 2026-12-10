@@ -7,7 +7,8 @@
 | [basic-change-two-fields](basic-change-two-fields.kav) | basic | positive | Two fields changed, the original kept |
 | [forms-nested-with](forms-nested-with.kav) | forms | positive | A `with` inside a `with` for a nested record |
 | [forms-clear-an-optional-field](forms-clear-an-optional-field.kav) | forms | positive | A field set back to `none` |
-| n/a | layout | | Made by the tool from the other cases |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, pairwise | Fields over lines after commas, comments between them, the closing brace on the last field's line, after `=`; every type; 1, 2 and 6 fields (1.1) |
+| [layout-breaks.matrix.toml](layout-breaks.matrix.toml) | layout | negative, pairwise | `with` starting the next line: the line before has ended (1.1) |
 | [inputs-record-from-a-call](inputs-record-from-a-call.kav) | inputs | positive | The record a call gives, values from parameters |
 | [types-generic-record](types-generic-record.kav) | types | positive | A generic record keeps its field types |
 | [nest-in-a-list-literal](nest-in-a-list-literal.kav) | nest | positive | Copies as items of a list literal |

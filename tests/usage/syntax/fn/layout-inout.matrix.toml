@@ -1,0 +1,80 @@
+schema = 1
+item = "fn"
+category = "layout"
+about = "An `inout` {elem.type} parameter written {lay.say} still gives its new value back to the caller's variable."
+spec = "1.1, 1.2, 3.9, 1.4"
+since = "1.0.0"
+source = "ai"
+uses = "inout, let, comments"
+strength = "pairwise"
+template = '''
+fn put({lay.open}inout{lay.word}slot{lay.colon}{elem.type}{lay.sep}fresh{lay.colon}{elem.type}{lay.close}) {
+    slot = fresh
+}
+
+fn main() {
+    let slot: {elem.type} = {elem.other}
+    put({lay.open}slot{lay.sep}{elem.sample}{lay.close})
+    print(slot)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# Inside `( … )` a line break never ends a statement (1.1), so a break may
+# go between `inout` and the name too. The call uses the same layout.
+[axes]
+elem = { from = "values" }
+
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+open = ""
+word = " "
+colon = ": "
+sep = ", "
+close = ""
+
+[[axes.lay]]
+name = "own-lines"
+say = "one parameter a line, `)` alone"
+open = "\n    "
+word = " "
+colon = ": "
+sep = ",\n    "
+close = "\n"
+
+[[axes.lay]]
+name = "break-after-inout"
+say = "with a break between `inout` and the name"
+open = ""
+word = "\n        "
+colon = ": "
+sep = ", "
+close = ""
+
+[[axes.lay]]
+name = "comment-after-inout"
+say = "with a block comment between `inout` and the name"
+open = ""
+word = " /* given back */ "
+colon = ": "
+sep = ", "
+close = ""
+
+[[axes.lay]]
+name = "line-comments"
+say = "with a line comment at the end of each line"
+open = " // the place first\n    "
+word = " "
+colon = ": "
+sep = ", // then the value\n    "
+close = " // the last\n"
+
+[[axes.lay]]
+name = "break-after-colon"
+say = "with a break after each `:`"
+open = ""
+word = " "
+colon = ":\n        "
+sep = ", "
+close = ""

@@ -1,0 +1,43 @@
+// Item: std.http.form
+// Category: recipes
+// About: A served upload handler skips plain fields and lists each file with its content type and size, read a piece at a time; a file part without a content type is text/plain.
+// Spec: 14.11, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.request, std.http.text, std.http.Form.next, std.http.FormPart.read, std.net.listen, while, continue, catch, list.push, list.join
+// Needs: net
+// expect output: beach.jpg: image/jpeg, 10 bytes
+// expect output: notes.txt: text/plain, 5 bytes
+
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response {
+    const form = http.form(r) catch _ => return http.text(400, "not a form")
+    let files: [String] = []
+    while true {
+        const part = (form.next() catch _ => return http.text(400, "cut off")) ?? break
+        if part.filename == none {
+            continue
+        }
+        let size = 0
+        while true {
+            size += ((part.read() catch _ => return http.text(400, "cut off")) ?? break).len()
+        }
+        files.push(`{part.filename ?? "?"}: {part.content_type}, {size} bytes`)
+    }
+    http.text(200, files.join(`\n`))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, upload)
+    const crlf = `\r\n`
+    const body = `--B{crlf}content-disposition: form-data; name="note"{crlf}{crlf}two files{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="a"; filename="beach.jpg"{crlf}content-type: image/jpeg{crlf}{crlf}0123456789{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="b"; filename="notes.txt"{crlf}{crlf}hello{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const answer = try http.request("POST", `http://{listener.address()}/upload`, headers: [kind], body: body.bytes())
+    print(answer.body.text() ?? "")
+}

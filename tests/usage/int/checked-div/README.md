@@ -17,6 +17,8 @@
 | [misuse-used-in-sum](misuse-used-in-sum.kav) | misuse | negative | the optional added to an `Int` |
 | n/a | fails | | checked_div never panics, even for a division by zero |
 | [recipes-average-order](recipes-average-order.kav) | recipes | positive | an average order value, or a note |
+| [recipes-average-per-category](recipes-average-per-category.kav) | recipes | positive | an average per category, none for an empty one |
+| [recipes-trip-speed](recipes-trip-speed.kav) | recipes | positive | a trip's speed with its own errors |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `checked-div`: knowing the value while compiling changes nothing |
 | [conformance: checked-arithmetic-gives-none-on-overflow](../../../conformance/14-standard-library/checked-arithmetic-gives-none-on-overflow.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: checked-division-is-asked-each-round](../../../conformance/05-errors/checked-division-is-asked-each-round.kav) | basic | conformance | already a conformance test, linked, not copied |

@@ -1,0 +1,35 @@
+// Item: task.cancel
+// Category: recipes
+// About: Each key typed starts a search and cancels the one before it, so only the last query's results come back.
+// Spec: 9.6, 9.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for, if let, list.last, list.filter, string.starts_with, list.push
+// expect output: results: ["apricot"]
+// expect output: 2 old searches cancelled
+
+fn search(query: String) -> [String] {
+    ["apple", "apricot", "banana", "avocado"].filter(w => w.starts_with(query))
+}
+
+fn main() {
+    let searches: [Task<[String]>] = []
+    for query in ["a", "ap", "apr"] {
+        if let older = searches.last() {
+            older.cancel()
+        }
+        searches.push(spawn search(query))
+    }
+    let cancelled = 0
+    for job in searches {
+        const found: [String] = job.wait() catch _ => {
+            cancelled += 1
+            []
+        }
+        if found.len() > 0 {
+            print(`results: {found}`)
+        }
+    }
+    print(`{cancelled} old searches cancelled`)
+}

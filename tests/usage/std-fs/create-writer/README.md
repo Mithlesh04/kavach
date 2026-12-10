@@ -24,6 +24,8 @@
 | [conformance: files-are-written-piece-by-piece](../../../conformance/14-standard-library/files-are-written-piece-by-piece.kav) | fails | failure | `write` after `finish` fails; a writer let go unfinished deletes its file |
 | [conformance: fs-writer-stays-inside-its-folder](../../../conformance/14-standard-library/fs-writer-stays-inside-its-folder.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |
 | [recipes-save-an-upload-safely](recipes-save-an-upload-safely.kav) | recipes | positive | pieces written to `.part`, synced, renamed |
+| [recipes-export-sales-as-csv](recipes-export-sales-as-csv.kav) | recipes | positive | a CSV export written row by row; its byte count and lines read back |
+| [recipes-a-bad-row-leaves-no-file](recipes-a-bad-row-leaves-no-file.kav) | recipes | positive | an export that returns before `finish` leaves no file |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.create_writer` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.create_writer` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.create_writer` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

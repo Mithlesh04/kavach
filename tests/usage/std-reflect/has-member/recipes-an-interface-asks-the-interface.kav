@@ -1,0 +1,46 @@
+// Item: std.reflect.has_member
+// Category: recipes
+// About: Plugins held as interface values are asked has_member, which looks at the interface, not at the type each one holds.
+// Spec: 14.32, 2.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, record.methods, for, if, list
+// expect output: clock (IST): stop false
+// expect output: weather in Pune: stop false
+// expect output: clock stopped
+
+interface Plugin {
+    fn name(self) -> String
+}
+
+type Clock: Plugin {
+    zone: String
+
+    fn name(self) -> String {
+        `clock ({self.zone})`
+    }
+
+    fn stop(self) -> String {
+        "clock stopped"
+    }
+}
+
+type Weather: Plugin {
+    city: String
+
+    fn name(self) -> String {
+        `weather in {self.city}`
+    }
+}
+
+fn main() {
+    const plugins: [Plugin] = [Clock(zone: "IST"), Weather(city: "Pune")]
+    for plugin in plugins {
+        print(`{plugin.name()}: stop {plugin.has_member("stop")}`)
+    }
+    const clock = Clock(zone: "UTC")
+    if clock.has_member("stop") {
+        print(clock.stop())
+    }
+}

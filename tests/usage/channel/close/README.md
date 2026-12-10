@@ -11,6 +11,8 @@
 | [edges-close-twice-keeps-values](edges-close-twice-keeps-values.kav) | edges | positive | a second close does nothing; values stay |
 | [misuse-close-the-receiver](misuse-close-the-receiver.kav) | misuse | negative | the `Receiver` has no `close` |
 | [recipes-worker-stops-when-the-queue-closes](recipes-worker-stops-when-the-queue-closes.kav) | recipes | positive | a worker's loop ends when the queue closes |
+| [recipes-two-stage-pipeline](recipes-two-stage-pipeline.kav) | recipes | positive | each stage of a pipeline closes its output |
+| [recipes-close-after-every-worker](recipes-close-after-every-worker.kav) | recipes | positive | closed once every worker has ended |
 | n/a | stages | | nothing in it is known while compiling; closing with takers at every core count is in take's [mix-pipeline.matrix.toml](../take/mix-pipeline.matrix.toml) |
 | n/a | forms | | one way to write it: a method call on its end of the channel |
 | n/a | layout | | made by the tool from the other cases |

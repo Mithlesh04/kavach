@@ -1,0 +1,161 @@
+schema = 1
+item = "generics"
+category = "layout"
+about = "A generic function with {count.what}, its `<…>` written {lay.say}, made for {elem.type}."
+spec = "2.9, 1.1, 1.2, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, comments, print"
+strength = "pairwise"
+template = '''
+fn show{lay.dlt}{count.tparams}{lay.dgt}({count.params}) -> String {
+    {count.body}
+}
+
+fn main() {
+    print(show{lay.cgap}{lay.clt}{count.targs}{lay.cgt}({count.args}))
+}
+'''
+expect_output = ["{count.out}"]
+
+# 1.1: `<` and `>` don't go on to the next line, but a `,` does, and inside
+# `( … )` no line break ends a statement. So in the declaration a break
+# may follow a `,` between type parameters; in the call, which stands in
+# `print( … )`, a break may go anywhere. The same call broken after `<` or
+# before `>` at the start of a statement is refused:
+# layout-call-breaks-refused.cases.toml.
+
+[axes]
+elem = { from = "values" }
+
+[[axes.count]]
+name = "one"
+what = "one type parameter"
+tparams = "T"
+params = "a: T"
+body = "`{{a}}`"
+targs = "{elem.type}"
+args = "{elem.sample}"
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "two"
+what = "two type parameters"
+tparams = "A{lay.comma}B"
+params = "a: A, b: B"
+body = "`{{a}} {{b}}`"
+targs = "{elem.type}{lay.ccomma}{elem.type}"
+args = "{elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown}"
+
+[[axes.count]]
+name = "four"
+what = "four type parameters"
+tparams = "A{lay.comma}B{lay.comma}C{lay.comma}D"
+params = "a: A, b: B, c: C, d: D"
+body = "`{{a}} {{b}} {{c}} {{d}}`"
+targs = "{elem.type}{lay.ccomma}{elem.type}{lay.ccomma}{elem.type}{lay.ccomma}{elem.type}"
+args = "{elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown} {elem.shown} {elem.shown}"
+
+# `dlt`, `comma` and `dgt` lay out the declaration's `<…>`; `cgap` goes
+# between `show` and the call's `<`, and `clt`, `ccomma` and `cgt` lay out
+# the call's type arguments.
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = ""
+clt = "<"
+ccomma = ", "
+cgt = ">"
+
+[[axes.lay]]
+name = "declaration-break-after-comma"
+say = "in the declaration with a break after each `,`"
+dlt = "<"
+comma = ",\n    "
+dgt = ">"
+cgap = ""
+clt = "<"
+ccomma = ", "
+cgt = ">"
+
+[[axes.lay]]
+name = "declaration-block-comments"
+say = "in the declaration with block comments inside it"
+dlt = "< /* any type */ "
+comma = ", /* and */ "
+dgt = " /* end */>"
+cgap = ""
+clt = "<"
+ccomma = ", "
+cgt = ">"
+
+[[axes.lay]]
+name = "call-break-after-lt"
+say = "in the call with a break after `<`"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = ""
+clt = "<\n        "
+ccomma = ", "
+cgt = ">"
+
+[[axes.lay]]
+name = "call-break-before-gt"
+say = "in the call with a break before `>`"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = ""
+clt = "<"
+ccomma = ", "
+cgt = "\n    >"
+
+[[axes.lay]]
+name = "call-own-lines"
+say = "in the call with one type a line, `>` alone"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = ""
+clt = "<\n        "
+ccomma = ",\n        "
+cgt = "\n    >"
+
+[[axes.lay]]
+name = "call-break-before-lt"
+say = "in the call with a break between `show` and `<`"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = "\n        "
+clt = "<"
+ccomma = ", "
+cgt = ">"
+
+[[axes.lay]]
+name = "call-block-comments"
+say = "in the call with block comments inside it"
+dlt = "<"
+comma = ", "
+dgt = ">"
+cgap = ""
+clt = "</* the type */ "
+ccomma = ", /* and */ "
+cgt = " /* end */>"
+
+[[axes.lay]]
+name = "both-over-lines"
+say = "over lines both in the declaration and in the call"
+dlt = "<"
+comma = ",\n    "
+dgt = ">"
+cgap = ""
+clt = "<\n        "
+ccomma = ",\n        "
+cgt = "\n    >"

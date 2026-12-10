@@ -18,5 +18,7 @@
 | [misuse-bigint](misuse-bigint.kav) | misuse | negative | on a `BigInt` |
 | n/a | fails | | count_ones never fails |
 | [recipes-bit-errors](recipes-bit-errors.kav) | recipes | positive | how many bits a transfer flipped |
+| [recipes-work-days](recipes-work-days.kav) | recipes | positive | working days counted from a bit mask |
+| [recipes-bits-that-differ](recipes-bits-that-differ.kav) | recipes | positive | bits that differ between two codes |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `count-ones`: knowing the value while compiling changes nothing |
 | [conformance: number-even-odd-and-bit-counts](../../../conformance/14-standard-library/number-even-odd-and-bit-counts.kav) | basic | conformance | already a conformance test, linked, not copied |

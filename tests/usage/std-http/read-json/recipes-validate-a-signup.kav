@@ -1,0 +1,46 @@
+// Item: std.http.read_json
+// Category: recipes
+// About: A signup handler reads the JSON body into a record, collects every problem with it, and answers 201, 422 with the problems, or 400 for a body that isn't a signup.
+// Spec: 14.11, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, record, list.push, list.join, list.is_empty, string.contains, catch, if, for
+// Needs: net
+// expect output: 201 welcome asha@example.com
+// expect output: 422 email has no @; must be 18 or over
+// expect output: 400 not a signup
+
+use std.http
+use std.net
+
+type Signup {
+    email: String
+    age: Int
+}
+
+fn signup(r: Request) -> Response {
+    const s = http.read_json<Signup>(r) catch _ => return http.text(400, "not a signup")
+    let problems: [String] = []
+    if not s.email.contains("@") {
+        problems.push("email has no @")
+    }
+    if s.age < 18 {
+        problems.push("must be 18 or over")
+    }
+    if problems.is_empty() { http.text(201, `welcome {s.email}`) } else { http.text(422, problems.join("; ")) }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, signup)
+    const bodies = [
+        `\{"email": "asha@example.com", "age": 30}`,
+        `\{"email": "ravi", "age": 12}`,
+        `\{"email": "mei@example.com"}`,
+    ]
+    for body in bodies {
+        const answer = try http.post(`http://{listener.address()}/signup`, body.bytes())
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

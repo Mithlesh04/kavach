@@ -1,0 +1,42 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "An enum of {count.name} variants{kind.about}, declared {layout.about}, has every variant in written order: a line that ends with `=` or `|` goes on (1.1)."
+spec = "1.1, 1.2, 1.8, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "union.all, union.name"
+template = '''
+type Size ={count.decl}
+
+fn main() {
+    print(Size.all())
+    print(Size.{count.last}.name())
+}
+'''
+expect_output = ["{count.all}", "{count.last}"]
+
+[axes]
+layout = [
+  { name = "one-line",                about = "on one line",                                          open = " ",          sep = " | " },
+  { name = "bar-at-each-line-end",    about = "with each variant on its own line after `|`",         open = " ",          sep = " |\n    " },
+  { name = "after-equals",            about = "on the line after `=`",                                open = "\n    ",     sep = " | " },
+  { name = "after-equals-and-bars",   about = "on the line after `=`, each after `|`",                open = "\n    ",     sep = " |\n    " },
+  { name = "comment-after-bar",       about = "with a line comment after each `|`",                   open = " ",          sep = " |    // the next size\n    " },
+  { name = "comment-after-equals",    about = "with a line comment after `=`",                        open = "    // the sizes\n    ", sep = " | " },
+  { name = "block-comment-between",   about = "with a block comment after each `|`",                  open = " ",          sep = " | /* then */ " },
+  { name = "block-comment-over-lines", about = "with a block comment over lines after each `|`",      open = " ",          sep = " | /* the next\n       size */ " },
+]
+kind = [
+  { name = "plain",                 about = "",                                                   v1 = "",          v2 = "",          v3 = "",          v4 = "",          v5 = "",          v6 = "",          v7 = "",          v8 = "" },
+  { name = "numbers",               about = " carrying numbers",                                  v1 = " = 1",      v2 = " = 2",      v3 = " = 3",      v4 = " = 4",      v5 = " = 5",      v6 = " = 6",      v7 = " = 7",      v8 = " = 8" },
+  { name = "text",                  about = " carrying text",                                     v1 = " = \"xs\"", v2 = " = \"s\"",  v3 = " = \"m\"",  v4 = " = \"l\"",  v5 = " = \"xl\"", v6 = " = \"2xl\"", v7 = " = \"3xl\"", v8 = " = \"4xl\"" },
+  { name = "numbers-on-next-line",  about = " carrying numbers each written on the line after its `=`", v1 = " =\n        10", v2 = " =\n        20", v3 = " =\n        30", v4 = " =\n        40", v5 = " =\n        50", v6 = " =\n        60", v7 = " =\n        70", v8 = " =\n        80" },
+]
+count = [
+  { name = "one",   decl = "{layout.open}Only{kind.v1}", last = "Only", all = "[Only]" },
+  { name = "two",   decl = "{layout.open}Small{kind.v1}{layout.sep}Large{kind.v2}", last = "Large", all = "[Small, Large]" },
+  { name = "three", decl = "{layout.open}Small{kind.v1}{layout.sep}Medium{kind.v2}{layout.sep}Large{kind.v3}", last = "Large", all = "[Small, Medium, Large]" },
+  { name = "eight", decl = "{layout.open}Tiny{kind.v1}{layout.sep}Small{kind.v2}{layout.sep}Medium{kind.v3}{layout.sep}Large{kind.v4}{layout.sep}Huge{kind.v5}{layout.sep}Giant{kind.v6}{layout.sep}Vast{kind.v7}{layout.sep}Endless{kind.v8}", last = "Endless", all = "[Tiny, Small, Medium, Large, Huge, Giant, Vast, Endless]" },
+]

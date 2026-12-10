@@ -9,6 +9,7 @@ Spec: [2.7 Optionals](../../../../docs/spec/02-types/07-optionals.md). Usage cas
 | [basic-guest-name](basic-guest-name.kav) | basic | positive | `a ?? b` gives the optional's value when it has one, else the default on the right. |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | `??` and the `if let` and `match` it stands for, a chain and its parentheses, a chain that ends with an optional |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 5 rows | broken before and after `??` inside parentheses, over lines in an argument list, no spaces, a block comment between |
+| [layout-types.matrix.toml](layout-types.matrix.toml) | layout | positive, matrix | every type of values.toml × `a ?? b ?? c` in 5 layouts (broken before or after each inside parentheses, each part alone, a comment line, a block comment over lines), pairwise |
 | n/a | layout | | a line that ends with `??`, or starts with it, outside parentheses: 1.1 says `?` doesn't continue a line, and doesn't say whether `??` is that `?`: an open question |
 | [inputs.matrix.toml](inputs.matrix.toml) | inputs | positive; matrix, pairwise | `none` or a value × the optional from a const, let, call, field, list item, `?.` × the default from a literal, const, call, item, arithmetic, another `??` |
 | [types.cases.toml](types.cases.toml) | types | positive, 10 rows | `??` on an optional of each type |

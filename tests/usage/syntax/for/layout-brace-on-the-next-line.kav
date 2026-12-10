@@ -1,0 +1,33 @@
+// Item: for
+// Category: layout
+// About: A `for` whose `{` is on the next line is refused: the header's line doesn't end with an operator or `{`, so the statement ends there without its body (1.1).
+// Spec: 1.1, 4.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn total(prices: [Int]) -> Int {
+//         let sum = 0
+//         for price in prices {
+//             sum += price
+//         }
+//         sum
+//     }
+//
+//     fn main() {
+//         print(total([3, 4]))
+//     }
+// expect compile error
+
+fn total(prices: [Int]) -> Int {
+    let sum = 0
+    for price in prices    // error: syntax
+    {
+        sum += price
+    }
+    sum
+}
+
+fn main() {
+    print(total([3, 4]))
+}

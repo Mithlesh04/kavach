@@ -17,5 +17,7 @@
 | [misuse-range-type](misuse-range-type.kav) | misuse | negative | checked_pow on a range |
 | n/a | fails | | checked_pow never panics |
 | [recipes-doubling-growth](recipes-doubling-growth.kav) | recipes | positive | a doubling colony's size, or none |
+| [recipes-password-space](recipes-password-space.kav) | recipes | positive | how many passwords a policy allows |
+| [recipes-tile-levels](recipes-tile-levels.kav) | recipes | positive | zoom levels that fit a tile budget |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `checked-pow`: knowing the value while compiling changes nothing |
 | [conformance: number-pow-and-checked-pow](../../../conformance/14-standard-library/number-pow-and-checked-pow.kav) | basic | conformance | already a conformance test, linked, not copied |

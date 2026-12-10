@@ -17,5 +17,7 @@
 | [misuse-no-argument](misuse-no-argument.kav) | misuse | negative | no argument |
 | n/a | fails | | checked_sub never panics |
 | [recipes-days-left](recipes-days-left.kav) | recipes | positive | days left before a deadline, or overdue |
+| [recipes-withdrawals](recipes-withdrawals.kav) | recipes | positive | withdrawals that never go below zero |
+| [recipes-book-seats](recipes-book-seats.kav) | recipes | positive | seat bookings that fail when sold out |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `checked-sub`: knowing the value while compiling changes nothing |
 | [conformance: checked-arithmetic-gives-none-on-overflow](../../../conformance/14-standard-library/checked-arithmetic-gives-none-on-overflow.kav) | basic | conformance | already a conformance test, linked, not copied |

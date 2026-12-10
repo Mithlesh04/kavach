@@ -1,0 +1,35 @@
+// Item: ptr.text
+// Category: recipes
+// About: Names are kept in a C table of 16-byte slots, as char names[3][16], and each slot is read back as text.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.offset, ptr.free, string.bytes, string.upper, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "names"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: ["ASHA", "RAVI", "MINA"]
+
+fn main() {
+    const names = ["asha", "ravi", "mina"]
+    unsafe {
+        const table: Ptr<UInt8> = alloc(names.len() * 16)
+        for row in 0..names.len() {
+            const raw = names[row].bytes()
+            for i in 0..raw.len() {
+                table[row * 16 + i] = raw[i]
+            }
+        }
+        let found: [String] = []
+        for row in 0..names.len() {
+            found.push((table.offset(row * 16).text() ?? "").upper())
+        }
+        print(found)
+        free(table)
+    }
+}

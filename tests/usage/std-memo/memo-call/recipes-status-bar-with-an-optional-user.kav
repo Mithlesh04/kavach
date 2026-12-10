@@ -1,0 +1,40 @@
+// Item: std.memo.Memo.call
+// Category: recipes
+// About: A status bar whose props hold an optional user is drawn again only when the user or the online state changes.
+// Spec: 14.37, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, optional, operator.default, if, for, list.push, list.join
+// expect output: drawing
+// expect output: drawing
+// expect output: drawing
+// expect output: guest (online) | guest (online) | asha (online) | asha (offline)
+
+use std.memo
+
+type Status {
+    user: String?
+    online: Bool
+}
+
+fn draw(status: Status) -> String {
+    print("drawing")
+    const who = status.user ?? "guest"
+    if status.online { `{who} (online)` } else { `{who} (offline)` }
+}
+
+fn main() {
+    const bar = memo.new(draw)
+    const updates = [
+        Status(user: none, online: true),
+        Status(user: none, online: true),
+        Status(user: "asha", online: true),
+        Status(user: "asha", online: false),
+    ]
+    let shown: [String] = []
+    for update in updates {
+        shown.push(bar.call(update))
+    }
+    print(shown.join(" | "))
+}

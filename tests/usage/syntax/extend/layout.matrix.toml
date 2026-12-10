@@ -1,0 +1,41 @@
+schema = 1
+item = "extend"
+category = "layout"
+about = "An `extend` block of {count.name} methods on a record of a {elem.type}, written {layout.about}, adds every method: inside braces each line end ends a method (1.1)."
+spec = "1.1, 1.2, 2.5, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {
+    value: {elem.type}
+}
+
+extend{layout.head}Box {count.methods}
+
+fn main() {
+    const box = Box(value: {elem.sample})
+    print(box.first())
+    print(box.{count.last}())
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+layout = [
+  { name = "one-line-bodies",         about = "with each method and its body on one line",           head = " ",                   open = "{\n    ",                          sep = "\n    ",                                  close = "\n}",                          bopen = " { ",          bclose = " }" },
+  { name = "bodies-on-lines",         about = "with each body on lines of its own",                   head = " ",                   open = "{\n    ",                          sep = "\n\n    ",                                close = "\n}",                          bopen = " {\n        ", bclose = "\n    }" },
+  { name = "doc-comments",            about = "with a doc comment over each method",                  head = " ",                   open = "{\n    /// Gives the value.\n    ",  sep = "\n\n    /// Gives the value again.\n    ", close = "\n}",                        bopen = " {\n        ", bclose = "\n    }" },
+  { name = "comment-lines-between",   about = "with a comment line between methods",                  head = " ",                   open = "{\n    ",                          sep = "\n    // the next method\n    ",           close = "\n}",                          bopen = " { ",          bclose = " }" },
+  { name = "comment-after-each",      about = "with a line comment after each method",                head = " ",                   open = "{    // more for Box\n    ",       sep = "    // a method\n    ",                 close = "    // the last method\n}",   bopen = " { ",          bclose = " }" },
+  { name = "first-on-the-brace-line", about = "with the first method on the opening brace's line",    head = " ",                   open = "{ ",                               sep = "\n    ",                                  close = "\n}",                          bopen = " { ",          bclose = " }" },
+  { name = "brace-on-the-last-line",  about = "with the closing brace on the last method's line",     head = " ",                   open = "{\n    ",                          sep = "\n    ",                                  close = " }",                           bopen = " { ",          bclose = " }" },
+  { name = "comment-before-the-type", about = "with a block comment between `extend` and the type",   head = " /* the record */ ",  open = "{\n    ",                          sep = "\n    ",                                  close = "\n}",                          bopen = " { ",          bclose = " }" },
+  { name = "block-comment-lines",     about = "with a block comment over lines between methods",      head = " ",                   open = "{\n    ",                          sep = "\n    /* the next\n       method */\n    ", close = "\n}",                          bopen = " {\n        ", bclose = "\n    }" },
+]
+count = [
+  { name = "one", methods = "{layout.open}fn first(self) -> {elem.type}{layout.bopen}self.value{layout.bclose}{layout.close}", last = "first" },
+  { name = "two", methods = "{layout.open}fn first(self) -> {elem.type}{layout.bopen}self.value{layout.bclose}{layout.sep}fn second(self) -> {elem.type}{layout.bopen}self.first(){layout.bclose}{layout.close}", last = "second" },
+  { name = "four", methods = "{layout.open}fn first(self) -> {elem.type}{layout.bopen}self.value{layout.bclose}{layout.sep}fn second(self) -> {elem.type}{layout.bopen}self.first(){layout.bclose}{layout.sep}fn third(self) -> {elem.type}{layout.bopen}self.second(){layout.bclose}{layout.sep}fn fourth(self) -> {elem.type}{layout.bopen}self.third(){layout.bclose}{layout.close}", last = "fourth" },
+]

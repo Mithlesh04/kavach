@@ -18,6 +18,8 @@
 | [misuse-one-end](misuse-one-end.kav) | misuse | negative | only one end given |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | lo above hi panics |
 | [recipes-progress-percent](recipes-progress-percent.kav) | recipes | positive | a progress percent kept from 0 to 100 |
+| [recipes-volume-keys](recipes-volume-keys.kav) | recipes | positive | volume keys kept within 0 to 100 |
+| [recipes-star-ratings](recipes-star-ratings.kav) | recipes | positive | star ratings kept within 1 to 5 |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `clamp`: knowing the value while compiling changes nothing |
 | [conformance: number-methods](../../../conformance/14-standard-library/number-methods.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: number-clamp-keeps-both-ends](../../../conformance/14-standard-library/number-clamp-keeps-both-ends.kav) | basic | conformance | already a conformance test, linked, not copied |

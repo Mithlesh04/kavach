@@ -19,6 +19,8 @@
 | [misuse-a-number-for-a-name](misuse-a-number-for-a-name.kav) | misuse | negative | a number |
 | n/a | fails | | known while compiling: it never fails |
 | [recipes-check-a-plugin-before-calling](recipes-check-a-plugin-before-calling.kav) | recipes | positive | a plugin's hooks checked |
+| [recipes-plugins-ready-to-run](recipes-plugins-ready-to-run.kav) | recipes | positive | which plugins have a run method, kept in a dict |
+| [recipes-an-interface-asks-the-interface](recipes-an-interface-asks-the-interface.kav) | recipes | positive | an interface value is asked about the interface |
 | n/a | stages | | always worked out while compiling, as its name must be a literal; a name only known while running is refused (`misuse`, conformance below), not answered later |
 
 A name in a variable, and members an `extend` adds: conformance [has-member-takes-a-literal](../../../conformance/14-standard-library/has-member-takes-a-literal.kav), [reflect-lists-members](../../../conformance/14-standard-library/reflect-lists-members.kav).

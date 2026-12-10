@@ -1,0 +1,27 @@
+// Item: std.http.percent_decode
+// Category: recipes
+// About: A contact form's body, sent as application/x-www-form-urlencoded, is split into pairs, each + made a space as the form's rule says, then percent-decoded into a dict; a pair without = is skipped.
+// Spec: 14.11, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, string.split, string.replace, for, if, continue
+// expect output: {"name": "Asha R", "message": "tea & cake?"}
+
+use std.http
+
+fn read_form(body: String) -> {String: String} ! HttpError {
+    let fields: {String: String} = {:}
+    for pair in body.split("&") {
+        const parts = pair.split("=")
+        if parts.len() != 2 {
+            continue
+        }
+        fields[try http.percent_decode(parts[0])] = try http.percent_decode(parts[1].replace("+", " "))
+    }
+    fields
+}
+
+fn main() ! HttpError {
+    print(try read_form("name=Asha+R&message=tea+%26+cake%3F&broken"))
+}

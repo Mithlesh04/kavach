@@ -1,0 +1,37 @@
+// Item: std.memo.new
+// Category: recipes
+// About: A memo of a tax table is built again only when the country changes; going back to a country builds it again, as only the last is kept.
+// Spec: 14.37, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, if, dict, operator.default, fn
+// expect output: building the table for IN
+// expect output: 210
+// expect output: 1180
+// expect output: building the table for US
+// expect output: 1200
+// expect output: building the table for IN
+// expect output: 300
+
+use std.memo
+
+fn tax_table(country: String) -> {String: Int} {
+    print(`building the table for {country}`)
+    const india = {"food": 5, "books": 0, "phones": 18}
+    const elsewhere = {"food": 0, "books": 0, "phones": 20}
+    if country == "IN" { india } else { elsewhere }
+}
+
+fn with_tax(rates: memo.Memo<String, {String: Int}>, country: String, kind: String, price: Int) -> Int {
+    const rate = rates.call(country)[kind] ?? 0
+    price + price * rate / 100
+}
+
+fn main() {
+    const rates = memo.new(tax_table)
+    print(with_tax(rates, "IN", "food", 200))
+    print(with_tax(rates, "IN", "phones", 1000))
+    print(with_tax(rates, "US", "phones", 1000))
+    print(with_tax(rates, "IN", "books", 300))
+}

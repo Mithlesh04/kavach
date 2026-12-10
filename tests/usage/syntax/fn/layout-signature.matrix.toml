@@ -1,0 +1,153 @@
+schema = 1
+item = "fn"
+category = "layout"
+about = "A {elem.type} function whose signature has {set.what}, its clauses written {lay.say}, gives the value back."
+spec = "1.1, 1.2, 3.1, 3.5, 5.1, 5.2, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try, union, uses, comments, if"
+strength = "pairwise"
+template = '''
+{set.top}fn keep(value: {elem.type}, ready: Bool){set.sig}{
+    if not ready {
+        {set.bail}
+    }
+    {set.last}
+}
+
+fn main(){set.main} {
+    {set.call}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# 3.5 writes each clause after the parameters on a line of its own, a
+# comment after a line, and `{` alone after the last clause, so a line that
+# starts with `->`, `!` or `uses`, or a `{` alone, goes on with the
+# signature. Left out, as 1.1 doesn't say (see the README): a break after
+# `->`, `!` or `uses`, a blank line between clauses, and `{` alone after a
+# signature on one line.
+
+[axes]
+elem = { from = "values" }
+
+# Which clauses the signature has. `Console` is a default capability
+# (8.1), so writing `uses Console` is allowed; each function that writes it
+# prints.
+[[axes.set]]
+name = "result"
+what = "a result"
+top = ""
+sig = "{lay.r}-> {elem.type}{lay.b}"
+bail = "return {elem.other}"
+last = "value"
+main = ""
+call = "print(keep({elem.sample}, true))"
+
+[[axes.set]]
+name = "result-and-error"
+what = "a result and an error"
+top = "type Lost = Late | Gone\n\n"
+sig = "{lay.r}-> {elem.type}{lay.e}! Lost{lay.b}"
+bail = "fail Lost.Late"
+last = "value"
+main = " ! Lost"
+call = "print(try keep({elem.sample}, true))"
+
+[[axes.set]]
+name = "result-and-uses"
+what = "a result and `uses`"
+top = ""
+sig = "{lay.r}-> {elem.type}{lay.u}uses Console{lay.b}"
+bail = "print(\"not ready\")\n        return {elem.other}"
+last = "value"
+main = ""
+call = "print(keep({elem.sample}, true))"
+
+[[axes.set]]
+name = "result-error-and-uses"
+what = "a result, an error and `uses`"
+top = "type Lost = Late | Gone\n\n"
+sig = "{lay.r}-> {elem.type}{lay.e}! Lost{lay.u}uses Console{lay.b}"
+bail = "print(\"not ready\")\n        fail Lost.Late"
+last = "value"
+main = " ! Lost"
+call = "print(try keep({elem.sample}, true))"
+
+[[axes.set]]
+name = "error-only"
+what = "an error and no result"
+top = "type Lost = Late | Gone\n\n"
+sig = "{lay.e}! Lost{lay.b}"
+bail = "fail Lost.Late"
+last = "print(value)"
+main = " ! Lost"
+call = "try keep({elem.sample}, true)"
+
+[[axes.set]]
+name = "uses-only"
+what = "`uses` and no result"
+top = ""
+sig = "{lay.u}uses Console{lay.b}"
+bail = "print(\"not ready\")\n        return"
+last = "print(value)"
+main = ""
+call = "keep({elem.sample}, true)"
+
+# What goes before each clause: `r` before `->`, `e` before `!`, `u`
+# before `uses`, `b` before the body's `{`.
+[[axes.lay]]
+name = "one-line"
+say = "on the parameters' line"
+r = " "
+e = " "
+u = " "
+b = " "
+
+[[axes.lay]]
+name = "own-lines"
+say = "each on a line of its own, `{` after the last"
+r = "\n    "
+e = "\n    "
+u = "\n    "
+b = " "
+
+[[axes.lay]]
+name = "own-lines-brace-alone"
+say = "each on a line of its own, and `{` alone below them, as 3.5 shows"
+r = "\n    "
+e = "\n    "
+u = "\n    "
+b = "\n"
+
+[[axes.lay]]
+name = "comment-after-each-line"
+say = "each on a line of its own, a comment after the line before"
+r = "   // what it takes\n    "
+e = "   // a clause follows\n    "
+u = "   // a clause follows\n    "
+b = " "
+
+[[axes.lay]]
+name = "comment-lines-between"
+say = "each after a comment line of its own"
+r = "\n    // the result\n    "
+e = "\n    // the error\n    "
+u = "\n    // what it may use\n    "
+b = " "
+
+[[axes.lay]]
+name = "block-comments"
+say = "on one line, a block comment before each"
+r = " /* gives */ "
+e = " /* or fails with */ "
+u = " /* and may use */ "
+b = " /* does */ "
+
+[[axes.lay]]
+name = "result-on-the-line"
+say = "the result on the parameters' line, the rest below"
+r = " "
+e = "\n    "
+u = "\n    "
+b = " "

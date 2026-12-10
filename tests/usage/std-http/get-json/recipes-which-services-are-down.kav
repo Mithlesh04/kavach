@@ -1,0 +1,41 @@
+// Item: std.http.get_json
+// Category: recipes
+// About: A status page gets a list of services as JSON, names the ones that are down and counts the ones that are up.
+// Spec: 14.11, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.json.of, std.net.listen, record, list.filter, list.map, list.join, list.is_empty, if
+// Needs: net
+// expect output: down: billing, search
+// expect output: 1 of 3 up
+
+use std.http
+use std.json
+use std.net
+
+type Service {
+    name: String
+    up: Bool
+}
+
+fn status(r: Request) -> Response {
+    http.json_response(200, json.of([
+        Service(name: "orders", up: true),
+        Service(name: "billing", up: false),
+        Service(name: "search", up: false),
+    ]))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, status)
+    const services = try http.get_json<[Service]>(`http://{listener.address()}/status`)
+    const down = services.filter(s => not s.up).map(s => s.name)
+    if down.is_empty() {
+        print("all up")
+    } else {
+        print(`down: {down.join(", ")}`)
+    }
+    print(`{services.len() - down.len()} of {services.len()} up`)
+}

@@ -1,0 +1,37 @@
+schema = 1
+item = "catch"
+category = "layout"
+about = "A `catch` that gives a {elem.type} when the call fails, written {layout.name}, works as on one line (1.1, 5.3)."
+spec = "1.1, 1.2, 5.1, 5.3, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "comments, fail, match, error-type"
+strength = "pairwise"
+template = '''
+type LookupError = Missing(id: Int)
+
+fn find(id: Int, value: {elem.type}) -> {elem.type} ! LookupError {
+    if id > 2 {
+        fail LookupError.Missing(id: id)
+    }
+    value
+}
+
+fn main() {
+    {layout.code}
+    print(kept)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "a-fallback-on-one-line", code = "const kept = find(7, {elem.other}) catch {elem.sample}" },
+  { name = "a-handler-block-over-lines", code = "const kept = find(7, {elem.other}) catch _ => {\n        {elem.sample}\n    }" },
+  { name = "arguments-over-lines-then-catch", code = "const kept = find(\n        7,\n        {elem.other},\n    ) catch {elem.sample}" },
+  { name = "catch-on-the-next-line-inside-parentheses", code = "const kept = (find(7, {elem.other})\n        catch {elem.sample})" },
+  { name = "a-handler-match-over-lines", code = "const kept = find(7, {elem.other}) catch e => match e {\n        LookupError.Missing(id) if id > 5 => {elem.sample}\n        LookupError.Missing(_) => {elem.sample}\n    }" },
+  { name = "a-handler-block-with-comments-and-a-blank-line", code = "const kept = find(7, {elem.other}) catch _ => {\n        // not found: the usual one\n\n        {elem.sample}    // the fallback\n    }" },
+  { name = "a-block-comment-over-lines-before-catch", code = "const kept = find(7, {elem.other}) /* may\n        fail */ catch {elem.sample}" },
+]

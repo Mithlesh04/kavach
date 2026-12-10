@@ -1,0 +1,20 @@
+// Item: infinity
+// Category: basic
+// About: infinity is a Float larger than every number, so it starts a search for the smallest distance.
+// Spec: 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 2.0
+
+fn main() {
+    const distances = [4.5, 2.0, 7.25]
+    let nearest = infinity
+    for d in distances {
+        if d < nearest {
+            nearest = d
+        }
+    }
+    print(nearest)
+}

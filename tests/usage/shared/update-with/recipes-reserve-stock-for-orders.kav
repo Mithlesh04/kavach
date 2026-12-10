@@ -1,0 +1,51 @@
+// Item: shared.update_with
+// Category: recipes
+// About: Orders reserve stock with update_with, which tells each order whether it got its items; the counts are the same in any order.
+// Spec: 6.2, 9.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, operator.default, spawn, task.wait, catch, for, if, list.push
+// expect output: 2 of 4 orders reserved
+// expect output: tea left: 1, milk left: 0
+
+type Order {
+    item: String
+    count: Int
+}
+
+fn reserve(stock: Shared<{String: Int}>, order: Order) -> Bool {
+    stock.update_with(s => {
+        const have = s[order.item] ?? 0
+        if have >= order.count {
+            let changed = s
+            changed[order.item] = have - order.count
+            (changed, true)
+        } else {
+            (s, false)
+        }
+    })
+}
+
+fn main() {
+    const stock = Shared({"tea": 3, "milk": 1})
+    const orders = [
+        Order(item: "tea", count: 2),
+        Order(item: "milk", count: 1),
+        Order(item: "tea", count: 2),
+        Order(item: "milk", count: 1),
+    ]
+    let jobs: [Task<Bool>] = []
+    for order in orders {
+        jobs.push(spawn reserve(stock, order))
+    }
+    let reserved = 0
+    for job in jobs {
+        if job.wait() catch false {
+            reserved += 1
+        }
+    }
+    const left = stock.get()
+    print(`{reserved} of {orders.len()} orders reserved`)
+    print(`tea left: {left["tea"] ?? 0}, milk left: {left["milk"] ?? 0}`)
+}

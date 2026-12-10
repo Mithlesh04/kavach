@@ -18,6 +18,8 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | abs takes no argument |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | abs of the smallest signed value panics |
 | [recipes-largest-swing](recipes-largest-swing.kav) | recipes | positive | the largest change between readings |
+| [recipes-biggest-weather-change](recipes-biggest-weather-change.kav) | recipes | positive | the day the high changed most |
+| [recipes-lift-travel](recipes-lift-travel.kav) | recipes | positive | how far each lift travels |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `abs`: a value that doesn't fail gives one result; a known value that always panics is a compile error: [stages-known-methods.cases.toml](../stages-known-methods.cases.toml) |
 | [conformance: number-methods](../../../conformance/14-standard-library/number-methods.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: number-abs-on-every-number-type](../../../conformance/14-standard-library/number-abs-on-every-number-type.kav) | basic | conformance | already a conformance test, linked, not copied |

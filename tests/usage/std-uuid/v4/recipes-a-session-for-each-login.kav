@@ -1,0 +1,24 @@
+// Item: std.uuid.v4
+// Category: recipes
+// About: Each login gets a session keyed by a new v4 id's text; only properties of the ids are printed.
+// Spec: 14.36, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.keys, list.all, list.count, operator.default, for, std.uuid.Uuid.display
+// expect output: 3 sessions
+// expect output: true
+// expect output: asha has 2 sessions
+
+use std.uuid
+
+fn main() {
+    let sessions: {String: String} = {:}
+    for user in ["asha", "ravi", "asha"] {
+        sessions[uuid.v4().display()] = user
+    }
+    const ids = sessions.keys()
+    print(`{ids.len()} sessions`)
+    print(ids.all(k => k.len() == 36 and k[14] == '4'))
+    print(`asha has {ids.count(k => (sessions[k] ?? "") == "asha")} sessions`)
+}

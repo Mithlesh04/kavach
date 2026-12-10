@@ -10,6 +10,9 @@ Unions people declare: enums, variants with fields, variants that carry a number
 | [declare.cases.toml](declare.cases.toml) | declare | 12 rows | Enums, fields, defaults, values, named inline unions |
 | [declare-inline.cases.toml](declare-inline.cases.toml) | declare | 2 rows | Inline unions written with no declaration |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | 5 rows | Refused: a bare variant, a wrong field type, a value that is no member |
+| [declare-layout.matrix.toml](declare-layout.matrix.toml) | declare | pairwise | Enums of 1, 2, 3 and 8 variants, plain or with values, over lines after `=` and `\|`, with comments (1.1) |
+| [declare-layout-fields.matrix.toml](declare-layout-fields.matrix.toml) | declare | pairwise | A variant's 1, 2 and 6 fields over lines inside its parentheses, with comments and blank lines; every type |
+| [declare-layout-defaults.matrix.toml](declare-layout-defaults.matrix.toml) | declare | pairwise | A variant field's default with `=` on either line: inside parentheses both go on (1.1) |
 | [convert.cases.toml](convert.cases.toml) | convert | 4 rows | To text and a template |
 | [convert-json.cases.toml](convert-json.cases.toml) | convert | 5 rows | To JSON: names, fields, values |
 | [ops.cases.toml](ops.cases.toml) | ops | 6 rows | `==` and `!=` by variant and fields |

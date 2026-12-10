@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.default"
+category = "layout"
+about = "`??` over two empty {elem.type} optionals and a value, written {layout.name}, gives the first value present, as on one line (1.1, 2.7)."
+spec = "1.1, 1.2, 1.8, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "comments"
+strength = "pairwise"
+template = '''
+fn main() {
+    const found: {elem.type}? = none
+    const spare: {elem.type}? = none
+    {layout.code}
+    print(shown)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "broken-before-each-inside-parentheses", code = "const shown = (found\n        ?? spare\n        ?? {elem.sample})" },
+  { name = "broken-after-each-inside-parentheses", code = "const shown = (found ??\n        spare ??\n        {elem.sample})" },
+  { name = "each-part-on-its-own-line-inside-parentheses", code = "const shown = (\n        found\n        ??\n        spare\n        ??\n        {elem.sample}\n    )" },
+  { name = "a-comment-line-inside-parentheses", code = "const shown = (found\n        // nothing saved either\n        ?? spare\n        ?? {elem.sample})" },
+  { name = "a-block-comment-over-lines-between", code = "const shown = found ?? /* then the\n        spare */ spare ?? {elem.sample}" },
+]

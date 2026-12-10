@@ -18,4 +18,6 @@
 | [misuse-given-a-count](misuse-given-a-count.kav) | misuse | negative | a count, which `bytes` takes |
 | [fails-bytes-not-utf8](fails-bytes-not-utf8.kav) | fails | failure | bytes that aren't UTF-8 panic |
 | [edges-null-pointer-result](../../syntax/extern-c/edges-null-pointer-result.kav) | recipes | positive | a setting read with C's `getenv` |
+| [recipes-names-in-fixed-slots](recipes-names-in-fixed-slots.kav) | recipes | positive | names read from fixed slots |
+| [recipes-text-cut-to-a-c-field](recipes-text-cut-to-a-c-field.kav) | recipes | positive | text cut to fit a C field |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

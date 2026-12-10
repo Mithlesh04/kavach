@@ -1,0 +1,31 @@
+// Item: sender.put
+// Category: recipes
+// About: Main puts lines into one channel that two workers take from; the word counts they give back add up the same whoever took which line.
+// Spec: 9.4, 9.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, for, try, string.words, sender.close
+// expect output: 8 words
+
+fn count_words(jobs: Receiver<String>) -> Int {
+    let words = 0
+    for line in jobs {
+        words += line.words().len()
+    }
+    words
+}
+
+fn main() ! Error {
+    const (send, jobs) = Channel<String>(capacity: 2)
+    const workers = [spawn count_words(jobs), spawn count_words(jobs)]
+    for line in ["the quick fox", "jumps", "over the lazy dog"] {
+        send.put(line)
+    }
+    send.close()
+    let total = 0
+    for worker in workers {
+        total += try worker.wait()
+    }
+    print(`{total} words`)
+}

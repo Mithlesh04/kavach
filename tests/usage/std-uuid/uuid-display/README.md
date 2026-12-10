@@ -17,4 +17,6 @@
 | [misuse-added-to-text](misuse-added-to-text.kav) | misuse | negative | `"order " + id` |
 | n/a | fails | | every `Uuid` has a text |
 | [recipes-a-file-name-from-an-id](recipes-a-file-name-from-an-id.kav) | recipes | positive | a file name from an id |
+| [recipes-short-code-on-a-receipt](recipes-short-code-on-a-receipt.kav) | recipes | positive | a short code for a receipt |
+| [recipes-an-event-as-a-log-line-and-json](recipes-an-event-as-a-log-line-and-json.kav) | recipes | positive | an id in a log line and in JSON |
 | n/a | stages | | it writes bits while running; no stage changes it |

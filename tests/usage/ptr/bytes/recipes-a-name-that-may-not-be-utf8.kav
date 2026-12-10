@@ -1,0 +1,34 @@
+// Item: ptr.bytes
+// Category: recipes
+// About: A name in C memory is copied as Bytes and read as text, so bytes that aren't UTF-8 give a fallback instead of a panic.
+// Spec: 6.4, 2.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, bytes.text, operator.default, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "names"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: hi
+// expect output: (not UTF-8)
+
+fn read_name(raw: [UInt8]) -> String {
+    unsafe {
+        const p: Ptr<UInt8> = alloc(raw.len())
+        for i in 0..raw.len() {
+            p[i] = raw[i]
+        }
+        const text = p.bytes(raw.len()).text() ?? "(not UTF-8)"
+        free(p)
+        text
+    }
+}
+
+fn main() {
+    print(read_name([104, 105]))
+    print(read_name([255, 254]))
+}

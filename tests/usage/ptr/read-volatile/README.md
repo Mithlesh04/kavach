@@ -14,6 +14,8 @@ The cases read memory from `alloc`, never a real device's address: that would ch
 | [misuse-given-an-index](misuse-given-an-index.kav) | misuse | negative | an index, which it doesn't take |
 | [conformance: read-volatile-needs-unsafe](../../../conformance/06-memory/read-volatile-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
 | [recipes-decode-a-status-register](recipes-decode-a-status-register.kav) | recipes | positive | a status register's bits as a word |
+| [recipes-wait-for-a-ready-bit](recipes-wait-for-a-ready-bit.kav) | recipes | positive | a status register polled until ready |
+| [recipes-steps-of-a-counter-register](recipes-steps-of-a-counter-register.kav) | recipes | positive | a counter sampled and its steps worked out |
 | [stages-a-test-block-runs-in-native-code](stages-a-test-block-runs-in-native-code.kav) | stages | positive; passes under test | a test block reads memory of its own, and `kavach test` runs it in native code |
 | [stages-the-interpreter-stops-at-the-pointer](stages-the-interpreter-stops-at-the-pointer.kav) | stages | failure | Under kavach run the interpreter stops at the first pointer operation as a panic does, exit code 101, and names kavach run --native |
 | n/a | fails | | a misaligned address is undefined behaviour, which no case may check |

@@ -1,0 +1,41 @@
+// Item: int.count_ones
+// Category: recipes
+// About: Copies of a received code are checked by how many bits differ from the one sent.
+// Spec: 14.2, 1.8, 2.4, 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.bits, match, for, list.min_by, operator.optional-chain
+// expect output: copy A: 0 bits differ, clean
+// expect output: copy B: 2 bits differ, repairable
+// expect output: copy C: 8 bits differ, resend
+// expect output: closest: copy A
+
+type Code {
+    label: String
+    bits: Int
+}
+
+fn distance(a: Code, b: Code) -> Int {
+    (a.bits ^ b.bits).count_ones()
+}
+
+fn main() {
+    const sent = Code(label: "sent", bits: 0b1011_0110)
+    const received = [
+        Code(label: "copy A", bits: 0b1011_0110),
+        Code(label: "copy B", bits: 0b1001_0111),
+        Code(label: "copy C", bits: 0b0100_1001),
+    ]
+    for r in received {
+        const d = distance(sent, r)
+        const verdict = match d {
+            0 => "clean"
+            1..=2 => "repairable"
+            _ => "resend"
+        }
+        print(`{r.label}: {d} bits differ, {verdict}`)
+    }
+    const best = received.min_by(r => distance(sent, r))?.label ?? "none"
+    print(`closest: {best}`)
+}

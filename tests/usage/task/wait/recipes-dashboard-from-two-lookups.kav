@@ -1,0 +1,41 @@
+// Item: task.wait
+// Category: recipes
+// About: A dashboard looks up a user's name and orders at once; a failed name lookup passes its error on through try.
+// Spec: 9.1, 9.2, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try, fail, record, match, for
+// expect output: user 7: 2 orders [701, 702]
+// expect output: user 0: no such user
+
+type Dashboard {
+    name: String
+    orders: [Int]
+}
+
+fn fetch_name(user_id: Int) -> String ! Error {
+    if user_id <= 0 {
+        fail Error("no such user")
+    }
+    `user {user_id}`
+}
+
+fn fetch_orders(user_id: Int) -> [Int] {
+    [user_id * 100 + 1, user_id * 100 + 2]
+}
+
+fn load(user_id: Int) -> Dashboard ! Error {
+    const name = spawn fetch_name(user_id)
+    const orders = spawn fetch_orders(user_id)
+    Dashboard(name: try name.wait(), orders: try orders.wait())
+}
+
+fn main() {
+    for user_id in [7, 0] {
+        match load(user_id) {
+            ok(board) => print(`{board.name}: {board.orders.len()} orders {board.orders}`),
+            err(e) => print(`user {user_id}: {e}`),
+        }
+    }
+}

@@ -17,6 +17,10 @@ The dimension files are at the top; each method has a folder.
 | [literals-if-and-for-refused.cases.toml](literals-if-and-for-refused.cases.toml) | literals | negative, 5 rows | `break` and `continue` in an item's `for`, items of another type |
 | [literals-if-and-for-in-order](literals-if-and-for-in-order.kav) | literals | positive | plain, `if` and `for` items in the order written |
 | [literals-if-and-for-with-try](literals-if-and-for-with-try.kav) | literals | positive | `try` inside a `for` item fails the whole function |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every type of values.toml × 13 layouts (empty, one, two, four items; own lines with and without a trailing comma, closing on the last line, first on the opening line, commas first, comment lines, a blank line, after `=`), pairwise |
+| [layout-edges.matrix.toml](layout-edges.matrix.toml) | layout | positive, matrix | each whole-number and sized type's smallest, largest and sample value × 3 layouts over lines, pairwise |
+| [layout-if-and-for-items.cases.toml](layout-if-and-for-items.cases.toml) | layout | positive, 7 rows | `if` and `for` items over lines: `else` and `{` on the next line inside `[ … ]`, a body over lines, a method on the next line, a condition broken after `and`, commas first, comments |
+| [layout-breaks.cases.toml](layout-breaks.cases.toml) | layout | negative, 2 rows | items on their own lines with no comma between them |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 9 rows | `let` and `const`, every spelling of the type |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 3 rows | `[Int, len: 3]`, conversions without `try` |
 | [declare-destructure-call](declare-destructure-call.kav) | declare | positive | a function's list of lists taken apart with defaults |
@@ -52,6 +56,7 @@ The dimension files are at the top; each method has a folder.
 | [for-each/](for-each/README.md) | method | 14 cases | `list.for_each` |
 | [get/](get/README.md) | method | 19 cases | `list.get` |
 | [group-by/](group-by/README.md) | method | 16 cases | `list.group_by` |
+| [index/](index/README.md) | operator | 54 cases | `list.index`: `xs[i]`, `xs[#k]` |
 | [index-of/](index-of/README.md) | method | 18 cases | `list.index_of` |
 | [inner-join/](inner-join/README.md) | method | 17 cases | `list.inner_join` |
 | [is-empty/](is-empty/README.md) | method | 17 cases | `list.is_empty` |

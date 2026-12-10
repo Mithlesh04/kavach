@@ -23,6 +23,8 @@
 | [misuse-pub-fn-without-fs-read](misuse-pub-fn-without-fs-read.kav) | misuse | negative | a `pub fn` must list `Fs.read` |
 | [conformance: fs-a-folder-is-not-a-file](../../../conformance/14-standard-library/fs-a-folder-is-not-a-file.kav) | fails | failure | listing a file is refused |
 | [recipes-size-of-a-folder](recipes-size-of-a-folder.kav) | recipes | positive | the sizes of a folder's files added up |
+| [recipes-newest-numbered-report](recipes-newest-numbered-report.kav) | recipes | positive | names sorted as text; the newest report found by its number |
+| [recipes-what-each-path-holds](recipes-what-each-path-holds.kav) | recipes | positive | entries, empty, a file instead of a folder, or missing |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.list` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.list` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.list` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

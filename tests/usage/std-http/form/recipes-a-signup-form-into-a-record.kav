@@ -1,0 +1,37 @@
+// Item: std.http.form
+// Category: recipes
+// About: A signup handler reads each plain field of a form into a dict, makes a record from it with a default for the field left out, and writes it as JSON.
+// Spec: 14.11, 2.4, 2.2, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.text, std.json.stringify, record, dict, dict.get, operator.default, while
+// expect output: {"name":"Asha","email":"asha@example.com","plan":"free"}
+
+use std.http
+use std.json
+
+type Signup {
+    name: String
+    email: String
+    plan: String = "free"
+}
+
+fn read_signup(r: Request) -> Signup ! HttpError {
+    const form = try http.form(r)
+    let fields: {String: String} = {:}
+    while true {
+        const part = (try form.next()) ?? break
+        fields[part.name] = try part.text()
+    }
+    Signup(name: fields.get("name") ?? "", email: fields.get("email") ?? "", plan: fields.get("plan") ?? "free")
+}
+
+fn main() ! HttpError {
+    const crlf = `\r\n`
+    const body = `--X{crlf}content-disposition: form-data; name="name"{crlf}{crlf}Asha{crlf}` +
+        `--X{crlf}content-disposition: form-data; name="email"{crlf}{crlf}asha@example.com{crlf}--X--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=X")
+    const signup = try read_signup(Request(method: "POST", path: "/signup", headers: [kind], body: body.bytes()))
+    print(json.stringify(signup))
+}

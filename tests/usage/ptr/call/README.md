@@ -20,4 +20,6 @@
 | [conformance: 10-modules/c-function-pointers-take-c-types/src/main.kav](../../../conformance/10-modules/c-function-pointers-take-c-types/src/main.kav) | misuse | conformance | a parameter that isn't a C type |
 | n/a | fails | | a pointer to a function of other types is undefined behaviour, which no case may check (10.7) |
 | [recipes-a-table-of-c-functions](recipes-a-table-of-c-functions.kav) | recipes | positive | C functions called in turn |
+| [recipes-c-functions-picked-by-name](recipes-c-functions-picked-by-name.kav) | recipes | positive | C functions looked up by name |
+| [recipes-read-numbers-through-atoi](recipes-read-numbers-through-atoi.kav) | recipes | positive | a CSV row read with atoi through a pointer |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

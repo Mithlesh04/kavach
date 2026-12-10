@@ -1,0 +1,28 @@
+// Item: spawn
+// Category: layout
+// About: A line that ends with `spawn` doesn't continue: `spawn` is not an operator (1.1, 1.8), so the statement ends without the call to run.
+// Spec: 1.1, 1.8, 9.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, try, list.sum
+// Fix:
+//     fn total(prices: [Int]) -> Int {
+//         prices.sum(p => p)
+//     }
+//
+//     fn main() ! Error {
+//         const task = spawn total([3, 4])
+//         print(try task.wait())
+//     }
+// expect compile error
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() ! Error {
+    const task = spawn    // error: syntax
+        total([3, 4])
+    print(try task.wait())
+}

@@ -1,0 +1,17 @@
+// Item: infinity
+// Category: stages
+// About: infinity is a literal, so converting it to an Int is known to always panic and is refused when compiling; worked out while running, the same conversion panics.
+// Spec: 1.8, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int
+// Fix:
+//     fn main() {
+//         print(Int(1e3))
+//     }
+// expect compile error
+
+fn main() {
+    print(Int(infinity))    // error: always-fails
+}

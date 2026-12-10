@@ -11,7 +11,8 @@ Spec: [4.1 if / else](../../../../docs/spec/04-control-flow.md#41-if--else). Usa
 | [forms-no-else](forms-no-else.kav) | forms | positive | An if with no else runs its block only when the condition holds. |
 | [forms-value-as-argument](forms-value-as-argument.kav) | forms | positive | An if is an expression, so it can be written straight as an argument. |
 | [forms-in-a-list-literal.cases.toml](forms-in-a-list-literal.cases.toml) | forms | positive, 5 rows | an `if` inside a list literal: no `else`, with `else`, `else if`, `if let` with `else`, the last line of a list literal's `for` |
-| n/a | layout | | made by the tool from the cases above; a condition broken after an operator follows 1.1 as any expression does (the operators' own cases) |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every type of values.toml as the branches' value × 9 layouts (one line, blocks over lines, condition broken after `and` or in parentheses before it, an `else if` chain, `else` on the next line inside parentheses, comments, kept in a `const`, a block comment over lines), pairwise |
+| [layout-brace-on-the-next-line](layout-brace-on-the-next-line.kav) | layout | negative | the `{` on the line after the condition ends the statement (1.1) |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 14 rows | the condition from a literal, a `const`, a changed `let`, a comparison, a chained comparison, `and`/`or`/`not`, a call, a method, a field, an item, an `if`, a `match`, `??`, an optional compared |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | an `if` giving every type of values.toml: a function's result, a typed `const`, an `else if` branch, an argument |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 11 rows | in an `if` branch, an `else`, a condition, both branches of a value, a `match` arm, a `for`, a `while`, a template, a list literal, arithmetic, a lambda |

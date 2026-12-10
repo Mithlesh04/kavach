@@ -1,0 +1,42 @@
+// Item: std.http.get
+// Category: recipes
+// About: A crawler gets robots.txt first, keeps its Disallow paths, and crawls only the pages no rule blocks.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, match, string.lines, string.starts_with, string.remove_prefix, string.trim, list.filter, list.map, list.any, for, if
+// Needs: net
+// expect output: /: crawled
+// expect output: /admin/users: skipped
+// expect output: /cart: skipped
+
+use std.http
+use std.net
+
+fn site(r: Request) -> Response {
+    match r.path {
+        "/robots.txt" => http.text(200, `User-agent: *\nDisallow: /admin\nDisallow: /cart\nAllow: /\n`),
+        _ => http.text(200, "a page"),
+    }
+}
+
+fn blocked_paths(base: String) -> [String] ! HttpError uses Net {
+    const page = try http.get(`{base}/robots.txt`)
+    if page.status != 200 {
+        return []
+    }
+    const rules = (page.body.text() ?? "").lines().filter(line => line.starts_with("Disallow:"))
+    rules.map(line => line.remove_prefix("Disallow:").trim())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, site)
+    const base = `http://{listener.address()}`
+    const blocked = try blocked_paths(base)
+    for path in ["/", "/admin/users", "/cart"] {
+        const verdict = if blocked.any(b => path.starts_with(b)) { "skipped" } else { "crawled" }
+        print(`{path}: {verdict}`)
+    }
+}

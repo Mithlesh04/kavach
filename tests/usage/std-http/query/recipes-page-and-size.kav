@@ -1,0 +1,44 @@
+// Item: std.http.Request.query
+// Category: recipes
+// About: A list endpoint reads page and size from the query into a dict, with defaults for what is left out, and answers that slice of the orders; a page past the end is empty.
+// Spec: 14.11, 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.net.listen, dict, dict.get, string.split, catch, operator.default, for, if
+// Needs: net
+// expect output: /orders?page=2&size=3: [104, 105, 106]
+// expect output: /orders: [101, 102, 103]
+// expect output: /orders?page=3&size=4: []
+
+use std.http
+use std.net
+
+fn params(query: String) -> {String: String} {
+    let found: {String: String} = {:}
+    for pair in query.split("&") {
+        const kv = pair.split("=")
+        if kv.len() == 2 {
+            found[kv[0]] = kv[1]
+        }
+    }
+    found
+}
+
+fn orders(r: Request) -> Response {
+    const p = params(r.query)
+    const page = Int(p.get("page") ?? "1") catch _ => 1
+    const size = Int(p.get("size") ?? "3") catch _ => 3
+    const ids = [101, 102, 103, 104, 105, 106, 107, 108]
+    const start = (page - 1) * size
+    http.text(200, `{ids[start:start + size]}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, orders)
+    for path in ["/orders?page=2&size=3", "/orders", "/orders?page=3&size=4"] {
+        const page = try http.get(`http://{listener.address()}{path}`)
+        print(`{path}: {page.body.text() ?? ""}`)
+    }
+}

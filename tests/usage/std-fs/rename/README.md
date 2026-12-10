@@ -23,6 +23,8 @@
 | [conformance: fs-missing-paths-are-not-found](../../../conformance/14-standard-library/fs-missing-paths-are-not-found.kav) | fails | failure | a missing `from` is `NotFound` |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | fails | failure | a path outside `uses Fs("…")` is `Denied` |
 | [recipes-save-through-a-part-file](recipes-save-through-a-part-file.kav) | recipes | positive | a `.part` file renamed over the old one |
+| [recipes-rotate-logs](recipes-rotate-logs.kav) | recipes | positive | a log rotator keeps two old days, replacing the oldest |
+| [recipes-move-done-tasks](recipes-move-done-tasks.kav) | recipes | positive | task files marked done moved to the done folder |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.rename` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.rename` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | stages | conformance | outside `uses Fs(folder)`: `Denied` when it runs |

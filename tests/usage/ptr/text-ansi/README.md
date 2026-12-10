@@ -17,4 +17,6 @@
 | [misuse-given-a-count](misuse-given-a-count.kav) | misuse | negative | a count it doesn't take |
 | n/a | fails | | it never panics: a byte the code page has no character for becomes a stand-in character (10.7), and which one depends on the machine's code page, which no case may depend on |
 | [recipes-read-a-setting](recipes-read-a-setting.kav) | recipes | positive | an environment variable through `getenv` |
+| [recipes-settings-with-defaults](recipes-settings-with-defaults.kav) | recipes | positive | settings from getenv, with defaults |
+| [recipes-a-list-of-folders-in-one-setting](recipes-a-list-of-folders-in-one-setting.kav) | recipes | positive | folders split from one setting |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

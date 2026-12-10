@@ -13,6 +13,7 @@ The dimension files are at the top; each method has a folder.
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 12 rows | every kind of key and value, as they print |
 | [literals-bracket-keys](literals-bracket-keys.kav) | literals | positive | keys in brackets: a variable, an expression, a call |
 | [literals-past.cases.toml](literals-past.cases.toml) | literals | negative, 6 rows | `[K: V]` forms, keys and values of the wrong type |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every value type of values.toml × 12 layouts (empty, one, two entries; own lines with and without a trailing comma, closing on the last line, first on the opening line, a key written twice, a bracketed key over lines, comment lines, a blank line, a block comment), pairwise |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 8 rows | `let` and `const`, every spelling of the type |
 | [declare-destructure-nested](declare-destructure-nested.kav) | declare | positive | a dict of dicts taken apart, with a default |
 | [declare-destructure-let](declare-destructure-let.kav) | declare | positive | names from a `let` pattern change alone |
@@ -30,6 +31,7 @@ The dimension files are at the top; each method has a folder.
 | [capacity/](capacity/README.md) | method | 20 cases | `Dict.capacity(n)` |
 | [contains-key/](contains-key/README.md) | method | 18 cases | `dict.contains_key` |
 | [get/](get/README.md) | method | 20 cases | `dict.get` |
+| [index/](index/README.md) | operator | 51 cases | `dict.index`: `d[key]` |
 | [is-empty/](is-empty/README.md) | method | 16 cases | `dict.is_empty` |
 | [is-full/](is-full/README.md) | method | 15 cases | `dict.is_full` |
 | [keys/](keys/README.md) | method | 18 cases | `dict.keys` |

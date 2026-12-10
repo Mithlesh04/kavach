@@ -1,0 +1,33 @@
+// Item: ptr.offset
+// Category: recipes
+// About: A C struct's fields are read by their byte offsets, as C lays it out: a UInt16 port at 0 and a UInt32 host at 4.
+// Spec: 6.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, record, ptr.alloc, ptr.write, ptr.cast, ptr.read, ptr.free, operator.bits
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "network"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: port 8080, host 127.0.0.1
+
+type Endpoint {
+    port: UInt16
+    host: UInt32
+}
+
+fn main() {
+    unsafe {
+        const ends: Ptr<Endpoint> = alloc(1)
+        ends.write(0, Endpoint(port: 8080, host: 0x7F000001))
+        const raw = ends.cast<UInt8>()
+        const port = raw.cast<UInt16>().read(0)
+        const host = raw.offset(4).cast<UInt32>().read(0)
+        print(`port {port}, host {host >> 24}.{(host >> 16) & 255}.{(host >> 8) & 255}.{host & 255}`)
+        free(ends)
+    }
+}

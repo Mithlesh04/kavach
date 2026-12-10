@@ -1,0 +1,29 @@
+// Item: if
+// Category: layout
+// About: An `if` whose `{` is on the next line is refused: the line after the condition doesn't end with an operator or `{`, so the statement ends there without its block (1.1).
+// Spec: 1.1, 4.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn ship(paid: Bool) {
+//         if paid {
+//             print("ship it")
+//         }
+//     }
+//
+//     fn main() {
+//         ship(true)
+//     }
+// expect compile error
+
+fn ship(paid: Bool) {
+    if paid    // error: syntax
+    {
+        print("ship it")
+    }
+}
+
+fn main() {
+    ship(true)
+}

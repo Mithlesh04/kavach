@@ -1,0 +1,36 @@
+// Item: receiver.try_take
+// Category: recipes
+// About: A renderer takes every waiting brightness update at the start of each frame and keeps only the newest.
+// Spec: 9.4, 2.7, 2.2, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, while, for, sender.put
+// expect output: frame 1: brightness 50
+// expect output: frame 2: brightness 70
+// expect output: frame 3: brightness 70
+// expect output: frame 4: brightness 90
+
+fn newest(updates: Receiver<Int>, current: Int) -> Int {
+    let value = current
+    let more = true
+    while more {
+        const next = updates.try_take()
+        more = next != none
+        value = next ?? value
+    }
+    value
+}
+
+fn main() {
+    const (send, updates) = Channel<Int>(capacity: 8)
+    const scheduled: {Int: [Int]} = {2: [40, 70], 4: [90]}
+    let brightness = 50
+    for frame in 1..=4 {
+        for level in scheduled[frame] ?? [] {
+            send.put(level)
+        }
+        brightness = newest(updates, brightness)
+        print(`frame {frame}: brightness {brightness}`)
+    }
+}

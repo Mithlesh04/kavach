@@ -1,0 +1,36 @@
+// Item: std.http.read_json
+// Category: recipes
+// About: A handler reads a JSON list of orders, adds up the quantity of each item in a dict, and answers with the dict as JSON, which the client prints.
+// Spec: 14.11, 2.12, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.http.post_json, std.http.text, std.json.of, std.net.listen, record, dict, dict.get, operator.default, catch, for
+// Needs: net
+// expect output: {"tea": 3, "cake": 1}
+
+use std.http
+use std.json
+use std.net
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn tally(r: Request) -> Response {
+    const orders = http.read_json<[Order]>(r) catch _ => return http.text(400, "not orders")
+    let counts: {String: Int} = {:}
+    for o in orders {
+        counts[o.item] = (counts.get(o.item) ?? 0) + o.qty
+    }
+    http.json_response(200, json.of(counts))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, tally)
+    const orders = [Order(item: "tea", qty: 2), Order(item: "cake", qty: 1), Order(item: "tea", qty: 1)]
+    const counts = try http.post_json<{String: Int}>(`http://{listener.address()}/tally`, json.of(orders))
+    print(counts)
+}

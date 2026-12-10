@@ -1,0 +1,26 @@
+schema = 1
+item = "infinity"
+category = "edges"
+about = "infinity at an edge: {edge}."
+spec = "1.7, 1.8, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn top() -> Float {
+    infinity
+}
+
+fn main() {
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["plus-itself", "top() + top()", "inf"],
+  ["times-minus-one", "top() * -1.0", "-inf"],
+  ["minus-minus", "-(-top())", "inf"],
+  ["not-equal-to-minus-infinity", "top() == -infinity", "false"],
+  ["to-float32", "Float32(top())", "inf"],
+  ["larger-than-the-largest-float", "top() > 1.7976931348623157e308", "true"],
+]

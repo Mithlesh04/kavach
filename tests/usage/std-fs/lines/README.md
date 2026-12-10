@@ -24,6 +24,8 @@
 | [misuse-pub-fn-without-fs-read](misuse-pub-fn-without-fs-read.kav) | misuse | negative | a `pub fn` must list `Fs.read` |
 | [conformance: read-errors-go-to-the-loop-header](../../../conformance/14-standard-library/read-errors-go-to-the-loop-header.kav) | fails | failure | a line that isn't UTF-8 goes to the header's `try` or `catch` |
 | [recipes-show-warnings-with-line-numbers](recipes-show-warnings-with-line-numbers.kav) | recipes | positive | warnings shown with their line numbers |
+| [recipes-total-of-a-csv](recipes-total-of-a-csv.kav) | recipes | positive | a CSV total that skips the header and short lines |
+| [recipes-first-error-in-each-log](recipes-first-error-in-each-log.kav) | recipes | positive | the line number of each log's first error, or `none` |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.lines` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-fake-disk-in-a-test](stages-fake-disk-in-a-test.kav) | stages | positive | Under kavach test with Fs = fake, fs.lines reads, line by line, a log the test wrote to the disk in memory. |
 | n/a | stages (folder) | | the folder check is `read_text`'s (8.1); a stream kept in a variable to catch its error is not built yet (14.3) |

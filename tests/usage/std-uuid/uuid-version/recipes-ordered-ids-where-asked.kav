@@ -1,0 +1,26 @@
+// Item: std.uuid.Uuid.version
+// Category: recipes
+// About: Each kind of record gets a v7 id when it should sort by time and a v4 one otherwise; the versions show which it got.
+// Spec: 14.36, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.v4, std.uuid.v7, dict, dict.keys, if, operator.default, list.count, list.push, for
+// expect output: [7, 4, 7]
+// expect output: 2
+
+use std.uuid
+
+fn new_id(ordered: Bool) -> uuid.Uuid {
+    if ordered { uuid.v7() } else { uuid.v4() }
+}
+
+fn main() {
+    const kinds = {"order": true, "session": false, "invoice": true}
+    let versions: [Int] = []
+    for kind in kinds.keys() {
+        versions.push(new_id(kinds[kind] ?? false).version())
+    }
+    print(versions)
+    print(versions.count(v => v == 7))
+}

@@ -1,0 +1,25 @@
+// Item: std.http.h3.encode
+// Category: recipes
+// About: A server keeps its response head in a dict, turns it into headers for h3.encode, and checks that decoding the block gives the same dict.
+// Spec: 14.11, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.decode, dict, dict.keys, dict.get, list.push, for, operator.default
+// expect output: 3 fields, same after decoding: true
+
+use std.http.h3
+
+fn main() ! H3Error {
+    const head = {":status": "200", "content-type": "text/csv", "cache-control": "no-store"}
+    let fields: [Header] = []
+    for name in head.keys() {
+        fields.push(Header(name: name, value: head.get(name) ?? ""))
+    }
+    const block = h3.encode(fields)
+    let back: {String: String} = {:}
+    for h in try h3.decode(block) {
+        back[h.name] = h.value
+    }
+    print(`{fields.len()} fields, same after decoding: {back == head}`)
+}

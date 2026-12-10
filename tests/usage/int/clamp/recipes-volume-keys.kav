@@ -1,0 +1,33 @@
+// Item: int.clamp
+// Category: recipes
+// About: Volume keys move the level by 10, and clamp keeps it between 0 and 100.
+// Spec: 14.2, 4.3, 4.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, list.push
+// expect output: [60, 70, 100, 100, 90, 0, 0, 10]
+// expect output: final volume 10%
+
+fn apply(volume: Int, key: String) -> Int {
+    const next = match key {
+        "up" => volume + 10
+        "down" => volume - 10
+        "mute" => 0
+        "max" => 100
+        _ => volume
+    }
+    next.clamp(0, 100)
+}
+
+fn main() {
+    const presses = ["up", "up", "max", "up", "down", "mute", "down", "up"]
+    let volume = 50
+    let trail: [Int] = []
+    for key in presses {
+        volume = apply(volume, key)
+        trail.push(volume)
+    }
+    print(trail)
+    print(`final volume {volume}%`)
+}

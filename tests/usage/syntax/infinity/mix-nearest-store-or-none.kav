@@ -1,0 +1,32 @@
+// Item: infinity
+// Category: mix
+// About: A search over records starts at infinity, keeps an optional name, and gives none for no stores, read with ??.
+// Spec: 1.7, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, optional, operator.default
+// expect output: Market
+// expect output: no store
+
+type Store {
+    name: String
+    km: Float
+}
+
+fn nearest(stores: [Store]) -> String? {
+    let best: String? = none
+    let best_km = infinity
+    for s in stores {
+        if s.km < best_km {
+            best_km = s.km
+            best = s.name
+        }
+    }
+    best
+}
+
+fn main() {
+    print(nearest([Store(name: "Old Town", km: 4.5), Store(name: "Market", km: 1.25), Store(name: "Fort", km: 3.0)]) ?? "none")
+    print(nearest([]) ?? "no store")
+}

@@ -1,0 +1,35 @@
+// Item: shared.update
+// Category: recipes
+// About: Each request adds one to its user's count with update, and is allowed while the new count is at most 2.
+// Spec: 6.2, 9.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, dict, operator.default, spawn, task.wait, catch, for, list.push
+// expect output: 4 allowed, 2 refused
+// expect output: asha asked 4 times
+
+fn allow(hits: Shared<{String: Int}>, user: String) -> Bool {
+    const now = hits.update(h => {
+        let next = h
+        next[user] = (h[user] ?? 0) + 1
+        next
+    })
+    (now[user] ?? 0) <= 2
+}
+
+fn main() {
+    const hits: Shared<{String: Int}> = Shared({:})
+    let jobs: [Task<Bool>] = []
+    for user in ["asha", "ravi", "asha", "asha", "ravi", "asha"] {
+        jobs.push(spawn allow(hits, user))
+    }
+    let allowed = 0
+    for job in jobs {
+        if job.wait() catch false {
+            allowed += 1
+        }
+    }
+    print(`{allowed} allowed, {jobs.len() - allowed} refused`)
+    print(`asha asked {hits.get()["asha"] ?? 0} times`)
+}

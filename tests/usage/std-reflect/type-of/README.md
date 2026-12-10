@@ -18,6 +18,8 @@
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | no `use std.reflect` |
 | n/a | fails | | it never fails |
 | [recipes-count-shapes-by-type](recipes-count-shapes-by-type.kav) | recipes | positive | shapes counted by the type they hold |
+| [recipes-sql-columns-from-sample-values](recipes-sql-columns-from-sample-values.kav) | recipes | positive | SQL column types from sample values |
+| [recipes-same-shape-before-merging](recipes-same-shape-before-merging.kav) | recipes | positive | two values' types compared by name |
 | n/a | stages | | known while compiling, except for interface values, inline unions and `Unknown`, worked out while running; both give the same answer at every stage |
 
 A record, a union's member, and generic code: conformance [type-of-gives-a-kind-and-a-name](../../../conformance/14-standard-library/type-of-gives-a-kind-and-a-name.kav), [type-of-an-inline-union-gives-its-member](../../../conformance/14-standard-library/type-of-an-inline-union-gives-its-member.kav), [type-of-in-generic-code-gives-the-calls-type](../../../conformance/14-standard-library/type-of-in-generic-code-gives-the-calls-type.kav).

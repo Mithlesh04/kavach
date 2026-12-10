@@ -1,0 +1,43 @@
+// Item: sender.try_put
+// Category: recipes
+// About: A chat room sends each message with try_put and keeps only the members it reached: one whose inbox is gone, and then one too slow, are dropped.
+// Spec: 9.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: channel, list.filter, lambda, for, list.push, sender.close
+// expect output: after hello: 2 still listening
+// expect output: after lunch?: 1 still listening
+// expect output: asha got ["hello", "lunch?"]
+// expect output: ravi got ["hello"]
+
+fn gone_member() -> Sender<String> {
+    const (send, _inbox) = Channel<String>(capacity: 4)
+    send
+}
+
+fn broadcast(members: [Sender<String>], message: String) -> [Sender<String>] {
+    members.filter(m => m.try_put(message))
+}
+
+fn read_all(inbox: Receiver<String>) -> [String] {
+    let got: [String] = []
+    for message in inbox {
+        got.push(message)
+    }
+    got
+}
+
+fn main() {
+    const (asha, asha_inbox) = Channel<String>(capacity: 4)
+    const (ravi, ravi_inbox) = Channel<String>(capacity: 1)
+    let members = [asha, ravi, gone_member()]
+    for message in ["hello", "lunch?"] {
+        members = broadcast(members, message)
+        print(`after {message}: {members.len()} still listening`)
+    }
+    asha.close()
+    ravi.close()
+    print(`asha got {read_all(asha_inbox)}`)
+    print(`ravi got {read_all(ravi_inbox)}`)
+}

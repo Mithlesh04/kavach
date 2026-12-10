@@ -1,0 +1,38 @@
+// Item: catch
+// Category: layout
+// About: A `catch` at the start of the next line doesn't continue the call before it (1.1), and `catch` can't start a statement.
+// Spec: 1.1, 5.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, error-type
+// Fix:
+//     type LookupError = Missing(id: Int)
+//
+//     fn find(id: Int) -> String ! LookupError {
+//         if id > 2 {
+//             fail LookupError.Missing(id: id)
+//         }
+//         "pen"
+//     }
+//
+//     fn main() {
+//         const name = find(7) catch "unknown"
+//         print(name)
+//     }
+// expect compile error
+
+type LookupError = Missing(id: Int)
+
+fn find(id: Int) -> String ! LookupError {
+    if id > 2 {
+        fail LookupError.Missing(id: id)
+    }
+    "pen"
+}
+
+fn main() {
+    const name = find(7)
+        catch "unknown"    // error: syntax
+    print(name)
+}

@@ -1,0 +1,38 @@
+// Item: ptr.cast
+// Category: recipes
+// About: A packed 32-bit pixel is read as a record of four UInt8 channels through a cast.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free, record
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "pixels"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: rgba(32, 64, 255, 128)
+
+type Color {
+    red: UInt8
+    green: UInt8
+    blue: UInt8
+    alpha: UInt8
+}
+
+fn unpack(pixel: UInt32) -> Color {
+    unsafe {
+        const word: Ptr<UInt32> = alloc(1)
+        word[0] = pixel
+        const color = word.cast<Color>()[0]
+        free(word)
+        color
+    }
+}
+
+fn main() {
+    const c = unpack(0x80FF4020)
+    print(`rgba({c.red}, {c.green}, {c.blue}, {c.alpha})`)
+}

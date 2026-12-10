@@ -10,6 +10,7 @@ Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written 
 | [limits-one-item-in-brackets](limits-one-item-in-brackets.kav) | limits | positive | `(5)` is the Int 5: there is no one-item tuple |
 | [limits-one-item-with-a-comma](limits-one-item-with-a-comma.kav) | limits | negative | `(5,)` is a compile error |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 11 rows | items of many kinds, nested, quoted and Unicode text, as they print |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, matrix | every type of values.toml as the first item × 8 layouts (one line, own lines, closing on the last line, first on the opening line, commas first, comment lines, a blank line, after `=`), pairwise |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 6 rows | `let`, `const`, with and without the type |
 | [declare-destructure.cases.toml](declare-destructure.cases.toml) | declare | positive, 6 rows | patterns: names, `_`, list patterns inside, defaults, rest |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 4 rows | to JSON arrays |

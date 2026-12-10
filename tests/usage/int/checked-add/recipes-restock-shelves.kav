@@ -1,0 +1,41 @@
+// Item: int.checked_add
+// Category: recipes
+// About: Shelves counted in UInt8 are restocked; a shelf the delivery would overflow keeps its stock and says so.
+// Spec: 5.6, 14.2, 2.4, 2.7, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, with, if let, for, list.push
+// expect output: salt: no room for 50 more, kept at 240
+// expect output: Shelf(item: "rice", stock: 170)
+// expect output: Shelf(item: "salt", stock: 240)
+// expect output: Shelf(item: "tea", stock: 55)
+
+type Shelf {
+    item: String
+    stock: UInt8
+}
+
+fn restock(shelves: [Shelf], delivery: UInt8) -> [Shelf] {
+    let out: [Shelf] = []
+    for s in shelves {
+        if let more = s.stock.checked_add(delivery) {
+            out.push(s with { stock: more })
+        } else {
+            print(`{s.item}: no room for {delivery} more, kept at {s.stock}`)
+            out.push(s)
+        }
+    }
+    out
+}
+
+fn main() {
+    const shelves = [
+        Shelf(item: "rice", stock: 120),
+        Shelf(item: "salt", stock: 240),
+        Shelf(item: "tea", stock: 5),
+    ]
+    for s in restock(shelves, 50) {
+        print(s)
+    }
+}

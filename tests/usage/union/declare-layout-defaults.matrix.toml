@@ -1,0 +1,35 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "A variant's {elem.type} field with a default written {eq.about} is one field, and {made.about}: inside parentheses even a line that starts with `=` goes on (1.1), unlike a record field's default in braces."
+spec = "1.1, 1.2, 2.6, 4.3, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "match"
+template = '''
+type Parcel = Empty | Full(first: {elem.type}{eq.code}{made.default})
+
+fn main() {
+    const parcel = {made.code}
+    match parcel {
+        Parcel.Full(first) => print(first),
+        Parcel.Empty => print("empty"),
+    }
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+eq = [
+  { name = "on-one-line",            about = "on one line",                                      code = " = " },
+  { name = "value-on-the-next-line", about = "with `=` at the line's end and the value on the next", code = " =\n    " },
+  { name = "equals-on-the-next-line", about = "with `=` starting the next line",                 code = "\n    = " },
+  { name = "comment-after-equals",   about = "with a line comment after `=`",                    code = " =    // the usual value\n    " },
+  { name = "block-comment-before",   about = "with a block comment before `=`",                  code = " /* usual */ = " },
+]
+made = [
+  { name = "left-out", about = "a variant made without it takes the default", default = "{elem.sample}", code = "Parcel.Full()" },
+  { name = "given",    about = "a value given for it is kept instead",       default = "{elem.other}",  code = "Parcel.Full(first: {elem.sample})" },
+]

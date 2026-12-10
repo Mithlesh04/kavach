@@ -1,0 +1,56 @@
+// Item: std.http.h2.send_trailers
+// Category: recipes
+// About: A gRPC-style server answers a known method with a message and grpc-status 0 in its trailers, and an unknown one with an empty body and grpc-status 12, chosen by a match on the path.
+// Spec: 14.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.send_data, std.http.h2.connect, std.http.h2.H2Client.request, std.net.listen, std.net.connect, match, for, dict.get
+// Needs: net
+// expect output: /shop.Orders/Get: 200, 5 bytes
+// expect output: /shop.Orders/Cancel: 200, 0 bytes
+
+use std.http
+use std.http.h2
+use std.net
+
+fn answer(link: Link, stream: Int, path: String) -> Link ! H2Error uses Net {
+    const (message, status) = match path {
+        "/shop.Orders/Get" => (Bytes([0, 0, 0, 0, 0]), "0"),
+        _ => (Bytes([]), "12"),
+    }
+    let next = try h2.send_headers(link, stream, [
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "application/grpc"),
+    ])
+    next = try h2.send_data(next, stream, message, false)
+    try h2.send_trailers(next, stream, [Header(name: "grpc-status", value: status)])
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try answer(link, m.stream, m.headers.get(":path") ?? "/")
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    for method in ["/shop.Orders/Get", "/shop.Orders/Cancel"] {
+        const reply = try c.request([
+            Header(name: ":method", value: "POST"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: method),
+            Header(name: "content-type", value: "application/grpc"),
+        ], Bytes([0, 0, 0, 0, 0]))
+        print(`{method}: {reply.headers.get(":status") ?? "?"}, {reply.body.len()} bytes`)
+    }
+    c.close()
+}

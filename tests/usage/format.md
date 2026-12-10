@@ -306,6 +306,16 @@ fill = [
 - **One thing per case.** A case shows one way of using its item.
 - **Deterministic.** No clock, random number, task order or machine detail may change the output, unless the spec fixes it (a seeded generator, a frozen clock, the turns of 9.7).
 - **Never change the host.** A case needs nothing outside its own run but what `Needs:` names.
+- **International examples.** People, places, foods, money and greetings in a case come from no one country. Use the names below, so a reader anywhere, and a model trained on the cases, sees the language and not a place. The replacements keep the old word's length, or its code points and UTF-8 bytes, so results that count them don't change. Mix scripts in Unicode cases instead of using one.
+
+  | Instead of | Write |
+  |---|---|
+  | Asha, Ravi, Meera, Kiran, Amit, Anil, Arjun, Vikram, Ram | Anna, Liam, Maria, Kenji, Omar, Ivan, Elena, Carlos, Tom |
+  | chai, samosa | soda, muffin |
+  | rupees, paise | euros, cents (as cents of a whole unit) |
+  | namaste | bonjour |
+  | Mumbai, Delhi, Kolkata (as text) | Berlin, Paris, Lisbon; a time zone stays a real IANA name when its offset is what the case tests |
+  | चाय (3 code points, 9 bytes), नमस्ते | 日本語 (3 code points, 9 bytes), or text of the same counts in another script |
 - **Short and real.** Most cases are under 20 lines. Names say what things are (`prices`, `total`), never `foo` or `x1`. The code is `kavach fmt`-clean, except in `layout` cases.
 - **No copies.** A case the conformance tests already have isn't written again. Link to it from the item's README instead.
 - **Version lines are stamped, not edited.** `Since:` is set when a case is added and never changed. A change to the code or the result adds a `Changed:` line.

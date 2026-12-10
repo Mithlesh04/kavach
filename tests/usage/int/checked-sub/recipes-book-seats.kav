@@ -1,0 +1,33 @@
+// Item: int.checked_sub
+// Category: recipes
+// About: Booking takes seats from a show's UInt8 count and fails with SoldOut when too few are left.
+// Spec: 5.6, 5.1, 5.2, 5.3, 5.5, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, error-type, if let, fail, try, catch
+// expect output: not booked: SoldOut(show: "evening", left: 6)
+// expect output: {"matinee": 28, "evening": 0}
+
+type BookingError = SoldOut(show: String, left: UInt8)
+
+fn book(seats: {String: UInt8}, show: String, wanted: UInt8) -> {String: UInt8} ! BookingError {
+    const left = seats[show] ?? 0
+    if let rest = left.checked_sub(wanted) {
+        let updated = seats
+        updated[show] = rest
+        return updated
+    }
+    fail BookingError.SoldOut(show: show, left: left)
+}
+
+fn main() ! Error {
+    let seats: {String: UInt8} = {"matinee": 40, "evening": 6}
+    seats = try book(seats, "matinee", 12)
+    seats = book(seats, "evening", 8) catch e => {
+        print(`not booked: {e}`)
+        seats
+    }
+    seats = try book(seats, "evening", 6)
+    print(seats)
+}

@@ -1,0 +1,41 @@
+// Item: std.http.hpack.decode
+// Category: recipes
+// About: A proxy decodes each request head and names the pseudo-headers it lacks, and reports a block that refers to index 0, which RFC 7541 never uses, as broken.
+// Spec: 14.11, 4.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.hpack.encode, std.http.hpack.new_table, list.map, list.filter, list.contains, list.join, match, if
+// expect output: complete
+// expect output: missing :scheme, :path
+// expect output: broken block
+
+use std.http.hpack
+
+fn check_request(block: Bytes) -> String ! HpackError {
+    const d = try hpack.decode(block, hpack.new_table(4096))
+    const names = d.headers.map(h => h.name)
+    const missing = [":method", ":scheme", ":path"].filter(n => not names.contains(n))
+    if missing.is_empty() { "complete" } else { `missing {missing.join(", ")}` }
+}
+
+fn main() {
+    const blocks = [
+        hpack.encode([
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "https"),
+            Header(name: ":path", value: "/"),
+            Header(name: ":authority", value: "shop.example"),
+        ]),
+        hpack.encode([Header(name: ":method", value: "GET"), Header(name: ":authority", value: "shop.example")]),
+        Bytes([128]),
+    ]
+    for block in blocks {
+        match check_request(block) {
+            ok(verdict) => print(verdict),
+            err(e) => match e {
+                HpackError.Malformed(_) => print("broken block"),
+            },
+        }
+    }
+}

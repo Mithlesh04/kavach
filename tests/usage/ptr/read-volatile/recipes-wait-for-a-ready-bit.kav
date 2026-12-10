@@ -1,0 +1,34 @@
+// Item: ptr.read_volatile
+// Category: recipes
+// About: A driver polls a status register until its ready bit is set, here set by the loop itself on the third poll, then reads the data.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write_volatile, ptr.free, while, if
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "driver"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: ready after 3 polls, data 42
+
+fn main() {
+    unsafe {
+        const regs: Ptr<UInt32> = alloc(2)
+        const status = regs
+        const data = regs + 1
+        data.write_volatile(42)
+        let polls = 0
+        while status.read_volatile() & 1 == 0 {
+            polls += 1
+            if polls == 3 {
+                status.write_volatile(1)
+            }
+        }
+        print(`ready after {polls} polls, data {data.read_volatile()}`)
+        free(regs)
+    }
+}

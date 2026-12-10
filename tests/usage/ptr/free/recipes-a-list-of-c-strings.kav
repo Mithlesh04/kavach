@@ -1,0 +1,44 @@
+// Item: ptr.free
+// Category: recipes
+// About: A C-style list of strings is built, read back, and freed: each string first, then the list.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.text, string.bytes, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "words"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: ["chai", "दाल", "roti"]
+
+fn c_string(text: String) -> Ptr<UInt8> {
+    unsafe {
+        const raw = text.bytes()
+        const p: Ptr<UInt8> = alloc(raw.len() + 1)
+        for i in 0..raw.len() {
+            p[i] = raw[i]
+        }
+        p
+    }
+}
+
+fn main() {
+    const words = ["chai", "दाल", "roti"]
+    unsafe {
+        const list: Ptr<Ptr<UInt8>> = alloc(words.len())
+        for i in 0..words.len() {
+            list[i] = c_string(words[i])
+        }
+        let back: [String] = []
+        for i in 0..words.len() {
+            back.push(list[i].text() ?? "")
+            free(list[i])
+        }
+        free(list)
+        print(back)
+    }
+}

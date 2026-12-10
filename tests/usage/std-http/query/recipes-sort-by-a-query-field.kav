@@ -1,0 +1,42 @@
+// Item: std.http.Request.query
+// Category: recipes
+// About: A product list is sorted by the query a match picks, cheapest or dearest first, kept as stored with no query, and refused with 400 for a field it can't sort by.
+// Spec: 14.11, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.net.listen, record, match, return, list.sort_by, list.map, list.join, for
+// Needs: net
+// expect output: sort=price: pen, tea, cake
+// expect output: sort=-price: cake, tea, pen
+// expect output: : tea, cake, pen
+// expect output: sort=name: 400 can't sort by sort=name
+
+use std.http
+use std.net
+
+type Product {
+    name: String
+    price: Int
+}
+
+fn listing(r: Request) -> Response {
+    const products = [Product(name: "tea", price: 20), Product(name: "cake", price: 45), Product(name: "pen", price: 10)]
+    const sorted = match r.query {
+        "sort=price" => products.sort_by(p => p.price),
+        "sort=-price" => products.sort_by(p => -p.price),
+        "" => products,
+        _ => return http.text(400, `can't sort by {r.query}`),
+    }
+    http.text(200, sorted.map(p => p.name).join(", "))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, listing)
+    for query in ["sort=price", "sort=-price", "", "sort=name"] {
+        const page = try http.get(`http://{listener.address()}/products?{query}`)
+        const shown = if page.status == 200 { "" } else { `{page.status} ` }
+        print(`{query}: {shown}{page.body.text() ?? ""}`)
+    }
+}

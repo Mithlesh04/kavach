@@ -1,0 +1,27 @@
+// Item: std.http.hpack.encode
+// Category: recipes
+// About: A client measures the HPACK block of a GET for three paths: / and /index.html are whole entries of the static table, one byte each, and /orders is the :path index and its Huffman-coded text.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.len
+// expect output: /: 3 bytes
+// expect output: /index.html: 3 bytes
+// expect output: /orders: 9 bytes
+
+use std.http.hpack
+
+fn get_head(path: String) -> [Header] {
+    [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":path", value: path),
+    ]
+}
+
+fn main() {
+    for path in ["/", "/index.html", "/orders"] {
+        print(`{path}: {hpack.encode(get_head(path)).len()} bytes`)
+    }
+}

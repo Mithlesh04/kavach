@@ -1,0 +1,35 @@
+// Item: std.uuid.parse
+// Category: recipes
+// About: The first column of each CSV line is read as a UUID; rows with a bad id are set aside and the rest are added up.
+// Spec: 14.36, 14.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.split, match, catch, for, list.push, std.uuid.Uuid.version
+// expect output: 0190163d-8694-739b-aea5-966c26f8ad91 v7
+// expect output: 919108f7-52d1-4320-9bac-f847db4148a8 v4
+// expect output: bad rows: ["not-an-id"]
+// expect output: 310
+
+use std.uuid
+
+fn total(csv: String) -> Int {
+    let sum = 0
+    let bad: [String] = []
+    for line in csv.lines() {
+        const cells = line.split(",")
+        match uuid.parse(cells[0]) {
+            ok(id) => {
+                sum += Int(cells[1]) catch 0
+                print(`{id} v{id.version()}`)
+            }
+            err(_) => bad.push(cells[0]),
+        }
+    }
+    print(`bad rows: {bad}`)
+    sum
+}
+
+fn main() {
+    print(total(`0190163D-8694-739B-AEA5-966C26F8AD91,250\nnot-an-id,40\n919108f7-52d1-4320-9bac-f847db4148a8,60`))
+}

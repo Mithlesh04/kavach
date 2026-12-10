@@ -1,0 +1,251 @@
+schema = 1
+item = "lambda"
+category = "layout"
+about = "A lambda with {count.what} of {elem.type}, {lay.say}, gives the text of its values."
+spec = "3.3, 1.1, 1.2, 3.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "function-values, fn, comments, const, print"
+strength = "pairwise"
+template = '''
+{lay.top}fn main() {
+    {lay.code}
+}
+'''
+expect_output = ["{count.out}"]
+
+# 1.1: inside `( … )` a line break never ends a statement, inside `{ … }`
+# it does, even in a lambda body inside a call. So a break before or after
+# `=>` is allowed in an argument. At the start of a statement a break
+# before `=>` ends it: layout-a-break-before-the-arrow.kav. A break after
+# `=>` there is left out, as 1.1 doesn't say whether `=>` goes on.
+
+[axes]
+elem = { from = "values" }
+
+# The parameters are typed, so the lambda's types never depend on a literal.
+[[axes.count]]
+name = "none"
+what = "no parameters, reading a captured value,"
+prep = "const value: {elem.type} = {elem.sample}\n    "
+params = "{lay.open}{lay.close}"
+body = "`{{value}}`"
+ftype = "fn() -> String"
+args = ""
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "one"
+what = "one parameter"
+prep = ""
+params = "{lay.open}a{lay.colon}{elem.type}{lay.close}"
+body = "`{{a}}`"
+ftype = "fn({elem.type}) -> String"
+args = "{elem.sample}"
+out = "{elem.shown}"
+
+[[axes.count]]
+name = "two"
+what = "two parameters"
+prep = ""
+params = "{lay.open}a{lay.colon}{elem.type}{lay.sep}b{lay.colon}{elem.type}{lay.close}"
+body = "`{{a}} {{b}}`"
+ftype = "fn({elem.type}, {elem.type}) -> String"
+args = "{elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown}"
+
+[[axes.count]]
+name = "nine"
+what = "nine parameters"
+prep = ""
+params = "{lay.open}a{lay.colon}{elem.type}{lay.sep}b{lay.colon}{elem.type}{lay.sep}c{lay.colon}{elem.type}{lay.sep}d{lay.colon}{elem.type}{lay.sep}e{lay.colon}{elem.type}{lay.sep}f{lay.colon}{elem.type}{lay.sep}g{lay.colon}{elem.type}{lay.sep}h{lay.colon}{elem.type}{lay.sep}i{lay.colon}{elem.type}{lay.close}"
+body = "`{{a}} {{b}} {{c}} {{d}} {{e}} {{f}} {{g}} {{h}} {{i}}`"
+ftype = "fn({elem.type}, {elem.type}, {elem.type}, {elem.type}, {elem.type}, {elem.type}, {elem.type}, {elem.type}, {elem.type}) -> String"
+args = "{elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}, {elem.sample}"
+out = "{elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown} {elem.shown}"
+
+# Where the lambda stands and how it is laid out. A `const` lambda is
+# called by its name; an argument lambda is given to `apply`, which calls
+# it with the same values. `open`, `sep`, `colon` and `close` lay out the
+# parameters, `arrow` holds `=>`, and `bopen` and `bclose` wrap the body.
+[[axes.lay]]
+name = "const-one-line"
+say = "kept in a const, on one line"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "const-block-over-lines"
+say = "kept in a const, with a block body over lines"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = "{\n        const shown = "
+bclose = "\n        shown\n    }"
+
+[[axes.lay]]
+name = "const-block-on-one-line"
+say = "kept in a const, with a block body on one line"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = "{ "
+bclose = " }"
+
+[[axes.lay]]
+name = "const-parameters-over-lines"
+say = "kept in a const, one parameter a line"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+close = "\n    "
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "const-break-after-colon"
+say = "kept in a const, with a break after each parameter's `:`"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = ""
+colon = ":\n            "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "const-block-comments"
+say = "kept in a const, with block comments between its tokens"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = "/* in */ "
+colon = ": /* of type */ "
+sep = ", /* then */ "
+close = " /* out */"
+arrow = " /* gives */ => /* this */ "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "const-line-comments"
+say = "kept in a const, a line comment after each parameter"
+top = ""
+code = "{count.prep}const join = ({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}\n    print(join({count.args}))"
+open = " // takes\n        "
+colon = ": "
+sep = ", // then\n        "
+close = " // the last\n    "
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "argument-one-line"
+say = "given as an argument, on one line"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "argument-break-before-arrow"
+say = "given as an argument, with a break before `=>`"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = "\n            => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "argument-break-after-arrow"
+say = "given as an argument, with a break after `=>`"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " =>\n            "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "argument-block-over-lines"
+say = "given as an argument, with a block body over lines"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " => "
+bopen = "{\n        const shown = "
+bclose = "\n        shown\n    }"
+
+[[axes.lay]]
+name = "argument-block-on-the-next-line"
+say = "given as an argument, its block body starting on the line after `=>`"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " =>\n        "
+bopen = "{\n            const shown = "
+bclose = "\n            shown\n        }"
+
+[[axes.lay]]
+name = "argument-parameters-over-lines"
+say = "given as an argument, one parameter a line"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = "\n        "
+colon = ": "
+sep = ",\n        "
+close = "\n    "
+arrow = " => "
+bopen = ""
+bclose = ""
+
+[[axes.lay]]
+name = "argument-comment-line-before-the-body"
+say = "given as an argument, a comment line between `=>` and the body"
+top = "fn apply(f: {count.ftype}) -> String {\n    f({count.args})\n}\n\n"
+code = "{count.prep}print(apply(({count.params}){lay.arrow}{lay.bopen}{count.body}{lay.bclose}))"
+open = ""
+colon = ": "
+sep = ", "
+close = ""
+arrow = " =>\n            // the text of the values\n            "
+bopen = ""
+bclose = ""

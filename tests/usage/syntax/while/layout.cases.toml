@@ -1,0 +1,26 @@
+schema = 1
+item = "while"
+category = "layout"
+about = "A `while` written {layout} runs the same rounds as on one line (1.1, 4.5)."
+spec = "1.1, 1.2, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "comments, let, operator.logic, list.len, list.index, break"
+template = '''
+fn main() {
+    const prices = [4, 9, 2, 7]
+    let index = 0
+    let total = 0
+    {code}
+    print(total)
+}
+'''
+expect_output = ["22"]
+columns = ["case", "layout", "code"]
+rows = [
+  ["condition-broken-after-and", "with its condition broken after `and`", "while index < prices.len() and\n        total < 20 {\n        total += prices[index]\n        index += 1\n    }"],
+  ["condition-in-parentheses-broken-before-and", "with its condition in parentheses, broken before `and`", "while (index < prices.len()\n        and total < 20) {\n        total += prices[index]\n        index += 1\n    }"],
+  ["a-method-on-the-next-line", "with a method of its condition on the next line", "while index < prices\n        .len() and total < 20 {\n        total += prices[index]\n        index += 1\n    }"],
+  ["comments-and-a-blank-line-in-the-body", "with comment lines and a blank line in its body", "while index < prices.len() and total < 20 {\n        // add this price\n        total += prices[index]\n\n        index += 1    // then the next\n    }"],
+  ["endless-with-break-over-lines", "as `while true`, left by a `break` whose condition is over lines", "while true {\n        if index == prices.len() or\n            total >= 20 {\n            break\n        }\n        total += prices[index]\n        index += 1\n    }"],
+]

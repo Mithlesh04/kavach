@@ -1,0 +1,37 @@
+// Item: std.http.post
+// Category: recipes
+// About: A till posts a day's sales as CSV, and the server adds up the amounts after the header row, answering 400 with the first row whose amount isn't a number.
+// Spec: 14.11, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, string.lines, string.split, for, catch, return, operator.compound-assignment
+// Needs: net
+// expect output: 200 3 rows, 150 rupees
+// expect output: 400 bad row: 2026-12-03,pen,ten
+
+use std.http
+use std.net
+
+fn import_sales(r: Request) -> Response {
+    let total = 0
+    let rows = 0
+    for line in (r.body.text() ?? "").lines()[1:] {
+        const cells = line.split(",")
+        const amount = Int(cells[2]) catch _ => return http.text(400, `bad row: {line}`)
+        total += amount
+        rows += 1
+    }
+    http.text(200, `{rows} rows, {total} rupees`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, import_sales)
+    const url = `http://{listener.address()}/sales`
+    const sales = `date,item,amount\n2026-12-01,tea,40\n2026-12-01,cake,90\n2026-12-02,tea,20\n`
+    for csv in [sales, `date,item,amount\n2026-12-03,pen,ten\n`] {
+        const answer = try http.post(url, csv.bytes())
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }
+}

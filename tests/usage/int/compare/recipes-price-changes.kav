@@ -1,0 +1,41 @@
+// Item: int.compare
+// Category: recipes
+// About: Each price is compared with last week's and shown as up, down or the same.
+// Spec: 2.16, 4.3, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, for, list.count, string.pad_right
+// expect output: milk   up 4
+// expect output: rice   down 5
+// expect output: sugar  same
+// expect output: dal    up 10
+// expect output: 2 prices rose
+
+type Price {
+    item: String
+    before: Int
+    after: Int
+}
+
+fn trend(p: Price) -> String {
+    match p.after.compare(p.before) {
+        c if c > 0 => `up {p.after - p.before}`
+        c if c < 0 => `down {p.before - p.after}`
+        _ => "same"
+    }
+}
+
+fn main() {
+    const prices = [
+        Price(item: "milk", before: 52, after: 56),
+        Price(item: "rice", before: 80, after: 75),
+        Price(item: "sugar", before: 45, after: 45),
+        Price(item: "dal", before: 120, after: 130),
+    ]
+    for p in prices {
+        print(`{p.item.pad_right(7)}{trend(p)}`)
+    }
+    const rising = prices.count(p => p.after.compare(p.before) > 0)
+    print(`{rising} prices rose`)
+}

@@ -20,6 +20,8 @@
 | [misuse-text-mode](misuse-text-mode.kav) | misuse | negative | the mode written as text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 2 rows | below `0o0` and past `0o7777` |
 | [recipes-make-scripts-runnable](recipes-make-scripts-runnable.kav) | recipes | positive | every `.sh` script made runnable |
+| [recipes-modes-by-name](recipes-modes-by-name.kav) | recipes | positive | modes from a dict applied, then named when read back (Linux, macOS) |
+| [recipes-refuse-a-mode-with-a-typo](recipes-refuse-a-mode-with-a-typo.kav) | recipes | positive | a mode past 0o7777 reported as refused |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.set_permissions` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.set_permissions` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk-keeps-details.cases.toml](../stages-fake-disk-keeps-details.cases.toml) | stages (fake disk) | positive, 1 row | the disk in memory keeps it, and `info` reads it back |

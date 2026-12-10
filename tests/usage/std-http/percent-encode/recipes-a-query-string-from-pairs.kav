@@ -1,0 +1,33 @@
+// Item: std.http.percent_encode
+// Category: recipes
+// About: A client builds a query string from name and value pairs, encoding each, so the server sees the & in a value and the / in a sort order as data, not as separators.
+// Spec: 14.11, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.http.Request.query, std.net.listen, for, list.push, list.join
+// Needs: net
+// expect output: server got: q=tea%20%26%20cake&max%20price=50&sort=price%2Fasc
+
+use std.http
+use std.net
+
+fn query_of(params: [(String, String)]) -> String {
+    let parts: [String] = []
+    for (name, value) in params {
+        parts.push(`{http.percent_encode(name)}={http.percent_encode(value)}`)
+    }
+    parts.join("&")
+}
+
+fn echo(r: Request) -> Response {
+    http.text(200, r.query)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const query = query_of([("q", "tea & cake"), ("max price", "50"), ("sort", "price/asc")])
+    const page = try http.get(`http://{listener.address()}/search?{query}`)
+    print(`server got: {page.body.text() ?? ""}`)
+}

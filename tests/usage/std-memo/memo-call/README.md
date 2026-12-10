@@ -28,6 +28,8 @@ Most cases print inside `f`, so the output shows each time it runs.
 | [misuse-props-compared-outside-memo](misuse-props-compared-outside-memo.kav) | misuse | negative | `==` on props holding a function, outside a memo |
 | [fails-the-function-panics](fails-the-function-panics.kav) | fails | failure | `f` divides by zero |
 | [recipes-rows-drawn-only-when-changed](recipes-rows-drawn-only-when-changed.kav) | recipes | positive | a memo for each row of a list |
+| [recipes-cart-total-label](recipes-cart-total-label.kav) | recipes | positive | a total label drawn only when the cart changed |
+| [recipes-status-bar-with-an-optional-user](recipes-status-bar-with-an-optional-user.kav) | recipes | positive | a status bar drawn again only on a change |
 | n/a | stages | | props are compared while running; no stage changes it |
 
 Already in the conformance tests: props built anew, a named function named twice, a lambda keeping nothing made twice (in a method too), a lambda keeping values made twice and a copy of one, and copies sharing what is kept ([tests/conformance/14-standard-library](../../../conformance/14-standard-library/README.md), `a-memo*.kav`).

@@ -7,7 +7,7 @@ Methods declared in a type's body with `self`, functions without `self` called o
 | [basic-method-with-a-parameter](basic-method-with-a-parameter.kav) | basic | positive | A method with `self` and a parameter |
 | [forms-method-calls-another-method](forms-method-calls-another-method.kav) | forms | positive | `self.area()` inside another method |
 | [forms-extend-a-record](forms-extend-a-record.kav) | forms | positive | `extend Rect { … }` |
-| n/a | layout | | Made by the tool from the other cases |
+| [layout.matrix.toml](layout.matrix.toml) | layout | positive, pairwise | Parameters and arguments over lines, with comments and blank lines; `.join` starting the next line; positional, named and mixed arguments; every type; 0, 1, 2 and 4 parameters (1.1) |
 | n/a | inputs | | A method's arguments are a function's (chapter 3) |
 | [conformance: generic-types-have-methods](../../../conformance/02-types/generic-types-have-methods.kav) | types | conformance | Methods of a generic record, linked, not copied |
 | [nest-in-an-expression](nest-in-an-expression.kav) | nest | positive | Two results added in one expression |

@@ -1,0 +1,36 @@
+// Item: shared.update_with
+// Category: recipes
+// About: Two workers take print jobs from one Shared queue with update_with, each learning the job it took; together they print every page.
+// Spec: 6.2, 9.1, 2.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get, spawn, task.wait, try, while, if let, list.first, list.slice, tuple
+// expect output: printed 20 pages, 0 jobs left
+
+fn take_next(queue: Shared<[Int]>) -> Int? {
+    queue.update_with(jobs => (jobs[1:], jobs.first()))
+}
+
+fn worker(queue: Shared<[Int]>) -> Int {
+    let pages = 0
+    let more = true
+    while more {
+        if let job = take_next(queue) {
+            pages += job
+        } else {
+            more = false
+        }
+    }
+    pages
+}
+
+fn main() ! Error {
+    const queue = Shared([5, 8, 5, 2])
+    const workers = [spawn worker(queue), spawn worker(queue)]
+    let printed = 0
+    for w in workers {
+        printed += try w.wait()
+    }
+    print(`printed {printed} pages, {queue.get().len()} jobs left`)
+}

@@ -23,6 +23,7 @@ Spec: [4.3 match](../../../../docs/spec/04-control-flow.md#43-match). Usage case
 | [union/match: stages-known-value-must-still-cover](../../union/match/stages-known-value-must-still-cover.kav) | stages | negative | a match must cover every variant even when the compiler knows the value; written under union/match, linked, not copied |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 6 rows | arms separated by commas on one line, a last comma, line ends, both, both mixed, block arms |
 | [layout-arms-run-together](layout-arms-run-together.kav) | layout | negative | two arms on one line with no comma between them |
+| [layout-guards.matrix.toml](layout-guards.matrix.toml) | layout | positive, matrix | a `T?` of every type of values.toml, with a guard, × 8 layouts (arms on lines, on one line, with commas, a guard broken after `and` or in parentheses, block arms, comments, the subject over lines), pairwise |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | the value from a literal, a `const`, a changed `let`, an expression, a call, a method, a field, an item, a tuple written out, a union from a call, an optional, a `Char` of text |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a match giving every type of values.toml from a literal arm, a range arm, a guarded arm |
 | [types-subject.matrix.toml](types-subject.matrix.toml) | types | positive; matrix, pairwise | a match on every whole-number, text, `Char` and `Bool` type of values.toml by a literal pattern, in a function and in a loop |

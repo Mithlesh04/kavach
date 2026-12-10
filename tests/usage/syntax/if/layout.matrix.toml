@@ -1,0 +1,33 @@
+schema = 1
+item = "if"
+category = "layout"
+about = "An `if` giving a {elem.type}, written {layout.name}, takes the same branch as on one line (1.1, 4.1)."
+spec = "1.1, 1.2, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "comments, operator.logic, operator.compare, fn"
+strength = "pairwise"
+template = '''
+fn pick(paid: Bool, count: Int) -> {elem.type} {
+    {layout.code}
+}
+
+fn main() {
+    print(pick(true, 2))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "on-one-line", code = "if paid and count > 0 { {elem.sample} } else { {elem.other} }" },
+  { name = "blocks-over-lines", code = "if paid and count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }" },
+  { name = "condition-broken-after-and", code = "if paid and\n        count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }" },
+  { name = "condition-in-parentheses-broken-before-and", code = "if (paid\n        and count > 0) {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }" },
+  { name = "an-else-if-chain-over-lines", code = "if not paid {\n        {elem.other}\n    } else if count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }" },
+  { name = "else-on-the-next-line-inside-parentheses", code = "(if paid and count > 0 { {elem.sample} }\n        else { {elem.other} })" },
+  { name = "comments-and-a-blank-line-in-the-blocks", code = "if paid and count > 0 {\n        // paid orders\n\n        {elem.sample}\n    } else {\n        {elem.other}    // the rest\n    }" },
+  { name = "kept-in-a-const-first", code = "const chosen = if paid and count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }\n    chosen" },
+  { name = "a-block-comment-over-lines-in-the-condition", code = "if paid /* and the\n        count */ and count > 0 { {elem.sample} } else { {elem.other} }" },
+]

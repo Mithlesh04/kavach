@@ -31,10 +31,6 @@ expect_compile_error = true
 [axes]
 elem = { from = "values" }
 place = [
-  { name = "after-a-const", about = "after a `const`'s value",
-    code = "    const copy = box\n        with {{ first: {elem.sample} }}    // error: syntax\n    print(copy.first)",
-    fix = "    const copy = box with {{ first: {elem.sample} }}\n    print(copy.first)" },
-  { name = "in-a-functions-last-line", about = "in the last line of a function that gives the copy",
-    code = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box\n        with {{ first: {elem.sample} }}    // error: syntax",
-    fix = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box with {{ first: {elem.sample} }}" },
+  { name = "after-a-const", about = "after a `const`'s value", code = "    const copy = box\n        with {{ first: {elem.sample} }}    // error: syntax\n    print(copy.first)", fix = "    const copy = box with {{ first: {elem.sample} }}\n    print(copy.first)" },
+  { name = "in-a-functions-last-line", about = "in the last line of a function that gives the copy", code = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box\n        with {{ first: {elem.sample} }}    // error: syntax", fix = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box with {{ first: {elem.sample} }}" },
 ]

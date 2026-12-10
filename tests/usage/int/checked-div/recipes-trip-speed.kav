@@ -1,0 +1,36 @@
+// Item: int.checked_div
+// Category: recipes
+// About: A trip's speed fails with its own error for a negative distance or no time, and each case is shown.
+// Spec: 5.6, 5.1, 5.4, 2.6, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: error-type, fail, if let, match, tuple, for
+// expect output: 240 km in 3 h: 80 km/h
+// expect output: 100 km in 0 h: no time recorded
+// expect output: -5 km in 2 h: bad distance -5
+// expect output: 90 km in 4 h: 22 km/h
+
+type TripError = NoTime | Negative(km: Int)
+
+fn speed(km: Int, hours: Int) -> Int ! TripError {
+    if km < 0 {
+        fail TripError.Negative(km: km)
+    }
+    if let v = km.checked_div(hours) {
+        return v
+    }
+    fail TripError.NoTime
+}
+
+fn main() {
+    const trips = [(240, 3), (100, 0), (-5, 2), (90, 4)]
+    for (km, hours) in trips {
+        const text = match speed(km, hours) {
+            ok(v) => `{v} km/h`
+            err(TripError.NoTime) => "no time recorded"
+            err(TripError.Negative(km: bad)) => `bad distance {bad}`
+        }
+        print(`{km} km in {hours} h: {text}`)
+    }
+}

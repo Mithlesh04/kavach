@@ -37,5 +37,7 @@ Every case that calls it while running says `Needs: process`: it changes how the
 | [conformance: set-priority-needs-a-thread-of-its-own](../../../conformance/09-concurrency/set-priority-needs-a-thread-of-its-own.kav) | misuse | conformance | the four refused places in one file, linked, not copied |
 | n/a | fails | | it never fails: a request the system refuses leaves the thread as it was, with no error and no panic (9.9) |
 | [recipes-sound-ahead-backup-behind](recipes-sound-ahead-backup-behind.kav) | recipes | positive | a game's sound thread raised, its backup thread lowered, `main` drawing |
+| [recipes-a-raised-thread-per-stream](recipes-a-raised-thread-per-stream.kav) | recipes | positive | a raised thread for each stream |
+| [recipes-lower-on-battery](recipes-lower-on-battery.kav) | recipes | positive | a level chosen from the power source |
 | [stages-a-helper-called-from-a-thread](stages-a-helper-called-from-a-thread.kav) | stages | negative | refused at `check` in a helper, though only a `spawn thread` block calls it |
 | [conformance: set-priority-runs-the-calling-thread-at-it](../../../conformance/09-concurrency/set-priority-runs-the-calling-thread-at-it.kav) | stages | conformance | `main` and a `spawn thread` block print the same whatever the system answers |

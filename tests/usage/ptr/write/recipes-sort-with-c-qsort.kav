@@ -1,0 +1,44 @@
+// Item: ptr.write
+// Category: recipes
+// About: Numbers are written into a C array, sorted in place by C's qsort with a Kavach comparison, and read back.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.alloc, ptr.read, ptr.free, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "sorting"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [-2, 7, 14, 30]
+
+extern c "c" {
+    fn qsort(items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(Ptr<Int32>, Ptr<Int32>) -> Int32)
+}
+
+fn by_value(a: Ptr<Int32>, b: Ptr<Int32>) -> Int32 {
+    unsafe { a.read(0) - b.read(0) }
+}
+
+fn sorted(values: [Int32]) -> [Int32] {
+    let out: [Int32] = []
+    unsafe {
+        const items: Ptr<Int32> = alloc(values.len())
+        for i in 0..values.len() {
+            items.write(i, values[i])
+        }
+        qsort(items, UInt64(values.len()), 4, by_value)
+        for i in 0..values.len() {
+            out.push(items.read(i))
+        }
+        free(items)
+    }
+    out
+}
+
+fn main() {
+    print(sorted([30, -2, 14, 7]))
+}

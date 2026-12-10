@@ -10,6 +10,8 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 13 rows | the operator, the method (`add`, `neg`), `+=`, a `T: Add` bound, an own type's operator and method, a minus three ways, text and lists joined |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 8 rows | broken after an operator, inside parentheses, a method on the next line, no spaces, a block comment between |
 | [layout-breaks.cases.toml](layout-breaks.cases.toml) | layout | negative, 4 rows | a line that starts with `+ * / %` ends the statement before it (1.1) |
+| [layout-line-end.matrix.toml](layout-line-end.matrix.toml) | layout | positive, matrix | 16 number types × `+ - * /` × 5 breaks (after the operator, after it with a comment, before it and each part alone inside parentheses, a block comment over lines), pairwise |
+| [layout-line-start.matrix.toml](layout-line-start.matrix.toml) | layout | negative, matrix | 16 number types × a line that starts with `+`, `*` or `/`, pairwise |
 | [inputs.matrix.toml](inputs.matrix.toml) | inputs | positive; matrix, pairwise | `+ - * / %` × the left side from a literal, const, let, call, field, item, group, `??`, `if`, method × the right side the same ways |
 | [types-negate.cases.toml](types-negate.cases.toml) | types | positive, 6 rows | a minus in front of each number type |
 | [types-own-div-by-number](types-own-div-by-number.kav) | types | positive | `Div<Int>` lets a type be divided by an Int on the right, giving the type back. |

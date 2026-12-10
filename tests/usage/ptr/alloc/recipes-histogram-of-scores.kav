@@ -1,0 +1,36 @@
+// Item: ptr.alloc
+// Category: recipes
+// About: Scores are counted into buckets in a C buffer that alloc gives already set to zero.
+// Spec: 6.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.read, ptr.write, ptr.free, for, int.min, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "scores"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [2, 2, 0, 1, 2]
+
+fn histogram(scores: [Int]) -> [Int] {
+    let result: [Int] = []
+    unsafe {
+        const counts: Ptr<Int> = alloc(5)
+        for score in scores {
+            const bucket = (score / 20).min(4)
+            counts[bucket] = counts[bucket] + 1
+        }
+        for i in 0..5 {
+            result.push(counts[i])
+        }
+        free(counts)
+    }
+    result
+}
+
+fn main() {
+    print(histogram([5, 25, 38, 61, 99, 100, 12]))
+}

@@ -1,0 +1,57 @@
+// Item: std.http.h2.respond
+// Category: recipes
+// About: An HTTP/2 server reads the order id from each request's path and answers with the order as JSON, 404 for an unknown id and 400 for one that isn't a number.
+// Spec: 14.11, 2.12, 2.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, std.json.stringify, std.net.listen, std.net.connect, record, list.find, string.remove_prefix, catch, destructuring, for
+// Needs: net
+// expect output: /orders/7: 200 {"id":7,"item":"pen"}
+// expect output: /orders/8: 404 no such order
+// expect output: /orders/x: 400 not a number
+
+use std.http
+use std.http.h2
+use std.json
+use std.net
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn lookup(path: String) -> (String, String) {
+    const orders = [Order(id: 7, item: "pen"), Order(id: 9, item: "tea")]
+    const id = Int(path.remove_prefix("/orders/")) catch _ => return ("400", "not a number")
+    const order = orders.find(o => o.id == id) ?? return ("404", "no such order")
+    ("200", json.stringify(order))
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        const (status, text) = lookup(m.headers.get(":path") ?? "/")
+        link = try h2.respond(link, m.stream, [Header(name: ":status", value: status)], text.bytes())
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    for path in ["/orders/7", "/orders/8", "/orders/x"] {
+        const reply = try c.request([
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: path),
+        ], Bytes([]))
+        print(`{path}: {reply.headers.get(":status") ?? "?"} {reply.body.text() ?? ""}`)
+    }
+    c.close()
+}

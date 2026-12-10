@@ -1,0 +1,35 @@
+// Item: std.http.h3.decode
+// Category: recipes
+// About: A client checks a body against the content-length of its decoded head: a match, a mismatch, no length, and a length that isn't a number.
+// Spec: 14.11, 2.7, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.encode, list.find, operator.optional-chain, operator.default, catch, return, if
+// expect output: length matches
+// expect output: said 20, got 12
+// expect output: no length: read to the end
+// expect output: bad length abc
+
+use std.http.h3
+
+fn check(block: Bytes, body: Bytes) -> String ! H3Error {
+    const fields = try h3.decode(block)
+    const said = fields.find(h => h.name == "content-length")?.value ?? return "no length: read to the end"
+    const length = Int(said) catch _ => return `bad length {said}`
+    if length == body.len() { "length matches" } else { `said {length}, got {body.len()}` }
+}
+
+fn head(length: String) -> Bytes {
+    if length == "" {
+        return h3.encode([Header(name: ":status", value: "200")])
+    }
+    h3.encode([Header(name: ":status", value: "200"), Header(name: "content-length", value: length)])
+}
+
+fn main() ! H3Error {
+    const body = "hello, world".bytes()
+    for length in ["12", "20", "", "abc"] {
+        print(try check(head(length), body))
+    }
+}

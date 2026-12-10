@@ -24,6 +24,8 @@
 | [conformance: fs-missing-paths-are-not-found](../../../conformance/14-standard-library/fs-missing-paths-are-not-found.kav) | fails | failure | a missing path is `NotFound` |
 | n/a | fails | | writing a read-only file: the spec doesn't say what fails, and an administrator (`root`) may write it anyway |
 | [recipes-lock-a-release-folder](recipes-lock-a-release-folder.kav) | recipes | positive | every file of a release locked, then unlocked |
+| [recipes-lock-finished-reports](recipes-lock-finished-reports.kav) | recipes | positive | files ending in .final locked, shown, and unlocked to clean up |
+| [recipes-unlock-edit-and-lock-again](recipes-unlock-edit-and-lock-again.kav) | recipes | positive | a locked file unlocked for one edit and locked again |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.set_read_only` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.set_read_only` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk-keeps-details.cases.toml](../stages-fake-disk-keeps-details.cases.toml) | stages (fake disk) | positive, 1 row | the disk in memory keeps it, and `info` reads it back |

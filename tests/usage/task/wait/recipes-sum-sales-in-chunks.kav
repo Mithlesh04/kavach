@@ -1,0 +1,26 @@
+// Item: task.wait
+// Category: recipes
+// About: A list of sales is split into chunks, each summed in a task on any core, and the waits add up to the total.
+// Spec: 9.1, 9.8, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, list.slice, list.sum, list.push, for, try
+// expect output: 3 chunks, total 720
+
+fn chunk_total(sales: [Int]) -> Int {
+    sales.sum(s => s)
+}
+
+fn main() ! Error {
+    const sales = [120, 80, 45, 300, 15, 60, 90, 10]
+    let jobs: [Task<Int>] = []
+    for i in 0..3 {
+        jobs.push(spawn cores chunk_total(sales[i * 3:(i + 1) * 3]))
+    }
+    let total = 0
+    for job in jobs {
+        total += try job.wait()
+    }
+    print(`{jobs.len()} chunks, total {total}`)
+}

@@ -1,0 +1,51 @@
+schema = 1
+item = "operator.arithmetic"
+category = "layout"
+about = "`{op.sym}` on two {type.name} constants, written {layout.name}, means what it means on one line: a line that ends with an operator continues (1.1)."
+spec = "1.1, 1.2, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "comments, const"
+strength = "pairwise"
+template = '''
+fn main() {
+    const left: {type.name} = {type.a}
+    const right: {type.name} = {type.b}
+    {layout.code}
+    print(total)
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+type = [
+  { name = "Int8", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Int16", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Int32", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Int", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt8", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt16", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt32", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt64", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Int<bits: 12>", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt<bits: 12>", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Int<bits: 128>", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "UInt<bits: 256>", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "BigInt", a = "12", b = "4", plus = "16", minus = "8", times = "48", div = "3" },
+  { name = "Float", a = "12.5", b = "2.5", plus = "15.0", minus = "10.0", times = "31.25", div = "5.0" },
+  { name = "Float32", a = "12.5", b = "2.5", plus = "15.0", minus = "10.0", times = "31.25", div = "5.0" },
+  { name = "Decimal", a = "12.5", b = "2.5", plus = "15.0", minus = "10.0", times = "31.25", div = "5" },
+]
+op = [
+  { name = "plus", sym = "+", out = "{type.plus}" },
+  { name = "minus", sym = "-", out = "{type.minus}" },
+  { name = "times", sym = "*", out = "{type.times}" },
+  { name = "divide", sym = "/", out = "{type.div}" },
+]
+layout = [
+  { name = "broken-after-the-operator", code = "const total = left {op.sym}\n        right" },
+  { name = "broken-after-the-operator-and-a-comment", code = "const total = left {op.sym}    // the other side\n        right" },
+  { name = "broken-before-it-inside-parentheses", code = "const total = (left\n        {op.sym} right)" },
+  { name = "each-part-on-its-own-line-inside-parentheses", code = "const total = (\n        left\n        {op.sym}\n        right\n    )" },
+  { name = "a-block-comment-over-lines-between", code = "const total = left {op.sym} /* the\n        other side */ right" },
+]

@@ -1,0 +1,38 @@
+// Item: int.checked_div
+// Category: recipes
+// About: The average sale per category, where a category with no sales gives none instead of a panic.
+// Spec: 5.6, 14.2, 2.4, 4.3, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sum, match, optional, for
+// expect output: books: average 290
+// expect output: toys: average 999
+// expect output: games: no sales
+
+type Sale {
+    category: String
+    amount: Int
+}
+
+fn report(sales: [Sale], categories: [String]) {
+    for c in categories {
+        const mine = sales.filter(s => s.category == c)
+        const total = mine.sum(s => s.amount)
+        const shown = match total.checked_div(mine.len()) {
+            none => "no sales"
+            avg => `average {avg}`
+        }
+        print(`{c}: {shown}`)
+    }
+}
+
+fn main() {
+    const sales = [
+        Sale(category: "books", amount: 300),
+        Sale(category: "books", amount: 450),
+        Sale(category: "toys", amount: 999),
+        Sale(category: "books", amount: 120),
+    ]
+    report(sales, ["books", "toys", "games"])
+}

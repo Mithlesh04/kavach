@@ -1,0 +1,46 @@
+// Item: ptr.write_volatile
+// Category: recipes
+// About: Pins of an output register are turned on and off by reading it, changing one bit and writing it back.
+// Spec: 6.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read_volatile, ptr.free, if, operator.bits, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "pins"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: pins on: [4, 8], register 12
+
+fn change(port: Ptr<UInt32>, mask: UInt32, on: Bool) {
+    unsafe {
+        const now = port.read_volatile()
+        if on {
+            port.write_volatile(now | mask)
+        } else {
+            port.write_volatile(now & ~mask)
+        }
+    }
+}
+
+fn main() {
+    unsafe {
+        const port: Ptr<UInt32> = alloc(1)
+        change(port, 1, true)
+        change(port, 4, true)
+        change(port, 8, true)
+        change(port, 1, false)
+        const masks: [UInt32] = [1, 2, 4, 8]
+        let on: [UInt32] = []
+        for mask in masks {
+            if port.read_volatile() & mask != 0 {
+                on.push(mask)
+            }
+        }
+        print(`pins on: {on}, register {port.read_volatile()}`)
+        free(port)
+    }
+}

@@ -23,6 +23,8 @@
 | [conformance: fs-copy-all-refuses-a-copy-into-itself](../../../conformance/14-standard-library/fs-copy-all-refuses-a-copy-into-itself.kav) | fails | failure | a target inside `from` fails first |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | fails | failure | a path outside `uses Fs("…")` is `Denied` |
 | [recipes-snapshot-before-a-change](recipes-snapshot-before-a-change.kav) | recipes | positive | a snapshot of a project before a change |
+| [recipes-merge-into-an-old-backup](recipes-merge-into-an-old-backup.kav) | recipes | positive | a site copied over an old backup: replaced, added and kept pages |
+| [recipes-refuse-a-backup-inside-itself](recipes-refuse-a-backup-inside-itself.kav) | recipes | positive | a copy into the folder itself is refused before anything is copied |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.copy_all` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.copy_all` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |
 | [conformance: rename-and-copy-stay-inside-the-folder](../../../conformance/08-capabilities/rename-and-copy-stay-inside-the-folder.kav) | stages | conformance | outside `uses Fs(folder)`: `Denied` when it runs |

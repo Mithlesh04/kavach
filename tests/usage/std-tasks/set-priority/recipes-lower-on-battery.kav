@@ -1,0 +1,36 @@
+// Item: std.tasks.set_priority
+// Category: recipes
+// About: Thumbnails are made on a thread whose priority is lowered when the machine runs on battery; the thumbnails are the same either way.
+// Spec: 9.9, 9.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for, if, return, list.map
+// Needs: process
+// expect output: Normal: [200, 300]
+// expect output: Low: [200, 300]
+
+use std.tasks
+
+fn level_for(on_battery: Bool) -> tasks.Priority {
+    if on_battery {
+        return tasks.Priority.Low
+    }
+    tasks.Priority.Normal
+}
+
+fn thumbnails(sizes: [Int]) -> [Int] {
+    sizes.map(s => s / 4)
+}
+
+fn main() {
+    for on_battery in [false, true] {
+        const level = level_for(on_battery)
+        const job = spawn thread {
+            tasks.set_priority(level)
+            thumbnails([800, 1200])
+        }
+        const made = job.wait() catch _ => []
+        print(`{level}: {made}`)
+    }
+}

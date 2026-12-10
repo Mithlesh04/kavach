@@ -1,0 +1,28 @@
+// Item: shared.get
+// Category: recipes
+// About: Tasks count the words of documents into one Shared total, and main reads it with get after waiting for them all.
+// Spec: 6.2, 9.1, 9.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.update, spawn, task.wait, try, for, string.words, int.max, list.push
+// expect output: 10 words, the longest document has 4
+
+fn count_into(total: Shared<Int>, document: String) -> Int {
+    const words = document.words().len()
+    total.update(n => n + words)
+    words
+}
+
+fn main() ! Error {
+    const total = Shared(0)
+    let jobs: [Task<Int>] = []
+    for document in ["to be or not", "to be", "that is the question"] {
+        jobs.push(spawn count_into(total, document))
+    }
+    let longest = 0
+    for job in jobs {
+        longest = longest.max(try job.wait())
+    }
+    print(`{total.get()} words, the longest document has {longest}`)
+}

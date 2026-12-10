@@ -17,4 +17,6 @@
 | [misuse-float-offset](misuse-float-offset.kav) | misuse | negative | a float offset |
 | n/a | fails | | an index or count past the memory `alloc` gave is undefined behaviour, which no case may check (6.4) |
 | [recipes-read-a-packed-record](recipes-read-a-packed-record.kav) | recipes | positive | a kind byte and a length four bytes on |
+| [recipes-walk-messages-of-different-sizes](recipes-walk-messages-of-different-sizes.kav) | recipes | positive | messages of different sizes walked with offset |
+| [recipes-fields-of-a-c-struct-by-offset](recipes-fields-of-a-c-struct-by-offset.kav) | recipes | positive | a struct's fields read by their offsets |
 | n/a | stages | | nothing in it is known while compiling; under `kavach run` the interpreter stops at the first pointer operation, as [read-volatile](../read-volatile/README.md)'s stages case shows, and `kavach test` runs raw memory in native code |

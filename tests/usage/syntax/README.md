@@ -24,6 +24,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `debug` | [debug/](debug/README.md) | 24 + 1 matrix | ``debug(a, b, …, sep: " ", end: `\n`)`` takes values as `print` does and shows them with their file and line on standard error. |
 | `deprecated` | [deprecated/](deprecated/README.md) | 30 | `deprecated "message" fix replacement(args)`, on its own line before a function (after its doc comment, before `pub`), marks the… |
 | `destructuring` | [destructuring/](destructuring/README.md) | 57 + 1 matrix | `const` and `let` take a value apart: tuples and lists by position, records and dicts by name or key, with defaults, `...rest` and `_`. |
+| `drop` | [drop/](drop/README.md) | 18 | A type that implements `Drop` runs `fn drop(self)` when the block that holds its value ends, the last made first. |
 | `embed` | [embed/](embed/README.md) | 26 | `embed(path) -> Bytes` takes a file into the program when it is compiled. |
 | `embed_dir` | [embed-dir/](embed-dir/README.md) | 18 | `embed_dir(path) -> {String: Bytes}` takes every file of a folder and its folders into the program when it is compiled. |
 | `embed_text` | [embed-text/](embed-text/README.md) | 22 | `embed_text(path) -> String` takes a UTF-8 file into the program as text when it is compiled, its line ends kept. |
@@ -41,6 +42,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `hooks` | [hooks/](hooks/README.md) | 60 + 1 matrix | `hook fn use_label(name: String) -> String` marks a hook: a function that keeps something for the place it is called from. |
 | `if` | [if/](if/README.md) | 70 + 1 matrix | `if cond { … } else { … }` runs one block by a `Bool` condition, with no truthiness. |
 | `if let` | [if-let/](if-let/README.md) | 42 + 1 matrix | `if let name = optional { … } else { … }` runs the block with the value when the optional holds one. |
+| `infinity` | [infinity/](infinity/README.md) | 41 | `infinity` is the `Float` larger than every number, printed `inf`; whole numbers have none, and `0..infinity` never ends. |
 | `inout` | [inout/](inout/README.md) | 33 + 1 matrix | `fn bump(inout n: Int)` lets a function change the caller's variable. |
 | `invariant` | [invariant/](invariant/README.md) | 27 + 2 matrices | `invariant condition`, in a type's body, is always true for every value of the type. |
 | `lambda` | [lambda/](lambda/README.md) | 52 + 1 matrix | `x => x * 2`, `(a, b) => a + b`, `() => 42` or a block body: a function written where it is used. |
@@ -66,9 +68,12 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `recursion` | [recursion/](recursion/README.md) | 32 + 1 matrix | Functions and methods may call themselves, directly or through each other. |
 | `require` | [require/](require/README.md) | 36 + 1 matrix | `require condition`, after a function's signature, says what the caller must make true. |
 | `return` | [return/](return/README.md) | 33 + 1 matrix | `return value` leaves the function at once with `value`; in a function with no `->`, a bare `return` leaves it with nothing. |
+| `reveal` | [reveal/](reveal/README.md) | 42 | `reveal(value)` makes a secret value public, visibly; anything else made from the secret stays secret. |
 | `secret` | [secret/](secret/README.md) | 42 + 1 matrix | `secret` marks a field, a variant's field, a parameter or a result (`-> secret T`) that holds a secret. |
+| `site_id` | [site-id/](site-id/README.md) | 28 | `site_id()` gives the id of the place the running hook was called from; only a hook's own body may call it. |
 | `spawn` | [spawn/](spawn/README.md) | 29 + 4 matrices | `spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. |
 | `spawn process` | [spawn-process/](spawn-process/README.md) | 53 | `spawn process f(args)` runs a call of a function in an operating-system process of its own. |
+| `template` | [template/](template/README.md) | 52 | Text in backticks fills in each `{…}` and reads escapes; it is the one form for text over lines. |
 | `test` | [test/](test/README.md) | 25 + 1 matrix | `test "name" { … }`, at the start of a top-level line, is a hand-written test: a story across several calls. |
 | `timeout` | [timeout/](timeout/README.md) | 34 + 2 matrices | `.timeout(d)` gives any call, and the waits `task.wait()`, `receive.take()` and `send.put(v)`, a time limit `d`, a `Duration`. |
 | `try` | [try/](try/README.md) | 29 + 1 matrix | `try call` gives the call's value, or passes its error on to the caller. |

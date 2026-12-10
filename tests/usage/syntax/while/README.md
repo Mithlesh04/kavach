@@ -19,6 +19,7 @@ Spec: [4.5 while](../../../../docs/spec/04-control-flow.md#45-while). Usage case
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | no round, one round, 100,000 rounds, the condition worked out before each round, counting up to the largest `Int8` |
 | [recipes-years-to-double](recipes-years-to-double.kav) | recipes | positive | A while loop adds yearly interest in whole rupees until savings have doubled, and counts the years. |
 | [stages-tested-let-is-not-known](stages-tested-let-is-not-known.kav) | stages | failure | A let a while tests and changes is no longer a known value after the loop, so a division by it is not refused while compiling and panics while running when the loop never ran. |
-| n/a | layout | | made by the tool from the cases above; a line break inside the condition follows 1.1 as in any expression ([operators](../../operators/README.md)) |
+| [layout.cases.toml](layout.cases.toml) | layout | positive, 5 rows | a condition broken after `and`, in parentheses before it, a method on the next line, comments in the body, `while true` with a condition over lines before `break` |
+| [layout-brace-on-the-next-line](layout-brace-on-the-next-line.kav) | layout | negative | the `{` on the line after the condition ends the statement (1.1) |
 | n/a | chain | | a `while` is a statement and gives no value (4.5), so nothing chains on it; a condition that chains calls is in [inputs.cases.toml](inputs.cases.toml) |
 | n/a | fails | | 4.5 gives `while` no failure of its own: a panic in its condition or body stops it as any panic does (5.6), as [stages-tested-let-is-not-known](stages-tested-let-is-not-known.kav) shows |

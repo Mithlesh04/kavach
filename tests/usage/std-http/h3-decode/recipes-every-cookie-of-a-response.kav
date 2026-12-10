@@ -1,0 +1,27 @@
+// Item: std.http.h3.decode
+// Category: recipes
+// About: A client reads a response head from its QPACK block and keeps the name and value of each set-cookie header, both of them, in order.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.encode, list.filter, list.map, string.split, for
+// expect output: session = abc
+// expect output: theme = dark
+
+use std.http.h3
+
+fn main() ! H3Error {
+    const block = h3.encode([
+        Header(name: ":status", value: "200"),
+        Header(name: "set-cookie", value: "session=abc; HttpOnly"),
+        Header(name: "content-type", value: "text/html"),
+        Header(name: "set-cookie", value: "theme=dark"),
+    ])
+    const fields = try h3.decode(block)
+    const cookies = fields.filter(h => h.name == "set-cookie").map(h => h.value.split(";")[0])
+    for cookie in cookies {
+        const parts = cookie.split("=")
+        print(`{parts[0]} = {parts[1]}`)
+    }
+}

@@ -21,6 +21,8 @@ Its bits come from the system, so no case prints one. Each checks what the spec 
 | [misuse-kept-as-text](misuse-kept-as-text.kav) | misuse | negative | a `String` where a `Uuid` is given |
 | n/a | fails | | the spec names no failure |
 | [recipes-find-an-upload-by-its-id](recipes-find-an-upload-by-its-id.kav) | recipes | positive | ids for uploads, one found again |
+| [recipes-a-session-for-each-login](recipes-a-session-for-each-login.kav) | recipes | positive | a session id for each login |
+| [recipes-retried-requests-charged-once](recipes-retried-requests-charged-once.kav) | recipes | positive | a retried request charged once |
 | n/a | stages | | its bits are drawn while running; under `kavach test` they come from the test run's seed, which no case can print |
 
 Version 4, RFC 9562's variant and two being different: conformance [uuid-v4-is-random-with-version-4](../../../conformance/14-standard-library/uuid-v4-is-random-with-version-4.kav).

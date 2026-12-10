@@ -22,6 +22,8 @@
 | [misuse-only-fs-read](misuse-only-fs-read.kav) | misuse | negative | `Fs.read` doesn't allow appending |
 | [fails-on-a-folder](fails-on-a-folder.kav) | fails | failure | a folder is `IsFolder` |
 | [recipes-record-orders-in-a-log](recipes-record-orders-in-a-log.kav) | recipes | positive | orders added to a CSV log as they come |
+| [recipes-count-visits-by-name](recipes-count-visits-by-name.kav) | recipes | positive | a visitor book: one line per argument, then visits counted per name |
+| [recipes-alerts-from-two-checks](recipes-alerts-from-two-checks.kav) | recipes | positive | two disk checks add their alerts to one log, shown whole |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.append_text` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.append_text` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.append_text` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

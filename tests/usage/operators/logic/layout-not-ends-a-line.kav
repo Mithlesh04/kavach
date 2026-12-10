@@ -1,0 +1,21 @@
+// Item: operator.logic
+// Category: layout
+// About: A line that ends with `not`, or with `and` before it, continues on the next line, so the condition reads as on one line.
+// Spec: 1.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+// expect output: to ship
+
+fn main() {
+    const paid = true
+    const shipped = false
+    const waiting = not
+        shipped
+    print(waiting)
+    if paid and not
+        shipped {
+        print("to ship")
+    }
+}

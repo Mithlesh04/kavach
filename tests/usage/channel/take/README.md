@@ -13,6 +13,8 @@
 | [mix-patterns-and-limits.cases.toml](mix-patterns-and-limits.cases.toml) | mix | positive, 9 rows | into an optional, with `try` and `.timeout`, tuples and records in a `for`, a taker with `within` that ends or is stopped, in a `map` lambda, optionals with `??`, nested union patterns with a guard |
 | [misuse-taken-is-not-the-value](misuse-taken-is-not-the-value.kav) | misuse | negative | a `Taken` is not an `Int` |
 | [recipes-handle-commands-until-closed](recipes-handle-commands-until-closed.kav) | recipes | positive | commands taken one at a time until the end |
+| [recipes-an-account-that-owns-its-balance](recipes-an-account-that-owns-its-balance.kav) | recipes | positive | a task that owns a balance takes commands |
+| [recipes-give-up-on-a-slow-quote](recipes-give-up-on-a-slow-quote.kav) | recipes | positive | a take with a time limit gives up on a slow shop |
 | n/a | stages | | [mix-pipeline.matrix.toml](mix-pipeline.matrix.toml) runs every stage on 1, 2 and all cores, and put's [stages matrix](../put/stages-many-senders-every-core-count.matrix.toml) takes from many senders |
 | [../put/basic-put-then-take](../put/basic-put-then-take.kav) | forms | positive | a `for` over the receiver takes each value until `Closed` |
 | n/a | layout | | made by the tool from the other cases |

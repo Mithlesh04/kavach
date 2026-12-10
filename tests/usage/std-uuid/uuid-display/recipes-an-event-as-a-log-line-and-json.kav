@@ -1,0 +1,29 @@
+// Item: std.uuid.Uuid.display
+// Category: recipes
+// About: An event's id is shown the same in a log line and in its JSON, as display writes it.
+// Spec: 14.36, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, record, try, std.uuid.parse, string.contains
+// expect output: [919108f7-52d1-4320-9bac-f847db4148a8] pay 250
+// expect output: {"id":"919108f7-52d1-4320-9bac-f847db4148a8","action":"pay","amount":250}
+// expect output: true
+
+use std.json
+use std.uuid
+
+type Event {
+    id: uuid.Uuid
+    action: String
+    amount: Int
+}
+
+fn main() ! Error {
+    const id = try uuid.parse("919108F7-52D1-4320-9BAC-F847DB4148A8")
+    const event = Event(id: id, action: "pay", amount: 250)
+    print(`[{id.display()}] {event.action} {event.amount}`)
+    const text = json.stringify(event)
+    print(text)
+    print(text.contains(id.display()))
+}

@@ -1,0 +1,37 @@
+// Item: int.bit_and
+// Category: recipes
+// About: Each file's mode is tested bit by bit and shown as rwx letters, then the writable files are listed.
+// Spec: 2.16, 1.13, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, dict, for, dict.keys, list.filter, list.join
+// expect output: rw- notes.txt
+// expect output: rwx deploy.sh
+// expect output: r-- report.pdf
+// expect output: writable: notes.txt, deploy.sh
+
+const read = 4
+const write = 2
+const execute = 1
+
+fn can(mode: Int, right: Int) -> Bool {
+    mode.bit_and(right) != 0
+}
+
+fn letters(mode: Int) -> String {
+    const r = if can(mode, read) { "r" } else { "-" }
+    const w = if can(mode, write) { "w" } else { "-" }
+    const x = if can(mode, execute) { "x" } else { "-" }
+    r + w + x
+}
+
+fn main() {
+    const files = {"notes.txt": 6, "deploy.sh": 7, "report.pdf": 4}
+    for (name, mode) in files {
+        print(`{letters(mode)} {name}`)
+    }
+    const writable = files.keys().filter(n => can(files[n] ?? 0, write))
+    const names = writable.join(", ")
+    print(`writable: {names}`)
+}

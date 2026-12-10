@@ -1,0 +1,43 @@
+// Item: std.tasks.Priority
+// Category: recipes
+// About: Workers whose settings leave the priority out run at Normal; each is described by a match on its level.
+// Spec: 9.9, 2.4, 2.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.default, match, for, list.count
+// expect output: sound runs ahead
+// expect output: ui runs as usual
+// expect output: backup runs behind
+// expect output: 2 changed
+
+use std.tasks
+
+type Worker {
+    name: String
+    level: tasks.Priority?
+}
+
+fn level_of(worker: Worker) -> tasks.Priority {
+    worker.level ?? tasks.Priority.Normal
+}
+
+fn describe(worker: Worker) -> String {
+    match level_of(worker) {
+        tasks.Priority.High => `{worker.name} runs ahead`,
+        tasks.Priority.Low => `{worker.name} runs behind`,
+        tasks.Priority.Normal => `{worker.name} runs as usual`,
+    }
+}
+
+fn main() {
+    const workers = [
+        Worker(name: "sound", level: tasks.Priority.High),
+        Worker(name: "ui", level: none),
+        Worker(name: "backup", level: tasks.Priority.Low),
+    ]
+    for worker in workers {
+        print(describe(worker))
+    }
+    print(`{workers.count(w => level_of(w) != tasks.Priority.Normal)} changed`)
+}

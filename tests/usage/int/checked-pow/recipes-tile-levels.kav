@@ -1,0 +1,43 @@
+// Item: int.checked_pow
+// Category: recipes
+// About: A map gets as many zoom levels as 4 to the level's power stays within its tile budget and a UInt32.
+// Spec: 14.2, 2.1, 2.4, 2.7, 4.2, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, for, break
+// expect output: city: 9 levels
+// expect output: country: 15 levels
+// expect output: world: 15 levels
+
+type Map {
+    name: String
+    max_tiles: UInt32
+}
+
+fn deepest_level(m: Map) -> Int {
+    const base: UInt32 = 4
+    let level = 0
+    for next in 1..64 {
+        if let tiles = base.checked_pow(UInt32(next)) {
+            if tiles > m.max_tiles {
+                break
+            }
+            level = next
+        } else {
+            break
+        }
+    }
+    level
+}
+
+fn main() {
+    const maps = [
+        Map(name: "city", max_tiles: 1_000_000),
+        Map(name: "country", max_tiles: 4_000_000_000),
+        Map(name: "world", max_tiles: 4_294_967_295),
+    ]
+    for m in maps {
+        print(`{m.name}: {deepest_level(m)} levels`)
+    }
+}

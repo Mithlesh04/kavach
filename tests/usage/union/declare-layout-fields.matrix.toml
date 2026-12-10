@@ -1,0 +1,40 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "A variant with {count.name} {elem.type} fields, declared {layout.about}, holds the values it was made with: inside parentheses a line break never ends the statement (1.1)."
+spec = "1.1, 1.2, 1.8, 2.6, 4.3, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "match"
+template = '''
+type Parcel = Empty{layout.bar}Full{count.decl}
+
+fn main() {
+    const parcel = Parcel.Full({count.make})
+    match parcel {
+        Parcel.Full({count.last}) => print({count.last}),
+        Parcel.Empty => print("empty"),
+    }
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+layout = [
+  { name = "one-line",                about = "on one line",                                                 bar = " | ",          open = "(",           colon = " ",               sep = ", ",                              close = ")" },
+  { name = "variant-after-bar",       about = "on the line after `|`, its fields on one line",               bar = " |\n    ",    open = "(",           colon = " ",               sep = ", ",                              close = ")" },
+  { name = "own-lines",               about = "with each field on its own line",                             bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",\n    ",                      close = "\n)" },
+  { name = "paren-on-the-last-line",  about = "with the closing parenthesis on the last field's line",       bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",\n    ",                      close = ")" },
+  { name = "first-on-the-name-line",  about = "with the first field on the variant's line and the rest under it", bar = " | ",     open = "(",           colon = " ",               sep = ",\n    ",                      close = ")" },
+  { name = "break-after-colon",       about = "with each type on the line after its field's name",           bar = " | ",          open = "(\n    ",     colon = "\n        ",     sep = ",\n    ",                      close = "\n)" },
+  { name = "comment-after-comma",     about = "with a line comment after each comma",                        bar = " | ",          open = "(\n    ",     colon = " ",               sep = ",    // the next field\n    ", close = "\n)" },
+  { name = "block-comment-between",   about = "with a block comment between fields",                         bar = " | ",          open = "(",           colon = " ",               sep = ", /* and */ ",                     close = ")" },
+  { name = "blank-line-between",      about = "with a blank line between fields",                            bar = " |\n    ",    open = "(\n        ", colon = " ",               sep = ",\n\n        ",                close = "\n    )" },
+]
+count = [
+  { name = "one",  decl = "{layout.open}first:{layout.colon}{elem.type}{layout.close}", make = "first: {elem.sample}", last = "first" },
+  { name = "two",  decl = "{layout.open}first:{layout.colon}{elem.type}{layout.sep}second:{layout.colon}{elem.type}{layout.close}", make = "first: {elem.sample}, second: {elem.sample}", last = "second" },
+  { name = "many", decl = "{layout.open}first:{layout.colon}{elem.type}{layout.sep}second:{layout.colon}{elem.type}{layout.sep}third:{layout.colon}{elem.type}{layout.sep}fourth:{layout.colon}{elem.type}{layout.sep}fifth:{layout.colon}{elem.type}{layout.sep}sixth:{layout.colon}{elem.type}{layout.close}", make = "first: {elem.sample}, second: {elem.sample}, third: {elem.sample}, fourth: {elem.sample}, fifth: {elem.sample}, sixth: {elem.sample}", last = "sixth" },
+]

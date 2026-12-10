@@ -1,0 +1,22 @@
+schema = 1
+item = "infinity"
+category = "places"
+about = "infinity in {place}."
+spec = "1.7, 1.13, 3.2, 3.3, 4.3, 4.4, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, named-arguments, for, break, if, lambda, list.map, match, float.min, operator.range"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["a-module-constant", "const no_limit = infinity\n\n", "print(no_limit > 1e9)", "true"],
+  ["a-parameters-default", "fn capped(x: Float, limit: Float = infinity) -> Float {\n    x.min(limit)\n}\n\n", "print(capped(5.5), capped(5.5, limit: 2.0))", "5.5 2.0"],
+  ["the-end-of-a-for-range", "", "for i in 0..infinity {\n        if i == 3 {\n            break\n        }\n        print(i)\n    }", "0\n1\n2"],
+  ["a-lambda", "", "print([1.5, -2.0].map(x => if x > 0.0 { infinity } else { -infinity }))", "[inf, -inf]"],
+  ["a-match-arm", "fn limit_for(plan: String) -> Float {\n    match plan {\n        \"free\" => 10.0,\n        _ => infinity,\n    }\n}\n\n", "print(limit_for(\"free\"), limit_for(\"pro\"))", "10.0 inf"],
+]

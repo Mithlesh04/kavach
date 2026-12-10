@@ -1,0 +1,31 @@
+// Item: std.reflect.members
+// Category: recipes
+// About: A help screen lists the methods a program added to String with extend, leaving out the built-in ones.
+// Spec: 14.32, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, list.filter, for, string.upper, string.lower
+// expect output: shout() -> String
+// expect output: whisper() -> String
+// expect output: HI! hi...
+
+use std.reflect.{MemberOrigin}
+
+extend String {
+    fn shout(self) -> String {
+        self.upper() + "!"
+    }
+
+    fn whisper(self) -> String {
+        self.lower() + "..."
+    }
+}
+
+fn main() {
+    const added = String.members().filter(m => m.origin != MemberOrigin.BuiltIn)
+    for m in added {
+        print(`{m.name}() -> {m.result}`)
+    }
+    print("hi".shout(), "HI".whisper())
+}

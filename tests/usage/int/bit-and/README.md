@@ -18,5 +18,7 @@
 | [misuse-float](misuse-float.kav) | misuse | negative | on a `Float` |
 | n/a | fails | | bit_and never fails |
 | [recipes-file-mode](recipes-file-mode.kav) | recipes | positive | whether a file mode lets its owner write |
+| [recipes-file-rights](recipes-file-rights.kav) | recipes | positive | file modes shown as rwx |
+| [recipes-same-subnet](recipes-same-subnet.kav) | recipes | positive | which hosts share a subnet |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `bit-and`: knowing the value while compiling changes nothing |
 | [conformance: bit-operators-in-generic-code](../../../conformance/02-types/bit-operators-in-generic-code.kav) | basic | conformance | already a conformance test, linked, not copied |

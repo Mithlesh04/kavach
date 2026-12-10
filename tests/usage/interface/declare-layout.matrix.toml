@@ -1,0 +1,47 @@
+schema = 1
+item = "interface"
+category = "declare"
+about = "An interface of {count.name} methods giving a {elem.type}, declared {layout.about}, is kept by a type that {impl.about}: inside braces each line end ends a method (1.1)."
+spec = "1.1, 1.2, 2.8, 2.15, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "interface.implements"
+template = '''
+interface Echo {count.iface}
+
+type Box{impl.head} {
+    value: {elem.type}
+{impl.mid}{count.impls}
+}
+
+fn main() {
+    const echo: Echo = Box(value: {elem.sample})
+    print(echo.first())
+    print(echo.{count.last}())
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+impl = [
+  { name = "says-so",  about = "says so in its declaration",   head = ": Echo", mid = "\n" },
+  { name = "extended", about = "says so in an `extend` block", head = "",       mid = "}\n\nextend Box: Echo {\n" },
+]
+layout = [
+  { name = "each-on-its-own-line",    about = "with each method on its own line",                      open = "{\n    ",                         sep = "\n    ",                                  close = "\n}",                         popen = "",           pclose = "" },
+  { name = "blank-lines-between",     about = "with a blank line between methods",                     open = "{\n    ",                         sep = "\n\n    ",                                close = "\n}",                         popen = "",           pclose = "" },
+  { name = "doc-comments",            about = "with a doc comment over each method",                   open = "{\n    /// Gives the value.\n    ", sep = "\n\n    /// Gives the value again.\n    ", close = "\n}",                       popen = "",           pclose = "" },
+  { name = "comment-lines-between",   about = "with a comment line between methods",                   open = "{\n    ",                         sep = "\n    // the next method\n    ",           close = "\n}",                         popen = "",           pclose = "" },
+  { name = "comment-after-each",      about = "with a line comment after each method",                 open = "{    // what an echo gives\n    ", sep = "    // a method\n    ",                 close = "    // the last method\n}",  popen = "",           pclose = "" },
+  { name = "first-on-the-brace-line", about = "with the first method on the opening brace's line",     open = "{ ",                              sep = "\n    ",                                  close = "\n}",                         popen = "",           pclose = "" },
+  { name = "brace-on-the-last-line",  about = "with the closing brace on the last method's line",      open = "{\n    ",                         sep = "\n    ",                                  close = " }",                          popen = "",           pclose = "" },
+  { name = "params-on-lines",         about = "with `self` on a line of its own in each method",       open = "{\n    ",                         sep = "\n    ",                                  close = "\n}",                         popen = "\n        ", pclose = "\n    " },
+  { name = "block-comment-lines",     about = "with a block comment over lines between methods",       open = "{\n    ",                         sep = "\n    /* the next\n       method */\n    ", close = "\n}",                         popen = "",           pclose = "" },
+]
+count = [
+  { name = "one", iface = "{layout.open}fn first({layout.popen}self{layout.pclose}) -> {elem.type}{layout.close}", impls = "    fn first(self) -> {elem.type} {\n        self.value\n    }", last = "first" },
+  { name = "two", iface = "{layout.open}fn first({layout.popen}self{layout.pclose}) -> {elem.type}{layout.sep}fn second({layout.popen}self{layout.pclose}) -> {elem.type}{layout.close}", impls = "    fn first(self) -> {elem.type} {\n        self.value\n    }\n\n    fn second(self) -> {elem.type} {\n        self.value\n    }", last = "second" },
+  { name = "four", iface = "{layout.open}fn first({layout.popen}self{layout.pclose}) -> {elem.type}{layout.sep}fn second({layout.popen}self{layout.pclose}) -> {elem.type}{layout.sep}fn third({layout.popen}self{layout.pclose}) -> {elem.type}{layout.sep}fn fourth({layout.popen}self{layout.pclose}) -> {elem.type}{layout.close}", impls = "    fn first(self) -> {elem.type} {\n        self.value\n    }\n\n    fn second(self) -> {elem.type} {\n        self.value\n    }\n\n    fn third(self) -> {elem.type} {\n        self.value\n    }\n\n    fn fourth(self) -> {elem.type} {\n        self.value\n    }", last = "fourth" },
+]

@@ -24,6 +24,8 @@
 | [conformance: fs-missing-paths-are-not-found](../../../conformance/14-standard-library/fs-missing-paths-are-not-found.kav) | fails | failure | a missing file is `NotFound` |
 | [conformance: fs-a-folder-is-not-a-file](../../../conformance/14-standard-library/fs-a-folder-is-not-a-file.kav) | fails | failure | a folder is refused |
 | [recipes-tell-a-picture-by-its-first-bytes](recipes-tell-a-picture-by-its-first-bytes.kav) | recipes | positive | a file's kind told from its first bytes |
+| [recipes-are-two-files-the-same](recipes-are-two-files-the-same.kav) | recipes | positive | pairs of files compared byte for byte |
+| [recipes-text-or-binary](recipes-text-or-binary.kav) | recipes | positive | zero bytes counted to tell binary files from text |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.read_bytes` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.read_bytes` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.read_bytes` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

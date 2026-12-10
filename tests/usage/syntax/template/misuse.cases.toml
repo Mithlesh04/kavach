@@ -15,7 +15,7 @@ template = '''
 fix = '''
 fn main() {
     const price = 20
-    print(`price: {price}`)
+    print(`price: {{price}}`)
 }
 '''
 columns = ["case", "top", "line", "code", "why"]

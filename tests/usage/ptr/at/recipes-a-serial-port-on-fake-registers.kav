@@ -1,0 +1,38 @@
+// Item: ptr.at
+// Category: recipes
+// About: A serial port's status and data registers are reached with Ptr.at, here in memory from alloc, and bytes are sent while it is ready.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.address, ptr.read_volatile, ptr.write_volatile, ptr.free, record, for, if
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "serial"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: sent 3 bytes, last 33
+
+type Uart {
+    status: Ptr<UInt32>
+    data: Ptr<UInt32>
+}
+
+fn main() {
+    unsafe {
+        const memory: Ptr<UInt32> = alloc(2)
+        const uart = Uart(status: Ptr.at(memory.address()), data: Ptr.at(memory.address() + 4))
+        uart.status.write_volatile(1)
+        let sent = 0
+        for byte in [72, 105, 33] {
+            if uart.status.read_volatile() & 1 == 1 {
+                uart.data.write_volatile(UInt32(byte))
+                sent += 1
+            }
+        }
+        print(`sent {sent} bytes, last {memory[1]}`)
+        free(memory)
+    }
+}

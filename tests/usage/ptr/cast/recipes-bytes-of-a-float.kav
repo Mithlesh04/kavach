@@ -1,0 +1,36 @@
+// Item: ptr.cast
+// Category: recipes
+// About: A Float written to memory is read back one byte at a time through a cast, lowest byte first on a little-endian machine.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free, for, list.push
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "floats"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: [0, 0, 0, 0, 0, 0, 240, 63]
+// expect output: [0, 0, 0, 0, 0, 0, 0, 192]
+
+fn float_bytes(value: Float) -> [UInt8] {
+    let out: [UInt8] = []
+    unsafe {
+        const p: Ptr<Float> = alloc(1)
+        p[0] = value
+        const raw = p.cast<UInt8>()
+        for i in 0..8 {
+            out.push(raw[i])
+        }
+        free(p)
+    }
+    out
+}
+
+fn main() {
+    print(float_bytes(1.0))
+    print(float_bytes(-2.0))
+}

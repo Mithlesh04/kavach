@@ -1,0 +1,43 @@
+schema = 1
+item = "operator.arithmetic"
+category = "layout"
+about = "With {type.name} constants, a line that starts with `{op.sym}` doesn't continue the line before it (1.1), and `{op.sym}` can't start a statement."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const left: {type.name} = {type.a}
+    const right: {type.name} = {type.b}
+    const total = left
+        {op.sym} right    // error: syntax
+    print(total)
+}
+'''
+expect_compile_error = true
+
+[axes]
+type = [
+  { name = "Int8", a = "12", b = "4" },
+  { name = "Int16", a = "12", b = "4" },
+  { name = "Int32", a = "12", b = "4" },
+  { name = "Int", a = "12", b = "4" },
+  { name = "UInt8", a = "12", b = "4" },
+  { name = "UInt16", a = "12", b = "4" },
+  { name = "UInt32", a = "12", b = "4" },
+  { name = "UInt64", a = "12", b = "4" },
+  { name = "Int<bits: 12>", a = "12", b = "4" },
+  { name = "UInt<bits: 12>", a = "12", b = "4" },
+  { name = "Int<bits: 128>", a = "12", b = "4" },
+  { name = "UInt<bits: 256>", a = "12", b = "4" },
+  { name = "BigInt", a = "12", b = "4" },
+  { name = "Float", a = "12.5", b = "2.5" },
+  { name = "Float32", a = "12.5", b = "2.5" },
+  { name = "Decimal", a = "12.5", b = "2.5" },
+]
+op = [
+  { name = "plus", sym = "+" },
+  { name = "times", sym = "*" },
+  { name = "divide", sym = "/" },
+]

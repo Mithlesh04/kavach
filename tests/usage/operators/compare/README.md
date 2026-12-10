@@ -10,6 +10,8 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 12 rows | `!=` and `not ==`, `<` and `>` turned round, `<=` and `not >`, a chain and its `and`, `compare`, a `T: Comparable` bound, an own type's operator and method |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 8 rows | broken after `==` and `!=`, `<` and `>` broken inside parentheses, a chain over lines, a condition over lines, no spaces, a block comment between |
 | [layout-breaks.cases.toml](layout-breaks.cases.toml) | layout | negative, 3 rows | a line that ends with `<` or `>`, or starts with `==`, ends the statement (1.1) |
+| [layout-line-end.matrix.toml](layout-line-end.matrix.toml) | layout | positive, matrix | every type of values.toml × `== != <= >=` × 4 breaks (after the operator, after it with a comment, before it inside parentheses, a chain broken after each), pairwise |
+| [layout-line-end-refused.matrix.toml](layout-line-end-refused.matrix.toml) | layout | negative, matrix | every type of values.toml × a line that ends with `<` or `>`, pairwise |
 | [inputs.matrix.toml](inputs.matrix.toml) | inputs | positive; matrix, pairwise | `== != < <= > >=` × the left side from a literal, const, let, call, field, item, arithmetic, `??`, `if` × the right side from a literal, const, let, call, field, item, arithmetic, method |
 | [types-equality-deep](types-equality-deep.kav) | types | positive | `==` and `!=` compare records, optionals and nested lists by their contents. |
 | [types-own-comparable-chain](types-own-comparable-chain.kav) | types | positive | A Comparable type's `<` and `<=` work in a chain, each through its compare. |

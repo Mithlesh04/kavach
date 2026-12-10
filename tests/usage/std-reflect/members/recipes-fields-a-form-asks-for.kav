@@ -1,0 +1,32 @@
+// Item: std.reflect.members
+// Category: recipes
+// About: A form's field names are checked against a record's fields, to find which ones the record lacks.
+// Spec: 14.32, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.contains, for, if
+// expect output: fields: ["age", "email", "name"]
+// expect output: missing from the record: ["phone"]
+// expect output: age is a number
+
+use std.reflect.{MemberKind}
+
+type Signup {
+    email: String
+    name: String
+    age: Int
+}
+
+fn main() {
+    const fields = Signup.members().filter(m => m.kind == MemberKind.Field)
+    const names = fields.map(m => m.name)
+    const form = ["name", "email", "phone"]
+    print(`fields: {names}`)
+    print(`missing from the record: {form.filter(f => not names.contains(f))}`)
+    for m in fields {
+        if m.result == "Int" {
+            print(`{m.name} is a number`)
+        }
+    }
+}

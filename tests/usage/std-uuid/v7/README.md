@@ -19,6 +19,8 @@ Its random bits are never printed. On a clock frozen with `time.freeze` (14.4), 
 | [misuse-a-time-argument](misuse-a-time-argument.kav) | misuse | negative | the time passed in |
 | n/a | fails | | the spec names no failure |
 | [recipes-rows-sorted-by-id](recipes-rows-sorted-by-id.kav) | recipes | positive | rows sorted by id come back in the order added |
+| [recipes-newest-posts-first](recipes-newest-posts-first.kav) | recipes | positive | the newest posts first, on a frozen clock |
+| [recipes-ids-made-in-two-tasks](recipes-ids-made-in-two-tasks.kav) | recipes | positive | ids made in two tasks, all version 7 |
 | [stages-an-example-on-the-frozen-clock](stages-an-example-on-the-frozen-clock.kav) | stages | positive | the real clock when run, the frozen one of an `example` under `kavach test` |
 
 Sorting by time, as `Uuid`s and as text: conformance [uuid-v7-sorts-by-time](../../../conformance/14-standard-library/uuid-v7-sorts-by-time.kav).

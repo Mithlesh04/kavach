@@ -17,5 +17,7 @@
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | an `Int` argument for an `Int32` |
 | n/a | fails | | checked_mul never panics |
 | [recipes-order-total](recipes-order-total.kav) | recipes | positive | an order's total, or a refusal |
+| [recipes-room-areas](recipes-room-areas.kav) | recipes | positive | room areas in Int32, too large ones reported |
+| [recipes-order-limit](recipes-order-limit.kav) | recipes | positive | an order total that refuses a line too large |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `checked-mul`: knowing the value while compiling changes nothing |
 | [conformance: checked-arithmetic-gives-none-on-overflow](../../../conformance/14-standard-library/checked-arithmetic-gives-none-on-overflow.kav) | basic | conformance | already a conformance test, linked, not copied |

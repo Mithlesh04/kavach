@@ -1,0 +1,42 @@
+// Item: ptr.offset
+// Category: recipes
+// About: Messages of a kind byte, a length byte and that many bytes lie one after another, and offset steps from one to the next.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read, ptr.write, ptr.free, while, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "messages"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: kind 1: 2 bytes, sum 30
+// expect output: kind 2: 1 bytes, sum 99
+// expect output: kind 1: 3 bytes, sum 15
+
+fn main() {
+    const stream: [UInt8] = [1, 2, 10, 20, 2, 1, 99, 1, 3, 4, 5, 6]
+    unsafe {
+        const buffer: Ptr<UInt8> = alloc(stream.len())
+        for i in 0..stream.len() {
+            buffer[i] = stream[i]
+        }
+        let at = buffer
+        let read = 0
+        while read < stream.len() {
+            const kind = at.read(0)
+            const size = Int(at.read(1))
+            let total = 0
+            for i in 0..size {
+                total += Int(at.offset(2).read(i))
+            }
+            print(`kind {kind}: {size} bytes, sum {total}`)
+            at = at.offset(2 + size)
+            read += 2 + size
+        }
+        free(buffer)
+    }
+}

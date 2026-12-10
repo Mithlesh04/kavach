@@ -1,0 +1,34 @@
+// Item: receiver.try_take
+// Category: recipes
+// About: Two workers take jobs with try_take until the queue is empty; the pages they did add up the same whichever took which.
+// Spec: 9.4, 9.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, while, if let, break, try, sender.put
+// expect output: 30 pages done
+
+fn work(queue: Receiver<Int>) -> Int {
+    let pages = 0
+    while true {
+        if let size = queue.try_take() {
+            pages += size
+        } else {
+            break
+        }
+    }
+    pages
+}
+
+fn main() ! Error {
+    const (send, queue) = Channel<Int>(capacity: 8)
+    for size in [5, 8, 5, 2, 10] {
+        send.put(size)
+    }
+    const workers = [spawn work(queue), spawn work(queue)]
+    let total = 0
+    for worker in workers {
+        total += try worker.wait()
+    }
+    print(`{total} pages done`)
+}

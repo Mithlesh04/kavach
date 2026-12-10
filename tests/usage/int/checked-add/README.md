@@ -17,6 +17,8 @@
 | [misuse-used-as-int](misuse-used-as-int.kav) | misuse | negative | the optional used as an `Int` |
 | n/a | fails | | checked_add never panics: that is its job |
 | [recipes-visit-counter](recipes-visit-counter.kav) | recipes | positive | a counter that stops at its largest value |
+| [recipes-restock-shelves](recipes-restock-shelves.kav) | recipes | positive | a restock that can't overflow a shelf |
+| [recipes-ledger-overflow](recipes-ledger-overflow.kav) | recipes | positive | an Int32 ledger that reports where it overflows |
 | [stages-same.cases.toml](../stages-same.cases.toml) | stages | positive, 1 row | the row `checked-add`: knowing the value while compiling changes nothing |
 | [conformance: checked-add](../../../conformance/05-errors/checked-add.kav) | basic | conformance | already a conformance test, linked, not copied |
 | [conformance: checked-add-on-a-range-gives-none](../../../conformance/02-types/checked-add-on-a-range-gives-none.kav) | basic | conformance | already a conformance test, linked, not copied |

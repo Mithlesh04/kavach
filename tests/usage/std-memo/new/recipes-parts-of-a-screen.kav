@@ -1,0 +1,41 @@
+// Item: std.memo.new
+// Category: recipes
+// About: A screen keeps a memo for its header and one for its footer, and each frame draws again only the part whose props changed.
+// Spec: 14.37, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, record, lambda, for, string.upper
+// expect output: header: inbox
+// expect output: footer: 3
+// expect output: INBOX / 3 unread
+// expect output: INBOX / 3 unread
+// expect output: footer: 5
+// expect output: INBOX / 5 unread
+
+use std.memo
+
+type Screen {
+    header: memo.Memo<String, String>
+    footer: memo.Memo<Int, String>
+}
+
+fn make_screen() -> Screen {
+    Screen(
+        header: memo.new((title: String) => {
+            print(`header: {title}`)
+            title.upper()
+        }),
+        footer: memo.new((unread: Int) => {
+            print(`footer: {unread}`)
+            `{unread} unread`
+        }),
+    )
+}
+
+fn main() {
+    const screen = make_screen()
+    for unread in [3, 3, 5] {
+        print(`{screen.header.call("inbox")} / {screen.footer.call(unread)}`)
+    }
+}

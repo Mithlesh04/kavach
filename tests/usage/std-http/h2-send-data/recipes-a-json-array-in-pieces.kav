@@ -1,0 +1,53 @@
+// Item: std.http.h2.send_data
+// Category: recipes
+// About: A sensor server sends a JSON array of readings a piece at a time, each reading as it is ready, and the client decodes the whole body and adds them up.
+// Spec: 14.11, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.request, std.json.decode, std.net.listen, std.net.connect, list.enumerate, list.sum, for, if
+// Needs: net
+// expect output: 4 readings, total 52
+
+use std.http
+use std.http.h2
+use std.json
+use std.net
+
+fn send_readings(link: Link, stream: Int) -> Link ! H2Error uses Net {
+    const readings = [12, 15, 11, 14]
+    let next = try h2.send_headers(link, stream, [
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "application/json"),
+    ])
+    next = try h2.send_data(next, stream, "[".bytes(), false)
+    for (i, value) in readings.enumerate() {
+        const comma = if i > 0 { "," } else { "" }
+        next = try h2.send_data(next, stream, `{comma}{value}`.bytes(), false)
+    }
+    try h2.send_data(next, stream, "]".bytes(), true)
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try send_readings(link, m.stream)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/readings"),
+    ], Bytes([]))
+    const values = try json.decode<[Int]>(reply.body.text() ?? "[]")
+    print(`{values.len()} readings, total {values.sum(v => v)}`)
+}

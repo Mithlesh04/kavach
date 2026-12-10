@@ -1,0 +1,40 @@
+// Item: ptr.write
+// Category: recipes
+// About: Pixel records are written into a front buffer and C's memcpy copies them to a back buffer, where they read the same.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, record, extern c, ptr.alloc, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "frames"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: second pixel: 0 128 255
+
+type Pixel {
+    r: UInt8
+    g: UInt8
+    b: UInt8
+}
+
+extern c "c" {
+    fn memcpy(to: Ptr<Pixel>, from: Ptr<Pixel>, count: UInt64) -> Ptr<Pixel>
+}
+
+fn main() {
+    unsafe {
+        const front: Ptr<Pixel> = alloc(2)
+        const back: Ptr<Pixel> = alloc(2)
+        front.write(0, Pixel(r: 255, g: 0, b: 0))
+        front[1] = Pixel(r: 0, g: 128, b: 255)
+        const _ = memcpy(back, front, 6)
+        const p = back.read(1)
+        print(`second pixel: {p.r} {p.g} {p.b}`)
+        free(front)
+        free(back)
+    }
+}

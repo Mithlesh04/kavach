@@ -1,0 +1,33 @@
+// Item: infinity
+// Category: recipes
+// About: The cheapest courier that takes a parcel's weight is found by starting the best price at infinity; when none takes it, the price stays infinite.
+// Spec: 1.7, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, float.is_infinite
+// expect output: 3.5 kg: 120.0
+// expect output: 40.0 kg: no courier
+
+type Courier {
+    max_kg: Float
+    price: Float
+}
+
+fn cheapest(couriers: [Courier], kg: Float) -> Float {
+    let best = infinity
+    for c in couriers {
+        if kg <= c.max_kg and c.price < best {
+            best = c.price
+        }
+    }
+    best
+}
+
+fn main() {
+    const couriers = [Courier(max_kg: 5.0, price: 150.0), Courier(max_kg: 20.0, price: 120.0)]
+    for kg in [3.5, 40.0] {
+        const price = cheapest(couriers, kg)
+        print(if price.is_infinite() { `{kg} kg: no courier` } else { `{kg} kg: {price}` })
+    }
+}

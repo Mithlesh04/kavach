@@ -1,0 +1,51 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: recipes
+// About: A service's request fails when the server hangs up; going_away then says the client is done, so the service connects to a healthy server and tries again.
+// Spec: 14.11, 14.10, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.connect, std.http.h2.H2Client.request, std.http.h2.accept, std.http.h2.next, std.http.serve, std.http.text, std.net.listen, std.net.connect, catch, if, let
+// Needs: net
+// expect output: first try: failed
+// expect output: second try: hi from /stock
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hi from {r.path}`)
+}
+
+fn hang_up(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    const link = try h2.accept(conn, Bytes([]))
+    const _first = try h2.next(link)
+    conn.close()
+}
+
+fn get(c: H2Client, path: String) -> String ! H2Error uses Net {
+    const reply = try c.request([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: path),
+    ], Bytes([]))
+    reply.body.text() ?? "?"
+}
+
+fn main() ! Error {
+    const flaky = try net.listen("127.0.0.1:0")
+    const _breaker = spawn hang_up(flaky)
+    const good = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(good, hello)
+    let client = try h2.connect(try net.connect(flaky.address()))
+    const first = get(client, "/stock") catch _ => "failed"
+    print(`first try: {first}`)
+    if client.going_away() {
+        client = try h2.connect(try net.connect(good.address()))
+    }
+    print(`second try: {try get(client, "/stock")}`)
+    client.close()
+}

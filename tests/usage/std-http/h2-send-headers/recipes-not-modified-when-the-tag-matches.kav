@@ -1,0 +1,61 @@
+// Item: std.http.h2.send_headers
+// Category: recipes
+// About: An HTTP/2 server sends 304 with no body when the client's if-none-match is the menu's tag, and 200 with the menu otherwise; send_headers leaves the stream open, so an empty last piece ends it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_data, std.http.h2.connect, std.http.h2.H2Client.request, std.net.listen, std.net.connect, dict.get, operator.default, if, return
+// Needs: net
+// expect output: first visit: 200, 15 bytes
+// expect output: second visit: 304, 0 bytes
+
+use std.http
+use std.http.h2
+use std.net
+
+fn answer(link: Link, m: H2Message) -> Link ! H2Error uses Net {
+    if (m.headers.get("if-none-match") ?? "") == "menu-v7" {
+        const next = try h2.send_headers(link, m.stream, [Header(name: ":status", value: "304")])
+        return try h2.send_data(next, m.stream, Bytes([]), true)
+    }
+    const next = try h2.send_headers(link, m.stream, [
+        Header(name: ":status", value: "200"),
+        Header(name: "etag", value: "menu-v7"),
+    ])
+    try h2.send_data(next, m.stream, "menu: tea, cake".bytes(), true)
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try answer(link, m)
+    }
+}
+
+fn visit(c: H2Client, tag: String) -> String ! H2Error uses Net {
+    let head = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ]
+    if tag != "" {
+        head.push(Header(name: "if-none-match", value: tag))
+    }
+    const reply = try c.request(head, Bytes([]))
+    `{reply.headers.get(":status") ?? "?"}, {reply.body.len()} bytes`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    print(`first visit: {try visit(c, "")}`)
+    print(`second visit: {try visit(c, "menu-v7")}`)
+    c.close()
+}

@@ -1,0 +1,37 @@
+// Item: std.http.open
+// Category: recipes
+// About: An agent sends its log lines in three zstd-compressed batches over one session; the server decodes each by its content-encoding and answers how many lines it stored.
+// Spec: 14.11, 14.21
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Session.request, std.http.Session.close, std.http.serve, std.http.text, std.compress.encode, std.compress.decode, std.compress.from_name, std.net.listen, for, catch, list.join, string.lines, operator.compound-assignment
+// Needs: net
+// expect output: 3 batches, 7 lines stored
+
+use std.compress
+use std.http
+use std.net
+
+fn store(r: Request) -> Response {
+    const format = compress.from_name(r.header("content-encoding") ?? "") ?? return http.text(415, "compress it")
+    const raw = compress.decode(r.body, format) catch _ => return http.text(400, "corrupt")
+    http.text(200, `{(raw.text() ?? "").lines().len()}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, store)
+    const session = try http.open(`http://{listener.address()}`)
+    const batches = [["boot", "ready"], ["order 1", "order 2", "order 3"], ["sync", "stop"]]
+    let stored = 0
+    for batch in batches {
+        const body = compress.encode(batch.join(`\n`).bytes(), Format.Zstd)
+        const kind = Header(name: "content-encoding", value: "zstd")
+        const answer = try session.request("POST", "/logs", headers: [kind], body: body)
+        const count = Int(answer.body.text() ?? "0") catch _ => 0
+        stored += count
+    }
+    session.close()
+    print(`{batches.len()} batches, {stored} lines stored`)
+}

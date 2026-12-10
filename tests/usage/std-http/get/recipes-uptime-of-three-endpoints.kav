@@ -1,0 +1,47 @@
+// Item: std.http.get
+// Category: recipes
+// About: A monitor gets three endpoints, sorts each status into up, down or misconfigured with range patterns, and counts the ones up; http.get gives a 404 or 503 as a response, not an error.
+// Spec: 14.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, match, for, if, operator.compound-assignment
+// Needs: net
+// expect output: /health: 200 up
+// expect output: /slow: 503 down
+// expect output: /old: 404 misconfigured
+// expect output: 1 of 3 up
+
+use std.http
+use std.net
+
+fn api(r: Request) -> Response {
+    match r.path {
+        "/health" => http.text(200, "ok"),
+        "/slow" => http.text(503, "busy"),
+        _ => http.text(404, "no route"),
+    }
+}
+
+fn class_of(status: Int) -> String {
+    match status {
+        200..=299 => "up",
+        500..=599 => "down",
+        _ => "misconfigured",
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, api)
+    let up = 0
+    for path in ["/health", "/slow", "/old"] {
+        const page = try http.get(`http://{listener.address()}{path}`)
+        const class = class_of(page.status)
+        if class == "up" {
+            up += 1
+        }
+        print(`{path}: {page.status} {class}`)
+    }
+    print(`{up} of 3 up`)
+}

@@ -13,6 +13,8 @@ The cases write memory from `alloc`, never a real device's address: that would c
 | [misuse-value-of-another-type](misuse-value-of-another-type.kav) | misuse | negative | text into a `UInt32` register |
 | [conformance: write-volatile-needs-unsafe](../../../conformance/06-memory/write-volatile-needs-unsafe.kav) | misuse | conformance | outside `unsafe` |
 | [recipes-blink-a-light-register](recipes-blink-a-light-register.kav) | recipes | positive | a light switched by a safe function |
+| [recipes-dim-three-light-channels](recipes-dim-three-light-channels.kav) | recipes | positive | a brightness written to each PWM register |
+| [recipes-turn-pins-on-and-off](recipes-turn-pins-on-and-off.kav) | recipes | positive | bits set and cleared by read, change, write |
 | [stages-a-test-block-runs-in-native-code](stages-a-test-block-runs-in-native-code.kav) | stages | positive; passes under test | a test block gives the send function memory of its own, and `kavach test` runs it in native code |
 | n/a | nest, chain | | it gives nothing, so it can't be nested or chained |
 | n/a | fails | | a misaligned address is undefined behaviour, which no case may check |

@@ -1,0 +1,43 @@
+// Item: std.uuid.parse
+// Category: recipes
+// About: A handler reads two account ids from a request's fields with try, and answers 400 for a missing, bad or repeated id.
+// Spec: 14.36, 5.2, 4.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, try, record, match
+// expect output: 200: 0190163d-8694-739b-aea5-966c26f8ad91 to 919108f7-52d1-4320-9bac-f847db4148a8
+// expect output: 400: the same account twice
+// expect output: 400: Invalid(text: "")
+// expect output: 400: Invalid(text: "42")
+
+use std.uuid
+
+type Transfer {
+    from: uuid.Uuid
+    to: uuid.Uuid
+}
+
+fn read_transfer(fields: {String: String}) -> Transfer ! uuid.UuidError {
+    Transfer(
+        from: try uuid.parse(fields["from"] ?? ""),
+        to: try uuid.parse(fields["to"] ?? ""),
+    )
+}
+
+fn answer(fields: {String: String}) -> String {
+    match read_transfer(fields) {
+        ok(t) if t.from == t.to => "400: the same account twice",
+        ok(t) => `200: {t.from} to {t.to}`,
+        err(e) => `400: {e}`,
+    }
+}
+
+fn main() {
+    const a = "0190163d-8694-739b-aea5-966c26f8ad91"
+    const b = "919108F7-52D1-4320-9BAC-F847DB4148A8"
+    print(answer({"from": a, "to": b}))
+    print(answer({"from": a, "to": a}))
+    print(answer({"from": a}))
+    print(answer({"from": "42", "to": b}))
+}

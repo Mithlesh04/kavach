@@ -1,0 +1,26 @@
+schema = 1
+item = "within"
+category = "layout"
+about = "A time limit written {layout} gives the task its limit as on one line (1.1, 9.6)."
+spec = "1.1, 1.2, 9.1, 9.6"
+since = "1.0.0"
+source = "ai"
+uses = "comments, spawn, task.wait, try, std.time.Duration, list.sum"
+template = '''
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() ! Error {
+    {code}
+    print(try task.wait())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "layout", "code", "out"]
+rows = [
+  ["after-arguments-over-lines", "after a call whose arguments are over lines", "const task = spawn total(\n        [3, 4],\n    ) within 1.seconds", "7"],
+  ["after-a-block-over-lines", "after a spawned block over lines", "const task = spawn {\n        const all = total([3, 4])\n        all + 5\n    } within 1.seconds", "12"],
+  ["the-limit-over-lines-in-parentheses", "with the limit worked out over lines in parentheses", "const task = spawn total([3, 4]) within (\n        1 +\n        1\n    ).seconds", "7"],
+  ["a-block-comment-over-lines-before-it", "with a block comment over lines before `within`", "const task = spawn total([3, 4]) /* no more\n        than */ within 1.seconds", "7"],
+]

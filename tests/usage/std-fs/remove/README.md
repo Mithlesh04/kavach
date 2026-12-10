@@ -23,6 +23,8 @@
 | [conformance: fs-remove-refuses-a-folder-with-files](../../../conformance/14-standard-library/fs-remove-refuses-a-folder-with-files.kav) | fails | failure | a folder with files is `NotEmpty` |
 | [conformance: fs-missing-paths-are-not-found](../../../conformance/14-standard-library/fs-missing-paths-are-not-found.kav) | fails | failure | a missing path is `NotFound` |
 | [recipes-delete-temporary-files](recipes-delete-temporary-files.kav) | recipes | positive | `.tmp` files deleted, the rest kept |
+| [recipes-remove-empty-folders](recipes-remove-empty-folders.kav) | recipes | positive | empty folders removed; one that holds a file kept, told by `NotEmpty` |
+| [recipes-uninstall-from-a-manifest](recipes-uninstall-from-a-manifest.kav) | recipes | positive | an uninstaller deletes what its manifest lists and counts what is gone |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.remove` | stages | negative | a function that lists only `Fs.read` is refused at check |
 | [stages-outside-folder.cases.toml](../stages-outside-folder.cases.toml), row `std.fs.remove` | stages | failure | inside `uses Fs(folder)` a constant path outside compiles, and is `Denied` only when it runs |
 | [stages-fake-disk.cases.toml](../stages-fake-disk.cases.toml), row `std.fs.remove` | stages | positive | under `kavach test` with `Fs = fake`, on a disk in memory |

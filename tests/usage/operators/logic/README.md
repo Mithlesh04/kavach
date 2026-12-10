@@ -11,6 +11,7 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 11 rows | each word and the `if` or comparison it stands for, and De Morgan's two pairs |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 5 rows | broken after `and` and `or`, a condition over three lines, `and` starting a line inside parentheses, a block comment between |
 | [layout-breaks.cases.toml](layout-breaks.cases.toml) | layout | negative, 2 rows | a line that starts with `and` or `or` ends the statement before it (1.1) |
+| [layout-not-ends-a-line](layout-not-ends-a-line.kav) | layout | positive | a line that ends with `not`, alone or after `and`, continues |
 | [inputs.matrix.toml](inputs.matrix.toml) | inputs | positive; matrix, pairwise | `and`, `or` × the left side from a literal, const, let, call, field, item, comparison, `??`, method, `not` × the right side from a literal, const, let, call, field, item, comparison, method, group |
 | [types.cases.toml](types.cases.toml) | types | positive, 6 rows | Bools from comparisons, methods, `none` tests and `is` |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | precedence of `not`, `and`, `or` |

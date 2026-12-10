@@ -1,0 +1,48 @@
+// Item: std.http.request
+// Category: recipes
+// About: A payment provider posts an event with an HMAC-SHA-256 signature in a header, in base64; the receiver recomputes it and compares in constant time, so a changed body or no signature is refused.
+// Spec: 14.11, 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.crypto.hmac_sha256, std.crypto.equal, std.base64.encode, std.base64.decode, std.net.listen, named-arguments, operator.default, catch, if
+// Needs: net
+// expect output: signed: 200 accepted 39 bytes
+// expect output: changed body: 401 bad signature
+// expect output: unsigned: 401 bad signature
+
+use std.base64
+use std.crypto
+use std.http
+use std.net
+
+fn webhook_key() -> Bytes {
+    "whsec-demo-key".bytes()
+}
+
+fn signature(body: Bytes) -> String {
+    base64.encode(crypto.hmac_sha256(webhook_key(), body))
+}
+
+fn receive(r: Request) -> Response {
+    const sent = base64.decode(r.header("x-signature") ?? "") catch _ => return http.text(401, "no signature")
+    if not crypto.equal(sent, crypto.hmac_sha256(webhook_key(), r.body)) {
+        return http.text(401, "bad signature")
+    }
+    http.text(200, `accepted {r.body.len()} bytes`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, receive)
+    const url = `http://{listener.address()}/webhooks/payments`
+    const event = `\{"type": "payment.paid", "amount": 500}`.bytes()
+    const signed = [Header(name: "x-signature", value: signature(event))]
+    const good = try http.request("POST", url, headers: signed, body: event)
+    print(`signed: {good.status} {good.body.text() ?? ""}`)
+    const forged = `\{"type": "payment.paid", "amount": 5000}`.bytes()
+    const bad = try http.request("POST", url, headers: signed, body: forged)
+    print(`changed body: {bad.status} {bad.body.text() ?? ""}`)
+    const plain = try http.request("POST", url, body: event)
+    print(`unsigned: {plain.status} {plain.body.text() ?? ""}`)
+}

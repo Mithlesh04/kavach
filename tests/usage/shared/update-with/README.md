@@ -11,6 +11,8 @@
 | [edges-take-from-an-empty-queue](edges-take-from-an-empty-queue.kav) | edges | positive | `none` from an empty queue |
 | [misuse-gives-not-a-pair](misuse-gives-not-a-pair.kav) | misuse | negative | the function gives one value, not a pair |
 | [recipes-hand-out-tickets](recipes-hand-out-tickets.kav) | recipes | positive | tasks take ticket numbers in turn |
+| [recipes-workers-take-from-a-shared-queue](recipes-workers-take-from-a-shared-queue.kav) | recipes | positive | jobs taken from a shared queue |
+| [recipes-reserve-stock-for-orders](recipes-reserve-stock-for-orders.kav) | recipes | positive | stock reserved by orders from several tasks |
 | n/a | stages | | update's [mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) runs `update_with` at every stage on 1, 2 and all cores |
 | n/a | forms | | one way to write it: a method call |
 | n/a | layout | | made by the tool from the other cases |

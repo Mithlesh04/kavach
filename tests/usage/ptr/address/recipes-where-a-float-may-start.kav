@@ -1,0 +1,37 @@
+// Item: ptr.address
+// Category: recipes
+// About: A parser checks, from the address, whether a Float may start at each offset of a buffer, which needs a multiple of 8.
+// Spec: 6.5, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.offset, ptr.free, for, if
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "parser"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0: a Float may start here
+// expect output: 3: off by 3
+// expect output: 8: a Float may start here
+
+fn misalignment(address: Int, size: Int) -> Int {
+    address % size
+}
+
+fn main() {
+    unsafe {
+        const buffer: Ptr<UInt8> = alloc(64)
+        for start in [0, 3, 8] {
+            const off = misalignment(buffer.offset(start).address(), 8)
+            if off == 0 {
+                print(`{start}: a Float may start here`)
+            } else {
+                print(`{start}: off by {off}`)
+            }
+        }
+        free(buffer)
+    }
+}

@@ -1,0 +1,40 @@
+// Item: ptr.text
+// Category: recipes
+// About: Text copied by C's memcpy into an 8-byte field keeps at most 7 bytes and its zero end, and text reads up to that zero.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.alloc, ptr.free, string.bytes, int.min, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "fields"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: tea (3 bytes)
+// expect output: chocola (7 bytes)
+
+extern c "c" {
+    fn memcpy(to: Ptr<UInt8>, from: Bytes, count: UInt64) -> Ptr<UInt8>
+    fn strlen(text: Ptr<UInt8>) -> UInt64
+}
+
+fn fit(text: String) -> String {
+    unsafe {
+        const field: Ptr<UInt8> = alloc(8)
+        const raw = text.bytes()
+        const _ = memcpy(field, raw, UInt64(raw.len().min(7)))
+        const kept = field.text() ?? ""
+        const size = strlen(field)
+        free(field)
+        `{kept} ({size} bytes)`
+    }
+}
+
+fn main() {
+    for name in ["tea", "chocolate"] {
+        print(fit(name))
+    }
+}

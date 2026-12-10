@@ -22,6 +22,8 @@
 | [misuse-text-size](misuse-text-size.kav) | misuse | negative | the size given as text |
 | [conformance: files-are-read-as-the-loop-goes](../../../conformance/14-standard-library/files-are-read-as-the-loop-goes.kav) | fails | failure | a missing file is `NotFound` |
 | [recipes-copy-a-file-piece-by-piece](recipes-copy-a-file-piece-by-piece.kav) | recipes | positive | a file copied into a writer piece by piece |
+| [recipes-count-lines-in-pieces](recipes-count-lines-in-pieces.kav) | recipes | positive | line ends counted piece by piece, never holding the file whole |
+| [recipes-split-into-part-files](recipes-split-into-part-files.kav) | recipes | positive | a file split into part files for an upload; the last part is shorter |
 | [stages-wrong-half.cases.toml](../stages-wrong-half.cases.toml), row `std.fs.chunks` | stages | negative | a function that lists only `Fs.write` is refused at check |
 | [stages-fake-disk-in-a-test](stages-fake-disk-in-a-test.kav) | stages | positive | Under kavach test with Fs = fake, fs.chunks reads in pieces a file the test wrote to the disk in memory; the last piece is shorter. |
 | n/a | stages (folder) | | the folder check is `read_text`'s (8.1); a stream kept in a variable to catch its error is not built yet (14.3) |

@@ -1,0 +1,59 @@
+// Item: std.http.json_response
+// Category: recipes
+// About: A checkout answers with a JSON receipt, or with a JSON problem and a 4xx status, and the client decodes the body by the status it got.
+// Spec: 14.11, 2.12, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.read_json, std.http.post, std.json.of, std.json.decode, std.net.listen, record, match, catch, for, if
+// Needs: net
+// expect output: paid 60
+// expect output: 422 empty: the cart is empty
+// expect output: 400 bad-json: not a cart
+
+use std.http
+use std.json
+use std.net
+
+type Cart {
+    items: Int
+    price_each: Int
+}
+
+type Receipt {
+    id: Int
+    total: Int
+}
+
+type Problem {
+    code: String
+    message: String
+}
+
+fn checkout(r: Request) -> Response {
+    const cart = http.read_json<Cart>(r) catch _ => return http.json_response(400, json.of(Problem(code: "bad-json", message: "not a cart")))
+    if cart.items <= 0 {
+        return http.json_response(422, json.of(Problem(code: "empty", message: "the cart is empty")))
+    }
+    http.json_response(200, json.of(Receipt(id: 1, total: cart.items * cart.price_each)))
+}
+
+fn describe(answer: Response) -> String ! JsonError {
+    const text = answer.body.text() ?? ""
+    match answer.status {
+        200 => `paid {(try json.decode<Receipt>(text)).total}`,
+        _ => {
+            const problem = try json.decode<Problem>(text)
+            `{answer.status} {problem.code}: {problem.message}`
+        },
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, checkout)
+    for body in [`\{"items": 3, "price_each": 20}`, `\{"items": 0, "price_each": 20}`, "[1, 2]"] {
+        const answer = try http.post(`http://{listener.address()}/checkout`, body.bytes())
+        print(try describe(answer))
+    }
+}

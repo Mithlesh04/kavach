@@ -1,0 +1,36 @@
+// Item: std.http.new_client
+// Category: recipes
+// About: A feed reader makes a client whose responses are held to 100 bytes, reads the feeds that fit, and skips one past the limit, naming the field to raise.
+// Spec: 14.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Client.get, std.http.serve, std.http.text, std.net.listen, named-arguments, match, for, string.lines, string.repeat
+// Needs: net
+// expect output: /news: 2 items
+// expect output: /archive: skipped, past max_body_bytes (100)
+
+use std.http
+use std.net
+
+fn feeds(r: Request) -> Response {
+    match r.path {
+        "/news" => http.text(200, `tea is up\ncake is down`),
+        _ => http.text(200, `old news\n`.repeat(50)),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, feeds)
+    const reader = http.new_client(limits: FetchLimits(max_body_bytes: 100))
+    for path in ["/news", "/archive"] {
+        match reader.get(`http://{listener.address()}{path}`) {
+            ok(page) => print(`{path}: {(page.body.text() ?? "").lines().len()} items`),
+            err(e) => match e {
+                HttpError.TooLarge(field, limit) => print(`{path}: skipped, past {field} ({limit})`),
+                _ => print(`{path}: {e}`),
+            },
+        }
+    }
+}

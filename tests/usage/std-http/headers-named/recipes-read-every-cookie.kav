@@ -1,0 +1,36 @@
+// Item: std.http.Request.headers_named
+// Category: recipes
+// About: A handler reads every cookie line a request sent, in any case, splits each into its pairs and keeps them in a dict.
+// Spec: 14.11, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, string.split, for, if, operator.default
+// expect output: 3 cookies, session abc
+// expect output: {"session": "abc", "theme": "dark", "lang": "hi"}
+
+use std.http
+
+fn cookies(r: Request) -> {String: String} {
+    let found: {String: String} = {:}
+    for line in r.headers_named("Cookie") {
+        for pair in line.split("; ") {
+            const parts = pair.split("=")
+            if parts.len() == 2 {
+                found[parts[0]] = parts[1]
+            }
+        }
+    }
+    found
+}
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [
+        Header(name: "cookie", value: "session=abc; theme=dark"),
+        Header(name: "accept", value: "*/*"),
+        Header(name: "cookie", value: "lang=hi"),
+    ], body: Bytes([]))
+    const jar = cookies(r)
+    print(`{jar.len()} cookies, session {jar.get("session") ?? "none"}`)
+    print(jar)
+}

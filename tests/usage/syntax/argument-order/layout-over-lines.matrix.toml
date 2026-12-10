@@ -1,0 +1,117 @@
+schema = 1
+item = "argument-order"
+category = "layout"
+about = "{shape.say} of {elem.type}, written {lay.say}, are still worked out left to right as written."
+spec = "3.10, 1.1, 1.2, 3.2, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "fn, named-arguments, comments, print"
+strength = "pairwise"
+template = '''
+fn say(step: Int, value: {elem.type}) -> {elem.type} {
+    print(step)
+    value
+}
+
+fn show(first: {elem.type}, second: {elem.type}, third: {elem.type}) -> String {
+    `{{first}} {{second}} {{third}}`
+}
+
+fn main() {
+    print(show{lay.gap}({shape.code}))
+}
+'''
+expect_output = ["{shape.order}", "{elem.shown} {elem.shown} {elem.shown}"]
+
+# A line break, a comment or a blank line changes nothing in the order
+# (3.10): arguments go left to right as written, and an argument's own
+# arguments before it. `order` holds the lines `say` prints.
+[axes]
+elem = { from = "values" }
+
+[[axes.shape]]
+name = "positional"
+say = "Three arguments by position"
+code = "{lay.open}say(1, {elem.sample}){lay.sep}say(2, {elem.sample}){lay.sep}say(3, {elem.sample}){lay.last}{lay.close}"
+order = "1\n2\n3"
+
+[[axes.shape]]
+name = "named-reversed"
+say = "Three arguments by name in reverse order"
+code = "{lay.open}third: say(1, {elem.sample}){lay.sep}second: say(2, {elem.sample}){lay.sep}first: say(3, {elem.sample}){lay.last}{lay.close}"
+order = "1\n2\n3"
+
+[[axes.shape]]
+name = "mixed"
+say = "One argument by position, then two by name"
+code = "{lay.open}say(1, {elem.sample}){lay.sep}third: say(2, {elem.sample}){lay.sep}second: say(3, {elem.sample}){lay.last}{lay.close}"
+order = "1\n2\n3"
+
+[[axes.shape]]
+name = "nested"
+say = "Arguments with a call nested in a call"
+code = "{lay.open}say(1, {elem.sample}){lay.sep}say({lay.open}2{lay.sep}say(3, {elem.sample}){lay.last}{lay.close}){lay.sep}say(4, {elem.sample}){lay.last}{lay.close}"
+order = "1\n3\n2\n4"
+
+[[axes.lay]]
+name = "one-line"
+say = "on one line"
+gap = ""
+open = ""
+sep = ", "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "own-lines-trailing-comma"
+say = "one argument a line, a comma after the last, `)` alone"
+gap = ""
+open = "\n        "
+sep = ",\n        "
+last = ","
+close = "\n    "
+
+[[axes.lay]]
+name = "paren-on-the-last-line"
+say = "one argument a line, `)` after the last"
+gap = ""
+open = "\n        "
+sep = ",\n        "
+last = ""
+close = ""
+
+[[axes.lay]]
+name = "line-comments"
+say = "with a line comment at the end of each line"
+gap = ""
+open = " // in order\n        "
+sep = ", // then\n        "
+last = ""
+close = " // the last\n    "
+
+[[axes.lay]]
+name = "blank-lines"
+say = "with a blank line around each argument"
+gap = ""
+open = "\n\n        "
+sep = ",\n\n        "
+last = ""
+close = "\n\n    "
+
+[[axes.lay]]
+name = "leading-commas"
+say = "with each `,` at the start of the next line"
+gap = ""
+open = "\n        "
+sep = "\n        , "
+last = ""
+close = "\n    "
+
+[[axes.lay]]
+name = "name-then-a-break"
+say = "with a line break between `show` and `(`"
+gap = "\n        "
+open = ""
+sep = ", "
+last = ""
+close = ""
