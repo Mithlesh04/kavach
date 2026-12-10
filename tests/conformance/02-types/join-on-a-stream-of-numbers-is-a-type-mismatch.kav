@@ -1,0 +1,11 @@
+// Rule: `join` on a stream whose items aren't text is a type mismatch: the stream has `join`, its items lack what it asks.
+// Spec: 2.22, 13.6
+// expect compile error
+
+fn run(s: Stream<Int>) {
+    print(s.join("-"))   // error: `join` joins text
+}
+
+fn main() {
+    run([1, 2])
+}

@@ -398,6 +398,12 @@ impl Checker<'_> {
         for a in args {
             self.value(&a.value, None);
         }
+        // `s.join("-")` on a `Stream<Int>`: the method is there, its items
+        // lack what it asks (13.6).
+        if let Some(why) = self.stream_item_lacks(&recv, &name.name) {
+            self.error(name.span, Code::TypeMismatch, why);
+            return Ty::Error;
+        }
         if !matches!(recv, Ty::Error | Ty::Var(_)) {
             let shown = self.show(&recv);
             let hint = (self.dict_read_hint(base, &recv, &name.name, args.len()))

@@ -1,0 +1,11 @@
+// Rule: `min` on a stream whose items have no order is a type mismatch: the stream has `min`, its items lack an order.
+// Spec: 2.22, 13.6
+// expect compile error
+
+fn youngest(s: Stream<(name: String, age: Int)>) {
+    print(s.min())   // error: needs items with an order
+}
+
+fn main() {
+    youngest([(name: "Anna", age: 31), (name: "Liam", age: 25)])
+}

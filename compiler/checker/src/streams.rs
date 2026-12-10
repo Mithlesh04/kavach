@@ -88,6 +88,26 @@ impl Checker<'_> {
         }
         Some(m)
     }
+
+    /// Why stream `recv`'s method `name` doesn't take its items, when the
+    /// stream has the method (spec 2.22): `join` needs text or `Char`s,
+    /// and `min` and `max` items with an order.
+    pub(crate) fn stream_item_lacks(&self, recv: &Ty, name: &str) -> Option<String> {
+        let Ty::Builtin("Stream", args) = recv else {
+            return None;
+        };
+        let item = self.inf.resolve(args.first()?);
+        let shown = self.show(&item);
+        match name {
+            "join" => Some(format!(
+                "`join` joins text, and these items are `{shown}`: make each one text first, as `s.map(x => String(x)).join(\"-\")` (spec 2.22)"
+            )),
+            "min" | "max" => Some(format!(
+                "`{name}` needs items with an order, and `{shown}` has none: give it one with `Comparable` (spec 2.16), or map each item to a key that has one (spec 2.22)"
+            )),
+            _ => None,
+        }
+    }
 }
 
 impl Checker<'_> {
