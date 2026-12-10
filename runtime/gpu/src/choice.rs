@@ -166,10 +166,14 @@ pub(crate) fn check_start(
             "this program asks for GPU {n} ({place}), and {has}"
         ));
     }
-    let env_names = env.is_some_and(|e| setting_text(Some(e), None).is_some());
+    // The launch's setting wins (10.11): a device it names, or `cpu`,
+    // which uses none, so the file's isn't looked for.
+    let env_wins = env.is_some_and(|e| {
+        setting_text(Some(e), None).is_some() || gpu_setting::read(e) == Some(GpuSetting::Cpu)
+    });
     let settings = [
         ("KAVACH_GPU", env),
-        ("[run] gpu", file.filter(|_| !env_names)),
+        ("[run] gpu", file.filter(|_| !env_wins)),
     ];
     for (name, text) in settings {
         let Some(text) = text else { continue };
@@ -422,6 +426,9 @@ mod tests {
             ),
             // The launch's device wins: the file's isn't looked for.
             (None, Some("0"), Some("apple"), Ok(())),
+            // So does the launch's `cpu`, which uses no device.
+            (None, Some("cpu"), Some("99"), Ok(())),
+            (None, Some("OFF"), Some("apple"), Ok(())),
             (
                 None,
                 Some("on"),
