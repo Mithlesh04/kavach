@@ -119,6 +119,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/fonts.rs` | A font file read, text shaped into placed glyphs and drawn into a distance atlas, interpreted and natively (spec 14.31) |
 | `tests/textures.rs` | Textures on the CPU: `sample` gives what the GPU gives (spec 15.3) |
 | `tests/gpu.rs` | `map` on the GPU in native code, forced with `KAVACH_GPU=on` and compared with the CPU by `KAVACH_GPU=check` (spec 15.2) |
+| `tests/gpu_conformance.rs` | The GPU chapter's conformance programs in native code with `KAVACH_GPU=on` and `check` give the interpreter's results, with no GPU work left to the CPU (spec 15.2) |
 | `tests/gpu_streams.rs` | Sums a loop doesn't wait for: the CPU's answers and panics (spec 15.2, decision 0067) |
 | `tests/gpu_notes.rs` | `kavach check`'s notes on loops that wait for the GPU each round: where and why, only in the program's own files (spec 15.2) |
 | `tests/gpu_passes.rs` | A `map` too big for one pass of the GPU, made small by `KAVACH_GPU_WORDS`, gives the CPU's results (spec 15.2) |

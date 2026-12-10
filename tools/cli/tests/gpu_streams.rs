@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Sums a loop doesn't wait for (spec 15.2, decision 0067), in native code:
-//! the same answers and the same panics as the CPU, wherever they run; and
-//! a kernel's multiply at the limits of its check. Without a GPU the
-//! runtime uses the CPU, so these pass either way.
+//! Sums a loop doesn't wait for (spec 15.2, decision 0067), in native
+//! code: the same answers and the same panics as the CPU, wherever they
+//! run; and a kernel's multiply at the limits of its check. They need a
+//! GPU, a software one will do: GPU work that goes to the CPU fails
+//! them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::io::Read;
 use std::process::{Command, Stdio};
@@ -52,7 +56,10 @@ fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
         std::thread::sleep(Duration::from_millis(20));
     }
     std::fs::remove_dir_all(&dir).unwrap();
-    (out.join().unwrap(), err.join().unwrap())
+    (
+        out.join().unwrap(),
+        reached::checked(name, err.join().unwrap()),
+    )
 }
 
 /// The panic message and line, without the file's path.

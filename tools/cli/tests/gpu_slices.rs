@@ -4,8 +4,11 @@
 
 //! Slices of lists in GPU memory, made there (spec 15.4), in native
 //! code: forced on with `KAVACH_GPU=on`, against the interpreter and
-//! `KAVACH_GPU=cpu`. Without a GPU the runtime uses the CPU, so these
-//! pass either way.
+//! `KAVACH_GPU=cpu`. They need a GPU, a software one will do: GPU work
+//! that goes to the CPU fails them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::process::Command;
 
@@ -83,7 +86,10 @@ fn run(src: &str, native: bool, mode: &str) -> (String, String) {
     let out = cmd.output().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace("\r\n", "\n");
-    (text(&out.stdout), text(&out.stderr))
+    (
+        text(&out.stdout),
+        reached::checked(&format!("KAVACH_GPU={mode}"), text(&out.stderr)),
+    )
 }
 
 #[test]

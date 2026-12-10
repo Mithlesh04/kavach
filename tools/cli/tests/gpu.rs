@@ -4,7 +4,11 @@
 
 //! `map` on the GPU (spec 15.2), in native code: forced on with
 //! `KAVACH_GPU=on`, and compared with the CPU by `KAVACH_GPU=check`.
-//! Without a GPU the runtime uses the CPU, so these pass either way.
+//! They need a GPU, a software one will do: GPU work that goes to the
+//! CPU fails them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::process::Command;
 
@@ -326,7 +330,7 @@ fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
         .unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();
-    (text(&out.stdout), text(&out.stderr))
+    (text(&out.stdout), reached::checked(name, text(&out.stderr)))
 }
 
 #[test]

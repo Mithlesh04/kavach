@@ -4,9 +4,12 @@
 
 //! Lists kept in GPU memory while the program holds them, and kernels
 //! run on them (spec 15.7), in native code: forced on with
-//! `KAVACH_GPU=on`, compared with the CPU by `KAVACH_GPU=check`, against
-//! the interpreter. Without a GPU the runtime uses the CPU, so these pass
-//! either way.
+//! `KAVACH_GPU=on`, compared with the CPU by `KAVACH_GPU=check`,
+//! against the interpreter. They need a GPU, a software one will do:
+//! GPU work that goes to the CPU fails them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::process::Command;
 
@@ -134,7 +137,10 @@ fn run(src: &str, native: bool, env: &[(&str, &str)]) -> (String, String) {
     let out = cmd.output().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace("\r\n", "\n");
-    (text(&out.stdout), text(&out.stderr))
+    (
+        text(&out.stdout),
+        reached::checked(&format!("{env:?}"), text(&out.stderr)),
+    )
 }
 
 /// The lines `// expect output: ` gives, each ended.

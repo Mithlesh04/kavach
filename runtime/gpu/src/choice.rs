@@ -44,6 +44,18 @@ pub(crate) fn from_best(seen: &[Seen]) -> Option<usize> {
     usable(seen).first().copied()
 }
 
+/// With `KAVACH_GPU=on` or `check` (`env`), which ask for a GPU (spec
+/// 15.2), on a machine whose only GPUs are software ones: the first of
+/// those, as if the setting named it.
+pub(crate) fn software_when_asked(env: Option<&str>, seen: &[Seen]) -> Option<usize> {
+    let asks =
+        env.is_some_and(|e| matches!(e.trim().to_ascii_lowercase().as_str(), "on" | "check"));
+    if !asks || !usable(seen).is_empty() {
+        return None;
+    }
+    seen.iter().position(|s| s.software && !s.failed)
+}
+
 /// Where automatic work goes: the devices to try in order, the least
 /// busy open one first (the best on a tie), and the device to open in
 /// the background when every open one is busy, if any.
@@ -275,6 +287,27 @@ mod tests {
         }
         assert_eq!(from_best(&seen), Some(0));
         assert_eq!(from_best(&seen[1..]), Some(1));
+    }
+
+    #[test]
+    fn on_and_check_use_a_software_gpu_when_there_is_no_other() {
+        let lone = [dev("Mesa", "s", 0)];
+        let both = [dev("NVIDIA", "", 0), dev("Mesa", "s", 0)];
+        let failed = [dev("NVIDIA", "f", 0), dev("Mesa", "s", 0)];
+        let gone = [dev("Mesa", "sf", 0)];
+        let table = [
+            (Some("on"), &lone[..], Some(0)),
+            (Some(" Check "), &lone[..], Some(0)),
+            (Some("auto"), &lone[..], None),
+            (None, &lone[..], None),
+            (Some("on"), &both[..], None),
+            (Some("on"), &failed[..], Some(1)),
+            (Some("on"), &gone[..], None),
+            (Some("on"), &gone[..0], None),
+        ];
+        for (env, seen, want) in table {
+            assert_eq!(software_when_asked(env, seen), want, "{env:?} {seen:?}");
+        }
     }
 
     #[test]

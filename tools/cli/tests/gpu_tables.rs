@@ -4,9 +4,12 @@
 
 //! Grouping and tables on the GPU (spec 15.5), in native code: sums and
 //! counts per key, `count_by`, `unique`, `unique_by` and `filter` of
-//! records, on lists and tables, forced on with
-//! `KAVACH_GPU=on` and compared with the interpreter's CPU. Without a
-//! GPU the runtime uses the CPU, so these pass either way.
+//! records, on lists and tables, forced on with `KAVACH_GPU=on` and
+//! compared with the interpreter's CPU. They need a GPU, a software one
+//! will do: GPU work that goes to the CPU fails them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::process::Command;
 
@@ -127,7 +130,7 @@ fn run(src: &str, name: &str, native: bool, mode: &str) -> (String, String) {
         .unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();
-    (text(&out.stdout), text(&out.stderr))
+    (text(&out.stdout), reached::checked(name, text(&out.stderr)))
 }
 
 /// The panic message and line, without the file's path.

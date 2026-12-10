@@ -4,7 +4,7 @@ A machine may have several GPUs, of any vendors: an NVIDIA or AMD card, the proc
 
 **By default the system decides.** A program needs no code to use the right GPU:
 
-- **The devices are ranked once, at the first GPU work:** discrete GPUs, then integrated ones, then virtual and other ones, each kind in the order the system lists them. The CPU comes last. A software GPU (`GpuKind.Software`, which draws on the processor) runs work only when chosen, as the CPU runs Kavach's own code faster.
+- **The devices are ranked once, at the first GPU work:** discrete GPUs, then integrated ones, then virtual and other ones, each kind in the order the system lists them. The CPU comes last. A software GPU (`GpuKind.Software`, which draws on the processor) runs work only when chosen, or with `KAVACH_GPU=on` or `check` on a machine with no other GPU (15.2), as the CPU runs Kavach's own code faster.
 - **New work goes to the least busy device:** the one with the least work in its queue, by Kavach's own count of the work it sent and hasn't finished; on a tie, the best ranked. A list already in one GPU's memory (15.2) is worked on there.
 - **A device that fails is skipped from then on:** one that can't be opened, or runs out of memory. Its work goes to the next device in the ranking, and to the CPU after the last. The results are the same on any device (15.2), so only the time shows it.
 - **A device that is lost is opened again** at the next work that goes to it: its driver was reset, it was unplugged, or the system moved the program to another GPU. After a driver reset the GPU is usually there again, so work goes on there; one that can't be opened again fails, as above. Work on it when it was lost goes on as for a device that fails. What it held is gone (below).

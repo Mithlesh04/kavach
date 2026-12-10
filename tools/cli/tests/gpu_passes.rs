@@ -5,9 +5,12 @@
 //! A `map` too big for one pass of the GPU runs in several (spec 15.2),
 //! in native code. `KAVACH_GPU_WORDS` makes a pass small, so a short
 //! list needs several. Its results must be the CPU's, also when they
-//! are kept in a local to be read later (decision 0055) and are records,
-//! several words an item. Without a GPU the runtime uses the CPU, so
-//! these pass either way.
+//! are kept in a local to be read later (decision 0055) and are
+//! records, several words an item. They need a GPU, a software one will
+//! do: GPU work that goes to the CPU fails them (`common/gpu.rs`).
+
+#[path = "common/gpu.rs"]
+mod reached;
 
 use std::process::Command;
 
@@ -64,7 +67,10 @@ fn run(src: &str, env: &[(&str, &str)]) -> (String, String) {
     let out = cmd.output().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace("\r\n", "\n");
-    (text(&out.stdout), text(&out.stderr))
+    (
+        text(&out.stdout),
+        reached::checked(&format!("{env:?}"), text(&out.stderr)),
+    )
 }
 
 #[test]

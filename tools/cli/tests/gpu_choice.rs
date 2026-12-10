@@ -216,6 +216,49 @@ fn each_real_gpu_chosen_by_number_gives_the_cpus_values() {
     }
 }
 
+/// `KAVACH_GPU=on` and `check` ask for a GPU (spec 15.2): GPU work no
+/// GPU takes runs on the CPU and says so once, and a machine whose only
+/// GPU is a software one uses that.
+#[test]
+fn on_and_check_use_a_lone_software_gpu_or_say_none_took_the_work() {
+    let (cpu, _, _) = run(PLAIN, None, false, &[]);
+    // A fake AMD GPU can't be opened.
+    let amd = [(
+        "KAVACH_FAKE_GPUS",
+        "AMD Radeon RX 7900:0x1002:discrete:vulkan",
+    )];
+    for mode in ["on", "check"] {
+        let env = [amd[0], ("KAVACH_GPU", mode)];
+        let note = format!(
+            "kavach: KAVACH_GPU={mode}, and no GPU could take the GPU work: it runs on the CPU\n"
+        );
+        assert_eq!(run(PLAIN, None, true, &env), (cpu.clone(), note, 0));
+    }
+    assert_eq!(
+        run(PLAIN, None, true, &amd),
+        (cpu.clone(), String::new(), 0)
+    );
+    // The machine's software GPU, listed alone.
+    let src = "use std.system\n\nfn main() {\n    for g in system.gpus() {\n        if g.kind == GpuKind.Software {\n            print(`{g.name}:0x10005:software:{g.backend}`)\n        }\n    }\n}\n";
+    let (soft, _, _) = run(src, None, false, &[]);
+    let Some(fake) = soft.lines().next() else {
+        eprintln!("skipped: this machine has no software GPU (WARP, llvmpipe or lavapipe)");
+        return;
+    };
+    let name = fake.rsplitn(4, ':').nth(3).unwrap_or_default();
+    for mode in ["on", "check"] {
+        let env = [
+            ("KAVACH_FAKE_GPUS", fake),
+            ("KAVACH_GPU", mode),
+            ("KAVACH_PAR_LOG", "1"),
+        ];
+        let (out, err, code) = run(PLAIN, None, true, &env);
+        assert_eq!((out.as_str(), code), (cpu.as_str(), 0), "{mode}: {err}");
+        assert!(err.contains(&format!("GPU 0 ({name}, ")), "{mode}: {err}");
+        assert!(!err.contains("no GPU could take"), "{mode}: {err}");
+    }
+}
+
 /// A 4 × 4 canvas, blue, its left half drawn yellow through a pipeline:
 /// its top-left and top-right pixels, or why it can't be drawn.
 const CANVAS: &str = "use std.gpu

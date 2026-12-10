@@ -86,4 +86,10 @@ const waves = (0..n).map(i => wave(i, 0.5))   // no list of 0 to n - 1 is made o
 
 The environment variable `KAVACH_GPU` changes where it runs, for debugging: `off` (or `cpu`) runs everything on the CPU, `on` uses the GPU for any length, and `check` runs both and panics at the first item whose results differ (floats compared with `near`, 14.2). `[run] gpu = "cpu"` in `kavach.toml` keeps a program's maps on the CPU the same way, as on a machine whose GPU it shouldn't use; `KAVACH_GPU` at launch wins (decision 0126). Both can name a device too (15.6). Both are read in any case: `KAVACH_GPU=CPU` is `cpu`, and `gpu = "Off"` is `"off"`.
 
+With `on` or `check`, a machine whose only GPUs are software ones (14.24.3) uses the first of them, as if named (15.6). GPU work that no GPU can take still runs on the CPU, and the first such work says so on standard error, so a test meant for the GPU can't pass on the CPU unnoticed (for a maintainer's review):
+
+```
+kavach: KAVACH_GPU=on, and no GPU could take the GPU work: it runs on the CPU
+```
+
 A `map` too big for one pass of the GPU runs in several passes, with the same results. For tests, `KAVACH_GPU_WORDS=1000` lets one pass hold at most 1000 32-bit words, so small lists test this on any machine.

@@ -193,15 +193,16 @@ fn note(i: usize, why_not: Option<&str>) {
 
 /// The device `KAVACH_GPU` or `[run] gpu` names, if one: what the
 /// system's choice gives way to. Read once; one that isn't there was
-/// reported at the start (`start`).
+/// reported at the start (`start`). `on` and `check` name the software
+/// GPU on a machine with no other (spec 15.2).
 fn setting() -> Option<usize> {
     static SETTING: OnceLock<Option<usize>> = OnceLock::new();
     *SETTING.get_or_init(|| {
-        let text = choice::setting_text(
-            std::env::var("KAVACH_GPU").ok().as_deref(),
-            kavach_runtime_core::file_gpu(),
-        )?;
-        choice::number_of(&text.1, &seen()).ok().flatten()
+        let env = std::env::var("KAVACH_GPU").ok();
+        match choice::setting_text(env.as_deref(), kavach_runtime_core::file_gpu()) {
+            Some(text) => choice::number_of(&text.1, &seen()).ok().flatten(),
+            None => choice::software_when_asked(env.as_deref(), &seen()),
+        }
     })
 }
 
@@ -221,8 +222,25 @@ fn first_open(order: Vec<usize>) -> Option<&'static Gpu> {
 }
 
 /// The device for GPU work of `kernel` now (spec 15.6), or `None` for the
-/// CPU. `holder` is the device the items are already on, if any.
+/// CPU. `holder` is the device the items are already on, if any. With
+/// `KAVACH_GPU=on` or `check`, the CPU's first such work says so on
+/// standard error (spec 15.2).
 pub(crate) fn pick(kernel: &str, holder: Option<usize>) -> Option<&'static Gpu> {
+    let picked = pick_now(kernel, holder);
+    static NOTED: AtomicBool = AtomicBool::new(false);
+    let mode = kavach_runtime_core::gpu_mode();
+    if picked.is_none()
+        && matches!(mode.as_str(), "on" | "check")
+        && !NOTED.swap(true, Ordering::Relaxed)
+    {
+        eprintln!(
+            "kavach: KAVACH_GPU={mode}, and no GPU could take the GPU work: it runs on the CPU"
+        );
+    }
+    picked
+}
+
+fn pick_now(kernel: &str, holder: Option<usize>) -> Option<&'static Gpu> {
     let seen = seen();
     if let Some(n) = asked(kernel) {
         return first_open(choice::from(n, &seen));
