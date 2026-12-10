@@ -1,0 +1,17 @@
+// Rule: A float's `abs` clears its sign, so `-0.0` gives `0.0`, as a method and as `math.abs`, for `Float` and `Float32`.
+// Spec: 14.2
+// expect output: -0.0 0.0 0.0 2.5
+// expect output: 0.0 0.0
+
+use std.math
+
+fn negate(x: Float) -> Float {
+    return -x
+}
+
+fn main() {
+    const z = negate(0.0)
+    print(`{z} {z.abs()} {math.abs(z)} {math.abs(negate(2.5))}`)
+    const z32 = Float32(z)
+    print(`{z32.abs()} {math.abs(z32)}`)
+}

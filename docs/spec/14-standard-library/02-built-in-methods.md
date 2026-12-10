@@ -4,7 +4,7 @@ Numbers (`Int`, the sized integers, `Float`, `Decimal`):
 
 | Method | Gives |
 |---|---|
-| `x.abs()` | The absolute value; for integers, overflow panics (`Int` smallest value). For floats, `(-0.0).abs()` is `0.0` |
+| `x.abs()` | The absolute value; for integers, overflow panics (`Int` smallest value). For floats, `x` with its sign cleared, as C's `fabs`: `(-0.0).abs()` is `0.0` |
 | `x.min(y)`, `x.max(y)` | The smaller or larger of the two; `NaN` when either is `NaN`, as IEEE 754 says |
 | `x.clamp(lo, hi)` | `x` limited to `lo..=hi`; `NaN` when any of them is. `lo` above `hi` breaks its contract: a panic |
 | `checked_add` and the others in 5.6 | `none` on overflow |

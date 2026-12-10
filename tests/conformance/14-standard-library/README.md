@@ -51,7 +51,6 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [floor-division-and-decimal-rounding.kav](floor-division-and-decimal-rounding.kav) | `x.div_floor(n)` rounds down and `x.mod(n)` has the sign of `n`; `d.round(places)` rounds a half away from zero and `d.round_even(places)` to the even digit. | runs |
 | 14.2 | [float-bits-round-trip.kav](float-bits-round-trip.kav) | `x.bits()` gives a `Float`'s IEEE 754 bits; `Float.from_bits(n)` gives it back. | runs |
 | 14.2 | [fract-is-the-part-above-the-floor.kav](fract-is-the-part-above-the-floor.kav) | `x.fract()` is `x - math.floor(x)`, never negative, for `Float` and `Float32`. | runs |
-| 14.2 | [abs-of-negative-zero-is-zero.kav](abs-of-negative-zero-is-zero.kav) | A float's `abs` of `-0.0` is `0.0`, so dividing by it gives positive infinity. | runs |
 | 14.2 | [abs-of-the-smallest-int-panics.kav](abs-of-the-smallest-int-panics.kav) | `abs` of a whole number's smallest value doesn't fit, so it panics. | panic |
 | 14.2, 5.6 | [checked-arithmetic-gives-none-on-overflow.kav](checked-arithmetic-gives-none-on-overflow.kav) | `checked_sub`, `checked_mul` and `checked_div` give `none` when the result doesn't fit, and the value when it does. | runs |
 | 14.2 | [decimal-round-to-negative-places-panics.kav](decimal-round-to-negative-places-panics.kav) | `d.round(places)` with `places` below 0 panics. | panic |
@@ -141,6 +140,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [number-pow-past-its-type-panics.kav](number-pow-past-its-type-panics.kav) | `x.pow(n)` panics when the result doesn't fit `x`'s type, as `x ** n` does. | panic |
 | 14.2 | [number-pow-is-for-whole-numbers.kav](number-pow-is-for-whole-numbers.kav) | `x.pow(n)` is a method of whole numbers; a float has `math.pow(x, y)` and `**` instead. | compile error |
 | 14.2 | [number-even-odd-and-bit-counts.kav](number-even-odd-and-bit-counts.kav) | Whole numbers have `is_even`, `is_odd`, `count_ones`, `leading_zeros` and `trailing_zeros`, the counts over the type's width in two's complement, the width for 0. | runs |
+| 14.2 | [float-abs-clears-the-sign-of-minus-zero.kav](float-abs-clears-the-sign-of-minus-zero.kav) | A float's `abs` clears its sign, so `-0.0` gives `0.0`, as a method and as `math.abs`, for `Float` and `Float32`. | runs |
 | 14.2, 2.1 | [bit-counts-of-any-width.kav](bit-counts-of-any-width.kav) | `Int<bits: n>` and `UInt<bits: n>` have `is_even`, `is_odd`, `count_ones`, `leading_zeros` and `trailing_zeros`, the counts over their own width `n`, in two's complement for a negative value. | runs |
 | 14.2 | [number-clamp-keeps-both-ends.kav](number-clamp-keeps-both-ends.kav) | `x.clamp(lo, hi)` limits `x` to `lo..=hi`, both ends included, for sized whole numbers and `Decimal` too. | runs |
 | 14.2 | [number-div-floor-and-mod-fit-together.kav](number-div-floor-and-mod-fit-together.kav) | For whole numbers, `x.div_floor(n) * n + x.mod(n)` is `x`, and `x.mod(n)` is 0 or has the sign of `n` and is smaller than `n`, sized types included. | runs |

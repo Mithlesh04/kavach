@@ -4,6 +4,7 @@
 // expect output: 1.1752011936438014 1.543080634815244 0.7615941559557649
 // expect output: 1.0 0.0 0.5493061443340548
 // expect output: NaN NaN inf
+// expect output: NaN NaN NaN
 // expect output: 0.7615942
 
 use std.math
@@ -13,5 +14,6 @@ fn main() {
     print(`{math.sinh(1.0)} {math.cosh(1.0)} {math.tanh(1.0)}`)
     print(`{math.asinh(math.sinh(1.0))} {math.acosh(1.0)} {math.atanh(0.5)}`)
     print(`{math.acosh(0.5)} {math.atanh(2.0)} {math.atanh(1.0)}`)
+    print(`{math.acosh(-3.0)} {math.acosh(-1e5)} {math.acosh(-1e300)}`)
     print(math.tanh(Float32(1.0)))
 }

@@ -120,6 +120,13 @@ pub fn gamma(x: f64) -> f64 {
     libm::tgamma(x)
 }
 
+/// The inverse hyperbolic cosine; `NaN` below 1. `libm`'s `acosh` reads
+/// only `x`'s size to pick its formula, so for `x` below about -2 it
+/// gives a number (`acosh(-1e5)` was `-8.74…`).
+pub fn acosh(x: f64) -> f64 {
+    if x < 1.0 { f64::NAN } else { libm::acosh(x) }
+}
+
 /// A function of one float (the second is not used) or of two.
 pub type Function = fn(f64, f64) -> f64;
 
@@ -138,7 +145,7 @@ pub const FUNCTIONS: [(&str, Function); 18] = [
     ("cosh", |x, _| libm::cosh(x)),
     ("tanh", |x, _| libm::tanh(x)),
     ("asinh", |x, _| libm::asinh(x)),
-    ("acosh", |x, _| libm::acosh(x)),
+    ("acosh", |x, _| acosh(x)),
     ("atanh", |x, _| libm::atanh(x)),
     ("trunc", |x, _| x.trunc()),
     ("sign", |x, _| sign(x)),
@@ -285,6 +292,15 @@ mod tests {
         let twice = fma(f64::from(a), f64::from(b), f64::from(c)) as f32;
         assert_eq!(twice, 1.0 + 2f32.powi(-22));
         assert_eq!(fma32(a, b, c), c);
+    }
+
+    /// `acosh` is `NaN` for every number below 1, far out too.
+    #[test]
+    fn acosh_below_one_is_nan() {
+        for x in [0.5, -1.0, -3.0, -1e5, -6e7, -1e300, f64::NEG_INFINITY] {
+            assert!(acosh(x).is_nan(), "acosh({x})");
+        }
+        assert_eq!(acosh(1.0), 0.0);
     }
 
     /// musl's results, which every system now gives: `sin(1e22)` needs
