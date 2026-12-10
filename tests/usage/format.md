@@ -136,7 +136,7 @@ The `expect` lines are the conformance tests' ([tests/conformance/README.md](../
 | `Uses:` | no | Other items the case uses, by ID, separated by commas |
 | `Changed:` | no | `<version> - why`, one line for each version that changed the code or the expected result |
 | `Fix:` | `misuse` cases | The corrected code, on the comment lines after it, indented by four spaces |
-| `Known-bug:` | no | The case is right but the compiler is wrong: a link to the issue or the to-do item, or `not built (spec N.N)` for a feature the spec marks as not built yet. The case must fail; when it passes, the run says to remove this line. |
+| `Known-bug:` | no | The case is right but the compiler is wrong: a link to the issue or the to-do item, or `not built (spec N.N)` for a feature the spec marks as not built yet. The case must fail; when it passes, the run says to remove this line. When only one engine is wrong, name it first: `Known-bug: native: <reason>` (or `interp`); the case must then fail on that engine and pass on the others. |
 | `Needs:` | no | What the case touches besides the screen: `net`, `files`, `clock`, `gpu`, `audio`, `process`, `machine` (reads facts about the machine it runs on). It runs only against fakes or in a throwaway container, never on the host. |
 | `Only:` | no | The systems or engines where the result holds: `linux`, `windows`, `macos`, `interp`, `native`. Without it, the result holds everywhere. |
 | `File: <path>` | no | Another file of the case's project, on the comment lines after it, indented by four spaces: `File: kavach.toml`, `File: src/prices.kav`. The runner makes a project folder with these files, and the case itself as `src/main.kav`. Repeat it for each file. |
@@ -239,7 +239,7 @@ rows = [
 - `fix` is the corrected program for a table of `misuse` rows, a template like `template`. `fix = { "kavach.toml" = '''...''' }` is the table form of `Fix: <path>`.
 - `uses`, `needs` and `only` are text with commas, as in the headers.
 - `rows_from` without `where` takes every row, with every field as a column. A `where` value may be a list: `where = { family = ["int", "float"] }`.
-- Optional keys: `uses`, `needs`, `only`, `known_bug` (a row's ID to issue link, as `{ "Int8" = "#123" }`), `changed`.
+- Optional keys: `uses`, `needs`, `only`, `known_bug` (a row's ID to issue link, as `{ "Int8" = "#123" }`), `known_bug_on` (a row's ID to the one engine its `known_bug` is for, as `{ "Int8" = "native" }`; without it, every engine), `changed`.
 - A row's ID is the table's path and the row's first column: `int/limits#Int8`. The first column is unique in the table.
 - `rows_from = "values"` with `where = { family = "int" }` takes the rows from [values.toml](values.toml) instead of writing them: one fact, written once.
 

@@ -24,7 +24,7 @@ fn main() ! Error {
         6 * 7
     }
     select {
-        try job.wait() => print("done"),    // error: check
+        try job.wait() => print("done"),    // error: select
         after 1.seconds => print("too slow"),
     }
 }

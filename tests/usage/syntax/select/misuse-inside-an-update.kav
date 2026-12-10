@@ -25,7 +25,7 @@ fn main() {
     const (send, extra) = Channel<Int>(capacity: 1)
     send.put(5)
     total.update(n => n + select {
-        Taken.Item(k) = extra.take() => k,    // error: check
+        Taken.Item(k) = extra.take() => k,    // error: select
         after 0.ms => 0,
     })
     print(total.get())

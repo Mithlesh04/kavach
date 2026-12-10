@@ -16,5 +16,5 @@
 // expect compile error
 
 fn main() {
-    select { after 10.ms => print("late"), }    // error: check
+    select { after 10.ms => print("late"), }    // error: select
 }

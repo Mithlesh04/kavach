@@ -11,7 +11,7 @@ template = '''
 use lm3s6965
 
 fn main() {
-    print(lm3s6965.samples(3))     // error: check
+    print(lm3s6965.samples(3))     // error: board
 }
 '''
 fix = '''

@@ -11,7 +11,7 @@ template = '''
     const (send, receive) = Channel<{type}>(capacity: 1)
     send.put({value})
     select {
-        {pattern} = receive.take() => print("matched"),    // error: check
+        {pattern} = receive.take() => print("matched"),    // error: select
         after 0.ms => print("nothing"),
     }
 }

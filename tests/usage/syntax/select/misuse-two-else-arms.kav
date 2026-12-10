@@ -23,6 +23,6 @@ fn main() {
     select {
         Taken.Item(n) = receive.take() => print(n),
         else => print("closed"),
-        else => print("closed again"),    // error: check
+        else => print("closed again"),    // error: select
     }
 }

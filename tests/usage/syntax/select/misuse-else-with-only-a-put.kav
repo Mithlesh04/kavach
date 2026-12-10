@@ -21,7 +21,7 @@ fn main() {
     const (send, receive) = Channel<Int>(capacity: 1)
     select {
         send.put(1) => print("sent"),
-        else => print("closed"),    // error: check
+        else => print("closed"),    // error: select
     }
     print(receive.try_take() ?? 0)
 }

@@ -19,7 +19,7 @@ rows = [
   ["list-grows", "a push on a list without a limit", "2.2", "list, list.push, let", '''
 fn main() {
     let xs = [1, 2]
-    xs.push(3)     // error: check
+    xs.push(3)     // error: board
     print(xs.len())
 }''', '''
 fn main() {
@@ -30,7 +30,7 @@ fn main() {
   ["text-made-while-running", "text made from a template outside a String<max: n>", "2.1, 1.7", "template, const, string.max", '''
 fn main() {
     const n = 4
-    const s = `n = {n}`     // error: check
+    const s = `n = {n}`     // error: board
     print(s)
 }''', '''
 fn main() {
@@ -41,7 +41,7 @@ fn main() {
   ["lambda-and-map", "a lambda, and the new list map makes", "3.3, 3.4", "lambda, list.map, const", '''
 fn main() {
     const xs: [Int]<len: 2> = [1, 2]
-    print(xs.map(x => x + 1))     // error: check
+    print(xs.map(x => x + 1))     // error: board
 }''', '''
 fn main() {
     const xs: [Int]<len: 2> = [1, 2]
@@ -51,28 +51,28 @@ fn main() {
 }'''],
   ["decimal", "a Decimal", "2.1", "decimal", '''
 fn main() {
-    print(Decimal(1) / 4)     // error: check
+    print(Decimal(1) / 4)     // error: board
 }''', '''
 fn main() {
     print(1.0 / 4.0)
 }'''],
   ["bigint", "a BigInt", "2.1", "bigint", '''
 fn main() {
-    print(BigInt(2) ** 100)     // error: check
+    print(BigInt(2) ** 100)     // error: board
 }''', '''
 fn main() {
     print(UInt64(2) ** 63)
 }'''],
   ["bytes", "the Bytes that bytes() makes", "2.13", "string.bytes, bytes.len", '''
 fn main() {
-    print("hi".bytes().len())     // error: check
+    print("hi".bytes().len())     // error: board
 }''', '''
 fn main() {
     print("hi".len())
 }'''],
   ["standard-library-call", "the list a standard method makes, reported at the call", "14.2", "string.split", '''
 fn main() {
-    print("a,b".split(","))     // error: check
+    print("a,b".split(","))     // error: board
 }''', '''
 fn main() {
     const pair = "a,b"
