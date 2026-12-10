@@ -247,6 +247,7 @@ const BUILTIN: [(&str, &str); 93] = [
     (
         "std.http.files",
         include_str!("../../../stdlib/http/files.kav"),
+    ),
     (
         "std.http.testing",
         include_str!("../../../stdlib/http/testing.kav"),
