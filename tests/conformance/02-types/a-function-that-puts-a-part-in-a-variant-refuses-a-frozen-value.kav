@@ -1,0 +1,20 @@
+// Rule: A function that puts its parameter in a union's variant keeps it, as a record would, so a frozen value given to it is a compile error.
+// Spec: 2.20
+// expect compile error
+
+type Order {
+    id: Int
+    lines: [String]
+}
+
+type Held = One(order: Order) | Nothing
+
+fn hold(o: Order) -> Held {
+    Held.One(order: o)
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["tea"]).freeze()
+    print(hold(order))                      // error: `hold` puts `o` in a new value
+    print(hold(order.unfreeze()))
+}

@@ -124,6 +124,18 @@ impl Uses<'_, '_> {
         }
     }
 
+    /// Whether `base.name` is a variant of the union `base` names.
+    fn variant_of(&self, base: &Expr, name: &str) -> bool {
+        let ExprKind::Name(id) = &base.kind else {
+            return false;
+        };
+        let Some(def) = self.c.res.uses.get(&id.span.start) else {
+            return false;
+        };
+        matches!(self.c.types.get(def).map(|t| &t.shape),
+            Some(crate::checker::Shape::Union(vs)) if vs.iter().any(|v| v.name == name))
+    }
+
     fn read(&mut self, e: &Expr) {
         if self.tracked(e) {
             self.ok.insert(key(e.span));
@@ -236,10 +248,13 @@ impl Uses<'_, '_> {
                                 .unwrap_or_default();
                             self.args(args, def, &params);
                         }
-                        Some(_) => args.iter().for_each(|a| {
-                            self.not(&a.value, (Code::Check, "puts `{}` in a new value"))
-                        }),
-                        None => args.iter().for_each(|a| self.read(&a.value)),
+                        // `Held.One(o)`: a union's variant keeps `o` too.
+                        found => match found.is_some() || self.variant_of(base, &name.name) {
+                            true => args.iter().for_each(|a| {
+                                self.not(&a.value, (Code::Check, "puts `{}` in a new value"))
+                            }),
+                            false => args.iter().for_each(|a| self.read(&a.value)),
+                        },
                     }
                     return;
                 }
