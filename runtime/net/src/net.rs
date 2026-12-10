@@ -39,7 +39,7 @@ pub use udp_batch::{BATCH, udp_address};
 pub use unix::{connect_unix, listen_unix};
 pub use upgrade::{accept_tls, start_tls};
 
-use std::io::{ErrorKind, Read, Write};
+use std::io::{ErrorKind, Write};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -113,6 +113,13 @@ pub struct Shared {
     /// 0 when not. It changes when the socket moves to the queue of the
     /// worker whose task waits on it (`here`).
     token: std::sync::atomic::AtomicUsize,
+    /// One more than its count of events to read (`poller::events_for`)
+    /// noted before its last read, when that read found less than it
+    /// could take; 0 otherwise. Readiness is edge-triggered, so until
+    /// another event the socket has nothing to read, and a read waits
+    /// without asking the system (as Tokio does on Linux and macOS).
+    #[cfg(not(windows))]
+    drained: std::sync::atomic::AtomicU64,
 }
 
 impl Drop for Shared {
@@ -138,6 +145,8 @@ impl Shared {
             socket: Mutex::new(socket),
             address,
             token: std::sync::atomic::AtomicUsize::new(token.unwrap_or(0)),
+            #[cfg(not(windows))]
+            drained: std::sync::atomic::AtomicU64::new(0),
         }
     }
 
@@ -174,6 +183,9 @@ impl Shared {
         match moved {
             Some(m) => {
                 self.token.store(m, std::sync::atomic::Ordering::Release);
+                // Counted under the old number.
+                #[cfg(not(windows))]
+                self.drained.store(0, std::sync::atomic::Ordering::Relaxed);
                 m
             }
             None => n,
@@ -290,6 +302,23 @@ impl Shared {
         })
     }
 
+    /// Whether a connection begun without blocking (`connect.rs`) is
+    /// made: done once it is, failed with the system's reason.
+    #[cfg(not(windows))]
+    fn connected(&self) -> Try<()> {
+        self.with(|s| match s {
+            Socket::Stream(st) => match st.take_error() {
+                Ok(Some(e)) | Err(e) => Try::Fail(fail_of(e)),
+                Ok(None) => match st.peer_addr() {
+                    Ok(_) => Try::Done(()),
+                    Err(e) if e.kind() == ErrorKind::NotConnected => Try::Wait,
+                    Err(e) => Try::Fail(fail_of(e)),
+                },
+            },
+            _ => Try::Fail(NetFail::Failed("connect".into())),
+        })
+    }
+
     /// One try at `conn.read()`: `None` once the other side has closed.
     pub fn read(&self) -> Try<Option<Vec<u8>>> {
         self.with(|s| match s {
@@ -297,20 +326,35 @@ impl Shared {
             #[cfg(windows)]
             Socket::Stream(st) => attempt(st.with_unread(|b| (b.len(), b.to_vec())))
                 .map(|bytes| (!bytes.is_empty()).then_some(bytes)),
-            #[cfg_attr(windows, allow(unreachable_patterns))]
-            Socket::Stream(_) | Socket::Tls(_) => {
-                let tried = read_into(|buf| {
-                    let n = match s {
-                        Socket::Tls(t) => tls::read(t, buf),
-                        Socket::Stream(st) => attempt(st.read(buf)),
-                        _ => Try::Wait,
-                    };
-                    n.map(|n| (n, ()))
-                });
-                tried.map(|(bytes, ())| (!bytes.is_empty()).then_some(bytes))
-            }
+            #[cfg(not(windows))]
+            Socket::Stream(st) => self.read_plain(st),
+            // A TLS stream may hold what it read already: it always asks.
+            Socket::Tls(t) => read_into(|buf| tls::read(t, buf).map(|n| (n, ())))
+                .map(|(bytes, ())| (!bytes.is_empty()).then_some(bytes)),
             _ => Try::Fail(NetFail::Failed("the connection is closed".into())),
         })
+    }
+
+    /// One try at reading plain `st`, unless it was emptied and has had
+    /// no event to read since (`drained`).
+    #[cfg(not(windows))]
+    fn read_plain(&self, st: &mut sock::TcpStream) -> Try<Option<Vec<u8>>> {
+        use std::io::Read;
+        use std::sync::atomic::Ordering::Relaxed;
+        let token = self.token();
+        let drained = self.drained.load(Relaxed);
+        if let Some(n) = token
+            && drained != 0
+            && poller::no_read_since(n, drained - 1)
+        {
+            return Try::Wait;
+        }
+        let reads = token.map_or(0, |n| poller::events_for(n, poller::Want::Read));
+        let tried = read_into(|buf| attempt(st.read(buf)).map(|n| (n, buf.len())));
+        let emptied = matches!(tried, Try::Done((ref b, len)) if !b.is_empty() && b.len() < len);
+        self.drained
+            .store(if emptied { reads + 1 } else { 0 }, Relaxed);
+        tried.map(|(bytes, _)| (!bytes.is_empty()).then_some(bytes))
     }
 
     /// One try at sending the rest of `data`, from `sent`; done when all

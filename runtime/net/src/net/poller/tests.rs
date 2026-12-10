@@ -70,7 +70,12 @@ fn a_reader_and_a_writer_each_wake_at_their_own_event() {
     entry.add_waiter(counted(&reads), Want::Read);
     entry.add_waiter(counted(&writes), Want::Write);
     sockets(&p).insert(n, entry);
-    let seen = |read, write| Seen { n, read, write };
+    let seen = |read, write| Seen {
+        n,
+        read,
+        write,
+        closed: false,
+    };
     let mut woken = Vec::new();
     assert!(take_events(&p, &[seen(true, false)], &mut woken));
     woken.drain(..).for_each(|wake| wake());
@@ -108,7 +113,8 @@ fn a_socket_keeps_only_its_latest_waiters() {
         &[Seen {
             n,
             read: true,
-            write: false
+            write: false,
+            closed: false,
         }],
         &mut woken
     ));
@@ -121,7 +127,12 @@ fn only_an_event_a_task_waits_for_ends_a_look() {
     let p = make().unwrap();
     let n = reader(&p);
     let mut woken = Vec::new();
-    let seen = |read, write| Seen { n, read, write };
+    let seen = |read, write| Seen {
+        n,
+        read,
+        write,
+        closed: false,
+    };
     // Writable (or a send finished): the task waiting to read sleeps on.
     assert!(!take_events(&p, &[seen(false, true)], &mut woken));
     assert!(woken.is_empty());

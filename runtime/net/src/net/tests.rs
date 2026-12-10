@@ -127,3 +127,64 @@ fn the_system_store_needs_a_certificate() {
         }
     }
 }
+
+/// Connects to `to`, waiting alone between tries.
+#[cfg(not(windows))]
+fn connect_alone(to: &str) -> Result<super::Shared, super::NetFail> {
+    use super::poller::{Ready, Want, wait_alone};
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let connecting = super::connect(to);
+    loop {
+        let seen = connecting.events();
+        match connecting.poll() {
+            super::Try::Done(c) => return Ok(c),
+            super::Try::Fail(f) => return Err(f),
+            super::Try::Wait => wait_alone(&connecting, Want::Any, seen, Some(deadline)),
+        }
+    }
+}
+
+/// A connection to an address given as numbers is made on the readiness
+/// queue, without a helper thread, and fails as one made there would.
+#[cfg(not(windows))]
+#[test]
+fn connecting_to_numbers_succeeds_or_is_refused() {
+    let server = std::net::TcpListener::bind("127.0.0.1:0").expect("listens");
+    let to = server.local_addr().expect("an address").to_string();
+    let Ok(c) = connect_alone(&to) else {
+        panic!("connects")
+    };
+    assert_eq!(c.address, to);
+    drop(server);
+    assert!(matches!(connect_alone(&to), Err(super::NetFail::Refused)));
+}
+
+/// A read that found less than it could take skips the next try until
+/// the socket's next event; but an event that also said the other side
+/// closed came with it, and the next read finds the end at once. Both
+/// arrived before the queue saw them, as one event (a server that writes
+/// its whole reply and closes: the model call's token servers).
+#[cfg(not(windows))]
+#[test]
+fn the_end_after_a_short_read_is_found() {
+    use std::io::Write;
+    let server = std::net::TcpListener::bind("127.0.0.1:0").expect("listens");
+    let to = server.local_addr().expect("an address").to_string();
+    let Ok(c) = connect_alone(&to) else {
+        panic!("connects")
+    };
+    let (mut from, _) = server.accept().expect("accepted");
+    let deadline = Instant::now() + Duration::from_secs(10);
+    // More after the short read wakes the reader.
+    from.write_all(b"abc").expect("sent");
+    assert_eq!(read_alone(&c, deadline).as_deref(), Some(&b"abc"[..]));
+    from.write_all(b"def").expect("sent");
+    assert_eq!(read_alone(&c, deadline).as_deref(), Some(&b"def"[..]));
+    // A last piece and the end, seen by the queue together.
+    from.write_all(b"ghi").expect("sent");
+    drop(from);
+    std::thread::sleep(Duration::from_millis(50));
+    super::poller::idle(Some(Duration::ZERO));
+    assert_eq!(read_alone(&c, deadline).as_deref(), Some(&b"ghi"[..]));
+    assert!(matches!(c.read(), super::Try::Done(None)));
+}

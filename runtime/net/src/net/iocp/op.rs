@@ -235,6 +235,7 @@ impl Op {
             n: self.number.load(Ordering::Acquire),
             read: self.side == Side::Read,
             write: self.side == Side::Write,
+            closed: false,
         }
     }
 

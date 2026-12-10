@@ -112,6 +112,7 @@ impl Queue {
                     n: 0,
                     read: false,
                     write: false,
+                    closed: false,
                 });
                 continue;
             }

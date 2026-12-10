@@ -47,6 +47,8 @@ pub(super) fn tls_accept(
                     socket: Mutex::new(Socket::Tls(Box::new(h.finished()))),
                     address,
                     token: std::sync::atomic::AtomicUsize::new(token.unwrap_or(0)),
+                    #[cfg(not(windows))]
+                    drained: std::sync::atomic::AtomicU64::new(0),
                 });
             }
             Try::Wait if pending[i].started.elapsed() < DEADLINE => i += 1,

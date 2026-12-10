@@ -73,6 +73,15 @@ pub fn events_for(n: usize, want: Want) -> u64 {
         .unwrap_or(0)
 }
 
+/// Whether socket `n` has had no event to read since the count `reads`
+/// (`events_for(n, Want::Read)`), and none said it was closed: then a
+/// read that emptied it at that count would find nothing yet.
+pub fn no_read_since(n: usize, reads: u64) -> bool {
+    poller_of(n)
+        .and_then(|p| sockets(p).get(&n).map(|e| !e.closed && e.reads == reads))
+        .unwrap_or(false)
+}
+
 /// Calls `wake` at socket `n`'s next event, unless one came after the
 /// count `seen`: then `false`, and the caller tries again now.
 pub fn wait(n: usize, seen: u64, wake: Waker) -> bool {

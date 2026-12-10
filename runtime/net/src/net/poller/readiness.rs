@@ -61,6 +61,7 @@ impl Queue {
                 n: e.token().0,
                 read: e.is_readable() || e.is_read_closed() || failed,
                 write: e.is_writable() || e.is_write_closed() || failed,
+                closed: e.is_read_closed() || failed,
             });
         }
         Ok(())

@@ -5,7 +5,10 @@
 //! Connecting (spec 14.10): looking the name up, connecting and the TLS
 //! or QUIC handshake run on a helper thread. When it is done, the helper
 //! wakes the task waiting for it (decision 0046), and interrupts the
-//! readiness queue in case the scheduler's thread waits on it.
+//! readiness queue in case the scheduler's thread waits on it. A plain
+//! TCP connection to an address given as numbers needs no lookup or
+//! handshake: outside Windows it connects without blocking, on the
+//! readiness queue, with no helper thread.
 
 use super::poller::{self, Ready, Waits, Waker};
 use super::{ClientTls, DEADLINE, NetFail, Shared, Socket, Try, fail_of, quic, sock, tls};
@@ -17,14 +20,52 @@ use std::time::{Duration, Instant};
 /// `net.connect(address)` or `net.connect_tls(address)` in progress, on
 /// a helper thread.
 pub struct Connecting {
-    done: mpsc::Receiver<Result<Socket, NetFail>>,
+    how: How,
     address: String,
-    /// Whether the helper has finished, and the waker of a task waiting.
-    notice: Arc<Mutex<(bool, Option<Waker>)>>,
+}
+
+enum How {
+    Helper {
+        done: mpsc::Receiver<Result<Socket, NetFail>>,
+        /// Whether the helper has finished, and the waker of a task
+        /// waiting.
+        notice: Arc<Mutex<(bool, Option<Waker>)>>,
+    },
+    /// Connecting without blocking, the socket on the readiness queue,
+    /// which says when it is connected (writable) or failed. Taken out
+    /// when it is.
+    #[cfg(not(windows))]
+    Queue(Mutex<Option<Shared>>),
 }
 
 pub fn connect(address: &str) -> Connecting {
+    #[cfg(not(windows))]
+    if let Ok(to) = address.parse::<SocketAddr>() {
+        return on_queue(address, to);
+    }
     connect_with(address, None)
+}
+
+/// `net.connect(address)` to `to`, an address given as numbers: begun
+/// without blocking, on the readiness queue.
+#[cfg(not(windows))]
+fn on_queue(address: &str, to: SocketAddr) -> Connecting {
+    let how = match sock::TcpStream::connect(to) {
+        Ok(s) => How::Queue(Mutex::new(Some(super::listen::tcp_stream(
+            s,
+            address.to_string(),
+        )))),
+        Err(e) => {
+            let (send, done) = mpsc::channel();
+            let _ = send.send(Err(fail_of(e)));
+            let notice = Arc::new(Mutex::new((true, None)));
+            How::Helper { done, notice }
+        }
+    };
+    Connecting {
+        how,
+        address: address.to_string(),
+    }
 }
 
 /// `net.connect_tls(address, protocols, …)`: TLS, the certificate checked
@@ -114,40 +155,71 @@ pub(super) fn on_helper(
         }
     });
     Connecting {
-        done,
+        how: How::Helper { done, notice },
         address: address.to_string(),
-        notice,
     }
+}
+
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 impl Connecting {
     /// One look at whether connecting has finished.
     pub fn poll(&self) -> Try<Shared> {
-        match self.done.try_recv() {
-            Ok(Ok(socket)) => Try::Done(Shared::new(socket, self.address.clone())),
-            Ok(Err(f)) => Try::Fail(f),
-            Err(mpsc::TryRecvError::Empty) => Try::Wait,
-            Err(mpsc::TryRecvError::Disconnected) => Try::Fail(NetFail::Failed("connect".into())),
+        match &self.how {
+            How::Helper { done, .. } => match done.try_recv() {
+                Ok(Ok(socket)) => Try::Done(Shared::new(socket, self.address.clone())),
+                Ok(Err(f)) => Try::Fail(f),
+                Err(mpsc::TryRecvError::Empty) => Try::Wait,
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    Try::Fail(NetFail::Failed("connect".into()))
+                }
+            },
+            #[cfg(not(windows))]
+            How::Queue(slot) => {
+                let mut slot = lock(slot);
+                match slot.as_ref().map(Shared::connected) {
+                    Some(Try::Done(())) => slot.take().map_or(Try::Wait, Try::Done),
+                    Some(Try::Wait) => Try::Wait,
+                    Some(Try::Fail(f)) => Try::Fail(f),
+                    None => Try::Fail(NetFail::Failed("connect".into())),
+                }
+            }
         }
     }
 }
 
 impl Ready for Connecting {
     fn events(&self) -> u64 {
-        u64::from(self.notice.lock().unwrap_or_else(|e| e.into_inner()).0)
+        match &self.how {
+            How::Helper { notice, .. } => u64::from(lock(notice).0),
+            #[cfg(not(windows))]
+            How::Queue(slot) => lock(slot).as_ref().map_or(0, Shared::events),
+        }
     }
 
     fn on_event(&self, seen: u64, wake: Waker) -> bool {
-        let mut n = self.notice.lock().unwrap_or_else(|e| e.into_inner());
-        if u64::from(n.0) != seen {
-            return false;
+        match &self.how {
+            How::Helper { notice, .. } => {
+                let mut n = lock(notice);
+                if u64::from(n.0) != seen {
+                    return false;
+                }
+                n.1 = Some(wake);
+                true
+            }
+            #[cfg(not(windows))]
+            How::Queue(slot) => (lock(slot).as_ref()).is_some_and(|s| s.on_event(seen, wake)),
         }
-        n.1 = Some(wake);
-        true
     }
 
     fn waits(&self) -> Waits {
-        Waits::OnThread
+        match &self.how {
+            How::Helper { .. } => Waits::OnThread,
+            #[cfg(not(windows))]
+            How::Queue(slot) => lock(slot).as_ref().map_or(Waits::No, Ready::waits),
+        }
     }
 }
 

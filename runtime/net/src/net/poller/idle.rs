@@ -178,6 +178,7 @@ fn count(all: &mut HashMap<usize, Entry>, e: &Seen, woken: &mut Vec<Waker>) {
     entry.events += 1;
     entry.reads += u64::from(e.read);
     entry.writes += u64::from(e.write);
+    entry.closed |= e.closed;
     let mut i = 0;
     while i < entry.waiters.len() {
         let wanted = match entry.waiters[i].1 {

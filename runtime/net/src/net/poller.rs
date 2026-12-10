@@ -42,8 +42,8 @@ mod socket;
 pub use alone::wait_alone;
 pub use idle::{idle, interrupt};
 pub use socket::{
-    deregister, events, events_for, forget, is_here, move_here, move_to_own, register, register_as,
-    wait, wait_for,
+    deregister, events, events_for, forget, is_here, move_here, move_to_own, no_read_since,
+    register, register_as, wait, wait_for,
 };
 pub use sys::Source;
 
@@ -106,6 +106,9 @@ pub(super) struct Seen {
     pub(super) n: usize,
     pub(super) read: bool,
     pub(super) write: bool,
+    /// Whether the other side closed or the socket failed: a read may
+    /// find the end even after one that found less than it could take.
+    pub(super) closed: bool,
 }
 
 struct Poller {
@@ -124,6 +127,8 @@ struct Entry {
     events: u64,
     reads: u64,
     writes: u64,
+    /// Whether an event said it was closed or failed (`Seen::closed`).
+    closed: bool,
     /// The tasks waiting, and for what: one task may read while another
     /// writes, and each must wake at its own event. A waiter whose task
     /// gave up (a timeout, a cancel) stays until an event takes it; its
