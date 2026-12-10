@@ -1,0 +1,79 @@
+// Rule: `http.retrying(method, call, retry:)` runs `call` again while it fails with a network error or answers with one of `retry.statuses`, up to `retry.attempts` tries, waiting as `retry-after` asks; a method that isn't idempotent is tried once unless `any_method`; a `retry-after` past `most_wait` is given back at once.
+// Spec: 14.11.11
+// expect output: 503 twice, then 200: 200 after 3 tries
+// expect output: always 503, 2 attempts: 503 after 2 tries
+// expect output: POST: 503 after 1 tries
+// expect output: POST, any_method: 200 after 3 tries
+// expect output: retry-after 1 s: 200 after 2 tries
+// expect output: retry-after 3600 s: 429 after 1 tries
+// expect output: 404 is not tried again: 404 after 1 tries
+// expect output: nobody listening: Refused after 3 tries
+
+use std.http
+use std.net
+
+/// `/flaky/N` answers 503 until the N-th request to it, then 200;
+/// `/later/S` answers 429 with `retry-after: S` once, then 200.
+fn handle(r: Request, seen: Shared<{String: Int}>) -> Response {
+    const counts = seen.update(known => {
+        let n = known
+        n[r.path] = (n.get(r.path) ?? 0) + 1
+        n
+    })
+    const count = counts.get(r.path) ?? 0
+    const parts = r.path.split("/")
+    const n = Int(parts.get(2) ?? "") catch _ => 0
+    if parts.get(1) == "later" and count == 1 {
+        return Response(status: 429, headers: [Header(name: "retry-after", value: `{n}`)], body: Bytes([]))
+    }
+    if parts.get(1) == "flaky" and count < n {
+        return http.text(503, "busy")
+    }
+    if parts.get(1) == "missing" {
+        return http.text(404, "no")
+    }
+    http.text(200, "ok")
+}
+
+/// `method url`, counted in `tries`.
+fn counted(tries: Shared<Int>, method: String, url: String) -> Response ! HttpError uses Net {
+    const _t = tries.update(n => n + 1)
+    try http.request(method, url)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const known: {String: Int} = {:}
+    const seen = Shared(known)
+    const _server = spawn http.serve(listener, r => handle(r, seen))
+    const base = `http://{listener.address()}`
+    const quick = Retry(wait: 10.ms)
+    const tries = Shared(0)
+    const cases = [
+        ("503 twice, then 200", "GET", "/flaky/3", quick),
+        ("always 503, 2 attempts", "GET", "/flaky/99", Retry(wait: 10.ms, attempts: 2)),
+        ("POST", "POST", "/flaky/2", quick),
+        ("POST, any_method", "POST", "/flaky/3/again", Retry(wait: 10.ms, any_method: true)),
+        ("retry-after 1 s", "GET", "/later/1", quick),
+        ("retry-after 3600 s", "GET", "/later/3600", quick),
+        ("404 is not tried again", "GET", "/missing", quick),
+    ]
+    for c in cases {
+        const _z = tries.update(_ => 0)
+        const r = try http.retrying(c.1, () => try counted(tries, c.1, base + c.2), retry: c.3)
+        print(`{c.0}: {r.status} after {tries.get()} tries`)
+    }
+    // Port 1: no system gives it out for port 0, and nothing serves it.
+    const gone = "http://127.0.0.1:1/"
+    const _z = tries.update(_ => 0)
+    match http.retrying("GET", () => try counted(tries, "GET", gone), retry: quick) {
+        ok(r) => print(`nobody listening: {r.status}`),
+        err(e) => match e {
+            HttpError.Network(n) => match n {
+                NetError.Refused(_) => print(`nobody listening: Refused after {tries.get()} tries`),
+                _ => print(`nobody listening: {e}`),
+            },
+            _ => print(`nobody listening: {e}`),
+        },
+    }
+}

@@ -1,0 +1,194 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.proxying (spec 14.11.11): requests through an HTTP proxy: which
+// proxy a URL goes through, if any; the tunnel (`CONNECT`) an `https://`
+// URL goes through; and the proxies the environment names, read only
+// when the program asks.
+
+use std.base64
+use std.http
+use std.http.client
+use std.http.client.{Target}
+use std.http.message
+use std.net
+
+/// Where requests go instead of straight to the server (spec 14.11.11).
+pub type Proxy {
+    /// The proxy for `http://` URLs, `http://host:port`, with
+    /// `user:password@` before the host when it asks; `""` for none.
+    pub http: String = ""
+    /// The proxy for `https://` URLs, written the same way.
+    pub https: String = ""
+    /// Hosts reached straight: a name and the names under it, a name with
+    /// a port that port only, `*` every host.
+    pub skip: [String] = []
+}
+
+/// The way through a proxy: its `host:port`, the `proxy-authorization`
+/// it is sent (none without a password), and whether the request goes
+/// through a tunnel (`https://`).
+pub type Via {
+    pub host: String
+    pub auth: String?
+    pub tunnel: Bool
+}
+
+/// The way to `target` through `proxy`, or `none` when it goes straight.
+pub fn route(proxy: Proxy?, target: Target) -> Via? ! HttpError
+    example route(Proxy(http: "proxy:3128"), Target(name: "a.com", host: "a.com:80", path: "/", secure: false))?.host == "proxy:3128"
+    example route(Proxy(http: "http://u:p%40ss@proxy:3128"), Target(name: "a.com", host: "a.com:80", path: "/", secure: false))?.auth == "Basic dTpwQHNz"
+    example route(Proxy(http: "proxy:3128"), Target(name: "a.com", host: "a.com:443", path: "/", secure: true)) == none
+    example route(Proxy(https: "socks5://proxy:1080"), Target(name: "a.com", host: "a.com:443", path: "/", secure: true)) fails HttpError.BadUrl(url: "socks5://")
+{
+    const p = proxy ?? return none
+    const url = if target.secure { p.https } else { p.http }
+    if url.is_empty() or skipped(p.skip, target) {
+        return none
+    }
+    let rest = url
+    if let at = url.index_of("://") {
+        if url[:at].lower() != "http" {
+            fail HttpError.BadUrl(url: url[:at + 3])
+        }
+        rest = url[at + 3:]
+    }
+    let auth: String? = none
+    const end = rest.index_of("/") ?? rest.len()
+    if let at = rest[:end].last_index_of("@") {
+        const given = rest[:at]
+        const colon = given.index_of(":") ?? given.len()
+        const user = try http.percent_decode(given[:colon])
+        const password = if colon < given.len() { try http.percent_decode(given[colon + 1:]) } else { "" }
+        auth = `Basic {base64.encode(`{user}:{password}`.bytes())}`
+        rest = rest[at + 1:]
+    }
+    const t = try client.split_url("http://" + rest)
+    Via(host: t.host, auth: auth, tunnel: target.secure)
+}
+
+/// Whether `target`'s host is one of `skip` (spec 14.11.11).
+pub fn skipped(skip: [String], target: Target) -> Bool
+    example skipped(["shop.local"], Target(name: "api.Shop.local", host: "api.Shop.local:80", path: "/", secure: false))
+    example skipped([".shop.local"], Target(name: "shop.local", host: "shop.local:80", path: "/", secure: false))
+    example not skipped(["shop.local"], Target(name: "myshop.local", host: "myshop.local:80", path: "/", secure: false))
+    example not skipped(["shop.local:8080"], Target(name: "shop.local", host: "shop.local:80", path: "/", secure: false))
+    example skipped(["[::1]:80"], Target(name: "[::1]", host: "[::1]:80", path: "/", secure: false))
+    example skipped(["*"], Target(name: "a.com", host: "a.com:80", path: "/", secure: false))
+{
+    const name = bare(target.name.lower())
+    const port = target.host[(target.host.last_index_of(":") ?? -1) + 1:]
+    for entry in skip {
+        let e = entry.trim().lower()
+        if e == "*" {
+            return true
+        }
+        let wanted = ""
+        if e.starts_with("[") {
+            const close = e.index_of("]") ?? continue
+            if e[close + 1:].starts_with(":") {
+                wanted = e[close + 2:]
+            }
+            e = e[1:close]
+        } else if e.count(":") == 1 {
+            const colon = e.index_of(":") ?? 0
+            wanted = e[colon + 1:]
+            e = e[:colon]
+        }
+        if e.starts_with("*.") {
+            e = e[2:]
+        } else if e.starts_with(".") {
+            e = e[1:]
+        }
+        if e.is_empty() or (not wanted.is_empty() and wanted != port) {
+            continue
+        }
+        if name == e or name.ends_with("." + e) {
+            return true
+        }
+    }
+    false
+}
+
+/// `name` without the brackets of an IPv6 address.
+fn bare(name: String) -> String {
+    if name.starts_with("[") and name.ends_with("]") {
+        return name[1:name.len() - 1]
+    }
+    name
+}
+
+/// A connection to `target` through the proxy `via`, made within `wait`:
+/// for `https://`, a tunnel the proxy opens (`CONNECT`), TLS spoken with
+/// the server through it, its certificate checked with `roots`.
+pub fn open(via: Via, target: Target, roots: String, wait: Duration, limits: FetchLimits) -> Connection ! HttpError uses Net {
+    const conn = net.connect(via.host).timeout(wait) catch e => fail HttpError.Network(error: e)
+    if not via.tunnel {
+        return conn
+    }
+    const crlf = message.crlf()
+    let head = `CONNECT {target.host} HTTP/1.1{crlf}host: {target.host}{crlf}`
+    if let a = via.auth {
+        head = head + `proxy-authorization: {a}{crlf}`
+    }
+    conn.write((head + crlf).bytes()).timeout(wait) catch e => {
+        conn.close()
+        fail HttpError.Network(error: e)
+    }
+    // The proxy's answer: its status once its head has come, 0 when it
+    // closed the connection first.
+    let data = Bytes([])
+    let status = -1
+    while status < 0 {
+        const found = client.head_of(data, limits.max_header_bytes) catch e => {
+            conn.close()
+            fail e
+        }
+        if let m = found {
+            status = Int(m.first.split(" ").get(1) ?? "") catch _ => 0
+        } else {
+            const piece = conn.read().timeout(wait) catch e => {
+                conn.close()
+                fail HttpError.Network(error: e)
+            }
+            if let p = piece {
+                data += p
+            } else {
+                status = 0
+            }
+        }
+    }
+    if status < 200 or status > 299 {
+        conn.close()
+        const why = if status == 0 { "the proxy closed the connection" } else { `the proxy answered {status} to CONNECT` }
+        fail HttpError.Network(error: NetError.Failed(address: via.host, reason: why))
+    }
+    conn.start_tls(target.name, protocols: ["h2", "http/1.1"], roots: roots).timeout(wait) catch e => {
+        conn.close()
+        fail HttpError.Network(error: e)
+    }
+}
+
+/// The proxies the environment names (spec 14.11.11): `http_proxy`,
+/// `https_proxy` and `no_proxy`, each in capitals when the small one
+/// isn't set, but `HTTP_PROXY` while a CGI request is served.
+pub fn proxy_from_env() -> Proxy uses Env {
+    const cgi = read("REQUEST_METHOD") != none
+    const plain = read("http_proxy") ?? (if cgi { none } else { read("HTTP_PROXY") }) ?? ""
+    const secure = read("https_proxy") ?? read("HTTPS_PROXY") ?? ""
+    const skip = read("no_proxy") ?? read("NO_PROXY") ?? ""
+    const hosts = skip.split(",").map(h => h.trim()).filter(h => not h.is_empty())
+    Proxy(http: plain, https: secure, skip: hosts)
+}
+
+/// The environment variable `name`, revealed (spec 10.13), or `none`
+/// when it isn't set or is empty.
+fn read(name: String) -> String? uses Env {
+    const value = env(name) catch _ => return none
+    const text = reveal(value)
+    if text.is_empty() {
+        return none
+    }
+    text
+}

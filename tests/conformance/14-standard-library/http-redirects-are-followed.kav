@@ -1,0 +1,56 @@
+// Rule: a client follows a `301`, `302`, `303`, `307` or `308` with a `location` to where it points: `303`, and `POST` after `301` or `302`, become `GET` without a body; `307` and `308` keep the method and body; a redirect without `location` is the answer; `max_redirects: 0` follows none.
+// Spec: 14.11.11
+// expect output: get /old: 200 GET /new 0 bytes
+// expect output: post /found: 200 GET /new 0 bytes
+// expect output: post /see: 200 GET /new 0 bytes
+// expect output: put /moved: 200 PUT /new 4 bytes
+// expect output: post /keep: 200 POST /new 4 bytes
+// expect output: post /perm: 200 POST /new 4 bytes
+// expect output: get /a/rel: 200 GET /a/new 0 bytes
+// expect output: get /query: 200 GET /new?page=2 0 bytes
+// expect output: get /nowhere: 302
+// expect output: not followed: 301 to /new
+
+use std.http
+use std.net
+
+/// Redirects by path, and `/new` (or any other) says what reached it.
+fn handle(r: Request) -> Response {
+    const to = match r.path {
+        "/old" => (301, "/new"),
+        "/found" => (302, "/new"),
+        "/see" => (303, "/new"),
+        "/moved" => (301, "/new"),
+        "/keep" => (307, "/new"),
+        "/perm" => (308, "/new"),
+        "/a/rel" => (302, "new"),
+        "/query" => (302, "/new?page=2"),
+        "/nowhere" => (302, ""),
+        _ => (0, ""),
+    }
+    if to.0 == 302 and to.1.is_empty() {
+        return Response(status: 302, headers: [], body: Bytes([]))
+    }
+    if to.0 != 0 {
+        return Response(status: to.0, headers: [Header(name: "location", value: to.1)], body: Bytes([]))
+    }
+    const query = if r.query.is_empty() { "" } else { `?{r.query}` }
+    http.text(200, `{r.method} {r.path}{query} {r.body.len()} bytes`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const base = `http://{listener.address()}`
+    const tries = [("GET", "/old"), ("POST", "/found"), ("POST", "/see"), ("PUT", "/moved"),
+        ("POST", "/keep"), ("POST", "/perm"), ("GET", "/a/rel"), ("GET", "/query")]
+    for t in tries {
+        const body: Bytes = if t.0 == "GET" { Bytes([]) } else { "data".bytes() }
+        const r = try http.request(t.0, base + t.1, headers: [Header(name: "content-type", value: "text/plain")], body: body)
+        print(`{t.0.lower()} {t.1}: {r.status} {r.body.text() ?? "?"}`)
+    }
+    const nowhere = try http.get(base + "/nowhere")
+    print(`get /nowhere: {nowhere.status}`)
+    const raw = try http.request("GET", base + "/old", limits: FetchLimits(max_redirects: 0))
+    print(`not followed: {raw.status} to {raw.header("location") ?? "?"}`)
+}

@@ -1,0 +1,76 @@
+// Rule: a client holds each wait for the server to `read_timeout` and the whole call to `total_timeout`: past either it fails with `Network(error: TimedOut(address:))`; a server that keeps sending within `read_timeout` is not cut off by it.
+// Spec: 14.11.11
+// expect output: silent server: timed out
+// expect output: slow but steady, read_timeout 1 s: 200, 10 bytes
+// expect output: slow but steady, total_timeout 300 ms: timed out
+// expect output: session, silent server: timed out
+
+use std.http
+use std.net
+use std.time
+
+/// Reads each request and answers nothing.
+fn silent(listener: Listener) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        const _got = try conn.read()
+        const _kept = spawn hold(conn)
+    }
+}
+
+/// Keeps `conn` open, saying nothing, until the client goes.
+fn hold(conn: Connection) ! NetError uses Net {
+    while (try conn.read().timeout(60.seconds)) != none {
+    }
+}
+
+/// Answers each request with 10 bytes, one every 100 ms.
+fn steady(listener: Listener) ! NetError uses Net, Clock {
+    while true {
+        const conn = try listener.accept()
+        const _got = try conn.read()
+        try conn.write(`HTTP/1.1 200 OK\u{D}\ncontent-length: 10\u{D}\n\u{D}\n`.bytes())
+        for _ in 0..10 {
+            time.sleep(100.ms)
+            conn.write("x".bytes()) catch _ => break
+        }
+        conn.close()
+    }
+}
+
+/// What went wrong, in short.
+fn why(e: HttpError) -> String {
+    match e {
+        HttpError.Network(n) => match n {
+            NetError.TimedOut(_) => "timed out",
+            _ => `{e}`,
+        },
+        _ => `{e}`,
+    }
+}
+
+/// What `GET url`, held to `limits`, gave.
+fn fetch(url: String, limits: FetchLimits) -> String uses Net {
+    match http.request("GET", url, limits: limits) {
+        ok(page) => `{page.status}, {page.body.len()} bytes`,
+        err(e) => why(e),
+    }
+}
+
+fn main() ! Error {
+    const quiet = try net.listen("127.0.0.1:0")
+    const _q = spawn silent(quiet)
+    const url = `http://{quiet.address()}/`
+    print(`silent server: {fetch(url, FetchLimits(read_timeout: 200.ms))}`)
+    const slow = try net.listen("127.0.0.1:0")
+    const _s = spawn steady(slow)
+    const steady_url = `http://{slow.address()}/`
+    print(`slow but steady, read_timeout 1 s: {fetch(steady_url, FetchLimits(read_timeout: 1.seconds))}`)
+    print(`slow but steady, total_timeout 300 ms: {fetch(steady_url, FetchLimits(total_timeout: 300.ms))}`)
+    const s = try http.open(url, limits: FetchLimits(read_timeout: 200.ms))
+    const answer = match s.get("/") {
+        ok(page) => `{page.status}`,
+        err(e) => why(e),
+    }
+    print(`session, silent server: {answer}`)
+}

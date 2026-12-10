@@ -33,7 +33,7 @@ fn login(r: Request) -> Response {
 |---|---|
 | `http.get(url) -> Response ! HttpError` | `GET url` |
 | `http.post(url, body) -> Response ! HttpError` | `POST url` with `body` (`Bytes`) |
-| `http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "") -> Response ! HttpError` | Any method, with the headers given and a body: a form post with basic auth, a bearer token, `PUT`, `PATCH`, `DELETE`, `if-none-match`. HTTP/2 when the server offers it with TLS, else HTTP/1.1; `host`, `content-length` and `connection` are the client's own, so ones given are left out. The response is held to `limits` ([14.11.7](07-limits-and-safety.md)). An `https://` server's certificate is checked as `net.connect_tls` checks it with `roots` (a private authority's PEM certificates, or `"system"`, 14.10) |
+| `http.request(method, url, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Response ! HttpError` | Any method, with the headers given and a body: a form post with basic auth, a bearer token, `PUT`, `PATCH`, `DELETE`, `if-none-match`. HTTP/2 when the server offers it with TLS, else HTTP/1.1; `host`, `content-length` and `connection` are the client's own, so ones given are left out. The response is held to `limits` ([14.11.7](07-limits-and-safety.md)). An `https://` server's certificate is checked as `net.connect_tls` checks it with `roots` (a private authority's PEM certificates, or `"system"`, 14.10) |
 | `http.get3(url, roots: String = "") -> Response ! HttpError` | `GET url` over HTTP/3, the server's certificate checked as `net.connect_quic` checks it with `roots` |
 | `http.open(url, limits: FetchLimits = FetchLimits(), roots: String = "") -> Session ! HttpError` | A session: one HTTP/1.1 connection to the server of `url` (`http://` or `https://`; the path is not used), kept open for several requests, each response held to `limits`, an `https://` server's certificate checked with `roots` as `http.request` checks it |
 | `s.get(path)`, `s.post(path, body) -> Response ! HttpError` | A request on session `s`'s connection, waiting for its response |
@@ -78,11 +78,12 @@ fn main() ! Error {
 | 14.11.8 Answering well | [08-serving.md](08-serving.md) |
 | 14.11.9 Testing handlers | [09-testing.md](09-testing.md) |
 | 14.11.10 A client for server-sent events | [10-event-source.md](10-event-source.md) |
+| 14.11.11 What a client does around a request | [11-around-a-request.md](11-around-a-request.md) |
 
 ## Open questions
 
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
-- A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
+- A `Client`'s rest: keeping its HTTP/2 and QUIC connections open for its next requests (HTTP/1.1 ones are kept, 14.11.11; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).
 - Answering well (14.11.8), left: precompressed files next to the original (`app.js.br`, `app.js.gz`), sent by `from_dir` in place of compressing each time; `if-match` and `if-unmodified-since` (`412 Precondition Failed`), for writes that must not overwrite another's change; several ranges in one answer (`multipart/byteranges`); signed or encrypted cookie values (with `std.crypto`); a framework can add them; compressing a streamed response (a `stream` or a `file`) as it is sent.
 - A handler's pieces made over time (chunked JSON, a proxy of a client's stream) as a `Response`'s `stream`: today a handler can stream a file, a list or `r.body_chunks()`, and `http.events` for events.
 - Server-sent events and WebSockets over HTTP/2 and HTTP/3 (14.11.6, 14.11.10).

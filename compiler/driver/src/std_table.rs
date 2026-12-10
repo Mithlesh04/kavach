@@ -424,6 +424,21 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         include_str!("../../../stdlib/http/eventsource.kav"),
     ),
     (
+        "std/http/policy.kav",
+        "std.http.policy",
+        include_str!("../../../stdlib/http/policy.kav"),
+    ),
+    (
+        "std/http/proxying.kav",
+        "std.http.proxying",
+        include_str!("../../../stdlib/http/proxying.kav"),
+    ),
+    (
+        "std/http/sending.kav",
+        "std.http.sending",
+        include_str!("../../../stdlib/http/sending.kav"),
+    ),
+    (
         "std/ai.kav",
         "std.ai",
         include_str!("../../../stdlib/ai/ai.kav"),

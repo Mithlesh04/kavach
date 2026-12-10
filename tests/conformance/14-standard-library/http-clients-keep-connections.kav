@@ -1,0 +1,46 @@
+// Rule: a `Client` keeps its HTTP/1.1 connections for its next requests to the same origin, and a `GET` sent on one the server has closed goes again on a new one; `http.get` opens a connection for each request.
+// Spec: 14.11.11
+// expect output: client, 3 GETs: 1 connection
+// expect output: http.get, 3 times: 3 connections
+// expect output: after the server closed it: 200
+// expect output: client, 2 more GETs: 2 connections in all
+
+use std.http
+use std.net
+use std.time
+
+/// How many different connections (`peer`s) the requests came on.
+fn count(seen: Shared<[String]>) -> Int {
+    seen.get().unique().len()
+}
+
+/// Answers `r`, keeping which connection it came on.
+fn record(r: Request, seen: Shared<[String]>) -> Response {
+    const _s = seen.update(all => all + [r.peer])
+    http.text(200, "ok")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const none_yet: [String] = []
+    const seen = Shared(none_yet)
+    const _server = spawn http.serve(listener, r => record(r, seen), limits: ServeLimits(idle_timeout: 300.ms))
+    const base = `http://{listener.address()}`
+    const web = http.new_client()
+    for i in 0..3 {
+        const _r = try web.get(`{base}/{i}`)
+    }
+    print(`client, 3 GETs: {count(seen)} connection`)
+    const _c = seen.update(_ => none_yet)
+    for i in 0..3 {
+        const _r = try http.get(`{base}/{i}`)
+    }
+    print(`http.get, 3 times: {count(seen)} connections`)
+    const _d = seen.update(_ => none_yet)
+    const _first = try web.get(base + "/a")
+    time.sleep(1.seconds)
+    const again = try web.get(base + "/b")
+    print(`after the server closed it: {again.status}`)
+    const _third = try web.get(base + "/c")
+    print(`client, 2 more GETs: {count(seen)} connections in all`)
+}

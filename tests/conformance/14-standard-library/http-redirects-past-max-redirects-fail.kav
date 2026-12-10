@@ -1,0 +1,36 @@
+// Rule: a client follows at most `max_redirects` redirects (10 by default): one more fails with `TooLarge(field: "max_redirects", limit:)`.
+// Spec: 14.11.11
+// expect output: three allowed, three hops: 200 after 3
+// expect output: two allowed, three hops: TooLarge(field: "max_redirects", limit: 2)
+// expect output: a loop: TooLarge(field: "max_redirects", limit: 10)
+
+use std.http
+use std.net
+
+/// `/hop/N` sends to `/hop/N-1`, `/hop/0` answers, `/loop` sends to itself.
+fn hops(r: Request) -> Response {
+    if r.path == "/loop" {
+        return Response(status: 302, headers: [Header(name: "location", value: "/loop")], body: Bytes([]))
+    }
+    const n = Int(r.path[5:]) catch _ => 0
+    if n == 0 {
+        return http.text(200, "done")
+    }
+    Response(status: 302, headers: [Header(name: "location", value: `/hop/{n - 1}`)], body: Bytes([]))
+}
+
+fn fetch(url: String, limits: FetchLimits) -> String uses Net {
+    match http.request("GET", url, limits: limits) {
+        ok(r) => `{r.status} after 3`,
+        err(e) => `{e}`,
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, hops)
+    const base = `http://{listener.address()}`
+    print(`three allowed, three hops: {fetch(base + "/hop/3", FetchLimits(max_redirects: 3))}`)
+    print(`two allowed, three hops: {fetch(base + "/hop/3", FetchLimits(max_redirects: 2))}`)
+    print(`a loop: {fetch(base + "/loop", FetchLimits())}`)
+}

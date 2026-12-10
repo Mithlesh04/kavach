@@ -336,6 +336,8 @@ mod tests {
                     "std.net",
                     "std.http",
                     "std.cli",
+                    // The client's basic auth and decoded bodies (14.11.11).
+                    "std.base64",
                     // Compression both ways (spec 14.11.8).
                     "std.compress",
                     "std.tasks",
@@ -362,6 +364,9 @@ mod tests {
                     "std.http.files",
                     "std.http.testing",
                     "std.http.eventsource",
+                    "std.http.policy",
+                    "std.http.proxying",
+                    "std.http.sending",
                 ],
             ),
             // Public types and variants are seen everywhere (spec 14).

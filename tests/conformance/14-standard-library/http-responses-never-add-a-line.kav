@@ -29,7 +29,7 @@ fn main() ! Error uses Net, Console {
     const _server = spawn http.serve(listener, handle)
     const url = `http://{listener.address()}`
     for path in ["/split", "/name", "/fine"] {
-        const r = try http.get(url + path)
+        const r = try http.request("GET", url + path, limits: FetchLimits(max_redirects: 0))
         print(`{path}: {r.status}, set-cookie: {r.header("set-cookie") ?? "none"}`)
     }
     for path in ["/split", "/fine"] {

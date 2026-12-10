@@ -37,6 +37,10 @@ pub use std.http.files.{from_dir, send_file}
 pub use std.http.remembering.{Client, new_client}
 pub use std.http.testing.{TestServer, call, test_server}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
+pub use std.http.policy.{basic, bearer, retrying, retry_after}
+pub use std.http.proxying.{proxy_from_env}
+use std.http.proxying.{Proxy}
+use std.http.sending
 use std.http.server
 use std.http.upgrade
 pub use std.http.url.{Param, Url, parse_query, parse_url, query_text}
@@ -202,6 +206,15 @@ pub type FetchLimits {
     /// The most a response's body may take, refused by its
     /// `content-length` before it is read.
     pub max_body_bytes: Int = 10_000_000
+    /// The most redirects followed (spec 14.11.11); 0 follows none.
+    pub max_redirects: Int = 10
+    /// How long connecting may take, TLS included.
+    pub connect_timeout: Duration = 10.seconds
+    /// How long each wait for the server's next bytes may take.
+    pub read_timeout: Duration = 30.seconds
+    /// How long the whole call may take, redirects included; `none`
+    /// leaves only the others.
+    pub total_timeout: Duration? = none
 }
 
 /// Why an HTTP request failed: `Status` and `BadJson` come from the
@@ -223,9 +236,9 @@ pub fn text(status: Int, body: String) -> Response {
 /// A request with any `method`, `headers` and `body`, over HTTP/2 when
 /// the server offers it with TLS, else HTTP/1.1 (spec 14.11), the
 /// response held to `limits`, a TLS server's certificate checked with
-/// `roots` (spec 14.10).
-pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "") -> Response ! HttpError uses Net {
-    try client.call(method, url, headers, body, limits, roots)
+/// `roots` (spec 14.10), through `proxy` when one is given (14.11.11).
+pub fn request(method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([]), limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Response ! HttpError uses Net {
+    try sending.call(method, url, headers, body, sending.way(limits, roots, proxy, none))
 }
 
 /// `GET url`.

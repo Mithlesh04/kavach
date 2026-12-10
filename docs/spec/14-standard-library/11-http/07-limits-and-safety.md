@@ -61,6 +61,10 @@ conn.write(`GET / HTTP/1.1\r\nhost: x\r\nx-id : 7\r\n\r\n`.bytes())   // HTTP/1.
 pub type FetchLimits {
     pub max_header_bytes: Int = 65_536     // a response's status line and headers
     pub max_body_bytes: Int = 10_000_000   // a response's body; refused by `content-length` before it is read
+    pub max_redirects: Int = 10            // redirects followed (14.11.11)
+    pub connect_timeout: Duration = 10.seconds
+    pub read_timeout: Duration = 30.seconds
+    pub total_timeout: Duration? = none
 }
 
 const dump = try http.request("GET", "https://example.com/dump.tar", limits: FetchLimits(max_body_bytes: 500_000_000))

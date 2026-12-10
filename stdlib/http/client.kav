@@ -3,13 +3,15 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 // std.http.client (spec 14.11): the HTTP/1.1 client under `http.get`,
-// `http.request` and a `Session`: a URL split into where it points, one
-// request sent and its response read, or HTTP/2 when a TLS server
-// chooses it (`h2.kav`). Split from `http.kav`.
+// `http.request` and a `Session`: a URL split into where it points, a
+// request checked, and a response read. `sending.kav` sends a request,
+// over HTTP/2 when a TLS server chooses it (`h2.kav`). Split from
+// `http.kav`.
 
 use std.http
 use std.http.h2
 use std.http.message
+use std.http.sending
 use std.log
 use std.net
 use std.time
@@ -144,67 +146,10 @@ pub fn own_header(name: String) -> Bool {
 }
 
 /// A request to `url` on a connection of its own, its response held to
-/// `limits`, a TLS server's certificate checked with `roots` (spec 14.10).
+/// `limits`, a TLS server's certificate checked with `roots` (spec
+/// 14.10), its redirects followed and its body decoded (14.11.11).
 pub fn call(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits, roots: String) -> Response ! HttpError uses Net {
-    const headers = traced(given)
-    const target = try split_url(url)
-    try check_request(method, headers)
-    const name = target.name
-    const conn = connect(target, roots) catch e => {
-        fail HttpError.Network(error: e)
-    }
-    if conn.protocol() == "h2" {
-        let pseudo = [
-            Header(name: ":method", value: method),
-            Header(name: ":scheme", value: "https"),
-            Header(name: ":authority", value: name),
-            Header(name: ":path", value: target.path),
-        ]
-        for h in headers {
-            if not own_header(h.name) {
-                pseudo.push(Header(name: h.name.lower(), value: h.value))
-            }
-        }
-        const answer = h2.request_within(conn, pseudo, body, limits.max_header_bytes, limits.max_body_bytes) catch e => {
-            conn.close()
-            fail from_h2(e)
-        }
-        conn.close()
-        const reply = match answer {
-            Within.Answer(m) => m,
-            Within.Past(field) => fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes }),
-        }
-        const status = Int(reply.headers.get(":status") ?? "") catch e => {
-            fail HttpError.BadMessage(reason: "no status in an HTTP/2 response")
-        }
-        return Response(status: status, headers: message.plain(reply.headers), body: reply.body)
-    }
-    let head = `{method} {target.path} HTTP/1.1{message.crlf()}host: {name}{message.crlf()}`
-    for h in headers {
-        if not own_header(h.name) {
-            head = head + `{h.name}: {h.value}{message.crlf()}`
-        }
-    }
-    head = head + `content-length: {body.len()}{message.crlf()}connection: close{message.crlf()}{message.crlf()}`
-    conn.write(head.bytes() + body) catch e => {
-        conn.close()
-        fail HttpError.Network(error: e)
-    }
-    const response = read_response(conn, method, name, limits) catch e => {
-        conn.close()
-        fail e
-    }
-    conn.close()
-    response
-}
-
-/// A connection to `target`; with TLS, HTTP/2 is offered too, and the
-/// server's certificate is checked with `roots`.
-pub fn connect(target: Target, roots: String) -> Connection ! NetError uses Net {
-    if target.secure {
-        return try net.connect_tls(target.host, protocols: ["h2", "http/1.1"], roots: roots)
-    }
-    try net.connect(target.host)
+    try sending.call(method, url, given, body, sending.way(limits, roots, none, none))
 }
 
 /// The response to a `method` request, read from `conn` (spec 14.11,
@@ -213,8 +158,10 @@ pub fn connect(target: Target, roots: String) -> Connection ! NetError uses Net 
 /// held to `limits`: past one, the connection is closed. `host` names
 /// the server in errors. What comes is kept in one buffer that grows in
 /// place, and `advance` looks at each byte once, so a large body takes
-/// time in proportion to its size.
-pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits) -> Response ! HttpError uses Net {
+/// time in proportion to its size. Each wait is held to
+/// `limits.read_timeout`, and ends by `until` (`time.monotonic_ms()`;
+/// 0: no end): past either, the connection is closed (spec 14.11.11).
+pub fn read_response(conn: Connection, method: String, host: String, limits: FetchLimits, until: Int = 0) -> Response ! HttpError uses Net {
     let data = Bytes([])
     let reading = Reading()
     let closed = false
@@ -233,8 +180,16 @@ pub fn read_response(conn: Connection, method: String, host: String, limits: Fet
         const gone = NetError.Failed(address: host, reason: "the server closed the connection")
         // Windows reports a connection the server closed as aborted or
         // reset when it is read, where Linux gives its end.
-        const piece = conn.read() catch e => {
-            fail HttpError.Network(error: if data.is_empty() { gone } else { e })
+        const wait = sending.wait_for(limits.read_timeout, until, host) catch e => {
+            conn.close()
+            fail e
+        }
+        const piece = conn.read().timeout(wait) catch e => match e {
+            NetError.TimedOut(_) => {
+                conn.close()
+                fail HttpError.Network(error: NetError.TimedOut(address: host))
+            },
+            _ => fail HttpError.Network(error: if data.is_empty() { gone } else { e }),
         }
         if let p = piece {
             data += p

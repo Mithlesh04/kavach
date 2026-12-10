@@ -1,0 +1,62 @@
+// Rule: through a `Proxy`, an `http://` request goes to the proxy with the whole URL in its request line and the proxy's password as `proxy-authorization`; an `https://` one asks the proxy for a tunnel with `CONNECT`, and an answer other than 2xx fails naming the proxy; a host in `skip` is reached straight.
+// Spec: 14.11.11
+// expect output: http: 200 GET http://shop.test:80/items?id=7 HTTP/1.1 | proxy-authorization: Basic YWRhOnMzY3JldA== | host: shop.test
+// expect output: skipped: 200 straight
+// expect output: https, refused: Network(error: Failed(address: "PROXY", reason: "the proxy answered 407 to CONNECT"))
+// expect output: the proxy saw: CONNECT shop.test:443 HTTP/1.1 | proxy-authorization: Basic YWRhOnMzY3JldA== | host: shop.test:443
+
+use std.http
+use std.net
+
+/// A proxy that answers each request with what it got: its first line,
+/// then its `proxy-authorization` and `host` headers; `CONNECT` it
+/// refuses with 407, keeping what it got for `GET http://proxy.test/last`.
+fn proxy(listener: Listener) ! NetError uses Net {
+    let last = ""
+    while true {
+        const conn = try listener.accept()
+        const got = (try conn.read()) ?? continue
+        const lines = (got.text() ?? "").split(`\u{D}\n`)
+        let parts = [lines[0]]
+        for name in ["proxy-authorization", "host"] {
+            for line in lines {
+                if line.lower().starts_with(name + ":") {
+                    parts.push(line)
+                }
+            }
+        }
+        let said = parts.join(" | ")
+        if lines[0].starts_with("GET http://proxy.test:80/last") {
+            said = last
+        }
+        if lines[0].starts_with("CONNECT") {
+            last = said
+            conn.write(`HTTP/1.1 407 Proxy Authentication Required\u{D}\ncontent-length: 0\u{D}\n\u{D}\n`.bytes()) catch _ => continue
+        } else {
+            conn.write(`HTTP/1.1 200 OK\u{D}\ncontent-length: {said.bytes().len()}\u{D}\n\u{D}\n{said}`.bytes()) catch _ => continue
+        }
+        conn.close()
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _p = spawn proxy(listener)
+    const at = `http://ada:s3cret@{listener.address()}`
+    const via = Proxy(http: at, https: at, skip: ["127.0.0.1"])
+    const r = try http.request("GET", "http://shop.test/items?id=7", proxy: via)
+    print(`http: {r.status} {r.body.text() ?? "?"}`)
+    const direct = try net.listen("127.0.0.1:0")
+    const _d = spawn http.serve(direct, r => http.text(200, "straight"))
+    const s = try http.request("GET", `http://{direct.address()}/`, proxy: via)
+    print(`skipped: {s.status} {s.body.text() ?? "?"}`)
+    match http.request("GET", "https://shop.test/", proxy: via) {
+        ok(t) => print(`https, refused: {t.status}`),
+        err(e) => {
+            const text = `{e}`
+            print(`https, refused: {text.replace(listener.address(), "PROXY")}`)
+        },
+    }
+    const saw = try http.request("GET", "http://proxy.test/last", proxy: via)
+    print(`the proxy saw: {saw.body.text() ?? "?"}`)
+}

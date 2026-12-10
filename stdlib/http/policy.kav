@@ -1,0 +1,291 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.policy (spec 14.11.11): what a client does around each request:
+// following redirects, decoding a compressed body, trying again with
+// `http.retrying`, and the `authorization` headers `http.basic` and
+// `http.bearer` build. `sending.kav` sends each request.
+
+use std.base64
+use std.compress
+use std.http
+use std.http.client
+use std.http.client.{Target}
+use std.net
+use std.time
+
+/// One request of a call: its method, where it goes, its headers and
+/// its body. A redirect makes the next one.
+pub type Hop {
+    pub method: String
+    pub target: Target
+    pub headers: [Header]
+    pub body: Bytes
+}
+
+/// The response to `method url`, its redirects followed and its body
+/// decoded (spec 14.11.11), held to `limits`, each request sent by `send`.
+pub fn follow(method: String, url: String, given: [Header], body: Bytes, limits: FetchLimits, send: fn(Hop) -> Response ! HttpError) -> Response ! HttpError {
+    const decode = not given.any(h => h.name.lower() == "accept-encoding")
+    let headers = given
+    if decode {
+        headers.push(Header(name: "accept-encoding", value: "gzip, br, zstd"))
+    }
+    let hop = Hop(method: method, target: try client.split_url(url), headers: headers, body: body)
+    let hops = 0
+    while true {
+        const r = try send(hop)
+        let next: Hop? = none
+        if limits.max_redirects > 0 {
+            next = try redirect(hop, r)
+        }
+        if let n = next {
+            if hops >= limits.max_redirects {
+                fail HttpError.TooLarge(field: "max_redirects", limit: limits.max_redirects)
+            }
+            hops += 1
+            hop = n
+            continue
+        }
+        if decode {
+            return try decoded(r, limits.max_body_bytes)
+        }
+        return r
+    }
+    fail HttpError.BadMessage(reason: "no response")
+}
+
+/// The request a redirect `r` to `hop` asks for, or `none` when `r` is
+/// not one (spec 14.11.11): the method and body as its status says, and
+/// the credentials left out when the origin changes.
+pub fn redirect(hop: Hop, r: Response) -> Hop? ! HttpError {
+    if not [301, 302, 303, 307, 308].contains(r.status) {
+        return none
+    }
+    const location = r.header("location") ?? return none
+    const target = try client.split_url(try resolve(hop.target, location))
+    let method = hop.method
+    let body = hop.body
+    let headers = hop.headers
+    if (r.status == 303 and method != "HEAD") or ((r.status == 301 or r.status == 302) and method == "POST") {
+        method = "GET"
+        body = Bytes([])
+        headers = headers.filter(h => h.name.lower() != "content-type")
+    }
+    if origin(target) != origin(hop.target) {
+        headers = headers.filter(h => not ["authorization", "proxy-authorization", "cookie"].contains(h.name.lower()))
+    }
+    Hop(method: method, target: target, headers: headers, body: body)
+}
+
+/// A target's origin: its scheme, host and port.
+pub fn origin(t: Target) -> String {
+    const scheme = if t.secure { "https" } else { "http" }
+    `{scheme}://{t.host.lower()}`
+}
+
+/// The URL a `location` names, from the request to `from` (spec 14.11.11):
+/// a whole URL, `//host/path`, a path from the root, a query, or a path
+/// beside the current one. `BadUrl` for any other scheme.
+pub fn resolve(from: Target, location: String) -> String ! HttpError
+    example resolve(Target(name: "a.com", host: "a.com:80", path: "/x/y?q", secure: false), "/home") == "http://a.com:80/home"
+    example resolve(Target(name: "a.com", host: "a.com:80", path: "/x/y?q", secure: false), "next") == "http://a.com:80/x/next"
+    example resolve(Target(name: "a.com", host: "a.com:80", path: "/x/y?q", secure: false), "?p=2") == "http://a.com:80/x/y?p=2"
+    example resolve(Target(name: "a.com", host: "a.com:443", path: "/", secure: true), "//b.com/z") == "https://b.com/z"
+    example resolve(Target(name: "a.com", host: "a.com:80", path: "/", secure: false), "HTTPS://b.com/") == "https://b.com/"
+    example resolve(Target(name: "a.com", host: "a.com:80", path: "/", secure: false), "ftp://b.com/") fails HttpError.BadUrl(url: "ftp://b.com/")
+{
+    const lower = location.lower()
+    if lower.starts_with("http://") or lower.starts_with("https://") {
+        const colon = location.index_of(":") ?? 0
+        return lower[:colon] + location[colon:]
+    }
+    const scheme = if from.secure { "https:" } else { "http:" }
+    if location.starts_with("//") {
+        return scheme + location
+    }
+    let end = location.len()
+    for mark in ["/", "?", "#"] {
+        end = end.min(location.index_of(mark) ?? end)
+    }
+    if location[:end].contains(":") {
+        fail HttpError.BadUrl(url: location)
+    }
+    const base = `{scheme}//{from.host}`
+    if location.starts_with("/") {
+        return base + location
+    }
+    const path = from.path[:from.path.index_of("?") ?? from.path.len()]
+    if location.starts_with("?") {
+        return base + path + location
+    }
+    if location.is_empty() or location.starts_with("#") {
+        return base + from.path
+    }
+    base + path[:(path.last_index_of("/") ?? 0) + 1] + location
+}
+
+/// `r` with its body decoded as its `content-encoding` says, the result
+/// held to `most` bytes (spec 14.11.11). An encoding the client didn't ask
+/// for leaves `r` as it came.
+pub fn decoded(r: Response, most: Int) -> Response ! HttpError
+    example decoded(Response(status: 200, headers: [Header(name: "content-encoding", value: "gzip")], body: compress.encode("hi".bytes(), Format.Gzip)), 10).body == "hi".bytes()
+    example decoded(Response(status: 200, headers: [Header(name: "content-encoding", value: "gzip")], body: compress.encode("x".repeat(100).bytes(), Format.Gzip)), 10) fails HttpError.TooLarge(field: "max_body_bytes", limit: 10)
+    example decoded(Response(status: 200, headers: [Header(name: "content-encoding", value: "lz4")], body: "raw".bytes()), 10).body == "raw".bytes()
+{
+    if r.body.is_empty() {
+        return r
+    }
+    const said = r.header("content-encoding") ?? return r
+    const names = said.split(",").map(n => n.trim().lower()).filter(n => not n.is_empty() and n != "identity")
+    if names.any(n => n != "gzip" and n != "x-gzip" and n != "br" and n != "zstd") {
+        return r
+    }
+    let body = r.body
+    for name in names[::-1] {
+        const format = compress.from_name(name) ?? return r
+        body = compress.decode(body, format, most: most) catch e => match e {
+            CompressError.TooLarge(_) => fail HttpError.TooLarge(field: "max_body_bytes", limit: most),
+            CompressError.Corrupt(reason) => fail HttpError.BadMessage(reason: `the body is not {name}: {reason}`),
+        }
+    }
+    const headers = r.headers.filter(h => h.name.lower() != "content-encoding" and h.name.lower() != "content-length")
+    Response(status: r.status, headers: headers, body: body)
+}
+
+/// Whether a request with `method` may be sent twice with the same
+/// effect as once (RFC 9110 9.2.2).
+pub fn idempotent(method: String) -> Bool
+    example idempotent("GET")
+    example not idempotent("POST")
+{
+    ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"].contains(method)
+}
+
+/// `authorization: Basic …` for `user` and `password` (RFC 7617).
+pub fn basic(user: String, password: String) -> Header
+    require not user.contains(":")
+    example basic("Aladdin", "open sesame").value == "Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ=="
+{
+    Header(name: "authorization", value: `Basic {base64.encode(`{user}:{password}`.bytes())}`)
+}
+
+/// `authorization: Bearer …` for `token` (RFC 6750).
+pub fn bearer(token: String) -> Header
+    example bearer("abc").value == "Bearer abc"
+{
+    Header(name: "authorization", value: `Bearer {token}`)
+}
+
+/// When `http.retrying` tries a call again (spec 14.11.11).
+pub type Retry {
+    /// Tries in all, the first one included.
+    pub attempts: Int = 3
+    /// The wait before the second try; each next wait is twice as long.
+    pub wait: Duration = 250.ms
+    /// The longest wait: a `retry-after` asking for more is not waited
+    /// for, and its response is given back.
+    pub most_wait: Duration = 30.seconds
+    /// The statuses tried again.
+    pub statuses: [Int] = [429, 502, 503, 504]
+    /// Whether a method that isn't idempotent (`POST`, `PATCH`) is tried
+    /// again too.
+    pub any_method: Bool = false
+}
+
+/// `call()`'s response, `call` run again as `retry` says while it fails
+/// with a network error or answers with one of `retry.statuses` (spec
+/// 14.11.11): then the last response, or the last error.
+pub fn retrying(method: String, call: fn() -> Response ! HttpError, retry: Retry = Retry()) -> Response ! HttpError uses Clock {
+    const again = retry.any_method or idempotent(method)
+    let tries = 1
+    let wait = retry.wait
+    while true {
+        const last = tries >= retry.attempts or not again
+        const r = call() catch e => {
+            if last or not retried(e) {
+                fail e
+            }
+            time.sleep(spread(wait, retry.most_wait))
+            tries += 1
+            wait = doubled(wait, retry.most_wait)
+            continue
+        }
+        if last or not retry.statuses.contains(r.status) {
+            return r
+        }
+        let pause = spread(wait, retry.most_wait)
+        if let said = r.header("retry-after") {
+            if let asked = retry_after(said, time.now_ms()) {
+                if asked > retry.most_wait {
+                    return r
+                }
+                pause = asked
+            }
+        }
+        time.sleep(pause)
+        tries += 1
+        wait = doubled(wait, retry.most_wait)
+    }
+    fail HttpError.BadMessage(reason: "no response")
+}
+
+/// Whether a call that failed with `e` is tried again: a network error,
+/// but a capability's denial.
+fn retried(e: HttpError) -> Bool {
+    match e {
+        HttpError.Network(n) => match n {
+            NetError.Denied(_) => false,
+            _ => true,
+        },
+        _ => false,
+    }
+}
+
+/// Twice `wait`, at most `most`.
+fn doubled(wait: Duration, most: Duration) -> Duration {
+    const ms = (wait.ms.clamp(0, longest()) * 2).min(most.ms.max(0))
+    ms.ms
+}
+
+/// The longest wait counted, in milliseconds (about 31 years), so
+/// doubling one never overflows.
+fn longest() -> Int {
+    1_000_000_000_000
+}
+
+/// `wait` and up to a quarter more, taken from the clock's milliseconds,
+/// at most `most`.
+fn spread(wait: Duration, most: Duration) -> Duration {
+    const w = wait.ms.clamp(0, longest())
+    const extra = time.monotonic_ms() % (w / 4 + 1)
+    const total = (w + extra).min(most.ms.max(0))
+    total.ms
+}
+
+/// How long a `retry-after` header's `value` asks to wait at the moment
+/// `now` (milliseconds since 1970): a number of seconds, or an HTTP date
+/// (RFC 9110 5.6.7) and no less than nothing; `none` for anything else.
+pub fn retry_after(value: String, now: Int) -> Duration?
+    example retry_after("120", 0) == 120.seconds
+    example retry_after("Sun, 06 Nov 1994 08:49:37 GMT", 784_111_717_000) == 60.seconds
+    example retry_after("Sun, 06 Nov 1994 08:49:37 GMT", 784_111_787_000) == 0.ms
+    example retry_after("soon", 0) == none
+{
+    const v = value.trim()
+    if not v.is_empty() and v.len() <= 9 and v.chars().all(c => c.is_digit()) {
+        const seconds = Int(v) catch _ => return none
+        return seconds.seconds
+    }
+    const parts = v.split(" ")
+    if parts.len() != 6 or parts[5] != "GMT" or parts[1].len() != 2 or parts[3].len() != 4 {
+        return none
+    }
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    const month = (months.index_of(parts[2]) ?? return none) + 1
+    const pad = if month < 10 { "0" } else { "" }
+    const at = time.parse_moment(`{parts[3]}-{pad}{month}-{parts[1]}T{parts[4]}Z`) catch _ => return none
+    const left = (at - now).max(0)
+    left.ms
+}

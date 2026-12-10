@@ -5,7 +5,8 @@
 // std.http.remembering (spec 14.11): `Client`, a client that keeps what
 // servers tell it between requests: where an `https://` origin also
 // speaks HTTP/3 (`alt-svc`, RFC 7838), so its later requests go over
-// HTTP/3. The program holds the client; nothing is kept for the whole
+// HTTP/3; and its HTTP/1.1 connections, for its next requests (spec
+// 14.11.11). The program holds the client; nothing is kept for the whole
 // program. `std.http` shows `Client` and `new_client` as its own.
 
 use std.http
@@ -13,13 +14,22 @@ use std.http.client
 use std.http.client.{Target}
 use std.http.h3
 use std.http.message
+use std.http.policy
+use std.http.policy.{Hop}
+use std.http.proxying
+use std.http.proxying.{Proxy}
+use std.http.sending
+use std.http.sending.{Pool, Way}
 use std.net
 
 /// A client that remembers where servers also speak HTTP/3 (spec
-/// 14.11), from `http.new_client`. Copies share what it learned.
+/// 14.11), from `http.new_client`, and keeps its connections (14.11.11).
+/// Copies share what it learned and its connections.
 pub type Client {
     limits: FetchLimits
     roots: String
+    proxy: Proxy?
+    pool: Pool
     /// Each `https://` origin's (`host:port`) HTTP/3 address.
     alternatives: Shared<{String: String}>
 
@@ -35,20 +45,33 @@ pub type Client {
 
     /// A request with any `method`, `headers` and `body`: over HTTP/3
     /// when the origin said where it speaks it, else as `http.request`
-    /// sends it.
+    /// sends it, on a connection the client kept when it may (14.11.11).
     pub fn request(self, method: String, url: String, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError uses Net {
-        const target = try client.split_url(url)
+        const w = sending.way(self.limits, self.roots, self.proxy, self.pool)
+        try policy.follow(method, url, headers, body, self.limits, hop => try self.once(hop, w))
+    }
+
+    /// One request of a call: over HTTP/3 when its origin said where,
+    /// and no proxy is in the way, else over TCP.
+    fn once(self, hop: Hop, w: Way) -> Response ! HttpError uses Net {
+        const target = hop.target
         if not target.secure {
-            return try client.call(method, url, headers, body, self.limits, self.roots)
+            return try sending.exchange(hop, w)
         }
-        if let address = self.alternatives.get().get(target.host) {
-            const answered = try self.over_http3(address, target, method, headers, body)
-            if let r = answered {
-                self.learn(target, r)
-                return r
+        let direct = true
+        if let _v = try proxying.route(self.proxy, target) {
+            direct = false
+        }
+        if direct {
+            if let address = self.alternatives.get().get(target.host) {
+                const answered = try self.over_http3(address, hop)
+                if let r = answered {
+                    self.learn(target, r)
+                    return r
+                }
             }
         }
-        const r = try client.call(method, url, headers, body, self.limits, self.roots)
+        const r = try sending.exchange(hop, w)
         self.learn(target, r)
         r
     }
@@ -56,15 +79,16 @@ pub type Client {
     /// The request sent over HTTP/3 to `address`, or `none` when
     /// connecting fails, so it goes over TCP. Either way a failure
     /// forgets the alternative.
-    fn over_http3(self, address: String, target: Target, method: String, given: [Header], body: Bytes) -> Response? ! HttpError uses Net {
-        const headers = client.traced(given)
-        try client.check_request(method, headers)
+    fn over_http3(self, address: String, hop: Hop) -> Response? ! HttpError uses Net {
+        const target = hop.target
+        const headers = client.traced(hop.headers)
+        try client.check_request(hop.method, headers)
         const conn = net.connect_quic(address, ["h3"], roots: self.roots) catch e => {
             self.forget(target.host)
             return none
         }
         let pseudo = [
-            Header(name: ":method", value: method),
+            Header(name: ":method", value: hop.method),
             Header(name: ":scheme", value: "https"),
             Header(name: ":authority", value: target.name),
             Header(name: ":path", value: target.path),
@@ -74,7 +98,7 @@ pub type Client {
                 pseudo.push(Header(name: h.name.lower(), value: h.value))
             }
         }
-        const reply = h3.request_within(conn, pseudo, body, self.limits) catch e => {
+        const reply = h3.request_within(conn, pseudo, hop.body, self.limits) catch e => {
             conn.close()
             self.forget(target.host)
             fail e
@@ -116,10 +140,11 @@ pub type Client {
 }
 
 /// A client that has learned nothing yet, each response held to
-/// `limits` and each server's certificate checked with `roots`.
-pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client {
+/// `limits`, each server's certificate checked with `roots`, its
+/// requests through `proxy` when one is given (spec 14.11.11).
+pub fn new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Client {
     const known: {String: String} = {:}
-    Client(limits: limits, roots: roots, alternatives: Shared(known))
+    Client(limits: limits, roots: roots, proxy: proxy, pool: sending.new_pool(), alternatives: Shared(known))
 }
 
 /// The port of the first `h3` alternative on host `name` among the

@@ -1,0 +1,290 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// std.http.sending (spec 14.11, 14.11.11): one request of a client's call
+// sent and its response read, over HTTP/1.1, or HTTP/2 when a TLS server
+// chooses it: on a connection a `Client` kept for the origin, or a new
+// one, straight or through a proxy, each wait held to the call's
+// timeouts. `policy.kav` follows redirects around it.
+
+use std.http
+use std.http.client
+use std.http.client.{Target}
+use std.http.h2
+use std.http.message
+use std.http.policy
+use std.http.policy.{Hop}
+use std.http.proxying
+use std.http.proxying.{Proxy, Via}
+use std.net
+use std.time
+
+/// How a call's requests go out: the limits each is held to, the roots
+/// that check a TLS server, the `time.monotonic_ms()` by which the call
+/// must end (0: no end), the proxy, and a client's kept connections.
+pub type Way {
+    pub limits: FetchLimits = FetchLimits()
+    pub roots: String = ""
+    pub until: Int = 0
+    pub proxy: Proxy? = none
+    pub pool: Pool? = none
+}
+
+/// The way of a call that starts now, its end `limits.total_timeout`
+/// from now.
+pub fn way(limits: FetchLimits, roots: String, proxy: Proxy?, pool: Pool?) -> Way {
+    let until = 0
+    if let total = limits.total_timeout {
+        until = time.monotonic_ms() + total.ms.max(1)
+    }
+    Way(limits: limits, roots: roots, until: until, proxy: proxy, pool: pool)
+}
+
+/// `method url` with `headers` and `body`, as `http.request` sends it
+/// (spec 14.11): redirects followed, the body decoded (14.11.11).
+pub fn call(method: String, url: String, headers: [Header], body: Bytes, w: Way) -> Response ! HttpError uses Net {
+    try policy.follow(method, url, headers, body, w.limits, hop => try exchange(hop, w))
+}
+
+/// How long the next wait may take: `most`, or less when the call's end
+/// comes first; `TimedOut` naming `address` once the end has come.
+pub fn wait_for(most: Duration, until: Int, address: String) -> Duration ! HttpError {
+    if until == 0 {
+        return most
+    }
+    const left = until - time.monotonic_ms()
+    if left <= 0 {
+        fail HttpError.Network(error: NetError.TimedOut(address: address))
+    }
+    const ms = left.min(most.ms)
+    ms.ms
+}
+
+/// One request and its response, as `w` says: on a connection kept for
+/// the origin when the method may be sent twice (spec 14.11.11), else on a
+/// new one, kept afterwards when the client keeps connections.
+pub fn exchange(hop: Hop, w: Way) -> Response ! HttpError uses Net {
+    const headers = client.traced(hop.headers)
+    try client.check_request(hop.method, headers)
+    const via = try proxying.route(w.proxy, hop.target)
+    const origin = policy.origin(hop.target)
+    let keep = false
+    if let pool = w.pool {
+        keep = true
+        if policy.idempotent(hop.method) {
+            if let conn = pool.take(origin) {
+                const again = try on_kept(conn, hop, headers, via, w, pool)
+                if let r = again {
+                    return r
+                }
+            }
+        }
+    }
+    const conn = try open(hop.target, via, w)
+    if conn.protocol() == "h2" {
+        return try over_h2(conn, hop, headers, w)
+    }
+    const r = try send_h1(conn, hop, headers, via, w, keep)
+    if let pool = w.pool {
+        if reusable(r, hop.method) {
+            pool.give(origin, conn)
+            return r
+        }
+    }
+    conn.close()
+    r
+}
+
+/// The response on `conn`, a connection kept for the origin; `none` when
+/// the server closed it before answering, so the request goes on a new
+/// one.
+fn on_kept(conn: Connection, hop: Hop, headers: [Header], via: Via?, w: Way, pool: Pool) -> Response? ! HttpError uses Net {
+    const r = send_h1(conn, hop, headers, via, w, true) catch e => match e {
+        HttpError.Network(n) => match n {
+            NetError.Failed(_, _) => return none,
+            _ => fail e,
+        },
+        _ => fail e,
+    }
+    if reusable(r, hop.method) {
+        pool.give(policy.origin(hop.target), conn)
+    } else {
+        conn.close()
+    }
+    r
+}
+
+/// A new connection to `target`, straight or through `via`, made within
+/// `connect_timeout`; with TLS, HTTP/2 is offered too.
+fn open(target: Target, via: Via?, w: Way) -> Connection ! HttpError uses Net {
+    const wait = try wait_for(w.limits.connect_timeout, w.until, target.host)
+    if let v = via {
+        return try proxying.open(v, target, w.roots, wait, w.limits)
+    }
+    if target.secure {
+        return net.connect_tls(target.host, protocols: ["h2", "http/1.1"], roots: w.roots).timeout(wait) catch e => fail HttpError.Network(error: e)
+    }
+    net.connect(target.host).timeout(wait) catch e => fail HttpError.Network(error: e)
+}
+
+/// Sends `hop` on `conn` as HTTP/1.1 and reads its response; `keep`
+/// leaves out `connection: close`. Through a proxy without a tunnel the
+/// request line names the whole URL. The connection is closed when the
+/// request fails.
+fn send_h1(conn: Connection, hop: Hop, headers: [Header], via: Via?, w: Way, keep: Bool) -> Response ! HttpError uses Net {
+    const crlf = message.crlf()
+    const t = hop.target
+    let line = t.path
+    let auth: String? = none
+    if let v = via {
+        if not v.tunnel {
+            line = `http://{t.host}{t.path}`
+            auth = v.auth
+        }
+    }
+    let head = `{hop.method} {line} HTTP/1.1{crlf}host: {t.name}{crlf}`
+    for h in headers {
+        if not client.own_header(h.name) {
+            head = head + `{h.name}: {h.value}{crlf}`
+        }
+    }
+    if let a = auth {
+        head = head + `proxy-authorization: {a}{crlf}`
+    }
+    head = head + `content-length: {hop.body.len()}{crlf}`
+    if not keep {
+        head = head + `connection: close{crlf}`
+    }
+    const wait = wait_for(w.limits.read_timeout, w.until, t.host) catch e => {
+        conn.close()
+        fail e
+    }
+    conn.write((head + crlf).bytes() + hop.body).timeout(wait) catch e => {
+        conn.close()
+        fail HttpError.Network(error: e)
+    }
+    client.read_response(conn, hop.method, t.name, w.limits, until: w.until) catch e => {
+        conn.close()
+        fail e
+    }
+}
+
+/// Whether the connection an answer `r` to `method` came on may carry
+/// the next request: its end was known, and it didn't say
+/// `connection: close`.
+pub fn reusable(r: Response, method: String) -> Bool
+    example reusable(Response(status: 200, headers: [Header(name: "content-length", value: "2")], body: "hi".bytes()), "GET")
+    example not reusable(Response(status: 200, headers: [], body: "hi".bytes()), "GET")
+    example not reusable(Response(status: 204, headers: [Header(name: "connection", value: "Close")], body: Bytes([])), "GET")
+{
+    if r.headers_named("connection").any(v => v.lower().split(",").any(t => t.trim() == "close")) {
+        return false
+    }
+    method == "HEAD" or r.status == 204 or r.status == 304 or message.chunked(r.headers) or r.header("content-length") != none
+}
+
+/// Sends `hop` on `conn`, where TLS chose HTTP/2, the answer held to the
+/// call's limits; the connection is closed after it.
+fn over_h2(conn: Connection, hop: Hop, headers: [Header], w: Way) -> Response ! HttpError uses Net {
+    let pseudo = [
+        Header(name: ":method", value: hop.method),
+        Header(name: ":scheme", value: "https"),
+        Header(name: ":authority", value: hop.target.name),
+        Header(name: ":path", value: hop.target.path),
+    ]
+    for h in headers {
+        if not client.own_header(h.name) {
+            pseudo.push(Header(name: h.name.lower(), value: h.value))
+        }
+    }
+    const limits = w.limits
+    const answer = h2.request_within(conn, pseudo, hop.body, limits.max_header_bytes, limits.max_body_bytes) catch e => {
+        conn.close()
+        fail client.from_h2(e)
+    }
+    conn.close()
+    const reply = match answer {
+        Within.Answer(m) => m,
+        Within.Past(field) => fail HttpError.TooLarge(field: field, limit: if field == "max_body_bytes" { limits.max_body_bytes } else { limits.max_header_bytes }),
+    }
+    const status = Int(reply.headers.get(":status") ?? "") catch e => {
+        fail HttpError.BadMessage(reason: "no status in an HTTP/2 response")
+    }
+    Response(status: status, headers: message.plain(reply.headers), body: reply.body)
+}
+
+/// A connection kept for the next request, since `since`
+/// (`time.monotonic_ms()`).
+pub type KeptConnection {
+    pub conn: Connection
+    pub since: Int
+}
+
+/// What `Pool.take` found: the connection to use, and those kept too
+/// long, to close.
+pub type TakenConnection {
+    pub conn: Connection?
+    pub stale: [KeptConnection]
+}
+
+/// A client's idle HTTP/1.1 connections, by origin (spec 14.11.11): at
+/// most 8 an origin, each for at most 30 seconds. Copies share them.
+pub type Pool {
+    idle: Shared<{String: [KeptConnection]}>
+
+    /// The connection to `origin` kept last, or `none`; those kept too
+    /// long are closed.
+    pub fn take(self, origin: String) -> Connection? uses Net {
+        const now = time.monotonic_ms()
+        const none_yet: Connection? = none
+        const out = Shared(TakenConnection(conn: none_yet, stale: []))
+        const _ = self.idle.update(known => {
+            let n = known
+            const all = n.get(origin) ?? []
+            const fresh = all.filter(k => now - k.since <= 30_000)
+            const stale = all.filter(k => now - k.since > 30_000)
+            if fresh.is_empty() {
+                n.remove(origin)
+                const _o = out.update(_ => TakenConnection(conn: none_yet, stale: stale))
+            } else {
+                n[origin] = fresh[:fresh.len() - 1]
+                const _o = out.update(_ => TakenConnection(conn: fresh[fresh.len() - 1].conn, stale: stale))
+            }
+            n
+        })
+        const taken = out.get()
+        for k in taken.stale {
+            k.conn.close()
+        }
+        taken.conn
+    }
+
+    /// Keeps `conn` for `origin`'s next request; past 8, the oldest is
+    /// closed.
+    pub fn give(self, origin: String, conn: Connection) uses Net {
+        const now = time.monotonic_ms()
+        const none_dropped: [KeptConnection] = []
+        const dropped = Shared(none_dropped)
+        const _ = self.idle.update(known => {
+            let n = known
+            let all = n.get(origin) ?? []
+            all.push(KeptConnection(conn: conn, since: now))
+            if all.len() > 8 {
+                const _d = dropped.update(_ => all[:all.len() - 8])
+                all = all[all.len() - 8:]
+            }
+            n[origin] = all
+            n
+        })
+        for k in dropped.get() {
+            k.conn.close()
+        }
+    }
+}
+
+/// A pool with no connections yet.
+pub fn new_pool() -> Pool {
+    const known: {String: [KeptConnection]} = {:}
+    Pool(idle: Shared(known))
+}

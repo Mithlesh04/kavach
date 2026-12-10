@@ -1,0 +1,55 @@
+// Rule: a client that wasn't given `accept-encoding` asks for `gzip, br, zstd` and decodes such a body, leaving out `content-encoding` and `content-length`; the decoded body is held to `max_body_bytes`; a broken one fails with `BadMessage`; a request that names `accept-encoding` gets the body as it came.
+// Spec: 14.11.11, 14.21
+// expect output: asked for: gzip, br, zstd
+// expect output: gzip: hello hello hello, content-encoding none, content-length none
+// expect output: br: hello hello hello, content-encoding none, content-length none
+// expect output: zstd: hello hello hello, content-encoding none, content-length none
+// expect output: identity asked: gzip, raw bytes
+// expect output: too large: TooLarge(field: "max_body_bytes", limit: 1000)
+// expect output: broken: BadMessage
+
+use std.compress
+use std.http
+use std.net
+
+/// `/gzip`, `/br`, `/zstd`: the text in that encoding; `/bomb` a
+/// megabyte of `0`s in gzip; `/broken` bytes that aren't gzip; `/asked`
+/// the `accept-encoding` that came.
+fn handle(r: Request) -> Response {
+    if r.path == "/asked" {
+        return http.text(200, r.header("accept-encoding") ?? "nothing")
+    }
+    const text = "hello hello hello".bytes()
+    const body = match r.path {
+        "/bomb" => compress.encode("0".repeat(1_000_000).bytes(), Format.Gzip),
+        "/broken" => "not gzip at all".bytes(),
+        _ => compress.encode(text, compress.from_name(r.path[1:]) ?? Format.Gzip),
+    }
+    const name = if r.path == "/bomb" or r.path == "/broken" { "gzip" } else { r.path[1:] }
+    Response(status: 200, headers: [Header(name: "content-encoding", value: name)], body: body)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, handle)
+    const base = `http://{listener.address()}`
+    print(`asked for: {(try http.get(base + "/asked")).body.text() ?? "?"}`)
+    for name in ["gzip", "br", "zstd"] {
+        const r = try http.get(`{base}/{name}`)
+        print(`{name}: {r.body.text() ?? "?"}, content-encoding {r.header("content-encoding") ?? "none"}, content-length {r.header("content-length") ?? "none"}`)
+    }
+    const raw = try http.request("GET", base + "/gzip", headers: [Header(name: "accept-encoding", value: "identity")])
+    const same = if raw.body.text() == "hello hello hello" { "decoded" } else { "raw bytes" }
+    print(`identity asked: {raw.header("content-encoding") ?? "none"}, {same}`)
+    match http.request("GET", base + "/bomb", limits: FetchLimits(max_body_bytes: 1_000)) {
+        ok(r) => print(`too large: {r.body.len()} bytes`),
+        err(e) => print(`too large: {e}`),
+    }
+    match http.get(base + "/broken") {
+        ok(r) => print(`broken: {r.status}`),
+        err(e) => match e {
+            HttpError.BadMessage(_) => print("broken: BadMessage"),
+            _ => print(`broken: {e}`),
+        },
+    }
+}

@@ -2,7 +2,7 @@
 
 Requests from a program: one at a time, in a session that keeps a connection open, stopped by cancelling, and through a `Client` that remembers where servers speak HTTP/3.
 
-`http.get`, `http.post` and `http.request` give the server's response whatever its status: a 404 or a 500 is a `Response`, not an `HttpError`, so check `status`. They don't follow redirects: a 301 or 302 comes back as it is, with its `location` header. Only the JSON calls, `get_json` and `post_json`, fail on a status:
+`http.get`, `http.post` and `http.request` give the server's response whatever its status: a 404 or a 500 is a `Response`, not an `HttpError`, so check `status`. They follow redirects, hold each request to its timeouts and decode a compressed body, as [14.11.11](11-around-a-request.md) says; `FetchLimits(max_redirects: 0)` gives a 301 or 302 back as it is, with its `location` header. Only the JSON calls, `get_json` and `post_json`, fail on a status:
 
 ```kavach
 const r = try http.get("http://127.0.0.1:8080/missing")
@@ -37,7 +37,7 @@ fn main() ! Error {
 }
 ```
 
-A client's HTTP/1.1 connection carries one request and its response (`connection: close`). `http.serve` keeps a connection open for more, as HTTP/1.1 does by default: it answers the requests in the order they come, and closes the connection when the client asks (`connection: close`, or HTTP/1.0 without `connection: keep-alive`), or when the client sends nothing for 5 seconds.
+A client's HTTP/1.1 connection carries one request and its response (`connection: close`), but a `Client`'s, which it keeps for its next requests (14.11.11). `http.serve` keeps a connection open for more, as HTTP/1.1 does by default: it answers the requests in the order they come, and closes the connection when the client asks (`connection: close`, or HTTP/1.0 without `connection: keep-alive`), or when the client sends nothing for 5 seconds.
 
 A session sends its requests one after another on its connection, each waiting for its response. A response that says no length runs until the server closes the connection (below), so the session's next request fails as one after any close does. When the server has closed the connection, the request fails with `Network(error: Failed(address: host, reason: "the server closed the connection"))`; open a new session to go on. A session is for one task at a time: two tasks sending on one session at once could each read the other's response. Give each task its own session.
 
@@ -61,11 +61,11 @@ match http.get("http://127.0.0.1:8080/slow").timeout(2.seconds) {
 }
 ```
 
-**A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "") -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
+**A client that remembers.** `http.new_client(limits: FetchLimits = FetchLimits(), roots: String = "", proxy: Proxy? = none) -> Client` gives a client that keeps what servers tell it between requests. The program holds the `Client` value and passes it where requests are made; there is no hidden cache shared by the whole program, so a new client knows nothing, and a test starts from nothing. Copies of a client share what it learned, as copies of a `Shared` value do (6.2), so tasks can share one.
 
 | Written | Gives |
 |---|---|
-| `http.new_client(limits:, roots:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike |
+| `http.new_client(limits:, roots:, proxy:) -> Client` | A client whose every response is held to `limits`, checking servers' certificates as `net.connect_tls` does with `roots` (a private authority's PEM certificates, or `"system"`, 14.10), over TCP and QUIC alike |
 | `c.get(url)`, `c.post(url, body) -> Response ! HttpError` | `GET url`, or `POST url` with `body`, through `c` |
 | `c.request(method, url, headers: [Header] = [], body: Bytes = Bytes([])) -> Response ! HttpError` | Any method, as `http.request` sends it, through `c` |
 

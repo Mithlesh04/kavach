@@ -1,0 +1,19 @@
+// Rule: `http.basic(user, password)` builds `authorization: Basic` with the two in base64, and `http.bearer(token)` `authorization: Bearer`.
+// Spec: 14.11.11
+// expect output: authorization: Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==
+// expect output: authorization: Bearer abc.def
+// expect output: the server got: Basic YWRhOnDDpHNz
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const b = http.basic("Aladdin", "open sesame")
+    print(`{b.name}: {b.value}`)
+    const t = http.bearer("abc.def")
+    print(`{t.name}: {t.value}`)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, r.header("authorization") ?? "none"))
+    const r = try http.request("GET", `http://{listener.address()}/`, headers: [http.basic("ada", "päss")])
+    print(`the server got: {r.body.text() ?? "?"}`)
+}
