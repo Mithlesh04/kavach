@@ -20,4 +20,6 @@ Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` and asks it wi
 | [misuse-end-left-out](misuse-end-left-out.kav) | misuse | negative | no `end` |
 | [misuse-text-for-the-data](misuse-text-for-the-data.kav) | misuse | negative | text where `Bytes` go |
 | [h2-send-headers: recipes-a-csv-export](../h2-send-headers/recipes-a-csv-export.kav) | recipes | positive | rows of a CSV file sent as they are made |
+| [recipes-a-json-array-in-pieces](recipes-a-json-array-in-pieces.kav) | recipes | positive | a JSON array sent a reading at a time |
+| [recipes-a-file-in-fixed-pieces](recipes-a-file-in-fixed-pieces.kav) | recipes | positive | a payload sent in slices of 8 bytes, the last ending the stream |
 | n/a | stages | | no stage changes the result |

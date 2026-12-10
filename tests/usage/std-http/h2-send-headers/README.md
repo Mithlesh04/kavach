@@ -19,4 +19,6 @@ Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` (`h2.accept`, 
 | n/a | fails | | the spec doesn't say what it does on a stream already ended or after the client left |
 | [misuse-headers-as-a-dict](misuse-headers-as-a-dict.kav) | misuse | negative | a dict for the headers |
 | [recipes-a-csv-export](recipes-a-csv-export.kav) | recipes | positive | `content-type` first, then rows as they are made |
+| [recipes-not-modified-when-the-tag-matches](recipes-not-modified-when-the-tag-matches.kav) | recipes | positive | 304 with no body when `if-none-match` matches, 200 otherwise |
+| [recipes-json-or-csv-by-accept](recipes-json-or-csv-by-accept.kav) | recipes | positive | the content type chosen by the `accept` header |
 | n/a | stages | | no stage changes the result |

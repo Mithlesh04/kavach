@@ -1,0 +1,30 @@
+// Item: std.net.Connection.peer_certificate
+// Category: recipes
+// About: A client pins its server by the SHA-256 of the certificate it shows and won't send a password without one; on plain TCP there is no certificate, so it refuses.
+// Spec: 14.10, 14.19, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.crypto.sha256, std.crypto.equal, operator.default, return, if
+// Needs: net
+// expect output: refusing: no TLS certificate to check
+
+use std.crypto
+use std.net
+
+fn may_send_password(conn: Connection, pinned: Bytes) -> String {
+    const cert = conn.peer_certificate() ?? return "refusing: no TLS certificate to check"
+    if crypto.equal(crypto.sha256(cert), pinned) {
+        "sending the password"
+    } else {
+        "refusing: not the pinned certificate"
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    const pinned = crypto.sha256("the certificate we expect".bytes())
+    print(may_send_password(conn, pinned))
+    conn.close()
+}

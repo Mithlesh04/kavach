@@ -12,6 +12,8 @@
 | [misuse-result-without-try](misuse-result-without-try.kav) | misuse | negative | The result used without `try` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | Lone `%`, one digit, not hex, cut UTF-8 |
 | [recipes-read-a-query-string](recipes-read-a-query-string.kav) | recipes | positive | Each value of a query string decoded |
+| [recipes-a-file-name-in-the-path](recipes-a-file-name-in-the-path.kav) | recipes | positive | File names encoded into paths and decoded by the server |
+| [recipes-read-a-urlencoded-form](recipes-read-a-urlencoded-form.kav) | recipes | positive | A urlencoded form body into a dict, `+` made a space |
 | [conformance: http-percent-decode-refuses-a-bad-escape](../../../conformance/14-standard-library/http-percent-decode-refuses-a-bad-escape.kav) | fails | failure | Covered by conformance: `100%`, `%4`, `%G1`, `%FF` |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |

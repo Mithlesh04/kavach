@@ -1,0 +1,43 @@
+// Item: std.net.set_keepalive
+// Category: recipes
+// About: A client reads its keepalive settings in seconds from JSON, turns them into durations for set_keepalive, and then talks over the connection as usual.
+// Spec: 14.10, 2.12, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.net.listen, std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, record, spawn, task.wait, while, timeout
+// Needs: net
+// expect output: keepalive: idle 45 s, every 15 s, 4 probes
+// expect output: pong
+
+use std.json
+use std.net
+
+type Keepalive {
+    idle_seconds: Int
+    interval_seconds: Int
+    probes: Int
+}
+
+fn answer(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const _ping = try conn.read().timeout(5.seconds)
+    try conn.write("pong".bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const k = try json.decode<Keepalive>(`\{"idle_seconds": 45, "interval_seconds": 15, "probes": 4}`)
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn answer(listener)
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, k.idle_seconds.seconds, k.interval_seconds.seconds, k.probes)
+    print(`keepalive: idle {k.idle_seconds} s, every {k.interval_seconds} s, {k.probes} probes`)
+    try conn.write("ping".bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print(reply.text() ?? "?")
+    try server.wait()
+}

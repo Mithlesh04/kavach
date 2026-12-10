@@ -1,0 +1,21 @@
+// Item: std.net.free_port
+// Category: recipes
+// About: A dev server takes a free port when it can and falls back to its default when it can't; a test on the fake network, where free_port fails, checks the fallback.
+// Spec: 14.25, 11.8, 11.5, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, catch
+// Needs: net
+// Stages: test
+// expect test pass
+
+use std.net
+
+fn dev_port(default: Int) -> Int uses Net {
+    net.free_port() catch _ => default
+}
+
+test "the default port when no free port can be found" uses Net with Net = fake {
+    assert dev_port(8080) == 8080
+}

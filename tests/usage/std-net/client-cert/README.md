@@ -20,4 +20,6 @@ Mutual TLS needs certificates, which the spec gives no case, so the cases are on
 | n/a | fails | | it never fails: it gives `none` instead |
 | [misuse-an-optional-as-names](misuse-an-optional-as-names.kav) | misuse | negative | the `ClientCert?` used as a `ClientCert` |
 | [recipes-allow-callers-by-spiffe-id](recipes-allow-callers-by-spiffe-id.kav) | recipes | positive | callers let in by SPIFFE id; a plain connection turned away |
+| [recipes-label-each-connection](recipes-label-each-connection.kav) | recipes | positive | each connection labelled with its common name, or anonymous |
+| [recipes-an-audit-record-per-caller](recipes-an-audit-record-per-caller.kav) | recipes | positive | an audit record with the ids on the certificate, empty on TCP |
 | n/a | stages | | no stage changes the result |

@@ -1,0 +1,32 @@
+// Item: std.net.UdpSocket.send_all
+// Category: recipes
+// About: A game server sends the state again only to the players that haven't acknowledged it, picked with filter, in one send_all.
+// Spec: 14.10, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address, record, list.filter, list.map, list.join, lambda
+// Needs: net
+// expect output: sent tick 8 again to Liam, Kenji
+
+use std.net
+
+type Player {
+    name: String
+    address: String
+    acked: Bool
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const sockets = [try net.bind("127.0.0.1:0"), try net.bind("127.0.0.1:0"), try net.bind("127.0.0.1:0")]
+    const players = [
+        Player(name: "Anna", address: sockets[0].address(), acked: true),
+        Player(name: "Liam", address: sockets[1].address(), acked: false),
+        Player(name: "Kenji", address: sockets[2].address(), acked: false),
+    ]
+    const late = players.filter(p => not p.acked)
+    const state = "tick 8".bytes()
+    try server.send_all(late.map(p => Datagram(data: state, from: p.address)))
+    print(`sent tick 8 again to {late.map(p => p.name).join(", ")}`)
+}

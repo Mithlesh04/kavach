@@ -22,5 +22,7 @@
 | [misuse-a-port-to-check](misuse-a-port-to-check.kav) | misuse | negative | a port passed to it |
 | [misuse-used-without-try](misuse-used-without-try.kav) | misuse | negative | its error not handled |
 | [recipes-fall-back-from-a-busy-port](recipes-fall-back-from-a-busy-port.kav) | recipes | positive | keep the usual port, or pick a free one, when the usual one is held |
+| [recipes-ports-for-three-helpers](recipes-ports-for-three-helpers.kav) | recipes | positive | a free port for each of three helpers, checked in range |
+| [recipes-a-fallback-port-on-the-fake-network](recipes-a-fallback-port-on-the-fake-network.kav) | recipes | positive | a default port when `free_port` fails, tested on the fake network |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.free_port` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
 | [stages-fake-network-gives-no-port.cases.toml](../stages-fake-network-gives-no-port.cases.toml), row `std.net.free_port` | stages | positive | under `with Net = fake` it fails (11.5) |

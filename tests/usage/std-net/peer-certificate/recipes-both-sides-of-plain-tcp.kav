@@ -1,0 +1,29 @@
+// Item: std.net.Connection.peer_certificate
+// Category: recipes
+// About: A diagnostic asks both ends of one plain TCP connection for the other side's certificate size; without TLS neither has one.
+// Spec: 14.10, 2.7, 1.11, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, operator.optional-chain, spawn, task.wait
+// Needs: net
+// expect output: the server sees: none
+// expect output: the client sees: none
+
+use std.net
+
+fn server_side(listener: Listener) -> Int? ! NetError uses Net {
+    const conn = try listener.accept()
+    const size = conn.peer_certificate()?.len()
+    conn.close()
+    size
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn server_side(listener)
+    const conn = try net.connect(listener.address())
+    print(`the server sees: {try server.wait()}`)
+    print(`the client sees: {conn.peer_certificate()?.len()}`)
+    conn.close()
+}

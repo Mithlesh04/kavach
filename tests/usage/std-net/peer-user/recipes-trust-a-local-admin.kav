@@ -1,0 +1,38 @@
+// Item: std.net.Connection.peer_user
+// Category: recipes
+// About: An admin socket on Linux takes the user id the system recorded for the program that connected, and lets a stop command through only when there is one.
+// Spec: 14.10, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.connect_unix, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, match, spawn, task.wait, timeout, while
+// Needs: net, files
+// Only: linux
+// expect output: stop accepted from a local user
+
+use std.net
+
+fn admin(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const command = ((try conn.read().timeout(5.seconds)) ?? Bytes([])).text() ?? ""
+    const reply = match conn.peer_user() {
+        none => "refused: unknown user",
+        _ => `{command} accepted from a local user`,
+    }
+    try conn.write(reply.bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("admin-peer.sock")
+    const server = spawn admin(listener)
+    const conn = try net.connect_unix("admin-peer.sock")
+    try conn.write("stop".bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print(reply.text() ?? "?")
+    try server.wait()
+    listener.close()
+}

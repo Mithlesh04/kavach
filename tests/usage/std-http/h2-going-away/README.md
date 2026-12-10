@@ -21,4 +21,6 @@ Each case talks to a server the same program starts on `127.0.0.1:0`: `http.serv
 | n/a | fails | | it never fails |
 | [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a `Bool`: a warning |
 | [recipes-a-pool-replaces-a-broken-client](recipes-a-pool-replaces-a-broken-client.kav) | recipes | positive | keep a good client, replace a broken one |
+| [recipes-retry-once-on-a-new-client](recipes-retry-once-on-a-new-client.kav) | recipes | positive | a failed request retried on a new client once the old one is going away |
+| [recipes-drop-broken-clients-from-a-pool](recipes-drop-broken-clients-from-a-pool.kav) | recipes | positive | a pool keeps only the clients that aren't going away |
 | n/a | stages | | no stage changes the result |

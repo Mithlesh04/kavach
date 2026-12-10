@@ -24,4 +24,6 @@ A probe is sent only after `idle`, at least a second, so no case waits for one: 
 | [misuse-not-a-method](misuse-not-a-method.kav) | misuse | negative | called as a method of `Connection` |
 | [misuse-a-count-as-a-duration](misuse-a-count-as-a-duration.kav) | misuse | negative | a `Duration` for the count |
 | [recipes-a-database-connection](recipes-a-database-connection.kav) | recipes | positive | keepalive on a long-lived database connection |
+| [recipes-settings-from-json](recipes-settings-from-json.kav) | recipes | positive | settings in seconds from JSON made durations |
+| [recipes-fall-back-from-bad-settings](recipes-fall-back-from-bad-settings.kav) | recipes | positive | a count past 127 fails with `Failed`, and the defaults are used |
 | n/a | stages | | no stage changes the result: the limits are checked while the program runs |

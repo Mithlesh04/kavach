@@ -8,6 +8,8 @@
 | [edges-session-that-closes-at-once](edges-session-that-closes-at-once.kav) | edges | positive | The client then receives `none` |
 | [misuse-session-of-the-wrong-type](misuse-session-of-the-wrong-type.kav) | misuse | negative | Text where the session function goes |
 | [recipes-number-each-reply](recipes-number-each-reply.kav) | recipes | positive | A session numbers its replies |
+| [recipes-a-calculator-over-json-messages](recipes-a-calculator-over-json-messages.kav) | recipes | positive | JSON commands answered with JSON results |
+| [recipes-check-binary-uploads-by-digest](recipes-check-binary-uploads-by-digest.kav) | recipes | positive | Each binary message answered with its SHA-256 |
 | [conformance: http-websockets-and-events](../../../conformance/14-standard-library/http-websockets-and-events.kav) | inputs | positive | Covered by conformance: text and binary messages |
 | [conformance: http-websocket-refuses-plain-requests](../../../conformance/14-standard-library/http-websocket-refuses-plain-requests.kav) | fails | failure | Covered by conformance: 400 for a plain request |
 | [conformance: http-websocket-messages-past-the-limit-close](../../../conformance/14-standard-library/http-websocket-messages-past-the-limit-close.kav) | edges | positive | Covered by conformance: a message past `max_body_bytes` |

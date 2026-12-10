@@ -1,0 +1,35 @@
+// Item: std.net.parse_cidr
+// Category: recipes
+// About: A service loads its allow-list from JSON, where a network is text read as parse_cidr reads it, and a list with an entry that is no network is refused as a whole.
+// Spec: 14.10, 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.net.parse_ip, std.net.Cidr.contains, record, list.any, match, for, if
+// expect output: office: 2 networks, 10.4.0.9 allowed
+// expect output: broken: not loaded
+
+use std.json
+use std.net
+
+type AllowList {
+    name: String
+    networks: [Cidr]
+}
+
+fn main() ! Error {
+    const client = try net.parse_ip("10.4.0.9")
+    const files = [
+        ("office", `\{"name": "office", "networks": ["10.0.0.0/8", "2001:db8::/32"]}`),
+        ("broken", `\{"name": "broken", "networks": ["10.0.0.0/33"]}`),
+    ]
+    for (file, text) in files {
+        match json.decode<AllowList>(text) {
+            ok(list) => {
+                const verdict = if list.networks.any(n => n.contains(client)) { "allowed" } else { "refused" }
+                print(`{list.name}: {list.networks.len()} networks, {client} {verdict}`)
+            },
+            err(_) => print(`{file}: not loaded`),
+        }
+    }
+}

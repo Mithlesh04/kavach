@@ -20,4 +20,6 @@ When a packet goes out is not something a case can print, so the cases check tha
 | [misuse-the-setting-as-text](misuse-the-setting-as-text.kav) | misuse | negative | text for the `Bool` |
 | [misuse-the-setting-left-out](misuse-the-setting-left-out.kav) | misuse | negative | no argument |
 | [recipes-a-chatty-logger](recipes-a-chatty-logger.kav) | recipes | positive | many one-byte writes with the delay on |
+| [recipes-letters-in-tiny-writes](recipes-letters-in-tiny-writes.kav) | recipes | positive | tiny writes with the delay on, the last with it off |
+| [recipes-a-ping-pong-protocol](recipes-a-ping-pong-protocol.kav) | recipes | positive | three rounds of PING and PONG, each write sent at once |
 | n/a | stages | | no stage changes the result |

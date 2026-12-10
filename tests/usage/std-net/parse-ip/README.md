@@ -21,5 +21,7 @@ No case needs the network: an address is only text read into a value.
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [misuse-a-number-for-the-text](misuse-a-number-for-the-text.kav) | misuse | negative | an `Int` where the text goes |
 | [recipes-check-clients-against-an-allow-list](recipes-check-clients-against-an-allow-list.kav) | recipes | positive | clients checked against allowed networks |
+| [recipes-count-distinct-clients](recipes-count-distinct-clients.kav) | recipes | positive | one IPv6 address written three ways counted once |
+| [recipes-sort-addresses-by-number](recipes-sort-addresses-by-number.kav) | recipes | positive | IPv4 addresses sorted by `w3`, a leading zero skipped |
 | [conformance: net-addresses-are-text-in-json](../../../conformance/14-standard-library/net-addresses-are-text-in-json.kav) | mix | conformance | an `IpAddress` in JSON |
 | n/a | stages | | no stage changes the result: the text is read while the program runs, written in the code or not |

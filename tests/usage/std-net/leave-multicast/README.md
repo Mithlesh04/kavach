@@ -21,4 +21,6 @@ Every case binds its socket at `127.0.0.1:0`. Leaving a group the socket never j
 | [conformance: net-joining-an-address-that-is-no-group-fails](../../../conformance/14-standard-library/net-joining-an-address-that-is-no-group-fails.kav) | fails | conformance | a loopback IPv6 address |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [recipes-leave-every-group-on-the-way-out](recipes-leave-every-group-on-the-way-out.kav) | recipes | positive | leave the groups joined, in order |
+| [recipes-switch-channels](recipes-switch-channels.kav) | recipes | positive | leave one group and join the next to change channel |
+| [recipes-report-what-could-not-be-left](recipes-report-what-could-not-be-left.kav) | recipes | positive | the error of an entry that is no group printed, the rest left |
 | n/a | stages | | `bind` fails on the fake network of `kavach test` (11.5), so no socket reaches `leave_multicast` there |

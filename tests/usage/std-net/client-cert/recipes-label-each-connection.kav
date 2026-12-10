@@ -1,0 +1,32 @@
+// Item: std.net.Connection.client_cert
+// Category: recipes
+// About: A server labels each connection it accepts with the common name on its client certificate, or anonymous on plain TCP, and gives the labels back when it is done.
+// Spec: 14.10, 9.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, operator.optional-chain, operator.default, spawn, task.wait, list.push, list.join, for
+// Needs: net
+// expect output: anonymous, anonymous
+
+use std.net
+
+fn label_two(listener: Listener) -> [String] ! NetError uses Net {
+    let labels: [String] = []
+    for _ in 0..2 {
+        const conn = try listener.accept()
+        labels.push(conn.client_cert()?.common_name ?? "anonymous")
+        conn.close()
+    }
+    labels
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn label_two(listener)
+    const first = try net.connect(listener.address())
+    const second = try net.connect(listener.address())
+    print((try server.wait()).join(", "))
+    first.close()
+    second.close()
+}

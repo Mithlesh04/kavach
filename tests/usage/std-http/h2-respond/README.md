@@ -20,4 +20,6 @@ Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` (`h2.accept`, 
 | n/a | fails | | the spec doesn't say what it does after the client left |
 | [misuse-headers-as-a-dict](misuse-headers-as-a-dict.kav) | misuse | negative | a dict for the headers |
 | [recipes-route-by-path](recipes-route-by-path.kav) | recipes | positive | answers by path on one connection, 404 for the rest |
+| [recipes-look-up-an-order-by-id](recipes-look-up-an-order-by-id.kav) | recipes | positive | an order looked up by the id in the path: 200, 404 or 400 |
+| [recipes-refuse-a-body-past-a-limit](recipes-refuse-a-body-past-a-limit.kav) | recipes | positive | 413 for a body past 20 bytes, a word count otherwise |
 | n/a | stages | | no stage changes the result |

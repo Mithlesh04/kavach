@@ -16,4 +16,6 @@
 | [misuse-kept-as-bytes](misuse-kept-as-bytes.kav) | misuse | negative | the stream kept as `Bytes` |
 | n/a | fails | | a read fails when the client leaves while it sends; one program can't leave halfway through its own request |
 | [recipes-refuse-a-large-upload](recipes-refuse-a-large-upload.kav) | recipes | positive | an upload refused once it passes a limit |
+| [recipes-count-csv-rows-as-they-come](recipes-count-csv-rows-as-they-come.kav) | recipes | positive | a CSV upload read in pieces, its rows counted |
+| [recipes-check-an-upload-arrived-whole](recipes-check-an-upload-arrived-whole.kav) | recipes | positive | an upload's SHA-256 sent back, so the client checks it came whole |
 | n/a | stages | | 14.11 gives it no rule that differs by stage |

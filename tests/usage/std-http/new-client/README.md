@@ -12,6 +12,8 @@
 | [fails-limits-hold](fails-limits-hold.kav) | fails | failure | `TooLarge` past the client's limits |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 2 rows | URLs refused before anything is sent |
 | [recipes-check-stock-with-one-client](recipes-check-stock-with-one-client.kav) | recipes | positive | One client passed to the function that asks for each item |
+| [recipes-one-client-shared-by-two-tasks](recipes-one-client-shared-by-two-tasks.kav) | recipes | positive | Copies of one client used by two tasks |
+| [recipes-skip-feeds-past-a-size](recipes-skip-feeds-past-a-size.kav) | recipes | positive | A client held to 100 bytes skips a larger feed with `TooLarge` |
 | not written | edges | | Moving to HTTP/3 after `alt-svc` needs an `https://` server with a certificate; the spec gives none, and what the client remembers can't be seen in the output |
 | n/a | stages | | making a client reaches nothing; its requests are checked as `http.get`'s are |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |

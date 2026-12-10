@@ -20,4 +20,6 @@ Most cases make a `Request` by hand, as a test of a handler does, so they need n
 | n/a | fails | | it never fails: it gives `[]` for a name no header has |
 | [misuse-a-list-for-one-value](misuse-a-list-for-one-value.kav) | misuse | negative | the list used as one `String` |
 | [recipes-the-first-hop-of-forwarded-for](recipes-the-first-hop-of-forwarded-for.kav) | recipes | positive | the client behind proxies |
+| [recipes-read-every-cookie](recipes-read-every-cookie.kav) | recipes | positive | every cookie line split into a dict |
+| [recipes-merge-feature-flags](recipes-merge-feature-flags.kav) | recipes | positive | flags from several headers trimmed and kept once each |
 | n/a | stages | | no stage changes the result |

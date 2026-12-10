@@ -20,4 +20,6 @@ The client sends a path's space percent-encoded and leaves out a `#fragment` (14
 | n/a | fails | | it is a field: reading it never fails |
 | [misuse-a-dict-for-the-query](misuse-a-dict-for-the-query.kav) | misuse | negative | the text used as a dict of pairs |
 | [recipes-a-search-handler](recipes-a-search-handler.kav) | recipes | positive | find `q`, decode it, 400 without it |
+| [recipes-page-and-size](recipes-page-and-size.kav) | recipes | positive | page and size read from the query, with defaults |
+| [recipes-sort-by-a-query-field](recipes-sort-by-a-query-field.kav) | recipes | positive | a list sorted by the query, 400 for an unknown field |
 | n/a | stages | | no stage changes the result |

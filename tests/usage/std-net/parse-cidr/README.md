@@ -22,4 +22,6 @@ No case needs the network.
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [misuse-contains-takes-an-address](misuse-contains-takes-an-address.kav) | misuse | negative | text given to `contains` |
 | [recipes-first-matching-firewall-rule](recipes-first-matching-firewall-rule.kav) | recipes | positive | the first rule that holds a client |
+| [recipes-count-clients-by-network](recipes-count-clients-by-network.kav) | recipes | positive | clients counted per network in a dict |
+| [recipes-an-allow-list-from-json](recipes-an-allow-list-from-json.kav) | recipes | positive | networks read from JSON; a bad one refuses the list |
 | n/a | stages | | no stage changes the result: the text is read while the program runs, written in the code or not |

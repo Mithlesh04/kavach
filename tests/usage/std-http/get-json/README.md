@@ -12,6 +12,8 @@
 | [edges-missing-field-takes-default](edges-missing-field-takes-default.kav) | edges | positive | Defaults and `none` for missing fields |
 | [misuse-result-of-another-type](misuse-result-of-another-type.kav) | misuse | negative | The result kept as another type |
 | [recipes-convert-a-price-with-rates](recipes-convert-a-price-with-rates.kav) | recipes | positive | Today's rates fetched to show a price in two currencies |
+| [recipes-which-services-are-down](recipes-which-services-are-down.kav) | recipes | positive | A status list filtered to the services that are down |
+| [recipes-fall-back-to-cached-rates](recipes-fall-back-to-cached-rates.kav) | recipes | positive | `Status(code)` matched, and a cached value used |
 | [conformance: http-json-calls-fail-on-any-status-but-2xx](../../../conformance/14-standard-library/http-json-calls-fail-on-any-status-but-2xx.kav) | fails | failure | Covered by conformance: `Status(code)` |
 | [conformance: http-json-bodies-that-dont-fit-are-bad-json](../../../conformance/14-standard-library/http-json-bodies-that-dont-fit-are-bad-json.kav) | fails | failure | Covered by conformance: `BadJson` |
 | [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.get_json` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |

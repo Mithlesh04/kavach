@@ -13,6 +13,8 @@
 | [misuse-port-number-for-url](misuse-port-number-for-url.kav) | misuse | negative | A number where the URL goes |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 6 rows | Ports, hosts, users and schemes the client refuses: written in the code, still an error while running, not a compile error |
 | [recipes-find-broken-links](recipes-find-broken-links.kav) | recipes | positive | A link checker lists the pages that don't answer 200 |
+| [recipes-follow-robots-rules](recipes-follow-robots-rules.kav) | recipes | positive | robots.txt read first, blocked paths skipped |
+| [recipes-uptime-of-three-endpoints](recipes-uptime-of-three-endpoints.kav) | recipes | positive | Statuses sorted into up, down and misconfigured by range patterns |
 | [conformance: http-serves-and-fetches](../../../conformance/14-standard-library/http-serves-and-fetches.kav) | basic | positive | Covered by conformance: get, post, 404 and `ftp://` |
 | [conformance: http-a-refused-connection-is-a-network-error](../../../conformance/14-standard-library/http-a-refused-connection-is-a-network-error.kav) | fails | failure | Covered by conformance: nobody listening |
 | [conformance: http-urls-never-add-a-line-to-a-request](../../../conformance/14-standard-library/http-urls-never-add-a-line-to-a-request.kav) | fails | failure | Covered by conformance: control characters, user and password |

@@ -1,0 +1,31 @@
+// Item: std.net.UdpSocket.send_all
+// Category: recipes
+// About: A sender cuts a long message into pieces of 10 bytes, puts each piece's number before it, and sends them all to one receiver in one call.
+// Spec: 14.10, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address, bytes.slice, list.push, while, operator.compound-assignment
+// Needs: net
+// expect output: 5 datagrams for 43 bytes
+
+use std.net
+
+fn pieces(message: Bytes, size: Int, to: String) -> [Datagram] {
+    let out: [Datagram] = []
+    let at = 0
+    while at < message.len() {
+        out.push(Datagram(data: `{out.len()}:`.bytes() + message[at:at + size], from: to))
+        at += size
+    }
+    out
+}
+
+fn main() ! Error {
+    const sender = try net.bind("127.0.0.1:0")
+    const receiver = try net.bind("127.0.0.1:0")
+    const message = "the quick brown fox jumps over the lazy dog".bytes()
+    const batch = pieces(message, 10, receiver.address())
+    try sender.send_all(batch)
+    print(`{batch.len()} datagrams for {message.len()} bytes`)
+}

@@ -11,6 +11,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Empty, `/?=`, `%`, three-byte characters, `@:`, only unreserved |
 | [misuse-number-for-text](misuse-number-for-text.kav) | misuse | negative | A number where text goes |
 | [recipes-build-a-search-url](recipes-build-a-search-url.kav) | recipes | positive | A query built from names and values |
+| [recipes-a-query-string-from-pairs](recipes-a-query-string-from-pairs.kav) | recipes | positive | A query string from pairs, `&` and `/` in values encoded |
+| [recipes-a-signed-download-link](recipes-a-signed-download-link.kav) | recipes | positive | A link with an expiry and an HMAC; a changed expiry fails |
 | [conformance: http-percent-encode-keeps-only-unreserved-characters](../../../conformance/14-standard-library/http-percent-encode-keeps-only-unreserved-characters.kav) | edges | positive | Covered by conformance: every unreserved character |
 | n/a | fails | | `percent_encode` can't fail: every text has an encoding |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

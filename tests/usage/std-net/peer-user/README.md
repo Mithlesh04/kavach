@@ -20,4 +20,6 @@ A user id depends on the machine, so no case prints one: the Linux cases check o
 | n/a | fails | | it never fails: it gives `none` instead |
 | [misuse-an-optional-as-an-int](misuse-an-optional-as-an-int.kav) | misuse | negative | the `Int?` used as an `Int` |
 | [recipes-password-only-for-tcp](recipes-password-only-for-tcp.kav) | recipes | positive | trust the system on a Unix socket, ask TCP clients for a password |
+| [recipes-trust-a-local-admin](recipes-trust-a-local-admin.kav) | recipes | positive | a stop command let through for a known local user; `Only: linux` |
+| [recipes-a-connection-record-for-the-log](recipes-a-connection-record-for-the-log.kav) | recipes | positive | a log record whose user is `none` on TCP |
 | n/a | stages | | no stage changes the result: the system records the user when the connection is made |

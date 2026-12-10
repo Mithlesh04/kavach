@@ -20,4 +20,6 @@
 | [chain-header-blocks.cases.toml](../chain-header-blocks.cases.toml), row `hpack.huffman` | chain | positive, 1 row | its result feeds the next calls |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | no bytes, one character, digits, words, a URL, all from RFC 7541 |
 | [recipes-read-coded-response-values](recipes-read-coded-response-values.kav) | recipes | positive | RFC 7541 C.6.1's coded values shown as header lines |
+| [recipes-what-huffman-saves](recipes-what-huffman-saves.kav) | recipes | positive | RFC 7541 C.4's values: bytes coded and as text |
+| [recipes-read-a-date-and-an-encoding](recipes-read-a-date-and-an-encoding.kav) | recipes | positive | a coded date taken apart, a coded encoding given to `std.compress` |
 | n/a | types | | it takes `Bytes` and gives `Bytes` or an `HpackError`; no other type goes in, and it has no type parameter |

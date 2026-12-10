@@ -1,0 +1,32 @@
+// Item: std.net.Connection.client_cert
+// Category: recipes
+// About: A server writes an audit record for a caller, with whether it came from this machine and the SPIFFE ids on its certificate, empty on plain TCP.
+// Spec: 14.10, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, std.net.Connection.peer, record, operator.optional-chain, operator.default, string.starts_with, spawn, task.wait
+// Needs: net
+// expect output: Audit(local: true, ids: [])
+
+use std.net
+
+type Audit {
+    local: Bool
+    ids: [String]
+}
+
+fn audit(listener: Listener) -> Audit ! NetError uses Net {
+    const conn = try listener.accept()
+    const entry = Audit(local: conn.peer().starts_with("127.0.0.1:"), ids: conn.client_cert()?.uris ?? [])
+    conn.close()
+    entry
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn audit(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

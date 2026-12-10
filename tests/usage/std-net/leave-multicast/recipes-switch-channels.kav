@@ -1,0 +1,29 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: recipes
+// About: A video receiver changes channel by leaving the group it watches and joining the next one, keeping the current group in a variable.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast, let, for
+// Needs: net
+// expect output: watching 239.5.0.1
+// expect output: watching 239.5.0.2
+// expect output: watching 239.5.0.3
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    let watching = "239.5.0.1"
+    try sock.join_multicast(watching)
+    print(`watching {watching}`)
+    for next in ["239.5.0.2", "239.5.0.3"] {
+        try sock.leave_multicast(watching)
+        try sock.join_multicast(next)
+        watching = next
+        print(`watching {watching}`)
+    }
+    try sock.leave_multicast(watching)
+    sock.close()
+}

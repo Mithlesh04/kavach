@@ -19,4 +19,6 @@ Mutual TLS needs certificates, which the spec gives no case, so a served request
 | n/a | fails | | it is a field: reading it never fails |
 | [misuse-an-optional-as-names](misuse-an-optional-as-names.kav) | misuse | negative | the `ClientCert?` used as a `ClientCert` |
 | [recipes-allow-callers-by-spiffe-id](recipes-allow-callers-by-spiffe-id.kav) | recipes | positive | a handler that allows one SPIFFE id, tested by hand |
+| [recipes-a-permission-table-by-caller](recipes-a-permission-table-by-caller.kav) | recipes | positive | a table of the paths each SPIFFE id may call, tested by hand |
+| [recipes-name-the-caller-in-a-json-answer](recipes-name-the-caller-in-a-json-answer.kav) | recipes | positive | a whoami answer in JSON: anonymous on plain HTTP |
 | n/a | stages | | no stage changes the result |

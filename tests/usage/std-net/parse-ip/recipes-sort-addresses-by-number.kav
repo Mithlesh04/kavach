@@ -1,0 +1,24 @@
+// Item: std.net.parse_ip
+// Category: recipes
+// About: A tool sorts IPv4 addresses by their number in w3, not as text, and skips an entry with a leading zero, which parse_ip refuses.
+// Spec: 14.10, 14.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.IpAddress.display, list.push, list.sort_by, list.map, list.join, catch, continue, for
+// expect output: skipped 010.0.0.1
+// expect output: 9.255.255.255, 10.0.0.3, 10.0.0.20
+
+use std.net
+
+fn main() {
+    let addresses: [IpAddress] = []
+    for text in ["10.0.0.20", "010.0.0.1", "10.0.0.3", "9.255.255.255"] {
+        const ip = net.parse_ip(text) catch _ => {
+            print(`skipped {text}`)
+            continue
+        }
+        addresses.push(ip)
+    }
+    print(addresses.sort_by(ip => ip.w3).map(ip => ip.display()).join(", "))
+}

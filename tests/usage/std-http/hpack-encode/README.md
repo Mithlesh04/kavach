@@ -8,6 +8,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | The first and last whole entries, two statuses, a longer path, a name in capitals |
 | [misuse-header-lines-as-text](misuse-header-lines-as-text.kav) | misuse | negative | Header lines as text |
 | [recipes-measure-what-compression-saves](recipes-measure-what-compression-saves.kav) | recipes | positive | A response's headers are smaller as a block than as text lines |
+| [recipes-the-size-of-each-request-head](recipes-the-size-of-each-request-head.kav) | recipes | positive | The block size of a GET for three paths |
+| [recipes-names-come-back-in-lower-case](recipes-names-come-back-in-lower-case.kav) | recipes | positive | Names come back in lower case, values as they were |
 | [conformance: hpack-encodes-with-huffman-and-the-static-table](../../../conformance/14-standard-library/hpack-encodes-with-huffman-and-the-static-table.kav) | inputs | positive | Covered by conformance: names from the static table, Huffman codes, empty and long values |
 | [conformance: hpack-decodes-rfc-examples](../../../conformance/14-standard-library/hpack-decodes-rfc-examples.kav) | chain | positive | Covered by conformance: encoded, then decoded |
 | n/a | fails | | `encode` can't fail: every list of headers has a block |

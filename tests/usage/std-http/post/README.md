@@ -12,6 +12,8 @@
 | [misuse-text-for-bytes](misuse-text-for-bytes.kav) | misuse | negative | Text where `Bytes` go |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before anything is sent |
 | [recipes-send-a-batch-of-log-lines](recipes-send-a-batch-of-log-lines.kav) | recipes | positive | Log lines posted in one batch |
+| [recipes-import-a-days-sales](recipes-import-a-days-sales.kav) | recipes | positive | A CSV of sales summed, 400 for a bad row |
+| [recipes-a-compressed-base64-payload](recipes-a-compressed-base64-payload.kav) | recipes | positive | JSON compressed with zstd and sent as base64 text |
 | [conformance: http-every-call-refuses-urls-that-are-not-http](../../../conformance/14-standard-library/http-every-call-refuses-urls-that-are-not-http.kav) | fails | failure | Covered by conformance: `ftp://` |
 | [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.post` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |
 | [stages-fake-network.cases.toml](../stages-fake-network.cases.toml), row `std.http.post` | stages | positive | under `kavach test` with `Net = fake` nothing leaves the machine: a failed connection, or a status of 200, 404 or 500 |

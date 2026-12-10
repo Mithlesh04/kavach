@@ -1,0 +1,33 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: recipes
+// About: A collector decodes each datagram of a batch as a JSON reading and keeps the ones that decode; every reading it keeps is one a sensor sent, however many came.
+// Spec: 14.10, 2.12, 9.6, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send_all, std.net.UdpSocket.address, std.json.stringify, std.json.decode, record, list.map, list.all, list.contains, list.push, timeout, catch, continue, for
+// Needs: net
+// expect output: every reading kept was sent: true
+
+use std.json
+use std.net
+
+type Reading {
+    sensor: String
+    value: Int
+}
+
+fn main() ! Error {
+    const collector = try net.bind("127.0.0.1:0")
+    const sensor = try net.bind("127.0.0.1:0")
+    const sent = [Reading(sensor: "hall", value: 21), Reading(sensor: "roof", value: 35)]
+    const to = collector.address()
+    try sensor.send_all(sent.map(r => Datagram(data: json.stringify(r).bytes(), from: to)))
+    const got = collector.receive_some().timeout(1.seconds) catch _ => []
+    let kept: [Reading] = []
+    for d in got {
+        const reading = json.decode<Reading>(d.data.text() ?? "") catch _ => continue
+        kept.push(reading)
+    }
+    print(`every reading kept was sent: {kept.all(r => sent.contains(r))}`)
+}

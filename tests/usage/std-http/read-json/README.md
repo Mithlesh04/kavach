@@ -12,6 +12,8 @@
 | [misuse-result-without-try](misuse-result-without-try.kav) | misuse | negative | The result used without `try` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | Not JSON, empty, a number for a record |
 | [recipes-check-an-order-before-taking-it](recipes-check-an-order-before-taking-it.kav) | recipes | positive | An order read, checked and taken or refused |
+| [recipes-validate-a-signup](recipes-validate-a-signup.kav) | recipes | positive | Every problem with a signup listed: 201, 422 or 400 |
+| [recipes-tally-a-batch-of-orders](recipes-tally-a-batch-of-orders.kav) | recipes | positive | A list of orders tallied into a dict, answered as JSON |
 | [conformance: http-json-shares-types](../../../conformance/14-standard-library/http-json-shares-types.kav) | basic | positive | Covered by conformance: in a served handler |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |

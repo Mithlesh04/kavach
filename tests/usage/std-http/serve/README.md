@@ -11,6 +11,8 @@
 | [edges-header-names-sent-in-lower-case](edges-header-names-sent-in-lower-case.kav) | edges | positive | Header names go out in lower case |
 | [misuse-handler-of-the-wrong-type](misuse-handler-of-the-wrong-type.kav) | misuse | negative | A handler from text to text |
 | [recipes-route-by-method-and-path](recipes-route-by-method-and-path.kav) | recipes | positive | One handler routes a small API by method and path |
+| [recipes-a-json-api-and-its-client](recipes-a-json-api-and-its-client.kav) | recipes | positive | A to-do API and its client in one program |
+| [recipes-a-rate-limited-handler](recipes-a-rate-limited-handler.kav) | recipes | positive | 429 with `retry-after` past three requests per API key |
 | n/a | nest, chain | | `serve` runs until cancelled and gives no value to use in an expression or chain |
 | [conformance: http-serves-and-fetches](../../../conformance/14-standard-library/http-serves-and-fetches.kav) | basic | positive | Covered by conformance |
 | [conformance: http-serve-limits-refuse-what-is-too-much](../../../conformance/14-standard-library/http-serve-limits-refuse-what-is-too-much.kav) | edges | positive | Covered by conformance: `ServeLimits` |

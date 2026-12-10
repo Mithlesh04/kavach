@@ -1,0 +1,33 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: recipes
+// About: A listener reads its groups from JSON settings, joins each, and counts the entries that are no multicast group, which fail before the system is asked.
+// Spec: 14.10, 2.12, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.json.decode, record, catch, list.push, list.join, for, operator.compound-assignment
+// Needs: net
+// expect output: joined 2, refused 1: 192.0.2.1
+
+use std.json
+use std.net
+
+type Settings {
+    groups: [String]
+}
+
+fn main() ! Error {
+    const settings = try json.decode<Settings>(`\{"groups": ["239.7.0.1", "192.0.2.1", "239.7.0.2"]}`)
+    const sock = try net.bind("127.0.0.1:0")
+    let joined = 0
+    let refused: [String] = []
+    for group in settings.groups {
+        sock.join_multicast(group) catch _ => {
+            refused.push(group)
+            continue
+        }
+        joined += 1
+    }
+    print(`joined {joined}, refused {refused.len()}: {refused.join(", ")}`)
+    sock.close()
+}

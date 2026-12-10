@@ -1,0 +1,20 @@
+// Item: std.net.parse_ip
+// Category: recipes
+// About: A log report counts distinct clients by parsing each address, so the same IPv6 address written three ways counts once, in its short form.
+// Spec: 14.10, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.IpAddress.display, list.push, list.map, list.unique, list.join, for
+// expect output: 2 distinct clients: 2001:db8::1, 192.0.2.7
+
+use std.net
+
+fn main() ! Error {
+    let seen: [IpAddress] = []
+    for text in ["2001:DB8::1", "192.0.2.7", "2001:db8:0:0::1", "2001:0db8::0001"] {
+        seen.push(try net.parse_ip(text))
+    }
+    const distinct = seen.unique()
+    print(`{distinct.len()} distinct clients: {distinct.map(ip => ip.display()).join(", ")}`)
+}

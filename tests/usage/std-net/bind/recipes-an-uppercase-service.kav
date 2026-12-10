@@ -1,0 +1,31 @@
+// Item: std.net.bind
+// Category: recipes
+// About: A UDP service answers each word with it in capitals; as UDP may lose, repeat or reorder datagrams, the client checks only that every answer it got is the capitals of a word it sent.
+// Spec: 14.10, 9.2, 9.6, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive_some, std.net.UdpSocket.send_all, std.net.UdpSocket.address, spawn, task.wait, timeout, catch, list.map, list.all, list.contains, string.upper
+// Needs: net
+// expect output: every answer is a word sent, in capitals: true
+
+use std.net
+
+fn serve_once(sock: UdpSocket) ! NetError uses Net {
+    const got = sock.receive_some().timeout(1.seconds) catch _ => []
+    try sock.send_all(got.map(d => Datagram(data: (d.data.text() ?? "").upper().bytes(), from: d.from)))
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    const task = spawn serve_once(server)
+    const words = ["soda", "muffin", "tea"]
+    for word in words {
+        try client.send(word.bytes(), server.address())
+    }
+    try task.wait()
+    const answers = client.receive_some().timeout(1.seconds) catch _ => []
+    const all_known = answers.all(d => words.map(w => w.upper()).contains(d.data.text() ?? ""))
+    print(`every answer is a word sent, in capitals: {all_known}`)
+}

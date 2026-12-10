@@ -11,6 +11,8 @@
 | [edges-unicode-round-trip](edges-unicode-round-trip.kav) | edges | positive | Text past ASCII with quotes, an empty list |
 | [misuse-without-net](misuse-without-net.kav) | misuse | negative | A `pub fn` without `uses Net` |
 | [recipes-ask-for-a-quote](recipes-ask-for-a-quote.kav) | recipes | positive | A cart posted, a quote with its total back |
+| [recipes-total-a-cart](recipes-total-a-cart.kav) | recipes | positive | A cart of records totalled by a pricing service |
+| [recipes-retry-while-the-server-is-busy](recipes-retry-while-the-server-is-busy.kav) | recipes | positive | A 503 tried again until the quote comes |
 | [conformance: http-post-json-takes-a-json-value](../../../conformance/14-standard-library/http-post-json-takes-a-json-value.kav) | misuse | negative | Covered by conformance: a record where `Json` goes |
 | [conformance: http-json-calls-fail-on-any-status-but-2xx](../../../conformance/14-standard-library/http-json-calls-fail-on-any-status-but-2xx.kav) | fails | failure | Covered by conformance: `Status(code)` |
 | [conformance: http-json-bodies-that-dont-fit-are-bad-json](../../../conformance/14-standard-library/http-json-bodies-that-dont-fit-are-bad-json.kav) | fails | failure | Covered by conformance: `BadJson` |

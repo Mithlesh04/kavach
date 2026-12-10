@@ -1,0 +1,46 @@
+// Item: std.net.listen
+// Category: recipes
+// About: A server accepts two clients and spawns a task for each that answers its line in capitals; main waits for the tasks before it stops listening.
+// Spec: 14.10, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, spawn, task.wait, list.push, string.upper, for, while, timeout
+// Needs: net
+// expect output: Anna gets: HELLO FROM ANNA
+// expect output: Omar gets: HELLO FROM OMAR
+
+use std.net
+
+fn shout_back(conn: Connection) ! NetError uses Net {
+    const line = ((try conn.read().timeout(5.seconds)) ?? Bytes([])).text() ?? ""
+    try conn.write(line.upper().bytes())
+    conn.close()
+}
+
+fn serve_two(listener: Listener) ! NetError uses Net {
+    let tasks = []
+    for _ in 0..2 {
+        const conn = try listener.accept()
+        tasks.push(spawn shout_back(conn))
+    }
+    for t in tasks {
+        try t.wait()
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn serve_two(listener)
+    for name in ["Anna", "Omar"] {
+        const conn = try net.connect(listener.address())
+        try conn.write(`hello from {name}`.bytes())
+        let reply = Bytes([])
+        while true {
+            reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+        }
+        print(`{name} gets: {reply.text() ?? ""}`)
+    }
+    try server.wait()
+    listener.close()
+}

@@ -1,0 +1,39 @@
+// Item: std.net.connect_unix
+// Category: recipes
+// About: A tool connects to a daemon's Unix socket, reads the JSON status it sends until it closes, and decodes it into a record.
+// Spec: 14.10, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, std.json.stringify, std.json.decode, record, spawn, task.wait, while, timeout
+// Needs: net, files
+// expect output: running with 3 jobs, 1 failed
+
+use std.json
+use std.net
+
+type Status {
+    state: String
+    jobs: Int
+    failed: Int
+}
+
+fn daemon(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(json.stringify(Status(state: "running", jobs: 3, failed: 1)).bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("status-json.sock")
+    const server = spawn daemon(listener)
+    const conn = try net.connect_unix("status-json.sock")
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    const status = try json.decode<Status>(reply.text() ?? "")
+    print(`{status.state} with {status.jobs} jobs, {status.failed} failed`)
+    try server.wait()
+    listener.close()
+}

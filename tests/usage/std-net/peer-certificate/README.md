@@ -20,4 +20,6 @@ A certificate needs a TLS server the client trusts, which the spec gives no case
 | n/a | fails | | it never fails: it gives `none` instead |
 | [misuse-an-optional-as-bytes](misuse-an-optional-as-bytes.kav) | misuse | negative | the `Bytes?` used as `Bytes` |
 | [recipes-choose-channel-binding](recipes-choose-channel-binding.kav) | recipes | positive | SCRAM with channel binding only over TLS |
+| [recipes-pin-the-servers-certificate](recipes-pin-the-servers-certificate.kav) | recipes | positive | no password sent without a certificate to pin |
+| [recipes-both-sides-of-plain-tcp](recipes-both-sides-of-plain-tcp.kav) | recipes | positive | neither end of plain TCP has a certificate |
 | n/a | stages | | no stage changes the result |

@@ -1,0 +1,26 @@
+// Item: std.net.is_free
+// Category: recipes
+// About: A server tries its two usual ports, both held here by listeners at port 0, and falls back to one net.free_port picks when is_free says neither is free.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.free_port, std.net.Listener.address, list.find, list.map, list.contains, string.split, catch, operator.default
+// Needs: net
+// expect output: both usual ports taken: true
+// expect output: fell back to another port: true
+
+use std.net
+
+fn port_of(listener: Listener) -> Int {
+    Int(listener.address().split(":")[1]) catch _ => 0
+}
+
+fn main() ! Error {
+    const held = [try net.listen("127.0.0.1:0"), try net.listen("127.0.0.1:0")]
+    const usual = held.map(l => port_of(l))
+    const open = usual.find(p => net.is_free(p))
+    print(`both usual ports taken: {open == none}`)
+    const port = open ?? try net.free_port()
+    print(`fell back to another port: {not usual.contains(port)}`)
+}

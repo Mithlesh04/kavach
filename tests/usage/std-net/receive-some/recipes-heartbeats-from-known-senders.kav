@@ -1,0 +1,24 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: recipes
+// About: A monitor takes the heartbeats that came in one receive_some and checks that each came from a known node and says alive; the check holds whatever UDP lost or repeated.
+// Spec: 14.10, 9.6, 5.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send, std.net.UdpSocket.address, list.map, list.all, list.contains, timeout, catch, for
+// Needs: net
+// expect output: every heartbeat from a known node: true
+
+use std.net
+
+fn main() ! Error {
+    const monitor = try net.bind("127.0.0.1:0")
+    const nodes = [try net.bind("127.0.0.1:0"), try net.bind("127.0.0.1:0")]
+    const known = nodes.map(n => n.address())
+    for node in nodes {
+        try node.send("alive".bytes(), monitor.address())
+    }
+    const beats = monitor.receive_some().timeout(1.seconds) catch _ => []
+    const fine = beats.all(d => known.contains(d.from) and (d.data.text() ?? "") == "alive")
+    print(`every heartbeat from a known node: {fine}`)
+}

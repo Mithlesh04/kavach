@@ -1,0 +1,27 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: recipes
+// About: A service leaves every group of its list on the way out and prints the error of an entry that is no multicast group, instead of stopping at it.
+// Spec: 14.10, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast, match, for
+// Needs: net
+// expect output: left 239.8.0.1
+// expect output: Failed(address: "10.0.0.1", reason: "not a multicast group")
+// expect output: left 239.8.0.2
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast("239.8.0.1")
+    try sock.join_multicast("239.8.0.2")
+    for group in ["239.8.0.1", "10.0.0.1", "239.8.0.2"] {
+        match sock.leave_multicast(group) {
+            ok(_) => print(`left {group}`),
+            err(e) => print(e),
+        }
+    }
+    sock.close()
+}

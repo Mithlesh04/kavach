@@ -1,0 +1,22 @@
+// Item: std.net.free_port
+// Category: recipes
+// About: A test runner asks net.free_port for a port for each of three helper servers it will start, and checks each is a TCP port number before writing its settings.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, list.all, list.map, list.join, for
+// Needs: net
+// expect output: search, cache, mail: 3 ports, all in range: true
+
+use std.net
+
+fn main() ! Error {
+    const helpers = ["search", "cache", "mail"]
+    let ports: [Int] = []
+    for _ in helpers {
+        ports.push(try net.free_port())
+    }
+    const fine = ports.all(p => p >= 1 and p <= 65535)
+    print(`{helpers.join(", ")}: {ports.len()} ports, all in range: {fine}`)
+}

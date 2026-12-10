@@ -11,6 +11,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Empty, past ASCII, one letter, long |
 | [misuse-status-as-text](misuse-status-as-text.kav) | misuse | negative | Text where the status goes |
 | [recipes-a-not-found-page](recipes-a-not-found-page.kav) | recipes | positive | 200 for the home page, a 404 that names any other path |
+| [recipes-a-health-and-version-endpoint](recipes-a-health-and-version-endpoint.kav) | recipes | positive | Health and version endpoints checked before a deploy |
+| [recipes-a-csv-report](recipes-a-csv-report.kav) | recipes | positive | A CSV report built with map and join |
 | n/a | fails | | `text` can't fail: it builds a value |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
 | n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |

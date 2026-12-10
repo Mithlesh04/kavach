@@ -28,5 +28,7 @@
 | [misuse-a-listener-for-the-address](misuse-a-listener-for-the-address.kav) | misuse | negative | a `Listener` where the address text goes |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that connects without `uses Net` |
 | [recipes-read-a-server-banner](recipes-read-a-server-banner.kav) | recipes | positive | read the code of a server's first line |
+| [recipes-a-line-protocol-calculator](recipes-a-line-protocol-calculator.kav) | recipes | positive | ADD and MUL lines answered by a match |
+| [recipes-use-the-first-ready-server](recipes-use-the-first-ready-server.kav) | recipes | positive | servers tried in turn until one says READY |
 | [stages-fake-network-refuses-or-answers](stages-fake-network-refuses-or-answers.kav) | stages | positive | Run for real, connect looks the name up and goes on the network; in a test given Net = fake nothing leaves the machine: the connect is refused, times out or reaches the fake server, and fails no other way. |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.connect` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

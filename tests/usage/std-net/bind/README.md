@@ -26,5 +26,7 @@
 | [misuse-port-as-a-number](misuse-port-as-a-number.kav) | misuse | negative | a port number in place of the address text |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that binds without `uses Net` |
 | [recipes-sum-counter-datagrams](recipes-sum-counter-datagrams.kav) | recipes | positive | a collector adds up counter datagrams; `Stages: check`, as a datagram may be lost |
+| [recipes-one-socket-per-player](recipes-one-socket-per-player.kav) | recipes | positive | one socket per player, each on its own port |
+| [recipes-an-uppercase-service](recipes-an-uppercase-service.kav) | recipes | positive | answers checked only for what UDP keeps true: each is a word sent |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.bind` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
 | [stages-fake-network-refuses.cases.toml](../stages-fake-network-refuses.cases.toml), row `std.net.bind` | stages | positive | under `kavach test` with `Net = fake` it fails, and nothing goes on the network |

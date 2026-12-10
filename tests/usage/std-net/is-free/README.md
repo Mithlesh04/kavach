@@ -20,5 +20,7 @@
 | [misuse-port-as-text](misuse-port-as-text.kav) | misuse | negative | the port as text |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` without `uses Net` |
 | [recipes-refuse-a-second-copy](recipes-refuse-a-second-copy.kav) | recipes | positive | a second copy sees the port the first holds taken |
+| [recipes-fall-back-when-both-are-taken](recipes-fall-back-when-both-are-taken.kav) | recipes | positive | both usual ports held, so a free one is picked |
+| [recipes-a-startup-check-on-the-fake-network](recipes-a-startup-check-on-the-fake-network.kav) | recipes | positive | a startup check, and a test on the fake network, where no port is free |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.is_free` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
 | [stages-fake-network-gives-no-port.cases.toml](../stages-fake-network-gives-no-port.cases.toml), row `std.net.is_free` | stages | positive | under `with Net = fake` it gives `false` (11.5) |

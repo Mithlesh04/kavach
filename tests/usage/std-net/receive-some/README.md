@@ -22,4 +22,6 @@ A datagram may be lost, so every case that runs waits with a `.timeout(d)` and t
 | [misuse-read-as-one-datagram](misuse-read-as-one-datagram.kav) | misuse | negative | the list read as if it were one `Datagram` |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that receives without `uses Net` |
 | [recipes-a-relay](recipes-a-relay.kav) | recipes | positive | a relay sends on all that came with `send_all` |
+| [recipes-heartbeats-from-known-senders](recipes-heartbeats-from-known-senders.kav) | recipes | positive | every heartbeat checked to come from a known node |
+| [recipes-decode-json-readings](recipes-decode-json-readings.kav) | recipes | positive | datagrams decoded as JSON readings, each one sent |
 | [stages-fake-network](stages-fake-network.kav) | stages | positive | under `with Net = fake`, `bind` fails first, so nothing is received |

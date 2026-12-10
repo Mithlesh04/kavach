@@ -1,0 +1,34 @@
+// Item: std.net.listen_unix
+// Category: recipes
+// About: A service that finds a file left at its socket path can't listen there, so it removes the stale file with fs.remove and listens again.
+// Spec: 14.10, 14.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.remove, std.fs.exists, std.net.Listener.address, match
+// Needs: net, files
+// expect output: first try: a file is in the way
+// expect output: listening at app-stale.sock
+// expect output: file gone after close: true
+
+use std.fs
+use std.net
+
+fn main() ! Error {
+    const path = "app-stale.sock"
+    try fs.write_text(path, "")
+    const listener = match net.listen_unix(path) {
+        ok(l) => l,
+        err(e) => {
+            match e {
+                NetError.Failed(_, _) => print("first try: a file is in the way"),
+                _ => print(`first try: {e}`),
+            }
+            try fs.remove(path)
+            try net.listen_unix(path)
+        },
+    }
+    print(`listening at {listener.address()}`)
+    listener.close()
+    print(`file gone after close: {not fs.exists(path)}`)
+}

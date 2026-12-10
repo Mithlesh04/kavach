@@ -1,0 +1,41 @@
+// Item: std.net.connect_unix
+// Category: recipes
+// About: A command-line tool says the service isn't running when connect_unix is refused, as nobody listens at the path, and that it runs once the service listens there.
+// Spec: 14.10, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Listener.accept, match, spawn, task.wait
+// Needs: net, files
+// expect output: service: not running
+// expect output: service: running
+
+use std.net
+
+fn status(path: String) -> String uses Net {
+    match net.connect_unix(path) {
+        ok(conn) => {
+            conn.close()
+            "running"
+        },
+        err(e) => match e {
+            NetError.Refused(_) => "not running",
+            _ => `can't tell: {e}`,
+        },
+    }
+}
+
+fn accept_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const path = "queue-status.sock"
+    print(`service: {status(path)}`)
+    const listener = try net.listen_unix(path)
+    const server = spawn accept_one(listener)
+    print(`service: {status(path)}`)
+    try server.wait()
+    listener.close()
+}

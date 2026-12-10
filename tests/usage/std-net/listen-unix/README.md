@@ -23,4 +23,6 @@ Every case that runs has `Needs: net, files` and works in the case's own empty f
 | [misuse-reuse-port-is-for-tcp](misuse-reuse-port-is-for-tcp.kav) | misuse | negative | `reuse_port:` given to `listen_unix` |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that listens without `uses Net` |
 | [recipes-an-admin-socket](recipes-an-admin-socket.kav) | recipes | positive | commands answered on an admin socket until `stop` |
+| [recipes-a-local-job-queue](recipes-a-local-job-queue.kav) | recipes | positive | one job taken from each of three connections |
+| [recipes-remove-a-stale-socket-file](recipes-remove-a-stale-socket-file.kav) | recipes | positive | a stale file removed, then listening again |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.listen_unix` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

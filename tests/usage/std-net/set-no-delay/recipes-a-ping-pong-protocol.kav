@@ -1,0 +1,44 @@
+// Item: std.net.Connection.set_no_delay
+// Category: recipes
+// About: A client that sends a short line and waits for the answer keeps each write going out at once, and checks three rounds of PING and PONG over one connection.
+// Spec: 14.10, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, string.contains, string.trim, string.replace, spawn, task.wait, for, while, timeout
+// Needs: net
+// expect output: PONG 1
+// expect output: PONG 2
+// expect output: PONG 3
+
+use std.net
+
+fn read_line(conn: Connection) -> String ! NetError uses Net {
+    let line = ""
+    while not line.contains(`\n`) {
+        line = line + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    line.trim()
+}
+
+fn pong(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    for _ in 0..3 {
+        const asked = try read_line(conn)
+        try conn.write(`{asked.replace("PING", "PONG")}\n`.bytes())
+    }
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn pong(listener)
+    const conn = try net.connect(listener.address())
+    conn.set_no_delay(true)
+    for round in 1..=3 {
+        try conn.write(`PING {round}\n`.bytes())
+        print(try read_line(conn))
+    }
+    try server.wait()
+    conn.close()
+}

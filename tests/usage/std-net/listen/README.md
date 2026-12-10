@@ -24,5 +24,7 @@
 | [misuse-port-as-a-number](misuse-port-as-a-number.kav) | misuse | negative | a port number in place of the address text |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that listens without `uses Net` |
 | [recipes-health-check-server](recipes-health-check-server.kav) | recipes | positive | a health-check server answers PING with PONG |
+| [recipes-a-tiny-key-value-server](recipes-a-tiny-key-value-server.kav) | recipes | positive | SET and GET, one per connection, kept in a dict |
+| [recipes-a-task-for-each-client](recipes-a-task-for-each-client.kav) | recipes | positive | a task spawned for each client |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.listen` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |
 | [stages-fake-network-refuses.cases.toml](../stages-fake-network-refuses.cases.toml), row `std.net.listen` | stages | positive | under `kavach test` with `Net = fake` it fails, and nothing goes on the network |

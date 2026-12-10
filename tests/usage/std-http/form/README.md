@@ -10,6 +10,8 @@
 | [misuse-form-without-try](misuse-form-without-try.kav) | misuse | negative | The form used without `try` |
 | [fails-not-a-form](fails-not-a-form.kav) | fails | failure | Plain text, no boundary, cut off |
 | [recipes-count-an-uploads-bytes](recipes-count-an-uploads-bytes.kav) | recipes | positive | Plain fields printed, a file's bytes counted a piece at a time |
+| [recipes-a-signup-form-into-a-record](recipes-a-signup-form-into-a-record.kav) | recipes | positive | Plain fields into a record with a default, written as JSON |
+| [recipes-list-the-uploaded-files](recipes-list-the-uploaded-files.kav) | recipes | positive | Each uploaded file listed with its type and size |
 | [conformance: http-forms-read-part-by-part](../../../conformance/14-standard-library/http-forms-read-part-by-part.kav) | inputs | positive | Covered by conformance: a body read whole or with `read_body`, parts skipped |
 | n/a | nest | | `form` gives a reader that is stepped through, not a value to use inside an expression; [chain-part-text-upper](chain-part-text-upper.kav) calls `next()` on it in place |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

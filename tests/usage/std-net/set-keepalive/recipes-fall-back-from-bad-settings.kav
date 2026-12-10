@@ -1,0 +1,36 @@
+// Item: std.net.set_keepalive
+// Category: recipes
+// About: A pool tries the probe count from its settings; 200 is past the 127 allowed, so set_keepalive fails with Failed before the system is asked, and the pool uses its defaults.
+// Spec: 14.10, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, match, catch
+// Needs: net
+// expect output: 200 probes refused, using 30 s / 10 s / 3
+
+use std.net
+
+fn turn_on(conn: Connection, probes: Int) -> String ! NetError uses Net {
+    match net.set_keepalive(conn, 30.seconds, 10.seconds, probes) {
+        ok(_) => `{probes} probes set`,
+        err(e) => match e {
+            NetError.Failed(_, _) => {
+                try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+                `{probes} probes refused, using 30 s / 10 s / 3`
+            },
+            _ => fail e,
+        },
+    }
+}
+
+fn configured_probes() -> Int {
+    200
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    print(try turn_on(conn, configured_probes()))
+    conn.close()
+}

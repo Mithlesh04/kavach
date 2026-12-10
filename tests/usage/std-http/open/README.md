@@ -11,6 +11,8 @@
 | [misuse-path-as-number](misuse-path-as-number.kav) | misuse | negative | A number where the path goes |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before connecting |
 | [recipes-page-through-results](recipes-page-through-results.kav) | recipes | positive | Pages fetched on one session until one is empty |
+| [recipes-sign-in-then-send-the-cookie](recipes-sign-in-then-send-the-cookie.kav) | recipes | positive | A session signs in and sends the cookie it got |
+| [recipes-ship-compressed-log-batches](recipes-ship-compressed-log-batches.kav) | recipes | positive | zstd batches sent over one session |
 | [conformance: http-sessions-reuse-one-connection](../../../conformance/14-standard-library/http-sessions-reuse-one-connection.kav) | edges | positive | Covered by conformance: one connection, lengths and chunks |
 | [conformance: http-sessions-fail-once-the-server-closes](../../../conformance/14-standard-library/http-sessions-fail-once-the-server-closes.kav) | fails | failure | Covered by conformance: the server closed the connection |
 | [conformance: http-every-call-refuses-urls-that-are-not-http](../../../conformance/14-standard-library/http-every-call-refuses-urls-that-are-not-http.kav) | fails | failure | Covered by conformance: `ws://` |

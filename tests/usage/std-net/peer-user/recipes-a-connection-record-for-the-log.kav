@@ -1,0 +1,32 @@
+// Item: std.net.Connection.peer_user
+// Category: recipes
+// About: A server logs each connection as a record with its kind and the peer's user id, which is none on TCP.
+// Spec: 14.10, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, record, spawn, task.wait
+// Needs: net
+// expect output: Seen(kind: "tcp", user: none)
+
+use std.net
+
+type Seen {
+    kind: String
+    user: Int?
+}
+
+fn log_one(listener: Listener) -> Seen ! NetError uses Net {
+    const conn = try listener.accept()
+    const seen = Seen(kind: "tcp", user: conn.peer_user())
+    conn.close()
+    seen
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn log_one(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

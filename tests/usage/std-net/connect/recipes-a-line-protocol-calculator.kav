@@ -1,0 +1,56 @@
+// Item: std.net.connect
+// Category: recipes
+// About: A client sends ADD and MUL commands to a line-based server, one per line, ending with QUIT; the server answers each by a match on its first word and closes.
+// Spec: 14.10, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, match, string.lines, list.get, string.split, string.contains, catch, while, for, spawn, task.wait, timeout
+// Needs: net
+// expect output: 5
+// expect output: 20
+// expect output: unknown command: DIV
+
+use std.net
+
+fn answer(line: String) -> String {
+    const words = line.split(" ")
+    const a = Int(words.get(1) ?? "") catch _ => return "needs two numbers"
+    const b = Int(words.get(2) ?? "") catch _ => return "needs two numbers"
+    match words[0] {
+        "ADD" => `{a + b}`,
+        "MUL" => `{a * b}`,
+        other => `unknown command: {other}`,
+    }
+}
+
+fn calculator(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    let asked = ""
+    while not asked.contains("QUIT") {
+        asked = asked + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    let replies = ""
+    for line in asked.lines() {
+        if line != "QUIT" {
+            replies = replies + `{answer(line)}\n`
+        }
+    }
+    try conn.write(replies.bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn calculator(listener)
+    const conn = try net.connect(listener.address())
+    try conn.write(`ADD 2 3\nMUL 4 5\nDIV 8 2\nQUIT\n`.bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    for line in (reply.text() ?? "").lines() {
+        print(line)
+    }
+    try server.wait()
+}

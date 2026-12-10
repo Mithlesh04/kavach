@@ -22,4 +22,6 @@ Every case that runs has `Needs: net, files`: it listens with `net.listen_unix` 
 | [misuse-a-port-for-the-path](misuse-a-port-for-the-path.kav) | misuse | negative | a port number where the path goes |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that connects without `uses Net` |
 | [recipes-ask-a-local-service](recipes-ask-a-local-service.kav) | recipes | positive | a tool asks a daemon's control socket for its status |
+| [recipes-a-json-status-over-a-socket](recipes-a-json-status-over-a-socket.kav) | recipes | positive | a daemon's JSON status read and decoded |
+| [recipes-say-when-the-service-is-down](recipes-say-when-the-service-is-down.kav) | recipes | positive | `Refused` read as not running, then running |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.net.connect_unix` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

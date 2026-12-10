@@ -1,0 +1,37 @@
+// Item: std.net.listen_unix
+// Category: recipes
+// About: A worker listens on a Unix socket and takes one job from each of three connections, then hands the list back when the third has come.
+// Spec: 14.10, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect_unix, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, list.push, list.join, string.trim, spawn, task.wait, for, while, timeout
+// Needs: net, files
+// expect output: jobs: resize, email, backup
+
+use std.net
+
+fn take_jobs(listener: Listener, count: Int) -> [String] ! NetError uses Net {
+    let jobs: [String] = []
+    for _ in 0..count {
+        const conn = try listener.accept()
+        let text = Bytes([])
+        while true {
+            text = text + ((try conn.read().timeout(5.seconds)) ?? break)
+        }
+        jobs.push((text.text() ?? "").trim())
+    }
+    jobs
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("jobs.sock")
+    const worker = spawn take_jobs(listener, 3)
+    for job in ["resize", "email", "backup"] {
+        const conn = try net.connect_unix("jobs.sock")
+        try conn.write(job.bytes())
+        conn.close()
+    }
+    print(`jobs: {(try worker.wait()).join(", ")}`)
+    listener.close()
+}

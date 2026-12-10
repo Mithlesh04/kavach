@@ -1,0 +1,25 @@
+// Item: std.net.parse_cidr
+// Category: recipes
+// About: A log report counts the clients of each office network in a dict keyed by the network's text, with the rest under other.
+// Spec: 14.10, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.parse_ip, std.net.Cidr.contains, std.net.Cidr.display, dict, dict.get, list.push, list.find, list.map, operator.optional-chain, operator.default, for
+// expect output: {"10.0.0.0/8": 2, "192.168.1.0/24": 1, "other": 1}
+
+use std.net
+
+fn main() ! Error {
+    let networks: [Cidr] = []
+    for text in ["10.0.0.0/8", "192.168.1.0/24"] {
+        networks.push(try net.parse_cidr(text))
+    }
+    let counts: {String: Int} = {:}
+    for text in ["10.1.2.3", "192.168.1.40", "10.9.9.9", "203.0.113.5"] {
+        const client = try net.parse_ip(text)
+        const key = networks.find(n => n.contains(client))?.display() ?? "other"
+        counts[key] = (counts.get(key) ?? 0) + 1
+    }
+    print(counts)
+}

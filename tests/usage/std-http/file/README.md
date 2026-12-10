@@ -9,6 +9,8 @@
 | [misuse-result-without-catch](misuse-result-without-catch.kav) | misuse | negative | The `FsError` not handled |
 | [fails-a-missing-file](fails-a-missing-file.kav) | fails | failure | `NotFound` naming the path |
 | [recipes-serve-a-folder-of-pages](recipes-serve-a-folder-of-pages.kav) | recipes | positive | A folder's pages served by path, `..` refused, 404 for a missing one |
+| [recipes-a-download-checked-against-the-disk](recipes-a-download-checked-against-the-disk.kav) | recipes | positive | A download checked against the file by SHA-256 |
+| [recipes-ask-the-size-before-downloading](recipes-ask-the-size-before-downloading.kav) | recipes | positive | `HEAD` for the size first, only small files downloaded |
 | [conformance: http-file-needs-fs-read](../../../conformance/14-standard-library/http-file-needs-fs-read.kav) | misuse | negative | Covered by conformance: `file` without `Fs.read` |
 | [conformance: http-head-sends-headers-only](../../../conformance/14-standard-library/http-head-sends-headers-only.kav) | edges | positive | Covered by conformance: `HEAD` of a file |
 | n/a | inputs, nest, chain | | It takes one path and gives a `Response` a handler returns |

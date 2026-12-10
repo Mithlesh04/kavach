@@ -7,6 +7,8 @@
 | [basic-one-indexed-field](basic-one-indexed-field.kav) | basic | positive | One byte naming a whole static entry; the table stays empty |
 | [misuse-without-a-table](misuse-without-a-table.kav) | misuse | negative | The table left out |
 | [recipes-read-two-request-heads](recipes-read-two-request-heads.kav) | recipes | positive | RFC 7541 C.3: the second head read through the table the first filled |
+| [recipes-check-a-request-head-is-complete](recipes-check-a-request-head-is-complete.kav) | recipes | positive | missing pseudo-headers named; a block with index 0 is broken |
+| [recipes-an-entry-only-the-table-knows](recipes-an-entry-only-the-table-knows.kav) | recipes | positive | index 62 read through the table, broken with a new one |
 | [conformance: hpack-decodes-rfc-examples](../../../conformance/14-standard-library/hpack-decodes-rfc-examples.kav) | edges | positive | Covered by conformance: Huffman codes, entries dropped when the table is full |
 | [conformance: hpack-broken-blocks-are-malformed](../../../conformance/14-standard-library/hpack-broken-blocks-are-malformed.kav) | fails | failure | Covered by conformance: index 0, an index past both tables, a literal cut off |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

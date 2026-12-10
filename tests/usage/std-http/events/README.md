@@ -7,6 +7,8 @@
 | [basic-two-events](basic-two-events.kav) | basic | positive | Two named events |
 | [misuse-feed-of-the-wrong-type](misuse-feed-of-the-wrong-type.kav) | misuse | negative | Text where the feed function goes |
 | [recipes-report-progress](recipes-report-progress.kav) | recipes | positive | A job's progress sent as one event per step |
+| [recipes-a-build-log-line-by-line](recipes-a-build-log-line-by-line.kav) | recipes | positive | A two-line log sent as two `data:` lines, with ids |
+| [recipes-low-stock-alerts-as-json](recipes-low-stock-alerts-as-json.kav) | recipes | positive | JSON alerts as events, decoded by the client |
 | [conformance: http-websockets-and-events](../../../conformance/14-standard-library/http-websockets-and-events.kav) | edges | positive | Covered by conformance: data of two lines |
 | [conformance: http2-websockets-and-events-get-501](../../../conformance/14-standard-library/http2-websockets-and-events-get-501.kav) | fails | failure | Covered by conformance: 501 over HTTP/2 |
 | n/a | nest, chain | | The `Response` it gives is only returned from a handler |

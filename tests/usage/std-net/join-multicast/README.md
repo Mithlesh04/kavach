@@ -24,4 +24,6 @@ Every case binds its socket at `127.0.0.1:0`, an IPv4 address, as an IPv4 group 
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [misuse-the-group-as-a-number](misuse-the-group-as-a-number.kav) | misuse | negative | a number for the group |
 | [recipes-join-the-groups-in-settings](recipes-join-the-groups-in-settings.kav) | recipes | positive | join every group in the settings, report the rest |
+| [recipes-skip-groups-of-the-other-family](recipes-skip-groups-of-the-other-family.kav) | recipes | positive | IPv6 groups skipped on an IPv4 socket |
+| [recipes-groups-from-json-settings](recipes-groups-from-json-settings.kav) | recipes | positive | groups read from JSON, the entries that aren't groups counted |
 | n/a | stages | | `bind` fails on the fake network of `kavach test` (11.5), so no socket reaches `join_multicast` there; [stages-fake-network-refuses.cases.toml](../stages-fake-network-refuses.cases.toml) has `bind` |

@@ -12,6 +12,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Empty list and text, past ASCII, the largest Int, `none` |
 | [misuse-status-as-text](misuse-status-as-text.kav) | misuse | negative | Text where the status goes |
 | [recipes-answer-an-order-or-an-error](recipes-answer-an-order-or-an-error.kav) | recipes | positive | A JSON receipt with 201, or a JSON message with 400 |
+| [recipes-a-paged-list-of-products](recipes-a-paged-list-of-products.kav) | recipes | positive | Pages of JSON with a `next` that is null on the last |
+| [recipes-a-problem-or-a-receipt](recipes-a-problem-or-a-receipt.kav) | recipes | positive | A JSON receipt, or a JSON problem with a 4xx status |
 | [conformance: http-json-response-takes-a-json-value](../../../conformance/14-standard-library/http-json-response-takes-a-json-value.kav) | misuse | negative | Covered by conformance: a record where `Json` goes |
 | n/a | fails | | `json_response` can't fail: it builds a value |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

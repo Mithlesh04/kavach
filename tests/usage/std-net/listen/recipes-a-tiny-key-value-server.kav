@@ -1,0 +1,52 @@
+// Item: std.net.listen
+// Category: recipes
+// About: A key-value server listens on a free port and takes one command per connection, SET or GET, keeping the values in a dict between connections.
+// Spec: 14.10, 2.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, dict, dict.get, match, string.split, string.trim, spawn, task.wait, for, while, timeout, operator.default
+// Needs: net
+// expect output: SET city Berlin: OK
+// expect output: GET city: Berlin
+// expect output: GET zone: (none)
+
+use std.net
+
+fn store(listener: Listener, count: Int) ! NetError uses Net {
+    let values: {String: String} = {:}
+    for _ in 0..count {
+        const conn = try listener.accept()
+        const words = (((try conn.read().timeout(5.seconds)) ?? Bytes([])).text() ?? "").trim().split(" ")
+        const reply = match words[0] {
+            "SET" => {
+                values[words[1]] = words[2]
+                "OK"
+            },
+            "GET" => values.get(words[1]) ?? "(none)",
+            _ => "ERR",
+        }
+        try conn.write(reply.bytes())
+        conn.close()
+    }
+}
+
+fn ask(address: String, command: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    try conn.write(command.bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    reply.text() ?? "?"
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const commands = ["SET city Berlin", "GET city", "GET zone"]
+    const server = spawn store(listener, commands.len())
+    for command in commands {
+        print(`{command}: {try ask(listener.address(), command)}`)
+    }
+    try server.wait()
+}

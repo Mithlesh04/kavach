@@ -1,0 +1,35 @@
+// Item: std.net.Connection.set_no_delay
+// Category: recipes
+// About: A sender turns the delay on to write 26 one-letter pieces in fewer packets, then off again before its last write; the receiver gets every letter in order.
+// Spec: 14.10, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, string.chars, spawn, task.wait, for, while, timeout
+// Needs: net
+// expect output: got 27 bytes: abcdefghijklmnopqrstuvwxyz!
+
+use std.net
+
+fn receive_all(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    `got {all.len()} bytes: {all.text() ?? "?"}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const receiver = spawn receive_all(listener)
+    const conn = try net.connect(listener.address())
+    conn.set_no_delay(false)
+    for letter in "abcdefghijklmnopqrstuvwxyz".chars() {
+        try conn.write(`{letter}`.bytes())
+    }
+    conn.set_no_delay(true)
+    try conn.write("!".bytes())
+    conn.close()
+    print(try receiver.wait())
+}

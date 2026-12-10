@@ -9,6 +9,8 @@
 | [misuse-without-net](misuse-without-net.kav) | misuse | negative | A `pub fn` without `uses Net` |
 | [fails-bad-urls.cases.toml](fails-bad-urls.cases.toml) | fails | failure, 3 rows | URLs refused before connecting |
 | [recipes-ask-prices-over-one-socket](recipes-ask-prices-over-one-socket.kav) | recipes | positive | Several questions and answers over one socket |
+| [recipes-place-an-order-and-read-the-receipt](recipes-place-an-order-and-read-the-receipt.kav) | recipes | positive | Orders sent as JSON, receipts decoded |
+| [recipes-send-a-compressed-batch](recipes-send-a-compressed-batch.kav) | recipes | positive | A gzip batch sent as one binary message |
 | [conformance: http-urls-never-add-a-line-to-a-request](../../../conformance/14-standard-library/http-urls-never-add-a-line-to-a-request.kav) | fails | failure | Covered by conformance: a line break in the URL |
 | [conformance: http-responses-past-the-fetch-limits-fail](../../../conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav) | edges | positive | Covered by conformance: an answer without end |
 | n/a | inputs, nest, chain | | It takes only a URL (covered by `std.http.get`'s inputs), and the `WebSocket` it gives is used through its methods, statement by statement |

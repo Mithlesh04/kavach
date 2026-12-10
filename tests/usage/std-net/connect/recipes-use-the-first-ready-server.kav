@@ -1,0 +1,46 @@
+// Item: std.net.connect
+// Category: recipes
+// About: A client connects to each server in its list in turn and reads its greeting, skipping one that says BUSY, and uses the first that says READY.
+// Spec: 14.10, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write, list.enumerate, string.trim, spawn, for, if, break, timeout
+// Needs: net
+// expect output: server 1: BUSY
+// expect output: server 2: READY
+// expect output: using server 2
+
+use std.net
+
+fn greet_with(listener: Listener, greeting: String) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`{greeting}\n`.bytes())
+    conn.close()
+}
+
+fn greeting_of(address: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    let text = Bytes([])
+    while true {
+        text = text + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    (text.text() ?? "").trim()
+}
+
+fn main() ! Error {
+    const busy = try net.listen("127.0.0.1:0")
+    const ready = try net.listen("127.0.0.1:0")
+    const _first = spawn greet_with(busy, "BUSY")
+    const _second = spawn greet_with(ready, "READY")
+    let chosen = 0
+    for (i, address) in [busy.address(), ready.address()].enumerate() {
+        const greeting = try greeting_of(address)
+        print(`server {i + 1}: {greeting}`)
+        if greeting == "READY" {
+            chosen = i + 1
+            break
+        }
+    }
+    print(`using server {chosen}`)
+}

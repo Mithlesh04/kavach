@@ -20,4 +20,6 @@
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | a list literal, a variable, a list built from a dict, two lists joined |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | no headers, an empty value, text past ASCII, a long value, a static name, one name twice |
 | [recipes-pack-a-response-head](recipes-pack-a-response-head.kav) | recipes | positive | a response head packed, then read for its status and type |
+| [recipes-a-request-head-from-a-record](recipes-a-request-head-from-a-record.kav) | recipes | positive | a request head packed from a record and shown decoded |
+| [recipes-a-head-from-a-dict-and-back](recipes-a-head-from-a-dict-and-back.kav) | recipes | positive | a head kept in a dict, encoded, and decoded to the same dict |
 | n/a | types | | it takes a `[Header]` and gives `Bytes`; no other type goes in, and it has no type parameter |

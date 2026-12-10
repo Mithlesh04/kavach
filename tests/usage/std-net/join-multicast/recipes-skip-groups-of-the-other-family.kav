@@ -1,0 +1,27 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: recipes
+// About: A discovery listener on an IPv4 socket joins the IPv4 groups of its list and skips the IPv6 ones, which need an IPv6 socket, saying why.
+// Spec: 14.10, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, string.contains, for, if, continue
+// Needs: net
+// expect output: joined 239.1.1.1
+// expect output: skipped ff02::1: needs an IPv6 socket
+// expect output: joined 239.1.1.2
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    for group in ["239.1.1.1", "ff02::1", "239.1.1.2"] {
+        if group.contains(":") {
+            print(`skipped {group}: needs an IPv6 socket`)
+            continue
+        }
+        try sock.join_multicast(group)
+        print(`joined {group}`)
+    }
+    sock.close()
+}

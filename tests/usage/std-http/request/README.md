@@ -12,6 +12,8 @@
 | [misuse-headers-as-text](misuse-headers-as-text.kav) | misuse | negative | Header lines as text |
 | [fails-not-a-token.cases.toml](fails-not-a-token.cases.toml) | fails | failure, 6 rows | Methods and header names that aren't tokens |
 | [recipes-update-with-a-bearer-token](recipes-update-with-a-bearer-token.kav) | recipes | positive | A PUT let in with its token, refused without it |
+| [recipes-a-signed-webhook](recipes-a-signed-webhook.kav) | recipes | positive | An HMAC-signed webhook: a changed body or no signature refused |
+| [recipes-a-small-key-value-store](recipes-a-small-key-value-store.kav) | recipes | positive | PUT and GET on a Shared dict, 405 for DELETE |
 | [conformance: http-requests-take-any-method-and-headers](../../../conformance/14-standard-library/http-requests-take-any-method-and-headers.kav) | basic | positive | Covered by conformance: PUT, DELETE, PATCH, `host` not twice |
 | [conformance: http-methods-and-headers-never-add-a-line-to-a-request](../../../conformance/14-standard-library/http-methods-and-headers-never-add-a-line-to-a-request.kav) | fails | failure | Covered by conformance: CR and LF in methods and headers |
 | [conformance: http-responses-past-the-fetch-limits-fail](../../../conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav) | fails | failure | Covered by conformance: `limits:` and `TooLarge` |

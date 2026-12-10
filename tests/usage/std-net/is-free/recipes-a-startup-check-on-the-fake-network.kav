@@ -1,0 +1,28 @@
+// Item: std.net.is_free
+// Category: recipes
+// About: A server's startup check says a port is taken when is_free is false; it runs on a port a listener holds, and a test runs it on the fake network, where is_free is always false.
+// Spec: 14.25, 11.8, 11.5, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.address, test, assert, string.split, catch, if
+// Needs: net
+// expect output: port taken: another copy runs
+// expect test pass
+
+use std.net
+
+fn startup(port: Int) -> String uses Net {
+    if net.is_free(port) { "starting" } else { "port taken: another copy runs" }
+}
+
+test "a port is never free on the fake network" uses Net with Net = fake {
+    assert startup(8080) == "port taken: another copy runs"
+}
+
+fn main() ! Error {
+    const first = try net.listen("127.0.0.1:0")
+    const port = Int(first.address().split(":")[1]) catch _ => 0
+    print(startup(port))
+    first.close()
+}

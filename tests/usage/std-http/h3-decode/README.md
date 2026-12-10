@@ -20,4 +20,6 @@
 | [chain-header-blocks.cases.toml](../chain-header-blocks.cases.toml), row `h3.decode` | chain | positive, 1 row | its result feeds the next calls |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | no field lines, static entries 1 and 98, one entry twice |
 | [recipes-route-a-request-head](recipes-route-a-request-head.kav) | recipes | positive | request heads routed by method and path |
+| [recipes-every-cookie-of-a-response](recipes-every-cookie-of-a-response.kav) | recipes | positive | both `set-cookie` headers of a decoded head, in order |
+| [recipes-check-the-content-length](recipes-check-the-content-length.kav) | recipes | positive | a body checked against the decoded `content-length` |
 | n/a | types | | it takes `Bytes` and gives a `[Header]` or an `H3Error`; no other type goes in, and it has no type parameter |

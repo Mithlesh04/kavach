@@ -7,6 +7,8 @@
 | [basic-get-over-http2](basic-get-over-http2.kav) | basic | positive | A GET to the program's own server |
 | [misuse-without-a-body](misuse-without-a-body.kav) | misuse | negative | The body left out |
 | [recipes-post-an-order-over-http2](recipes-post-an-order-over-http2.kav) | recipes | positive | One service posts a JSON order to another |
+| [recipes-a-json-price-list-over-http2](recipes-a-json-price-list-over-http2.kav) | recipes | positive | A JSON price list read over HTTP/2 and totalled |
+| [recipes-send-a-gzip-body-over-http2](recipes-send-a-gzip-body-over-http2.kav) | recipes | positive | A gzip body over HTTP/2, decoded by its content-encoding |
 | [conformance: http2-serves-and-fetches](../../../conformance/14-standard-library/http2-serves-and-fetches.kav) | edges | positive | Covered by conformance: a body of 100,000 bytes with flow control |
 | [conformance: http2-malformed-request-headers-get-400](../../../conformance/14-standard-library/http2-malformed-request-headers-get-400.kav) | fails | failure | Covered by conformance: a malformed header gets 400 |
 | [conformance: http2-answers-past-the-fetch-limits-stop](../../../conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav) | fails | failure | Covered by conformance: an answer past the limits |

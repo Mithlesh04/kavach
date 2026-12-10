@@ -24,4 +24,6 @@ What a receiver gets may be lost, so the cases print what was sent, never what c
 | [misuse-its-result-used](misuse-its-result-used.kav) | misuse | negative | its result used as a value |
 | [misuse-pub-fn-without-uses-net](misuse-pub-fn-without-uses-net.kav) | misuse | negative | a `pub fn` that sends without `uses Net` |
 | [recipes-state-to-every-player](recipes-state-to-every-player.kav) | recipes | positive | a game server sends one state to every player |
+| [recipes-a-message-in-numbered-pieces](recipes-a-message-in-numbered-pieces.kav) | recipes | positive | a message cut into numbered 10-byte datagrams |
+| [recipes-resend-to-players-who-did-not-answer](recipes-resend-to-players-who-did-not-answer.kav) | recipes | positive | the state sent again to players that didn't acknowledge it |
 | [stages-fake-network](stages-fake-network.kav) | stages | positive | under `with Net = fake`, `bind` fails first, so nothing is sent |
