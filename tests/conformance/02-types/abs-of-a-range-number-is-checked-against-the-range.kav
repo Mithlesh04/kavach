@@ -1,0 +1,13 @@
+// Rule: `abs` on an `Int<range: …>` is checked against the range: a result past its top panics.
+// Spec: 2.1, 14.2, 5.6
+// expect output: 2
+// expect panic: integer overflow: -(-3) doesn't fit in Int<range: -3..=2>
+
+fn size(n: Int<range: -3..=2>) -> Int<range: -3..=2> {
+    n.abs()
+}
+
+fn main() {
+    print(size(-2))
+    print(size(-3))
+}
