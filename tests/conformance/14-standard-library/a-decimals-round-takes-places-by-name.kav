@@ -1,0 +1,10 @@
+// Rule: `d.round(places)` and `d.round_even(places)` take `places` by name too.
+// Spec: 14.2, 3.2
+// expect output: 2.35
+// expect output: 2.34
+
+fn main() {
+    const d: Decimal = 2.345
+    print(d.round(places: 2))
+    print(d.round_even(places: 2))
+}
