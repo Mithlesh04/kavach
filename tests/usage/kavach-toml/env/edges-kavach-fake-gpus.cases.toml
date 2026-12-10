@@ -24,6 +24,6 @@ rows = [
   ["only-bad-entries",   "not-a-gpu;also:wrong",                                  "no entry that reads as a GPU",      "[]" ],
   ["trailing-semicolon", "RTX 4090:0x10de:discrete:vulkan;",                      "a `;` at the end",                  "[\"RTX 4090\"]" ],
   ["too-few-parts",      "RTX 4090:0x10de:discrete;Iris:0x8086:integrated:dx12",  "an entry missing its backend",      "[\"Iris\"]" ],
-  ["unicode-name",       "ग्राफ़िक्स कार्ड:0x10de:discrete:vulkan",                    "a Unicode name",                    "[\"ग्राफ़िक्स कार्ड\"]" ],
+  ["unicode-name",       "グラフィック карта:0x10de:discrete:vulkan",                    "a Unicode name",                    "[\"グラフィック карта\"]" ],
   ["same-name-twice",    "Iris:0x8086:integrated:dx12;Iris:0x8086:integrated:dx12", "the same GPU twice",               "[\"Iris\", \"Iris\"]" ],
 ]

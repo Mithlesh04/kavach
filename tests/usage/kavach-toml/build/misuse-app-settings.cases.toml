@@ -7,11 +7,11 @@ since = "1.0.0"
 source = "ai"
 files = { "kavach.toml" = "[package]\nname = \"notes\"\n{package_line}\n\n[build]\n{build_line}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{fixed_line}\n" }
-template = """
+template = '''
 fn main() {
     print("never runs")
 }
-"""
+'''
 expect_compile_error = true
 columns = ["name", "package_line", "build_line", "fixed_line", "about_text"]
 rows = [

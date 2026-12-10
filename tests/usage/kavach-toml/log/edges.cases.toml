@@ -29,6 +29,6 @@ rows = [
   ["max-bytes-largest", "file = \"logs/app.log\"\nmax_bytes = 9_223_372_036_854_775_807", "the largest whole number" ],
   ["deep-folder",       "file = \"logs/2026/12/shop/app.log\"",                           "a file whose folders are made when needed" ],
   ["folder-space",      "file = \"my logs/app.log\"",                                     "a folder with a space" ],
-  ["unicode-name",      "file = \"लॉग/दुकान.log\"",                                        "a Unicode path" ],
+  ["unicode-name",      "file = \"ログ/магазин.log\"",                                        "a Unicode path" ],
   ["beside-toml",       "file = \"app.log\"",                                             "a file beside kavach.toml" ],
 ]

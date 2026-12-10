@@ -29,10 +29,10 @@
 //     level = "info"
 //
 //     [env.vars]
-//     SHOP_CURRENCY = "INR"
+//     SHOP_CURRENCY = "EUR"
 //     SHOP_TAX_PERCENT = 18
 // expect output: INFO OrderTotaled(order: 7, total: 413)
-// expect output: 413 INR
+// expect output: 413 EUR
 
 use std.log
 

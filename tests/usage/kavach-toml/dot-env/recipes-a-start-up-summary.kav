@@ -13,17 +13,17 @@
 //     version = "0.1.0"
 //
 //     [env.vars]
-//     PORT = 9090
+//     SHOP_PORT = 9090
 //     LOG_LEVEL = "info"
 // File: .env
-//     PORT=8080
+//     SHOP_PORT=8080
 //     LOG_LEVEL=debug
-//     NAME=shop
-// expect output: {"PORT": "9090", "LOG_LEVEL": "warn", "NAME": "shop"}
+//     SHOP_NAME=shop
+// expect output: {"SHOP_PORT": "9090", "LOG_LEVEL": "warn", "SHOP_NAME": "shop"}
 
 fn main() {
     let settings: {String: String} = {:}
-    for name in ["PORT", "LOG_LEVEL", "NAME"] {
+    for name in ["SHOP_PORT", "LOG_LEVEL", "SHOP_NAME"] {
         settings[name] = reveal(env(name) catch "?")
     }
     print(settings)

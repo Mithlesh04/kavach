@@ -12,8 +12,8 @@
 //     }
 //
 //     fn main() {
-//         print(greet("Asha"))
-//         print(greet("Ravi", greeting: "Namaste"))
+//         print(greet("Anna"))
+//         print(greet("Liam", greeting: "Bonjour"))
 //     }
 // expect compile error
 
@@ -26,5 +26,5 @@ fn greet(name: String, greeting: String) -> String {     // error: not-kavach
 }
 
 fn main() {
-    print(greet("Asha"))
+    print(greet("Anna"))
 }

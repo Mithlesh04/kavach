@@ -15,10 +15,10 @@
 //     identifier = "com.example.notes"
 //     url_schemes = ["notes"]
 //     file_types = [{ name = "Notes document", extensions = ["note"] }]
-// args: notes://open/42 /home/asha/plan.note file:///home/asha/todo.note
+// args: notes://open/42 /home/anna/plan.note file:///home/anna/todo.note
 // expect output: link notes://open/42
-// expect output: file /home/asha/plan.note
-// expect output: file file:///home/asha/todo.note
+// expect output: file /home/anna/plan.note
+// expect output: file file:///home/anna/todo.note
 
 use std.cli
 

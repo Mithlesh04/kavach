@@ -35,10 +35,10 @@
 //     pub(out) fn greeting(name: String) -> String {
 //         `Hello {name}, thanks for writing.`
 //     }
-// expect output: Hello Asha, thanks for writing.
+// expect output: Hello Anna, thanks for writing.
 
 use replies
 
 fn main() {
-    print(replies.greeting("Asha"))
+    print(replies.greeting("Anna"))
 }

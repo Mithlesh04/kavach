@@ -58,9 +58,9 @@
 //     [env]
 //     file = ".env"
 // File: .env
-//     SHOP_CURRENCY=INR
+//     SHOP_CURRENCY=EUR
 // expect output: INFO Opened(till: 1)
-// expect output: INR
+// expect output: EUR
 
 use std.log
 

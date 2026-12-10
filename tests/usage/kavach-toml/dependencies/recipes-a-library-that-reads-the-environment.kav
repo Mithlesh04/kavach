@@ -22,7 +22,7 @@
 //     version = "0.1.0"
 // File: libs/money/src/lib.kav
 //     pub(out) fn show(cents: Int) -> String uses Env {
-//         const currency = reveal(env("CURRENCY") catch "INR")
+//         const currency = reveal(env("CURRENCY") catch "?")
 //         `{cents / 100}.{String(cents % 100).pad_left(2, '0')} {currency}`
 //     }
 // expect output: 12.50 EUR

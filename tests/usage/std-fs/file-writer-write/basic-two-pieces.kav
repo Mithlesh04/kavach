@@ -1,0 +1,24 @@
+// Item: std.fs.FileWriter.write
+// Category: basic
+// About: write adds each Bytes piece at the end of the writer's file, so two pieces read back as one text.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_text, string.bytes
+// Needs: files
+// expect output: 6
+// expect output: teapot
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-basic"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/note.txt`)
+    try w.write("tea".bytes())
+    try w.write("pot".bytes())
+    print(try w.finish())
+    print(try fs.read_text(`{dir}/note.txt`))
+    try fs.remove_all(dir)
+}

@@ -25,5 +25,5 @@ columns = ["name", "from", "to", "check"]
 rows = [
   ["a folder with everything in it", 'dir + "/src"', 'dir + "/moved"', 'dir + "/moved/inner/a.txt"'],
   ["a file into another folder", 'dir + "/src/inner/a.txt"', 'dir + "/archive/a.txt"', 'dir + "/archive/a.txt"'],
-  ["a file to a Unicode name", 'dir + "/src/inner/a.txt"', 'dir + "/src/inner/पत्र.txt"', 'dir + "/src/inner/पत्र.txt"'],
+  ["a file to a Unicode name", 'dir + "/src/inner/a.txt"', 'dir + "/src/inner/письмо.txt"', 'dir + "/src/inner/письмо.txt"'],
 ]

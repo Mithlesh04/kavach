@@ -1,0 +1,30 @@
+// Item: std.fs.FileReader.read_at
+// Category: recipes
+// About: A download checker reads only the last 5 bytes of each PDF; a file that ends in %%EOF is complete, one cut short is not.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, string.bytes, std.fs.open, std.fs.write_text
+// Needs: files
+// expect output: whole.pdf: complete
+// expect output: cut.pdf: cut short
+
+use std.fs
+
+fn complete(path: String) -> Bool ! FsError uses Fs.read {
+    const f = try fs.open(path)
+    (try f.read_at(5, 5, from_end: true)) == "%%EOF".bytes()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-download"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/whole.pdf`, `%PDF-1.7\npages\n%%EOF`)
+    try fs.write_text(`{dir}/cut.pdf`, `%PDF-1.7\npag`)
+    for name in ["whole.pdf", "cut.pdf"] {
+        const state = if try complete(`{dir}/{name}`) { "complete" } else { "cut short" }
+        print(`{name}: {state}`)
+    }
+    try fs.remove_all(dir)
+}

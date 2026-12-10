@@ -6,7 +6,7 @@ spec = "10.13, 10.11"
 since = "1.0.0"
 source = "ai"
 uses = "env, reveal"
-files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n",".env" = "SHOP_NAME=chai-corner\nSHOP_PORT=8080\n" }
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n",".env" = "SHOP_NAME=soda-corner\nSHOP_PORT=8080\n" }
 template = '''
 fn main() {
     print(reveal(env("SHOP_NAME") catch "unset"))
@@ -14,7 +14,7 @@ fn main() {
     print(reveal(env("SHOP_MODE") catch "unset"))
 }
 '''
-expect_output = ["chai-corner", "9000", "test"]
+expect_output = ["soda-corner", "9000", "test"]
 columns = ["name", "form", "toml"]
 rows = [
   ["sub-table",            "as an [env.vars] table",                  "[env.vars]\nSHOP_PORT = \"9000\"\nSHOP_MODE = \"test\"" ],

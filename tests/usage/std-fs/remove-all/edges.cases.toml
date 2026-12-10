@@ -14,7 +14,7 @@ fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-remove-all-edges"
     try fs.create_dir(dir + "/empty")
     try fs.write_text(dir + "/single.txt", "x")
-    try fs.create_dir(dir + "/फ़ाइलें/a/b")
+    try fs.create_dir(dir + "/ファイル/a/b")
     try fs.remove_all({path})
     print(fs.exists({path}))
     try fs.remove_all(dir)
@@ -25,5 +25,5 @@ columns = ["name", "path"]
 rows = [
   ["a single file",                 'dir + "/single.txt"'],
   ["an empty folder",               'dir + "/empty"'],
-  ["nested folders with a Unicode name", 'dir + "/फ़ाइलें"'],
+  ["nested folders with a Unicode name", 'dir + "/ファイル"'],
 ]

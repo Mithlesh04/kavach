@@ -1,0 +1,29 @@
+// Item: std.fs.Watcher.poll
+// Category: places
+// About: poll is called once per frame inside a loop, as a game checks its shaders, and never waits; nothing changed, so nothing is reloaded.
+// Spec: 14.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, operator.compound-assignment, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: 3 frames, 0 reloads
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-frames"
+    try fs.create_dir(`{dir}/shaders`)
+    const w = try fs.watch(`{dir}/shaders`)
+    let frames = 0
+    let reloads = 0
+    for _ in 0..3 {
+        for _ in w.poll() {
+            reloads += 1
+        }
+        frames += 1
+    }
+    print(`{frames} frames, {reloads} reloads`)
+    w.close()
+    try fs.remove_all(dir)
+}

@@ -20,8 +20,8 @@
 // File: libs/money/.env
 //     MONEY_RATE=83
 // File: libs/money/src/lib.kav
-//     pub(out) fn cents(rupees: Int) -> Int {
-//         rupees * 100
+//     pub(out) fn cents(euros: Int) -> Int {
+//         euros * 100
 //     }
 // expect output: 500
 // expect output: unset

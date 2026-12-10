@@ -23,7 +23,7 @@ columns = ["name", "text", "shown"]
 rows = [
   ["an empty file",          '""',          ""],
   ["one character",          '"x"',         "x"],
-  ["Devanagari text",        '"नमस्ते"',     "नमस्ते"],
-  ["text with an emoji",     '"chai ☕"',    "chai ☕"],
+  ["Japanese and Korean text", '"日本語한국어"',     "日本語한국어"],
+  ["text with an emoji",     '"soda ☕"',    "soda ☕"],
   ["spaces at both ends",    '"  tea  "',   "  tea  "],
 ]

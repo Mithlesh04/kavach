@@ -1,0 +1,22 @@
+// Item: std.fs.FileReader.read_at
+// Category: chain
+// About: The bytes from read_at feed read<UInt32> straight away, to get the number stored at that place in the file.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.read, bytes.of, operator.default, std.fs.open, std.fs.write_bytes
+// Needs: files
+// expect output: 7 records
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-chain"
+    try fs.create_dir(dir)
+    try fs.write_bytes(`{dir}/index.bin`, "IDX1".bytes() + Bytes.of<UInt32>(7))
+    const f = try fs.open(`{dir}/index.bin`)
+    const count = (try f.read_at(4, 4)).read<UInt32>(0) ?? UInt32(0)
+    print(`{count} records`)
+    try fs.remove_all(dir)
+}

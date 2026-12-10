@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.FileWriter.finish"
+category = "forms"
+about = "finish written {name} gives the same count of bytes."
+spec = "14.3, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_writer, std.fs.FileWriter.write_text"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-forms"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(dir + "/note.txt")
+    try w.write_text("milk")
+    print(try w.finish({args}))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["4"]
+columns = ["name", "args"]
+rows = [
+  ["with no argument, so sync is false", ""],
+  ["with sync false by name",            "sync: false"],
+  ["with sync true by name",             "sync: true"],
+  ["with sync true by position",         "true"],
+]

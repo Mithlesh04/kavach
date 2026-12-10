@@ -27,5 +27,5 @@
 use greeter
 
 fn main() {
-    greeter.welcome("asha")
+    greeter.welcome("anna")
 }

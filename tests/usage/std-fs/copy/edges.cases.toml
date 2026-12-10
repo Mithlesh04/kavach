@@ -24,5 +24,5 @@ columns = ["name", "items", "to"]
 rows = [
   ["an empty file",                  "[]",              'dir + "/empty.bin"'],
   ["bytes that are not UTF-8",       "[255, 0, 128]",   'dir + "/raw.bin"'],
-  ["a file to a Unicode name",       "[1, 2]",          'dir + "/प्रति.bin"'],
+  ["a file to a Unicode name",       "[1, 2]",          'dir + "/コピー.bin"'],
 ]

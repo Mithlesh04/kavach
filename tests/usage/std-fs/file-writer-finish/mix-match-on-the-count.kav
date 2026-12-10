@@ -1,0 +1,28 @@
+// Item: std.fs.FileWriter.finish
+// Category: mix
+// About: For each export in a loop, a match on finish's count tells an empty file from one with data.
+// Spec: 14.3, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, template, destructuring, tuple, std.fs.create_writer, std.fs.FileWriter.write_text
+// Needs: files
+// expect output: monday.csv: empty
+// expect output: tuesday.csv: 10 bytes
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-match"
+    try fs.create_dir(dir)
+    for (name, rows) in [("monday.csv", ""), ("tuesday.csv", `tea,3\nmilk`)] {
+        const w = try fs.create_writer(`{dir}/{name}`)
+        try w.write_text(rows)
+        const label = match try w.finish() {
+            0 => "empty",
+            size => `{size} bytes`,
+        }
+        print(`{name}: {label}`)
+    }
+    try fs.remove_all(dir)
+}

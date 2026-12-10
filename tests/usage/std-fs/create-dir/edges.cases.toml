@@ -20,7 +20,7 @@ fn main() ! FsError uses Fs, Console {
 expect_output = ["true"]
 columns = ["name", "path"]
 rows = [
-  ["a folder with a Unicode name",     'dir + "/फ़ोटो"'],
+  ["a folder with a Unicode name",     'dir + "/фото"'],
   ["a folder with a space in its name", 'dir + "/my photos"'],
   ["six folders at once",              'dir + "/a/b/c/d/e/f"'],
   ["a folder whose name has a dot",    'dir + "/v1.2"'],

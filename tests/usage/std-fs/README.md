@@ -31,6 +31,11 @@ Every case that touches files says `Needs: files` and works only inside a folder
 | `std.fs.symlink` | [symlink/](symlink/README.md) | 7 (6 positive, 1 negative) | edges: a link to nothing, a link where one is (needs-spec) |
 | `std.fs.create_writer` | [create-writer/](create-writer/README.md) | 10 (9 positive, 1 negative) | - |
 | `std.fs.watch` | [watch/](watch/README.md) | 10 (9 positive, 1 negative) | - |
+| `std.fs.FileWriter.write` | [file-writer-write/](file-writer-write/README.md) | 19 (17 positive, 1 negative, 1 failure) | - |
+| `std.fs.FileWriter.finish` | [file-writer-finish/](file-writer-finish/README.md) | 16 (15 positive, 1 negative) | fails: only when the system can't write |
+| `std.fs.FileReader.read_at` | [file-reader-read-at/](file-reader-read-at/README.md) | 22 (21 positive, 1 negative) | fails: only when the system can't read |
+| `std.fs.Watcher.poll` | [watcher-poll/](watcher-poll/README.md) | 9 (8 positive, 1 negative) | changes that arrive while it runs: timing depends on the system |
+| `std.fs.Watcher.close` | [watcher-close/](watcher-close/README.md) | 8 (6 positive, 1 negative, 1 warning) | - |
 | `stages`, every item | [stages-wrong-half.cases.toml](stages-wrong-half.cases.toml) | 25 (25 negative) | - |
 | `stages`, 16 items | [stages-outside-folder.cases.toml](stages-outside-folder.cases.toml) | 16 (16 failure) | - |
 | `stages`, 18 items | [stages-fake-disk.cases.toml](stages-fake-disk.cases.toml) | 18 (18 positive) | `set_owner` failing on the fake disk |

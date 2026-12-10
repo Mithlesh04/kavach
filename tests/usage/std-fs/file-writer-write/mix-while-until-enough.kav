@@ -1,0 +1,27 @@
+// Item: std.fs.FileWriter.write
+// Category: mix
+// About: A while loop writes the same 3-byte piece until at least 10 bytes are written, so the file ends with 12.
+// Spec: 14.3, 4.5, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, operator.compound-assignment, bytes.len, std.fs.create_writer, std.fs.FileWriter.finish
+// Needs: files
+// expect output: 12 12
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-while"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/pad.bin`)
+    const piece = Bytes([7, 7, 7])
+    let written = 0
+    while written < 10 {
+        try w.write(piece)
+        written += piece.len()
+    }
+    const size = try w.finish()
+    print(`{written} {size}`)
+    try fs.remove_all(dir)
+}

@@ -9,7 +9,7 @@ Kavach has no classes and no inheritance: a record holds the data and its method
 | [misuse-habits.cases.toml](misuse-habits.cases.toml) | misuse | negative, 6 rows | `"Total: " + total`, `size()`, `equals`, `int`, `;`, `add` |
 | [misuse-push-onto-a-parameter](misuse-push-onto-a-parameter.kav) | misuse | negative | A method adds to the list it was given |
 | [misuse-return-null](misuse-return-null.kav) | misuse | negative | `return null` when nothing is found |
-| [misuse-tab-in-quotes](misuse-tab-in-quotes.kav) | misuse | warning | `"Asha\t31"` prints the backslash |
+| [misuse-tab-in-quotes](misuse-tab-in-quotes.kav) | misuse | warning | `"Anna\t31"` prints the backslash |
 | [misuse-overload-by-type](misuse-overload-by-type.kav) | misuse | negative | Two methods of one name, for an `Int` and a `String` |
 | [recipes-class-to-record](recipes-class-to-record.kav) | recipes | positive | A class with a constructor and a method becomes a record |
 | [recipes-interface-and-implements](recipes-interface-and-implements.kav) | recipes | positive | `implements` becomes `type Square: Shape` |

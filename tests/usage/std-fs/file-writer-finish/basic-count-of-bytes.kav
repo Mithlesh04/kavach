@@ -1,0 +1,24 @@
+// Item: std.fs.FileWriter.finish
+// Category: basic
+// About: finish writes what is gathered, closes the file and gives how many bytes it holds, from write and write_text together.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_writer, std.fs.FileWriter.write, std.fs.FileWriter.write_text, std.fs.read_text, string.bytes
+// Needs: files
+// expect output: 5
+// expect output: abcde
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-basic"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/letters.txt`)
+    try w.write("abc".bytes())
+    try w.write_text("de")
+    print(try w.finish())
+    print(try fs.read_text(`{dir}/letters.txt`))
+    try fs.remove_all(dir)
+}

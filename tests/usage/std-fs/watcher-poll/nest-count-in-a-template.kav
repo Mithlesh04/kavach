@@ -1,0 +1,21 @@
+// Item: std.fs.Watcher.poll
+// Category: nest
+// About: poll is called inside a template, where its list's length is shown.
+// Spec: 14.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: template, list.len, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: 0 changes in assets
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-nest"
+    try fs.create_dir(`{dir}/assets`)
+    const w = try fs.watch(`{dir}/assets`)
+    print(`{w.poll().len()} changes in assets`)
+    w.close()
+    try fs.remove_all(dir)
+}

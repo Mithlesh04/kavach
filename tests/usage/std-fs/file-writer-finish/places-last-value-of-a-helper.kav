@@ -1,0 +1,29 @@
+// Item: std.fs.FileWriter.finish
+// Category: places
+// About: try w.finish() is the last value of a helper, so the helper gives the file's size or passes the error on.
+// Spec: 14.3, 3.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for, std.fs.create_writer, std.fs.FileWriter.write_text
+// Needs: files
+// expect output: 3 lines, 15 bytes
+
+use std.fs
+
+fn save_lines(path: String, lines: [String]) -> Int ! FsError uses Fs {
+    const w = try fs.create_writer(path)
+    for line in lines {
+        try w.write_text(`{line}\n`)
+    }
+    try w.finish()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-helper"
+    try fs.create_dir(dir)
+    const lines = ["tea", "milk", "bread"]
+    const size = try save_lines(`{dir}/shop.txt`, lines)
+    print(`{lines.len()} lines, {size} bytes`)
+    try fs.remove_all(dir)
+}

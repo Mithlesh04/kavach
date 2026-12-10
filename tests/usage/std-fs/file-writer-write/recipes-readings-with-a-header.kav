@@ -1,0 +1,37 @@
+// Item: std.fs.FileWriter.write
+// Category: recipes
+// About: A sensor log is written as a 4-byte tag, a count, then one Int32 per reading, and read back from the bytes.
+// Spec: 14.3, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, bytes.of, bytes.read, bytes.as_list, bytes.text, operator.default, std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_bytes
+// Needs: files
+// expect output: 20 bytes
+// expect output: TEMP, 3 readings
+// expect output: [21, -3, 18]
+
+use std.fs
+
+fn save_readings(path: String, readings: [Int32]) -> Int ! FsError uses Fs {
+    const w = try fs.create_writer(path)
+    try w.write("TEMP".bytes())
+    try w.write(Bytes.of<UInt32>(UInt32(readings.len())))
+    for reading in readings {
+        try w.write(Bytes.of<Int32>(reading))
+    }
+    try w.finish()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-readings"
+    const path = `{dir}/temps.bin`
+    try fs.create_dir(dir)
+    print(`{try save_readings(path, [21, -3, 18])} bytes`)
+    const data = try fs.read_bytes(path)
+    const tag = data[0:4].text() ?? "?"
+    const count = data.read<UInt32>(4) ?? UInt32(0)
+    print(`{tag}, {count} readings`)
+    print(data[8:].as_list<Int32>() ?? [])
+    try fs.remove_all(dir)
+}

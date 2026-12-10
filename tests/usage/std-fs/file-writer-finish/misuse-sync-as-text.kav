@@ -1,0 +1,18 @@
+// Item: std.fs.FileWriter.finish
+// Category: misuse
+// About: sync is a Bool; the text "yes" is refused.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_writer
+// Fix:
+//     print(try w.finish(sync: true))
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = try fs.create_writer("usage-fs-file-writer-finish-misuse.txt")
+    print(try w.finish(sync: "yes"))       // error: type-mismatch
+}

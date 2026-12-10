@@ -15,7 +15,7 @@ fn main() {
 expect_compile_error = true
 columns = ["key", "value"]
 rows = [
-  ["author",   "\"Asha\"" ],
+  ["author",   "\"Anna\"" ],
   ["license",  "\"MIT\"" ],
   ["editon",   "\"2026\"" ],
   ["tasks",    "\"threads\"" ],

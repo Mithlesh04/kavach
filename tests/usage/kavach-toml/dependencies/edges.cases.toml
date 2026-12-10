@@ -23,5 +23,5 @@ rows = [
   ["long-name",        "receipts_and_invoices_v2", "libs/receipts_and_invoices_v2", "a long name" ],
   ["folder-space",     "money",                   "libs/my money",           "a folder with a space" ],
   ["folder-deep",      "money",                   "vendor/libs/shared/money", "a folder four levels down" ],
-  ["folder-unicode",   "money",                   "libs/पैसा",                "a folder with a Unicode name" ],
+  ["folder-unicode",   "money",                   "libs/お金",                "a folder with a Unicode name" ],
 ]

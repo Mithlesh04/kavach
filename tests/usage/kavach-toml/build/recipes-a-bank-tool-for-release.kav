@@ -18,7 +18,7 @@
 //
 //     [build.release]
 //     contracts = "public"
-// expect output: Account(owner: "asha", balance: 70)
+// expect output: Account(owner: "anna", balance: 70)
 
 type Account {
     owner: String
@@ -33,5 +33,5 @@ fn withdraw(account: Account, amount: Int) -> Account
 }
 
 fn main() {
-    print(withdraw(Account(owner: "asha", balance: 100), 30))
+    print(withdraw(Account(owner: "anna", balance: 100), 30))
 }

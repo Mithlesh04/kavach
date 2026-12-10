@@ -19,13 +19,13 @@ fn main() {
     announce(reveal(env("SHOP_CURRENCY") catch "unset"))
 }
 '''
-expect_output = ["cores 1", "INR"]
+expect_output = ["cores 1", "EUR"]
 columns = ["name", "form", "toml"]
 rows = [
-  ["headers",        "with a header for each section",              "[package]\nname = \"shop\"\n\n[run]\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"\n" ],
-  ["other-order",    "with the sections in another order",          "[env.vars]\nSHOP_CURRENCY = \"INR\"\n\n[run]\ncores = 1\n\n[package]\nname = \"shop\"\n" ],
-  ["all-dotted",     "as dotted keys, with no header",              "package.name = \"shop\"\nrun.cores = 1\nenv.vars.SHOP_CURRENCY = \"INR\"\n" ],
-  ["all-inline",     "as inline tables, with no header",            "package = { name = \"shop\" }\nrun = { cores = 1 }\nenv = { vars = { SHOP_CURRENCY = \"INR\" } }\n" ],
-  ["mixed",          "with dotted keys first, then headers",        "run.cores = 1\n\n[package]\nname = \"shop\"\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"\n" ],
-  ["comments",       "with comments on their own lines and after values", "# the shop's settings\n[package]\nname = \"shop\"   # the package\n\n[run]\n# one core while we test\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"  # rupees\n" ],
+  ["headers",        "with a header for each section",              "[package]\nname = \"shop\"\n\n[run]\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"EUR\"\n" ],
+  ["other-order",    "with the sections in another order",          "[env.vars]\nSHOP_CURRENCY = \"EUR\"\n\n[run]\ncores = 1\n\n[package]\nname = \"shop\"\n" ],
+  ["all-dotted",     "as dotted keys, with no header",              "package.name = \"shop\"\nrun.cores = 1\nenv.vars.SHOP_CURRENCY = \"EUR\"\n" ],
+  ["all-inline",     "as inline tables, with no header",            "package = { name = \"shop\" }\nrun = { cores = 1 }\nenv = { vars = { SHOP_CURRENCY = \"EUR\" } }\n" ],
+  ["mixed",          "with dotted keys first, then headers",        "run.cores = 1\n\n[package]\nname = \"shop\"\n\n[env.vars]\nSHOP_CURRENCY = \"EUR\"\n" ],
+  ["comments",       "with comments on their own lines and after values", "# the shop's settings\n[package]\nname = \"shop\"   # the package\n\n[run]\n# one core while we test\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"EUR\"  # euros\n" ],
 ]

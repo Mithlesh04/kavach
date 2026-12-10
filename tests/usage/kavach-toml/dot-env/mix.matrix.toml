@@ -20,7 +20,7 @@ expect_output = ["{file.value}", "{vars.shown}", "{shell.value}"]
 
 [axes]
 file = [
-  { name = "dot-env",    line = "",                           dot_env = "chai-corner", value = "chai-corner" },
+  { name = "dot-env",    line = "",                           dot_env = "soda-corner", value = "soda-corner" },
   { name = "named-file", line = "file = \".env.local\"",      dot_env = "not-read",    value = "tea-house" },
   { name = "folder",     line = "file = \"config/app.env\"",  dot_env = "not-read",    value = "spice-store" },
 ]

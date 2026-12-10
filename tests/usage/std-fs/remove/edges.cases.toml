@@ -15,7 +15,7 @@ fn main() ! FsError uses Fs, Console {
     try fs.create_dir(dir + "/empty")
     try fs.write_text(dir + "/keep.txt", "kept")
     try fs.write_text(dir + "/blank.txt", "")
-    try fs.write_text(dir + "/तस्वीर.png", "x")
+    try fs.write_text(dir + "/写真.png", "x")
     try fs.remove({path})
     print(try fs.list(dir))
     try fs.remove_all(dir)
@@ -24,7 +24,7 @@ fn main() ! FsError uses Fs, Console {
 expect_output = ["{left}"]
 columns = ["name", "path", "left"]
 rows = [
-  ["an empty folder",   'dir + "/empty"',        '["blank.txt", "keep.txt", "तस्वीर.png"]'],
-  ["an empty file",     'dir + "/blank.txt"',    '["empty", "keep.txt", "तस्वीर.png"]'],
-  ["a Unicode name",    'dir + "/तस्वीर.png"',   '["blank.txt", "empty", "keep.txt"]'],
+  ["an empty folder",   'dir + "/empty"',        '["blank.txt", "keep.txt", "写真.png"]'],
+  ["an empty file",     'dir + "/blank.txt"',    '["empty", "keep.txt", "写真.png"]'],
+  ["a Unicode name",    'dir + "/写真.png"',   '["blank.txt", "empty", "keep.txt"]'],
 ]

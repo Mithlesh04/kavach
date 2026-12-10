@@ -18,7 +18,7 @@ fn main() {
     const orders = [
         Order(item: "tea", amount: 20, paid: true),
         Order(item: "cake", amount: 90, paid: false),
-        Order(item: "samosa", amount: 15, paid: true)
+        Order(item: "muffin", amount: 15, paid: true)
     ]
     const paid = orders.filter(.paid)
     print(`{paid.len()} paid orders, total {paid.sum(.amount)}`)

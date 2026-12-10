@@ -13,8 +13,8 @@
 //
 //     [capabilities]
 //     default = ["Console", "Env"]
-// Env: SHOP_GREETING=namaste
-// expect output: namaste
+// Env: SHOP_GREETING=bonjour
+// expect output: bonjour
 
 pub fn greet() {
     print(reveal(env("SHOP_GREETING") catch "unset"))

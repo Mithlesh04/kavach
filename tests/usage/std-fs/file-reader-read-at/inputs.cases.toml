@@ -1,0 +1,29 @@
+schema = 1
+item = "std.fs.FileReader.read_at"
+category = "inputs"
+about = "read_at takes {name}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.open, std.fs.FileReader.size, std.fs.write_text, bytes.text, operator.default"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-inputs"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/table.dat", "HEAD-body-TAIL")
+    const f = try fs.open(dir + "/table.dat")
+    {setup}
+    print((try f.read_at({args})).text() ?? "?")
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "setup", "args", "shown"]
+rows = [
+  ["an offset worked out from size()", "const total = try f.size()", "total - 4, 4",          "TAIL"],
+  ["a length from another call",       'const word = "body"',        "5, word.len()",         "body"],
+  ["from_end from a variable",         "const back = true",          "4, 4, from_end: back",  "TAIL"],
+]

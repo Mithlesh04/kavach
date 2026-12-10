@@ -22,8 +22,8 @@
 //     name = "money"
 //     version = "0.1.0"
 // File: libs/money/src/lib.kav
-//     pub(out) fn rupees(paise: Int) -> String {
-//         `{paise / 100}.{String(paise % 100).pad_left(2, '0')}`
+//     pub(out) fn euros(cents: Int) -> String {
+//         `{cents / 100}.{String(cents % 100).pad_left(2, '0')}`
 //     }
 // File: libs/text/kavach.toml
 //     [package]
@@ -40,6 +40,6 @@ use money
 use text
 
 fn main() {
-    print(text.row("tea", money.rupees(250)))
-    print(text.row("rice", money.rupees(4_005)))
+    print(text.row("tea", money.euros(250)))
+    print(text.row("rice", money.euros(4_005)))
 }

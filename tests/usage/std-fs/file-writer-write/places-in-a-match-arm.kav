@@ -1,0 +1,30 @@
+// Item: std.fs.FileWriter.write
+// Category: places
+// About: write is called in the arms of a match: a text part goes in as its UTF-8 bytes, a raw part as it is.
+// Spec: 14.3, 2.6, 4.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_bytes, string.bytes
+// Needs: files
+// expect output: 4
+// expect output: Bytes(616200ff)
+
+use std.fs
+
+type Part = Words(text: String) | Raw(data: Bytes)
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-match-arm"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/out.bin`)
+    for part in [Part.Words(text: "ab"), Part.Raw(data: Bytes([0, 255]))] {
+        match part {
+            Part.Words(text) => try w.write(text.bytes()),
+            Part.Raw(data) => try w.write(data),
+        }
+    }
+    print(try w.finish())
+    print(try fs.read_bytes(`{dir}/out.bin`))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,23 @@
+// Item: std.fs.FileWriter.write
+// Category: forms
+// About: write takes its Bytes by position or by the name data; both add to the end of the file the same way.
+// Spec: 14.3, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_text, string.bytes
+// Needs: files
+// expect output: teapot
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-forms"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/note.txt`)
+    try w.write(data: "tea".bytes())
+    try w.write("pot".bytes())
+    try w.finish()
+    print(try fs.read_text(`{dir}/note.txt`))
+    try fs.remove_all(dir)
+}

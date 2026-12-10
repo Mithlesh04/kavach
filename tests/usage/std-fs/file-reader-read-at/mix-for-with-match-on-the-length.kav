@@ -1,0 +1,33 @@
+// Item: std.fs.FileReader.read_at
+// Category: mix
+// About: A for loop reads 4 bytes at each offset of a list, and a match on the length tells a full read, a short one at the end, and none past it.
+// Spec: 14.3, 2.19, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, bytes.len, bytes.text, operator.default, std.fs.open, std.fs.write_text
+// Needs: files
+// expect output: 0: abcd
+// expect output: 6: gh (short)
+// expect output: 8: past the end
+// expect output: 20: past the end
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-mix"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/letters.txt`, "abcdefgh")
+    const f = try fs.open(`{dir}/letters.txt`)
+    for offset in [0, 6, 8, 20] {
+        const part = try f.read_at(offset, 4)
+        const text = part.text() ?? "?"
+        const shown = match part.len() {
+            0 => "past the end",
+            4 => text,
+            _ => `{text} (short)`,
+        }
+        print(`{offset}: {shown}`)
+    }
+    try fs.remove_all(dir)
+}

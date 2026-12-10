@@ -1,0 +1,22 @@
+// Item: std.fs.FileWriter.finish
+// Category: chain
+// About: The count from finish feeds max straight away, so a small file is billed as one whole kilobyte.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.max, std.fs.create_writer, std.fs.FileWriter.write_text
+// Needs: files
+// expect output: billed 1024 bytes
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-chain"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/small.txt`)
+    try w.write_text("hello")
+    const billed = (try w.finish()).max(1024)
+    print(`billed {billed} bytes`)
+    try fs.remove_all(dir)
+}

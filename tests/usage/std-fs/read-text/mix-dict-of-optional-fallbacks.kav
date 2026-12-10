@@ -9,14 +9,14 @@
 // Needs: files
 // expect output: theme.txt: light
 // expect output: lang.txt: no usage-fs-read-text-mix-dict/lang.txt
-// expect output: user.txt: asha
+// expect output: user.txt: anna
 
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-read-text-mix-dict"
     try fs.create_dir(dir)
-    try fs.write_text(`{dir}/user.txt`, "asha")
+    try fs.write_text(`{dir}/user.txt`, "anna")
     const fallbacks: {String: String?} = {"theme.txt": "light", "lang.txt": none, "user.txt": none}
     for (name, fallback) in fallbacks {
         const text = fs.read_text(`{dir}/{name}`) catch e => match e {

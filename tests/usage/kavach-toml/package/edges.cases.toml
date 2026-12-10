@@ -20,7 +20,7 @@ rows = [
   ["version-zeros",          "version",     "\"0.0.0\"",                           "the smallest version" ],
   ["version-largest",        "version",     "\"65535.65535.65535\"",               "each number at the largest Windows keeps" ],
   ["description-empty",      "description", "\"\"",                                "the default written out" ],
-  ["description-unicode",    "description", "\"दुकान के ऑर्डर और दाम\"",              "Unicode text" ],
+  ["description-unicode",    "description", "\"お店の注文 и цены\"",              "Unicode text" ],
   ["description-quotes",     "description", "\"The \\\"best\\\" shop: 100% fresh\"", "text with quotes and symbols" ],
   ["edition-empty",          "edition",     "\"\"",                                "the default written out" ],
 ]

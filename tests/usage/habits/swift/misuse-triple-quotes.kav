@@ -9,7 +9,7 @@
 // Fix:
 //     fn main() {
 //         const note = `
-//             Dear Asha,
+//             Dear Anna,
 //             your order shipped.
 //             `
 //         print(note)
@@ -18,7 +18,7 @@
 
 fn main() {
     const note = """      // error: not-kavach
-        Dear Asha,
+        Dear Anna,
         your order shipped.
         """
     print(note)

@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: for, list.enumerate
-// expect output: 1. Asha
-// expect output: 2. Ravi
-// expect output: 3. Meera
+// expect output: 1. Anna
+// expect output: 2. Liam
+// expect output: 3. Maria
 
 fn main() {
-    const names = ["Asha", "Ravi", "Meera"]
+    const names = ["Anna", "Liam", "Maria"]
     for (i, name) in names.enumerate() {
         print(`{i + 1}. {name}`)
     }

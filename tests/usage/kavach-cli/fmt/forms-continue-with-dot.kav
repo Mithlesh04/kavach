@@ -9,14 +9,14 @@
 // Stages: fmt
 // Fix:
 //     fn main() {
-//         const names = ["asha", "ravi"]
+//         const names = ["anna", "liam"]
 //         const shown = names
 //             .join(", ")
 //         print(shown)
 //     }
 
 fn main() {
-    const names = ["asha", "ravi"]
+    const names = ["anna", "liam"]
     const shown = names
 .join(", ")
     print(shown)

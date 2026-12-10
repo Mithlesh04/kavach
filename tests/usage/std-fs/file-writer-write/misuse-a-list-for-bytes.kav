@@ -1,0 +1,18 @@
+// Item: std.fs.FileWriter.write
+// Category: misuse
+// About: write takes Bytes, not a list of numbers; Bytes(list) makes the Bytes.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_writer
+// Fix:
+//     try w.write(Bytes([104, 105]))
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = try fs.create_writer("usage-fs-file-writer-write-misuse.bin")
+    try w.write([104, 105])       // error: type-mismatch
+}

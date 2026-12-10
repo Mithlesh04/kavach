@@ -1,0 +1,18 @@
+// Item: std.fs.FileReader.read_at
+// Category: misuse
+// About: read_at needs both the offset and how many bytes to read; n has no default.
+// Spec: 14.3, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.open
+// Fix:
+//     print(try f.read_at(0, 4))
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const f = try fs.open("usage-fs-file-reader-read-at-misuse.bin")
+    print(try f.read_at(0))       // error: arguments
+}

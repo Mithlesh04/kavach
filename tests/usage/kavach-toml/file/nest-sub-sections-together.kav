@@ -24,12 +24,12 @@
 //     "src/main.kav" = 60
 //
 //     [env.vars]
-//     SHOP_CURRENCY = "INR"
+//     SHOP_CURRENCY = "EUR"
 //
 //     [build.release]
 //     contracts = "public"
 // expect output: INFO Sold(item: "tea")
-// expect output: INR
+// expect output: EUR
 
 use std.log
 

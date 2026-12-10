@@ -24,6 +24,6 @@ columns = ["name", "text", "shown"]
 rows = [
   ["empty text over a longer one", '""',             ""],
   ["one character",                '"x"',            "x"],
-  ["Devanagari text",              '"नमस्ते"',        "नमस्ते"],
+  ["Japanese and Korean text",     '"日本語한국어"',        "日本語한국어"],
   ["the same text again",          '"an older and longer text"', "an older and longer text"],
 ]

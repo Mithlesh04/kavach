@@ -1,0 +1,25 @@
+// Item: std.fs.FileReader.read_at
+// Category: nest
+// About: read_at sits inside an == in an if condition, comparing a file's first 4 bytes with a signature.
+// Spec: 14.3, 2.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, bytes, std.fs.open, std.fs.write_bytes
+// Needs: files
+// expect output: a PNG file
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-nest"
+    try fs.create_dir(dir)
+    try fs.write_bytes(`{dir}/logo.png`, Bytes([137, 80, 78, 71, 13, 10]))
+    const f = try fs.open(`{dir}/logo.png`)
+    if (try f.read_at(0, 4)) == Bytes([137, 80, 78, 71]) {
+        print("a PNG file")
+    } else {
+        print("something else")
+    }
+    try fs.remove_all(dir)
+}

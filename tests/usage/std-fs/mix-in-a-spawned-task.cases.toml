@@ -42,7 +42,7 @@ rows = [
   ["create_dir", "Bool", "try fs.create_dir(`{dir}/jars/small`)\n    fs.exists(`{dir}/jars/small`)", "true"],
   ["info", "Int", "(try fs.info(`{dir}/tea.txt`)).size", "5"],
   ["set_read_only", "Bool", "try fs.set_read_only(`{dir}/tea.txt`, true)\n    const locked = (try fs.info(`{dir}/tea.txt`)).read_only\n    try fs.set_read_only(`{dir}/tea.txt`, false)\n    locked", "true"],
-  ["rename", "String", "try fs.rename(`{dir}/tea.txt`, `{dir}/chai.txt`)\n    try fs.read_text(`{dir}/chai.txt`)", "green"],
+  ["rename", "String", "try fs.rename(`{dir}/tea.txt`, `{dir}/soda.txt`)\n    try fs.read_text(`{dir}/soda.txt`)", "green"],
   ["copy", "String", "try fs.copy(`{dir}/tea.txt`, `{dir}/spare.txt`)\n    try fs.read_text(`{dir}/spare.txt`)", "green"],
   ["copy_all", "[String]", "try fs.create_dir(`{dir}/jar`)\n    try fs.copy(`{dir}/tea.txt`, `{dir}/jar/tea.txt`)\n    try fs.copy_all(`{dir}/jar`, `{dir}/backup/jar`)\n    try fs.list(`{dir}/backup/jar`)", "[\"tea.txt\"]"],
   ["remove_all", "Bool", "try fs.remove_all(`{dir}/tea.txt`)\n    fs.exists(`{dir}/tea.txt`)", "false"],

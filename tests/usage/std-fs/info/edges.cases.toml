@@ -24,5 +24,5 @@ rows = [
   ["an empty file",                     '""',      "0"],
   ["one ASCII character",               '"a"',     "1"],
   ["é, two bytes in UTF-8",             '"é"',     "2"],
-  ["नमस्ते, eighteen bytes in UTF-8",     '"नमस्ते"', "18"],
+  ["日本語한국어, eighteen bytes in UTF-8",     '"日本語한국어"', "18"],
 ]

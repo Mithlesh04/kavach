@@ -1,0 +1,18 @@
+// Item: std.fs.Watcher.poll
+// Category: misuse
+// About: poll never waits and takes no argument; a time to wait is refused. next() is the call that waits.
+// Spec: 14.3, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.watch
+// Fix:
+//     print(w.poll())
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = try fs.watch("usage-fs-watcher-poll-misuse")
+    print(w.poll(100))       // error: arguments
+}

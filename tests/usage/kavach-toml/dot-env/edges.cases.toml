@@ -20,10 +20,10 @@ rows = [
   ["only-blank-lines",   "\n\n\n",                                            "only blank lines",                             "unset" ],
   ["empty-value",        "SHOP_GREETING=\n",                                  "a name with an empty value",                   "" ],
   ["empty-quotes",       "SHOP_GREETING=\"\"\n",                              "a name with empty double quotes",              "" ],
-  ["given-twice",        "SHOP_GREETING=hello\nSHOP_GREETING=namaste\n",      "a name given twice, the last kept",            "namaste" ],
+  ["given-twice",        "SHOP_GREETING=hello\nSHOP_GREETING=bonjour\n",      "a name given twice, the last kept",            "bonjour" ],
   ["spaces-trimmed",     "SHOP_GREETING   =   hello   \n",                    "spaces around the = and the value",            "hello" ],
   ["hash-in-value",      "SHOP_GREETING=hello # shop\n",                      "a # after the value",                          "hello # shop" ],
-  ["unicode-value",      "SHOP_GREETING=नमस्ते 🙏\n",                           "a Unicode value",                              "नमस्ते 🙏" ],
+  ["unicode-value",      "SHOP_GREETING=こんにちは Привет 🙏\n",                           "a Unicode value",                              "こんにちは Привет 🙏" ],
   ["underscore-name",    "_SHOP=x\nSHOP_GREETING=hi\n",                       "a name starting with _ beside it",             "hi" ],
   ["long-value",         "SHOP_GREETING=welcome to the corner shop, open every day from six in the morning to ten at night\n", "a long value", "welcome to the corner shop, open every day from six in the morning to ten at night" ],
 ]

@@ -1,0 +1,38 @@
+// Item: std.fs.FileWriter.finish
+// Category: recipes
+// About: A report is written under a .part name; it is renamed into place only when finish's count is the number of bytes planned, else the part is removed.
+// Spec: 14.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for, string.bytes, bytes.len, std.fs.create_writer, std.fs.FileWriter.write_text, std.fs.rename, std.fs.remove, std.fs.list
+// Needs: files
+// expect output: published report.txt, 13 bytes
+// expect output: ["report.txt"]
+
+use std.fs
+
+fn publish(dir: String, name: String, parts: [String]) -> String ! FsError uses Fs {
+    let planned = 0
+    const part = `{dir}/{name}.part`
+    const w = try fs.create_writer(part)
+    for text in parts {
+        try w.write_text(text)
+        planned += text.bytes().len()
+    }
+    const size = try w.finish(sync: true)
+    if size != planned {
+        try fs.remove(part)
+        return `dropped {name}`
+    }
+    try fs.rename(part, `{dir}/{name}`)
+    `published {name}, {size} bytes`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-publish"
+    try fs.create_dir(dir)
+    print(try publish(dir, "report.txt", ["total: ", "42", " EUR"]))
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,32 @@
+schema = 1
+item = "std.fs.FileWriter.write"
+category = "edges"
+about = "write of {name}: finish counts {size} bytes, and the file holds them all."
+spec = "14.3, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_bytes, bytes.len"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-edges"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(dir + "/edge.bin")
+    try w.write({data})
+    const count = try w.finish()
+    const held = (try fs.read_bytes(dir + "/edge.bin")).len()
+    print(`{{count}} {{held}}`)
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{size} {size}"]
+columns = ["name", "data", "size"]
+rows = [
+  ["empty Bytes",                         '"".bytes()',                  "0"],
+  ["one zero byte",                       "Bytes([0])",                  "1"],
+  ["bytes that are no UTF-8",             "Bytes([255, 254])",           "2"],
+  ["Japanese text, 3 bytes a character",  '"日本語".bytes()',             "9"],
+  ["more than the 64 KB gathered at once", '"x".repeat(70000).bytes()',  "70000"],
+]

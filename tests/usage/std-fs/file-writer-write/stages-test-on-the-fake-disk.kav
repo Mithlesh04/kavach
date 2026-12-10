@@ -1,0 +1,20 @@
+// Item: std.fs.FileWriter.write
+// Category: stages
+// About: Under kavach test with Fs = fake, a writer's pieces go to the disk in memory, where the folder is made as needed, and read back whole.
+// Spec: 14.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_bytes
+// Stages: test
+// expect test pass
+
+use std.fs
+
+test "pieces written to the disk in memory" uses Fs with Fs = fake {
+    const w = try fs.create_writer("out/data.bin")
+    try w.write(Bytes([1, 2]))
+    try w.write(Bytes([3]))
+    assert (try w.finish()) == 3
+    assert (try fs.read_bytes("out/data.bin")) == Bytes([1, 2, 3])
+}

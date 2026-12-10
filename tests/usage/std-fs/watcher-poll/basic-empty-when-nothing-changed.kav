@@ -1,0 +1,23 @@
+// Item: std.fs.Watcher.poll
+// Category: basic
+// About: poll gives the changes since the last call without waiting; when nothing changed it is an empty list, each time it is called.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: []
+// expect output: []
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-basic"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    print(w.poll())
+    print(w.poll())
+    w.close()
+    try fs.remove_all(dir)
+}

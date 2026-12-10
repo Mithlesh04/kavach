@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, optional, operator.optional-chain, operator.default, for
-// expect output: Asha: Pune
-// expect output: Ravi: no city
+// expect output: Anna: Rome
+// expect output: Liam: no city
 
 type Address {
     city: String
@@ -19,7 +19,7 @@ type Customer {
 }
 
 fn main() {
-    const customers = [Customer(name: "Asha", address: Address(city: "Pune")), Customer(name: "Ravi")]
+    const customers = [Customer(name: "Anna", address: Address(city: "Rome")), Customer(name: "Liam")]
     for customer in customers {
         print(`{customer.name}: {customer.address?.city ?? "no city"}`)
     }

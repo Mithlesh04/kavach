@@ -8,13 +8,13 @@
 // Uses: const, print
 // Fix:
 //     fn main() {
-//         const name = "Asha"
+//         const name = "Anna"
 //         print(`Hello, {name}`)
 //     }
 // expect warning
 // expect output: Hello, \(name)
 
 fn main() {
-    const name = "Asha"     // warning: unused
+    const name = "Anna"     // warning: unused
     print("Hello, \(name)")     // warning: check
 }

@@ -1,0 +1,21 @@
+// Item: std.fs.FileReader.read_at
+// Category: basic
+// About: read_at gives n bytes of an open file from the offset given, here 4 bytes from byte 5.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.open, bytes.text, operator.default
+// Needs: files
+// expect output: body
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-basic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/table.dat`, "HEAD-body-TAIL")
+    const f = try fs.open(`{dir}/table.dat`)
+    print((try f.read_at(5, 4)).text() ?? "?")
+    try fs.remove_all(dir)
+}

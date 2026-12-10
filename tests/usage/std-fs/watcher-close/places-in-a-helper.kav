@@ -1,0 +1,25 @@
+// Item: std.fs.Watcher.close
+// Category: places
+// About: A helper given a watcher closes it and checks that next then gives none, as a shutdown step does.
+// Spec: 14.3, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, std.fs.watch, std.fs.Watcher.next, std.fs.create_dir
+// Needs: files
+// expect output: stopped
+
+use std.fs
+
+fn stop(w: Watcher) -> String {
+    w.close()
+    if w.next() == none { "stopped" } else { "still watching" }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-close-helper"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    print(stop(w))
+    try fs.remove_all(dir)
+}

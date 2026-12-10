@@ -1,0 +1,19 @@
+// Item: std.fs.FileWriter.finish
+// Category: stages
+// About: Under kavach test with Fs = fake, finish with sync gives the count on the disk in memory, and a second finish gives it again.
+// Spec: 14.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.create_writer, std.fs.FileWriter.write_text
+// Stages: test
+// expect test pass
+
+use std.fs
+
+test "finish on the disk in memory" uses Fs with Fs = fake {
+    const w = try fs.create_writer("logs/today.log")
+    try w.write_text("ok")
+    assert (try w.finish(sync: true)) == 2
+    assert (try w.finish()) == 2
+}

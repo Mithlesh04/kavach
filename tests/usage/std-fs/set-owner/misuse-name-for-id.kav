@@ -12,5 +12,5 @@
 use std.fs
 
 fn main() ! FsError {
-    try fs.set_owner("usage-fs-set-owner-misuse.txt", owner: "asha")      // error: type-mismatch
+    try fs.set_owner("usage-fs-set-owner-misuse.txt", owner: "anna")      // error: type-mismatch
 }

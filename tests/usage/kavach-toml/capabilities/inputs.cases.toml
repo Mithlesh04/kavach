@@ -6,7 +6,7 @@ spec = "8.1, 10.11, 10.13"
 since = "1.0.0"
 source = "ai"
 uses = "env, reveal"
-env = { SHOP_GREETING = "namaste" }
+env = { SHOP_GREETING = "bonjour" }
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = {list}\n" }
 template = '''
 pub fn greeting() -> String {
@@ -17,7 +17,7 @@ fn main() {
     print(greeting())
 }
 '''
-expect_output = ["namaste"]
+expect_output = ["bonjour"]
 columns = ["name", "list"]
 rows = [
   ["env-alone",         "[\"Env\"]" ],

@@ -28,4 +28,4 @@ style = [
   { name = "pub-with-uses",   code = "pub fn show() uses Env, Console {\n    print(reveal(env(\"SHOP_GREETING\") catch \"unset\"))\n}" },
   { name = "private-no-uses", code = "fn show() {\n    print(reveal(env(\"SHOP_GREETING\") catch \"unset\"))\n}" },
 ]
-greeting = ["namaste", "vanakkam"]
+greeting = ["bonjour", "hello"]

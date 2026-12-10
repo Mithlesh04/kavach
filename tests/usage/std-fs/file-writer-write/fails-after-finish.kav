@@ -1,0 +1,31 @@
+// Item: std.fs.FileWriter.write
+// Category: fails
+// About: A write after finish fails with Failed and the reason finished; what was written before finish stays in the file.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_text, string.bytes
+// Needs: files
+// expect output: usage-fs-file-writer-write-fails/log.txt: finished
+// expect output: on time
+
+use std.fs
+
+fn late_write(path: String) ! FsError uses Fs {
+    const w = try fs.create_writer(path)
+    try w.write("on time".bytes())
+    try w.finish()
+    try w.write("late".bytes())
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-fails"
+    try fs.create_dir(dir)
+    late_write(`{dir}/log.txt`) catch e => match e {
+        fs.Failed(path, reason) => print(`{path}: {reason}`),
+        _ => print("another error"),
+    }
+    print(try fs.read_text(`{dir}/log.txt`))
+    try fs.remove_all(dir)
+}

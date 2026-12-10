@@ -1,0 +1,31 @@
+// Item: std.fs.Watcher.poll
+// Category: recipes
+// About: A dev tool checks its sources between other work and rebuilds only when poll gives a change to a .kav file; nothing was saved, so it never rebuilds.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.any, lambda, string.ends_with, if, for, operator.range, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: checked 4 times, rebuilt 0 times
+
+use std.fs
+
+fn needs_rebuild(w: Watcher) -> Bool {
+    w.poll().any(c => c.path.ends_with(".kav"))
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-rebuild"
+    try fs.create_dir(`{dir}/src`)
+    const w = try fs.watch(`{dir}/src`)
+    let rebuilds = 0
+    for _ in 0..4 {
+        if needs_rebuild(w) {
+            rebuilds += 1
+        }
+    }
+    print(`checked 4 times, rebuilt {rebuilds} times`)
+    w.close()
+    try fs.remove_all(dir)
+}

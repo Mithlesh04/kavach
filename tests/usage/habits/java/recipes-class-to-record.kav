@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, with, record.methods
-// expect output: Asha has 500
+// expect output: Anna has 500
 // expect output: 0
 
 type Account {
@@ -19,7 +19,7 @@ type Account {
 }
 
 fn main() {
-    const opened = Account(owner: "Asha")
+    const opened = Account(owner: "Anna")
     const topped = opened.deposit(500)
     print(`{topped.owner} has {topped.balance}`)
     print(opened.balance)

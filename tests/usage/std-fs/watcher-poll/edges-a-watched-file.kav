@@ -1,0 +1,22 @@
+// Item: std.fs.Watcher.poll
+// Category: edges
+// About: A watcher of one file, not a folder, polls the same way: an empty list while the file stays as it is.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.watch, std.fs.Watcher.close, std.fs.write_text
+// Needs: files
+// expect output: 0
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-edges"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.toml`, "port = 8080")
+    const w = try fs.watch(`{dir}/app.toml`)
+    print(w.poll().len())
+    w.close()
+    try fs.remove_all(dir)
+}

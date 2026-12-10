@@ -1,0 +1,23 @@
+// Item: std.fs.Watcher.close
+// Category: edges
+// About: Once its watcher is closed, the watched folder can be removed, and the closed watcher still gives none.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.watch, std.fs.Watcher.next, std.fs.remove_all, std.fs.exists, std.fs.create_dir
+// Needs: files
+// expect output: false
+// expect output: none
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-close-edges"
+    try fs.create_dir(`{dir}/cache`)
+    const w = try fs.watch(`{dir}/cache`)
+    w.close()
+    try fs.remove_all(dir)
+    print(fs.exists(dir))
+    print(w.next())
+}

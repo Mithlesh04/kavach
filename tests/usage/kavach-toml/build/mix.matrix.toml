@@ -25,7 +25,7 @@ display = [
   { name = "left-out", line = "" },
   { name = "word",     line = "display_name = \"Notes\"" },
   { name = "spaces",   line = "display_name = \"My Notes 2\"" },
-  { name = "unicode",  line = "display_name = \"नोट्स\"" },
+  { name = "unicode",  line = "display_name = \"ノート Notizen\"" },
 ]
 identifier = [
   { name = "left-out", line = "" },

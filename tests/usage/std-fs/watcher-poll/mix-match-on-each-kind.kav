@@ -1,0 +1,31 @@
+// Item: std.fs.Watcher.poll
+// Category: mix
+// About: Each change poll gives is counted by its kind in a match inside a for loop; with nothing changed every count stays 0.
+// Spec: 14.3, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, operator.compound-assignment, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: created 0, changed 0, removed 0
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-kinds"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    let created = 0
+    let changed = 0
+    let removed = 0
+    for change in w.poll() {
+        match change.kind {
+            ChangeKind.Created => { created += 1 }
+            ChangeKind.Changed => { changed += 1 }
+            ChangeKind.Removed => { removed += 1 }
+        }
+    }
+    print(`created {created}, changed {changed}, removed {removed}`)
+    w.close()
+    try fs.remove_all(dir)
+}

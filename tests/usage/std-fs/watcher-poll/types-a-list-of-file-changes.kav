@@ -1,0 +1,22 @@
+// Item: std.fs.Watcher.poll
+// Category: types
+// About: poll gives a [FileChange], which a variable can be declared to hold, with the list's methods.
+// Spec: 14.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list, list.len, list.is_empty, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: 0 true
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-types"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    const changes: [FileChange] = w.poll()
+    print(`{changes.len()} {changes.is_empty()}`)
+    w.close()
+    try fs.remove_all(dir)
+}

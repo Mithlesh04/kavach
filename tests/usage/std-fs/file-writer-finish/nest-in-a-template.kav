@@ -1,0 +1,21 @@
+// Item: std.fs.FileWriter.finish
+// Category: nest
+// About: finish is called with try inside a template, and its count is put in the text.
+// Spec: 14.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: template, std.fs.create_writer, std.fs.FileWriter.write_text
+// Needs: files
+// expect output: saved 9 bytes
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-nest"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(`{dir}/list.txt`)
+    try w.write_text("eggs,rice")
+    print(`saved {try w.finish()} bytes`)
+    try fs.remove_all(dir)
+}

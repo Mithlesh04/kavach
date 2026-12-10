@@ -51,5 +51,5 @@ caps = [
 ]
 vars = [
   { name = "left-out",    line = "",                         shown = "unset" },
-  { name = "text",        line = "SHOP_CURRENCY = \"INR\"",  shown = "INR" },
+  { name = "text",        line = "SHOP_CURRENCY = \"EUR\"",  shown = "EUR" },
 ]

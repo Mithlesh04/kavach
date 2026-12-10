@@ -1,0 +1,37 @@
+// Item: std.fs.Watcher.close
+// Category: recipes
+// About: An editor reads commands; on quit it closes its watcher before it cleans up, and a waiting next() loop then ends.
+// Spec: 14.3, 4.4, 4.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, break, while, operator.default, std.fs.watch, std.fs.Watcher.next, std.fs.create_dir
+// Needs: files
+// expect output: open notes.txt
+// expect output: save notes.txt
+// expect output: quit: watcher closed
+// expect output: 0 changes after quit
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-close-quit"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    for command in ["open notes.txt", "save notes.txt", "quit", "open late.txt"] {
+        if command == "quit" {
+            w.close()
+            print("quit: watcher closed")
+            break
+        }
+        print(command)
+    }
+    let late = 0
+    while true {
+        const change = w.next() ?? break
+        print(`changed: {change.path}`)
+        late += 1
+    }
+    print(`{late} changes after quit`)
+    try fs.remove_all(dir)
+}

@@ -23,5 +23,5 @@ rows = [
   ["two-extensions",         "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = ["note", "notes"] }]' ],
   ["two-types",              "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = ["note"] }, { name = "Plan", extensions = ["plan"] }]' ],
   ["extension-dash-under",   "kavach-toml.build.file_types",  'file_types = [{ name = "Old notes", extensions = ["old-note_1"] }]' ],
-  ["unicode-name",           "kavach-toml.build.file_types",  'file_types = [{ name = "नोट्स", extensions = ["note"] }]' ],
+  ["unicode-name",           "kavach-toml.build.file_types",  'file_types = [{ name = "ノート Notizen", extensions = ["note"] }]' ],
 ]

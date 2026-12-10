@@ -1,0 +1,31 @@
+schema = 1
+item = "std.fs.FileReader.read_at"
+category = "forms"
+about = "read_at written {name} reads the same 4 bytes of a 14-byte file."
+spec = "14.3, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.open, std.fs.write_text, bytes.text, operator.default"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-reader-read-at-forms"
+    try fs.create_dir(dir)
+    try fs.write_text(dir + "/table.dat", "HEAD-body-TAIL")
+    const f = try fs.open(dir + "/table.dat")
+    print((try f.read_at({args})).text() ?? "?")
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["body"]
+columns = ["name", "args"]
+rows = [
+  ["by position",                            "5, 4"],
+  ["with every argument by name",            "offset: 5, n: 4"],
+  ["with n by name",                         "5, n: 4"],
+  ["with from_end false written out",        "5, 4, from_end: false"],
+  ["from the end, by name",                  "9, 4, from_end: true"],
+  ["from the end, by position",              "9, 4, true"],
+]

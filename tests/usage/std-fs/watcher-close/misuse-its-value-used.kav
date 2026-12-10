@@ -1,0 +1,18 @@
+// Item: std.fs.Watcher.close
+// Category: misuse
+// About: close gives no value, so it can't be printed or kept; call it on a line of its own.
+// Spec: 14.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.watch
+// Fix:
+//     w.close()
+// expect compile error
+
+use std.fs
+
+fn main() ! FsError {
+    const w = try fs.watch("usage-fs-watcher-close-misuse")
+    print(w.close())       // error: no-value
+}

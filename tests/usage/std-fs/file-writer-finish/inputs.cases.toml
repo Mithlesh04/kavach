@@ -1,0 +1,30 @@
+schema = 1
+item = "std.fs.FileWriter.finish"
+category = "inputs"
+about = "finish takes sync from {name}, and gives the count of bytes the file holds."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_writer, std.fs.FileWriter.write_text, string.len"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-finish-inputs"
+    try fs.create_dir(dir)
+    const text = "order 7 paid"
+    const w = try fs.create_writer(dir + "/order.txt")
+    try w.write_text(text)
+    {setup}
+    print(try w.finish(sync: {sync}))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["12"]
+columns = ["name", "setup", "sync"]
+rows = [
+  ["a variable",            "const durable = true",    "durable"],
+  ["an expression",         "const limit = 10",        "text.len() > limit"],
+  ["a constant's opposite", "const quick = true",      "not quick"],
+]

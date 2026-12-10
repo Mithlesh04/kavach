@@ -1,0 +1,24 @@
+// Item: std.fs.Watcher.close
+// Category: misuse
+// About: close can't fail, so try on it does nothing and gives a warning; the program still runs.
+// Spec: 14.3, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, std.fs.watch, std.fs.Watcher.next, std.fs.create_dir
+// Needs: files
+// Fix:
+//     w.close()
+// expect warning
+// expect output: none
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-close-misuse"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    try w.close()       // warning: can-fail
+    print(w.next())
+    try fs.remove_all(dir)
+}

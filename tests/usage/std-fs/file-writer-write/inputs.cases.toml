@@ -1,0 +1,32 @@
+schema = 1
+item = "std.fs.FileWriter.write"
+category = "inputs"
+about = "write takes {name}, and the file holds the two bytes of hi."
+spec = "14.3, 2.13, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "std.fs.create_writer, std.fs.FileWriter.finish, std.fs.read_text, string.bytes"
+needs = "files"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-file-writer-write-inputs"
+    try fs.create_dir(dir)
+    const w = try fs.create_writer(dir + "/hi.txt")
+    {setup}
+    try w.write({data})
+    print(try w.finish())
+    print(try fs.read_text(dir + "/hi.txt"))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["2", "hi"]
+columns = ["name", "setup", "data"]
+rows = [
+  ["Bytes made from a list",     "// the bytes are written out",        "Bytes([104, 105])"],
+  ["a variable",                 'const data = "hi".bytes()',           "data"],
+  ["two pieces joined with +",   "// joined inside the call",           '"h".bytes() + "i".bytes()'],
+  ["a slice of longer bytes",    'const word = "high".bytes()',         "word[0:2]"],
+  ["a number's bytes",           "// 26984 is 0x6968, little-endian",   "Bytes.of<UInt16>(26984)"],
+]

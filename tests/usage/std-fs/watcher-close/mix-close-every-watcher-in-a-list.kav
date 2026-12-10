@@ -1,0 +1,30 @@
+// Item: std.fs.Watcher.close
+// Category: mix
+// About: Watchers made in a for loop are kept in a list, then each is closed in a second loop, where an if counts the ones whose next gives none.
+// Spec: 14.3, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, list.len, operator.compound-assignment, std.fs.watch, std.fs.Watcher.next, std.fs.create_dir
+// Needs: files
+// expect output: 3 of 3 stopped
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-close-list"
+    let watchers: [Watcher] = []
+    for name in ["src", "assets", "docs"] {
+        try fs.create_dir(`{dir}/{name}`)
+        watchers.push(try fs.watch(`{dir}/{name}`))
+    }
+    let stopped = 0
+    for w in watchers {
+        w.close()
+        if w.next() == none {
+            stopped += 1
+        }
+    }
+    print(`{stopped} of {watchers.len()} stopped`)
+    try fs.remove_all(dir)
+}

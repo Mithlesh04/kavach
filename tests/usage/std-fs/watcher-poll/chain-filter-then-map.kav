@@ -1,0 +1,22 @@
+// Item: std.fs.Watcher.poll
+// Category: chain
+// About: poll's list feeds filter and map straight away, keeping the paths of changed files; with nothing changed the result is empty.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map, lambda, std.fs.watch, std.fs.Watcher.close, std.fs.create_dir
+// Needs: files
+// expect output: []
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-watcher-poll-chain"
+    try fs.create_dir(dir)
+    const w = try fs.watch(dir)
+    const paths = w.poll().filter(c => c.kind == ChangeKind.Changed).map(c => c.path)
+    print(paths)
+    w.close()
+    try fs.remove_all(dir)
+}

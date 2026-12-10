@@ -18,7 +18,7 @@ rows = [
   ["category-one-letter",     "categories",   "[\"X\"]",                         "a category of one letter" ],
   ["company-empty",           "company",      "\"\"",                            "the default written out" ],
   ["copyright-empty",         "copyright",    "\"\"",                            "the default written out" ],
-  ["display-name-unicode",    "display_name", "\"नोट्स\"",                         "Unicode text" ],
+  ["display-name-unicode",    "display_name", "\"ノート Notizen\"",                         "Unicode text" ],
   ["display-name-one-letter", "display_name", "\"N\"",                           "a name of one letter" ],
   ["identifier-one-part",     "identifier",   "\"notes\"",                       "one part, with no `.`" ],
   ["identifier-digits",       "identifier",   "\"com.example2.notes3\"",         "digits in its parts" ],

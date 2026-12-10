@@ -1,0 +1,19 @@
+// Item: std.fs.Watcher.close
+// Category: stages
+// About: Under kavach test with Fs = fake, a watcher of the disk in memory closes as a real one does, and next then gives none.
+// Spec: 14.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.watch, std.fs.Watcher.next, std.fs.create_dir
+// Stages: test
+// expect test pass
+
+use std.fs
+
+test "closing a watcher of the disk in memory" uses Fs with Fs = fake {
+    try fs.create_dir("shaders")
+    const w = try fs.watch("shaders")
+    w.close()
+    assert w.next() == none
+}
