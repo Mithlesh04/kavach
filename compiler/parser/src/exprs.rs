@@ -281,8 +281,14 @@ impl Parser<'_> {
                     let optional = self.at(&TokenKind::QuestionDot);
                     let dot = self.span();
                     self.bump();
-                    if let (TokenKind::Int(index), false) = (self.kind().clone(), optional) {
+                    if let TokenKind::Int(index) = self.kind().clone() {
+                        let at = self.span();
                         self.bump();
+                        // `t?.0` (spec 2.7): read only when `t` holds a value.
+                        if optional {
+                            expr = self.optional_tuple_field(expr, index, at, dot, start);
+                            continue;
+                        }
                         ExprKind::TupleField {
                             base: Box::new(expr),
                             index,

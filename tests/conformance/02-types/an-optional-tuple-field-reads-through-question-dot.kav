@@ -1,0 +1,17 @@
+// Rule: `t?.0` reads a field of an optional tuple: `none` when `t` is `none`.
+// Spec: 2.7, 2.3
+// expect output: 1
+// expect output: none
+
+fn pick(on: Bool) -> (Int, String)? {
+    if on {
+        (1, "a")
+    } else {
+        none
+    }
+}
+
+fn main() {
+    print(pick(true)?.0 ?? 0)
+    print(pick(false)?.1)
+}
