@@ -113,7 +113,10 @@ pub(super) fn run_case(
     }
     let positive = runs && e.panic.is_none() && e.exit.unwrap_or(0) == 0;
     let lines_named = !e.stderr.is_empty() || e.no_stderr;
+    // Variants of a case whose own run fails would only fail the same way.
+    let ran = (out.iter()).any(|(name, s)| name == "run" && matches!(s, Stage::Pass));
     if ctx.layouts
+        && ran
         && positive
         && engine("interp")
         && !lines_named
