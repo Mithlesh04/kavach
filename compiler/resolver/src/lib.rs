@@ -107,6 +107,11 @@ pub struct Resolution {
     pub module_consts: std::collections::HashSet<DefId>,
     /// The names marked `pub` (spec 10.1), for `m.members()` (14.32).
     pub public: std::collections::HashSet<DefId>,
+    /// The types and functions of each name, in order, made on the first
+    /// lookup: a standard library type is looked up for nearly every
+    /// expression checked, and walking every definition each time made
+    /// checking slow.
+    named: std::sync::OnceLock<HashMap<String, Vec<DefId>>>,
 }
 
 impl Resolution {
@@ -124,24 +129,14 @@ impl Resolution {
     /// that every program has, such as `Json` in `std.json` (spec 2.12).
     pub fn builtin_type(&self, module: &str, name: &str) -> Option<DefId> {
         let m = self.modules.iter().find(|m| m.name == module)?;
-        self.defs.iter().position(|d| {
-            d.name == name
-                && d.kind == DefKind::Type
-                && d.span
-                    .is_some_and(|s| s.start >= m.start && s.start < m.end)
-        })
+        self.declared_in(m, name, DefKind::Type)
     }
 
     /// The function `name` declared by the standard library module
     /// `module`, such as `wire` in `std.ai` (spec 8.4).
     pub fn builtin_fn(&self, module: &str, name: &str) -> Option<DefId> {
         let m = self.modules.iter().find(|m| m.name == module)?;
-        self.defs.iter().position(|d| {
-            d.name == name
-                && d.kind == DefKind::Fn
-                && d.span
-                    .is_some_and(|s| s.start >= m.start && s.start < m.end)
-        })
+        self.declared_in(m, name, DefKind::Fn)
     }
 
     /// A type declared by any standard library module written in Kavach
@@ -150,7 +145,26 @@ impl Resolution {
         self.modules
             .iter()
             .filter(|m| m.name.starts_with("std."))
-            .find_map(|m| self.builtin_type(&m.name, name))
+            .find_map(|m| self.declared_in(m, name, DefKind::Type))
+    }
+
+    /// The first type or function `name` of `kind` declared in module `m`.
+    fn declared_in(&self, m: &Module, name: &str, kind: DefKind) -> Option<DefId> {
+        let named = self.named.get_or_init(|| {
+            let mut named: HashMap<String, Vec<DefId>> = HashMap::new();
+            for (id, d) in self.defs.iter().enumerate() {
+                if matches!(d.kind, DefKind::Type | DefKind::Fn) {
+                    named.entry(d.name.clone()).or_default().push(id);
+                }
+            }
+            named
+        });
+        named.get(name)?.iter().copied().find(|&id| {
+            let d = &self.defs[id];
+            d.kind == kind
+                && d.span
+                    .is_some_and(|s| s.start >= m.start && s.start < m.end)
+        })
     }
 
     /// What the name starting at `offset` refers to.
