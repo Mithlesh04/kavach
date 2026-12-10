@@ -1,0 +1,51 @@
+schema = 1
+item = "{func}"
+category = "nest"
+about = "{about}"
+spec = "1.8, 1.9, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Nest", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["size", "std.window.size", "Window", "", "const area = win.size().width * win.size().height", "area == 307200", "`size()` read twice inside a product."],
+  ["position", "std.window.position", "Window", "", "win.set_position(10, 20)\n    const far = win.position().x + win.position().y > 25", "far", "`position()` read inside a sum inside a comparison."],
+  ["scale", "std.window.scale", "Window", "", "const points = Float(win.size().width) / win.scale()", "points == 640.0", "`scale()` inside a division, turning pixels into points."],
+  ["number", "std.window.number", "Window", "", "const label = `window {win.number()}`", "label.starts_with(\"window \")", "`number()` inside a template."],
+  ["state", "std.window.state", "Window", "", "const shown = if win.state() == WindowState.Minimized { \"hidden\" } else { \"shown\" }", "shown == \"shown\"", "`state()` inside the condition of an `if` that gives a value."],
+  ["accessibility", "std.window.accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Nest\")])\n    const count = win.accessibility().len() + 1", "count == 2", "`accessibility()` inside a sum."],
+  ["events", "std.window.events", "Window", " with Window = fake(events: [Event.Redraw])", "const counts = [win.events().len(), win.events().len()]", "counts == [1, 0]", "`events()` read twice inside a list literal, left to right."],
+  ["monitors", "std.window.monitors", "Window", "", "const wider = window.monitors()[1].width > window.monitors()[0].width", "wider and win.title() == \"Nest\"", "`window.monitors()` indexed on both sides of a comparison."],
+  ["preferences", "std.window.preferences", "Window", "", "const size_pt = 14.0 * window.preferences().text_scale", "size_pt == 14.0 and win.title() == \"Nest\"", "`window.preferences()` inside a product."],
+  ["cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(if win.cursor() == Cursor.Default { Cursor.Pointer } else { Cursor.Default })", "win.cursor() == Cursor.Pointer", "`cursor()` inside the `if` that gives `set_cursor` its argument."],
+  ["start-drag-out", "std.window.start_drag_out", "Window", "", "const kept = match win.start_drag_out(text: \"milk\") {\n        DragOutcome.Moved => false,\n        _ => true,\n    }", "kept", "`start_drag_out` as the value a `match` looks at."],
+  ["open", "std.window.open", "Window", "", "const width = (try window.open(\"Inner\", 200, 100)).size().width", "width == 200 and win.size().width == 640", "`window.open` inside parentheses with `try`, then read at once."],
+  ["set-size", "std.window.set_size", "Window", "", "win.set_size(win.size().width + 160, win.size().height + 120)", "win.size() == (width: 800, height: 600)", "`set_size` with `size()` nested in each argument."],
+  ["set-position", "std.window.set_position", "Window", "", "win.set_position(window.monitors()[1].x, window.monitors()[1].y)", "win.position() == (x: 1920, y: 0)", "`set_position` with the second monitor's corner nested in its arguments."],
+  ["set-min-size", "std.window.set_min_size", "Window", "", "win.set_min_size(win.size().width, win.size().height)\n    win.set_size(1, 1)", "win.size() == (width: 640, height: 480)", "`set_min_size` with `size()` nested in its arguments: the window can't get smaller."],
+  ["set-max-size", "std.window.set_max_size", "Window", "", "win.set_max_size(win.size().width, win.size().height)\n    win.set_size(5000, 5000)", "win.size() == (width: 640, height: 480)", "`set_max_size` with `size()` nested in its arguments: the window can't get larger."],
+  ["set-title", "std.window.title", "Window", "", "win.set_title(win.title().upper())", "win.title() == \"NEST\"", "`set_title` with `title().upper()` nested in it."],
+  ["set-fullscreen", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(win.state() != WindowState.Fullscreen)", "win.state() == WindowState.Fullscreen", "`set_fullscreen` with a comparison of `state()` nested in it."],
+  ["set-always-on-top", "std.window.set_always_on_top", "Window", "", "win.set_always_on_top(window.monitors().len() == 1)", "win.title() == \"Nest\"", "`set_always_on_top` with a comparison nested in it."],
+  ["set-resizable", "std.window.set_resizable", "Window", "", "win.set_resizable(not window.preferences().high_contrast)\n    win.set_size(400, 300)", "win.size() == (width: 400, height: 300)", "`set_resizable` with `not` of a preference nested in it."],
+  ["set-decorated", "std.window.set_decorated", "Window", "", "win.set_decorated(win.title() != \"\")", "win.size() == (width: 640, height: 480)", "`set_decorated` with a comparison of `title()` nested in it."],
+  ["set-text-input", "std.window.set_text_input", "Window, Input", "", "win.set_text_input(win.state() == WindowState.Normal)", "win.title() == \"Nest\"", "`set_text_input` with a comparison of `state()` nested in it."],
+  ["lock-cursor", "std.window.lock_cursor", "Window, Input", "", "win.lock_cursor(win.size().width > 0)", "win.title() == \"Nest\"", "`lock_cursor` with a comparison of `size()` nested in it."],
+  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(Float(win.size().width) / 2.0, 10.0, 2.0, 18.0)", "win.title() == \"Nest\"", "`set_caret` with a conversion of `size()` nested in its first argument."],
+  ["start-resize", "std.window.start_resize", "Window", "", "win.start_resize(if win.size().width > 320 { Edge.West } else { Edge.East })", "win.title() == \"Nest\"", "`start_resize` with an `if` nested in it."],
+  ["present", "std.window.present", "Window", "", "try win.present([0, 0, 0, 255], win.size().width / 640, 1)", "win.title() == \"Nest\"", "`present` with a division of `size()` nested in its width."],
+  ["set-accessibility", "std.window.set_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: win.title())])", "win.accessibility()[0].name == \"Nest\"", "`set_accessibility` with `title()` nested in a node."],
+  ["update-accessibility", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])\n    win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: `{win.title()} ({win.accessibility().len()})`)])", "win.accessibility()[0].name == \"Nest (1)\"", "`update_accessibility` with `title()` and `accessibility()` nested in a template."],
+  ["set-menu", "std.window.set_menu", "Window", "", "try win.set_menu([MenuItem.Item(id: \"title\", label: win.title())])", "win.title() == \"Nest\"", "`set_menu` with `title()` nested in an item."],
+  ["show-menu", "std.window.show_menu", "Window", "", "try win.show_menu([MenuItem.Separator], Float(win.size().width) / 2.0, 0.0)", "win.events() == []", "`show_menu` with a conversion of `size()` nested in its place."],
+]

@@ -1,0 +1,52 @@
+// Item: std.window.set_fullscreen
+// Category: recipes
+// About: A slide show goes full screen at F5, steps with the arrow keys within its slides, and leaves full screen at Escape with its size before.
+// Spec: 14.22, 14.22.6, 2.4, 4.3, 14.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.state, std.window.size, std.window.title, std.window.events, while, match
+// expect test pass
+
+use std.window
+
+type Show {
+    slide: Int = 0
+    count: Int
+}
+
+/// The show after a key: F5 and Escape go in and out of full screen, the arrows move between slides.
+fn on_key(win: AppWindow, show: Show, e: Event) -> Show uses Window {
+    match e {
+        Event.Key("F5", true, _, _, _) => {
+            win.set_fullscreen(true)
+            show
+        },
+        Event.Key("Escape", true, _, _, _) => {
+            win.set_fullscreen(false)
+            show
+        },
+        Event.Key("ArrowRight", true, _, _, _) => show with { slide: (show.slide + 1).min(show.count - 1) },
+        Event.Key("ArrowLeft", true, _, _, _) => show with { slide: (show.slide - 1).max(0) },
+        _ => show,
+    }
+}
+
+test "present, step through, then leave" uses Window, Input with Window = fake(events: [Event.Key(key: "F5", down: true), Event.Key(key: "ArrowRight", down: true), Event.Key(key: "ArrowRight", down: true), Event.Key(key: "ArrowRight", down: true), Event.Key(key: "ArrowLeft", down: true)]) {
+    const win = try window.open("Slides", 800, 600)
+    win.listen_input()
+    let show = Show(count: 3)
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            show = on_key(win, show, e)
+        }
+        got = win.events()
+    }
+    assert win.state() == WindowState.Fullscreen
+    assert show.slide == 1
+    show = on_key(win, show, Event.Key(key: "Escape", down: true))
+    win.set_title(`Slides: {show.slide + 1} of {show.count}`)
+    assert win.size() == (width: 800, height: 600)
+    assert win.title() == "Slides: 2 of 3"
+}

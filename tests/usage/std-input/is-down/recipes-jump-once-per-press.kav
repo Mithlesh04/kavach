@@ -1,0 +1,28 @@
+// Item: std.input.is_down
+// Category: recipes
+// About: A game jumps once when South goes down, not every frame it is held: it compares this frame's state with the last.
+// Spec: 14.26, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, for
+// expect test pass
+
+use std.input
+use std.window
+
+/// Whether to jump this frame: South held now, and not held last frame.
+fn jumps(was_down: Bool) -> Bool uses Input {
+    for pad in input.pads() {
+        return pad.is_down("South") and not was_down
+    }
+    false
+}
+
+test "holding South jumps once" uses Window, Input with Window = fake(frames: [[Event.PadConnected(pad: 0, name: "Pad"), Event.PadButton(pad: 0, button: "South", down: true)]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == 2
+    assert jumps(false)
+    assert not jumps(true)
+}

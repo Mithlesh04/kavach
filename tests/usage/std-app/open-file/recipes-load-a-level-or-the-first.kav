@@ -1,0 +1,20 @@
+// Item: std.app.open_file
+// Category: recipes
+// About: A game asks which level to load, with a filter for level files, and loads the first level when the person cancels.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, optional
+// expect test pass
+
+use std.app
+
+fn chosen_level() -> String uses Window {
+    const levels = Filter(name: "Levels", extensions: ["lvl"])
+    app.open_file("Load a level", filters: [levels]) ?? "levels/1.lvl"
+}
+
+test "a cancelled dialog loads the first level" uses Window {
+    assert chosen_level() == "levels/1.lvl"
+}

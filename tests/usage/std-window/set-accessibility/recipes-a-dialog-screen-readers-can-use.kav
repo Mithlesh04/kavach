@@ -1,0 +1,40 @@
+// Item: std.window.set_accessibility
+// Category: recipes
+// About: A delete dialog tells screen readers its parts; a screen reader moves the keyboard to Keep and clicks it, and the program reads which button it was.
+// Spec: 14.22.8, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.update_accessibility, std.window.accessibility, std.window.events, for, match, list.filter, list.map
+// expect test pass
+
+use std.window
+
+/// The delete dialog, as a screen reader reads it.
+fn dialog_tree(name: String) -> [AccessNode] {
+    [
+        AccessNode(id: 1, role: AccessRole.Dialog, name: `Delete {name}?`, children: [2, 3, 4]),
+        AccessNode(id: 2, role: AccessRole.Label, name: "It can't be undone."),
+        AccessNode(id: 3, role: AccessRole.Button, name: "Delete", states: [AccessState.Focused]),
+        AccessNode(id: 4, role: AccessRole.Button, name: "Keep"),
+    ]
+}
+
+test "a screen reader picks Keep" uses Window with Window = fake(events: [Event.AccessAction(id: 4, action: "Focus"), Event.AccessAction(id: 4, action: "Click")]) {
+    const win = try window.open("Delete", 360, 140)
+    win.set_accessibility(dialog_tree("report.pdf"))
+    let answer = ""
+    for _ in 0..2 {
+        for e in win.events() {
+            match e {
+                Event.AccessAction(4, "Focus") => win.update_accessibility([AccessNode(id: 4, role: AccessRole.Button, name: "Keep", states: [AccessState.Focused])]),
+                Event.AccessAction(id, "Click") => {
+                    answer = win.accessibility().filter(node => node.id == id).map(node => node.name).join("")
+                },
+                _ => {}
+            }
+        }
+    }
+    assert answer == "Keep"
+    assert win.accessibility()[0].name == "Delete report.pdf?"
+}

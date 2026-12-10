@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{item}'s result feeds the next call: {what}."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "devices", "what"]
+rows = [
+  ["outputs-names-joined", "std.audio.outputs", "outputs", "", "", "print(audio.outputs().map(d => d.name).join(\", \"))", "Speakers, Hall", "output:2:Speakers;output:8:Hall", "outputs names joined"],
+  ["inputs-filtered-by-channels", "std.audio.inputs", "inputs", "", "", "print(audio.inputs().filter(d => d.channels == 2).map(d => d.name))", "[\"Headset\"]", "input:1:Mic;input:2:Headset", "inputs filtered by channels"],
+]

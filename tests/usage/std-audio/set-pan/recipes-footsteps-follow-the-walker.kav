@@ -1,0 +1,24 @@
+// Item: std.audio.Voice.set_pan
+// Category: recipes
+// About: A game pans a looped footstep with the walker's place on an 800-pixel screen; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, float.clamp
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+/// -1 at the left edge, 1 at the right, kept in range.
+fn pan_at(x: Float) -> Float {
+    (x / 400.0 - 1.0).clamp(-1.0, 1.0)
+}
+
+fn main() ! AudioError uses Audio {
+    const steps = try audio.play(audio.sound([0.2, 0.0, 0.2, 0.0], 1_000, 1), looped: true)
+    for x in [0.0, 400.0, 900.0] {
+        steps.set_pan(pan_at(x))
+    }
+}

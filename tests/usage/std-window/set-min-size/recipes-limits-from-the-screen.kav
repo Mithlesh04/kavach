@@ -1,0 +1,29 @@
+// Item: std.window.set_min_size
+// Category: recipes
+// About: A chart window is kept readable, at least 480 by 320, and never larger than the main screen's free part.
+// Spec: 14.22.3, 2.7, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_max_size, std.window.monitors, std.window.set_size, std.window.size, if let
+// expect test pass
+
+use std.window
+
+/// Keeps a chart window between a readable size and the main screen's free part.
+fn set_limits(win: AppWindow) uses Window {
+    win.set_min_size(480, 320)
+    if let main = window.monitors().first() {
+        win.set_max_size(main.work.width, main.work.height)
+    }
+}
+
+test "the chart stays readable and on screen" uses Window {
+    const win = try window.open("Chart", 800, 600)
+    set_limits(win)
+    win.set_size(100, 100)
+    const small = win.size()
+    win.set_size(4000, 3000)
+    assert small == (width: 480, height: 320)
+    assert win.size() == (width: 1920, height: 1040)
+}

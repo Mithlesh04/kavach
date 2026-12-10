@@ -1,0 +1,18 @@
+// Item: std.ai.Anthropic.check
+// Category: recipes
+// About: A settings screen offers only the models whose settings the provider takes, by asking `check` of each.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map
+// expect output: ["claude-haiku-5-5", "claude-sonnet-5-5"]
+
+fn offered(models: [Model]) -> [String] {
+    models.filter(m => Anthropic().check(m).is_empty()).map(m => m.name)
+}
+
+fn main() {
+    const models = [Model(name: "claude-haiku-5-5"), Model(name: "claude-sonnet-5-5", effort: Effort.Low)]
+    print(offered(models))
+}

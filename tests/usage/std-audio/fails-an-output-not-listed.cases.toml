@@ -1,0 +1,22 @@
+schema = 1
+item = "std.audio.use_output"
+category = "fails"
+about = "`audio.use_output` with {what} fails with `Unavailable`, as the fake list doesn't have it, and main passes it on: exit code 1."
+spec = "14.27, 5.8"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+fn main() ! AudioError {
+    {code}
+}
+'''
+expect_exit = 1
+env = { KAVACH_FAKE_SOUND_DEVICES = "output:2:Speakers;output:6:Den" }
+columns = ["case", "code", "what"]
+rows = [
+  ["a-name-the-list-lacks", "try audio.use_output(\"Headphones\")", "a name the list lacks"],
+  ["a-name-another-machine-shows", "try audio.use_output(\"Speakers (Realtek(R) Audio)\")", "a name another machine shows"],
+]

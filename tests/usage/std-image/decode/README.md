@@ -17,5 +17,16 @@ The cases decode PNG files the program writes itself with `image.png`, or JPEG b
 | [fails-negative-most](fails-negative-most.kav) | fails | failure | a negative `most:` worked out while running panics |
 | [stages-a-known-negative-most](stages-a-known-negative-most.kav) | stages | negative | `most: -1` written in the code is a compile error |
 | [misuse-takes-bytes](misuse-takes-bytes.kav) | misuse | negative | a file name instead of bytes |
-| n/a | nest, edges | | the round trip, a cut file, a picture past `most`: in the conformance tests |
-| n/a | forms, layout, types, places, mix, recipes | | experimental (spec 12.8): basic cases only until it is stable |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 2 rows | every argument passed by name |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | arguments from variables, expressions and calls |
+| [types-each-type.cases.toml](../types-each-type.cases.toml) | types | positive, 1 row | the types it takes and gives, written out |
+| [nest-inside-expressions.cases.toml](../nest-inside-expressions.cases.toml) | nest | positive, 1 row | inside another call or expression |
+| [places-where-it-may-appear.cases.toml](../places-where-it-may-appear.cases.toml) | places | positive, 1 row | in a module constant, a function, a loop, a lambda, a `match` arm and a task |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, errors, optionals, records and tasks |
+| [edges-limits.cases.toml](../edges-limits.cases.toml) | edges | positive, 2 rows | edge values: the largest side, a `most` of 0 or exactly the size, the last pixel |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 2 rows | arguments missing, extra or of the wrong type |
+| [fails-contracts-broken-while-running.cases.toml](../fails-contracts-broken-while-running.cases.toml) | fails | failure, 2 rows | a contract broken by a value worked out while running: a panic |
+| [fails-bytes-it-cannot-read.cases.toml](../fails-bytes-it-cannot-read.cases.toml) | fails | failure, 2 rows | `BadImage` passed on to main: exit code 1 |
+| [stages-known-while-compiling.cases.toml](../stages-known-while-compiling.cases.toml) | stages | negative, 1 row | a value written in the code that breaks a contract: refused while compiling |
+| [recipes-an-avatar-of-at-most-64-pixels](recipes-an-avatar-of-at-most-64-pixels.kav) | recipes | positive | an avatar upload is accepted up to 64 × 64 pixels' worth of bytes, and anything larger, or not a picture, is refused |
+| n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |

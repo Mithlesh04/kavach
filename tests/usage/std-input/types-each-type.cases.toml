@@ -1,0 +1,30 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} with its types written out: {what}."
+spec = "14.26, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["pads-a-list-of-pads", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const pads: [Pad] = input.pads()\n    const first: Pad = pads[0]\n    const id: Int = first.id\n    const name: String = first.name\n    assert id == 0 and name == \"Pad\"", "pads a list of pads"],
+  ["pads-a-stick-is-a-named-tuple", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadAxis(pad: 0, axis: \"LeftX\", value: 1.0)", "2", "const left: (x: Float, y: Float) = input.pads()[0].left\n    assert left.x == 1.0 and left.y == 0.0", "pads a stick is a named tuple"],
+  ["pads-a-trigger-is-a-float-and-gyro-is-optional", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadAxis(pad: 0, axis: \"RightTrigger\", value: 1.0)", "2", "const pad = input.pads()[0]\n    const right: Float = pad.right_trigger\n    const gyro: (x: Float, y: Float, z: Float)? = pad.gyro\n    assert right == 1.0 and gyro == none", "pads a trigger is a float and gyro is optional"],
+  ["pads-held-buttons-are-names", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true), Event.PadButton(pad: 0, button: \"Start\", down: true)", "3", "const held: [String] = input.pads()[0].buttons\n    assert held.len() == 2", "pads held buttons are names"],
+  ["is-down-gives-a-bool", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"North\", down: true)", "2", "const pad = input.pads()[0]\n    const button: String = \"North\"\n    const held: Bool = pad.is_down(button)\n    assert held", "is down gives a bool"],
+  ["buttons-a-list-of-names", "std.input.buttons", "buttons", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const names: [String] = input.buttons()\n    assert names[0] == \"South\" and names[16] == \"DPadRight\"", "buttons a list of names"],
+  ["rumble-floats-and-an-int", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const pad = input.pads()[0]\n    const strong: Float = 1.0\n    const weak: Float = 0.0\n    const millis: Int = 60_000\n    pad.rumble(strong, weak, millis)\n    assert input.pads().len() == 1", "rumble floats and an int"],
+]

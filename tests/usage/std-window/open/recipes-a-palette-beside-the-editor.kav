@@ -1,0 +1,31 @@
+// Item: std.window.open
+// Category: recipes
+// About: A tool palette opens owned by the editor, just right of its inside, turned into a fixed strip that stays on top without a title bar, and closes with the editor.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_position, std.window.position, std.window.size, std.window.set_decorated, std.window.set_resizable, std.window.set_always_on_top, std.window.close
+// expect test pass
+
+use std.window
+
+/// A tool strip just right of the editor's inside, as tall as it.
+fn open_palette(editor: AppWindow) -> AppWindow ! WindowError uses Window {
+    const s = editor.size()
+    const palette = try window.open("Tools", 240, s.height, owner: editor)
+    palette.set_position(s.width + 8, 0)
+    palette.set_decorated(false)
+    palette.set_resizable(false)
+    palette.set_always_on_top(true)
+    palette
+}
+
+test "the palette sits beside the editor and closes with it" uses Window {
+    const editor = try window.open("Editor", 800, 600)
+    const tools = try open_palette(editor)
+    assert tools.position() == (x: 808, y: 0)
+    assert tools.size() == (width: 240, height: 600)
+    editor.close()
+    assert tools.size() == (width: 0, height: 0)
+}

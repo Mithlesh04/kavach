@@ -1,0 +1,40 @@
+// Item: std.font.shape
+// Category: recipes
+// About: A button 100 pixels wide centres its label: the label's shaped width decides where its first glyph goes.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode
+// expect output: 36.0
+
+use std.base64
+use std.font
+
+/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,
+/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).
+fn sample_bytes() -> Bytes ! Error {
+    const file = "AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA" +
+        "AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA" +
+        "AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//" +
+        "8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA" +
+        "AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA" +
+        "AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA" +
+        "AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA" +
+        "QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA=="
+    try base64.decode(file)
+}
+
+fn sample() -> Font ! Error {
+    try font.load(try sample_bytes())
+}
+
+/// Where a label starts so it sits in the middle of a button.
+fn label_left(f: Font, text: String, size: Float, button: Float) -> Float {
+    (button - f.shape(text, size).width) / 2.0
+}
+
+fn main() ! Error {
+    const f = try sample()
+    print(label_left(f, "AB", 20.0, 100.0))
+}

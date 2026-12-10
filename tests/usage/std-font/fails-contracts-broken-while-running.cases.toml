@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} panics: {what}, worked out while running, is outside 1 to 1,000 (a contract)."
+spec = "14.31, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.base64
+use std.font
+
+{decl}fn main() ! Error {
+    {code}
+}
+'''
+expect_panic = ""
+columns = ["case", "item", "dir", "decl", "code", "what"]
+rows = [
+  ["shape-a-size-below-1", "std.font.shape", "shape", "/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,\n/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).\nfn sample_bytes() -> Bytes ! Error {\n    const file = \"AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA\" +\n        \"AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA\" +\n        \"AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//\" +\n        \"8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA\" +\n        \"AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA\" +\n        \"AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA\" +\n        \"AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA\" +\n        \"QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA==\"\n    try base64.decode(file)\n}\n\nfn sample() -> Font ! Error {\n    try font.load(try sample_bytes())\n}\n\nfn width(f: Font, size: Float) -> Float {\n    f.shape(\"A\", size).width\n}\n\n", "const f = try sample()\n    print(width(f, 0.5))", "shape a size below 1"],
+  ["atlas-a-size-of-zero", "std.font.atlas", "atlas", "/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,\n/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).\nfn sample_bytes() -> Bytes ! Error {\n    const file = \"AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA\" +\n        \"AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA\" +\n        \"AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//\" +\n        \"8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA\" +\n        \"AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA\" +\n        \"AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA\" +\n        \"AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA\" +\n        \"QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA==\"\n    try base64.decode(file)\n}\n\nfn sample() -> Font ! Error {\n    try font.load(try sample_bytes())\n}\n\nfn boxes(f: Font, size: Float) -> Int {\n    f.atlas(\"A\", size).boxes.len()\n}\n\n", "const f = try sample()\n    print(boxes(f, 0.0))", "atlas a size of zero"],
+  ["atlas-exact-a-size-past-1000", "std.font.atlas", "atlas", "/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,\n/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).\nfn sample_bytes() -> Bytes ! Error {\n    const file = \"AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA\" +\n        \"AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA\" +\n        \"AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//\" +\n        \"8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA\" +\n        \"AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA\" +\n        \"AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA\" +\n        \"AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA\" +\n        \"QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA==\"\n    try base64.decode(file)\n}\n\nfn sample() -> Font ! Error {\n    try font.load(try sample_bytes())\n}\n\nfn boxes(f: Font, size: Float) -> Int {\n    f.atlas(\"A\", size, exact: true).boxes.len()\n}\n\n", "const f = try sample()\n    print(boxes(f, 1000.5))", "atlas exact a size past 1000"],
+]

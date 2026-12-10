@@ -1,0 +1,64 @@
+// Item: std.window.set_menu
+// Category: recipes
+// About: An editor's menu bar is made from its state; each pick runs a command, and the menu and the title are set again.
+// Spec: 14.22.9, 14.22, 2.4, 4.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, std.window.title, std.window.close, while, match
+// expect test pass
+
+use std.window
+
+type Editor {
+    changed: Bool = false
+    wrapping: Bool = false
+    saves: Int = 0
+}
+
+/// The menu bar for the editor's state now.
+fn menu(ed: Editor) -> [MenuItem] {
+    [
+        MenuItem.Submenu(label: "&File", items: [
+            MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+KeyS", enabled: ed.changed),
+            MenuItem.Separator,
+            MenuItem.Item(id: "quit", label: "E&xit"),
+        ]),
+        MenuItem.Submenu(label: "&View", items: [
+            MenuItem.Item(id: "wrap", label: "&Word wrap", checked: ed.wrapping),
+        ]),
+    ]
+}
+
+/// The editor after the command `id`.
+fn command(ed: Editor, id: String) -> Editor {
+    match id {
+        "save" => ed with { changed: false, saves: ed.saves + 1 },
+        "wrap" => ed with { wrapping: not ed.wrapping },
+        _ => ed,
+    }
+}
+
+test "picks run commands, and the menu and title follow" uses Window with Window = fake(events: [Event.MenuChosen(id: "wrap"), Event.MenuChosen(id: "save"), Event.MenuChosen(id: "quit")]) {
+    const win = try window.open("*notes.txt - Editor", 800, 600)
+    let ed = Editor(changed: true)
+    try win.set_menu(menu(ed))
+    let open = true
+    while open {
+        for e in win.events() {
+            match e {
+                Event.MenuChosen(id) => if id == "quit" {
+                    open = false
+                } else {
+                    ed = command(ed, id)
+                    try win.set_menu(menu(ed))
+                    win.set_title(if ed.changed { "*notes.txt - Editor" } else { "notes.txt - Editor" })
+                },
+                _ => {}
+            }
+        }
+    }
+    assert ed == Editor(changed: false, wrapping: true, saves: 1)
+    assert win.title() == "notes.txt - Editor"
+    win.close()
+}

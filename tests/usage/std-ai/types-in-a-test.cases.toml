@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} with its types written out, in a test: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-gives-a-count", "std.ai.count", "count", "", "", "const n: Count = try ai.count(\"Refund order 7?\")\n    const exact: Bool = n.exact\n    const note: String = n.note\n    assert not exact and note.len() > 0", "count gives a count"],
+  ["ask-full-gives-an-asked", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [\"yes\"])", "const asked: Asked<String> = try ai.ask_full<String>(\"Refund order 7?\", model: offline())\n    assert asked.value == \"yes\"", "ask full gives an asked"],
+]

@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "places"
+about = "{item} is used: {what}."
+spec = "14.27, 3.3, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "devices", "what"]
+rows = [
+  ["outputs-in-a-function-that-uses-audio", "std.audio.outputs", "outputs", "fn surround() -> Int uses Audio {\n    audio.outputs().filter(d => d.channels >= 6).len()\n}\n\n", "", "print(surround())", "1", "output:2:Speakers;output:6:Den", "outputs in a function that uses audio"],
+  ["outputs-in-a-spawned-task", "std.audio.outputs", "outputs", "", "", "const job = spawn {\n        audio.outputs().len()\n    }\n    print(job.wait())", "2", "output:2:Speakers;output:6:Den", "outputs in a spawned task"],
+  ["inputs-in-a-function-that-uses-the-microphone", "std.audio.inputs", "inputs", "fn mic_names() -> [String] uses Microphone {\n    audio.inputs().map(d => d.name)\n}\n\n", "", "print(mic_names())", "[\"Mic\"]", "input:1:Mic;output:2:Speakers", "inputs in a function that uses the microphone"],
+]

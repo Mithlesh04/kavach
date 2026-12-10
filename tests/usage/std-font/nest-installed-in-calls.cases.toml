@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another call: {what}."
+spec = "14.31.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-count-in-a-template", "std.font.installed", "installed", "", "print(`{font.installed().len()} fonts`)", "", "installed count in a template"],
+  ["fallback-family-length-or-zero", "std.font.fallback", "fallback", "", "print(font.fallback(\"A\")?.family.len() ?? 0)", "", "fallback family length or zero"],
+]

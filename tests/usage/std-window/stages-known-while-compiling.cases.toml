@@ -1,0 +1,24 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "{about}"
+spec = "7.7, 1.8, 14.22.3, 14.22.5"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses Window {
+    const win = try window.open("Stages", 640, 480)
+    {call}        // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "call", "about"]
+rows = [
+  ["set-size-zero-width", "std.window.set_size", "win.set_size(0, 480)", "`set_size(0, 480)` written in the code always breaks its contract, so it is refused while compiling; worked out while running, it fails the test."],
+  ["set-min-size-negative", "std.window.set_min_size", "win.set_min_size(-1, 0)", "`set_min_size(-1, 0)` written in the code always breaks its contract: refused while compiling."],
+  ["set-max-size-negative", "std.window.set_max_size", "win.set_max_size(0, -1)", "`set_max_size(0, -1)` written in the code always breaks its contract: refused while compiling."],
+  ["present-zero-height", "std.window.present", "try win.present([], 1, 0)", "`present` with a height of 0 written in the code always breaks its contract: refused while compiling."],
+]

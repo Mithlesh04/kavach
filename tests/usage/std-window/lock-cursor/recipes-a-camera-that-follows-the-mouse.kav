@@ -1,0 +1,44 @@
+// Item: std.window.lock_cursor
+// Category: recipes
+// About: A game locks and hides the pointer, and turns its camera by each frame's mouse motions, 0.1 degree a pixel, the pitch kept within 89 degrees.
+// Spec: 14.22, 14.22.3, 2.4, 14.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_cursor, std.window.events, for, match, float.near, float.clamp
+// expect test pass
+
+use std.window
+
+type Camera {
+    yaw: Float = 0.0
+    pitch: Float = 0.0
+}
+
+/// The camera after one frame's motions.
+fn turned(cam: Camera, events: [Event]) -> Camera {
+    let next = cam
+    for e in events {
+        match e {
+            Event.Motion(dx, dy) => {
+                next = next with { yaw: next.yaw + dx * 0.1, pitch: (next.pitch - dy * 0.1).clamp(-89.0, 89.0) }
+            },
+            _ => {}
+        }
+    }
+    next
+}
+
+test "two frames of mouse motion turn the camera" uses Window, Input with Window = fake(frames: [[Event.Motion(x: 10.0, y: 0.0), Event.Motion(x: 20.0, y: -50.0)], [Event.Motion(x: -30.0, y: 0.0)]]) {
+    const win = try window.open("Swarm", 1280, 720)
+    win.listen_input()
+    win.lock_cursor(true)
+    win.set_cursor(Cursor.Hidden)
+    let cam = Camera()
+    for _ in 0..2 {
+        cam = turned(cam, win.poll())
+    }
+    win.lock_cursor(false)
+    win.set_cursor(Cursor.Default)
+    assert cam.yaw.near(0.0) and cam.pitch.near(5.0)
+}

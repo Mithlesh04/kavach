@@ -1,0 +1,44 @@
+// Item: std.font.atlas
+// Category: recipes
+// About: A text field adds each typed letter to its atlas: only a letter it lacks makes the image grow.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode, for, if
+// expect output: 2 glyphs, grew 1 time
+
+use std.base64
+use std.font
+
+/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,
+/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).
+fn sample_bytes() -> Bytes ! Error {
+    const file = "AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA" +
+        "AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA" +
+        "AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//" +
+        "8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA" +
+        "AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA" +
+        "AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA" +
+        "AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA" +
+        "QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA=="
+    try base64.decode(file)
+}
+
+fn sample() -> Font ! Error {
+    try font.load(try sample_bytes())
+}
+
+fn main() ! Error {
+    const f = try sample()
+    let atlas = f.atlas("A", 12.0, exact: true)
+    let grew = 0
+    for typed in ["B", "A", "B"] {
+        const next = atlas.add(f, typed)
+        if next.image.height > atlas.image.height {
+            grew += 1
+        }
+        atlas = next
+    }
+    print(`{atlas.boxes.len()} glyphs, grew {grew} time`)
+}

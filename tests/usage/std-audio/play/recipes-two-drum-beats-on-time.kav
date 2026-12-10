@@ -1,0 +1,27 @@
+// Item: std.audio.play
+// Category: recipes
+// About: The spec's `start_level`: two drum beats half a second apart on the sound clock, and music faded in under them; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.sound
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+// Two beats of a drum at 120 a minute, the music faded in under them.
+fn start_level(drum: Sound, music: Sound) ! AudioError uses Audio {
+    const beat = 24_000                                  // half a second, at 48,000 a second
+    const first = audio.now() + 4_800                    // 0.1 s ahead: time to hand the voices over
+    const _ = try audio.play(drum, at: first)
+    const _ = try audio.play(drum, at: first + beat)
+    const theme = try audio.play(music, volume: 0.0, looped: true, at: first)
+    theme.ramp(0.8, 2.0)                                 // from silence to 0.8 over two seconds
+}
+
+fn main() ! AudioError uses Audio {
+    const drum = audio.sound([0.9, 0.5, 0.1], 48_000, 1)
+    try start_level(drum, audio.sound([0.1, 0.1], 48_000, 2))
+}

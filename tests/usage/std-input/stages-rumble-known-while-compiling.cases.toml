@@ -1,0 +1,22 @@
+schema = 1
+item = "std.input.rumble"
+category = "stages"
+about = "`pad.rumble` with {what} written in the code always breaks its `require`, so it is refused while compiling (7.7); worked out while running, it panics (fails-rumble-out-of-range)."
+spec = "14.26, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.input
+
+fn main() uses Input {
+    const gone = Pad(id: 424_243, name: "Gone", buttons: [], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    gone.rumble({args})        // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "args", "what"]
+rows = [
+  ["a-strong-motor-of-2", "2.0, 0.0, 100", "a strong motor of 2"],
+  ["a-weak-motor-below-0", "0.0, -0.5, 100", "a weak motor below 0"],
+  ["millis-past-60000", "0.5, 0.5, 60_001", "millis past 60000"],
+]

@@ -1,0 +1,25 @@
+// Item: std.app.data_dir
+// Category: recipes
+// About: A game writes its save into its own data folder and reads it back next time; the test runs on the in-memory file system.
+// Spec: 14.30, 14.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.fs.write_text, std.fs.read_text
+// expect test pass
+
+use std.app
+use std.fs
+
+fn save(level: Int) ! Error uses Fs {
+    try fs.write_text((try app.data_dir("Skyfall")) + "/save.txt", `{level}`)
+}
+
+fn load() -> String ! Error uses Fs {
+    try fs.read_text((try app.data_dir("Skyfall")) + "/save.txt")
+}
+
+test "a saved level reads back" uses Fs with Fs = fake {
+    try save(7)
+    assert (try load()) == "7"
+}

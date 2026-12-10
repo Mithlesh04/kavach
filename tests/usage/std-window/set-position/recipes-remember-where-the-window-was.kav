@@ -1,0 +1,44 @@
+// Item: std.window.set_position
+// Category: recipes
+// About: An editor saves where its window was and how big just before it closes, and opens the next window there.
+// Spec: 14.22.3, 14.22, 2.4, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.position, std.window.size, std.window.set_size, std.window.close, std.window.open
+// expect test pass
+
+use std.window
+
+type Geometry {
+    x: Int
+    y: Int
+    width: Int
+    height: Int
+}
+
+/// Where the window is and how big, read just before it closes.
+fn save_and_close(win: AppWindow) -> Geometry uses Window {
+    const p = win.position()
+    const s = win.size()
+    win.close()
+    Geometry(x: p.x, y: p.y, width: s.width, height: s.height)
+}
+
+/// A new window where the last one was, at its size.
+fn reopen(title: String, last: Geometry) -> AppWindow ! WindowError uses Window {
+    const win = try window.open(title, last.width, last.height)
+    win.set_position(last.x, last.y)
+    win
+}
+
+test "the editor opens where it was" uses Window {
+    const first = try window.open("Editor", 800, 600)
+    first.set_position(120, 80)
+    first.set_size(1024, 700)
+    const saved = save_and_close(first)
+    const second = try reopen("Editor", saved)
+    assert first.size() == (width: 0, height: 0)
+    assert second.position() == (x: 120, y: 80)
+    assert second.size() == (width: 1024, height: 700)
+}

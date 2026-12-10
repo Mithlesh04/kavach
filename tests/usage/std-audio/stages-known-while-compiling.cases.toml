@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{item} with {what} in the code always breaks its `require`, so it is refused while compiling (7.7); worked out while running, it panics."
+spec = "14.27, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+fn act(tone: Sound, v: Voice) ! AudioError uses Audio {
+    {code}        // error: always-fails
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "code", "what"]
+rows = [
+  ["sound-a-rate-of-10-written", "std.audio.sound", "sound", "print(audio.sound([], 10, 1).frames)", "sound a rate of 10 written"],
+  ["sound-nine-channels-written", "std.audio.sound", "sound", "print(audio.sound([], 48_000, 9).frames)", "sound nine channels written"],
+  ["opus-encoder-a-rate-of-44100-written", "std.audio.opus_encoder", "opus-encoder", "print(audio.opus_encoder(44_100, 1).rate)", "opus encoder a rate of 44100 written"],
+  ["play-a-volume-of-5-written", "std.audio.play", "play", "const _ = try audio.play(tone, volume: 5.0)", "play a volume of 5 written"],
+  ["play-a-frame-below-0-written", "std.audio.play", "play", "const _ = try audio.play(tone, at: -1)", "play a frame below 0 written"],
+  ["voice-a-pan-of-2-written", "std.audio.voice", "voice", "const _ = try audio.voice(pan: 2.0)", "voice a pan of 2 written"],
+  ["set-volume-past-4-written", "std.audio.Voice.set_volume", "set-volume", "v.set_volume(4.5)", "set volume past 4 written"],
+  ["set-pan-past-the-left-written", "std.audio.Voice.set_pan", "set-pan", "v.set_pan(-2.0)", "set pan past the left written"],
+]

@@ -9,4 +9,17 @@
 | [conformance: a-cut-or-other-float-file-is-bad-image](../../../conformance/14-standard-library/a-cut-or-other-float-file-is-bad-image.kav) | fails | conformance | a cut file, another format |
 | [conformance: a-float-picture-past-most-is-bad-image](../../../conformance/14-standard-library/a-float-picture-past-most-is-bad-image.kav) | fails | conformance | a picture past `most` |
 | [conformance: decode-float-requires-a-most-of-zero-or-more](../../../conformance/14-standard-library/decode-float-requires-a-most-of-zero-or-more.kav) | fails | conformance | a negative `most` panics |
-| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.image` is experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): `basic` cases only until it is stable |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | every argument passed by name |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | arguments from variables, expressions and calls |
+| [types-each-type.cases.toml](../types-each-type.cases.toml) | types | positive, 1 row | the types it takes and gives, written out |
+| [nest-inside-expressions.cases.toml](../nest-inside-expressions.cases.toml) | nest | positive, 1 row | inside another call or expression |
+| [chain-results-feed-on.cases.toml](../chain-results-feed-on.cases.toml) | chain | positive, 1 row | its result feeds the next call |
+| [places-where-it-may-appear.cases.toml](../places-where-it-may-appear.cases.toml) | places | positive, 1 row | in a module constant, a function, a loop, a lambda, a `match` arm and a task |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, errors, optionals, records and tasks |
+| [edges-limits.cases.toml](../edges-limits.cases.toml) | edges | positive, 2 rows | edge values: the largest side, a `most` of 0 or exactly the size, the last pixel |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 2 rows | arguments missing, extra or of the wrong type |
+| [fails-contracts-broken-while-running.cases.toml](../fails-contracts-broken-while-running.cases.toml) | fails | failure, 1 row | a contract broken by a value worked out while running: a panic |
+| [fails-bytes-it-cannot-read.cases.toml](../fails-bytes-it-cannot-read.cases.toml) | fails | failure, 1 row | `BadImage` passed on to main: exit code 1 |
+| [stages-known-while-compiling.cases.toml](../stages-known-while-compiling.cases.toml) | stages | negative, 1 row | a value written in the code that breaks a contract: refused while compiling |
+| [recipes-find-the-sun-in-a-sky](recipes-find-the-sun-in-a-sky.kav) | recipes | positive | a light-map tool finds the brightest pixel of an HDR sky row: the sun, far past white |
+| n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |

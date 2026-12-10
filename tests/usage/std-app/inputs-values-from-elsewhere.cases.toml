@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item} takes its arguments from variables, expressions and calls: {what}."
+spec = "14.30, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-name-joined", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const game = \"Sky\" + \"fall\"\n    assert (try app.data_dir(game)).ends_with(\"/Skyfall\")", "data dir name joined"],
+  ["config-dir-name-from-a-list", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const names = [\"Skyfall\", \"Mapper\"]\n    assert (try app.config_dir(names[1])) == \"/fake/config/Mapper\"", "config dir name from a list"],
+  ["cache-dir-name-from-a-template", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const version = 2\n    assert (try app.cache_dir(`Skyfall-{version}`)) == \"/fake/cache/Skyfall-2\"", "cache dir name from a template"],
+  ["crash-reports-folder-from-data-dir", "std.app.crash_reports", "crash-reports", "use std.app\n\n", "", "Fs", " with Fs = fake", "const saves = try app.data_dir(\"Skyfall\")\n    try app.crash_reports(saves + \"/crashes\")\n    assert saves == \"/fake/data/Skyfall\"", "crash reports folder from data dir"],
+  ["keep-awake-from-a-condition", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "", "Window", "", "const slides = 3\n    app.keep_awake(slides > 0)\n    app.keep_awake(slides == 0)\n    assert slides == 3", "keep awake from a condition"],
+  ["open-a-link-from-a-template", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "const page = \"install\"\n    try app.open(`https://kavachlang.com/docs/{page}`)\n    assert page.len() == 7", "open a link from a template"],
+  ["open-file-filters-from-a-variable", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "const kinds = [Filter(name: \"Levels\", extensions: [\"lvl\"]), Filter(name: \"Text\", extensions: [\"txt\"])]\n    assert app.open_file(\"Load a level\", filters: kinds) == none", "open file filters from a variable"],
+  ["save-file-name-from-a-template", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "const day = 12\n    assert app.save_file(\"Export\", `report-{day}.csv`) == none", "save file name from a template"],
+  ["pick-folder-title-joined", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "const what = \"photos\"\n    assert app.pick_folder(\"Choose a folder for \" + what) == none", "pick folder title joined"],
+  ["secret-set-value-from-a-variable", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "const token = \"k-\" + \"77\"\n    try app.secret_set(\"api.example.com\", \"kenji\", token)\n    assert (reveal(try app.secret_get(\"api.example.com\", \"kenji\")) ?? \"\") == \"k-77\"", "secret set value from a variable"],
+  ["secret-get-service-from-a-list", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "const services = [\"mail.example.com\", \"api.example.com\"]\n    try app.secret_set(services[1], \"anna\", \"a-1\")\n    assert (reveal(try app.secret_get(services[1], \"anna\")) ?? \"\") == \"a-1\"", "secret get service from a list"],
+  ["secret-remove-name-from-a-variable", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "", "Keychain", "", "const person = \"maria\"\n    try app.secret_remove(\"Skyfall\", person)\n    assert reveal(try app.secret_get(\"Skyfall\", person)) == none", "secret remove name from a variable"],
+  ["tray-icon-decoded-from-png-bytes", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "", "Window", " with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked])", "const icon = try image.decode(image.png(image.new(1, 1, [255, 255, 255, 255])))\n    const count = 3\n    const tray = app.tray(icon, `Mail: {count} new`) catch e => panic(`{e}`)\n    const (send, clicks) = Channel<TrayEvent>(capacity: 4)\n    spawn tray.events(send)\n    assert clicks.take() == Taken.Item(value: TrayEvent.Clicked)", "tray icon decoded from png bytes"],
+]

@@ -1,0 +1,28 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} written another way: {what}; the scripted pad events (11.8) decide what it reads."
+spec = "14.26, 11.8, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["pads-in-a-for-loop", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true)", "2", "let held = 0\n    for pad in input.pads() {\n        if pad.is_down(\"South\") {\n            held += 1\n        }\n    }\n    assert held == 1", "pads in a for loop"],
+  ["pads-by-index", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "assert input.pads()[0].name == \"Pad\"", "pads by index"],
+  ["pads-get-as-an-optional", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "assert (input.pads().get(0)?.id ?? -1) == 0", "pads get as an optional"],
+  ["is-down-button-by-name", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"East\", down: true)", "2", "const pad = input.pads()[0]\n    assert pad.is_down(button: \"East\")", "is down button by name"],
+  ["rumble-every-argument-by-name", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true)", "2", "const pad = input.pads()[0]\n    pad.rumble(strong: 0.5, weak: 0.2, millis: 100)\n    assert input.pads()[0].is_down(\"South\")", "rumble every argument by name"],
+]

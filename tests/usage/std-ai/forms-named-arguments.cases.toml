@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} with its arguments by name, or through the `Provider` interface: {what}."
+spec = "8.4, 3.2, 2.15"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["check-model-by-name", "std.ai.Anthropic.check", "check", "", "", "print(Anthropic().check(model: Model(name: \"claude-sonnet-5-5\")).len())", "0", "check model by name"],
+  ["key-variable-through-the-interface", "std.ai.Anthropic.key_variable", "key-variable", "fn variable_of(p: Provider) -> String {\n    p.key_variable()\n}\n\n", "", "print(variable_of(Anthropic()))", "ANTHROPIC_API_KEY", "key variable through the interface"],
+  ["auth-model-by-name", "std.ai.Anthropic.auth", "auth", "", "", "print(Anthropic().auth(model: Model(name: \"claude-haiku-5-5\")) == Auth.InHeader(name: \"x-api-key\"))", "true", "auth model by name"],
+  ["request-call-by-name", "std.ai.Anthropic.request", "request", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(Anthropic().request(call: call).url)", "https://api.anthropic.com/v1/messages", "request call by name"],
+  ["read-call-and-reply-by-name", "std.ai.Anthropic.read", "read", "fn trouble(status: Int, body: String) -> String {\n    const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"?\", schema: Json.Null, strict: false)\n    match Anthropic().read(call, HttpReply(status: status, headers: {:}, body: body)) {\n        Reply.Problem(kind: k, message: _, wait: _) => `{k}`,\n        Reply.Answer(text: t, usage: _) => `answer {t}`,\n        Reply.Refused(reason: _, usage: _) => \"refused\",\n        Reply.CutOff(usage: _) => \"cut off\",\n    }\n}\n\n", "", "print(trouble(status: 429, body: `\\{\"type\":\"error\",\"error\":\\{\"type\":\"rate_limit_error\",\"message\":\"slow down\"}}`))", "RateLimited", "read call and reply by name"],
+  ["price-model-by-name", "std.ai.Anthropic.price", "price", "", "", "print(Anthropic().price(model: \"claude-opus-5-5\") != none)", "true", "price model by name"],
+  ["count-request-call-by-name", "std.ai.Anthropic.count_request", "count-request", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(Anthropic().count_request(call: call) != none)", "true", "count request call by name"],
+  ["read-count-by-name", "std.ai.Anthropic.read_count", "read-count", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(Anthropic().read_count(call: call, reply: HttpReply(status: 200, headers: {:}, body: `\\{\"input_tokens\": 412}`)) ?? -1)", "412", "read count by name"],
+  ["estimate-call-by-name", "std.ai.Anthropic.estimate", "estimate", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(Anthropic().estimate(call: call)?.tokens ?? -1)", "4", "estimate call by name"],
+  ["spent-by-an-agent-never-asked", "std.ai.spent", "spent", "use std.ai\n\n", "", "print(ai.spent(by: \"Reviewer\").asks)", "0", "spent by an agent never asked"],
+]

@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} written {what}: it compiles; what it finds depends on the machine, so the case is only checked."
+spec = "14.31.1, 3.2"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-in-a-for-loop", "std.font.installed", "installed", "", "for f in font.installed() {\n        print(`{f.family} {f.style}`)\n    }", "", "installed in a for loop"],
+  ["installed-load-by-method", "std.font.installed", "installed", "", "if let first = font.installed().get(0) {\n        const f = first.load() catch _ => return\n        print(f.ascent > 0.0)\n    }", "", "installed load by method"],
+  ["fallback-text-by-name", "std.font.fallback", "fallback", "", "print(font.fallback(text: \"Hello\")?.family ?? \"none\")", "", "fallback text by name"],
+]

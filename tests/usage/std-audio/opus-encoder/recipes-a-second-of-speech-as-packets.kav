@@ -1,0 +1,28 @@
+// Item: std.audio.opus_encoder
+// Category: recipes
+// About: A voice-chat sender cuts one second of mono speech at 48,000 a second into packets of 20 ms, one `encode` call each.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push, list.map
+// expect output: 50 packets
+
+use std.audio
+
+/// Cuts `samples` into packets of 20 ms at 48,000 frames a second, mono.
+fn packets(enc: OpusEncoder, samples: [Float32]) -> [Bytes] {
+    let out: [Bytes] = []
+    let at = 0
+    while at + 960 <= samples.len() {
+        out.push(enc.encode(samples[at:at + 960]))
+        at += 960
+    }
+    out
+}
+
+fn main() {
+    const enc = audio.opus_encoder(48_000, 1)
+    const speech = (0..48_000).map(_ => Float32(0.0))
+    print(`{packets(enc, speech).len()} packets`)
+}

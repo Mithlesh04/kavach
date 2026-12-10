@@ -1,0 +1,27 @@
+// Item: std.audio.Voice.seek
+// Category: recipes
+// About: A game saves where its music was when the player quit, and picks it up there next time; only checked, as it plays sound.
+// Spec: 14.27, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+/// Plays `music` from `saved_ms`, as the last session left it.
+fn resume(music: Sound, saved_ms: Int) -> Voice ! AudioError uses Audio
+    require saved_ms >= 0
+{
+    const voice = try audio.play(music, looped: true)
+    voice.seek(saved_ms)
+    voice
+}
+
+fn main() ! AudioError uses Audio {
+    const music = audio.sound([0.1, 0.2, 0.3, 0.2], 1_000, 1)
+    const voice = try resume(music, 2)
+    voice.stop()
+}

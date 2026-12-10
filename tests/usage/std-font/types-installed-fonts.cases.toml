@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} gives {what}, written out."
+spec = "14.31.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-a-list-of-installed-fonts", "std.font.installed", "installed", "", "const all: [InstalledFont] = font.installed()\n    for f in all {\n        const path: String = f.path\n        print(path.len() > 0)\n    }", "", "installed a list of installed fonts"],
+  ["fallback-an-optional-installed-font", "std.font.fallback", "fallback", "", "const found: InstalledFont? = font.fallback(\"A\")\n    if let f = found {\n        const sans: Font = f.load() catch _ => return\n        print(sans.line_gap >= 0.0)\n    }", "", "fallback an optional installed font"],
+]

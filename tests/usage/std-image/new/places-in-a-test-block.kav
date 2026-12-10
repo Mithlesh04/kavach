@@ -1,0 +1,21 @@
+// Item: std.image.new
+// Category: places
+// About: `image.new` in a `test` block: the test checks the pixel it made.
+// Spec: 14.29, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.image.pixel
+// expect output: ok
+// expect test pass
+
+use std.image
+
+test "a dot keeps its four parts" {
+    const dot = image.new(1, 1, [1, 2, 3, 255])
+    assert dot.pixel(0, 0) == (1, 2, 3, 255)
+}
+
+fn main() {
+    print("ok")
+}

@@ -1,0 +1,27 @@
+// Item: std.ai.ask_full
+// Category: recipes
+// About: A review tool rates each review with `ask_full` and keeps the value; the test scripts the model's answers.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, list.push
+// expect test pass
+
+use std.ai
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn ratings(reviews: [String]) -> [Int] ! AiError uses Ai {
+    let out: [Int] = []
+    for review in reviews {
+        out.push((try ai.ask_full<Int>(`Stars, 1 to 5, for: {review}`, model: offline())).value)
+    }
+    out
+}
+
+test "each review gets its scripted rating" uses Ai with Ai = fake(answers: [5, 2]) {
+    assert (try ratings(["lovely soda", "stale muffin"])) == [5, 2]
+}

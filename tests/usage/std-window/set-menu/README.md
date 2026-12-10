@@ -11,4 +11,17 @@ The case runs under the fake window, which accepts the menu and shows nothing (1
 | [conformance: window-menus-fake-shows-nothing](../../../conformance/14-standard-library/window-menus-fake-shows-nothing.kav) | basic | conformance | every kind of item, an empty bar, a closed window |
 | [conformance: window-menu-shortcut-is-checked](../../../conformance/14-standard-library/window-menu-shortcut-is-checked.kav) | fails | conformance | `Ctrl+S` breaks the contract |
 | [conformance: window-menus-need-window](../../../conformance/14-standard-library/window-menus-need-window.kav) | misuse | conformance | without `uses Window` |
-| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.window` is experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): `basic` cases only until it is stable |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | arguments passed by name |
+| [layout-over-lines.cases.toml](../layout-over-lines.cases.toml) | layout | positive, 1 row | written over lines, with comments and spaces |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | values from variables, expressions, calls and collections |
+| [types-every-type.cases.toml](../types-every-type.cases.toml) | types | positive, 3 rows | every type it takes or gives |
+| [nest-inside-expressions.cases.toml](../nest-inside-expressions.cases.toml) | nest | positive, 1 row | inside other expressions, or with calls nested in it |
+| [places-calls-in-functions-loops-and-tasks.cases.toml](../places-calls-in-functions-loops-and-tasks.cases.toml) | places | positive, 5 rows | in a function, a loop, an `if`, a `match` arm, a lambda and a task |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, optionals, records, lambdas and errors |
+| [edges-limits-and-closed-windows.cases.toml](../edges-limits-and-closed-windows.cases.toml) | edges | positive, 3 rows | edge values, and a closed window |
+| [misuse-needs-capability.cases.toml](../misuse-needs-capability.cases.toml) | misuse | negative, 1 row | called where its capability isn't listed |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 1 row | arguments missing, extra or of the wrong type |
+| [fails-contracts-broken-while-running.cases.toml](../fails-contracts-broken-while-running.cases.toml) | fails | failure, 5 rows | contracts broken by values worked out while running |
+| [recipes-an-editor-menu-and-its-commands](recipes-an-editor-menu-and-its-commands.kav) | recipes | positive | a small real task |
+| [stages-found-only-while-running.cases.toml](../stages-found-only-while-running.cases.toml) | stages | failure, 1 row | a mistake written in the code that is found only while running |
+| n/a | chain | | it gives nothing to chain from |

@@ -1,0 +1,30 @@
+// Item: std.image.png
+// Category: recipes
+// About: A palette tool saves a swatch of its colours as PNG bytes and checks they read back the same.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, tuple, std.image.decode, std.image.new
+// expect output: 3 colours, same: true
+
+use std.image
+
+/// A strip of one pixel for each colour.
+fn swatch(colours: [(UInt8, UInt8, UInt8)]) -> Image {
+    let pixels: [UInt8] = []
+    for (r, g, b) in colours {
+        pixels.push(r)
+        pixels.push(g)
+        pixels.push(b)
+        pixels.push(255)
+    }
+    image.new(colours.len(), 1, pixels)
+}
+
+fn main() ! ImageError {
+    const strip = swatch([(230, 57, 70), (29, 53, 87), (241, 250, 238)])
+    const file = image.png(strip)
+    const back = try image.decode(file)
+    print(`{back.width} colours, same: {back == strip}`)
+}

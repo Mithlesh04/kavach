@@ -1,0 +1,29 @@
+// Item: std.app.secret_remove
+// Category: recipes
+// About: Signing out on a shared machine removes the person's token, so the next start asks them to sign in again.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.app
+
+fn sign_in(person: String, secret token: String) ! AppError uses Keychain {
+    try app.secret_set("api.example.com", person, token)
+}
+
+fn signed_in(person: String) -> Bool ! AppError uses Keychain {
+    reveal(try app.secret_get("api.example.com", person)) != none
+}
+
+fn sign_out(person: String) ! AppError uses Keychain {
+    try app.secret_remove("api.example.com", person)
+}
+
+test "signing out forgets the token" uses Keychain {
+    try sign_in("omar", "o-token")
+    try sign_out("omar")
+    assert not (try signed_in("omar"))
+}

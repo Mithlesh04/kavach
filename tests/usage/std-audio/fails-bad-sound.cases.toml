@@ -1,0 +1,20 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} fails with `BadSound` ({what}), and main passes it on: the program prints nothing and exits with 1."
+spec = "14.27, 5.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+fn main() ! AudioError {
+    {code}
+}
+'''
+expect_exit = 1
+columns = ["case", "item", "dir", "code", "what"]
+rows = [
+  ["decode-three-bytes", "std.audio.decode", "decode", "print((try audio.decode(Bytes([1, 2, 3]))).frames)", "decode three bytes"],
+  ["opus-decoder-bytes-that-are-no-packet", "std.audio.opus_decoder", "opus-decoder", "print((try audio.opus_decoder().decode(Bytes([255, 255, 255]))).frames)", "opus decoder bytes that are no packet"],
+]

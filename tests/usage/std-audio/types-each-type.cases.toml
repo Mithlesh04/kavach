@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} with its types written out: {what}."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["sound-fields-and-methods", "std.audio.sound", "sound", "", "", "const click = audio.sound([0.25, 0.5, -0.5, 0.0], 1_000, 2)\n    const s: Sound = click\n    const rate: Int = s.rate\n    const frames: Int = s.frames\n    const seconds: Float = s.seconds()\n    const copy: [Float32] = s.samples()\n    print(`{rate} {s.channels} {frames} {seconds} {copy.len()}`)", "1000 2 2 0.002 4", "sound fields and methods"],
+  ["decode-gives-a-sound", "std.audio.decode", "decode", "/// Little-endian bytes of `n`, `count` of them.\nfn le(n: Int, count: Int) -> [UInt8] {\n    (0..count).map(i => UInt8(n / 256 ** i % 256))\n}\n\n/// A WAV file of whole-number samples: `bits` a sample, the channels taking turns.\nfn wav(rate: Int, channels: Int, bits: Int, data: [UInt8]) -> Bytes {\n    const block = channels * bits / 8\n    const format: [UInt8] = le(16, 4) + le(1, 2) + le(channels, 2) + le(rate, 4) + le(rate * block, 4) + le(block, 2) + le(bits, 2)\n    const wave: [UInt8] = [87, 65, 86, 69, 102, 109, 116, 32]\n    const data_tag: [UInt8] = [100, 97, 116, 97]\n    const riff: [UInt8] = wave + format + data_tag + le(data.len(), 4) + data\n    const tag: [UInt8] = [82, 73, 70, 70]\n    Bytes(tag + le(riff.len(), 4) + riff)\n}\n\n", " ! AudioError", "const file: Bytes = wav(8_000, 1, 16, [0, 0, 0, 64, 0, 192, 0, 0])\n    const sound: Sound = try audio.decode(file)\n    print(sound.channels)", "1", "decode gives a sound"],
+  ["opus-encoder-gives-packets-of-bytes", "std.audio.opus_encoder", "opus-encoder", "/// `count` samples of silence.\nfn silence(count: Int) -> [Float32] {\n    let samples: [Float32] = []\n    for _ in 0..count {\n        samples.push(Float32(0.0))\n    }\n    samples\n}\n\n", "", "const enc: OpusEncoder = audio.opus_encoder(48_000, 2)\n    const packet: Bytes = enc.encode(silence(1_920))\n    const rate: Int = enc.rate\n    print(`{rate} {packet.len() > 0}`)", "48000 true", "opus encoder gives packets of bytes"],
+  ["opus-decoder-gives-a-sound", "std.audio.opus_decoder", "opus-decoder", "/// `count` samples of silence.\nfn silence(count: Int) -> [Float32] {\n    let samples: [Float32] = []\n    for _ in 0..count {\n        samples.push(Float32(0.0))\n    }\n    samples\n}\n\n", " ! AudioError", "const enc = audio.opus_encoder(48_000, 1)\n    const dec: OpusDecoder = audio.opus_decoder()\n    const heard: Sound = try dec.decode(enc.encode(silence(960)))\n    print(heard.rate)", "48000", "opus decoder gives a sound"],
+]

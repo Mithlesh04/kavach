@@ -1,0 +1,28 @@
+// Item: std.image.pixel
+// Category: recipes
+// About: A photo tool works out the average grey of a picture from its pixels.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, tuple, std.image.new
+// expect output: average grey: 100
+
+use std.image
+
+/// The mean of each pixel's red, green and blue, over the picture.
+fn average_grey(img: Image) -> Int {
+    let total = 0
+    for y in 0..img.height {
+        for x in 0..img.width {
+            const (r, g, b, _) = img.pixel(x, y)
+            total += (Int(r) + Int(g) + Int(b)) / 3
+        }
+    }
+    total / (img.width * img.height)
+}
+
+fn main() {
+    const photo = image.new(2, 2, [0, 0, 0, 255, 100, 100, 100, 255, 200, 200, 200, 255, 100, 100, 100, 255])
+    print(`average grey: {average_grey(photo)}`)
+}

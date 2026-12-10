@@ -1,0 +1,33 @@
+// Item: std.ai.count
+// Category: fails
+// About: `ai.count` with a provider that has neither a counting call nor an estimate fails with `Failed(status: 0, …)`; main passes it on, so the program exits with 1, and no network is reached.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect exit: 1
+
+use std.ai
+
+/// A shop's provider with no counting call and no estimate, which needs no key.
+type Shop: Provider {
+    base: Anthropic
+
+    fn check(self, model: Model) -> [String] { self.base.check(model) }
+    fn key_variable(self) -> String { "LOCAL_AI_KEY" }
+    fn auth(self, model: Model) -> Auth { Auth.NoKey }
+    fn request(self, call: AskCall) -> HttpCall { self.base.request(call) }
+    fn read(self, call: AskCall, reply: HttpReply) -> Reply { self.base.read(call, reply) }
+    fn price(self, model: String) -> Price? { none }
+    fn count_request(self, call: AskCall) -> HttpCall? { none }
+    fn read_count(self, call: AskCall, reply: HttpReply) -> Int? { none }
+    fn estimate(self, call: AskCall) -> Estimate? { none }
+}
+
+fn shop() -> Model {
+    Model(name: "claude-haiku-5-5", provider: Shop(base: Anthropic()), api_url: "http://127.0.0.1:8080")
+}
+
+fn main() ! AiError {
+    print(try ai.count("Refund order 7?", model: shop()))
+}

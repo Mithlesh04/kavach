@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another expression, in a test: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-printed-in-a-template", "std.ai.count", "count", "", "", "const n = try ai.count(\"?\")\n    assert `counted: {n}` == \"counted: about 0 tokens (dry run: nothing was counted)\"", "count printed in a template"],
+  ["ask-full-value-in-arithmetic", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [4, 5])", "assert (try ai.ask_full<Int>(\"Stars?\", model: offline())).value * 2 == 8", "ask full value in arithmetic"],
+]

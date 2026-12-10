@@ -11,4 +11,14 @@
 | [misuse-button-is-a-name](misuse-button-is-a-name.kav) | misuse | negative | a number for a button |
 | [conformance: a-pad-button-is-down-while-held](../../../conformance/14-standard-library/README.md) | basic | conformance | held and not held, and a trigger: already a conformance test, linked, not copied |
 | n/a | chain | | it gives a `Bool` |
-| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
+| [forms-each-way-to-read.cases.toml](../forms-each-way-to-read.cases.toml) | forms | positive, 1 row | each way to write it |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | arguments from variables, expressions and calls |
+| [types-each-type.cases.toml](../types-each-type.cases.toml) | types | positive, 1 row | the types it takes and gives, written out |
+| [places-where-it-may-appear.cases.toml](../places-where-it-may-appear.cases.toml) | places | positive, 2 rows | in a function, a lambda, a loop, a `match` arm and a task |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 2 rows | with optionals, dicts, `if let`, `if` and `while` |
+| [edges-scripted-pads.cases.toml](../edges-scripted-pads.cases.toml) | edges | positive, 1 row | a pad gone, one never connected, the order of numbers, a button let go, the range's ends |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 2 rows | arguments missing, extra or of the wrong type |
+| [recipes-jump-once-per-press](recipes-jump-once-per-press.kav) | recipes | positive | a game jumps once when South goes down, not every frame it is held: it compares this frame's state with the last |
+| n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |
+| n/a | fails | | no contract and no error: a machine where pads can't be read has none, which is not an error (14.26), and an unknown name is `false` |
+| n/a | stages | | no contract on a value, so a value known while compiling and one worked out while running give the same |

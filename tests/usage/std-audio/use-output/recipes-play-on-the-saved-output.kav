@@ -1,0 +1,22 @@
+// Item: std.audio.use_output
+// Category: recipes
+// About: A program plays on the output its settings saved, and says so when that output isn't there today; only checked, as it moves the sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+fn choose_output(saved: String) uses Audio, Console {
+    audio.use_output(saved) catch e => {
+        print(e)                                       // not there today: the default plays on
+    }
+}
+
+fn main() uses Audio, Console {
+    choose_output("Den")
+}

@@ -1,0 +1,41 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} is refused: {what}."
+spec = "8.4, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.ai
+
+fn act(call: AskCall, reply: HttpReply) uses Console {
+    {code}        // error: {err}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.ai
+
+fn act(call: AskCall, reply: HttpReply) uses Console {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "code", "err", "fixed", "what"]
+rows = [
+  ["check-given-a-name", "std.ai.Anthropic.check", "check", "print(Anthropic().check(\"claude-haiku-5-5\"))", "type-mismatch", "print(Anthropic().check(call.model))", "check given a name"],
+  ["key-variable-given-a-model", "std.ai.Anthropic.key_variable", "key-variable", "print(Anthropic().key_variable(call.model))", "arguments", "print(Anthropic().key_variable())", "key variable given a model"],
+  ["auth-without-a-model", "std.ai.Anthropic.auth", "auth", "print(Anthropic().auth())", "arguments", "print(Anthropic().auth(call.model))", "auth without a model"],
+  ["request-given-a-model", "std.ai.Anthropic.request", "request", "print(Anthropic().request(call.model).url)", "type-mismatch", "print(Anthropic().request(call).url)", "request given a model"],
+  ["read-without-the-reply", "std.ai.Anthropic.read", "read", "print(Anthropic().read(call))", "arguments", "print(Anthropic().read(call, reply))", "read without the reply"],
+  ["price-given-a-model", "std.ai.Anthropic.price", "price", "print(Anthropic().price(call.model) != none)", "type-mismatch", "print(Anthropic().price(call.model.name) != none)", "price given a model"],
+  ["count-request-given-a-prompt", "std.ai.Anthropic.count_request", "count-request", "print(Anthropic().count_request(call.prompt) != none)", "type-mismatch", "print(Anthropic().count_request(call) != none)", "count request given a prompt"],
+  ["read-count-given-a-status", "std.ai.Anthropic.read_count", "read-count", "print(Anthropic().read_count(call, reply.status) ?? 0)", "type-mismatch", "print(Anthropic().read_count(call, reply) ?? 0)", "read count given a status"],
+  ["estimate-given-a-prompt", "std.ai.Anthropic.estimate", "estimate", "print(Anthropic().estimate(call.prompt)?.tokens ?? 0)", "type-mismatch", "print(Anthropic().estimate(call)?.tokens ?? 0)", "estimate given a prompt"],
+  ["spent-by-an-agent-number", "std.ai.spent", "spent", "print(ai.spent(by: 7).asks)", "type-mismatch", "print(ai.spent(by: \"Reviewer\").asks)", "spent by an agent number"],
+]

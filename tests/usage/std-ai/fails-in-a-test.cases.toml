@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "`ai.ask_full` in a test: {what}, so the test fails."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "fail"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["ask-full-a-scripted-error", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [AiError.QuotaUsedUp(message: \"used up\")])", "assert (try ai.ask_full<Int>(\"Stars?\", model: offline())).value == 4", "ask full a scripted error"],
+  ["ask-full-answers-run-out", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [4])", "assert (try ai.ask_full<Int>(\"Stars?\", model: offline())).value == 4\n    assert (try ai.ask_full<Int>(\"Stars again?\", model: offline())).value == 4", "ask full answers run out"],
+  ["ask-full-an-answer-that-is-no-int", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [\"four\"])", "assert (try ai.ask_full<Int>(\"Stars?\", model: offline())).value == 4", "ask full an answer that is no int"],
+]

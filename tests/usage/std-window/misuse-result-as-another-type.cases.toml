@@ -1,0 +1,39 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "What `{func}` gives is not a `{want}`: `{expr}` is refused."
+spec = "13.6, 14.22, 14.22.3, 14.22.6, 14.22.7, 14.22.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.window
+
+pub fn read(win: AppWindow) -> {want} uses Window {
+    {expr}        // error: {code}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.window
+
+pub fn read(win: AppWindow) -> {want} uses Window {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "want", "expr", "code", "fixed"]
+rows = [
+  ["size", "std.window.size", "Int", "win.size()", "type-mismatch", "win.size().width"],
+  ["position", "std.window.position", "Int", "win.position().width", "no-field", "win.position().x"],
+  ["scale", "std.window.scale", "Bool", "win.scale()", "type-mismatch", "win.scale() > 1.0"],
+  ["number", "std.window.number", "String", "win.number()", "type-mismatch", "String(win.number())"],
+  ["state", "std.window.state", "Bool", "win.state() == \"Maximized\"", "type-mismatch", "win.state() == WindowState.Maximized"],
+  ["accessibility", "std.window.accessibility", "Int", "win.accessibility().name", "no-field", "win.accessibility().len()"],
+  ["cursor", "std.window.set_cursor", "Bool", "win.cursor() == \"Text\"", "type-mismatch", "win.cursor() == Cursor.Text"],
+  ["start-drag-out", "std.window.start_drag_out", "Bool", "win.start_drag_out(text: \"milk\") == \"Copied\"", "type-mismatch", "win.start_drag_out(text: \"milk\") == DragOutcome.Copied"],
+]

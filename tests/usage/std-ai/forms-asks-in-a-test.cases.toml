@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} written another way in a test, which calls no model: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-with-a-model-named", "std.ai.count", "count", "/// Anthropic on a server on this machine, which has no counting call and needs no key.\ntype Local: Provider {\n    base: Anthropic\n\n    fn check(self, model: Model) -> [String] { self.base.check(model) }\n    fn key_variable(self) -> String { \"LOCAL_AI_KEY\" }\n    fn auth(self, model: Model) -> Auth { Auth.NoKey }\n    fn request(self, call: AskCall) -> HttpCall { self.base.request(call) }\n    fn read(self, call: AskCall, reply: HttpReply) -> Reply { self.base.read(call, reply) }\n    fn price(self, model: String) -> Price? { none }\n    fn count_request(self, call: AskCall) -> HttpCall? { none }\n    fn read_count(self, call: AskCall, reply: HttpReply) -> Int? { none }\n    fn estimate(self, call: AskCall) -> Estimate? { self.base.estimate(call) }\n}\n\nfn local() -> Model {\n    Model(name: \"claude-haiku-5-5\", provider: Local(base: Anthropic()), api_url: \"http://127.0.0.1:8080\")\n}\n\n", "", "const n = try ai.count(\"Refund order 7?\", model: local())\n    assert n.tokens == 0 and not n.exact", "count with a model named"],
+  ["ask-full-with-a-list-of-models", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [4, 5])", "const asked = try ai.ask_full<Int>(\"Stars for: soda\", model: [offline(), offline()])\n    assert asked.value == 4", "ask full with a list of models"],
+]

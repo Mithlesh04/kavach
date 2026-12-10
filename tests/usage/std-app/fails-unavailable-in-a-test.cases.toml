@@ -1,0 +1,28 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} fails with `Unavailable` ({what}), so its `try` fails the test."
+spec = "14.30, 11.8, 5.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "fail"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-a-name-that-climbs-out", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.data_dir(\"../saves\")).len() > 0", "data dir a name that climbs out"],
+  ["config-dir-a-name-with-a-drive", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.config_dir(\"D:saves\")).len() > 0", "config dir a name with a drive"],
+  ["cache-dir-an-empty-name", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.cache_dir(\"\")).len() > 0", "cache dir an empty name"],
+  ["open-an-ftp-link", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "try app.open(\"ftp://example.com\")", "open an ftp link"],
+  ["open-a-file-link", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "try app.open(\"file:///notes.txt\")", "open a file link"],
+  ["open-an-empty-target", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "try app.open(\"\")", "open an empty target"],
+  ["open-where-only-git-may-run", "std.app.open", "open", "use std.app\n\n", "fn help() ! AppError uses Process(\"git\") {\n    try app.open(\"https://kavachlang.com/docs\")\n}\n\n", "Process", "", "try help()", "open where only git may run"],
+  ["secret-set-a-service-with-a-slash", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"a/b\", \"token\", \"t-1\")", "secret set a service with a slash"],
+  ["secret-set-a-value-of-2561-bytes", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"anna\", \"日\".repeat(853) + \"ab\")", "secret set a value of 2561 bytes"],
+  ["secret-get-an-empty-service", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "assert reveal(try app.secret_get(\"\", \"anna\")) == none", "secret get an empty service"],
+  ["secret-remove-an-empty-name", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "", "Keychain", "", "try app.secret_remove(\"Skyfall\", \"\")", "secret remove an empty name"],
+  ["tray-an-icon-past-256-pixels", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "", "Window", "", "const icon = image.new(257, 1, (0..257 * 4).map(_ => UInt8(0)))\n    const tray = try app.tray(icon, \"Skyfall\")\n    const (send, clicks) = Channel<TrayEvent>(capacity: 4)\n    spawn tray.events(send)\n    assert clicks.take() == Taken.Closed", "tray an icon past 256 pixels"],
+]

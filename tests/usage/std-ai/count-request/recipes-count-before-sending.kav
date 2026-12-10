@@ -1,0 +1,25 @@
+// Item: std.ai.Anthropic.count_request
+// Category: recipes
+// About: A program builds the counting call for a long prompt, reads a count from its reply, and decides whether the prompt fits a budget.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, if
+// expect output: https://api.anthropic.com/v1/messages/count_tokens
+// expect output: 412 tokens: fits
+
+fn fits(count: Int?, budget: Int) -> String {
+    if let n = count {
+        return if n <= budget { `{n} tokens: fits` } else { `{n} tokens: too long` }
+    }
+    "not counted"
+}
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "Is this clause risky?", schema: Json.Null, strict: false)
+    const counting = Anthropic().count_request(call)
+    print(counting?.url ?? "no counting call")
+    const reply = HttpReply(status: 200, headers: {:}, body: `\{"input_tokens": 412}`)
+    print(fits(Anthropic().read_count(call, reply), 500))
+}

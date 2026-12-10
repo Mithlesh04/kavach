@@ -1,0 +1,28 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} takes and gives the types 14.29 names, written out ({what})."
+spec = "14.29"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["new-takes-a-list-of-uint8", "std.image.new", "new", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const pixels: [UInt8] = img.pixels\n    const copy: Image = image.new(2, 1, pixels)\n    print(copy.pixels.len())", "8", "new takes a list of uint8"],
+  ["decode-bytes-to-image", "std.image.decode", "decode", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const file: Bytes = image.png(img)\n    const back: Image = try image.decode(file)\n    print(back.width + back.height)", "3", "decode bytes to image"],
+  ["decode-frames-gives-image-frames", "std.image.decode_frames", "decode-frames", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const frames: [ImageFrame] = try image.decode_frames(image.png(img))\n    const first: ImageFrame = frames[0]\n    const ms: Int = first.duration_ms\n    print(`{first.image.width} {ms}`)", "2 0", "decode frames gives image frames"],
+  ["png-gives-bytes", "std.image.png", "png", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const file: Bytes = image.png(img)\n    print(file.len() > 8)", "true", "png gives bytes"],
+  ["pixel-of-an-image-is-four-uint8", "std.image.pixel", "pixel", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const p: (UInt8, UInt8, UInt8, UInt8) = img.pixel(1, 0)\n    const sum: Int = Int(p.0) + Int(p.1)\n    print(sum)", "90", "pixel of an image is four uint8"],
+  ["pixel-of-an-image16-is-four-uint16", "std.image.pixel", "pixel", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const deep: Image16 = try image.decode16(image.png(img))\n    const p: (UInt16, UInt16, UInt16, UInt16) = deep.pixel(1, 0)\n    print(p)", "(10280, 12850, 15420, 32896)", "pixel of an image16 is four uint16"],
+  ["pixel-of-a-float-image-is-four-float32", "std.image.pixel", "pixel", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", " ! ImageError", "const sky: FloatImage = try image.decode_float(radiance(1, 1, [1, 2, 3, 136]))\n    const p: (Float32, Float32, Float32, Float32) = sky.pixel(0, 0)\n    print(p.2)", "3.0", "pixel of a float image is four float32"],
+  ["decode16-gives-an-image16", "std.image.decode16", "decode16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const deep: Image16 = try image.decode16(image.png(img))\n    const parts: [UInt16] = deep.pixels\n    print(parts.len())", "8", "decode16 gives an image16"],
+  ["png16-reads-back-as-8-bits-high-bits", "std.image.png16", "png16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const deep = Image16(width: 2, height: 1, pixels: img.pixels.map(p => UInt16(p)))\n    const file: Bytes = image.png16(deep)\n    const back: Image = try image.decode(file)\n    print(back.pixel(1, 0))", "(0, 0, 0, 0)", "png16 reads back as 8 bits high bits"],
+  ["decode-float-gives-a-float-image", "std.image.decode_float", "decode-float", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", " ! ImageError", "const sky: FloatImage = try image.decode_float(radiance(1, 1, [1, 2, 3, 136]))\n    const parts: [Float32] = sky.pixels\n    print(`{parts.len()} {parts[2]}`)", "4 3.0", "decode float gives a float image"],
+]

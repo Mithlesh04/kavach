@@ -9,5 +9,13 @@
 | [conformance: window-preferences-made-without-the-input-fields](../../../conformance/14-standard-library/window-preferences-made-without-the-input-fields.kav) | basic | conformance | the four new fields' defaults in a record made by hand: already a conformance test, linked, not copied |
 | [chain-text-size-from-scale](chain-text-size-from-scale.kav) | chain | positive | text size and colours worked out from them |
 | [misuse-theme-is-not-text](misuse-theme-is-not-text.kav) | misuse | negative | `theme == "Dark"` |
-| n/a | inputs, nest, edges | | it takes no arguments; a real desktop's choice depends on the machine |
-| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
+| [layout-over-lines.cases.toml](../layout-over-lines.cases.toml) | layout | positive, 1 row | written over lines, with comments and spaces |
+| [types-every-type.cases.toml](../types-every-type.cases.toml) | types | positive, 1 row | every type it takes or gives |
+| [nest-inside-expressions.cases.toml](../nest-inside-expressions.cases.toml) | nest | positive, 1 row | inside other expressions, or with calls nested in it |
+| [places-module-functions.cases.toml](../places-module-functions.cases.toml) | places | positive, 12 rows | read in a function, a block, an `if`, a task, a loop and a lambda |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, optionals, records, lambdas and errors |
+| [recipes-colours-from-the-desktop](recipes-colours-from-the-desktop.kav) | recipes | positive | a small real task |
+| n/a | inputs, edges | | it takes no arguments; a real desktop's choice depends on the machine |
+| n/a | forms | | one form only: a method with no arguments (the `_id` functions under it have no signature in the spec) |
+| n/a | fails | | the spec gives it no contract and no error, so correct code can't make it fail |
+| n/a | stages | | it has no contract on a value, so a value known while compiling and one worked out while running give the same; a real window is never opened here, only `kavach test`'s fake (11.8) |

@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} with {what}, worked out while running, breaks its `require` before any sound device is reached, so the test fails; in a test there is no sound device (11.8), so nothing could play."
+spec = "14.27, 7.1, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+fn level(x: Float) -> Float {
+    x
+}
+
+test "{what}" uses Audio {
+    const tone = audio.sound([0.1, 0.1], 1_000, 1)
+    {code}
+}
+'''
+expect_test = "fail"
+columns = ["case", "item", "dir", "code", "what"]
+rows = [
+  ["play-a-volume-of-5", "std.audio.play", "play", "const v = audio.play(tone, volume: level(5.0)) catch _ => return\n    v.stop()", "play a volume of 5"],
+  ["play-a-pan-past-the-left", "std.audio.play", "play", "const v = audio.play(tone, pan: level(-1.5)) catch _ => return\n    v.stop()", "play a pan past the left"],
+  ["voice-a-volume-of-4-and-a-half", "std.audio.voice", "voice", "const v = audio.voice(volume: level(4.5)) catch _ => return\n    v.feed(tone.samples())", "voice a volume of 4 and a half"],
+]

@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item}'s size in points is turned into pixels at a screen's scale: {what}."
+spec = "14.31.2, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.font
+
+{decl}test "{what}" uses System with System = fake {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["system-ui-at-scale-3", "std.font.system_ui", "system-ui", "", "const ui = font.system_ui()\n    const scale = 3.0\n    assert ui.size * 4.0 / 3.0 * scale == 40.0", "", "system ui at scale 3"],
+  ["fixed-width-at-scale-1-and-a-half", "std.font.fixed_width", "fixed-width", "", "const code = font.fixed_width()\n    assert code.size * 4.0 * 1.5 / 3.0 == 20.0", "", "fixed width at scale 1 and a half"],
+]

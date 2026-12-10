@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.31.2, 11.8, 2.4, 2.7, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.font
+
+{decl}test "{what}" uses System with System = fake {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["system-ui-in-a-record-with-if", "std.font.system_ui", "system-ui", "type Theme {\n    family: String\n    px: Float\n}\n\n", "const ui = font.system_ui()\n    const theme = Theme(family: ui.family, px: if ui.size > 9.0 { ui.size * 2.0 } else { 18.0 })\n    assert theme.px == 20.0", "", "system ui in a record with if"],
+  ["fixed-width-behind-a-choice-left-empty", "std.font.fixed_width", "fixed-width", "", "const chosen: String? = none\n    assert (chosen ?? font.fixed_width().family) == \"Noto Sans Mono\"", "", "fixed width behind a choice left empty"],
+]

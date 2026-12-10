@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features, in a test: {what}."
+spec = "8.4, 11.8, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-against-a-budget-with-if", "std.ai.count", "count", "", "", "const n = try ai.count(\"Refund order 7?\")\n    const plan = if n.tokens > 50_000 { \"too long\" } else { \"ask\" }\n    assert plan == \"ask\"", "count against a budget with if"],
+  ["ask-full-a-scripted-error-caught", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\nfn stars(prompt: String) -> Int uses Ai {\n    const asked = ai.ask_full<Int>(prompt, model: offline()) catch e => match e {\n        AiError.Overloaded(_) => return -1,\n        _ => return -2,\n    }\n    asked.value\n}\n\n", " with Ai = fake(answers: [AiError.Overloaded(message: \"busy\"), 3])", "assert stars(\"Stars for: soda\") == -1\n    assert stars(\"Stars for: soda\") == 3", "ask full a scripted error caught"],
+]

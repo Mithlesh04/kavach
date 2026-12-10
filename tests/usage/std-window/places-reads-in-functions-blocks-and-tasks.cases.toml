@@ -1,0 +1,93 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "{about}"
+spec = "1.9, 3.1, 3.3, 4.1, 4.3, 4.4, 9.1, 14.22, 14.22.1, 14.22.3, 14.22.6, 14.22.8, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, fn, lambda, for, if, match, spawn, task.wait"
+template = '''
+use std.window
+
+fn read(w: AppWindow) -> {type} ! Error uses Window {
+    {wrapped}
+}
+
+test "{case}" uses Window {
+    const win = try window.open("Places", 640, 480)
+    {setup}
+    assert (try read(win)) == {expected}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "setup", "type", "wrapped", "expected", "about"]
+rows = [
+  ["size-function", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "w.size()", "(width: 640, height: 480)", "`size` read as a function's last value."],
+  ["size-block", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "const got = {\n        w.size()\n    }\n    got", "(width: 640, height: 480)", "`size` read as a block's last value."],
+  ["size-if-else", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "if w.title() == \"Places\" {\n        w.size()\n    } else {\n        (width: 0, height: 0)\n    }", "(width: 640, height: 480)", "`size` read in an `if` branch that gives a value."],
+  ["size-match-arm", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "match w.state() {\n        WindowState.Minimized => (width: 0, height: 0),\n        _ => w.size(),\n    }", "(width: 640, height: 480)", "`size` read in a `match` arm that gives a value."],
+  ["size-lambda", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "const get = (x: AppWindow) => x.size()\n    get(w)", "(width: 640, height: 480)", "`size` read as the body of a lambda."],
+  ["size-task", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "const task = spawn {\n        w.size()\n    }\n    try task.wait()", "(width: 640, height: 480)", "`size` read inside a spawned task, its value taken with `wait`."],
+  ["size-for-loop", "std.window.size", "win.set_title(\"Places\")", "(width: Int, height: Int)", "let got: (width: Int, height: Int) = (width: 0, height: 0)\n    for _ in 0..2 {\n        got = w.size()\n    }\n    got", "(width: 640, height: 480)", "`size` read in a `for` loop, keeping the last value."],
+  ["position-function", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "w.position()", "(x: 12, y: 34)", "`position` read as a function's last value."],
+  ["position-block", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "const got = {\n        w.position()\n    }\n    got", "(x: 12, y: 34)", "`position` read as a block's last value."],
+  ["position-if-else", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "if w.title() == \"Places\" {\n        w.position()\n    } else {\n        (x: 0, y: 0)\n    }", "(x: 12, y: 34)", "`position` read in an `if` branch that gives a value."],
+  ["position-match-arm", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "match w.state() {\n        WindowState.Minimized => (x: 0, y: 0),\n        _ => w.position(),\n    }", "(x: 12, y: 34)", "`position` read in a `match` arm that gives a value."],
+  ["position-lambda", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "const get = (x: AppWindow) => x.position()\n    get(w)", "(x: 12, y: 34)", "`position` read as the body of a lambda."],
+  ["position-task", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "const task = spawn {\n        w.position()\n    }\n    try task.wait()", "(x: 12, y: 34)", "`position` read inside a spawned task, its value taken with `wait`."],
+  ["position-for-loop", "std.window.position", "win.set_position(12, 34)", "(x: Int, y: Int)", "let got: (x: Int, y: Int) = (x: 0, y: 0)\n    for _ in 0..2 {\n        got = w.position()\n    }\n    got", "(x: 12, y: 34)", "`position` read in a `for` loop, keeping the last value."],
+  ["title-function", "std.window.title", "win.set_title(\"Places\")", "String", "w.title()", "\"Places\"", "`title` read as a function's last value."],
+  ["title-block", "std.window.title", "win.set_title(\"Places\")", "String", "const got = {\n        w.title()\n    }\n    got", "\"Places\"", "`title` read as a block's last value."],
+  ["title-if-else", "std.window.title", "win.set_title(\"Places\")", "String", "if w.title() == \"Places\" {\n        w.title()\n    } else {\n        \"\"\n    }", "\"Places\"", "`title` read in an `if` branch that gives a value."],
+  ["title-match-arm", "std.window.title", "win.set_title(\"Places\")", "String", "match w.state() {\n        WindowState.Minimized => \"\",\n        _ => w.title(),\n    }", "\"Places\"", "`title` read in a `match` arm that gives a value."],
+  ["title-lambda", "std.window.title", "win.set_title(\"Places\")", "String", "const get = (x: AppWindow) => x.title()\n    get(w)", "\"Places\"", "`title` read as the body of a lambda."],
+  ["title-task", "std.window.title", "win.set_title(\"Places\")", "String", "const task = spawn {\n        w.title()\n    }\n    try task.wait()", "\"Places\"", "`title` read inside a spawned task, its value taken with `wait`."],
+  ["title-for-loop", "std.window.title", "win.set_title(\"Places\")", "String", "let got: String = \"\"\n    for _ in 0..2 {\n        got = w.title()\n    }\n    got", "\"Places\"", "`title` read in a `for` loop, keeping the last value."],
+  ["state-function", "std.window.state", "win.maximize()", "WindowState", "w.state()", "WindowState.Maximized", "`state` read as a function's last value."],
+  ["state-block", "std.window.state", "win.maximize()", "WindowState", "const got = {\n        w.state()\n    }\n    got", "WindowState.Maximized", "`state` read as a block's last value."],
+  ["state-if-else", "std.window.state", "win.maximize()", "WindowState", "if w.title() == \"Places\" {\n        w.state()\n    } else {\n        WindowState.Minimized\n    }", "WindowState.Maximized", "`state` read in an `if` branch that gives a value."],
+  ["state-match-arm", "std.window.state", "win.maximize()", "WindowState", "match w.state() {\n        WindowState.Minimized => WindowState.Minimized,\n        _ => w.state(),\n    }", "WindowState.Maximized", "`state` read in a `match` arm that gives a value."],
+  ["state-lambda", "std.window.state", "win.maximize()", "WindowState", "const get = (x: AppWindow) => x.state()\n    get(w)", "WindowState.Maximized", "`state` read as the body of a lambda."],
+  ["state-task", "std.window.state", "win.maximize()", "WindowState", "const task = spawn {\n        w.state()\n    }\n    try task.wait()", "WindowState.Maximized", "`state` read inside a spawned task, its value taken with `wait`."],
+  ["state-for-loop", "std.window.state", "win.maximize()", "WindowState", "let got: WindowState = WindowState.Minimized\n    for _ in 0..2 {\n        got = w.state()\n    }\n    got", "WindowState.Maximized", "`state` read in a `for` loop, keeping the last value."],
+  ["scale-function", "std.window.scale", "win.set_title(\"Places\")", "Float", "w.scale()", "1.0", "`scale` read as a function's last value."],
+  ["scale-block", "std.window.scale", "win.set_title(\"Places\")", "Float", "const got = {\n        w.scale()\n    }\n    got", "1.0", "`scale` read as a block's last value."],
+  ["scale-if-else", "std.window.scale", "win.set_title(\"Places\")", "Float", "if w.title() == \"Places\" {\n        w.scale()\n    } else {\n        0.0\n    }", "1.0", "`scale` read in an `if` branch that gives a value."],
+  ["scale-match-arm", "std.window.scale", "win.set_title(\"Places\")", "Float", "match w.state() {\n        WindowState.Minimized => 0.0,\n        _ => w.scale(),\n    }", "1.0", "`scale` read in a `match` arm that gives a value."],
+  ["scale-lambda", "std.window.scale", "win.set_title(\"Places\")", "Float", "const get = (x: AppWindow) => x.scale()\n    get(w)", "1.0", "`scale` read as the body of a lambda."],
+  ["scale-task", "std.window.scale", "win.set_title(\"Places\")", "Float", "const task = spawn {\n        w.scale()\n    }\n    try task.wait()", "1.0", "`scale` read inside a spawned task, its value taken with `wait`."],
+  ["scale-for-loop", "std.window.scale", "win.set_title(\"Places\")", "Float", "let got: Float = 0.0\n    for _ in 0..2 {\n        got = w.scale()\n    }\n    got", "1.0", "`scale` read in a `for` loop, keeping the last value."],
+  ["number-function", "std.window.number", "win.set_title(\"Places\")", "Int", "w.number()", "win.number()", "`number` read as a function's last value."],
+  ["number-block", "std.window.number", "win.set_title(\"Places\")", "Int", "const got = {\n        w.number()\n    }\n    got", "win.number()", "`number` read as a block's last value."],
+  ["number-if-else", "std.window.number", "win.set_title(\"Places\")", "Int", "if w.title() == \"Places\" {\n        w.number()\n    } else {\n        -1\n    }", "win.number()", "`number` read in an `if` branch that gives a value."],
+  ["number-match-arm", "std.window.number", "win.set_title(\"Places\")", "Int", "match w.state() {\n        WindowState.Minimized => -1,\n        _ => w.number(),\n    }", "win.number()", "`number` read in a `match` arm that gives a value."],
+  ["number-lambda", "std.window.number", "win.set_title(\"Places\")", "Int", "const get = (x: AppWindow) => x.number()\n    get(w)", "win.number()", "`number` read as the body of a lambda."],
+  ["number-task", "std.window.number", "win.set_title(\"Places\")", "Int", "const task = spawn {\n        w.number()\n    }\n    try task.wait()", "win.number()", "`number` read inside a spawned task, its value taken with `wait`."],
+  ["number-for-loop", "std.window.number", "win.set_title(\"Places\")", "Int", "let got: Int = -1\n    for _ in 0..2 {\n        got = w.number()\n    }\n    got", "win.number()", "`number` read in a `for` loop, keeping the last value."],
+  ["accessibility-function", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "w.accessibility()", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read as a function's last value."],
+  ["accessibility-block", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "const got = {\n        w.accessibility()\n    }\n    got", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read as a block's last value."],
+  ["accessibility-if-else", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "if w.title() == \"Places\" {\n        w.accessibility()\n    } else {\n        []\n    }", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read in an `if` branch that gives a value."],
+  ["accessibility-match-arm", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "match w.state() {\n        WindowState.Minimized => [],\n        _ => w.accessibility(),\n    }", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read in a `match` arm that gives a value."],
+  ["accessibility-lambda", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "const get = (x: AppWindow) => x.accessibility()\n    get(w)", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read as the body of a lambda."],
+  ["accessibility-task", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "const task = spawn {\n        w.accessibility()\n    }\n    try task.wait()", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read inside a spawned task, its value taken with `wait`."],
+  ["accessibility-for-loop", "std.window.accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")])", "[AccessNode]", "let got: [AccessNode] = []\n    for _ in 0..2 {\n        got = w.accessibility()\n    }\n    got", "[AccessNode(id: 1, role: AccessRole.Window, name: \"Places\")]", "`accessibility` read in a `for` loop, keeping the last value."],
+  ["events-function", "std.window.events", "win.wake()", "[Event]", "w.events()", "[Event.Woken]", "`events` read as a function's last value."],
+  ["events-block", "std.window.events", "win.wake()", "[Event]", "const got = {\n        w.events()\n    }\n    got", "[Event.Woken]", "`events` read as a block's last value."],
+  ["events-if-else", "std.window.events", "win.wake()", "[Event]", "if w.title() == \"Places\" {\n        w.events()\n    } else {\n        []\n    }", "[Event.Woken]", "`events` read in an `if` branch that gives a value."],
+  ["events-match-arm", "std.window.events", "win.wake()", "[Event]", "match w.state() {\n        WindowState.Minimized => [],\n        _ => w.events(),\n    }", "[Event.Woken]", "`events` read in a `match` arm that gives a value."],
+  ["events-lambda", "std.window.events", "win.wake()", "[Event]", "const get = (x: AppWindow) => x.events()\n    get(w)", "[Event.Woken]", "`events` read as the body of a lambda."],
+  ["events-task", "std.window.events", "win.wake()", "[Event]", "const task = spawn {\n        w.events()\n    }\n    try task.wait()", "[Event.Woken]", "`events` read inside a spawned task, its value taken with `wait`."],
+  ["events-for-loop", "std.window.events", "win.wake()", "[Event]", "let got: [Event] = []\n    for _ in 0..2 {\n        got = w.events()\n    }\n    got", "[]", "`events` read in a `for` loop, keeping the last value."],
+  ["cursor-function", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "w.cursor()", "Cursor.Move", "`cursor` read as a function's last value."],
+  ["cursor-block", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "const got = {\n        w.cursor()\n    }\n    got", "Cursor.Move", "`cursor` read as a block's last value."],
+  ["cursor-if-else", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "if w.title() == \"Places\" {\n        w.cursor()\n    } else {\n        Cursor.Default\n    }", "Cursor.Move", "`cursor` read in an `if` branch that gives a value."],
+  ["cursor-match-arm", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "match w.state() {\n        WindowState.Minimized => Cursor.Default,\n        _ => w.cursor(),\n    }", "Cursor.Move", "`cursor` read in a `match` arm that gives a value."],
+  ["cursor-lambda", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "const get = (x: AppWindow) => x.cursor()\n    get(w)", "Cursor.Move", "`cursor` read as the body of a lambda."],
+  ["cursor-task", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "const task = spawn {\n        w.cursor()\n    }\n    try task.wait()", "Cursor.Move", "`cursor` read inside a spawned task, its value taken with `wait`."],
+  ["cursor-for-loop", "std.window.set_cursor", "win.set_cursor(Cursor.Move)", "Cursor", "let got: Cursor = Cursor.Default\n    for _ in 0..2 {\n        got = w.cursor()\n    }\n    got", "Cursor.Move", "`cursor` read in a `for` loop, keeping the last value."],
+  ["open-function", "std.window.open", "win.set_title(\"Places\")", "(width: Int, height: Int)", "(try window.open(\"Inner\", 200, 100, owner: w)).size()", "(width: 200, height: 100)", "`open` read as a function's last value."],
+  ["open-block", "std.window.open", "win.set_title(\"Places\")", "(width: Int, height: Int)", "const got = {\n        (try window.open(\"Inner\", 200, 100, owner: w)).size()\n    }\n    got", "(width: 200, height: 100)", "`open` read as a block's last value."],
+  ["open-if-else", "std.window.open", "win.set_title(\"Places\")", "(width: Int, height: Int)", "if w.title() == \"Places\" {\n        (try window.open(\"Inner\", 200, 100, owner: w)).size()\n    } else {\n        (width: 0, height: 0)\n    }", "(width: 200, height: 100)", "`open` read in an `if` branch that gives a value."],
+  ["open-match-arm", "std.window.open", "win.set_title(\"Places\")", "(width: Int, height: Int)", "match w.state() {\n        WindowState.Minimized => (width: 0, height: 0),\n        _ => (try window.open(\"Inner\", 200, 100, owner: w)).size(),\n    }", "(width: 200, height: 100)", "`open` read in a `match` arm that gives a value."],
+  ["open-for-loop", "std.window.open", "win.set_title(\"Places\")", "(width: Int, height: Int)", "let got: (width: Int, height: Int) = (width: 0, height: 0)\n    for _ in 0..2 {\n        got = (try window.open(\"Inner\", 200, 100, owner: w)).size()\n    }\n    got", "(width: 200, height: 100)", "`open` read in a `for` loop, keeping the last value."],
+]

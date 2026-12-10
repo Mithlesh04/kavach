@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside a sum: {what}."
+spec = "14.31.2, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.font
+
+{decl}test "{what}" uses System with System = fake {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["system-ui-and-fixed-width-sizes-added", "std.font.system_ui", "system-ui", "", "assert font.system_ui().size + font.fixed_width().size == 20.0", "", "system ui and fixed width sizes added"],
+  ["fixed-width-family-in-a-template", "std.font.fixed_width", "fixed-width", "", "assert `{font.fixed_width().family}, monospace` == \"Noto Sans Mono, monospace\"", "", "fixed width family in a template"],
+]

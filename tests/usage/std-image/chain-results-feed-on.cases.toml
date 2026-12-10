@@ -1,0 +1,24 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{item}'s result feeds the next call ({what})."
+spec = "14.29"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["new-png-decode-pixel", "std.image.new", "new", "", " ! ImageError", "print((try image.decode(image.png(image.new(1, 1, [5, 6, 7, 255])))).pixel(0, 0))", "(5, 6, 7, 255)", "new png decode pixel"],
+  ["decode-frames-durations-mapped", "std.image.decode_frames", "decode-frames", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode_frames(image.png(img))).map(f => f.duration_ms))", "[0]", "decode frames durations mapped"],
+  ["png-decode16-one-part", "std.image.png", "png", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode16(image.png(img))).pixel(0, 0).0)", "2570", "png decode16 one part"],
+  ["decode16-parts-mapped-back-to-8-bits", "std.image.decode16", "decode16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode16(image.png(img))).pixels.map(p => p / 257))", "[10, 20, 30, 255, 40, 50, 60, 128]", "decode16 parts mapped back to 8 bits"],
+  ["png16-decode-pixel", "std.image.png16", "png16", "", " ! ImageError", "print((try image.decode(image.png16(Image16(width: 1, height: 1, pixels: [65535, 32768, 256, 65535])))).pixel(0, 0))", "(255, 128, 1, 255)", "png16 decode pixel"],
+  ["decode-float-parts-mapped", "std.image.decode_float", "decode-float", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", " ! ImageError", "print((try image.decode_float(radiance(2, 1, [1, 2, 3, 136, 4, 5, 6, 136]))).pixels.map(p => p * 2.0))", "[2.0, 4.0, 6.0, 2.0, 8.0, 10.0, 12.0, 2.0]", "decode float parts mapped"],
+]

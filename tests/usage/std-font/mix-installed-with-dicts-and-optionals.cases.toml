@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.31.1, 2.5, 2.7, 5.3"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-styles-counted-by-family-in-a-dict", "std.font.installed", "installed", "", "let styles: {String: Int} = {:}\n    for f in font.installed() {\n        styles[f.family] = (styles[f.family] ?? 0) + 1\n    }\n    print(styles.len())", "", "installed styles counted by family in a dict"],
+  ["fallback-with-if-let-and-catch", "std.font.fallback", "fallback", "", "if let found = font.fallback(\"日本語\") {\n        const f = found.load() catch _ => return\n        print(f.shape(\"日本語\", 16.0).glyphs.len())\n    }", "", "fallback with if let and catch"],
+]

@@ -11,5 +11,14 @@ These cases run only against the fake window, so nothing is shown on the machine
 | [inputs-named-settings](inputs-named-settings.kav) | inputs | positive | named settings after the size |
 | [chain-open-then-number](chain-open-then-number.kav) | chain | positive | two windows, two numbers |
 | [misuse-size-is-whole-pixels](misuse-size-is-whole-pixels.kav) | misuse | negative | a `Float` width |
-| n/a | nest, edges | | a real window, or `Unavailable` on a machine with no screen, depends on the machine |
-| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | arguments passed by name |
+| [layout-over-lines.cases.toml](../layout-over-lines.cases.toml) | layout | positive, 1 row | written over lines, with comments and spaces |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | values from variables, expressions, calls and collections |
+| [types-every-type.cases.toml](../types-every-type.cases.toml) | types | positive, 1 row | every type it takes or gives |
+| [nest-inside-expressions.cases.toml](../nest-inside-expressions.cases.toml) | nest | positive, 1 row | inside other expressions, or with calls nested in it |
+| [places-reads-in-functions-blocks-and-tasks.cases.toml](../places-reads-in-functions-blocks-and-tasks.cases.toml) | places | positive, 5 rows | read in a function, a block, an `if`, a `match` arm, a lambda, a task and a loop |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, optionals, records, lambdas and errors |
+| [fails-contracts-broken-while-running.cases.toml](../fails-contracts-broken-while-running.cases.toml) | fails | failure, 3 rows | contracts broken by values worked out while running |
+| [recipes-a-palette-beside-the-editor](recipes-a-palette-beside-the-editor.kav) | recipes | positive | a small real task |
+| [stages-found-only-while-running.cases.toml](../stages-found-only-while-running.cases.toml) | stages | failure, 1 row | a mistake written in the code that is found only while running |
+| n/a | edges | | a real window, or `Unavailable` on a machine with no screen, depends on the machine |

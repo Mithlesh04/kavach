@@ -1,0 +1,16 @@
+// Item: std.ai.Anthropic.check
+// Category: stages
+// About: `check` runs while the program is built on each `Model` it writes, so `thinking: false` on `claude-opus-5-5`, which always thinks first, is a compile error at that `Model`.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect compile error
+
+fn careful() -> Model {
+    Model(name: "claude-opus-5-5", thinking: false)       // error: agent-setting
+}
+
+fn main() {
+    print(Anthropic().check(careful()))
+}

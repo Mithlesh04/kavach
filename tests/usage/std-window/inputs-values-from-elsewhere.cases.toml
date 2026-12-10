@@ -1,0 +1,54 @@
+schema = 1
+item = "{func}"
+category = "inputs"
+about = "{about}"
+spec = "3.2, 1.8, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, if let, for, lambda, list.map"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Inputs", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["set-title-template", "std.window.title", "Window", "", "const unread = 3\n    win.set_title(`Inbox ({unread})`)", "win.title() == \"Inbox (3)\"", "`set_title` takes a template worked out from a variable."],
+  ["set-title-call-result", "std.window.title", "Window", "", "const name = \"notes.txt\".upper()\n    win.set_title(name)", "win.title() == \"NOTES.TXT\"", "`set_title` takes a variable holding what a call gave."],
+  ["set-size-expressions", "std.window.set_size", "Window", "", "const now = win.size()\n    win.set_size(now.width / 2, now.height / 2)", "win.size() == (width: 320, height: 240)", "`set_size` takes sides worked out from the window's own size."],
+  ["set-position-monitor-fields", "std.window.set_position", "Window", "", "const second = window.monitors()[1]\n    win.set_position(second.x + 100, second.y)", "win.position() == (x: 2020, y: 0)", "`set_position` takes the fields of the fake's second monitor, one with a sum."],
+  ["set-min-size-tuple-fields", "std.window.set_min_size", "Window", "", "const smallest = (width: 700, height: 500)\n    win.set_min_size(smallest.width, smallest.height)\n    win.set_size(10, 10)", "win.size() == (width: 700, height: 500)", "`set_min_size` takes the fields of a named tuple."],
+  ["set-max-size-work-area", "std.window.set_max_size", "Window", "", "const free = window.monitors()[0].work\n    win.set_max_size(free.width, free.height)\n    win.set_size(5000, 5000)", "win.size() == (width: 1920, height: 1040)", "`set_max_size` takes the main monitor's work area, so the window never covers the task bar."],
+  ["set-fullscreen-comparison", "std.window.set_fullscreen", "Window", "", "const presenting = win.size().width >= 640\n    win.set_fullscreen(presenting)", "win.state() == WindowState.Fullscreen", "`set_fullscreen` takes a `Bool` worked out by a comparison."],
+  ["set-fullscreen-not", "std.window.set_fullscreen", "Window", "", "const on = true\n    win.set_fullscreen(on)\n    win.set_fullscreen(not on)", "win.state() == WindowState.Normal and win.size() == (width: 640, height: 480)", "`set_fullscreen` takes a variable, then `not` of it, and leaves full screen."],
+  ["set-always-on-top-comparison", "std.window.set_always_on_top", "Window", "", "const pinned = window.monitors().len() > 1\n    win.set_always_on_top(pinned)", "win.title() == \"Inputs\"", "`set_always_on_top` takes a `Bool` worked out from the monitors."],
+  ["set-resizable-not", "std.window.set_resizable", "Window", "", "const fixed_size = true\n    win.set_resizable(not fixed_size)\n    win.set_size(400, 300)", "win.size() == (width: 400, height: 300)", "`set_resizable` takes `not` of a variable."],
+  ["set-decorated-preferences", "std.window.set_decorated", "Window", "", "const p = window.preferences()\n    win.set_decorated(not p.high_contrast)", "win.size() == (width: 640, height: 480)", "`set_decorated` takes a field of the desktop's preferences."],
+  ["set-text-input-union-compare", "std.window.set_text_input", "Window, Input", "", "const focused = AccessRole.TextInput\n    win.set_text_input(focused == AccessRole.TextInput)", "win.title() == \"Inputs\"", "`set_text_input` takes a comparison of two union variants."],
+  ["lock-cursor-state", "std.window.lock_cursor", "Window, Input", "", "const playing = win.state() == WindowState.Normal\n    win.lock_cursor(playing)", "win.title() == \"Inputs\"", "`lock_cursor` takes a `Bool` worked out from the window's state."],
+  ["set-caret-arithmetic", "std.window.set_caret", "Window, Input", "", "const column = 12\n    win.set_caret(16.0 + Float(column) * 8.0, 40.0, 2.0, 18.0)", "win.title() == \"Inputs\"", "`set_caret` takes a place worked out from a column number turned into a `Float`."],
+  ["set-cursor-if", "std.window.set_cursor", "Window", "", "const busy = true\n    win.set_cursor(if busy { Cursor.Wait } else { Cursor.Default })", "win.cursor() == Cursor.Wait", "`set_cursor` takes the value of an `if`."],
+  ["set-cursor-list-item", "std.window.set_cursor", "Window", "", "const shapes = [Cursor.Grab, Cursor.Grabbing]\n    win.set_cursor(shapes[1])", "win.cursor() == Cursor.Grabbing", "`set_cursor` takes an item of a list."],
+  ["start-resize-if", "std.window.start_resize", "Window", "", "const edge = if win.size().width > 600 { Edge.East } else { Edge.West }\n    win.start_resize(edge)", "win.title() == \"Inputs\"", "`start_resize` takes an edge chosen by an `if`."],
+  ["start-drag-out-slice", "std.window.start_drag_out", "Window", "", "const picked = [\"report.pdf\", \"notes.txt\"]\n    const outcome = win.start_drag_out(files: picked[1:])", "outcome == DragOutcome.Cancelled", "`start_drag_out` takes a slice of a list of paths."],
+  ["start-drag-out-variable", "std.window.start_drag_out", "Window", "", "const selection = \"milk\"\n    const outcome = win.start_drag_out(text: selection)", "outcome == DragOutcome.Cancelled", "`start_drag_out` takes the text from a variable."],
+  ["set-accessibility-map", "std.window.set_accessibility", "Window", "", "const labels = [\"Open\", \"Save\"]\n    win.set_accessibility([AccessNode(id: 0, role: AccessRole.Toolbar, name: \"Tools\", children: [1, 2])] + [1, 2].map(n => AccessNode(id: n, role: AccessRole.Button, name: labels[n - 1])))", "win.accessibility().map(node => node.name) == [\"Tools\", \"Open\", \"Save\"]", "`set_accessibility` takes a list joined from a literal and a `map`."],
+  ["update-accessibility-template", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Inputs\", children: [2]), AccessNode(id: 2, role: AccessRole.ProgressBar, name: \"Upload\", value: \"0 %\")])\n    win.update_accessibility([AccessNode(id: 2, role: AccessRole.ProgressBar, name: \"Upload\", value: `{50 + 25} %`)])", "win.accessibility()[1].value == \"75 %\"", "`update_accessibility` takes a node whose value is a template."],
+  ["set-menu-map", "std.window.set_menu", "Window", "", "const recent = [\"a.txt\", \"b.txt\"]\n    try win.set_menu([MenuItem.Submenu(label: \"&Recent\", items: recent.map(path => MenuItem.Item(id: path, label: path)))])", "win.title() == \"Inputs\"", "`set_menu` takes a submenu whose items a `map` made."],
+  ["show-menu-tuple-fields", "std.window.show_menu", "Window", "", "const pointer = (x: 120.0, y: 48.0)\n    try win.show_menu([MenuItem.Item(id: \"paste\", label: \"&Paste\", shortcut: \"Ctrl+KeyV\")], pointer.x, pointer.y)", "win.events() == []", "`show_menu` takes its place from the fields of a named tuple."],
+  ["present-joined-list", "std.window.present", "Window", "", "const red: [UInt8] = [255, 0, 0, 255]\n    try win.present(red + red, 2, 1)", "win.title() == \"Inputs\"", "`present` takes two lists joined with `+`."],
+  ["run-closure", "std.window.run", "Window, Input", " with Window = fake(events: [Event.Key(key: \"KeyA\", down: true), Event.Key(key: \"Escape\", down: true), Event.Redraw])", "const stop_key = \"Escape\"\n    win.listen_input()\n    win.run(e => e != Event.Key(key: stop_key, down: true))", "win.events() == [Event.Redraw]", "`run` takes a lambda that keeps a copy of a variable around it."],
+  ["open-variables", "std.window.open", "Window", "", "const name = \"Second\"\n    const width = 320\n    const other = try window.open(name, width, width * 3 / 4)", "other.size() == (width: 320, height: 240)", "`window.open` takes its title and size from variables and an expression."],
+  ["maximize-list-item", "std.window.maximize", "Window", "", "const windows = [win, try window.open(\"Second\", 320, 200)]\n    windows[1].maximize()", "windows[1].state() == WindowState.Maximized and win.state() == WindowState.Normal", "`maximize` is called on a window taken from a list; only that one changes."],
+  ["minimize-optional", "std.window.minimize", "Window", "", "const found: AppWindow? = win\n    if let w = found {\n        w.minimize()\n    }", "win.state() == WindowState.Minimized", "`minimize` is called on the window an optional holds."],
+  ["restore-tuple-field", "std.window.restore", "Window", "", "const pair = (main: win, count: 1)\n    win.maximize()\n    pair.main.restore()", "win.state() == WindowState.Normal and pair.count == 1", "`restore` is called through a named tuple's field, on the same window."],
+  ["request-attention-second-window", "std.window.request_attention", "Window", "", "const chat = try window.open(\"Chat\", 400, 600)\n    chat.request_attention()", "chat.state() == WindowState.Normal and win.state() == WindowState.Normal", "`request_attention` is called on a second window."],
+  ["close-each-in-a-list", "std.window.close", "Window", "", "const extra = [try window.open(\"A\", 100, 100), try window.open(\"B\", 100, 100)]\n    for w in extra {\n        w.close()\n    }", "extra.map(w => w.size()) == [(width: 0, height: 0), (width: 0, height: 0)] and win.size() == (width: 640, height: 480)", "`close` is called on each window of a list in a loop; the first window stays open."],
+  ["start-drag-second-window", "std.window.start_drag", "Window", "", "const bar = try window.open(\"Bar\", 300, 32, decorated: false)\n    bar.start_drag()", "bar.title() == \"Bar\" and win.title() == \"Inputs\"", "`start_drag` is called on a borderless second window."],
+  ["wake-tuple-field", "std.window.wake", "Window", "", "const pair = (main: win, label: \"main\")\n    pair.main.wake()", "win.events() == [Event.Woken] and pair.label == \"main\"", "`wake` is called through a named tuple's field, and the same window gets `Woken`."],
+]

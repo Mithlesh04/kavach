@@ -1,0 +1,34 @@
+// Item: std.app.secret_get
+// Category: recipes
+// About: At start a program checks the store for a token: signed in when one is kept, else it asks the person to sign in.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, if
+// expect test pass
+
+use std.app
+
+fn sign_in(person: String, secret token: String) ! AppError uses Keychain {
+    try app.secret_set("api.example.com", person, token)
+}
+
+fn signed_in(person: String) -> Bool ! AppError uses Keychain {
+    reveal(try app.secret_get("api.example.com", person)) != none
+}
+
+fn sign_out(person: String) ! AppError uses Keychain {
+    try app.secret_remove("api.example.com", person)
+}
+
+fn first_screen(person: String) -> String ! AppError uses Keychain {
+    if try signed_in(person) { "inbox" } else { "sign in" }
+}
+
+test "the first screen follows the store" uses Keychain {
+    assert (try first_screen("liam")) == "sign in"
+    try sign_in("liam", "l-token")
+    assert (try first_screen("liam")) == "inbox"
+    try sign_out("liam")
+}

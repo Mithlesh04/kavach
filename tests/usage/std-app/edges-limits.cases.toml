@@ -1,0 +1,31 @@
+schema = 1
+item = "{item}"
+category = "edges"
+about = "{item} at an edge: {what}."
+spec = "14.30, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-a-unicode-name", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.data_dir(\"日本語\")) == \"/fake/data/日本語\"", "data dir a unicode name"],
+  ["config-dir-a-name-with-spaces", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.config_dir(\"My Game\")) == \"/fake/config/My Game\"", "config dir a name with spaces"],
+  ["cache-dir-a-one-letter-name", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.cache_dir(\"x\")) == \"/fake/cache/x\"", "cache dir a one letter name"],
+  ["keep-awake-false-twice-and-true-twice", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "", "Window", "", "app.keep_awake(false)\n    app.keep_awake(true)\n    app.keep_awake(true)\n    app.keep_awake(false)\n    app.keep_awake(false)\n    assert true", "keep awake false twice and true twice"],
+  ["open-an-upper-case-scheme", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "try app.open(\"HTTPS://EXAMPLE.COM\")\n    assert \"HTTPS\".len() == 5", "open an upper case scheme"],
+  ["open-a-windows-drive-path", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "const path = `C:\\\\notes.txt`\n    try app.open(path)\n    assert path.len() == 12", "open a windows drive path"],
+  ["open-a-file-whose-name-looks-like-a-link", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "try app.open(\"./notes:1\")\n    assert \"./notes:1\".len() == 9", "open a file whose name looks like a link"],
+  ["open-file-a-filter-with-no-extensions", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "assert app.open_file(\"Open\", filters: [Filter(name: \"Any\", extensions: [])]) == none", "open file a filter with no extensions"],
+  ["save-file-an-empty-file-name", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "assert app.save_file(\"Save\", \"\") == none", "save file an empty file name"],
+  ["pick-folder-a-unicode-title", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "assert app.pick_folder(\"日本語のフォルダ\") == none", "pick folder a unicode title"],
+  ["secret-set-a-value-of-2560-bytes", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "const value = \"日\".repeat(853) + \"a\"\n    try app.secret_set(\"Skyfall\", \"anna\", value)\n    assert (reveal(try app.secret_get(\"Skyfall\", \"anna\")) ?? \"\").len() == 854", "secret set a value of 2560 bytes"],
+  ["secret-set-replaces-what-was-there", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"liam\", \"old\")\n    try app.secret_set(\"Skyfall\", \"liam\", \"new\")\n    assert (reveal(try app.secret_get(\"Skyfall\", \"liam\")) ?? \"\") == \"new\"", "secret set replaces what was there"],
+  ["secret-get-a-unicode-name", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"日本語\", \"x\")\n    assert (reveal(try app.secret_get(\"Skyfall\", \"日本語\")) ?? \"\") == \"x\"", "secret get a unicode name"],
+  ["secret-remove-a-name-never-kept", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "", "Keychain", "", "try app.secret_remove(\"Skyfall\", \"nobody\")\n    assert reveal(try app.secret_get(\"Skyfall\", \"nobody\")) == none", "secret remove a name never kept"],
+  ["tray-the-largest-icon-and-no-clicks", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "", "Window", "", "const icon = image.new(256, 256, (0..256 * 256 * 4).map(_ => UInt8(255)))\n    const tray = app.tray(icon, \"Skyfall\") catch e => panic(`{e}`)\n    const (send, clicks) = Channel<TrayEvent>(capacity: 4)\n    spawn tray.events(send)\n    assert clicks.take() == Taken.Closed", "tray the largest icon and no clicks"],
+]

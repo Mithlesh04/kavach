@@ -1,0 +1,19 @@
+// Item: std.app.pick_folder
+// Category: recipes
+// About: A photo tool asks for a folder to export into, and falls back to its own data folder when the person cancels.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, optional
+// expect test pass
+
+use std.app
+
+fn export_folder() -> String ! AppError uses Window, Fs.write {
+    app.pick_folder("Export the photos to") ?? (try app.data_dir("Photos"))
+}
+
+test "a cancel exports into the data folder" uses Window, Fs with Fs = fake {
+    assert (try export_folder()) == "/fake/data/Photos"
+}

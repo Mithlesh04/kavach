@@ -1,0 +1,25 @@
+// Item: std.window.scale
+// Category: recipes
+// About: A terminal works out how many characters 8 points wide fit across its window, through the screen's scale.
+// Spec: 14.22, 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size, while
+// expect test pass
+
+use std.window
+
+/// How many 8-point-wide characters fit across the window.
+fn columns(win: AppWindow) -> Int uses Window {
+    let fit = 0
+    while Float(fit + 1) * 8.0 * win.scale() <= Float(win.size().width) {
+        fit += 1
+    }
+    fit
+}
+
+test "80 columns fit in 644 pixels at scale 1" uses Window {
+    const win = try window.open("Terminal", 644, 400)
+    assert columns(win) == 80
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another expression: {what}. It plays sound, so it is only checked."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+stages = "check"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} uses Audio, Console {
+    const tone = audio.sound([0.1, 0.2, 0.1, 0.0], 1_000, 1)
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "ret", "code", "what"]
+rows = [
+  ["play-voice-read-at-once", "std.audio.play", "play", "", " ! AudioError", "print((try audio.play(tone)).is_playing())", "play voice read at once"],
+  ["is-playing-in-a-condition", "std.audio.Voice.is_playing", "is-playing", "", " ! AudioError", "const v = try audio.play(tone, looped: true)\n    if v.is_playing() and tone.frames > 0 {\n        v.stop()\n    }", "is playing in a condition"],
+  ["position-ms-in-arithmetic", "std.audio.Voice.position_ms", "position-ms", "", " ! AudioError", "const v = try audio.play(tone)\n    print(v.position_ms() / 1000 + 1)", "position ms in arithmetic"],
+  ["voice-room-in-a-comparison", "std.audio.voice", "voice", "", " ! AudioError", "const out = try audio.voice()\n    print(out.room() >= 0 and tone.channels == 1)", "voice room in a comparison"],
+]

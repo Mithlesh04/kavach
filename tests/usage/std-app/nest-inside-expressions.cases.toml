@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another expression: {what}."
+spec = "14.30, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-in-a-template", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert `{try app.data_dir(\"Skyfall\")}/save.txt` == \"/fake/data/Skyfall/save.txt\"", "data dir in a template"],
+  ["config-dir-in-a-join", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.config_dir(\"Skyfall\")) + \"/settings.toml\" == \"/fake/config/Skyfall/settings.toml\"", "config dir in a join"],
+  ["cache-dir-in-a-comparison", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.cache_dir(\"A\")) != (try app.data_dir(\"A\"))", "cache dir in a comparison"],
+  ["open-file-in-a-default", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "assert `loaded {app.open_file(\"Load\") ?? \"nothing\"}` == \"loaded nothing\"", "open file in a default"],
+  ["save-file-in-a-default", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "assert (app.save_file(\"Save\", \"a.txt\") ?? \"\").is_empty()", "save file in a default"],
+  ["pick-folder-in-a-default", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "assert (app.pick_folder(\"Pick\") ?? \"none\").len() == 4", "pick folder in a default"],
+  ["secret-get-revealed-in-a-default", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "assert (reveal(try app.secret_get(\"Skyfall\", \"carlos\")) ?? \"signed out\") == \"signed out\"", "secret get revealed in a default"],
+]

@@ -1,0 +1,17 @@
+// Item: std.image.decode16
+// Category: basic
+// About: `image.decode16` reads a PNG file of 8 bits a part, each part widened to 16 bits as v × 257.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png, std.image.new, std.image.pixel
+// expect output: (65535, 32896, 0, 65535)
+
+use std.image
+
+fn main() ! ImageError {
+    const file = image.png(image.new(1, 1, [255, 128, 0, 255]))
+    const deep = try image.decode16(file)
+    print(deep.pixel(0, 0))
+}

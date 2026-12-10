@@ -1,0 +1,18 @@
+// Item: std.ai.Anthropic.key_variable
+// Category: recipes
+// About: A program that finds no key tells the person which variable to set, from its model's own setting or the provider's.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// expect output: Set ANTHROPIC_API_KEY in your .env file.
+
+fn missing_key_help(model: Model) -> String {
+    const variable = model.api_key_env ?? Anthropic().key_variable()
+    `Set {variable} in your .env file.`
+}
+
+fn main() {
+    print(missing_key_help(Model(name: "claude-haiku-5-5")))
+}

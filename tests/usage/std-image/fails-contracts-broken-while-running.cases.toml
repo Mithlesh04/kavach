@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} panics ({what}): the value, worked out while running, breaks a contract 14.29 gives."
+spec = "14.29, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main() {
+    {code}
+}
+'''
+expect_panic = ""
+columns = ["case", "item", "dir", "decl", "code", "what"]
+rows = [
+  ["new-a-height-of-zero", "std.image.new", "new", "fn blank(height: Int) -> Image {\n    image.new(1, height, [0, 0, 0, 255])\n}\n\n", "print(blank(0).width)", "new a height of zero"],
+  ["new-a-width-past-65535", "std.image.new", "new", "fn blank_row(width: Int) -> Image {\n    image.new(width, 1, (0..width * 4).map(_ => UInt8(0)))\n}\n\n", "print(blank_row(65_536).width)", "new a width past 65535"],
+  ["new-three-numbers-for-one-pixel", "std.image.new", "new", "fn tile(pixels: [UInt8]) -> Image {\n    image.new(1, 1, pixels)\n}\n\n", "print(tile([0, 0, 0]).width)", "new three numbers for one pixel"],
+  ["decode-a-negative-most", "std.image.decode", "decode", "fn width_of(file: Bytes, most: Int, side: Int) -> Int {\n    (image.decode(file, most: most, max_side: side) catch _ => image.new(1, 1, [0, 0, 0, 0])).width\n}\n\n", "print(width_of(image.png(image.new(1, 1, [1, 2, 3, 255])), -1, 100))", "decode a negative most"],
+  ["decode-a-max-side-of-zero", "std.image.decode", "decode", "fn width_of(file: Bytes, most: Int, side: Int) -> Int {\n    (image.decode(file, most: most, max_side: side) catch _ => image.new(1, 1, [0, 0, 0, 0])).width\n}\n\n", "print(width_of(image.png(image.new(1, 1, [1, 2, 3, 255])), 100, 0))", "decode a max side of zero"],
+  ["decode-frames-a-negative-most", "std.image.decode_frames", "decode-frames", "fn count(file: Bytes, most: Int) -> Int {\n    (image.decode_frames(file, most: most) catch _ => []).len()\n}\n\n", "print(count(image.png(image.new(1, 1, [1, 2, 3, 255])), -8))", "decode frames a negative most"],
+  ["decode-float-a-negative-most", "std.image.decode_float", "decode-float", "fn read_sky(file: Bytes, most: Int) -> Int {\n    const sky = image.decode_float(file, most: most) catch _ => return 0\n    sky.width\n}\n\n", "print(read_sky(image.png(image.new(1, 1, [1, 2, 3, 255])), -1))", "decode float a negative most"],
+  ["decode16-a-negative-most", "std.image.decode16", "decode16", "fn read_deep(file: Bytes, most: Int) -> Int {\n    const deep = image.decode16(file, most: most) catch _ => return 0\n    deep.width\n}\n\n", "print(read_deep(image.png(image.new(1, 1, [1, 2, 3, 255])), -1))", "decode16 a negative most"],
+  ["pixel-one-past-the-right-edge", "std.image.pixel", "pixel", "fn red_at(img: Image, x: Int) -> UInt8 {\n    img.pixel(x, 0).0\n}\n\n", "print(red_at(image.new(2, 1, [1, 2, 3, 255, 4, 5, 6, 255]), 2))", "pixel one past the right edge"],
+  ["pixel-left-of-the-image", "std.image.pixel", "pixel", "fn red_at(img: Image, x: Int) -> UInt8 {\n    img.pixel(x, 0).0\n}\n\n", "print(red_at(image.new(2, 1, [1, 2, 3, 255, 4, 5, 6, 255]), -1))", "pixel left of the image"],
+  ["pixel-of-an-image16-below-it", "std.image.pixel", "pixel", "fn part(img: Image16, y: Int) -> UInt16 {\n    img.pixel(0, y).0\n}\n\n", "print(part(Image16(width: 1, height: 1, pixels: [1, 2, 3, 65535]), 1))", "pixel of an image16 below it"],
+]

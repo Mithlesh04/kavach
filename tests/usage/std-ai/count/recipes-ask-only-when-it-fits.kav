@@ -1,0 +1,27 @@
+// Item: std.ai.count
+// Category: recipes
+// About: A program counts a prompt before it asks, and asks only when it fits; in a test the count is 0 and the scripted answer comes back.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, ask, if
+// expect test pass
+
+use std.ai
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn rating(review: String) -> Int ! AiError uses Ai {
+    const prompt = `Stars, 1 to 5, for: {review}`
+    if (try ai.count(prompt, model: offline())).tokens > 50_000 {
+        return 0
+    }
+    try ask<Int>(prompt, model: offline())
+}
+
+test "a short review is asked" uses Ai with Ai = fake(answers: [5]) {
+    assert (try rating("lovely soda")) == 5
+}

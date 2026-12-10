@@ -1,0 +1,19 @@
+// Item: std.image.png16
+// Category: basic
+// About: `image.png16` writes an `Image16` as a PNG file of 16 bits a part, which `decode16` reads back as it was.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.decode16, std.image.pixel
+// expect output: true
+// expect output: (1000, 30000, 65535, 0)
+
+use std.image
+
+fn main() ! ImageError {
+    const map = Image16(width: 2, height: 1, pixels: [1, 2, 3, 65535, 1000, 30000, 65535, 0])
+    const back = try image.decode16(image.png16(map))
+    print(back == map)
+    print(back.pixel(1, 0))
+}

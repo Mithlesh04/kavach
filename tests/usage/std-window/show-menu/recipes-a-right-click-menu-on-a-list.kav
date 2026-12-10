@@ -1,0 +1,47 @@
+// Item: std.window.show_menu
+// Category: recipes
+// About: A right click on a file list opens a menu where the pointer is; picking Delete removes the row that was under it.
+// Spec: 14.22.9, 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, while, match, list.filter
+// expect test pass
+
+use std.window
+
+/// The row under `y`, 20 pixels a row, or -1 below the last of three.
+fn row_at(y: Float) -> Int {
+    if y < 20.0 { 0 } else if y < 40.0 { 1 } else if y < 60.0 { 2 } else { -1 }
+}
+
+test "a right click on a row, then Delete" uses Window, Input with Window = fake(events: [Event.MouseMoved(x: 30.0, y: 25.0), Event.MouseButton(button: 1, down: false), Event.MenuChosen(id: "delete")]) {
+    const win = try window.open("Files", 400, 300)
+    win.listen_input()
+    let rows = ["a.txt", "b.txt", "c.txt"]
+    let x = 0.0
+    let y = 0.0
+    let target = -1
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.MouseMoved(at_x, at_y, _) => {
+                    x = at_x
+                    y = at_y
+                },
+                Event.MouseButton(1, false, _, _) => {
+                    target = row_at(y)
+                    try win.show_menu([MenuItem.Item(id: "open", label: "&Open"), MenuItem.Separator, MenuItem.Item(id: "delete", label: "&Delete", shortcut: "Delete")], x, y)
+                },
+                Event.MenuChosen(id) => if id == "delete" and target >= 0 {
+                    const gone = rows[target]
+                    rows = rows.filter(r => r != gone)
+                },
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    assert rows == ["a.txt", "c.txt"]
+}

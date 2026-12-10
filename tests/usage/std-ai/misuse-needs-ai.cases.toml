@@ -1,0 +1,33 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} needs `Ai`, so a function that doesn't list it is refused: {what}."
+spec = "8.4, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.ai
+
+fn act() -> Int ! AiError {
+    {code}        // error: capability
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.ai
+
+fn act() -> Int ! AiError uses Ai {
+    {code}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "code", "what"]
+rows = [
+  ["count-without-ai", "std.ai.count", "count", "(try ai.count(\"Refund order 7?\")).tokens", "count without ai"],
+  ["ask-full-without-ai", "std.ai.ask_full", "ask-full", "(try ai.ask_full<Int>(\"Stars?\")).value", "ask full without ai"],
+]

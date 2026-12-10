@@ -1,0 +1,23 @@
+// Item: std.audio.outputs
+// Category: recipes
+// About: A settings screen lists the outputs and marks the first, the system's default; the fake list gives the devices.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// Needs: audio
+// Env: KAVACH_FAKE_SOUND_DEVICES=output:2:Speakers;output:6:Den
+// expect output: Speakers: 2 channels (default)
+// expect output: Den: 6 channels
+
+use std.audio
+
+fn main() {
+    let first = true
+    for d in audio.outputs() {
+        const mark = if first { " (default)" } else { "" }
+        print(`{d.name}: {d.channels} channels{mark}`)
+        first = false
+    }
+}

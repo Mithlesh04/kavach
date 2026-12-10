@@ -1,0 +1,25 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item} takes its arguments from variables, expressions and calls: {what}."
+spec = "14.26, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["is-down-button-from-the-layout-list", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true)", "2", "const pad = input.pads()[0]\n    assert pad.is_down(input.buttons()[0])", "is down button from the layout list"],
+  ["rumble-strength-from-a-trigger", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadAxis(pad: 0, axis: \"RightTrigger\", value: 1.0)", "2", "const pad = input.pads()[0]\n    const strength = pad.right_trigger\n    pad.rumble(strength, strength / 2.0, 50 * 2)\n    assert input.pads().len() == 1", "rumble strength from a trigger"],
+]

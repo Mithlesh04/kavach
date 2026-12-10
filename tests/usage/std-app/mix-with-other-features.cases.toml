@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.30, 11.8, 14.3, 2.4, 2.5, 2.7, 4.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-a-save-written-and-read-back", "std.app.data_dir", "data-dir", "use std.app\nuse std.fs\n\n", "", "Fs", " with Fs = fake", "const dir = try app.data_dir(\"Skyfall\")\n    try fs.write_text(dir + \"/save.txt\", \"level 3\")\n    assert (try fs.read_text(dir + \"/save.txt\")) == \"level 3\"", "data dir a save written and read back"],
+  ["config-dir-a-bad-name-caught", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dir = app.config_dir(\"..\") catch _ => \"/fallback\"\n    assert dir == \"/fallback\"", "config dir a bad name caught"],
+  ["cache-dir-beside-data-dir-in-a-dict", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dirs = {\"data\": try app.data_dir(\"S\"), \"cache\": try app.cache_dir(\"S\")}\n    assert (dirs[\"cache\"] ?? \"\") == \"/fake/cache/S\"", "cache dir beside data dir in a dict"],
+  ["crash-reports-after-a-caught-data-dir", "std.app.crash_reports", "crash-reports", "use std.app\n\n", "", "Fs", " with Fs = fake", "const folder = app.data_dir(\"Skyfall\") catch _ => \"/fake/fallback\"\n    app.crash_reports(folder + \"/crashes\") catch e => match e {\n        AppError.Unavailable(_) => panic(\"no crash reports\"),\n    }\n    assert folder.starts_with(\"/fake/\")", "crash reports after a caught data dir"],
+  ["keep-awake-from-a-record-field", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "type Player {\n    playing: Bool\n}\n\n", "Window", "", "for p in [Player(playing: true), Player(playing: false)] {\n        app.keep_awake(p.playing)\n    }\n    assert not Player(playing: false).playing", "keep awake from a record field"],
+  ["open-refused-scheme-caught", "std.app.open", "open", "use std.app\n\n", "fn opens(target: String) -> Bool uses Process {\n    app.open(target) catch _ => return false\n    true\n}\n\n", "Process", "", "assert not opens(\"ftp://example.com\") and opens(\"https://example.com\")", "open refused scheme caught"],
+  ["open-file-if-let-then-confirm", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "if let file = app.open_file(\"Load\") {\n        assert app.confirm(\"Load\", `Load {file}?`)\n    } else {\n        assert not app.confirm(\"Quit\", \"Quit without a level?\")\n    }", "open file if let then confirm"],
+  ["save-file-filters-built-in-a-loop", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "let filters: [Filter] = []\n    for ext in [\"png\", \"jpg\"] {\n        filters.push(Filter(name: ext.upper(), extensions: [ext]))\n    }\n    assert app.save_file(\"Save\", \"a.png\", filters: filters) == none and filters.len() == 2", "save file filters built in a loop"],
+  ["pick-folder-none-then-a-message", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "let told = 0\n    if app.pick_folder(\"Export to\") == none {\n        app.message(\"Export\", \"Nothing was exported.\")\n        told += 1\n    }\n    assert told == 1", "pick folder none then a message"],
+  ["secret-set-accounts-from-a-dict", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "const tokens = {\"anna\": \"a-1\", \"omar\": \"o-2\"}\n    for (person, token) in tokens {\n        try app.secret_set(\"Skyfall\", person, token)\n    }\n    assert (reveal(try app.secret_get(\"Skyfall\", \"omar\")) ?? \"\") == \"o-2\"", "secret set accounts from a dict"],
+  ["secret-get-if-let-revealed", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"maria\", \"m-5\")\n    if let token = reveal(try app.secret_get(\"Skyfall\", \"maria\")) {\n        assert token.starts_with(\"m-\")\n    }", "secret get if let revealed"],
+  ["secret-remove-counted-in-a-loop", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"ivan\", \"i-1\")\n    let left = 0\n    for person in [\"ivan\", \"carlos\"] {\n        try app.secret_remove(\"Skyfall\", person)\n        if reveal(try app.secret_get(\"Skyfall\", person)) != none {\n            left += 1\n        }\n    }\n    assert left == 0", "secret remove counted in a loop"],
+  ["tray-clicks-taken-in-a-while-loop", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "", "Window", " with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.DoubleClicked])", "const icon = image.new(1, 1, [0, 120, 215, 255])\n    const tray = app.tray(icon, \"Skyfall\") catch e => panic(`{e}`)\n    const (send, clicks) = Channel<TrayEvent>(capacity: 4)\n    spawn tray.events(send)\n    let heard = 0\n    while true {\n        match clicks.take() {\n            Taken.Item(_) => {\n                heard += 1\n            },\n            Taken.Closed => break,\n        }\n    }\n    assert heard == 2", "tray clicks taken in a while loop"],
+]

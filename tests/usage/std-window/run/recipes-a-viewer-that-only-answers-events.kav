@@ -1,0 +1,30 @@
+// Item: std.window.run
+// Category: recipes
+// About: A picture viewer only answers events with `run`, stops at a close request or Escape, then closes itself; the events after the stop are left for the next read.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, std.window.close, match
+// expect test pass
+
+use std.window
+
+/// Whether the viewer keeps running after `e`.
+fn keep_viewing(e: Event) -> Bool {
+    match e {
+        Event.Closed => false,
+        Event.Key("Escape", true, _, _, _) => false,
+        _ => true,
+    }
+}
+
+test "the viewer stops at a close request and closes itself" uses Window, Input with Window = fake(events: [Event.Resized(width: 1024, height: 768), Event.Key(key: "KeyF", down: true), Event.Closed, Event.Redraw]) {
+    const win = try window.open("Viewer", 800, 600)
+    win.listen_input()
+    win.run(keep_viewing)
+    const left = win.events()
+    win.close()
+    assert left == [Event.Redraw]
+    assert win.events() == []
+}

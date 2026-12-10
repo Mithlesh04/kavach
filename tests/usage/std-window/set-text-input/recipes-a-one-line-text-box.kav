@@ -1,0 +1,43 @@
+// Item: std.window.set_text_input
+// Category: recipes
+// About: A search box takes typed text, shows what an input method composes, deletes with Backspace, and tells the input method where its caret is after each change.
+// Spec: 14.22.2, 14.22, 2.4, 14.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_caret, std.window.events, while, match, string.len
+// expect test pass
+
+use std.window
+
+type TextBox {
+    text: String = ""
+    composing: String = ""
+}
+
+/// The text box after `e`.
+fn edit(box: TextBox, e: Event) -> TextBox {
+    match e {
+        Event.Key(_, true, "Backspace", _, _) if not box.text.is_empty() => box with { text: box.text[:box.text.len() - 1] },
+        Event.Text(typed) => box with { text: box.text + typed, composing: "" },
+        Event.Composing(text, _, _) => box with { composing: text },
+        _ => box,
+    }
+}
+
+test "typed, composed and deleted text" uses Window, Input with Window = fake(events: [Event.Text(text: "Tokyo "), Event.Composing(text: "とう", from: 2, to: 2), Event.Composing(text: "", from: -1, to: -1), Event.Text(text: "東京"), Event.Key(key: "Backspace", down: true, name: "Backspace")]) {
+    const win = try window.open("Search", 400, 40)
+    win.listen_input()
+    win.set_text_input(true)
+    let box = TextBox()
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            box = edit(box, e)
+            win.set_caret(8.0 + Float((box.text + box.composing).len()) * 8.0, 10.0, 2.0, 20.0)
+        }
+        got = win.events()
+    }
+    win.set_text_input(false)
+    assert box.text == "Tokyo 東"
+}

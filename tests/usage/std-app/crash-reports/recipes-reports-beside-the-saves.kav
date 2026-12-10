@@ -1,0 +1,21 @@
+// Item: std.app.crash_reports
+// Category: recipes
+// About: A game sends its crash reports to a folder beside its saves, first thing at start; under the fake file system nothing is written.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.app
+
+fn start(game: String) -> String ! AppError uses Fs.write {
+    const saves = try app.data_dir(game)
+    try app.crash_reports(saves + "/crashes")
+    saves
+}
+
+test "the game starts with its reports set up" uses Fs with Fs = fake {
+    assert (try start("Skyfall")) == "/fake/data/Skyfall"
+}

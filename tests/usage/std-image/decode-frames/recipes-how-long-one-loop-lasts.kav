@@ -1,0 +1,27 @@
+// Item: std.image.decode_frames
+// Category: recipes
+// About: A player works out how long one loop of an animation lasts, showing a frame of 0 ms for 100 ms as browsers do.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, if, lambda
+// expect output: 3 frames, 350 ms a loop
+
+use std.image
+
+/// One loop's length; a frame of 0 ms is shown for 100 ms, as web browsers show it.
+fn loop_ms(frames: [ImageFrame]) -> Int {
+    frames.sum(f => if f.duration_ms == 0 { 100 } else { f.duration_ms })
+}
+
+fn main() ! ImageError {
+    // A 2×1 GIF of three frames, shown for 10, 20 and 5 hundredths of a second.
+    const spinner = Bytes([
+        71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+        0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+        33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+        249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+    const frames = try image.decode_frames(spinner)
+    print(`{frames.len()} frames, {loop_ms(frames)} ms a loop`)
+}

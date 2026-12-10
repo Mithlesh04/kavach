@@ -1,0 +1,21 @@
+// Item: std.ai.spent
+// Category: recipes
+// About: A batch job prints what its asks took at the end of its run; with no asks, the cost is not known.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, optional
+// expect output: 0 asks, 0 tokens in, no cost known
+
+use std.ai
+
+fn report() -> String {
+    const s = ai.spent()
+    const cost = if let c = s.cost { `{c}` } else { "no cost known" }
+    `{s.asks} asks, {s.usage.input ?? 0} tokens in, {cost}`
+}
+
+fn main() {
+    print(report())
+}

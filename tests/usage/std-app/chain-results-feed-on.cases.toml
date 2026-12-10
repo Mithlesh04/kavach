@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{item}'s result feeds the next call: {what}."
+spec = "14.30, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-split", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.data_dir(\"Skyfall\")).split(\"/\") == [\"\", \"fake\", \"data\", \"Skyfall\"]", "data dir split"],
+  ["config-dir-ends-with", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.config_dir(\"Mapper\")).ends_with(\"/config/Mapper\")", "config dir ends with"],
+  ["cache-dir-to-upper", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "assert (try app.cache_dir(\"x\")).upper() == \"/FAKE/CACHE/X\"", "cache dir to upper"],
+  ["open-file-optional-length", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "assert (app.open_file(\"Open\")?.len() ?? 0) == 0", "open file optional length"],
+  ["save-file-optional-ends-with", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "assert (app.save_file(\"Save\", \"a.txt\")?.ends_with(\".txt\") ?? false) == false", "save file optional ends with"],
+  ["pick-folder-optional-upper", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "assert app.pick_folder(\"Pick\")?.upper() == none", "pick folder optional upper"],
+  ["secret-get-revealed-then-measured", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"anna\", \"abcd\")\n    assert (reveal(try app.secret_get(\"Skyfall\", \"anna\"))?.len() ?? 0) == 4", "secret get revealed then measured"],
+]

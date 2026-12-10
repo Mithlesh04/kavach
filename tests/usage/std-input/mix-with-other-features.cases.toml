@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.26, 11.8, 2.5, 2.7, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["pads-gyro-none-with-a-fallback", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const turn = input.pads()[0].gyro?.y ?? 0.0\n    assert turn == 0.0", "pads gyro none with a fallback"],
+  ["pads-names-by-number-in-a-dict", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadConnected(pad: 2, name: \"Second\")", "2", "let names: {Int: String} = {:}\n    for pad in input.pads() {\n        names[pad.id] = pad.name\n    }\n    assert (names[2] ?? \"\") == \"Second\"", "pads names by number in a dict"],
+  ["is-down-with-if-let-and-not", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true)", "2", "if let pad = input.pads().get(0) {\n        assert pad.is_down(\"South\") and not pad.is_down(\"East\")\n    }", "is down with if let and not"],
+  ["is-down-after-a-button-is-let-go", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true), Event.PadButton(pad: 0, button: \"South\", down: false)", "3", "const pad = input.pads()[0]\n    const action = if pad.is_down(\"South\") { \"jump\" } else { \"stand\" }\n    assert action == \"stand\"", "is down after a button is let go"],
+  ["buttons-held-ones-kept-in-layout-order", "std.input.buttons", "buttons", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"DPadUp\", down: true), Event.PadButton(pad: 0, button: \"South\", down: true)", "3", "const pad = input.pads()[0]\n    assert input.buttons().filter(b => pad.is_down(b)) == [\"South\", \"DPadUp\"]", "buttons held ones kept in layout order"],
+  ["rumble-only-while-a-button-is-held", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"RightBumper\", down: true)", "2", "let rumbled = 0\n    for pad in input.pads() {\n        if pad.is_down(\"RightBumper\") {\n            pad.rumble(0.8, 0.4, 120)\n            rumbled += 1\n        }\n    }\n    assert rumbled == 1", "rumble only while a button is held"],
+]

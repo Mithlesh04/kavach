@@ -1,0 +1,41 @@
+// Item: std.font.load
+// Category: recipes
+// About: A text box works out how many lines of 20-pixel text fit in 100 pixels, from the font's ascent, descent and line gap.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode, while
+// expect output: 4
+
+use std.base64
+use std.font
+
+/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,
+/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).
+fn sample_bytes() -> Bytes ! Error {
+    const file = "AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA" +
+        "AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA" +
+        "AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//" +
+        "8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA" +
+        "AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA" +
+        "AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA" +
+        "AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA" +
+        "QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA=="
+    try base64.decode(file)
+}
+
+/// How many lines of text at `size` fit in `height` pixels.
+fn lines_that_fit(f: Font, size: Float, height: Float) -> Int {
+    const line = (f.ascent - f.descent + f.line_gap) * size
+    let lines = 0
+    while Float(lines + 1) * line <= height {
+        lines += 1
+    }
+    lines
+}
+
+fn main() ! Error {
+    const f = try font.load(try sample_bytes())
+    print(lines_that_fit(f, 20.0, 100.0))
+}

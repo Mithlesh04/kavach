@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{item} with a value written in the code that always breaks its contract ({what}) is refused while compiling; the same value worked out while running panics (fails-contracts-broken-while-running)."
+spec = "14.29, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main() ! ImageError {
+    {code}        // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "decl", "code", "what"]
+rows = [
+  ["new-a-width-of-zero-written", "std.image.new", "new", "", "print(image.new(0, 1, [0, 0, 0, 255]).width)", "new a width of zero written"],
+  ["decode-a-max-side-of-zero-written", "std.image.decode", "decode", "", "print((try image.decode(image.png(image.new(1, 1, [1, 2, 3, 255])), max_side: 0)).width)", "decode a max side of zero written"],
+  ["decode-frames-a-negative-most-written", "std.image.decode_frames", "decode-frames", "", "print((try image.decode_frames(image.png(image.new(1, 1, [1, 2, 3, 255])), most: -8)).len())", "decode frames a negative most written"],
+  ["decode-float-a-negative-most-written", "std.image.decode_float", "decode-float", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", "print((try image.decode_float(radiance(1, 1, [1, 1, 1, 136]), most: -1)).width)", "decode float a negative most written"],
+  ["decode16-a-negative-most-written", "std.image.decode16", "decode16", "", "print((try image.decode16(image.png(image.new(1, 1, [1, 2, 3, 255])), most: -1)).width)", "decode16 a negative most written"],
+]

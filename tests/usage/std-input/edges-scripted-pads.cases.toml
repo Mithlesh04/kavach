@@ -1,0 +1,30 @@
+schema = 1
+item = "{item}"
+category = "edges"
+about = "{item} at an edge: {what}."
+spec = "14.26, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["pads-a-pad-that-is-gone", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadGone(pad: 0)", "2", "assert input.pads() == []", "pads a pad that is gone"],
+  ["pads-a-button-of-a-pad-never-connected", "std.input.pads", "pads", "", "Event.PadButton(pad: 5, button: \"South\", down: true)", "1", "assert input.pads()[0].id == 5 and input.pads()[0].name == \"\"", "pads a button of a pad never connected"],
+  ["pads-in-the-order-of-their-numbers", "std.input.pads", "pads", "", "Event.PadConnected(pad: 3, name: \"C\"), Event.PadConnected(pad: 1, name: \"A\")", "2", "assert input.pads().map(p => p.id) == [1, 3]", "pads in the order of their numbers"],
+  ["pads-a-trigger-pressed-far-is-two-events", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"LeftTrigger\", down: true), Event.PadAxis(pad: 0, axis: \"LeftTrigger\", value: 1.0)", "3", "const pad = input.pads()[0]\n    assert pad.is_down(\"LeftTrigger\") and pad.left_trigger == 1.0", "pads a trigger pressed far is two events"],
+  ["is-down-a-button-let-go", "std.input.is_down", "is-down", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadButton(pad: 0, button: \"South\", down: true), Event.PadButton(pad: 0, button: \"South\", down: false)", "3", "assert not input.pads()[0].is_down(\"South\")", "is down a button let go"],
+  ["rumble-the-smallest-values", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const pad = input.pads()[0]\n    pad.rumble(0.0, 0.0, 0)\n    assert input.pads().len() == 1", "rumble the smallest values"],
+  ["rumble-the-largest-values", "std.input.rumble", "rumble", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "const pad = input.pads()[0]\n    pad.rumble(1.0, 1.0, 60_000)\n    assert input.pads().len() == 1", "rumble the largest values"],
+]

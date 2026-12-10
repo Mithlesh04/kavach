@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "chain"
+about = "{about}"
+spec = "1.11, 14.2, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Chain", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["size", "std.window.size", "Window", "", "const widest = win.size().width.max(800)", "widest == 800", "`size()`'s width feeds `max`."],
+  ["position", "std.window.position", "Window", "", "win.set_position(-30, 5)\n    const left = win.position().x.abs()", "left == 30", "`position()`'s `x` feeds `abs`."],
+  ["scale", "std.window.scale", "Window", "", "const one = win.scale().near(1.0)", "one", "`scale()` feeds `near`."],
+  ["accessibility", "std.window.accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Chain\", children: [2, 3]), AccessNode(id: 2, role: AccessRole.Button, name: \"OK\"), AccessNode(id: 3, role: AccessRole.Image)])\n    const named = win.accessibility().filter(node => node.name != \"\").map(node => node.name).join(\", \")", "named == \"Chain, OK\"", "`accessibility()` feeds `filter`, `map` and `join`."],
+  ["number", "std.window.number", "Window", "", "const text = String(win.number()).len()", "text >= 1", "`number()` turned into text feeds `len`."],
+  ["state", "std.window.state", "Window", "", "const said = `{win.state()}`.upper()", "said == \"NORMAL\"", "`state()` printed in a template feeds `upper`."],
+  ["cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(Cursor.ZoomIn)\n    const said = `{win.cursor()}`.lower()", "said == \"zoomin\"", "`cursor()` printed in a template feeds `lower`."],
+  ["start-drag-out", "std.window.start_drag_out", "Window", "", "const said = `{win.start_drag_out(text: \"milk\")}`.len()", "said == 9", "`start_drag_out`'s outcome printed in a template feeds `len`: `Cancelled`."],
+]

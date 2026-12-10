@@ -1,0 +1,67 @@
+schema = 1
+item = "{func}"
+category = "edges"
+about = "{about}"
+spec = "11.5, 11.8, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Edges", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["close-twice", "std.window.close", "Window", "", "win.close()\n    win.close()", "win.size() == (width: 0, height: 0) and win.events() == []", "`close()` a second time does nothing more."],
+  ["maximize-twice", "std.window.maximize", "Window", "", "win.maximize()\n    win.maximize()", "win.events() == [Event.StateChanged(state: WindowState.Maximized)]", "A second `maximize()` changes nothing, so only one `StateChanged` comes."],
+  ["maximize-closed", "std.window.maximize", "Window", "", "win.close()\n    win.maximize()", "win.state() == WindowState.Normal", "`maximize()` on a closed window does nothing: it is still `Normal`."],
+  ["maximize-from-fullscreen", "std.window.maximize", "Window", "", "win.set_fullscreen(true)\n    win.maximize()", "win.state() == WindowState.Maximized and win.size() == (width: 640, height: 480)", "`maximize()` leaves full screen first, so the size before full screen comes back."],
+  ["minimize-from-fullscreen", "std.window.minimize", "Window", "", "win.set_fullscreen(true)\n    win.minimize()", "win.state() == WindowState.Minimized", "A minimized window is `Minimized`, even from full screen."],
+  ["minimize-closed", "std.window.minimize", "Window", "", "win.close()\n    win.minimize()", "win.state() == WindowState.Normal", "`minimize()` on a closed window does nothing."],
+  ["restore-normal", "std.window.restore", "Window", "", "win.restore()", "win.events() == [] and win.state() == WindowState.Normal", "`restore()` on a `Normal` window changes nothing and gives no `StateChanged`."],
+  ["restore-from-fullscreen", "std.window.restore", "Window", "", "win.set_fullscreen(true)\n    win.restore()", "win.state() == WindowState.Normal and win.size() == (width: 640, height: 480)", "`restore()` gives `Normal` from full screen too, with the size before it."],
+  ["restore-closed", "std.window.restore", "Window", "", "win.maximize()\n    win.close()\n    win.restore()", "win.state() == WindowState.Normal", "On a closed window, `restore()` does nothing and `state()` gives `Normal`."],
+  ["request-attention-closed", "std.window.request_attention", "Window", "", "win.close()\n    win.request_attention()", "win.state() == WindowState.Normal and win.size() == (width: 0, height: 0)", "`request_attention()` on a closed window does nothing."],
+  ["state-fullscreen-over-maximized", "std.window.state", "Window", "", "win.maximize()\n    win.set_fullscreen(true)", "win.state() == WindowState.Fullscreen", "A window in full screen is `Fullscreen`, even if it was maximized before."],
+  ["start-drag-out-nothing", "std.window.start_drag_out", "Window", "", "const outcome = win.start_drag_out()", "outcome == DragOutcome.Cancelled", "With no files and no text, nothing starts: `Cancelled`."],
+  ["start-drag-out-closed", "std.window.start_drag_out", "Window", "", "win.close()\n    const outcome = win.start_drag_out(text: \"milk\")", "outcome == DragOutcome.Cancelled", "On a closed window, nothing starts: `Cancelled`."],
+  ["start-drag-out-many-files", "std.window.start_drag_out", "Window", "", "const outcome = win.start_drag_out(files: [\"a.txt\", \"../b.txt\", \"日本語.txt\"], text: \"\")", "outcome == DragOutcome.Cancelled", "Relative and Unicode paths with empty text: the fake window gives `Cancelled`, as no one drops."],
+  ["set-position-negative", "std.window.set_position", "Window", "", "win.set_position(-1920, -200)", "win.position() == (x: -1920, y: -200)", "A monitor left of and above the main one has negative positions; the fake reads them back."],
+  ["position-second-monitor", "std.window.position", "Window", "", "win.set_position(1920, 0)", "win.position() == (x: 1920, y: 0)", "The fake's second monitor starts at `x` 1920."],
+  ["set-max-size-one-pixel", "std.window.set_max_size", "Window", "", "win.set_max_size(1, 1)\n    win.set_size(640, 480)", "win.size() == (width: 1, height: 1)", "A largest size of 1 by 1 keeps the window at one pixel."],
+  ["set-max-size-zero-both", "std.window.set_max_size", "Window", "", "win.set_max_size(100, 100)\n    win.set_max_size(0, 0)\n    win.set_size(900, 700)", "win.size() == (width: 900, height: 700)", "`0` on both sides removes the largest size."],
+  ["set-min-size-equal", "std.window.set_min_size", "Window", "", "win.set_min_size(640, 480)\n    win.set_size(1, 1)", "win.size() == (width: 640, height: 480)", "A smallest size equal to the size keeps it from shrinking."],
+  ["set-min-size-one-side", "std.window.set_min_size", "Window", "", "win.set_min_size(700, 0)\n    win.set_size(10, 10)", "win.size() == (width: 700, height: 10)", "`0` on one side removes only that side's limit."],
+  ["size-fullscreen", "std.window.size", "Window", "", "win.set_fullscreen(true)", "win.size() == (width: 1920, height: 1080)", "In full screen the fake window has the main monitor's size."],
+  ["size-one-pixel", "std.window.size", "Window", "", "const tiny = try window.open(\"Tiny\", 1, 1)", "tiny.size() == (width: 1, height: 1) and win.size() == (width: 640, height: 480)", "A window of one pixel has the size `(1, 1)`."],
+  ["number-many-windows", "std.window.number", "Window", "", "const more = [try window.open(\"A\", 10, 10), try window.open(\"B\", 10, 10)]", "more.map(w => w.number()).unique().len() == 2 and not more.map(w => w.number()).contains(win.number())", "Three open windows have three different numbers."],
+  ["set-fullscreen-twice", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(true)\n    win.set_fullscreen(true)\n    win.set_fullscreen(false)", "win.size() == (width: 640, height: 480) and win.state() == WindowState.Normal", "Full screen asked twice, then left once, gives back the size before."],
+  ["set-fullscreen-off-already", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(false)", "win.size() == (width: 640, height: 480) and win.state() == WindowState.Normal", "Leaving full screen when not in it keeps the size and the state."],
+  ["set-cursor-hidden", "std.window.set_cursor", "Window", "", "win.set_cursor(Cursor.Hidden)", "win.cursor() == Cursor.Hidden", "`Hidden` hides the pointer and is read back as set."],
+  ["set-cursor-after-close", "std.window.set_cursor", "Window", "", "win.set_cursor(Cursor.Text)\n    win.close()", "win.cursor() == Cursor.Text", "`cursor()` gives the shape last set, even after `close()`."],
+  ["set-title-long", "std.window.title", "Window", "", "win.set_title(\"ab\".repeat(500))", "win.title().len() == 1000", "A title of 1000 characters is kept whole."],
+  ["set-caret-zero-box", "std.window.set_caret", "Window, Input", "", "win.set_caret(0.0, 0.0, 0.0, 0.0)", "win.title() == \"Edges\"", "A caret at the top-left corner with no size has no contract to break."],
+  ["set-accessibility-unreached", "std.window.set_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Edges\", children: [2]), AccessNode(id: 2, role: AccessRole.Button, name: \"OK\"), AccessNode(id: 3, role: AccessRole.Label, name: \"lost\")])", "win.accessibility().map(node => node.id) == [1, 2]", "A node the root doesn't reach is left out."],
+  ["set-accessibility-again", "std.window.set_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Old\", children: [2]), AccessNode(id: 2, role: AccessRole.Button)])\n    win.set_accessibility([AccessNode(id: 7, role: AccessRole.Dialog, name: \"New\")])", "win.accessibility().map(node => node.name) == [\"New\"]", "`set_accessibility` again gives a new tree in place of the old one."],
+  ["set-accessibility-closed", "std.window.set_accessibility", "Window", "", "win.close()\n    win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Edges\")])", "win.accessibility() == []", "On a closed window, `set_accessibility` does nothing and `accessibility()` gives `[]`."],
+  ["update-accessibility-adds", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Edges\", children: [2]), AccessNode(id: 2, role: AccessRole.Button, name: \"OK\")])\n    win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Edges\", children: [2, 3]), AccessNode(id: 3, role: AccessRole.Button, name: \"Cancel\")])", "win.accessibility().map(node => node.id) == [1, 2, 3]", "A new node is added with its parent, the new child in its `children`."],
+  ["update-accessibility-removes", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]), AccessNode(id: 2, role: AccessRole.Group, children: [4]), AccessNode(id: 3, role: AccessRole.Button), AccessNode(id: 4, role: AccessRole.Label)])\n    win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [3])])", "win.accessibility().map(node => node.id) == [1, 3]", "A parent given without a child takes that node and the nodes inside it away."],
+  ["accessibility-closed", "std.window.accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Edges\")])\n    win.close()", "win.accessibility() == []", "A closed window's tree is `[]`."],
+  ["set-menu-empty", "std.window.set_menu", "Window", "", "try win.set_menu([])", "win.title() == \"Edges\"", "`set_menu([])` takes the menu bar away, with no error."],
+  ["set-menu-odd-but-allowed", "std.window.set_menu", "Window", "", "try win.set_menu([MenuItem.Separator, MenuItem.Item(id: \"save\", label: \"Save && Quit\"), MenuItem.Item(id: \"save\", label: \"&Save\", shortcut: \"Ctrl+Shift+Alt+Meta+BracketRight\"), MenuItem.Item(id: \"help\", label: \"Help\", shortcut: \"F24\")])", "win.title() == \"Edges\"", "A separator on the bar, `&&`, two items with one `id`, every modifier, and `F24` are all allowed."],
+  ["set-menu-closed", "std.window.set_menu", "Window", "", "win.close()\n    try win.set_menu([MenuItem.Item(id: \"open\", label: \"&Open\")])", "win.events() == []", "On a closed window, `set_menu` does nothing and gives no error."],
+  ["show-menu-empty", "std.window.show_menu", "Window", "", "try win.show_menu([], 0.0, 0.0)", "win.events() == []", "`show_menu` with no items shows nothing."],
+  ["show-menu-closed", "std.window.show_menu", "Window", "", "win.close()\n    try win.show_menu([MenuItem.Item(id: \"copy\", label: \"&Copy\")], -5.0, 9999.5)", "win.events() == []", "On a closed window, `show_menu` does nothing, at any place."],
+  ["present-closed", "std.window.present", "Window", "", "win.close()\n    try win.present([0, 0, 0, 255], 1, 1)", "win.size() == (width: 0, height: 0)", "On a closed window, `present` does nothing and gives no error."],
+  ["present-one-pixel", "std.window.present", "Window", "", "try win.present([255, 255, 255, 0], 1, 1)", "win.title() == \"Edges\"", "A picture of one fully transparent pixel is still a whole picture."],
+  ["events-empty-frame", "std.window.events", "Window", " with Window = fake(frames: [[], [Event.Redraw]])", "const first = win.events()\n    const second = win.events()", "first == [] and second == [Event.Redraw]", "An empty scripted frame gives `[]`; the next frame's events come at the next call."],
+  ["events-several-in-a-frame", "std.window.events", "Window", " with Window = fake(frames: [[Event.Redraw, Event.Woken]])", "const got = win.events()", "got == [Event.Redraw, Event.Woken]", "Several events in one frame come together, in order."],
+  ["run-first-event-ends", "std.window.run", "Window", " with Window = fake(events: [Event.Redraw, Event.Focused(on: true)])", "win.run(_ => false)", "win.events() == [Event.Focused(on: true)]", "`run` whose function gives `false` at once takes only the first event."],
+  ["title-empty-set", "std.window.title", "Window", "", "win.set_title(\"\")", "win.title() == \"\"", "An empty title is read back empty."],
+]

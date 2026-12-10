@@ -1,0 +1,33 @@
+// Item: std.image.new
+// Category: recipes
+// About: A toolbar icon drawn in code: a plus sign in a colour on a clear square.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, tuple, std.image.pixel
+// expect output: (20, 120, 200, 255)
+// expect output: (0, 0, 0, 0)
+
+use std.image
+
+/// A square icon of `side` pixels: a plus sign in `ink` on a clear background.
+fn plus_icon(side: Int, ink: (UInt8, UInt8, UInt8)) -> Image {
+    let pixels: [UInt8] = []
+    for y in 0..side {
+        for x in 0..side {
+            const on = x == side / 2 or y == side / 2
+            pixels.push(if on { ink.0 } else { 0 })
+            pixels.push(if on { ink.1 } else { 0 })
+            pixels.push(if on { ink.2 } else { 0 })
+            pixels.push(if on { 255 } else { 0 })
+        }
+    }
+    image.new(side, side, pixels)
+}
+
+fn main() {
+    const icon = plus_icon(3, (20, 120, 200))
+    print(icon.pixel(1, 0))
+    print(icon.pixel(0, 0))
+}

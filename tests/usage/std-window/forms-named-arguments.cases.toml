@@ -1,0 +1,46 @@
+schema = 1
+item = "{func}"
+category = "forms"
+about = "{about}"
+spec = "3.2, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Forms", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["set-title", "std.window.title", "Window", "", "win.set_title(title: \"Report\")", "win.title() == \"Report\"", "`set_title` with its one argument named, as any argument may be passed by name (3.2)."],
+  ["set-size", "std.window.set_size", "Window", "", "win.set_size(width: 400, height: 300)", "win.size() == (width: 400, height: 300)", "`set_size` with both sides named, as any argument may be passed by name (3.2)."],
+  ["set-size-width-by-place", "std.window.set_size", "Window", "", "win.set_size(400, height: 300)", "win.size() == (width: 400, height: 300)", "`set_size` with the width by place, the height by name, as any argument may be passed by name (3.2)."],
+  ["set-position", "std.window.set_position", "Window", "", "win.set_position(x: 30, y: 40)", "win.position() == (x: 30, y: 40)", "`set_position` with `x` and `y` named, as any argument may be passed by name (3.2)."],
+  ["set-min-size", "std.window.set_min_size", "Window", "", "win.set_min_size(width: 700, height: 500)\n    win.set_size(10, 10)", "win.size() == (width: 700, height: 500)", "`set_min_size` with both sides named; a smaller size asked for is kept at the smallest, as any argument may be passed by name (3.2)."],
+  ["set-max-size", "std.window.set_max_size", "Window", "", "win.set_max_size(width: 300, height: 200)\n    win.set_size(1000, 1000)", "win.size() == (width: 300, height: 200)", "`set_max_size` with both sides named; a larger size asked for is kept at the largest, as any argument may be passed by name (3.2)."],
+  ["set-fullscreen", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(on: true)", "win.state() == WindowState.Fullscreen", "`set_fullscreen` with `on` named, as any argument may be passed by name (3.2)."],
+  ["set-always-on-top", "std.window.set_always_on_top", "Window", "", "win.set_always_on_top(on: true)", "win.title() == \"Forms\"", "`set_always_on_top` with `on` named, as any argument may be passed by name (3.2)."],
+  ["set-resizable", "std.window.set_resizable", "Window", "", "win.set_resizable(on: false)\n    win.set_size(400, 300)", "win.size() == (width: 400, height: 300)", "`set_resizable` with `on` named; the program still resizes it, as any argument may be passed by name (3.2)."],
+  ["set-decorated", "std.window.set_decorated", "Window", "", "win.set_decorated(on: false)", "win.size() == (width: 640, height: 480)", "`set_decorated` with `on` named; the inside keeps its size, as any argument may be passed by name (3.2)."],
+  ["set-text-input", "std.window.set_text_input", "Window, Input", "", "win.set_text_input(on: true)", "win.title() == \"Forms\"", "`set_text_input` with `on` named, as any argument may be passed by name (3.2)."],
+  ["lock-cursor", "std.window.lock_cursor", "Window, Input", "", "win.lock_cursor(on: true)", "win.title() == \"Forms\"", "`lock_cursor` with `on` named, as any argument may be passed by name (3.2)."],
+  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(x: 10.0, y: 20.0, width: 2.0, height: 18.0)", "win.title() == \"Forms\"", "`set_caret` with all four named, as any argument may be passed by name (3.2)."],
+  ["set-cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(cursor: Cursor.Pointer)", "win.cursor() == Cursor.Pointer", "`set_cursor` with `cursor` named, as any argument may be passed by name (3.2)."],
+  ["start-resize", "std.window.start_resize", "Window", "", "win.start_resize(edge: Edge.East)", "win.title() == \"Forms\"", "`start_resize` with `edge` named, as any argument may be passed by name (3.2)."],
+  ["present", "std.window.present", "Window", "", "try win.present(pixels: [255, 0, 0, 255], width: 1, height: 1)", "win.title() == \"Forms\"", "`present` with `pixels`, `width` and `height` named, as any argument may be passed by name (3.2)."],
+  ["start-drag-out", "std.window.start_drag_out", "Window", "", "const outcome = win.start_drag_out(files: [\"notes.txt\"], text: \"notes\")", "outcome == DragOutcome.Cancelled", "`start_drag_out` with `files` and `text` named, both given, as any argument may be passed by name (3.2)."],
+  ["start-drag-out-text-only", "std.window.start_drag_out", "Window", "", "const outcome = win.start_drag_out(text: \"notes\")", "outcome == DragOutcome.Cancelled", "`start_drag_out` with only `text` named, `files` left to its default, as any argument may be passed by name (3.2)."],
+  ["set-accessibility", "std.window.set_accessibility", "Window", "", "win.set_accessibility(tree: [AccessNode(id: 1, role: AccessRole.Window, name: \"Forms\")])", "win.accessibility().len() == 1", "`set_accessibility` with `tree` named, as any argument may be passed by name (3.2)."],
+  ["update-accessibility", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Forms\")])\n    win.update_accessibility(nodes: [AccessNode(id: 1, role: AccessRole.Window, name: \"Forms, saved\")])", "win.accessibility()[0].name == \"Forms, saved\"", "`update_accessibility` with `nodes` named, as any argument may be passed by name (3.2)."],
+  ["set-menu", "std.window.set_menu", "Window", "", "try win.set_menu(items: [MenuItem.Item(id: \"open\", label: \"&Open\")])", "win.title() == \"Forms\"", "`set_menu` with `items` named, as any argument may be passed by name (3.2)."],
+  ["show-menu", "std.window.show_menu", "Window", "", "try win.show_menu(items: [MenuItem.Item(id: \"copy\", label: \"&Copy\")], x: 10.0, y: 20.0)", "win.events() == []", "`show_menu` with `items`, `x` and `y` named; no one picks, so no event comes, as any argument may be passed by name (3.2)."],
+  ["run", "std.window.run", "Window", " with Window = fake(events: [Event.Redraw, Event.Focused(on: true)])", "win.run(f: _ => false)", "win.events() == [Event.Focused(on: true)]", "`run` with its function named `f`, as any argument may be passed by name (3.2)."],
+  ["open", "std.window.open", "Window", "", "const other = try window.open(title: \"Named\", width: 300, height: 200)", "other.size() == (width: 300, height: 200) and other.title() == \"Named\"", "`open` with the title and size named, as any argument may be passed by name (3.2)."],
+  ["events-poll", "std.window.events", "Window", " with Window = fake(events: [Event.Redraw])", "const got = win.poll()", "got == [Event.Redraw]", "`poll()` gives a scripted event as `events()` does, without waiting."],
+]

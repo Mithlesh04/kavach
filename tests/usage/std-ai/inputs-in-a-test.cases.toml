@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item} takes its arguments from variables and expressions, in a test: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-a-prompt-from-a-template", "std.ai.count", "count", "", "", "const clause = \"no refunds after 30 days\"\n    assert (try ai.count(`Is this clause risky? {clause}`)).tokens == 0", "count a prompt from a template"],
+  ["ask-full-a-prompt-from-a-variable", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [4, 5])", "const prompt = \"Stars for: muffin\"\n    assert (try ai.ask_full<Int>(prompt, model: offline())).value == 4", "ask full a prompt from a variable"],
+]

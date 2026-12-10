@@ -1,0 +1,22 @@
+// Item: std.font.fixed_width
+// Category: recipes
+// About: A terminal works out its text's height in pixels from the system's fixed-width font, at the screen's scale.
+// Spec: 14.31.2, 11.5, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, require
+// expect test pass
+
+use std.font
+
+/// Pixels to the em of the terminal's text on a screen of `scale`.
+fn cell_pixels(scale: Float) -> Float uses System
+    require scale >= 1.0 and scale <= 4.0
+{
+    font.fixed_width().size * 4.0 / 3.0 * scale
+}
+
+test "a terminal at scale 3 draws 40 pixels to the em" uses System with System = fake {
+    assert cell_pixels(3.0) == 40.0
+}

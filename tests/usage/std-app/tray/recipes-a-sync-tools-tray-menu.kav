@@ -1,0 +1,32 @@
+// Item: std.app.tray
+// Category: recipes
+// About: A sync tool answers clicks on its tray icon: a click shows its window, a right click its menu; the test scripts the clicks.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match, list.push, channel
+// expect test pass
+
+use std.app
+use std.image
+
+fn answer(click: TrayEvent) -> String {
+    match click {
+        TrayEvent.Clicked => "show the window",
+        TrayEvent.DoubleClicked => "open the folder",
+        TrayEvent.RightClicked => "show the menu",
+    }
+}
+
+test "the tray's clicks are answered in order" uses Window with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked]) {
+    const icon = image.new(2, 2, (0..16).map(_ => UInt8(200)))
+    const tray = app.tray(icon, "Sync: up to date") catch e => panic(`{e}`)
+    const (send, clicks) = Channel<TrayEvent>(capacity: 4)
+    spawn tray.events(send)
+    let answers: [String] = []
+    for click in clicks {
+        answers.push(answer(click))
+    }
+    assert answers == ["show the window", "show the menu"]
+}

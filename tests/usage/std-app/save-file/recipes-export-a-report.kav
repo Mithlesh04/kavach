@@ -1,0 +1,22 @@
+// Item: std.app.save_file
+// Category: recipes
+// About: A program exports a report where the person chooses, starting from a dated file name; a cancel exports nothing.
+// Spec: 14.30, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, require
+// expect test pass
+
+use std.app
+
+fn export_target(day: Int) -> String? uses Window
+    require day >= 1 and day <= 31
+{
+    const csv = Filter(name: "CSV", extensions: ["csv"])
+    app.save_file("Export the report", `report-{day}.csv`, filters: [csv])
+}
+
+test "a cancelled export writes nothing" uses Window {
+    assert export_target(12) == none
+}

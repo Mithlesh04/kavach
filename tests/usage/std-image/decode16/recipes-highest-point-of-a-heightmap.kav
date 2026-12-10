@@ -1,0 +1,24 @@
+// Item: std.image.decode16
+// Category: recipes
+// About: A terrain tool saves a heightmap at 16 bits and finds its highest point again after reading it back.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.png16, for, if
+// expect output: highest at x = 1: 40000
+
+use std.image
+
+fn main() ! ImageError {
+    // Heights in the red part; a heightmap keeps the steps 8 bits would lose.
+    const map = Image16(width: 3, height: 1, pixels: [100, 100, 100, 65535, 40000, 40000, 40000, 65535, 2, 2, 2, 65535])
+    const back = try image.decode16(image.png16(map))
+    let top = 0
+    for x in 0..back.width {
+        if back.pixel(x, 0).0 > back.pixel(top, 0).0 {
+            top = x
+        }
+    }
+    print(`highest at x = {top}: {back.pixel(top, 0).0}`)
+}

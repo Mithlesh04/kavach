@@ -1,0 +1,21 @@
+// Item: std.font.system_ui
+// Category: recipes
+// About: A settings screen shows which font the program's text follows by default; under the fake `System` it is Noto Sans at 10 points.
+// Spec: 14.31.2, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.font
+
+/// The line a settings screen shows under "Font".
+fn default_font_label() -> String uses System {
+    const ui = font.system_ui()
+    `{ui.family} at {ui.size} points (the system's)`
+}
+
+test "the default font is the system's" uses System with System = fake {
+    assert default_font_label() == "Noto Sans at 10.0 points (the system's)"
+}

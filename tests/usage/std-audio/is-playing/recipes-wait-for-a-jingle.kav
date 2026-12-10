@@ -1,0 +1,21 @@
+// Item: std.audio.Voice.is_playing
+// Category: recipes
+// About: A quiz waits for its jingle to end before it shows the next question; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, std.time.sleep
+// Needs: audio
+// Stages: check
+
+use std.audio
+use std.time
+
+fn main() ! AudioError uses Audio, Clock, Console {
+    const jingle = try audio.play(audio.sound([0.3, 0.2, 0.1], 1_000, 1))
+    while jingle.is_playing() {
+        time.sleep(10.ms)
+    }
+    print("next question")
+}

@@ -1,0 +1,34 @@
+// Item: std.ai.Anthropic.read
+// Category: recipes
+// About: An operations page lists what each reply of Anthropic's means and whether `ask` sends it again.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.contains
+// expect output: 429 RateLimited: sent again
+// expect output: 529 Overloaded: sent again
+// expect output: 504 TimedOut: sent again
+// expect output: 401 BadKey: fails
+// expect output: 404 NotFound: fails
+
+fn trouble(status: Int, body: String) -> String {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "?", schema: Json.Null, strict: false)
+    match Anthropic().read(call, HttpReply(status: status, headers: {:}, body: body)) {
+        Reply.Problem(kind: k, message: _, wait: _) => `{k}`,
+        Reply.Answer(text: t, usage: _) => `answer {t}`,
+        Reply.Refused(reason: _, usage: _) => "refused",
+        Reply.CutOff(usage: _) => "cut off",
+    }
+}
+
+fn sent_again(kind: String) -> Bool {
+    ["RateLimited", "Overloaded", "TimedOut"].contains(kind)
+}
+
+fn main() {
+    for status in [429, 529, 504, 401, 404] {
+        const kind = trouble(status, `\{"type":"error","error":\{"type":"error","message":"x"}}`)
+        print(`{status} {kind}: {if sent_again(kind) { "sent again" } else { "fails" }}`)
+    }
+}

@@ -1,0 +1,27 @@
+// Item: std.input.pads
+// Category: recipes
+// About: A game moves its ship by the first pad's left stick each frame; the test scripts the stick pushed fully right.
+// Spec: 14.26, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, if let, list.get
+// expect test pass
+
+use std.input
+use std.window
+
+/// The ship's place after one frame: the left stick moves it 4 pixels a frame at most.
+fn step(x: Float) -> Float uses Input {
+    if let pad = input.pads().get(0) {
+        return x + pad.left.x * 4.0
+    }
+    x
+}
+
+test "a stick pushed right moves the ship" uses Window, Input with Window = fake(frames: [[Event.PadConnected(pad: 0, name: "Pad"), Event.PadAxis(pad: 0, axis: "LeftX", value: 1.0)]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == 2
+    assert step(step(100.0)) == 108.0
+}

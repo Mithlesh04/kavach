@@ -1,0 +1,37 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} is refused: {what}."
+spec = "14.26, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.input
+
+fn act(pad: Pad) uses Input, Console {
+    {code}        // error: {err}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.input
+
+fn act(pad: Pad) uses Input, Console {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "code", "err", "fixed", "what"]
+rows = [
+  ["rumble-millis-as-a-float", "std.input.rumble", "rumble", "pad.rumble(0.5, 0.5, 100.0)", "type-mismatch", "pad.rumble(0.5, 0.5, 100)", "rumble millis as a float"],
+  ["rumble-without-millis", "std.input.rumble", "rumble", "pad.rumble(0.5, 0.5)", "arguments", "pad.rumble(0.5, 0.5, 100)", "rumble without millis"],
+  ["is-down-given-two-buttons", "std.input.is_down", "is-down", "print(pad.is_down(\"South\", \"East\"))", "arguments", "print(pad.is_down(\"South\") and pad.is_down(\"East\"))", "is down given two buttons"],
+  ["is-down-result-as-text", "std.input.is_down", "is-down", "const held: String = pad.is_down(\"South\")", "type-mismatch", "const held: String = `{pad.is_down(\"South\")}`", "is down result as text"],
+  ["buttons-given-a-pad", "std.input.buttons", "buttons", "print(input.buttons(pad).len())", "arguments", "print(input.buttons().len())", "buttons given a pad"],
+  ["pads-indexed-by-a-name", "std.input.pads", "pads", "print(input.pads()[pad.name].id)", "type-mismatch", "print(input.pads()[0].id)", "pads indexed by a name"],
+]

@@ -1,0 +1,25 @@
+// Item: std.app.keep_awake
+// Category: recipes
+// About: A video player keeps the screen awake while a video plays and lets it sleep when paused; under the fake window both calls do nothing.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, record
+// expect test pass
+
+use std.app
+
+type Player {
+    playing: Bool
+}
+
+fn set_playing(p: Player, playing: Bool) -> Player uses Window {
+    app.keep_awake(playing)
+    Player(playing: playing)
+}
+
+test "play, then pause" uses Window {
+    const paused = set_playing(set_playing(Player(playing: false), true), false)
+    assert not paused.playing
+}

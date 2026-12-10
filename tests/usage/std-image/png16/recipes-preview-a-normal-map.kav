@@ -1,0 +1,18 @@
+// Item: std.image.png16
+// Category: recipes
+// About: An editor saves a normal map at 16 bits and shows a preview of it, read back at 8 bits a part.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.image.decode, std.image.pixel
+// expect output: (255, 128, 0, 255)
+
+use std.image
+
+fn main() ! ImageError {
+    const normals = Image16(width: 1, height: 1, pixels: [65535, 32768, 0, 65535])
+    const file = image.png16(normals)
+    const preview = try image.decode(file)
+    print(preview.pixel(0, 0))
+}

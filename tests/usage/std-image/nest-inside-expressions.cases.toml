@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} is used inside another call or expression ({what})."
+spec = "14.29"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["new-then-a-part-of-a-pixel", "std.image.new", "new", "", "", "print(image.new(1, 1, [7, 8, 9, 255]).pixel(0, 0).2)", "9", "new then a part of a pixel"],
+  ["decode-inside-a-comparison", "std.image.decode", "decode", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode(image.png(img))).pixel(0, 0) == img.pixel(0, 0))", "true", "decode inside a comparison"],
+  ["decode-frames-count-in-a-sum", "std.image.decode_frames", "decode-frames", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode_frames(image.png(img))).len() + 1)", "2", "decode frames count in a sum"],
+  ["png-inside-decode", "std.image.png", "png", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode(image.png(img))).pixels.len())", "8", "png inside decode"],
+  ["pixel-parts-added", "std.image.pixel", "pixel", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print(Int(img.pixel(0, 0).0) + Int(img.pixel(1, 0).0))", "50", "pixel parts added"],
+  ["decode16-opacity-of-a-pixel", "std.image.decode16", "decode16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode16(image.png(img))).pixel(0, 0).3)", "65535", "decode16 opacity of a pixel"],
+  ["png16-inside-decode16", "std.image.png16", "png16", "", " ! ImageError", "print((try image.decode16(image.png16(Image16(width: 1, height: 1, pixels: [1, 2, 3, 4])))).pixels)", "[1, 2, 3, 4]", "png16 inside decode16"],
+  ["decode-float-part-doubled", "std.image.decode_float", "decode-float", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", " ! ImageError", "print((try image.decode_float(radiance(1, 1, [1, 2, 3, 136]))).pixel(0, 0).1 * 2.0)", "4.0", "decode float part doubled"],
+]

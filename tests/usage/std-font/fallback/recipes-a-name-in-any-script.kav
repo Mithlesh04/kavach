@@ -1,0 +1,24 @@
+// Item: std.font.fallback
+// Category: recipes
+// About: A chat program finds which installed font draws a person's name in any script, or keeps its own; only checked, as the fonts depend on the machine.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let
+// Needs: machine
+// Stages: check
+
+use std.font
+
+/// The family that has every letter of `name`, or the program's own font.
+fn family_for(name: String) -> String uses System {
+    if let found = font.fallback(name) {
+        return found.family
+    }
+    "the program's own font"
+}
+
+fn main() {
+    print(family_for("Elena 日本語"))
+}

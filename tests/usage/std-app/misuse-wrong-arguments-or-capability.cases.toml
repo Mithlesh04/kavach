@@ -1,0 +1,45 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} is refused: {what}."
+spec = "14.30, 3.2, 8.1, 8.7, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.app
+
+fn act() ! AppError uses {caps} {
+    {code}        // error: {err}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.app
+
+fn act() ! AppError uses {fixcaps} {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "caps", "fixcaps", "code", "err", "fixed", "what"]
+rows = [
+  ["data-dir-a-name-as-a-number", "std.app.data_dir", "data-dir", "Fs.write, Console", "Fs.write, Console", "print(try app.data_dir(7))", "type-mismatch", "print(try app.data_dir(\"7\"))", "data dir a name as a number"],
+  ["config-dir-two-names", "std.app.config_dir", "config-dir", "Fs.write, Console", "Fs.write, Console", "print(try app.config_dir(\"Skyfall\", \"v2\"))", "arguments", "print(try app.config_dir(\"Skyfall-v2\"))", "config dir two names"],
+  ["cache-dir-with-fs-read-only", "std.app.cache_dir", "cache-dir", "Fs.read, Console", "Fs.write, Console", "print(try app.cache_dir(\"Skyfall\"))", "capability", "print(try app.cache_dir(\"Skyfall\"))", "cache dir with fs read only"],
+  ["crash-reports-a-list-of-folders", "std.app.crash_reports", "crash-reports", "Fs.write", "Fs.write", "try app.crash_reports([\"crashes\"])", "type-mismatch", "try app.crash_reports(\"crashes\")", "crash reports a list of folders"],
+  ["keep-awake-given-text", "std.app.keep_awake", "keep-awake", "Window", "Window", "app.keep_awake(\"on\")", "type-mismatch", "app.keep_awake(true)", "keep awake given text"],
+  ["keep-awake-without-window", "std.app.keep_awake", "keep-awake", "Console", "Window", "app.keep_awake(true)", "capability", "app.keep_awake(true)", "keep awake without window"],
+  ["open-without-process", "std.app.open", "open", "Window", "Process", "try app.open(\"https://example.com\")", "capability", "try app.open(\"https://example.com\")", "open without process"],
+  ["open-file-filters-as-text", "std.app.open_file", "open-file", "Window, Console", "Window, Console", "print(app.open_file(\"Open\", filters: [\"png\"]) ?? \"\")", "type-mismatch", "print(app.open_file(\"Open\", filters: [Filter(name: \"Images\", extensions: [\"png\"])]) ?? \"\")", "open file filters as text"],
+  ["save-file-without-a-file-name", "std.app.save_file", "save-file", "Window, Console", "Window, Console", "print(app.save_file(\"Save\") ?? \"\")", "arguments", "print(app.save_file(\"Save\", \"notes.txt\") ?? \"\")", "save file without a file name"],
+  ["pick-folder-without-window", "std.app.pick_folder", "pick-folder", "Fs, Console", "Window, Console", "print(app.pick_folder(\"Pick\") ?? \"\")", "capability", "print(app.pick_folder(\"Pick\") ?? \"\")", "pick folder without window"],
+  ["secret-get-printed", "std.app.secret_get", "secret-get", "Keychain, Console", "Keychain, Console", "print(try app.secret_get(\"Skyfall\", \"anna\"))", "secret", "print(reveal(try app.secret_get(\"Skyfall\", \"anna\")) != none)", "secret get printed"],
+  ["secret-set-without-keychain", "std.app.secret_set", "secret-set", "Fs", "Keychain", "try app.secret_set(\"Skyfall\", \"anna\", \"a-1\")", "capability", "try app.secret_set(\"Skyfall\", \"anna\", \"a-1\")", "secret set without keychain"],
+  ["secret-remove-given-a-value", "std.app.secret_remove", "secret-remove", "Keychain", "Keychain", "try app.secret_remove(\"Skyfall\", \"anna\", \"a-1\")", "arguments", "try app.secret_remove(\"Skyfall\", \"anna\")", "secret remove given a value"],
+  ["tray-an-icon-of-bytes", "std.app.tray", "tray", "Window", "Window", "const tray = try app.tray(Bytes([0, 0, 0, 255]), \"Skyfall\")", "type-mismatch", "const tray = try app.tray(Image(width: 1, height: 1, pixels: [0, 0, 0, 255]), \"Skyfall\")", "tray an icon of bytes"],
+]

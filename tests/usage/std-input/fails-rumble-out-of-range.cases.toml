@@ -1,0 +1,27 @@
+schema = 1
+item = "std.input.rumble"
+category = "fails"
+about = "`pad.rumble` with {what}, worked out while running, breaks its `require`, so it panics; the pad is one no machine has, so nothing could rumble."
+spec = "14.26, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.input
+
+fn buzz(pad: Pad, strong: Float, weak: Float, millis: Int) uses Input {
+    pad.rumble(strong, weak, millis)
+}
+
+fn main() uses Input {
+    const gone = Pad(id: 424_243, name: "Gone", buttons: [], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    buzz(gone, {args})
+}
+'''
+expect_panic = ""
+columns = ["case", "args", "what"]
+rows = [
+  ["a-weak-motor-below-0", "0.0, -0.1, 100", "a weak motor below 0"],
+  ["a-strong-motor-past-1", "1.01, 0.0, 100", "a strong motor past 1"],
+  ["millis-past-60000", "0.5, 0.5, 60_001", "millis past 60000"],
+  ["millis-below-0", "0.5, 0.5, -1", "millis below 0"],
+]

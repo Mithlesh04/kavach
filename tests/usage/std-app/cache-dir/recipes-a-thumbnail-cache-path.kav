@@ -1,0 +1,19 @@
+// Item: std.app.cache_dir
+// Category: recipes
+// About: A photo viewer keeps thumbnails it can make again in its cache folder, one file a photo.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.app
+
+fn thumbnail_path(photo_id: Int) -> String ! AppError uses Fs.write {
+    `{try app.cache_dir("Viewer")}/thumbs/{photo_id}.png`
+}
+
+test "a thumbnail goes in the cache folder" uses Fs with Fs = fake {
+    assert (try thumbnail_path(42)) == "/fake/cache/Viewer/thumbs/42.png"
+}

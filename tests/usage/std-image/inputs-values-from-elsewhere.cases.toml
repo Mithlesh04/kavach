@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item} takes its arguments from variables, expressions and other calls ({what})."
+spec = "14.29"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["new-sides-from-an-expression-pixels-from-a-slice", "std.image.new", "new", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const half = image.new(img.width / 2, img.height, img.pixels[0:4])\n    print(half.pixel(0, 0))", "(10, 20, 30, 255)", "new sides from an expression pixels from a slice"],
+  ["decode-most-from-an-expression", "std.image.decode", "decode", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const back = try image.decode(image.png(img), most: img.width * img.height * 4)\n    print(back.height)", "1", "decode most from an expression"],
+  ["decode-frames-bytes-in-a-variable", "std.image.decode_frames", "decode-frames", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const file = image.png(img)\n    print((try image.decode_frames(file)).len())", "1", "decode frames bytes in a variable"],
+  ["png-image-from-a-call", "std.image.png", "png", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode(image.png(image.new(1, 1, img.pixels[4:8])))).pixel(0, 0))", "(40, 50, 60, 128)", "png image from a call"],
+  ["pixel-place-from-an-expression", "std.image.pixel", "pixel", "", "", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print(img.pixel(img.width - 1, img.height - 1))", "(40, 50, 60, 128)", "pixel place from an expression"],
+  ["decode16-most-left-out", "std.image.decode16", "decode16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    print((try image.decode16(image.png(img))).width)", "2", "decode16 most left out"],
+  ["png16-pixels-from-a-lambda", "std.image.png16", "png16", "", " ! ImageError", "const img = image.new(2, 1, [10, 20, 30, 255, 40, 50, 60, 128])\n    const deep = Image16(width: 2, height: 1, pixels: img.pixels.map(p => UInt16(p) * 256))\n    print((try image.decode16(image.png16(deep))).pixel(1, 0))", "(10240, 12800, 15360, 32768)", "png16 pixels from a lambda"],
+  ["decode-float-most-from-an-expression", "std.image.decode_float", "decode-float", "/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.\nfn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {\n    Bytes(`#?RADIANCE\\nFORMAT=32-bit_rle_rgbe\\n\\n-Y {height} +X {width}\\n`.bytes().to_list() + pixels)\n}\n\n", " ! ImageError", "const file = radiance(2, 1, [1, 2, 3, 136, 128, 64, 32, 136])\n    const sky = try image.decode_float(file, most: 2 * 16)\n    print(sky.pixel(1, 0))", "(128.0, 64.0, 32.0, 1.0)", "decode float most from an expression"],
+]

@@ -1,0 +1,39 @@
+// Item: std.audio.decode
+// Category: recipes
+// About: A game's sound editor decodes an effect and shows its length in milliseconds on its timeline.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, operator.range
+// expect output: 50 ms
+
+use std.audio
+
+/// Little-endian bytes of `n`, `count` of them.
+fn le(n: Int, count: Int) -> [UInt8] {
+    (0..count).map(i => UInt8(n / 256 ** i % 256))
+}
+
+/// A WAV file of whole-number samples: `bits` a sample, the channels taking turns.
+fn wav(rate: Int, channels: Int, bits: Int, data: [UInt8]) -> Bytes {
+    const block = channels * bits / 8
+    const format: [UInt8] = le(16, 4) + le(1, 2) + le(channels, 2) + le(rate, 4) + le(rate * block, 4) + le(block, 2) + le(bits, 2)
+    const wave: [UInt8] = [87, 65, 86, 69, 102, 109, 116, 32]
+    const data_tag: [UInt8] = [100, 97, 116, 97]
+    const riff: [UInt8] = wave + format + data_tag + le(data.len(), 4) + data
+    const tag: [UInt8] = [82, 73, 70, 70]
+    Bytes(tag + le(riff.len(), 4) + riff)
+}
+
+/// How long a sound lasts, in whole milliseconds.
+fn length_ms(file: Bytes) -> Int ! AudioError {
+    const sound = try audio.decode(file)
+    sound.frames * 1000 / sound.rate
+}
+
+fn main() ! AudioError {
+    // 400 samples of 8 bits at 8,000 a second: 50 ms of silence.
+    const file = wav(8_000, 1, 8, (0..400).map(_ => UInt8(128)))
+    print(`{try length_ms(file)} ms`)
+}

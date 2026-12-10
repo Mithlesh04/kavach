@@ -1,0 +1,22 @@
+// Item: std.window.number
+// Category: recipes
+// About: An app keeps its windows in a dict by number, so a command for window number n reaches that window.
+// Spec: 14.22, 2.2, 2.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.close, std.window.size, if let, dict
+// expect test pass
+
+use std.window
+
+test "a command for a window's number reaches that window" uses Window {
+    const editor = try window.open("Editor", 800, 600)
+    const tools = try window.open("Tools", 200, 600)
+    const by_number = {[editor.number()]: editor, [tools.number()]: tools}
+    if let target = by_number[tools.number()] {
+        target.close()
+    }
+    assert tools.size() == (width: 0, height: 0)
+    assert editor.size() == (width: 800, height: 600)
+}

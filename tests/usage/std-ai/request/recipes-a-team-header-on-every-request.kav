@@ -1,0 +1,36 @@
+// Item: std.ai.Anthropic.request
+// Category: recipes
+// About: The spec's shop gateway adds its team's header to every request and keeps Anthropic's address and body.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: https://ai.shop.example/v1/messages
+// expect output: refunds
+
+/// Anthropic, through the shop's gateway, which wants its own header.
+type Gateway: Provider {
+    base: Anthropic
+
+    fn request(self, call: AskCall) -> HttpCall {
+        const r = self.base.request(call)
+        let headers = r.headers
+        headers["x-shop-team"] = "refunds"
+        HttpCall(url: r.url, headers: headers, body: r.body)
+    }
+    fn check(self, model: Model) -> [String] { self.base.check(model) }
+    fn key_variable(self) -> String { "SHOP_GATEWAY_KEY" }
+    fn auth(self, model: Model) -> Auth { self.base.auth(model) }
+    fn read(self, call: AskCall, reply: HttpReply) -> Reply { self.base.read(call, reply) }
+    fn price(self, model: String) -> Price? { self.base.price(model) }
+    fn count_request(self, call: AskCall) -> HttpCall? { self.base.count_request(call) }
+    fn read_count(self, call: AskCall, reply: HttpReply) -> Int? { self.base.read_count(call, reply) }
+    fn estimate(self, call: AskCall) -> Estimate? { self.base.estimate(call) }
+}
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5", api_url: "https://ai.shop.example"), prompt: "Refund order 7?", schema: Json.Null, strict: false)
+    const r = Gateway(base: Anthropic()).request(call)
+    print(r.url)
+    print(r.headers["x-shop-team"] ?? "none")
+}

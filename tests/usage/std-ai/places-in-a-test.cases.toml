@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "places"
+about = "{item} is used, in a test: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-in-a-function-that-uses-ai", "std.ai.count", "count", "fn tokens_of(prompt: String) -> Int ! AiError uses Ai {\n    (try ai.count(prompt)).tokens\n}\n\n", "", "assert (try tokens_of(\"Refund order 7?\")) == 0", "count in a function that uses ai"],
+  ["ask-full-in-a-for-loop", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [4, 5])", "let total = 0\n    for item in [\"soda\", \"muffin\"] {\n        total += (try ai.ask_full<Int>(`Stars for: {item}`, model: offline())).value\n    }\n    assert total == 9", "ask full in a for loop"],
+]

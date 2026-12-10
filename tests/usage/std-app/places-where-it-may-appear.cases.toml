@@ -1,0 +1,30 @@
+schema = 1
+item = "{item}"
+category = "places"
+about = "{item} is used: {what}."
+spec = "14.30, 11.8, 3.3, 4.2, 4.3, 9.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-in-a-function-that-can-fail", "std.app.data_dir", "data-dir", "use std.app\n\n", "fn saves() -> String ! AppError uses Fs.write {\n    try app.data_dir(\"Skyfall\")\n}\n\n", "Fs", " with Fs = fake", "assert (try saves()) == \"/fake/data/Skyfall\"", "data dir in a function that can fail"],
+  ["config-dir-in-a-lambda", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dirs = [\"A\", \"B\"].map(n => app.config_dir(n) catch _ => \"\")\n    assert dirs == [\"/fake/config/A\", \"/fake/config/B\"]", "config dir in a lambda"],
+  ["cache-dir-in-a-match-arm", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const kind = \"cache\"\n    const dir = match kind {\n        \"cache\" => try app.cache_dir(\"Skyfall\"),\n        _ => try app.data_dir(\"Skyfall\"),\n    }\n    assert dir == \"/fake/cache/Skyfall\"", "cache dir in a match arm"],
+  ["crash-reports-in-a-start-function", "std.app.crash_reports", "crash-reports", "use std.app\n\n", "fn start() ! AppError uses Fs.write {\n    try app.crash_reports((try app.data_dir(\"Skyfall\")) + \"/crashes\")\n}\n\n", "Fs", " with Fs = fake", "try start()\n    assert (try app.data_dir(\"Skyfall\")) == \"/fake/data/Skyfall\"", "crash reports in a start function"],
+  ["keep-awake-in-a-for-loop", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "", "Window", "", "let shown = 0\n    for slide in [\"title\", \"plan\"] {\n        app.keep_awake(true)\n        shown += slide.len()\n    }\n    app.keep_awake(false)\n    assert shown == 9", "keep awake in a for loop"],
+  ["keep-awake-in-a-spawned-task", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "", "Window", "", "const job = spawn {\n        app.keep_awake(true)\n        1\n    }\n    assert job.wait() == 1", "keep awake in a spawned task"],
+  ["open-in-a-for-loop-over-links", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "let opened = 0\n    for link in [\"https://example.com\", \"mailto:help@example.com\"] {\n        try app.open(link)\n        opened += 1\n    }\n    assert opened == 2", "open in a for loop over links"],
+  ["open-file-in-a-function-that-uses-window", "std.app.open_file", "open-file", "use std.app\n\n", "fn level_file() -> String uses Window {\n    app.open_file(\"Load a level\") ?? \"levels/first.lvl\"\n}\n\n", "Window", "", "assert level_file() == \"levels/first.lvl\"", "open file in a function that uses window"],
+  ["save-file-in-a-match-arm", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "const outcome = match app.save_file(\"Save\", \"notes.txt\") {\n        none => \"not saved\",\n        _ => \"saved\",\n    }\n    assert outcome == \"not saved\"", "save file in a match arm"],
+  ["pick-folder-in-a-spawned-task", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "const job = spawn {\n        app.pick_folder(\"Export to\")\n    }\n    assert job.wait() == none", "pick folder in a spawned task"],
+  ["secret-set-in-a-for-loop", "std.app.secret_set", "secret-set", "use std.app\n\n", "", "Keychain", "", "for person in [\"anna\", \"liam\"] {\n        try app.secret_set(\"Skyfall\", person, `{person}-token`)\n    }\n    assert (reveal(try app.secret_get(\"Skyfall\", \"liam\")) ?? \"\") == \"liam-token\"", "secret set in a for loop"],
+  ["secret-remove-in-a-function", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "fn sign_out(person: String) ! AppError uses Keychain {\n    try app.secret_remove(\"Skyfall\", person)\n}\n\n", "Keychain", "", "try app.secret_set(\"Skyfall\", \"elena\", \"e-1\")\n    try sign_out(\"elena\")\n    assert reveal(try app.secret_get(\"Skyfall\", \"elena\")) == none", "secret remove in a function"],
+  ["secret-get-in-a-lambda", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"tom\", \"t-1\")\n    const kept = [\"tom\", \"kenji\"].map(p => (reveal(app.secret_get(\"Skyfall\", p) catch _ => none) ?? \"\").len())\n    assert kept == [3, 0]", "secret get in a lambda"],
+  ["tray-in-a-function-that-gathers-clicks", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "fn clicks_heard(icon: Image) -> Int ! AppError uses Window {\n    const tray = try app.tray(icon, \"Skyfall\")\n    const (send, clicks) = Channel<TrayEvent>(capacity: 4)\n    spawn tray.events(send)\n    let heard = 0\n    for _ in clicks {\n        heard += 1\n    }\n    heard\n}\n\n", "Window", " with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked])", "const icon = image.new(1, 1, [0, 120, 215, 255])\n    assert (try clicks_heard(icon)) == 2", "tray in a function that gathers clicks"],
+]

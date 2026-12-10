@@ -1,0 +1,45 @@
+// Item: std.window.preferences
+// Category: recipes
+// About: A notes app picks its colours from the person's desktop: high contrast first, then dark or light, and reads them again when `PreferencesChanged` comes.
+// Spec: 14.22.4, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, if, match, for
+// expect test pass
+
+use std.window
+
+type Palette {
+    background: (r: Float, g: Float, b: Float)
+    text: (r: Float, g: Float, b: Float)
+    accent: (r: Float, g: Float, b: Float)
+}
+
+/// The colours to draw with, from the person's choices.
+fn palette(p: Preferences) -> Palette {
+    const black = (r: 0.0, g: 0.0, b: 0.0)
+    const white = (r: 1.0, g: 1.0, b: 1.0)
+    if p.high_contrast {
+        Palette(background: black, text: white, accent: (r: 1.0, g: 1.0, b: 0.0))
+    } else if p.theme == Theme.Dark {
+        Palette(background: (r: 0.02, g: 0.02, b: 0.02), text: white, accent: p.accent)
+    } else {
+        Palette(background: white, text: black, accent: p.accent)
+    }
+}
+
+test "colours follow the desktop, read again when it changes" uses Window with Window = fake(events: [Event.PreferencesChanged]) {
+    const win = try window.open("Notes", 800, 600)
+    let colours = palette(window.preferences())
+    for e in win.events() {
+        match e {
+            Event.PreferencesChanged => {
+                colours = palette(window.preferences())
+            },
+            _ => {}
+        }
+    }
+    assert colours.background.g == 1.0 and colours.text.g == 0.0
+    assert colours.accent.r == 0.0
+}

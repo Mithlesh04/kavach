@@ -1,0 +1,22 @@
+// Item: std.ai.Anthropic.read_count
+// Category: recipes
+// About: A program reads the count from each counting reply, and treats a reply with no count as not counted.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: counted
+// expect output: not counted
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "?", schema: Json.Null, strict: false)
+    const replies = [
+        HttpReply(status: 200, headers: {:}, body: `\{"input_tokens": 61204}`),
+        HttpReply(status: 529, headers: {:}, body: `\{"type":"error","error":\{"type":"overloaded_error","message":"busy"}}`),
+    ]
+    for reply in replies {
+        const n = Anthropic().read_count(call, reply)
+        print(if n == none { "not counted" } else { "counted" })
+    }
+}

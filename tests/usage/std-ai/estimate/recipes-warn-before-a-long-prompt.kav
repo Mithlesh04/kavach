@@ -1,0 +1,21 @@
+// Item: std.ai.Anthropic.estimate
+// Category: recipes
+// About: A program estimates a prompt's tokens without the network and warns when it is past a budget of 50.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, string.repeat
+// expect output: ok
+// expect output: about 100 tokens: shorten it
+
+fn warning(prompt: String) -> String {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: prompt, schema: Json.Null, strict: false)
+    const tokens = Anthropic().estimate(call)?.tokens ?? 0
+    if tokens > 50 { `about {tokens} tokens: shorten it` } else { "ok" }
+}
+
+fn main() {
+    print(warning("Refund order 7?"))
+    print(warning("x".repeat(400)))
+}

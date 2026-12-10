@@ -1,0 +1,24 @@
+// Item: std.audio.Voice.position_ms
+// Category: recipes
+// About: A music player's progress bar shows how far a song has played, in whole percent; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+/// How far `song` has played through `sound`, in whole percent.
+fn percent(song: Voice, sound: Sound) -> Int uses Audio {
+    const length_ms = sound.frames * 1000 / sound.rate
+    if length_ms == 0 { 100 } else { song.position_ms() * 100 / length_ms }
+}
+
+fn main() ! AudioError uses Audio, Console {
+    const sound = audio.sound([0.1, 0.1, 0.1, 0.1], 1_000, 1)
+    const song = try audio.play(sound)
+    print(`{percent(song, sound)}%`)
+}

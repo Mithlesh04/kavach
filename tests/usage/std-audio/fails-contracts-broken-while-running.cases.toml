@@ -1,0 +1,24 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} panics: {what}, worked out while running, breaks its `require`."
+spec = "14.27, 7.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+{decl}fn main() {
+    {code}
+}
+'''
+expect_panic = ""
+columns = ["case", "item", "dir", "decl", "code", "what"]
+rows = [
+  ["sound-a-rate-of-999", "std.audio.sound", "sound", "fn make(samples: [Float32], rate: Int, channels: Int) -> Sound {\n    audio.sound(samples, rate, channels)\n}\n\n", "print(make([0.5, 0.5], 999, 1).frames)", "sound a rate of 999"],
+  ["sound-nine-channels", "std.audio.sound", "sound", "fn make(samples: [Float32], rate: Int, channels: Int) -> Sound {\n    audio.sound(samples, rate, channels)\n}\n\n", "print(make([0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], 48_000, 9).frames)", "sound nine channels"],
+  ["sound-three-samples-for-two-channels", "std.audio.sound", "sound", "fn make(samples: [Float32], rate: Int, channels: Int) -> Sound {\n    audio.sound(samples, rate, channels)\n}\n\n", "print(make([0.5, 0.5, 0.5], 48_000, 2).frames)", "sound three samples for two channels"],
+  ["opus-encoder-a-rate-of-44100", "std.audio.opus_encoder", "opus-encoder", "fn encoder(rate: Int, channels: Int) -> OpusEncoder {\n    audio.opus_encoder(rate, channels)\n}\n\n", "print(encoder(44_100, 1).rate)", "opus encoder a rate of 44100"],
+  ["opus-encoder-three-channels", "std.audio.opus_encoder", "opus-encoder", "fn encoder(rate: Int, channels: Int) -> OpusEncoder {\n    audio.opus_encoder(rate, channels)\n}\n\n", "print(encoder(48_000, 3).rate)", "opus encoder three channels"],
+  ["opus-encoder-961-samples", "std.audio.opus_encoder", "opus-encoder", "fn encoder(rate: Int, channels: Int) -> OpusEncoder {\n    audio.opus_encoder(rate, channels)\n}\n\n/// `count` samples of silence.\nfn silence(count: Int) -> [Float32] {\n    let samples: [Float32] = []\n    for _ in 0..count {\n        samples.push(Float32(0.0))\n    }\n    samples\n}\n\n", "print(encoder(48_000, 1).encode(silence(961)).len())", "opus encoder 961 samples"],
+]

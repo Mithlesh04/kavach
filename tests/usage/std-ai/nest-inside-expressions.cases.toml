@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another expression: {what}."
+spec = "8.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["check-count-in-a-comparison", "std.ai.Anthropic.check", "check", "", "", "print(Anthropic().check(Model(name: \"claude-haiku-5-5\")).len() == 0)", "true", "check count in a comparison"],
+  ["key-variable-in-a-template", "std.ai.Anthropic.key_variable", "key-variable", "", "", "print(`set {Anthropic().key_variable()} first`)", "set ANTHROPIC_API_KEY first", "key variable in a template"],
+  ["auth-compared-with-bearer", "std.ai.Anthropic.auth", "auth", "", "", "print(Anthropic().auth(Model(name: \"claude-haiku-5-5\")) == Auth.Bearer)", "false", "auth compared with bearer"],
+  ["request-url-in-a-template", "std.ai.Anthropic.request", "request", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(`POST {Anthropic().request(call).url}`)", "POST https://api.anthropic.com/v1/messages", "request url in a template"],
+  ["read-inside-a-match", "std.ai.Anthropic.read", "read", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    const stopped = match Anthropic().read(call, HttpReply(status: 200, headers: {:}, body: `\\{\"content\":[\\{\"type\":\"text\",\"text\":\"par\"}],\"stop_reason\":\"max_tokens\",\"usage\":\\{\"input_tokens\":5,\"output_tokens\":1}}`)) {\n        Reply.CutOff(usage: _) => true,\n        _ => false,\n    }\n    print(stopped)", "true", "read inside a match"],
+  ["price-inside-a-condition", "std.ai.Anthropic.price", "price", "", "", "if Anthropic().price(\"claude-fable-5-2\") != none and Anthropic().price(\"gpt-4o\") == none {\n        print(\"only Anthropic's own\")\n    }", "only Anthropic's own", "price inside a condition"],
+  ["count-request-body-checked", "std.ai.Anthropic.count_request", "count-request", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print(Anthropic().count_request(call)?.body.contains(\"max_tokens\") ?? true)", "false", "count request body checked"],
+  ["read-count-in-arithmetic", "std.ai.Anthropic.read_count", "read-count", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print((Anthropic().read_count(call, HttpReply(status: 200, headers: {:}, body: `\\{\"input_tokens\": 40}`)) ?? 0) * 2)", "80", "read count in arithmetic"],
+  ["estimate-in-arithmetic", "std.ai.Anthropic.estimate", "estimate", "", "", "const call = AskCall(model: Model(name: \"claude-haiku-5-5\"), prompt: \"Refund order 7?\", schema: Json.Null, strict: false)\n    print((Anthropic().estimate(call)?.tokens ?? 0) + 100)", "104", "estimate in arithmetic"],
+  ["spent-inside-a-template", "std.ai.spent", "spent", "use std.ai\n\n", "", "print(`{ai.spent().asks} asks so far`)", "0 asks so far", "spent inside a template"],
+]

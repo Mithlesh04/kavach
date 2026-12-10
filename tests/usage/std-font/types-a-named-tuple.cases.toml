@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} gives a tuple of a `String` and a `Float`: {what}."
+spec = "14.31.2, 2.3, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.font
+
+{decl}test "{what}" uses System with System = fake {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["system-ui-typed", "std.font.system_ui", "system-ui", "", "const ui: (family: String, size: Float) = font.system_ui()\n    assert ui.family.len() == 9", "", "system ui typed"],
+  ["fixed-width-typed", "std.font.fixed_width", "fixed-width", "", "const code: (family: String, size: Float) = font.fixed_width()\n    assert code.family.ends_with(\"Mono\")", "", "fixed width typed"],
+]

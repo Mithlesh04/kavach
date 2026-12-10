@@ -9,5 +9,17 @@ What is installed depends on the machine, so the case says `Needs: machine` and 
 | [basic-families-come-together](basic-families-come-together.kav) | basic | positive | each family's styles come together |
 | [conformance: font-installed-fonts-and-fallback](../../../conformance/14-standard-library/font-installed-fonts-and-fallback.kav) | basic | conformance | each has a family and a file: already a conformance test, linked, not copied |
 | [conformance: font-installed-fonts-need-system](../../../conformance/14-standard-library/font-installed-fonts-need-system.kav) | misuse | negative | already a conformance test, linked, not copied |
-| n/a | forms, inputs, nest, chain, edges, fails, stages | | `std.font` is experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): `basic` cases only until it is stable |
-| n/a | layout, types, places, mix, recipes | | experimental (spec 12.8): basic cases only until it is stable |
+| [forms-each-way-to-read-installed-fonts.cases.toml](../forms-each-way-to-read-installed-fonts.cases.toml) | forms | positive, 2 rows | each way to write the call |
+| [inputs-text-for-a-fallback.cases.toml](../inputs-text-for-a-fallback.cases.toml) | inputs | positive, 1 row | the text from a variable or a call |
+| [types-installed-fonts.cases.toml](../types-installed-fonts.cases.toml) | types | positive, 1 row | the types it gives, written out |
+| [nest-installed-in-calls.cases.toml](../nest-installed-in-calls.cases.toml) | nest | positive, 1 row | inside another call |
+| [chain-installed-filtered.cases.toml](../chain-installed-filtered.cases.toml) | chain | positive, 1 row | its result feeds the next call |
+| [places-installed-in-functions-and-tasks.cases.toml](../places-installed-in-functions-and-tasks.cases.toml) | places | positive, 2 rows | in a function, a task and a lambda |
+| [mix-installed-with-dicts-and-optionals.cases.toml](../mix-installed-with-dicts-and-optionals.cases.toml) | mix | positive, 1 row | with dicts, `if let` and `catch` |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 1 row | arguments missing, extra or of the wrong type |
+| [misuse-needs-system.cases.toml](../misuse-needs-system.cases.toml) | misuse | negative, 1 row | called where `System` isn't listed |
+| [recipes-a-font-menu](recipes-a-font-menu.kav) | recipes | positive | a settings screen's font menu lists each installed family once; what it lists depends on the machine, so the case is only checked |
+| n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |
+| n/a | fails | | no contract and no error: it always gives an answer (`[]` or `none` on a machine with no fonts) |
+| n/a | stages | | no contract on a value; what differs between stages is only that `kavach test` fakes `System` (11.5) |
+| n/a | edges | | its only edge, a machine with no fonts (`[]`), can't be chosen by a case: what it finds depends on the machine |

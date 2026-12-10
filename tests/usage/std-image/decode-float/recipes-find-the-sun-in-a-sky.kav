@@ -1,0 +1,30 @@
+// Item: std.image.decode_float
+// Category: recipes
+// About: A light-map tool finds the brightest pixel of an HDR sky row: the sun, far past white.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, tuple, string.bytes, bytes.to_list
+// expect output: the sun is at x = 1: (4080.0, 3840.0, 3200.0, 1.0)
+
+use std.image
+
+/// A Radiance file of flat rows: three numbers and their shared exponent a pixel.
+fn radiance(width: Int, height: Int, pixels: [UInt8]) -> Bytes {
+    Bytes(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y {height} +X {width}\n`.bytes().to_list() + pixels)
+}
+
+fn main() ! ImageError {
+    // 1.0, then 255, 240 and 200 times 2 to the 4, then 0.5.
+    const sky = try image.decode_float(radiance(3, 1, [1, 1, 1, 136, 255, 240, 200, 140, 64, 64, 64, 129]))
+    let sun = 0
+    for x in 0..sky.width {
+        const (r, g, b, _) = sky.pixel(x, 0)
+        const (sr, sg, sb, _) = sky.pixel(sun, 0)
+        if r + g + b > sr + sg + sb {
+            sun = x
+        }
+    }
+    print(`the sun is at x = {sun}: {sky.pixel(sun, 0)}`)
+}

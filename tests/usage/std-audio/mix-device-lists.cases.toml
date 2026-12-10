@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.27, 2.5, 2.7, 4.3"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "devices", "what"]
+rows = [
+  ["outputs-first-surround-with-if-let", "std.audio.outputs", "outputs", "", "", "if let den = audio.outputs().filter(d => d.channels >= 6).get(0) {\n        print(`5.1 on {den.name}`)\n    }", "5.1 on Den", "output:2:Speakers;output:6:Den", "outputs first surround with if let"],
+  ["inputs-channels-by-name-in-a-dict", "std.audio.inputs", "inputs", "", "", "let channels: {String: Int} = {:}\n    for d in audio.inputs() {\n        channels[d.name] = d.channels\n    }\n    print(channels[\"Headset\"] ?? 0)", "2", "input:1:Mic;input:2:Headset", "inputs channels by name in a dict"],
+]

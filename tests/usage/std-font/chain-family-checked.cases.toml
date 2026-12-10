@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{item}'s family feeds a text method: {what}."
+spec = "14.31.2, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.font
+
+{decl}test "{what}" uses System with System = fake {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["system-ui-family-split", "std.font.system_ui", "system-ui", "", "assert font.system_ui().family.split(\" \") == [\"Noto\", \"Sans\"]", "", "system ui family split"],
+  ["fixed-width-family-lower", "std.font.fixed_width", "fixed-width", "", "assert font.fixed_width().family.lower() == \"noto sans mono\"", "", "fixed width family lower"],
+]

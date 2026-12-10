@@ -1,0 +1,29 @@
+// Item: std.image.decode
+// Category: recipes
+// About: An avatar upload is accepted up to 64 × 64 pixels' worth of bytes, and anything larger, or not a picture, is refused.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, std.image.png, std.image.new, list.map
+// expect output: accepted: 64 × 64
+// expect output: refused
+// expect output: refused
+
+use std.image
+
+/// An avatar upload: at most 64 × 64 pixels' worth of bytes.
+fn avatar(file: Bytes) -> String {
+    const pic = image.decode(file, most: 64 * 64 * 4) catch _ => return "refused"
+    `accepted: {pic.width} × {pic.height}`
+}
+
+fn blank(width: Int, height: Int) -> Bytes {
+    image.png(image.new(width, height, (0..width * height * 4).map(_ => UInt8(0))))
+}
+
+fn main() {
+    print(avatar(blank(64, 64)))
+    print(avatar(blank(65, 64)))
+    print(avatar(Bytes([1, 2, 3])))
+}

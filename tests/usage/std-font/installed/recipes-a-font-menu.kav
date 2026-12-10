@@ -1,0 +1,29 @@
+// Item: std.font.installed
+// Category: recipes
+// About: A settings screen's font menu lists each installed family once; what it lists depends on the machine, so the case is only checked.
+// Spec: 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.contains, list.push
+// Needs: machine
+// Stages: check
+
+use std.font
+
+/// Each family once, in the order `installed` gives them.
+fn font_menu() -> [String] uses System {
+    let menu: [String] = []
+    for f in font.installed() {
+        if not menu.contains(f.family) {
+            menu.push(f.family)
+        }
+    }
+    menu
+}
+
+fn main() {
+    for family in font_menu() {
+        print(family)
+    }
+}

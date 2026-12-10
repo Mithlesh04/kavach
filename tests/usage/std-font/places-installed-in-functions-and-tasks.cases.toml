@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "places"
+about = "{item} is used: {what}."
+spec = "14.31.1, 8.1, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-in-a-function-that-uses-system", "std.font.installed", "installed", "fn families() -> [String] uses System {\n    font.installed().map(f => f.family)\n}\n\n", "print(families().len())", "", "installed in a function that uses system"],
+  ["installed-in-a-spawned-task", "std.font.installed", "installed", "", "const job = spawn {\n        font.installed().len()\n    }\n    print(job.wait())", "", "installed in a spawned task"],
+  ["fallback-in-a-lambda", "std.font.fallback", "fallback", "", "print([\"A\", \"日本語\"].map(t => font.fallback(t) != none))", "", "fallback in a lambda"],
+]

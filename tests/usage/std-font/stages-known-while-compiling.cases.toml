@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{item} with a size written in the code outside 1 to 1,000 always breaks its contract, so it is refused while compiling ({what}); worked out while running, it panics (fails-contracts-broken-while-running)."
+spec = "14.31, 7.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.base64
+use std.font
+
+{decl}fn main() ! Error {
+    {code}        // error: always-fails
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "decl", "code", "what"]
+rows = [
+  ["shape-a-size-of-zero-written", "std.font.shape", "shape", "/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,\n/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).\nfn sample_bytes() -> Bytes ! Error {\n    const file = \"AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA\" +\n        \"AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA\" +\n        \"AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//\" +\n        \"8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA\" +\n        \"AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA\" +\n        \"AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA\" +\n        \"AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA\" +\n        \"QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA==\"\n    try base64.decode(file)\n}\n\nfn sample() -> Font ! Error {\n    try font.load(try sample_bytes())\n}\n\n", "const f = try sample()\n    print(f.shape(\"A\", 0.0).width)", "shape a size of zero written"],
+  ["atlas-a-size-of-2000-written", "std.font.atlas", "atlas", "/// The test font of runtime/font/src/sample.ttf: 1,000 units to the em; ascent 800,\n/// descent -200, line gap 100; glyph 1 is `A` (700 wide), 2 a space (300), 3 `B` (700).\nfn sample_bytes() -> Bytes ! Error {\n    const file = \"AAEAAAAHAEAAAgAwY21hcAAAAAAAAAB8AAAAPGdseWYAAAAAAAAAuAAAAFpoZWFkAAAAAA\" +\n        \"AAARQAAAA2aGhlYQAAAAAAAAFMAAAAJGhtdHgAAAAAAAABcAAAABBsb2NhAAAAAAAAAYAA\" +\n        \"AAAUbWF4cAAAAAAAAAGUAAAABgAAAAEAAwABAAAADAAEADAAAAAIAAgAAgAAACAAQQBC//\" +\n        \"8AAAAgAEEAQv///+L/wP/BAAEAAAAAAAAAAAABAGQAAAJYArwAAwAAAQEBAQBkAAAB9AAA\" +\n        \"AAACvAAA/UQAAgBkAAACWAK8AAMABwAAAQEBAQEBAQEAZAAAAfQAAP6iAMgAAP84AAACvA\" +\n        \"AA/UQAyAAAASwAAAAAAAEAAAABAAAAAAAAXw889QAAA+gAAAAAAAAAAAAAAAAAAAAAAGQA\" +\n        \"AAJYArwAAAAIAAIAAQAAAAAAAQAAAyD/OABkArwAZABkAlgAAQAAAAAAAAAAAAAAAAAAAA\" +\n        \"QB9ABkArwAZAEsAGQCvABkAAAAAAAAAAAAAAAiAAAAIgAAAFoAAFAAAAQAAA==\"\n    try base64.decode(file)\n}\n\nfn sample() -> Font ! Error {\n    try font.load(try sample_bytes())\n}\n\n", "const f = try sample()\n    print(f.atlas(\"A\", 2000.0).boxes.len())", "atlas a size of 2000 written"],
+]

@@ -1,0 +1,48 @@
+schema = 1
+item = "{func}"
+category = "fails"
+about = "{about} The value is worked out while running, so the test fails."
+spec = "7, 7.7, 14.22.3, 14.22.5, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+/// A number the compiler can't know, as if it came from a setting.
+fn from_setting(n: Int) -> Int {
+    n
+}
+
+test "{case}" uses Window {
+    const win = try window.open("Fails", 640, 480)
+    {call}
+}
+'''
+expect_test = "fail"
+columns = ["case", "func", "call", "about"]
+rows = [
+  ["set-size-negative-height", "std.window.set_size", "win.set_size(640, from_setting(-480))", "A negative height worked out while running breaks `set_size`'s contract."],
+  ["set-min-size-negative", "std.window.set_min_size", "win.set_min_size(from_setting(-1), 100)", "A negative side of `set_min_size` is a contract failure."],
+  ["set-max-size-negative", "std.window.set_max_size", "win.set_max_size(100, from_setting(-1))", "A negative side of `set_max_size` is a contract failure."],
+  ["open-modal-without-owner", "std.window.open", "const ask = try window.open(\"Ask\", 400, 160, modal: from_setting(1) == 1)\n    ask.close()\n    win.close()", "`modal: true` without an `owner` is a contract failure."],
+  ["open-negative-min-size", "std.window.open", "const tool = try window.open(\"Tool\", 200, 100, owner: win, min_size: (width: from_setting(-1), height: 50))\n    tool.close()", "A negative side of `min_size:` is a contract failure."],
+  ["open-negative-max-size", "std.window.open", "const tool = try window.open(\"Tool\", 200, 100, owner: win, max_size: (width: 300, height: from_setting(-50)))\n    tool.close()", "A negative side of `max_size:` is a contract failure."],
+  ["present-wrong-length", "std.window.present", "try win.present([0, 0, 0, 255], from_setting(2), 1)", "Four numbers are one pixel, not the two `width` says: a panic."],
+  ["present-zero-width", "std.window.present", "try win.present([], from_setting(0), 1)", "A width of 0 breaks `present`'s size contract."],
+  ["set-accessibility-missing-child", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Fails\", children: [from_setting(2)])])", "A child that names no node of the tree is a panic."],
+  ["set-accessibility-id-twice", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2]), AccessNode(id: 2, role: AccessRole.Button), AccessNode(id: from_setting(2), role: AccessRole.Label)])", "An `id` twice in the list is a panic."],
+  ["set-accessibility-two-parents", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]), AccessNode(id: 2, role: AccessRole.Group, children: [4]), AccessNode(id: 3, role: AccessRole.Group, children: [from_setting(4)]), AccessNode(id: 4, role: AccessRole.Button)])", "A node that is the child of two nodes is a panic."],
+  ["set-accessibility-root-is-a-child", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2]), AccessNode(id: 2, role: AccessRole.Group, children: [from_setting(1)])])", "The root as the child of a node is a panic."],
+  ["set-accessibility-two-focused", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]), AccessNode(id: 2, role: AccessRole.TextInput, states: [AccessState.Focused]), AccessNode(id: from_setting(3), role: AccessRole.Button, states: [AccessState.Focused])])", "Two `Focused` nodes in one call are a panic."],
+  ["update-accessibility-before-any-tree", "std.window.update_accessibility", "win.update_accessibility([AccessNode(id: from_setting(1), role: AccessRole.Window)])", "`update_accessibility` before `set_accessibility` is a panic."],
+  ["update-accessibility-missing-child", "std.window.update_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])\n    win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [from_setting(9)])])", "A changed tree is checked as a whole tree is: a child that names no node is a panic."],
+  ["update-accessibility-two-focused", "std.window.update_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]), AccessNode(id: 2, role: AccessRole.TextInput), AccessNode(id: 3, role: AccessRole.TextInput)])\n    win.update_accessibility([AccessNode(id: 2, role: AccessRole.TextInput, states: [AccessState.Focused]), AccessNode(id: from_setting(3), role: AccessRole.TextInput, states: [AccessState.Focused])])", "Two `Focused` nodes in one update are a panic."],
+  ["set-menu-modifier-twice", "std.window.set_menu", "try win.set_menu([MenuItem.Item(id: \"save\", label: \"&Save\", shortcut: [\"Ctrl+KeyS\", \"Ctrl+Ctrl+KeyS\"][from_setting(1)])])", "A modifier twice in a shortcut is a contract failure."],
+  ["set-menu-key-past-f24", "std.window.set_menu", "try win.set_menu([MenuItem.Item(id: \"help\", label: \"Help\", shortcut: `F{from_setting(25)}`)])", "Only `F1` to `F24` are keys of a shortcut: `F25` is a contract failure."],
+  ["set-menu-empty-id", "std.window.set_menu", "try win.set_menu([MenuItem.Item(id: [\"\", \"open\"][from_setting(0)], label: \"&Open\")])", "An `Item` with an empty `id` is a contract failure."],
+  ["set-menu-empty-label", "std.window.set_menu", "try win.set_menu([MenuItem.Item(id: \"open\", label: [\"\", \"&Open\"][from_setting(0)])])", "An `Item` with an empty `label` is a contract failure."],
+  ["set-menu-empty-submenu-label", "std.window.set_menu", "try win.set_menu([MenuItem.Submenu(label: [\"\", \"&File\"][from_setting(0)], items: [])])", "A `Submenu` with an empty `label` is a contract failure."],
+  ["show-menu-shortcut-by-letter", "std.window.show_menu", "try win.show_menu([MenuItem.Item(id: \"copy\", label: \"&Copy\", shortcut: [\"Ctrl+KeyC\", \"Ctrl+C\"][from_setting(1)])], 10.0, 10.0)", "A shortcut whose key is a letter, not a place (`KeyC`), is a contract failure."],
+  ["show-menu-empty-id", "std.window.show_menu", "try win.show_menu([MenuItem.Item(id: [\"\", \"copy\"][from_setting(0)], label: \"&Copy\")], 10.0, 10.0)", "An `Item` with an empty `id` is a contract failure in `show_menu` too."],
+]

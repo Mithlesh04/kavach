@@ -1,0 +1,25 @@
+// Item: std.input.buttons
+// Category: recipes
+// About: A controls screen lists the buttons held on the first pad, in the layout's order, as one line.
+// Spec: 14.26, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, list.filter, list.join, if
+// expect test pass
+
+use std.input
+use std.window
+
+/// The held buttons of a pad, in the standard layout's order.
+fn held_line(pad: Pad) -> String uses Input {
+    const held = input.buttons().filter(b => pad.is_down(b))
+    if held.is_empty() { "nothing held" } else { held.join(" + ") }
+}
+
+test "the screen shows what is held" uses Window, Input with Window = fake(frames: [[Event.PadConnected(pad: 0, name: "Pad"), Event.PadButton(pad: 0, button: "Start", down: true), Event.PadButton(pad: 0, button: "LeftBumper", down: true)]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == 3
+    assert held_line(input.pads()[0]) == "LeftBumper + Start"
+}

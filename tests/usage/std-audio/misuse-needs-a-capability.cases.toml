@@ -1,0 +1,36 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} needs `Audio`, or `Microphone` for inputs (14.27), so a function that doesn't list it is refused: {what}."
+spec = "14.27, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+fn act(tone: Sound) uses {caps} {
+    {code}        // error: capability
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.audio
+
+fn act(tone: Sound) uses {fixcaps} {
+    {code}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "caps", "fixcaps", "code", "what"]
+rows = [
+  ["inputs-with-audio-but-not-microphone", "std.audio.inputs", "inputs", "Audio, Console", "Microphone, Console", "print(audio.inputs().len() + tone.frames)", "inputs with audio but not microphone"],
+  ["outputs-with-microphone-but-not-audio", "std.audio.outputs", "outputs", "Microphone, Console", "Audio, Console", "print(audio.outputs().len() + tone.frames)", "outputs with microphone but not audio"],
+  ["play-without-audio", "std.audio.play", "play", "Console", "Audio, Console", "const _ = audio.play(tone) catch _ => return", "play without audio"],
+  ["voice-without-audio", "std.audio.voice", "voice", "Console", "Audio, Console", "print((audio.voice() catch _ => return).room() + tone.frames)", "voice without audio"],
+  ["use-output-without-audio", "std.audio.use_output", "use-output", "Console", "Audio, Console", "audio.use_output(\"\") catch _ => print(tone.frames)", "use output without audio"],
+]

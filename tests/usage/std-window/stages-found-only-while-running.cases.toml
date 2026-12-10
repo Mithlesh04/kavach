@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "stages"
+about = "{about}"
+spec = "7.7, 14.22.3, 14.22.8, 14.22.9"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.window
+
+test "{case}" uses Window {
+    const win = try window.open("Stages", 640, 480)
+    {call}
+}
+'''
+expect_test = "fail"
+columns = ["case", "func", "call", "about"]
+rows = [
+  ["set-menu-shortcut-by-letter", "std.window.set_menu", "try win.set_menu([MenuItem.Item(id: \"save\", label: \"&Save\", shortcut: \"Ctrl+S\")])", "A shortcut text written in the code, `Ctrl+S` for `Ctrl+KeyS`, is checked only while running: `check` passes and the test fails."],
+  ["show-menu-shortcut-by-letter", "std.window.show_menu", "try win.show_menu([MenuItem.Item(id: \"copy\", label: \"&Copy\", shortcut: \"Ctrl+C\")], 0.0, 0.0)", "A wrong shortcut written in the code compiles; the contract fails only while running."],
+  ["set-accessibility-two-focused", "std.window.set_accessibility", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, children: [2, 3]), AccessNode(id: 2, role: AccessRole.TextInput, states: [AccessState.Focused]), AccessNode(id: 3, role: AccessRole.Button, states: [AccessState.Focused])])", "A tree written in the code with two `Focused` nodes compiles: the tree is checked only while running."],
+  ["update-accessibility-before-any-tree", "std.window.update_accessibility", "win.update_accessibility([AccessNode(id: 1, role: AccessRole.Window)])", "An update before any tree compiles; it panics only while running."],
+  ["open-modal-without-owner", "std.window.open", "const ask = try window.open(\"Ask\", 400, 160, modal: true)\n    ask.close()\n    win.close()", "`modal: true` without an owner, written in the code, compiles; it fails only while running."],
+]

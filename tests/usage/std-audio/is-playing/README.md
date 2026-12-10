@@ -6,5 +6,14 @@
 |---|---|---|---|
 | [basic-until-stopped](basic-until-stopped.kav) | basic | positive | a looped voice, then stopped |
 | [conformance: changing-a-voice-needs-audio](../../../conformance/14-standard-library/changing-a-voice-needs-audio.kav) | misuse | conformance | already a conformance test, linked, not copied |
-| n/a | forms, inputs, nest, chain, edges, misuse, fails, stages | | `std.audio` is experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)): `basic` cases only until it is stable |
-| n/a | layout, types, places, mix, recipes | | experimental (spec 12.8): basic cases only until it is stable |
+| [types-device-types.cases.toml](../types-device-types.cases.toml) | types | positive, 1 row | the types it takes and gives, written out (only checked: it would play sound) |
+| [nest-device-calls.cases.toml](../nest-device-calls.cases.toml) | nest | positive, 1 row | inside another expression (only checked: it would play sound) |
+| [places-device-calls.cases.toml](../places-device-calls.cases.toml) | places | positive, 1 row | in a function, a loop, a `match` arm and a task (only checked: it would play sound) |
+| [mix-device-calls.cases.toml](../mix-device-calls.cases.toml) | mix | positive, 1 row | with unions, `match`, optionals and `catch` (only checked: it would play sound) |
+| [edges-device-calls.cases.toml](../edges-device-calls.cases.toml) | edges | positive, 1 row | the ends of each range (only checked: it would play sound) |
+| [misuse-wrong-arguments.cases.toml](../misuse-wrong-arguments.cases.toml) | misuse | negative, 1 row | arguments missing, extra or of the wrong type |
+| [recipes-wait-for-a-jingle](recipes-wait-for-a-jingle.kav) | recipes | positive | a quiz waits for its jingle to end before it shows the next question; only checked, as it plays sound |
+| n/a | layout | | made by the tool from the other cases (format.md): no line break changes what a call means |
+| n/a | forms, inputs | | it takes no arguments, so there is one way to write it |
+| n/a | fails, stages | | no contract and no error: it always answers |
+| n/a | chain | | it gives a `Bool`, which no method of std.audio takes |

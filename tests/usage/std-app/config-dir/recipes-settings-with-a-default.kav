@@ -1,0 +1,21 @@
+// Item: std.app.config_dir
+// Category: recipes
+// About: A program reads its settings file from its settings folder, and uses its defaults when there is none yet.
+// Spec: 14.30, 14.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, catch, std.fs.read_text
+// expect test pass
+
+use std.app
+use std.fs
+
+fn theme() -> String uses Fs {
+    const dir = app.config_dir("Mapper") catch _ => return "light"
+    fs.read_text(dir + "/theme.txt") catch _ => "light"
+}
+
+test "no settings file yet: the default theme" uses Fs with Fs = fake {
+    assert theme() == "light"
+}

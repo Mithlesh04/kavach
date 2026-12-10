@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "edges"
+about = "{item} at an edge, in a test: {what}."
+spec = "8.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test"
+template = '''
+use std.ai
+
+{decl}test "{what}" uses Ai{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "with", "code", "what"]
+rows = [
+  ["count-an-empty-prompt", "std.ai.count", "count", "", "", "assert (try ai.count(\"\")).tokens == 0", "count an empty prompt"],
+  ["ask-full-a-false-answer", "std.ai.ask_full", "ask-full", "fn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\n", " with Ai = fake(answers: [false])", "assert not (try ai.ask_full<Bool>(\"Refund?\", model: offline())).value", "ask full a false answer"],
+]

@@ -1,0 +1,21 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{item}'s result feeds the next call: {what}."
+spec = "14.31.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["installed-filter-map", "std.font.installed", "installed", "", "print(font.installed().filter(f => f.style == \"Bold\").map(f => f.family).len())", "", "installed filter map"],
+  ["fallback-then-load-then-shape", "std.font.fallback", "fallback", "", "if let found = font.fallback(\"AB\") {\n        const f = found.load() catch _ => return\n        print(f.shape(\"AB\", 16.0).glyphs.len())\n    }", "", "fallback then load then shape"],
+]

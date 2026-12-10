@@ -1,0 +1,50 @@
+// Item: std.window.start_drag_out
+// Category: recipes
+// About: A file list starts dragging a row out once the pointer has moved 4 pixels with the left button held, so a click stays a click.
+// Spec: 14.22.7, 14.22, 2.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, while, match, if let, float.abs
+// expect test pass
+
+use std.window
+
+/// Whether the pointer moved far enough from where the button went down to start a drag.
+fn far_enough(from_x: Float, from_y: Float, x: Float, y: Float) -> Bool {
+    (x - from_x).abs() >= 4.0 or (y - from_y).abs() >= 4.0
+}
+
+test "a row is dragged once the pointer moves 4 pixels" uses Window, Input with Window = fake(events: [Event.MouseMoved(x: 50.0, y: 30.0), Event.MouseButton(button: 0, down: true), Event.MouseMoved(x: 52.0, y: 31.0), Event.MouseMoved(x: 57.0, y: 31.0)]) {
+    const win = try window.open("Files", 640, 480)
+    win.listen_input()
+    const rows = ["report.pdf", "photo.jpg"]
+    let x = 0.0
+    let y = 0.0
+    let pressed_at: (x: Float, y: Float)? = none
+    let outcomes: [DragOutcome] = []
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.MouseButton(0, true, _, _) => {
+                    pressed_at = (x: x, y: y)
+                },
+                Event.MouseMoved(at_x, at_y, _) => {
+                    x = at_x
+                    y = at_y
+                    if let p = pressed_at {
+                        if far_enough(p.x, p.y, x, y) {
+                            const row = if y >= 20.0 { 1 } else { 0 }
+                            outcomes.push(win.start_drag_out(files: [rows[row]]))
+                            pressed_at = none
+                        }
+                    }
+                },
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    assert outcomes == [DragOutcome.Cancelled]
+}

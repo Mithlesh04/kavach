@@ -1,0 +1,23 @@
+// Item: std.audio.opus_decoder
+// Category: recipes
+// About: A listener decodes the packets that came in order, with the decoder's guess in place of one that never came, so the sound keeps its length.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, optional, list.map
+// expect output: true
+
+use std.audio
+
+fn main() ! AudioError {
+    const enc = audio.opus_encoder(48_000, 1)
+    const frame = (0..960).map(_ => Float32(0.0))
+    const arrived: [Bytes?] = [enc.encode(frame), none, enc.encode(frame)]
+    const dec = audio.opus_decoder()
+    let heard = 0.0
+    for packet in arrived {
+        heard += (try dec.decode(packet ?? Bytes([]))).seconds()
+    }
+    print(heard.near(0.06))
+}

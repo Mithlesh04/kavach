@@ -1,0 +1,28 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} with its types written out: {what}. It plays sound, so it is only checked."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+stages = "check"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} uses Audio, Console {
+    const tone = audio.sound([0.1, 0.2, 0.1, 0.0], 1_000, 1)
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "ret", "code", "what"]
+rows = [
+  ["play-gives-a-voice", "std.audio.play", "play", "", " ! AudioError", "const v: Voice = try audio.play(tone, volume: 1.0, pan: 0.0, looped: false, at: 0)\n    v.stop()", "play gives a voice"],
+  ["voice-fill-keeps-a-tuple-state", "std.audio.voice", "voice", "", " ! AudioError", "const synth: Voice = try audio.voice()\n    synth.feed(tone.samples())\n    const state: (Int, Float) = synth.fill((0, 0.0), s => ((s.0 + 1, s.1), Float32(0.0), Float32(0.0)))\n    const room: Int = synth.room()\n    print(`{state.0 >= 0} {room >= 0}`)", "voice fill keeps a tuple state"],
+  ["is-playing-gives-a-bool", "std.audio.Voice.is_playing", "is-playing", "", " ! AudioError", "const v = try audio.play(tone)\n    const playing: Bool = v.is_playing()\n    print(playing)", "is playing gives a bool"],
+  ["position-ms-gives-an-int", "std.audio.Voice.position_ms", "position-ms", "", " ! AudioError", "const v = try audio.play(tone)\n    const ms: Int = v.position_ms()\n    print(ms >= 0)", "position ms gives an int"],
+  ["seek-takes-an-int", "std.audio.Voice.seek", "seek", "", " ! AudioError", "const v = try audio.play(tone)\n    const ms: Int = 1\n    v.seek(ms)", "seek takes an int"],
+  ["set-volume-takes-a-float", "std.audio.Voice.set_volume", "set-volume", "", " ! AudioError", "const v = try audio.play(tone)\n    const volume: Float = 4.0\n    v.set_volume(volume)", "set volume takes a float"],
+  ["set-pan-takes-a-float", "std.audio.Voice.set_pan", "set-pan", "", " ! AudioError", "const v = try audio.play(tone)\n    const pan: Float = -1.0\n    v.set_pan(pan)", "set pan takes a float"],
+  ["use-output-gives-nothing-or-an-error", "std.audio.use_output", "use-output", "fn moved_to(name: String) -> Bool uses Audio {\n    audio.use_output(name) catch _ => return false\n    true\n}\n\n", "", "const moved: Bool = moved_to(\"Den\")\n    print(`{moved} {tone.frames}`)", "use output gives nothing or an error"],
+]

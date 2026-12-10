@@ -1,0 +1,37 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} needs `System` (14.31.1, 14.31.2), so a function that calls it without listing it is refused: {what}."
+spec = "14.31.1, 14.31.2, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.font
+
+fn {fname}() -> {ret} {
+    {code}        // error: capability
+}
+
+fn main() {
+    print({fname}())
+}
+'''
+fix = '''
+use std.font
+
+fn {fname}() -> {ret} uses System {
+    {code}
+}
+
+fn main() {
+    print({fname}())
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "fname", "ret", "code", "what"]
+rows = [
+  ["system-ui-without-system", "std.font.system_ui", "system-ui", "ui_family", "String", "font.system_ui().family", "system ui without system"],
+  ["fixed-width-without-system", "std.font.fixed_width", "fixed-width", "code_size", "Float", "font.fixed_width().size", "fixed width without system"],
+  ["installed-without-system", "std.font.installed", "installed", "font_count", "Int", "font.installed().len()", "installed without system"],
+  ["fallback-without-system", "std.font.fallback", "fallback", "has_japanese", "Bool", "font.fallback(\"日本語\") != none", "fallback without system"],
+]

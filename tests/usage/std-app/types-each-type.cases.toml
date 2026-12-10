@@ -1,0 +1,29 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} with its types written out: {what}."
+spec = "14.30, 11.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{uses}{decl}test "{what}" uses {caps}{with} {
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "uses", "decl", "caps", "with", "code", "what"]
+rows = [
+  ["data-dir-gives-a-string", "std.app.data_dir", "data-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dir: String = try app.data_dir(\"Skyfall\")\n    assert dir == \"/fake/data/Skyfall\"", "data dir gives a string"],
+  ["config-dir-gives-a-string", "std.app.config_dir", "config-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dir: String = try app.config_dir(\"Skyfall\")\n    assert dir.starts_with(\"/fake/\")", "config dir gives a string"],
+  ["cache-dir-gives-a-string", "std.app.cache_dir", "cache-dir", "use std.app\n\n", "", "Fs", " with Fs = fake", "const dir: String = try app.cache_dir(\"Skyfall\")\n    assert dir.len() == 19", "cache dir gives a string"],
+  ["crash-reports-takes-a-string", "std.app.crash_reports", "crash-reports", "use std.app\n\n", "", "Fs", " with Fs = fake", "const folder: String = \"/fake/data/Skyfall/crashes\"\n    try app.crash_reports(folder)\n    assert folder.ends_with(\"crashes\")", "crash reports takes a string"],
+  ["keep-awake-takes-a-bool", "std.app.keep_awake", "keep-awake", "use std.app\n\n", "", "Window", "", "const on: Bool = true\n    app.keep_awake(on)\n    assert on", "keep awake takes a bool"],
+  ["open-takes-a-string", "std.app.open", "open", "use std.app\n\n", "", "Process", "", "const target: String = \"mailto:support@example.com\"\n    try app.open(target)\n    assert target.starts_with(\"mailto:\")", "open takes a string"],
+  ["open-file-gives-an-optional-string", "std.app.open_file", "open-file", "use std.app\n\n", "", "Window", "", "const chosen: String? = app.open_file(\"Open\")\n    const filters: [Filter] = []\n    assert chosen == none and filters.is_empty()", "open file gives an optional string"],
+  ["save-file-gives-an-optional-string", "std.app.save_file", "save-file", "use std.app\n\n", "", "Window", "", "const target: String? = app.save_file(\"Save\", \"a.txt\")\n    assert target == none", "save file gives an optional string"],
+  ["pick-folder-gives-an-optional-string", "std.app.pick_folder", "pick-folder", "use std.app\n\n", "", "Window", "", "const folder: String? = app.pick_folder(\"Pick\")\n    assert folder == none", "pick folder gives an optional string"],
+  ["secret-get-gives-a-secret-optional", "std.app.secret_get", "secret-get", "use std.app\n\n", "", "Keychain", "", "try app.secret_set(\"Skyfall\", \"liam\", \"l-1\")\n    const kept: secret String? = try app.secret_get(\"Skyfall\", \"liam\")\n    assert (reveal(kept) ?? \"\") == \"l-1\"", "secret get gives a secret optional"],
+  ["secret-set-takes-a-secret-value", "std.app.secret_set", "secret-set", "use std.app\n\n", "fn keep(secret token: String) ! AppError uses Keychain {\n    try app.secret_set(\"Skyfall\", \"omar\", token)\n}\n\n", "Keychain", "", "try keep(\"o-9\")\n    assert (reveal(try app.secret_get(\"Skyfall\", \"omar\")) ?? \"\") == \"o-9\"", "secret set takes a secret value"],
+  ["secret-remove-takes-two-strings", "std.app.secret_remove", "secret-remove", "use std.app\n\n", "", "Keychain", "", "const service: String = \"Skyfall\"\n    const name: String = \"ivan\"\n    try app.secret_remove(service, name)\n    assert reveal(try app.secret_get(service, name)) == none", "secret remove takes two strings"],
+  ["tray-gives-a-tray-of-clicks", "std.app.tray", "tray", "use std.app\nuse std.image\n\n", "", "Window", " with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.RightClicked])", "const icon: Image = image.new(1, 1, [0, 0, 0, 255])\n    const tray: Tray = app.tray(icon, \"Skyfall\") catch e => panic(`{e}`)\n    const (send, clicks) = Channel<TrayEvent>(capacity: 2)\n    spawn tray.events(send)\n    const first: Taken<TrayEvent> = clicks.take()\n    assert first == Taken.Item(value: TrayEvent.Clicked)", "tray gives a tray of clicks"],
+]

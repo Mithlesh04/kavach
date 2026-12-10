@@ -1,0 +1,50 @@
+// Item: std.window.start_resize
+// Category: recipes
+// About: A borderless window hands a press to the system: each of the eight edges 6 pixels deep resizes it, the top 30 pixels move it, and the rest does nothing.
+// Spec: 14.22.3, 4.3, 2.7, 1.11, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.start_drag, std.window.size, match, if let, list.map
+// expect test pass
+
+use std.window
+
+/// The edge under a press at `x`, `y`, 6 pixels deep, or none.
+fn hit(width: Float, height: Float, x: Float, y: Float) -> Edge? {
+    const left = x < 6.0
+    const right = x >= width - 6.0
+    const top = y < 6.0
+    const bottom = y >= height - 6.0
+    match (left, right, top, bottom) {
+        (true, _, true, _) => Edge.NorthWest,
+        (_, true, true, _) => Edge.NorthEast,
+        (true, _, _, true) => Edge.SouthWest,
+        (_, true, _, true) => Edge.SouthEast,
+        (true, _, _, _) => Edge.West,
+        (_, true, _, _) => Edge.East,
+        (_, _, true, _) => Edge.North,
+        (_, _, _, true) => Edge.South,
+        _ => none,
+    }
+}
+
+/// Hands a press to the system: a resize from an edge, or a move from the title bar.
+fn pressed(win: AppWindow, x: Float, y: Float) -> String uses Window {
+    const s = win.size()
+    if let edge = hit(Float(s.width), Float(s.height), x, y) {
+        win.start_resize(edge)
+        return `resize {edge}`
+    }
+    if y < 30.0 {
+        win.start_drag()
+        return "move"
+    }
+    "nothing"
+}
+
+test "corners, edges and the title bar" uses Window {
+    const win = try window.open("Widget", 400, 300, decorated: false)
+    const presses = [(x: 1.0, y: 1.0), (x: 399.0, y: 150.0), (x: 200.0, y: 299.0), (x: 200.0, y: 15.0), (x: 200.0, y: 150.0)]
+    assert presses.map(p => pressed(win, p.x, p.y)) == ["resize NorthWest", "resize East", "resize South", "move", "nothing"]
+}

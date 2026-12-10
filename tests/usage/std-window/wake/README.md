@@ -8,7 +8,16 @@
 | [places-from-a-task](places-from-a-task.kav) | places | positive | woken from a spawned task |
 | [edges-closed-window](edges-closed-window.kav) | edges | positive | a closed window stays quiet |
 | [misuse-wake-gives-nothing](misuse-wake-gives-nothing.kav) | misuse | negative | its result kept in a variable |
-| n/a | inputs, chain | | it takes nothing and gives nothing |
-| n/a | forms, layout, types, nest, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
+| [layout-over-lines.cases.toml](../layout-over-lines.cases.toml) | layout | positive, 1 row | written over lines, with comments and spaces |
+| [inputs-values-from-elsewhere.cases.toml](../inputs-values-from-elsewhere.cases.toml) | inputs | positive, 1 row | values from variables, expressions, calls and collections |
+| [places-calls-in-functions-loops-and-tasks.cases.toml](../places-calls-in-functions-loops-and-tasks.cases.toml) | places | positive, 6 rows | in a function, a loop, an `if`, a `match` arm, a lambda and a task |
+| [mix-with-other-features.cases.toml](../mix-with-other-features.cases.toml) | mix | positive, 1 row | with control flow, optionals, records, lambdas and errors |
+| [recipes-a-download-tells-the-window](recipes-a-download-tells-the-window.kav) | recipes | positive | a small real task |
+| n/a | chain | | it takes nothing and gives nothing |
+| n/a | forms | | one form only: a method with no arguments (the `_id` functions under it have no signature in the spec) |
+| n/a | types | | it takes nothing and gives nothing |
+| n/a | nest | | it takes nothing and gives nothing, so it is neither inside an expression nor has one inside it |
+| n/a | fails | | the spec gives it no contract and no error, so correct code can't make it fail |
+| n/a | stages | | it has no contract on a value, so a value known while compiling and one worked out while running give the same; a real window is never opened here, only `kavach test`'s fake (11.8) |
 
 Already in the conformance tests: several wakes come once, the window waits while other tasks run ([tests/conformance/14-standard-library](../../../conformance/14-standard-library/README.md)).

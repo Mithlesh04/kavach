@@ -1,0 +1,28 @@
+schema = 1
+item = "{item}"
+category = "forms"
+about = "{item} with its arguments by name: {what}. It plays sound, so it is only checked."
+spec = "14.27, 3.2"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+stages = "check"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} uses Audio, Console {
+    const tone = audio.sound([0.1, 0.2, 0.1, 0.0], 1_000, 1)
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "ret", "code", "what"]
+rows = [
+  ["play-every-setting-by-name", "std.audio.play", "play", "", " ! AudioError", "const theme = try audio.play(sound: tone, volume: 0.6, pan: -0.5, looped: true, at: 0)\n    theme.stop()", "play every setting by name"],
+  ["play-its-voice-let-go", "std.audio.play", "play", "", " ! AudioError", "const _ = try audio.play(tone)", "play its voice let go"],
+  ["voice-volume-and-pan-by-name", "std.audio.voice", "voice", "", " ! AudioError", "const synth = try audio.voice(volume: 0.5, pan: 0.25)\n    synth.feed(samples: tone.samples())", "voice volume and pan by name"],
+  ["voice-fill-with-a-lambda", "std.audio.voice", "voice", "", " ! AudioError", "const synth = try audio.voice()\n    synth.feed(tone.samples())\n    const after = synth.fill(state: 0, next: n => (n + 1, Float32(0.0), Float32(0.0)))\n    print(after >= 0)", "voice fill with a lambda"],
+  ["seek-ms-by-name", "std.audio.Voice.seek", "seek", "", " ! AudioError", "const song = try audio.play(tone)\n    song.seek(ms: 2)", "seek ms by name"],
+  ["set-volume-by-name", "std.audio.Voice.set_volume", "set-volume", "", " ! AudioError", "const song = try audio.play(tone)\n    song.set_volume(volume: 0.25)", "set volume by name"],
+  ["set-pan-by-name", "std.audio.Voice.set_pan", "set-pan", "", " ! AudioError", "const song = try audio.play(tone)\n    song.set_pan(pan: 1.0)", "set pan by name"],
+  ["use-output-name-by-name", "std.audio.use_output", "use-output", "", " ! AudioError", "try audio.use_output(name: \"Speakers\")\n    print(tone.frames)", "use output name by name"],
+]

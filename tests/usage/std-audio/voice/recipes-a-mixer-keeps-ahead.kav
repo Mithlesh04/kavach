@@ -1,0 +1,32 @@
+// Item: std.audio.voice
+// Category: recipes
+// About: The spec's mixer feeds a voice blocks of 10 ms while it has room, so it stays about 50 ms ahead of the speaker without waiting; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+// The program's own mixer: 480 frames (10 ms) of left and right a block.
+fn mix_block() -> [Float32] {
+    let block: [Float32] = []
+    for _ in 0..480 * 2 {
+        block.push(Float32(0.0))
+    }
+    block
+}
+
+fn keep_ahead(out: Voice) uses Audio {
+    while out.room() > 0 {
+        out.feed(mix_block())                            // up to 480 frames past 50 ms: they fit
+    }
+}
+
+fn main() ! AudioError uses Audio {
+    const out = try audio.voice()
+    keep_ahead(out)
+}

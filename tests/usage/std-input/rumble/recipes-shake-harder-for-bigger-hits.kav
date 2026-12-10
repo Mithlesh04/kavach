@@ -1,0 +1,31 @@
+// Item: std.input.rumble
+// Category: recipes
+// About: A game rumbles the pad harder for a bigger hit, capped at full strength, so `rumble`'s range is never broken.
+// Spec: 14.26, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, require, if, for
+// expect test pass
+
+use std.input
+use std.window
+
+/// Rumbles every pad for a hit of `damage` points: 1 is felt a little, 10 or more at full strength.
+fn feel_hit(damage: Int) uses Input
+    require damage >= 0 and damage <= 1_000_000
+{
+    const strength = if damage >= 10 { 1.0 } else { Float(damage) / 10.0 }
+    for pad in input.pads() {
+        pad.rumble(strength, strength / 2.0, 150)
+    }
+}
+
+test "a big hit rumbles at full strength" uses Window, Input with Window = fake(frames: [[Event.PadConnected(pad: 0, name: "Pad")]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == 1
+    feel_hit(250)
+    feel_hit(3)
+    assert input.pads().len() == 1
+}

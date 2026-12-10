@@ -1,0 +1,46 @@
+// Item: std.window.wake
+// Category: recipes
+// About: A download in a task wakes the window after each part; the three wakes come as one `Woken`, and a window without the keyboard asks for attention when it is done.
+// Spec: 14.22.1, 14.22.6, 9.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, spawn, task.wait, std.window.events, std.window.request_attention, std.window.title, for, match
+// expect test pass
+
+use std.window
+
+test "a finished download asks for attention" uses Window with Window = fake(events: [Event.Focused(on: false)]) {
+    const win = try window.open("Downloads", 400, 120)
+    let focused = true
+    for e in win.events() {
+        match e {
+            Event.Focused(on) => {
+                focused = on
+            },
+            _ => {}
+        }
+    }
+    const worker = spawn {
+        for _ in 0..3 {
+            win.wake()
+        }
+        3
+    }
+    const parts = try worker.wait()
+    let woken = 0
+    for e in win.events() {
+        match e {
+            Event.Woken => {
+                woken += 1
+            },
+            _ => {}
+        }
+    }
+    win.set_title(`Downloads: {parts} of 3`)
+    if not focused {
+        win.request_attention()
+    }
+    assert woken == 1
+    assert win.title() == "Downloads: 3 of 3"
+}

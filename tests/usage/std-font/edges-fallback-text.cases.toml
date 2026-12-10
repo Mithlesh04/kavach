@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "edges"
+about = "{item} given {what}."
+spec = "14.31.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+stages = "check"
+template = '''
+use std.font
+
+{decl}fn main() {
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "code", "out", "what"]
+rows = [
+  ["fallback-empty-text", "std.font.fallback", "fallback", "", "print(font.fallback(\"\") != none)", "", "fallback empty text"],
+  ["fallback-spaces-and-a-line-break", "std.font.fallback", "fallback", "", "print(font.fallback(` \\n`) != none)", "", "fallback spaces and a line break"],
+  ["fallback-three-scripts", "std.font.fallback", "fallback", "", "print(font.fallback(\"Aα日\")?.family ?? \"none\")", "", "fallback three scripts"],
+]

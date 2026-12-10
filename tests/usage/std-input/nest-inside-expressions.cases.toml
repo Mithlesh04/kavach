@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{item} inside another expression: {what}."
+spec = "14.26, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, std.window.open"
+template = '''
+use std.input
+use std.window
+
+{decl}test "{what}" uses Window, Input with Window = fake(frames: [[{events}]]) {
+    const win = try window.open("Game", 800, 600)
+    win.listen_input()
+    assert win.poll().len() == {count}
+    {code}
+}
+'''
+expect_test = "pass"
+columns = ["case", "item", "dir", "decl", "events", "count", "code", "what"]
+rows = [
+  ["pads-count-in-arithmetic", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadConnected(pad: 1, name: \"Second\")", "2", "assert input.pads().len() * 10 == 20", "pads count in arithmetic"],
+  ["pads-a-stick-in-a-sum", "std.input.pads", "pads", "", "Event.PadConnected(pad: 0, name: \"Pad\"), Event.PadAxis(pad: 0, axis: \"LeftY\", value: -1.0)", "2", "assert input.pads()[0].left.y + 1.0 == 0.0", "pads a stick in a sum"],
+  ["buttons-count-in-a-template", "std.input.buttons", "buttons", "", "Event.PadConnected(pad: 0, name: \"Pad\")", "1", "assert `{input.buttons().len()} buttons` == \"17 buttons\"", "buttons count in a template"],
+]

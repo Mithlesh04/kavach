@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "edges"
+about = "{item} with the fake list at an edge: {what}."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "devices", "what"]
+rows = [
+  ["outputs-none-when-the-list-has-only-inputs", "std.audio.outputs", "outputs", "", "", "print(audio.outputs())", "[]", "input:1:Mic", "outputs none when the list has only inputs"],
+  ["outputs-a-name-holding-colons", "std.audio.outputs", "outputs", "", "", "print(audio.outputs()[0].name)", "hw:CARD=PCH,DEV=0", "output:2:hw:CARD=PCH,DEV=0", "outputs a name holding colons"],
+  ["inputs-an-entry-that-does-not-read-is-left-out", "std.audio.inputs", "inputs", "", "", "print(audio.inputs().map(d => d.name))", "[\"Mic\"]", "input:two:Broken;input:1:Mic;speaker", "inputs an entry that does not read is left out"],
+]

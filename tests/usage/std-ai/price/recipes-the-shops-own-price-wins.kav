@@ -1,0 +1,38 @@
+// Item: std.ai.Anthropic.price
+// Category: recipes
+// About: The spec's shop gives its own negotiated price for one model and passes the others on, so each price says where it came from.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for, optional
+// expect output: claude-haiku-5-5: Program
+// expect output: claude-opus-5-5: Kavach
+// expect output: claude-2: Package(name: "none")
+
+type ShopAi: Provider {
+    base: Anthropic
+
+    fn price(self, model: String) -> Price? {
+        if model == "claude-haiku-5-5" {
+            return Price(input: 0.08, output: 0.40, per: 1_000_000,
+                         as_of: Date(year: 2026, month: 11, day: 1), from: PriceSource.Program)
+        }
+        self.base.price(model)
+    }
+    fn check(self, model: Model) -> [String] { self.base.check(model) }
+    fn key_variable(self) -> String { self.base.key_variable() }
+    fn auth(self, model: Model) -> Auth { self.base.auth(model) }
+    fn request(self, call: AskCall) -> HttpCall { self.base.request(call) }
+    fn read(self, call: AskCall, reply: HttpReply) -> Reply { self.base.read(call, reply) }
+    fn count_request(self, call: AskCall) -> HttpCall? { self.base.count_request(call) }
+    fn read_count(self, call: AskCall, reply: HttpReply) -> Int? { self.base.read_count(call, reply) }
+    fn estimate(self, call: AskCall) -> Estimate? { self.base.estimate(call) }
+}
+
+fn main() {
+    const shop = ShopAi(base: Anthropic())
+    for model in ["claude-haiku-5-5", "claude-opus-5-5", "claude-2"] {
+        print(`{model}: {shop.price(model)?.from ?? PriceSource.Package(name: "none")}`)
+    }
+}

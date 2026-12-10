@@ -1,0 +1,29 @@
+// Item: std.app.open
+// Category: recipes
+// About: A help menu opens each entry's page or mail link with the person's own programs; under `kavach test` nothing opens.
+// Spec: 14.30, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match, for
+// expect test pass
+
+use std.app
+
+fn help_link(entry: String) -> String {
+    match entry {
+        "Docs" => "https://kavachlang.com/docs",
+        "Report a bug" => "mailto:bugs@example.com",
+        _ => "https://kavachlang.com",
+    }
+}
+
+fn open_help(entry: String) ! AppError uses Process {
+    try app.open(help_link(entry))
+}
+
+test "every help entry opens" uses Process {
+    for entry in ["Docs", "Report a bug", "About"] {
+        try open_help(entry)
+    }
+}

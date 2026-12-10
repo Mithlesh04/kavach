@@ -1,0 +1,63 @@
+schema = 1
+item = "{func}"
+category = "misuse"
+about = "`{call}` is refused: the arguments aren't what the method takes."
+spec = "13.6, 3.2, 14.22, 14.22.2, 14.22.3, 14.22.6, 14.22.7, 14.22.8, 14.22.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.window
+
+pub fn act(win: AppWindow){ret} uses {caps} {
+    {call}        // error: {code}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.window
+
+pub fn act(win: AppWindow){ret} uses {caps} {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "func", "caps", "ret", "call", "code", "fixed"]
+rows = [
+  ["set-fullscreen", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(\"on\")", "type-mismatch", "win.set_fullscreen(true)"],
+  ["set-always-on-top", "std.window.set_always_on_top", "Window", "", "win.set_always_on_top(1)", "type-mismatch", "win.set_always_on_top(true)"],
+  ["set-resizable", "std.window.set_resizable", "Window", "", "win.set_resizable()", "arguments", "win.set_resizable(false)"],
+  ["set-decorated", "std.window.set_decorated", "Window", "", "win.set_decorated(on: \"no\")", "type-mismatch", "win.set_decorated(on: false)"],
+  ["set-text-input", "std.window.set_text_input", "Window, Input", "", "win.set_text_input(true, false)", "arguments", "win.set_text_input(true)"],
+  ["lock-cursor", "std.window.lock_cursor", "Window, Input", "", "win.lock_cursor(none)", "type-mismatch", "win.lock_cursor(false)"],
+  ["set-position", "std.window.set_position", "Window", "", "win.set_position(10.5, 20)", "type-mismatch", "win.set_position(10, 20)"],
+  ["set-min-size", "std.window.set_min_size", "Window", "", "win.set_min_size(320)", "arguments", "win.set_min_size(320, 200)"],
+  ["set-max-size", "std.window.set_max_size", "Window", "", "win.set_max_size(width: 1920, depth: 1080)", "arguments", "win.set_max_size(width: 1920, height: 1080)"],
+  ["set-size", "std.window.set_size", "Window", "", "win.set_size(\"800\", 600)", "type-mismatch", "win.set_size(800, 600)"],
+  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(10.0, 20.0, 2.0, 18)", "type-mismatch", "win.set_caret(10.0, 20.0, 2.0, 18.0)"],
+  ["set-cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(\"Text\")", "type-mismatch", "win.set_cursor(Cursor.Text)"],
+  ["start-resize", "std.window.start_resize", "Window", "", "win.start_resize(\"SouthEast\")", "type-mismatch", "win.start_resize(Edge.SouthEast)"],
+  ["start-drag-out", "std.window.start_drag_out", "Window", "", "const _outcome = win.start_drag_out(files: \"notes.txt\")", "type-mismatch", "const _outcome = win.start_drag_out(files: [\"notes.txt\"])"],
+  ["set-accessibility", "std.window.set_accessibility", "Window", "", "win.set_accessibility(AccessNode(id: 1, role: AccessRole.Window))", "type-mismatch", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window)])"],
+  ["update-accessibility", "std.window.update_accessibility", "Window", "", "win.update_accessibility([AccessNode(id: 1, role: \"Button\")])", "type-mismatch", "win.update_accessibility([AccessNode(id: 1, role: AccessRole.Button)])"],
+  ["set-menu", "std.window.set_menu", "Window", " ! WindowError", "try win.set_menu([\"File\", \"Edit\"])", "type-mismatch", "try win.set_menu([MenuItem.Item(id: \"file\", label: \"&File\")])"],
+  ["show-menu", "std.window.show_menu", "Window", " ! WindowError", "try win.show_menu([MenuItem.Separator], 10, 20.0)", "type-mismatch", "try win.show_menu([MenuItem.Separator], 10.0, 20.0)"],
+  ["run", "std.window.run", "Window", "", "win.run()", "arguments", "win.run(e => e != Event.Closed)"],
+  ["minimize", "std.window.minimize", "Window", "", "win.minimize(true)", "arguments", "win.minimize()"],
+  ["maximize", "std.window.maximize", "Window", "", "win.maximize(1920, 1080)", "arguments", "win.maximize()"],
+  ["restore", "std.window.restore", "Window", "", "win.restore(WindowState.Normal)", "arguments", "win.restore()"],
+  ["request-attention", "std.window.request_attention", "Window", "", "win.request_attention(\"urgent\")", "arguments", "win.request_attention()"],
+  ["close", "std.window.close", "Window", "", "win.close(true)", "arguments", "win.close()"],
+  ["start-drag", "std.window.start_drag", "Window", "", "win.start_drag(Edge.North)", "arguments", "win.start_drag()"],
+  ["events", "std.window.events", "Window", "", "const _got = win.events(10)", "arguments", "const _got = win.events()"],
+  ["size", "std.window.size", "Window", "", "const _size = win.size(1)", "arguments", "const _size = win.size()"],
+  ["state", "std.window.state", "Window", "", "const _state = win.state(true)", "arguments", "const _state = win.state()"],
+  ["accessibility", "std.window.accessibility", "Window", "", "const _tree = win.accessibility(1)", "arguments", "const _tree = win.accessibility()"],
+  ["number", "std.window.number", "Window", "", "const _number = win.number(0)", "arguments", "const _number = win.number()"],
+  ["scale", "std.window.scale", "Window", "", "const _scale = win.scale(2.0)", "arguments", "const _scale = win.scale()"],
+  ["position", "std.window.position", "Window", "", "const _place = win.position(0)", "arguments", "const _place = win.position()"],
+]

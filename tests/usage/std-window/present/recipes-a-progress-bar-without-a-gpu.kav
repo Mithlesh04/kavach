@@ -1,0 +1,48 @@
+// Item: std.window.present
+// Category: recipes
+// About: An upload's progress bar is drawn as the program's own pixels, and drawn again at the size each `Resized` event gives.
+// Spec: 14.22.5, 14.22, 7.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, for, match, list.push
+// expect test pass
+
+use std.window
+
+/// A bar `done` percent full, as pixels: green up to `done`, grey after.
+fn bar(width: Int, height: Int, done: Int) -> [UInt8]
+    require width >= 1 and width <= 200 and height >= 1 and height <= 20 and done >= 0 and done <= 100
+{
+    let pixels: [UInt8] = []
+    const filled = width * done / 100
+    for _ in 0..height {
+        for x in 0..width {
+            const lit = x < filled
+            pixels.push(if lit { UInt8(40) } else { UInt8(200) })
+            pixels.push(if lit { UInt8(180) } else { UInt8(200) })
+            pixels.push(if lit { UInt8(60) } else { UInt8(200) })
+            pixels.push(UInt8(255))
+        }
+    }
+    pixels
+}
+
+test "the bar is drawn again at each new size" uses Window with Window = fake(events: [Event.Resized(width: 100, height: 10), Event.Redraw]) {
+    const win = try window.open("Upload", 200, 20)
+    try win.present(bar(200, 20, 50), 200, 20)
+    let drawn: [Int] = []
+    for _ in 0..2 {
+        for e in win.events() {
+            match e {
+                Event.Resized(width, height) => {
+                    try win.present(bar(width, height, 50), width, height)
+                    drawn.push(width)
+                },
+                _ => {}
+            }
+        }
+    }
+    assert drawn == [100]
+    assert bar(4, 1, 50)[8] == 200
+}

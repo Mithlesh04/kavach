@@ -1,0 +1,22 @@
+schema = 1
+item = "{item}"
+category = "types"
+about = "{item} gives a list of `SoundDevice`, from the fake list `KAVACH_FAKE_SOUND_DEVICES` gives: {what}."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "devices", "what"]
+rows = [
+  ["outputs-a-list-of-sound-devices", "std.audio.outputs", "outputs", "", "", "const outs: [SoundDevice] = audio.outputs()\n    const first: SoundDevice = outs[0]\n    const channels: Int = first.channels\n    print(`{first.name} {channels}`)", "Den 6", "output:6:Den", "outputs a list of sound devices"],
+  ["inputs-a-list-of-sound-devices", "std.audio.inputs", "inputs", "", "", "const mics: [SoundDevice] = audio.inputs()\n    const name: String = mics[0].name\n    print(name)", "Mic", "input:1:Mic", "inputs a list of sound devices"],
+]

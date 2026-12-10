@@ -1,0 +1,60 @@
+schema = 1
+item = "{func}"
+category = "layout"
+about = "{about}"
+spec = "1.1, 1.2, 14.22, 14.22.2, 14.22.3, 14.22.5, 14.22.6, 14.22.7, 14.22.8, 14.22.9, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, comments"
+template = '''
+use std.window
+
+test "{case}" uses {caps}{script} {
+    const win = try window.open("Layout", 640, 480)
+    {call}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "caps", "script", "call", "check", "about"]
+rows = [
+  ["set-size", "std.window.set_size", "Window", "", "win.set_size(\n        400,\n        300\n    )", "win.size() == (width: 400, height: 300)", "`set_size` written with each argument on its own line means what it means on one line (1.1)."],
+  ["set-position", "std.window.set_position", "Window", "", "win.set_position(\n        30, // across\n        40 // down\n    )", "win.position() == (x: 30, y: 40)", "`set_position` written with a comment after each argument means what it means on one line (1.1)."],
+  ["set-min-size", "std.window.set_min_size", "Window", "", "win.set_min_size(700,\n        500)\n    win.set_size(10, 10)", "win.size() == (width: 700, height: 500)", "`set_min_size` written with the line ends after a comma means what it means on one line (1.1)."],
+  ["set-max-size", "std.window.set_max_size", "Window", "", "win.set_max_size(\n        300, 200\n    )\n    win.set_size(1000, 1000)", "win.size() == (width: 300, height: 200)", "`set_max_size` written with the arguments inside parentheses over three lines means what it means on one line (1.1)."],
+  ["set-caret", "std.window.set_caret", "Window, Input", "", "win.set_caret(\n        10.0, 20.0,\n        2.0, 18.0\n    )", "win.title() == \"Layout\"", "`set_caret` written with two arguments a line means what it means on one line (1.1)."],
+  ["set-title", "std.window.title", "Window", "", "win.set_title(\n        \"Report\"\n    )", "win.title() == \"Report\"", "`set_title` written with the title on a line of its own means what it means on one line (1.1)."],
+  ["set-cursor", "std.window.set_cursor", "Window", "", "win.set_cursor(/* over a link */ Cursor.Pointer)", "win.cursor() == Cursor.Pointer", "`set_cursor` written with a block comment before the argument means what it means on one line (1.1)."],
+  ["start-resize", "std.window.start_resize", "Window", "", "win.start_resize(\n        Edge.North\n    )", "win.title() == \"Layout\"", "`start_resize` written with the edge on a line of its own means what it means on one line (1.1)."],
+  ["set-fullscreen", "std.window.set_fullscreen", "Window", "", "win.set_fullscreen(\n        true // fill the screen\n    )", "win.state() == WindowState.Fullscreen", "`set_fullscreen` written with the argument and a comment on their own line means what it means on one line (1.1)."],
+  ["set-always-on-top", "std.window.set_always_on_top", "Window", "", "win.set_always_on_top(  true  )", "win.title() == \"Layout\"", "`set_always_on_top` written with spaces inside the parentheses means what it means on one line (1.1)."],
+  ["set-resizable", "std.window.set_resizable", "Window", "", "win.set_resizable(\tfalse)\n    win.set_size(400, 300)", "win.size() == (width: 400, height: 300)", "`set_resizable` written with a tab before the argument means what it means on one line (1.1)."],
+  ["set-decorated", "std.window.set_decorated", "Window", "", "win\n        .set_decorated(false)", "win.size() == (width: 640, height: 480)", "`set_decorated` written with the method on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["set-text-input", "std.window.set_text_input", "Window, Input", "", "win.set_text_input(\n        // a text box has the keyboard\n        true\n    )", "win.title() == \"Layout\"", "`set_text_input` written with a comment line before the argument means what it means on one line (1.1)."],
+  ["lock-cursor", "std.window.lock_cursor", "Window, Input", "", "win\n        .lock_cursor(true)", "win.title() == \"Layout\"", "`lock_cursor` written with the method on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["present", "std.window.present", "Window", "", "try win.present(\n        [\n            255, 0, 0, 255, // red\n            0, 0, 255, 255, // blue\n        ],\n        2,\n        1\n    )", "win.title() == \"Layout\"", "`present` written with the pixels a line each, with comments means what it means on one line (1.1)."],
+  ["start-drag-out", "std.window.start_drag_out", "Window", "", "const outcome = win.start_drag_out(\n        files: [\"a.txt\", \"b.txt\"],\n        text: \"two files\"\n    )", "outcome == DragOutcome.Cancelled", "`start_drag_out` written with named arguments a line each means what it means on one line (1.1)."],
+  ["set-accessibility", "std.window.set_accessibility", "Window", "", "win.set_accessibility([\n        AccessNode(id: 1, role: AccessRole.Window, name: \"Layout\", children: [2]),\n        AccessNode(id: 2, role: AccessRole.Button, name: \"OK\"),\n    ])", "win.accessibility().len() == 2", "`set_accessibility` written with a node a line, with a trailing comma means what it means on one line (1.1)."],
+  ["update-accessibility", "std.window.update_accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Layout\")])\n    win.update_accessibility(\n        [\n            // the root, renamed\n            AccessNode(id: 1, role: AccessRole.Window, name: \"Saved\"),\n        ]\n    )", "win.accessibility()[0].name == \"Saved\"", "`update_accessibility` written with the list over lines with a comment in it means what it means on one line (1.1)."],
+  ["set-menu", "std.window.set_menu", "Window", "", "try win.set_menu([\n        MenuItem.Submenu(label: \"&File\", items: [\n            MenuItem.Item(id: \"open\", label: \"&Open...\", shortcut: \"Ctrl+KeyO\"),\n            MenuItem.Separator,\n            MenuItem.Item(id: \"quit\", label: \"E&xit\"),\n        ]),\n    ])", "win.title() == \"Layout\"", "`set_menu` written with a submenu's items a line each, as the spec writes them means what it means on one line (1.1)."],
+  ["show-menu", "std.window.show_menu", "Window", "", "try win.show_menu(\n        [MenuItem.Item(id: \"copy\", label: \"&Copy\")],\n        120.0,\n        48.0\n    )", "win.events() == []", "`show_menu` written with each argument on its own line means what it means on one line (1.1)."],
+  ["open", "std.window.open", "Window", "", "const other = try window.open(\n        \"Settings\",\n        400,\n        300,\n        resizable: false\n    )", "other.size() == (width: 400, height: 300)", "`open` written with the title, the size and a setting a line each means what it means on one line (1.1)."],
+  ["run", "std.window.run", "Window", " with Window = fake(events: [Event.Redraw, Event.Focused(on: true)])", "win.run(\n        _ => false\n    )", "win.events() == [Event.Focused(on: true)]", "`run` written with the function on a line of its own means what it means on one line (1.1)."],
+  ["maximize", "std.window.maximize", "Window", "", "win\n        .maximize()", "win.state() == WindowState.Maximized", "`maximize` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["minimize", "std.window.minimize", "Window", "", "win\n        .minimize()", "win.state() == WindowState.Minimized", "`minimize` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["restore", "std.window.restore", "Window", "", "win.maximize()\n    win\n        .restore()", "win.state() == WindowState.Normal", "`restore` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["request-attention", "std.window.request_attention", "Window", "", "win\n        .request_attention()", "win.state() == WindowState.Normal", "`request_attention` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["close", "std.window.close", "Window", "", "win\n        .close()", "win.size() == (width: 0, height: 0)", "`close` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["start-drag", "std.window.start_drag", "Window", "", "win\n        .start_drag()", "win.title() == \"Layout\"", "`start_drag` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["wake", "std.window.wake", "Window", "", "win\n        .wake()", "win.events() == [Event.Woken]", "`wake` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["size", "std.window.size", "Window", "", "const got = win\n        .size()", "got == (width: 640, height: 480)", "`size` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["position", "std.window.position", "Window", "", "win.set_position(5, 6)\n    const got = win\n        .position()", "got == (x: 5, y: 6)", "`position` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["scale", "std.window.scale", "Window", "", "const got = win\n        .scale()", "got == 1.0", "`scale` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["number", "std.window.number", "Window", "", "const got = win\n        .number()", "got == win.number()", "`number` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["title", "std.window.title", "Window", "", "const got = win\n        .title()", "got == \"Layout\"", "`title` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["state", "std.window.state", "Window", "", "const got = win\n        .state()", "got == WindowState.Normal", "`state` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["events", "std.window.events", "Window", "", "const got = win\n        .events()", "got == []", "`events` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["accessibility", "std.window.accessibility", "Window", "", "win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: \"Layout\")])\n    const got = win\n        .accessibility()", "got.len() == 1", "`accessibility` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["monitors", "std.window.monitors", "Window", "", "const screens = window\n        .monitors()", "screens.len() == 2 and win.title() == \"Layout\"", "`monitors` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+  ["preferences", "std.window.preferences", "Window", "", "const p = window\n        .preferences()", "p.theme == Theme.Light and win.title() == \"Layout\"", "`preferences` written with the call on the next line, starting with `.` means what it means on one line (1.1)."],
+]

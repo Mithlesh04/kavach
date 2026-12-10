@@ -1,0 +1,23 @@
+// Item: std.audio.Voice.set_volume
+// Category: recipes
+// About: A game lowers its music while a character speaks, and raises it again after; only checked, as it plays sound.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Needs: audio
+// Stages: check
+
+use std.audio
+
+/// The music's volume while someone speaks, and after.
+fn duck(music: Voice, speaking: Bool) uses Audio {
+    music.set_volume(if speaking { 0.2 } else { 0.8 })
+}
+
+fn main() ! AudioError uses Audio {
+    const music = try audio.play(audio.sound([0.1, 0.1], 1_000, 1), looped: true)
+    duck(music, true)
+    duck(music, false)
+}

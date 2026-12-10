@@ -1,0 +1,24 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{item} fails with `BadImage` ({what}), and main passes it on: the program prints nothing and exits with 1."
+spec = "14.29, 5.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.image
+
+fn main() ! ImageError {
+    {code}
+}
+'''
+expect_exit = 1
+columns = ["case", "item", "dir", "code", "what"]
+rows = [
+  ["decode-three-bytes", "std.image.decode", "decode", "const pic = try image.decode(Bytes([1, 2, 3]))\n    print(pic.width)", "decode three bytes"],
+  ["decode-a-picture-past-most", "std.image.decode", "decode", "const file = image.png(image.new(2, 1, [1, 2, 3, 255, 4, 5, 6, 255]))\n    print((try image.decode(file, most: 7)).width)", "decode a picture past most"],
+  ["decode-frames-a-cut-gif-header", "std.image.decode_frames", "decode-frames", "print((try image.decode_frames(Bytes([71, 73, 70]))).len())", "decode frames a cut gif header"],
+  ["decode-float-a-png-file", "std.image.decode_float", "decode-float", "print((try image.decode_float(image.png(image.new(1, 1, [0, 0, 0, 255])))).width)", "decode float a png file"],
+  ["decode16-a-gif-header", "std.image.decode16", "decode16", "print((try image.decode16(Bytes([71, 73, 70, 56, 57, 97]))).width)", "decode16 a gif header"],
+  ["decode16-a-picture-past-most", "std.image.decode16", "decode16", "const file = image.png(image.new(2, 1, [1, 2, 3, 255, 4, 5, 6, 255]))\n    print((try image.decode16(file, most: 15)).width)", "decode16 a picture past most"],
+]

@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "mix"
+about = "{item} together with other features: {what}."
+spec = "14.27, 2.4, 2.6, 2.7, 4.1, 4.3, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "dir", "decl", "ret", "code", "out", "what"]
+rows = [
+  ["sound-copy-of-samples-changed-leaves-the-sound", "std.audio.sound", "sound", "", "", "const beep = audio.sound([0.5, 0.5], 1_000, 1)\n    let copy = beep.samples()\n    copy.push(Float32(0.0))\n    print(`{copy.len()} {beep.frames}`)", "3 2", "sound copy of samples changed leaves the sound"],
+  ["sound-in-a-record-chosen-by-match", "std.audio.sound", "sound", "type Effect {\n    name: String\n    sound: Sound\n}\n\n", "", "const effects = [Effect(name: \"tick\", sound: audio.sound([0.5], 1_000, 1)), Effect(name: \"hum\", sound: audio.sound([0.1, 0.1, 0.1, 0.1], 1_000, 1))]\n    for e in effects {\n        const length = match e.sound.frames {\n            1 => \"short\",\n            _ => \"long\",\n        }\n        print(`{e.name}: {length}`)\n    }", "tick: short\nhum: long", "sound in a record chosen by match"],
+  ["decode-bad-sound-matched-falls-back-to-silence", "std.audio.decode", "decode", "", "", "const sound = audio.decode(Bytes([1, 2, 3])) catch e => match e {\n        AudioError.BadSound(_) => audio.sound([0.0], 8_000, 1),\n        AudioError.Unavailable(_) => audio.sound([0.0, 0.0], 8_000, 1),\n    }\n    print(sound.frames)", "1", "decode bad sound matched falls back to silence"],
+  ["opus-encoder-each-packet-length-in-a-loop", "std.audio.opus_encoder", "opus-encoder", "/// `count` samples of silence.\nfn silence(count: Int) -> [Float32] {\n    let samples: [Float32] = []\n    for _ in 0..count {\n        samples.push(Float32(0.0))\n    }\n    samples\n}\n\n", " ! AudioError", "const enc = audio.opus_encoder(48_000, 1)\n    const dec = audio.opus_decoder()\n    for samples in [120, 240, 480, 960, 1_920, 2_880] {\n        print((try dec.decode(enc.encode(silence(samples)))).frames)\n    }", "120\n240\n480\n960\n1920\n2880", "opus encoder each packet length in a loop"],
+  ["opus-decoder-lost-packets-as-optionals", "std.audio.opus_decoder", "opus-decoder", "/// `count` samples of silence.\nfn silence(count: Int) -> [Float32] {\n    let samples: [Float32] = []\n    for _ in 0..count {\n        samples.push(Float32(0.0))\n    }\n    samples\n}\n\n", " ! AudioError", "const enc = audio.opus_encoder(48_000, 1)\n    const dec = audio.opus_decoder()\n    const arrived: [Bytes?] = [enc.encode(silence(960)), none, none]\n    let frames = 0\n    for packet in arrived {\n        frames += (try dec.decode(packet ?? Bytes([]))).frames\n    }\n    print(frames)", "2880", "opus decoder lost packets as optionals"],
+]

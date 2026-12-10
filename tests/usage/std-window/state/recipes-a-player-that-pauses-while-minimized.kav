@@ -1,0 +1,40 @@
+// Item: std.window.state
+// Category: recipes
+// About: A music player pauses while its window is minimized and plays again when it comes back, following the `StateChanged` events its own calls give.
+// Spec: 14.22.6, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.minimize, std.window.restore, std.window.maximize, std.window.request_attention, std.window.events, for, match
+// expect test pass
+
+use std.window
+
+/// Whether the player plays after `e`: it pauses while the window is minimized.
+fn playing_after(playing: Bool, e: Event) -> Bool {
+    match e {
+        Event.StateChanged(state) => state != WindowState.Minimized,
+        _ => playing,
+    }
+}
+
+test "the player pauses while minimized" uses Window {
+    const win = try window.open("Player", 640, 360)
+    let playing = true
+    let seen: [Bool] = []
+    for ask in ["minimize", "restore", "maximize"] {
+        match ask {
+            "minimize" => win.minimize(),
+            "restore" => win.restore(),
+            _ => win.maximize(),
+        }
+        for e in win.events() {
+            playing = playing_after(playing, e)
+        }
+        seen.push(playing)
+    }
+    if win.state() == WindowState.Maximized {
+        win.request_attention()
+    }
+    assert seen == [false, true, true]
+}

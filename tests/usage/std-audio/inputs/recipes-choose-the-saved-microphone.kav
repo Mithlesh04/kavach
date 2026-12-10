@@ -1,0 +1,25 @@
+// Item: std.audio.inputs
+// Category: recipes
+// About: A voice-chat program picks the microphone its settings saved when it is listed, and the default, the first, when it isn't; the fake list gives the devices.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.contains, list.get, if
+// Needs: audio
+// Env: KAVACH_FAKE_SOUND_DEVICES=input:1:Mic;input:2:Headset
+// expect output: Headset
+// expect output: Mic
+
+use std.audio
+
+/// The saved microphone when it is there, else the system's default.
+fn microphone(saved: String) -> String uses Microphone {
+    const names = audio.inputs().map(d => d.name)
+    if names.contains(saved) { saved } else { names.get(0) ?? "none" }
+}
+
+fn main() {
+    print(microphone("Headset"))
+    print(microphone("Studio"))
+}

@@ -1,0 +1,47 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{item} is refused: {what}."
+spec = "14.27, 3.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.audio
+
+fn act(tone: Sound, v: Voice) uses Audio, Microphone, Console {
+    {code}        // error: {err}
+}
+
+fn main() {
+}
+'''
+fix = '''
+use std.audio
+
+fn act(tone: Sound, v: Voice) uses Audio, Microphone, Console {
+    {fixed}
+}
+
+fn main() {
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "dir", "code", "err", "fixed", "what"]
+rows = [
+  ["sound-a-rate-as-a-float", "std.audio.sound", "sound", "print(audio.sound(tone.samples(), 1_000.0, 1).frames)", "type-mismatch", "print(audio.sound(tone.samples(), 1_000, 1).frames)", "sound a rate as a float"],
+  ["sound-without-channels", "std.audio.sound", "sound", "print(audio.sound(tone.samples(), 1_000).frames)", "arguments", "print(audio.sound(tone.samples(), 1_000, 1).frames)", "sound without channels"],
+  ["decode-given-a-path", "std.audio.decode", "decode", "print((audio.decode(\"boom.ogg\") catch _ => tone).frames)", "type-mismatch", "print((audio.decode(Bytes([82, 73, 70, 70])) catch _ => tone).frames)", "decode given a path"],
+  ["play-volume-as-text", "std.audio.play", "play", "const _ = audio.play(tone, volume: \"loud\") catch _ => return", "type-mismatch", "const _ = audio.play(tone, volume: 2.0) catch _ => return", "play volume as text"],
+  ["play-a-setting-it-has-not", "std.audio.play", "play", "const _ = audio.play(tone, speed: 2.0) catch _ => return", "arguments", "const _ = audio.play(tone, volume: 2.0) catch _ => return", "play a setting it has not"],
+  ["voice-fill-next-gives-one-sample", "std.audio.voice", "voice", "print(v.fill(0, n => (n + 1, Float32(0.0))))", "type-mismatch", "print(v.fill(0, n => (n + 1, Float32(0.0), Float32(0.0))))", "voice fill next gives one sample"],
+  ["is-playing-given-a-value", "std.audio.Voice.is_playing", "is-playing", "print(v.is_playing(true))", "arguments", "print(v.is_playing())", "is playing given a value"],
+  ["position-ms-as-a-float", "std.audio.Voice.position_ms", "position-ms", "const ms: Float = v.position_ms()", "type-mismatch", "const ms: Float = Float(v.position_ms())", "position ms as a float"],
+  ["seek-seconds-as-a-float", "std.audio.Voice.seek", "seek", "v.seek(1.5)", "type-mismatch", "v.seek(1500)", "seek seconds as a float"],
+  ["set-volume-as-text", "std.audio.Voice.set_volume", "set-volume", "v.set_volume(\"0.5\")", "type-mismatch", "v.set_volume(0.5)", "set volume as text"],
+  ["set-pan-two-values", "std.audio.Voice.set_pan", "set-pan", "v.set_pan(-1.0, 1.0)", "arguments", "v.set_pan(-1.0)", "set pan two values"],
+  ["use-output-given-a-device", "std.audio.use_output", "use-output", "audio.use_output(audio.outputs()[0]) catch _ => print(\"default\")", "type-mismatch", "audio.use_output(audio.outputs()[0].name) catch _ => print(\"default\")", "use output given a device"],
+  ["outputs-given-a-name", "std.audio.outputs", "outputs", "print(audio.outputs(\"Den\").len())", "arguments", "print(audio.outputs().filter(d => d.name == \"Den\").len())", "outputs given a name"],
+  ["inputs-given-a-channel-count", "std.audio.inputs", "inputs", "print(audio.inputs(2).len())", "arguments", "print(audio.inputs().filter(d => d.channels == 2).len())", "inputs given a channel count"],
+  ["opus-encoder-a-rate-as-a-float", "std.audio.opus_encoder", "opus-encoder", "print(audio.opus_encoder(48_000.0, 1).rate)", "type-mismatch", "print(audio.opus_encoder(48_000, 1).rate)", "opus encoder a rate as a float"],
+  ["opus-decoder-given-a-rate", "std.audio.opus_decoder", "opus-decoder", "print(audio.opus_decoder(48_000).decode(Bytes([])) catch _ => tone)", "arguments", "print(audio.opus_decoder().decode(Bytes([])) catch _ => tone)", "opus decoder given a rate"],
+]

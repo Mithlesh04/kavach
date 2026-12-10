@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "inputs"
+about = "{item} takes its arguments from variables, expressions and calls: {what}. It plays sound, so it is only checked."
+spec = "14.27"
+since = "1.0.0"
+source = "ai"
+needs = "audio"
+stages = "check"
+template = '''
+use std.audio
+
+{decl}fn main(){ret} uses Audio, Console {
+    const tone = audio.sound([0.1, 0.2, 0.1, 0.0], 1_000, 1)
+    {code}
+}
+'''
+columns = ["case", "item", "dir", "decl", "ret", "code", "what"]
+rows = [
+  ["play-at-a-frame-of-the-sound-clock", "std.audio.play", "play", "", " ! AudioError", "const first = audio.now() + 4_800\n    const _ = try audio.play(tone, at: first)", "play at a frame of the sound clock"],
+  ["voice-feed-a-block-made-in-a-loop", "std.audio.voice", "voice", "", " ! AudioError", "const out = try audio.voice()\n    while out.room() > 0 {\n        out.feed([tone.samples()[0], tone.samples()[1]])\n    }", "voice feed a block made in a loop"],
+  ["seek-from-the-position-plus-seconds", "std.audio.Voice.seek", "seek", "", " ! AudioError", "const song = try audio.play(tone)\n    const seconds = 30\n    song.seek(song.position_ms() + seconds * 1000)", "seek from the position plus seconds"],
+  ["set-volume-from-an-expression", "std.audio.Voice.set_volume", "set-volume", "", " ! AudioError", "const song = try audio.play(tone)\n    const level = 0.6\n    song.set_volume(level / 2.0)", "set volume from an expression"],
+  ["set-pan-from-a-stick", "std.audio.Voice.set_pan", "set-pan", "", " ! AudioError", "const song = try audio.play(tone)\n    const stick = -0.5\n    song.set_pan(stick * 2.0)", "set pan from a stick"],
+  ["use-output-a-saved-name", "std.audio.use_output", "use-output", "", " ! AudioError", "const saved = \"Speakers\"\n    try audio.use_output(saved)\n    print(tone.frames)", "use output a saved name"],
+]
