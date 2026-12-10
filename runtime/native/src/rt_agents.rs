@@ -224,6 +224,10 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         // each second, with the locks let go meanwhile, so other tasks
         // and agents go on.
         RtOp::AgentDecide => loop {
+            // A `test` block's `approvals: [yes, no]` (spec 11.8).
+            if let Some(refused) = crate::rt_approvals::scripted(a, line) {
+                return refused;
+            }
             let handle = with_pending(a, |p, _| p.agent) as i64;
             let name = with_agent(handle as usize, |s| s.guard.settings.name.clone());
             let key = crate::rt_journal::call_key_of(handle, &name);

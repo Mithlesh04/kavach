@@ -32,7 +32,7 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/serial.rs` | Serial ports (spec 14.18, decision 0068): the open ports by number, through `serial2` |
 | `src/text_methods.rs` | Text methods the interpreter and native code share: `capitalize`, `title`, `words`, padding, `truncate`, `is_blank`, `last_index_of`, `count`, removing a prefix or suffix, `repeat` (spec 14.2) |
 | `src/regex.rs` | Regular expressions (spec 14.8): a linear-time engine, and an advanced one with a backtracking limit |
-| `src/agents.rs` | The bookkeeping of agents' guards (spec 8.3, 8.5, 8.6): limit totals over rolling windows, asking a person; the audit log in `src/agents/audit.rs`, the state file in `src/agents/state.rs` (tests in `src/agents/tests.rs`) |
+| `src/agents.rs` | The bookkeeping of agents' guards (spec 8.3, 8.5, 8.6): limit totals over rolling windows, asking a person; the audit log in `src/agents/audit.rs`, the state file in `src/agents/state.rs`, a `test` block's scripted approvals in `src/agents/scripted.rs` (tests in `src/agents/tests.rs`) |
 | `src/app.rs` | `std.app`'s folders by each system's rule, and the crash report a panic writes (spec 14.30) |
 | `src/chrome_trace.rs` | Spans written as a Chrome trace when `KAVACH_TRACE` names a file (spec 14.12) |
 | `src/fake_clock.rs` | The `Clock` fake of `kavach test` (spec 11.5), for the interpreter and native code: it starts at 2026-01-01, and sleeping moves it on at once |

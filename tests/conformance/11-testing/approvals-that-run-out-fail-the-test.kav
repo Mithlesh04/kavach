@@ -1,0 +1,32 @@
+// Rule: An approval request after the last of a `test` block's `approvals: [...]` is a panic, so the test fails, even when the call's error is caught.
+// Spec: 11.8
+// expect test fail
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund
+    approve Payments.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+test "two big refunds, one answer" uses Payments approvals: [yes] {
+    const bot = Bot.start(Payments: FakePayments())
+    assert (try bot.refund(7, 80)).id == "r7"
+    const second = bot.refund(8, 90) catch _ => Receipt(id: "caught")
+    assert second.id != ""
+}

@@ -340,5 +340,8 @@ pub struct TestDecl {
     pub name: Expr,
     pub uses: Vec<Path>,
     pub with: Vec<(Ident, Expr)>,
+    /// `approvals: [yes, no]`: the answers to the agents' approval
+    /// requests, in order (`true` for `yes`); `None` without the clause.
+    pub approvals: Option<Vec<bool>>,
     pub body: Block,
 }

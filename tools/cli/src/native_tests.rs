@@ -250,7 +250,19 @@ fn finish(outcomes: Vec<Option<NativeOutcome>>) -> Vec<NativeOutcome> {
 fn run_one(exe: &Path, i: usize, t: &NativeTest, script: &Path, limit: Duration) -> NativeOutcome {
     use std::io::Read;
     use std::process::{Command, Stdio};
-    let child = Command::new(exe)
+    let mut command = Command::new(exe);
+    // `approvals: [yes, no]` (spec 11.8), as written: `[yes,no]`.
+    if let NativeKind::Block {
+        approvals: Some(answers),
+        ..
+    } = &t.kind
+    {
+        let answers: Vec<&str> = (answers.iter())
+            .map(|&yes| if yes { "yes" } else { "no" })
+            .collect();
+        command.env("KAVACH_TEST_APPROVALS", format!("[{}]", answers.join(",")));
+    }
+    let child = command
         .arg(i.to_string())
         .env("KAVACH_TEST_FAKES", fakes(t).join(","))
         .env("KAVACH_TEST_SEED", t.seed.to_string())

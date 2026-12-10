@@ -25,6 +25,7 @@ mod places;
 mod primary;
 mod select;
 mod stmts;
+mod test_decls;
 mod type_decls;
 mod types;
 

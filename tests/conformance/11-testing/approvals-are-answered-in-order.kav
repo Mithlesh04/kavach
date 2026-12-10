@@ -1,0 +1,36 @@
+// Rule: A `test` block's `approvals: [yes, no]` answers its agents' approval requests in order: `yes` approves, `no` refuses the call with `Denied`.
+// Spec: 11.8, 8.3
+// expect test pass
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund
+    approve Payments.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+test "a big refund needs finance" uses Payments approvals: [yes, no] {
+    const bot = Bot.start(Payments: FakePayments())
+    assert (try bot.refund(7, 80)).id == "r7"
+    assert (try bot.refund(8, 10)).id == "r8"
+    const refused = bot.refund(9, 90) catch e => match e {
+        PaymentError.Denied(reason) => Receipt(id: reason),
+        _ => Receipt(id: "other"),
+    }
+    assert refused.id == "not approved by finance (amount > 50)"
+}

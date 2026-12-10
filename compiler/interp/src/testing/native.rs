@@ -30,8 +30,13 @@ pub struct NativeTest {
 pub enum NativeKind {
     /// `example expr`, or `example expr fails want`.
     Example { expr: Span, fails: Option<Span> },
-    /// A `test` block's body, and the capabilities its `with` gives.
-    Block { body: Span, with: Vec<String> },
+    /// A `test` block's body, the capabilities its `with` gives, and its
+    /// answers to approval requests, `approvals: [yes, no]` (11.8).
+    Block {
+        body: Span,
+        with: Vec<String>,
+        approvals: Option<Vec<bool>>,
+    },
 }
 
 /// What one native test gave.

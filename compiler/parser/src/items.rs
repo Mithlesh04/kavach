@@ -454,45 +454,4 @@ impl Parser<'_> {
     fn peek_is_extern(&self) -> bool {
         matches!(self.nth(1), TokenKind::Keyword(Keyword::Extern))
     }
-
-    fn test_decl(&mut self) -> TestDecl {
-        self.bump();
-        let name_start = self.span();
-        let name = if self.at(&TokenKind::StrStart) {
-            let kind = self.string();
-            Expr {
-                kind,
-                span: self.span_from(name_start),
-            }
-        } else {
-            self.error_here(Code::Syntax, "expected the test's name in quotes");
-            Expr {
-                kind: ExprKind::Error,
-                span: name_start,
-            }
-        };
-        let uses = if self.eat_kw(Keyword::Uses) {
-            self.paths("a capability")
-        } else {
-            Vec::new()
-        };
-        let mut with = Vec::new();
-        if self.eat_kw(Keyword::With) {
-            loop {
-                let capability = self.ident("a capability name");
-                self.expect(&TokenKind::Eq, "`=` and an implementation");
-                with.push((capability, self.expr()));
-                if !self.eat(&TokenKind::Comma) {
-                    break;
-                }
-            }
-        }
-        let body = self.block();
-        TestDecl {
-            name,
-            uses,
-            with,
-            body,
-        }
-    }
 }

@@ -87,6 +87,10 @@ fn messages_point_at_the_problem() {
             ],
         ),
         (
+            "test \"t\" approvals: [yes, maybe] {\n}",
+            &["1: an approval's answer is `yes` or `no` (spec 11.8)"],
+        ),
+        (
             "0..5..9",
             &["1: ranges can't be chained: use `and` or parentheses"],
         ),

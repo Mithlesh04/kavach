@@ -286,6 +286,15 @@ impl<'a> Interp<'a> {
                     .need(&mut c, &by, &self.source_of(a.when), within);
             }
         }
+        // A `test` block's `approvals: [yes, no]` (spec 11.8): each request
+        // takes the next answer; one after the last is a panic.
+        if let Some(script) = &mut self.approval_script {
+            (agent.guard.borrow()).step_answered(&mut c, |_| script.answer());
+            if let Some(why) = script.ran_out() {
+                return Err(self.panic(why, span));
+            }
+            return Ok(c);
+        }
         // Exploring the agent (spec 11.6): each request answered by the
         // scenario, a timed-out one moving the clock past its deadline.
         if let Some(scene) = &mut self.scene {

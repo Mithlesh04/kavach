@@ -11,8 +11,10 @@ use crate::heap::{alloc_slots, new_str, release, shape, str_of};
 use crate::rt::type_of;
 use crate::rt_errors::set_error;
 use kavach_kir::{RtOp, Shape, Type};
+use kavach_runtime_core::agents::ScriptedApprovals;
 use kavach_runtime_core::agents::{Answer, AnswerError, answer_request, request_fields};
 use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
 
 /// `a` is the agents folder (owned, empty outside a project); for an
 /// answer, `b` is `[id, "yes" or "no", by, reason]` (owned).
@@ -60,4 +62,67 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
     };
     set_error(error);
     0
+}
+
+/// A `test` block's answers to approval requests (spec 11.8), when
+/// `kavach test` gives this native test some: `KAVACH_TEST_APPROVALS`,
+/// as `[yes,no]`.
+fn script() -> Option<&'static Mutex<ScriptedApprovals>> {
+    static SCRIPT: OnceLock<Option<Mutex<ScriptedApprovals>>> = OnceLock::new();
+    let script = SCRIPT.get_or_init(|| {
+        let text = std::env::var("KAVACH_TEST_APPROVALS").ok()?;
+        let inside = text.trim().trim_start_matches('[').trim_end_matches(']');
+        let answers: Vec<bool> = (inside.split(',').map(str::trim))
+            .filter(|a| !a.is_empty())
+            .map(|a| a == "yes")
+            .collect();
+        crate::rt_end::at_exit(left_over);
+        Some(Mutex::new(ScriptedApprovals::new(&answers)))
+    });
+    script.as_ref()
+}
+
+/// Reads the script before the program runs, so its end is checked
+/// even when no request came.
+pub(crate) fn read_script() {
+    let _ = script();
+}
+
+/// Step 4 for pending call `pending`, answered by the test's script:
+/// whether the call is refused, `None` without a script. A request after
+/// the last answer is a panic.
+pub(crate) fn scripted(pending: i64, line: i32) -> Option<i64> {
+    let script = script()?;
+    let mut s = script.lock().unwrap_or_else(|e| e.into_inner());
+    let refused = crate::rt_agents::with_pending(pending, |p, agent| {
+        let (refused, _) = (agent.guard).step_answered(&mut p.check, |_| s.answer());
+        if !refused {
+            agent.guard.start(&mut p.check);
+        }
+        refused
+    });
+    if let Some(why) = s.ran_out() {
+        drop(s);
+        crate::rt::panic_with(&why, line)
+    }
+    Some(i64::from(refused))
+}
+
+/// At the end of a test that returned: the test fails when its script
+/// ran out (in a handler, whose panic the send may have caught) or has
+/// answers left.
+fn left_over() {
+    let Some(script) = script() else {
+        return;
+    };
+    let why = script
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .unfinished();
+    if let Some(why) = why
+        && crate::rt_end::after_main()
+    {
+        eprintln!("panic: {why}");
+        crate::rt_end::end_now(101)
+    }
 }

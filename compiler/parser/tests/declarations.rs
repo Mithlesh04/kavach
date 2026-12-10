@@ -196,6 +196,10 @@ fn modules_and_tests() {
             "test \"adds\" {\n  assert 1 + 1 == 2\n}",
             "(test (str \"adds\") {(assert (== (+ 1 1) 2))})",
         ),
+        (
+            "test \"refund\" approvals: [yes, no] {\n}",
+            "(test (str \"refund\") (approvals yes no) {})",
+        ),
     ]);
 }
 

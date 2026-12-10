@@ -60,6 +60,9 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.9, 5.10 | [a-tensor-past-1-gb-fails-under-test.kav](a-tensor-past-1-gb-fails-under-test.kav) | Under `kavach test`, a tensor whose numbers would take more than 1 GB fails with a `MemoryError` at once, however much memory the machine has. | tests pass |
 | 11.8 | [ai-fake-gives-scripted-answers.kav](ai-fake-gives-scripted-answers.kav) | `with Ai = fake(answers: [...])` gives each `ask` the next answer; an `AiError` answer makes its `ask` fail. | tests pass |
 | 11.8 | [ai-fake-answers-run-out.kav](ai-fake-answers-run-out.kav) | An `ask` after the last scripted answer is a panic. | tests fail |
+| 11.8 | [approvals-are-answered-in-order.kav](approvals-are-answered-in-order.kav) | `approvals: [yes, no]` answers approval requests in order; `no` refuses the call with `Denied`. | tests pass |
+| 11.8 | [approvals-that-run-out-fail-the-test.kav](approvals-that-run-out-fail-the-test.kav) | A request after the last scripted approval is a panic, and the test fails even when the call's error is caught. | tests fail |
+| 11.8 | [approvals-left-unused-fail-the-test.kav](approvals-left-unused-fail-the-test.kav) | A test that ends with scripted approvals left fails. | tests fail |
 | 11.8 | [ai-fake-answers-must-fit.kav](ai-fake-answers-must-fit.kav) | A scripted answer that isn't a valid `T` of its `ask` is a panic. | tests fail |
 | 11.8 | [ai-fake-takes-only-answers.kav](ai-fake-takes-only-answers.kav) | `Ai`'s fake takes only `answers:`, a list written in the test. | compile error |
 | 11.6 | [agents-are-explored.kav](agents-are-explored.kav) | Each agent's handlers get generated events; a handler that panics fails the run. | tests fail |

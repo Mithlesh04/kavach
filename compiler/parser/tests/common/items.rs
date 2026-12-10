@@ -95,7 +95,16 @@ pub fn item(item: &Item) -> String {
                 .unwrap_or_default();
             format!("(use {}{names}{alias})", path(&u.path))
         }
-        ItemKind::Test(t) => format!("(test {} {})", expr(&t.name), block(&t.body)),
+        ItemKind::Test(t) => {
+            let approvals = match &t.approvals {
+                Some(a) => {
+                    let a: Vec<&str> = a.iter().map(|y| if *y { "yes" } else { "no" }).collect();
+                    format!(" (approvals {})", a.join(" "))
+                }
+                None => String::new(),
+            };
+            format!("(test {}{approvals} {})", expr(&t.name), block(&t.body))
+        }
         ItemKind::Stmt(s) => stmt(s),
     }
 }

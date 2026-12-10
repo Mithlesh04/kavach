@@ -460,11 +460,13 @@ pub(crate) fn unix_ms() -> i64 {
 
 mod approvals;
 mod rules;
+mod scripted;
 pub use approvals::{
     Answer, AnswerError, Answered, DEFAULT_WAIT_MS, Step, answer_request, read_answer,
     request_fields, waiting,
 };
 pub use rules::{Rule, covers};
+pub use scripted::ScriptedApprovals;
 mod audit;
 mod chain;
 mod chain_check;

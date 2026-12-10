@@ -334,6 +334,7 @@ impl<'a> Interp<'a> {
             entry: None,
             ai_script: None,
             native_script: String::new(),
+            approval_script: None,
             scene: None,
             testing: self.testing,
             fake_ai: self.fake_ai,

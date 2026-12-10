@@ -10,6 +10,7 @@ use crate::testing::native::{Counts, run_and_place};
 use crate::testing::{NativeKind, NativeTest};
 use crate::value::{Flow, Value};
 use kavach_ast::ItemKind;
+use kavach_runtime_core::agents::ScriptedApprovals;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -221,7 +222,15 @@ impl<'a> Interp<'a> {
                         i.native_script = script.to_text();
                         let world = std::rc::Rc::new(std::cell::RefCell::new(world));
                         let outer = i.fake.replace(world);
-                        let ran = i.test_body(&t.body).map(|_| true);
+                        // `approvals: [yes, no]` (spec 11.8).
+                        i.approval_script = t.approvals.as_deref().map(ScriptedApprovals::new);
+                        let mut ran = i.test_body(&t.body).map(|_| true);
+                        let script = i.approval_script.take();
+                        if let Some(why) = script.and_then(|s| s.unfinished())
+                            && !matches!(ran, Err(Flow::Panic(..)))
+                        {
+                            ran = Err(i.panic(why, t.body.span));
+                        }
                         i.ai_script = None;
                         i.fake = outer;
                         ran
@@ -229,6 +238,7 @@ impl<'a> Interp<'a> {
                     let kind = NativeKind::Block {
                         body: t.body.span,
                         with: t.with.iter().map(|(c, _)| c.name.clone()).collect(),
+                        approvals: t.approvals.clone(),
                     };
                     vec![(label, run, kind, None)]
                 }

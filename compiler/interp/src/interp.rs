@@ -104,6 +104,9 @@ pub(crate) struct Interp<'a> {
     /// What the running `test` block scripted for its fake window, as
     /// text, for native code if it reaches C (spec 11.2).
     pub(crate) native_script: String,
+    /// A `test` block's answers to approval requests, `approvals: [yes,
+    /// no]` (spec 11.8).
+    pub(crate) approval_script: Option<kavach_runtime_core::agents::ScriptedApprovals>,
     /// The scenario an agent's exploration runs now (spec 11.6).
     pub(crate) scene: Option<crate::testing::explore::Scene>,
     /// Running a generated test: the terminal gives no input.
@@ -241,6 +244,7 @@ impl<'a> Interp<'a> {
             entry: None,
             ai_script: None,
             native_script: String::new(),
+            approval_script: None,
             scene: None,
             testing: false,
             fake_ai: false,
