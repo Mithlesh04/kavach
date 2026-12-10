@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: agent, capability, can, catch, match
-// Known-bug: not built (spec 8.3)
 // expect output: 1: refunded 40
 // expect output: 2: denied, not approved by finance (amount > 50)
 // expect output: 3: denied, not approved by finance (amount > 50)

@@ -29,4 +29,3 @@ rows = [
   ["empty-dict",          "{String: Int}", "{:}",    "[16, 1]"],
   ["optional-zero",       "Int?",          "0",      "[8, 0, 16, 1]"],
 ]
-known_bug = { "int-zero" = "not built (spec 14.14)", "float-zero" = "not built (spec 14.14)", "bool-false" = "not built (spec 14.14)", "empty-text" = "not built (spec 14.14)" }

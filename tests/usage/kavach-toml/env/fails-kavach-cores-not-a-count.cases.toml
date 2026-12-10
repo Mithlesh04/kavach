@@ -5,7 +5,6 @@ about = "KAVACH_CORES={value} is not a count of 1 or more, so the program stops 
 spec = "4.9, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "zero" = "not built (spec 4.9)", "a-word" = "not built (spec 4.9)", "a-point" = "not built (spec 4.9)" }
 env = { KAVACH_CORES = "{value}" }
 template = """
 fn main() {

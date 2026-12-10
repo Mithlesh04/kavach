@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: std.gpu.run, inout
-// Known-bug: not built (spec 15.7)
 // Needs: gpu
 // expect output: [2, 4, 6, 8]
 

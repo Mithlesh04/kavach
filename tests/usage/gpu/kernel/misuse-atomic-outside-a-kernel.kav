@@ -10,7 +10,6 @@
 //     gpu kernel fn bump(i: Int32, inout counts: [UInt32]) {
 //         const _ = gpu.atomic_add(counts[0], 1)
 //     }
-// Known-bug: not built (spec 15.7)
 // expect compile error
 
 use std.gpu

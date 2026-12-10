@@ -5,7 +5,6 @@ about = "{method} takes an {type} too, counting its width of {width} bits: {type
 spec = "14.2, 2.1"
 since = "1.0.0"
 source = "ai"
-known_bug = { "count-ones-UInt-bits-12" = "not built (spec 14.2)", "count-ones-minus-one-Int-bits-12" = "not built (spec 14.2)", "leading-zeros-UInt-bits-12" = "not built (spec 14.2)", "trailing-zeros-Int-bits-12" = "not built (spec 14.2)", "is-even-Int-bits-12" = "not built (spec 14.2)", "is-odd-UInt-bits-12" = "not built (spec 14.2)" }
 template = '''
 fn main() {
     const value: {type} = {value}

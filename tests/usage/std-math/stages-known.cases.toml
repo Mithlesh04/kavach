@@ -13,7 +13,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "round-negative-places" = "not built (spec 14.5)", "round-even-negative-places" = "not built (spec 14.5)" }
 columns = ["case", "item", "call"]
 rows = [
   ["isqrt-negative",   "std.math.isqrt",  "math.isqrt(-4)"],

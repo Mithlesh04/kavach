@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: ask, test
-// Known-bug: not built (spec 11.8)
 // Command: kavach test
 // File: kavach.toml
 //     [package]
@@ -20,7 +19,7 @@ type Rating {
 
 fn rate(review: String) -> Int ! AiError uses Ai {
     const rating = try ask<Rating>(`Rate this review: {review}`)
-    rating.stars
+    Int(rating.stars)
 }
 
 test "a rating is one to five stars" uses Ai {

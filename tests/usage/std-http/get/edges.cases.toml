@@ -30,4 +30,3 @@ rows = [
   ["one-slash",                    "/",         "/"],
   ["a-query-the-path-leaves-out",  "/search?q=tea", "/search"],
 ]
-known_bug = { "a-query-the-path-leaves-out" = "not built (spec 14.11)" }

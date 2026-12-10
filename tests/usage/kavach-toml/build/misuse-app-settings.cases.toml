@@ -5,7 +5,6 @@ about = "{about_text}: every command that reads the project, check, run and buil
 spec = "10.17, 10.11"
 since = "1.0.0"
 source = "ai"
-known_bug = { "display-name-slash" = "not built (spec 10.17)", "display-name-backslash" = "not built (spec 10.17)", "display-name-control" = "not built (spec 10.17)", "category-space" = "not built (spec 10.17)", "category-dot" = "not built (spec 10.17)", "identifier-leading-dot" = "not built (spec 10.17)", "identifier-trailing-dot" = "not built (spec 10.17)", "identifier-slash" = "not built (spec 10.17)", "identifier-underscore" = "not built (spec 10.17)", "version-past-65535" = "not built (spec 10.17)" }
 files = { "kavach.toml" = "[package]\nname = \"notes\"\n{package_line}\n\n[build]\n{build_line}\n" }
 fix = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{fixed_line}\n" }
 template = """
