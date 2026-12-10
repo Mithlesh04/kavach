@@ -20,24 +20,24 @@
 //     version = "0.1.0"
 //     edition = "2026"
 // File: money/src/lib.kav
-//     pub(out) fn rupees(paise: Int) -> String {
-//         const rest = paise % 100
+//     pub(out) fn euros(cents: Int) -> String {
+//         const rest = cents % 100
 //         if rest < 10 {
-//             return `Rs {paise / 100}.0{rest}`
+//             return `€{cents / 100}.0{rest}`
 //         }
-//         `Rs {paise / 100}.{rest}`
+//         `€{cents / 100}.{rest}`
 //     }
-// expect output: tea Rs 30.00
-// expect output: cake Rs 45.05
-// expect output: total Rs 75.05
+// expect output: tea €30.00
+// expect output: cake €45.05
+// expect output: total €75.05
 
 use money
 
 fn main() {
     let total = 0
-    for (item, paise) in [("tea", 3_000), ("cake", 4_505)] {
-        print(`{item} {money.rupees(paise)}`)
-        total += paise
+    for (item, cents) in [("tea", 3_000), ("cake", 4_505)] {
+        print(`{item} {money.euros(cents)}`)
+        total += cents
     }
-    print(`total {money.rupees(total)}`)
+    print(`total {money.euros(total)}`)
 }

@@ -9,8 +9,8 @@
 // expect output: 1800
 // expect output: 450
 
-fn final_price(paise: Int, count: Int) -> Int {
-    const full = paise * count
+fn final_price(cents: Int, count: Int) -> Int {
+    const full = cents * count
     debug("full", full)
     const percent = if count >= 3 { 10 } else { 0 }
     debug("discount percent", percent)

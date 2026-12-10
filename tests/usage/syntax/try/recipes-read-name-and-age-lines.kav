@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: fail, catch, for, string.split, list.push
-// expect output: [Person(name: "asha", age: 31), Person(name: "ravi", age: 28)]
-// expect output: bad file: NoEquals(line: "ravi")
+// expect output: [Person(name: "anna", age: 31), Person(name: "liam", age: 28)]
+// expect output: bad file: NoEquals(line: "liam")
 // expect output: []
 
 type Person {
@@ -35,8 +35,8 @@ fn parse_all(lines: [String]) -> [Person] ! LineError {
 }
 
 fn main() {
-    print(parse_all(["asha=31", "ravi=28"]) catch _ => [])
-    print(parse_all(["asha=31", "ravi"]) catch e => {
+    print(parse_all(["anna=31", "liam=28"]) catch _ => [])
+    print(parse_all(["anna=31", "liam"]) catch e => {
         print(`bad file: {e}`)
         []
     })

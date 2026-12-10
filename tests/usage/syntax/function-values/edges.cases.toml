@@ -21,6 +21,6 @@ rows = [
   ["a-function-giving-an-optional", "", "const op: fn() -> Int? = () => none\n    print(op() ?? 0)", "0"],
   ["many-parameters", "fn sum_six(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) -> Int {\n    a + b + c + d + e + f\n}\n\n", "const op: fn(Int, Int, Int, Int, Int, Int) -> Int = sum_six\n    print(op(1, 2, 3, 4, 5, 6))", "21"],
   ["an-empty-list-of-functions", "", "const ops: [fn(Int) -> Int] = []\n    print(ops.len())", "0"],
-  ["a-function-on-unicode-text", "fn first_char(word: String) -> Char {\n    word[0]\n}\n\n", "const op: fn(String) -> Char = first_char\n    print(op(\"नमस्ते\"), op(\"é\"))", "न é"],
+  ["a-function-on-unicode-text", "fn first_char(word: String) -> Char {\n    word[0]\n}\n\n", "const op: fn(String) -> Char = first_char\n    print(op(\"你好，世界！\"), op(\"é\"))", "你 é"],
   ["the-same-function-twice-in-a-list", "fn inc(n: Int) -> Int {\n    n + 1\n}\n\n", "const ops = [inc, inc]\n    print(ops[0](ops[1](0)))", "2"],
 ]

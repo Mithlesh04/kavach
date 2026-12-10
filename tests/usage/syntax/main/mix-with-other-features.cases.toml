@@ -21,7 +21,7 @@ rows = [
   ["a-generic-function-with-a-bound", "fn larger<T: Comparable>(a: T, b: T) -> T {\n    if a > b { a } else { b }\n}\n\n", "", "print(larger(3, 9), larger(\"ant\", \"bee\"))", "9 bee"],
   ["a-test-block-beside-it", "fn double(n: Int) -> Int\n    require n >= -1000 and n <= 1000\n{\n    n * 2\n}\n\ntest \"double of 4 is 8\" {\n    assert double(4) == 8\n}\n\n", "", "print(double(21))", "42"],
   ["a-module-constant-in-a-lambda", "const rate = 3\n\n", "", "print([10, 20].map(p => p * rate))", "[30, 60]"],
-  ["a-default-left-out-and-given-by-name", "fn greet(name: String, greeting: String = \"Hello\") -> String {\n    `{greeting}, {name}`\n}\n\n", "", "print(greet(\"Asha\"))\n    print(greet(\"Ravi\", greeting: \"Hi\"))", "Hello, Asha\nHi, Ravi"],
+  ["a-default-left-out-and-given-by-name", "fn greet(name: String, greeting: String = \"Hello\") -> String {\n    `{greeting}, {name}`\n}\n\n", "", "print(greet(\"Anna\"))\n    print(greet(\"Liam\", greeting: \"Hi\"))", "Hello, Anna\nHi, Liam"],
   ["a-method-of-a-record-in-a-template", "type Cart {\n    count: Int\n\n    fn label(self) -> String {\n        `{self.count} items`\n    }\n}\n\n", "", "print(Cart(count: 3).label())", "3 items"],
   ["a-union-payload-matched-in-a-loop", "type Shape = Circle(radius: Int) | Square(side: Int)\n\n", "", "for shape in [Shape.Circle(radius: 2), Shape.Square(side: 3)] {\n        print(match shape {\n            Shape.Circle(radius) => `circle {radius}`,\n            Shape.Square(side) => `square {side}`,\n        })\n    }", "circle 2\nsquare 3"],
 ]

@@ -89,7 +89,7 @@ rows = [
         }
         long
     }
-    print(count_long(["tea", "coffee", "chai", "milk"]))''', "3", "inside a lambda's block"],
+    print(count_long(["tea", "coffee", "soda", "milk"]))''', "3", "inside a lambda's block"],
   ["an-if-let", '''
     const found: [Int]? = [4, 5]
     if let numbers = found {

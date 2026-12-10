@@ -8,7 +8,7 @@ source = "ai"
 template = '''
 agent Till {
     on bill(item: String, count: Int) -> Int {
-        if item == "chai" { count * 20 } else { count * 50 }
+        if item == "soda" { count * 20 } else { count * 50 }
     }
 }
 {top}
@@ -20,13 +20,13 @@ fn main() ! Error {
 expect_output = ["60"]
 columns = ["input", "top", "prep", "args"]
 rows = [
-  ["literals", "", "", "\"chai\", 3"],
-  ["consts", "", "const item = \"chai\"\n    const count = 3\n    ", "item, count"],
-  ["a-let", "", "let count = 2\n    count += 1\n    ", "\"chai\", count"],
+  ["literals", "", "", "\"soda\", 3"],
+  ["consts", "", "const item = \"soda\"\n    const count = 3\n    ", "item, count"],
+  ["a-let", "", "let count = 2\n    count += 1\n    ", "\"soda\", count"],
   ["expressions", "", "const cups = 2\n    ", "\"ch\" + \"ai\", cups + 1"],
-  ["call-results", "\nfn usual() -> String {\n    \"chai\"\n}\n\nfn cups_for(people: Int) -> Int {\n    people + 1\n}\n", "", "usual(), cups_for(2)"],
-  ["named", "", "", "item: \"chai\", count: 3"],
-  ["named-reversed", "", "", "count: 3, item: \"chai\""],
-  ["fields", "\ntype Order {\n    item: String\n    count: Int\n}\n", "const order = Order(item: \"chai\", count: 3)\n    ", "order.item, order.count"],
-  ["list-items", "", "const items = [\"chai\", \"cake\"]\n    const counts = [3, 1]\n    ", "items[0], counts[0]"],
+  ["call-results", "\nfn usual() -> String {\n    \"soda\"\n}\n\nfn cups_for(people: Int) -> Int {\n    people + 1\n}\n", "", "usual(), cups_for(2)"],
+  ["named", "", "", "item: \"soda\", count: 3"],
+  ["named-reversed", "", "", "count: 3, item: \"soda\""],
+  ["fields", "\ntype Order {\n    item: String\n    count: Int\n}\n", "const order = Order(item: \"soda\", count: 3)\n    ", "order.item, order.count"],
+  ["list-items", "", "const items = [\"soda\", \"cake\"]\n    const counts = [3, 1]\n    ", "items[0], counts[0]"],
 ]

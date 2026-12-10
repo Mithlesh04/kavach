@@ -36,7 +36,7 @@ agent Desk {
 
 fn main() ! Error {
     const desk = Desk.start(Till: TestTill())
-    print(try desk.pay(Line(item: "chai", amount: 20), 2, "table 4"))
+    print(try desk.pay(Line(item: "soda", amount: 20), 2, "table 4"))
 }
 '''
 expect_output = ["40"]

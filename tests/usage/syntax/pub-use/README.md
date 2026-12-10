@@ -14,7 +14,7 @@ A re-export. `pub use` in a module makes the names it brings in part of that mod
 | n/a | chain | | `pub use` gives no value; a re-exported name's value chains as any value does |
 | [places-folder-module](places-folder-module.kav) | places | positive | a folder module re-exports its sibling's type |
 | [mix-reexport-again](mix-reexport-again.kav) | mix | positive | re-exported twice, called in a `for` loop |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | several names at once, a type with the function that makes it, beside the module's own names, a Devanagari name |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | several names at once, a type with the function that makes it, beside the module's own names, a name in Hangul |
 | [misuse-reexport-a-private-name](misuse-reexport-a-private-name.kav) | misuse | negative | a private name re-exported |
 | n/a | fails | | re-exports are worked out while compiling (10.2); nothing about them happens while running |
 | [recipes-one-file-per-shape](recipes-one-file-per-shape.kav) | recipes | positive | a library shows each file's function from its root |

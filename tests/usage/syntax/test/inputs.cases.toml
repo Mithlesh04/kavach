@@ -18,7 +18,7 @@ rows = [
   ["words-with-spaces", "\"total adds every price\""],
   ["one-letter", "\"t\""],
   ["digits-and-punctuation", "\"case #2 (edge): 100% of 3, again!\""],
-  ["devanagari", "\"कुल जोड़\""],
+  ["japanese", "\"合計を足す\""],
   ["an-emoji", "\"adds up 🧾\""],
   ["a-backslash-kept-as-written", "\"C:\\temp is only text\""],
 ]

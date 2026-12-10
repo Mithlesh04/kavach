@@ -6,17 +6,17 @@
 // Source: ai
 // Schema: 1
 // Uses: agent
-// expect output: namaste, asha
+// expect output: bonjour, anna
 
 agent Greeter {
     can Console
 
     on greet(name: String) {
-        print(`namaste, {name}`)
+        print(`bonjour, {name}`)
     }
 }
 
 fn main() ! Error {
     const bot = Greeter.start()
-    try bot.greet("asha")
+    try bot.greet("anna")
 }

@@ -13,18 +13,18 @@ fn main() {
     print({read})
 }
 '''
-expect_output = ["rupee"]
+expect_output = ["euro"]
 columns = ["name", "decl", "read"]
 rows = [
   ["function", '''
 pub(out) fn currency() -> String {
-    "rupee"
+    "euro"
 }''', "money.currency()"],
-  ["module-constant", 'pub(out) const currency = "rupee"', "money.currency"],
+  ["module-constant", 'pub(out) const currency = "euro"', "money.currency"],
   ["record", '''
 pub(out) type Currency {
     pub name: String
-}''', 'money.Currency(name: "rupee").name'],
+}''', 'money.Currency(name: "euro").name'],
 ]
 
 [files]

@@ -20,17 +20,17 @@ fn load(name: String) -> String ! Problem {
 }
 
 fn main() {
-    print(run("asha") catch {fallback})
+    print(run("anna") catch {fallback})
     print(run("") catch {fallback})
 }
 '''
 expect_output = ["{out}", "{failed}"]
 columns = ["chain", "top", "ret", "body", "fallback", "out", "failed"]
 rows = [
-  ["then-trim", "", "String", "(try load(name)).trim()", "\"none\"", "asha", "none"],
-  ["then-trim-then-upper", "", "String", "(try load(name)).trim().upper()", "\"none\"", "ASHA", "none"],
+  ["then-trim", "", "String", "(try load(name)).trim()", "\"none\"", "anna", "none"],
+  ["then-trim-then-upper", "", "String", "(try load(name)).trim().upper()", "\"none\"", "ANNA", "none"],
   ["then-len", "", "Int", "(try load(name)).len()", "-1", "8", "-1"],
   ["then-trim-then-len-in-arithmetic", "", "Int", "(try load(name)).trim().len() + 1", "-1", "5", "-1"],
   ["then-a-call-that-can-fail-too", "fn count_of(text: String) -> Int ! Problem {\n    if text.is_empty() {\n        fail Problem.Empty\n    }\n    text.len()\n}\n\n", "Int", "try count_of((try load(name)).trim())", "-1", "4", "-1"],
-  ["then-a-method-of-a-record-that-was-found", "type Card {\n    name: String\n\n    fn title(self) -> String {\n        self.name.upper()\n    }\n}\n\nfn find(name: String) -> Card ! Problem {\n    if name.is_empty() {\n        fail Problem.Empty\n    }\n    Card(name: name)\n}\n\n", "String", "(try find((try load(name)).trim())).title()", "\"none\"", "ASHA", "none"],
+  ["then-a-method-of-a-record-that-was-found", "type Card {\n    name: String\n\n    fn title(self) -> String {\n        self.name.upper()\n    }\n}\n\nfn find(name: String) -> Card ! Problem {\n    if name.is_empty() {\n        fail Problem.Empty\n    }\n    Card(name: name)\n}\n\n", "String", "(try find((try load(name)).trim())).title()", "\"none\"", "ANNA", "none"],
 ]

@@ -30,7 +30,7 @@ fn sqlite_param(_n: Int) -> String {
 }
 
 fn main() {
-    const owner = "asha"
+    const owner = "anna"
     const q = sql`select id from orders where owner = {owner} and qty > {2}`
     print(q.text)
     print(q.params.len())

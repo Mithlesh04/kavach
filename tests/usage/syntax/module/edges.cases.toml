@@ -20,7 +20,7 @@ rows = [
   ["a-name-the-entry-file-also-declares", "src/orders.kav", "use orders\n\nfn total() -> Int {\n    1\n}", "pub fn total() -> Int {\n    2\n}\n", "print(total(), orders.total())", "1 2"],
   ["four-folders-deep", "src/a/b/c/d.kav", "use a.b.c.d", "pub fn depth() -> Int {\n    4\n}\n", "print(d.depth())", "4"],
   ["a-name-brought-in-directly", "src/units.kav", "use units.{kib}", "pub fn kib(n: Int) -> Int {\n    n * 1024\n}\n", "print(kib(2))", "2048"],
-  ["a-unicode-text-constant", "src/words.kav", "use words", "pub const hello = \"नमस्ते\"\n", "print(words.hello)", "नमस्ते"],
+  ["a-unicode-text-constant", "src/words.kav", "use words", "pub const hello = \"はじめまして\"\n", "print(words.hello)", "はじめまして"],
 ]
 
 [files]

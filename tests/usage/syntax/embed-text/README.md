@@ -9,7 +9,7 @@
 | [inputs-path-in-backticks](inputs-path-in-backticks.kav) | inputs | positive | the path in backticks, with no `{…}` |
 | [nest-as-an-argument](nest-as-an-argument.kav) | nest | positive | passed straight to a function |
 | [chain-lines-to-capitals](chain-lines-to-capitals.kav) | chain | positive | `lines`, `map`, `upper`, `join` |
-| [edges-unicode-text](edges-unicode-text.kav) | edges | positive | Devanagari text |
+| [edges-unicode-text](edges-unicode-text.kav) | edges | positive | Chinese and Greek text |
 | [places-module-constant](places-module-constant.kav) | places | positive | a module constant's value |
 | [places-dependency-reads-its-own-root](places-dependency-reads-its-own-root.kav) | places | positive | the same path read by a dependency and by the program |
 | [mix.cases.toml](mix.cases.toml) | mix | positive, 5 rows | a for over its lines with `continue`, a match, a template, a dict built with destructuring and `catch`, a function's argument |

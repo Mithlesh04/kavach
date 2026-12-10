@@ -17,7 +17,7 @@ type Account {
 }
 
 fn main() {
-    const account = Account(owner: "Asha", balance: 10)
+    const account = Account(owner: "Anna", balance: 10)
     let cost = 6
     print((account with { balance: account.balance - cost }).balance)
     for _ in 0..2 {

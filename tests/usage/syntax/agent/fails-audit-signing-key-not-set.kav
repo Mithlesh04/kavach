@@ -17,5 +17,5 @@ agent Desk {
 
 fn main() ! Error {
     const desk = Desk.start()
-    print(try desk.greet("Asha"))
+    print(try desk.greet("Anna"))
 }

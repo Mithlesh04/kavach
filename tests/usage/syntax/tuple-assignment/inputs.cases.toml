@@ -17,7 +17,7 @@ rows = [
   ["two-list-items", "", "let scores = [10, 20, 30]\n    (scores[0], scores[2]) = (scores[2], scores[0])\n    print(scores)", "[30, 20, 10]"],
   ["two-record-fields", "type Point {\n    x: Int\n    y: Int\n}\n\n", "let p = Point(x: 1, y: 5)\n    (p.x, p.y) = (p.y, p.x)\n    print(p)", "Point(x: 5, y: 1)"],
   ["two-dict-entries", "", "let stock = {\"tea\": 1, \"milk\": 2}\n    (stock[\"tea\"], stock[\"milk\"]) = (5, 6)\n    print(stock)", "{\"tea\": 5, \"milk\": 6}"],
-  ["two-lets-from-a-call-that-gives-a-tuple", "fn split_price(total: Int) -> (Int, Int) {\n    (total / 100, total % 100)\n}\n\n", "let rupees = 0\n    let paise = 0\n    (rupees, paise) = split_price(1234)\n    print(rupees, paise)", "12 34"],
+  ["two-lets-from-a-call-that-gives-a-tuple", "fn split_price(total: Int) -> (Int, Int) {\n    (total / 100, total % 100)\n}\n\n", "let euros = 0\n    let cents = 0\n    (euros, cents) = split_price(1234)\n    print(euros, cents)", "12 34"],
   ["a-let-then-an-item-it-names", "", "let i = 0\n    let xs = [0, 0, 0]\n    (i, xs[i]) = (1, 9)\n    print(i, xs)", "1 [0, 9, 0]"],
   ["values-from-calls-worked-out-first-left-to-right", "fn say(n: Int) -> Int {\n    print(n)\n    n\n}\n\n", "let a = 0\n    let b = 0\n    (a, b) = (say(1), say(2))\n    print(a, b)", "1\n2\n1 2"],
   ["values-from-expressions-on-the-old-values", "", "let low = 3\n    let high = 4\n    (low, high) = (low * 2, high + low)\n    print(low, high)", "6 7"],

@@ -1,6 +1,6 @@
 // Item: while
 // Category: recipes
-// About: A while loop adds yearly interest in whole rupees until savings have doubled, and counts the years.
+// About: A while loop adds yearly interest in whole euros until savings have doubled, and counts the years.
 // Spec: 4.5, 1.8
 // Since: 1.0.0
 // Source: ai

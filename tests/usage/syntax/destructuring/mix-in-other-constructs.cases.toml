@@ -15,7 +15,7 @@ expect_output = ["{out}"]
 columns = ["case", "top", "body", "out", "what"]
 rows = [
   ["for-over-a-dict-of-optionals", "", '''
-    const ages: {String: Int?} = {"asha": 31, "ravi": none}
+    const ages: {String: Int?} = {"anna": 31, "liam": none}
     for (name, age) in ages {
         const shown = match age {
             none => "unknown",
@@ -23,7 +23,7 @@ rows = [
             years => `child, {years}`,
         }
         print(`{name}: {shown}`)
-    }''', "asha: adult, 31\nravi: unknown", "of a dict's pairs in a for loop, whose optional values a match with a guard reads"],
+    }''', "anna: adult, 31\nliam: unknown", "of a dict's pairs in a for loop, whose optional values a match with a guard reads"],
   ["record-in-a-lambda-body", '''
 type Point {
     x: Int
@@ -111,11 +111,11 @@ type Line {
 ''', '''
     print(Line(start: (0, 0), end: (3, 4)).length_squared())''', "25", "of tuple fields inside a record's method"],
   ["list-default-and-if-let-in-a-template", "", '''
-    const parts = "Asha Rao".split(" ")
+    const parts = "Anna Lee".split(" ")
     const [given, family = "?"] = parts
     if let first_name = given {
         print(`{family}, {first_name}`)
-    }''', "Rao, Asha", "of a split's parts with a default, one name read by if let, both in a template"],
+    }''', "Lee, Anna", "of a split's parts with a default, one name read by if let, both in a template"],
   ["tuple-items-in-a-while", "", '''
     let queue = [("tea", 2), ("cake", 1)]
     let served = 0

@@ -8,7 +8,7 @@
 // expect output: 40
 
 fn main() {
-    // Prices are in rupees.
+    // Prices are in euros.
     const price = 40
     print(price)
 }

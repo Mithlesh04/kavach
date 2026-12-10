@@ -20,7 +20,7 @@ rows = [
   ["upper", "calc.code(\"ab\").upper()", "#AB"],
   ["a-list-method", "calc.steps(3).map(n => n * 10)", "[10, 20, 30]"],
   ["two-list-methods", "calc.steps(3).map(n => calc.label(n)).join(\",\")", "#1,#2,#3"],
-  ["a-method-of-its-type", "calc.Total(cents: 250).rupees().abs()", "2"],
+  ["a-method-of-its-type", "calc.Total(cents: 250).euros().abs()", "2"],
 ]
 
 [files]
@@ -59,7 +59,7 @@ pub(out) fn steps(count: Int) -> [Int] {
 pub(out) type Total {
     pub cents: Int
 
-    pub fn rupees(self) -> Int {
+    pub fn euros(self) -> Int {
         self.cents / 100
     }
 }

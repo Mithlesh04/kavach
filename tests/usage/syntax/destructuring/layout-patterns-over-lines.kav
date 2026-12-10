@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // expect output: 9 18 2
-// expect output: asha 31
+// expect output: anna 31
 
 type User {
     name: String
@@ -20,7 +20,7 @@ fn main() {
         ...rest
     ] = [9, 18, 20, 22]
     print(open, close, rest.len())
-    const user = User(name: "asha", age: 31)
+    const user = User(name: "anna", age: 31)
     const {
         name,
         age: years,

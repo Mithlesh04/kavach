@@ -13,7 +13,7 @@
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the block's value then `upper` and `len`; `current()?.name ?? …`, then a method |
 | [places.cases.toml](places.cases.toml) | places | positive, 6 rows | the block in an `if`, a loop, a `match` arm, a helper; read by a lambda and a method called inside |
 | [mix-optional-field](mix-optional-field.kav) | mix | positive | `current()?.field ?? default` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | the block ends with `return` or `break`, empty and Devanagari text, the same value again, a value nothing reads |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | the block ends with `return` or `break`, empty and Hangul text, the same value again, a value nothing reads |
 | [misuse-current-with-an-argument](misuse-current-with-an-argument.kav) | misuse | negative | `current` takes no arguments |
 | [fails-value-breaks-an-invariant](fails-value-breaks-an-invariant.kav) | fails | failure | the value is made before the block, so a broken invariant panics and the block never runs |
 | [recipes-request-id-in-logs](recipes-request-id-in-logs.kav) | recipes | positive | a request id in every log line |

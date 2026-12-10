@@ -21,7 +21,7 @@ rows = [
   ["escaped-backslash",     'USAGE_GREETING="C:\\shop"',         'C:\shop'],
   ["single-quoted-raw",     "USAGE_GREETING='a\\nb'",            'a\nb'],
   ["dollar-not-expanded",   'USAGE_GREETING=$HOME',              '$HOME'],
-  ["unicode",               'USAGE_GREETING="नमस्ते"',             'नमस्ते'],
+  ["unicode",               'USAGE_GREETING="안녕하십니까"',             '안녕하십니까'],
 ]
 
 [files]

@@ -9,7 +9,7 @@
 // expect output: average age 33
 
 fn main() {
-    const rows = ["asha,31", "ravi,28", "meena,40"]
+    const rows = ["anna,31", "liam,28", "maria,40"]
     let ages: [Int] = []
     for row in rows {
         const parts = row.split(",")

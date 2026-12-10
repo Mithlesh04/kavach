@@ -46,7 +46,7 @@ fn first_or<T>(items: [T], fallback: T) -> T {
 
 ''', '''
     const empty: [Int] = []
-    print(first_or(["tea", "chai"], "water"), first_or(empty, 5))''', "tea 5", "inside a generic function holds an optional of the type parameter"],
+    print(first_or(["tea", "soda"], "water"), first_or(empty, 5))''', "tea 5", "inside a generic function holds an optional of the type parameter"],
   ["in-a-method", '''
 type Cart {
     prices: [Int]
@@ -95,7 +95,7 @@ const vat_percent = 18
     }''', "4\n4\n2", "made anew in each round of a while loop"],
   ["tuple-taken-apart-in-an-if-let", '''
 fn find(id: Int) -> (String, Int)? {
-    if id == 7 { ("Asha", 31) } else { none }
+    if id == 7 { ("Anna", 31) } else { none }
 }
 
 ''', '''
@@ -103,7 +103,7 @@ fn find(id: Int) -> (String, Int)? {
         const (name, age) = person
         print(`{name} is {age}`)
     }
-    print(find(8) ?? ("nobody", 0))''', "Asha is 31\n(\"nobody\", 0)", "taking apart a tuple an if let found"],
+    print(find(8) ?? ("nobody", 0))''', "Anna is 31\n(\"nobody\", 0)", "taking apart a tuple an if let found"],
   ["holding-a-frozen-dict", "", '''
     const limits = {"cpu": 2, "memory": 512}.freeze()
     const cpu = limits["cpu"] ?? 1

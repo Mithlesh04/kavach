@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: fn, if, string.is_empty
-// expect output: hello Asha
+// expect output: hello Anna
 
 fn greet(name: String) {
     if name.is_empty() {
@@ -17,5 +17,5 @@ fn greet(name: String) {
 
 fn main() {
     greet("")
-    greet("Asha")
+    greet("Anna")
 }

@@ -12,7 +12,7 @@ Text in backticks is a **template**: any expression inside `{…}` is filled in,
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | then `upper`, `split`, `len`, `replace`, `lines` |
 | [places.cases.toml](places.cases.toml) | places | positive, 5 rows | a module constant, a function's result, a lambda, a `match` arm, a `for` loop |
 | [mix-stock-report-with-optionals](mix-stock-report-with-optionals.kav) | mix | positive | report lines over a dict of optionals, in `match` arms with a guard and `??` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, only a value, an emoji escape, an escaped brace and backtick, JSON braces, Devanagari, 5 000 characters |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, only a value, an emoji escape, an escaped brace and backtick, JSON braces, Hangul, 5 000 characters |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 3 rows | a name not in scope, a call that gives nothing, a template where an `Int` goes |
 | [recipes-a-receipt-over-lines](recipes-a-receipt-over-lines.kav) | recipes | positive | a receipt over lines with an empty line |
 | n/a | layout | | a template's line breaks are its text, so the tool makes no layout variants of it; the forms over lines are in [forms.cases.toml](forms.cases.toml) and the conformance tests below |

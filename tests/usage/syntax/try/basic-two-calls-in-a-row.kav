@@ -16,7 +16,7 @@ fn read_file(path: String) -> String ! ProfileError {
     if path != "me.txt" {
         fail ProfileError.Missing(path: path)
     }
-    "name=Asha"
+    "name=Anna"
 }
 
 fn parse_profile(text: String) -> Int ! ProfileError {

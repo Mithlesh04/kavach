@@ -12,13 +12,13 @@
 //     version = "0.1.0"
 //     edition = "2026"
 // File: src/billing.kav
-//     deprecated "use refund_order instead" fix refund_order(paise)
-//     pub fn refund(paise: Int) -> Int {
-//         refund_order(paise)
+//     deprecated "use refund_order instead" fix refund_order(cents)
+//     pub fn refund(cents: Int) -> Int {
+//         refund_order(cents)
 //     }
 //
-//     pub fn refund_order(paise: Int) -> Int {
-//         -paise
+//     pub fn refund_order(cents: Int) -> Int {
+//         -cents
 //     }
 // expect warning
 // expect output: -4500

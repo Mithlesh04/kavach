@@ -14,7 +14,7 @@ Spec: [1.5 Names](../../../../docs/spec/01-basics/05-names.md). Usage cases writ
 | [types-declared.cases.toml](types-declared.cases.toml) | types | positive, 6 rows | a record, a union and its variants, a distinct type, an interface, a type parameter, named in PascalCase |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | an inner name hides the outer one in an `if`, an `if` in an `if`, a `for` name, a `match` arm's name, a lambda's parameter, a loop body |
 | n/a | chain | | a name gives the value it names; what follows is that value's method, as in every chain case |
-| [places-unicode-in-a-template](places-unicode-in-a-template.kav) | places | positive | A name in Devanagari works as a parameter and inside a template. |
+| [places-unicode-in-a-template](places-unicode-in-a-template.kav) | places | positive | A name in Hangul works as a parameter and inside a template. |
 | [mix-same-name-inner-scope](mix-same-name-inner-scope.kav) | mix | positive | An inner block may declare a name the outer block has; outside it, the outer one is seen again. |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | a very long name, digits at the end and between words, Chinese, Arabic, one Greek letter |
 | [misuse-camel-case-variable](misuse-camel-case-variable.kav) | misuse | negative | A value named in camelCase is refused, and the fix renames it to snake_case. |

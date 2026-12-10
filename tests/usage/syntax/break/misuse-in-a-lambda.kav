@@ -16,7 +16,7 @@
 // expect compile error
 
 fn main() {
-    const names = ["asha", "stop", "ravi"]
+    const names = ["anna", "stop", "liam"]
     for _ in 0..1 {
         names.for_each(name => {
             if name == "stop" {

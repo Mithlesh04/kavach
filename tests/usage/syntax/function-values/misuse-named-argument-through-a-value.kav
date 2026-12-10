@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(hello("Asha", "Hi"))
+//     print(hello("Anna", "Hi"))
 // expect compile error
 
 fn greet(name: String, greeting: String = "Hello") -> String {
@@ -15,5 +15,5 @@ fn greet(name: String, greeting: String = "Hello") -> String {
 
 fn main() {
     const hello = greet
-    print(hello("Asha", greeting: "Hi"))    // error: arguments
+    print(hello("Anna", greeting: "Hi"))    // error: arguments
 }

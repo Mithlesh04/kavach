@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: try, fail, return, union, error-type
-// expect output: Asha
+// expect output: Anna
 // expect output: nothing: Missing(id: 8)
 // expect output: left find: NotANumber(text: "x")
 
@@ -22,7 +22,7 @@ fn lookup(id: Int) -> String ! LookupError {
     if id != 7 {
         fail LookupError.Missing(id: id)
     }
-    "Asha"
+    "Anna"
 }
 
 fn find(text: String) -> String ! AppError {

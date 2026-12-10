@@ -19,7 +19,7 @@ expect_output = ["{out}"]
 columns = ["input", "code", "out"]
 rows = [
   ["a-list-literal-argument", "print(first([4, 5]))", "4"],
-  ["a-const-argument", "const names = [\"asha\", \"ravi\"]\n    print(first(names))", "asha"],
+  ["a-const-argument", "const names = [\"anna\", \"liam\"]\n    print(first(names))", "anna"],
   ["a-call-argument", "const words = \"b a\".split(\" \")\n    print(first(words))", "b"],
   ["a-typed-list", "const sizes: [UInt8] = [200, 3]\n    print(first(sizes))", "200"],
   ["written-at-the-call", "print(first<Int>([]))", "none"],

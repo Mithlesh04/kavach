@@ -13,5 +13,5 @@ fn shout(word: String) -> String {
 }
 
 test "shout writes the word in capitals" {
-    assert shout("chai") == "CHAI!"
+    assert shout("soda") == "SODA!"
 }

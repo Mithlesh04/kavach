@@ -8,7 +8,7 @@
 // expect output: 118
 
 /// The price with 18 percent tax added.
-/// Prices are whole rupees.
+/// Prices are whole euros.
 fn with_tax(price: Int) -> Int {
     price + price * 18 / 100
 }

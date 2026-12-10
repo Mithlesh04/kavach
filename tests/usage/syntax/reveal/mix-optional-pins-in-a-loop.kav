@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: secret, record, for, if let, if, string.len, template
-// expect output: Asha: pin set
-// expect output: Ravi: no pin
+// expect output: Anna: pin set
+// expect output: Liam: no pin
 // expect output: Mei: pin too short
 
 type Account {
@@ -16,7 +16,7 @@ type Account {
 }
 
 fn main() {
-    const accounts = [Account(name: "Asha", pin: "4821"), Account(name: "Ravi", pin: none), Account(name: "Mei", pin: "77")]
+    const accounts = [Account(name: "Anna", pin: "4821"), Account(name: "Liam", pin: none), Account(name: "Mei", pin: "77")]
     for a in accounts {
         if let pin = a.pin {
             const long_enough = reveal(pin.len() == 4)

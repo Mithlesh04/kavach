@@ -18,7 +18,7 @@ type Account {
 }
 
 fn main() {
-    let account = Account(owner: "Asha", balance: 10)
+    let account = Account(owner: "Anna", balance: 10)
     for amount in [4, 4, 4] {
         account.balance -= amount
         print(account.balance)

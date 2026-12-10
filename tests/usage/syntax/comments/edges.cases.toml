@@ -15,7 +15,7 @@ columns = ["name", "how", "top", "body"]
 rows = [
   ["empty-line-comment", "with nothing after `//`", "", "//\n    "],
   ["empty-block-comment", "with nothing between `/*` and `*/`", "", "/**/\n    "],
-  ["unicode", "in another script", "", "// नमस्ते, दुनिया\n    "],
+  ["unicode", "in another script", "", "// 你好，世界！ Γειά σου κόσμε\n    "],
   ["quotes-and-backticks", "holding quotes, a backtick and braces", "", "// \"text\" `a {template}` 'c'\n    "],
   ["only-stars", "of stars", "", "/*****/\n    "],
   ["before-everything", "before the first declaration of the file", "// The program starts here.\n/* A block before main. */\n\n", ""],

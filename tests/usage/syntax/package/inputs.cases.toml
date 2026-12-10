@@ -13,15 +13,15 @@ fn main() {
     print({call})
 }
 '''
-expect_output = ["hello, Ravi"]
+expect_output = ["hello, Liam"]
 columns = ["name", "path", "dir", "bring", "call"]
 rows = [
-  ["plain-folder", "greeting", "greeting", "use greeting", "greeting.hello(\"Ravi\")"],
-  ["dot-slash", "./greeting", "greeting", "use greeting", "greeting.hello(\"Ravi\")"],
-  ["two-folders-deep", "libs/text/greeting", "libs/text/greeting", "use greeting", "greeting.hello(\"Ravi\")"],
-  ["names-in-braces", "greeting", "greeting", "use greeting.{hello}", "hello(\"Ravi\")"],
-  ["a-module-of-the-package", "greeting", "greeting", "use greeting.words", "words.hello(\"Ravi\")"],
-  ["a-name-from-a-module", "greeting", "greeting", "use greeting.words.{hello}", "hello(\"Ravi\")"],
+  ["plain-folder", "greeting", "greeting", "use greeting", "greeting.hello(\"Liam\")"],
+  ["dot-slash", "./greeting", "greeting", "use greeting", "greeting.hello(\"Liam\")"],
+  ["two-folders-deep", "libs/text/greeting", "libs/text/greeting", "use greeting", "greeting.hello(\"Liam\")"],
+  ["names-in-braces", "greeting", "greeting", "use greeting.{hello}", "hello(\"Liam\")"],
+  ["a-module-of-the-package", "greeting", "greeting", "use greeting.words", "words.hello(\"Liam\")"],
+  ["a-name-from-a-module", "greeting", "greeting", "use greeting.words.{hello}", "hello(\"Liam\")"],
 ]
 
 [files]

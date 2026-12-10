@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: test, assert
 // expect warning
-// expect output: Hello, Asha
+// expect output: Hello, Anna
 // expect test pass
 
 deprecated "use greeting instead" fix greeting(name)
@@ -20,9 +20,9 @@ fn greeting(name: String) -> String {
 }
 
 fn main() {
-    print(greeting("Asha"))
+    print(greeting("Anna"))
 }
 
 test "the old name still greets" {
-    assert hello("Asha") == "Hello, Asha"      // warning: deprecated
+    assert hello("Anna") == "Hello, Anna"      // warning: deprecated
 }

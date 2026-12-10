@@ -12,7 +12,7 @@ fn main() {
     let friends = 0
     const text = match friends {
         0 => "nobody to share with"
-        _ => `{900 / friends} rupees each`
+        _ => `{900 / friends} euros each`
     }
     print(text)
 }

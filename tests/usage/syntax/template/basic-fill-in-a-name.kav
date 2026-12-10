@@ -5,9 +5,9 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Hello, Asha!
+// expect output: Hello, Anna!
 
 fn main() {
-    const name = "Asha"
+    const name = "Anna"
     print(`Hello, {name}!`)
 }

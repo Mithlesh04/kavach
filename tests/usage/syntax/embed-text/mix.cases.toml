@@ -21,11 +21,11 @@ edition = "2026"
 tea=20
 coffee=35
 # closed
-samosa=15
+muffin=15
 ''' }
 columns = ["case", "top", "body", "out", "what"]
 rows = [
-  ["for-over-lines", "", "    for line in embed_text(\"assets/menu.txt\").lines() {\n        if line.starts_with(\"#\") {\n            continue\n        }\n        print(line)\n    }", "tea=20\ncoffee=35\nsamosa=15", "a for loop over its lines, skipping a comment with continue"],
+  ["for-over-lines", "", "    for line in embed_text(\"assets/menu.txt\").lines() {\n        if line.starts_with(\"#\") {\n            continue\n        }\n        print(line)\n    }", "tea=20\ncoffee=35\nmuffin=15", "a for loop over its lines, skipping a comment with continue"],
   ["match-on-the-first-line", "", "    const first = embed_text(\"assets/menu.txt\").lines()[0]\n    match first {\n        \"tea=20\" => print(\"tea first\"),\n        _ => print(\"other\"),\n    }", "tea first", "a match on its first line"],
   ["template", "", "    const menu = embed_text(\"assets/menu.txt\")\n    print(`{menu.lines().len()} lines`)", "4 lines", "a template"],
   ["dict-of-prices", "", "    let prices: {String: Int} = {:}\n    for line in embed_text(\"assets/menu.txt\").lines() {\n        const [name = \"\", price = \"\"] = line.split(\"=\")\n        prices[name] = Int(price) catch 0\n    }\n    print(prices[\"coffee\"] ?? 0)", "35", "a dict built from its lines, with destructuring and catch"],

@@ -19,7 +19,7 @@ rows = [
   ["Decimal", "499.00", "499.00"],
   ["Bool", "true", "true"],
   ["Char", "'k'", "k"],
-  ["String", '"chai"', "chai"],
+  ["String", '"soda"', "soda"],
   ["[String]", '["a", "b"]', '["a", "b"]'],
   ["{String: Int}", '{"a": 1}', '{"a": 1}'],
   ["Int?", "none", "none"],

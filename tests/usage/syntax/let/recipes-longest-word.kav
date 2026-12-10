@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: for, if, string.len
-// expect output: samosa
+// expect output: muffin
 
 fn longest(words: [String]) -> String {
     let best = ""
@@ -19,5 +19,5 @@ fn longest(words: [String]) -> String {
 }
 
 fn main() {
-    print(longest(["tea", "samosa", "chai"]))
+    print(longest(["tea", "muffin", "soda"]))
 }

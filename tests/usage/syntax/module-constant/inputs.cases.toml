@@ -21,7 +21,7 @@ rows = [
   ["a-match-over-a-constant", "const level = 2\nconst label = match level { 1 => \"low\", _ => \"high\" }", "label", "high"],
   ["a-template-of-constants", "const name = \"kavach\"\nconst major = 1\nconst banner = `{name} v{major}`", "banner", "kavach v1"],
   ["a-lambda", "const double = (n: Int) => n * 2", "double(21)", "42"],
-  ["a-dict", "const prices = {\"tea\": 20, \"chai\": 25}", "prices[\"chai\"] ?? 0", "25"],
+  ["a-dict", "const prices = {\"tea\": 20, \"soda\": 25}", "prices[\"soda\"] ?? 0", "25"],
   ["a-record", "type Point {\n    x: Int\n    y: Int\n}\n\nconst origin = Point(x: 0, y: 0)", "origin", "Point(x: 0, y: 0)"],
   ["a-call-that-can-fail-with-catch", "fn parse(text: String) -> Int ! Error {\n    if text.is_empty() {\n        fail Error(\"empty\")\n    }\n    text.len()\n}\n\nconst size = parse(\"\") catch 7", "size", "7"],
   ["a-method-of-a-constant", "const words = [\"b\", \"a\"]\nconst sorted = words.sort()", "sorted", "[\"a\", \"b\"]"],

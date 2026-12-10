@@ -26,6 +26,6 @@ expect_output = ["{out}"]
 columns = ["name", "how", "message", "body", "out"]
 rows = [
   ["empty-text", "that is empty text still adds its colon and space", "\"no file\"", "try read(path) context \"\"", ": no file"],
-  ["unicode", "in another script", "\"no file\"", "try read(path) context \"सेटिंग\"", "सेटिंग: no file"],
+  ["unicode", "in another script", "\"no file\"", "try read(path) context \"設定\"", "設定: no file"],
   ["success-is-unchanged", "on a call that succeeds leaves its value as it is", "\"no file\"", "const _asked = path\n    try read(\"app.toml\") context \"loading\"", "port = 80"],
 ]

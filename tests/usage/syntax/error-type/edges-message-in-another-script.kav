@@ -1,17 +1,17 @@
 // Item: error-type
 // Category: edges
-// About: An Error made from a message in Devanagari prints that message unchanged.
+// About: An Error made from a message in Japanese prints that message unchanged.
 // Spec: 5.5, 1.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: fail, catch
-// expect output: उम्र गलत है: -2
+// expect output: 年齢が不正です: -2
 // expect output: 0
 
 fn check(age: Int) -> Int ! Error {
     if age < 0 {
-        fail Error(`उम्र गलत है: {age}`)
+        fail Error(`年齢が不正です: {age}`)
     }
     age
 }

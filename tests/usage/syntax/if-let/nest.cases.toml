@@ -8,7 +8,7 @@ source = "ai"
 uses = "optional, if, match, lambda, for, dict"
 template = """
 fn main() {
-    const city: String? = "Pune"
+    const city: String? = "Rome"
     const pin: Int? = 411001
     {code}
 }
@@ -16,13 +16,13 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["place", "code", "out"]
 rows = [
-  ["in-an-if-let-block", "if let c = city {\n        if let p = pin {\n            print(`{c} {p}`)\n        }\n    }", "Pune 411001"],
-  ["in-an-if-let-else", "const other: String? = none\n    if let c = other {\n        print(c)\n    } else {\n        if let p = pin {\n            print(p, city ?? \"-\")\n        }\n    }", "411001 Pune"],
-  ["in-an-if-branch", "const shipping = true\n    if shipping {\n        if let c = city {\n            print(c, pin ?? 0)\n        }\n    }", "Pune 411001"],
-  ["in-a-match-arm", "const mode = 1\n    match mode {\n        1 => if let c = city { print(c, pin ?? 0) } else { print(\"none\") },\n        _ => print(\"other\"),\n    }", "Pune 411001"],
-  ["in-a-lambda", "const label = (p: Int?) => if let n = p { `pin {n}` } else { \"no pin\" }\n    print(label(pin), city ?? \"-\")", "pin 411001 Pune"],
-  ["in-a-for-over-a-dict", "const zones = {\"Pune\": 4, \"Agra\": 2}\n    for name in [city ?? \"-\", \"Goa\"] {\n        if let zone = zones[name] {\n            print(name, zone, pin ?? 0)\n        }\n    }", "Pune 4 411001"],
-  ["in-a-template", "print(`{if let c = city { c } else { \"-\" } }-{pin ?? 0}`)", "Pune-411001"],
-  ["an-if-in-its-block", "if let p = pin {\n        if p > 400000 {\n            print(\"west\", city ?? \"-\")\n        }\n    }", "west Pune"],
-  ["a-match-in-its-block", "if let c = city {\n        match c {\n            \"Pune\" => print(\"home\", pin ?? 0),\n            _ => print(\"away\"),\n        }\n    }", "home 411001"],
+  ["in-an-if-let-block", "if let c = city {\n        if let p = pin {\n            print(`{c} {p}`)\n        }\n    }", "Rome 411001"],
+  ["in-an-if-let-else", "const other: String? = none\n    if let c = other {\n        print(c)\n    } else {\n        if let p = pin {\n            print(p, city ?? \"-\")\n        }\n    }", "411001 Rome"],
+  ["in-an-if-branch", "const shipping = true\n    if shipping {\n        if let c = city {\n            print(c, pin ?? 0)\n        }\n    }", "Rome 411001"],
+  ["in-a-match-arm", "const mode = 1\n    match mode {\n        1 => if let c = city { print(c, pin ?? 0) } else { print(\"none\") },\n        _ => print(\"other\"),\n    }", "Rome 411001"],
+  ["in-a-lambda", "const label = (p: Int?) => if let n = p { `pin {n}` } else { \"no pin\" }\n    print(label(pin), city ?? \"-\")", "pin 411001 Rome"],
+  ["in-a-for-over-a-dict", "const zones = {\"Rome\": 4, \"Oslo\": 2}\n    for name in [city ?? \"-\", \"Rio\"] {\n        if let zone = zones[name] {\n            print(name, zone, pin ?? 0)\n        }\n    }", "Rome 4 411001"],
+  ["in-a-template", "print(`{if let c = city { c } else { \"-\" } }-{pin ?? 0}`)", "Rome-411001"],
+  ["an-if-in-its-block", "if let p = pin {\n        if p > 400000 {\n            print(\"west\", city ?? \"-\")\n        }\n    }", "west Rome"],
+  ["a-match-in-its-block", "if let c = city {\n        match c {\n            \"Rome\" => print(\"home\", pin ?? 0),\n            _ => print(\"away\"),\n        }\n    }", "home 411001"],
 ]

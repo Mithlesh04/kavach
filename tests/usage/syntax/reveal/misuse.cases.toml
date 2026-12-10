@@ -14,7 +14,7 @@ type Card {
 }
 
 fn main() {
-    const card = Card(holder: "Asha", number: "4111-0007")
+    const card = Card(holder: "Anna", number: "4111-0007")
     {line}    // error: {code}
 }
 '''
@@ -25,7 +25,7 @@ type Card {
 }
 
 fn main() {
-    const card = Card(holder: "Asha", number: "4111-0007")
+    const card = Card(holder: "Anna", number: "4111-0007")
     print(card.holder, reveal(card.number))
 }
 '''

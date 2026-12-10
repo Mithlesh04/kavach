@@ -13,7 +13,7 @@ type Card {
 }
 
 {top}fn main() {
-    const card = Card(holder: "Asha", number: "4111-0007")
+    const card = Card(holder: "Anna", number: "4111-0007")
     print({expr})
 }
 '''
@@ -23,6 +23,6 @@ rows = [
   ["arithmetic", "", "reveal(card.number.len()) * 2", "18"],
   ["a-comparison", "", "reveal(card.number) == \"4111-0007\"", "true"],
   ["a-plain-parameter", "fn width(text: String) -> Int {\n    text.len()\n}\n\n", "width(reveal(card.number))", "9"],
-  ["a-list-literal", "", "[card.holder, reveal(card.number)]", "[\"Asha\", \"4111-0007\"]"],
-  ["an-if-branch", "", "if card.holder == \"Asha\" { reveal(card.number[#4:]) } else { \"\" }", "0007"],
+  ["a-list-literal", "", "[card.holder, reveal(card.number)]", "[\"Anna\", \"4111-0007\"]"],
+  ["an-if-branch", "", "if card.holder == \"Anna\" { reveal(card.number[#4:]) } else { \"\" }", "0007"],
 ]

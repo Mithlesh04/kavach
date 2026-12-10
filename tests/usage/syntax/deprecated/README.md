@@ -15,7 +15,7 @@ Its lines are marked `// warning: deprecated` (13.6). What `kavach fix` writes i
 | [places-in-another-module](places-in-another-module.kav) | places | warning | called through its module's name |
 | [mix-call-in-a-lambda](mix-call-in-a-lambda.kav) | mix | warning | called inside a lambda given to `map` |
 | [edges-never-called](edges-never-called.kav) | edges | positive | nothing calls it: no warning, and `kavach test` passes |
-| [edges.cases.toml](edges.cases.toml) | edges | warning, 4 rows | a Devanagari message; a `fix` with a literal, by name, with an operator |
+| [edges.cases.toml](edges.cases.toml) | edges | warning, 4 rows | a Japanese message; a `fix` with a literal, by name, with an operator |
 | [edges-fix-puts-an-argument-in-parentheses](edges-fix-puts-an-argument-in-parentheses.kav) | edges | warning | `kavach fix` writes `half(a + b)` as `half_of((a + b) * 2)` |
 | [misuse-before-a-const](misuse-before-a-const.kav) | misuse | negative | before a module constant |
 | [conformance: deprecated-goes-before-a-function](../../../conformance/12-maintainability/deprecated-goes-before-a-function.kav) | misuse | conformance | before a type |

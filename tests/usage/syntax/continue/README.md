@@ -12,7 +12,7 @@ Spec: [4.6 break and continue](../../../../docs/spec/04-control-flow.md#46-break
 | [places-match-arm](places-match-arm.kav) | places | positive | A match arm inside a loop may be a continue, which skips to the next item. |
 | [mix-enumerate](mix-enumerate.kav) | mix | positive | continue with enumerate skips the header row and keeps each other row's number. |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 12 rows | inside an if, an else, an else-if, an if in an if, a match arm and its block, an if-let, a catch handler with and without a name, an inner for, an inner while, a block |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | every round, the first, the last, as the last statement, a loop with no rounds, a count with no end, `while true`, a label three loops out, Devanagari words |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | every round, the first, the last, as the last statement, a loop with no rounds, a count with no end, `while true`, a label three loops out, Korean and Japanese words |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 2 rows | outside any loop, inside a lambda |
 | [misuse-label-twice](misuse-label-twice.kav) | misuse | negative | Two loops, one inside the other, can't share a label. |
 | [misuse-in-a-list-literal-for](misuse-in-a-list-literal-for.kav) | misuse | negative | `continue` can't skip a round of a list literal's `for`: put an `if` around the item instead. |

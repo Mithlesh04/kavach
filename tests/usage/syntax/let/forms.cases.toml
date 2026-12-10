@@ -22,5 +22,5 @@ rows = [
   ["optional",     'let found: Int? = none',           'found = 12',         'found ?? 0',    '12'],
   ["tuple",        'let (low, high) = (1, 9)',         'low = high',         'low, high',     '9 9'],
   ["list-literal", 'let [first, second] = [4, 6]',     'first += second',    'first, second', '10 6'],
-  ["empty-list",   'let names: [String] = []',         'names.push("asha")', 'names',         '["asha"]'],
+  ["empty-list",   'let names: [String] = []',         'names.push("anna")', 'names',         '["anna"]'],
 ]

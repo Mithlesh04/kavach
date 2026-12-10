@@ -10,15 +10,15 @@
 
 type Line {
     item: String
-    paise: Int
+    cents: Int
 
-    invariant paise >= 0 and paise < 1_000_000
+    invariant cents >= 0 and cents < 1_000_000
 }
 
 fn total(cart: [Line]) -> Int
     require cart.len() < 1_000
 {
-    cart.sum(line => line.paise)
+    cart.sum(line => line.cents)
 }
 
 fn without(cart: [Line], item: String) -> [Line] {
@@ -28,8 +28,8 @@ fn without(cart: [Line], item: String) -> [Line] {
 test "a cart's total follows what is in it" {
     let cart: [Line] = []
     assert total(cart) == 0
-    cart.push(Line(item: "tea", paise: 4500))
-    cart.push(Line(item: "cups", paise: 1200))
+    cart.push(Line(item: "tea", cents: 4500))
+    cart.push(Line(item: "cups", cents: 1200))
     assert total(cart) == 5700
     cart = without(cart, "tea")
     assert total(cart) == 1200

@@ -34,7 +34,7 @@ agent Till {{
 
 fn main() ! Error {{
     const till = Till.start(Prices: FixedPrices())
-    print(try till.price("chai"))
+    print(try till.price("soda"))
 }}
 """
 expect_output = ["40"]

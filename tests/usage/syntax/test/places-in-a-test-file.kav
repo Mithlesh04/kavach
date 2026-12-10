@@ -21,12 +21,12 @@
 fn show_price(cents: Int) -> String
     require cents >= 0 and cents < 1_000_000
 {
-    const rupees = cents / 100
+    const euros = cents / 100
     const rest = cents % 100
     if rest < 10 {
-        `{rupees}.0{rest}`
+        `{euros}.0{rest}`
     } else {
-        `{rupees}.{rest}`
+        `{euros}.{rest}`
     }
 }
 

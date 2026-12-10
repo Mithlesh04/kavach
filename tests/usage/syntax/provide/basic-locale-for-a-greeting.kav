@@ -6,20 +6,20 @@
 // Source: ai
 // Schema: 1
 // Uses: distinct, optional
-// expect output: namaste Asha
-// expect output: hello Asha
+// expect output: bonjour Anna
+// expect output: hello Anna
 
 type Locale = distinct String
 
 fn greet(name: String) -> String {
     const locale = Locale.current() ?? Locale("en")
-    if locale.value == "hi" { `namaste {name}` } else { `hello {name}` }
+    if locale.value == "fr" { `bonjour {name}` } else { `hello {name}` }
 }
 
 fn main() {
-    const inside = provide Locale = Locale("hi") {
-        greet("Asha")
+    const inside = provide Locale = Locale("fr") {
+        greet("Anna")
     }
     print(inside)
-    print(greet("Asha"))
+    print(greet("Anna"))
 }

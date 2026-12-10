@@ -15,6 +15,6 @@ expect_output = ["{out}"]
 columns = ["chain", "top", "code", "out"]
 rows = [
   ["then-abs", "fn take(inout balance: Int, amount: Int) -> Int {\n    balance -= amount\n    balance\n}\n\n", "let balance = 10\n    const owed = take(balance, 25).abs()\n    print(owed, balance)", "15 -15"],
-  ["then-a-default-then-upper", "fn take_last(inout names: [String]) -> String? {\n    names.pop()\n}\n\n", "let names = [\"asha\", \"ravi\"]\n    const shout = (take_last(names) ?? \"\").upper()\n    print(shout, names)", "RAVI [\"asha\"]"],
+  ["then-a-default-then-upper", "fn take_last(inout names: [String]) -> String? {\n    names.pop()\n}\n\n", "let names = [\"anna\", \"liam\"]\n    const shout = (take_last(names) ?? \"\").upper()\n    print(shout, names)", "LIAM [\"anna\"]"],
   ["into-another-inout-call", "fn bump(inout n: Int) -> Int {\n    n += 1\n    n\n}\n\n", "let a = 1\n    let b = 0\n    b += bump(a)\n    print(a, b)", "2 2"],
 ]

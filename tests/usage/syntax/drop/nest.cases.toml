@@ -23,7 +23,7 @@ type Guard: Drop {
 expect_output = ["{out}"]
 columns = ["inside", "top", "body", "out"]
 rows = [
-  ["a-record-field", "type Session {\n    user: String\n    lock: Guard\n}\n\n", "const session = Session(user: \"asha\", lock: Guard(name: \"a\"))\n    print(session.user)", "asha\nend of main\nreleased a"],
+  ["a-record-field", "type Session {\n    user: String\n    lock: Guard\n}\n\n", "const session = Session(user: \"anna\", lock: Guard(name: \"a\"))\n    print(session.user)", "anna\nend of main\nreleased a"],
   ["a-tuple", "", "const pair = (1, Guard(name: \"a\"))\n    print(pair.0)", "1\nend of main\nreleased a"],
   ["an-optional-that-holds-one", "", "const maybe: Guard? = Guard(name: \"a\")\n    print(maybe?.name ?? \"\")", "a\nend of main\nreleased a"],
   ["an-optional-that-is-none", "", "const maybe: Guard? = none\n    print(maybe?.name ?? \"nothing\")", "nothing\nend of main"],

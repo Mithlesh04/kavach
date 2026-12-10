@@ -31,9 +31,9 @@ rows = [
     n''', "Note(text: \"\")", "a variant holding empty text, which prints quoted"],
   ["unicode-text", "-1", '''
     if n < 0 {
-        fail Problem.Note(text: "गलत संख्या")
+        fail Problem.Note(text: "잘못된 숫자")
     }
-    n''', "Note(text: \"गलत संख्या\")", "a variant holding Devanagari text"],
+    n''', "Note(text: \"잘못된 숫자\")", "a variant holding Korean text"],
   ["smallest-int", "-9223372036854775808", '''
     if n < 0 {
         fail Problem.Bad(code: n)

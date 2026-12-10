@@ -19,10 +19,10 @@
 //     pub fn tidy_all(names: [String]) -> [String] {
 //         names.map(n => tidy(n))
 //     }
-// expect output: ["asha", "ravi"]
+// expect output: ["anna", "liam"]
 
 use names
 
 fn main() {
-    print(names.tidy_all(["  Asha", "RAVI "]))
+    print(names.tidy_all(["  Anna", "LIAM "]))
 }

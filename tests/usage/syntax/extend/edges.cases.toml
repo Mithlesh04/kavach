@@ -15,8 +15,8 @@ columns = ["edge", "top", "body", "out"]
 rows = [
   ["a-range-has-a-lists-added-method", "extend<T> [T] {\n    fn second(self) -> T? {\n        if self.len() > 1 { self[1] } else { none }\n    }\n}\n\n", "print((10..20).second())", "11"],
   ["an-empty-list", "extend<T> [T] {\n    fn second(self) -> T? {\n        if self.len() > 1 { self[1] } else { none }\n    }\n}\n\n", "const none_yet: [Int] = []\n    print(none_yet.second())", "none"],
-  ["two-extend-blocks-of-one-type", "extend String {\n    fn shout(self) -> String {\n        self.upper() + \"!\"\n    }\n}\n\nextend String {\n    fn whisper(self) -> String {\n        self.lower() + \"...\"\n    }\n}\n\n", "print(\"Chai\".shout(), \"Chai\".whisper())", "CHAI! chai..."],
-  ["devanagari-text", "extend String {\n    fn wrapped(self) -> String {\n        `[{self}]`\n    }\n}\n\n", "print(\"नमस्ते\".wrapped())", "[नमस्ते]"],
+  ["two-extend-blocks-of-one-type", "extend String {\n    fn shout(self) -> String {\n        self.upper() + \"!\"\n    }\n}\n\nextend String {\n    fn whisper(self) -> String {\n        self.lower() + \"...\"\n    }\n}\n\n", "print(\"Soda\".shout(), \"Soda\".whisper())", "SODA! soda..."],
+  ["chinese-text", "extend String {\n    fn wrapped(self) -> String {\n        `[{self}]`\n    }\n}\n\n", "print(\"你好，世界！\".wrapped())", "[你好，世界！]"],
   ["a-method-with-many-parameters", "extend Int {\n    fn between(self, low: Int, high: Int, inclusive: Bool) -> Bool {\n        if inclusive { low <= self <= high } else { low < self < high }\n    }\n}\n\n", "print(5.between(1, 5, true), 5.between(1, 5, false))", "true false"],
   ["the-largest-value-of-its-type", "extend Int8 {\n    fn is_top(self) -> Bool {\n        self == 127\n    }\n}\n\n", "const top: Int8 = 127\n    print(top.is_top())", "true"],
 ]

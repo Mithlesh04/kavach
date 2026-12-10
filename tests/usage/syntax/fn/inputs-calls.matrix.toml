@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "named-arguments"
 strength = "pairwise"
-template = """
+template = '''
 fn label(name: String, count: Int = 1, unit: String = "kg") -> String {
     `{{count}} {{unit}} of {{name}}`
 }
@@ -15,7 +15,7 @@ fn label(name: String, count: Int = 1, unit: String = "kg") -> String {
 fn main() {
     {arg.setup}{at.open}label({style.args}){at.close}{style.mark}{at.after}
 }
-"""
+'''
 expect_output = ["{at.show}"]
 
 # How the arguments are written. `out` is the text label gives, `len` its

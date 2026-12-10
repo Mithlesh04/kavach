@@ -24,10 +24,10 @@
 //         pub amount: Int
 //
 //         pub fn label(self) -> String {
-//             `Rs {self.amount}`
+//             `€{self.amount}`
 //         }
 //     }
-// expect output: Rs 22
+// expect output: €22
 
 use prices
 use tax

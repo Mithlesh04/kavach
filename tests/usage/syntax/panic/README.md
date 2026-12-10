@@ -14,7 +14,7 @@
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | failure | a panic inside a lambda |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | failure | a panic fails its test |
 | [misuse-catch-does-not-stop-a-panic](misuse-catch-does-not-stop-a-panic.kav) | misuse | warning | catch around a call that panics |
-| [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | failure | a message in Devanagari |
+| [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | failure | a message in Japanese |
 | n/a | fails | | every case above but types is a panic while running, checked for its message and code 101; the panic a task contains is the conformance test linked under mix |
 | [recipes-one-panel-fails-alone](recipes-one-panel-fails-alone.kav) | recipes | positive | each panel drawn in its own task, so one panic stops only that panel |
 | [explicit-panic](../../../conformance/05-errors/explicit-panic.kav) | basic | conformance | panic with a message |

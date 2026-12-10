@@ -130,7 +130,7 @@ fn count_until_zero(xs: [Int]) -> Int {
     }
     print(path)''', "[\"start\", \"pack\", \"ship\"]"],
   ["in-the-else-of-an-if-let", "is the else of an if let, so the loop stops at the first missing name", "4.2, 2.7, 14.2", "if let, optional, string.upper, list.join, for", "", '''
-    const names: [String?] = ["asha", "ravi", none, "mei"]
+    const names: [String?] = ["anna", "liam", none, "mei"]
     let shown: [String] = []
     for name in names {
         if let n = name {
@@ -139,7 +139,7 @@ fn count_until_zero(xs: [Int]) -> Int {
             break
         }
     }
-    print(shown.join(", "))''', "ASHA, RAVI"],
+    print(shown.join(", "))''', "ANNA, LIAM"],
   ["labeled-over-a-dict-of-lists", "names an outer loop over a dict's pairs from an inner loop over each list, after a template line", "2.2, 1.7, 4.4", "dict, for", "", '''
     const shelves = {"top": [3, 0, 2], "middle": [4], "bottom": [0]}
     let checked = 0

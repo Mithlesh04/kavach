@@ -10,7 +10,7 @@
 
 fn slug(title: String) -> String
     example slug("Hello World") == "hello-world"
-    example slug("  Chai  Time ") == "chai-time"
+    example slug("  Soda  Time ") == "soda-time"
 {
     title.words().map(.lower()).join("-")
 }

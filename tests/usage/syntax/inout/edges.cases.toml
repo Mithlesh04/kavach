@@ -18,5 +18,5 @@ rows = [
   ["up-to-the-largest", "fn fill(inout level: UInt8) {\n    level += 5\n}\n\n", "let level: UInt8 = 250\n    fill(level)\n    print(level)", "255"],
   ["an-empty-list-grows", "fn add_one(inout items: [String]) {\n    items.push(\"first\")\n}\n\n", "let items: [String] = []\n    add_one(items)\n    print(items)", "[\"first\"]"],
   ["never-changed-in-the-function", "fn look(inout n: Int) {\n    print(n)\n}\n\n", "let n = 3\n    look(n)\n    print(n)", "3\n3"],
-  ["unicode-text", "fn greet(inout text: String) {\n    text += \"!\"\n}\n\n", "let text = \"नमस्ते\"\n    greet(text)\n    print(text)", "नमस्ते!"],
+  ["unicode-text", "fn greet(inout text: String) {\n    text += \"!\"\n}\n\n", "let text = \"안녕하십니까\"\n    greet(text)\n    print(text)", "안녕하십니까!"],
 ]

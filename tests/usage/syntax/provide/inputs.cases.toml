@@ -12,7 +12,7 @@ type Locale {
 
 fn greet() -> String {
     const locale = Locale.current() ?? Locale(code: "en")
-    if locale.code == "hi" { "namaste" } else { "hello" }
+    if locale.code == "fr" { "bonjour" } else { "hello" }
 }
 {top}
 fn main() {
@@ -21,15 +21,15 @@ fn main() {
     }
 }
 '''
-expect_output = ["namaste"]
+expect_output = ["bonjour"]
 columns = ["input", "top", "prep", "value"]
 rows = [
-  ["a-record-written-out", "", "", "Locale(code: \"hi\")"],
-  ["a-const", "", "const hindi = Locale(code: \"hi\")\n    ", "hindi"],
-  ["a-let", "", "let chosen = Locale(code: \"en\")\n    chosen = Locale(code: \"hi\")\n    ", "chosen"],
-  ["a-call", "\nfn hindi() -> Locale {\n    Locale(code: \"hi\")\n}\n", "", "hindi()"],
-  ["an-if", "", "const in_india = true\n    ", "if in_india { Locale(code: \"hi\") } else { Locale(code: \"en\") }"],
-  ["a-with-copy", "", "const base = Locale(code: \"en\")\n    ", "base with { code: \"hi\" }"],
-  ["a-list-item", "", "const locales = [Locale(code: \"en\"), Locale(code: \"hi\")]\n    ", "locales[1]"],
-  ["a-field-made-from-text", "", "const code = \"HI\"\n    ", "Locale(code: code.lower())"],
+  ["a-record-written-out", "", "", "Locale(code: \"fr\")"],
+  ["a-const", "", "const french = Locale(code: \"fr\")\n    ", "french"],
+  ["a-let", "", "let chosen = Locale(code: \"en\")\n    chosen = Locale(code: \"fr\")\n    ", "chosen"],
+  ["a-call", "\nfn french() -> Locale {\n    Locale(code: \"fr\")\n}\n", "", "french()"],
+  ["an-if", "", "const in_france = true\n    ", "if in_france { Locale(code: \"fr\") } else { Locale(code: \"en\") }"],
+  ["a-with-copy", "", "const base = Locale(code: \"en\")\n    ", "base with { code: \"fr\" }"],
+  ["a-list-item", "", "const locales = [Locale(code: \"en\"), Locale(code: \"fr\")]\n    ", "locales[1]"],
+  ["a-field-made-from-text", "", "const code = \"FR\"\n    ", "Locale(code: code.lower())"],
 ]

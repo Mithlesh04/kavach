@@ -17,7 +17,7 @@ rows = [
   ["text", "text compares by code point", "\"Apple\"", "\"apple\""],
   ["bools", "false comes before true", "false", "true"],
   ["chars", "chars compare by code point", "'a'", "'b'"],
-  ["tuples", "the first pair that differs decides", "(30, \"Asha\")", "(30, \"Ravi\")"],
+  ["tuples", "the first pair that differs decides", "(30, \"Anna\")", "(30, \"Liam\")"],
   ["lists", "the first item that differs decides", "[1, 5]", "[2, 3]"],
   ["a-shorter-list", "the shorter list runs out first", "[1, 2]", "[1, 2, 3]"],
   ["floats", "floats compare by value", "1.5", "2.0"],

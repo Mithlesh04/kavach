@@ -18,7 +18,7 @@ type Line {
 
 agent Desk {
     on price(line: Line) -> Int ! OrderError {
-        const each = {"chai": 20, "samosa": 15, "cake": 60}
+        const each = {"soda": 20, "muffin": 15, "cake": 60}
         const unit = each[line.item] ?? 0
         if unit == 0 {
             fail OrderError.Unknown(item: line.item)
@@ -32,7 +32,7 @@ agent Desk {
 
 fn main() {
     const desk = Desk.start()
-    const order = [Line(item: "chai", count: 4), Line(item: "cake", count: 0), Line(item: "samosa", count: 2)]
+    const order = [Line(item: "soda", count: 4), Line(item: "cake", count: 0), Line(item: "muffin", count: 2)]
     let total = 0
     for line in order {
         total += desk.price(line) catch e => {

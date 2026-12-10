@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: distinct, optional, panic
-// expect output: 250 INR
+// expect output: 250 EUR
 // expect test fail
 
 type Currency = distinct String
@@ -17,7 +17,7 @@ fn price_label(amount: Int) -> String {
 }
 
 fn main() {
-    const label = provide Currency = Currency("INR") {
+    const label = provide Currency = Currency("EUR") {
         price_label(250)
     }
     print(label)

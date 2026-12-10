@@ -13,7 +13,7 @@ type Card {
 }
 
 fn main() {
-    const card = Card(holder: "Asha", number: "4111-0007")
+    const card = Card(holder: "Anna", number: "4111-0007")
     print({expr})
 }
 '''
@@ -23,6 +23,6 @@ rows = [
   ["around-a-methods-result", "reveal(card.number.len())", "9"],
   ["before-the-method", "reveal(card.number).len()", "9"],
   ["around-a-slice", "reveal(card.number[#4:])", "0007"],
-  ["inside-a-template", "`{card.holder} ends {reveal(card.number)[#4:]}`", "Asha ends 0007"],
+  ["inside-a-template", "`{card.holder} ends {reveal(card.number)[#4:]}`", "Anna ends 0007"],
   ["around-a-comparison", "reveal(card.number == \"4111-0007\")", "true"],
 ]

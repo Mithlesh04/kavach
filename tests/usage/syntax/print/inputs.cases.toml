@@ -13,9 +13,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["input", "code", "out"]
 rows = [
-  ["a variable",                       "const city = \"Pune\"\n    print(city)",              'Pune'],
+  ["a variable",                       "const city = \"Rome\"\n    print(city)",              'Rome'],
   ["an expression",                    'print(6 * 7)',                                        '42'],
-  ["a call result",                    'print("chai".upper())',                               'CHAI'],
+  ["a call result",                    'print("soda".upper())',                               'SODA'],
   ["text and numbers mixed",           'print("total:", 3, 2.5, true)',                       'total: 3 2.5 true'],
   ["a separator held in a variable",   "const dash = \"-\"\n    print(2026, 12, 8, sep: dash)", '2026-12-8'],
   ["an empty end, then another print", "print(\"tea\", end: \"\")\n    print(\"pot\")",       'teapot'],

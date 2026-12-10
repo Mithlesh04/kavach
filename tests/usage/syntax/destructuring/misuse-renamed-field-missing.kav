@@ -14,7 +14,7 @@ type Person {
 }
 
 fn main() {
-    const person = Person(name: "Asha")
+    const person = Person(name: "Anna")
     const { nmae: full_name } = person      // error: no-field
     print(full_name)
 }

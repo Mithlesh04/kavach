@@ -51,8 +51,8 @@ fn main() {
 expect_output = ["paid 10", "Denied(reason: \"limit broken: {rule}\")"]
 columns = ["input", "rule", "first", "second"]
 rows = [
-  ["the-first-argument-s-field", "payee.trusted == true", "Payee(name: \"asha\", trusted: true), 10, \"rent\"", "Payee(name: \"ravi\", trusted: false), 10, \"rent\""],
-  ["the-second-argument", "amount <= 10", "Payee(name: \"asha\", trusted: true), 10, \"rent\"", "Payee(name: \"asha\", trusted: true), 11, \"rent\""],
-  ["a-sum-of-an-argument", "sum(amount) <= 15 per day", "Payee(name: \"asha\", trusted: true), 10, \"rent\"", "Payee(name: \"asha\", trusted: true), 10, \"rent\""],
-  ["the-count", "count <= 1 per hour", "Payee(name: \"asha\", trusted: true), 10, \"rent\"", "Payee(name: \"ravi\", trusted: true), 10, \"rent\""],
+  ["the-first-argument-s-field", "payee.trusted == true", "Payee(name: \"anna\", trusted: true), 10, \"rent\"", "Payee(name: \"liam\", trusted: false), 10, \"rent\""],
+  ["the-second-argument", "amount <= 10", "Payee(name: \"anna\", trusted: true), 10, \"rent\"", "Payee(name: \"anna\", trusted: true), 11, \"rent\""],
+  ["a-sum-of-an-argument", "sum(amount) <= 15 per day", "Payee(name: \"anna\", trusted: true), 10, \"rent\"", "Payee(name: \"anna\", trusted: true), 10, \"rent\""],
+  ["the-count", "count <= 1 per hour", "Payee(name: \"anna\", trusted: true), 10, \"rent\"", "Payee(name: \"liam\", trusted: true), 10, \"rent\""],
 ]

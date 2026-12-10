@@ -19,7 +19,7 @@
 //     }
 //
 //     fn main() {
-//         greet("Asha")
+//         greet("Anna")
 //     }
 // expect compile error
 
@@ -28,5 +28,5 @@ pub fn greet(name: String) {    // error: capability
 }
 
 fn main() {
-    greet("Asha")
+    greet("Anna")
 }

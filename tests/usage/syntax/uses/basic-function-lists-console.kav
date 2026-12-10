@@ -5,12 +5,12 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: hello, asha
+// expect output: hello, anna
 
 fn greet(name: String) uses Console {
     print(`hello, {name}`)
 }
 
 fn main() {
-    greet("asha")
+    greet("anna")
 }

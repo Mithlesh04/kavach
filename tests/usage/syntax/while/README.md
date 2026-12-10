@@ -17,7 +17,7 @@ Spec: [4.5 while](../../../../docs/spec/04-control-flow.md#45-while). Usage case
 | [mix-drain-a-list](mix-drain-a-list.kav) | mix | positive | A while loop takes items off the end of a list with pop until it is empty. |
 | [misuse-int-condition](misuse-int-condition.kav) | misuse | negative | A while condition must be a Bool: a count is not true or false. |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | no round, one round, 100,000 rounds, the condition worked out before each round, counting up to the largest `Int8` |
-| [recipes-years-to-double](recipes-years-to-double.kav) | recipes | positive | A while loop adds yearly interest in whole rupees until savings have doubled, and counts the years. |
+| [recipes-years-to-double](recipes-years-to-double.kav) | recipes | positive | A while loop adds yearly interest in whole euros until savings have doubled, and counts the years. |
 | [stages-tested-let-is-not-known](stages-tested-let-is-not-known.kav) | stages | failure | A let a while tests and changes is no longer a known value after the loop, so a division by it is not refused while compiling and panics while running when the loop never ran. |
 | [layout.cases.toml](layout.cases.toml) | layout | positive, 5 rows | a condition broken after `and`, in parentheses before it, a method on the next line, comments in the body, `while true` with a condition over lines before `break` |
 | [layout-brace-on-the-next-line](layout-brace-on-the-next-line.kav) | layout | negative | the `{` on the line after the condition ends the statement (1.1) |

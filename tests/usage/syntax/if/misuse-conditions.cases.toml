@@ -8,7 +8,7 @@ source = "ai"
 template = """
 fn main() {
     const count = 4
-    const name = "asha"
+    const name = "anna"
     const items = [1]
     if {cond} {    // error: {code}
         print(count, name, items)
@@ -18,7 +18,7 @@ fn main() {
 fix = """
 fn main() {
     const count = 4
-    const name = "asha"
+    const name = "anna"
     const items = [1]
     if {fixed} {
         print(count, name, items)

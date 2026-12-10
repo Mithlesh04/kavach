@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: list.push, list.join, record
 // expect output: new, sale
-// expect output: User(name: "Asha", visits: 2)
+// expect output: User(name: "Anna", visits: 2)
 
 type User {
     name: String
@@ -25,9 +25,9 @@ fn visit(inout user: User) {
 fn main() {
     let tags = ["new"]
     add_tag(tags, "sale")
-    let asha = User(name: "Asha", visits: 0)
-    visit(asha)
-    visit(asha)
+    let anna = User(name: "Anna", visits: 0)
+    visit(anna)
+    visit(anna)
     print(tags.join(", "))
-    print(asha)
+    print(anna)
 }

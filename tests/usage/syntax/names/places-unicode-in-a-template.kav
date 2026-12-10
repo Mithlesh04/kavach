@@ -1,17 +1,17 @@
 // Item: names
 // Category: places
-// About: A name in Devanagari works as a parameter and inside a template.
+// About: A name in Hangul works as a parameter and inside a template.
 // Spec: 1.5, 1.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: template
-// expect output: नमस्ते, आशा
+// expect output: 안녕, 안나
 
-fn नमस्ते_कहो(नाम: String) -> String {
-    `नमस्ते, {नाम}`
+fn 인사_하기(이름: String) -> String {
+    `안녕, {이름}`
 }
 
 fn main() {
-    print(नमस्ते_कहो("आशा"))
+    print(인사_하기("안나"))
 }

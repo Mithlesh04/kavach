@@ -16,8 +16,8 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["edge", "path", "module", "bring", "read", "out"]
 rows = [
-  ["in-a-module-two-folders-deep", "billing/tax/india", "pub fn rate() -> Int {\n    18\n}", "use billing.tax.india", "india.rate()", "18"],
-  ["a-name-in-devanagari", "shop", "pub fn दर() -> Int {\n    5\n}", "use shop", "shop.दर()", "5"],
+  ["in-a-module-two-folders-deep", "billing/tax/europe", "pub fn rate() -> Int {\n    18\n}", "use billing.tax.europe", "europe.rate()", "18"],
+  ["a-name-in-han", "shop", "pub fn 料金() -> Int {\n    5\n}", "use shop", "shop.料金()", "5"],
   ["a-function-brought-in-by-name", "shop", "pub fn rate() -> Int {\n    5\n}", "use shop.{rate}", "rate()", "5"],
   ["a-constant-brought-in-by-name", "shop", "pub const limit = 5", "use shop.{limit}", "limit", "5"],
   ["beside-a-private-function-it-calls", "shop", "pub fn total(price: Int) -> Int {\n    price + markup()\n}\n\nfn markup() -> Int {\n    5\n}", "use shop", "shop.total(10)", "15"],

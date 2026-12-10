@@ -11,7 +11,7 @@
 fn main() {
     let guests = 0
     if guests > 0 {
-        print(`{600 / guests} rupees each`)
+        print(`{600 / guests} euros each`)
     } else {
         print("no guests yet")
     }

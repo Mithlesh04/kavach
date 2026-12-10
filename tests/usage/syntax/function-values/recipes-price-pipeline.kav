@@ -9,12 +9,12 @@
 // expect output: 2100
 // expect output: 2090
 
-fn add_tax(paise: Int) -> Int {
-    paise + paise / 10
+fn add_tax(cents: Int) -> Int {
+    cents + cents / 10
 }
 
-fn round_down(paise: Int) -> Int {
-    paise / 100 * 100
+fn round_down(cents: Int) -> Int {
+    cents / 100 * 100
 }
 
 fn run(steps: [fn(Int) -> Int], start: Int) -> Int {

@@ -42,7 +42,7 @@ fn greeting(nick: String?) -> [String] {
 }
 
 ''', '''
-    print(greeting("Asha"), greeting(none))''', "[\"Hi\", \"Asha\"] [\"Hi\", \"guest\"]", "an `if let` gives the value inside, and `else` gives one otherwise"],
+    print(greeting("Anna"), greeting(none))''', "[\"Hi\", \"Anna\"] [\"Hi\", \"guest\"]", "an `if let` gives the value inside, and `else` gives one otherwise"],
   ["last-line-of-a-for", "", '''
     const stock = [3, 0, 5]
     print([for qty in stock { if qty > 0 { qty } }])''', "[3, 5]", "as the last line of a list literal's `for`, leaving out the rounds whose condition is false"],

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Account(owner: "Asha", balance: 10)
+// expect output: Account(owner: "Anna", balance: 10)
 
 type Account {
     owner: String
@@ -15,6 +15,6 @@ type Account {
 }
 
 fn main() {
-    const account = Account(owner: "Asha", balance: 10)
+    const account = Account(owner: "Anna", balance: 10)
     print(account)
 }

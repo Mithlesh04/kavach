@@ -21,6 +21,6 @@ elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool",
 shape = [
   { name = "words", say = "words joined by `_`", code = "unit_price" },
   { name = "digits", say = "with digits after a letter", code = "price_2" },
-  { name = "devanagari", say = "in Devanagari", code = "कीमत" },
+  { name = "han", say = "in Han characters", code = "価格" },
   { name = "accents", say = "in Latin letters with marks", code = "größe" },
 ]

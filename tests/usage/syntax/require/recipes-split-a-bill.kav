@@ -8,12 +8,12 @@
 // expect output: 33334
 // expect output: 2500
 
-fn split_bill(paise: Int, people: Int) -> Int
-    require paise >= 0
+fn split_bill(cents: Int, people: Int) -> Int
+    require cents >= 0
     require people > 0
 {
-    const whole = paise / people
-    if paise % people == 0 { whole } else { whole + 1 }
+    const whole = cents / people
+    if cents % people == 0 { whole } else { whole + 1 }
 }
 
 fn main() {

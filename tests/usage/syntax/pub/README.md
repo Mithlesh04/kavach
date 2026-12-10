@@ -14,7 +14,7 @@
 | [places-private-field-stays-inside](places-private-field-stays-inside.kav) | places | positive | a record with a private field, made and read through pub functions |
 | [places-method-without-pub-in-the-package](places-method-without-pub-in-the-package.kav) | places | positive | a method without pub, called from another module of the package |
 | [mix-pub-function-in-a-lambda](mix-pub-function-in-a-lambda.kav) | mix | positive | another module's pub function inside a lambda |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a module two folders deep, a Devanagari name, names brought in with braces, a pub function calling a private one, a pub type with private fields |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a module two folders deep, a name in Han characters, names brought in with braces, a pub function calling a private one, a pub type with private fields |
 | [misuse-private-constant](misuse-private-constant.kav) | misuse | negative | a module constant without pub, read from another module |
 | [misuse-private-type](misuse-private-type.kav) | misuse | negative | a type without pub, made in another module |
 | n/a | fails | | who may use a name is checked only while compiling (10.1); nothing about it happens while running |

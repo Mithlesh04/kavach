@@ -31,7 +31,7 @@ use bill
 
 fn main() {
     print(bill.share(900, 3))
-    const guests = ["asha", "ravi"].filter(g => g == "meera")
+    const guests = ["anna", "liam"].filter(g => g == "maria")
     print(bill.share(900, guests.len()))
     print("never printed")
 }

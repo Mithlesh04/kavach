@@ -8,7 +8,7 @@ source = "ai"
 uses = "try, std.time.Duration"
 template = '''
 fn names() -> [String] {
-    ["asha", "ravi", "meera"]
+    ["anna", "liam", "maria"]
 }
 
 fn main() ! Error {
@@ -19,7 +19,7 @@ expect_output = ["{out}"]
 columns = ["chain", "body", "out"]
 rows = [
   ["the-value-then-a-method", "print((try names().timeout(1.seconds)).len())", "3"],
-  ["the-value-then-two-methods", "print((try names().timeout(1.seconds)).map(n => n.upper()).join(\",\"))", "ASHA,RAVI,MEERA"],
+  ["the-value-then-two-methods", "print((try names().timeout(1.seconds)).map(n => n.upper()).join(\",\"))", "ANNA,LIAM,MARIA"],
   ["the-last-call-of-a-chain-given-the-limit", "print(try names().map(n => n.len()).sum(n => n).timeout(1.seconds))", "13"],
-  ["a-default-then-a-method", "print((names().timeout(1.seconds) catch []).filter(n => n.len() == 4))", "[\"asha\", \"ravi\"]"],
+  ["a-default-then-a-method", "print((names().timeout(1.seconds) catch []).filter(n => n.len() == 4))", "[\"anna\", \"liam\"]"],
 ]

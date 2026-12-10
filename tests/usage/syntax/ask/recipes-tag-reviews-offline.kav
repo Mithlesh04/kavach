@@ -29,7 +29,7 @@ fn by_stars(review: Review) -> Tag {
 }
 
 fn main() {
-    const reviews = [Review(stars: 5, text: "lovely chai"), Review(stars: 1, text: "cold and late")]
+    const reviews = [Review(stars: 5, text: "lovely soda"), Review(stars: 1, text: "cold and late")]
     let fallbacks = 0
     for review in reviews {
         const tag = ask<Tag>(`Tag this review: {review.text}`, model: reviewer()) catch _ => {

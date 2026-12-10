@@ -11,14 +11,14 @@
 //     version = "0.1.0"
 //     edition = "2026"
 // File: src/money.kav
-//     pub fn rupees(paise: Int) -> String {
-//         `₹{paise / 100}.{paise % 100}`
+//     pub fn euros(cents: Int) -> String {
+//         `€{cents / 100}.{cents % 100}`
 //     }
 // File: src/cart.kav
 //     use money
 //
 //     pub fn total_text(prices: [Int]) -> String {
-//         money.rupees(prices.sum(p => p))
+//         money.euros(prices.sum(p => p))
 //     }
 // File: src/receipt.kav
 //     use cart.{total_text}
@@ -26,7 +26,7 @@
 //     pub fn line(prices: [Int]) -> String {
 //         `total {total_text(prices)}`
 //     }
-// expect output: total ₹12.50
+// expect output: total €12.50
 
 use receipt
 

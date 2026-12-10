@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Welcome, Asha
+// expect output: Welcome, Anna
 
 fn main() {
-    print(greeting("Asha"))
+    print(greeting("Anna"))
 }
 
 fn greeting(name: String) -> String {

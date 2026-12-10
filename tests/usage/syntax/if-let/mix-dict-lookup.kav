@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.get
-// expect output: asha is 31
+// expect output: anna is 31
 // expect output: no age for mei
 
 fn show(ages: {String: Int}, name: String) {
@@ -18,7 +18,7 @@ fn show(ages: {String: Int}, name: String) {
 }
 
 fn main() {
-    const ages = {"asha": 31}
-    show(ages, "asha")
+    const ages = {"anna": 31}
+    show(ages, "anna")
     show(ages, "mei")
 }

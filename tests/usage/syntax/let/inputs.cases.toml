@@ -27,7 +27,7 @@ rows = [
   ["a-list-literal", "", "", "[3, 1]", "value + [2]", "[3, 1, 2]"],
   ["a-record", "type Point {\n    x: Int\n    y: Int\n}\n\n", "", "Point(x: 1, y: 2)", "value with { y: 5 }", "Point(x: 1, y: 5)"],
   ["a-default", "", "const saved: Int? = none\n    ", "saved ?? 4", "value * 10", "40"],
-  ["a-method-result", "", "const word = \"chai\"\n    ", "word.len()", "value + 1", "5"],
-  ["a-template", "", "const name = \"Asha\"\n    ", "`Hi {name}`", "value + \"!\"", "Hi Asha!"],
+  ["a-method-result", "", "const word = \"soda\"\n    ", "word.len()", "value + 1", "5"],
+  ["a-template", "", "const name = \"Anna\"\n    ", "`Hi {name}`", "value + \"!\"", "Hi Anna!"],
   ["a-lambda-call", "", "const twice = (n: Int) => n * 2\n    ", "twice(21)", "value / 2", "21"],
 ]

@@ -33,6 +33,6 @@ columns = ["chain", "code", "out"]
 rows = [
   ["text-then-split-then-len", "route\"/shop/orders\".text.split(\"/\").len()", "3"],
   ["text-then-upper", "route\"/home\".text.upper()", "/HOME"],
-  ["a-list-value-then-map", "words\"tea chai\".map(.upper())", "[\"TEA\", \"CHAI\"]"],
+  ["a-list-value-then-map", "words\"tea soda\".map(.upper())", "[\"TEA\", \"SODA\"]"],
   ["a-list-value-then-join", "words\"x y z\".join(\"-\")", "x-y-z"],
 ]

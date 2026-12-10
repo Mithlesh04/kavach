@@ -24,14 +24,14 @@
 //     pub fn check_pin(a: Account, tried: Int) -> Bool {
 //         a.pin == tried
 //     }
-// expect output: asha
+// expect output: anna
 // expect output: false
 // expect output: true
 
 use accounts
 
 fn main() {
-    const account = accounts.open("asha", 4321)
+    const account = accounts.open("anna", 4321)
     print(account.owner)
     print(accounts.check_pin(account, 1111))
     print(accounts.check_pin(account, 4321))

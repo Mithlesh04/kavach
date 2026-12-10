@@ -19,7 +19,7 @@ Spec: [1.12 Destructuring](../../../../docs/spec/01-basics/12-destructuring.md).
 | [places-let-in-loop](places-let-in-loop.kav) | places | positive | A let pattern inside a loop gives names that may change in that round. |
 | [mix-nested-record](mix-nested-record.kav) | mix | positive | A pattern nests: a record inside another record is taken apart in one const. |
 | [mix-in-other-constructs.cases.toml](mix-in-other-constructs.cases.toml) | mix | positive, 13 rows | patterns in a `for` over a dict, a lambda, a catch handler, a task's tuple, a recursive function, a generic function, a method, a `while`, a `match` arm, a function with an `example`; a module constant's tuple |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | empty list with and without defaults, `...rest` empty and alone, items after the pattern, several `_`, a Devanagari key, a missing key, a `none` field with a default |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | empty list with and without defaults, `...rest` empty and alone, items after the pattern, several `_`, a key in Chinese characters, a missing key, a `none` field with a default |
 | [misuse-renamed-field-missing](misuse-renamed-field-missing.kav) | misuse | negative | Taking a field the record doesn't have is refused, even with a new name for it. |
 | [misuse-dict-pattern-in-brackets](misuse-dict-pattern-in-brackets.kav) | misuse | negative | A dict pattern is written in braces, as a dict is: one in brackets is refused with the braces form |
 | [recipes-key-value-lines](recipes-key-value-lines.kav) | recipes | positive | Each `key=value` line is split, and a list pattern with defaults takes the two parts. |

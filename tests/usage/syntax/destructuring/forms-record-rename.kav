@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Asha is 31
+// expect output: Anna is 31
 
 type Person {
     name: String
@@ -13,7 +13,7 @@ type Person {
 }
 
 fn main() {
-    const person = Person(name: "Asha", age: 31)
+    const person = Person(name: "Anna", age: 31)
     const { name, age: years } = person
     print(`{name} is {years}`)
 }

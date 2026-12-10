@@ -12,7 +12,7 @@
 | [places-method](places-method.kav) | places | positive | a method lists what it uses |
 | [places-function-type](places-function-type.kav) | places | positive | `uses ()` in a function type |
 | [mix-env-secret-and-reveal](mix-env-secret-and-reveal.kav) | mix | positive | `uses Env`, a secret result and `reveal` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | ports 1 and 65535, an IPv6 host, a host in capitals, the folder `.`, a Devanagari folder, capabilities that can't be defaults, six at once |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | ports 1 and 65535, an IPv6 host, a host in capitals, the folder `.`, a Japanese folder, capabilities that can't be defaults, six at once |
 | [misuse-sleep-without-clock](misuse-sleep-without-clock.kav) | misuse | negative | `time.sleep` in a function that lists only Console |
 | [fails-host-not-allowed](fails-host-not-allowed.kav) | fails | failure | `127.0.0.1` under `Net(host: "localhost")` is `Denied`, nothing sent |
 | [recipes-pure-prices-and-a-printing-shell](recipes-pure-prices-and-a-printing-shell.kav) | recipes | positive | `default = []`: pure price rules, one function that prints |

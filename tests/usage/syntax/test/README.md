@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [basic-assert-in-a-test](basic-assert-in-a-test.kav) | basic | positive | a test block with an assert |
 | [forms-several-tests-in-one-file](forms-several-tests-in-one-file.kav) | forms | positive | two test blocks beside the code, one with try |
-| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | the name: words, one letter, digits and punctuation, Devanagari, an emoji, a backslash |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | the name: words, one letter, digits and punctuation, Japanese, an emoji, a backslash |
 | [types.matrix.toml](types.matrix.toml) | types | positive; matrix, each | a constant of every type from values.toml checked with `==` and `!=` |
 | [nest.cases.toml](nest.cases.toml) | nest | positive, 8 rows | asserts in a `for`, an `if`, a `match` arm; a `while`, a task, a lambda, a block, a `return` inside a test |
 | [places-in-a-test-file](places-in-a-test-file.kav) | places | positive | tests in `main.test.kav` see private functions |

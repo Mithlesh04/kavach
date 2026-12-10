@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     let user = User(name: "Asha")
-//     user.name = "Ravi"
+//     let user = User(name: "Anna")
+//     user.name = "Liam"
 // expect compile error
 
 type User {
@@ -15,7 +15,7 @@ type User {
 }
 
 fn main() {
-    const user = User(name: "Asha")
-    user.name = "Ravi"      // error: cannot-change
+    const user = User(name: "Anna")
+    user.name = "Liam"      // error: cannot-change
     print(user)
 }

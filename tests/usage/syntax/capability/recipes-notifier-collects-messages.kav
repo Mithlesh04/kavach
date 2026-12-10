@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: agent, can, for, try
-// expect output: shipped 101 to asha@example.com
-// expect output: shipped 102 to ravi@example.com
+// expect output: shipped 101 to anna@example.com
+// expect output: shipped 102 to liam@example.com
 // expect output: 2 customers told
 
 type NotifyError = Bounced(to: String) | Denied(reason: String)
@@ -39,7 +39,7 @@ agent Shipper {
 fn main() ! Error {
     const shipper = Shipper.start(Notify: CountingNotify())
     let told = 0
-    for order in [Order(id: 101, email: "asha@example.com"), Order(id: 102, email: "ravi@example.com")] {
+    for order in [Order(id: 101, email: "anna@example.com"), Order(id: 102, email: "liam@example.com")] {
         told += try shipper.ship(order)
     }
     print(`{told} customers told`)

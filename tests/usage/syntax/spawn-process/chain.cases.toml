@@ -19,7 +19,7 @@ fn main() ! Error {
 expect_output = ["{out}"]
 columns = ["chain", "body", "out"]
 rows = [
-  ["waited-at-once-then-len", "print((try (spawn process words(\"chai and samosa\")).wait()).len())", "3"],
-  ["waited-then-two-methods", "const job = spawn process words(\"chai and samosa\")\n    print((try job.wait()).map(w => w.upper()).join(\"-\"))", "CHAI-AND-SAMOSA"],
+  ["waited-at-once-then-len", "print((try (spawn process words(\"soda and muffin\")).wait()).len())", "3"],
+  ["waited-then-two-methods", "const job = spawn process words(\"soda and muffin\")\n    print((try job.wait()).map(w => w.upper()).join(\"-\"))", "SODA-AND-MUFFIN"],
   ["waited-twice-gives-the-same", "const job = spawn process words(\"a b\")\n    print((try job.wait()).len(), (try job.wait()).len())", "2 2"],
 ]

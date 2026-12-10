@@ -14,7 +14,7 @@
 | [places-in-a-method](places-in-a-method.kav) | places | positive | fail in a method of a type |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | fail as a match arm |
 | [mix-match-on-each-error](mix-match-on-each-error.kav) | mix | positive | errors from fail handled by `ok` and `err` arms |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty and Devanagari text, the smallest `Int`, the last round, after changes, the third of three checks |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty and Korean text, the smallest `Int`, the last round, after changes, the third of three checks |
 | [misuse-a-value-of-another-type](misuse-a-value-of-another-type.kav) | misuse | negative | fail of text in a function that fails with `AgeError` |
 | [misuse-no-error-type-in-the-signature](misuse-no-error-type-in-the-signature.kav) | misuse | negative | fail in a function without `! E` |
 | [fails-reaches-main](fails-reaches-main.kav) | fails | failure | fail in `main`: `error: Bad(code: 3)` on standard error, exit code 1 |

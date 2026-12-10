@@ -45,7 +45,7 @@ fn add_points(inout score: Int, hits: Int) {
     print(score)''', "40", "is given to an inout parameter in each round of a loop"],
   ["optional-set-after-an-if-let", "", '''
     let best: String? = none
-    for name in ["Ravi", "Asha", "Meera"] {
+    for name in ["Liam", "Anna", "Maria"] {
         if let current = best {
             if name.len() > current.len() {
                 best = name
@@ -54,7 +54,7 @@ fn add_points(inout score: Int, hits: Int) {
             best = name
         }
     }
-    print(best ?? "nobody")''', "Meera", "of an optional type is read with if let and set in its branches"],
+    print(best ?? "nobody")''', "Maria", "of an optional type is read with if let and set in its branches"],
   ["record-field-changed-in-a-loop", '''
 type Account {
     owner: String
@@ -62,17 +62,17 @@ type Account {
 }
 
 ''', '''
-    let account = Account(owner: "Asha", balance: 100)
+    let account = Account(owner: "Anna", balance: 100)
     for amount in [50, -30] {
         account.balance += amount
     }
-    print(account)''', "Account(owner: \"Asha\", balance: 120)", "holding a record has a field changed in a loop"],
+    print(account)''', "Account(owner: \"Anna\", balance: 120)", "holding a record has a field changed in a loop"],
   ["dict-of-lists-changed-in-place", "", '''
     let groups: {String: [String]} = {"tea": [], "coffee": []}
-    for (drink, name) in [("tea", "Asha"), ("coffee", "Ravi"), ("tea", "Meera")] {
+    for (drink, name) in [("tea", "Anna"), ("coffee", "Liam"), ("tea", "Maria")] {
         groups[drink].push(name)
     }
-    print(groups)''', "{\"tea\": [\"Asha\", \"Meera\"], \"coffee\": [\"Ravi\"]}", "holding a dict of lists has each list pushed to in place, from a for over tuples"],
+    print(groups)''', "{\"tea\": [\"Anna\", \"Maria\"], \"coffee\": [\"Liam\"]}", "holding a dict of lists has each list pushed to in place, from a for over tuples"],
   ["taken-apart-then-swapped", "", '''
     let (a, b) = (0, 1)
     for _ in 0..6 {

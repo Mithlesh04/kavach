@@ -10,7 +10,7 @@ template = '''
 use bank
 
 {top}fn main() {
-    let a = bank.open("Asha", 40)
+    let a = bank.open("Anna", 40)
     {change_code}
     print(a.wallet.balance)
 }
@@ -19,7 +19,7 @@ fix = '''
 use bank
 
 fn main() {
-    let a = bank.open("Asha", 40)
+    let a = bank.open("Anna", 40)
     a = bank.deposit(a, 10)
     print(a.wallet.balance)
 }
@@ -28,7 +28,7 @@ expect_compile_error = true
 columns = ["change", "top", "change_code"]
 rows = [
   ["assigns-a-field-inside", "", "a.wallet.balance = 50    // error: private"],
-  ["assigns-the-whole-inner-record", "", "a.wallet = bank.open(\"Ravi\", 50).wallet    // error: private"],
+  ["assigns-the-whole-inner-record", "", "a.wallet = bank.open(\"Liam\", 50).wallet    // error: private"],
   ["changes-it-with-a-compound-assignment", "", "a.wallet.balance += 10    // error: private"],
   ["passes-it-to-an-inout-parameter", "fn add_ten(inout n: Int) {\n    n += 10\n}\n\n", "add_ten(a.wallet.balance)    // error: private"],
   ["sets-it-with-with", "", "a = a with { wallet: a.wallet }    // error: private"],

@@ -13,7 +13,7 @@
 fn read_lines(name: String) -> [String] ! Error {
     match name {
         "app.toml" => ["port = 80", "name = shop"],
-        "users.toml" => ["admin = asha", "guest"],
+        "users.toml" => ["admin = anna", "guest"],
         _ => fail Error(`no file {name}`),
     }
 }

@@ -15,7 +15,7 @@
 | [misuse-unhandled-method-call](misuse-unhandled-method-call.kav) | misuse | negative | a method that can fail, not handled |
 | [misuse-a-failing-function-as-one-that-cannot-fail](misuse-a-failing-function-as-one-that-cannot-fail.kav) | misuse | negative | a function that can fail as a value of a type that can't |
 | [misuse-match-misses-an-error](misuse-match-misses-an-error.kav) | misuse | negative | a match that misses an error variant |
-| [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | positive | an Error message in Devanagari |
+| [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | positive | an Error message in Japanese |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | `main` with `! Problem`, `! Error`, `! Int`, `! String` gets the error through `try`: exit code 1 |
 | [recipes-parse-a-port-setting](recipes-parse-a-port-setting.kav) | recipes | positive | one error type for each way a port setting is wrong |
 | [errors-cannot-be-ignored](../../../conformance/05-errors/errors-cannot-be-ignored.kav) | misuse | conformance | a call that can fail, not handled |

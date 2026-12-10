@@ -23,10 +23,10 @@
 //     pub(out) fn hello(name: String) -> String {
 //         `hello, {name}`
 //     }
-// expect output: hello, Ravi
+// expect output: hello, Liam
 
 use greeting
 
 fn main() {
-    print(greeting.hello("Ravi"))
+    print(greeting.hello("Liam"))
 }

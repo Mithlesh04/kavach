@@ -14,7 +14,7 @@
 | [places-library-module](places-library-module.kav) | places | positive | pub(out) in a library's other module, `money.rates` |
 | [places-pub-method-of-an-offered-type](places-pub-method-of-an-offered-type.kav) | places | positive | the pub method of a pub(out) type |
 | [mix-offered-type-in-a-record](mix-offered-type-in-a-record.kav) | mix | positive | a dependency's type as a field of the program's record |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a pub(out) name nothing in the library uses gets no warning; names brought in with braces; a private or pub helper; a Devanagari name |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a pub(out) name nothing in the library uses gets no warning; names brought in with braces; a private or pub helper; a Japanese name |
 | [misuse-plain-pub-type](misuse-plain-pub-type.kav) | misuse | negative | a type the library marks only pub |
 | [misuse-module-with-no-offered-name](misuse-module-with-no-offered-name.kav) | misuse | negative | a library's module with no pub(out) name, named from another package |
 | n/a | fails | | which names another package may use is checked only while compiling (10.1, 10.12); nothing about it happens while running |

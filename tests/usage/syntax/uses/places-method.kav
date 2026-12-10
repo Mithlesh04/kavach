@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Chai Corner sells tea
+// expect output: Soda Corner sells tea
 
 type Shop {
     name: String
@@ -16,6 +16,6 @@ type Shop {
 }
 
 fn main() {
-    const shop = Shop(name: "Chai Corner")
+    const shop = Shop(name: "Soda Corner")
     shop.announce("tea")
 }

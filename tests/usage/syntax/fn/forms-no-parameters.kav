@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: lambda, function-values
-// expect output: namaste
-// expect output: namaste
-// expect output: namaste
+// expect output: bonjour
+// expect output: bonjour
+// expect output: bonjour
 
 fn greeting() -> String {
-    "namaste"
+    "bonjour"
 }
 
 fn main() {

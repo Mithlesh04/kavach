@@ -18,6 +18,6 @@ rows = [
   ["an-emoji-escape-is-one-character", '`\u{1F600}`.len()', "1"],
   ["an-escaped-brace-and-backtick", '`\{ and \``', "{ and `"],
   ["json-braces-around-a-value", '`\{"id": {7}}`', '{"id": 7}'],
-  ["devanagari-filled-in", '`{"नमस्ते"} world`', "नमस्ते world"],
+  ["hangul-filled-in", '`{"안녕하십니까"} world`', "안녕하십니까 world"],
   ["five-thousand-characters-filled-in", '`<{"x".repeat(5000)}>`.len()', "5002"],
 ]

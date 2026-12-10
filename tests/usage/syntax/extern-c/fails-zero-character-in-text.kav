@@ -25,6 +25,6 @@ fn length(text: String) -> UInt64 {
 }
 
 fn main() {
-    print(length("chai"))
+    print(length("soda"))
     print(length(`ch\u{0}ai`))
 }

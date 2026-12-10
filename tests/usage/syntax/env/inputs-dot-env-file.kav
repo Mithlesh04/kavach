@@ -15,8 +15,8 @@
 //     # settings for local runs
 //
 //     USAGE_SHOP_NAME="corner shop"
-//     USAGE_SHOP_CITY=Pune
-// expect output: corner shop in Pune
+//     USAGE_SHOP_CITY=Rome
+// expect output: corner shop in Rome
 
 fn main() ! Error uses Env, Console {
     const name = reveal(try env("USAGE_SHOP_NAME"))

@@ -9,15 +9,15 @@
 // expect warning
 // expect output: 1200
 
-deprecated "use to_paise instead" fix to_paise(rupees)
-fn paise(rupees: Int) -> Int {
-    rupees * 100
+deprecated "use to_cents instead" fix to_cents(euros)
+fn cents(euros: Int) -> Int {
+    euros * 100
 }
 
-fn to_paise(rupees: Int) -> Int {
-    rupees * 100
+fn to_cents(euros: Int) -> Int {
+    euros * 100
 }
 
 fn main() {
-    print(paise(12))                // warning: deprecated
+    print(cents(12))                // warning: deprecated
 }

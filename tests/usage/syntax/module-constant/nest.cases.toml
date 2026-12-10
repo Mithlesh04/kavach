@@ -17,8 +17,8 @@ expect_output = ["{out}"]
 columns = ["nesting", "decl", "code", "out"]
 rows = [
   ["three-constants-deep", "const minute = 60\nconst hour = minute * 60\nconst day = hour * 24", "print(day)", "86400"],
-  ["a-list-of-records-holding-lists", "type Shelf {\n    name: String\n    items: [String]\n}\n\nconst shelves = [Shelf(name: \"top\", items: [\"tea\", \"chai\"])]", "print(shelves[0].items[1])", "chai"],
-  ["a-dict-of-lists", "const tags = {\"hot\": [\"tea\"], \"cold\": [\"lassi\", \"juice\"]}", "print((tags[\"cold\"] ?? []).len())", "2"],
+  ["a-list-of-records-holding-lists", "type Shelf {\n    name: String\n    items: [String]\n}\n\nconst shelves = [Shelf(name: \"top\", items: [\"tea\", \"soda\"])]", "print(shelves[0].items[1])", "soda"],
+  ["a-dict-of-lists", "const tags = {\"hot\": [\"tea\"], \"cold\": [\"soda\", \"juice\"]}", "print((tags[\"cold\"] ?? []).len())", "2"],
   ["read-in-a-lambda-in-a-loop", "const factor = 3", "for n in [1, 2] {\n        const scale = (m: Int) => m * factor\n        print(scale(n))\n    }", "3\n6"],
   ["a-constant-holding-a-function-that-reads-a-constant", "const rate = 10\nconst add_rate = (n: Int) => n + rate", "print(add_rate(5))", "15"],
 ]

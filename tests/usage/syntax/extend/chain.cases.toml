@@ -25,9 +25,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["chain", "expr", "out"]
 rows = [
-  ["then-a-built-in-method", "\"chai\".shout().len()", "5"],
-  ["after-a-built-in-method", "\" chai \".trim().shout()", "CHAI!"],
-  ["an-added-method-twice", "\"chai\".shout().shout()", "CHAI!!"],
+  ["then-a-built-in-method", "\"soda\".shout().len()", "5"],
+  ["after-a-built-in-method", "\" soda \".trim().shout()", "SODA!"],
+  ["an-added-method-twice", "\"soda\".shout().shout()", "SODA!!"],
   ["then-optional-chaining", "[\"tea\", \"milk\"].second()?.shout()", "MILK!"],
   ["then-a-default-then-a-method", "([\"tea\"].second() ?? \"none\").shout()", "NONE!"],
   ["after-split", "\"a,b,c\".split(\",\").second()", "b"],

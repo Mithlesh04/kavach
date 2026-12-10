@@ -13,7 +13,7 @@
 //     version = "0.1.0"
 //     edition = "2026"
 // File: src/shop.kav
-//     // Prices are whole rupees.
+//     // Prices are whole euros.
 //     const tax_percent = 5
 //
 //     fn with_tax(amount: Int) -> Int {

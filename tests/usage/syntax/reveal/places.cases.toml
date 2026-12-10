@@ -17,7 +17,7 @@ type Card {
 }
 
 {top}fn main() {
-    const cards = [Card(holder: "Asha", number: "4111-0007"), Card(holder: "Ravi", number: "5500-0042")]
+    const cards = [Card(holder: "Anna", number: "4111-0007"), Card(holder: "Liam", number: "5500-0042")]
     {body}
 }
 '''
@@ -25,8 +25,8 @@ expect_output = ["{out}"]
 columns = ["place", "top", "body", "out"]
 rows = [
   ["a-method-of-the-record", "", "print(cards[0].masked())", "****0007"],
-  ["a-match-arm", "", "match cards[1].holder {\n        \"Ravi\" => print(reveal(cards[1].number)),\n        _ => print(cards[1].masked()),\n    }", "5500-0042"],
-  ["a-for-loop", "", "for c in cards {\n        print(c.holder, reveal(c.number[#4:]), c.masked())\n    }", "Asha 0007 ****0007\nRavi 0042 ****0042"],
+  ["a-match-arm", "", "match cards[1].holder {\n        \"Liam\" => print(reveal(cards[1].number)),\n        _ => print(cards[1].masked()),\n    }", "5500-0042"],
+  ["a-for-loop", "", "for c in cards {\n        print(c.holder, reveal(c.number[#4:]), c.masked())\n    }", "Anna 0007 ****0007\nLiam 0042 ****0042"],
   ["a-lambda", "", "print(cards.map(c => reveal(c.number[#4:])), cards[0].masked())", "[\"0007\", \"0042\"] ****0007"],
   ["a-spawned-task", "fn last_four(secret number: String) -> String {\n    reveal(number[#4:])\n}\n\n", "const task = spawn last_four(cards[0].number)\n    print(task.wait() catch \"\", cards[1].masked())", "0007 ****0042"],
 ]

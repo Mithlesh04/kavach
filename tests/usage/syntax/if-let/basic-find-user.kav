@@ -5,11 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Hello, Asha
+// expect output: Hello, Anna
 // expect output: No such user
 
 fn find_user(id: Int) -> String? {
-    if id == 1 { "Asha" } else { none }
+    if id == 1 { "Anna" } else { none }
 }
 
 fn greet(id: Int) {

@@ -83,10 +83,10 @@ rows = [
         }
     }''', "111\n211\ndone", "naming a label three loops out"],
   ["unicode-items", '''
-    for word in ["नमस्ते", "", "चाय"] {
+    for word in ["안녕하십니까", "", "日本語"] {
         if word.is_empty() {
             continue
         }
         print(word)
-    }''', "नमस्ते\nचाय\ndone", "skipping empty text among Devanagari words"],
+    }''', "안녕하십니까\n日本語\ndone", "skipping empty text among Korean and Japanese words"],
 ]

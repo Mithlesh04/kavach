@@ -24,11 +24,11 @@
 //     pub fn deposit(a: Account, amount: Int) -> Account {
 //         a with { balance: a.balance + amount }
 //     }
-// expect output: Asha 50
+// expect output: Anna 50
 
 use bank
 
 fn main() {
-    const a = bank.deposit(bank.open("Asha"), 50)
+    const a = bank.deposit(bank.open("Anna"), 50)
     print(`{a.owner} {a.balance}`)
 }

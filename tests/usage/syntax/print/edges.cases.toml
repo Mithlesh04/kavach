@@ -13,7 +13,7 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["value", "code", "out"]
 rows = [
-  ["text in Devanagari",             'print("नमस्ते")',                                   'नमस्ते'],
+  ["text in Han",                     'print("你好，世界！")',                             '你好，世界！'],
   ["a whole Float",                  'print(7.0)',                                        '7.0'],
   ["a large Float",                  'print(1e21)',                                       '1e21'],
   ["a Decimal with trailing zeros",  "const price: Decimal = 499.00\n    print(price)",  '499.00'],
@@ -21,7 +21,7 @@ rows = [
   ["a quote inside text in a list",  'print([`say "hi"`])',                               '["say \"hi\""]'],
   ["a tab inside text in a list",    'print([`a\tb`])',                                   '["a\tb"]'],
   ["a tuple",                        'print((200, "OK"))',                                '(200, "OK")'],
-  ["a Char",                         "print('क')",                                        'क'],
+  ["a Char",                         "print('日')",                                        '日'],
   ["a Float at 1e16",                'print(1e16)',                                       '1e16'],
   ["a Float just below 1e16",        'print(1e15)',                                       '1000000000000000.0'],
   ["a Float at 1e-5",                'print(0.00001)',                                    '0.00001'],

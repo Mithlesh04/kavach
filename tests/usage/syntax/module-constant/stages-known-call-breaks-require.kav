@@ -19,5 +19,5 @@ fn price_after(price: Int, rate: Int) -> Int
 const sale_price = price_after(500, 150)      // error: always-fails
 
 fn main() {
-    print(`{sale_price} rupees`)
+    print(`{sale_price} euros`)
 }

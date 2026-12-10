@@ -17,7 +17,7 @@ rows = [
   ["unit_price", "words joined by `_`"],
   ["total_2",    "digits after the first letter"],
   ["x",          "one letter"],
-  ["नाम",        "letters of one script, Devanagari"],
+  ["名前",        "letters of one script, Han"],
   ["größe",      "Latin letters with marks, all of one script"],
   ["result",     "`result` is a keyword only in `ensure` and `example` clauses"],
   ["model",      "`model` is a keyword only inside an `agent` body"],

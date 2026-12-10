@@ -18,6 +18,6 @@ fn stars(review: String) -> Int<range: 1..=5> ! AiError uses Ai {
 }
 
 test "a generated answer fits its type" uses Ai {
-    const given = try stars("lovely chai")
+    const given = try stars("lovely soda")
     assert 1 <= given <= 5
 }

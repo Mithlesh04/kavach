@@ -10,7 +10,7 @@ template = '''
 use bank
 
 fn main() {
-    const a = bank.open("Asha", 40)
+    const a = bank.open("Anna", 40)
     print({read})
     print(a.wallet.doubled())
 }
@@ -22,7 +22,7 @@ rows = [
   ["the-inner-record-whole", "a.wallet", "Wallet(balance: 40)"],
   ["in-arithmetic", "a.wallet.balance * 2", "80"],
   ["through-a-pub-method", "a.wallet.doubled()", "80"],
-  ["in-a-template", "`{a.owner}: {a.wallet.balance}`", "Asha: 40"],
+  ["in-a-template", "`{a.owner}: {a.wallet.balance}`", "Anna: 40"],
 ]
 
 [files]

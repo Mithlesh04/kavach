@@ -16,7 +16,7 @@ rows = [
   ["one-expression", "of one expression has its value", "const n = { 5 }\n    print(n)", "5"],
   ["a-literal-last", "whose last expression is a literal has it", "const word = {\n        const _unused = 1\n        \"done\"\n    }\n    print(word)", "done"],
   ["as-a-statement", "used as a statement runs and gives nothing", "{\n        const note = \"inside\"\n        print(note)\n    }", "inside"],
-  ["unicode", "whose value is text in another script", "const word = {\n        \"नम\" + \"स्ते\"\n    }\n    print(word)", "नमस्ते"],
+  ["unicode", "whose value is text in another script", "const word = {\n        \"안녕\" + \"하십니까\"\n    }\n    print(word)", "안녕하십니까"],
   ["empty-list", "whose value is an empty list", "const items: [Int] = {\n        []\n    }\n    print(items.len())", "0"],
   ["names-end-with-it", "lets the same name be made again after it", "{\n        const tag = \"first\"\n        print(tag)\n    }\n    const tag = \"second\"\n    print(tag)", "first\nsecond"],
 ]

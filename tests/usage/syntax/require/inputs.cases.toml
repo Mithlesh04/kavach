@@ -18,7 +18,7 @@ fn charge(account: Account, amount: Int) -> Int
 }
 
 fn main() {
-    print(charge(Account(owner: "Asha", balance: 100), 30))
+    print(charge(Account(owner: "Anna", balance: 100), 30))
 }
 '''
 expect_output = ["70"]

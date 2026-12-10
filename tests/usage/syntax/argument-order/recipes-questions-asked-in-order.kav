@@ -8,7 +8,7 @@
 // Uses: named-arguments
 // expect output: city?
 // expect output: name?
-// expect output: Asha from Pune
+// expect output: Anna from Rome
 
 fn ask(question: String, answer: String) -> String {
     print(question)
@@ -20,5 +20,5 @@ fn greeting(name: String, city: String) -> String {
 }
 
 fn main() {
-    print(greeting(city: ask("city?", "Pune"), name: ask("name?", "Asha")))
+    print(greeting(city: ask("city?", "Rome"), name: ask("name?", "Anna")))
 }

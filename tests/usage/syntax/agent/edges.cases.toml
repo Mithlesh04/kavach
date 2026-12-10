@@ -24,6 +24,6 @@ rows = [
   ["many-handlers", "with three handlers, each its own method", "on a() -> Int {\n        1\n    }\n\n    on b() -> Int {\n        2\n    }\n\n    on c() -> Int {\n        3\n    }", "print((try bot.a()) + (try bot.b()) + (try bot.c()))", "6"],
   ["largest-int", "sent the largest Int and given it back", "on same(n: Int) -> Int {\n        n\n    }", "print(try bot.same(9223372036854775807))", "9223372036854775807"],
   ["empty-text-and-list", "sent empty text and an empty list", "on sizes(text: String, items: [Int]) -> Int {\n        text.len() + items.len()\n    }", "print(try bot.sizes(\"\", []))", "0"],
-  ["unicode-text", "sent text in another script, counted by characters", "on size(text: String) -> Int {\n        text.len()\n    }", "print(try bot.size(\"नमस्ते\"))", "6"],
+  ["unicode-text", "sent text in another script, counted by characters", "on size(text: String) -> Int {\n        text.len()\n    }", "print(try bot.size(\"你好，世界！\"))", "6"],
   ["thousand-sends", "sent a thousand events in a loop", "on add(a: Int, b: Int) -> Int {\n        a + b\n    }", "let total = 0\n    for _ in 0..1000 {\n        total = try bot.add(total, 1)\n    }\n    print(total)", "1000"],
 ]

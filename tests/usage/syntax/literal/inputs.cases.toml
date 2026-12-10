@@ -31,10 +31,10 @@ fn numbered(n: Int) -> String {
 expect_output = ["select id from orders where owner = $1", "{out}"]
 columns = ["input", "top", "prep", "arg", "out"]
 rows = [
-  ["a-const", "", "const owner = \"asha\"\n    ", "owner", "[\"asha\"]"],
+  ["a-const", "", "const owner = \"anna\"\n    ", "owner", "[\"anna\"]"],
   ["a-number", "", "const id = 42\n    ", "id", "[42]"],
-  ["a-call", "fn who() -> String {\n    \"ravi\"\n}\n\n", "", "who()", "[\"ravi\"]"],
-  ["an-expression", "", "const first = \"as\"\n    ", "first + \"ha\"", "[\"asha\"]"],
-  ["a-field", "type User {\n    name: String\n}\n\n", "const user = User(name: \"asha\")\n    ", "user.name", "[\"asha\"]"],
+  ["a-call", "fn who() -> String {\n    \"liam\"\n}\n\n", "", "who()", "[\"liam\"]"],
+  ["an-expression", "", "const first = \"an\"\n    ", "first + \"na\"", "[\"anna\"]"],
+  ["a-field", "type User {\n    name: String\n}\n\n", "const user = User(name: \"anna\")\n    ", "user.name", "[\"anna\"]"],
   ["a-bool", "", "const paid = true\n    ", "paid", "[true]"],
 ]

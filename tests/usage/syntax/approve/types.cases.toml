@@ -45,7 +45,7 @@ rows = [
   ["BigInt", "value > 123456789012345678901234567890", "-1"],
   ["Bool", "value", "false"],
   ["Char", "value == 'x'", "'k'"],
-  ["String", "value == \"vip\"", "\"chai\""],
+  ["String", "value == \"vip\"", "\"soda\""],
   ["[Int]", "value.len() > 3", "[1, 2]"],
   ["Int?", "value != none", "none"],
 ]

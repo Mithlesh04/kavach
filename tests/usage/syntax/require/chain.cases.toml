@@ -14,14 +14,14 @@ fn label(name: String, scores: [Int]) -> String
 }
 
 fn main() {
-    print(label("asha", [3, 4]))
+    print(label("anna", [3, 4]))
 }
 '''
-expect_output = ["asha: 2"]
+expect_output = ["anna: 2"]
 columns = ["chain", "contract"]
 rows = [
   ["trim-then-len", "name.trim().len() > 0"],
-  ["trim-then-upper", "name.trim().upper() == \"ASHA\""],
+  ["trim-then-upper", "name.trim().upper() == \"ANNA\""],
   ["filter-then-len", "scores.filter(s => s > 0).len() == scores.len()"],
   ["map-then-sum", "scores.map(s => s * 2).sum(s => s) == 14"],
   ["two-chains-joined", "name.trim().len() == 4 and scores.filter(s => s > 3).len() == 1"],

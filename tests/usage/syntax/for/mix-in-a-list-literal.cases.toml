@@ -40,8 +40,8 @@ type Shape = Circle(radius: Int) | Square(side: Int)
         }
     }])''', "[\"circle 2\", \"square 3\"]", "gives each round a `match`'s value"],
   ["optionals-with-a-default", "", '''
-    const nicks: [String?] = ["asha", none]
-    print([for n in nicks { n ?? "guest" }])''', "[\"asha\", \"guest\"]", "over optionals gives each value or a default with `??`"],
+    const nicks: [String?] = ["anna", none]
+    print([for n in nicks { n ?? "guest" }])''', "[\"anna\", \"guest\"]", "over optionals gives each value or a default with `??`"],
   ["record-field-under-an-if", '''
 type Order {
     id: Int

@@ -11,8 +11,8 @@
 // expect output: 800
 // expect output: total 20600
 
-fn line_total(paise: Int, count: Int = 1, discount_percent: Int = 0) -> Int {
-    const full = paise * count
+fn line_total(cents: Int, count: Int = 1, discount_percent: Int = 0) -> Int {
+    const full = cents * count
     full - full * discount_percent / 100
 }
 

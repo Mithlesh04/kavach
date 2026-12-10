@@ -12,7 +12,7 @@
 
 type Order {
     id: String
-    paise: Int
+    cents: Int
 }
 
 deprecated "use refund_order instead" fix refund_order(order)
@@ -21,11 +21,11 @@ fn refund(order: Order) -> String {
 }
 
 fn refund_order(order: Order, reason: String = "customer asked") -> String {
-    `refunded {order.paise} for {order.id}: {reason}`
+    `refunded {order.cents} for {order.id}: {reason}`
 }
 
 fn main() {
-    const order = Order(id: "A1", paise: 4500)
+    const order = Order(id: "A1", cents: 4500)
     print(refund(order))                            // warning: deprecated
     print(refund_order(order, reason: "damaged"))
 }

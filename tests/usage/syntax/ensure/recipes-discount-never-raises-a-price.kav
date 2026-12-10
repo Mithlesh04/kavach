@@ -9,12 +9,12 @@
 // expect output: 44910
 // expect output: 0
 
-fn discounted(paise: Int, percent: Int) -> Int
-    require paise >= 0 and paise < 1_000_000_000
+fn discounted(cents: Int, percent: Int) -> Int
+    require cents >= 0 and cents < 1_000_000_000
     require percent >= 0 and percent <= 100
-    ensure result >= 0 and result <= paise
+    ensure result >= 0 and result <= cents
 {
-    paise - paise * percent / 100
+    cents - cents * percent / 100
 }
 
 fn main() {

@@ -19,7 +19,7 @@ rows = [
   ["every-guard-false-falls-through", "const n = 7\n    print(match n { a if a > 10 => \"big\", b if b < 0 => \"minus\", _ => \"small\" })", "small"],
   ["the-first-of-two-matching-arms-wins", "const n = 5\n    print(match n { 1..=9 => \"digit\", 5 => \"five\", _ => \"other\" })", "digit"],
   ["empty-text", "const word = \"\"\n    print(match word { \"\" => \"empty\", _ => \"some\" })", "empty"],
-  ["unicode-text", "const word = \"नमस्ते\"\n    print(match word { \"नमस्ते\" => \"hindi\", _ => \"other\" })", "hindi"],
+  ["unicode-text", "const word = \"你好，世界！\"\n    print(match word { \"你好，世界！\" => \"chinese\", _ => \"other\" })", "chinese"],
   ["a-unicode-char", "const letter = 'é'\n    print(match letter { 'é' => \"e acute\", _ => \"other\" })", "e acute"],
   ["the-largest-int", "const n = 9223372036854775807\n    print(match n { 9223372036854775807 => \"largest\", _ => \"other\" })", "largest"],
   ["the-smallest-int8", "const n: Int8 = -128\n    print(match n { -128 => \"smallest\", _ => \"other\" })", "smallest"],

@@ -13,7 +13,7 @@
 | [places-union-variant](places-union-variant.kav) | places | positive | a variant's secret field |
 | [places-implementation-field](places-implementation-field.kav) | places | positive | an implementation's key, from the environment |
 | [mix-copy-with-keeps-it-hidden](mix-copy-with-keeps-it-hidden.kav) | mix | positive | a copy made with `with` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | an empty secret, a Devanagari one, an `if` and a `match` on a secret, a comparison revealed |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | an empty secret, a Japanese one, an `if` and a `match` on a secret, a comparison revealed |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 10 rows | printed, a method's result, a length, a list, text, `debug`, a plain parameter, a built-in method's argument, a plain field, an `if` branch |
 | [misuse-map-takes-out-a-secret](misuse-map-takes-out-a-secret.kav) | misuse | negative | `cards.map(c => c.number)` |
 | [recipes-check-a-pin](recipes-check-a-pin.kav) | recipes | positive | a PIN compared, only the match revealed |

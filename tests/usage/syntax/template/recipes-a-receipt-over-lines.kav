@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: record, fn
-// expect output: Dear Asha,
+// expect output: Dear Anna,
 // expect output:
 // expect output: Order #1042 is on its way.
-// expect output: Total: 499 rupees
+// expect output: Total: 499 euros
 
 type Order {
     id: Int
@@ -22,10 +22,10 @@ fn receipt(order: Order) -> String {
     Dear {order.customer},
 
     Order #{order.id} is on its way.
-    Total: {order.total} rupees
+    Total: {order.total} euros
     `
 }
 
 fn main() {
-    print(receipt(Order(id: 1042, customer: "Asha", total: 499)))
+    print(receipt(Order(id: 1042, customer: "Anna", total: 499)))
 }

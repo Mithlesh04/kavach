@@ -13,9 +13,9 @@
 | [places.cases.toml](places.cases.toml) | places | positive, 8 rows | called in a module constant, a lambda, a task, a `match` arm, a `for`, another type's method, a template, a default argument |
 | [places-in-another-module](places-in-another-module.kav) | places | positive | the `extend` block in another module of the package |
 | [mix-interface-bound-on-a-built-in-type](mix-interface-bound-on-a-built-in-type.kav) | mix | positive | `extend Int: Describe` makes `Int` meet `<T: Describe>` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a range, an empty list, two blocks for one type, Devanagari text, many parameters, the largest `Int8` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | a range, an empty list, two blocks for one type, Chinese text, many parameters, the largest `Int8` |
 | [misuse.cases.toml](misuse.cases.toml) | misuse | negative, 4 rows | `extend Set<Int>` and `extend {String: Int}` name item types; added methods named `push` and `contains` |
-| [recipes-rupees-on-a-receipt](recipes-rupees-on-a-receipt.kav) | recipes | positive | `rupees` on whole numbers and `total_by` on lists for a receipt |
+| [recipes-rupees-on-a-receipt](recipes-rupees-on-a-receipt.kav) | recipes | positive | `euros` on whole numbers and `total_by` on lists for a receipt |
 | [record/methods: forms-extend-a-record](../../record/methods/forms-extend-a-record.kav) | forms | positive | a method added to a record declared earlier |
 | [interface/implements: misuse-promise-not-kept](../../interface/implements/misuse-promise-not-kept.kav) | misuse | negative | `extend Status: Describe` without the method |
 | [example: places-on-a-method-and-in-extend](../example/places-on-a-method-and-in-extend.kav) | places | positive | an `example` on a method in an `extend` block |

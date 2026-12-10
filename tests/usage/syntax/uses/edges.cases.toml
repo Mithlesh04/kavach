@@ -22,7 +22,7 @@ rows = [
   ["an-ipv6-host", "uses Net(host: \"[::1]\")"],
   ["a-host-in-capitals", "uses Net(host: \"API.EXAMPLE.COM\")"],
   ["the-folder-the-program-runs-in", "uses Fs(\".\")"],
-  ["a-folder-with-a-devanagari-name", "uses Fs.write(\"./रिपोर्ट\")"],
+  ["a-folder-with-a-japanese-name", "uses Fs.write(\"./報告書\")"],
   ["every-capability-a-default-may-not-be", "uses System.critical.read, Approvals, Foreign"],
   ["many-capabilities", "uses Console, Fs, Net, Env, Clock, Random"],
 ]

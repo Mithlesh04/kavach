@@ -20,6 +20,6 @@ rows = [
   ["empty-text", "const nothing = \"\"", "nothing.len()", "0"],
   ["an-empty-list", "const none_yet: [Int] = []", "none_yet.len()", "0"],
   ["an-empty-dict", "const blank: {String: Int} = {:}", "blank", "{:}"],
-  ["unicode-text", "const greeting = \"नमस्ते\"", "greeting", "नमस्ते"],
+  ["unicode-text", "const greeting = \"你好，世界！\"", "greeting", "你好，世界！"],
   ["an-underscore-name-never-read", "const _spare = 1\nconst used = 2", "used", "2"],
 ]

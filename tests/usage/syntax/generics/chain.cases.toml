@@ -26,6 +26,6 @@ rows = [
   ["then-len", "print(twice(4).len())", "2"],
   ["into-another-generic", "print(first(twice('k')))", "k"],
   ["then-map-then-add-a-list", "print(twice(3).map(n => n * 2) + [1])", "[6, 6, 1]"],
-  ["then-optional-chain", "print(first([\"chai\"])?.len())", "4"],
+  ["then-optional-chain", "print(first([\"soda\"])?.len())", "4"],
   ["then-sort-into-another-generic", "print(first((twice(9) + [2]).sort()) ?? 0)", "2"],
 ]

@@ -5,11 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Hello, Asha
-// expect output: Hello, Ravi
+// expect output: Hello, Anna
+// expect output: Hello, Liam
 
 fn main() {
-    const guests = ["Asha", "Ravi"]
+    const guests = ["Anna", "Liam"]
     for guest in guests {
         print(`Hello, {guest}`)
     }

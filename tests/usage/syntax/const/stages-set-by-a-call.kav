@@ -14,5 +14,5 @@ fn seats_left(booked: Int) -> Int {
 
 fn main() {
     const free = seats_left(40)
-    print(`{1200 / free} rupees a seat`)
+    print(`{1200 / free} euros a seat`)
 }

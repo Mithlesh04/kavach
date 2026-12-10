@@ -8,7 +8,7 @@ source = "ai"
 uses = "{next}"
 template = '''
 fn main() {
-    const item = "chai"
+    const item = "soda"
     const price = 20
     print({expr})
 }
@@ -16,9 +16,9 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["next", "expr", "out"]
 rows = [
-  ["string.upper", '`{item}-{price}`.upper()', "CHAI-20"],
-  ["string.split", '`{item}-{price}`.split("-")', '["chai", "20"]'],
+  ["string.upper", '`{item}-{price}`.upper()', "SODA-20"],
+  ["string.split", '`{item}-{price}`.split("-")', '["soda", "20"]'],
   ["string.len", '`{item}-{price}`.len()', "7"],
-  ["string.replace", '`{item} {price}`.replace(" ", "_")', "chai_20"],
-  ["string.lines", '`{item}\n{price}`.lines()', '["chai", "20"]'],
+  ["string.replace", '`{item} {price}`.replace(" ", "_")', "soda_20"],
+  ["string.lines", '`{item}\n{price}`.lines()', '["soda", "20"]'],
 ]

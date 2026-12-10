@@ -21,7 +21,7 @@ rows = [
   ["in-an-if-in-an-if", "", "const stock = -1\n    if stock < 10 {\n        if stock < 0 {\n            panic(\"negative stock\")\n        }\n    }", "negative stock"],
   ["in-a-match-arm-in-a-loop", "", "for code in [200, 500] {\n        match code {\n            200 => continue,\n            _ => panic(`status {code}`),\n        }\n    }", "status 500"],
   ["in-a-catch-handler", "fn typed_count() -> String {\n    \"ten\"\n}\n\n", "const count = Int(typed_count()) catch _ => panic(\"count is not a number\")\n    print(count)", "count is not a number"],
-  ["in-a-provide-block", "type Shop {\n    name: String\n}\n\nfn open() {\n    const shop = Shop.current() ?? Shop(name: \"none\")\n    panic(`{shop.name} is closed`)\n}\n\n", "provide Shop = Shop(name: \"chai corner\") {\n        open()\n    }", "chai corner is closed"],
+  ["in-a-provide-block", "type Shop {\n    name: String\n}\n\nfn open() {\n    const shop = Shop.current() ?? Shop(name: \"none\")\n    panic(`{shop.name} is closed`)\n}\n\n", "provide Shop = Shop(name: \"soda corner\") {\n        open()\n    }", "soda corner is closed"],
   ["three-calls-deep", "fn outer() {\n    middle()\n}\n\nfn middle() {\n    inner()\n}\n\nfn inner() {\n    panic(\"deep down\")\n}\n\n", "outer()", "deep down"],
   ["in-a-lambda-in-a-lambda", "", "[1].for_each(a => [a].for_each(b => panic(`item {b}`)))", "item 1"],
 ]

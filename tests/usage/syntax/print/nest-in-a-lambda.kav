@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: list.for_each
-// expect output: asha
-// expect output: ravi
+// expect output: anna
+// expect output: liam
 
 fn main() {
-    const names = ["asha", "ravi"]
+    const names = ["anna", "liam"]
     names.for_each(name => print(name))
 }

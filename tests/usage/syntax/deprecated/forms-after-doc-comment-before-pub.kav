@@ -11,17 +11,17 @@
 // expect output: 118
 
 /// The price with the old flat tax.
-deprecated "use with_gst instead" fix with_gst(price)
+deprecated "use with_vat instead" fix with_vat(price)
 pub fn with_tax(price: Int) -> Int {
     price + price / 10
 }
 
-/// The price with GST.
-pub fn with_gst(price: Int) -> Int {
+/// The price with VAT.
+pub fn with_vat(price: Int) -> Int {
     price + price * 18 / 100
 }
 
 fn main() {
     print(with_tax(100))            // warning: deprecated
-    print(with_gst(100))
+    print(with_vat(100))
 }

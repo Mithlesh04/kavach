@@ -13,7 +13,7 @@
 | [chain.cases.toml](chain.cases.toml) | chain | positive, 3 rows | waited then `len`, then methods, waited twice |
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | one process per round, waited for in order |
 | [mix-with-union-result](mix-with-union-result.kav) | mix | positive | a union comes back and is matched |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty text, an empty list, 10,000 items each way, Devanagari and an emoji, a function that gives nothing and prints |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty text, an empty list, 10,000 items each way, Chinese text and an emoji, a function that gives nothing and prints |
 | [misuse-passes-a-function](misuse-passes-a-function.kav) | misuse | negative | a lambda can't go to another process |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | its own error, a panic (`panicked: …`), cancelled while it spins |
 | [recipes-parse-reports-apart](recipes-parse-reports-apart.kav) | recipes | positive and failure | each report read in its own process, a failed one falls back |

@@ -15,7 +15,7 @@ expect_output = ["{out}"]
 columns = ["case", "what", "spec", "uses", "top", "body", "out"]
 rows = [
   ["over-a-dict-of-optionals-with-a-guarded-match", "walks a dict whose values are optionals, and a match with a guard labels each", "2.2, 2.7, 4.3, 1.7", "dict, optional, match", "", '''
-    const stock: {String: Int?} = {"tea": 12, "cake": none, "chai": 0}
+    const stock: {String: Int?} = {"tea": 12, "cake": none, "soda": 0}
     for (item, count) in stock {
         const label = match count {
             none => "unknown",
@@ -23,7 +23,7 @@ rows = [
             n => `{n} left`,
         }
         print(`{item}: {label}`)
-    }''', "tea: 12 left\ncake: unknown\nchai: sold out"],
+    }''', "tea: 12 left\ncake: unknown\nsoda: sold out"],
   ["try-in-an-error-function", "in a function that can fail passes on the first item that is no number, with try", "5.2, 5.3, 5.5, 2.1", "try, catch, error-type", '''
 fn total(lines: [String]) -> Int ! Error {
     let sum = 0
@@ -145,14 +145,14 @@ fn count_long(words: [String]) -> Int {
 }
 
 ''', '''
-    const task = spawn count_long(["tea", "coffee", "chai"])
+    const task = spawn count_long(["tea", "coffee", "soda"])
     print(task.wait() catch 0)''', "2"],
   ["enumerate-with-an-if-value-in-a-template", "takes enumerate's tuples apart, and an if gives a mark put in a template", "4.1, 1.9, 1.7, 2.3", "list.enumerate, if, tuple", "", '''
-    const names = ["asha", "ravi"]
+    const names = ["anna", "liam"]
     for (index, name) in names.enumerate() {
         const mark = if index == 0 { "*" } else { "-" }
         print(`{mark}{index + 1}. {name}`)
-    }''', "*1. asha\n-2. ravi"],
+    }''', "*1. anna\n-2. liam"],
   ["counts-into-a-dict-printed-whole", "counts words into a dict with ??, and the whole dict prints with quoted keys", "2.2, 2.7, 1.11", "dict, operator.default", "", '''
     let counts: {String: Int} = {:}
     for word in ["tea", "jam", "tea"] {
@@ -166,9 +166,9 @@ type Guest {
 }
 
 ''', '''
-    for guest in [Guest(name: "Asha", phone: "98"), Guest(name: "Ravi")] {
+    for guest in [Guest(name: "Anna", phone: "98"), Guest(name: "Liam")] {
         print(guest.name, guest.phone?.len() ?? 0)
-    }''', "Asha 2\nRavi 0"],
+    }''', "Anna 2\nLiam 0"],
   ["calls-a-lambda-made-over-a-local", "calls a lambda that keeps a copy of a local made before the loop", "3.3", "lambda, const", "", '''
     const rate = 3
     const with_tax = (n: Int) => n + n * rate / 10

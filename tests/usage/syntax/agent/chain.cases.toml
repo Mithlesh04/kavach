@@ -30,8 +30,8 @@ fn main() ! Error {
 expect_output = ["{out}"]
 columns = ["name", "how", "expr", "out"]
 rows = [
-  ["field", "a record's field", "(try till.bill(\"chai\", 3)).total", "60"],
-  ["field-then-method", "a field, then a method", "(try till.bill(\"chai\", 3)).item.upper()", "CHAI"],
+  ["field", "a record's field", "(try till.bill(\"soda\", 3)).total", "60"],
+  ["field-then-method", "a field, then a method", "(try till.bill(\"soda\", 3)).item.upper()", "SODA"],
   ["list-len", "a list's len", "(try till.words(\"one two three\")).len()", "3"],
   ["list-map-join", "a list's map, then join", "(try till.words(\"a b\")).map(w => w.upper()).join(\"-\")", "A-B"],
   ["caught-then-method", "caught with a default, then a method", "(till.words(\"x y\") catch []).len()", "2"],

@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: for, string.split
-// expect output: name is "Asha"
-// expect output: city is "Pune"
+// expect output: name is "Anna"
+// expect output: city is "Rome"
 // expect output: debug is ""
 
 fn main() {
-    for line in ["name=Asha", "city=Pune", "debug"] {
+    for line in ["name=Anna", "city=Rome", "debug"] {
         const [key = "", value = ""] = line.split("=")
         print(`{key} is "{value}"`)
     }
