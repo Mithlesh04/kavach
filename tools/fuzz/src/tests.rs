@@ -58,3 +58,31 @@ fn generated_programs_pass_the_checker() {
         "only {clean} of {total} programs compile"
     );
 }
+
+/// The checker's soundness (`refuse`, in the process): every mutant's
+/// mistake is refused with its kind's code, and its twin accepted.
+#[test]
+fn the_checker_refuses_each_mistake_and_accepts_its_twin() {
+    let mut problems = Vec::new();
+    let mut kinds = std::collections::BTreeSet::new();
+    for n in 0..240 {
+        let case = case_seed(3, n);
+        let Some(m) = crate::mutate::mutant(case) else {
+            continue;
+        };
+        let found = crate::refuse::judge(case, &m, None);
+        if found == crate::refuse::Found::Refused {
+            kinds.insert(m.kind.name());
+        } else if found.is_problem() {
+            let what = format!("{} {}", m.kind.name(), m.form);
+            problems.push(format!("mutant 3 {n}: {what}: {found:?}"));
+        }
+    }
+    problems.truncate(10);
+    assert!(problems.is_empty(), "{}", problems.join("\n---\n"));
+    assert_eq!(
+        kinds.len(),
+        crate::mutate::KINDS.len(),
+        "kinds refused: {kinds:?}"
+    );
+}

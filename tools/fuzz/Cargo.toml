@@ -7,8 +7,9 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
-[dev-dependencies]
-# The generator's own test: generated programs pass the checker.
+[dependencies]
+# `refuse` checks mutants in the process (README); the generator's own
+# test checks that generated programs pass the checker.
 kavach-driver = { path = "../../compiler/driver" }
 
 [lints]

@@ -61,6 +61,7 @@ const TYPES: &[Ty] = &[
     Ty::List,
 ];
 
+#[derive(Clone)]
 pub(crate) struct Var {
     pub name: String,
     pub ty: Ty,
@@ -68,6 +69,7 @@ pub(crate) struct Var {
     pub settable: bool,
 }
 
+#[derive(Clone)]
 pub(crate) struct Fn {
     pub name: String,
     pub params: Vec<Ty>,
@@ -97,24 +99,29 @@ pub struct Gen {
     pub(crate) no_calls: bool,
     /// Inside a template's `{…}`: text is a name or a literal.
     pub(crate) in_template: usize,
+    /// The function being written: its index in `fns`, `None` in `main`.
+    cur_fn: Option<usize>,
+    /// Every place a statement starts, for `mutate` (README).
+    pub(crate) slots: Vec<Slot>,
+}
+
+/// A place a statement starts: where in the text, how deep, the names
+/// in scope, and the function it is in (`None` for `main`).
+pub(crate) struct Slot {
+    pub at: usize,
+    pub indent: usize,
+    pub vars: Vec<Var>,
+    pub func: Option<usize>,
 }
 
 /// The program for `seed`.
 pub fn generate(seed: u64) -> String {
-    let mut g = Gen {
-        rng: Rng::new(seed),
-        out: String::new(),
-        indent: 0,
-        scopes: Vec::new(),
-        fns: Vec::new(),
-        names: 0,
-        mult: 1,
-        cost: 0,
-        loops: 0,
-        ret: None,
-        no_calls: false,
-        in_template: 0,
-    };
+    generate_full(seed).out
+}
+
+/// The program for `seed`, with its slots and functions kept.
+pub(crate) fn generate_full(seed: u64) -> Gen {
+    let mut g = Gen::new(seed);
     g.line("use std.math");
     g.line("");
     // What `Gen::literal` hides whole numbers behind.
@@ -128,10 +135,34 @@ pub fn generate(seed: u64) -> String {
         g.line("");
     }
     g.main();
-    g.out
+    g
 }
 
 impl Gen {
+    /// A generator with nothing written yet.
+    pub(crate) fn new(seed: u64) -> Gen {
+        Gen {
+            rng: Rng::new(seed),
+            out: String::new(),
+            indent: 0,
+            scopes: Vec::new(),
+            fns: Vec::new(),
+            names: 0,
+            mult: 1,
+            cost: 0,
+            loops: 0,
+            ret: None,
+            no_calls: false,
+            in_template: 0,
+            cur_fn: None,
+            slots: Vec::new(),
+        }
+    }
+
+    pub(crate) fn source(&self) -> &str {
+        &self.out
+    }
+
     pub(crate) fn fresh(&mut self, prefix: &str) -> String {
         self.names += 1;
         format!("{prefix}{}", self.names)
@@ -177,6 +208,7 @@ impl Gen {
         let arrow = ret.map_or(String::new(), |t| format!(" -> {}", t.name()));
         self.line(&format!("fn {name}({}){arrow} {{", sig.join(", ")));
         (self.cost, self.mult, self.ret) = (0, 1, ret);
+        self.cur_fn = Some(self.fns.len());
         self.indent += 1;
         let n = 1 + self.rng.below(6);
         self.statements(n, 0);
@@ -199,6 +231,7 @@ impl Gen {
     fn main(&mut self) {
         self.line("fn main() {");
         (self.cost, self.mult, self.ret) = (0, 1, None);
+        self.cur_fn = None;
         self.indent += 1;
         self.scopes.push(Vec::new());
         for i in 0..self.fns.len() {
@@ -238,6 +271,12 @@ impl Gen {
     }
 
     fn statement(&mut self, depth: usize) {
+        self.slots.push(Slot {
+            at: self.out.len(),
+            indent: self.indent,
+            vars: self.scopes.iter().flatten().cloned().collect(),
+            func: self.cur_fn,
+        });
         self.step();
         let nested = depth < 3;
         match self.rng.below(16) {

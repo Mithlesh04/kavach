@@ -115,6 +115,12 @@ impl Engines {
         }
     }
 
+    /// Runs `file` (in `dir`) in the interpreter alone: what it did and
+    /// its stderr, or `None` when it ran out of time.
+    pub fn interpret(&self, dir: &Path, file: &str) -> Option<(Outcome, String)> {
+        self.run(dir, self.cmd(&["run", file], &[]), "interp")
+    }
+
     fn cmd(&self, args: &[&str], env: &[(&str, &str)]) -> Command {
         let mut c = Command::new(&self.kavach);
         c.args(args).env_remove("KAVACH_BACKEND");

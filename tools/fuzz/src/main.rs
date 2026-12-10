@@ -10,7 +10,11 @@
 
 mod engines;
 mod expr;
+mod flow_forms;
+mod forms;
+mod mutate;
 mod program;
+mod refuse;
 mod rng;
 mod shrink;
 
@@ -25,7 +29,9 @@ const USAGE: &str = "usage:
   kavach-fuzz run [--seed N] [--cases N | --minutes N] [--jobs N] [--out DIR] [--kavach PATH]
   kavach-fuzz gen SEED CASE        print one generated program
   kavach-fuzz check FILE           run one program in the three engines
-  kavach-fuzz shrink FILE          make a program that differs smaller";
+  kavach-fuzz shrink FILE          make a program that differs smaller
+  kavach-fuzz refuse [--seed N] [--cases N | --minutes N] [--jobs N] [--out DIR] [--kavach PATH]
+  kavach-fuzz mutant SEED CASE     print one mutant and its twin";
 
 struct Opts {
     seed: u64,
@@ -49,6 +55,14 @@ fn main() {
         Some("run") => match options(&args[1..]) {
             Some(o) => run(&o),
             None => usage(),
+        },
+        Some("refuse") => match options(&args[1..]) {
+            Some(o) => refuse_run(&o),
+            None => usage(),
+        },
+        Some("mutant") if args.len() == 3 => match (args[1].parse(), args[2].parse()) {
+            (Ok(s), Ok(c)) => show_mutant(case_seed(s, c)),
+            _ => usage(),
         },
         Some(cmd @ ("check" | "shrink")) if args.len() >= 2 => match options(&args[2..]) {
             Some(o) => one(&o, Path::new(&args[1]), cmd == "shrink"),
@@ -265,6 +279,80 @@ fn keep(
     );
     let _ = std::fs::write(found.join(format!("{name}.txt")), text);
     eprintln!("found: {kind}, case {seed} {n}");
+}
+
+/// `mutant`: the mistake, its twin, and what the checker says of each.
+fn show_mutant(case: u64) -> i32 {
+    let Some(m) = mutate::mutant(case) else {
+        println!("no place for this mutant");
+        return 0;
+    };
+    let found = refuse::judge(case, &m, None);
+    println!(
+        "{} {}, code {}: {}",
+        m.kind.name(),
+        m.form,
+        m.code,
+        found.name()
+    );
+    for (side, p) in [("mistake", &m.bad), ("twin", &m.good)] {
+        println!("=== {side}:\n{}", p.main);
+        if let Some(a) = &p.acct {
+            println!("=== {side}, acct.kav:\n{a}");
+        }
+        println!("=== {side}, messages:\n{}", refuse::errors(p).1);
+    }
+    i32::from(found.is_problem())
+}
+
+/// `refuse`: mutants tried on every worker until the cases or the
+/// minutes run out; problems kept in `<out>/refused/`.
+fn refuse_run(o: &Opts) -> i32 {
+    let kept = o.out.join("refused");
+    let e = engines(o);
+    let next = AtomicU64::new(0);
+    let tally = Mutex::new(refuse::Tally::default());
+    let start = Instant::now();
+    let deadline = start + Duration::from_secs(o.minutes * 60);
+    std::thread::scope(|s| {
+        for w in 0..o.jobs {
+            let (e, next, tally, kept) = (&e, &next, &tally, &kept);
+            let work = o.out.join(format!("refuse-{w}"));
+            s.spawn(move || {
+                loop {
+                    let n = next.fetch_add(1, Ordering::Relaxed);
+                    if n >= o.cases || (o.minutes > 0 && Instant::now() > deadline) {
+                        break;
+                    }
+                    let (m, f) = refuse::one(o.seed, n, Some((e, &work)), kept);
+                    if f.is_problem() {
+                        eprintln!("{}: case {} {n}", f.name(), o.seed);
+                    }
+                    let mut t = tally.lock().unwrap();
+                    t.add(m.as_ref(), &f);
+                    let done: u64 = t.found.values().sum();
+                    if done.is_multiple_of(2000) {
+                        eprintln!(
+                            "{done} mutants, {} problems, {:?}",
+                            t.problems(),
+                            start.elapsed()
+                        );
+                    }
+                }
+            });
+        }
+    });
+    let t = tally.into_inner().unwrap();
+    let done: u64 = t.found.values().sum();
+    println!("seed {}: {done} mutants in {:?}", o.seed, start.elapsed());
+    for (what, n) in &t.found {
+        println!("  {n:>8}  {what}");
+    }
+    println!("refused, by kind and form:");
+    for (what, n) in &t.forms {
+        println!("  {n:>8}  {what}");
+    }
+    i32::from(t.problems() > 0)
 }
 
 #[cfg(test)]
