@@ -116,7 +116,20 @@ export const vecDoc: LessonDoc = {
         camera&apos;s <C>Mat4</C> places each corner with one <C>@</C>. See{" "}
         <Link href="/docs/speed/gpu/drawing-triangles/">Drawing triangles</Link>.
       </P>
-      <P>Not yet: SIMD registers for <C>Vec4&lt;Float32&gt;</C> and <C>Mat4&lt;Float32&gt;</C> on the CPU.</P>
+      <H2>Four parts at once on the CPU</H2>
+      <P>
+        A program built with LLVM keeps the <C>Vec4&lt;Float32&gt;</C>s and <C>Mat4&lt;Float32&gt;</C>s a function makes
+        and changes in the CPU&apos;s vector registers, and works on four parts at once. Each part is still rounded as
+        if worked out alone, and no multiply is fused with an add, so the bits are the interpreter&apos;s. The same
+        thousand steps, run by <C>kavach run</C> and as native code:
+      </P>
+      <Ex name="vec/mat4-steps" />
+      <Ex name="vec/mat4-steps.native" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/mat4-float32-products-keep-their-bits.kav" label="the same bits, tested" />
+        <SrcRef file="compiler/backend/llvm/src/ir_checks.rs" line={222} symbol="mat4_float32_products_use_vector_registers" label="vector registers, tested" />
+        <SrcRef file="docs/decisions/0122-floats-give-the-same-bits-everywhere.md" label="decision 0122" />
+      </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.28 · std.vec" />
         <SrcRef file="tests/conformance/14-standard-library/vectors-matrices-and-quaternions.kav" label="tested" />

@@ -45,6 +45,12 @@ export const valuesDoc: LessonDoc = {
         moment a copy is made:
       </P>
       <MemorySteps name="copy" />
+      <Note>
+        One exception, asked for by name: a tensor made with <C>tensor.view_bytes</C> from a file mapped with{" "}
+        <Link href="/docs/standard-library/files/reading/"><C>fs.map</C></Link> reads its numbers where the file is, so
+        another program&apos;s writes to the file can show in it. Inside the program it is still a value: its first
+        change copies it. <SrcRef file="docs/spec/06-memory.md" line={47} label="spec 6.1 · the exception" />
+      </Note>
       <H2>Four levels of control</H2>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[15px]">
@@ -157,9 +163,15 @@ export const fastDoc: LessonDoc = {
         what it had:
       </P>
       <Ex name="memory/field-grows" />
+      <P>
+        It holds whatever the key is worked out from: <C>cells[cell_of[i]].push(i)</C> and{" "}
+        <C>cells[pick()].pop()</C> change the inner list where it is too.
+      </P>
+      <Ex name="memory/any-key" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="tests/conformance/06-memory/a-list-in-a-field-grows-in-place.kav" label="lists, tested" />
         <SrcRef file="tests/conformance/06-memory/a-map-in-a-field-changes-in-place.kav" label="dicts and inout, tested" />
+        <SrcRef file="tests/conformance/06-memory/a-list-in-an-item-changes-in-place-whatever-its-key.kav" label="any key, tested" />
       </div>
       <H2>Numbers, text and the rest</H2>
       <P>Not every value is counted. Numbers stay where they are; text, lists and the rest are one object each:</P>

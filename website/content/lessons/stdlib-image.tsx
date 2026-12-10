@@ -42,7 +42,8 @@ export const imageDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.29" text={"image.decode("} />
       <P>
         Every image is read as 8 bits a part, with opacity: a grey image&apos;s three colors are the same, and an
-        image without opacity is fully opaque. See{" "}
+        image without opacity is fully opaque. A PNG file&apos;s 16-bit parts keep their high 8 bits; to keep all 16,
+        see <Link href="/docs/standard-library/images/pictures-of-16-bit-parts/">Pictures of 16-bit parts</Link>. See{" "}
         <Link href="/docs/speed/gpu/drawing-triangles/">Drawing triangles</Link> for textures.
       </P>
       <H2>GIF and WebP</H2>

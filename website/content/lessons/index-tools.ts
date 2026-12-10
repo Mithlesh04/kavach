@@ -3,13 +3,14 @@ import { editionsDoc, envDoc, layoutDoc, settingsDoc } from "./tools-settings";
 import { taggedLiteralsDoc } from "./tools-literals";
 import { embedDoc } from "./tools-embed";
 import { shipDoc } from "./tools-ship";
+import { boardsDoc } from "./tools-boards";
 import { watchDoc as kavachWatchDoc } from "./tools-watch";
 import { recordDoc } from "./tools-record";
 import { limitsDoc } from "./limits";
 import {
   auditDoc as kavachAuditDoc, callingCDoc, cCallbacksDoc, cDotsDoc, cLoadedDoc, cNumbersDoc, cRecordsDoc, cTextDoc,
-  libraryDoc,
 } from "./other-languages";
+import { libraryDoc } from "./other-languages-library";
 import { cPrebuiltDoc, cSourcesDoc } from "./other-languages-packages";
 import { cPointerCallsDoc, cRecordsBackDoc, cStateDoc, cUnionsDoc, cUtf16Doc, cVariablesDoc, systemApisDoc } from "./other-languages-system";
 import {
@@ -59,6 +60,7 @@ export const toolsLessons: Record<string, LessonDoc> = {
   "tools/the-kavach-command/check": checkDoc,
   "tools/the-kavach-command/fix": fixDoc,
   "tools/shipping-an-app": shipDoc,
+  "tools/boards": boardsDoc,
   "tools/formatter": formatterDoc,
   "tools/editor-setup": editorDoc,
   "tools/small-files": smallFilesDoc,

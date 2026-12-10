@@ -126,6 +126,7 @@ export const readingDoc: LessonDoc = {
         <li><strong className="text-ink">A file made shorter can end the program</strong> on Linux and macOS, when it reads past the new end, with no panic message. Windows refuses to shorten a mapped file instead.</li>
         <li><strong className="text-ink">Replacing the file is safe:</strong> <C>fs.write_bytes</C> writes a new file and renames it, so <C>Bytes</C> mapped before keep the old contents.</li>
         <li>The interpreter and <C>kavach test</C>&apos;s fake files read the whole file instead: the same bytes, without the sharing.</li>
+        <li><C>tensor.view_bytes</C> reads the numbers of mapped <C>Bytes</C> in place, with no copy, and keeps the mapping until its tensor goes. Such a tensor follows the three rules above. See <Link href="/docs/standard-library/tensors/">Tensors</Link>.</li>
       </ul>
       <H2>Part of a file</H2>
       <P>

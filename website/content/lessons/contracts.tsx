@@ -476,7 +476,7 @@ export const fakesDoc: LessonDoc = {
         <li><C>Keychain</C>: the system&apos;s secret store is in memory, empty at the start of each case.</li>
         <li><C>System</C>: the machine changes only as the test scripts it. The person&apos;s languages are <C>[&quot;en-US&quot;]</C> and their region <C>US</C>; the system&apos;s fonts are <C>Noto Sans</C> and <C>Noto Sans Mono</C> at 10 points.</li>
       </ul>
-      <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={7} label="spec 11.5 · the fakes" />
+      <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={5} label="spec 11.5 · the fakes" />
       <P>
         Windows, input and the clipboard are fakes too, in a <C>test</C> block as well: see{" "}
         <Link href="/docs/errors/testing/test-blocks/#devices-are-always-fake">Devices are always fake</Link> and{" "}

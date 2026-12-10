@@ -1,0 +1,11 @@
+use std.gpu
+
+gpu kernel fn bump(i: Int32, inout totals: [Int], xs: [Int32]) {
+    totals[0] = totals[0] + Int(xs[i])       // only atomics change an Int item
+}
+
+fn main() {
+    let totals: [Int] = [0]
+    gpu.run(bump, 3, totals, [Int32(1), 2, 3])
+    print(totals)
+}

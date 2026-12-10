@@ -30,7 +30,9 @@ agent Refunder {
 
     approve Payments.refund when amount > 100 by "finance" within 2.days
 
-    on refund(order: Int, amount: Int) ! PayError {
+    on refund(order: Int, amount: Int) ! PayError
+        require amount > 0
+    {
         try Payments.refund(order, amount)
     }
 }

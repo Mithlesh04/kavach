@@ -1,0 +1,10 @@
+type Point {
+    x: Float
+    y: Float
+}
+
+extend Point: Columns {}
+
+fn main() {
+    print(Point(x: 1.0, y: 2.0))
+}

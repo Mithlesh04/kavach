@@ -10,14 +10,15 @@ import { ModuleTable } from "./spec-table";
 // Spec 15.3: what a texture gives past its edges, layers and cube maps,
 // and shadow maps read with sample_compare. sample and sample_dir read
 // the same pixels on the CPU, so those samples run with no window; the
-// shadow map draws into canvases, which open none.
+// shadow map draws into canvases, which open none. The list of textures
+// is shown, not run, as it draws.
 
 const DRAW = "15-gpu/03-drawing.md";
 const TESTS = "tests/conformance/15-gpu";
 const list = "m-0 flex list-disc flex-col gap-1.5 pl-5";
 
 export const gpuTexturesDoc: LessonDoc = {
-  lead: "A texture can repeat past its edges, hold several pictures of one size as layers, be a cube map read by direction, or be a canvas's depths that a fragment fn compares with: a shadow map.",
+  lead: "A texture can repeat past its edges, hold several pictures of one size as layers, be a cube map read by direction, be a canvas's depths that a fragment fn compares with (a shadow map), or come as a list a fragment fn picks from.",
   simple: <>A floor shows one small tile many times; a sky is six pictures glued into a box around you; a shadow is where something nearer the lamp hid the light. These are the ways a GPU reads pictures for them.</>,
   minutes: 6,
   before: ["speed/gpu/drawing-triangles"],
@@ -103,6 +104,27 @@ export const gpuTexturesDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/gpu-shadow-map-darkens-what-is-behind.kav`} label="tested" />
         <SrcRef file={`${TESTS}/gpu-texture-is-compared-or-sampled.kav`} label="compared or sampled, tested" />
         <SrcRef file={`${TESTS}/gpu-depths-are-read-by-compare-only.kav`} label="only compared, tested" />
+      </div>
+      <H2>A list of textures</H2>
+      <P>
+        A fragment fn may take a list of textures, <C>[Texture]</C>, after its single ones, and pick one by index for
+        each pixel. So many things drawn in one draw each show their own material, as each instance names it:
+      </P>
+      <Ex name="gpu/texture-list.shown" />
+      <ul className={list}>
+        <li>The list is the fragment fn&apos;s last parameter. A draw&apos;s <C>textures:</C> gives the single textures first, in order, then the list&apos;s: at least one. Fewer is a panic.</li>
+        <li>An index out of range gives the colour 0, all four parts, not a panic, as an item out of range does in a draw. On the CPU the same fn panics, as any index does.</li>
+        <li>The list&apos;s textures share their sampling (<C>nearest:</C>, <C>edges:</C>) with the draw&apos;s other textures.</li>
+        <li>Not every GPU reads a list of textures. <C>gpu.limits().texture_list</C> is the most a list holds on the GPU that draws, and 0 on one that reads none (OpenGL and some older GPUs). A longer list, or any list on such a GPU, is a panic.</li>
+        <li>A pipeline whose fragment fn takes a list is compiled at its first draw with each length of list. Draw it once with each length while the program loads.</li>
+      </ul>
+      <P>A fragment fn reads the list only as <C>xs[i].sample(u, v)</C>, each texture&apos;s first layer, and <C>xs.len()</C>. Anything else is a compile error:</P>
+      <Ex name="gpu/texture-list-layer.fails" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${DRAW}`} line={291} label="spec 15.3 · a list of textures" />
+        <SrcRef file="compiler/checker/src/gpu.rs" line={173} symbol="texture_list" />
+        <SrcRef file={`${TESTS}/gpu-fragment-fn-picks-from-a-list-of-textures.kav`} label="tested" />
+        <SrcRef file={`${TESTS}/gpu-texture-list-is-read-by-sample.kav`} label="only sample, tested" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${DRAW}`} line={81} label="spec 15.3 · textures" />

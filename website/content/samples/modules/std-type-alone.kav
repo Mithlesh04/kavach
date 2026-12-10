@@ -1,0 +1,8 @@
+use std.gpu        // std.gpu uses std.system, which has a `Screen` too
+
+fn main() {
+    let screen: Screen? = none       // std.gpu's `Screen`: this file uses std.gpu
+    if screen == none {
+        print("no screen yet")
+    }
+}

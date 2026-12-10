@@ -76,14 +76,14 @@ export const memoryStepsDoc: LessonDoc = {
       </P>
       <MemorySteps name="record" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Every field must be a number, <C>Bool</C> or <C>Char</C>, and the type must have no <C>Drop</C>.</li>
+        <li>Every field must be a number, <C>Bool</C> or <C>Char</C>, or a record of such fields (up to three levels down), and the type must have no <C>Drop</C>.</li>
         <li>Any other use keeps it whole: passed to a function, returned, kept in a list, dict or record, captured by a lambda, sent to a task, or printed or compared whole.</li>
         <li>Small functions are inlined first, so a record passed to one may still be split.</li>
         <li>This is what the compiler does today, not a promise: the spec says such a record <em>may</em> never become an object. Either way, the program gives the same output.</li>
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/passes/src/sroa.rs" line={5} label="sroa.rs · when a record is split" />
-        <SrcRef file="compiler/passes/src/sroa.rs" line={39} symbol="field_types" />
+        <SrcRef file="compiler/passes/src/sroa.rs" line={58} symbol="plain" label="sroa.rs · which fields can be split" />
         <SrcRef file="compiler/lower/src/passes.rs" line={108} label="passes.rs · after inlining" />
       </div>
       <H2>A change while shared: copied then</H2>

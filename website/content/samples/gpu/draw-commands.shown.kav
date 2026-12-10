@@ -1,0 +1,55 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Rock {
+    x: Float32
+    y: Float32
+}
+
+type View {
+    left: Float32
+    right: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner, r: Rock) -> Spot {
+    Spot(position: (c.x + r.x, c.y + r.y, 0.0, 1.0))
+}
+
+gpu fragment fn grey(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (0.5, 0.5, 0.5, 1.0)
+}
+
+// One command for each rock: one instance if it is in view, none if not.
+gpu kernel fn cull(i: Int32, inout draws: [DrawCommand], rocks: [Rock], view: View) {
+    const x = rocks[i].x
+    const seen: UInt32 = if x >= view.left and x <= view.right { 1 } else { 0 }
+    draws[i] = DrawCommand(count: 6, instances: seen, first: 0, base: 0, first_instance: UInt32(i))
+}
+
+fn main() ! GpuError uses Window, Console {
+    const quad = [
+        Corner(x: 0.0, y: 0.0), Corner(x: 0.1, y: 0.0), Corner(x: 0.1, y: 0.1),
+        Corner(x: 0.0, y: 0.0), Corner(x: 0.1, y: 0.1), Corner(x: 0.0, y: 0.1),
+    ]
+    const rocks = [Rock(x: -2.0, y: 0.0), Rock(x: -0.5, y: 0.2), Rock(x: 0.4, y: -0.3), Rock(x: 3.0, y: 0.0)]
+    let draws: [DrawCommand] = []
+    for _ in 0..rocks.len() {
+        draws.push(DrawCommand(count: 0, instances: 0, first: 0, base: 0, first_instance: 0))
+    }
+    gpu.run(cull, rocks.len(), draws, rocks, View(left: -1.0, right: 1.0))
+
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.draw(gpu.pipeline(place, grey), quad, instances: rocks, draws: draws)   // only the rocks in view
+    frame.show()
+    print(canvas.pixels().len())
+}

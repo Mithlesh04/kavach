@@ -1,0 +1,1 @@
+error: an item of a list of `Int`s or `UInt64`s in a kernel is changed only by atomics, `gpu.atomic_max(xs[j], v)` (spec 15.8)

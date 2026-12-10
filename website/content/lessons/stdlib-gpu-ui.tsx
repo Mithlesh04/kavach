@@ -100,6 +100,17 @@ export const gpuUiDoc: LessonDoc = {
         <li>A pipeline&apos;s first draw with a mask or premultiplied blending compiles that form of it. Draw it once while the program loads, so no frame waits for it.</li>
       </ul>
       <P>
+        To find those forms before the program runs, build it with <C>KAVACH_PAR_LOG=1 kavach build</C>. It lists
+        every pipeline the program can make, each <C>gpu.pipeline</C> call with its fns and its place, then the forms
+        a pipeline can be compiled in at its first draw: premultiplied blending when a frame&apos;s{" "}
+        <C>set_premultiplied</C> gets anything but <C>false</C>, and each mask <C>set_mask</C> gets (all three when
+        the mask isn&apos;t written out). Each note the program gives while it runs is one of them:
+      </P>
+      <SpecCode file={FILE} number="14.24.1" text={"kavach: forms a pipeline is compiled in at its first draw"} lang="text" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="compiler/driver/src/draw_forms.rs" line={106} label="draw_forms.rs · the list" />
+      </div>
+      <P>
         <strong className="text-ink">Premultiplied blending.</strong> With <C>set_premultiplied(true)</C>, a fragment
         fn&apos;s red, green and blue are taken as already multiplied by its opacity, as pictures with soft edges keep
         them. This avoids dark fringes around text and icons.
@@ -130,9 +141,31 @@ export const gpuUiDoc: LessonDoc = {
         that grows sends only its new rows, and makes a new texture only when it gets taller:
       </P>
       <SpecCode file={FILE} number="14.24.1" text={"atlas = atlas.add(sans, typed)"} />
+      <H2>16-bit textures</H2>
+      <P>
+        A heightmap with 8 bits a part has only 256 heights, so a hill shows terraces. A normal map&apos;s fine
+        directions round the same way. <C>gpu.texture16(width, height, pixels, channels: 4)</C> takes a{" "}
+        <C>[UInt16]</C>, each part 0 to 65,535, as an{" "}
+        <Link href="/docs/standard-library/images/pictures-of-16-bit-parts/">Image16</Link> holds them:
+      </P>
+      <Ex name="gpu/texture16" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It takes <C>channels</C> (4 or 1) and <C>nearest</C> as <C>gpu.texture</C> does, and twice the GPU memory of 8 bits a part. <C>texture.bits</C> is 16 for it, and 8 for every other texture.</li>
+        <li><C>sample</C> gives each part as <C>part / 65_535</C>, a value from 0 to 1, on the GPU and on the CPU alike. It is not changed from sRGB: a heightmap or a normal map holds values, not colours.</li>
+        <li>A GPU that can&apos;t read 16-bit textures gives <C>GpuError.Unavailable</C>. Vulkan, Direct3D 12 and Metal GPUs can.</li>
+      </ul>
+      <P>Changing part of a 16-bit texture is still an open question, so <C>gpu.update</C> on one is a panic:</P>
+      <Ex name="gpu/update16.panics" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/gpu/gpu.kav" line={460} symbol="texture16" />
+        <SrcRef file={`${TESTS}/gpu-16-bit-texture-samples-its-parts.kav`} label="16-bit, tested" />
+        <SrcRef file={`${TESTS}/gpu-16-bit-texture-reaches-the-gpu-whole.kav`} label="on the GPU, tested" />
+        <SrcRef file={`${TESTS}/gpu-update-of-a-16-bit-texture-panics.kav`} label="update, tested" />
+      </div>
       <Note>
-        Not built yet, and listed as open questions in the spec: choosing a screen&apos;s colour format (HDR output),
-        and changing a layer other than the first with <C>gpu.update</C>. Lines, points and other blending are built:
+        Not built yet, and listed as open questions in the spec: changing a layer other than the first with{" "}
+        <C>gpu.update</C>. HDR output is built: see{" "}
+        <Link href="/docs/standard-library/gpu-screens/present-modes/#hdr-screens">HDR screens</Link>. Lines, points and other blending are built:
         see <Link href="/docs/speed/gpu/drawing-triangles/#lines-and-points">Drawing triangles</Link>.
       </Note>
       <div className="flex flex-wrap gap-2.5">

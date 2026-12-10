@@ -1,0 +1,6 @@
+use std.video
+
+fn main() ! VideoError {
+    const enc = try video.encoder(1081, 1920, 30)
+    print(enc.width)
+}

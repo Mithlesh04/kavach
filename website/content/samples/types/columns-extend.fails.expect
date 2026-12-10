@@ -1,0 +1,1 @@
+error: `Columns` is written where the type is declared, not in an `extend` (spec 2.26)

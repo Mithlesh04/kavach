@@ -44,7 +44,7 @@ export const turnsDoc: LessonDoc = {
       </div>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>spawn</C> makes the new task ready; the task that spawned it keeps running.</li>
-        <li>A task runs until it waits. Then the task that became ready first runs.</li>
+        <li>A task runs until it waits: for another task, for time, a channel, a socket, a file, or a screen&apos;s next frame. Then the task that became ready first runs.</li>
         <li>When no task is ready, the program waits for the earliest of them.</li>
         <li>
           A sleep counts from when its task became ready, not from when the machine got round to running it. A task
@@ -64,6 +64,13 @@ export const turnsDoc: LessonDoc = {
       </P>
       <Ex name="tasks/sleep-already-over" />
       <SrcRef file="tests/conformance/09-concurrency/a-sleep-over-before-its-first-turn-keeps-time-order.kav" label="time order, tested" />
+      <P>
+        Waiting for a <Link href="/docs/standard-library/gpu-screens/">GPU screen&apos;s</Link> next frame,{" "}
+        <C>screen.frame()</C>, is a wait too. So a task spawned to load data takes its turn while the frame loop waits
+        for the screen.{" "}
+        <SrcRef file="docs/spec/09-concurrency/07-taking-turns.md" line={6} label="spec 9.7 · a frame is a wait" />{" "}
+        <SrcRef file="tests/conformance/09-concurrency/screen-frame-is-a-wait.kav" label="tested" />
+      </P>
       <Note>
         Why it matters: a bug in a program with threads often shows up once in a hundred runs. With fixed turns, the
         same program does the same thing every time, so a bug that happens once happens every time, and can be found.

@@ -73,8 +73,8 @@ export const opusDoc: LessonDoc = {
         copyright lines and text, as it does Symphonia&apos;s notice.
       </P>
       <Note>
-        Not yet: setting an encoder&apos;s bit rate, its forward error correction and its silence detection, and
-        encoding what the microphone hears.
+        Not yet: setting an encoder&apos;s bit rate, its forward error correction and its silence detection. A
+        recording&apos;s sound gives its samples (<C>sound.samples()</C>), but its rate may not be one Opus takes.
       </Note>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.27 · Opus" />

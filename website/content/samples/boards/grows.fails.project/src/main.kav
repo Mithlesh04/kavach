@@ -1,0 +1,5 @@
+fn main() {
+    let pins = [2, 3, 5]         // fine while it never grows
+    pins.push(7)
+    print(pins.len())
+}

@@ -1,0 +1,14 @@
+// Loads, then runs out of steps.
+use host.{JobError, Layout}
+
+pub fn on_start(seed: Int) -> Layout ! JobError {
+    let n = 0
+    while n >= 0 {
+        n = n + 1
+    }
+    Layout(name: "never", minutes: 0)
+}
+
+pub fn on_alarm(guards: Int) -> Int ! JobError {
+    guards
+}

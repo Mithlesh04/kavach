@@ -63,6 +63,19 @@ export const useDoc: LessonDoc = {
       </P>
       <Ex name="modules/std-type-path" />
       <SrcRef file="tests/conformance/10-modules/types-named-through-a-standard-module.kav" label="tested" />
+      <P>
+        A standard library type can also be named alone, as <C>AppWindow</C> or <C>Json</C> are, in a module that has
+        no type of that name itself. When two standard modules have a type of one name, as <C>std.gpu</C> and{" "}
+        <C>std.system</C> both have a <C>Screen</C>, the name alone means the one from the module this file{" "}
+        <C>use</C>s:
+      </P>
+      <Ex name="modules/std-type-alone" />
+      <P>
+        A module used only by a module you use never wins. If the file uses both, or neither, the name alone is an
+        error that names both, and you write it through its module:
+      </P>
+      <Ex name="modules/std-type-twice.fails" />
+      <SrcRef file="docs/spec/14-standard-library/01-organization.md" line={15} label="spec 14.1 · a std type named alone" />
       <H2>Re-exports</H2>
       <P>
         <C>pub use</C> makes the names it brings in part of the module too, for the package&apos;s other modules;{" "}

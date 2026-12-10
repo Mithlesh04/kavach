@@ -81,7 +81,7 @@ export const guideCDoc: LessonDoc = {
         any other capability but <C>Console</C> is listed as not run, with the reason, rather than failing. See{" "}
         <Link href="/docs/errors/testing/tests-that-reach-c/">Tests that reach C</Link>.
       </Note>
-      <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" line={37} label="spec 11.2 · tests that reach C run in native code" />
+      <SrcRef file="docs/spec/11-testing/02-every-function-is-tested.md" line={58} label="spec 11.2 · tests that reach C run in native code" />
       <H2>The whole program</H2>
       <CodeBlock code={grades.file(main)} file={main} />
       <div className="flex flex-wrap gap-2.5">

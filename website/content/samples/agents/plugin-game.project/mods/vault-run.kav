@@ -1,0 +1,12 @@
+// A job script: a plain .kav file with a pub fn for each method.
+use host.{Jobs, JobError, Layout, Spot, Target}
+
+pub fn on_start(seed: Int) -> Layout ! JobError uses Jobs {
+    try Jobs.place_target(Spot(x: 10, y: 4), Target.Safe)
+    try Jobs.add_stash(Spot(x: 2, y: seed % 8))
+    Layout(name: "Vault run", minutes: 8)
+}
+
+pub fn on_alarm(guards: Int) -> Int ! JobError {
+    guards + 2
+}

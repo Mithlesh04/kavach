@@ -28,7 +28,7 @@ export function tensorTable(heading: string) {
 
 /** The sub-pages, in order, for the overview's list. */
 const PAGES: [string, string, string][] = [
-  ["making-tensors", "Making tensors", "of, of_rows, zeros, eye, arange, linspace, random numbers, from_bytes, converting"],
+  ["making-tensors", "Making tensors", "of, of_rows, zeros, eye, arange, linspace, random numbers, from_bytes, view_bytes, converting"],
   ["indexing", "Indexing", "t[i, j], #k, slices of each dimension, setting a number, get and item"],
   ["arithmetic-and-broadcasting", "Arithmetic and broadcasting", "+ - * / % ** item by item, a number for every item, NumPy's broadcasting"],
   ["masks", "Masks", "comparisons that give a Tensor<Bool>, t[mask], tensor.where, eq"],

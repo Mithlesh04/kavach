@@ -3,7 +3,7 @@ import { Explainer } from "@/components/explain/explainer";
 import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
-import { Ex, H2, P, SpecCode } from "./parts";
+import { Ex, H2, Note, P, SpecCode } from "./parts";
 import { ModuleTable } from "./spec-table";
 
 // ---------- GPU Screens ----------
@@ -25,7 +25,7 @@ export const gpuScreenDoc: LessonDoc = {
       <SpecCode file={FILE} number="14.24" text={"gpu.screen(win)"} name="main.kav" />
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>gpu.screen(win)</C> gives what draws into the window, using the program&apos;s GPU.</li>
-        <li><C>screen.frame()</C> gives the next picture, as big as the window is now. By default it waits for the screen&apos;s next refresh when the last picture isn&apos;t shown yet (vsync), so the loop runs at the screen&apos;s rate. <Link href="/docs/standard-library/gpu-screens/present-modes/">Present modes</Link> change that.</li>
+        <li><C>screen.frame()</C> gives the next picture, as big as the window is now. By default it waits for the screen&apos;s next refresh when the last picture isn&apos;t shown yet (vsync), so the loop runs at the screen&apos;s rate. <Link href="/docs/standard-library/gpu-screens/present-modes/">Present modes</Link> change that. In every present mode it is a <Link href="/docs/concurrency/taking-turns/">wait</Link>: the other tasks that are ready take their turn first.</li>
         <li><C>frame.clear(r, g, b)</C> fills it with one color, each part from 0 to 1, and <C>frame.show()</C> puts it on the screen. A frame never shown is thrown away.</li>
         <li><C>frame.clear(r, g, b, a)</C> also gives the opacity <C>a</C>, from 0 to 1. Left out, it is 1: fully opaque.</li>
         <li>Drawing changes the program&apos;s own windows, so it needs <C>Window</C>.</li>
@@ -78,6 +78,36 @@ export const gpuScreenDoc: LessonDoc = {
         <li>A pipeline is compiled for the GPU when it is made, or when a screen opens, never in the middle of a frame.</li>
         <li>A pipeline made with <C>shape:</C> draws lines or points, and one made with <C>blend:</C> adds or multiplies its colours: see <Link href="/docs/speed/gpu/drawing-triangles/#lines-and-points">Drawing triangles</Link>.</li>
       </ul>
+      <H2>Shaders checked when the program is built</H2>
+      <P>
+        <C>kavach build</C> (and <C>kavach run --native</C>) reads every shader the compiler writes, each
+        pipeline&apos;s and each GPU <C>map</C>&apos;s kernel, and checks it as the GPU will. A shader the GPU would
+        refuse is a build error at the Kavach line that made it, not a failure while the program draws. Such a shader
+        is a bug in Kavach, never in your program, and the error says so.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/decisions/0216-shaders-checked-at-build.md" label="decision 0216" />
+        <SrcRef file="compiler/backend/wgsl/src/validate.rs" line={31} symbol="pub fn check" />
+      </div>
+      <H2>Loading in another task</H2>
+      <P>
+        <C>gpu.texture</C>, <C>gpu.compressed_texture</C>, <C>gpu.update</C> and canvases work in any task, so a game
+        loads its pictures between its frames. A <C>Texture</C> crosses tasks as any value does, here through a{" "}
+        <Link href="/docs/concurrency/channels/">channel</Link>:
+      </P>
+      <Ex name="gpu/load-task.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>A texture&apos;s pixels go to the GPU from the task that makes it, at once. A frame that draws it later doesn&apos;t wait for them.</li>
+        <li>The copies are one texture, let go of when the last holder&apos;s block ends.</li>
+        <li>Tasks take turns, and <C>screen.frame()</C> is a wait: the loading task runs there, while the frame loop only draws.</li>
+        <li>A list a loading task drew stays in GPU memory in the task that gets it: see <Link href="/docs/speed/gpu/lists-kept-on-the-gpu/">Lists kept on the GPU</Link>.</li>
+      </ul>
+      <Note>This program opens a real window, so this site doesn&apos;t run it. The compiler checks it.</Note>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="tests/conformance/14-standard-library/gpu-texture-made-in-another-task.kav" label="in another task, tested" />
+        <SrcRef file="tests/conformance/09-concurrency/screen-frame-is-a-wait.kav" label="frame() waits, tested" />
+        <SrcRef file="runtime/gpu/src/texture.rs" line={273} label="texture.rs · no draw waits" />
+      </div>
       <H2>For user interfaces</H2>
       <P>
         Clipping, masks, smooth edges, canvases drawn off the screen, and textures that change in part are on their

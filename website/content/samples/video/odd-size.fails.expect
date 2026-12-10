@@ -1,0 +1,1 @@
+error: this call always breaks `require width % 2 == 0 and height % 2 == 0 and width >= 64 and width <= 4096 and height >= 64 and height <= 4096` of `video.encoder`, from its known arguments `1081`, `1920`, `30` (spec 7.7)

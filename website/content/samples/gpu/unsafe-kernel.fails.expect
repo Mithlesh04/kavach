@@ -1,0 +1,1 @@
+error: this package doesn't allow `unsafe`: set `unsafe = true` in kavach.toml to use it (spec 6.4)

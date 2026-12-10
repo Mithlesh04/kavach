@@ -1,0 +1,16 @@
+use std.vec
+
+fn main() {
+    // A small turn about z and a move, a thousand times over.
+    const step = Mat4(
+        c0: Vec4(x: Float32(0.6), y: 0.8, z: 0.0, w: 0.0),
+        c1: Vec4(x: -0.8, y: 0.6, z: 0.0, w: 0.0),
+        c2: Vec4(x: 0.0, y: 0.0, z: 1.0, w: 0.0),
+        c3: Vec4(x: 0.5, y: 0.25, z: -0.3, w: 1.0),
+    )
+    let m: Mat4<Float32> = Mat4.identity()
+    for _ in 0..1000 {
+        m = step.product(m)        // four parts at a time in a native build
+    }
+    print(m.c3)                    // the same bits with kavach run and kavach build
+}

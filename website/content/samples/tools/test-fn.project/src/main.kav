@@ -1,0 +1,19 @@
+fn total_paid() -> Int
+    example total_paid() == 30
+{
+    [10, 20].sum(n => n)
+}
+
+fn discount(total: Int) -> Int
+    example discount(100) == 10
+{
+    total / 10
+}
+
+fn main() {
+    print(`paid {total_paid()}, discount {discount(total_paid())}`)
+}
+
+test "refund" {
+    assert(total_paid() - discount(100) == 20)
+}

@@ -1,0 +1,12 @@
+use std.gpu
+
+fn main() uses Window, Console {
+    // A heightmap of 2 × 1 pixels: one 16-bit height each.
+    const heights: [UInt16] = [0, 40_000]
+    const ground = gpu.texture16(2, 1, heights, channels: 1, nearest: true) catch e => {
+        print(`no GPU here: {e}`)
+        return
+    }
+    print(`{ground.bits} bits, {ground.channels} channel`)
+    print(ground.sample(0.75, 0.5))    // 40,000 / 65,535: a value, not a colour
+}

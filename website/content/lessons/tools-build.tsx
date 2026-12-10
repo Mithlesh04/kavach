@@ -96,8 +96,9 @@ export const buildDoc: LessonDoc = {
         </li>
         <li>Without the setting, <C>--version</C> is an argument like any other, for the program to read.</li>
         <li>
-          A program linked with the run-time library of another Kavach stops at its start with exit code 2 and a
-          message saying so, instead of calling the wrong operations.
+          A program carries which run-time operations its compiler knew, and which copy of Kavach built it. Linked
+          with the run-time library of another Kavach, such as an old copy left in a shared build folder, it stops at
+          its start with exit code 2 and a message saying so, instead of calling the wrong operations.
         </li>
       </ul>
       <H2>An icon and a manifest on Windows</H2>

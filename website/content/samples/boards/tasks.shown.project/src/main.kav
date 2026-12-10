@@ -1,0 +1,15 @@
+fn count(to: Int32, out: Sender<Int32>) {
+    for i in 1..=to {
+        out.put(i)
+    }
+    out.close()
+}
+
+fn main() {
+    const (send, receive) = Channel<Int32>(capacity: 2)
+    const t = spawn count(3, send)
+    for n in receive {
+        print(n)
+    }
+    t.wait() catch _ => {}
+}

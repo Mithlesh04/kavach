@@ -1,0 +1,3 @@
+run src/main.kav --fn total_paid
+run src/main.kav --fn discount
+run src/main.kav --fn totl_paid

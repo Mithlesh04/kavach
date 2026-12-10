@@ -1,0 +1,34 @@
+use std.gpu
+use std.window
+
+// Runs in its own task: makes each texture and sends it on.
+fn load(count: Int, send: Sender<Texture>) ! GpuError uses Window {
+    for k in 0..count {
+        const shade = UInt8(k * 60)
+        send.put(try gpu.texture(1, 1, [shade, shade, 255, 255]))
+    }
+    send.close()
+}
+
+fn main() ! Error uses Window, Console {
+    const win = try window.open("Level", 1280, 720)
+    const screen = try gpu.screen(win)
+    const (send, receive) = Channel<Texture>(capacity: 8)
+    const _loading = spawn thread load(4, send)     // runs at each screen.frame()
+    let textures: [Texture] = []
+    while true {
+        for e in win.events() {
+            match e {
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const frame = try screen.frame()            // a wait: the loading task runs here
+        if let t = receive.try_take() {              // a texture loaded since the last frame
+            textures.push(t)
+            print(`{textures.len()} loaded`)
+        }
+        frame.clear(0.0, 0.0, 0.2)
+        frame.show()
+    }
+}

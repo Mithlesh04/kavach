@@ -1,0 +1,5 @@
+test "one answer, two asks" uses Ai with Ai = fake(answers: ["yes"]) {
+    assert (try ask<String>("First?")) == "yes"
+    const second = try ask<String>("Second?")
+    assert second != ""
+}

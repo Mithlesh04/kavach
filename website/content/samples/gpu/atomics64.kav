@@ -1,0 +1,36 @@
+use std.gpu
+
+type Hit {
+    pixel: Int32
+    depth: UInt32
+    triangle: UInt32
+}
+
+// The nearest triangle at each pixel: a key of its nearness high, its number low.
+gpu kernel fn nearest(i: Int32, inout seen: [UInt64], hits: [Hit]) {
+    const h = hits[i]
+    const key = (UInt64(1000 - h.depth) << 32) | UInt64(h.triangle)
+    const _ = gpu.atomic_max(seen[h.pixel], key)
+}
+
+fn main() {
+    const hits = [
+        Hit(pixel: 0, depth: 30, triangle: 1),
+        Hit(pixel: 0, depth: 10, triangle: 2),
+        Hit(pixel: 1, depth: 5, triangle: 3),
+        Hit(pixel: 1, depth: 7, triangle: 4),
+    ]
+    let seen: [UInt64] = [0, 0]
+    if gpu.features().atomics64 {
+        gpu.run(nearest, hits.len(), seen, hits)
+    } else {
+        for h in hits {                          // no 64-bit atomics: the CPU does it
+            const key = (UInt64(1000 - h.depth) << 32) | UInt64(h.triangle)
+            if key > seen[Int(h.pixel)] {
+                seen[Int(h.pixel)] = key
+            }
+        }
+    }
+    print(seen[0] & 4294967295)                  // the nearest triangle at pixel 0
+    print(seen[1] & 4294967295)                  // and at pixel 1
+}

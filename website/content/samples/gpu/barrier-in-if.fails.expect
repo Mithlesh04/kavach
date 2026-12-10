@@ -1,0 +1,1 @@
+error: `gpu.barrier()` stands only at the top of an unsafe kernel's body, or at the top of a `for` or `while` loop placed so: every number of the group must reach it, and in a branch some may not (spec 15.9)

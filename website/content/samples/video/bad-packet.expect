@@ -1,0 +1,2 @@
+H264
+BadVideo(reason: "these bytes aren't a packet of the codec")

@@ -1,0 +1,8 @@
+type Named: Columns {
+    x: Float
+    name: String
+}
+
+fn main() {
+    print(Named(x: 1.0, name: "Anna"))
+}

@@ -1,0 +1,20 @@
+use std.image
+
+fn main() ! ImageError {
+    // A 2 × 1 heightmap: two heights that 8 bits would round to one step.
+    const map = Image16(width: 2, height: 1, pixels: [
+        UInt16(1000), 1000, 1000, 65_535,
+        1100, 1100, 1100, 65_535,
+    ])
+    const file = image.png16(map)                 // a PNG of 16 bits a part
+    const back = try image.decode16(file)
+    print(back.pixel(0, 0))
+    print(back.pixel(1, 0))                       // as it was
+    const eight = try image.decode(file)
+    print(eight.pixel(1, 0))                      // decode keeps the high 8 bits
+
+    // A file of 8 bits a part is widened: v * 257.
+    const small = image.new(1, 1, [255, 128, 0, 255])
+    const wide = try image.decode16(image.png(small))
+    print(wide.pixel(0, 0))
+}

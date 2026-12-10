@@ -367,6 +367,7 @@ export const moduleConstDoc: LessonDoc = {
         name with a capital letter is a <Link href="/docs/types/unions/">variant</Link>, and the message says so:
       </P>
       <Ex name="variables/const-caps.fails" />
+      <P>That error, at the name, is the only one: the lines that read the constant get none.</P>
       <H2>A panic in one</H2>
       <P>Every constant the program reads is worked out before <C>main</C>, so a panic in one stops the program before <C>main</C> prints anything:</P>
       <Ex name="variables/module-const-panics.panics" />
@@ -379,6 +380,7 @@ export const moduleConstDoc: LessonDoc = {
         <SrcRef file="tests/conformance/01-basics/module-constant-panics-before-main.kav" label="a panic first, tested" />
         <SrcRef file="tests/conformance/01-basics/statements-outside-main-are-an-error.kav" label="nothing else outside main, tested" />
         <SrcRef file="tests/conformance/01-basics/capital-names-in-a-const-are-variants.kav" label="capitals, tested" />
+        <SrcRef file="tests/conformance/01-basics/constants-named-like-variants-get-one-error.kav" label="one error, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-shared.kav" label="no Shared, tested" />
         <SrcRef file="tests/conformance/01-basics/module-constants-cannot-hold-state-inside.kav" label="nothing inside either, tested" />
       </div>

@@ -1,0 +1,13 @@
+use std.audio
+use std.video
+
+// Half a second of silence: 24,000 frames of two channels, at 48,000 a second.
+fn main() ! VideoError {
+    const enc = try video.aac_encoder(48_000, 2)
+    const quiet = audio.sound((0..48_000).map(_ => Float32(0.0)), 48_000, 2)
+    let packets = try enc.encode(quiet)
+    packets += try enc.finish()
+    print(`{packets.len()} packets`)
+    print(packets.map(p => p.at)[:3])
+    print(packets.all(p => p.key))
+}

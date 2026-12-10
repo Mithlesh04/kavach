@@ -128,6 +128,26 @@ export const testBlocksDoc: LessonDoc = {
         <SrcRef file="tests/conformance/11-testing/ask-in-a-test-gets-generated-answers.kav" label="ask, tested" />
         <SrcRef file="tests/conformance/11-testing/only-ai-takes-real.kav" label="only Ai is real, tested" />
       </div>
+      <H2>Scripted AI answers</H2>
+      <P>
+        A test that needs particular answers from the model scripts them with{" "}
+        <C>with Ai = fake(answers: [...])</C>. Each <C>ask</C> takes the next answer, in order. The answers may be of
+        different types, one for each <C>ask</C>, and an <C>AiError</C> as an answer makes that <C>ask</C> fail with
+        it:
+      </P>
+      <Ex name="testing/ai-answers.test" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>An answer must be a valid <C>T</C> of its <C>ask</C>, checked as a model&apos;s answer is. One that isn&apos;t is a panic that names the answer and the type.</li>
+        <li><C>Window</C>, <C>System</C> and <C>Ai</C> are the only fakes that take arguments.</li>
+      </ul>
+      <P>An <C>ask</C> after the last answer is a panic, so the test fails:</P>
+      <Ex name="testing/ai-answers-out.test" />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · scripted answers" />
+        <SrcRef file="tests/conformance/11-testing/ai-fake-gives-scripted-answers.kav" label="tested" />
+        <SrcRef file="tests/conformance/11-testing/ai-fake-answers-must-fit.kav" label="must fit, tested" />
+        <SrcRef file="tests/conformance/11-testing/ai-fake-answers-run-out.kav" label="running out, tested" />
+      </div>
       <H2>A test ends with its tasks</H2>
       <P>
         A <C>test</C> block is a function of its own for its tasks: those it spawned and left running are cancelled

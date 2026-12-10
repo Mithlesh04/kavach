@@ -189,8 +189,8 @@ export const gpuDrawDoc: LessonDoc = {
       </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${DRAW}`} line={172} label="spec 15.3 · lines, blending, lists, colours" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={253} symbol="Shape" />
-        <SrcRef file="stdlib/gpu/gpu.kav" line={257} symbol="Blend" />
+        <SrcRef file="stdlib/gpu/modes.kav" line={28} symbol="Shape" />
+        <SrcRef file="stdlib/gpu/modes.kav" line={32} symbol="Blend" />
         <SrcRef file={`${TESTS}/gpu-pipeline-draws-lines-and-points.kav`} label="lines and points, tested" />
         <SrcRef file={`${TESTS}/gpu-blend-adds-and-multiplies.kav`} label="blending, tested" />
         <SrcRef file={`${TESTS}/gpu-draw-reads-shared-lists-by-index.kav`} label="lists by index, tested" />

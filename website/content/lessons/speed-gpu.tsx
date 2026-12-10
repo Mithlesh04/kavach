@@ -61,7 +61,7 @@ export const gpuDoc: LessonDoc = {
         <SrcRef file="runtime/native/src/rt_gpu.rs" line={220} symbol="with_kernel_bytes" />
         <SrcRef file="compiler/passes/src/gpu_stay.rs" line={77} symbol="set_by_gpu" />
         <SrcRef file="runtime/gpu/src/late.rs" line={61} symbol="finish" />
-        <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={31} symbol="struct Resident" label="lists kept on the GPU" />
+        <SrcRef file="runtime/native/src/rt_gpu/kept.rs" line={30} symbol="struct Kept" label="lists kept on the GPU" />
         <SrcRef file="docs/decisions/0061-gpu-maps-dont-wait.md" label="decision 0061 · GPU maps don't wait" />
       </div>
       <H2>What runs where today</H2>

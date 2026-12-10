@@ -1,0 +1,1 @@
+panic: contract failed: require group >= 1 and group <= 256 and n % group == 0, the groups gpu.run runs

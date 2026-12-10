@@ -1,0 +1,2 @@
+made
+panic: contract failed: require not t.gpu_only and t.bits == 8 and x >= 0 and y >= 0 and width >= 1 and height >= 1 and x + width <= t.width and y + height <= t.height and pixels.len() == width * height * t.channels

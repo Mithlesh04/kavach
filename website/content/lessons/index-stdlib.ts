@@ -21,7 +21,7 @@ import { soundDevicesDoc, soundTimeDoc } from "./stdlib-audio-mixer";
 import { opusDoc } from "./stdlib-audio-opus";
 import { vecDoc } from "./stdlib-vec";
 import { imageDoc } from "./stdlib-image";
-import { imageFloatsDoc, imageFramesDoc, imagePhotosDoc } from "./stdlib-image-frames";
+import { imageFloatsDoc, imageFramesDoc, imagePhotosDoc, imageSixteenDoc } from "./stdlib-image-frames";
 import { appDoc } from "./stdlib-app";
 import { fontDoc } from "./stdlib-font";
 import { fontInstalledDoc, fontSystemDoc } from "./stdlib-font-installed";
@@ -31,6 +31,7 @@ import { tensorQuantDoc } from "./stdlib-tensor-quant";
 import { timePeriodsDoc } from "./stdlib-time-periods";
 import { uuidDoc } from "./stdlib-uuid";
 import { memoDoc } from "./stdlib-memo";
+import { videoDoc } from "./stdlib-video";
 import { tensorIndexDoc, tensorMakeDoc } from "./stdlib-tensor-make";
 import { tensorMasksDoc, tensorMathDoc } from "./stdlib-tensor-math";
 import { tensorReduceDoc, tensorSoftmaxDoc, tensorSortDoc } from "./stdlib-tensor-reduce";
@@ -74,6 +75,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/time/periods": timePeriodsDoc,
   "standard-library/uuids": uuidDoc,
   "standard-library/memos": memoDoc,
+  "standard-library/video": videoDoc,
   "standard-library/random-numbers": randomDoc,
   "standard-library/random-numbers/keys": randomKeysDoc,
   "standard-library/regex": regexDoc,
@@ -111,6 +113,7 @@ export const stdlibLessons: Record<string, LessonDoc> = {
   "standard-library/images/animated-images": imageFramesDoc,
   "standard-library/images/photos": imagePhotosDoc,
   "standard-library/images/pictures-of-floats": imageFloatsDoc,
+  "standard-library/images/pictures-of-16-bit-parts": imageSixteenDoc,
   "standard-library/desktop-apps": appDoc,
   "standard-library/fonts": fontDoc,
   "standard-library/fonts/installed-fonts": fontInstalledDoc,

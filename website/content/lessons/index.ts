@@ -58,6 +58,7 @@ import { streamsDoc } from "./collections-streams";
 import { madeTypesDoc } from "./types-made";
 import { frozenDoc, frozenKeyDoc } from "./types-frozen";
 import { distinctDoc } from "./types-distinct";
+import { columnsDoc } from "./types-columns";
 import { withDoc } from "./types-with";
 import { matricesDoc } from "./types-matrices";
 import {
@@ -72,6 +73,8 @@ import { gpuSumsDoc } from "./gpu-streams";
 import { gpuChooseDoc } from "./speed-gpu-choose";
 import { gpuDrawDoc } from "./speed-gpu-draw";
 import { gpuKernelsDoc } from "./speed-gpu-kernels";
+import { gpuFeaturesDoc } from "./speed-gpu-features";
+import { gpuGroupsDoc } from "./speed-gpu-groups";
 import { gpuTexturesDoc } from "./speed-gpu-textures";
 import {
   capabilitiesDoc, declareCapDoc, defaultCapsDoc, fsNarrowDoc, implementCapDoc, netNarrowDoc, ownCapsDoc, pureDoc, refusedCapDoc, usesDoc,
@@ -89,6 +92,7 @@ import {
   auditDoc, dryRunDoc, enforceDoc, modesDoc, observeDoc, suggestDoc,
 } from "./agents-trust";
 import { revealDoc, secretFieldsDoc, secretParamsDoc, secretResultsDoc, secretsDoc } from "./agents-secrets";
+import { pluginsDoc } from "./agents-plugins";
 import { useCasesDoc } from "./agents-uses";
 import {
   catchDoc, contextDoc, errorCatchAllDoc, errorsDoc, matchErrorsDoc, panicsDoc, panicsWhatDoc, stopsDoc, tryDoc,
@@ -100,6 +104,7 @@ import {
 import { testBlocksDoc } from "./testing-blocks";
 import { windowsInTestsDoc } from "./testing-windows";
 import { testsReachingCDoc } from "./testing-c";
+import { agentsInTestsDoc } from "./testing-agents";
 import {
   anonDoc, declareRecordDoc, declareUnionDoc, defaultsRecordDoc, interfacesDoc, interfaceValuesDoc,
   matchUnionDoc, methodsDoc, recordsDoc, unionsDoc, writingTypesDoc,
@@ -324,6 +329,7 @@ export const lessons: Record<string, LessonDoc> = {
   "types/frozen-values": frozenDoc,
   "types/frozen-values/sealed-with-a-key": frozenKeyDoc,
   "types/distinct-types": distinctDoc,
+  "types/column-layouts": columnsDoc,
   "types/matrices": matricesDoc,
   "types/classes-and-inheritance": classesDoc,
   "types/writing-types": writingTypesDoc,
@@ -354,6 +360,7 @@ export const lessons: Record<string, LessonDoc> = {
   "errors/testing/fakes": fakesDoc,
   "errors/testing/windows-in-tests": windowsInTestsDoc,
   "errors/testing/tests-that-reach-c": testsReachingCDoc,
+  "errors/testing/agents-in-tests": agentsInTestsDoc,
 
   "memory/values-not-references": valuesDoc,
   "memory/values-not-references/coming-from-javascript-and-python": fromJsPythonDoc,
@@ -389,6 +396,8 @@ export const lessons: Record<string, LessonDoc> = {
   "speed/gpu/textures": gpuTexturesDoc,
   "speed/gpu/choosing-a-gpu": gpuChooseDoc,
   "speed/gpu/lists-kept-on-the-gpu": gpuKernelsDoc,
+  "speed/gpu/gpu-features": gpuFeaturesDoc,
+  "speed/gpu/groups-in-unsafe-kernels": gpuGroupsDoc,
   "speed/gpu/use-cases": gpuUsesDoc,
   "networks/http": httpDoc,
   "networks/http/calling-an-api": httpCallDoc,
@@ -466,6 +475,7 @@ export const lessons: Record<string, LessonDoc> = {
   "agents/secrets/secret-parameters": secretParamsDoc,
   "agents/secrets/secret-results": secretResultsDoc,
   "agents/secrets/reveal": revealDoc,
+  "agents/plugins": pluginsDoc,
   "agents/agent-use-cases": useCasesDoc,
   "agents/agents-in-practice": practiceDoc,
 

@@ -1,0 +1,12 @@
+use std.video
+
+fn main() ! VideoError uses Window {
+    const dec = try video.decoder(VideoCodec.H264)
+    print(dec.codec)
+    const junk = Packet(data: Bytes([101, 136, 132]), at: 0, key: true)
+    const pictures = dec.decode(junk) catch e => {
+        print(e)
+        return
+    }
+    print(pictures.len())
+}

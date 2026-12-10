@@ -32,3 +32,9 @@ seed 7
 1 function   1 ✓   0 ✗   1 weakly tested
 weakly tested (no contract or example; only checked for panics):
   src/main.kav:15   TestBank.refund
+Refunder   200 scenarios   ✓
+  ✓ limit Payments.refund: amount <= 500: 204 calls allowed, 258 refused
+  ✓ limit Payments.refund: sum(amount) <= 1_000 per day: 204 calls allowed, 0 refused
+  ✓ approve Payments.refund when amount > 100 by "finance": 0 approved, 1 rejected, 0 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log

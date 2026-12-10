@@ -1,0 +1,10 @@
+use std.gpu
+use std.system
+
+fn describe(screen: Screen) -> String {
+    "a screen"
+}
+
+fn main() {
+    print("ready")
+}

@@ -1,0 +1,13 @@
+type RefundDecision {
+    approve: Bool
+    reason: String
+}
+
+test "a refund is turned down" uses Ai with Ai = fake(answers: [RefundDecision(approve: false, reason: "no receipt"), AiError.Overloaded(message: "busy")]) {
+    const first = try ask<RefundDecision>("Refund order 7?")
+    assert first.approve == false
+    assert first.reason == "no receipt"
+    // The second answer is an error, so this ask fails with it.
+    const busy = ask<RefundDecision>("And order 8?") catch _ => RefundDecision(approve: true, reason: "failed")
+    assert busy.reason == "failed"
+}

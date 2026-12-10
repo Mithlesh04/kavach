@@ -1,0 +1,6 @@
+$ kavach run src/main.kav --fn total_paid
+30
+$ kavach run src/main.kav --fn discount
+error: kavach run --fn: discount takes arguments; it runs a function that takes none
+$ kavach run src/main.kav --fn totl_paid
+error: kavach run --fn: the program declares no function `totl_paid`

@@ -1,0 +1,17 @@
+fn pick() -> Int {
+    print("picked")
+    0
+}
+
+fn main() {
+    let cells: [[Int]] = [[], []]
+    const cell_of = [0, 1, 0, 1, 0]
+    for i in 0..5 {
+        cells[cell_of[i]].push(i)     // the key comes from another list
+    }
+    const before = cells
+    const last = cells[pick()].pop()  // the key comes from a call
+    print(cells)
+    print(before)
+    print(last)
+}

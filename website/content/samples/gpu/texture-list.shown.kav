@@ -1,0 +1,43 @@
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Crate {
+    x: Float32
+    material: Float32      // which texture of the list: 0, 1 or 2
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+    material: Float32
+}
+
+gpu vertex fn place(c: Corner, k: Crate) -> Spot {
+    Spot(position: (c.x + k.x, c.y, 0.0, 1.0), u: c.x * 4.0, v: c.y * 4.0, material: k.material)
+}
+
+// Each pixel picks its crate's texture from the list.
+gpu fragment fn paint(s: Spot, materials: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    materials[Int32(s.material)].sample(s.u, s.v)
+}
+
+fn main() ! GpuError uses Window, Console {
+    const wood = try gpu.texture(1, 1, [150, 100, 50, 255])
+    const metal = try gpu.texture(1, 1, [160, 160, 170, 255])
+    const rust = try gpu.texture(1, 1, [140, 60, 30, 255])
+    const quad = [
+        Corner(x: 0.0, y: 0.0), Corner(x: 0.25, y: 0.0), Corner(x: 0.25, y: 0.25),
+        Corner(x: 0.0, y: 0.0), Corner(x: 0.25, y: 0.25), Corner(x: 0.0, y: 0.25),
+    ]
+    const crates = [Crate(x: -0.9, material: 0.0), Crate(x: -0.3, material: 1.0), Crate(x: 0.3, material: 2.0)]
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.draw(gpu.pipeline(place, paint), quad, instances: crates, textures: [wood, metal, rust])
+    frame.show()
+    print(canvas.pixels().len())
+}

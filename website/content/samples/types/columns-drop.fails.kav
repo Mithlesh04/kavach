@@ -1,0 +1,11 @@
+type Handle: Columns, Drop {
+    id: Int
+
+    fn drop(self) {
+        print("closed")
+    }
+}
+
+fn main() {
+    print([Handle(id: 1)].len())
+}

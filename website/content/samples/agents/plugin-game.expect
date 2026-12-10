@@ -1,0 +1,7 @@
+$ kavach run src/main.kav
+target Safe at 10,4
+stash at 2,2
+Vault run: 8 minutes
+5
+mods/forever.kav: it ran out of steps: 200000
+Rejected(errors: ["mods/greedy.kav:2: `std.fs` can't be used by a plugin (spec 8.10)", "mods/greedy.kav:6: `on_start` uses Fs.read, but its `uses` clause doesn't list it: add `Fs.read` to `uses` (spec 8.1)", "mods/greedy.kav: `on_alarm` is missing: the game's interface has it"])

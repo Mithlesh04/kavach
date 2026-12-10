@@ -1,0 +1,8 @@
+// Reads the player's files: refused when it is loaded.
+use std.fs
+use host.{Jobs, JobError, Layout}
+
+pub fn on_start(seed: Int) -> Layout ! JobError uses Jobs {
+    const save = fs.read_text("../saves/slot1.json") catch ""
+    Layout(name: save, minutes: 1)
+}

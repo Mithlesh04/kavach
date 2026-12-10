@@ -1,0 +1,28 @@
+use std.gpu
+use std.video
+
+// Draws picture `i` of a replay: here, a colour that brightens.
+fn draw_replay(canvas: Canvas, i: Int) ! GpuError uses Window {
+    const frame = try canvas.frame()
+    const shade = Float32(i) / 300.0
+    frame.clear(shade, 0.2, 0.3)
+    frame.show()
+}
+
+// Ten seconds of a replay, upright for a phone, as H.264 packets.
+fn record_clip() -> [Packet] ! Error uses Window {
+    const canvas = try gpu.canvas(1080, 1920)
+    const enc = try video.encoder(1080, 1920, 30)
+    let packets: [Packet] = []
+    for i in 0..300 {
+        try draw_replay(canvas, i)
+        packets += try enc.encode(canvas)      // often none for the first few
+    }
+    packets += try enc.finish()                // the pictures it still held
+    packets
+}
+
+fn main() ! Error uses Console, Window {
+    const packets = try record_clip()
+    print(`{packets.len()} packets, {packets.filter(p => p.key).len()} of them key packets`)
+}

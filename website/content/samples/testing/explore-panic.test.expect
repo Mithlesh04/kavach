@@ -1,0 +1,6 @@
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested
+RefundBot   1 scenarios   ✗
+  ✗ scenario 0: panicked (index 0 is out of range: the list has 0 items)
+      explore-panic.kav:20   order.items[0]
+    request(Order(id: 12, items: ["ovbkt2cfpeo", "tjs"])), 1s later, request(Order(id: 641840, items: []))

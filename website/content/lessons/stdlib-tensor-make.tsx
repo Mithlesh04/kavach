@@ -11,7 +11,7 @@ import { TENSOR_SPEC, TENSOR_SRC, TENSOR_TESTS, tensorTable } from "./stdlib-ten
 // many dimensions.
 
 export const tensorMakeDoc: LessonDoc = {
-  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine, and random_from and normal_from draw from a key; from_bytes reads numbers stored as bytes.",
+  lead: "tensor.of, of_rows, zeros, ones, full and eye make a tensor from numbers; arange and linspace count; random and normal draw, the same under one seed on every machine, and random_from and normal_from draw from a key; from_bytes reads numbers stored as bytes, and view_bytes reads them in place from a mapped file.",
   simple: <>To start working with a grid of numbers you either write the numbers out, fill a shape with one number, or count along a line. Random ones come from the same generator as the rest of Kavach, so a seed gives the same numbers every time.</>,
   minutes: 5,
   before: ["standard-library/tensors"],
@@ -74,9 +74,30 @@ export const tensorMakeDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>T</C> is written, and is a number of fixed size, as for <Link href="/docs/standard-library/bytes/">b.as_list&lt;T&gt;()</Link>: <C>Int8</C> to <C>Int</C>, <C>UInt8</C> to <C>UInt64</C>, <C>Float32</C> or <C>Float</C>. Another type is a compile error.</li>
         <li><C>b</C> holds exactly as many numbers as the shape counts. A byte too many, or too few, breaks the <C>require</C>.</li>
-        <li>A block of a file read with <C>fs.map(path, at:, len:)</C> becomes a tensor in one call. The numbers are copied once, so they need no alignment. A tensor that shares the mapped file&apos;s memory, with no copy, is planned.</li>
+        <li>A block of a file read with <C>fs.map(path, at:, len:)</C> becomes a tensor in one call. The numbers are copied once, so they need no alignment. <C>view_bytes</C>, below, reads them with no copy.</li>
         <li>Weights kept in blocks of 8 or 4 bits with a scale each, as GGUF&apos;s <C>Q8_0</C> and <C>Q4_0</C>, are a <Link href="/docs/standard-library/tensors/quantized-tensors/">Quantized</Link> tensor, used with no copy.</li>
       </ul>
+      <H2>From a mapped file, with no copy</H2>
+      <P>
+        <C>tensor.view_bytes&lt;T&gt;(b, shape)</C> gives the tensor <C>from_bytes</C> gives, but when <C>b</C> came
+        from <Link href="/docs/standard-library/files/reading/#mapping-a-file">fs.map</Link> it reads the numbers where the file is. A model too big to copy becomes a tensor at once,
+        only the pages used are read, and programs that map one file share them:
+      </P>
+      <Ex name="tensor/view-bytes" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>It takes the same <C>T</C> and has the same <C>require</C>s as <C>from_bytes</C>.</li>
+        <li><strong className="text-ink">The one exception to values.</strong> Such a tensor follows the rules of a mapped <C>Bytes</C>: another program&apos;s writes to the file can show in it, and a file made shorter ends the program at the next read past its end on Linux and macOS. Replacing the file is safe. Inside the program it is a value, as nothing in the program writes the file.</li>
+        <li><strong className="text-ink">Copied on the first change.</strong> The first change to the tensor, or to a list taken from its <C>items</C>, copies all its numbers into the program&apos;s memory, as <C>tuned</C> above shows. A program that changes its weights, as fine-tuning does, should use <C>from_bytes</C>.</li>
+        <li><strong className="text-ink">Aligned numbers only.</strong> The numbers are read in place when <C>at % 8 == 0</C> and <C>len % 8 == 0</C>, whatever <C>T</C> is. Otherwise they are copied once, which is not an error. GGUF aligns each tensor&apos;s data to 32 bytes, and safetensors pads its header to 8.</li>
+        <li>Bytes that aren&apos;t mapped, the interpreter, the fake file system of <C>kavach test</C> and a big-endian processor copy too. A copy changes nothing a program can see.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TENSOR_SRC}/tensor.kav`} line={319} symbol="fn view_bytes" />
+        <SrcRef file="runtime/native/src/mapped_lists.rs" line={49} label="mapped_lists.rs · the view" />
+        <SrcRef file="docs/decisions/0184-copy-free-views-of-mapped-bytes.md" label="decision 0184" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-view-bytes-reads-a-mapped-file-in-place.kav`} label="in place, tested" />
+        <SrcRef file={`${TENSOR_TESTS}/tensor-view-bytes-needs-a-fixed-size-number.kav`} label="a fixed size, tested" />
+      </div>
       <H2>Converting</H2>
       <P><C>Tensor&lt;U&gt;(t)</C> converts each number to <C>U</C>, as <C>U(x)</C> converts one:</P>
       <Ex name="tensor/convert" />

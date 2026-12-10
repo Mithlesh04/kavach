@@ -1,0 +1,11 @@
+use std.app
+use std.fs
+
+fn level(n: Int) -> String ! FsError uses Env, Fs.read {
+    try fs.read_text(`{app.folder()}/content/level-{n}.txt`)
+}
+
+fn main() ! FsError uses Console, Env, Fs.read {
+    print(try level(1))
+    print(fs.exists(`{app.folder()}/kavach.toml`))   // the package's root, not src/
+}

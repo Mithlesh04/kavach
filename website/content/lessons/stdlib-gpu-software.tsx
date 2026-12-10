@@ -66,7 +66,7 @@ export const softwareGpuDoc: LessonDoc = {
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24.3 · drawing without a usable GPU" />
         <SrcRef file="docs/decisions/0157-drawing-without-a-usable-gpu.md" label="decision 0157" />
-        <SrcRef file="runtime/gpu/src/devices.rs" line={272} symbol="gpu" label="the fall back" />
+        <SrcRef file="runtime/gpu/src/devices.rs" line={336} symbol="gpu" label="the fall back" />
         <SrcRef file="runtime/gpu/src/draw.rs" line={85} label="no GPU at all" />
         <SrcRef file="runtime/gpu/src/choice.rs" line={113} label="low-power" />
         <SrcRef file="tools/cli/tests/gpu_choice.rs" line={105} label="software, tested" />

@@ -1,0 +1,5 @@
+✗ test "one answer, two asks"
+    panic: the test's scripted answers ran out (1 given)
+0 passed, 1 failed
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested

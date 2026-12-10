@@ -1,0 +1,21 @@
+use std.gpu
+
+unsafe gpu kernel fn shift(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    let tile = gpu.group_memory<Int32>(64)
+    tile[g.local] = xs[i]
+    if g.local > 0 {
+        gpu.barrier()              // only some numbers would wait here
+        out[i] = tile[g.local - 1]
+    }
+}
+
+fn main() {
+    let out: [Int32] = []
+    let xs: [Int32] = []
+    for i in 0..64 {
+        out.push(0)
+        xs.push(Int32(i))
+    }
+    gpu.run(shift, 64, out, xs, group: 64)
+    print(out[1])
+}

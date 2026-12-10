@@ -1,0 +1,30 @@
+type Receipt {
+    id: String
+}
+
+type PaymentError = Declined | Denied(reason: String)
+type EmailError = NotSent | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+capability Email {
+    fn send(body: String) ! EmailError
+}
+
+agent RefundBot {
+    can Payments.refund, Email.send
+
+    limit Payments.refund {
+        amount <= 10_000
+        sum(amount) <= 50_000 per day
+    }
+
+    approve Payments.refund when amount > 5_000 by "finance" within 2.days
+
+    on request(order_id: Int, amount: Int<range: 1..=20_000>) ! Error {
+        const r = try Payments.refund(order_id, Int(amount))
+        try Email.send(`refunded {amount} euros: {r.id}`)   // can fail after the refund
+    }
+}

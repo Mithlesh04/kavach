@@ -4,7 +4,7 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
-import { loadProject, loadSample } from "@/lib/samples";
+import { loadProject } from "@/lib/samples";
 import { Ex, H2, Note, P, SpecCode, Syntax } from "./parts";
 
 const croot = loadProject("interop/croot.native", ["kavach.toml", "src/main.kav"]);
@@ -17,7 +17,6 @@ const byValue = loadProject("interop/by-value.native", ["src/main.kav"]);
 const offset = loadProject("interop/offset.native", ["src/main.kav"]);
 const money = loadProject("interop/sprintf.native", ["src/main.kav"]);
 const loadedUnsafe = loadProject("interop/loaded-unsafe.fails", ["src/main.kav"]);
-const mathlib = loadSample("interop/mathlib.lib");
 const audit = loadProject("agents/audit-cmd", ["src/main.kav"]);
 const auditUnsafe = loadProject("agents/audit-unsafe", ["src/main.kav"]);
 
@@ -41,7 +40,7 @@ export const callingCDoc: LessonDoc = {
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li><C>&quot;m&quot;</C> is C&apos;s math library and <C>&quot;c&quot;</C> the C library itself; <C>&quot;z&quot;</C> would be zlib (<C>libz</C>, or <C>z.lib</C> on Windows).</li>
         <li>A C call can do anything to memory, so it goes inside <C>unsafe {"{ … }"}</C>, and the package says <C>unsafe = true</C>.</li>
-        <li>A C call needs no capability, unlike a call into Python or JavaScript (<C>Foreign</C>). C can do anything, so a dependency allowed <C>unsafe</C> is treated as granting every capability: see <Link href="/docs/tools/packages/">Packages</Link>.</li>
+        <li>A C call needs no capability. C can do anything, so a dependency allowed <C>unsafe</C> is treated as granting every capability: see <Link href="/docs/tools/packages/">Packages</Link>.</li>
         <li><C>cube_root</C> wraps the call: the rest of the program calls a safe Kavach function.</li>
       </ul>
       <H2>Types across the border</H2>
@@ -300,34 +299,7 @@ export const cLoadedDoc: LessonDoc = {
 
 // Calling C › C files in a package, and Prebuilt libraries: other-languages-packages.tsx.
 
-// ---------- A Library for Any Language ----------
-
-export const libraryDoc: LessonDoc = {
-  lead: "kavach build --lib turns Kavach code into a shared library with a C header, which Python, Node.js, Java, Go and C# can load like any other.",
-  simple: <>Like a spare part that fits many makes of car, <C>kavach build --lib</C> turns your Kavach code into a piece other languages can plug in and use. You can write just one part of a program in Kavach.</>,
-  minutes: 4,
-  before: ["tools/modules/pub"],
-  body: (
-    <>
-      <CodeBlock code={mathlib.code} file={mathlib.file} />
-      <P><C>kavach build --lib mathlib.kav</C> writes the library and this header, word for word:</P>
-      <CodeBlock code={mathlib.output ?? ""} file="out/mathlib.h" lang="c" />
-      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
-        <li>Each <C>pub(out)</C> function, the ones a library offers, becomes a C function named after the library: <C>mathlib_add</C>. What isn&apos;t <C>pub(out)</C> stays inside.</li>
-        <li>Any language that can call C can call it: Python&apos;s <C>ctypes</C>, Node-API, JNI, cgo, P/Invoke.</li>
-        <li>Text the library gives back is freed with <C>mathlib_free</C>; an error&apos;s reason comes from <C>mathlib_last_error</C>.</li>
-      </ul>
-      <Note>
-        You don&apos;t have to rewrite a system to use Kavach in it: write the fast or safety-critical part in Kavach,
-        and call it from the code you have. The repository&apos;s own test does exactly this from Python.
-      </Note>
-      <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="tools/cli/tests/library.rs" line={97} symbol="other_languages_call_a_kavach_library" />
-        <SrcRef file="docs/decisions/0026-a-library-for-other-languages.md" label="decision 0026" />
-      </div>
-    </>
-  ),
-};
+// A Library for Any Language: other-languages-library.tsx.
 
 // ---------- kavach audit ----------
 

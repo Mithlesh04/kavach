@@ -92,6 +92,7 @@ function groups(): { title: string; entries: Entry[] }[] {
         ...collections,
         { names: ["Range"], says: said("02-types/02-collections.md", /(is written `Range<T>`, where `T` is the whole-number type it counts)/).replace(/^/, "A range's type: it "), number: "2.2", file: "02-types/02-collections.md" },
         { names: ["Stream"], says: said("02-types/22-streams.md", /(is a source of `T`s that arrive one at a time)/).replace(/^/, "A `Stream<T>` "), number: "2.22", file: "02-types/22-streams.md" },
+        { names: ["Columns"], says: said("02-types/26-column-layouts.md", /(A record type that implements `Columns` is kept field by field instead, in every list of it)/), number: "2.26", file: "02-types/26-column-layouts.md" },
         { names: ["Ring"], says: said("02-types/02-collections.md", /(`Ring<T, max: n>` keeps the last `n` items pushed\. `Ring<T, max: n>\(\)`, or `Ring\(\)` where the variable's type says it, makes an empty one; when it is full, `push` drops the oldest item to make room, where a full list would panic\.)/), number: "2.2", file: "02-types/02-collections.md" },
       ],
     },

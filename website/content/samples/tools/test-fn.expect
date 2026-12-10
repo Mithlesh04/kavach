@@ -1,0 +1,9 @@
+$ kavach test src/main.kav --fn total_paid --seed 7
+✓ total_paid: example total_paid() == 30
+1 passed, 0 failed
+seed 7
+✓ total_paid  1 cases
+1 function   1 ✓   0 ✗   0 weakly tested
+$ kavach test src/main.kav --test refund --seed 7
+✓ test "refund"
+1 passed, 0 failed

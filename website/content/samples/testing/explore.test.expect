@@ -1,0 +1,9 @@
+seed 7
+0 functions   0 ✓   0 ✗   0 weakly tested
+RefundBot   200 scenarios   ✓
+  ✓ limit Payments.refund: amount <= 10_000: 659 calls allowed, 220 refused
+  ✓ limit Payments.refund: sum(amount) <= 50_000 per day: 659 calls allowed, 0 refused
+  ✓ approve Payments.refund when amount > 5_000 by "finance": 29 approved, 42 rejected, 27 timed out
+  ✓ no secret reached the audit log, a prompt or the output
+  ✓ every capability call is in the audit log
+  ! Email.send fails after Payments.refund succeeded in 86 scenarios, and the event ends there. Is this intended?

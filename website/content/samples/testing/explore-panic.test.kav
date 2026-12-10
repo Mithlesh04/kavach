@@ -1,0 +1,24 @@
+type Order {
+    id: Int
+    items: [String]
+}
+
+type Receipt {
+    id: String
+}
+
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int) -> Receipt ! PaymentError
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    on request(order: Order) ! Error {
+        const first = order.items[0]          // an order with no items panics here
+        const r = try Payments.refund(order.id)
+        assert r.id != first
+    }
+}

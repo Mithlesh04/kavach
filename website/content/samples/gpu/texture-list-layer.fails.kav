@@ -1,0 +1,14 @@
+use std.gpu
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu fragment fn paint(s: Spot, materials: [Texture]) -> (Float32, Float32, Float32, Float32) {
+    materials[0].sample(s.u, s.v, 1)        // a list's textures are read in their first layer
+}
+
+fn main() {
+}

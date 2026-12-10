@@ -1,0 +1,1 @@
+error: `Screen` is a type of `std.gpu` and `std.system`: write it through its module, as `gpu.Screen` or `system.Screen` (spec 14.1)

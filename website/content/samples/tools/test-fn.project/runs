@@ -1,0 +1,2 @@
+test src/main.kav --fn total_paid --seed 7
+test src/main.kav --test refund --seed 7

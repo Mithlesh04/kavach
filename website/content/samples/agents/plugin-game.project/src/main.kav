@@ -1,0 +1,72 @@
+// The game: what a job script may do, and what the game calls.
+use std.fs
+use std.plugin
+
+type Spot {
+    x: Int
+    y: Int
+}
+
+type Target = Safe | Cash | Gold
+
+type Layout {
+    name: String
+    minutes: Int
+}
+
+type JobError = NoRoom | Denied(reason: String)
+
+// What a plugin may ask the game to do.
+capability Jobs {
+    fn place_target(at: Spot, kind: Target) ! JobError
+    fn add_stash(at: Spot) ! JobError
+}
+
+// What the game calls in a plugin.
+interface JobScript {
+    fn on_start(self, seed: Int) -> Layout ! JobError
+    fn on_alarm(self, guards: Int) -> Int ! JobError
+}
+
+// The game's own rules for each request.
+type GameJobs: Jobs {
+    max_x: Int
+
+    fn place_target(self, at: Spot, kind: Target) ! JobError {
+        if at.x > self.max_x {
+            fail JobError.NoRoom
+        }
+        print(`target {kind} at {at.x},{at.y}`)
+    }
+
+    fn add_stash(self, at: Spot) ! JobError {
+        print(`stash at {at.x},{at.y}`)
+    }
+}
+
+fn load_job(path: String) -> JobScript ! Error uses Fs.read, Jobs {
+    const source = try fs.read_text(path)
+    try plugin.load<JobScript>(path, source, Jobs: GameJobs(max_x: 20), steps: 200_000)
+}
+
+fn main() ! Error {
+    const script = try load_job("mods/vault-run.kav")
+    const layout = script.on_start(42) catch _ => Layout(name: "fallback", minutes: 5)
+    print(`{layout.name}: {layout.minutes} minutes`)
+    print(script.on_alarm(3) catch _ => 0)
+
+    // A call that runs past its steps fails with Denied, and the game goes on.
+    const forever = try load_job("mods/forever.kav")
+    const next = forever.on_start(42) catch e => match e {
+        JobError.Denied(reason) => Layout(name: reason, minutes: 0),
+        JobError.NoRoom => Layout(name: "no room", minutes: 0),
+    }
+    print(next.name)
+
+    // A plugin that asks for more than it is given is refused before any of it runs.
+    const greedy = load_job("mods/greedy.kav") catch e => {
+        print(e)
+        return
+    }
+    print(greedy.on_alarm(1) catch _ => 0)
+}

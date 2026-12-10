@@ -8,8 +8,8 @@ import { ModuleTable } from "./spec-table";
 // ---------- GPU Screens › Present modes ----------
 //
 // Spec 14.24.2: gpu.screen(win, present: ...) chooses how a screen's frames
-// reach the screen, latency: how many wait, and the screen says the mode
-// and format it got. The samples open a real window, so they are .shown.
+// reach the screen, latency: how many wait, hdr: brighter than white, and
+// the screen says the mode and format it got. The samples open a real window, so they are .shown.
 
 const FILE = "14-standard-library/24-gpu.md";
 const TESTS = "tests/conformance/14-standard-library";
@@ -32,7 +32,7 @@ export const presentModesDoc: LessonDoc = {
         <li>A mode the GPU lacks falls back as the table says, with no error. So a program asking for <C>Mailbox</C> runs everywhere, at the screen&apos;s rate where it must.</li>
         <li>A loop that doesn&apos;t wait draws as fast as the GPU can, and spends power on pictures nobody sees. A user interface that draws only when something changed (<C>Redraw</C>) keeps <C>Vsync</C>.</li>
         <li>A <Link href="/docs/standard-library/gpu-screens/drawing-for-user-interfaces/">canvas</Link> has no present mode: its frames never wait.</li>
-        <li>Under <C>kavach test</C>, a screen on a fake window takes any mode and draws nowhere. It takes any latency too, and reports the mode it asked for and the format <C>&quot;Bgra8UnormSrgb&quot;</C>.</li>
+        <li>Under <C>kavach test</C>, a screen on a fake window takes any mode and draws nowhere. It takes any latency too, and reports the mode it asked for and the format <C>&quot;Bgra8UnormSrgb&quot;</C>. It has no HDR: <C>screen.hdr</C> is <C>false</C>.</li>
       </ul>
       <H2>The mode and format a screen got</H2>
       <P>
@@ -54,6 +54,21 @@ export const presentModesDoc: LessonDoc = {
       </ul>
       <Ex name="gpu/screen-got.shown" />
       <Note>This program opens a real window, so this site doesn&apos;t run it, and never prints what a machine&apos;s screen got. The compiler checks it.</Note>
+      <H2>HDR screens</H2>
+      <P>
+        An ordinary screen shows colours up to white, 1.0. A monitor in HDR shows brighter ones: the sun, a spark, a
+        lamp at night. <C>hdr: true</C> asks for a screen whose pictures keep colours past 1.0, and{" "}
+        <C>screen.hdr</C> says whether it got one:
+      </P>
+      <Ex name="gpu/hdr.shown" />
+      <Note>This program opens a real window, so this site doesn&apos;t run it. The compiler checks it.</Note>
+      <ul className={list}>
+        <li>An HDR screen&apos;s pictures are 16-bit floats, linear, in sRGB&apos;s colours (scRGB): <C>screen.format</C> is <C>&quot;Rgba16Float&quot;</C>. A colour of 1.0 is the white an ordinary screen shows, and 4.0 is four times as bright, as far as the monitor goes. So a picture drawn for an ordinary screen looks the same on an HDR one.</li>
+        <li>Fitting a scene&apos;s colours to what the monitor shows (tone mapping) is the program&apos;s job: a game draws its lit scene into a <Link href="/docs/standard-library/gpu-screens/drawing-for-user-interfaces/#canvases-of-floats">canvas of floats</Link>, then into the screen through a fragment fn of its own.</li>
+        <li>A screen gets HDR only when the system shows the window&apos;s monitor in HDR now (on Windows, with <strong className="text-ink">Use HDR</strong> on in the display settings) and the GPU offers scRGB for the window. Anywhere else it falls back, with no error, to an ordinary screen: <C>screen.hdr</C> is <C>false</C>, and a colour past 1.0 shows as white. A program never turns a monitor&apos;s HDR on.</li>
+        <li>Windows and macOS say whether a monitor is in HDR. Linux&apos;s window systems don&apos;t say yet, so a screen there gets no HDR.</li>
+        <li><C>screen.hdr</C> stays as it is while the screen lives. When the window moves to another monitor, or HDR is turned off, the system shows the pictures as well as that monitor can; a new screen asks again.</li>
+      </ul>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`docs/spec/${FILE}`} label="spec 14.24.2 · present modes" />
         <SrcRef file="docs/decisions/0157-drawing-without-a-usable-gpu.md" label="decision 0157" />
@@ -61,6 +76,8 @@ export const presentModesDoc: LessonDoc = {
         <SrcRef file="stdlib/gpu/gpu.kav" line={120} symbol="screen" />
         <SrcRef file="runtime/gpu/src/present.rs" line={32} symbol="present_mode" label="the fall backs" />
         <SrcRef file="stdlib/gpu/gpu.kav" line={30} symbol="present_mode" label="what it got" />
+        <SrcRef file="stdlib/gpu/gpu.kav" line={39} symbol="hdr" label="screen.hdr" />
+        <SrcRef file="runtime/gpu/src/present.rs" line={34} label="present.rs · HDR or not" />
       </div>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file={`${TESTS}/gpu-screen-takes-a-present-mode.kav`} label="tested" />
@@ -68,6 +85,8 @@ export const presentModesDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/gpu-fake-screen-takes-any-present-mode.kav`} label="under kavach test, tested" />
         <SrcRef file={`${TESTS}/gpu-screen-latency-is-1-to-3.kav`} label="latency, tested" />
         <SrcRef file={`${TESTS}/gpu-screen-reports-its-present-mode-and-format.kav`} label="mode and format, tested" />
+        <SrcRef file={`${TESTS}/gpu-hdr-screen-falls-back-to-sdr.kav`} label="HDR falls back, tested" />
+        <SrcRef file={`${TESTS}/gpu-fake-screen-has-no-hdr.kav`} label="no HDR under test, tested" />
       </div>
     </>
   ),

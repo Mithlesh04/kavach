@@ -1,0 +1,30 @@
+use std.gpu
+
+// Each group of 256 numbers sums its 256 items in the memory it shares.
+unsafe gpu kernel fn sums(i: Int32, g: Group, inout out: [Float32], xs: [Float32]) {
+    let part = gpu.group_memory<Float32>(256)
+    part[g.local] = if i < xs.len() { xs[i] } else { 0.0 }
+    gpu.barrier()                       // every number has written its item
+    let s = g.size / 2
+    while s > 0 {
+        if g.local < s {
+            part[g.local] = part[g.local] + part[g.local + s]
+        }
+        gpu.barrier()
+        s = s / 2
+    }
+    if g.local == 0 {
+        out[i / g.size] = part[0]       // one sum for each group
+    }
+}
+
+fn main() {
+    let xs: [Float32] = []
+    for i in 0..1000 {
+        xs.push(Float32(i % 10))
+    }
+    let out: [Float32] = [0.0, 0.0, 0.0, 0.0]          // 1,000 items: 4 groups of 256
+    gpu.run(sums, 4 * 256, out, xs, group: 256)
+    print(out)
+    print(out.sum(s => s))
+}

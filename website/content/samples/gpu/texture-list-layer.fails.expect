@@ -1,0 +1,1 @@
+error: a fragment fn reads its list of textures only as `xs[i].sample(u, v)`, each texture's first layer, and `xs.len()` (spec 15.3)

@@ -1,0 +1,11 @@
+use std.audio
+
+fn main() {
+    // Two frames of stereo: left and right take turns.
+    const click = audio.sound([Float32(0.5), -0.5, 0.25, -0.25], 48_000, 2)
+    let s = click.samples()            // a copy: changing it changes no sound
+    print(s)
+    s[0] = 1.0
+    print(click.samples()[0])
+    print(`{click.frames} frames × {click.channels} channels = {s.len()} samples`)
+}

@@ -92,7 +92,7 @@ export const printDoc: LessonDoc = {
       </P>
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="compiler/interp/src/tasks.rs" line={424} symbol="flush" />
-        <SrcRef file="runtime/native/src/rt.rs" line={279} symbol="kv_print_end" />
+        <SrcRef file="runtime/native/src/rt.rs" line={319} symbol="kv_print_end" />
         <SrcRef file="compiler/passes/src/whole_lines.rs" line={83} symbol="print_whole_lines" />
       </div>
     </>

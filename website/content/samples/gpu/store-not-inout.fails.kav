@@ -1,0 +1,10 @@
+use std.gpu
+
+gpu kernel fn paint(i: Int32, t: Texture) {
+    t.store(i, 0, (1.0, 0.0, 0.0, 1.0))
+}
+
+fn main() ! GpuError uses Window {
+    const t = try gpu.texture(4, 1, [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255])
+    gpu.run(paint, 4, t)
+}

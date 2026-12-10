@@ -1,0 +1,27 @@
+use std.audio
+use std.time
+
+// The program's own mixer: 480 frames (10 ms) of left and right a block.
+fn mix_block(phase: Int) -> [Float32] {
+    let block: [Float32] = []
+    for i in 0..480 {
+        const up = ((phase + i) / 50) % 2 == 0
+        const v = if up { Float32(0.1) } else { Float32(-0.1) }
+        block.push(v)                  // left
+        block.push(v)                  // right
+    }
+    block
+}
+
+fn main() ! AudioError uses Audio, Clock {
+    const out = try audio.voice()
+    let phase = 0
+    for _ in 0..120 {                  // about two seconds of a 60 fps loop
+        while out.room() > 0 {         // frames it needs to be 50 ms ahead
+            out.feed(mix_block(phase))
+            phase += 480
+        }
+        time.sleep(16.ms)             // the rest of the frame's work
+    }
+    out.stop()
+}

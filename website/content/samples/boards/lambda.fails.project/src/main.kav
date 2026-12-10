@@ -1,0 +1,4 @@
+fn main() {
+    const double = (n: Int32) => n * 2
+    print(double(21))
+}

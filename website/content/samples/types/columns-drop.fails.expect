@@ -1,0 +1,1 @@
+error: `Handle` can't be both `Columns` and `Drop`: each value of a `Drop` type is an object of its own (spec 2.26)

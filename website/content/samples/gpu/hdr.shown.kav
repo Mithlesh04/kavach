@@ -1,0 +1,21 @@
+use std.gpu
+use std.window
+
+fn main() ! Error uses Window, Console {
+    const win = try window.open("Sunset", 1280, 720)
+    const screen = try gpu.screen(win, hdr: true)
+    if not screen.hdr {
+        print("no HDR on this monitor now: colours stop at white")
+    }
+    while true {
+        for e in win.events() {
+            match e {
+                Event.Closed => return,
+                _ => {}
+            }
+        }
+        const frame = try screen.frame()
+        frame.clear(0.2, 0.1, 0.3)
+        frame.show()
+    }
+}

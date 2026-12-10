@@ -1,0 +1,32 @@
+use std.gpu
+
+// With subgroups: each subgroup adds its own sum once.
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const s = gpu.subgroup_add(xs[i])            // the sum over i's subgroup
+    if gpu.subgroup_exclusive_add(1) == 0 {      // the first of its subgroup
+        const _ = gpu.atomic_add(sums[0], s)
+    }
+}
+
+// Without: one atomic for each item.
+gpu kernel fn total_plain(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const _ = gpu.atomic_add(sums[0], xs[i])
+}
+
+fn sum(xs: [Int32]) -> Int32 {
+    let sums: [Int32] = [0]
+    if gpu.features().subgroups {
+        gpu.run(total, xs.len(), sums, xs)
+    } else {
+        gpu.run(total_plain, xs.len(), sums, xs)
+    }
+    sums[0]
+}
+
+fn main() {
+    let xs: [Int32] = []
+    for i in 1..101 {
+        xs.push(Int32(i))
+    }
+    print(sum(xs))          // the same on every GPU, and on the CPU
+}

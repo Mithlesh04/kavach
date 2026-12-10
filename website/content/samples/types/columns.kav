@@ -1,0 +1,26 @@
+// Kept field by field: all the x values, then all the y values, ...
+type Particle: Columns {
+    x: Float
+    y: Float
+    vx: Float
+    vy: Float
+    life: Float
+}
+
+fn main() {
+    let ps = [
+        Particle(x: 0.0, y: 0.0, vx: 1.0, vy: 2.0, life: 1.0),
+        Particle(x: 5.0, y: 5.0, vx: -1.0, vy: 0.0, life: 0.5),
+    ]
+    // One step: this loop reads only the x, y, vx and vy columns.
+    for i in 0..ps.len() {
+        ps[i].x = ps[i].x + ps[i].vx * 0.5
+        ps[i].y = ps[i].y + ps[i].vy * 0.5
+    }
+    print(ps[1])                  // an item taken out is an ordinary record
+
+    ps.push(Particle(x: 9.0, y: 9.0, vx: 0.0, vy: 0.0, life: 0.1))
+    const alive = ps.filter(p => p.life > 0.2)
+    print(alive.len())
+    print(ps.sum(p => p.x))
+}

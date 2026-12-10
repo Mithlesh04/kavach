@@ -1,0 +1,12 @@
+fn main() {
+    let readings: [Int32]<max: 8> = []
+    for i in 0..5 {
+        readings.push(Int32(i) * 3)
+    }
+    let total: Int32 = 0
+    for r in readings {
+        total += r
+    }
+    print(`sum: {total}`)        // written piece by piece: no text is made
+    print(readings)
+}

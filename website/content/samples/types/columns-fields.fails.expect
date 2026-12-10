@@ -1,0 +1,1 @@
+error: a field of a `Columns` record is a number, `Bool` or `Char`: `name` is a `String` (spec 2.26)

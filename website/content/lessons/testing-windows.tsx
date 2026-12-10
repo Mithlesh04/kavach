@@ -141,7 +141,7 @@ export const windowsInTestsDoc: LessonDoc = {
         These samples are only compiled here: this site doesn&apos;t run their tests.
       </Note>
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={35} label="spec 11.8 · fake(tray: [...])" />
+        <SrcRef file="docs/spec/11-testing/08-hand-written-tests.md" line={36} label="spec 11.8 · fake(tray: [...])" />
         <SrcRef file="compiler/interp/src/fake_script.rs" line={33} symbol="tray" label="tray clicks scripted" />
         <SrcRef file={FAKE} line={313} symbol="access" label="the fake's tree" />
         <SrcRef file="tests/conformance/14-standard-library/app-tray-fake-takes-tray-events.kav" label="tray clicks, tested" />
@@ -170,7 +170,7 @@ export const windowsInTestsDoc: LessonDoc = {
       </P>
       <Ex name="testing/sub-pipeline.test" />
       <div className="flex flex-wrap gap-2.5">
-        <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={21} label="spec 11.5 · drawing" />
+        <SrcRef file="docs/spec/11-testing/05-capabilities-are-faked.md" line={30} label="spec 11.5 · drawing" />
         <SrcRef file="compiler/interp/src/std_gpu.rs" line={172} symbol="faking" label="fake screens" />
         <SrcRef file="compiler/lower/src/lower_pipeline_maker.rs" line={21} symbol="fn pipeline_maker" label="every pipeline's shaders" />
         <SrcRef file={`${TESTS}/a-test-draws-into-a-canvas.kav`} label="canvas, tested" />

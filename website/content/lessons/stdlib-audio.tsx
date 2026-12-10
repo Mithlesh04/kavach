@@ -123,6 +123,26 @@ export const soundDoc: LessonDoc = {
         <li>The state goes from one call to the next, so a function can keep a phase, a filter or an envelope.</li>
         <li>The voice plays 48,000 frames a second. If the program stops calling <C>fill</C>, it goes quiet when its queue runs out, and starts again when called.</li>
       </ul>
+      <H2>Voices fed a block at a time</H2>
+      <P>
+        A mixer written in Kavach makes its sound a block of frames at a time, not a frame a call. Each frame of the
+        program&apos;s loop, <C>voice.room()</C> says how many frames the voice needs to be about 50 ms ahead, and{" "}
+        <C>voice.feed(samples)</C> hands a block over, left and right taking turns. Neither waits, so the mixer keeps
+        ahead of the speaker without holding up the frame. <C>fill</C> is the same two steps, a frame from each call of{" "}
+        <C>next</C>. This plays sound, so it is shown here, not run:
+      </P>
+      <Ex name="audio/feed.shown" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>Both work on a voice from <C>audio.voice()</C>. For any other voice, or one stopped, <C>room()</C> is 0 and <C>feed</C> does nothing. Both need <C>Audio</C>.</li>
+        <li>A voice holds up to half a second (24,000 frames). Samples past that are dropped, so a program that keeps to <C>room()</C> never loses any.</li>
+        <li>Samples that aren&apos;t whole frames of two (an odd count) break <C>feed</C>&apos;s contract: a panic.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/audio/audio.kav" line={116} symbol="pub fn room" />
+        <SrcRef file="stdlib/audio/audio.kav" line={123} symbol="pub fn feed" />
+        <SrcRef file="runtime/audio/src/lib.rs" line={394} symbol="pub fn voice_feed" />
+        <SrcRef file={`${TESTS}/feeding-a-voice-needs-audio.kav`} label="needs Audio, tested" />
+      </div>
       <H2>A sound made from numbers</H2>
       <P>
         <C>audio.sound(samples, rate, channels)</C> makes a sound from a list of <C>Float32</C>s, each from -1 to 1.
@@ -135,6 +155,14 @@ export const soundDoc: LessonDoc = {
         <li><C>channels</C> is 1 to 8, taking turns. With 2, left and right: left, right, left, right.</li>
         <li><C>frames</C>, <C>rate</C> and <C>channels</C> are fields; <C>seconds()</C> is how long it lasts.</li>
       </ul>
+      <P>
+        <C>sound.samples()</C> gives the samples back, <C>frames * channels</C> of them, the channels taking turns as{" "}
+        <C>audio.sound</C> takes them. It works on any sound, a decoded file or a recording&apos;s take alike, so a
+        mixer, an effect or an encoder can be written in Kavach. It is a copy, and a sound is data, so it needs no
+        capability:
+      </P>
+      <Ex name="audio/sound-samples" />
+      <SrcRef file={`${TESTS}/sound-samples-are-its-frames-channels-taking-turns.kav`} label="samples(), tested" />
       <P>
         So a stereo sound needs an even number of samples. Three can&apos;t be stereo, and when the compiler knows
         the samples, as here, that is a compile error:
@@ -149,8 +177,9 @@ export const soundDoc: LessonDoc = {
         <li><C>at</C> 0 or more, in <C>play</C>; <C>seconds</C> from 0 to 3,600, in <C>ramp</C>.</li>
         <li><C>seconds</C> above 0 and at most 3,600, in <C>record</C>.</li>
         <li>In <C>sound</C>: <C>rate</C> from 1,000 to 384,000, <C>channels</C> 1 to 8, and samples that make whole frames.</li>
+        <li>In <C>feed</C>: samples that make whole frames of two.</li>
       </ul>
-      <SrcRef file="stdlib/audio/audio.kav" line={112} symbol="pub fn voice" label="the requires, in audio.kav" />
+      <SrcRef file="stdlib/audio/audio.kav" line={133} symbol="pub fn voice" label="the requires, in audio.kav" />
       <H2>When it fails</H2>
       <P>
         <C>AudioError</C> has two cases. <C>BadSound(reason)</C>: the bytes aren&apos;t a sound file Kavach reads.{" "}

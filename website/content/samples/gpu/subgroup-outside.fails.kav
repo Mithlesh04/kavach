@@ -1,0 +1,10 @@
+use std.gpu
+
+gpu fn doubled_sum(x: Int32) -> Int32 {
+    gpu.subgroup_add(x) * 2
+}
+
+fn main() {
+    const xs: [Int32] = [1, 2, 3]
+    print(xs.map(doubled_sum))
+}

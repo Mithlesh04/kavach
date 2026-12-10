@@ -105,7 +105,7 @@ export const sortingDoc: LessonDoc = {
       <Explainer id="sorting" />
       <div className="flex flex-wrap gap-2.5">
         <SrcRef file="runtime/native/src/rt_text.rs" line={48} symbol="fn sort" />
-        <SrcRef file="runtime/native/src/rc.rs" line={157} symbol="pub fn unique" />
+        <SrcRef file="runtime/native/src/rc.rs" line={199} symbol="pub fn unique" />
         <SrcRef file="runtime/native/src/radix.rs" line={30} symbol="pub fn sort" />
       </div>
       <P>

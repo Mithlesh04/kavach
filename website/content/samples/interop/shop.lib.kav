@@ -1,0 +1,20 @@
+pub type Item {
+    name: String
+    price: Int
+}
+
+pub type PickError = Empty | Negative(at: Int)
+
+pub(out) fn cheap(items: [Item], under: Int) -> [Item] {
+    items.filter(i => i.price < under)
+}
+
+pub(out) fn pick(prices: [Int], at: Int) -> Int ! PickError {
+    if prices.is_empty() { fail PickError.Empty }
+    if at < 0 { fail PickError.Negative(at: at) }
+    prices[at]                    // past the end: a panic
+}
+
+pub(out) fn hello(name: String) uses Console {
+    print(`hello, {name}`)
+}

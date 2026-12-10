@@ -1,0 +1,34 @@
+/* shop.h: the C interface of the Kavach library `shop`,
+   made by `kavach build --lib` (spec 10.10). */
+
+#ifndef SHOP_H
+#define SHOP_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define SHOP_PICK_ERROR_EMPTY 1
+#define SHOP_PICK_ERROR_NEGATIVE 2
+#define SHOP_PANICKED -1
+
+/* JSON text: items: [Item], result: [Item] */
+char* shop_cheap(const char* items, int64_t under);
+/* JSON text: prices: [Int] */
+int32_t shop_pick(const char* prices, int64_t at, int64_t* result);
+/* uses Console */
+void shop_hello(const char* name);
+
+/* Frees text this library gave (a `char*` result). */
+void shop_free(char* text);
+/* The last error, as text to free with shop_free; null before any. */
+char* shop_last_error(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -43,6 +43,7 @@ export const guideAgentDoc: LessonDoc = {
         <li><C>can Payments.refund</C> is everything it may do. A call to anything else is a compile error, not a check that might be skipped.</li>
         <li><C>limit</C> sets the most for one refund, and for all refunds in a day. A refund past either is refused before the bank is called. See <Link href="/docs/agents/agents/limit/">limit</Link>.</li>
         <li><C>approve</C> makes a refund over 100 wait for someone in finance, for up to 2 days. See <Link href="/docs/agents/agents/approve/">approve</Link>.</li>
+        <li><C>require amount &gt; 0</C> says a refund is never zero or negative. A negative one would pass the limits and take money the other way.</li>
         <li><C>settings AgentSettings(audit: Audit())</C> writes every call, its verdict and its result to <C>agents/Refunder/audit.log</C>. See <Link href="/docs/agents/audit-log/">Audit Log</Link>.</li>
       </ul>
       <H2>3. Run it</H2>
@@ -81,6 +82,12 @@ export const guideAgentDoc: LessonDoc = {
         The test bank is listed as weakly tested: it only prints, so there is nothing to check in it. The rules that
         matter are the agent&apos;s, and the test checks them.
       </Note>
+      <P>
+        The last lines are the agent&apos;s exploration: <C>kavach test</C> sent it 200 made-up runs of refunds,
+        answered its approvals, and counted what each rule allowed and refused. Without the{" "}
+        <C>require</C>, it finds two huge negative refunds that pass the limits and make the day&apos;s sum overflow.
+        See <Link href="/docs/errors/testing/agents-in-tests/">Agents in tests</Link>.
+      </P>
       <H2>5. Before it touches real money</H2>
       <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
         <li>Run it with <C>kavach run --dry-run</C> first: every call is simulated and written down, and nothing reaches the bank. See <Link href="/docs/agents/agent-modes/dry-runs/">Dry runs</Link>.</li>

@@ -18,6 +18,7 @@ const firstWords = () => fileFigure("tools/cli/src/project.rs", /fn main\(\) \{\
 const today: [cmd: string, does: string][] = [
   ["kavach new my-app", "make a project: kavach.toml, src/main.kav and a .gitignore"],
   ["kavach run [file.kav] [-- args]", "check and run a file, or the project's src/main.kav"],
+  ["kavach run file.kav --fn name", "run one function that takes no arguments instead of main, and print what it gave"],
   ["kavach run --dry-run", "run without making any capability call"],
   ["kavach run --native", "compile to machine code first"],
   ["kavach run --watch", "run, and run again each time a .kav file, kavach.toml, an embedded file or a file the program read changes"],
@@ -30,6 +31,7 @@ const today: [cmd: string, does: string][] = [
   ["kavach add <name> --path <folder>", "add a dependency from a folder; --git <url> with --tag, --branch or --rev for a repository, --unsafe to allow one that uses unsafe code"],
   ["kavach update", "fetch every git dependency again and rewrite kavach.lock"],
   ["kavach test [file.kav]", "run examples, test blocks and generated tests"],
+  ["kavach test file.kav --fn name", "run only that function's examples and tests; --test \"name\" runs only that test block"],
   ["kavach test --deep", "many more generated cases, for a run at night or before a release"],
   ["kavach test --keep", "turn each found case that now passes into an example on its function"],
   ["kavach check [file.kav]", "only check for errors; --format json for tools"],
@@ -146,6 +148,9 @@ export const newDoc: LessonDoc = {
 };
 
 const run = loadProject("tools/run", ["src/main.kav"]);
+const runFn = loadProject("tools/run-fn", ["src/main.kav"]);
+const testFn = loadProject("tools/test-fn", ["src/main.kav"]);
+const ONE_FN = "docs/spec/10-modules-and-packages/09-running-code-quickly.md";
 const checked = loadProject("tools/check", ["src/main.kav"]);
 const checkedJson = loadProject("tools/check-json", ["src/main.kav"]);
 
@@ -186,6 +191,19 @@ export const runDoc: LessonDoc = {
         run&apos;s answers from outside and run it again with them: see{" "}
         <Link href="/docs/tools/the-kavach-command/record-and-replay/">record and replay</Link>.
       </P>
+      <H2>Running one function</H2>
+      <P>
+        <C>--fn name</C> runs that function instead of <C>main</C>, after the module&apos;s constants, and prints what
+        it gave, as <C>print</C> would. A function that gives nothing prints nothing. It must take no arguments, and the
+        program must declare it; otherwise <C>kavach</C> says so and ends with exit code 1:
+      </P>
+      <CodeBlock code={runFn.files[0].code} file="src/main.kav" />
+      <Terminal session={runFn.output ?? ""} />
+      <P>Not yet: <C>--fn</C> with <C>--native</C>.</P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={ONE_FN} label="spec 10.9 · --fn" />
+        <SrcRef file="tools/cli/tests/one_fn.rs" line={36} symbol="run_fn_runs_one_function_and_prints_its_result" label="tested" />
+      </div>
     </>
   ),
 };
@@ -201,6 +219,25 @@ export const testDoc: LessonDoc = {
         <C>--seed</C> repeats a run exactly. How tests come from types and contracts:{" "}
         <Link href="/docs/errors/testing/">Testing</Link>.
       </P>
+      <H2>One function or one test</H2>
+      <P>
+        <C>--fn name</C> runs that function&apos;s <C>example</C> lines, its found cases and its generated tests, and
+        nothing else. A method is named with its type: <C>--fn Order.total</C>. <C>--test name</C> runs only the{" "}
+        <C>test</C> block of that name. A name the program doesn&apos;t declare is an error that names it. The sample
+        is the one from <Link href="/docs/tools/the-kavach-command/run/#running-one-function">run</Link>:
+      </P>
+      <Terminal session={testFn.output ?? ""} />
+      <P>
+        In the editor, a <strong className="text-ink">▶ Run</strong> button above <C>fn main</C> runs{" "}
+        <C>kavach run file</C>, one above an <C>example</C> line runs <C>kavach test file --fn name</C> for its
+        function, and one above a <C>test</C> block runs <C>kavach test file --test &quot;name&quot;</C>.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={ONE_FN} label="spec 10.9 · --fn and --test" />
+        <SrcRef file="tools/cli/tests/one_fn.rs" line={70} symbol="test_fn_runs_only_that_functions_tests" label="--fn, tested" />
+        <SrcRef file="tools/cli/tests/one_fn.rs" line={104} symbol="test_test_runs_one_block" label="--test, tested" />
+        <SrcRef file="tools/lsp/src/run_lenses.rs" line={17} symbol="run_lenses" label="the Run buttons" />
+      </div>
     </>
   ),
 };
@@ -213,7 +250,8 @@ export const checkDoc: LessonDoc = {
     <>
       <Terminal session={checked.output ?? ""} />
       <P>
-        A file with mistakes lists each one with its line, as on every page of this course. <C>--format json</C> gives one compact line per message, for editors, scripts and AI tools. Every message
+        A file with mistakes lists each one with its line, as on every page of this course. They are the same errors
+        <C>kavach run</C> stops on. <C>--format json</C> gives one compact line per message, for editors, scripts and AI tools. Every message
         says what to change; see <Link href="/docs/start/reading-errors/">Reading Errors</Link>.
       </P>
       <Terminal session={checkedJson.output ?? ""} />

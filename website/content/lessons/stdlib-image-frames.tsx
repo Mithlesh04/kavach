@@ -10,7 +10,8 @@ import { ModuleTable } from "./spec-table";
 // Spec 14.29's "Animated images" (image.decode_frames, ImageFrame) and
 // "Photos: turned upright and decoded smaller" (EXIF orientation and
 // max_side), decision 0192; and "Pictures of floats" (image.decode_float,
-// FloatImage), decision 0206. The samples hold their tiny files as
+// FloatImage), decision 0206; and "Pictures of 16-bit parts"
+// (image.decode16, Image16). The samples hold their tiny files as
 // bytes, from the conformance tests, so nothing touches the disk.
 
 const FILE = "14-standard-library/29-image.md";
@@ -166,6 +167,49 @@ export const imageFloatsDoc: LessonDoc = {
         <SrcRef file={`${TESTS}/a-float-picture-past-most-is-bad-image.kav`} label="most, tested" />
         <SrcRef file={`${TESTS}/a-cut-or-other-float-file-is-bad-image.kav`} label="cut files, tested" />
         <SrcRef file={`${TESTS}/decode-float-requires-a-most-of-zero-or-more.kav`} label="negative most, tested" />
+      </div>
+    </>
+  ),
+};
+
+export const imageSixteenDoc: LessonDoc = {
+  lead: "image.decode16 reads a PNG file into an Image16, sixteen bits a part, and image.png16 writes one: for heightmaps and normal maps, which 8 bits a part would round to 256 steps.",
+  simple: <>A height map stores how high the ground is at each spot. With only 256 steps, a smooth hill turns into stairs. Sixteen bits give 65,536 steps, so the hill stays smooth.</>,
+  minutes: 3,
+  before: ["standard-library/images"],
+  body: (
+    <>
+      <P>
+        Here a 2 × 1 heightmap of two close heights is written as a PNG of 16 bits a part and read back, then read
+        with <C>image.decode</C>, which keeps only the high 8 bits. Last, a file of 8 bits a part is widened:
+      </P>
+      <Ex name="image/sixteen" />
+      <ModuleTable file="29-image.md" number="14.29" first="Function or method" heading="Pictures of 16-bit parts" />
+      <ul className={list}>
+        <li>An <C>Image16</C> is a record of <C>width</C>, <C>height</C> and <C>pixels: [UInt16]</C>: four for each pixel, red, green, blue and opacity, row by row from the top. Its sides are 1 to 65,535, as an <C>Image</C>&apos;s. It is a type of its own, so <C>Image</C> stays as every program reads it.</li>
+        <li>A file of 8 bits a part, or fewer, or with a palette, is widened: a part <C>v</C> is <C>v * 257</C>, so 255 is 65,535 and the steps stay even. A grey picture&apos;s three parts are the same, and a picture without opacity is fully opaque, 65,535.</li>
+        <li>The parts are the file&apos;s numbers, as they are: sRGB for a colour photo, a value for a heightmap or a normal map. A colour profile in the file is ignored.</li>
+        <li>Only PNG files are read: JPEG, GIF and WebP files store 8 bits a part, and <C>image.decode</C> reads them. Other bytes, or a cut or damaged PNG file, are <C>BadImage</C>.</li>
+        <li><C>most</C> counts two bytes a part, eight a pixel: the default, 64,000,000, is about 2828 × 2828 pixels. A picture past it, or with a side outside 1 to 65,535, is <C>BadImage</C>, refused from the header. A negative <C>most</C> breaks the contract.</li>
+      </ul>
+      <P>
+        To draw it, give its parts to{" "}
+        <Link href="/docs/standard-library/gpu-screens/drawing-for-user-interfaces/#16-bit-textures">gpu.texture16</Link>.
+        A heightmap&apos;s height is one part, so it goes as one channel:
+      </P>
+      <SpecCode file="14-standard-library/24-gpu.md" number="14.24.1" text={"gpu.texture16(map.width, map.height, heights, channels: 1)"} />
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${FILE}`} label="spec 14.29 · pictures of 16-bit parts" />
+        <SrcRef file="stdlib/image/image.kav" line={105} symbol="pub type Image16" />
+        <SrcRef file="stdlib/image/image.kav" line={125} symbol="pub fn decode16" />
+        <SrcRef file="stdlib/image/image.kav" line={158} symbol="pub fn png16" />
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`${TESTS}/png16-and-decode16-keep-16-bit-parts.kav`} label="round trip, tested" />
+        <SrcRef file={`${TESTS}/decode16-widens-8-bit-parts.kav`} label="widened, tested" />
+        <SrcRef file={`${TESTS}/decode16-reads-only-png-files.kav`} label="only PNG, tested" />
+        <SrcRef file={`${TESTS}/a-16-bit-picture-past-most-is-bad-image.kav`} label="most, tested" />
+        <SrcRef file={`${TESTS}/decode16-requires-a-most-of-zero-or-more.kav`} label="negative most, tested" />
       </div>
     </>
   ),

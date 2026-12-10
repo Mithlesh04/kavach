@@ -3,14 +3,14 @@ import { C } from "@/components/inline-code";
 import { SrcRef } from "@/components/src-ref";
 import type { LessonDoc } from "@/lib/chapter";
 import { specTables } from "@/lib/spec-tables";
-import { Ex, H2, Note, P, SpecCode } from "./parts";
+import { Ex, Files, H2, Note, P, SpecCode } from "./parts";
 import { Table } from "./spec-table";
 
 // ---------- Desktop Apps ----------
 //
 // Spec 14.30. Its folders are made in the real home folder and its
 // dialogs open on the screen, so this site shows them from the spec and
-// runs only the compile error and the refused names. Keeping the screen
+// runs only the compile error, the refused names and app.folder. Keeping the screen
 // awake, opening links, notifications and the tray icon act on the
 // machine, so their samples are .shown. Its tables have no headings, so each
 // is picked by its place and checked by its first row.
@@ -24,7 +24,7 @@ function AppTable({ n, first }: { n: number; first: string }) {
 }
 
 export const appDoc: LessonDoc = {
-  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, a crash report when it crashes, the system's file and message dialogs, keeping the screen awake, opening links and files with the person's own programs, notifications, the person's languages and region, the system's secret store, and an icon in the system's tray.",
+  lead: "std.app gives a desktop program or game what it needs from the system: its own folders for saves, settings and caches, the folder it runs from, a crash report when it crashes, the system's file and message dialogs, keeping the screen awake, opening links and files with the person's own programs, notifications, the person's languages and region, the system's secret store, and an icon in the system's tray.",
   simple: <>Every desktop program needs a place to keep its saves and settings, and every system has its own place for them. <C>std.app</C> finds the right one on Windows, Linux and macOS, writes a note when the program crashes, and shows the usual &quot;Open file&quot; box.</>,
   minutes: 11,
   before: ["standard-library/files", "standard-library/windows"],
@@ -56,6 +56,23 @@ export const appDoc: LessonDoc = {
         <Link href="/docs/errors/testing/fakes/">with Fs = fake</Link>:
       </P>
       <Ex name="app/fake-folders.test" />
+      <H2>The program&apos;s own folder</H2>
+      <P>
+        <C>app.folder()</C> gives the folder the running program comes from, so it finds the files shipped beside it,
+        such as a game&apos;s <C>content/</C> folder. For a built program it is the folder of its executable. Under{" "}
+        <C>kavach run</C>, <C>run --native</C> and <C>kavach test</C> it is the package&apos;s root, the folder with its{" "}
+        <C>kavach.toml</C>, so <C>content/</C> is in the same place before and after the program is built and shipped.
+        Here <C>content/level-1.txt</C> sits next to <C>kavach.toml</C>:
+      </P>
+      <Files name="app/folder" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The path is absolute, with no separator at its end. For a lone file, it is the file&apos;s own folder.</li>
+        <li>It reads no file and makes none. It needs <C>Env</C>, as the program&apos;s arguments do.</li>
+        <li>In a macOS app it is <C>Contents/MacOS</C>, so shipped files are at <C>../Resources</C> from it. Where the system can&apos;t say where the executable is, it is the working folder.</li>
+      </ul>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file="stdlib/app/app.kav" line={44} symbol="pub fn folder" />
+      </div>
       <H2>Crash reports</H2>
       <P>
         After <C>app.crash_reports(folder)</C>, a panic that ends the program also writes a file{" "}

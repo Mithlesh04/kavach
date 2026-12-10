@@ -28,9 +28,9 @@ const badScheme = loadProject("ship/bad-scheme.fails", ["kavach.toml"]);
 const opens = specListAfter(SHIP, "10.17", "They are checked with the other settings");
 
 export const shipDoc: LessonDoc = {
-  lead: "kavach build gives a desktop program its name, version, company and icon, and kavach build --bundle writes it as an app: a .desktop file on Linux, an .app folder on macOS.",
+  lead: "kavach build gives a desktop program its name, version, company and icon, and kavach build --bundle writes it as an app: a .desktop file on Linux, an .app folder on macOS. The program needs only what the system already has.",
   simple: <>An executable alone is like a parcel with no label. These settings write the label: the program&apos;s name, its maker and its version, and on Linux and macOS the menu entry or app folder that puts it where people look for it.</>,
-  minutes: 5,
+  minutes: 7,
   before: ["tools/the-kavach-command/build", "tools/settings"],
   body: (
     <>
@@ -179,6 +179,41 @@ export const shipDoc: LessonDoc = {
         <SrcRef file="docs/decisions/0194-exploit-mitigations-on-by-default.md" label="decision 0194" />
         <SrcRef file="compiler/link/src/hardening.rs" line={13} label="the linker options" />
         <SrcRef file="tools/cli/tests/hardening.rs" line={19} symbol="programs_and_libraries_have_the_mitigations" label="tested" />
+      </div>
+      <H2>Building for Linux</H2>
+      <P>
+        <C>kavach build</C> makes a program for the system it runs on, so a Linux program is built on Linux. From
+        Windows or macOS, build it in a Linux container (Docker or Podman), in a virtual machine, or in WSL. The build
+        needs Kavach and a C linker there (<C>cc</C>, from <C>build-essential</C> on Debian and Ubuntu):
+      </P>
+      <SpecCode file={SHIP} number="10.17" text="docker run --rm" lang="text" />
+      <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5">
+        <li>The program links only the C library&apos;s own parts. Windows, drawing, sound and gamepads load their libraries the first time the program uses them, so the same file starts on a server with none of them. A missing one is that module&apos;s <C>Unavailable</C> error, not a program that fails to start.</li>
+        <li>Build on the oldest Linux it should run on: a program runs where the C library (glibc) is as new as the one it was built with, or newer.</li>
+        <li>Not yet: <C>kavach build --target</C>, to build a Linux program on Windows or macOS.</li>
+      </ul>
+      <H2>What a built program needs</H2>
+      <P>
+        An executable from <C>kavach build</C> holds the program and Kavach&apos;s run time. A person who runs it needs
+        no Kavach, no Rust and no C compiler, only libraries the system already has:
+      </P>
+      {shipTable("", "What a built program needs")}
+      <P>
+        On Windows, it needs no Visual C++ redistributable, and Windows 7, 8 and 8.1 aren&apos;t supported. It imports
+        only what it calls, and every DLL comes with Windows:
+      </P>
+      {shipTable("A program that…")}
+      <P>
+        On Linux, every program links <C>libc.so.6</C>, <C>libm.so.6</C>, <C>libgcc_s.so.1</C> and the loader, whatever
+        it uses. Built on Ubuntu 22.04, it runs on Debian 12, Ubuntu 22.04 and Fedora 41, but not on Debian 11 or
+        Ubuntu 20.04, whose glibc is older. Alpine Linux, with musl instead of glibc, runs no Kavach program. The rest
+        it opens only when it uses them:
+      </P>
+      {shipTable("Used for")}
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={`docs/spec/${SHIP}`} label="spec 10.17 · building for Linux, what a program needs" />
+        <SrcRef file="tools/cli/tests/linux_screen.rs" line={126} symbol="a_window_draws_60_frames_while_a_sound_plays" label="Linux in a container, tested" />
+        <SrcRef file="docs/decisions/0151-alsa-loaded-on-first-use.md" label="decision 0151" />
       </div>
     </>
   ),

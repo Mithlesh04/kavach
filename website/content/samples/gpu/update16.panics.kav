@@ -1,0 +1,10 @@
+use std.gpu
+
+fn main() uses Window, Console {
+    let ground = gpu.texture16(2, 1, [UInt16(0), 0], channels: 1) catch e => {
+        print(`no GPU here: {e}`)
+        return
+    }
+    print("made")
+    gpu.update(ground, 0, 0, 1, 1, [UInt8(9)])       // changing part of a 16-bit texture: not yet
+}

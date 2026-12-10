@@ -146,6 +146,14 @@ export const gpuChooseDoc: LessonDoc = {
         <li><C>on</C> and <C>check</C> are for debugging one run, so <C>[run] gpu</C> refuses them, as the project below shows.</li>
         <li>Drawing uses the program&apos;s GPU: the one these name, or else the best one.</li>
         <li>
+          <strong className="text-ink">Drawing doesn&apos;t wait for the whole list.</strong> The GPU interfaces are
+          listed in a fixed order, Vulkan first. With no device named, a program&apos;s first screen or canvas opens
+          the first discrete GPU Vulkan lists as soon as Vulkan has listed it. The other interfaces are listed when
+          other GPU work, <C>gpu.devices()</C> or <C>system.gpus()</C> first needs them. The numbers are the same as
+          when everything is listed first; only the first frame comes sooner (about 0.3 s on a Windows laptop). See{" "}
+          <SrcRef file="runtime/gpu/src/first.rs" line={44} label="first.rs" />.
+        </li>
+        <li>
           <C>KAVACH_PAR_LOG=1</C> notes each device when it opens, each device skipped, with why, and a listing given
           up at its limit: <C>kavach: listing the GPUs took over 10 s: going on with none</C>.
         </li>

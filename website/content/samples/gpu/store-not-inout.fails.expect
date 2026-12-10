@@ -1,0 +1,1 @@
+error: `t` is a `Texture`, and a kernel takes one only to store into it: `inout t: Texture` (spec 15.7)
