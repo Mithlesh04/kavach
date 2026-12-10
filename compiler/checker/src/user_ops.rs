@@ -50,7 +50,7 @@ fn compare_method(op: BinaryOp) -> Option<&'static str> {
 }
 
 /// The method an operator calls on a program's own type.
-fn method_of(op: BinaryOp) -> Option<&'static str> {
+pub(crate) fn method_of(op: BinaryOp) -> Option<&'static str> {
     use BinaryOp::*;
     Some(match op {
         Add => "add",

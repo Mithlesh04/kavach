@@ -30,9 +30,17 @@ impl<'a> Interp<'a> {
                     Err(_) => continue 'calls,
                 }
             }
+            // A method's known receiver: `1.seconds` in `1.seconds * n`.
+            let receiver = match &call.receiver {
+                Some(e) => match self.eval(e) {
+                    Ok(v) => Some(v),
+                    Err(_) => continue 'calls,
+                },
+                None => None,
+            };
             self.steps = 0;
             self.step_limit = Some(CHECK_STEPS);
-            let scopes = self.enter_call(f, None, None);
+            let scopes = self.enter_call(f, receiver, None);
             let bound = self.bind_params(f, args, call.span);
             self.fs_scopes.truncate(scopes);
             self.frames.pop();
@@ -43,9 +51,10 @@ impl<'a> Interp<'a> {
             let Some(broken) = f.requires.iter().find(|r| r.span == at) else {
                 continue;
             };
-            let shown: Vec<String> = (call.args.iter())
-                .filter(|(_, e)| !matches!(e.kind, kavach_ast::ExprKind::None))
-                .map(|(_, e)| format!("`{}`", self.text(e.span)))
+            let given = call.args.iter().map(|(_, e)| e);
+            let shown: Vec<String> = (call.receiver.iter().chain(given))
+                .filter(|e| !matches!(e.kind, kavach_ast::ExprKind::None))
+                .map(|e| format!("`{}`", self.text(e.span)))
                 .collect();
             let text = format!(
                 "this call always breaks `require {}` of `{}`, from its known arguments {} (spec 7.7)",

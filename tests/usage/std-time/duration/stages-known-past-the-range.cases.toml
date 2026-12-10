@@ -13,7 +13,6 @@ fn main() {
 }
 '''
 expect_compile_error = true
-known_bug = { "product-past-the-range" = "not built (spec 14.4)", "days-past-int" = "not built (spec 14.4)" }
 columns = ["case", "code", "why"]
 rows = [
   ["product-past-the-range", "1.seconds * 1_000_000_000_001",                    "breaks the require of Duration's mul: past 10^15 ms"],

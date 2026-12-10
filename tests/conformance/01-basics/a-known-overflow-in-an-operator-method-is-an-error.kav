@@ -1,0 +1,8 @@
+// Rule: A whole number's method that is an operator (`add`, `neg`, `abs`, `pow`), given known values that always make it panic, is a compile error, as the operator is.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const low: Int8 = -128
+    print(low.abs())    // error: this always panics: integer overflow: -(-128) doesn't fit in Int8
+}

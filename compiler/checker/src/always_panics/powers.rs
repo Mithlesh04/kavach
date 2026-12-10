@@ -33,6 +33,35 @@ impl Known<'_, '_> {
         }
     }
 
+    /// A whole number's method that is an operator (14.2), on known values:
+    /// `x.add(1)` as `x + 1`, `x.pow(7)` as `x ** 7`, `x.neg()` as `-x`,
+    /// and `x.abs()`, which doesn't fit as `-x` doesn't when `x` is negative.
+    pub(super) fn int_method(&mut self, e: &Expr, callee: &Expr, args: &[Arg]) {
+        let ExprKind::Field { base, name, .. } = &callee.kind else {
+            return;
+        };
+        if self.whole(base).is_none() || args.iter().any(|a| a.name.is_some()) {
+            return;
+        }
+        let op = match name.name.as_str() {
+            "add" => BinaryOp::Add,
+            "sub" => BinaryOp::Sub,
+            "mul" => BinaryOp::Mul,
+            "pow" => BinaryOp::Pow,
+            "neg" if args.is_empty() => return self.negate(e, base),
+            "abs" if args.is_empty() => {
+                if self.value(base).is_some_and(|a| a.sign() == Sign::Minus) {
+                    self.negate(e, base);
+                }
+                return;
+            }
+            _ => return,
+        };
+        if let [arg] = args {
+            self.binary(e, op, base, &arg.value);
+        }
+    }
+
     /// `a ** b`, `a << b` or `a >> b` of known values, of type `p`, that
     /// always panics. `**` of literals alone is checked as a constant.
     pub(super) fn power_or_shift(&mut self, e: &Expr, p: Prim, op: BinaryOp, l: &Expr, r: &Expr) {

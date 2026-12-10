@@ -31,13 +31,19 @@ pub struct KnownCall {
     /// Each argument the call gives, by name when given by name: the
     /// known value as written, or `none` for one no `require` reads.
     pub args: Vec<(Option<String>, Expr)>,
+    /// The known value a method is called on, for a `require` that
+    /// reads `self`: `1.seconds` in `1.seconds * n`.
+    pub receiver: Option<Expr>,
 }
 
 /// A standard function with a `require` the interpreter checks.
+#[derive(Clone)]
 pub(super) struct StdContract {
     name: String,
     module: String,
     decl: u32,
+    /// The type a method is declared in.
+    owner: Option<DefId>,
     /// Its parameters' names in order (not `self`), and whether each has
     /// a default.
     params: Vec<(String, bool)>,
@@ -52,17 +58,18 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
     let mut fns = Vec::new();
     for item in &file.items {
         match &item.kind {
-            ItemKind::Fn(f) => fns.push(f),
-            ItemKind::Extend(e) => fns.extend(methods(&e.methods)),
+            ItemKind::Fn(f) => fns.push((f, None)),
+            ItemKind::Extend(e) => fns.extend(methods(&e.methods).map(|f| (f, None))),
             ItemKind::Type(t) => {
                 if let TypeBody::Record(r) = &t.body {
-                    fns.extend(methods(&r.methods));
+                    let owner = k.checker.decl.get(&t.name.span.start).copied();
+                    fns.extend(methods(&r.methods).map(|f| (f, owner)));
                 }
             }
             _ => {}
         }
     }
-    for f in fns.into_iter().filter(|f| !f.requires.is_empty()) {
+    for (f, owner) in fns.into_iter().filter(|(f, _)| !f.requires.is_empty()) {
         let res = k.checker.res;
         let module = &res.modules[res.module_at(f.name.span.start)];
         if !(module.package == "std" || module.name.starts_with("std.")) {
@@ -85,6 +92,7 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
                     .unwrap_or(&module.name)
                     .to_string(),
                 decl: f.name.span.start,
+                owner,
                 params: params
                     .map(|p| (p.name.name.clone(), p.default.is_some()))
                     .collect(),
@@ -132,18 +140,73 @@ impl Known<'_, '_> {
             ExprKind::Field { name, .. } => self.checker.method_calls.get(&name.span.start),
             _ => None,
         };
-        let Some(c) = def.and_then(|d| self.std_contracts.get(d)) else {
+        let Some(c) = def.and_then(|d| self.std_contracts.get(d)).cloned() else {
             return;
         };
+        let receiver = match &callee.kind {
+            ExprKind::Field { base, .. } => Some(&**base),
+            _ => None,
+        };
+        let name = match &callee.kind {
+            ExprKind::Name(_) => format!("{}.{}", c.module, c.name),
+            _ => c.name.clone(),
+        };
+        self.known_std_call(e, &c, name, receiver, args);
+    }
+
+    /// `l op r` where `l`'s type is a standard type whose method for the
+    /// operator has a `require` (spec 2.16, 7.7): `1.seconds * n`.
+    pub(super) fn std_operator(&mut self, e: &Expr, op: BinaryOp, l: &Expr, r: &Expr) {
+        let Some(Ty::Adt(owner, _)) = self.types.get(&(l.span.start, l.span.end)) else {
+            return;
+        };
+        let owner = *owner;
+        if !self.ranges.is_empty() {
+            return;
+        }
+        let Some(method) = crate::user_ops::method_of(op) else {
+            return;
+        };
+        let found = self
+            .std_contracts
+            .values()
+            .find(|c| c.owner == Some(owner) && c.name == method);
+        let Some(c) = found.cloned() else { return };
+        let res = self.checker.res;
+        let name = format!("{}.{}", res.defs[owner].name, c.name);
+        let args = [Arg {
+            name: None,
+            value: r.clone(),
+        }];
+        self.known_std_call(e, &c, name, Some(l), &args);
+    }
+
+    /// The call `e` of `c`, named `name`, on `receiver` with `args`, kept
+    /// for the interpreter when every value its `require`s read is known.
+    fn known_std_call(
+        &mut self,
+        e: &Expr,
+        c: &StdContract,
+        name: String,
+        receiver: Option<&Expr>,
+        args: &[Arg],
+    ) {
         // The library's own calls pass on what they were given.
         let res = self.checker.res;
         if res.modules[res.module_at(e.span.start)]
             .name
             .starts_with("std.")
-            || c.reads.contains("self")
         {
             return;
         }
+        let receiver = match (c.reads.contains("self"), receiver) {
+            (false, _) => None,
+            (true, Some(r)) => match self.known_arg(r) {
+                Some(r) => Some(r),
+                None => return,
+            },
+            (true, None) => return,
+        };
         let mut given = Vec::new();
         let positional = args.iter().filter(|a| a.name.is_none());
         for ((name, _), a) in c.params.iter().zip(positional) {
@@ -178,15 +241,12 @@ impl Known<'_, '_> {
             };
             out.push((named, known));
         }
-        let name = match &callee.kind {
-            ExprKind::Name(_) => format!("{}.{}", c.module, c.name),
-            _ => c.name.clone(),
-        };
         self.known_calls.push(KnownCall {
             span: e.span,
             callee: c.decl,
             name,
             args: out,
+            receiver,
         });
     }
 
@@ -214,6 +274,18 @@ impl Known<'_, '_> {
             ExprKind::Tuple(items) => ExprKind::Tuple(all(items)?),
             ExprKind::Unary(UnaryOp::Neg, x) => {
                 ExprKind::Unary(UnaryOp::Neg, Box::new(self.known_arg(x)?))
+            }
+            // `1.seconds`: a known length of time (spec 14.4).
+            ExprKind::Field { base, name, .. }
+                if crate::DURATION_UNITS.iter().any(|(u, _)| *u == name.name)
+                    && self.whole(base) == Some(Prim::Int) =>
+            {
+                let base = self.known_arg(base)?;
+                ExprKind::Field {
+                    base: Box::new(base),
+                    name: name.clone(),
+                    optional: false,
+                }
             }
             // `Format.Zstd`: a variant of a type.
             ExprKind::Field { base, .. } if matches!(&base.kind, ExprKind::Name(t) if self.is_type(t)) => {

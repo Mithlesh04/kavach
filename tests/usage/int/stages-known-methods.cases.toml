@@ -6,7 +6,6 @@ spec = "1.8, 14.2, 13.6"
 since = "1.0.0"
 source = "ai"
 uses = "int.abs, int.neg, int.add, int.pow"
-known_bug = { "abs" = "not built (spec 1.8)", "neg" = "not built (spec 1.8)", "unary-minus" = "not built (spec 1.8)", "add" = "not built (spec 1.8)", "pow" = "not built (spec 1.8)", "pow-negative" = "not built (spec 1.8)" }
 template = '''
 fn main() {
     const value: {type} = {value}

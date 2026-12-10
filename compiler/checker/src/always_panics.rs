@@ -470,12 +470,16 @@ impl VisitMut for Known<'_, '_> {
             self.frozen = frozen;
         }
         match &e.kind {
-            ExprKind::Binary(op, l, r) => self.each_round(|k| k.binary(e, *op, l, r)),
+            ExprKind::Binary(op, l, r) => {
+                self.each_round(|k| k.binary(e, *op, l, r));
+                self.std_operator(e, *op, l, r);
+            }
             ExprKind::Call { callee, args, .. } => {
                 let before = self.errors.len();
                 self.each_round(|k| k.call(e, callee, args));
                 self.each_round(|k| k.builtin_require(e, callee, args));
                 self.each_round(|k| k.conversion(e, callee, args));
+                self.each_round(|k| k.int_method(e, callee, args));
                 self.clamp(e, callee, args);
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);

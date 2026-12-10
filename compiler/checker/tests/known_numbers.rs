@@ -102,6 +102,35 @@ fn known_values_that_always_panic_are_errors() {
             &["3: this always panics: contract failed: `clamp` needs `lo <= hi` (spec 14.2)"],
         ),
         ("  const n = 5\n  print(n.clamp(0, 10))", &[]),
+        // A whole number's operator methods, as their operators (spec 1.8).
+        (
+            "  const v: Int16 = -32768\n  print(v.abs())",
+            &["3: this always panics: integer overflow: -(-32768) doesn't fit in Int16 (spec 1.8)"],
+        ),
+        (
+            "  const v: Int8 = -128\n  print(v.neg())",
+            &["3: this always panics: integer overflow: -(-128) doesn't fit in Int8 (spec 1.8)"],
+        ),
+        (
+            "  const v = 9223372036854775807\n  print(v.add(1))",
+            &[
+                "3: this always panics: integer overflow: 9223372036854775807 + 1 doesn't fit in Int (spec 1.8)",
+            ],
+        ),
+        (
+            "  const v: Int8 = 2\n  print(v.pow(7))",
+            &["3: this always panics: integer overflow: 2 ** 7 doesn't fit in Int8 (spec 1.8)"],
+        ),
+        (
+            "  const v = 3\n  print(v.pow(-1))",
+            &[
+                "3: this always panics: 3 ** -1: a whole number to a negative power isn't whole; use floats (spec 1.8)",
+            ],
+        ),
+        (
+            "  const v: Int8 = -5\n  print(v.abs())\n  print(v.neg())\n  print(v.add(1))\n  print(v.pow(2))",
+            &[],
+        ),
     ];
     for (body, want) in cases {
         let src = in_main(body);

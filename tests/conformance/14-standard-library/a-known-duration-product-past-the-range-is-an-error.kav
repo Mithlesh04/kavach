@@ -1,0 +1,9 @@
+// Rule: A `Duration` operator on known values that breaks the operator method's `require` is a compile error: `1.seconds * 1_000_000_000_001` goes past 10^15 ms.
+// Spec: 14.4, 7.7
+// expect compile error
+
+use std.time
+
+fn main() {
+    print((1.seconds * 1_000_000_000_001).ms)    // error: this call always breaks `require other == 0 or self.ms.abs() <= 1_000_000_000_000_000 / other.abs()` of `Duration.mul`
+}
