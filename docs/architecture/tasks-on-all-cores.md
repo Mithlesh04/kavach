@@ -104,6 +104,8 @@ It also showed a lost wake-up in the scheduler. The last worker to go idle lets 
 
 **The table of open files** (2026-12-10, Linux build server, 64 threads). `clients_cores` was 3.3× behind C++ on all cores, but not from waking workers: a round trip made no `futex` call. Most of the time went to Linux growing the process's table of open files (64 places, then 128, ...), which waits for every core to pass a quiet point once several threads share it, 10–15 ms each time. The 64 workers' readiness queues alone, three files each, crossed 64 and 128. Native code now grows the table to 1,024 before its first thread (`room_for_files` in `runtime/native/src/lib.rs`): `clients_cores` 100–109 → 54–73 ms, C++ 26–31 ([benchmarks/net](../../benchmarks/net/README.md#linux-build-server-the-table-of-open-files-2026-12-10)).
 
+**Connecting, empty reads and workers** (2026-12-10, same server). `net.connect` to an address given as numbers connects on the readiness queue instead of a helper thread; a read after one that found less than it could take waits for the socket's next event instead of asking the system (unless an event said the other side closed); and a worker's thread starts with its first task. `clients_cores` on 64 cores 41–61 → 37–51 ms (C++ 25–32), a program with one `spawn cores` task 7–8 → 2 ms ([benchmarks/net](../../benchmarks/net/README.md#linux-build-server-connecting-empty-reads-and-workers-2026-12-10)).
+
 **Left before all cores become the default:** the test suite run with `tasks = "parallel"`.
 
 ## Risks
