@@ -1,0 +1,49 @@
+schema = 1
+item = "std.plugin.load"
+category = "misuse"
+about = "plugin.load<T> needs an interface whose every method can be refused, its error a union with Denied(reason: String); {what} is a compile error at plugin.load."
+spec = "8.10, 8.2, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "interface, try"
+stages = "check"
+template = '''
+use std.plugin
+
+{errors}interface Scoring {
+    fn score(self, coins: Int) -> Int{error}
+}
+
+fn load_scoring(source: String) -> Scoring ! Error {
+    try plugin.load<Scoring>("scoring.kav", source)  // error: type-mismatch
+}
+
+fn main() ! Error {
+    const scoring = try load_scoring("")
+    print({call})
+}
+'''
+fix = '''
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Scoring {
+    fn score(self, coins: Int) -> Int ! RuleError
+}
+
+fn load_scoring(source: String) -> Scoring ! Error {
+    try plugin.load<Scoring>("scoring.kav", source)
+}
+
+fn main() ! Error {
+    const scoring = try load_scoring("")
+    print(try scoring.score(12))
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "errors", "error", "call"]
+rows = [
+  ["no-error", "a method that can't fail", "", "", "scoring.score(12)"],
+  ["error-without-denied", "a method whose error union has no Denied variant", "type RuleError = Broken | TooLate\n\n", " ! RuleError", "try scoring.score(12)"],
+]

@@ -1,0 +1,33 @@
+// Item: std.plugin.load
+// Category: nest
+// About: plugin.load, written on one line inside a print, gives the interface value whose method is called at once; checked only, since loading starts a sandboxed process.
+// Spec: 8.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, try, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "scores"
+//     version = "0.1.0"
+// File: mods/scoring.kav
+//     use host.{RuleError}
+//
+//     pub fn score(coins: Int, seconds: Int) -> Int ! RuleError {
+//         coins * 10 - seconds
+//     }
+
+use std.fs
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Scoring {
+    fn score(self, coins: Int, seconds: Int) -> Int ! RuleError
+}
+
+fn main() ! Error {
+    const source = try fs.read_text("mods/scoring.kav")
+    print(try (try plugin.load<Scoring>("scoring.kav", source)).score(12, 30))
+}

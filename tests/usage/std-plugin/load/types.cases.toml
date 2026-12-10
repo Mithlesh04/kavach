@@ -1,0 +1,52 @@
+schema = 1
+item = "std.plugin.load"
+category = "types"
+about = "The interface a plugin is loaded as takes and gives {type}, plain data that crosses to the plugin's process as JSON; checked only, since loading starts a sandboxed process."
+spec = "8.10, 2.12, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "interface, try, std.fs.read_text"
+stages = "check"
+files = { "kavach.toml" = '''
+[package]
+name = "echoes"
+version = "0.1.0"
+''', "mods/echo.kav" = '''
+use host.{{RuleError{host}}}
+
+pub fn echo(value: {type}) -> {type} ! RuleError {
+    value
+}
+''' }
+template = '''
+use std.fs
+use std.plugin
+
+{top}type RuleError = Broken | Denied(reason: String)
+
+interface Echo {
+    fn echo(self, value: {type}) -> {type} ! RuleError
+}
+
+fn main() ! Error {
+    const echo = try plugin.load<Echo>("echo.kav", try fs.read_text("mods/echo.kav"))
+    print(try echo.echo({sample}))
+}
+'''
+columns = ["name", "type", "top", "sample", "host"]
+rows = [
+  ["int", "Int", "", "42", ""],
+  ["float", "Float", "", "1.5", ""],
+  ["bool", "Bool", "", "true", ""],
+  ["string", "String", "", "\"gold\"", ""],
+  ["bytes", "Bytes", "", "Bytes([104, 105])", ""],
+  ["list", "[Int]", "", "[1, 2, 3]", ""],
+  ["dict", "{String: Int}", "", "{\"gold\": 3}", ""],
+  ["set", "Set<String>", "", "Set.of(\"gold\", \"cash\")", ""],
+  ["optional", "Int?", "", "none", ""],
+  ["tuple", "(Int, String)", "", "(3, \"gold\")", ""],
+  ["record", "Spot", "type Spot {\n    x: Int\n    y: Int\n}\n\n", "Spot(x: 10, y: 4)", ", Spot"],
+  ["union", "Target", "type Target = Safe | Cash | Gold\n\n", "Target.Gold", ", Target"],
+  ["list-of-records", "[Spot]", "type Spot {\n    x: Int\n    y: Int\n}\n\n", "[Spot(x: 1, y: 2)]", ", Spot"],
+  ["dict-of-optionals", "{String: Int?}", "", "{\"gold\": none}", ""],
+]

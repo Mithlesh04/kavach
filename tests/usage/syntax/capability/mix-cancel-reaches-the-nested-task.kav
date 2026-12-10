@@ -1,0 +1,45 @@
+// Item: capability
+// Category: mix
+// About: main cancels a task whose function spawned a task that waits with Clock; the inner task, cancelled in turn and waited for, runs its cleanup before the outer one ends, and the wait on the outer task fails with the cancel error.
+// Spec: 9.6, 9.2, 9.1, 9.4, 6.1, 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, spawn, task.cancel, task.wait, drop, catch, channel, sender.put, receiver.take, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: inner cleaned up
+// expect output: the task was cancelled
+// expect output: 0
+
+use std.time
+
+type Cleanup: Drop {
+    level: String
+
+    fn drop(self) uses Console {
+        print(`{self.level} cleaned up`)
+    }
+}
+
+fn inner(ready: Sender<Int>) -> Int uses Clock, Console {
+    const _cleanup = Cleanup(level: "inner")
+    ready.put(1)
+    time.sleep(1.hours)
+    1
+}
+
+fn outer(ready: Sender<Int>) -> Int ! Error uses Clock, Console {
+    const task = spawn inner(ready)
+    try task.wait()
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const job = spawn outer(send)
+    const _ready = receive.take()
+    job.cancel()
+    print(job.wait() catch e => {
+        print(e)
+        0
+    })
+}

@@ -1,0 +1,59 @@
+// Item: std.plugin.load
+// Category: recipes
+// About: A game lists its mods folder, loads each .kav file as a scoring rule, skips the ones that are rejected or refused, and adds up what the others give; checked only, since loading starts a sandboxed process.
+// Spec: 8.10, 14.3, 5.3, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, uses, try, catch, for, continue, std.fs.list, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "scores"
+//     version = "0.1.0"
+// File: mods/coins.kav
+//     use host.{RuleError}
+//
+//     pub fn score(coins: Int, seconds: Int) -> Int ! RuleError {
+//         coins * 10
+//     }
+// File: mods/speed.kav
+//     use host.{RuleError}
+//
+//     pub fn score(coins: Int, seconds: Int) -> Int ! RuleError {
+//         if seconds > 600 {
+//             fail RuleError.Broken
+//         }
+//         600 - seconds
+//     }
+// File: mods/notes.txt
+//     coins.kav gives 10 points a coin; speed.kav rewards a fast run.
+
+use std.fs
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Scoring {
+    fn score(self, coins: Int, seconds: Int) -> Int ! RuleError
+}
+
+fn total_score(coins: Int, seconds: Int) -> Int ! FsError uses Fs.read("mods"), Console {
+    let total = 0
+    for name in try fs.list("mods") {
+        if not name.ends_with(".kav") {
+            continue
+        }
+        const source = try fs.read_text(`mods/{name}`)
+        const rule = plugin.load<Scoring>(name, source, steps: 100_000) catch e => {
+            print(`skipped {name}: {e}`)
+            continue
+        }
+        total += rule.score(coins, seconds) catch _ => 0
+    }
+    total
+}
+
+fn main() ! Error {
+    print(try total_score(12, 300))
+}

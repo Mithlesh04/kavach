@@ -1,0 +1,46 @@
+// Item: capability
+// Category: mix
+// About: The top gives a call that waits three levels down 100 ms with .timeout; when it runs out, every level below returns at once, the middle level's cleanup runs, no line after a wait runs, and then the top sees the time-limit error.
+// Spec: 9.6, 6.1, 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, timeout, drop, catch, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: middle cleaned up
+// expect output: top sees: timed out after 100 ms
+// expect output: 0
+
+use std.time
+
+type Cleanup: Drop {
+    level: String
+
+    fn drop(self) uses Console {
+        print(`{self.level} cleaned up`)
+    }
+}
+
+fn bottom() -> Int uses Clock, Console {
+    time.sleep(1.hours)
+    print("bottom woke up")
+    1
+}
+
+fn middle() -> Int uses Clock, Console {
+    const _cleanup = Cleanup(level: "middle")
+    const got = bottom()
+    print("middle got an answer")
+    got + 1
+}
+
+fn top() -> Int uses Clock, Console {
+    middle().timeout(100.ms) catch e => {
+        print(`top sees: {e}`)
+        0
+    }
+}
+
+fn main() {
+    print(top())
+}

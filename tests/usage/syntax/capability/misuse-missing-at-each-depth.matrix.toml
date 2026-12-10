@@ -1,0 +1,98 @@
+schema = 1
+item = "capability"
+category = "misuse"
+about = "A function whose uses lists only {cap.other} calls {reach.first}, which reaches a function that uses {cap.code} {reach.how}: the call is refused where it is written, since a function may only call what needs no more than it has."
+spec = "8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "uses, fn"
+strength = "full"
+template = '''
+fn leaf() -> Int uses {cap.code} {
+    1
+}
+
+{reach.chain}fn checked() -> Int uses {cap.other} {
+    {reach.first}() + 1  // error: capability
+}
+
+fn main() {
+    print(checked())
+}
+'''
+fix = '''
+fn leaf() -> Int uses {cap.code} {
+    1
+}
+
+{reach.chain}fn checked() -> Int uses {cap.code} {
+    {reach.first}() + 1
+}
+
+fn main() {
+    print(checked())
+}
+'''
+expect_compile_error = true
+
+[axes]
+cap = [
+  { name = "fs",             code = "Fs",                    other = "Console" },
+  { name = "fs-read",        code = "Fs.read",               other = "Console" },
+  { name = "fs-write",       code = "Fs.write",              other = "Fs.read" },
+  { name = "net",            code = "Net",                   other = "Console" },
+  { name = "env",            code = "Env",                   other = "Console" },
+  { name = "clock",          code = "Clock",                 other = "Console" },
+  { name = "random",         code = "Random",                other = "Console" },
+  { name = "ai",             code = "Ai",                    other = "Console" },
+  { name = "clipboard",      code = "Clipboard",             other = "Console" },
+  { name = "serial",         code = "Serial",                other = "Console" },
+  { name = "window",         code = "Window",                other = "Console" },
+  { name = "gpu",            code = "Gpu",                   other = "Console" },
+  { name = "input",          code = "Input",                 other = "Console" },
+  { name = "process",        code = "Process",               other = "Console" },
+  { name = "audio",          code = "Audio",                 other = "Console" },
+  { name = "microphone",     code = "Microphone",            other = "Console" },
+  { name = "keychain",       code = "Keychain",              other = "Console" },
+  { name = "system",         code = "System",                other = "Console" },
+  { name = "critical-read",  code = "System.critical.read",  other = "System" },
+  { name = "critical-write", code = "System.critical.write", other = "System" },
+  { name = "approvals",      code = "Approvals",             other = "Console" },
+  { name = "foreign",        code = "Foreign",               other = "Console" },
+]
+
+[[axes.reach]]
+name = "direct"
+first = "leaf"
+how = "directly, two calls deep from main"
+chain = ""
+
+[[axes.reach]]
+name = "one-between"
+first = "hop_1"
+how = "through one function with no uses clause, three calls deep from main"
+chain = '''
+fn hop_1() -> Int {
+    leaf() + 1
+}
+
+'''
+
+[[axes.reach]]
+name = "three-between"
+first = "hop_3"
+how = "through three functions with no uses clause, five calls deep from main"
+chain = '''
+fn hop_1() -> Int {
+    leaf() + 1
+}
+
+fn hop_2() -> Int {
+    hop_1() + 1
+}
+
+fn hop_3() -> Int {
+    hop_2() + 1
+}
+
+'''

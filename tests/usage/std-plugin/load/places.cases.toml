@@ -1,0 +1,42 @@
+schema = 1
+item = "std.plugin.load"
+category = "places"
+about = "plugin.load is called {where}; checked only, since loading starts a sandboxed process."
+spec = "8.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "interface, try, std.fs.read_text, {uses}"
+stages = "check"
+files = { "kavach.toml" = '''
+[package]
+name = "scores"
+version = "0.1.0"
+''', "mods/scoring.kav" = '''
+use host.{{RuleError}}
+
+pub fn score(coins: Int, seconds: Int) -> Int ! RuleError {
+    coins * 10 - seconds
+}
+''' }
+template = '''
+use std.fs
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Scoring {
+    fn score(self, coins: Int, seconds: Int) -> Int ! RuleError
+}
+
+{top}fn main() ! Error {
+    const source = try fs.read_text("mods/scoring.kav")
+    {body}
+    print(try scoring.score(12, 30))
+}
+'''
+columns = ["place", "where", "spec", "uses", "top", "body"]
+rows = [
+  ["method", "in a method of a record that holds the source", "2.5", "fn", "type Mod {\n    name: String\n    source: String\n\n    fn load(self) -> Scoring ! Error {\n        try plugin.load<Scoring>(self.name, self.source)\n    }\n}\n\n", "const scoring = try Mod(name: \"scoring.kav\", source: source).load()"],
+  ["task", "in a spawned task, and its value waited for", "9.1", "spawn, task.wait", "", "const loading = spawn plugin.load<Scoring>(\"scoring.kav\", source)\n    const scoring = try loading.wait()"],
+  ["if-branch", "in each branch of an if", "4.1", "if", "", "const scoring = if source.is_empty() {\n        try plugin.load<Scoring>(\"empty.kav\", \"\")\n    } else {\n        try plugin.load<Scoring>(\"scoring.kav\", source)\n    }"],
+]

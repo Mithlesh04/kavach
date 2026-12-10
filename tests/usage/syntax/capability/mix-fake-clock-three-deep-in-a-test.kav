@@ -1,0 +1,31 @@
+// Item: capability
+// Category: mix
+// About: A test given Clock with `with Clock = fake` gets the controlled clock, so three waits of an hour, three calls down, move it on by three hours at once instead of waiting.
+// Spec: 11.8, 11.5, 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, uses, std.time.sleep, std.time.now_ms, std.time.Duration
+// expect test pass
+
+use std.time
+
+fn cool_down() uses Clock {
+    time.sleep(1.hours)
+}
+
+fn bake(rounds: Int) uses Clock {
+    for _ in 0..rounds {
+        cool_down()
+    }
+}
+
+fn bake_three() uses Clock {
+    bake(3)
+}
+
+test "three hours of baking take no time" uses Clock with Clock = fake {
+    const start = time.now_ms()
+    bake_three()
+    assert time.now_ms() - start == 10_800_000
+}

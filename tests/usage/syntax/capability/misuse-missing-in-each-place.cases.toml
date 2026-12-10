@@ -1,0 +1,89 @@
+schema = 1
+item = "capability"
+category = "misuse"
+about = "A function whose uses lists only Console reaches `rest`, which uses Clock, {place}: the line that reaches it is refused."
+spec = "8.1, 3.3, 3.4, 9.1, 9.6, 2.5, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "uses, lambda, function-values, spawn, task.wait, timeout, try, catch, std.time.sleep_ms"
+template = '''
+use std.time
+
+fn rest(ms: Int) -> Int uses Clock {
+    time.sleep_ms(ms)
+    ms
+}
+
+{code}
+
+fn main() {
+    {call}
+}
+'''
+fix = '''
+use std.time
+
+fn rest(ms: Int) -> Int uses Clock {
+    time.sleep_ms(ms)
+    ms
+}
+
+{fixed}
+
+fn main() {
+    {call}
+}
+'''
+expect_compile_error = true
+columns = ["name", "place", "code", "fixed", "call"]
+rows = [
+  [
+    "closure",
+    "in a lambda that closes over a parameter, since writing a lambda needs what it uses",
+    "fn later(ms: Int) -> Int uses Console {\n    const nap = () => rest(ms)  // error: capability\n    nap()\n}",
+    "fn later(ms: Int) -> Int uses Console, Clock {\n    const nap = () => rest(ms)\n    nap()\n}",
+    "print(later(5))",
+  ],
+  [
+    "function-value",
+    "by naming it as a value, which needs what calling it would",
+    "fn later() -> Int uses Console {\n    const nap = rest  // error: capability\n    nap(5)\n}",
+    "fn later() -> Int uses Console, Clock {\n    const nap = rest\n    nap(5)\n}",
+    "print(later())",
+  ],
+  [
+    "lambda-argument",
+    "in a lambda passed to a pure function, which itself needs nothing",
+    "fn apply(f: fn(Int) -> Int, n: Int) -> Int {\n    f(n)\n}\n\nfn later() -> Int uses Console {\n    apply(ms => rest(ms), 5)  // error: capability\n}",
+    "fn apply(f: fn(Int) -> Int, n: Int) -> Int {\n    f(n)\n}\n\nfn later() -> Int uses Console, Clock {\n    apply(ms => rest(ms), 5)\n}",
+    "print(later())",
+  ],
+  [
+    "spawned-call",
+    "in a call it spawns",
+    "fn later() -> Int ! Error uses Console {\n    const task = spawn rest(5)  // error: capability\n    try task.wait()\n}",
+    "fn later() -> Int ! Error uses Console, Clock {\n    const task = spawn rest(5)\n    try task.wait()\n}",
+    "print(later() catch _ => 0)",
+  ],
+  [
+    "spawned-block",
+    "in a block it spawns",
+    "fn later() -> Int ! Error uses Console {\n    const task = spawn {\n        rest(5)  // error: capability\n    }\n    try task.wait()\n}",
+    "fn later() -> Int ! Error uses Console, Clock {\n    const task = spawn {\n        rest(5)\n    }\n    try task.wait()\n}",
+    "print(later() catch _ => 0)",
+  ],
+  [
+    "time-limit",
+    "in a call given a time limit with .timeout, which runs it as a task",
+    "fn later() -> Int ! Error uses Console {\n    try rest(5).timeout(1.seconds)  // error: capability\n}",
+    "fn later() -> Int ! Error uses Console, Clock {\n    try rest(5).timeout(1.seconds)\n}",
+    "print(later() catch _ => 0)",
+  ],
+  [
+    "method",
+    "from a method that calls another method of its type",
+    "type Oven {\n    minutes: Int\n\n    fn bake(self) -> Int uses Clock {\n        rest(self.minutes)\n    }\n\n    fn serve(self) -> Int uses Console {\n        self.bake() + 1  // error: capability\n    }\n}",
+    "type Oven {\n    minutes: Int\n\n    fn bake(self) -> Int uses Clock {\n        rest(self.minutes)\n    }\n\n    fn serve(self) -> Int uses Console, Clock {\n        self.bake() + 1\n    }\n}",
+    "print(Oven(minutes: 2).serve())",
+  ],
+]

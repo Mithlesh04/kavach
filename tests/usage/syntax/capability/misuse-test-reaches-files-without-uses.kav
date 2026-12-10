@@ -1,0 +1,28 @@
+// Item: capability
+// Category: misuse
+// About: A test block runs with no capabilities but the console, the clock and random numbers, so reaching Fs through a function two calls down is refused at the test's call.
+// Spec: 11.8, 8.1, 13.6, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, uses, std.fs.write_text, std.fs.read_text
+// Fix:
+//     test "a note is kept" uses Fs with Fs = fake {
+//         assert (try keep_note("milk")) == "milk"
+//     }
+// expect compile error
+
+use std.fs
+
+fn save(text: String) ! FsError uses Fs {
+    try fs.write_text("notes.txt", text)
+}
+
+fn keep_note(text: String) -> String ! FsError uses Fs {
+    try save(text)
+    try fs.read_text("notes.txt")
+}
+
+test "a note is kept" {
+    assert (try keep_note("milk")) == "milk"  // error: capability
+}

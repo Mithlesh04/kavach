@@ -1,0 +1,58 @@
+// Item: std.plugin.load
+// Category: basic
+// About: A game reads a job script's source from its mods folder, loads it with plugin.load as its own interface, granting its declared capability Jobs, and calls the script's method; checked only, since loading starts a sandboxed process.
+// Spec: 8.10, 8.2, 8.1, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, interface, uses, try, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "heist"
+//     version = "0.1.0"
+// File: mods/guards.kav
+//     use host.{Jobs, JobError, Spot}
+//
+//     pub fn on_alarm(guards: Int) -> Int ! JobError uses Jobs {
+//         try Jobs.add_stash(Spot(x: 2, y: guards % 8))
+//         guards + 2
+//     }
+
+use std.fs
+use std.plugin
+
+type Spot {
+    x: Int
+    y: Int
+}
+
+type JobError = NoRoom | Denied(reason: String)
+
+capability Jobs {
+    fn add_stash(at: Spot) ! JobError
+}
+
+interface JobScript {
+    fn on_alarm(self, guards: Int) -> Int ! JobError
+}
+
+type GameJobs: Jobs {
+    room: Int
+
+    fn add_stash(self, at: Spot) ! JobError {
+        if at.x >= self.room {
+            fail JobError.NoRoom
+        }
+    }
+}
+
+fn load_job(path: String) -> JobScript ! Error uses Fs.read("mods"), Jobs {
+    const source = try fs.read_text(path)
+    try plugin.load<JobScript>(path, source, Jobs: GameJobs(room: 10))
+}
+
+fn main() ! Error {
+    const script = try load_job("mods/guards.kav")
+    print(try script.on_alarm(3))
+}

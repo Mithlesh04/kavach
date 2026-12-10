@@ -1,0 +1,27 @@
+// Item: capability
+// Category: mix
+// About: Closures that wait are made in one function, which infers Clock, and kept in a list; a pure function calls each of them, needing nothing, as calling a function value needs nothing more than making it did.
+// Spec: 8.1, 3.4, 3.3, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, lambda, function-values, list.sum, std.time.sleep_ms
+// Needs: clock
+// expect output: 5
+
+use std.time
+
+fn make_napper(ms: Int) -> fn() -> Int {
+    () => {
+        time.sleep_ms(ms)
+        ms
+    }
+}
+
+fn run_all(jobs: [fn() -> Int]) -> Int {
+    jobs.sum(job => job())
+}
+
+fn main() {
+    print(run_all([make_napper(2), make_napper(3)]))
+}

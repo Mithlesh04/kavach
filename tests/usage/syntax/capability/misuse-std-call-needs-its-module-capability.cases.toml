@@ -1,0 +1,45 @@
+schema = 1
+item = "capability"
+category = "misuse"
+about = "A function whose uses lists only Console calls {func} of std.{module}, which needs {cap}: a function calling a module that touches the outside world needs that capability."
+spec = "14.1, 8.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "uses, use"
+template = '''
+use std.{module}
+
+fn probe() uses Console {
+    {call}  // error: capability
+    print("probed")
+}
+
+fn main() {
+    probe()
+}
+'''
+fix = '''
+use std.{module}
+
+fn probe() uses Console, {cap} {
+    {call}
+    print("probed")
+}
+
+fn main() {
+    probe()
+}
+'''
+expect_compile_error = true
+columns = ["func", "module", "cap", "call"]
+rows = [
+  ["fs.exists", "fs", "Fs", "const _found = fs.exists(\"menu.txt\")"],
+  ["time.sleep_ms", "time", "Clock", "time.sleep_ms(1)"],
+  ["random.bool", "random", "Random", "const _coin = random.bool()"],
+  ["uuid.v4", "uuid", "Random", "const _id = uuid.v4()"],
+  ["cli.args", "cli", "Env", "const _args = cli.args()"],
+  ["net.connect", "net", "Net", "const _conn = net.connect(\"127.0.0.1:1\") catch _ => return"],
+  ["clipboard.read_text", "clipboard", "Clipboard", "const _text = clipboard.read_text() catch _ => \"\""],
+  ["devices.serial_ports", "devices", "Serial", "const _ports = devices.serial_ports()"],
+  ["system.memory", "system", "System", "const _memory = system.memory()"],
+]

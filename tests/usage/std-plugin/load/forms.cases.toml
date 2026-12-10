@@ -1,0 +1,59 @@
+schema = 1
+item = "std.plugin.load"
+category = "forms"
+about = "plugin.load is written {how}; checked only, since loading starts a sandboxed process."
+spec = "8.10, 8.2, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "capability, interface, uses, try, named-arguments, std.fs.read_text"
+stages = "check"
+files = { "kavach.toml" = '''
+[package]
+name = "heist"
+version = "0.1.0"
+''', "mods/guards.kav" = '''
+use host.{{Jobs, JobError}}
+
+pub fn on_alarm(guards: Int) -> Int ! JobError uses Jobs {
+    try Jobs.add_stash(guards % 8)
+    guards + 2
+}
+''' }
+template = '''
+use std.fs
+use std.plugin
+
+type JobError = NoRoom | Denied(reason: String)
+
+capability Jobs {
+    fn add_stash(x: Int) ! JobError
+}
+
+interface JobScript {
+    fn on_alarm(self, guards: Int) -> Int ! JobError
+}
+
+type GameJobs: Jobs {
+    room: Int
+
+    fn add_stash(self, x: Int) ! JobError {
+        if x >= self.room {
+            fail JobError.NoRoom
+        }
+    }
+}
+
+fn load_job(source: String) -> JobScript ! Error uses Jobs {
+    try plugin.load<JobScript>({args})
+}
+
+fn main() ! Error {
+    const script = try load_job(try fs.read_text("mods/guards.kav"))
+    print(try script.on_alarm(3))
+}
+'''
+columns = ["form", "how", "args"]
+rows = [
+  ["grant", "with its name, its source and the implementation of Jobs, named by its capability", "\"guards.kav\", source, Jobs: GameJobs(room: 10)"],
+  ["grant-and-steps", "with a budget of steps for each call after the grant", "\"guards.kav\", source, Jobs: GameJobs(room: 10), steps: 200_000"],
+]

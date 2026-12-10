@@ -1,0 +1,38 @@
+// Item: capability
+// Category: mix
+// About: Three levels that use Clock: the middle one gives the bottom call 200 ms with within, so only that task is cut off and nothing after its wait runs; the middle level sees the time-limit error, and the top, whose own limit is far away, gets the middle's fallback.
+// Spec: 9.6, 9.1, 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, spawn, within, task.wait, timeout, catch, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect output: middle sees: timed out after 200 ms
+// expect output: top sees: 2
+
+use std.time
+
+fn bottom() -> Int uses Clock, Console {
+    time.sleep(1.hours)
+    print("bottom woke up")
+    1
+}
+
+fn middle() -> Int uses Clock, Console {
+    const task = spawn bottom() within 200.ms
+    task.wait() catch e => {
+        print(`middle sees: {e}`)
+        2
+    }
+}
+
+fn top() -> Int uses Clock, Console {
+    middle().timeout(10.seconds) catch e => {
+        print(`top sees: {e}`)
+        0
+    }
+}
+
+fn main() {
+    print(`top sees: {top()}`)
+}

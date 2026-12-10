@@ -1,0 +1,69 @@
+// Item: std.plugin.load
+// Category: mix
+// About: A game loads a job script and falls back to its own layout when loading fails, and again when a call is refused with Denied (out of steps, a panic, a crash) or the plugin's capability call finds no room; checked only, since loading starts a sandboxed process.
+// Spec: 8.10, 8.2, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, interface, uses, try, catch, match, record, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "heist"
+//     version = "0.1.0"
+// File: mods/vault-run.kav
+//     use host.{Jobs, JobError, Layout}
+//
+//     pub fn on_start(seed: Int) -> Layout ! JobError uses Jobs {
+//         try Jobs.add_stash(seed % 8)
+//         Layout(name: "Vault run", minutes: 8)
+//     }
+
+use std.fs
+use std.plugin
+
+type Layout {
+    name: String
+    minutes: Int
+}
+
+type JobError = NoRoom | Denied(reason: String)
+
+capability Jobs {
+    fn add_stash(x: Int) ! JobError
+}
+
+interface JobScript {
+    fn on_start(self, seed: Int) -> Layout ! JobError
+}
+
+type GameJobs: Jobs {
+    room: Int
+
+    fn add_stash(self, x: Int) ! JobError {
+        if x >= self.room {
+            fail JobError.NoRoom
+        }
+    }
+}
+
+fn fallback_layout() -> Layout {
+    Layout(name: "Plain bank", minutes: 5)
+}
+
+fn start_job(path: String, seed: Int) -> Layout uses Fs.read("mods"), Jobs, Console {
+    const source = fs.read_text(path) catch _ => return fallback_layout()
+    const script = plugin.load<JobScript>(path, source, Jobs: GameJobs(room: 4), steps: 200_000) catch _ => return fallback_layout()
+    script.on_start(seed) catch e => match e {
+        JobError.Denied(reason) => {
+            print(reason)
+            fallback_layout()
+        },
+        JobError.NoRoom => fallback_layout(),
+    }
+}
+
+fn main() {
+    const layout = start_job("mods/vault-run.kav", 42)
+    print(`{layout.name}: {layout.minutes} minutes`)
+}

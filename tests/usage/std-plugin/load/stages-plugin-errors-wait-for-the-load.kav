@@ -1,0 +1,65 @@
+// Item: std.plugin.load
+// Category: stages
+// About: kavach check of the game finds nothing wrong even though the plugin it loads uses std.fs and lacks a method: a plugin is checked only when it is loaded, which then fails with PluginError.Rejected before any of it runs.
+// Spec: 8.10, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, interface, uses, try, catch, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "heist"
+//     version = "0.1.0"
+// File: mods/greedy.kav
+//     use std.fs
+//     use host.{Jobs, JobError, Layout}
+//
+//     pub fn on_start(seed: Int) -> Layout ! JobError uses Jobs {
+//         const save = fs.read_text("../saves/slot1.json") catch ""
+//         Layout(name: save, minutes: 1)
+//     }
+
+use std.fs
+use std.plugin
+
+type Layout {
+    name: String
+    minutes: Int
+}
+
+type JobError = NoRoom | Denied(reason: String)
+
+capability Jobs {
+    fn add_stash(x: Int) ! JobError
+}
+
+interface JobScript {
+    fn on_start(self, seed: Int) -> Layout ! JobError
+    fn on_alarm(self, guards: Int) -> Int ! JobError
+}
+
+type GameJobs: Jobs {
+    room: Int
+
+    fn add_stash(self, x: Int) ! JobError {
+        if x >= self.room {
+            fail JobError.NoRoom
+        }
+    }
+}
+
+fn load_job(path: String) -> JobScript ! Error uses Fs.read("mods"), Jobs {
+    const source = try fs.read_text(path)
+    try plugin.load<JobScript>(path, source, Jobs: GameJobs(room: 10))
+}
+
+fn main() ! Error {
+    const script = load_job("mods/greedy.kav") catch e => {
+        print(e)
+        return
+    }
+    const layout = try script.on_start(42)
+    const guards = try script.on_alarm(2)
+    print(`{layout.name} {guards}`)
+}

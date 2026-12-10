@@ -1,0 +1,36 @@
+schema = 1
+item = "capability"
+category = "mix"
+about = "A function that lists `{wide}` calls one that lists only `{narrow}`, two levels down: the whole capability covers the part."
+spec = "8.1"
+since = "1.0.0"
+source = "ai"
+uses = "uses, fn"
+template = '''
+fn leaf() -> Int uses {narrow} {
+    1
+}
+
+fn middle() -> Int {
+    leaf() + 1
+}
+
+fn top() -> Int uses {wide} {
+    middle() + 1
+}
+
+fn main() {
+    print(top())
+}
+'''
+expect_output = ["3"]
+columns = ["name", "wide", "narrow"]
+rows = [
+  ["files-cover-reading",            "Fs",               "Fs.read"],
+  ["files-cover-writing",            "Fs",               "Fs.write"],
+  ["files-cover-a-folder",           "Fs",               'Fs("./data")'],
+  ["reading-covers-a-folder",        "Fs.read",          'Fs.read("./data")'],
+  ["network-covers-a-host",          "Net",              'Net(host: "api.example.com")'],
+  ["network-covers-an-address",      "Net",              'Net(host: "127.0.0.1", port: 5432)'],
+  ["processes-cover-one-program",    "Process",          'Process("git")'],
+]

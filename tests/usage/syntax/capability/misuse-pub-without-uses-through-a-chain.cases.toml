@@ -1,0 +1,47 @@
+schema = 1
+item = "capability"
+category = "misuse"
+about = "A pub function with no uses clause reaches time.sleep_ms {how}; the private functions in between infer Clock, but a pub function must write it, so the error is on its fn line."
+spec = "8.1, 13.6, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "uses, pub, fn, std.time.sleep_ms"
+template = '''
+use std.time
+
+fn rest(ms: Int) -> Int {
+    time.sleep_ms(ms)
+    ms
+}
+
+{chain}pub fn wait_a_little() -> Int {  // error: capability
+    {first}(5)
+}
+
+fn main() {
+    print(wait_a_little())
+}
+'''
+fix = '''
+use std.time
+
+fn rest(ms: Int) -> Int {
+    time.sleep_ms(ms)
+    ms
+}
+
+{chain}pub fn wait_a_little() -> Int uses Clock {
+    {first}(5)
+}
+
+fn main() {
+    print(wait_a_little())
+}
+'''
+expect_compile_error = true
+columns = ["reach", "how", "first", "chain"]
+rows = [
+  ["direct", "through one private function", "rest", ""],
+  ["one-between", "through two private functions", "hop_1", "fn hop_1(ms: Int) -> Int {\n    rest(ms)\n}\n\n"],
+  ["three-between", "through four private functions", "hop_3", "fn hop_1(ms: Int) -> Int {\n    rest(ms)\n}\n\nfn hop_2(ms: Int) -> Int {\n    hop_1(ms)\n}\n\nfn hop_3(ms: Int) -> Int {\n    hop_2(ms)\n}\n\n"],
+]

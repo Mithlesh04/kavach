@@ -1,0 +1,29 @@
+schema = 1
+item = "capability"
+category = "mix"
+about = "A test given {cap} always gets its fake, two calls down too, never the machine's device: {fact}."
+spec = "11.8, 11.5, 8.1, 14.17, 14.18"
+since = "1.0.0"
+source = "ai"
+uses = "test, uses, try, catch, std.clipboard.read_text, std.devices.serial_ports"
+template = '''
+{imports}
+
+fn probe() -> Bool ! Error uses {cap} {
+    {check}
+}
+
+fn device_is_fake() -> Bool ! Error uses {cap} {
+    try probe()
+}
+
+test "the {name} is a fake" uses {cap} {
+    assert (try device_is_fake())
+}
+'''
+expect_test = "pass"
+columns = ["name", "cap", "fact", "imports", "check"]
+rows = [
+  ["clipboard", "Clipboard", "the clipboard starts empty, so reading its text fails", "use std.clipboard", "const text = clipboard.read_text() catch _ => \"none\"\n    text == \"none\""],
+  ["serial-port", "Serial", "no serial port is connected", "use std.devices", "devices.serial_ports().len() == 0"],
+]

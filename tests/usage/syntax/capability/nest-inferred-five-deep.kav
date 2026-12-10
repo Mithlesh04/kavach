@@ -1,0 +1,37 @@
+// Item: capability
+// Category: nest
+// About: Five private functions with no uses clause call down to one that waits; the compiler infers Clock for each of them, and main, which has every built-in capability, calls the top one.
+// Spec: 8.1, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, fn, std.time.sleep_ms
+// Needs: clock
+// expect output: 5
+
+use std.time
+
+fn rest() -> Int {
+    time.sleep_ms(1)
+    1
+}
+
+fn level_4() -> Int {
+    rest() + 1
+}
+
+fn level_3() -> Int {
+    level_4() + 1
+}
+
+fn level_2() -> Int {
+    level_3() + 1
+}
+
+fn level_1() -> Int {
+    level_2() + 1
+}
+
+fn main() {
+    print(level_1())
+}

@@ -1,0 +1,32 @@
+// Item: capability
+// Category: mix
+// About: A test given Fs with `with Fs = fake` gets an empty file system in memory; three functions down, the notes are written and read back there, and nothing reaches the disk.
+// Spec: 11.8, 11.5, 8.1, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, uses, std.fs.write_text, std.fs.read_text, std.fs.exists
+// expect test pass
+
+use std.fs
+
+fn write_note(name: String, text: String) ! FsError uses Fs {
+    try fs.write_text(`notes/{name}.txt`, text)
+}
+
+fn save_all(notes: [String]) ! FsError uses Fs {
+    for note in notes {
+        try write_note(note, note.upper())
+    }
+}
+
+fn keep_and_read(notes: [String], name: String) -> String ! FsError uses Fs {
+    try save_all(notes)
+    try fs.read_text(`notes/{name}.txt`)
+}
+
+test "notes go to the disk in memory" uses Fs with Fs = fake {
+    assert not fs.exists("notes/milk.txt")
+    assert (try keep_and_read(["milk", "bread"], "milk")) == "MILK"
+    assert fs.exists("notes/bread.txt")
+}

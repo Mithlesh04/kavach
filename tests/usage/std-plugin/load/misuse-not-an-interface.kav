@@ -1,0 +1,31 @@
+// Item: std.plugin.load
+// Category: misuse
+// About: plugin.load<T> needs an interface of the program; a record type is refused at plugin.load.
+// Spec: 8.10, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, record, try
+// Stages: check
+// Fix:
+//     interface Scoring {
+//         fn score(self, coins: Int) -> Int ! RuleError
+//     }
+// expect compile error
+
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+type Scoring {
+    bonus: Int
+}
+
+fn load_scoring(source: String) -> Scoring ! Error {
+    try plugin.load<Scoring>("scoring.kav", source)  // error: type-mismatch
+}
+
+fn main() ! Error {
+    const _scoring = try load_scoring("")
+    print("loaded")
+}

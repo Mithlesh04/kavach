@@ -1,0 +1,45 @@
+// Item: capability
+// Category: mix
+// About: A handler spawns a task that calls a function, which spawns its own task for the capability call; the call, three levels down and two tasks deep, still goes to the implementation the agent was started with.
+// Spec: 8.2, 8.8, 8.5, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, can, uses, spawn, task.wait, try
+// expect output: 60
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Quote ! PriceError {
+        Quote(price: item.len() * 10)
+    }
+}
+
+fn doubled(item: String) -> Int ! Error uses Prices {
+    const inner = spawn Prices.quote(item)
+    const q = try inner.wait()
+    q.price * 2
+}
+
+agent Till {
+    can Prices
+
+    on price(item: String) -> Int ! Error {
+        const outer = spawn doubled(item)
+        try outer.wait()
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("tea"))
+}

@@ -1,0 +1,38 @@
+// Item: capability
+// Category: misuse
+// About: A function whose uses lists only Console calls a function that uses the declared capability Prices; a declared capability is listed in uses as a built-in one is, so the call is refused.
+// Spec: 8.1, 8.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, try
+// Fix:
+//     fn show_price(item: String) ! PriceError uses Console, Prices {
+//         const price = try price_of(item)
+//         print(`{item}: {price}`)
+//     }
+// expect compile error
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+fn price_of(item: String) -> Int ! PriceError uses Prices {
+    const q = try Prices.quote(item)
+    q.price
+}
+
+fn show_price(item: String) ! PriceError uses Console {
+    const price = try price_of(item)  // error: capability
+    print(`{item}: {price}`)
+}
+
+fn main() ! Error {
+    try show_price("soda")
+}

@@ -1,0 +1,50 @@
+// Item: capability
+// Category: mix
+// About: An interface method lists Clock, so a generic function bound by the interface, and a function taking an interface value, list Clock to call it, knowing what it needs from the interface alone.
+// Spec: 8.1, 2.8, 2.9, 2.15, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, interface, generics, lambda, list.sum, std.time.sleep_ms
+// Needs: clock
+// expect output: 7
+// expect output: 10
+// expect output: 2
+
+use std.time
+
+interface Chore {
+    fn work(self) -> Int uses Clock
+}
+
+type Dishes: Chore {
+    plates: Int
+
+    fn work(self) -> Int uses Clock {
+        time.sleep_ms(1)
+        self.plates
+    }
+}
+
+type Laundry: Chore {
+    shirts: Int
+
+    fn work(self) -> Int uses Clock {
+        time.sleep_ms(1)
+        self.shirts * 2
+    }
+}
+
+fn do_all<T: Chore>(chores: [T]) -> Int uses Clock {
+    chores.sum(c => c.work())
+}
+
+fn do_one(chore: Chore) -> Int uses Clock {
+    chore.work()
+}
+
+fn main() {
+    print(do_all([Dishes(plates: 3), Dishes(plates: 4)]))
+    print(do_all([Laundry(shirts: 5)]))
+    print(do_one(Laundry(shirts: 1)))
+}

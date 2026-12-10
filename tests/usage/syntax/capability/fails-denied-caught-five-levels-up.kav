@@ -1,0 +1,48 @@
+// Item: capability
+// Category: fails
+// About: Outside an agent and a test nothing implements the capability, so the call five levels down fails with Denied; each level passes it on with try, and the top matches the Denied variant and prints its reason.
+// Spec: 8.2, 5.2, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, try, catch, match
+// expect output: refused: no implementation of Prices
+
+type Quote {
+    price: Int
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+fn level_5(item: String) -> Int ! PriceError uses Prices {
+    const q = try Prices.quote(item)
+    q.price
+}
+
+fn level_4(item: String) -> Int ! PriceError uses Prices {
+    try level_5(item)
+}
+
+fn level_3(item: String) -> Int ! PriceError uses Prices {
+    try level_4(item)
+}
+
+fn level_2(item: String) -> Int ! PriceError uses Prices {
+    try level_3(item)
+}
+
+fn level_1(item: String) -> String uses Prices {
+    const price = level_2(item) catch e => match e {
+        PriceError.Denied(reason) => return `refused: {reason}`,
+        PriceError.Unknown => return "unknown item",
+    }
+    `price {price}`
+}
+
+fn main() {
+    print(level_1("soda"))
+}

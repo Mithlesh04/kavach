@@ -1,0 +1,42 @@
+schema = 1
+item = "std.plugin.load"
+category = "inputs"
+about = "plugin.load is given its name {name_how} and its source {source_how}; checked only, since loading starts a sandboxed process."
+spec = "8.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "interface, try, {uses}"
+stages = "check"
+files = { "kavach.toml" = '''
+[package]
+name = "scores"
+version = "0.1.0"
+''', "mods/scoring.kav" = '''
+use host.{{RuleError}}
+
+pub fn score(coins: Int, seconds: Int) -> Int ! RuleError {
+    coins * 10 - seconds
+}
+''' }
+template = '''
+{imports}use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Scoring {
+    fn score(self, coins: Int, seconds: Int) -> Int ! RuleError
+}
+
+fn main() ! Error {
+    const path = "mods/scoring.kav"
+    const source = {source}
+    const scoring = try plugin.load<Scoring>({name}, source)
+    print(try scoring.score(12, 30))
+}
+'''
+columns = ["input", "name_how", "source_how", "spec", "uses", "imports", "name", "source"]
+rows = [
+  ["file-read-while-running", "as the path held in a variable", "read from the file while running", "14.3", "std.fs.read_text", "use std.fs\n", "path", "try fs.read_text(path)"],
+  ["file-embedded", "as the path held in a variable", "embedded into the program when it is compiled", "10.16", "embed_text", "", "path", "embed_text(\"mods/scoring.kav\")"],
+  ["name-from-a-template", "as a template built from the path", "read from the file while running", "14.3, 1.7", "std.fs.read_text, template", "use std.fs\n", "`mod {path}`", "try fs.read_text(path)"],
+]

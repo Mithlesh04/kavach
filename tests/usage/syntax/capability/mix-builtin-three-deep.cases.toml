@@ -1,0 +1,58 @@
+schema = 1
+item = "capability"
+category = "mix"
+about = "The built-in capability `{cap}` is listed by each of three functions in a chain, so each call goes to a function that needs no more than its caller has, and main, which has every built-in capability, starts it."
+spec = "8.1"
+since = "1.0.0"
+source = "ai"
+uses = "uses, fn"
+template = '''
+fn leaf() -> Int uses {cap} {
+    1
+}
+
+fn middle() -> Int uses {cap} {
+    leaf() + 1
+}
+
+fn top() -> Int uses {cap} {
+    middle() + 1
+}
+
+fn main() {
+    print(top())
+}
+'''
+expect_output = ["3"]
+columns = ["name", "cap"]
+rows = [
+  ["console",        "Console"],
+  ["fs",             "Fs"],
+  ["fs-read",        "Fs.read"],
+  ["fs-write",       "Fs.write"],
+  ["fs-folder",      'Fs("./data")'],
+  ["fs-read-folder", 'Fs.read("./data")'],
+  ["net",            "Net"],
+  ["net-host",       'Net(host: "api.example.com")'],
+  ["net-port",       "Net(port: 8080)"],
+  ["net-address",    'Net(host: "127.0.0.1", port: 5432)'],
+  ["env",            "Env"],
+  ["clock",          "Clock"],
+  ["random",         "Random"],
+  ["ai",             "Ai"],
+  ["clipboard",      "Clipboard"],
+  ["serial",         "Serial"],
+  ["window",         "Window"],
+  ["gpu",            "Gpu"],
+  ["input",          "Input"],
+  ["process",        "Process"],
+  ["process-one",    'Process("git")'],
+  ["audio",          "Audio"],
+  ["microphone",     "Microphone"],
+  ["keychain",       "Keychain"],
+  ["system",         "System"],
+  ["critical-read",  "System.critical.read"],
+  ["critical-write", "System.critical.write"],
+  ["approvals",      "Approvals"],
+  ["foreign",        "Foreign"],
+]

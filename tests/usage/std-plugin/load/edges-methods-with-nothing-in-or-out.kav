@@ -1,0 +1,41 @@
+// Item: std.plugin.load
+// Category: edges
+// About: The interface a plugin is loaded as may have a method that takes nothing but self and one that gives nothing back, as long as each can fail with Denied; checked only, since loading starts a sandboxed process.
+// Spec: 8.10, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, try, std.fs.read_text
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "lobby"
+//     version = "0.1.0"
+// File: mods/greeter.kav
+//     use host.{RuleError}
+//
+//     pub fn greeting() -> String ! RuleError {
+//         "Welcome, crew"
+//     }
+//
+//     pub fn check(players: Int) ! RuleError {
+//         if players > 8 {
+//             fail RuleError.Broken
+//         }
+//     }
+
+use std.fs
+use std.plugin
+
+type RuleError = Broken | Denied(reason: String)
+
+interface Greeter {
+    fn greeting(self) -> String ! RuleError
+    fn check(self, players: Int) ! RuleError
+}
+
+fn main() ! Error {
+    const greeter = try plugin.load<Greeter>("greeter.kav", try fs.read_text("mods/greeter.kav"))
+    try greeter.check(4)
+    print(try greeter.greeting())
+}

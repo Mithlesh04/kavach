@@ -1,0 +1,38 @@
+// Item: capability
+// Category: misuse
+// About: A generic function bound by an interface whose method lists Clock lists only Console, so the lambda that calls the method is refused.
+// Spec: 8.1, 2.8, 2.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, interface, generics, lambda, list.sum
+// Fix:
+//     fn do_all<T: Chore>(chores: [T]) -> Int uses Console, Clock {
+//         print(`{chores.len()} chores`)
+//         chores.sum(c => c.work())
+//     }
+// expect compile error
+
+use std.time
+
+interface Chore {
+    fn work(self) -> Int uses Clock
+}
+
+type Dishes: Chore {
+    plates: Int
+
+    fn work(self) -> Int uses Clock {
+        time.sleep_ms(1)
+        self.plates
+    }
+}
+
+fn do_all<T: Chore>(chores: [T]) -> Int uses Console {
+    print(`{chores.len()} chores`)
+    chores.sum(c => c.work())  // error: capability
+}
+
+fn main() {
+    print(do_all([Dishes(plates: 3)]))
+}

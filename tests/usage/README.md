@@ -42,8 +42,8 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [ring/](ring/README.md) | Rings, `Ring<T, max: n>`: the last `n` items pushed, oldest first. | 10 | 246 + 12 matrices |
 | [set/](set/README.md) | Sets, `Set<T>`: each value held once, in the order first added (2.2). | 17 | 404 + 22 matrices |
 | [shared/](shared/README.md) | `Shared<T>` is the only shared, changeable state: copies of a `Shared` are one value, and `update` takes its lock, so tasks on any… | 4 | 66 + 3 matrices |
-| [std-agents/](std-agents/README.md) | Usage tests for `std.agents` (spec 14.16): the key of a durable call, and approval requests answered in code. | 3 | 7 |
-| [std-ai/](std-ai/README.md) | Usage cases for `std.ai`: the models `ask` uses, the `Provider` interface and its `Anthropic` implementation, and what asks take (spec 8.4). | 11 | 12 |
+| [std-agents/](std-agents/README.md) | Usage tests for `std.agents` (spec 14.16): the key of a durable call, and approval requests answered in code. | 3 | 12 |
+| [std-ai/](std-ai/README.md) | Usage cases for `std.ai`: the models `ask` uses, the `Provider` interface and its `Anthropic` implementation, and what asks take (spec 8.4). | 12 | 14 |
 | [std-app/](std-app/README.md) | Usage tests for `std.app` (spec 14.30): a program's own folders, the system's dialogs, keeping the screen awake, opening links, the… | 13 | 14 |
 | [std-audio/](std-audio/README.md) | Usage tests for `std.audio` (spec 14.27). | 14 | 15 |
 | [std-base64/](std-base64/README.md) | The `std.base64` module (14.20): bytes written as text and read back, in the standard or the URL-safe alphabet. | 2 | 39 |
@@ -65,6 +65,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [std-math/](std-math/README.md) | Usage cases for `std.math`, the math functions and constants (14.5). | 59 | 1625 |
 | [std-memo/](std-memo/README.md) | Usage cases for `std.memo`: a function's last result, kept while it is asked about the same props. | 2 | 62 |
 | [std-net/](std-net/README.md) | Usage cases for `std.net`: TCP connections, UDP datagrams, TLS and QUIC, socket options, IP addresses and Unix sockets (spec 14.10),… | 28 | 378 + 4 matrices |
+| [std-plugin/](std-plugin/README.md) | Usage cases for `std.plugin`: Kavach source a program loads while it runs, in a sandboxed process of its own, granted only the program's… | 1 | 33 |
 | [std-process/](std-process/README.md) | Usage cases for `std.process`: other programs run from Kavach, and this program's own costs (spec 14.23). | 8 | 95 |
 | [std-random/](std-random/README.md) | Usage cases for `std.random`: numbers from the system, numbers under a seed, and keys. | 13 | 194 + 6 matrices |
 | [std-reflect/](std-reflect/README.md) | Usage cases for `std.reflect`: what a type or a module offers, and the type of a value. | 3 | 60 |
@@ -84,13 +85,13 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [str-view/](str-view/README.md) | `StrView` is part of a string with nothing copied, for parsing: `s.view()` is all of `s`, and a slice of a view is a view (2.18). | 14 | 147 |
 | [stream/](stream/README.md) | `Stream<T>`: a source of items that arrive one at a time and are read once. | 18 | 209 + 17 matrices |
 | [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 31 | 844 + 1 matrix |
-| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 79 | 3263 + 76 matrices |
-| [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 52 + 2 matrices |
+| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 79 | 3801 + 83 matrices |
+| [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 66 + 3 matrices |
 | [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 178 + 1 matrix |
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **22220** (7657 hand-written, 14563 table rows) + 285 matrices |
+| **All** | | | **22812** (7747 hand-written, 15065 table rows) + 293 matrices |
 
 ## Not covered yet
 

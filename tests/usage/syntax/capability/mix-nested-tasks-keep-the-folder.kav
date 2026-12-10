@@ -1,0 +1,55 @@
+// Item: capability
+// Category: mix
+// About: A function limited to reading ./data spawns a task that spawns another; each task keeps the folder, so a file outside it, even one reached with `..`, isn't there for them, while main, which has no folder, sees it.
+// Spec: 8.1, 9.1, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, spawn, task.wait, try, std.fs.exists
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "folders"
+//     version = "0.1.0"
+// File: data/menu.txt
+//     soda
+// File: other/prices.txt
+//     3
+// expect output: inside: true
+// expect output: outside: false
+// expect output: back out with ..: false
+// expect output: main sees the outside file: true
+
+use std.fs
+
+fn look(path: String) -> Bool uses Fs.read {
+    fs.exists(path)
+}
+
+fn look_from_a_task(path: String) -> Bool ! Error uses Fs.read {
+    const inner = spawn look(path)
+    try inner.wait()
+}
+
+fn check_paths() ! Error uses Fs.read("./data"), Console {
+    for path in ["./data/menu.txt", "./other/prices.txt", "./data/../other/prices.txt"] {
+        const outer = spawn look_from_a_task(path)
+        const found = try outer.wait()
+        print(`{label(path)}: {found}`)
+    }
+}
+
+fn label(path: String) -> String {
+    if path.contains("..") {
+        "back out with .."
+    } else if path.starts_with("./data/") {
+        "inside"
+    } else {
+        "outside"
+    }
+}
+
+fn main() ! Error {
+    try check_paths()
+    print(`main sees the outside file: {fs.exists("./other/prices.txt")}`)
+}

@@ -1,0 +1,48 @@
+// Item: std.plugin.load
+// Category: misuse
+// About: plugin.load uses what it grants, as naming a function value does, so a function whose uses lists only Fs.read can't grant Jobs to a plugin.
+// Spec: 8.10, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: capability, interface, uses, try, std.fs.read_text
+// Stages: check
+// Fix:
+//     fn load_job(path: String) -> JobScript ! Error uses Fs.read("mods"), Jobs {
+//         const source = try fs.read_text(path)
+//         try plugin.load<JobScript>(path, source, Jobs: GameJobs(room: 10))
+//     }
+// expect compile error
+
+use std.fs
+use std.plugin
+
+type JobError = NoRoom | Denied(reason: String)
+
+capability Jobs {
+    fn add_stash(x: Int) ! JobError
+}
+
+interface JobScript {
+    fn on_alarm(self, guards: Int) -> Int ! JobError
+}
+
+type GameJobs: Jobs {
+    room: Int
+
+    fn add_stash(self, x: Int) ! JobError {
+        if x >= self.room {
+            fail JobError.NoRoom
+        }
+    }
+}
+
+fn load_job(path: String) -> JobScript ! Error uses Fs.read("mods") {
+    const source = try fs.read_text(path)
+    try plugin.load<JobScript>(path, source, Jobs: GameJobs(room: 10))  // error: capability
+}
+
+fn main() ! Error {
+    const script = try load_job("mods/guards.kav")
+    print(try script.on_alarm(3))
+}
