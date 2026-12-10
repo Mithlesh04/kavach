@@ -226,7 +226,7 @@ Every feature in this spec is **stable** unless the list below names it as **exp
 | `std.window`, `std.audio`, `std.input`, `std.app`, `std.font`, `std.image` | [14.22](14-standard-library/22-window/README.md), [14.27](14-standard-library/27-audio.md), [14.26](14-standard-library/26-input.md), [14.30](14-standard-library/30-app.md), [14.31](14-standard-library/31-font.md), [14.29](14-standard-library/29-image.md) |
 | `std.tensor`, `std.table`, `std.vec` | [14.33](14-standard-library/33-tensor.md), [14.34](14-standard-library/34-table.md), [14.28](14-standard-library/28-vec.md) |
 
-The usage tests ([tests/usage/](../../tests/usage/README.md)) cover an experimental feature with `basic` cases only, and every way of using it once it is stable.
+The usage tests ([tests/usage/](../../tests/usage/README.md)) cover an experimental feature in every way of using it, as they cover a stable one (a maintainer's choice, 2026-12-10).
 
 ## Open questions
 
