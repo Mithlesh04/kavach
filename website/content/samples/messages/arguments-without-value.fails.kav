@@ -1,0 +1,10 @@
+// `without` is given a value instead of a field's name.
+type User {
+    name: String
+    email: String
+}
+
+fn main() {
+    const anna = User(name: "Anna", email: "anna@example.com")
+    print(anna.without("email"))
+}

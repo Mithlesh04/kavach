@@ -1,0 +1,1 @@
+error: `none` alone is not a type: write it in a union, `String | none`, or write an optional, `String?` (spec 2.6, 2.7)

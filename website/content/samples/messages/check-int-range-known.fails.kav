@@ -1,0 +1,9 @@
+// An `Int<range: …>`'s end is only known while the program runs.
+fn show(top: Int) {
+    const seat: Int<range: 1..=top> = 3
+    print(seat)
+}
+
+fn main() {
+    show(40)
+}

@@ -1,0 +1,12 @@
+// A method tries to change a field of `self`.
+type Counter {
+    count: Int
+
+    fn bump(self) {
+        self.count += 1
+    }
+}
+
+fn main() {
+    Counter(count: 0).bump()
+}

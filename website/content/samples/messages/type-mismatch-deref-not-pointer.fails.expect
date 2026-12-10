@@ -1,0 +1,1 @@
+error: `*` reads through a pointer, and this is `String`

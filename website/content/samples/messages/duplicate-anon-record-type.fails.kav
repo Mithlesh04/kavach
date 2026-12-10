@@ -1,0 +1,8 @@
+// A record type written in brackets names the same field twice.
+fn label(guest: (name: String, city: String, name: String)) -> String {
+    `{guest.name} from {guest.city}`
+}
+
+fn main() {
+    print(label((name: "Anna", city: "Berlin")))
+}

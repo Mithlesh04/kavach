@@ -1,0 +1,7 @@
+// A program calls a function that its module doesn't have.
+use orders
+
+fn main() {
+    print(orders.place("soda"))
+    print(orders.cancel("soda"))
+}

@@ -1,0 +1,11 @@
+// A union value is given where only some of its variants fit, before the program has checked which variant it holds.
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+fn describe(e: DbError) -> String {
+    const rest: DbError without NotFound = e
+    `failed: {rest}`
+}
+
+fn main() {
+    print(describe(DbError.Down))
+}

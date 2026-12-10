@@ -1,0 +1,1 @@
+error: option `cities` is `[String]`: options can be text, numbers, `Bool` or optionals of these

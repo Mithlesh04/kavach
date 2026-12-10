@@ -1,0 +1,5 @@
+// A conversion such as `Int(…)` is given two values.
+fn main() {
+    const n = Int("12", "34") catch 0
+    print(n)
+}

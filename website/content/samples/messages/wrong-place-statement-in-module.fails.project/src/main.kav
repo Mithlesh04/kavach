@@ -1,0 +1,6 @@
+// A file other than `src/main.kav` has a statement outside its functions.
+use prices
+
+fn main() {
+    print(prices.muffin())
+}

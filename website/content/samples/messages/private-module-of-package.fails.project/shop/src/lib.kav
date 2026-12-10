@@ -1,0 +1,3 @@
+pub(out) fn hello() -> String {
+    "Welcome to the shop"
+}

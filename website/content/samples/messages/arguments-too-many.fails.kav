@@ -1,0 +1,8 @@
+// A function is called with more values than it has parameters.
+fn greet(name: String) {
+    print(`Hello, {name}`)
+}
+
+fn main() {
+    greet("Liam", "Paris")
+}

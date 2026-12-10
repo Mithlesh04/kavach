@@ -1,0 +1,5 @@
+// A character Kavach doesn't use, like `$`, appears in the code.
+fn main() {
+    const price = $5
+    print(price)
+}

@@ -1,0 +1,12 @@
+// A kernel takes a `Float`, which is 64-bit, instead of a `Float32`.
+use std.gpu
+
+gpu kernel fn scale(i: Int32, inout xs: [Float32], by: Float) {
+    xs[i] = xs[i] * 2.0
+}
+
+fn main() {
+    let xs: [Float32] = [1.0, 2.0]
+    gpu.run(scale, xs.len(), xs, 2.0)
+    print(xs)
+}

@@ -1,0 +1,1 @@
+error: `(Float, Float)` has no JSON Schema, so this function can't be described (spec 2.12)

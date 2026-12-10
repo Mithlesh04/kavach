@@ -1,0 +1,1 @@
+error: `on cores` and `on threads` go right before a `for` (spec 4.9)

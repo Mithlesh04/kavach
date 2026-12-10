@@ -1,0 +1,7 @@
+// `.timeout` is called without saying how long to wait.
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 1)
+    const next = receive.take().timeout() catch Taken.Closed
+    print(next)
+    send.close()
+}

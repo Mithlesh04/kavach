@@ -1,0 +1,12 @@
+// `gpu.run` is given a plain `gpu fn` instead of a `gpu kernel fn`.
+use std.gpu
+
+gpu fn double(x: Int32) -> Int32 {
+    x * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(double, xs.len(), xs)
+    print(xs)
+}

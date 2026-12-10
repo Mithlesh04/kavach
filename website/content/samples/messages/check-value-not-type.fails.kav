@@ -1,0 +1,11 @@
+// A function's name is used as a parameter's type.
+fn price() -> Int {
+    3
+}
+
+fn show(p: price) {
+    print(p)
+}
+
+fn main() {
+}

@@ -1,0 +1,14 @@
+// An `Unknown` value is checked against a union's variant before it is checked against the union itself.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn describe(x: Unknown) -> String {
+    if x is Shape.Circle {
+        "a circle"
+    } else {
+        "something else"
+    }
+}
+
+fn main() {
+    print(describe(Shape.Circle(radius: 2.0)))
+}

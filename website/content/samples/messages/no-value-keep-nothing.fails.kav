@@ -1,0 +1,9 @@
+// A program keeps the result of a function that returns nothing.
+fn greet(name: String) {
+    print(`Hello, {name}!`)
+}
+
+fn main() {
+    const message = greet("Maria")
+    print(message)
+}

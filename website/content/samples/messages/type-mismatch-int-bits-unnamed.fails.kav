@@ -1,0 +1,5 @@
+// The width in an `Int` type is written without its name, `bits`.
+fn main() {
+    const level: Int<12> = 300
+    print(level)
+}

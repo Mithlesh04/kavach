@@ -1,0 +1,6 @@
+// A channel is made without saying how many items it holds.
+fn main() {
+    const (send, receive) = Channel<String>()
+    send.close()
+    print(receive.take())
+}

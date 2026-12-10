@@ -1,0 +1,5 @@
+// `*` is used to read through a value that is not a pointer.
+fn main() {
+    const count = "three"
+    print(*count)
+}

@@ -1,0 +1,9 @@
+// A type is given more type arguments than it has.
+type Batch<T, size: Int> {
+    items: [T]
+}
+
+fn main() {
+    const batch = Batch<String, Int, size: 2>(items: ["soda"])
+    print(batch.items)
+}

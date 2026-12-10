@@ -1,0 +1,1 @@
+error: this `String` fits more than one variant of `Param` (`Param.Name`, `Param.City`): give the `Param` itself (spec 10.15)

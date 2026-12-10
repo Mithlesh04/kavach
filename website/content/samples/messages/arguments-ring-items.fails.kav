@@ -1,0 +1,5 @@
+// A ring is given its first items one by one, not as one list.
+fn main() {
+    const recent = Ring<String, max: 3>("Anna", "Liam")
+    print(recent)
+}

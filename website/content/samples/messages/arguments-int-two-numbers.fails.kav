@@ -1,0 +1,5 @@
+// `Int` is given both `bits` and `range`, but it takes one of them.
+fn main() {
+    const level: Int<bits: 8, range: 0..=9> = 3
+    print(level)
+}

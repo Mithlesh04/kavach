@@ -1,0 +1,4 @@
+// A slice of a range that never ends counts from its end.
+fn main() {
+    print((1..infinity)[:#3])
+}

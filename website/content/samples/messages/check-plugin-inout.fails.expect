@@ -1,0 +1,1 @@
+error: `greet` has an `inout` parameter, which a plugin's calls can't have yet (spec 8.10)

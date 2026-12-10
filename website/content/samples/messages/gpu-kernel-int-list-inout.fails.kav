@@ -1,0 +1,13 @@
+// A kernel takes a list of `Int`s that isn't `inout`.
+use std.gpu
+
+gpu kernel fn add(i: Int32, inout sums: [Int], xs: [Int]) {
+    const _ = gpu.atomic_add(sums[0], xs[i])
+}
+
+fn main() {
+    let sums: [Int] = [0]
+    const xs: [Int] = [1, 2, 3]
+    gpu.run(add, xs.len(), sums, xs)
+    print(sums)
+}

@@ -1,0 +1,5 @@
+// A `/*` comment starts but no `*/` ends it.
+fn main() {
+    /* print a greeting
+    print("Hello, Anna")
+}

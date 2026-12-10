@@ -1,0 +1,8 @@
+// A function stops with `throw`, as in JavaScript or Java.
+fn main() {
+    const stock = 0
+    if stock == 0 {
+        throw OutOfStock
+    }
+    print(stock)
+}

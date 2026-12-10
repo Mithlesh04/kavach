@@ -1,0 +1,1 @@
+error: `digits` and `places` are whole-number literals or constants known while compiling (spec 2.9)

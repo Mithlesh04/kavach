@@ -1,0 +1,7 @@
+// A union names the same variant twice.
+// Fix: Remove one of them.
+type Drink = Soda | Juice | Soda
+
+fn main() {
+    print(Drink.Juice)
+}

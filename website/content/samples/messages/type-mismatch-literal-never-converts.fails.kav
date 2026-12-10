@@ -1,0 +1,5 @@
+// Text that can never be read as a number is converted to a number, so the conversion would always fail.
+fn main() {
+    const count = Int("twelve") catch 0
+    print(count)
+}

@@ -1,0 +1,9 @@
+// A program assigns a value to the name of a function.
+// Fix: Make a new variable with `let`.
+fn greet(name: String) {
+    print(`Hello, {name}!`)
+}
+
+fn main() {
+    greet = 5
+}

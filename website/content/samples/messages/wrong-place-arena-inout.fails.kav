@@ -1,0 +1,13 @@
+// Text made inside an `arena` is handed to a function that could keep it in a list from outside.
+fn add(inout names: [String], name: String) {
+    names.push(name)
+}
+
+fn main() {
+    let guests: [String] = []
+    arena {
+        const name = "Anna Berg".split(" ")[0]
+        add(guests, name)
+    }
+    print(guests)
+}

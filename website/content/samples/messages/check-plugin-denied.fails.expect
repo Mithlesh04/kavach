@@ -1,0 +1,1 @@
+error: `greet` must be able to fail with an error that has `Denied(reason: String)`: a plugin's call can always be refused (spec 8.10)

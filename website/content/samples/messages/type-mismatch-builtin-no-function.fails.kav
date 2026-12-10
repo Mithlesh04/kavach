@@ -1,0 +1,4 @@
+// A program calls a function on a built-in type, such as `Int`, and that type has no function with that name.
+fn main() {
+    print(Int.biggest())
+}

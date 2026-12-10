@@ -1,0 +1,7 @@
+// Two assignments are chained, as in `a = b = 0`.
+fn main() {
+    let anna = 1
+    let liam = 2
+    anna = liam = 0
+    print(anna)
+}

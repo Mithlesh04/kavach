@@ -1,0 +1,20 @@
+// An unsafe kernel can `return` early, before its barrier.
+// Fix: Wrap the work in an `if` instead of returning.
+use std.gpu
+
+unsafe gpu kernel fn copy(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    if i >= xs.len() {
+        return
+    }
+    let part = gpu.group_memory<Int32>(64)
+    part[g.local] = xs[i]
+    gpu.barrier()
+    out[i] = part[g.local]
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const xs: [Int32] = [1, 2]
+    gpu.run(copy, 64, out, xs, group: 64)
+    print(out)
+}

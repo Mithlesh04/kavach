@@ -1,0 +1,1 @@
+error: `guess` asks a model for its `T`, and here that is `Part`: `Part` holds itself, so its JSON Schema would never end (spec 2.12)

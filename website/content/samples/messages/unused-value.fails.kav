@@ -1,0 +1,7 @@
+// A line works out a value and then does nothing with it.
+// Fix: Keep it with `const`, or remove the line.
+fn main() {
+    const price = 3
+    price * 2
+    print(price)
+}

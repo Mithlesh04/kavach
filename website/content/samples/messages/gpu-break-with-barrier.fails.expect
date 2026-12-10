@@ -1,0 +1,1 @@
+error: `break` or `continue` in a loop with `gpu.barrier()`: a number that leaves the loop early skips its barriers, which the rest of its group waits at (spec 15.9)

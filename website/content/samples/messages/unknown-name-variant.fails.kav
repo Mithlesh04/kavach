@@ -1,0 +1,14 @@
+// A `match` arm names a variant the union doesn't have.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn area(s: Shape) -> Float {
+    match s {
+        Shape.Circle(r) => 3.14 * r * r,
+        Shape.Triangle(b) => b,
+        _ => 0.0,
+    }
+}
+
+fn main() {
+    print(area(Shape.Circle(radius: 1.0)))
+}

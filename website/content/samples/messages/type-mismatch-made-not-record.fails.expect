@@ -1,0 +1,1 @@
+error: `String` is not a record, so it has no fields to keep (spec 2.24)

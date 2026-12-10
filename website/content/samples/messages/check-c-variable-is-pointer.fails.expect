@@ -1,0 +1,1 @@
+error: a C variable's name is its address: write a `Ptr` to its type, as in `const errno: Ptr<Int32>`, not `Int32` (spec 10.7)

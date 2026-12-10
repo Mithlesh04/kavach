@@ -1,0 +1,1 @@
+error: `Int` takes no type: write `Int<bits: 24>` (spec 2.1)

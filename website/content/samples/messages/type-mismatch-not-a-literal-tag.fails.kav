@@ -1,0 +1,8 @@
+// Text is written right after a name, as a tagged literal, but that name was not declared with `literal`.
+fn shout(text: String) -> String {
+    text.upper()
+}
+
+fn main() {
+    print(shout"hello, Berlin")
+}

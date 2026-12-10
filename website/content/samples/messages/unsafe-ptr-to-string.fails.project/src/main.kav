@@ -1,0 +1,8 @@
+// A `Ptr` points at `String`s, which C doesn't know how to lay out.
+// Fix: Point at numbers, `Bool`s, `Ptr`s or a record of those.
+fn main() {
+    unsafe {
+        const names: Ptr<String> = alloc(2)
+        free(names)
+    }
+}

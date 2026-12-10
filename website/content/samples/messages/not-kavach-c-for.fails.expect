@@ -1,0 +1,1 @@
+error: Kavach has no C-style `for`: write `for i in 0..n` (spec 4.4)

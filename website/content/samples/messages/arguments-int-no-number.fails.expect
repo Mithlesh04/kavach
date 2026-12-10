@@ -1,0 +1,1 @@
+error: `Int` has no number `size`: it takes `bits` or `range` (spec 2.1)

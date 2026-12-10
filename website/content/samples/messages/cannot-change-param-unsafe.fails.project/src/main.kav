@@ -1,0 +1,10 @@
+// A function changes an item of its parameter inside `unsafe`.
+fn reset(prices: [Int]) {
+    unsafe {
+        prices[0] = 0
+    }
+}
+
+fn main() {
+    reset([2, 3, 5])
+}

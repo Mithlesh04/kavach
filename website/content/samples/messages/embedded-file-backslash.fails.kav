@@ -1,0 +1,6 @@
+// `embed_text` is given a path written with `\`.
+const help = embed_text("assets\\help.txt")
+
+fn main() {
+    print(help)
+}

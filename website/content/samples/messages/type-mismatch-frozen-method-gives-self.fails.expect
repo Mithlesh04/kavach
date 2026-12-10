@@ -1,0 +1,1 @@
+error: `order` is frozen, so its methods may only read `self`, and `same` gives `self` back: call it on `order.unfreeze()`, a copy that can change (spec 2.20)

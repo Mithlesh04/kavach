@@ -1,0 +1,5 @@
+// A line in a template ends right after a backslash.
+fn main() {
+    print(`Price in euros \
+`)
+}

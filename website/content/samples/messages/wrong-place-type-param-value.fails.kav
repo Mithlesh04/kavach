@@ -1,0 +1,9 @@
+// A type parameter is used as if it were a value.
+fn first<T>(items: [T]) -> T? {
+    print(T)
+    items.first()
+}
+
+fn main() {
+    print(first(["Anna"]))
+}

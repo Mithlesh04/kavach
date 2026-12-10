@@ -1,0 +1,10 @@
+// A program stores a colour into a texture outside a `gpu kernel fn`.
+use std.gpu
+
+fn main() {
+    let t = gpu.texture(2, 2, [0, 0, 0, 0], channels: 1, nearest: true) catch e => {
+        print(e)
+        return
+    }
+    t.store(0, 0, (1.0, 0.0, 0.0, 1.0))
+}

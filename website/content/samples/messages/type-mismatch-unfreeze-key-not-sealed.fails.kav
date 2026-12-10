@@ -1,0 +1,9 @@
+// `unfreeze` is given a key, but the value was frozen without one.
+type Key {
+    n: Int
+}
+
+fn main() {
+    const prices = [3, 5].freeze()
+    print(prices.unfreeze(key: Key(n: 1)))
+}

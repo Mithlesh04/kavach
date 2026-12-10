@@ -1,0 +1,5 @@
+// A character literal has nothing between its quotes.
+fn main() {
+    const initial = ''
+    print(initial)
+}

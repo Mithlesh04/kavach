@@ -1,0 +1,8 @@
+// A sum of whole numbers is given where a `Float` is written.
+fn half(x: Float) -> Float {
+    x / 2.0
+}
+
+fn main() {
+    print(half(3 + 4))
+}

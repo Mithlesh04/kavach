@@ -1,0 +1,6 @@
+// A list pattern tries to take apart a value that is not a list.
+fn main() {
+    const city = "Berlin"
+    const [first, second] = city
+    print(first)
+}

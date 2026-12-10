@@ -1,0 +1,7 @@
+// A variant with fields is named without giving them.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const s = Circle
+    print(s)
+}

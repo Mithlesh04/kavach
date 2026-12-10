@@ -1,0 +1,1 @@
+error: the vertex fn takes a shared `Camera` and the fragment fn a `Light`: a draw has one value shared by both (spec 15.3)

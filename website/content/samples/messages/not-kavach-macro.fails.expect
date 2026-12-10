@@ -1,0 +1,1 @@
+error: Kavach has no macros such as `println!`: write a line with `print(x)` (spec 1.10)

@@ -1,0 +1,13 @@
+// A table's column is named with text made while the program runs.
+use std.table
+
+type Sale {
+    item: String
+    units: Int
+}
+
+fn main() {
+    const sales = table.of([Sale(item: "soda", units: 3), Sale(item: "muffin", units: 5)])
+    const field = "units"
+    print(sales[`{field}`])
+}

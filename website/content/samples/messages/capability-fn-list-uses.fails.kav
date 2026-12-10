@@ -1,0 +1,18 @@
+// A list of functions that may print is given where a list of pure functions is expected.
+fn shout(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn sum_all(steps: [fn(Int) -> Int uses ()], n: Int) -> Int {
+    let total = 0
+    for f in steps {
+        total += f(n)
+    }
+    total
+}
+
+fn main() {
+    const steps: [fn(Int) -> Int uses Console] = [shout]
+    print(sum_all(steps, 2))
+}

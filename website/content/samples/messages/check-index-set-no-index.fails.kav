@@ -1,0 +1,15 @@
+// A type that can only be set with `x[k] = v` is read with `x[k]`.
+type Shelf: IndexSet<Int, String> {
+    items: [String]
+
+    fn index_set(self, key: Int, value: String) -> Shelf {
+        let items = self.items
+        items[key] = value
+        Shelf(items: items)
+    }
+}
+
+fn main() {
+    const shelf = Shelf(items: ["soda", "muffin"])
+    print(shelf[0])
+}

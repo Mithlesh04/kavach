@@ -1,0 +1,8 @@
+// A C function is declared to give back a type C can't hand to Kavach, such as `String`.
+extern c "c" {
+    fn getenv(name: String) -> String
+}
+
+fn main() {
+    print("ready")
+}

@@ -1,0 +1,11 @@
+// An empty list, whose item type is not known yet, is given where an `Unknown` is written.
+fn describe(x: Unknown) -> String {
+    match x {
+        n: Int => `the number {n}`,
+        _ => "something else",
+    }
+}
+
+fn main() {
+    print(describe([]))
+}

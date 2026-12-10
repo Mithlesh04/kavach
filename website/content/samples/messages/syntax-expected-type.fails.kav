@@ -1,0 +1,5 @@
+// A `:` is not followed by a type.
+fn main() {
+    const price: = 3
+    print(price)
+}

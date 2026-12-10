@@ -1,0 +1,7 @@
+pub fn muffin() -> Int {
+    3
+}
+
+fn main() {
+    print(muffin())
+}

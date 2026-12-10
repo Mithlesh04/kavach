@@ -1,0 +1,8 @@
+// A function that takes only floats is given a whole-number literal.
+fn half<T: Floating>(x: T) -> T {
+    x / T(2)
+}
+
+fn main() {
+    print(half(3))
+}

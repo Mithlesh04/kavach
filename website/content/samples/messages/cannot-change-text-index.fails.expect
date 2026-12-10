@@ -1,0 +1,1 @@
+error: text never changes in place (spec 1.7): make new text, as `s[:i] + c + s[i + 1:]`

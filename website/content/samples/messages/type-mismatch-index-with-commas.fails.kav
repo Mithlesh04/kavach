@@ -1,0 +1,5 @@
+// A value that is not a grid, such as text, is indexed with commas, as `x[1, 2]`.
+fn main() {
+    const city = "Berlin"
+    print(city[1, 2])
+}

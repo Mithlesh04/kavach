@@ -1,0 +1,7 @@
+// `unfreeze` is given a named argument it doesn't take.
+fn main() {
+    const prices = [2, 3, 5].freeze()
+    let sale = prices.unfreeze(nested: true)
+    sale.push(7)
+    print(sale)
+}

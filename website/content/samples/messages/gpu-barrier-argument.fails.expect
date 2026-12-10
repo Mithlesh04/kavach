@@ -1,0 +1,1 @@
+error: `gpu.barrier()` takes nothing (spec 15.9)

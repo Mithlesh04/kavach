@@ -1,0 +1,23 @@
+// A fragment fn takes a `Float32` instead of what the vertex fn gives.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(x: Float32) -> (Float32, Float32, Float32, Float32) {
+    (x, x, x, 1.0)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

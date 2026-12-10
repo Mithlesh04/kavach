@@ -1,0 +1,8 @@
+// A function is called with a named argument it has no parameter for.
+fn greet(name: String) {
+    print(`Hello, {name}`)
+}
+
+fn main() {
+    greet(name: "Liam", city: "Paris")
+}

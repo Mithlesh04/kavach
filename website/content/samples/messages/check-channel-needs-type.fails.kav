@@ -1,0 +1,5 @@
+// A channel is made without saying the type of the values it carries.
+fn main() {
+    const orders = Channel(capacity: 3)
+    print(orders)
+}

@@ -1,0 +1,1 @@
+error: expected `Float`, found `Int`: there are no implicit number conversions; convert with `Float(…)`, and write a float literal with a point, as `2.0` (spec 2.1)

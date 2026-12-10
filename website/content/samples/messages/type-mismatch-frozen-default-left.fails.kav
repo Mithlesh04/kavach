@@ -1,0 +1,14 @@
+// A frozen value is passed to a function that gives back a part of it on the left of `??`.
+type Order {
+    id: Int
+    notes: [String]?
+}
+
+fn notes_of(o: Order) -> [String] {
+    o.notes ?? []
+}
+
+fn main() {
+    const order = Order(id: 7, notes: ["no ice"]).freeze()
+    print(notes_of(order))
+}

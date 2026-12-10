@@ -1,0 +1,1 @@
+error: field `euros` is a `Decimal<digits: 8, places: 2>`, and reading one from text is not built yet: make it a `Decimal` (spec 2.1)

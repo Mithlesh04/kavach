@@ -1,0 +1,5 @@
+// `Int` is given a number it doesn't have, such as `size`.
+fn main() {
+    const level: Int<size: 8> = 3
+    print(level)
+}

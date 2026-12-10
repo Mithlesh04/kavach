@@ -1,0 +1,10 @@
+// A record is made with a field its type doesn't have.
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const p = Point(x: 1, y: 2, z: 3)
+    print(p.x)
+}

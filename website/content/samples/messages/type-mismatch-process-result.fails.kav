@@ -1,0 +1,10 @@
+// A function run in another process gives back a value that can't be sent back between processes.
+fn counter(start: Int) -> Shared<Int> {
+    Shared(start)
+}
+
+fn main() ! Error {
+    const job = spawn process counter(5)
+    const total = try job.wait()
+    print(total.get())
+}

@@ -1,0 +1,10 @@
+// A module constant is worked out with `try`, so it could fail before `main` starts.
+fn parse_port(text: String) -> Int ! ParseError {
+    try Int(text)
+}
+
+const port = try parse_port("8080")
+
+fn main() {
+    print(port)
+}

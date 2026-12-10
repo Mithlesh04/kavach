@@ -1,0 +1,6 @@
+// An enum gives some variants a value and leaves one without.
+type Code = Ok = 200 | NotFound | Failed = 500
+
+fn main() {
+    print(Code.Ok)
+}

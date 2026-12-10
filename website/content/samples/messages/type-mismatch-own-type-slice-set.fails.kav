@@ -1,0 +1,24 @@
+// A slice of a program's own type is set, as `x[a:b] = v`, but its `IndexSet` takes only single keys.
+type Row: Index<Int, Float>, IndexSet<Int, Float>, Slice {
+    cells: [Float]
+
+    fn len(self) -> Int { self.cells.len() }
+    fn index(self, key: Int) -> Float { self.cells[key] }
+
+    fn index_set(self, key: Int, value: Float) -> Row {
+        let cells = self.cells
+        cells[key] = value
+        Row(cells: cells)
+    }
+
+    fn slice(self, part: Part) -> Row {
+        const (start, end, step) = part.bounds(self.cells.len())
+        Row(cells: self.cells[start:end:step])
+    }
+}
+
+fn main() {
+    let row = Row(cells: [1.0, 2.0, 3.0])
+    row[0:2] = Row(cells: [5.0, 6.0])
+    print(row.cells)
+}

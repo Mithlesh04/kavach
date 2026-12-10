@@ -1,0 +1,4 @@
+[package]
+name = "gpu-group-memory-size"
+version = "0.1.0"
+unsafe = true

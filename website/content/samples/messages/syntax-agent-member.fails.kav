@@ -1,0 +1,7 @@
+// An agent's body holds a word that is not one of its members.
+agent Waiter {
+    greet "Hello"
+}
+
+fn main() {
+}

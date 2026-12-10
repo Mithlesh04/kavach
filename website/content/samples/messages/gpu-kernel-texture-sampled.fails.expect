@@ -1,0 +1,1 @@
+error: `t` is a kernel's texture, which it only stores into: a `gpu fragment fn` reads textures (spec 15.7)

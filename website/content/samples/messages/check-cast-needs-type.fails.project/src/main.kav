@@ -1,0 +1,12 @@
+// A pointer's `cast` doesn't say the type to point at.
+fn first_byte(p: Ptr<Int32>) {
+    unsafe {
+        const b = p.cast()
+        print(b)
+    }
+}
+
+fn main() {
+    let count: Int32 = 7
+    first_byte(Ptr.to(count))
+}

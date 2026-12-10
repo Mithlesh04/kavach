@@ -1,0 +1,9 @@
+// A generic function converts to its number type `T` with two values, but `T(x)` takes one.
+fn sum_as<T: Number>(a: Int, b: Int) -> T {
+    T(a, b)
+}
+
+fn main() {
+    const n: Float = sum_as(3, 4)
+    print(n)
+}

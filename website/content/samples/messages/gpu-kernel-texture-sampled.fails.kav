@@ -1,0 +1,17 @@
+// A kernel samples a texture it takes to store into.
+use std.gpu
+
+gpu kernel fn brighten(i: Int32, inout t: Texture, size: Int32) {
+    const x = i % size
+    const y = i / size
+    const c = t.sample(Float32(x), Float32(y))
+    t.store(x, y, c)
+}
+
+fn main() {
+    let t = gpu.texture(2, 2, [0, 0, 0, 0], channels: 1, nearest: true) catch e => {
+        print(e)
+        return
+    }
+    gpu.run(brighten, 4, t, 2)
+}

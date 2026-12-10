@@ -1,0 +1,16 @@
+// A `partial` value of another type is applied with `with`, and one field has a different type in each.
+type User {
+    id: Int
+    name: String
+}
+
+type Ticket {
+    id: String
+    seat: Int
+}
+
+fn main() {
+    const anna = User(id: 1, name: "Anna")
+    const changes: partial Ticket = (id: "B-12")
+    print(anna with changes)
+}

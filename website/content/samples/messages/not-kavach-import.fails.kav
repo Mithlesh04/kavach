@@ -1,0 +1,6 @@
+// A program brings in a module with `import`, as in Python or Java.
+import json
+
+fn main() {
+    print("Berlin")
+}

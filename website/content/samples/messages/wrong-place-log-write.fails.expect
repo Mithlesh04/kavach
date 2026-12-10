@@ -1,0 +1,1 @@
+error: `log_write` is for `std.log`: log an event with `log.info(event)` (spec 14.12)

@@ -1,0 +1,1 @@
+error: C calls back only a named Kavach function that can't fail (no `!`): C has nowhere to keep what a lambda or closure captures (spec 10.7)

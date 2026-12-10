@@ -1,0 +1,6 @@
+// `embed_text` reads a file that isn't UTF-8 text.
+const menu = embed_text("assets/menu.txt")
+
+fn main() {
+    print(menu)
+}

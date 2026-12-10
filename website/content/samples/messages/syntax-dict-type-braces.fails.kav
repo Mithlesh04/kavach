@@ -1,0 +1,5 @@
+// A dict's type is written with square brackets, as in some other languages.
+fn main() {
+    const stock: [String: Int] = {"soda": 3}
+    print(stock)
+}

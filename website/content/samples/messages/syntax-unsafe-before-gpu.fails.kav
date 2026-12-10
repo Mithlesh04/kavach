@@ -1,0 +1,5 @@
+// `unsafe gpu` is followed by something other than a GPU function.
+unsafe gpu const size = 64
+
+fn main() {
+}

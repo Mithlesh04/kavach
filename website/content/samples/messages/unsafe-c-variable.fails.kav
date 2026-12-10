@@ -1,0 +1,8 @@
+// A program reads a C variable outside an `unsafe` block.
+extern c "c" {
+    const errno: Ptr<Int32>
+}
+
+fn main() {
+    print(errno.address() != 0)
+}

@@ -1,0 +1,6 @@
+// A known number of days is too long to fit in a `Duration`.
+fn main() {
+    const count = 200000000000
+    const wait = count.days
+    print(wait)
+}

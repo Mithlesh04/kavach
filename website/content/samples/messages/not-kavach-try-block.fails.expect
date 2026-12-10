@@ -1,0 +1,1 @@
+error: Kavach has no `try { … } catch` block: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)

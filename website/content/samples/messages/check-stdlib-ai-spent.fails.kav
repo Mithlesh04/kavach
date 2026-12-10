@@ -1,0 +1,6 @@
+// A program calls a helper meant only for `ai.spent()` itself.
+use std.ai
+
+fn main() {
+    ai.spent_text()
+}

@@ -1,0 +1,13 @@
+// A method's `where` names a parameter its type doesn't have.
+type Pair<T> {
+    a: T
+    b: T
+
+    fn larger(self) -> T where U: Comparable {
+        if self.a > self.b { self.a } else { self.b }
+    }
+}
+
+fn main() {
+    print(Pair(a: 3, b: 5).larger())
+}

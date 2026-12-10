@@ -1,0 +1,1 @@
+error: `pub(…)` takes only `out`: `pub(out)` offers a name to other packages (spec 10.1)

@@ -1,0 +1,14 @@
+// A `match` arm names a variant no union of the module has.
+use netcode
+
+fn describe(e: netcode.Event) -> String {
+    match e {
+        netcode.Joined(name) => `{name} joined`,
+        netcode.Quit(name) => `{name} quit`,
+        _ => "something else",
+    }
+}
+
+fn main() {
+    print(describe(netcode.Event.Joined(name: "Kenji")))
+}

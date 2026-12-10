@@ -1,0 +1,1 @@
+error: this type has no `IndexSet`, so `x[k]` can't be set (spec 2.16)

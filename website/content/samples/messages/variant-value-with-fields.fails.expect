@@ -1,0 +1,1 @@
+error: `Drink` has variants with fields: only an enum's variants have values (spec 2.6)

@@ -1,0 +1,7 @@
+// A C variable in `extern c` is given a plain type instead of a `Ptr`.
+extern c "c" {
+    const errno: Int32
+}
+
+fn main() {
+}

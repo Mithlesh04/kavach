@@ -1,0 +1,5 @@
+// `none` is given where a type that is never missing is written.
+fn main() {
+    let city: String = none
+    print(city)
+}

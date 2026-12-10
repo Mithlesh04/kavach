@@ -1,0 +1,1 @@
+error: `start` takes each implementation by its capability's name: `start(Payments: …)`

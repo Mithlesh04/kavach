@@ -1,0 +1,5 @@
+// A type's `<…>` is never closed with `>`.
+fn main() {
+    const prices: List<Int = [3, 5]
+    print(prices)
+}

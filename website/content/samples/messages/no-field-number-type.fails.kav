@@ -1,0 +1,4 @@
+// A program asks a number type, `Int`, for a field it doesn't have.
+fn main() {
+    print(Int.zero)
+}

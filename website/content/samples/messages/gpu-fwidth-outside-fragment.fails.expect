@@ -1,0 +1,1 @@
+error: `math.fwidth` works only in a `gpu fragment fn`, where the GPU draws neighbouring pixels together (spec 15.3)

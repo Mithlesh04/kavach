@@ -1,0 +1,1 @@
+error: only the entry file (`src/main.kav`) can have statements outside functions (spec 1.3); other files can have module constants, `const name = …` (1.13)

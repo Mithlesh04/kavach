@@ -1,0 +1,10 @@
+// `on gpu` doesn't say which GPU, in parentheses.
+fn double(x: Float) -> Float {
+    return x * 2.0
+}
+
+fn main() {
+    const prices = [1.5, 2.5]
+    const doubled = on gpu prices.map(double)
+    print(doubled)
+}

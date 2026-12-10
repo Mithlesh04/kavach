@@ -1,0 +1,32 @@
+// A pipeline's vertex fn and fragment fn take different shared values.
+// Fix: Give both the same shared type.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+type Camera {
+    zoom: Float32
+}
+
+type Light {
+    power: Float32
+}
+
+gpu vertex fn place(c: Corner, i: Corner, cam: Camera) -> Spot {
+    Spot(position: (c.x * cam.zoom + i.x, c.y * cam.zoom + i.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot, l: Light) -> (Float32, Float32, Float32, Float32) {
+    (l.power, l.power, l.power, 1.0)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

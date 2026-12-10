@@ -1,0 +1,8 @@
+// A function without numbers is called with a named number.
+fn first<T>(items: [T]) -> T? {
+    items.first()
+}
+
+fn main() {
+    print(first<String, size: 2>(["Anna", "Liam"]))
+}

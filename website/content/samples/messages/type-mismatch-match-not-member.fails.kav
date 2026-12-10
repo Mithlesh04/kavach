@@ -1,0 +1,12 @@
+// A `match` arm takes a type that is not one of the union's members.
+fn label(x: Int | String) -> String {
+    match x {
+        n: Int => `number {n}`,
+        b: Bool => `yes or no {b}`,
+        s: String => `text {s}`,
+    }
+}
+
+fn main() {
+    print(label(3))
+}

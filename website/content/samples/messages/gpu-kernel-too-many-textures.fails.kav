@@ -1,0 +1,16 @@
+// A kernel stores into five textures, more than a GPU writes in one run.
+use std.gpu
+
+gpu kernel fn fill(i: Int32, inout a: Texture, inout b: Texture, inout c: Texture, inout d: Texture, inout e: Texture, size: Int32) {
+    const x = i % size
+    const y = i / size
+    a.store(x, y, (1.0, 0.0, 0.0, 1.0))
+    b.store(x, y, (0.0, 1.0, 0.0, 1.0))
+    c.store(x, y, (0.0, 0.0, 1.0, 1.0))
+    d.store(x, y, (1.0, 1.0, 0.0, 1.0))
+    e.store(x, y, (0.0, 1.0, 1.0, 1.0))
+}
+
+fn main() {
+    print("five textures")
+}

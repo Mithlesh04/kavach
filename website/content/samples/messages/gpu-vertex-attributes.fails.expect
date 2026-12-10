@@ -1,0 +1,1 @@
+error: a vertex and an instance have at most 16 fields between them, and `place` takes 18: a GPU reads at most 16 for each corner (spec 15.3)

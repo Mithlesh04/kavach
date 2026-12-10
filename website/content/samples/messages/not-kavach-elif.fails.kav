@@ -1,0 +1,9 @@
+// A second test is written with `elif`, as in Python.
+fn main() {
+    const sodas = 2
+    if sodas == 0 {
+        print("none")
+    } elif sodas == 1 {
+        print("one")
+    }
+}

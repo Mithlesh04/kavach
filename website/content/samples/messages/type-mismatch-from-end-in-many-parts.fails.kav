@@ -1,0 +1,12 @@
+// `#` is used inside a key of several parts, as `grid[1, #1]`, which is not in the language yet.
+type Grid: Index<(Int, Int), Float> {
+    width: Int
+    cells: [Float]
+
+    fn index(self, key: (Int, Int)) -> Float { self.cells[key.0 * self.width + key.1] }
+}
+
+fn main() {
+    const grid = Grid(width: 2, cells: [1.0, 2.0, 3.0, 4.0])
+    print(grid[1, #1])
+}

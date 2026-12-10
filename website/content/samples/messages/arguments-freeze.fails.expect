@@ -1,0 +1,1 @@
+error: `freeze` takes only `nested:` and `key:` (spec 2.20)

@@ -1,0 +1,5 @@
+// An empty dict is written `[:]`, as in some other languages.
+fn main() {
+    const stock: {String: Int} = [:]
+    print(stock)
+}

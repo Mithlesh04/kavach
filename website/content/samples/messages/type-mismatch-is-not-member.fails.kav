@@ -1,0 +1,7 @@
+// `is` checks for a type that is not one of the union's members, so the check could never be true.
+fn main() {
+    const x: Int | String = 3
+    if x is Bool {
+        print("yes or no")
+    }
+}

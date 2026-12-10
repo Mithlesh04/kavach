@@ -1,0 +1,1 @@
+error: `gpu.run` takes a `gpu kernel fn` by name, the count, then the kernel's other arguments: `gpu.run(move, dots.len(), dots, 0.016)` (spec 15.7)

@@ -1,0 +1,13 @@
+// A kernel that isn't `unsafe` takes a `Group`.
+// Fix: Mark it `unsafe gpu kernel fn`, or take the `Group` out.
+use std.gpu
+
+gpu kernel fn mark(i: Int32, g: Group, inout xs: [Int32]) {
+    xs[i] = g.local
+}
+
+fn main() {
+    let xs: [Int32] = [0, 0, 0, 0]
+    gpu.run(mark, 4, xs)
+    print(xs)
+}

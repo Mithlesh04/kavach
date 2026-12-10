@@ -1,0 +1,9 @@
+// A function reads a `let` from the program's top-level code.
+let visits = 0
+
+fn visit(name: String) {
+    visits += 1
+    print(`Welcome, {name}! Visit {visits}.`)
+}
+
+visit("Anna")

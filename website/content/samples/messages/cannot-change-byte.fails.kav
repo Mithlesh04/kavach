@@ -1,0 +1,6 @@
+// A program sets one byte of a `Bytes` value with `[i] =`.
+fn main() {
+    let data = Bytes.of_list<UInt8>([1, 2, 3])
+    data[0] = 9
+    print(data)
+}

@@ -1,0 +1,1 @@
+error: `Email.send` can be refused, so it needs an error type with a variant `Denied(reason: String)` (spec 8.2)

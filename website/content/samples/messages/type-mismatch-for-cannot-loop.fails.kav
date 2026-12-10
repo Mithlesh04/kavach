@@ -1,0 +1,12 @@
+// `for` is given a value that has no items to loop over, such as a record.
+type Basket {
+    owner: String
+    items: [String]
+}
+
+fn main() {
+    const basket = Basket(owner: "Liam", items: ["soda", "muffin"])
+    for item in basket {
+        print(item)
+    }
+}

@@ -1,0 +1,1 @@
+error: `Compare` is written `Compare<Other, Result>`: `Compare<Float, Bool>` (spec 2.16)

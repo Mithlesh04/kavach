@@ -1,0 +1,6 @@
+// A program catches an error with `except`, as in Python.
+fn main() {
+    const count = 3
+    except ValueError:
+    print(count)
+}

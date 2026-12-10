@@ -1,0 +1,6 @@
+// A file other than `src/main.kav` has its own `main`.
+use prices
+
+fn main() {
+    print(prices.muffin())
+}

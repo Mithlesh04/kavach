@@ -1,0 +1,11 @@
+// `cli.parse` is given the command line's words, but it reads them itself.
+use std.cli
+
+type Args {
+    city: String
+}
+
+fn main() ! CliError {
+    const args = try cli.parse<Args>(["--city", "Berlin"])
+    print(args.city)
+}

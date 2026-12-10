@@ -1,0 +1,1 @@
+error: `count` is `inout`, so its argument must be a `let` variable, and `sodas` is not one (spec 3.9)

@@ -1,0 +1,15 @@
+// `plugin.load` names an interface that has type parameters.
+use std.plugin
+
+type GreetError = Denied(reason: String)
+
+interface Greeter<T> {
+    fn greet(self, name: T) -> String ! GreetError
+}
+
+fn load(source: String) -> Greeter<String> ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, steps: 1000)
+}
+
+fn main() {
+}

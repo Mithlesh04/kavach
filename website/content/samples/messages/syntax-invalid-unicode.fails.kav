@@ -1,0 +1,4 @@
+// A `\u{…}` escape names a number that is no Unicode character.
+fn main() {
+    print(`Paris \u{110000}`)
+}

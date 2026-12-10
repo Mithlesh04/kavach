@@ -1,0 +1,9 @@
+// A record type's name is used as a value.
+type Order {
+    item: String
+}
+
+fn main() {
+    const o = Order
+    print(o)
+}

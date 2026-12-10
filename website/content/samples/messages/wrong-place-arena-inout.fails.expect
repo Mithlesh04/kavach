@@ -1,0 +1,1 @@
+error: this value was made inside the `arena`, and the `inout` argument could keep it outside: give it back as the arena's value, or with `return` or `fail`, instead (spec 6.3)

@@ -1,0 +1,1 @@
+error: `whole` is a C union, or a field of one: it isn't changed in place or copied `with` a new field; make a new one from one field (spec 10.7)

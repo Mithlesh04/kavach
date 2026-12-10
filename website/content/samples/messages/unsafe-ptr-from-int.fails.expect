@@ -1,0 +1,1 @@
+error: `Ptr.from_int` makes a raw address: use it inside `unsafe { … }` (spec 6.4)

@@ -1,0 +1,7 @@
+// Two known `Decimal`s add up to more digits than their type holds.
+fn main() {
+    const price: Decimal<digits: 4, places: 2> = 60.00
+    const tip: Decimal<digits: 4, places: 2> = 50.00
+    const total: Decimal<digits: 4, places: 2> = price + tip
+    print(total)
+}

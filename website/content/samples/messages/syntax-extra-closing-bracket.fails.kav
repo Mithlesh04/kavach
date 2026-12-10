@@ -1,0 +1,4 @@
+// A closing bracket appears with no opening bracket to match it.
+fn main() {
+    print("Hello, Liam"))
+}

@@ -1,0 +1,6 @@
+// An opening bracket is never closed before the file ends.
+// Fix: add the missing `]`.
+fn main() {
+    const prices = [3, 5, 8
+    print(prices)
+}

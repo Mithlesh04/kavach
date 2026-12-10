@@ -1,0 +1,11 @@
+// A bare `return` leaves a function that must give back a value.
+fn price(item: String) -> Int {
+    if item == "soda" {
+        return
+    }
+    3
+}
+
+fn main() {
+    print(price("muffin"))
+}

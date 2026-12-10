@@ -1,0 +1,12 @@
+// A plain `gpu fn` calls `math.fwidth`, which works only in a fragment fn.
+use std.gpu
+use std.math
+
+gpu fn edge(x: Float32) -> Float32 {
+    math.fwidth(x)
+}
+
+fn main() {
+    const xs: [Float32] = [1.0, 2.0]
+    print(xs.map(x => edge(x)))
+}

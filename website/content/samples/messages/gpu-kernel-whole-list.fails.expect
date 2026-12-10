@@ -1,0 +1,1 @@
+error: `xs` is a list, and a kernel only reads its items, `xs[j]`, and its length, `xs.len()`, and sets the items of an `inout` one (spec 15.7)

@@ -1,0 +1,1 @@
+error: `gpu.on` takes one device: `gpu.on(gpu.devices()[0]) { … }` (spec 15.6)

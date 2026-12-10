@@ -1,0 +1,5 @@
+// Single quotes hold more than one character, but they make a Char.
+fn main() {
+    const name = 'Kenji'
+    print(name)
+}

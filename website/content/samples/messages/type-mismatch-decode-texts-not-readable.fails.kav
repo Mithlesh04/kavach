@@ -1,0 +1,21 @@
+// `json.decode_texts` is asked to read a record with a field JSON can't fill, such as an agent.
+use std.json
+
+agent Counter {
+    on tick(n: Int) -> Int {
+        n + 1
+    }
+}
+
+type Station {
+    name: String
+    counter: Counter
+}
+
+fn main() {
+    const s = json.decode_texts<Station>(["name", "counter"], ["Paris", "1"]) catch e => {
+        print(e)
+        return
+    }
+    print(s.name)
+}

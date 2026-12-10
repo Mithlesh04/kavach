@@ -1,0 +1,5 @@
+// A program uses `alloc` outside an `unsafe` block.
+fn main() {
+    const p: Ptr<Int32> = alloc(1)
+    print(p)
+}

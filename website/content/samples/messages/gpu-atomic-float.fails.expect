@@ -1,0 +1,1 @@
+error: `gpu.atomic_add(xs[j], v)` works on `Int32`s and `UInt32`s, and on `Int`s and `UInt64`s where the GPU has 64-bit atomics, and this item is a `Float32` (spec 15.7, 15.8)

@@ -1,0 +1,6 @@
+// A choice is written with `? :`, as in C or JavaScript.
+fn main() {
+    const age = 20
+    const label = age >= 18 ? "adult" : "child"
+    print(label)
+}

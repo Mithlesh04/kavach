@@ -1,0 +1,9 @@
+// A distinct type says it implements an interface.
+interface Priced {
+    fn price(self) -> Int
+}
+
+type Euros: Priced = distinct Int
+
+fn main() {
+}

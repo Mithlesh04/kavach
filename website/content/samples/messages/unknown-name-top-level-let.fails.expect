@@ -1,0 +1,1 @@
+error: `visits` is a `let` of the program's top-level code, a variable of `main` that functions can't read: make it a `const`, or pass it as an argument (spec 1.13)

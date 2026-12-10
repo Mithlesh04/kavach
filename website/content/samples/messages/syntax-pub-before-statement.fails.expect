@@ -1,0 +1,1 @@
+error: `pub` only goes before a declaration such as `fn`, `type` or `const`

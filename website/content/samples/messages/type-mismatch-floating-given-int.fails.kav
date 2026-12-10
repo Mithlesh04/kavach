@@ -1,0 +1,9 @@
+// A function that takes only floats is given an `Int` value.
+fn half<T: Floating>(x: T) -> T {
+    x / T(2)
+}
+
+fn main() {
+    const n: Int = 3
+    print(half(n))
+}

@@ -1,0 +1,1 @@
+error: `names` is read in a loop that comes round again, and a stream is read once: keep it with `const kept = names.to_list()` (spec 2.22)

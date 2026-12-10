@@ -1,0 +1,12 @@
+// `only` is used on an optional type, but it takes the record type itself.
+type User {
+    id: Int
+    name: String
+}
+
+type Name = User? only name
+
+fn main() {
+    const n: Name = (name: "Anna")
+    print(n)
+}

@@ -1,0 +1,16 @@
+// An `Unknown` value is checked against an interface, which is not built yet.
+interface Describe {
+    fn describe(self) -> String
+}
+
+fn label(x: Unknown) -> String {
+    if x is Describe {
+        "it can describe itself"
+    } else {
+        "something else"
+    }
+}
+
+fn main() {
+    print(label(3))
+}

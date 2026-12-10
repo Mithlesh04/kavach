@@ -1,0 +1,7 @@
+// A keyword is used as a function's name.
+fn while() {
+    print("Hello")
+}
+
+fn main() {
+}

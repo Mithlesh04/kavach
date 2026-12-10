@@ -1,0 +1,11 @@
+// `json.describe` is given a generic function, which has no one shape to describe.
+use std.json
+
+/// The first item of a list.
+fn first<T>(items: [T]) -> T? {
+    items.first()
+}
+
+fn main() {
+    print(json.describe(first))
+}

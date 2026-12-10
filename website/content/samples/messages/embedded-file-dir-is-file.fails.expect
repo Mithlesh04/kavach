@@ -1,0 +1,1 @@
+error: `assets/help.txt` is a file: `embed_dir` takes a folder; read one file with `embed` (spec 10.16)

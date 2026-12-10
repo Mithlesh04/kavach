@@ -1,0 +1,1 @@
+error: `x` is frozen, so its methods may only read `self`, and `describe` is not known here: call it on `x.unfreeze()`, a copy that can change (spec 2.20)

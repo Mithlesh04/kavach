@@ -1,0 +1,28 @@
+// A pipeline's fragment fn takes another record than the one its vertex fn gives.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+type Dot {
+    position: (Float32, Float32, Float32, Float32)
+    glow: Float32
+}
+
+gpu fragment fn paint(d: Dot) -> (Float32, Float32, Float32, Float32) {
+    (d.glow, d.glow, d.glow, 1.0)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

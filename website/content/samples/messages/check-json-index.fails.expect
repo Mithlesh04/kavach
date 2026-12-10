@@ -1,0 +1,1 @@
+error: a `Json` is indexed with text or an `Int`, not `Bool`

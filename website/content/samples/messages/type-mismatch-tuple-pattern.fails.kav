@@ -1,0 +1,6 @@
+// A tuple pattern is used to take apart a value that is not a tuple.
+fn main() {
+    const name = "Kenji"
+    const (first, last) = name
+    print(first)
+}

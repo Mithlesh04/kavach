@@ -1,0 +1,8 @@
+// A list written in the call is given to an `inout` parameter, which needs a variable to change.
+fn add(inout names: [String], name: String) {
+    names.push(name)
+}
+
+fn main() {
+    add(["Anna"], "Liam")
+}

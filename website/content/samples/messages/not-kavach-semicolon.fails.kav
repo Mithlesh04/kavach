@@ -1,0 +1,5 @@
+// A line ends with a semicolon, as in C or JavaScript.
+fn main() {
+    const price = 3;
+    print(price)
+}

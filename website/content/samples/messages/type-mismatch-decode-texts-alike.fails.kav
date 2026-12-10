@@ -1,0 +1,15 @@
+// `json.decode_texts` is asked to read a field whose union has two types that look the same in JSON.
+use std.json
+
+type Reading {
+    sensor: String
+    value: Float | Float32
+}
+
+fn main() {
+    const r = json.decode_texts<Reading>(["sensor", "value"], ["a7", "0.1"]) catch e => {
+        print(e)
+        return
+    }
+    print(r)
+}

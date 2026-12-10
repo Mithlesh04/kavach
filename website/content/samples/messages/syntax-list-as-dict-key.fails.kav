@@ -1,0 +1,5 @@
+// A list is used as a dict key inside one pair of brackets.
+fn main() {
+    const stock = {["red", "big"]: 3}
+    print(stock)
+}

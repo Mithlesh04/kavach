@@ -1,0 +1,1 @@
+error: `U` isn't one of the type's parameters: write it in the type, as `extend<U> App<U>` (spec 2.5)

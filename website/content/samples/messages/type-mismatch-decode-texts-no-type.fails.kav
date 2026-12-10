@@ -1,0 +1,10 @@
+// `json.decode_texts` is called without the type it should read the texts into.
+use std.json
+
+fn main() {
+    const r = json.decode_texts(["name", "city"], ["Anna", "Berlin"]) catch e => {
+        print(e)
+        return
+    }
+    print(r)
+}

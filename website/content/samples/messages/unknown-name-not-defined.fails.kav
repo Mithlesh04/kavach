@@ -1,0 +1,5 @@
+// A program uses a name that nothing declares.
+// Fix: Declare it with `const` or `let`, or fix its spelling.
+fn main() {
+    print(zebra)
+}

@@ -1,0 +1,5 @@
+// Two statements are written on one line.
+fn main() {
+    const a = 1 const b = 2
+    print(a + b)
+}

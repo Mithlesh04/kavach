@@ -1,0 +1,7 @@
+// `unfreeze()` is called on a value that was never frozen.
+fn main() {
+    const prices = [3, 5]
+    let mine = prices.unfreeze()
+    mine.push(7)
+    print(mine)
+}

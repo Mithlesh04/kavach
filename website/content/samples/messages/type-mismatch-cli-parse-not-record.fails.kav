@@ -1,0 +1,10 @@
+// `cli.parse` is given a type that is neither a record of options nor a union of commands.
+use std.cli
+
+fn main() {
+    const port = cli.parse<Int>() catch e => {
+        print(e)
+        return
+    }
+    print(port)
+}

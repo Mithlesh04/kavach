@@ -1,0 +1,5 @@
+// An `Int` type asks for zero bits, or more than 65,535.
+fn main() {
+    const level: Int<bits: 0> = 0
+    print(level)
+}

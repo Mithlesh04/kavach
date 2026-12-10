@@ -1,0 +1,8 @@
+// A function's signature gives its return type twice.
+fn price() -> Int -> Int {
+    return 3
+}
+
+fn main() {
+    print(price())
+}

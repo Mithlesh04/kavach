@@ -1,0 +1,1 @@
+error: `alloc` works on raw memory: use it inside `unsafe { … }` (spec 6.4)

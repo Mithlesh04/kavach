@@ -1,0 +1,17 @@
+// An unsafe kernel makes its group memory inside an `if`, not at the top of its body.
+use std.gpu
+
+unsafe gpu kernel fn copy(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    if i < xs.len() {
+        let part = gpu.group_memory<Int32>(64)
+        part[g.local] = xs[i]
+        out[i] = part[g.local]
+    }
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const xs: [Int32] = [1, 2]
+    gpu.run(copy, 2, out, xs, group: 64)
+    print(out)
+}

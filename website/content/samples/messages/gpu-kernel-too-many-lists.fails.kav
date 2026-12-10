@@ -1,0 +1,13 @@
+// A kernel takes seven lists, more than a GPU binds to one run.
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout out: [Float32], a: [Float32], b: [Float32], c: [Float32], d: [Float32], e: [Float32], f: [Float32]) {
+    out[i] = a[i] + b[i] + c[i] + d[i] + e[i] + f[i]
+}
+
+fn main() {
+    let out: [Float32] = [0.0]
+    const x: [Float32] = [1.0]
+    gpu.run(total, 1, out, x, x, x, x, x, x)
+    print(out)
+}

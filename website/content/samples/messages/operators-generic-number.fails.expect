@@ -1,0 +1,1 @@
+error: `T` isn't known to be a number: write `T: Number` (spec 2.9), or an operator's bound, as `T: Add` (spec 2.16)

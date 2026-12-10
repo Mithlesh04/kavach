@@ -1,0 +1,14 @@
+// A method is called on a frozen value, and the method gives `self` back, so the caller could change the frozen value through it.
+type Order {
+    id: Int
+    lines: [String]
+
+    fn same(self) -> Order {
+        self
+    }
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(order.same())
+}

@@ -1,0 +1,16 @@
+// A type implements an interface method with `!`, but the interface says the method can't fail.
+type PriceError = Missing
+
+interface Priced {
+    fn price(self) -> Int
+}
+
+type Muffin: Priced {
+    fn price(self) -> Int ! PriceError {
+        3
+    }
+}
+
+fn main() {
+    print(Muffin().price() catch _ => 0)
+}

@@ -1,0 +1,7 @@
+// `extern` names a language other than C.
+extern rust "prices" {
+    fn total(x: Int) -> Int
+}
+
+fn main() {
+}

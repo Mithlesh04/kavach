@@ -1,0 +1,5 @@
+// A list type is given a number it doesn't have, such as `size`.
+fn main() {
+    const guests: List<String, size: 3> = ["Anna", "Liam"]
+    print(guests)
+}

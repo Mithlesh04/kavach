@@ -1,0 +1,6 @@
+// `embed_text` is given its path with a name.
+const help = embed_text(path: "help.txt")
+
+fn main() {
+    print(help)
+}

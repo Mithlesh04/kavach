@@ -1,0 +1,5 @@
+// `??` is used on a value that can never be `none`, so the default after it would never be used.
+fn main() {
+    const city = "Paris"
+    print(city ?? "Berlin")
+}

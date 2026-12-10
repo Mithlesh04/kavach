@@ -1,0 +1,8 @@
+// A type says it implements an operator's interface, such as `Add`, but has no method for it.
+type Euros: Add<Euros, Euros> {
+    cents: Int
+}
+
+fn main() {
+    print((Euros(cents: 150) + Euros(cents: 250)).cents)
+}

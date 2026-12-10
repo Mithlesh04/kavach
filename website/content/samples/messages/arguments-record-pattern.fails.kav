@@ -1,0 +1,6 @@
+// A record pattern tries to take apart a value that is not a record.
+fn main() {
+    const price = 12
+    const { euros, cents } = price
+    print(euros)
+}

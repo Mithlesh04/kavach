@@ -1,0 +1,1 @@
+error: `random_bits` is for `std.random`: use `random.int(from, until)` and the others (spec 14.15)

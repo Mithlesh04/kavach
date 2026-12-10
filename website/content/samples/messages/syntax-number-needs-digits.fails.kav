@@ -1,0 +1,5 @@
+// A hexadecimal number has no digits after `0x`.
+fn main() {
+    const color = 0x
+    print(color)
+}

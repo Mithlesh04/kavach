@@ -1,0 +1,1 @@
+error: `digits` is from 1 to 65,535, not 0 (spec 2.1)

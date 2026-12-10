@@ -1,0 +1,21 @@
+// `x[a, b] += v` is used on a program's own type that takes keys of many parts, which takes only `x[a, b] = v`.
+type Grid: Index<[Part], Float>, IndexSet<[Part], Float> {
+    width: Int
+    cells: [Float]
+
+    fn index(self, key: [Part]) -> Float {
+        self.cells[(key[0].start ?? 0) * self.width + (key[1].start ?? 0)]
+    }
+
+    fn index_set(self, key: [Part], value: Float) -> Grid {
+        let cells = self.cells
+        cells[(key[0].start ?? 0) * self.width + (key[1].start ?? 0)] = value
+        Grid(width: self.width, cells: cells)
+    }
+}
+
+fn main() {
+    let grid = Grid(width: 2, cells: [1.0, 2.0, 3.0, 4.0])
+    grid[1, 0] += 5.0
+    print(grid.cells)
+}

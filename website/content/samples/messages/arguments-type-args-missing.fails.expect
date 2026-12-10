@@ -1,0 +1,1 @@
+error: `Shelf` needs its type argument `T`: write `Shelf<Int>`, or the function's own type parameter, as `Shelf<T>` (spec 2.9)

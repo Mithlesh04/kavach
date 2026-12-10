@@ -1,0 +1,6 @@
+// `embed_dir` is given a file instead of a folder.
+const pages = embed_dir("assets/help.txt")
+
+fn main() {
+    print(pages.len())
+}

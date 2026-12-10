@@ -1,0 +1,11 @@
+// `json.schema` is asked for a type that holds a tuple, and tuples have no JSON Schema.
+use std.json
+
+type Route {
+    name: String
+    start: (Float, Float)
+}
+
+fn main() {
+    print(json.schema<Route>())
+}

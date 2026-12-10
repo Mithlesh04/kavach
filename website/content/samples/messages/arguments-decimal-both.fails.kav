@@ -1,0 +1,5 @@
+// `Decimal` is given `places` but not `digits`.
+fn main() {
+    const price: Decimal<places: 2> = 3.50
+    print(price)
+}

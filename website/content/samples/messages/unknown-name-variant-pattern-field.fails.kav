@@ -1,0 +1,10 @@
+// A variant pattern takes more fields than the variant has.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const s = Shape.Circle(radius: 2.0)
+    match s {
+        Shape.Circle(r, 0.0) => print(r),
+        _ => print("other"),
+    }
+}

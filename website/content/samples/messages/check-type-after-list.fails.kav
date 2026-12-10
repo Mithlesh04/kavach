@@ -1,0 +1,5 @@
+// A list type's `<…>` gets a type instead of a named number.
+fn main() {
+    const seats: [String]<Int> = ["Anna"]
+    print(seats)
+}

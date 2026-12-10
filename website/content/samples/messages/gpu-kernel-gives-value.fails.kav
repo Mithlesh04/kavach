@@ -1,0 +1,13 @@
+// A kernel has `->` and gives a value back.
+use std.gpu
+
+gpu kernel fn double(i: Int32, inout xs: [Int32]) -> Int32 {
+    xs[i] = xs[i] * 2
+    xs[i]
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(double, xs.len(), xs)
+    print(xs)
+}

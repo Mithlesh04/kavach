@@ -1,0 +1,1 @@
+error: `U` isn't known to be a number: write `U: Number` (spec 2.9), or an operator's bound, as `U: Add` (spec 2.16)

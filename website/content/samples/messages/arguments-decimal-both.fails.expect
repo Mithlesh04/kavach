@@ -1,0 +1,1 @@
+error: `Decimal` with numbers takes both `digits` and `places`: `Decimal<digits: 10, places: 2>` (spec 2.1)

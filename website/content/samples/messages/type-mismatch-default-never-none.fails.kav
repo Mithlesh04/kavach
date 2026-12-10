@@ -1,0 +1,11 @@
+// A record pattern gives a default to a field that always has a value.
+type User {
+    name: String
+    city: String?
+}
+
+fn main() {
+    const u = User(name: "Anna", city: none)
+    const { name = "nobody", city = "unknown" } = u
+    print(`{name}, {city}`)
+}

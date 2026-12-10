@@ -1,0 +1,7 @@
+// A program declares a `class`, as in Java or Python.
+class Muffin {
+}
+
+fn main() {
+    print("muffin")
+}

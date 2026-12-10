@@ -1,0 +1,1 @@
+error: `t` is read with both `sample` and `sample_compare`: a texture is a picture or a canvas's depths, not both (spec 15.3)

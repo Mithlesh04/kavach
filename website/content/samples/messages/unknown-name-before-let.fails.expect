@@ -1,0 +1,1 @@
+error: `total` is used before its `let`: move the declaration above this line

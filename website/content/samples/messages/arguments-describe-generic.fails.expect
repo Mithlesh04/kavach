@@ -1,0 +1,1 @@
+error: a generic function has no one description: describe a function that calls it with the types it takes (spec 2.12)

@@ -1,0 +1,2 @@
+warning: `Soda` doesn't implement `Describe`, so this is always false (spec 2.15)
+a lemon muffin

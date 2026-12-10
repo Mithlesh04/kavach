@@ -1,0 +1,1 @@
+error: a ring takes its first items as one list: `Ring<T, max: n>(items)` (spec 2.2)

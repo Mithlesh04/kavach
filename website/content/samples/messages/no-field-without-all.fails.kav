@@ -1,0 +1,12 @@
+// A type made `without` some fields leaves out every field, so nothing is left.
+type User {
+    id: Int
+    name: String
+}
+
+type Empty = User without id, name
+
+fn main() {
+    const e: Empty = (id: 1)
+    print(e)
+}

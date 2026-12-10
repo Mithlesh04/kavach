@@ -1,0 +1,7 @@
+// A `Json` value is indexed with something other than text or an `Int`.
+use std.json
+
+fn main() {
+    const order = json.parse("[1, 2]") catch _ => return
+    print(order[true])
+}

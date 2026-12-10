@@ -1,0 +1,1 @@
+error: `T(x)` takes one number, which it gives as a `T` (spec 2.9)

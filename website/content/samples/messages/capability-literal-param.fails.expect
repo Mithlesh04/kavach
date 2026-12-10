@@ -1,0 +1,1 @@
+error: `pg_param` writes the n-th parameter of `sql` literals: it must be `fn pg_param(n: Int) -> String`, with no `!` and no `uses`, as it runs while the program is compiled (spec 10.15)

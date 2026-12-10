@@ -1,0 +1,1 @@
+error: text is not read straight into a `Decimal<digits: 10, places: 2>`: read it as a `Decimal`, then convert, as `Decimal<digits: 10, places: 2>(try Decimal(text))` (spec 2.1)

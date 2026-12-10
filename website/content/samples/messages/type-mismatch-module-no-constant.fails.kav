@@ -1,0 +1,6 @@
+// A program reads a constant that a standard module doesn't have.
+use std.math
+
+fn main() {
+    print(math.golden)
+}

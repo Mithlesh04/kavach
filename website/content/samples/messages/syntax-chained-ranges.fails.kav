@@ -1,0 +1,6 @@
+// Two ranges are written one after the other, as in `1..5..9`.
+fn main() {
+    for n in 1..5..9 {
+        print(n)
+    }
+}

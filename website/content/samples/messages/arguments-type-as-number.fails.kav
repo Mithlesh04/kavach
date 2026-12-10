@@ -1,0 +1,9 @@
+// A type is written where a type's number goes.
+type Batch<T, size: Int> {
+    items: [T]
+}
+
+fn main() {
+    const batch: Batch<String, size: Int> = Batch<String, size: 2>(items: ["soda"])
+    print(batch.items)
+}

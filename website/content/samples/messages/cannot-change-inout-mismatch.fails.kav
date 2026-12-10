@@ -1,0 +1,17 @@
+// A type implements an interface method but leaves out the `inout` the interface writes.
+interface Counter {
+    fn bump(self, inout n: Int)
+}
+
+type Step: Counter {
+    size: Int
+
+    fn bump(self, n: Int) {
+        print(n + self.size)
+    }
+}
+
+fn main() {
+    let total = 0
+    Step(size: 1).bump(total)
+}

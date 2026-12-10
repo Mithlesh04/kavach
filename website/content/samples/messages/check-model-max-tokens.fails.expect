@@ -1,0 +1,1 @@
+error: `max_tokens` is from 1 to 128,000 (spec 8.4)

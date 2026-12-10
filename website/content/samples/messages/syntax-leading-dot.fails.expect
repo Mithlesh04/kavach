@@ -1,0 +1,1 @@
+error: a leading `.` only works as a function argument, like `items.filter(.paid)`

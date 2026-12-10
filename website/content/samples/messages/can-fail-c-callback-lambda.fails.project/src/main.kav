@@ -1,0 +1,16 @@
+// A lambda is passed to a C function that calls it back.
+extern c "c" {
+    fn qsort(items: Ptr<Int32>, count: UInt64, size: UInt64, compare: fn(Ptr<Int32>, Ptr<Int32>) -> Int32)
+}
+
+fn main() {
+    unsafe {
+        const items: Ptr<Int32> = alloc(3)
+        items.write(0, 42)
+        items.write(1, 7)
+        items.write(2, 19)
+        qsort(items, 3, 4, (a, b) => a.read(0) - b.read(0))
+        print(items.read(0))
+        free(items)
+    }
+}

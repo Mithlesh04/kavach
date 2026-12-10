@@ -1,0 +1,1 @@
+error: `billing.invoice` is a module, not a name in module `billing`: write `use billing.invoice`, then `invoice.…` (spec 10.2)

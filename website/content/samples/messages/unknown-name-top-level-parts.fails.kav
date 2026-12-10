@@ -1,0 +1,8 @@
+// A function reads a name that the program's top-level code took apart from a tuple.
+const (city, country) = ("Paris", "France")
+
+fn where_from() -> String {
+    `{city}, {country}`
+}
+
+print(where_from())

@@ -1,0 +1,1 @@
+error: a table's rows are records, each field a column, and `String` is not one: `Table<String>` (spec 14.34)

@@ -1,0 +1,1 @@
+error: a channel takes its capacity, and may take `one_sender`: `Channel<T>(capacity: n)`

@@ -1,0 +1,5 @@
+// A list's type gives both `max` and `len`.
+fn main() {
+    const seats: List<String, max: 3, len: 3> = ["Anna", "Liam", "Maria"]
+    print(seats)
+}

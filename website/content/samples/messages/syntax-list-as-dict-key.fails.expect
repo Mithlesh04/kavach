@@ -1,0 +1,1 @@
+error: a key in brackets is the value of one expression: a list as a key goes in a second pair of brackets, `{[["red", "big"]]: 3}` (spec 2.2)

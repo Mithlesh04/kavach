@@ -1,0 +1,7 @@
+// `math.sqrt` is given a `Decimal`, but it works on `Float`s.
+use std.math
+
+fn main() {
+    const area: Decimal = 16.0
+    print(math.sqrt(area))
+}

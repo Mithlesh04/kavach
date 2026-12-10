@@ -1,0 +1,1 @@
+error: a contract can't call `describe`: an implementation of `Describe.describe` may use Console, a default capability of its package, and contracts must be pure (spec 7.5, 8.1)

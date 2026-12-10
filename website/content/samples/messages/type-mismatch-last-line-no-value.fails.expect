@@ -1,0 +1,1 @@
+error: `total` must return `Int`, but its last line has no value

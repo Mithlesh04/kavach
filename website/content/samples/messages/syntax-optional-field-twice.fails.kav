@@ -1,0 +1,9 @@
+// A record field written `name?` also has an optional type `String?`.
+type Customer {
+    name: String
+    nickname?: String?
+}
+
+fn main() {
+    print(Customer(name: "Anna"))
+}

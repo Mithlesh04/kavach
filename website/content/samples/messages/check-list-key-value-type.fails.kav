@@ -1,0 +1,26 @@
+// A value that fits no `IndexSet` of a table is set into it.
+type Table: Index<[Part], Float>, IndexSet<[Part], Float>, IndexSet<[Part], Table> {
+    cells: [Float]
+
+    fn len(self) -> Int {
+        self.cells.len()
+    }
+
+    fn index(self, key: [Part]) -> Float {
+        self.cells[0]
+    }
+
+    fn index_set(self, key: [Part], value: Float) -> Table {
+        self
+    }
+
+    fn index_set(self, key: [Part], value: Table) -> Table {
+        value
+    }
+}
+
+fn main() {
+    let prices = Table(cells: [2.5, 3.0])
+    prices[0, 1] = "soda"
+    print(prices[0])
+}

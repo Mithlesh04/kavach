@@ -1,0 +1,1 @@
+error: a `gpu vertex fn` takes the vertex, then the instance and the value shared by the draw if it has them: one to three records of 1 to 16 `Float32`, `Int32` or `UInt32` fields (spec 15.3)

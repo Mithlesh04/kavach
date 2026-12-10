@@ -1,0 +1,5 @@
+// A `Decimal` type asks for zero digits, or more than 65,535.
+fn main() {
+    const price: Decimal<digits: 0, places: 0> = 12
+    print(price)
+}

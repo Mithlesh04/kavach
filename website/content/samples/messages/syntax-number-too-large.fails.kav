@@ -1,0 +1,5 @@
+// A hexadecimal number has too many digits to fit in 64 bits.
+fn main() {
+    const id = 0xFFFFFFFFFFFFFFFFFF
+    print(id)
+}

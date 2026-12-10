@@ -1,0 +1,1 @@
+error: `name: String` matches a member of an inline union or the type an interface value holds, and this value is `String` (spec 2.6)

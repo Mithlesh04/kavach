@@ -1,0 +1,4 @@
+[package]
+name = "embedded-file-dir-is-file"
+version = "0.1.0"
+edition = "2026"

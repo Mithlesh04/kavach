@@ -1,0 +1,6 @@
+// Two variants of an enum have the same value.
+type Code = Ok = 200 | NotFound = 404 | Failed = 404
+
+fn main() {
+    print(Code.Ok)
+}

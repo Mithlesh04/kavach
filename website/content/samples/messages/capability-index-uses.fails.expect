@@ -1,0 +1,1 @@
+error: `Row.index` gives `[…]`, so it can't use capabilities (`uses`) or fail (`!`), as an operator can't (spec 2.16)

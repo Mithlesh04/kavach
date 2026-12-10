@@ -1,0 +1,1 @@
+error: Kavach has no `await`: any function can wait, so call it, `load()`; `spawn` and `.wait()` run work at once (spec 9)

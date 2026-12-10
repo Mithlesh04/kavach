@@ -1,0 +1,5 @@
+// A number has more digits before the point than its `Decimal` type can hold.
+fn main() {
+    const price: Decimal<digits: 5, places: 2> = 1250.00
+    print(price)
+}

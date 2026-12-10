@@ -1,0 +1,12 @@
+// A frozen list is stored in a variable that holds a list that can change.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["soda"])].freeze()
+    let mine: [Order] = orders
+    mine.push(Order(id: 8, lines: ["muffin"]))
+    print(mine.len())
+}

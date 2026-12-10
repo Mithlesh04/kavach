@@ -1,0 +1,8 @@
+// A value C can't take, such as a list, is passed to C's `...`.
+extern c "c" {
+    fn printf(format: String, ...) -> Int32
+}
+
+fn main() {
+    const _ = unsafe { printf("%d", [1, 2]) }
+}

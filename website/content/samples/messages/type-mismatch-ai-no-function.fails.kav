@@ -1,0 +1,6 @@
+// A program calls a function that `std.ai` doesn't have.
+use std.ai
+
+fn main() {
+    print(ai.summarize("Anna bought a soda in Berlin."))
+}

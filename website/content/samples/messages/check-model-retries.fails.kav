@@ -1,0 +1,8 @@
+// A `Model`'s `retries` is more than the limit.
+agent Writer {
+    model Model(name: "claude-opus-5-5", retries: 20)
+    can Ai
+}
+
+fn main() {
+}

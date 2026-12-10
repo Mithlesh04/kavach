@@ -1,0 +1,11 @@
+// A program's own type with `Index` but no `Slice` is sliced with `[a:b]`.
+type Row: Index<Int, Float> {
+    cells: [Float]
+
+    fn index(self, key: Int) -> Float { self.cells[key] }
+}
+
+fn main() {
+    const row = Row(cells: [1.0, 2.0, 3.0])
+    print(row[0:2])
+}

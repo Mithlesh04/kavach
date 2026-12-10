@@ -1,0 +1,1 @@
+error: a sealed value's `match` either reads its parts or names the whole value, not both: name it in every arm, or unfreeze it first (spec 2.20)

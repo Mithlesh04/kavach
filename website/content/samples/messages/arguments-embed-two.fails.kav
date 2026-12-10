@@ -1,0 +1,6 @@
+// `embed_text` is given two paths, but it reads one file.
+const help = embed_text("help.txt", "menu.txt")
+
+fn main() {
+    print(help)
+}

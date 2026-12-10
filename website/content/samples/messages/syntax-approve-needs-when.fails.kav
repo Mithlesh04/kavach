@@ -1,0 +1,12 @@
+// An agent's `approve` rule leaves out `when`.
+capability Payments {
+    fn refund(euros: Int) -> Bool
+}
+
+agent Cashier {
+    can Payments
+    approve Payments.refund by "Anna"
+}
+
+fn main() {
+}

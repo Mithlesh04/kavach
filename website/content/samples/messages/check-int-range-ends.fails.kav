@@ -1,0 +1,5 @@
+// An `Int<range: …>` is given one number instead of a range.
+fn main() {
+    const port: Int<range: 8080> = 8080
+    print(port)
+}

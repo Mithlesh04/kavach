@@ -1,0 +1,7 @@
+// A function has no name after `fn`.
+fn (name: String) {
+    print(name)
+}
+
+fn main() {
+}

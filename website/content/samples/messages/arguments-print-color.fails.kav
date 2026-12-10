@@ -1,0 +1,4 @@
+// `print` is given a named argument it doesn't have.
+fn main() {
+    print("Hello, Kenji", color: "red")
+}

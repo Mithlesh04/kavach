@@ -1,0 +1,1 @@
+error: a width is from 1 to 65,535 bits, not 0 (spec 2.1)

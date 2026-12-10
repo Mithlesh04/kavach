@@ -1,0 +1,26 @@
+// An agent is started with a value for a capability, but that value's type doesn't implement the capability.
+// Fix: give a value whose type says it implements the capability, as `type Outbox: Email`.
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String, text: String) ! EmailError
+}
+
+type Outbox {
+    fn send(self, to: String, text: String) ! EmailError {
+        print(`to {to}: {text}`)
+    }
+}
+
+agent Concierge {
+    can Email.send
+
+    on welcome(name: String, email: String) ! EmailError {
+        try Email.send(email, `Welcome, {name}!`)
+    }
+}
+
+fn main() ! Error {
+    const bot = Concierge.start(Email: Outbox())
+    try bot.welcome("Anna", "anna@example.com")
+}

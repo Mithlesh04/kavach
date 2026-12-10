@@ -1,0 +1,5 @@
+// A `}` appears after every block is already closed.
+fn main() {
+    print("Hello, Maria")
+}
+}

@@ -1,0 +1,5 @@
+// A line ends right after the `'` that starts a character literal.
+fn main() {
+    const grade = '
+    print(grade)
+}

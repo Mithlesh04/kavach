@@ -1,0 +1,6 @@
+// `#1` is written outside `[ ]`.
+fn main() {
+    const cities = ["Berlin", "Paris"]
+    const last = #1
+    print(cities[last])
+}

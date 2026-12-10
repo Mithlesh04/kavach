@@ -1,0 +1,1 @@
+error: `xs` is a `[Int]`, and a kernel takes a list of `Int`s or `UInt64`s only `inout`, for its atomics to change (spec 15.8)

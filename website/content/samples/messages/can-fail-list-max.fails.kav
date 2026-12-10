@@ -1,0 +1,8 @@
+// A plain list goes where a list with a `max:` limit is expected, and it may be too long.
+fn main() {
+    const small: [Int]<max: 3> = [1, 2]
+    const big: [Int] = [1, 2, 3, 4]
+    let room: [Int]<max: 3> = small
+    room = big
+    print(room)
+}

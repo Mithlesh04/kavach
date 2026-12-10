@@ -1,0 +1,12 @@
+// A contract counts a prompt's tokens with `ai.count`, which talks to an AI model.
+use std.ai
+
+fn short(prompt: String) -> Bool
+    require ai.count(prompt).tokens < 100 catch _ => false
+{
+    true
+}
+
+fn main() {
+    print(short("Plan a weekend in Paris."))
+}

@@ -1,0 +1,1 @@
+error: an `Unknown` is matched by its type: take the type with an arm such as `n: Int =>`, then match on the value it gives (spec 2.23)

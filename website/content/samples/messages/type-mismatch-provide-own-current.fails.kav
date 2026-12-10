@@ -1,0 +1,14 @@
+// `provide` is used with a type that already has its own `current` function.
+type Locale {
+    code: String
+
+    fn current() -> Locale? {
+        Locale(code: "en")
+    }
+}
+
+fn main() {
+    provide Locale = Locale(code: "fr") {
+        print("bonjour")
+    }
+}

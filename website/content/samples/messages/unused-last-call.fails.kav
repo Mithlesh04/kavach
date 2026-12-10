@@ -1,0 +1,13 @@
+// A function with no `->` ends with a call whose result nothing uses.
+fn total(prices: [Int]) -> Int {
+    prices.len()
+}
+
+fn report(prices: [Int]) {
+    print("Counting...")
+    total(prices)
+}
+
+fn main() {
+    report([2, 3, 5])
+}

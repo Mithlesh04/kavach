@@ -1,0 +1,11 @@
+// A `match` on an `Unknown` value has an arm with a plain value, but an `Unknown` is matched by its type first.
+fn describe(x: Unknown) -> String {
+    match x {
+        0 => "zero",
+        _ => "something else",
+    }
+}
+
+fn main() {
+    print(describe(0))
+}

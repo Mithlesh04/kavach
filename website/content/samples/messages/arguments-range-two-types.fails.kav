@@ -1,0 +1,5 @@
+// `Range` is given two types, but it takes one: the type of its numbers.
+fn main() {
+    const days: Range<Int, Int> = 1..8
+    print(days)
+}

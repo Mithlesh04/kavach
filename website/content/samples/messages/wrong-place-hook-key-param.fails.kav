@@ -1,0 +1,8 @@
+// A hook has a parameter named `key`, a name its calls use for themselves.
+hook fn use_label(key: String) -> String {
+    `{key}#{site_id()}`
+}
+
+fn main() {
+    print(use_label("Maria"))
+}

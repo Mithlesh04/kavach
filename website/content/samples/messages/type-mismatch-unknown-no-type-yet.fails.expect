@@ -1,0 +1,1 @@
+error: this value has no type yet, so it can't go into an `Unknown`: give it one first, as `const empty: [Int] = []` (spec 2.23)

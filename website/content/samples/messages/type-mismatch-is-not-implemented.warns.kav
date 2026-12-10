@@ -1,0 +1,25 @@
+// `is` checks an interface value for a type that doesn't implement the interface, so the check is always false.
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Muffin: Describe {
+    flavor: String
+
+    fn describe(self) -> String {
+        `a {self.flavor} muffin`
+    }
+}
+
+type Soda {
+    size: Int
+}
+
+fn main() {
+    const snack: Describe = Muffin(flavor: "lemon")
+    if snack is Soda {
+        print("a soda")
+    } else {
+        print(snack.describe())
+    }
+}

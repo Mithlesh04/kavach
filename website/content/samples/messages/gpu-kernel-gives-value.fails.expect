@@ -1,0 +1,1 @@
+error: a `gpu kernel fn` gives nothing: it sets items of its `inout` lists, so `double` has no `->` (spec 15.7)

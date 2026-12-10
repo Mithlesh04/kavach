@@ -1,0 +1,9 @@
+// A range that never ends is written with `..=`, which would include a last number.
+fn main() {
+    for n in 1..=infinity {
+        print(n)
+        if n == 3 {
+            break
+        }
+    }
+}

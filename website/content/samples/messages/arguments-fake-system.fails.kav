@@ -1,0 +1,10 @@
+// A test gives a fake `System` an argument other than `events:`.
+use std.system
+
+test "the backup waits" uses System with System = fake(battery: [SystemEvent.OnBattery]) {
+    assert true
+}
+
+fn main() {
+    print("Paris")
+}

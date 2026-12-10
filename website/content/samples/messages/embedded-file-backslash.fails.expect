@@ -1,0 +1,1 @@
+error: `assets\\help.txt` holds a `\`: write paths with `/`, the same on every system (spec 10.16)

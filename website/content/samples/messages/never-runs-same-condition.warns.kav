@@ -1,0 +1,16 @@
+// An `else if` checks the same condition as a branch above it.
+fn price(item: String) -> Int {
+    if item == "soda" {
+        2
+    } else if item == "muffin" {
+        3
+    } else if item == "soda" {
+        4
+    } else {
+        0
+    }
+}
+
+fn main() {
+    print(price("soda"))
+}

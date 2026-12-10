@@ -1,0 +1,5 @@
+// `as_list` is given a value, but it takes only the type of its numbers.
+fn main() {
+    const data = "soda".bytes()
+    print(data.as_list<UInt8>(4))
+}

@@ -1,0 +1,1 @@
+error: an optional of a type made with `without` or `only` is written in parentheses: `(User without password)?` (spec 2.24)

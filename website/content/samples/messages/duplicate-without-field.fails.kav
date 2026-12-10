@@ -1,0 +1,13 @@
+// A type made `without` some fields names the same field twice.
+type User {
+    id: Int
+    name: String
+    email: String
+}
+
+type Short = User without email, email
+
+fn main() {
+    const s: Short = (id: 1, name: "Anna")
+    print(s)
+}

@@ -1,0 +1,1 @@
+error: `group:` is for an `unsafe gpu kernel fn`, which runs in groups; this kernel's numbers run alone (spec 15.9)

@@ -1,0 +1,1 @@
+error: a `gpu kernel fn` takes the item's number first, as `i: Int32`: `gpu.run` gives it each number from 0 to `n - 1` (spec 15.7)

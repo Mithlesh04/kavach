@@ -1,0 +1,12 @@
+// A function says it returns a value, but its last line is a statement that gives nothing.
+fn total(prices: [Int]) -> Int {
+    let sum = 0
+    for p in prices {
+        sum += p
+    }
+    print(sum)
+}
+
+fn main() {
+    print(total([3, 5]))
+}

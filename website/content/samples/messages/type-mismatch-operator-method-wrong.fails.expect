@@ -1,0 +1,1 @@
+error: `Euros.add` must be `fn add(self, other: Euros) -> Euros` for `Add` (spec 2.16)

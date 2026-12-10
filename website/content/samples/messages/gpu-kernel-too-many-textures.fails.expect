@@ -1,0 +1,1 @@
+error: `fill` takes 5 textures, and a `gpu kernel fn` stores into at most 4: a GPU writes only so many in one run (spec 15.7)

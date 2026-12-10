@@ -1,0 +1,1 @@
+error: this always panics: decimal overflow: 60.00 + 50.00 doesn't fit in Decimal<digits: 4, places: 2> (spec 2.1)

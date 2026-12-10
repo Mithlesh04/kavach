@@ -1,0 +1,15 @@
+// The checker of a tagged literal returns `Bool` instead of a list of problems.
+type Query {
+    text: String
+}
+
+literal sql: Query check check_sql
+
+fn check_sql(text: String) -> Bool {
+    text.starts_with("select")
+}
+
+fn main() {
+    const q = sql"select name from guests"
+    print(q.text)
+}

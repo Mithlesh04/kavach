@@ -1,0 +1,8 @@
+// A function is marked `public`, as in Java or C#.
+public fn total(prices: [Int]) -> Int {
+    return prices.sum()
+}
+
+fn main() {
+    print(total([2, 3]))
+}

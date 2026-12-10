@@ -1,0 +1,8 @@
+// A function's number is never given, and nothing at the call says what it is.
+fn pad<width: Int>(name: String) -> String {
+    name + " ".repeat(width - name.len())
+}
+
+fn main() {
+    print(pad("Omar") + "|")
+}

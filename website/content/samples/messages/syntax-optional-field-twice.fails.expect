@@ -1,0 +1,1 @@
+error: `nickname?` already makes the field optional: write the type without `?`

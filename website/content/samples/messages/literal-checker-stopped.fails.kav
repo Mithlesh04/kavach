@@ -1,0 +1,16 @@
+// A tagged literal's checker stops with an error while the program is compiled.
+type Size {
+    width: Int
+    height: Int
+}
+
+literal size: Size check read_size
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    const parts = text.split("x")
+    Size(width: Int(parts[0]) catch 0, height: Int(parts[1]) catch 0)
+}
+
+fn main() {
+    print(size"640".width)
+}

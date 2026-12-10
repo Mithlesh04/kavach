@@ -1,0 +1,8 @@
+// A `match` arm names a type for a value that is always that one type.
+fn main() {
+    const city = "Berlin"
+    match city {
+        name: String => print(name)
+        _ => print("somewhere")
+    }
+}

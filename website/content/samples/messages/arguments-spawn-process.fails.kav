@@ -1,0 +1,6 @@
+// `spawn process` is given a call of a lambda, not of a function by its name.
+fn main() {
+    const convert = (name: String) => name.len()
+    const task = spawn process convert("menu.txt")
+    print(task.wait())
+}

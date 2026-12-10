@@ -1,0 +1,4 @@
+// A program calls `test_random`, the inner call `std.test` uses, itself.
+fn main() {
+    print(test_random(6))
+}

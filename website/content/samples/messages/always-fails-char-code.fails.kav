@@ -1,0 +1,5 @@
+// A known number is turned into a `Char`, but no character has that code.
+fn main() {
+    const code = 1114112
+    print(Char(code))
+}

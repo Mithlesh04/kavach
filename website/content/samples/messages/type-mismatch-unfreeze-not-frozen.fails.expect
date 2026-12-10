@@ -1,0 +1,1 @@
+error: `prices` is not frozen: `unfreeze()` gives a copy of a `Frozen<T>` that can change (spec 2.20)

@@ -1,0 +1,8 @@
+// `pub(…)` gets a word other than `out`.
+pub(all) fn price() -> Int {
+    return 3
+}
+
+fn main() {
+    print(price())
+}

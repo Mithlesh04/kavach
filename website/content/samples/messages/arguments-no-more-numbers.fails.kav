@@ -1,0 +1,9 @@
+// A type is given more numbers than it has.
+type Batch<T, size: Int> {
+    items: [T]
+}
+
+fn main() {
+    const batch = Batch<String, size: 2, 3>(items: ["soda"])
+    print(batch.items)
+}

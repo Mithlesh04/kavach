@@ -1,0 +1,11 @@
+// A function uses `try` on a call whose error type its own `!` doesn't list.
+// Fix: Add that error to the `!`, or handle it with `catch`.
+type OrderError = Missing
+
+fn quantity(text: String) -> Int ! OrderError {
+    try Int(text)
+}
+
+fn main() {
+    print(quantity("3") catch _ => 0)
+}

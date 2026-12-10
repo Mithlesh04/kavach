@@ -1,0 +1,13 @@
+// An optional of a type made with `without` is written without parentheses.
+type User {
+    name: String
+    password: String
+}
+
+fn show(user: User without password?) {
+    print(user)
+}
+
+fn main() {
+    show(none)
+}

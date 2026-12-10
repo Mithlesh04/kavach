@@ -1,0 +1,1 @@
+error: `x[k] op= v` is not for a program's own type: write `x[k] = x[k] op v` (spec 2.16)

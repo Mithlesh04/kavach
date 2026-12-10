@@ -1,0 +1,1 @@
+error: a number in a type has a name: write `Int<bits: 12>` (spec 2.9)

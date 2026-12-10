@@ -1,0 +1,6 @@
+// `json.describe` is given a value that is not a function.
+use std.json
+
+fn main() {
+    print(json.describe("muffin"))
+}

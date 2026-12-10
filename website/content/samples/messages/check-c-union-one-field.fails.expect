@@ -1,0 +1,1 @@
+error: a C union is made from one of its fields: write `Number(whole: …)` (spec 10.7)

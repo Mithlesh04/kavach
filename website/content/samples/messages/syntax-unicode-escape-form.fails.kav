@@ -1,0 +1,4 @@
+// A Unicode escape is written without braces, as in other languages.
+fn main() {
+    print(`Caf\u00e9 in Paris`)
+}

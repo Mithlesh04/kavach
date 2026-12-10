@@ -1,0 +1,8 @@
+// A function's name is not followed by `(` and its parameters.
+fn greet {
+    print("Hello, Kenji")
+}
+
+fn main() {
+    greet()
+}

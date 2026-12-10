@@ -1,0 +1,19 @@
+// A frozen value goes to a function that puts its parameter in a new record.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+type Basket {
+    order: Order
+}
+
+fn keep(o: Order) -> Int {
+    const b = Basket(order: o)
+    b.order.id
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(keep(order))
+}

@@ -1,0 +1,1 @@
+error: this type has `IndexSet` but no `Slice`: `x[a:b]` can be set but not read (spec 2.16)

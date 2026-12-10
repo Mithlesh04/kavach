@@ -1,0 +1,6 @@
+// The size in a list type is written without its name, `max` or `len`.
+fn main() {
+    let readings: [Int]<8> = []
+    readings.push(21)
+    print(readings)
+}

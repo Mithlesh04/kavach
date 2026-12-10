@@ -1,0 +1,5 @@
+// A `type` declaration is followed by neither `=` and variants nor `{` and fields.
+type Size Small | Large
+
+fn main() {
+}

@@ -1,0 +1,6 @@
+// `freeze` is given `nested:` as a variable instead of `true` or `false`.
+fn main() {
+    const deep = true
+    const prices = {"soda": 2, "muffin": 3}.freeze(nested: deep)
+    print(prices)
+}

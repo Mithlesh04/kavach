@@ -1,0 +1,6 @@
+// A slice of a dict is set, but only a list's slice can be.
+fn main() {
+    let stock = {1: "soda", 2: "muffin"}
+    stock[0:1] = {1: "tea"}
+    print(stock)
+}

@@ -1,0 +1,1 @@
+error: `hook` is only for functions the program calls, and the system calls `main` (spec 3.11)

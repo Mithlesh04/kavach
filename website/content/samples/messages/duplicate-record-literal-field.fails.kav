@@ -1,0 +1,6 @@
+// A record written in brackets has the same field twice.
+// Fix: Keep one of them.
+fn main() {
+    const order = (item: "soda", count: 2, item: "muffin")
+    print(order.count)
+}

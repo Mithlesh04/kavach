@@ -1,0 +1,14 @@
+// A call gives a function its number without the number's name.
+fn dot<n: Int>(a: [Float]<len: n>, b: [Float]<len: n>) -> Float {
+    let sum = 0.0
+    for i in 0..n {
+        sum += a[i] * b[i]
+    }
+    sum
+}
+
+fn main() {
+    const a: [Float]<len: 3> = [1.0, 2.0, 3.0]
+    const b: [Float]<len: 3> = [4.0, 5.0, 6.0]
+    print(dot<3>(a, b))
+}

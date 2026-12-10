@@ -1,0 +1,9 @@
+// A generic number function is given a decimal with fixed places, which generic functions don't take yet.
+fn double<T: Number>(x: T) -> T {
+    x + x
+}
+
+fn main() {
+    const price: Decimal<digits: 10, places: 2> = 12.25
+    print(double(price))
+}

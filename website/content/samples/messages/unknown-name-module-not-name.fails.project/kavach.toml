@@ -1,0 +1,4 @@
+[package]
+name = "unknown-name-module-not-name"
+version = "0.1.0"
+edition = "2026"

@@ -1,0 +1,1 @@
+error: write `plugin.load<T>` on one line, as it is here: `plugin.load<JobScript>(…)` (spec 8.10)

@@ -1,0 +1,6 @@
+// A list's `max:` limit is larger than any limit can be.
+fn main() {
+    let queue: [String]<max: 5000000000> = []
+    queue.push("Anna")
+    print(queue)
+}

@@ -1,0 +1,1 @@
+error: `paint` takes a `Dot`, and `place` gives a `Spot`: a fragment fn takes what the vertex fn gives (spec 15.3)

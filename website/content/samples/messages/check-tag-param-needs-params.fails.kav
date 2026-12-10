@@ -1,0 +1,17 @@
+// A tag with `param` makes a record that has no `params` field.
+type Query {
+    text: String
+}
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn placeholder(n: Int) -> String {
+    "?"
+}
+
+literal sql: Query check check_sql param placeholder
+
+fn main() {
+}

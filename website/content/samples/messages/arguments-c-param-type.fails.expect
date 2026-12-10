@@ -1,0 +1,1 @@
+error: a C function takes numbers, booleans, `Ptr`s, records of those, `String`s, `Bytes`, `Shared`s and callbacks (for now), not `[Float]` (spec 10.7)

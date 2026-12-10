@@ -1,0 +1,9 @@
+// A `Decimal`'s `digits` is given a value only known while the program runs.
+fn show(digits: Int) {
+    const price: Decimal<digits: digits, places: 2> = 4.50
+    print(price)
+}
+
+fn main() {
+    show(5)
+}

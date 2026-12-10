@@ -1,0 +1,5 @@
+// A program calls `room_for`, the inner call `std.tensor` uses, itself.
+fn main() {
+    const prices: [Float] = room_for(10) catch []
+    print(prices)
+}

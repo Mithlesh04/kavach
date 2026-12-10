@@ -1,0 +1,19 @@
+// A tuple is assigned to places of a program's own type, and one part has a type its place doesn't take.
+type Row: Index<Int, Float>, IndexSet<Int, Float> {
+    cells: [Float]
+
+    fn index(self, key: Int) -> Float { self.cells[key] }
+
+    fn index_set(self, key: Int, value: Float) -> Row {
+        let cells = self.cells
+        cells[key] = value
+        Row(cells: cells)
+    }
+}
+
+fn main() {
+    let row = Row(cells: [1.0, 2.0, 3.0])
+    const pair = (5.0, "six")
+    (row[0], row[2]) = pair
+    print(row.cells)
+}

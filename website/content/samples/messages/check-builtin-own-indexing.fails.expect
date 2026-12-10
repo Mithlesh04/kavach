@@ -1,0 +1,1 @@
+error: `String` keeps its own indexing: a built-in type can't implement `Index` (spec 2.16)

@@ -1,0 +1,8 @@
+// A function is marked `async`, as in JavaScript or Python.
+async fn load() -> String {
+    return "soda"
+}
+
+fn main() {
+    print(load())
+}

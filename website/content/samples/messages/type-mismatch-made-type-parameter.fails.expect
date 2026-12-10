@@ -1,0 +1,1 @@
+error: `T` is a type parameter, so its fields aren't known here: `without` takes a record whose fields are known (spec 2.24)

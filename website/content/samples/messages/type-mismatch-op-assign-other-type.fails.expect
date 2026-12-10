@@ -1,0 +1,1 @@
+error: `+=` gives a `Float` here, which can't be stored in this `Euros`: write `x = x + v` into a new variable

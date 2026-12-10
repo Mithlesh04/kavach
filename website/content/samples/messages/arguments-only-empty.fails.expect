@@ -1,0 +1,1 @@
+error: `only` takes the names of fields: `u.only(password)` (spec 2.24)

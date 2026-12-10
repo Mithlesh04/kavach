@@ -1,0 +1,11 @@
+// A loop inside a labeled loop is given the same label.
+fn main() {
+    outer: for i in 0..3 {
+        outer: for j in 0..3 {
+            if j == i {
+                break outer
+            }
+            print(`{i} {j}`)
+        }
+    }
+}

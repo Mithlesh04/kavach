@@ -1,0 +1,19 @@
+// A plugin is granted something that is not a capability the program declares.
+use std.plugin
+
+type GreetError = Denied(reason: String)
+
+interface Greeter {
+    fn greet(self, name: String) -> String ! GreetError
+}
+
+type Menu {
+    items: [String]
+}
+
+fn load(source: String) -> Greeter ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, Menu: Menu(items: ["soda"]), steps: 1000)
+}
+
+fn main() {
+}

@@ -1,0 +1,6 @@
+// A program tries to change one character of a text.
+fn main() {
+    let name = "Anna"
+    name[0] = "H"
+    print(name)
+}

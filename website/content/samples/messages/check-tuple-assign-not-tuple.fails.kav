@@ -1,0 +1,7 @@
+// Two variables are set at once from a list instead of a tuple.
+fn main() {
+    let anna = 0
+    let liam = 0
+    (anna, liam) = [1, 2]
+    print(anna + liam)
+}

@@ -1,0 +1,9 @@
+// A type made with `without` leaves out every variant.
+type Size = Small | Large
+
+fn show(s: (Size without Small, Large)) {
+    print(s)
+}
+
+fn main() {
+}

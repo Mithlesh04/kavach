@@ -1,0 +1,15 @@
+// An atomic changes an item of a list the kernel doesn't take `inout`.
+// Fix: Take the list `inout`.
+use std.gpu
+
+gpu kernel fn count(i: Int32, inout out: [UInt32], bins: [UInt32]) {
+    const _ = gpu.atomic_add(bins[0], 1)
+    out[i] = 1
+}
+
+fn main() {
+    let out: [UInt32] = [0, 0]
+    const bins: [UInt32] = [0]
+    gpu.run(count, 2, out, bins)
+    print(out)
+}

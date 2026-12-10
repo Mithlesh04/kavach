@@ -1,0 +1,7 @@
+// A program uses a module of another package that offers it no `pub(out)` names.
+use shop
+
+fn main() {
+    print(shop.hello())
+    print(shop.orders.place("soda"))
+}

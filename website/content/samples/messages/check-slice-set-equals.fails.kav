@@ -1,0 +1,6 @@
+// A slice is changed with `+=` instead of set with `=`.
+fn main() {
+    let prices = [3, 5, 8]
+    prices[0:2] += [1]
+    print(prices)
+}

@@ -1,0 +1,1 @@
+error: `gpu.subgroup_add(x)` takes one value (spec 15.8)

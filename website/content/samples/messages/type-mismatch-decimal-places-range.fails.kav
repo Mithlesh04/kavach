@@ -1,0 +1,5 @@
+// A `Decimal` type asks for more places after the point than it has digits in all.
+fn main() {
+    const price: Decimal<digits: 4, places: 6> = 0.25
+    print(price)
+}

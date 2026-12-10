@@ -1,0 +1,8 @@
+// `provide` is used with a type that is only another name for a type, so its values can't be told apart from plain ones.
+type Names = [String]
+
+fn main() {
+    provide Names = ["Anna", "Liam"] {
+        print("hello")
+    }
+}

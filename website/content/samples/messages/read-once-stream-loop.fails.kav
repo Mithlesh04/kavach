@@ -1,0 +1,9 @@
+// A stream is read inside a loop that runs more than once.
+fn main() {
+    const names: Stream<String> = ["Anna", "Liam", "Kenji"]
+    for round in 0..2 {
+        for name in names {
+            print(`{round}: {name}`)
+        }
+    }
+}

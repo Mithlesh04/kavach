@@ -1,0 +1,10 @@
+// A dict's entry is given to an `inout` parameter, but the entry may be missing.
+fn bump(inout count: Int?) {
+    count = (count ?? 0) + 1
+}
+
+fn main() {
+    let sold = {"soda": 2, "muffin": 5}
+    bump(sold["soda"])
+    print(sold)
+}

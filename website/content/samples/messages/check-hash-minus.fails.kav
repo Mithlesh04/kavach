@@ -1,0 +1,5 @@
+// `#` is followed by a negative number.
+fn main() {
+    const cities = ["Berlin", "Paris", "Rome"]
+    print(cities[#-1])
+}

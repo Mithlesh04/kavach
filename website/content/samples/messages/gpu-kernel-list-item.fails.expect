@@ -1,0 +1,1 @@
+error: `names` is a `[String]`, and a kernel's lists hold what a `gpu fn` takes: a `gpu fn` works with `Float32`, `Int32`, `UInt32` and `Bool`, and records and tuples of 1 to 16 of them (spec 15.1)

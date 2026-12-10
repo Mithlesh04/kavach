@@ -1,0 +1,9 @@
+// A type argument is written with its parameter's name, as a number would be.
+type Batch<T, size: Int> {
+    items: [T]
+}
+
+fn main() {
+    const batch = Batch<T: String, size: 2>(items: ["soda"])
+    print(batch.items)
+}

@@ -1,0 +1,15 @@
+// A frozen value is passed to a function that hands a part of it out through a lambda.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn count(o: Order) -> Int {
+    const lines = () => o.lines
+    lines().len()
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(count(order))
+}

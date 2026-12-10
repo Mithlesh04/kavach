@@ -1,0 +1,22 @@
+// A contract calls an interface method, and an implementation of it could print.
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Muffin: Describe {
+    flavour: String
+
+    fn describe(self) -> String {
+        `a {self.flavour} muffin`
+    }
+}
+
+fn label<T: Describe>(x: T) -> String
+    ensure result.len() > x.describe().len()
+{
+    "Today: " + x.describe()
+}
+
+fn main() {
+    print(label(Muffin(flavour: "blueberry")))
+}

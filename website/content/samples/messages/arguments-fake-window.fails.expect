@@ -1,0 +1,1 @@
+error: a fake `Window` takes `events:`, a list of `std.window`'s `Event`s, and `tray:`, a list of `std.app`'s `TrayEvent`s (spec 11.8)

@@ -1,0 +1,14 @@
+// A `match` on a sealed value reads its parts in one arm and names the whole value in another.
+type Size = Small | Large(grams: Int)
+
+type Key {
+    n: Int
+}
+
+fn main() {
+    const s = Size.Large(grams: 300).freeze(key: Key(n: 1))
+    match s {
+        Size.Large(grams) => print(grams),
+        other => print("small"),
+    }
+}

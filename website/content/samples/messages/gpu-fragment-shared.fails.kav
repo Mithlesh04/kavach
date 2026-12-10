@@ -1,0 +1,33 @@
+// A fragment fn's shared value holds a list and a `Float`, which a GPU draw can't take.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+type Light {
+    power: Float32
+}
+
+type World {
+    lights: [Light]
+    scale: Float
+}
+
+gpu fragment fn paint(s: Spot, w: World) -> (Float32, Float32, Float32, Float32) {
+    const p = w.lights[0].power
+    (p, p, p, 1.0)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

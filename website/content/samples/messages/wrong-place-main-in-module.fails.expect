@@ -1,0 +1,1 @@
+error: only the entry file (`src/main.kav`) can have `main` (spec 10.3)

@@ -1,0 +1,1 @@
+error: a generic function given a `Decimal<digits: 10, places: 2>` is not built yet: convert it with `Decimal(x)` (spec 2.1)

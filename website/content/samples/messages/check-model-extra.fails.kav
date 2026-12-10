@@ -1,0 +1,8 @@
+// A `Model`'s `extra` is not the text of a JSON object.
+agent Writer {
+    model Model(name: "claude-opus-5-5", extra: "[1, 2]")
+    can Ai
+}
+
+fn main() {
+}

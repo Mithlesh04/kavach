@@ -1,0 +1,10 @@
+// A `match` on an `Int` has an arm for a variant of a union.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    const size = 3
+    match size {
+        Shape.Circle(radius) => print(radius),
+        _ => print("not a circle"),
+    }
+}

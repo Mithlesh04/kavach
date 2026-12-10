@@ -1,0 +1,10 @@
+// A program calls a function on a type, and the type has no function with that name.
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const p = Point.origin()
+    print(p.x)
+}

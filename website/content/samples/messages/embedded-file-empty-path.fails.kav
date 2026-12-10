@@ -1,0 +1,6 @@
+// `embed_text` is given an empty path.
+const help = embed_text("")
+
+fn main() {
+    print(help)
+}

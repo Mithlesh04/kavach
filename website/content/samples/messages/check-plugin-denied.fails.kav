@@ -1,0 +1,13 @@
+// A plugin's interface has a method that can't fail with `Denied(reason: String)`.
+use std.plugin
+
+interface Greeter {
+    fn greet(self, name: String) -> String
+}
+
+fn load(source: String) -> Greeter ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, steps: 1000)
+}
+
+fn main() {
+}

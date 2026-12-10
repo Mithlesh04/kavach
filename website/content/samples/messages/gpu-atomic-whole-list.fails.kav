@@ -1,0 +1,14 @@
+// An atomic is given a whole list instead of one of its items.
+// Fix: Give one item, such as `total[0]`.
+use std.gpu
+
+gpu kernel fn count(i: Int32, inout total: [UInt32], xs: [Int32]) {
+    const _ = gpu.atomic_add(total, 1)
+}
+
+fn main() {
+    let total: [UInt32] = [0]
+    const xs: [Int32] = [1, 2, 3]
+    gpu.run(count, xs.len(), total, xs)
+    print(total)
+}

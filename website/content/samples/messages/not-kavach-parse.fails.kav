@@ -1,0 +1,5 @@
+// Text is turned into a number with an old `Int.parse(…)` call.
+fn main() {
+    const text = "42"
+    print(Int.parse(text) catch 0)
+}

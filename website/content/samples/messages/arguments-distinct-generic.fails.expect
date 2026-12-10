@@ -1,0 +1,1 @@
+error: a distinct type has no type parameters: declare one for each type it holds, as `type Euros = distinct Int` (spec 2.21)

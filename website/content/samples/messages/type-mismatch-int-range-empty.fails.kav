@@ -1,0 +1,5 @@
+// An `Int` type's range starts above where it ends, so no value fits in it.
+fn main() {
+    const floor: Int<range: 10..=1> = 5
+    print(floor)
+}

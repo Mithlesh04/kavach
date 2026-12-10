@@ -1,0 +1,3 @@
+pub fn total(price: Int, count: Int) -> Int {
+    price * count
+}

@@ -1,0 +1,5 @@
+// A program uses a variable on a line above its `let`.
+fn main() {
+    print(total)
+    let total = 5
+}

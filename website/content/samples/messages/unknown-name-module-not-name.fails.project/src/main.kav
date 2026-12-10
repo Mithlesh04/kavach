@@ -1,0 +1,7 @@
+// A program reaches a module inside another module as if it were one of its names.
+use billing
+
+fn main() {
+    print(billing.currency())
+    print(billing.invoice.total(3, 2))
+}

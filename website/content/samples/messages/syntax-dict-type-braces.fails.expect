@@ -1,0 +1,1 @@
+error: a dict's type is written with braces: `{String: Int}` (spec 2.2)

@@ -1,0 +1,9 @@
+// A stream, which can be read only once, is put in a list.
+fn count_all(names: Stream<String>) -> Int {
+    const sources = [names]
+    sources.len()
+}
+
+fn main() {
+    print(count_all(["Anna", "Liam"]))
+}

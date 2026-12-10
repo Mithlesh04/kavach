@@ -1,0 +1,16 @@
+// A generic function reads a table's column by name, but the table's row type is a type parameter whose fields aren't known.
+use std.table
+
+type Sale {
+    region: String
+    amount: Float
+}
+
+fn amounts<R>(t: Table<R>) -> [Float] {
+    t["amount"]
+}
+
+fn main() {
+    const sales = table.of([Sale(region: "north", amount: 120.0)])
+    print(amounts(sales))
+}

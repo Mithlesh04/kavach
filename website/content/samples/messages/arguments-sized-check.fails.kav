@@ -1,0 +1,5 @@
+// A sized list's check is given two values instead of one.
+fn main() {
+    const guests = List<String, max: 3>(["Anna"], ["Liam"]) catch []
+    print(guests)
+}

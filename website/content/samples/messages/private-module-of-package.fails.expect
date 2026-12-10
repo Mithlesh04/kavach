@@ -1,0 +1,1 @@
+error: module `shop.orders` is private to package `shop`: it offers other packages no `pub(out)` names (spec 10.1)

@@ -1,0 +1,16 @@
+// An unsafe kernel is run without `group:`.
+use std.gpu
+
+unsafe gpu kernel fn copy(i: Int32, g: Group, inout out: [Int32], xs: [Int32]) {
+    let part = gpu.group_memory<Int32>(64)
+    part[g.local] = xs[i]
+    gpu.barrier()
+    out[i] = part[g.local]
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const xs: [Int32] = [1, 2]
+    gpu.run(copy, 2, out, xs)
+    print(out)
+}

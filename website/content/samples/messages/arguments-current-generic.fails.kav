@@ -1,0 +1,8 @@
+// `current()` is called on a type with type parameters.
+type Setting<T> {
+    value: T
+}
+
+fn main() {
+    print(Setting.current())
+}

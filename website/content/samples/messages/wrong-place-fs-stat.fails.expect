@@ -1,0 +1,1 @@
+error: `fs.stat` is for `std.fs`: use `fs.info(path)` (spec 14.3)

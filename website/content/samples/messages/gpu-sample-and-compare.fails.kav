@@ -1,0 +1,27 @@
+// A fragment fn reads one texture with both `sample` and `sample_compare`.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: c.x, v: c.y)
+}
+
+gpu fragment fn paint(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = t.sample_compare(s.u, s.v, 0.5)
+    const c = t.sample(s.u, s.v)
+    (c.0 * light, c.1 * light, c.2 * light, 1.0)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

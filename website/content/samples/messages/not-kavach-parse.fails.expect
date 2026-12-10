@@ -1,0 +1,1 @@
+error: `Int.parse` is gone: write `Int(text)`, which can fail the same way (spec 2.1)

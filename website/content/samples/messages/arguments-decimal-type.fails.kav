@@ -1,0 +1,5 @@
+// `Decimal` is given a type, as if it held other values.
+fn main() {
+    const price = Decimal<Float, digits: 10, places: 2>(3.5)
+    print(price)
+}

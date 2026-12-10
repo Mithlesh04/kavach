@@ -1,0 +1,8 @@
+// `site_id()` is given a value, but it takes none.
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id(1)}`
+}
+
+fn main() {
+    print(use_label("Maria"))
+}

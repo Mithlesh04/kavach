@@ -1,0 +1,8 @@
+// `gpu.on` is given no device.
+use std.gpu
+
+fn main() {
+    gpu.on() {
+        print("on the first GPU")
+    }
+}

@@ -1,0 +1,1 @@
+error: `gpu.subgroup_add(x)` works on `Int32`s and `UInt32`s, and this is a `Float32` (spec 15.8)

@@ -1,0 +1,5 @@
+// Text is turned into a number with Python's `int(…)` function.
+fn main() {
+    const text = "42"
+    print(int(text) + 1)
+}

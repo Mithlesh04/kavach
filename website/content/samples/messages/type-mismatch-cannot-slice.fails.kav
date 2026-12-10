@@ -1,0 +1,10 @@
+// A value with no positions, such as a record, is sliced with `[a:b]`.
+type Muffin {
+    flavor: String
+    price: Int
+}
+
+fn main() {
+    const m = Muffin(flavor: "lemon", price: 3)
+    print(m[0:1])
+}

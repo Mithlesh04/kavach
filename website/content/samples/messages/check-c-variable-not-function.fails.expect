@@ -1,0 +1,1 @@
+error: `errno` is a C variable, not a function: `errno` is its address, a `Ptr` (spec 10.7)

@@ -1,0 +1,11 @@
+// `has` on a partial record is given text instead of a field's name.
+type User {
+    id: Int
+    name: String
+    nick: String?
+}
+
+fn main() {
+    const changes: partial User without id = (nick: "ann")
+    print(changes.has("nick"))
+}

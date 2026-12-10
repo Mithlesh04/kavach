@@ -1,0 +1,1 @@
+error: `prices` isn't sealed with a key: write `prices.unfreeze()` (spec 2.20)

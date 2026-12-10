@@ -1,0 +1,5 @@
+// `pub` is written before something that is not a declaration.
+pub print("Hello, Maria")
+
+fn main() {
+}

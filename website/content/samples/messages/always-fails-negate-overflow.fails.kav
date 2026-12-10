@@ -1,0 +1,6 @@
+// A known `Int8` of -128 is negated, and 128 doesn't fit in an `Int8`.
+fn main() {
+    const low: Int8 = -128
+    const flipped = -low
+    print(flipped)
+}

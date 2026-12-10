@@ -1,0 +1,15 @@
+// A field of a C union is changed in place, but a C union's fields share the same bytes.
+extern c "c" {
+    union Number {
+        whole: Int
+        real: Float
+    }
+}
+
+fn main() {
+    unsafe {
+        let n = Number(real: 1.5)
+        n.whole = 2
+        print(n.whole)
+    }
+}

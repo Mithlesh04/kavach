@@ -1,0 +1,5 @@
+// A keyword is used as a variable's name.
+fn main() {
+    const match = 3
+    print(match)
+}

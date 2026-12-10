@@ -1,0 +1,14 @@
+// `gpu.subgroup_add` is given a `Float32`.
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Float32], xs: [Float32]) {
+    const s = gpu.subgroup_add(xs[i])
+    sums[i] = s
+}
+
+fn main() {
+    let sums: [Float32] = [0.0, 0.0]
+    const xs: [Float32] = [1.5, 2.5]
+    gpu.run(total, xs.len(), sums, xs)
+    print(sums)
+}

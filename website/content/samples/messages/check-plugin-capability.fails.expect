@@ -1,0 +1,1 @@
+error: `Menu` must be a capability this program declares: only those can be granted to a plugin (spec 8.10)

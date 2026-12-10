@@ -1,0 +1,5 @@
+// A union is made of `none` alone, so it has no other type to hold.
+fn main() {
+    const nothing: none | none = none
+    print(nothing)
+}

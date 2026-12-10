@@ -1,0 +1,8 @@
+// A function's `...` is followed by another parameter.
+fn total(prices: [Int], ..., currency: String) -> Int {
+    return 0
+}
+
+fn main() {
+    print(total([1, 2], "euros"))
+}

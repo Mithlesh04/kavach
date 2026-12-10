@@ -1,0 +1,11 @@
+// A method that needs floats is called on a value made from whole-number literals.
+type Pair<T: Number> {
+    a: T
+    b: T
+
+    fn mean(self) -> T where T: Floating { (self.a + self.b) / 2.0 }
+}
+
+fn main() {
+    print(Pair(a: 1, b: 2).mean())
+}

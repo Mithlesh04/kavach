@@ -1,0 +1,1 @@
+error: expected `[fn(Int) -> Int uses ()]`, found `[fn(Int) -> Int uses Console]`: the `uses` limits of the functions in them don't fit, as a function may use only what its type's `uses` lists (spec 3.4)

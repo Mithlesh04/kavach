@@ -1,0 +1,15 @@
+// An unsafe kernel asks for more group memory than every GPU gives.
+use std.gpu
+
+unsafe gpu kernel fn big(i: Int32, g: Group, inout xs: [Float32]) {
+    let part = gpu.group_memory<Float32>(8192)
+    part[g.local] = xs[i]
+    gpu.barrier()
+    xs[i] = part[g.local]
+}
+
+fn main() {
+    let xs: [Float32] = [1.0]
+    gpu.run(big, 1, xs, group: 64)
+    print(xs)
+}

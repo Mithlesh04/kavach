@@ -1,0 +1,5 @@
+// A ring is made without saying how many items it keeps.
+fn main() {
+    const recent = Ring<Float>()
+    print(recent)
+}

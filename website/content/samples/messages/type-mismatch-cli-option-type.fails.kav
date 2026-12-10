@@ -1,0 +1,15 @@
+// An option in the record `cli.parse` fills in has a type a command line can't give, such as a list.
+use std.cli
+
+type Args {
+    name: String
+    cities: [String]
+}
+
+fn main() {
+    const args = cli.parse<Args>() catch e => {
+        print(e)
+        return
+    }
+    print(args.name)
+}

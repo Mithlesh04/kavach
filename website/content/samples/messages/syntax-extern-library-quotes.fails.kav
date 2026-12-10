@@ -1,0 +1,7 @@
+// `extern c` is not followed by the library's name in quotes.
+extern c m {
+    fn sqrt(x: Float) -> Float
+}
+
+fn main() {
+}

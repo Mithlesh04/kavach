@@ -1,0 +1,6 @@
+// A program uses a standard library module that doesn't exist.
+use std.pizza
+
+fn main() {
+    print("Hello")
+}

@@ -1,0 +1,9 @@
+// `plugin.load` names an interface the program doesn't declare.
+use std.plugin
+
+fn load(source: String) -> Error ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, steps: 1000)
+}
+
+fn main() {
+}

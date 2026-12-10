@@ -1,0 +1,24 @@
+// A tag whose checker gives its value when compiling is also given a `param`.
+type Size {
+    width: Int
+    height: Int
+}
+
+literal size: Size check read_size param size_param
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    const parts = text.split("x")
+    const width = Int(parts[0]) catch _ => fail [LiteralProblem(at: 0, message: "the width isn't a number")]
+    const height = Int(parts[1] ?? "") catch _ => fail [LiteralProblem(at: 0, message: "the height isn't a number")]
+    Size(width: width, height: height)
+}
+
+fn size_param(n: Int) -> String {
+    `\{n}`
+}
+
+const window = size"1280x720"
+
+fn main() {
+    print(window)
+}

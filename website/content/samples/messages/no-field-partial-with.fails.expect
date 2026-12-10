@@ -1,0 +1,1 @@
+error: `User` has no field `title`, which `partial Product`, that is `(id?: Int, title?: String)` has

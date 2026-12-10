@@ -1,0 +1,10 @@
+// A value of a type with type parameters is provided, so `current()` couldn't tell which one it is.
+type Setting<T> {
+    value: T
+}
+
+fn main() {
+    provide Setting = Setting(value: "Berlin") {
+        print("ready")
+    }
+}

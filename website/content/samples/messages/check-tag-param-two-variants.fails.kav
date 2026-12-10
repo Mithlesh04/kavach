@@ -1,0 +1,23 @@
+// A value in a tagged literal fits two variants of the parameter type.
+type Param = Name(value: String) | City(value: String)
+
+type Query {
+    text: String
+    params: [Param]
+}
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn placeholder(n: Int) -> String {
+    "?"
+}
+
+literal sql: Query check check_sql param placeholder
+
+fn main() {
+    const who = "Anna"
+    const q = sql`select * from orders where owner = {who}`
+    print(q.text)
+}

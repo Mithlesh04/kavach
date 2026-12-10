@@ -1,0 +1,1 @@
+error: `Bool` is not a member of `Int | String` (spec 2.6)

@@ -1,0 +1,13 @@
+// A type's `index` method takes a different key type than its `Index` says.
+type Row: Index<Int, Float> {
+    cells: [Float]
+
+    fn index(self, key: String) -> Float {
+        self.cells[0]
+    }
+}
+
+fn main() {
+    const row = Row(cells: [1.0, 2.0])
+    print(row[0])
+}

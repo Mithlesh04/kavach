@@ -1,0 +1,1 @@
+error: `gpu.group_memory<T>(n)` takes the item type, a number or `Bool` or a record of 1 to 8 of them, and `n`, a number written there: `gpu.group_memory<Float32>(256)` (spec 15.9)

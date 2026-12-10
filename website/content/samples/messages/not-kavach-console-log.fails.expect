@@ -1,0 +1,1 @@
+error: Kavach writes a line with `print(x)`: `console.log`, `println`, `printf`, `fmt.Println`, `System.out.println` and `Console.WriteLine` are other languages' (spec 1.10)

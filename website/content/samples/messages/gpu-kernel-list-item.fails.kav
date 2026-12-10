@@ -1,0 +1,13 @@
+// A kernel takes a list of `String`s, which a GPU can't hold.
+use std.gpu
+
+gpu kernel fn sizes(i: Int32, inout out: [Int32], names: [String]) {
+    out[i] = 1
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const names = ["Anna", "Liam"]
+    gpu.run(sizes, names.len(), out, names)
+    print(out)
+}

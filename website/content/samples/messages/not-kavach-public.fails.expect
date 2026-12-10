@@ -1,0 +1,1 @@
+error: Kavach has no `public` or `private`: write `pub`, as in `pub fn total()`; what has no `pub` is private already (spec 10.1)

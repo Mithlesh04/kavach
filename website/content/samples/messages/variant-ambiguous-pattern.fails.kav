@@ -1,0 +1,17 @@
+// A `match` arm uses a bare variant name that two unions have.
+type Light = Red | Green
+
+type Wine = Red | White
+
+fn name(x: Int) -> String {
+    match x {
+        Red => "red",
+        _ => "other",
+    }
+}
+
+fn main() {
+    const go: Light = Light.Green
+    const glass: Wine = Wine.White
+    print(go, glass, name(1))
+}

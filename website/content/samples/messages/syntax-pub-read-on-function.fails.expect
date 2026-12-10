@@ -1,0 +1,1 @@
+error: `pub(read)` goes before a record's field (spec 10.1)

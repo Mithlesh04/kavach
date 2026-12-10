@@ -1,0 +1,11 @@
+// A bare variant name belongs to two unions, so Kavach can't tell which one is meant.
+type Light = Red | Green
+
+type Wine = Red | White
+
+fn main() {
+    const go: Light = Light.Green
+    const glass: Wine = Wine.White
+    const pick = Red
+    print(go, glass, pick)
+}

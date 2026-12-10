@@ -1,0 +1,6 @@
+// An enum's variant values mix numbers and text.
+type Code = Ok = 200 | NotFound = "missing" | Failed = 500
+
+fn main() {
+    print(Code.Ok)
+}

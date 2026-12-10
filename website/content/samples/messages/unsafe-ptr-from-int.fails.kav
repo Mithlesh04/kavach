@@ -1,0 +1,5 @@
+// A program makes a raw address with `Ptr.from_int` outside an `unsafe` block.
+fn main() {
+    const p = Ptr.from_int(4096)
+    print(p)
+}

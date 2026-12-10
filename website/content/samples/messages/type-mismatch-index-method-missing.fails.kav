@@ -1,0 +1,9 @@
+// A type says it implements `Index` but has no `index` method.
+type Row: Index<Int, Float> {
+    cells: [Float]
+}
+
+fn main() {
+    const row = Row(cells: [1.0, 2.0])
+    print(row[0])
+}

@@ -1,0 +1,1 @@
+error: `Int` is in this union twice: write each member once (spec 2.6)

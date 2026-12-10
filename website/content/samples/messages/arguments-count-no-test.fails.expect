@@ -1,0 +1,1 @@
+error: `count` takes a test and counts the items it holds for: `xs.count(x => x > 0)`. The number of items is `xs.len()`

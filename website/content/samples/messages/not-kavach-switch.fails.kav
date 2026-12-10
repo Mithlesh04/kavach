@@ -1,0 +1,7 @@
+// A program picks a branch with `switch`, as in C or JavaScript.
+fn main() {
+    const day = 2
+    switch (day) {
+        print("Tuesday")
+    }
+}

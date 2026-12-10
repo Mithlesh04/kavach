@@ -1,0 +1,8 @@
+// A table is made from values that are not records, but a table's columns are its rows' fields.
+use std.table
+
+fn main() {
+    const cities = ["Berlin", "Paris", "Tokyo"]
+    const t = table.of(cities)
+    print(t)
+}

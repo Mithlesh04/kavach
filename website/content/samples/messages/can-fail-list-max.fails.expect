@@ -1,0 +1,1 @@
+error: a `[Int]` may not fit `[Int]<max: 3>`, so it becomes one only through `try List<Int, max: 3>(…)`, which fails with a `SizeError` when it doesn't fit (spec 2.9)

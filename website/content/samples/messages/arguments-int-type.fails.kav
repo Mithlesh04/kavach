@@ -1,0 +1,5 @@
+// `Int` is given a type, as if it held other values.
+fn main() {
+    const level = Int<Float, bits: 8>(3)
+    print(level)
+}

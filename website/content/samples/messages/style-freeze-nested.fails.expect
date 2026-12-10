@@ -1,0 +1,1 @@
+error: `nested:` is written `true` or `false`, as it is part of the frozen value's type (spec 2.20)

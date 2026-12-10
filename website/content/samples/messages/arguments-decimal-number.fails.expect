@@ -1,0 +1,1 @@
+error: `Decimal` has no number `scale`: it takes `digits` and `places`, as `Decimal<digits: 10, places: 2>` (spec 2.1)

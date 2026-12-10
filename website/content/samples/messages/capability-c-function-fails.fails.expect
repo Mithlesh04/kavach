@@ -1,0 +1,1 @@
+error: a C function has no `!`, `uses` or type parameters: C has none of them (spec 10.7)

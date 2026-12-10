@@ -1,0 +1,5 @@
+// `filled` is called without the value every item has.
+fn main() {
+    const prices = List<Float, len: 3>.filled()
+    print(prices)
+}

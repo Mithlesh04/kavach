@@ -1,0 +1,14 @@
+// A kernel that isn't `unsafe` calls `gpu.barrier()`.
+use std.gpu
+
+gpu kernel fn copy(i: Int32, inout out: [Int32], xs: [Int32]) {
+    gpu.barrier()
+    out[i] = xs[i]
+}
+
+fn main() {
+    let out: [Int32] = [0, 0]
+    const xs: [Int32] = [1, 2]
+    gpu.run(copy, 2, out, xs)
+    print(out)
+}

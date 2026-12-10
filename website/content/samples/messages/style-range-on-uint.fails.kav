@@ -1,0 +1,7 @@
+// A type gives `UInt` a range, but a range is written on `Int`.
+type Reading = UInt<range: 0..=4095>
+
+fn main() {
+    const r: Reading = 300
+    print(r)
+}

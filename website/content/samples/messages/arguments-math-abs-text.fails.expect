@@ -1,0 +1,1 @@
+error: `math.abs` takes numbers, as the method `abs` does (spec 14.2)

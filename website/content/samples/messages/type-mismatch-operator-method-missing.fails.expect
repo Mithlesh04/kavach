@@ -1,0 +1,1 @@
+error: `Euros` says it implements `Add`, so it needs the method `fn add(self, other: Euros) -> Euros`

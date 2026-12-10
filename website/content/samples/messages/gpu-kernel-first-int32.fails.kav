@@ -1,0 +1,12 @@
+// A kernel's first parameter, the item's number, is an `Int` instead of an `Int32`.
+use std.gpu
+
+gpu kernel fn double(i: Int, inout xs: [Int32]) {
+    xs[i] = xs[i] * 2
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    gpu.run(double, xs.len(), xs)
+    print(xs)
+}

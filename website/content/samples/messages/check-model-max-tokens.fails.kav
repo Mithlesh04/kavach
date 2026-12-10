@@ -1,0 +1,8 @@
+// A `Model`'s `max_tokens` is outside the range models take.
+agent Writer {
+    model Model(name: "claude-opus-5-5", max_tokens: 0)
+    can Ai
+}
+
+fn main() {
+}

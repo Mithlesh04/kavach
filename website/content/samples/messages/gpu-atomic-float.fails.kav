@@ -1,0 +1,13 @@
+// An atomic adds to a `Float32` item.
+use std.gpu
+
+gpu kernel fn sum(i: Int32, inout total: [Float32], xs: [Float32]) {
+    const _ = gpu.atomic_add(total[0], xs[i])
+}
+
+fn main() {
+    let total: [Float32] = [0.0]
+    const xs: [Float32] = [1.5, 2.5]
+    gpu.run(sum, xs.len(), total, xs)
+    print(total)
+}

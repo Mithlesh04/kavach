@@ -1,0 +1,12 @@
+// A record with a `Decimal<digits: …, places: …>` field is read from text.
+use std.json
+
+type Price {
+    item: String
+    euros: Decimal<digits: 8, places: 2>
+}
+
+fn main() {
+    const p = json.decode_texts<Price>(["item", "euros"], ["muffin", "2.50"]) catch _ => return
+    print(p)
+}

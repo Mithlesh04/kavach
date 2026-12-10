@@ -1,0 +1,1 @@
+error: an `Int` or a `UInt64` in a kernel is an item of an `inout` list that atomics change, a literal, `Int(x)` or `UInt64(x)` of a 32-bit number, `<<`, `>>`, `|` or `&` of those, or what an atomic gives (spec 15.8)

@@ -1,0 +1,1 @@
+error: `n` is a number, not a type: it goes in `<…>` with a name, as `[Float]<len: n>` (spec 2.9)

@@ -1,0 +1,1 @@
+error: `#` counts from the end, and is written only inside `[ ]`: `xs[#1]` is the last item (spec 2.19)

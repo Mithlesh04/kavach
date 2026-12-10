@@ -1,0 +1,5 @@
+// A leading `.` is used where it isn't a function's argument.
+fn main() {
+    const paid = .done
+    print(paid)
+}

@@ -1,0 +1,1 @@
+error: `lights` is a list of the draw's shared value, and a vertex or fragment fn only reads its items, `.lights[j]`, and its length, `.lights.len()` (spec 15.3)

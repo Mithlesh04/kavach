@@ -1,0 +1,14 @@
+// `gpu.subgroup_add` is given two values.
+use std.gpu
+
+gpu kernel fn total(i: Int32, inout sums: [Int32], xs: [Int32]) {
+    const s = gpu.subgroup_add(xs[i], 1)
+    const _ = gpu.atomic_add(sums[0], s)
+}
+
+fn main() {
+    let sums: [Int32] = [0]
+    const xs: [Int32] = [1, 2, 3]
+    gpu.run(total, xs.len(), sums, xs)
+    print(sums)
+}

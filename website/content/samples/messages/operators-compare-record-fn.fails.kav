@@ -1,0 +1,12 @@
+// Two records are compared with `==`, but they hold a function.
+// Fix: Compare the fields that aren't functions.
+type Button {
+    label: String
+    on_click: fn() -> String
+}
+
+fn main() {
+    const a = Button(label: "Pay", on_click: () => "paid")
+    const b = Button(label: "Pay", on_click: () => "paid")
+    print(a == b)
+}

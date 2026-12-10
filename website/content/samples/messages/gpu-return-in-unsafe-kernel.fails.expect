@@ -1,0 +1,1 @@
+error: `return` in an unsafe kernel: a number that returns early skips the barriers after it, which the rest of its group waits at (spec 15.9)

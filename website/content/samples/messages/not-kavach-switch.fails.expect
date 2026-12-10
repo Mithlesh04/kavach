@@ -1,0 +1,1 @@
+error: Kavach has no `switch` or `case`: write `match`, as in `match day { 1 => … }` (spec 4.3)

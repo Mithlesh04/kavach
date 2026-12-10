@@ -1,0 +1,15 @@
+// A frozen value goes to a function that puts its parameter in a list literal.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn keep(o: Order) -> Int {
+    const all = [o]
+    all.len()
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(keep(order))
+}

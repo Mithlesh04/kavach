@@ -1,0 +1,1 @@
+error: `T` must be `Float` or `Float32` (`T: Floating`), and this is `Int` (spec 2.9)

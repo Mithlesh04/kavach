@@ -1,0 +1,13 @@
+// A `literal`'s `schema` is not followed by the file's name in quotes.
+type Query {
+    text: String
+}
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+literal sql: Query check check_sql schema db
+
+fn main() {
+}

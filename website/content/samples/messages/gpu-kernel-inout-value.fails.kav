@@ -1,0 +1,13 @@
+// A kernel takes a single number `inout`, not a list.
+use std.gpu
+
+gpu kernel fn scale(i: Int32, inout xs: [Float32], inout by: Float32) {
+    xs[i] = xs[i] * by
+}
+
+fn main() {
+    let xs: [Float32] = [1.0, 2.0]
+    let by: Float32 = 2.0
+    gpu.run(scale, xs.len(), xs, by)
+    print(xs)
+}

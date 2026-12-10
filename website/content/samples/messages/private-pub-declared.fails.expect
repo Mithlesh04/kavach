@@ -1,0 +1,1 @@
+error: `place` is re-exported by module `shop` of package `shop`, but declared `pub` in module `shop.orders`: other packages may use only `pub(out)` names, so mark it `pub(out)` there (spec 10.1)

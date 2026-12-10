@@ -1,0 +1,6 @@
+// A dict whose keys are numbers is taken apart with a name as the key.
+fn main() {
+    const seats = {7: "Anna", 9: "Liam"}
+    const {seven} = seats
+    print(seven)
+}

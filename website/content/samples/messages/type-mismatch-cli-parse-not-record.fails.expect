@@ -1,0 +1,1 @@
+error: `cli.parse` needs a record whose fields are the options, or a union whose variants are the commands

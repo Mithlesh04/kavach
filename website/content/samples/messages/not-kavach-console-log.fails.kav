@@ -1,0 +1,4 @@
+// A line is printed with another language's call, such as `console.log`.
+fn main() {
+    console.log("Hello, Maria")
+}

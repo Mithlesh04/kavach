@@ -1,0 +1,9 @@
+// A type's number parameter, `width`, is given twice.
+type Grid<T, width: Int, height: Int> {
+    cells: [T]
+}
+
+fn main() {
+    const g: Grid<Int, height: 1, width: 2, width: 3> = Grid(cells: [1, 2, 3])
+    print(g.cells)
+}

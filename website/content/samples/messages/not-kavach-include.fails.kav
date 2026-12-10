@@ -1,0 +1,6 @@
+// A program brings in a module with `#include`, as in C.
+#include math
+
+fn main() {
+    print("Paris")
+}

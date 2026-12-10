@@ -1,0 +1,14 @@
+// A type's `index` method, used for `x[k]`, prints, but an operator can't use capabilities.
+type Row: Index<Int, Float> {
+    values: [Float]
+
+    fn index(self, key: Int) -> Float uses Console {
+        print(`reading {key}`)
+        self.values[key]
+    }
+}
+
+fn main() {
+    const r = Row(values: [1.5, 2.5])
+    print(r[1])
+}

@@ -1,0 +1,6 @@
+// A program uses a module that has no `.kav` file in `src/`.
+use billing
+
+fn main() {
+    print(billing.total(3))
+}

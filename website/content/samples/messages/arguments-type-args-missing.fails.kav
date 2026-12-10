@@ -1,0 +1,12 @@
+// A parameter's type has a type parameter, but the parameter doesn't say what it is.
+type Shelf<T> {
+    items: [T]
+}
+
+fn count(shelf: Shelf) -> Int {
+    shelf.items.len()
+}
+
+fn main() {
+    print(count(Shelf(items: ["soda", "muffin"])))
+}

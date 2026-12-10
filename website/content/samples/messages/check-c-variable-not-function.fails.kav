@@ -1,0 +1,8 @@
+// A C variable from `extern c` is called as if it were a function.
+extern c "c" {
+    const errno: Ptr<Int32>
+}
+
+fn main() {
+    print(errno())
+}

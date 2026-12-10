@@ -1,0 +1,1 @@
+error: `Shared<Int>` can't be read from JSON: it is written as its printed form, one way only (spec 2.12), so the call's result can't come back from another process (spec 9.8)

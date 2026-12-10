@@ -1,0 +1,4 @@
+// A program calls `log_write`, the inner call `std.log` uses, itself.
+fn main() {
+    log_write(1, "order placed", "muffin")
+}

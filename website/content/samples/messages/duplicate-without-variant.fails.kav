@@ -1,0 +1,9 @@
+// A union made `without` some variants names the same variant twice.
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+type Quiet = DbError without Down, Down
+
+fn main() {
+    const e: Quiet = DbError.Conflict(key: "id")
+    print(e)
+}

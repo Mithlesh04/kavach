@@ -1,0 +1,4 @@
+// A line is printed Java's way, with `System.out.println`.
+fn main() {
+    System.out.println("Hello, Omar")
+}

@@ -1,0 +1,9 @@
+// A function of an `extern c library` is given a body.
+extern c library Prices {
+    fn total(x: Int32) -> Int32 {
+        return x
+    }
+}
+
+fn main() {
+}

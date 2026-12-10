@@ -1,0 +1,1 @@
+error: `t.store(x, y, colour)` works only in a `gpu kernel fn`, on a `Texture` it takes `inout` (spec 15.7)

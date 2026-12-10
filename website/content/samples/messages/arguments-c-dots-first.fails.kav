@@ -1,0 +1,8 @@
+// A C function is declared with `...` and no parameter before it.
+extern c "c" {
+    fn printf(...) -> Int32
+}
+
+fn main() {
+    const _ = unsafe { printf("muffin") }
+}

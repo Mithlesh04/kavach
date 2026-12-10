@@ -1,0 +1,1 @@
+error: a contract can't leave out `ticket`: its default uses Console, and contracts must be pure (spec 7.5)

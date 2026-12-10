@@ -1,0 +1,9 @@
+// `extend` makes a built-in type implement `Index`.
+extend String: Index<Int, Char> {
+    fn index(self, key: Int) -> Char {
+        'a'
+    }
+}
+
+fn main() {
+}

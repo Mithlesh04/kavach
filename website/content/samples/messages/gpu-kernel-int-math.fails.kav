@@ -1,0 +1,14 @@
+// A kernel adds to an `Int` item of a list, which only atomics may change.
+use std.gpu
+
+gpu kernel fn count(i: Int32, inout sums: [Int], xs: [Int32]) {
+    const next = sums[0] + 1
+    const _ = gpu.atomic_add(sums[0], next)
+}
+
+fn main() {
+    let sums: [Int] = [0]
+    const xs: [Int32] = [1, 2, 3]
+    gpu.run(count, xs.len(), sums, xs)
+    print(sums)
+}

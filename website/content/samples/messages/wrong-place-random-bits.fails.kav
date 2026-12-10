@@ -1,0 +1,4 @@
+// A program calls `random_bits`, the inner call `std.random` uses, itself.
+fn main() {
+    print(random_bits())
+}

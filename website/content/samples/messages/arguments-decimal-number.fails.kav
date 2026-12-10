@@ -1,0 +1,5 @@
+// `Decimal` is given a number it doesn't have, such as `scale`.
+fn main() {
+    const price: Decimal<digits: 10, scale: 2> = 3.50
+    print(price)
+}

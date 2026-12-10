@@ -1,0 +1,1 @@
+error: `DbError` has no variant `Missing`; its variants are `NotFound`, `Conflict`, `Down` (spec 2.24)

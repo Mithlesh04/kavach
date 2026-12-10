@@ -1,0 +1,29 @@
+// An agent is started with an implementation of a capability its `can` doesn't list.
+type EmailError = NotSent | Denied(reason: String)
+
+capability Email {
+    fn send(to: String, text: String) ! EmailError
+}
+
+capability Sms {
+    fn text(to: String, body: String) ! EmailError
+}
+
+type Outbox: Email {
+    fn send(self, to: String, text: String) ! EmailError {
+        print(`to {to}: {text}`)
+    }
+}
+
+agent Concierge {
+    can Email.send
+
+    on welcome(name: String, email: String) ! EmailError {
+        try Email.send(email, `Welcome, {name}!`)
+    }
+}
+
+fn main() ! Error {
+    const bot = Concierge.start(Email: Outbox(), Sms: Outbox())
+    try bot.welcome("Anna", "anna@example.com")
+}

@@ -1,0 +1,1 @@
+error: `check_sql` checks the text of `sql` literals: it must be `fn check_sql(text: String) -> [LiteralProblem]`, or `-> Query ! [LiteralProblem]` to give the value, with no `uses`, as it runs while the program is compiled (spec 10.15)

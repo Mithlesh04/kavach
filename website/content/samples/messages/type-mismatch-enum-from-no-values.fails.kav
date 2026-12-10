@@ -1,0 +1,6 @@
+// `.from` is called on a union whose variants have no values written on them.
+type Size = Small | Medium | Large
+
+fn main() {
+    print(Size.from(2) ?? Size.Small)
+}

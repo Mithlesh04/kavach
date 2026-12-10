@@ -1,0 +1,1 @@
+error: `gpu.pipeline` takes a `gpu vertex fn`, a `gpu fragment fn`, and `depth:`, `shape:` and `blend:` (spec 15.3)

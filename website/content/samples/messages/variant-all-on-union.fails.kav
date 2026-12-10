@@ -1,0 +1,8 @@
+// `Shape.all()` is called on a union whose variants carry fields.
+type Shape = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    for s in Shape.all() {
+        print(s)
+    }
+}

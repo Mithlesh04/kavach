@@ -1,0 +1,10 @@
+// A test gives `Ai`'s fake its answers in a variable instead of a list written in the test.
+const replies = ["yes", "no"]
+
+test "the bot answers" uses Ai with Ai = fake(answers: replies) {
+    assert true
+}
+
+fn main() {
+    print("Berlin")
+}

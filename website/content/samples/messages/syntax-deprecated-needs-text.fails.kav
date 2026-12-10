@@ -1,0 +1,9 @@
+// `deprecated` before a function doesn't say, in quotes, what to use instead.
+deprecated
+fn old_total() -> Int {
+    return 0
+}
+
+fn main() {
+    print(old_total())
+}

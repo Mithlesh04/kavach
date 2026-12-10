@@ -1,0 +1,7 @@
+// A function's body doesn't start with `{`.
+fn greet()
+    print("Hello, Anna")
+
+fn main() {
+    greet()
+}

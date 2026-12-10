@@ -1,0 +1,8 @@
+// `none` is matched against a value that is never `none`.
+fn main() {
+    const count = 3
+    match count {
+        none => print("no muffins")
+        _ => print(count)
+    }
+}

@@ -1,0 +1,7 @@
+// `only` or `without` is used on a type that is not a record, such as `String`, so it has no fields to keep.
+type Short = String only length
+
+fn main() {
+    const s: Short = "Paris"
+    print(s)
+}

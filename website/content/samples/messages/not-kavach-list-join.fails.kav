@@ -1,0 +1,16 @@
+// Two lists are joined on a key with `join`, as in SQL or pandas.
+type Order {
+    user_id: Int
+    item: String
+}
+
+type User {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const orders = [Order(user_id: 1, item: "soda")]
+    const users = [User(id: 1, name: "Anna")]
+    print(orders.join(users, o => o.user_id, u => u.id))
+}

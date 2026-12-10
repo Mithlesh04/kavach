@@ -1,0 +1,12 @@
+// A type says it implements an interface but leaves out one of the interface's methods.
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Muffin: Describe {
+    flavor: String
+}
+
+fn main() {
+    print(Muffin(flavor: "blueberry").flavor)
+}

@@ -1,0 +1,5 @@
+// `count` is called with nothing, as if it gave the number of items.
+fn main() {
+    const guests = ["Anna", "Liam", "Maria"]
+    print(guests.count())
+}

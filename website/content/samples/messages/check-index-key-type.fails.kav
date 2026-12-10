@@ -1,0 +1,13 @@
+// A type made to be indexed with numbers is indexed with text.
+type Shelf: Index<Int, String> {
+    items: [String]
+
+    fn index(self, key: Int) -> String {
+        self.items[key]
+    }
+}
+
+fn main() {
+    const shelf = Shelf(items: ["soda", "muffin"])
+    print(shelf["soda"])
+}

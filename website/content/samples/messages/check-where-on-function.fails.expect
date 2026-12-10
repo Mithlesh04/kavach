@@ -1,0 +1,1 @@
+error: only a method of a generic type has `where`: a function writes its bounds in `<T: …>` (spec 2.9)

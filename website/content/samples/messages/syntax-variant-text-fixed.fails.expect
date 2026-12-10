@@ -1,0 +1,1 @@
+error: a variant's text is fixed when compiling: write it without `{…}` (spec 2.6)

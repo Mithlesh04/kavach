@@ -1,0 +1,1 @@
+error: `on gpu` names its GPU: `on gpu(1) xs.map(f)` (spec 4.9)

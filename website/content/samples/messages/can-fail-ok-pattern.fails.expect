@@ -1,0 +1,1 @@
+error: `ok(…)` and `err(…)` only match a call that can fail

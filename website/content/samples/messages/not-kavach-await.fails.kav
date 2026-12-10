@@ -1,0 +1,9 @@
+// A call is waited for with `await`, as in JavaScript or Python.
+fn load() -> String {
+    return "muffin"
+}
+
+fn main() {
+    const item = await load()
+    print(item)
+}

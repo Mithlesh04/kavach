@@ -1,0 +1,8 @@
+// A function is declared with `def`, as in Python.
+def greet(name: String) {
+    print("Hello, {name}")
+}
+
+fn main() {
+    greet("Anna")
+}

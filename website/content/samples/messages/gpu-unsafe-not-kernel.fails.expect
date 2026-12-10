@@ -1,0 +1,1 @@
+error: only a `gpu kernel fn` may be `unsafe`: it runs in groups, `unsafe gpu kernel fn twice(i: Int32, g: Group, …)` (spec 15.9)

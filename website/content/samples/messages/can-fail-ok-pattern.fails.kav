@@ -1,0 +1,12 @@
+// A `match` uses `ok(…)` on a call that can't fail.
+// Fix: Match the value itself.
+fn total(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    match total(2, 3) {
+        ok(n) => print(n),
+        _ => print("failed"),
+    }
+}

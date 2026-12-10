@@ -1,0 +1,8 @@
+// A function uses `try`, but its signature has no `!` to pass the error on.
+fn age(text: String) -> Int {
+    try Int(text)
+}
+
+fn main() {
+    print(age("30"))
+}

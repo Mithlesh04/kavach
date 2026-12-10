@@ -1,0 +1,8 @@
+// `Unknown` is written as one member of an inline union, but it already holds every type.
+fn describe(x: Int | Unknown) -> String {
+    `{x}`
+}
+
+fn main() {
+    print(describe(3))
+}

@@ -1,0 +1,16 @@
+// A program's own type with `Slice` but no `Index` is read with one key, as `x[0]`.
+type Row: Slice {
+    cells: [Float]
+
+    fn len(self) -> Int { self.cells.len() }
+
+    fn slice(self, part: Part) -> Row {
+        const (start, end, step) = part.bounds(self.cells.len())
+        Row(cells: self.cells[start:end:step])
+    }
+}
+
+fn main() {
+    const row = Row(cells: [1.0, 2.0, 3.0])
+    print(row[0])
+}

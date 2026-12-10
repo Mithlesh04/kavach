@@ -1,0 +1,5 @@
+// `env` is given two names, but it reads one setting at a time.
+fn main() {
+    const city = env("CITY", "Berlin") catch "Paris"
+    print(city)
+}

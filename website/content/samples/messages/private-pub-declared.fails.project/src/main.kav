@@ -1,0 +1,6 @@
+// A package re-exports with `pub(out) use` a name that is only `pub` where it is declared.
+use shop
+
+fn main() {
+    print(shop.place("soda"))
+}

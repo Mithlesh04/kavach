@@ -1,0 +1,7 @@
+// An `extern c` block holds something other than `fn`, `const` or `union`.
+extern c "m" {
+    let pi: Float
+}
+
+fn main() {
+}

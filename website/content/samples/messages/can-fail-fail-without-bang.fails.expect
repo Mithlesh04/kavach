@@ -1,0 +1,1 @@
+error: `fail` returns an error, but `price` has no `!` in its signature: add `! ErrorType`

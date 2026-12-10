@@ -1,0 +1,15 @@
+// A plugin's interface has a method with an `inout` parameter.
+use std.plugin
+
+type GreetError = Denied(reason: String)
+
+interface Greeter {
+    fn greet(self, inout names: [String]) ! GreetError
+}
+
+fn load(source: String) -> Greeter ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, steps: 1000)
+}
+
+fn main() {
+}

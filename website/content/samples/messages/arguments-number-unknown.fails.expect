@@ -1,0 +1,1 @@
+error: nothing here says what the number `width` is: write it at the call, as `pad<width: 4>(…)` (spec 2.9)

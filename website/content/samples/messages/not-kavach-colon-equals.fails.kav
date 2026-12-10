@@ -1,0 +1,5 @@
+// A variable is made with `:=`, as in Go.
+fn main() {
+    n := 0
+    print(n)
+}

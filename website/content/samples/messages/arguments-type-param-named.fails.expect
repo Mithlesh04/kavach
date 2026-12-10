@@ -1,0 +1,1 @@
+error: `T` is a type parameter, and a type argument has no name: write the type before the numbers, as `Batch<Float, …>` (spec 2.9)

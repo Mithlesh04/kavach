@@ -1,0 +1,10 @@
+// `cli.parse` is called without the type it should fill in.
+use std.cli
+
+fn main() {
+    const args = cli.parse() catch e => {
+        print(e)
+        return
+    }
+    print(args)
+}

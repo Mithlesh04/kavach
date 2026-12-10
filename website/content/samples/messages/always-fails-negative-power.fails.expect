@@ -1,0 +1,1 @@
+error: this always panics: 2 ** -3: a whole number to a negative power isn't whole; use floats (spec 1.8)

@@ -1,0 +1,1 @@
+error: `Int` and `Int32` look the same in JSON, so `json.decode` can't tell them apart: keep one of them in the union (spec 2.6)

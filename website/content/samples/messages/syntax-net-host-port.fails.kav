@@ -1,0 +1,8 @@
+// `Net(…)` in a `uses` clause gets a word other than `host:` and `port:`.
+fn fetch_menu() uses Net(server: "api.example.com") {
+    print("fetching")
+}
+
+fn main() {
+    fetch_menu()
+}

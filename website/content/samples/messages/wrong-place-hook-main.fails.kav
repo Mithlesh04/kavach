@@ -1,0 +1,4 @@
+// `main` is marked as a `hook`.
+hook fn main() {
+    print("Hello, Anna")
+}

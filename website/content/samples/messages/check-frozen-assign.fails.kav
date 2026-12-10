@@ -1,0 +1,16 @@
+// A frozen value goes to a function that assigns its parameter to a variable.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn keep(o: Order) -> Int {
+    let mine = Order(id: 0, lines: [])
+    mine = o
+    mine.id
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(keep(order))
+}

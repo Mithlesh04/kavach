@@ -1,0 +1,5 @@
+// `Bytes` is given `max`, but its one number is `len`.
+fn main() {
+    const key: Bytes<max: 4> = "soda".bytes()
+    print(key)
+}

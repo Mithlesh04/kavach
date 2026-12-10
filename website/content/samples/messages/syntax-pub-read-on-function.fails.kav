@@ -1,0 +1,8 @@
+// `pub(read)` is written before a function instead of a record's field.
+pub(read) fn price() -> Int {
+    return 3
+}
+
+fn main() {
+    print(price())
+}

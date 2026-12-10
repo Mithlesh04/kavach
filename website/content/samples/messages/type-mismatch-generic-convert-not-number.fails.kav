@@ -1,0 +1,9 @@
+// A generic function converts a value to its number type `T`, but the value's own type parameter has no number bound.
+fn convert<T: Number, U>(x: U) -> T {
+    T(x)
+}
+
+fn main() {
+    const n: Float = convert(3)
+    print(n)
+}

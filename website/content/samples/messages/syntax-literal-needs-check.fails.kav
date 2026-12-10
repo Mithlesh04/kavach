@@ -1,0 +1,10 @@
+// A `literal` declaration doesn't name its `check` function.
+type Note {
+    text: String
+}
+
+literal note: Note
+
+fn main() {
+    print(note"Hello".text)
+}

@@ -1,0 +1,6 @@
+// A type that is not a record, such as a union, says it is `Columns`.
+type Shape: Columns = Circle(radius: Float) | Square(side: Float)
+
+fn main() {
+    print(Shape.Circle(radius: 2.0))
+}

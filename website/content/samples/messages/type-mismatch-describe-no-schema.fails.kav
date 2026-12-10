@@ -1,0 +1,12 @@
+// `json.describe` is given a function that takes a tuple, and a tuple has no JSON Schema.
+use std.json
+
+/// Finds the distance between two points.
+fn distance(a: (Float, Float), b: (Float, Float)) -> Float {
+    a.0 - b.0
+}
+
+fn main() {
+    const d = json.describe(distance)
+    print(d.name)
+}

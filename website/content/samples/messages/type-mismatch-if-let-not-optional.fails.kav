@@ -1,0 +1,7 @@
+// `if let` is given a value that can never be `none`, so there is nothing to check.
+fn main() {
+    const city = "Paris"
+    if let c = city {
+        print(c)
+    }
+}

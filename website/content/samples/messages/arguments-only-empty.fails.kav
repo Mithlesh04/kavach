@@ -1,0 +1,10 @@
+// `only` is called with no field names.
+type User {
+    name: String
+    email: String
+}
+
+fn main() {
+    const anna = User(name: "Anna", email: "anna@example.com")
+    print(anna.only())
+}

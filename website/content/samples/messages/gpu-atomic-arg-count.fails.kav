@@ -1,0 +1,12 @@
+// `gpu.atomic_add` is given only the item, without the value to add.
+use std.gpu
+
+gpu kernel fn count(i: Int32, inout total: [UInt32]) {
+    const _ = gpu.atomic_add(total[0])
+}
+
+fn main() {
+    let total: [UInt32] = [0]
+    gpu.run(count, 3, total)
+    print(total)
+}

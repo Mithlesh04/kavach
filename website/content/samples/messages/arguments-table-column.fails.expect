@@ -1,0 +1,1 @@
+error: `t["name"]` takes a column's name written in the code, not text made while the program runs (spec 14.34)

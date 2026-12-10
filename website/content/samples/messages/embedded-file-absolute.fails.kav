@@ -1,0 +1,6 @@
+// `embed_text` is given an absolute path.
+const help = embed_text("/srv/shop/help.txt")
+
+fn main() {
+    print(help)
+}

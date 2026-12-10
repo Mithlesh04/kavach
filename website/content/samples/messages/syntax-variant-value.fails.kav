@@ -1,0 +1,5 @@
+// A variant's value is neither a whole number nor text in quotes.
+type Size = Small = 1.5 | Large = 3
+
+fn main() {
+}

@@ -1,0 +1,7 @@
+// A distinct type is declared with a type parameter.
+type Euros<T> = distinct Int
+
+fn main() {
+    const price = Euros(12)
+    print(price)
+}

@@ -1,0 +1,1 @@
+error: `Locale` has its own `current` function, so it can't be provided (spec 3.12)

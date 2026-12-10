@@ -16,7 +16,7 @@ import { agentSettingsDoc } from "./agents-settings";
 import { deprecateDoc } from "./functions-deprecate";
 import { mistakesDoc } from "./start-mistakes";
 import { classicDoc } from "./start-classic";
-import { messagesRefDoc } from "./reference-messages";
+import { messageCodeDocs, messagesRefDoc } from "./reference-messages";
 import { commandsRefDoc, keywordsRefDoc, literalsRefDoc, methodsRefDoc, operatorsRefDoc } from "./reference";
 import { stdModuleDocs, stdlibRefDoc } from "./reference-std";
 import { testedDocs } from "./reference-tested";
@@ -156,6 +156,7 @@ export const lessons: Record<string, LessonDoc> = {
   ...testedDocs,
   "reference/commands": commandsRefDoc,
   "reference/compiler-messages": messagesRefDoc,
+  ...messageCodeDocs,
   "start/kavach-home": homeDoc,
   "start/learning-paths": pathsDoc,
   "start/why-kavach": whyDoc,

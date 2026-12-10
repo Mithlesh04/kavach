@@ -1,0 +1,1 @@
+error: this value is a `String`, but `Table` is set with a `Float` or a `Table` for this key (spec 2.16)

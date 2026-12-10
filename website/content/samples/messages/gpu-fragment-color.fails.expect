@@ -1,0 +1,1 @@
+error: `paint` must give the pixel's color: `(Float32, Float32, Float32, Float32)`, red, green, blue and opacity, each from 0 to 1; or a record of 2 to 4 such colours, one for each picture (spec 15.3)

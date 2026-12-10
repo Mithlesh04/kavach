@@ -1,0 +1,9 @@
+// A C function in `extern c` is given a body.
+extern c "m" {
+    fn sqrt(x: Float) -> Float {
+        return x
+    }
+}
+
+fn main() {
+}

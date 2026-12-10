@@ -1,0 +1,11 @@
+// The items of a frozen list are given to a function held in a variable, so the compiler can't see what it does with them.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn main() {
+    const orders = [Order(id: 7, lines: ["soda"])].freeze()
+    const count = (o: Order) => o.lines.len()
+    print(orders.map(count))
+}

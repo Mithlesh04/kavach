@@ -1,0 +1,14 @@
+// `extend` names a type parameter that the extended type doesn't use.
+type Shelf<T> {
+    items: [T]
+}
+
+extend<U> Shelf<Int> {
+    fn count(self) -> Int {
+        self.items.len()
+    }
+}
+
+fn main() {
+    print(Shelf(items: [2, 3]).count())
+}

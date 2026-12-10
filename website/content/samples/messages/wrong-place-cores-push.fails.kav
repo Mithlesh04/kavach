@@ -1,0 +1,8 @@
+// An `on cores` loop pushes onto a list that every round shares.
+fn main() {
+    let doubled: [Int] = []
+    on cores for i in 0..1000 {
+        doubled.push(i * 2)
+    }
+    print(doubled.len())
+}

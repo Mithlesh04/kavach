@@ -1,0 +1,1 @@
+error: `room_for` is for `std.tensor`: make a tensor with `tensor.zeros(shape)` and the others (spec 14.33)

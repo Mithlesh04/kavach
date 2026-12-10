@@ -1,0 +1,6 @@
+// A program adds to an `Unknown` value without checking its type first.
+// Fix: Check it with `is` or `match` first, such as `if price is Int { price + 1 }`.
+fn main() {
+    const price: Unknown = 3
+    print(price + 1)
+}

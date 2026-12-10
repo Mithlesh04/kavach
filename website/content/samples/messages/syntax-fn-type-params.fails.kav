@@ -1,0 +1,7 @@
+// A function type `fn` has no `(` and parameter types after it.
+fn apply(f: fn -> Int) -> Int {
+    return f()
+}
+
+fn main() {
+}

@@ -1,0 +1,12 @@
+// A program reads a field of a C union outside an `unsafe` block.
+extern c "c" {
+    union Number {
+        whole: Int
+        real: Float
+    }
+}
+
+fn main() {
+    const n = unsafe { Number(real: 1.5) }
+    print(n.whole)
+}

@@ -1,0 +1,8 @@
+// An `Unknown` value is checked against a type parameter, which is not built yet.
+fn holds<T>(x: Unknown, _sample: T) -> Bool {
+    x is T
+}
+
+fn main() {
+    print(holds(3, 4))
+}

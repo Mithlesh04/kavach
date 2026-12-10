@@ -1,0 +1,7 @@
+// A program calls `fs.stat`, the inner call `std.fs` uses, itself.
+use std.fs
+
+fn main() ! FsError {
+    const details = try fs.stat("menu.txt")
+    print(details)
+}

@@ -1,0 +1,1 @@
+error: `Size.from` needs values on the variants: `Ok = 200` or `Get = "GET"` (spec 2.6)

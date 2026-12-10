@@ -1,0 +1,12 @@
+// A C union is made without naming exactly one of its fields.
+extern c "c" {
+    union Number {
+        whole: Int32
+        real: Float32
+    }
+}
+
+fn main() {
+    const n = Number(whole: 1, real: 2.0)
+    print(n)
+}

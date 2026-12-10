@@ -1,0 +1,18 @@
+// A record is changed `with` a partial record that has a field the record doesn't have.
+type User {
+    id: Int
+    name: String
+}
+
+type Product {
+    id: Int
+    title: String
+}
+
+fn rename(u: User, changes: (partial Product)) -> User {
+    u with changes
+}
+
+fn main() {
+    print(rename(User(id: 1, name: "Anna"), (title: "Soda")))
+}

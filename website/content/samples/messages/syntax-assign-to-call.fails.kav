@@ -1,0 +1,8 @@
+// The left side of `=` is a call, not a variable, field or index.
+fn price() -> Int {
+    return 3
+}
+
+fn main() {
+    price() = 5
+}

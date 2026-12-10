@@ -1,0 +1,6 @@
+// A program calls a standard library helper meant only for `std.http` itself.
+use std.net
+
+fn main() {
+    net.send_file()
+}

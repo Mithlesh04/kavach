@@ -1,0 +1,22 @@
+// A generic function calls an interface method on a frozen value, and the compiler can't see which method body will run.
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Order: Describe {
+    id: Int
+    lines: [String]
+
+    fn describe(self) -> String {
+        `order {self.id}`
+    }
+}
+
+fn show<T: Describe>(x: Frozen<T>) -> String {
+    x.describe()
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(show(order))
+}

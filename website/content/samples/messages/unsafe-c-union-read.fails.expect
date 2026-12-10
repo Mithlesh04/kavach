@@ -1,0 +1,1 @@
+error: `whole` is a field of a C union: reading it reads the union's bytes as its type, so read it inside `unsafe { … }` (spec 10.7)

@@ -1,0 +1,21 @@
+// The `param` function of a tagged literal returns an `Int` instead of `String`.
+type Query {
+    text: String
+    params: [Json] = []
+}
+
+literal sql: Query check check_sql param pg_param
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn pg_param(n: Int) -> Int {
+    n
+}
+
+fn main() {
+    const city = "Berlin"
+    const q = sql`select name from guests where city = {city}`
+    print(q.text)
+}

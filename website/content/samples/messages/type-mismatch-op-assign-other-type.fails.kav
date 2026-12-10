@@ -1,0 +1,14 @@
+// `+=` is used on a program's own type whose `+` gives a different type, so the result can't be stored back.
+type Euros: Add<Euros, Float> {
+    cents: Int
+
+    fn add(self, other: Euros) -> Float {
+        Float(self.cents + other.cents) / 100.0
+    }
+}
+
+fn main() {
+    let wallet = Euros(cents: 150)
+    wallet += Euros(cents: 250)
+    print(wallet.cents)
+}

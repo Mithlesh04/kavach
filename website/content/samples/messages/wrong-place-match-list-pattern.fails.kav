@@ -1,0 +1,8 @@
+// A `match` arm uses a list pattern, which only `const` and `let` take.
+fn main() {
+    const guests = ["Anna", "Liam"]
+    match guests {
+        [first, second] => print(first),
+        _ => print("other"),
+    }
+}

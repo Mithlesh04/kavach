@@ -1,0 +1,20 @@
+// A tagged literal's checker fails with an empty list of problems.
+// Fix: Fail with at least one `LiteralProblem` that says what is wrong.
+type Size {
+    width: Int
+    height: Int
+}
+
+literal size: Size check read_size
+
+fn read_size(text: String) -> Size ! [LiteralProblem] {
+    const parts = text.split("x")
+    if parts.len() != 2 {
+        fail []
+    }
+    Size(width: Int(parts[0]) catch 0, height: Int(parts[1]) catch 0)
+}
+
+fn main() {
+    print(size"640".width)
+}

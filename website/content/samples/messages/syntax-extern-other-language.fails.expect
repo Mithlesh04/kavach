@@ -1,0 +1,1 @@
+error: `extern rust` comes in Phase 3; `extern c` works now (spec 10.7)

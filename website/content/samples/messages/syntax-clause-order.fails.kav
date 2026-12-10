@@ -1,0 +1,8 @@
+// A function's `uses` clause comes before its return type.
+fn greet(name: String) uses Console -> String {
+    return `Hello, {name}`
+}
+
+fn main() {
+    print(greet("Liam"))
+}

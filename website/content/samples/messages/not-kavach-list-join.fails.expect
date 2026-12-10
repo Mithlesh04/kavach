@@ -1,0 +1,1 @@
+error: `[Order]`'s `join` joins text: Kavach writes a join on a key as `inner_join(other, key, other_key, row)`, or `left_join` to keep the items that match nothing (spec 14.2)

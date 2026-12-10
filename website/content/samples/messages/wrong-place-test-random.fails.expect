@@ -1,0 +1,1 @@
+error: `test_random` is for `std.test`: make values from a `Gen` (spec 14.7)

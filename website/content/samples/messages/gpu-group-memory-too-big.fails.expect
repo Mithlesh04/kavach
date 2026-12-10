@@ -1,0 +1,1 @@
+error: this kernel's group memory is 32768 bytes, and every GPU gives a group 16384: make it smaller (spec 15.9)

@@ -1,0 +1,6 @@
+// A `for` loop leaves out `in` between its name and what it walks over.
+fn main() {
+    for city [ "Berlin", "Paris" ] {
+        print(city)
+    }
+}

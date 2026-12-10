@@ -1,0 +1,1 @@
+error: C needs a parameter before `...`, as in `fn printf(format: String, ...)` (spec 10.7)

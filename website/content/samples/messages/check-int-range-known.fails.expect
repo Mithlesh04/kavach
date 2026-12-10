@@ -1,0 +1,1 @@
+error: a range's ends are whole-number literals or constants known while compiling (spec 2.1)

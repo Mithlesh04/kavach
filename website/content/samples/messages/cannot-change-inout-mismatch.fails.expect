@@ -1,0 +1,1 @@
+error: `n` of `Step.bump` is not `inout`, and in `Counter.bump` it is `inout`: they must match

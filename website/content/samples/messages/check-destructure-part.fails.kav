@@ -1,0 +1,10 @@
+// A part of a record is taken apart with a literal value instead of a name.
+type Order {
+    item: String
+    count: Int
+}
+
+fn main() {
+    const {item, count: 2} = Order(item: "soda", count: 2)
+    print(item)
+}

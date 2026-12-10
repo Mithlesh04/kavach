@@ -1,0 +1,9 @@
+// An `Int<bits: …>` gets a width only known while the program runs.
+fn show(width: Int) {
+    const count: Int<bits: width> = 3
+    print(count)
+}
+
+fn main() {
+    show(12)
+}

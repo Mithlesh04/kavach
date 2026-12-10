@@ -1,0 +1,9 @@
+// A call gives the same parameter twice: once by position and once by name.
+// Fix: Give each parameter once.
+fn greet(name: String, city: String) {
+    print(`Hello, {name} from {city}!`)
+}
+
+fn main() {
+    greet("Anna", "Berlin", name: "Liam")
+}

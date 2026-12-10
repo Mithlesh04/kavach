@@ -1,0 +1,7 @@
+// A program asks the person at the terminal with `term.ask`, the old name of `term.prompt`.
+use std.term
+
+fn main() {
+    const name = term.ask("Your name? ") ?? "guest"
+    print(`Hello, {name}`)
+}

@@ -1,0 +1,1 @@
+error: a `gpu kernel fn` takes the item's number first: `gpu kernel fn tick(i: Int32, …)` (spec 15.7)

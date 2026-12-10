@@ -1,0 +1,6 @@
+// A template starts its text on the backtick's line, then runs onto the next line.
+fn main() {
+    const name = "Omar"
+    print(`Hello {name},
+your muffin is ready`)
+}

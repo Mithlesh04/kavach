@@ -1,0 +1,6 @@
+// `math.abs` is given text instead of a number.
+use std.math
+
+fn main() {
+    print(math.abs("-3"))
+}

@@ -1,0 +1,10 @@
+// A program uses `[…]` on a value that has no items, such as a record.
+type Muffin {
+    flavor: String
+    price: Int
+}
+
+fn main() {
+    const m = Muffin(flavor: "lemon", price: 3)
+    print(m[0])
+}

@@ -1,0 +1,4 @@
+// A `*` has no value after it.
+fn main() {
+    print(3 * )
+}

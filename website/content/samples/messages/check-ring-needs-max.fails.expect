@@ -1,0 +1,1 @@
+error: a ring's type says how many items it keeps: `Ring<Float, max: 100>()`, or `Ring.capacity(n)` for a number known only while running (spec 2.2)

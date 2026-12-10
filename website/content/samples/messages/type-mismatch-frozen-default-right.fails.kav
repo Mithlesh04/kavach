@@ -1,0 +1,14 @@
+// A frozen value is passed to a function that gives back a part of it on the right of `??`.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn lines_or(extra: [String]?, o: Order) -> [String] {
+    extra ?? o.lines
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(lines_or(none, order))
+}

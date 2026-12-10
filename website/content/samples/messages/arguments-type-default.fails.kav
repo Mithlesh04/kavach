@@ -1,0 +1,9 @@
+// A type parameter is given a default, which only a number parameter may have.
+type Shelf<T = String> {
+    items: [T]
+}
+
+fn main() {
+    const shelf = Shelf(items: ["soda"])
+    print(shelf.items)
+}

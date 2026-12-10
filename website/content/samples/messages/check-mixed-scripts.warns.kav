@@ -1,0 +1,5 @@
+// A name mixes letters from two alphabets, like a Latin `p` and a Cyrillic `а`.
+fn main() {
+    const pаris = "France"
+    print(pаris)
+}

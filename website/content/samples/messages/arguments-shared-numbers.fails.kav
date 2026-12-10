@@ -1,0 +1,5 @@
+// A built-in type that takes no numbers, such as `Shared`, is given one.
+fn main() {
+    const visits: Shared<Int, max: 10> = Shared(0)
+    print(visits)
+}

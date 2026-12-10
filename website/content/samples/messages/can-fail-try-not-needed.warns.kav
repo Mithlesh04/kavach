@@ -1,0 +1,10 @@
+// `try` is written before a call that can't fail.
+// Fix: Remove the `try`.
+fn total(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const sum = try total(2, 3)
+    print(sum)
+}

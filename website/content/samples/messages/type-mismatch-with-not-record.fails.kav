@@ -1,0 +1,5 @@
+// `with { … }` is used on a value that is not a record, such as text.
+fn main() {
+    const city = "Paris"
+    print(city with { value: 4 })
+}

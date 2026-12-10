@@ -1,0 +1,1 @@
+error: the value shared by a draw holds at most 6 lists, of `Float32`s, `Int32`s, `UInt32`s or `Bool`s or of records or tuples of 1 to 16 of them, and at most 16 other fields, each a `Float32`, `Int32` or `UInt32` (spec 15.3)

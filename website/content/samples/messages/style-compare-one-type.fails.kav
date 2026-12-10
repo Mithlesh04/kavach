@@ -1,0 +1,13 @@
+// A type implements `Compare` with one type, but it takes two: the other side and the result.
+type Meters: Compare<Meters> {
+    value: Float
+
+    fn lt(self, other: Meters) -> Bool { self.value < other.value }
+    fn le(self, other: Meters) -> Bool { self.value <= other.value }
+    fn gt(self, other: Meters) -> Bool { self.value > other.value }
+    fn ge(self, other: Meters) -> Bool { self.value >= other.value }
+}
+
+fn main() {
+    print(Meters(value: 2.0) < Meters(value: 3.0))
+}

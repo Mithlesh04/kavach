@@ -1,0 +1,9 @@
+// A field written `name?` also gets a default value.
+type Customer {
+    name: String
+    city?: String = "Berlin"
+}
+
+fn main() {
+    print(Customer(name: "Anna"))
+}

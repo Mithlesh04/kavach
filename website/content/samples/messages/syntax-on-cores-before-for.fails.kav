@@ -1,0 +1,4 @@
+// `on threads(…)` is followed by something other than a `for` loop.
+fn main() {
+    on threads(2) print("Hello, Omar")
+}

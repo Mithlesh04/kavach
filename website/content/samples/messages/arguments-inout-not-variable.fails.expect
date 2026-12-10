@@ -1,0 +1,1 @@
+error: `names` is `inout`, so its argument must be a `let` variable, or a field or item of one (spec 3.9)

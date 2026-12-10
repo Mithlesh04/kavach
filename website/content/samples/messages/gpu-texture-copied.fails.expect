@@ -1,0 +1,1 @@
+error: a `gpu fn` reads a `Texture` only with `t.sample(u, v)` or `t.sample_dir(x, y, z)` (spec 15.3)

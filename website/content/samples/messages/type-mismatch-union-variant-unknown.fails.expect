@@ -1,0 +1,1 @@
+error: expected `DbError without NotFound`, that is `DbError.Conflict | DbError.Down`, found `DbError`: a `DbError` fits only where its variant is known (spec 2.24)

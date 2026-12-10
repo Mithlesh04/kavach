@@ -1,0 +1,1 @@
+error: a `Ptr` points at memory C lays out: numbers, `Bool`, `Ptr`s or a record of those, or at a C function of C's types, not `String` (spec 6.4)

@@ -1,0 +1,1 @@
+error: `sum` adds numbers, and `Euros` is a distinct type, which has no arithmetic: sum its value, as `xs.sum(x => x.value)` (spec 2.21)

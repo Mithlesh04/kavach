@@ -1,0 +1,1 @@
+error: `Muffin` says it implements `Describe`, so it needs the method `describe`

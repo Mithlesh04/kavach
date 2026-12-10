@@ -1,0 +1,13 @@
+// A function gives its own parameter to an `inout` parameter, but a parameter is not a `let` variable.
+fn bump(inout count: Int) {
+    count += 1
+}
+
+fn restock(sodas: Int) -> Int {
+    bump(sodas)
+    sodas
+}
+
+fn main() {
+    print(restock(2))
+}

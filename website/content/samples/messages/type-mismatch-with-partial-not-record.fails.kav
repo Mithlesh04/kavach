@@ -1,0 +1,11 @@
+// `with` and a `partial` value are used on a value that is not a record, such as text.
+type User {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const changes: partial User = (name: "Maria")
+    const city = "Paris"
+    print(city with changes)
+}

@@ -1,0 +1,1 @@
+error: an `unsafe gpu kernel fn` takes its group second: `unsafe gpu kernel fn mark(i: Int32, g: Group, …)` (spec 15.9)

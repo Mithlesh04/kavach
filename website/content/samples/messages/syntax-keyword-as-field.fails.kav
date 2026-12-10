@@ -1,0 +1,7 @@
+// A keyword is used as a record field's name.
+type Order {
+    for: String
+}
+
+fn main() {
+}

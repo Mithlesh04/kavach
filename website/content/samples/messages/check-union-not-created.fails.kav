@@ -1,0 +1,7 @@
+// A union type is called like a record, instead of one of its variants.
+type Size = Small | Large
+
+fn main() {
+    const cup = Size()
+    print(cup)
+}

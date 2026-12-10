@@ -1,0 +1,1 @@
+error: after what the vertex fn gives, a `gpu fragment fn` takes the value shared by the draw, if it reads it, then only `Texture`s, and last a `[Texture]` it picks from (spec 15.3)

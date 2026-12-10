@@ -1,0 +1,1 @@
+error: `place` is re-exported by module `shop` of package `shop` with `pub use`, which shares it only inside that package: write `pub(out) use` there (spec 10.2)

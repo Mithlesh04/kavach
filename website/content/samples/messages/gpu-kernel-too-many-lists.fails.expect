@@ -1,0 +1,1 @@
+error: `total` takes 7 lists, and a `gpu kernel fn` takes at most 6: a GPU binds only so many to one run. Put fields used together in one list of records (spec 15.7)

@@ -1,0 +1,11 @@
+// A test gives arguments to a fake that takes none, such as `Fs`'s.
+use std.fs
+
+test "the menu is saved" uses Fs with Fs = fake(files: ["menu.txt"]) {
+    fs.write("menu.txt", "soda, muffin") catch _ => {}
+    assert fs.exists("menu.txt")
+}
+
+fn main() {
+    print("Berlin")
+}

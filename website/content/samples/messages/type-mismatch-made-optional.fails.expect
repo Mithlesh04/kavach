@@ -1,0 +1,1 @@
+error: `User?` is an optional: `only` takes the type itself (spec 2.24)

@@ -1,0 +1,9 @@
+// An `Unknown` value is checked with `is Unknown`.
+fn describe(x: Unknown) {
+    if x is Unknown {
+        print("unknown")
+    }
+}
+
+fn main() {
+}

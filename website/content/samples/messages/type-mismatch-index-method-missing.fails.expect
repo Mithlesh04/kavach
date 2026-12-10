@@ -1,0 +1,1 @@
+error: `Row` says it implements `Index`, so it needs the method `fn index(self, key: Int) -> Float`

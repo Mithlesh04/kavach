@@ -1,0 +1,14 @@
+// `ask` is given two prompts instead of one.
+agent Helper {
+    can Ai, Console
+
+    on greet(name: String) ! AiError {
+        const reply = ask<String>("Greet the guest.", name)
+        print(reply)
+    }
+}
+
+fn main() {
+    const bot = Helper.start()
+    bot.greet("Liam") catch e => print(`no answer: {e}`)
+}

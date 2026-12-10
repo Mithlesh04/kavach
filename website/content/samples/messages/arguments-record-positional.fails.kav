@@ -1,0 +1,10 @@
+// A record is made with values in order, without their field names.
+type Guest {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const guest = Guest("Anna", 31)
+    print(guest.name)
+}

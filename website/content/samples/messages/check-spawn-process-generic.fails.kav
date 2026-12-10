@@ -1,0 +1,9 @@
+// `spawn process` runs a generic function.
+fn echo<T>(value: T) -> T {
+    value
+}
+
+fn main() {
+    const job = spawn process echo("Paris")
+    print(job.wait())
+}

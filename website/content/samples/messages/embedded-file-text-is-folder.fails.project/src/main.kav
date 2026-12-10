@@ -1,0 +1,6 @@
+// `embed_text` is given a folder instead of a file.
+const help = embed_text("assets")
+
+fn main() {
+    print(help)
+}

@@ -1,0 +1,1 @@
+error: a distinct type implements no interfaces yet: use `Euros.value` where one is needed (spec 2.21)

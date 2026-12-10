@@ -1,0 +1,1 @@
+error: `random_ints` is for `std.tensor`: use `tensor.random_int(shape, from, until)` (spec 14.33)

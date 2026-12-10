@@ -1,0 +1,11 @@
+// A generic type's `<…>` gives a number before a type.
+type Grid<T, width: Int> {
+    cells: [T]<len: width>
+}
+
+fn show(g: Grid<width: 3, Float>) {
+    print(g)
+}
+
+fn main() {
+}

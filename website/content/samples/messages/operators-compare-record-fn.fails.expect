@@ -1,0 +1,1 @@
+error: `Button` holds a function, its `on_click`, and functions can't be compared with `==`

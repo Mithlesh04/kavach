@@ -1,0 +1,6 @@
+// A whole number is raised to a known negative power.
+fn main() {
+    const base = 2
+    const power = -3
+    print(base ** power)
+}

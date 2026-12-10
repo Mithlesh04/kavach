@@ -1,0 +1,1 @@
+error: `ask` takes one prompt: `ask<T>(prompt)`, or `ask<T>(prompt, model: m)`

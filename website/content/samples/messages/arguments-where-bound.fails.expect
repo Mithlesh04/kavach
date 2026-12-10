@@ -1,0 +1,1 @@
+error: `U` is not a parameter of this type: `where` bounds the type's own parameters (spec 2.9)

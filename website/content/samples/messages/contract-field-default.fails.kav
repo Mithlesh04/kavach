@@ -1,0 +1,20 @@
+// A contract makes a record and leaves out a field whose default prints.
+fn next_ticket() -> Int {
+    print("Taking a ticket...")
+    42
+}
+
+type Order {
+    item: String
+    ticket: Int = next_ticket()
+}
+
+fn label(item: String) -> String
+    require Order(item: item).ticket > 0
+{
+    `Order: {item}`
+}
+
+fn main() {
+    print(label("muffin"))
+}

@@ -1,0 +1,5 @@
+// A program reads a tuple element past its end, such as `.2` on a pair.
+fn main() {
+    const pair = ("Anna", 31)
+    print(pair.2)
+}

@@ -1,0 +1,12 @@
+// A type's operator method takes a different type than its interface says.
+type Euros: Add<Euros, Euros> {
+    cents: Int
+
+    fn add(self, other: Int) -> Euros {
+        Euros(cents: self.cents + other)
+    }
+}
+
+fn main() {
+    print((Euros(cents: 150) + Euros(cents: 250)).cents)
+}

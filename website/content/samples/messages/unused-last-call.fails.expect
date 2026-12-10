@@ -1,0 +1,1 @@
+error: the result of `total` is unused: use it, write `const _ = …`, or add `-> Int` if `report` should return it

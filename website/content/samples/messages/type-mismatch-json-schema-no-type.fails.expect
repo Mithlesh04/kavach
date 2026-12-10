@@ -1,0 +1,1 @@
+error: `json.schema` needs a type: `json.schema<Order>()`

@@ -1,0 +1,16 @@
+// A frozen value is passed to a function that gives its parameter a new name in a `match`.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn size(o: Order) -> Int {
+    match o {
+        whole => whole.lines.len(),
+    }
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(size(order))
+}

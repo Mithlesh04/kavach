@@ -1,0 +1,1 @@
+error: a contract can't call `ai.ask_full`: it uses Ai, and contracts must be pure (spec 7.5)

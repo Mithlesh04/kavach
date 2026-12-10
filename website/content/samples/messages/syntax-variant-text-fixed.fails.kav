@@ -1,0 +1,7 @@
+// A variant's text has a `{…}` in it, which is only known while running.
+const prefix = "EU"
+
+type Region = Europe = `{prefix}-1` | Asia = "AS-1"
+
+fn main() {
+}

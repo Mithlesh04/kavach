@@ -1,0 +1,14 @@
+// A literal tag is used on its own, without text right after it.
+type Note {
+    text: String
+}
+
+fn accept(text: String) -> [LiteralProblem] {
+    []
+}
+
+literal note: Note check accept
+
+fn main() {
+    print(note)
+}

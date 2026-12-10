@@ -1,0 +1,1 @@
+error: Kavach has no `? :`: `if` gives a value, as in `if ok { "yes" } else { "no" }` (spec 4.1)

@@ -1,0 +1,1 @@
+error: a name as a key is text, and this dict's keys are `Int`: write the key, `7: name` (spec 1.12)

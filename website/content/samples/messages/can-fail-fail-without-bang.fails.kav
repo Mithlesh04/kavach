@@ -1,0 +1,13 @@
+// A function uses `fail`, but its signature has no `!`.
+type PriceError = Missing
+
+fn price(item: String) -> Int {
+    if item == "" {
+        fail PriceError.Missing
+    }
+    3
+}
+
+fn main() {
+    print(price("soda"))
+}

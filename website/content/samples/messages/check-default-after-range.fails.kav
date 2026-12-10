@@ -1,0 +1,7 @@
+// `??` is written at the end of a range without parentheses.
+fn main() {
+    const prices = [3, 5, 8]
+    for i in 0..prices.max() ?? 0 {
+        print(i)
+    }
+}

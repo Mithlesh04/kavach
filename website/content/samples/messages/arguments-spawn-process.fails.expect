@@ -1,0 +1,1 @@
+error: `spawn process` takes a call of a function by its name, such as `spawn process convert(file)` (spec 9.8)

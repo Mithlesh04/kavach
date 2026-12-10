@@ -1,0 +1,1 @@
+error: `sql` takes no parameters, but another tag named `sql` takes them, so this `{…}` is read as one: write `\{` for a brace (spec 10.15)

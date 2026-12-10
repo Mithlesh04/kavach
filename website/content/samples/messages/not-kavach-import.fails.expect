@@ -1,0 +1,1 @@
+error: Kavach has no `import`: write `use`, as in `use std.json` (spec 10.2)

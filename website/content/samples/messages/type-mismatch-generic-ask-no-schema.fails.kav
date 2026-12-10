@@ -1,0 +1,17 @@
+// A generic function asks a model for its type `T`, and it is called with a type that holds itself, which has no JSON Schema.
+type Part {
+    name: String
+    parts: [Part]
+}
+
+fn guess<T>(question: String) -> T ! Error uses Ai {
+    try ask<T>(question)
+}
+
+fn main() {
+    const bike = guess<Part>("List the parts of a bicycle.") catch e => {
+        print(e)
+        return
+    }
+    print(bike.name)
+}

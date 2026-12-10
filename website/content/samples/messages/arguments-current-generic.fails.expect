@@ -1,0 +1,1 @@
+error: `Setting` has type parameters, so it can't be provided or read with `current()` (spec 3.12)

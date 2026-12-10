@@ -1,0 +1,5 @@
+// `...rest` comes before other items in a list pattern.
+fn main() {
+    const [...others, last] = ["Anna", "Liam", "Maria"]
+    print(last)
+}

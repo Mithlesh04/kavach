@@ -1,0 +1,1 @@
+error: a range in a type has both its ends: `Int<range: 1..=65535>` (spec 2.1)

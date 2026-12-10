@@ -1,0 +1,1 @@
+error: the checker of `size` gives its value when the program is compiled, so the tag takes no `param`: a parameter's value is known only when the program runs (spec 10.15)

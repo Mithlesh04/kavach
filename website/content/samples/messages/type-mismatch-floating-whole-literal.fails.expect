@@ -1,0 +1,1 @@
+error: `T` must be `Float` or `Float32` (`T: Floating`), and a whole-number literal is not a float: write it with a point, as `2.0` (spec 2.1)

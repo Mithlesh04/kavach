@@ -1,0 +1,9 @@
+// A union made `without` a variant names a variant the union doesn't have.
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+type Quiet = DbError without Missing
+
+fn main() {
+    const e: Quiet = DbError.Down
+    print(e)
+}

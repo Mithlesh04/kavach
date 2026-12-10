@@ -1,0 +1,1 @@
+error: `mean` needs `T: Floating`, and a whole-number literal is not a float: write it with a point, as `1.0` (spec 2.1)

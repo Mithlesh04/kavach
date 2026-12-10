@@ -1,0 +1,10 @@
+// A kernel takes no parameters, not even the item's number.
+use std.gpu
+
+gpu kernel fn tick() {
+}
+
+fn main() {
+    gpu.run(tick, 4)
+    print("done")
+}

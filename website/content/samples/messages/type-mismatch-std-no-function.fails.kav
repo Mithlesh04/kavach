@@ -1,0 +1,6 @@
+// A program calls a function that a standard module doesn't have.
+use std.json
+
+fn main() {
+    print(json.pretty("[1, 2, 3]"))
+}

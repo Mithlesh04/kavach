@@ -1,0 +1,6 @@
+// A loop is written C's way, with a counter, a test and a step.
+fn main() {
+    for (let i = 0; i < 3; i++) {
+        print(i)
+    }
+}

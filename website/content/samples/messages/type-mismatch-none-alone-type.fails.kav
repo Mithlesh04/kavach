@@ -1,0 +1,8 @@
+// `none` is written alone as a type, but it is a value that only an optional or a union can hold.
+fn nothing() -> none {
+    none
+}
+
+fn main() {
+    print(nothing())
+}

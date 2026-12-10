@@ -1,0 +1,1 @@
+error: `note` is a tag for literals: write the text right after it, `note"…"` (spec 10.15)

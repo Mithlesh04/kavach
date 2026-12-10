@@ -1,0 +1,8 @@
+// `without` is used on a type parameter, whose fields are not known inside the function.
+fn hide<T>(x: T) -> T without id {
+    x
+}
+
+fn main() {
+    print(hide(3))
+}

@@ -1,0 +1,19 @@
+// A tag with no `param` gets a `{…}`, and another tag of the same name takes parameters.
+use db
+
+type Note {
+    text: String
+}
+
+literal sql: Note check check_note
+
+fn check_note(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn main() {
+    const name = "Anna"
+    const note = sql`select * from guests where name = {name}`
+    print(note.text)
+    print(db.count(db.sql`select * from guests where name = {name}`))
+}

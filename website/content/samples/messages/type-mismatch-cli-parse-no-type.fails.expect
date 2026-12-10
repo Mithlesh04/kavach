@@ -1,0 +1,1 @@
+error: `cli.parse` needs the type to parse into: `cli.parse<Args>()`

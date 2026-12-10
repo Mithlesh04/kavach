@@ -1,0 +1,10 @@
+// `json.decode` is asked to read a union of two types that look the same in JSON, so it can't tell which one a value is.
+use std.json
+
+fn main() {
+    const n = json.decode<Int | Int32>("12") catch e => {
+        print(e)
+        return
+    }
+    print(n)
+}

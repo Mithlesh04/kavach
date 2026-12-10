@@ -1,0 +1,1 @@
+error: `with` takes `{ … }` or a `partial` value, and `User` isn't one (spec 2.24)

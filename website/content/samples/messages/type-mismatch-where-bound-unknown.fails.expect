@@ -1,0 +1,1 @@
+error: a `where` bound is `Number`, `Floating` or an operator's interface, as `BitAnd` (spec 2.9)

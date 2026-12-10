@@ -1,0 +1,11 @@
+// A record type declares the same field twice.
+// Fix: Remove one of them, or rename it.
+type Guest {
+    name: String
+    city: String
+    name: String
+}
+
+fn main() {
+    print(Guest(name: "Anna", city: "Berlin"))
+}

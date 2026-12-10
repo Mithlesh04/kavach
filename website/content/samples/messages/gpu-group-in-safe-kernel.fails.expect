@@ -1,0 +1,1 @@
+error: only an `unsafe gpu kernel fn` takes a `Group` (spec 15.9)

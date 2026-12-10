@@ -1,0 +1,6 @@
+// A type's name is written in snake_case instead of PascalCase.
+type order_status = Open | Closed
+
+fn main() {
+    print(order_status.Open)
+}

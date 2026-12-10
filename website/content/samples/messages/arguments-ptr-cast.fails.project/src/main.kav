@@ -1,0 +1,9 @@
+// `cast` on a pointer is given a value, but it takes only the type to point at.
+fn main() {
+    unsafe {
+        const prices: Ptr<UInt32> = alloc(2)
+        const bytes = prices.cast<UInt8>(8)
+        print(bytes[0])
+        free(prices)
+    }
+}

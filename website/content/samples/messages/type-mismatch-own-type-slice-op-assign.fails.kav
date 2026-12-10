@@ -1,0 +1,21 @@
+// `x[a:b] += v` is used on a program's own type, which takes only `x[a:b] = v`.
+type Row: Slice, IndexSet<Part, Row> {
+    cells: [Float]
+
+    fn len(self) -> Int { self.cells.len() }
+
+    fn slice(self, part: Part) -> Row {
+        const (start, end, step) = part.bounds(self.cells.len())
+        Row(cells: self.cells[start:end:step])
+    }
+
+    fn index_set(self, _key: Part, _value: Row) -> Row {
+        self
+    }
+}
+
+fn main() {
+    let row = Row(cells: [1.0, 2.0, 3.0])
+    row[0:2] += Row(cells: [1.0])
+    print(row.cells)
+}

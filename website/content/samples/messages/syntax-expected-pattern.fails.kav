@@ -1,0 +1,7 @@
+// A `match` arm starts with something that is not a pattern.
+fn main() {
+    const count = 3
+    match count {
+        * => print("any")
+    }
+}

@@ -1,0 +1,1 @@
+error: `gpu.barrier()` works only in an `unsafe gpu kernel fn`, whose numbers run in groups (spec 15.9)

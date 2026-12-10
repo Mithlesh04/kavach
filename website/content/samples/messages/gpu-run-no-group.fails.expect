@@ -1,0 +1,1 @@
+error: an `unsafe gpu kernel fn` runs in groups: give their size, `gpu.run(f, n, …, group: 256)` (spec 15.9)

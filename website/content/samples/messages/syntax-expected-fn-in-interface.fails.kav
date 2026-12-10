@@ -1,0 +1,8 @@
+// An interface's body holds something other than a function.
+interface Priced {
+    const currency = "euros"
+    fn price(self) -> Int
+}
+
+fn main() {
+}

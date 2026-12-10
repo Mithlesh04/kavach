@@ -1,0 +1,8 @@
+// A record's body holds something other than a field, a method or an invariant.
+type Customer {
+    name: String
+    42
+}
+
+fn main() {
+}

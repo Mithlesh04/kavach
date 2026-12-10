@@ -1,0 +1,1 @@
+error: this key is a `String`, but the type is indexed with an `Int` (spec 2.16)

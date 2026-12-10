@@ -1,0 +1,8 @@
+// A C function is declared with a parameter type C can't take, such as a list.
+extern c "m" {
+    fn total(prices: [Float]) -> Float
+}
+
+fn main() {
+    print(unsafe { total([2.5, 1.5]) })
+}

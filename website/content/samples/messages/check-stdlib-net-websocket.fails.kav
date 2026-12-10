@@ -1,0 +1,6 @@
+// A program calls a WebSocket helper meant only for `std.http` itself.
+use std.net
+
+fn main() {
+    net.websocket_key()
+}

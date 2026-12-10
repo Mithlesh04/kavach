@@ -1,0 +1,5 @@
+// `filled` is called on a list type that doesn't give its length.
+fn main() {
+    const scores = List<Float>.filled(0.0)
+    print(scores)
+}

@@ -1,0 +1,10 @@
+// A method of a type that has no type parameters, here in `extend String`, has a `where` clause.
+extend String {
+    fn shout(self) -> String where T: Number {
+        self
+    }
+}
+
+fn main() {
+    print("Hello, Paris".shout())
+}

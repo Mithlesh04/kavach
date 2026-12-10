@@ -1,0 +1,6 @@
+// Text is turned straight into a decimal with fixed places, which is not allowed.
+fn main() {
+    const text = "12.50"
+    const price = Decimal<digits: 10, places: 2>(text)
+    print(price)
+}

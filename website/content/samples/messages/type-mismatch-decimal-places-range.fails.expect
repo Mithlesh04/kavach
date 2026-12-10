@@ -1,0 +1,1 @@
+error: `places` is from 0 to `digits`, which is 4, not 6 (spec 2.1)

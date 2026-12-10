@@ -1,0 +1,14 @@
+// A tag's record doesn't start with a `String` field to hold the text.
+type Count {
+    value: Int
+}
+
+fn read_count(text: String) -> [LiteralProblem] {
+    []
+}
+
+literal count: Count check read_count
+
+fn main() {
+    print(count"3".value)
+}

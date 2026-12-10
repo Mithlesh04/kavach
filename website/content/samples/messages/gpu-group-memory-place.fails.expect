@@ -1,0 +1,1 @@
+error: `gpu.group_memory<T>(n)` is made only in a `let` at the top of an unsafe kernel's body, with `n` a number written there: the GPU sets it aside before the group starts (spec 15.9)

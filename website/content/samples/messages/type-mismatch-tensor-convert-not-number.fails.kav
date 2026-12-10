@@ -1,0 +1,7 @@
+// `Tensor<U>(t)` is asked to convert a tensor's numbers to a type that is not a number, such as `String`.
+use std.tensor
+
+fn main() {
+    const counts = tensor.of([1, 2, 3])
+    print(Tensor<String>(counts).items)
+}

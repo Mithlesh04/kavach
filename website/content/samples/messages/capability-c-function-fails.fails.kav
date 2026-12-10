@@ -1,0 +1,10 @@
+// A C function is declared with `!`, but C has no Kavach errors.
+extern c "c" {
+    fn abs(n: Int32) -> Int32 ! Error
+}
+
+fn main() {
+    unsafe {
+        print(abs(-5))
+    }
+}

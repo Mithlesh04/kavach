@@ -1,0 +1,8 @@
+// A program wraps code in a `try { … } catch` block, as in Java or JavaScript.
+fn main() {
+    try {
+        print(Int("12"))
+    } catch {
+        print("not a number")
+    }
+}

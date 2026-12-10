@@ -1,0 +1,27 @@
+// A fragment fn copies its texture into a constant instead of sampling it.
+// Fix: Call `t.sample(u, v)` on the texture itself.
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    u: Float32
+    v: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0), u: c.x, v: c.y)
+}
+
+gpu fragment fn paint(s: Spot, t: Texture) -> (Float32, Float32, Float32, Float32) {
+    const picture = t
+    picture.sample(s.u, s.v)
+}
+
+fn main() {
+    print(gpu.pipeline(place, paint))
+}

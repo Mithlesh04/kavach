@@ -1,0 +1,12 @@
+// A program's own type with `Index` but no `IndexSet` is changed with `x[k] = v`.
+type Row: Index<Int, Float> {
+    cells: [Float]
+
+    fn index(self, key: Int) -> Float { self.cells[key] }
+}
+
+fn main() {
+    let row = Row(cells: [1.0, 2.0])
+    row[0] = 5.0
+    print(row[0])
+}

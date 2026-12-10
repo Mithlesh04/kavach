@@ -1,0 +1,15 @@
+// A `match` has an arm for a variant its value's type left out with `without`.
+// Fix: Remove that arm.
+type DbError = NotFound(key: String) | Conflict(key: String) | Down
+
+fn describe(e: DbError without Down) -> String {
+    match e {
+        DbError.NotFound(key) => `no {key}`,
+        DbError.Conflict(key) => `clash on {key}`,
+        DbError.Down => "down",
+    }
+}
+
+fn main() {
+    print(describe(DbError.NotFound(key: "id")))
+}

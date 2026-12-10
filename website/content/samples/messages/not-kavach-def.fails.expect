@@ -1,0 +1,1 @@
+error: Kavach has no `def`: write `fn`, as in `fn total(xs: [Int]) -> Int` (spec 3.1)

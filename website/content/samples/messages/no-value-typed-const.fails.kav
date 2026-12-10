@@ -1,0 +1,9 @@
+// A `String` constant is given the result of a function that returns nothing.
+fn greet(name: String) {
+    print(`Hello, {name}!`)
+}
+
+fn main() {
+    const message: String = greet("Maria")
+    print(message)
+}

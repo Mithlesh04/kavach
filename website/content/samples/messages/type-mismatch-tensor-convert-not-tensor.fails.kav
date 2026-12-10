@@ -1,0 +1,7 @@
+// `Tensor<U>(t)` is given a value that is not a tensor, such as a list.
+use std.tensor
+
+fn main() {
+    const counts = [1.0, 2.0, 3.0]
+    print(Tensor<Int>(counts).items)
+}

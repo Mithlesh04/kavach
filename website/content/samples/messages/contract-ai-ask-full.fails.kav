@@ -1,0 +1,12 @@
+// A contract asks an AI model a question with `ai.ask_full`.
+use std.ai
+
+fn summary(text: String) -> String
+    ensure (ai.ask_full<String>("Is this short? " + result) catch _ => "no") != ""
+{
+    text
+}
+
+fn main() {
+    print(summary("Liam bought two muffins."))
+}

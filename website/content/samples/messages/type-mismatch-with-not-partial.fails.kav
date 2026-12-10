@@ -1,0 +1,11 @@
+// `with` is given a whole record instead of `{ … }` or a `partial` value.
+type User {
+    id: Int
+    name: String
+}
+
+fn main() {
+    const anna = User(id: 1, name: "Anna")
+    const liam = User(id: 2, name: "Liam")
+    print(anna with liam)
+}

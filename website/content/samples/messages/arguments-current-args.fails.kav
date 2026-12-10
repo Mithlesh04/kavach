@@ -1,0 +1,13 @@
+// `current()` is given a value, but it takes none.
+type Locale = distinct String
+
+fn greet() -> String {
+    const locale = Locale.current("en") ?? Locale("en")
+    locale.value
+}
+
+fn main() {
+    provide Locale = Locale("fr") {
+        print(greet())
+    }
+}

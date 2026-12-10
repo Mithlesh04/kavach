@@ -1,0 +1,2 @@
+warning: `try` does nothing here: this can't fail
+5

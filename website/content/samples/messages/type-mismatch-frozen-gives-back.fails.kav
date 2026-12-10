@@ -1,0 +1,14 @@
+// A frozen value is passed to a function that gives its parameter straight back, so the caller could change it.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn same(o: Order) -> Order {
+    o
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(same(order))
+}

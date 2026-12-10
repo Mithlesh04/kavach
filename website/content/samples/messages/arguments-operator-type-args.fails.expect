@@ -1,0 +1,1 @@
+error: `Add` takes too many type arguments: `Add`, `Add<Other>` or `Add<Other, Result>` (spec 2.16)

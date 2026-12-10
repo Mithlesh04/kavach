@@ -1,0 +1,15 @@
+// A frozen value goes to a function that freezes its parameter again.
+type Order {
+    id: Int
+    lines: [String]
+}
+
+fn keep(o: Order) -> Int {
+    const copy = o.freeze()
+    copy.id
+}
+
+fn main() {
+    const order = Order(id: 7, lines: ["soda"]).freeze()
+    print(keep(order))
+}

@@ -1,0 +1,11 @@
+// A test gives a fake `Window` an argument it doesn't take.
+use std.window
+use std.app
+
+test "the window opens" uses Window with Window = fake(clicks: [1, 2]) {
+    assert true
+}
+
+fn main() {
+    print("Paris")
+}

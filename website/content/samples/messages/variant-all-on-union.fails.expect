@@ -1,0 +1,1 @@
+error: `Shape.all` is for enums: unions whose variants carry no fields (spec 2.6)

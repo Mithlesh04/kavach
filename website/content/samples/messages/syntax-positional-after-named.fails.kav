@@ -1,0 +1,8 @@
+// A call gives a plain argument after a named one.
+fn order(item: String, count: Int) {
+    print(`{count} x {item}`)
+}
+
+fn main() {
+    order(item: "muffin", 2)
+}

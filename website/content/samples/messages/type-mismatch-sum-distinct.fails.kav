@@ -1,0 +1,7 @@
+// `sum` is asked to add values of a distinct type, which has no arithmetic of its own.
+type Euros = distinct Int
+
+fn main() {
+    const prices = [Euros(3), Euros(5)]
+    print(prices.sum(p => p))
+}

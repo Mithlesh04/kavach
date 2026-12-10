@@ -1,0 +1,1 @@
+error: write the library's name in quotes: `extern c "m"`

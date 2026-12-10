@@ -1,0 +1,1 @@
+error: a loop inside the loop `outer` can't be named `outer` too: give it a name of its own

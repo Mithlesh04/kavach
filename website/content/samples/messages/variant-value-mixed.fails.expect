@@ -1,0 +1,1 @@
+error: `Code` mixes numbers and text: its variants' values are all numbers or all text (spec 2.6)

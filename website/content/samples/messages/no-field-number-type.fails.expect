@@ -1,0 +1,1 @@
+error: `Int` has no `zero`: a number type has no constants or fields (spec 2.1)

@@ -1,0 +1,6 @@
+// A union gives its variants values, but one variant also has fields.
+type Drink = Soda = 1 | Juice(litres: Float) = 2
+
+fn main() {
+    print(Drink.Soda)
+}

@@ -1,0 +1,8 @@
+// A capability's function has no error type, but every capability call can be refused.
+capability Email {
+    fn send(to: String, text: String)
+}
+
+fn main() {
+    print("ready")
+}

@@ -1,0 +1,1 @@
+error: a dict can't hold a stream for now (spec 2.22): keep its items with `.to_list()`

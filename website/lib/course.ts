@@ -257,7 +257,13 @@ const raw: [slug: string, title: string, level: Level, pages: Raw[]][] = [
     ["Built-in Types", "2.1"],
     ["Built-in Methods", "14.2"],
     ["Commands", "10.5"],
-    ["Compiler Messages", "13.6"],
+    ["Compiler Messages", "13.6", [
+      "syntax", "not-kavach", "unknown-name", "no-field", "no-method", "type-mismatch", "arguments", "capability",
+      "can-fail", "cannot-change", "not-covered", "private", "secret", "always-fails", "operators", "variant",
+      "duplicate", "no-value", "wrong-place", "unsafe", "gpu", "contract", "agent-setting", "literal", "unused",
+      "style", "too-long", "embedded-file", "settings", "read-once", "deprecated", "never-runs", "unwrap", "check",
+      "panic",
+    ]],
     ["What Is Tested", "—", ["Basics", "Types", "Functions", "Control Flow", "Errors", "Memory", "Contracts", "Capabilities and Agents", "Concurrency", "Modules and Packages", "Testing", "Maintainability at Scale", "Standard Library", "GPU"]],
   ]],
   ["std", "Standard Library Reference", "intermediate", [

@@ -1,0 +1,6 @@
+// A program calls a standard library helper meant only for `std.cli` itself.
+use std.cli
+
+fn main() {
+    cli.stop_asked()
+}

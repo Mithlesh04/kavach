@@ -1,0 +1,6 @@
+// `json.schema` is called without the type whose schema it should give.
+use std.json
+
+fn main() {
+    print(json.schema())
+}

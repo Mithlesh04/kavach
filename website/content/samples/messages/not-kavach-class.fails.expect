@@ -1,0 +1,1 @@
+error: Kavach has no `class` or `extends`: write a record type, and an interface for what types share (spec 2.4, 2.8)

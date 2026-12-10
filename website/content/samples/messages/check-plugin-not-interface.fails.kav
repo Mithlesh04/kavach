@@ -1,0 +1,13 @@
+// `plugin.load` names a record type instead of an interface.
+use std.plugin
+
+type Greeter {
+    name: String
+}
+
+fn load(source: String) -> Greeter ! Error {
+    try plugin.load<Greeter>("greeter.kav", source, steps: 1000)
+}
+
+fn main() {
+}

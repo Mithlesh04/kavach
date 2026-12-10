@@ -1,0 +1,8 @@
+// The same type is written twice in one union.
+fn label(x: Int | String | Int) -> String {
+    `{x}`
+}
+
+fn main() {
+    print(label(3))
+}

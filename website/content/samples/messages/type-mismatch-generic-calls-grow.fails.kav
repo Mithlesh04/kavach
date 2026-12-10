@@ -1,0 +1,15 @@
+// Two generic functions call each other, and each round wraps the value in one more list, so the compiler would need copies forever.
+fn wrap<T>(x: T, n: Int) -> Int {
+    if n == 0 {
+        return 0
+    }
+    1 + unwrap([x], n - 1)
+}
+
+fn unwrap<T>(x: T, n: Int) -> Int {
+    wrap(x, n)
+}
+
+fn main() {
+    print(wrap(1, 3))
+}

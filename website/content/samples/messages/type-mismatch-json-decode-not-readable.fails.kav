@@ -1,0 +1,16 @@
+// `json.decode` is asked to read a type that has no fields JSON can fill, such as an agent.
+use std.json
+
+agent Counter {
+    on tick(n: Int) -> Int {
+        n + 1
+    }
+}
+
+fn main() {
+    const c = json.decode<Counter>("1") catch e => {
+        print(e)
+        return
+    }
+    print(c.tick(1))
+}

@@ -1,0 +1,1 @@
+error: `DbError without Down` has no variant `Down`, so this arm could never match (spec 2.24)

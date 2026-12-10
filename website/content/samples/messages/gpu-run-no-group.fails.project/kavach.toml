@@ -1,0 +1,4 @@
+[package]
+name = "gpu-run-no-group"
+version = "0.1.0"
+unsafe = true

@@ -1,0 +1,1 @@
+error: a module constant can't fail, as it is worked out before `main`: handle the error with `catch` (spec 1.13)

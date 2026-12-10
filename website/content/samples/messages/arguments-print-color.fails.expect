@@ -1,0 +1,1 @@
+error: `print` has no parameter `color`: it takes values, then `sep:` and `end:` (spec 1.10)

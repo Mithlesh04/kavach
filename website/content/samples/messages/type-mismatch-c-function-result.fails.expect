@@ -1,0 +1,1 @@
+error: a C function gives a number, a boolean, a `Ptr`, a record of those, a `Shared` it was given (as `Shared<T>?`) or nothing (for now), not `String` (spec 10.7)

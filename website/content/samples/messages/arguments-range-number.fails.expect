@@ -1,0 +1,1 @@
+error: `Range` takes no number: write the type of its numbers alone, as `Range<Int>` (spec 2.2)

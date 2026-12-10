@@ -1,0 +1,1 @@
+error: a byte of `Bytes` can't be set: write it with `b.write<UInt8>(i, x)` on a `let`, or make new bytes with `slice` and `+` (spec 2.1, 2.13)

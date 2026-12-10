@@ -1,0 +1,21 @@
+// An unsafe kernel can `break` out of a loop that has `gpu.barrier()` in it.
+use std.gpu
+
+unsafe gpu kernel fn sums(i: Int32, g: Group, inout xs: [Int32]) {
+    let part = gpu.group_memory<Int32>(64)
+    part[g.local] = xs[i]
+    for step in 0..6 {
+        if xs[i] < 0 {
+            break
+        }
+        gpu.barrier()
+        part[g.local] = part[g.local] + step
+    }
+    xs[i] = part[g.local]
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4]
+    gpu.run(sums, 4, xs, group: 64)
+    print(xs)
+}

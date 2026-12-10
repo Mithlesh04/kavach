@@ -1,0 +1,1 @@
+error: `(Float, Float)` has no JSON Schema: dicts without `String` keys, sets, tuples and functions have none, even inside a record (spec 2.12)

@@ -1,0 +1,12 @@
+// An operator's interface, such as `Add`, is given three type arguments.
+type Euros: Add<Euros, Euros, Euros> {
+    cents: Int
+
+    fn add(self, other: Euros) -> Euros {
+        Euros(cents: self.cents + other.cents)
+    }
+}
+
+fn main() {
+    print((Euros(cents: 150) + Euros(cents: 250)).cents)
+}

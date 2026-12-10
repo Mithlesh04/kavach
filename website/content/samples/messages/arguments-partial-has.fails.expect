@@ -1,0 +1,1 @@
+error: `has` takes the name of one field: `changes.has(nick)` (spec 2.24)

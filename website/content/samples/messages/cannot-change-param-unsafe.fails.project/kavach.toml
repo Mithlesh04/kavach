@@ -1,0 +1,4 @@
+[package]
+name = "cannot-change-param-unsafe"
+version = "0.1.0"
+unsafe = true

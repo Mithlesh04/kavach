@@ -1,0 +1,1 @@
+error: setting a slice calls `index_set` with a `Part` key, and `Row` has no `IndexSet<Part, …>` (spec 2.16)

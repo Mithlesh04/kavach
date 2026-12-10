@@ -1,0 +1,5 @@
+// The numbers in a `Decimal` type are written without their names.
+fn main() {
+    const price: Decimal<10, 2> = 12.25
+    print(price)
+}

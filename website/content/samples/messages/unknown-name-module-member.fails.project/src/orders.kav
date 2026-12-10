@@ -1,0 +1,3 @@
+pub fn place(item: String) -> String {
+    `ordered {item}`
+}
