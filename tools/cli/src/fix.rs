@@ -36,6 +36,11 @@ pub(crate) fn fix(args: &[&str]) -> ExitCode {
             }
         }
     } else {
+        // `kavach fix` takes no options: one is a wrong command line (10.5).
+        if let Some(flag) = args.iter().find(|a| a.starts_with("--")) {
+            eprintln!("error: `kavach fix` has no option `{flag}`: it takes files or folders");
+            return ExitCode::from(2);
+        }
         for p in args {
             crate::kav_files(Path::new(p), &mut files);
         }

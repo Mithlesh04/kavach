@@ -89,3 +89,43 @@ fn tracy_after_the_file_is_the_programs() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// One rule for every command (spec 10.5): a command line `kavach` can't
+/// read ends with 2, and nothing runs; a command that runs and finds
+/// problems ends with 1.
+#[test]
+fn a_wrong_command_line_ends_with_2_and_problems_with_1() {
+    let dir = folder("codes");
+    std::fs::write(
+        dir.join("ok.kav"),
+        "fn main() {\n    print(\"Berlin\")\n}\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("bad.kav"), "fn main() {\n    print(nobody)\n}\n").unwrap();
+    let cases: &[(&[&str], i32)] = &[
+        (&["chek", "ok.kav"], 2),
+        (&["--frobnicate"], 2),
+        (&["run"], 2),
+        (&["run", "--bogus", "ok.kav"], 2),
+        (&["check", "--bogus", "ok.kav"], 2),
+        (&["check", "--format", "xml", "ok.kav"], 2),
+        (&["build", "ok.kav", "-o"], 2),
+        (&["test", "ok.kav", "--bogus"], 2),
+        (&["fmt", "--bogus", "ok.kav"], 2),
+        (&["fix", "--bogus", "ok.kav"], 2),
+        (&["context", "main", "ok.kav", "--budget", "lots"], 2),
+        (&["audit", "--bogus"], 2),
+        (&["check", "missing.kav"], 1),
+        (&["run", "missing.kav"], 1),
+        (&["test", "missing.kav"], 1),
+        (&["build", "missing.kav"], 1),
+        (&["check", "bad.kav"], 1),
+        (&["run", "bad.kav"], 1),
+        (&["check", "ok.kav"], 0),
+    ];
+    for (args, code) in cases {
+        let out = kavach(&dir, args);
+        assert_eq!(out.status.code(), Some(*code), "{args:?}: {}", stderr(&out));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}

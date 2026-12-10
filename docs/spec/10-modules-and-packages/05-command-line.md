@@ -47,7 +47,15 @@ Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roa
 
 Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. Arguments after `--` go to the program: `kavach run -- --verbose`.
 
-**Exit codes.** A command that does what it is asked ends with exit code 0. One that finds problems ends with 1: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a name `kavach new` refuses. A command line `kavach` can't read ends with 2 (below). `kavach run` ends with the program's own code (101 for a panic, 5.8).
+**Exit codes.** One rule holds for every command (a maintainer, 2026-12-10):
+
+| Code | When |
+|---|---|
+| 0 | The command did what it was asked |
+| 1 | The command ran and found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a name `kavach new` refuses |
+| 2 | The command line is wrong, so nothing ran: a command `kavach` doesn't know, an option a command doesn't take (`--bogus`), an argument missing or extra, an option's value it can't read (`--budget lots`) |
+
+`kavach run` ends with the program's own code instead (101 for a panic, 5.8).
 
 A command `kavach` doesn't know is an error that names the closest one, and a known command given arguments it doesn't take prints its own usage. Both go to standard error and end with exit code 2:
 
