@@ -15,7 +15,7 @@ fn seen(x: Int) -> Int {
 }
 
 fn odd_doubled(s: Stream<Int>) -> Stream<Int> {
-    s.map(seen).filter(x => x % 2 == 1).map(x => x * 2)
+    s.map(seen).filter(x => x % 2 != 0).map(x => x * 2)
 }
 
 fn main() ! JsonError {
