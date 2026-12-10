@@ -1,0 +1,14 @@
+// Rule: `==` between two float constants gives no warning: constants are exact.
+// Spec: 1.8, 2.1
+// expect warning
+// expect output: false
+// expect output: true
+
+const low = 0.1
+const high = 0.3
+
+fn main() {
+    const price: Float = 2.5
+    print(low == high)
+    print(price == 2.5)
+}

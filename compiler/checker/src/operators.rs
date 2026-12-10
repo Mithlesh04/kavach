@@ -162,8 +162,7 @@ impl Checker<'_> {
             }
             t => t,
         };
-        let exact = crate::constants::const_exact(l).is_some()
-            && crate::constants::const_exact(r).is_some();
+        let exact = self.is_exact(l) && self.is_exact(r);
         if matches!(ty, Ty::Prim(Prim::Float | Prim::Float32))
             && !whole_literal(l)
             && !whole_literal(r)

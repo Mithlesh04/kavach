@@ -232,6 +232,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [a-shift-amount-is-an-int.kav](a-shift-amount-is-an-int.kav) | A shift's amount is an `Int`, whatever the type shifted. | runs |
 | 1.8 | [a-shift-amount-of-another-type-is-an-error.kav](a-shift-amount-of-another-type-is-an-error.kav) | A shift amount of another number type is a compile error. | compile error |
 | 1.8, 5.3 | [catch-is-the-loosest-operator.kav](catch-is-the-loosest-operator.kav) | `catch` is the loosest operator: `count(text) + 1 catch 0` is `(count(text) + 1) catch 0`, so when `count` fails, the whole is the handler's value. | runs |
+| 1.8, 2.1 | [two-float-constants-compare-without-a-warning.kav](two-float-constants-compare-without-a-warning.kav) | `==` between two float constants gives no warning: constants are exact. | runs |
 | 1.12 | [a-dict-pattern-in-brackets-is-an-error.kav](a-dict-pattern-in-brackets-is-an-error.kav) | A dict pattern is written with braces: a dict's keys in brackets are a compile error. | compile error |
 | 1.12 | [a-list-pattern-on-a-dict-is-an-error.kav](a-list-pattern-on-a-dict-is-an-error.kav) | A list pattern in brackets on a dict is a compile error that says to write braces. | compile error |
 | 1.3 | [a-scripts-try-acts-like-main-returning-an-error.kav](a-scripts-try-acts-like-main-returning-an-error.kav) | In a script, a top-level `try` that fails ends the program as `main ! Error` does: the error is printed and the exit code is 1. | runs |

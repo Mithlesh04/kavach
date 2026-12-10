@@ -287,6 +287,7 @@ impl Checker<'_> {
                 mutable,
             } => {
                 self.note_const(pattern, value, *mutable);
+                self.note_exact_name(pattern, value, *mutable);
                 if ty.is_none() && self.defer_lambda(pattern, value) {
                     return;
                 }

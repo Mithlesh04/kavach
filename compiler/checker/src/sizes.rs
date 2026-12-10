@@ -13,7 +13,7 @@ use crate::ty::{SizeKind, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The largest limit a collection may have (spec 2.2): 2³² − 2.
 pub(crate) const MAX_LIMIT: i64 = 4_294_967_294;
@@ -32,6 +32,8 @@ pub(crate) struct Sizes {
     pub(crate) type_generics: HashMap<DefId, Vec<DefId>>,
     /// Constants known while compiling: `const n = 4`.
     pub(crate) consts: HashMap<DefId, i64>,
+    /// `const`s set to number literals: `==` between two warns not (1.8).
+    pub(crate) exact: HashSet<DefId>,
     /// Constants set to a list literal, with how many items it has:
     /// `const sizes = [2, 3]` (spec 1.12).
     pub(crate) lists: HashMap<DefId, usize>,

@@ -328,4 +328,26 @@ impl Checker<'_> {
             self.exact_constants.push(((e.span.start, e.span.end), v));
         }
     }
+
+    /// Notes `const name = value` when `value` is a constant of number
+    /// literals, or another such constant's name (spec 1.8, 2.1).
+    pub(crate) fn note_exact_name(&mut self, pattern: &Pattern, value: &Expr, mutable: bool) {
+        if let (false, PatternKind::Binding(id)) = (mutable, &pattern.kind)
+            && self.is_exact(value)
+            && let Some(&def) = self.decl.get(&id.span.start)
+        {
+            self.sizes.exact.insert(def);
+        }
+    }
+
+    /// Whether `e` is a constant worked out exactly: number literals, or
+    /// the name of a `const` set to them.
+    pub(crate) fn is_exact(&self, e: &Expr) -> bool {
+        match &e.kind {
+            ExprKind::Name(id) => {
+                (self.res.uses.get(&id.span.start)).is_some_and(|d| self.sizes.exact.contains(d))
+            }
+            _ => const_exact(e).is_some(),
+        }
+    }
 }
