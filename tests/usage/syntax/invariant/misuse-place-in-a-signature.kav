@@ -1,0 +1,29 @@
+// Item: invariant
+// Category: misuse
+// About: An invariant written in a function's signature is refused with the code contract; the condition on a parameter is a require.
+// Spec: 7.8, 7.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Fix:
+//     fn restock(count: Int) -> Int
+//         require count >= 0 and count <= 1_000
+//     {
+//         count + 10
+//     }
+//
+//     fn main() {
+//         print(restock(5))
+//     }
+// expect compile error
+
+fn restock(count: Int) -> Int
+    invariant count >= 0 and count <= 1_000     // error: contract
+{
+    count + 10
+}
+
+fn main() {
+    print(restock(5))
+}

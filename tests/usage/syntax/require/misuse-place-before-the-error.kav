@@ -1,0 +1,36 @@
+// Item: require
+// Category: misuse
+// About: A require written before the function's ! clause is out of order and refused with the code contract.
+// Spec: 7.8, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// Fix:
+//     fn ratio(a: Int, b: Int) -> Int ! Error
+//         require a >= 0
+//     {
+//         if b == 0 {
+//             fail Error("no parts")
+//         }
+//         a / b
+//     }
+//
+//     fn main() {
+//         print(ratio(9, 3) catch 0)
+//     }
+// expect compile error
+
+fn ratio(a: Int, b: Int) -> Int
+    require a >= 0
+    ! Error             // error: contract
+{
+    if b == 0 {
+        fail Error("no parts")
+    }
+    a / b
+}
+
+fn main() {
+    print(ratio(9, 3) catch 0)
+}

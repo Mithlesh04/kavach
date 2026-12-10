@@ -1,0 +1,39 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside a method's body is refused; the helper moves to the top of the file.
+// Spec: 3.1, 2.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn tax(price: Int) -> Int {
+//         price / 10
+//     }
+//
+//     type Item {
+//         price: Int
+//
+//         fn with_tax(self) -> Int {
+//             self.price + tax(self.price)
+//         }
+//     }
+//
+//     fn main() {
+//         print(Item(price: 250).with_tax())
+//     }
+// expect compile error
+
+type Item {
+    price: Int
+
+    fn with_tax(self) -> Int {
+        fn tax(price: Int) -> Int {     // error: wrong-place
+            price / 10
+        }
+        self.price + tax(self.price)
+    }
+}
+
+fn main() {
+    print(Item(price: 250).with_tax())
+}

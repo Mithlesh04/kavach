@@ -1,0 +1,27 @@
+// Item: invariant
+// Category: misuse
+// About: An invariant written before the type's fields is refused with the code contract; it goes after them.
+// Spec: 7.8, 7.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Seat {
+//         row: Int
+//
+//         invariant row >= 1 and row <= 40
+//     }
+//
+//     fn main() {
+//         print(Seat(row: 12).row)
+//     }
+// expect compile error
+
+type Seat {
+    invariant row >= 1 and row <= 40        // error: contract
+    row: Int
+}
+
+fn main() {
+    print(Seat(row: 12).row)
+}

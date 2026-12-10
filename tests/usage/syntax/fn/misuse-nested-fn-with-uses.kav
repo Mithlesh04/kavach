@@ -1,0 +1,24 @@
+// Item: fn
+// Category: misuse
+// About: A fn with uses declared inside a function's body is refused; it moves to the top of the file with its signature whole.
+// Spec: 3.1, 3.5, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses
+// Fix:
+//     fn report(total: Int) uses Console {
+//         print(`total {total}`)
+//     }
+//
+//     fn main() {
+//         report(42)
+//     }
+// expect compile error
+
+fn main() {
+    fn report(total: Int) uses Console {     // error: wrong-place
+        print(`total {total}`)
+    }
+    report(42)
+}

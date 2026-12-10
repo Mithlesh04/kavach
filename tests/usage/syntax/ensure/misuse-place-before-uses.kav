@@ -1,0 +1,33 @@
+// Item: ensure
+// Category: misuse
+// About: An ensure written before the function's uses clause is out of order and refused with the code contract.
+// Spec: 7.8, 3.5, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses
+// Fix:
+//     fn logged(n: Int) -> Int
+//         uses Console
+//         ensure result == n
+//     {
+//         print(`seen {n}`)
+//         n
+//     }
+//
+//     fn main() {
+//         print(logged(7))
+//     }
+// expect compile error
+
+fn logged(n: Int) -> Int
+    ensure result == n
+    uses Console        // error: contract
+{
+    print(`seen {n}`)
+    n
+}
+
+fn main() {
+    print(logged(7))
+}

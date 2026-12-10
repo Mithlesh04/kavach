@@ -18,6 +18,15 @@
 | [edges-nine-parameters](edges-nine-parameters.kav) | edges | positive | nine parameters, no limit on how many (3.13) |
 | [misuse-two-functions-one-name](misuse-two-functions-one-name.kav) | misuse | negative | no overloading |
 | [misuse-name-not-snake-case](misuse-name-not-snake-case.kav) | misuse | negative | a camelCase function name |
+| [misuse-nested-fn-in-main](misuse-nested-fn-in-main.kav) | misuse | negative | a `fn` inside `main` (`wrong-place`); fix: a lambda kept in a name |
+| [misuse-nested-fn-in-a-method](misuse-nested-fn-in-a-method.kav) | misuse | negative | a `fn` inside a method; fix: the helper at the top of the file |
+| [misuse-nested-fn-in-a-lambda](misuse-nested-fn-in-a-lambda.kav) | misuse | negative | a `fn` inside a lambda's block; fix: the helper at the top of the file |
+| [misuse-nested-fn-in-a-loop](misuse-nested-fn-in-a-loop.kav) | misuse | negative | a `fn` inside a `for` body; fix: a lambda made before the loop |
+| [misuse-nested-fn-in-a-match-arm](misuse-nested-fn-in-a-match-arm.kav) | misuse | negative | a `fn` inside a `match` arm's block; fix: a lambda in the arm |
+| [misuse-nested-fn-in-a-spawned-block](misuse-nested-fn-in-a-spawned-block.kav) | misuse | negative | a `fn` inside `spawn { … }`; fix: the helper at the top of the file |
+| [misuse-nested-fn-two-blocks-deep](misuse-nested-fn-two-blocks-deep.kav) | misuse | negative | a `fn` in an `if` inside a `for`; fix: a lambda |
+| [misuse-nested-fn-generic](misuse-nested-fn-generic.kav) | misuse | negative | a generic `fn` inside `main`; fix: the generic fn at the top of the file |
+| [misuse-nested-fn-with-uses](misuse-nested-fn-with-uses.kav) | misuse | negative | a `fn … uses Console` inside `main`; fix: the fn at the top of the file |
 | [recipes-invoice-lines](recipes-invoice-lines.kav) | recipes | positive | invoice lines with defaults for count and discount |
 | [stages-test-finds-an-overflow](stages-test-finds-an-overflow.kav) | stages | positive; failure under test | runs for main's price; `kavach test` finds the largest `Int`, which overflows |
 | n/a | fails | | a function adds no failure of its own while running (3.1): what fails is its body, or a recursion too deep, which is [recursion's](../recursion/README.md) fails case (3.8) |

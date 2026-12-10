@@ -1,0 +1,30 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside a lambda's block is refused, as in any function body; the helper moves to the top of the file.
+// Spec: 3.1, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// Fix:
+//     fn padded(n: Int) -> String {
+//         `[{n}]`
+//     }
+//
+//     fn main() {
+//         const labels = [3, 14].map(n => {
+//             padded(n)
+//         })
+//         print(labels)
+//     }
+// expect compile error
+
+fn main() {
+    const labels = [3, 14].map(n => {
+        fn padded(x: Int) -> String {     // error: wrong-place
+            `[{x}]`
+        }
+        padded(n)
+    })
+    print(labels)
+}

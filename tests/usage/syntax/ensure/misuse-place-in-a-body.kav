@@ -1,0 +1,30 @@
+// Item: ensure
+// Category: misuse
+// About: An ensure written inside a function's body is refused with the code contract; it goes in the signature, before the body's {.
+// Spec: 7.8, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn doubled(n: Int) -> Int
+//         require n >= 0 and n <= 1_000
+//         ensure result >= n
+//     {
+//         n * 2
+//     }
+//
+//     fn main() {
+//         print(doubled(21))
+//     }
+// expect compile error
+
+fn doubled(n: Int) -> Int
+    require n >= 0 and n <= 1_000
+{
+    ensure n * 2 >= n       // error: contract
+    n * 2
+}
+
+fn main() {
+    print(doubled(21))
+}

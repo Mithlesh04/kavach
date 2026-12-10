@@ -28,14 +28,14 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `embed` | [embed/](embed/README.md) | 26 | `embed(path) -> Bytes` takes a file into the program when it is compiled. |
 | `embed_dir` | [embed-dir/](embed-dir/README.md) | 18 | `embed_dir(path) -> {String: Bytes}` takes every file of a folder and its folders into the program when it is compiled. |
 | `embed_text` | [embed-text/](embed-text/README.md) | 22 | `embed_text(path) -> String` takes a UTF-8 file into the program as text when it is compiled, its line ends kept. |
-| `ensure` | [ensure/](ensure/README.md) | 50 + 2 matrices | `ensure condition` says what a function promises; `result` is its return value, and parameters are their values from before the call (an… |
+| `ensure` | [ensure/](ensure/README.md) | 55 + 2 matrices | `ensure condition` says what a function promises; `result` is its return value, and parameters are their values from before the call (an… |
 | `env` | [env/](env/README.md) | 37 | `env(name)` reads an environment variable. |
 | `error-type` | [error-type/](error-type/README.md) | 62 + 1 matrix | `! E` after a function's return type says which errors it can give. |
 | `example` | [example/](example/README.md) | 53 + 1 matrix | `example call == value`, or any Bool expression using the call, or `example call fails error`, shows one concrete call after a… |
 | `extend` | [extend/](extend/README.md) | 60 + 1 matrix | `extend Type { fn … }` adds methods to a type declared elsewhere: a union, a type from another module, or a built-in type such as… |
 | `extern c` | [extern-c/](extern-c/README.md) | 38 | `extern c "library" { fn name(…) -> T }` declares functions of a C library by their C names, with C's types written as Kavach types. |
 | `fail` | [fail/](fail/README.md) | 68 + 1 matrix | `fail value` leaves the function at once and gives `value` to the caller as its error. |
-| `fn` | [fn/](fn/README.md) | 22 + 8 matrices | `fn name(parameters) -> Result { body }` declares a function. |
+| `fn` | [fn/](fn/README.md) | 31 + 8 matrices | `fn name(parameters) -> Result { body }` declares a function. |
 | `for` | [for/](for/README.md) | 87 + 2 matrices | `for name in values { … }` runs once per item of a list, range, dict or other sequence. |
 | `function-values` | [function-values/](function-values/README.md) | 56 + 1 matrix | Functions are values: a named function or a lambda can be kept in a variable, a field, a list or a dict, passed and returned. |
 | `generics` | [generics/](generics/README.md) | 58 + 2 matrices | `fn first<T>(items: [T]) -> T?` is a generic function: `T` stands for any type, worked out from the arguments and from where the result… |
@@ -44,7 +44,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `if let` | [if-let/](if-let/README.md) | 42 + 1 matrix | `if let name = optional { … } else { … }` runs the block with the value when the optional holds one. |
 | `infinity` | [infinity/](infinity/README.md) | 41 | `infinity` is a keyword for the `Float` larger than every number, the same value as `math.inf` (14.5); where a `Float32` is expected it… |
 | `inout` | [inout/](inout/README.md) | 33 + 1 matrix | `fn bump(inout n: Int)` lets a function change the caller's variable. |
-| `invariant` | [invariant/](invariant/README.md) | 46 + 2 matrices | `invariant condition`, in a type's body, is always true for every value of the type. |
+| `invariant` | [invariant/](invariant/README.md) | 50 + 2 matrices | `invariant condition`, in a type's body, is always true for every value of the type. |
 | `lambda` | [lambda/](lambda/README.md) | 53 + 2 matrices | `x => x * 2`, `(a, b) => a + b`, `() => 42` or a block body: a function written where it is used. |
 | `let` | [let/](let/README.md) | 62 + 1 matrix | `let` names a variable: a value that can change. |
 | `limit` | [limit/](limit/README.md) | 32 | `limit Cap.method { rule… }` in an agent sets hard boundaries on a capability's calls: a rule on each call's arguments… |
@@ -66,7 +66,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `pub(read)` | [pub-read/](pub-read/README.md) | 21 + 1 matrix | `pub(read)` before a record's field: other modules read it, but only the module that declares the type changes it, so that module keeps… |
 | `pub use` | [pub-use/](pub-use/README.md) | 16 + 1 matrix | A re-export. |
 | `recursion` | [recursion/](recursion/README.md) | 32 + 1 matrix | Functions and methods may call themselves, directly or through each other. |
-| `require` | [require/](require/README.md) | 104 + 1 matrix | `require condition`, after a function's signature, says what the caller must make true. |
+| `require` | [require/](require/README.md) | 110 + 1 matrix | `require condition`, after a function's signature, says what the caller must make true. |
 | `return` | [return/](return/README.md) | 34 + 2 matrices | `return value` leaves the function at once with `value`; in a function with no `->`, a bare `return` leaves it with nothing. |
 | `reveal` | [reveal/](reveal/README.md) | 42 | `reveal(value)` makes a secret value public, on purpose and visibly: it is the one way out of the compiler's tracking of secrets, and… |
 | `secret` | [secret/](secret/README.md) | 42 + 1 matrix | `secret` marks a field, a variant's field, a parameter or a result (`-> secret T`) that holds a secret. |

@@ -10,6 +10,10 @@
 | [mix-a-copy-made-with-with](mix-a-copy-made-with-with.kav) | mix | failure | a copy made with `with` |
 | [fails-a-compound-assignment](fails-a-compound-assignment.kav) | fails | failure | `-=` in a loop breaks it |
 | [misuse-not-a-condition](misuse-not-a-condition.kav) | misuse | negative | an invariant that is a number |
+| [misuse-place-in-a-function-body](misuse-place-in-a-function-body.kav) | misuse | negative | an invariant in a function's body (`contract`, 7.8); fix: `assert` |
+| [misuse-place-in-a-signature](misuse-place-in-a-signature.kav) | misuse | negative | an invariant in a function's signature; fix: `require` |
+| [misuse-place-in-a-method](misuse-place-in-a-method.kav) | misuse | negative | an invariant in a method's body; fix: in the type, after the fields |
+| [misuse-place-before-the-fields](misuse-place-before-the-fields.kav) | misuse | negative | an invariant before the type's fields |
 | [edges-exactly-at-the-limit](edges-exactly-at-the-limit.kav) | edges | positive | values exactly at the limit |
 | [recipes-volume-typed-by-a-user](recipes-volume-typed-by-a-user.kav) | recipes | positive | a level typed by the user, made with `catch`, gives an `InvariantError` |
 | [invariant-checked-on-create](../../../conformance/07-contracts/invariant-checked-on-create.kav) | fails | conformance | checked when made |

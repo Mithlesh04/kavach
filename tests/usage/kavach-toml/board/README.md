@@ -21,6 +21,7 @@ Every case carries a board package in `boards/lm3s6965/`, inside the case's fold
 | [misuse-build-settings.cases.toml](misuse-build-settings.cases.toml) | misuse | negative, 5 rows | `tasks` of 0, 17 or text, `task_stack = 511`, a board that isn't a dependency |
 | [misuse-board-table.cases.toml](misuse-board-table.cases.toml) | misuse | negative, 2 rows | `[board]` with an unknown key, `run` that isn't a list |
 | [misuse-no-heap.cases.toml](misuse-no-heap.cases.toml) | misuse | negative, 7 rows | a list without a limit that grows, text made outside a `String<max: n>`, a lambda and `map`, `Decimal`, `BigInt`, `Bytes`, a standard method that makes a list |
+| [misuse-capability.cases.toml](misuse-capability.cases.toml) | misuse | negative, 2 rows | a capability other than `Console`: `fs.exists` (Fs), `cli.exit` (Env), each refused with `board` |
 | [misuse-channel-end-leaves.cases.toml](misuse-channel-end-leaves.cases.toml) | misuse | negative, 1 row | a channel's end returned from the function that made it; `Known-bug: not built (spec 10.19)` |
 | n/a | fails | | a board's panics (a full list, text past its `max`, every task stack in use, a deadlock) show only when the program runs, on the board or its emulator |
 | [recipes.cases.toml](recipes.cases.toml) | recipes | positive, 2 rows | a heater from samples, a pump's modes |
@@ -32,7 +33,6 @@ Every case carries a board package in `boards/lm3s6965/`, inside the case's fold
 The spec doesn't say, or says two things, so there is no case:
 
 - A list literal without a limit that never grows: 10.19 allows `const pins = [2, 3, 5]`, and its "What it forbids" example refuses `const xs = [1, 2, 3]`.
-- The code of a capability other than `Console` used on a board (`fs.read_text`): the profile's `check`, or 8.1's `capability`.
 - Which line is reported when a value the profile refuses is made on one line and used on another (a lambda in a `const`, then called); each case here keeps it on one line.
 - `alloc`, `free`, `parallel_map`, `on cores`, `Json`, `Shared`, `Weak`, interface values and `ask` on a board: each needs more than one line, or a fix that keeps the program's meaning.
 - Text given back whose size isn't known when building: no example shows which text that is, beyond text made while running.

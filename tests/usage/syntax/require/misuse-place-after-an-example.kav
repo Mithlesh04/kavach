@@ -1,0 +1,31 @@
+// Item: require
+// Category: misuse
+// About: A require written after an example is out of order and refused with the code contract; examples come last.
+// Spec: 7.8, 7.6, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Fix:
+//     fn half(n: Int) -> Int
+//         require n > 0
+//         example half(8) == 4
+//     {
+//         n / 2
+//     }
+//
+//     fn main() {
+//         print(half(10))
+//     }
+// expect compile error
+
+fn half(n: Int) -> Int
+    example half(8) == 4
+    require n > 0       // error: contract
+{
+    n / 2
+}
+
+fn main() {
+    print(half(10))
+}

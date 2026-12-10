@@ -1,0 +1,31 @@
+// Item: require
+// Category: misuse
+// About: A require written before the function's uses clause is out of order and refused with the code contract.
+// Spec: 7.8, 3.5, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses
+// Fix:
+//     fn show_stock(count: Int)
+//         uses Console
+//         require count >= 0
+//     {
+//         print(`stock {count}`)
+//     }
+//
+//     fn main() {
+//         show_stock(12)
+//     }
+// expect compile error
+
+fn show_stock(count: Int)
+    require count >= 0
+    uses Console        // error: contract
+{
+    print(`stock {count}`)
+}
+
+fn main() {
+    show_stock(12)
+}

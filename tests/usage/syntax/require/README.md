@@ -16,6 +16,12 @@
 | [mix-broken-on-a-later-round](mix-broken-on-a-later-round.kav) | mix | failure | checked on every call of a loop |
 | [misuse-result-is-only-for-ensure](misuse-result-is-only-for-ensure.kav) | misuse | negative | `result` in a require |
 | [misuse-a-known-range-breaks-it](misuse-a-known-range-breaks-it.kav) | misuse | negative | a range of known numbers breaks it |
+| [misuse-place-in-a-body](misuse-place-in-a-body.kav) | misuse | negative | a require in a function's body (`contract`, 7.8) |
+| [misuse-place-in-a-method-body](misuse-place-in-a-method-body.kav) | misuse | negative | a require in a method's body |
+| [misuse-place-in-a-lambda](misuse-place-in-a-lambda.kav) | misuse | negative | a require in a lambda's block; fix: `assert` |
+| [misuse-place-before-the-error](misuse-place-before-the-error.kav) | misuse | negative | a require before `!` |
+| [misuse-place-before-uses](misuse-place-before-uses.kav) | misuse | negative | a require before `uses` |
+| [misuse-place-after-an-example](misuse-place-after-an-example.kav) | misuse | negative | a require after an `example` |
 | [edges-floats-near-zero](edges-floats-near-zero.kav) | edges | positive | a require on a Float |
 | [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | split a bill evenly, rounded up |
 | [require-failure-panics](../../../conformance/07-contracts/require-failure-panics.kav) | fails | conformance | a false require panics with its text |

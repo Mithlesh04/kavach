@@ -32,7 +32,7 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [interface/](interface/README.md) | Interfaces people declare (`interface Describe { fn describe(self) -> String }`), the types that implement them, and interface values… | 1 | 43 + 1 matrix |
 | [json/](json/README.md) | `Json`, the built-in union for data whose shape is known only while the program runs: its literals, its reading methods, `match` on its… | 12 | 290 |
 | [kavach-cli/](kavach-cli/README.md) | Every `kavach` command and option of spec 10.5, a folder per command. | 23 | 344 |
-| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 17 | 767 + 9 matrices |
+| [kavach-toml/](kavach-toml/README.md) | Every setting of `kavach.toml` and every environment variable a program reads, one folder per section. | 17 | 769 + 9 matrices |
 | [list/](list/README.md) | Lists, `[T]` or `List<T>`: items of one type, in order, read by position (2.2). | 46 | 1520 + 47 matrices |
 | [matrix/](matrix/README.md) | A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` (2.17, 14.33). | 0 | 114 + 1 matrix |
 | [operators/](operators/README.md) | Usage cases for the operators of spec 1.8, the optional operators of 2.7, `is` of 2.15, and the operators a program's own types get… | 10 | 830 + 27 matrices |
@@ -85,13 +85,13 @@ One row per group. Counts are cases written by hand plus table rows; matrices co
 | [str-view/](str-view/README.md) | `StrView` is part of a string with nothing copied, for parsing: `s.view()` is all of `s`, and a slice of a view is a view (2.18). | 14 | 147 |
 | [stream/](stream/README.md) | `Stream<T>`: a source of items that arrive one at a time and are read once. | 18 | 209 + 17 matrices |
 | [string/](string/README.md) | Text: the `String` type (2.1), its literals and templates (1.7), how it prints (1.11), its methods (14.2), `bytes()` (2.13), views… | 31 | 844 + 1 matrix |
-| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 79 | 3932 + 86 matrices |
+| [syntax/](syntax/README.md) | Keywords, statements and the other parts of the language that aren't a type or a module: one folder per item, written as format.md says. | 79 | 3956 + 86 matrices |
 | [task/](task/README.md) | A `Task<T>` is what `spawn` gives (spec 9.1): `wait()` gives its result as `T ! Error`, and `cancel()` stops it (9.6). | 2 | 66 + 3 matrices |
 | [text-builder/](text-builder/README.md) | Text being made, changed in place: the `TextBuilder` type (2.18). | 11 | 178 + 1 matrix |
 | [tuple/](tuple/README.md) | Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written `(200, "OK")` and read by position, `pair.0`, or taken… | 0 | 83 + 2 matrices |
 | [union/](union/README.md) | Unions people declare: enums, variants with fields, variants that carry a number or text value, and inline unions (`String \| Int`). | 6 | 157 + 3 matrices |
 | [unknown/](unknown/README.md) | `Unknown` holds one value of any type, which keeps its type. | 2 | 113 |
-| **All** | | | **26105** (8015 hand-written, 18090 table rows) + 296 matrices |
+| **All** | | | **26131** (8039 hand-written, 18092 table rows) + 296 matrices |
 
 ## Not covered yet
 

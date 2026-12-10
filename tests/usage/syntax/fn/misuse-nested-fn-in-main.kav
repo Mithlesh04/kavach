@@ -1,0 +1,21 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside main's body is refused; a lambda kept in a name does the same job.
+// Spec: 3.1, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda
+// Fix:
+//     fn main() {
+//         const double = (n: Int) => n * 2
+//         print(double(4))
+//     }
+// expect compile error
+
+fn main() {
+    fn double(n: Int) -> Int {     // error: wrong-place
+        n * 2
+    }
+    print(double(4))
+}

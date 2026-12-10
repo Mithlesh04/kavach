@@ -1,0 +1,27 @@
+// Item: require
+// Category: misuse
+// About: A require written inside a function's body is refused with the code contract; it goes in the signature, before the body's {.
+// Spec: 7.8, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn half(n: Int) -> Int
+//         require n > 0
+//     {
+//         n / 2
+//     }
+//
+//     fn main() {
+//         print(half(8))
+//     }
+// expect compile error
+
+fn half(n: Int) -> Int {
+    require n > 0           // error: contract
+    n / 2
+}
+
+fn main() {
+    print(half(8))
+}

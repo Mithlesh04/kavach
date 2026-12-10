@@ -1,0 +1,35 @@
+// Item: invariant
+// Category: misuse
+// About: An invariant inside a method's body is refused; it goes in the type's body, after its fields, where every method keeps it.
+// Spec: 7.8, 7.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Tank {
+//         litres: Int
+//
+//         invariant litres >= 0 and litres <= 100
+//
+//         fn fill(self) -> Tank {
+//             self with { litres: 100 }
+//         }
+//     }
+//
+//     fn main() {
+//         print(Tank(litres: 20).fill().litres)
+//     }
+// expect compile error
+
+type Tank {
+    litres: Int
+
+    fn fill(self) -> Tank {
+        invariant self.litres >= 0      // error: contract
+        self with { litres: 100 }
+    }
+}
+
+fn main() {
+    print(Tank(litres: 20).fill().litres)
+}

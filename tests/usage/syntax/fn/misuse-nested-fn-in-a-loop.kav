@@ -1,0 +1,25 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside a for loop's body is refused; a lambda made before the loop does the same job.
+// Spec: 3.1, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, lambda
+// Fix:
+//     fn main() {
+//         const square = (x: Int) => x * x
+//         for n in [1, 2, 3] {
+//             print(square(n))
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    for n in [1, 2, 3] {
+        fn square(x: Int) -> Int {     // error: wrong-place
+            x * x
+        }
+        print(square(n))
+    }
+}

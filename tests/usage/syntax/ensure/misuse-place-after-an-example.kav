@@ -1,0 +1,31 @@
+// Item: ensure
+// Category: misuse
+// About: An ensure written after an example is out of order and refused with the code contract; examples come last.
+// Spec: 7.8, 7.6, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Fix:
+//     fn longer(a: String, b: String) -> String
+//         ensure result.len() >= a.len()
+//         example longer("ab", "abc") == "abc"
+//     {
+//         if b.len() > a.len() { b } else { a }
+//     }
+//
+//     fn main() {
+//         print(longer("tea", "coffee"))
+//     }
+// expect compile error
+
+fn longer(a: String, b: String) -> String
+    example longer("ab", "abc") == "abc"
+    ensure result.len() >= a.len()      // error: contract
+{
+    if b.len() > a.len() { b } else { a }
+}
+
+fn main() {
+    print(longer("tea", "coffee"))
+}

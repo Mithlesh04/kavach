@@ -1,0 +1,30 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside a spawned block is refused; the helper moves to the top of the file and the block calls it.
+// Spec: 3.1, 9.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait
+// Fix:
+//     fn cost(count: Int) -> Int {
+//         count * 12
+//     }
+//
+//     fn main() {
+//         const job = spawn {
+//             cost(5)
+//         }
+//         print(job.wait() catch 0)
+//     }
+// expect compile error
+
+fn main() {
+    const job = spawn {
+        fn cost(count: Int) -> Int {     // error: wrong-place
+            count * 12
+        }
+        cost(5)
+    }
+    print(job.wait() catch 0)
+}

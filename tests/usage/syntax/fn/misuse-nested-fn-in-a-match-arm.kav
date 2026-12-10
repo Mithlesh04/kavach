@@ -1,0 +1,39 @@
+// Item: fn
+// Category: misuse
+// About: A fn declared inside a match arm's block is refused; a lambda kept in a name inside the arm does the same job.
+// Spec: 3.1, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, lambda
+// Fix:
+//     fn describe(size: String) -> Int {
+//         match size {
+//             "large" => {
+//                 const extra = (base: Int) => base + 2
+//                 extra(3)
+//             },
+//             _ => 3,
+//         }
+//     }
+//
+//     fn main() {
+//         print(describe("large"))
+//     }
+// expect compile error
+
+fn describe(size: String) -> Int {
+    match size {
+        "large" => {
+            fn extra(base: Int) -> Int {     // error: wrong-place
+                base + 2
+            }
+            extra(3)
+        },
+        _ => 3,
+    }
+}
+
+fn main() {
+    print(describe("large"))
+}

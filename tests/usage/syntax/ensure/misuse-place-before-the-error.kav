@@ -1,0 +1,36 @@
+// Item: ensure
+// Category: misuse
+// About: An ensure written before the function's ! clause is out of order and refused with the code contract.
+// Spec: 7.8, 3.5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail
+// Fix:
+//     fn first_price(prices: [Int]) -> Int ! Error
+//         ensure prices.contains(result)
+//     {
+//         if prices.len() == 0 {
+//             fail Error("no prices")
+//         }
+//         prices[0]
+//     }
+//
+//     fn main() {
+//         print(first_price([30, 40]) catch 0)
+//     }
+// expect compile error
+
+fn first_price(prices: [Int]) -> Int
+    ensure prices.contains(result)
+    ! Error             // error: contract
+{
+    if prices.len() == 0 {
+        fail Error("no prices")
+    }
+    prices[0]
+}
+
+fn main() {
+    print(first_price([30, 40]) catch 0)
+}

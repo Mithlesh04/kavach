@@ -1,0 +1,25 @@
+// Item: require
+// Category: misuse
+// About: A require inside a lambda's block is refused, as a lambda has no signature for it; a check inside a body is an assert.
+// Spec: 7.8, 3.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, assert, list.map
+// Fix:
+//     fn main() {
+//         const halves = [4, 10].map(n => {
+//             assert n > 0
+//             n / 2
+//         })
+//         print(halves)
+//     }
+// expect compile error
+
+fn main() {
+    const halves = [4, 10].map(n => {
+        require n > 0       // error: contract
+        n / 2
+    })
+    print(halves)
+}

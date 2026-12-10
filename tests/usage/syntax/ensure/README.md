@@ -15,6 +15,11 @@
 | [places-on-a-generic-function](places-on-a-generic-function.kav) | places | positive | a lambda in an ensure reads `result` |
 | [mix-inout-in-a-loop](mix-inout-in-a-loop.kav) | mix | failure | checked after each call of a loop |
 | [misuse-calls-a-function-that-prints](misuse-calls-a-function-that-prints.kav) | misuse | negative | an ensure that uses a capability |
+| [misuse-place-in-a-body](misuse-place-in-a-body.kav) | misuse | negative | an ensure in a function's body (`contract`, 7.8) |
+| [misuse-place-in-a-lambda](misuse-place-in-a-lambda.kav) | misuse | negative | an ensure in a lambda's block; fix: `assert` |
+| [misuse-place-before-the-error](misuse-place-before-the-error.kav) | misuse | negative | an ensure before `!` |
+| [misuse-place-before-uses](misuse-place-before-uses.kav) | misuse | negative | an ensure before `uses` (7.8's example) |
+| [misuse-place-after-an-example](misuse-place-after-an-example.kav) | misuse | negative | an ensure after an `example` |
 | [edges-a-bool-result](edges-a-bool-result.kav) | edges | positive | a Bool `result` |
 | [recipes-discount-never-raises-a-price](recipes-discount-never-raises-a-price.kav) | recipes | positive | a discount promises a price from zero to the old price |
 | [ensure-failure-panics](../../../conformance/07-contracts/ensure-failure-panics.kav) | fails | conformance | a false ensure panics with its text |
