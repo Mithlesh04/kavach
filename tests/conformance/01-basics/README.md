@@ -52,6 +52,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.7 | [interpolation-closes-on-its-line.kav](interpolation-closes-on-its-line.kav) | In a one-line template, a `{` must close on its line: `` `{` `` is one error at the `{`. | compile error |
 | 1.7 | [interpolation-of-only-text-warns.kav](interpolation-of-only-text-warns.kav) | A `{…}` holding only text warns: `` t == `{" or t == "}` `` is a single template. | warning |
 | 1.7 | [negative-literals-reach-the-minimum.kav](negative-literals-reach-the-minimum.kav) | A minus before a whole-number literal belongs to it: `-128` is an `Int8`. | runs |
+| 1.8 | [a-value-between-angles-is-read-as-a-type-argument.kav](a-value-between-angles-is-read-as-a-type-argument.kav) | `x < y > (z)` is a call with a type argument; with `y` a value, the one error says how to compare. | compile error |
 | 1.8 | [assignment-is-a-statement.kav](assignment-is-a-statement.kav) | Assignment is a statement, not an expression. | compile error |
 | 1.8 | [integer-division-truncates.kav](integer-division-truncates.kav) | Int / Int is an Int, truncated. | runs |
 | 1.8 | [a-remainder-of-an-unsigned-number-is-exact.kav](a-remainder-of-an-unsigned-number-is-exact.kav) | `%` keeps its meaning for every value of an unsigned type, those in the top half of its range too. | runs |

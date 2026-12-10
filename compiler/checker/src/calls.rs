@@ -25,6 +25,22 @@ impl Checker<'_> {
             return t;
         }
         self.check_own_thread(callee, e.span);
+        // `x < y > (z)` with `y` a value: the resolver said so, with how to
+        // compare (spec 1.8); one mistake, one message.
+        if let [t] = generics
+            && let TypeKind::Named { path, .. } = &t.kind
+            && let [y] = path.segments.as_slice()
+            && let Some(&d) = self.res.uses.get(&y.span.start)
+            && matches!(
+                self.res.defs[d].kind,
+                DefKind::Fn | DefKind::Local { .. } | DefKind::Param | DefKind::Field
+            )
+        {
+            for a in args {
+                self.value(&a.value, None);
+            }
+            return Ty::Error;
+        }
         match &callee.kind {
             ExprKind::Name(id) => {
                 if let Some(&def) = self.res.uses.get(&id.span.start) {

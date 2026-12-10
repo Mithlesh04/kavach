@@ -109,6 +109,14 @@ print(b == a == c)                     // b == a and a == c
 print(1 < f() <= 10)                   // f is called once
 ```
 
+**A `<` after a name, closed by a `>` right before `(`, is a call with type arguments**, never two comparisons: `x < y > (z)` is the call `x<y>(z)`, as `ask<Decision>(…)` is (2.9). When `y` names a value, not a type, and `x` is not a function or a type, the compile error says how to write the comparison (a maintainer's choice, 2026-12-10): without the parentheses, `x < y > z`, or with `and`, `x < y and y > z`. Parentheses around the first pair don't help: `(x < y) > z` compares a `Bool` with `z` (for a maintainer's review: the choice named `(x < y) > (z)`, which is that mistake, so the help names `x < y > z` instead).
+
+```kavach
+print(low < mid > (high))              // error: `mid` is a value, not a type
+                                       // help: to compare, write `low < mid > high` or `low < mid and mid > high`
+print(low < mid > high)                // two comparisons: low < mid and mid > high
+```
+
 **Three things that work but rarely mean what they say** give a warning:
 
 - `==` or `!=` on floats worked out while the program runs. Rounding makes most such values differ in their last bits, so `a + 0.2 == 0.3` is `false` for `a = 0.1`. Use `a.near(b)` (14.2), or `Decimal` for exact amounts. Comparing with a whole number (`x == 0.0`), comparing two constants (2.1), and `example` lines give no warning.

@@ -170,7 +170,7 @@ impl Resolver {
                 if !self.method_as_function(callee, args) {
                     self.callee(callee);
                 }
-                generics.iter().for_each(|t| self.type_expr(t));
+                self.call_type_args(callee, generics, args);
                 if !self.field_name_args(callee, args) {
                     args.iter().for_each(|a| self.expr(&a.value));
                 }

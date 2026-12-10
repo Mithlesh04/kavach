@@ -1,0 +1,11 @@
+// Rule: `x < y > (z)` is a call with a type argument, so with `y` a value it is one error, which says how to write the comparison.
+// Spec: 1.8
+// expect compile error
+
+fn main() {
+    const low = 1
+    const mid = 5
+    const high = 3
+    print(low < mid > (high))      // error: help: to compare, write `low < mid > high` or `low < mid and mid > high`
+    print(low < mid > high)
+}

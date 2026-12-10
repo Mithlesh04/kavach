@@ -33,6 +33,55 @@ impl Resolver {
         true
     }
 
+    /// A call's type arguments. `x < y > (z)` is read as the call
+    /// `x<y>(z)` (spec 1.8), so when `y` names a value the error says how
+    /// to write the comparison.
+    pub(crate) fn call_type_args(&mut self, callee: &Expr, generics: &[TypeExpr], args: &[Arg]) {
+        if let [t] = generics
+            && let TypeKind::Named { path, args: inner } = &t.kind
+            && let [y] = path.segments.as_slice()
+            && inner.is_empty()
+            && let [arg] = args
+            && arg.name.is_none()
+            && let Some(id) = self.lookup(&y.name)
+            && matches!(
+                self.res.defs[id].kind,
+                DefKind::Fn | DefKind::Local { .. } | DefKind::Param | DefKind::Field
+            )
+            && !self.names_a_function(callee)
+        {
+            self.res.uses.insert(y.span.start, id);
+            let (x, z) = match (plain(callee), plain(&arg.value)) {
+                (Some(x), Some(z)) => (x, z),
+                _ => ("x".to_string(), "z".to_string()),
+            };
+            let name = &y.name;
+            let y = match x == "x" {
+                true => "y",
+                false => name.as_str(),
+            };
+            let message = format!(
+                "`{name}` is a value, not a type: `<` after a name and `>` before `(` make a call with a type argument, not two comparisons (spec 1.8)
+help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
+            );
+            return self.error(t.span, Code::Check, message);
+        }
+        generics.iter().for_each(|t| self.type_expr(t));
+    }
+
+    /// Whether `callee` is a name that is surely called, a function or a
+    /// type: `pick<b>(a)` then means a type argument, not comparisons.
+    fn names_a_function(&self, callee: &Expr) -> bool {
+        let ExprKind::Name(id) = &callee.kind else {
+            return false;
+        };
+        let kind = self.lookup(&id.name).map(|d| self.res.defs[d].kind);
+        !matches!(
+            kind,
+            None | Some(DefKind::Local { .. } | DefKind::Param | DefKind::Field)
+        )
+    }
+
     pub(crate) fn type_expr(&mut self, t: &TypeExpr) {
         match &t.kind {
             // `Omit<User, password>`, when the program has no `Omit`.
@@ -175,5 +224,20 @@ fn show(t: &TypeExpr) -> String {
         TypeKind::List(x) => format!("[{}]", show(x)),
         TypeKind::Optional(x) => format!("{}?", show(x)),
         _ => "…".to_string(),
+    }
+}
+
+/// A name, a field of one or a whole number, as written, for the help line
+/// of `call_type_args`.
+fn plain(e: &Expr) -> Option<String> {
+    match &e.kind {
+        ExprKind::Name(id) => Some(id.name.clone()),
+        ExprKind::Int(n) => Some(n.to_string()),
+        ExprKind::Field {
+            base,
+            name,
+            optional: false,
+        } => Some(format!("{}.{}", plain(base)?, name.name)),
+        _ => None,
     }
 }
