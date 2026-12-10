@@ -1,6 +1,6 @@
 # 0226. `select` over several channels
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-10)
 - **Date:** 2026-12-10
 
 ## Context
