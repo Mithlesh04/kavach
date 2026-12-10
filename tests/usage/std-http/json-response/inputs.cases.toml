@@ -20,7 +20,7 @@ expect_output = ["true"]
 columns = ["how", "value", "type", "original"]
 rows = [
   ["a-list-through-json-of", "json.of([1, 2, 3])",  "[Int]",  "[1, 2, 3]"],
-  ["text-through-json-of",   "json.of(\"masala\")", "String", "\"masala\""],
+  ["text-through-json-of",   "json.of(\"muffin\")", "String", "\"muffin\""],
   ["a-bool-through-json-of", "json.of(false)",      "Bool",   "false"],
   ["a-json-literal",         "[1, 2, 3]",           "[Int]",  "[1, 2, 3]"],
 ]

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.http.text, std.json.stringify
-// expect output: 200 chai x 3
+// expect output: 200 soda x 3
 // expect output: 400 not an order
 
 use std.http
@@ -23,8 +23,8 @@ fn take(r: Request) -> Response {
 }
 
 fn main() {
-    const good = json.stringify(Order(item: "chai", qty: 3)).bytes()
-    for body in [good, "chai please".bytes()] {
+    const good = json.stringify(Order(item: "soda", qty: 3)).bytes()
+    for body in [good, "soda please".bytes()] {
         const answer = take(Request(method: "POST", path: "/", headers: [], body: body))
         print(`{answer.status} {answer.body.text() ?? ""}`)
     }

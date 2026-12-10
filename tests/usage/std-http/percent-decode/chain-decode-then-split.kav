@@ -11,5 +11,5 @@
 use std.http
 
 fn main() ! HttpError {
-    print((try http.percent_decode("tea%2Ccoffee%2Classi")).split(",").len())
+    print((try http.percent_decode("tea%2Ccoffee%2Clatte")).split(",").len())
 }

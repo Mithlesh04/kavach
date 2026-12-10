@@ -20,5 +20,5 @@ rows = [
   ["no-header-has-the-name",        '[Header(name: "cookie", value: "a=1")]',                                      '[]'],
   ["the-value-is-empty",            '[Header(name: "accept", value: "")]',                                         '[""]'],
   ["a-value-holds-commas",          '[Header(name: "accept", value: "text/html, application/json")]',             '["text/html, application/json"]'],
-  ["a-name-only-starts-the-same",   '[Header(name: "accept-language", value: "hi")]',                              '[]'],
+  ["a-name-only-starts-the-same",   '[Header(name: "accept-language", value: "fr")]',                              '[]'],
 ]

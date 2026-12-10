@@ -8,7 +8,7 @@
 // Uses: std.http.h3.decode
 // expect output: :status: 200
 // expect output: content-type: text/plain
-// expect output: x-shop: चाय
+// expect output: x-shop: 日本語
 
 use std.http.h3
 
@@ -16,7 +16,7 @@ fn main() ! H3Error {
     const block = h3.encode([
         Header(name: ":status", value: "200"),
         Header(name: "content-type", value: "text/plain"),
-        Header(name: "x-shop", value: "चाय"),
+        Header(name: "x-shop", value: "日本語"),
     ])
     for h in try h3.decode(block) {
         print(`{h.name}: {h.value}`)

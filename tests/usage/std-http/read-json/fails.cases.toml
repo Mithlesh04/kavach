@@ -28,7 +28,7 @@ fn main() {
 expect_output = ["{variant}"]
 columns = ["how", "body", "variant"]
 rows = [
-  ["not-json",            "\"two samosas\".bytes()", "Syntax"],
+  ["not-json",            "\"two muffins\".bytes()", "Syntax"],
   ["empty",               "Bytes([])",                "Syntax"],
   ["a-number-not-a-record", "\"5\".bytes()",          "Invalid"],
 ]

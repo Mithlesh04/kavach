@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: masala chai
+// expect output: lemon soda
 
 use std.http
 
 fn main() ! HttpError {
-    print(try http.percent_decode("masala%20chai"))
+    print(try http.percent_decode("lemon%20soda"))
 }

@@ -21,7 +21,7 @@ columns = ["how", "headers", "count"]
 rows = [
   ["no-headers", "[]", "0"],
   ["an-empty-value", '[Header(name: "x-note", value: "")]', "1"],
-  ["a-value-past-ascii", '[Header(name: "x-shop", value: "चाय की दुकान")]', "1"],
+  ["a-value-past-ascii", '[Header(name: "x-shop", value: "日本語 한국어 café")]', "1"],
   ["a-long-value", '[Header(name: "x-trace", value: "ab".repeat(2_000))]', "1"],
   ["a-static-name-with-another-value", '[Header(name: ":path", value: "/menu/tea?size=large")]', "1"],
   ["one-name-twice", '[Header(name: "set-cookie", value: "a=1"), Header(name: "set-cookie", value: "b=2")]', "2"],

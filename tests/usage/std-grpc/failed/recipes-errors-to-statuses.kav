@@ -16,7 +16,7 @@ type Ask {
 }
 
 type Balance {
-    rupees: Int
+    euros: Int
 }
 
 type AccountError = Missing(id: Int) | Locked(until: String)
@@ -32,7 +32,7 @@ fn balance(id: Int) -> Int ! AccountError {
 fn get_balance(call: GrpcCall) -> GrpcReply {
     const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an account")
     match balance(ask.id) {
-        ok(rupees) => grpc.reply(Balance(rupees: rupees)),
+        ok(euros) => grpc.reply(Balance(euros: euros)),
         err(e) => match e {
             AccountError.Missing(id) => grpc.failed(5, `no account {id}`),
             AccountError.Locked(until) => grpc.failed(9, `locked until {until}`),

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.json.decode, record, match, try, for
 // expect output: order 7: pen
-// expect output: refund for 7: 250 rupees
+// expect output: refund for 7: 250 euros
 // expect output: skipped a ping
 
 use std.grpc
@@ -20,7 +20,7 @@ pub type Order {
 
 pub type Refund {
     order: Int
-    rupees: Int
+    euros: Int
 }
 
 type Event {
@@ -36,7 +36,7 @@ fn show(e: Event) -> String ! GrpcError {
         },
         "refund" => {
             const r = try grpc.decode<Refund>(e.payload)
-            `refund for {r.order}: {r.rupees} rupees`
+            `refund for {r.order}: {r.euros} euros`
         },
         _ => `skipped a {e.kind}`,
     }

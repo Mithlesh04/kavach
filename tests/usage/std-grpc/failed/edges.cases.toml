@@ -19,7 +19,7 @@ expect_output = ["{code} [{message}]"]
 columns = ["how", "code", "message"]
 rows = [
   ["an-empty-message",     "2",  ""],
-  ["text-past-ascii",      "7",  "मना है"],
+  ["text-past-ascii",      "7",  "拒否 refusé"],
   ["a-percent-sign",       "8",  "100% full"],
   ["the-last-status-code", "16", "who are you"],
 ]

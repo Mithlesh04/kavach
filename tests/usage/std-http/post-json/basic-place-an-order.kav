@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen
 // Needs: net
-// expect output: receipt 7: 2 x chai
+// expect output: receipt 7: 2 x soda
 
 use std.http
 use std.json
@@ -32,6 +32,6 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, orders)
     const url = `http://{listener.address()}/orders`
-    const receipt = try http.post_json<Receipt>(url, json.of(Order(item: "chai", qty: 2)))
+    const receipt = try http.post_json<Receipt>(url, json.of(Order(item: "soda", qty: 2)))
     print(`receipt {receipt.number}: {receipt.line}`)
 }

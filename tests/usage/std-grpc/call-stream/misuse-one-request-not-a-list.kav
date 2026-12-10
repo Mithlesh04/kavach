@@ -6,17 +6,17 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", [Price(rupees: 20)])
+//     const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", [Price(euros: 20)])
 // expect compile error
 
 use std.grpc
 
 pub type Price {
-    rupees: Int
+    euros: Int
 }
 
 fn main() ! Error {
     const target = "http://127.0.0.1:50051"
-    const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", Price(rupees: 20))     // error: type-mismatch
-    print(b.rupees)
+    const b = try grpc.call_stream<Price, Price>(target, "/shop.Till/Bill", Price(euros: 20))     // error: type-mismatch
+    print(b.euros)
 }

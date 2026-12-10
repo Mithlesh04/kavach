@@ -27,17 +27,17 @@ rows = [
     for value in r.headers_named("accept-language") {
         match value {
             v if v.starts_with("en") => found.push("English"),
-            v if v.starts_with("hi") => found.push("Hindi"),
+            v if v.starts_with("ja") => found.push("Japanese"),
             v => found.push(`other: {v}`),
         }
     }
     found
 }''', '''const r = request([
-        Header(name: "accept-language", value: "hi-IN"),
+        Header(name: "accept-language", value: "ja-JP"),
         Header(name: "accept-language", value: "en-GB"),
         Header(name: "accept-language", value: "fr"),
     ])
-    print(languages(r))''', '''["Hindi", "English", "other: fr"]'''],
+    print(languages(r))''', '''["Japanese", "English", "other: fr"]'''],
   ["lambda-closing-over-a-parameter", "runs in a lambda over a list of requests, the name it asks for read from the function's parameter", "3.3, 2.2", "lambda, list.map, list.len", '''fn counts(requests: [Request], name: String) -> [Int] {
     requests.map(r => r.headers_named(name).len())
 }''', '''const both = request([Header(name: "cookie", value: "a=1"), Header(name: "cookie", value: "b=2")])

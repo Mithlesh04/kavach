@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.text, std.net.listen, string.trim, string.upper
 // Needs: net
-// expect output: ECHO: CHAI
+// expect output: ECHO: SODA
 
 use std.http
 use std.net
@@ -20,5 +20,5 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, echo)
     const url = `http://{listener.address()}/echo`
-    print(((try http.post(url, "chai".bytes())).body.text() ?? "").trim().upper())
+    print(((try http.post(url, "soda".bytes())).body.text() ?? "").trim().upper())
 }

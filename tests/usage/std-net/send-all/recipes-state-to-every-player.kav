@@ -23,12 +23,12 @@ fn send_state(server: UdpSocket, players: [Player], tick: Int) ! NetError uses N
 
 fn main() ! Error {
     const server = try net.bind("127.0.0.1:0")
-    const asha = try net.bind("127.0.0.1:0")
-    const ravi = try net.bind("127.0.0.1:0")
+    const anna = try net.bind("127.0.0.1:0")
+    const liam = try net.bind("127.0.0.1:0")
     const mei = try net.bind("127.0.0.1:0")
     const players = [
-        Player(name: "asha", address: asha.address()),
-        Player(name: "ravi", address: ravi.address()),
+        Player(name: "anna", address: anna.address()),
+        Player(name: "liam", address: liam.address()),
         Player(name: "mei", address: mei.address()),
     ]
     try send_state(server, players, 7)

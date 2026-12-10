@@ -8,7 +8,7 @@
 // Uses: shared, shared.update, shared.get, std.grpc.call, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, lambda, match, if let
 // Needs: net
 // expect output: stored city
-// expect output: city = pune
+// expect output: city = berlin
 // expect output: Status(code: 5, message: "no key pin")
 
 use std.grpc
@@ -44,7 +44,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, call => store_calls(store, call))
     const target = `http://{listener.address()}`
-    const put = try grpc.call<Entry, Entry>(target, "/kv.Store/Put", Entry(key: "city", value: "pune"))
+    const put = try grpc.call<Entry, Entry>(target, "/kv.Store/Put", Entry(key: "city", value: "berlin"))
     print(`stored {put.key}`)
     const got = try grpc.call<Entry, Entry>(target, "/kv.Store/Get", Entry(key: "city", value: ""))
     print(`{got.key} = {got.value}`)

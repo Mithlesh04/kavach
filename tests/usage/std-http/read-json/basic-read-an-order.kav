@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.stringify
-// expect output: 2 x samosa
+// expect output: 2 x muffin
 
 use std.http
 use std.json
@@ -17,7 +17,7 @@ type Order {
 }
 
 fn main() ! Error {
-    const body = json.stringify(Order(item: "samosa", qty: 2)).bytes()
+    const body = json.stringify(Order(item: "muffin", qty: 2)).bytes()
     const request = Request(method: "POST", path: "/orders", headers: [], body: body)
     const order = try http.read_json<Order>(request)
     print(`{order.qty} x {order.item}`)

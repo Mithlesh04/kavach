@@ -12,11 +12,11 @@ fn main() {
     print(http.percent_encode({arg}))
 }
 """
-expect_output = ["chai%20%26%20toast"]
+expect_output = ["soda%20%26%20toast"]
 columns = ["how", "arg"]
 rows = [
-  ["a-literal",      "\"chai & toast\""],
-  ["a-call-result",  "\"CHAI & TOAST\".lower()"],
-  ["a-list-item",    "[\"chai & toast\", \"tea\"][0]"],
-  ["joined-text",    "\"chai\" + \" & \" + \"toast\""],
+  ["a-literal",      "\"soda & toast\""],
+  ["a-call-result",  "\"SODA & TOAST\".lower()"],
+  ["a-list-item",    "[\"soda & toast\", \"tea\"][0]"],
+  ["joined-text",    "\"soda\" + \" & \" + \"toast\""],
 ]

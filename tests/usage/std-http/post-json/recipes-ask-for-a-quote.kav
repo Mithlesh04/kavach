@@ -32,7 +32,7 @@ fn price(r: Request) -> Response {
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, price)
-    const cart = [Line(item: "tea", price: 20, qty: 2), Line(item: "samosa", price: 15, qty: 2)]
+    const cart = [Line(item: "tea", price: 20, qty: 2), Line(item: "muffin", price: 15, qty: 2)]
     const quote = try http.post_json<Quote>(`http://{listener.address()}/quote`, json.of(cart))
     print(`{quote.lines} lines, total {quote.total}`)
 }

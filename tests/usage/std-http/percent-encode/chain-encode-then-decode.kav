@@ -11,6 +11,6 @@
 use std.http
 
 fn main() ! HttpError {
-    const name = "Asha & Ravi / 50% off ☕"
+    const name = "Anna & Liam / 50% off ☕"
     print((try http.percent_decode(http.percent_encode(name))) == name)
 }

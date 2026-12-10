@@ -66,7 +66,7 @@ fn wanted(item: String, note: String) -> Wanted ! HttpError {
         Wanted(item: try http.percent_decode(item), note: decoded)
     }
 }''', '''print(try wanted("green%20tea", ""))
-    print(try wanted("chai", "no%20sugar"))''', "Wanted(item: \"green tea\", qty: 1, note: none)\nWanted(item: \"chai\", qty: 1, note: \"no sugar\")"],
+    print(try wanted("soda", "no%20sugar"))''', "Wanted(item: \"green tea\", qty: 1, note: none)\nWanted(item: \"soda\", qty: 1, note: \"no sugar\")"],
   ["tasks-waited-in-order", "runs in tasks whose results, one an error, are read in the order spawned", "9.1, 5.3", "spawn, task.wait, catch, list.push, module-constant", '''const escaped = ["x%2By", "%4", "%E2%9C%93"]''', '''let tasks: [Task<String>] = []
     for text in escaped {
         tasks.push(spawn http.percent_decode(text))

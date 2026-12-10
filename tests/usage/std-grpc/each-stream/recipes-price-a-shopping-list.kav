@@ -7,9 +7,9 @@
 // Schema: 1
 // Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.grpc.failed, std.net.listen, match
 // Needs: net
-// expect output: rice x2: 120 rupees
-// expect output: dal x1: 120 rupees
-// expect output: oil x3: 450 rupees
+// expect output: rice x2: 120 euros
+// expect output: jam x1: 120 euros
+// expect output: oil x3: 450 euros
 
 use std.grpc
 use std.net
@@ -22,13 +22,13 @@ pub type Line {
 pub type Priced {
     item: String
     qty: Int
-    rupees: Int
+    euros: Int
 }
 
 fn price_of(item: String) -> Int {
     match item {
         "rice" => 60,
-        "dal" => 120,
+        "jam" => 120,
         "oil" => 150,
         _ => 0,
     }
@@ -36,13 +36,13 @@ fn price_of(item: String) -> Int {
 
 fn price_lines(call: GrpcCall) -> GrpcReply {
     const lines = grpc.read_all<Line>(call) catch _ => return grpc.failed(3, "a line didn't decode")
-    grpc.reply_stream(lines.map(l => Priced(item: l.item, qty: l.qty, rupees: l.qty * price_of(l.item))))
+    grpc.reply_stream(lines.map(l => Priced(item: l.item, qty: l.qty, euros: l.qty * price_of(l.item))))
 }
 
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, price_lines)
     const target = `http://{listener.address()}`
-    const list = [Line(item: "rice", qty: 2), Line(item: "dal", qty: 1), Line(item: "oil", qty: 3)]
-    try grpc.each_stream<Line, Priced>(target, "/shop.Prices/Lines", list, p => print(`{p.item} x{p.qty}: {p.rupees} rupees`))
+    const list = [Line(item: "rice", qty: 2), Line(item: "jam", qty: 1), Line(item: "oil", qty: 3)]
+    try grpc.each_stream<Line, Priced>(target, "/shop.Prices/Lines", list, p => print(`{p.item} x{p.qty}: {p.euros} euros`))
 }

@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split
-// expect output: name: Asha R
+// expect output: name: Anna R
 // expect output: city: São Paulo
 
 use std.http
 
 fn main() ! HttpError {
-    for pair in "name=Asha%20R&city=S%C3%A3o%20Paulo".split("&") {
+    for pair in "name=Anna%20R&city=S%C3%A3o%20Paulo".split("&") {
         const parts = pair.split("=")
         print(`{parts[0]}: {try http.percent_decode(parts[1])}`)
     }

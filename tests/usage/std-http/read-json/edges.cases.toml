@@ -21,7 +21,7 @@ columns = ["how", "type", "value", "shown"]
 rows = [
   ["an-empty-list",     "[Int]",  "[]",          "[]"],
   ["empty-text",        "String", "\"\"",        ""],
-  ["text-past-ascii",   "String", "\"नमस्ते\"",   "नमस्ते"],
+  ["text-past-ascii",   "String", "\"日本語한국어\"",   "日本語한국어"],
   ["a-negative-number", "Int",    "-42",         "-42"],
   ["null-for-none",     "Int?",   "none",        "none"],
 ]

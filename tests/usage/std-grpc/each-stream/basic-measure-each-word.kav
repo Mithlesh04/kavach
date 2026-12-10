@@ -8,7 +8,7 @@
 // Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.net.listen
 // Needs: net
 // expect output: tea 3
-// expect output: masala 6
+// expect output: muffin 6
 
 use std.grpc
 use std.net
@@ -31,6 +31,6 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, measure)
     const target = `http://{listener.address()}`
-    const words = [Word(text: "tea"), Word(text: "masala")]
+    const words = [Word(text: "tea"), Word(text: "muffin")]
     try grpc.each_stream<Word, Measured>(target, "/text.Words/Measure", words, m => print(`{m.text} {m.letters}`))
 }

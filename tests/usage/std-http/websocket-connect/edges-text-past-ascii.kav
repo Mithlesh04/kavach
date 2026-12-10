@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.websocket, std.http.WebSocket.send_text, std.http.WebSocket.receive, std.net.listen
 // Needs: net
-// expect output: [नमस्ते ☕]
+// expect output: [日本語 ☕ é]
 // expect output: []
 
 use std.http
@@ -29,7 +29,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, echo)
     const ws = try http.websocket_connect(`ws://{listener.address()}/`)
-    for words in ["नमस्ते ☕", ""] {
+    for words in ["日本語 ☕ é", ""] {
         try ws.send_text(words)
         match (try ws.receive()) ?? WsMessage.Binary(data: Bytes([])) {
             WsMessage.Text(text) => print(`[{text}]`),

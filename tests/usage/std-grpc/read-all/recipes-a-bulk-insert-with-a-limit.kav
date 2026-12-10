@@ -39,6 +39,6 @@ fn send(names: [String]) -> String ! GrpcError {
 }
 
 fn main() ! GrpcError {
-    print(try send(["asha", "ravi"]))
-    print(try send(["asha", "ravi", "meera", "john"]))
+    print(try send(["anna", "liam"]))
+    print(try send(["anna", "liam", "maria", "john"]))
 }

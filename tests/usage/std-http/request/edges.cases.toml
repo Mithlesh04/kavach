@@ -26,7 +26,7 @@ fn main() ! Error {
 expect_output = ["[{value}]"]
 columns = ["how", "value"]
 rows = [
-  ["past-ascii",       "नमस्ते"],
+  ["past-ascii",       "日本語 é"],
   ["holding-a-colon",  "a: b"],
   ["a-single-letter",  "x"],
 ]

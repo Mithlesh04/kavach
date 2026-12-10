@@ -21,7 +21,7 @@ columns = ["how", "type", "value"]
 rows = [
   ["an-empty-list",        "[Int]",    "[]"],
   ["empty-text",           "String",   "\"\""],
-  ["text-past-ascii",      "String",   "\"चाय\""],
+  ["text-past-ascii",      "String",   "\"日本語\""],
   ["the-largest-int",      "Int",      "9223372036854775807"],
   ["no-value",             "Int?",     "none"],
 ]

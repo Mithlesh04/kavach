@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.http.read_json, std.json.of, std.json.stringify, std.json.decode
-// expect output: 201 2 x chai
+// expect output: 201 2 x soda
 // expect output: 400 not an order
 
 use std.http
@@ -27,8 +27,8 @@ fn take(r: Request) -> Response {
 }
 
 fn main() ! Error {
-    const good = json.stringify(Order(item: "chai", qty: 2)).bytes()
-    for body in [good, "two chai".bytes()] {
+    const good = json.stringify(Order(item: "soda", qty: 2)).bytes()
+    for body in [good, "two sodas".bytes()] {
         const answer = take(Request(method: "POST", path: "/orders", headers: [], body: body))
         const reply = try json.decode<Reply>(answer.body.text() ?? "")
         print(`{answer.status} {reply.message}`)

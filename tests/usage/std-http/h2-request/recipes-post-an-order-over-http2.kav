@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.read_json, std.http.text, std.json.stringify, std.net.listen, std.net.connect
 // Needs: net
-// expect output: 201 packed 2 x chai
+// expect output: 201 packed 2 x soda
 
 use std.http
 use std.http.h2
@@ -27,7 +27,7 @@ fn orders(r: Request) -> Response {
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, orders)
-    const body = json.stringify(Order(item: "chai", qty: 2)).bytes()
+    const body = json.stringify(Order(item: "soda", qty: 2)).bytes()
     const reply = try h2.request(try net.connect(listener.address()), [
         Header(name: ":method", value: "POST"),
         Header(name: ":scheme", value: "http"),

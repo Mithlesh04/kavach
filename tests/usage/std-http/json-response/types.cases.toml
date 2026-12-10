@@ -35,7 +35,7 @@ pub type Order {
     buyer: Buyer
 }
 
-''', 'Order(id: 7, buyer: Buyer(name: "Asha"))', '`{back.id} {back.buyer.name}`', "7 Asha"],
+''', 'Order(id: 7, buyer: Buyer(name: "Anna"))', '`{back.id} {back.buyer.name}`', "7 Anna"],
   ["a-variant-that-carries-text", "Size", '''pub type Size = Small = "small" | Large = "large"
 
 ''', "Size.Large", "back", "Large"],

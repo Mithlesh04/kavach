@@ -16,7 +16,7 @@ expect_output = ["{size}"]
 columns = ["how", "body", "size"]
 rows = [
   ["empty-text",        "\"\"",               "0"],
-  ["text-past-ascii",   "\"नमस्ते\"",          "18"],
+  ["text-past-ascii",   "\"日本語한국어\"",          "18"],
   ["one-letter",        "\"a\"",              "1"],
   ["a-long-text",       "\"ab\".repeat(5000)", "10000"],
 ]

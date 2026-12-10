@@ -6,10 +6,10 @@
 // Source: ai
 // Schema: 1
 // Uses: std.grpc.read, std.grpc.encode, std.grpc.reply, list.find, tuple, if let, match, string.is_blank, string.contains, for
-// expect output: asha: welcome
+// expect output: anna: welcome
 // expect output: (blank): 3 name is empty
-// expect output: ravi: 3 email has no @
-// expect output: meera: 3 must be 13 or older
+// expect output: liam: 3 email has no @
+// expect output: maria: 3 must be 13 or older
 
 use std.grpc
 
@@ -38,10 +38,10 @@ fn sign_up(call: GrpcCall) -> GrpcReply {
 
 fn main() {
     const forms = [
-        SignUp(name: "asha", email: "asha@shop.example", age: 30),
+        SignUp(name: "anna", email: "anna@shop.example", age: 30),
         SignUp(name: "", email: "x@shop.example", age: 20),
-        SignUp(name: "ravi", email: "ravi.shop.example", age: 20),
-        SignUp(name: "meera", email: "meera@shop.example", age: 9),
+        SignUp(name: "liam", email: "liam.shop.example", age: 20),
+        SignUp(name: "maria", email: "maria@shop.example", age: 9),
     ]
     for form in forms {
         const message = grpc.encode(form)

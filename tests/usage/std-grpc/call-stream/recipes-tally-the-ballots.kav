@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.grpc.failed, std.net.listen, list.count_by, dict.to_list, list.max_by, if let
 // Needs: net
-// expect output: dosa wins with 3 of 6 votes
+// expect output: soup wins with 3 of 6 votes
 
 use std.grpc
 use std.net
@@ -35,7 +35,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, tally)
     const target = `http://{listener.address()}`
-    const ballots = ["dosa", "idli", "dosa", "vada", "idli", "dosa"].map(c => Ballot(choice: c))
+    const ballots = ["soup", "rice", "soup", "salad", "rice", "soup"].map(c => Ballot(choice: c))
     const t = try grpc.call_stream<Ballot, Tally>(target, "/vote.Booth/Cast", ballots)
     print(`{t.winner} wins with {t.votes} of {t.total} votes`)
 }

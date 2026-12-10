@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen, list.sort, list.join
 // Needs: net
-// expect output: chai, lassi, tea
+// expect output: latte, soda, tea
 
 use std.http
 use std.json
@@ -22,5 +22,5 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, echo)
     const url = `http://{listener.address()}/echo`
-    print((try http.post_json<[String]>(url, json.of(["tea", "chai", "lassi"]))).sort().join(", "))
+    print((try http.post_json<[String]>(url, json.of(["tea", "soda", "latte"]))).sort().join(", "))
 }

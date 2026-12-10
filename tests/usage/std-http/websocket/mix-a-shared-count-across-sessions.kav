@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: shared, for, std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.net.listen
 // Needs: net
-// expect output: asha is visitor 1
-// expect output: ravi is visitor 2
+// expect output: anna is visitor 1
+// expect output: liam is visitor 2
 
 use std.http
 use std.net
@@ -28,7 +28,7 @@ fn main() ! Error {
             }
         }
     }))
-    for name in ["asha", "ravi"] {
+    for name in ["anna", "liam"] {
         const ws = try http.websocket_connect(`ws://{listener.address()}/visit`)
         try ws.send_text(name)
         match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.grpc.serve_talks, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, list.find_index, dict.get, operator.default, tuple, lambda, if
 // Needs: net
-// expect output: Q: capital of India
+// expect output: Q: capital of France
 // expect output: Q: 2 + 2
 // expect output: score: 1 of 2
 
@@ -20,7 +20,7 @@ pub type Turn {
     score: Int
 }
 
-const questions = [("capital of India", "delhi"), ("2 + 2", "4")]
+const questions = [("capital of France", "paris"), ("2 + 2", "4")]
 
 fn quiz(call: GrpcCall) -> GrpcReply {
     const t = grpc.read<Turn>(call) catch _ => return grpc.failed(3, "not a turn")
@@ -42,7 +42,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve_talks(listener, quiz, ["/fun.Quiz/Play"])
     const target = `http://{listener.address()}`
-    const known = {"capital of India": "delhi", "2 + 2": "5"}
+    const known = {"capital of France": "paris", "2 + 2": "5"}
     try grpc.talk_with<Turn, Turn>(target, "/fun.Quiz/Play", [Turn(question: "", answer: "", score: 0)], t => {
         if t.question == "over" {
             print(`score: {t.score} of {questions.len()}`)

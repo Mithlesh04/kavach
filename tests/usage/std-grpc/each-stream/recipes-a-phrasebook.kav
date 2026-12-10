@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.grpc.failed, std.net.listen, dict.get, operator.default, string.split, list.map
 // Needs: net
-// expect output: paani
-// expect output: kripya
+// expect output: agua
+// expect output: por favor
 // expect output: now?
 
 use std.grpc
@@ -18,11 +18,11 @@ pub type Word {
     text: String
 }
 
-const hindi = {"water": "paani", "please": "kripya", "thank": "dhanyavaad"}
+const spanish = {"water": "agua", "please": "por favor", "thank": "gracias"}
 
 fn translate(call: GrpcCall) -> GrpcReply {
     const words = grpc.read_all<Word>(call) catch _ => return grpc.failed(3, "a word didn't decode")
-    grpc.reply_stream(words.map(w => Word(text: hindi.get(w.text) ?? `{w.text}?`)))
+    grpc.reply_stream(words.map(w => Word(text: spanish.get(w.text) ?? `{w.text}?`)))
 }
 
 fn main() ! Error {

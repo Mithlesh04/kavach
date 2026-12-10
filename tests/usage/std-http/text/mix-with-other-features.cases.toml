@@ -62,12 +62,12 @@ fn answer(o: Outcome) -> Response {
     } else {
         http.text(200, `hello, {name}`)
     }
-}''', '''const asha = Request(method: "GET", path: "/", headers: [Header(name: "x-name", value: " Asha ")], body: Bytes([]))
+}''', '''const anna = Request(method: "GET", path: "/", headers: [Header(name: "x-name", value: " Anna ")], body: Bytes([]))
     const nobody = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
-    for r in [asha, nobody] {
+    for r in [anna, nobody] {
         const page = greet(r)
         print(`{page.status} {page.body.text() ?? ""}`)
-    }''', "200 hello, Asha\n401 who are you?"],
+    }''', "200 hello, Anna\n401 who are you?"],
   ["match-guards-on-the-status", "makes responses whose statuses a match sorts with guards", "4.3, 3.3", "match, lambda, list.map", '''fn kind(page: Response) -> String {
     match page.status {
         s if s >= 500 => "server error",

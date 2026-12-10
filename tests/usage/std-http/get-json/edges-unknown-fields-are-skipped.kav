@@ -15,22 +15,22 @@ use std.net
 
 pub type PriceWithOrigin {
     item: String
-    rupees: Int
+    euros: Int
     origin: String
 }
 
 pub type Price {
     item: String
-    rupees: Int
+    euros: Int
 }
 
 fn prices(r: Request) -> Response {
-    http.json_response(200, json.of(PriceWithOrigin(item: "tea", rupees: 20, origin: "assam")))
+    http.json_response(200, json.of(PriceWithOrigin(item: "tea", euros: 20, origin: "hills")))
 }
 
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, prices)
     const price = try http.get_json<Price>(`http://{listener.address()}/`)
-    print(`{price.item} {price.rupees}`)
+    print(`{price.item} {price.euros}`)
 }

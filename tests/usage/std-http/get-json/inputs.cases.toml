@@ -27,7 +27,7 @@ columns = ["type", "value", "shown"]
 rows = [
   ["Int",      "7",            "7"],
   ["Bool",     "true",         "true"],
-  ["String",   "\"masala\"",   "masala"],
+  ["String",   "\"muffin\"",   "muffin"],
   ["[Int]",    "[1, 2]",       "[1, 2]"],
   ["Float",    "2.5",          "2.5"],
 ]

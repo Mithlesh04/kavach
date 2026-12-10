@@ -7,12 +7,12 @@
 // Schema: 1
 // Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, union, match, for
 // expect output: order 1: waiting for payment
-// expect output: order 2: paid 250 rupees
+// expect output: order 2: paid 250 euros
 // expect output: order 3: refunded, out of stock
 
 use std.grpc
 
-pub type PayState = Pending | Paid(rupees: Int) | Refunded(reason: String)
+pub type PayState = Pending | Paid(euros: Int) | Refunded(reason: String)
 
 pub type OrderState {
     order: Int
@@ -27,7 +27,7 @@ fn state_of(call: GrpcCall) -> GrpcReply {
     const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
     const state = match ask.order {
         1 => PayState.Pending,
-        2 => PayState.Paid(rupees: 250),
+        2 => PayState.Paid(euros: 250),
         _ => PayState.Refunded(reason: "out of stock"),
     }
     grpc.reply(OrderState(order: ask.order, state: state))
@@ -36,7 +36,7 @@ fn state_of(call: GrpcCall) -> GrpcReply {
 fn describe(s: OrderState) -> String {
     match s.state {
         PayState.Pending => `order {s.order}: waiting for payment`,
-        PayState.Paid(rupees) => `order {s.order}: paid {rupees} rupees`,
+        PayState.Paid(euros) => `order {s.order}: paid {euros} euros`,
         PayState.Refunded(reason) => `order {s.order}: refunded, {reason}`,
     }
 }

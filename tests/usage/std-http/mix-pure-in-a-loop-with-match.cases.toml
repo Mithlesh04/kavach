@@ -36,13 +36,13 @@ rows = [
             err(_) => print(`not a number: {text}`),
         }
     }''', "2 cups\nnot a number: two"],
-  ["percent_encode", "words that need no escape kept as they are", "use std.http", '''for word in ["tea", "chai latte", "café"] {
+  ["percent_encode", "words that need no escape kept as they are", "use std.http", '''for word in ["tea", "soda water", "café"] {
         const encoded = http.percent_encode(word)
         match encoded == word {
             true => print(`{word}: as it is`),
             false => print(`{word}: {encoded}`),
         }
-    }''', "tea: as it is\nchai latte: chai%20latte\ncafé: caf%C3%A9"],
+    }''', "tea: as it is\nsoda water: soda%20water\ncafé: caf%C3%A9"],
   ["percent_decode", "a value decoded, or the error of a bad escape", "use std.http", '''for text in ["tea%20time", "100%"] {
         match http.percent_decode(text) {
             ok(decoded) => print(decoded),

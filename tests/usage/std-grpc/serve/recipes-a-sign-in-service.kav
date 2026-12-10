@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.crypto.hash_password, std.crypto.check_password, std.grpc.call, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, lambda, dict.get, if let, tuple, match
 // Needs: net
-// expect output: welcome asha
+// expect output: welcome anna
 // expect output: Status(code: 16, message: "wrong user or password")
 // expect output: Status(code: 16, message: "wrong user or password")
 
@@ -35,11 +35,11 @@ fn sign_in(users: {String: String}, call: GrpcCall) -> GrpcReply {
 }
 
 fn main() ! Error {
-    const users = {"asha": crypto.hash_password("correct horse")}
+    const users = {"anna": crypto.hash_password("correct horse")}
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, call => sign_in(users, call))
     const target = `http://{listener.address()}`
-    for (user, password) in [("asha", "correct horse"), ("asha", "wrong"), ("ben", "correct horse")] {
+    for (user, password) in [("anna", "correct horse"), ("anna", "wrong"), ("ben", "correct horse")] {
         match grpc.call<SignIn, Session>(target, "/auth.Users/SignIn", SignIn(user: user, password: password)) {
             ok(s) => print(`welcome {s.user}`),
             err(e) => print(e),

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, match, try
 // expect output: 144
-// expect output: hello asha
+// expect output: hello anna
 // expect output: failed 12: no method /calc.Math/Cube
 
 use std.grpc
@@ -48,6 +48,6 @@ fn ask(method: String, message: Bytes) -> String ! GrpcError {
 
 fn main() ! GrpcError {
     print(try ask("/calc.Math/Square", grpc.encode(Num(n: 12))))
-    print(try ask("/calc.Math/Greet", grpc.encode(Name(text: "asha"))))
+    print(try ask("/calc.Math/Greet", grpc.encode(Name(text: "anna"))))
     print(try ask("/calc.Math/Cube", grpc.encode(Num(n: 3))))
 }

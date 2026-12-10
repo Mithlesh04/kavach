@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.json.of, std.json.decode
-// expect output: Tea(name: "assam", cups: 2)
+// expect output: Tea(name: "green", cups: 2)
 
 use std.http
 use std.json
@@ -17,6 +17,6 @@ type Tea {
 }
 
 fn main() ! Error {
-    const answer = http.json_response(200, json.of(Tea(name: "assam", cups: 2)))
+    const answer = http.json_response(200, json.of(Tea(name: "green", cups: 2)))
     print(try json.decode<Tea>(answer.body.text() ?? ""))
 }

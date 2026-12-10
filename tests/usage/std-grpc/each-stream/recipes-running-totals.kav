@@ -15,11 +15,11 @@ use std.grpc
 use std.net
 
 pub type Sale {
-    rupees: Int
+    euros: Int
 }
 
 pub type Total {
-    rupees: Int
+    euros: Int
 }
 
 fn running(call: GrpcCall) -> GrpcReply {
@@ -27,8 +27,8 @@ fn running(call: GrpcCall) -> GrpcReply {
     let sum = 0
     let totals: [Total] = []
     for s in sales {
-        sum += s.rupees
-        totals.push(Total(rupees: sum))
+        sum += s.euros
+        totals.push(Total(euros: sum))
     }
     grpc.reply_stream(totals)
 }
@@ -37,6 +37,6 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, running)
     const target = `http://{listener.address()}`
-    const sales = [120, 45, 300].map(r => Sale(rupees: r))
-    try grpc.each_stream<Sale, Total>(target, "/till.Sales/Running", sales, t => print(`running total: {t.rupees}`))
+    const sales = [120, 45, 300].map(r => Sale(euros: r))
+    try grpc.each_stream<Sale, Total>(target, "/till.Sales/Running", sales, t => print(`running total: {t.euros}`))
 }

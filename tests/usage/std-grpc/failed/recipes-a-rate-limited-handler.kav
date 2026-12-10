@@ -7,10 +7,10 @@
 // Schema: 1
 // Uses: shared, shared.update, std.grpc.serve, std.grpc.call, std.grpc.read, std.grpc.reply, std.net.listen, lambda, dict, match, for
 // Needs: net
-// expect output: asha: ok
-// expect output: asha: ok
-// expect output: asha: Status(code: 8, message: "asha: limit is 2 calls")
-// expect output: ravi: ok
+// expect output: anna: ok
+// expect output: anna: ok
+// expect output: anna: Status(code: 8, message: "anna: limit is 2 calls")
+// expect output: liam: ok
 
 use std.grpc
 use std.net
@@ -44,7 +44,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, call => limited(calls, call))
     const target = `http://{listener.address()}`
-    for client in ["asha", "asha", "asha", "ravi"] {
+    for client in ["anna", "anna", "anna", "liam"] {
         match grpc.call<Ask, Done>(target, "/api.Limited/Do", Ask(client: client)) {
             ok(_) => print(`{client}: ok`),
             err(e) => print(`{client}: {e}`),

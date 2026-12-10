@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: dict, dict.get, string.split, for, if, operator.default
 // expect output: 3 cookies, session abc
-// expect output: {"session": "abc", "theme": "dark", "lang": "hi"}
+// expect output: {"session": "abc", "theme": "dark", "lang": "fr"}
 
 use std.http
 
@@ -28,7 +28,7 @@ fn main() {
     const r = Request(method: "GET", path: "/", headers: [
         Header(name: "cookie", value: "session=abc; theme=dark"),
         Header(name: "accept", value: "*/*"),
-        Header(name: "cookie", value: "lang=hi"),
+        Header(name: "cookie", value: "lang=fr"),
     ], body: Bytes([]))
     const jar = cookies(r)
     print(`{jar.len()} cookies, session {jar.get("session") ?? "none"}`)

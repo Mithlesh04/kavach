@@ -46,7 +46,7 @@ pub type Order {
     buyer: Buyer
 }
 
-''', '\{"id": 7, "buyer": \{"name": "Asha"}}', "value.buyer.name", "Asha"],
+''', '\{"id": 7, "buyer": \{"name": "Anna"}}', "value.buyer.name", "Anna"],
   ["a-list-of-records", "[Item]", '''pub type Item {
     name: String
 }

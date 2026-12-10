@@ -7,9 +7,9 @@
 // Schema: 1
 // Uses: std.grpc.serve, std.grpc.each, std.grpc.read, std.grpc.failed, std.net.listen, string.lines, string.split, list.slice, list.map
 // Needs: net
-// expect output: asha lives in pune
-// expect output: ravi lives in delhi
-// expect output: meera lives in goa
+// expect output: anna lives in berlin
+// expect output: liam lives in paris
+// expect output: maria lives in lisbon
 
 use std.grpc
 use std.net
@@ -28,7 +28,7 @@ fn rows(call: GrpcCall) -> GrpcReply {
     if ask.file != "people.csv" {
         return grpc.failed(5, `no file {ask.file}`)
     }
-    const sheet = `name,city\nasha,pune\nravi,delhi\nmeera,goa\n`
+    const sheet = `name,city\nanna,berlin\nliam,paris\nmaria,lisbon\n`
     grpc.reply_stream(sheet.lines()[1:].map(line => {
         const cells = line.split(",")
         Row(name: cells[0], city: cells[1])

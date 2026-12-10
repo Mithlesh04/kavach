@@ -11,11 +11,11 @@
 use std.grpc
 
 type Prices {
-    rupees: [Int]
+    euros: [Int]
 }
 
 fn main() ! GrpcError {
-    const message = grpc.encode(Prices(rupees: [10, 250, 40, 900]))
+    const message = grpc.encode(Prices(euros: [10, 250, 40, 900]))
     const call = GrpcCall(method: "/shop.Prices/Check", message: message, messages: [message])
-    print((try grpc.read<Prices>(call)).rupees.filter(p => p > 100).len())
+    print((try grpc.read<Prices>(call)).euros.filter(p => p > 100).len())
 }

@@ -6,32 +6,32 @@
 // Source: ai
 // Schema: 1
 // Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, list.sum
-// expect output: 3 lines, 170 rupees
+// expect output: 3 lines, 170 euros
 
 use std.grpc
 
 type CartLine {
-    rupees: Int
+    euros: Int
     qty: Int
 }
 
 type Total {
     lines: Int
-    rupees: Int
+    euros: Int
 }
 
 fn total(call: GrpcCall) -> GrpcReply {
     const lines = grpc.read_all<CartLine>(call) catch _ => return grpc.failed(3, "a line didn't decode")
-    grpc.reply(Total(lines: lines.len(), rupees: lines.sum(l => l.rupees * l.qty)))
+    grpc.reply(Total(lines: lines.len(), euros: lines.sum(l => l.euros * l.qty)))
 }
 
 fn main() ! GrpcError {
-    const cart = [CartLine(rupees: 20, qty: 3), CartLine(rupees: 50, qty: 1), CartLine(rupees: 30, qty: 2)]
+    const cart = [CartLine(euros: 20, qty: 3), CartLine(euros: 50, qty: 1), CartLine(euros: 30, qty: 2)]
     const messages = cart.map(l => grpc.encode(l))
     match total(GrpcCall(method: "/shop.Cart/Total", message: messages[0], messages: messages)) {
         GrpcReply.Message(data) => {
             const t = try grpc.decode<Total>(data)
-            print(`{t.lines} lines, {t.rupees} rupees`)
+            print(`{t.lines} lines, {t.euros} euros`)
         },
         _ => print("no total"),
     }

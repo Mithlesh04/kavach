@@ -35,7 +35,7 @@ expect_output = ["true"]
 columns = ["how", "text", "tags"]
 rows = [
   ["empty-text-and-list",  "\"\"",                     "[]"],
-  ["text-past-ascii",      "\"नमस्ते ☕\"",              "[1]"],
+  ["text-past-ascii",      "\"日本語 ☕ é\"",              "[1]"],
   ["long-text",            "\"ab\".repeat(50_000)",     "[2, 3]"],
   ["negative-numbers",     "\"minus\"",                "[-1, -9223372036854775808]"],
 ]

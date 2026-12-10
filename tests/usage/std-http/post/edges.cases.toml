@@ -26,7 +26,7 @@ expect_output = ["{size}"]
 columns = ["how", "body", "size"]
 rows = [
   ["an-empty-body",                    "Bytes([])",                        "0"],
-  ["text-past-ascii",                  "\"चाय\".bytes()",                  "9"],
+  ["text-past-ascii",                  "\"日本語\".bytes()",                  "9"],
   ["every-byte-value",                 "Bytes([0, 13, 10, 255])",          "4"],
   ["exactly-the-buffered-limit",       "\"x\".repeat(1_000_000).bytes()",  "1000000"],
 ]

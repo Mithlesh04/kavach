@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.grpc.call, std.grpc.read, std.grpc.reply, std.net.listen
 // Needs: net
-// expect output: namaste, Asha
+// expect output: bonjour, Anna
 
 use std.grpc
 use std.net
@@ -18,12 +18,12 @@ pub type Name {
 
 fn greet(call: GrpcCall) -> GrpcReply {
     const name = grpc.read<Name>(call) catch _ => Name(text: "friend")
-    grpc.reply(Name(text: `namaste, {name.text}`))
+    grpc.reply(Name(text: `bonjour, {name.text}`))
 }
 
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, greet)
     const target = `http://{listener.address()}`
-    print((try grpc.call<Name, Name>(target, "/hello.Greeter/Greet", Name(text: "Asha"))).text)
+    print((try grpc.call<Name, Name>(target, "/hello.Greeter/Greet", Name(text: "Anna"))).text)
 }

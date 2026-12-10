@@ -1,15 +1,15 @@
 // Item: std.grpc.call
 // Category: recipes
-// About: A checkout asks a rate service for each currency and falls back to a stored rate when the service has none.
+// About: A checkout asks a rate service for each currency in euro cents and falls back to a stored rate when the service has none.
 // Spec: 14.14, 5.2, 2.3
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, catch, dict.get, tuple, match, for
 // Needs: net
-// expect output: 10 USD = 830 INR
-// expect output: 10 EUR = 900 INR
-// expect output: 10 AED = 220 INR (stored rate)
+// expect output: 10 USD = 920 euro cents
+// expect output: 10 GBP = 1170 euro cents
+// expect output: 10 AED = 250 euro cents (stored rate)
 
 use std.grpc
 use std.net
@@ -19,30 +19,30 @@ pub type RateAsk {
 }
 
 pub type Rate {
-    inr: Int
+    cents: Int
 }
 
 fn rates(call: GrpcCall) -> GrpcReply {
     const ask = grpc.read<RateAsk>(call) catch _ => return grpc.failed(3, "not a rate request")
     match ask.currency {
-        "USD" => grpc.reply(Rate(inr: 83)),
-        "EUR" => grpc.reply(Rate(inr: 90)),
+        "USD" => grpc.reply(Rate(cents: 92)),
+        "GBP" => grpc.reply(Rate(cents: 117)),
         _ => grpc.failed(5, `no rate for {ask.currency}`),
     }
 }
 
 fn rate_of(target: String, currency: String, stored: {String: Int}) -> (Int, String) {
     const live = grpc.call<RateAsk, Rate>(target, "/fx.Rates/Get", RateAsk(currency: currency)) catch _ => return (stored.get(currency) ?? 0, " (stored rate)")
-    (live.inr, "")
+    (live.cents, "")
 }
 
 fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, rates)
     const target = `http://{listener.address()}`
-    const stored = {"AED": 22, "USD": 80}
-    for currency in ["USD", "EUR", "AED"] {
+    const stored = {"AED": 25, "USD": 90}
+    for currency in ["USD", "GBP", "AED"] {
         const (rate, note) = rate_of(target, currency, stored)
-        print(`10 {currency} = {10 * rate} INR{note}`)
+        print(`10 {currency} = {10 * rate} euro cents{note}`)
     }
 }

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.get, std.http.Session.close
 // Needs: net
-// expect output: tea,coffee,lassi in 2 pages
+// expect output: tea,coffee,latte in 2 pages
 
 use std.http
 use std.net
@@ -15,7 +15,7 @@ use std.net
 fn items(r: Request) -> Response {
     match r.path {
         "/items/1" => http.text(200, "tea,coffee"),
-        "/items/2" => http.text(200, "lassi"),
+        "/items/2" => http.text(200, "latte"),
         _ => http.text(200, ""),
     }
 }

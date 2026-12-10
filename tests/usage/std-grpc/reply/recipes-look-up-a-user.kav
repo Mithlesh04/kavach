@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, list.find
-// expect output: found Ravi
+// expect output: found Liam
 // expect output: Failed(code: 5, message: "no user 9")
 
 use std.grpc
@@ -20,7 +20,7 @@ type User {
     name: String
 }
 
-const users = [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+const users = [User(id: 1, name: "Anna"), User(id: 2, name: "Liam")]
 
 fn look_up(call: GrpcCall) -> GrpcReply {
     const ask = grpc.read<UserAsk>(call) catch _ => return grpc.failed(3, "not a lookup")

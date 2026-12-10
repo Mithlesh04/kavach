@@ -26,7 +26,7 @@ rows = [
         `/search/{http.percent_encode(self.word)}/{self.page}`
     }
 }''', '''print(Search(word: "tea & milk").path())
-    print(Search(word: "chai", page: 2).path())''', "/search/tea%20%26%20milk/1\n/search/chai/2"],
+    print(Search(word: "soda", page: 2).path())''', "/search/tea%20%26%20milk/1\n/search/soda/2"],
   ["lambda-closing-over-a-local", "runs in a lambda that reads a local of the function around it", "3.3, 2.2", "lambda, list.map, list.join", '''fn query(words: [String]) -> String {
     const key = "q="
     words.map(w => key + http.percent_encode(w)).join("&")
@@ -51,9 +51,9 @@ fn url_of(l: Lookup) -> String {
 }''', '''for word in ["tea_cup", "100%", "a.b~c"] {
         print(segment(word))
     }''', "tea_cup (plain)\n100% -> 100%25\na.b~c (plain)"],
-  ["dict-module-constant-in-a-for-loop", "encodes each value of a module constant's dict, in insertion order", "1.13, 2.2, 4.4", "module-constant, dict, for", '''const words = {"drink": "chai latte", "food": "pão"}''', '''for (kind, word) in words {
+  ["dict-module-constant-in-a-for-loop", "encodes each value of a module constant's dict, in insertion order", "1.13, 2.2, 4.4", "module-constant, dict, for", '''const words = {"drink": "soda water", "food": "pão"}''', '''for (kind, word) in words {
         print(`{kind}={http.percent_encode(word)}`)
-    }''', "drink=chai%20latte\nfood=p%C3%A3o"],
+    }''', "drink=soda%20water\nfood=p%C3%A3o"],
   ["frozen-list-printed-whole", "maps a frozen list, and the list it gives prints whole, its texts quoted", "2.20, 1.11", "freeze, list.map", '''fn encoded_all(words: Frozen<[String]>) -> [String] {
     words.map(w => http.percent_encode(w))
 }''', '''print(encoded_all(["a b", "c+d", "~ok"].freeze()))''', '''["a%20b", "c%2Bd", "~ok"]'''],

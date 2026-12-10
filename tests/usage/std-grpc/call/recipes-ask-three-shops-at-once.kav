@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: spawn, task.wait, std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, list.min_by, tuple, if let, for
 // Needs: net
-// expect output: chai-corner: 20
+// expect output: soda-corner: 20
 // expect output: tea-house: 25
 // expect output: leaf-and-co: 18
 // expect output: cheapest: leaf-and-co
@@ -20,15 +20,15 @@ pub type Ask {
 }
 
 pub type Price {
-    rupees: Int
+    euros: Int
 }
 
 fn prices(call: GrpcCall) -> GrpcReply {
     const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
     match ask.shop {
-        "chai-corner" => grpc.reply(Price(rupees: 20)),
-        "tea-house" => grpc.reply(Price(rupees: 25)),
-        "leaf-and-co" => grpc.reply(Price(rupees: 18)),
+        "soda-corner" => grpc.reply(Price(euros: 20)),
+        "tea-house" => grpc.reply(Price(euros: 25)),
+        "leaf-and-co" => grpc.reply(Price(euros: 18)),
         _ => grpc.failed(5, `no shop {ask.shop}`),
     }
 }
@@ -37,12 +37,12 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn grpc.serve(listener, prices)
     const target = `http://{listener.address()}`
-    const chai = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "chai-corner"))
+    const soda = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "soda-corner"))
     const tea = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "tea-house"))
     const leaf = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "leaf-and-co"))
-    const answers = [("chai-corner", (try chai.wait()).rupees), ("tea-house", (try tea.wait()).rupees), ("leaf-and-co", (try leaf.wait()).rupees)]
-    for (shop, rupees) in answers {
-        print(`{shop}: {rupees}`)
+    const answers = [("soda-corner", (try soda.wait()).euros), ("tea-house", (try tea.wait()).euros), ("leaf-and-co", (try leaf.wait()).euros)]
+    for (shop, euros) in answers {
+        print(`{shop}: {euros}`)
     }
     if let best = answers.min_by(a => a.1) {
         print(`cheapest: {best.0}`)
