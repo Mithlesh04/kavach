@@ -125,9 +125,9 @@ impl Checker<'_> {
                     self.error(
                         i.span,
                         Code::Arguments, format!(
-                            "{what} takes {} values, and `{iface_name}.{method}` takes {}: they must match",
-                            have.params.len(),
-                            want.params.len()
+                            "{what} takes {}, and `{iface_name}.{method}` takes {}: they must match",
+                            counted(have.params.len(), "value"),
+                            counted(want.params.len(), "value")
                         ),
                     );
                     continue;
@@ -180,9 +180,9 @@ impl Checker<'_> {
                 span,
                 Code::Arguments,
                 format!(
-                    "{what} has {} type parameters, and {theirs} has {}: they must match",
-                    have.generics.len(),
-                    want.generics.len()
+                    "{what} has {}, and {theirs} has {}: they must match",
+                    counted(have.generics.len(), "type parameter"),
+                    counted(want.generics.len(), "type parameter")
                 ),
             );
             return;
@@ -251,5 +251,14 @@ fn unknown(ty: &Ty) -> bool {
         Ty::Anon(fs, _) => fs.iter().any(|(_, t)| unknown(t)),
         Ty::Fn(ps, r, _) => ps.iter().any(unknown) || unknown(r),
         _ => false,
+    }
+}
+
+/// `n` of `thing`, as a message says it: "no values", "1 value", "2 values".
+fn counted(n: usize, thing: &str) -> String {
+    match n {
+        0 => format!("no {thing}s"),
+        1 => format!("1 {thing}"),
+        _ => format!("{n} {thing}s"),
     }
 }

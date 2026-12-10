@@ -214,7 +214,9 @@ impl Checker<'_> {
                 let t = match self.inf.resolve_keep(&t) {
                     Ty::Var(_) => match self.sizes.params.get(&g).cloned().flatten() {
                         Some(d) => {
-                            let v = self.num_arg(&d);
+                            let (owner, number) =
+                                (called.to_string(), self.def_name(g).to_string());
+                            let v = self.num_arg(&d, &owner, &number);
                             self.inf.unify(&t, &v);
                             v
                         }

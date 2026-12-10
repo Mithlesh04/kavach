@@ -11,6 +11,7 @@ use crate::checker::Checker;
 use crate::ty::{Prim, SizeKind, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
+use kavach_resolver::DefKind;
 
 /// The methods that change how many items a list holds (spec 2.2).
 const GROWING: &[&str] = &[
@@ -255,6 +256,39 @@ impl Checker<'_> {
                 Code::Literal, format!("the limit is known while compiling: write it in the type, `{what}<max: {n}>`, and make the value as a literal (spec 2.2)"),
             );
         }
+    }
+
+    /// A number argument (`3`, `N`, `n`): a `Num`, or the `Param` of a
+    /// number parameter in scope. `owner` and `number` name the type and
+    /// the number it is given for, for the message's example.
+    pub(crate) fn num_arg(&mut self, value: &Expr, owner: &str, number: &str) -> Ty {
+        if let Some(v) = self.const_num(value) {
+            return Ty::Num(v);
+        }
+        if let ExprKind::Name(id) = &value.kind
+            && let Some(&def) = self.res.uses.get(&id.span.start)
+        {
+            if self.is_num_param(def) {
+                return Ty::Param(def);
+            }
+            if matches!(
+                self.res.defs[def].kind,
+                DefKind::GenericParam | DefKind::Type
+            ) || (self.res.defs[def].kind == DefKind::Builtin
+                && id.name.starts_with(|c: char| c.is_uppercase()))
+            {
+                self.error(
+                    value.span,
+                    Code::Arguments, format!("`{}` is a type, and a type argument has no name: write it before the numbers, as `{owner}<{}, {number}: 3>` (spec 2.9)", id.name, id.name),
+                );
+                return Ty::Error;
+            }
+        }
+        self.error(
+            value.span,
+            Code::Arguments, "a number in a type is a whole-number literal, a constant, or a number parameter: a number known only while running goes in `List.capacity(n)` (spec 2.9)",
+        );
+        Ty::Error
     }
 
     /// The type of a variable with no written type, from its value's: a

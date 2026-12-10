@@ -229,10 +229,15 @@ impl Resolver {
             });
             match (ty, place, self.in_scope(&g.name.name)) {
                 (Some(ty), Some(i), Some(own)) => self.extend_params.push((own, ty, i)),
-                _ => self.error(
-                    g.name.span,
-                    Code::Arguments, format!("`{}` isn't one of the type's parameters: write it in the type, as `extend<{0}> App<{0}>` (spec 2.5)", g.name.name),
-                ),
+                _ => {
+                    let owner = (path.segments.iter().map(|s| s.name.as_str()))
+                        .collect::<Vec<_>>()
+                        .join(".");
+                    self.error(
+                        g.name.span,
+                        Code::Arguments, format!("`{}` isn't one of the type's parameters: write it in the type, as `extend<{0}> {owner}<{0}>` (spec 2.5)", g.name.name),
+                    )
+                }
             }
         }
     }

@@ -53,7 +53,8 @@ impl Checker<'_> {
                     "`{f}` calls itself with `{t}` for `{p}`, so each call needs a new copy of it, and the copies never end: give it `{p}` (spec 2.9)"
                 ),
                 false => format!(
-                    "this call gives `{f}` `{t}` for `{p}`, and the calls come back here, so each round needs new copies of these functions, and the copies never end (spec 2.9)"
+                    "this call gives `{f}` `{t}` for its parameter `{p}` (the `{}` in `{t}` is this function's), and the calls come back here, so each round needs new copies of these functions, and the copies never end (spec 2.9)",
+                    self.def_name(from)
                 ),
             };
             self.error(span, Code::TypeMismatch, message);

@@ -12,7 +12,7 @@ use crate::checker::Checker;
 use crate::ty::{SizeKind, Ty};
 use kavach_ast::Code;
 use kavach_ast::*;
-use kavach_resolver::{DefId, DefKind};
+use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
 /// The largest limit a collection may have (spec 2.2): 2³² − 2.
@@ -163,38 +163,6 @@ impl Checker<'_> {
         }
     }
 
-    /// A number argument (`3`, `N`, `n`): a `Num`, or the `Param` of a
-    /// number parameter in scope.
-    pub(crate) fn num_arg(&mut self, value: &Expr) -> Ty {
-        if let Some(v) = self.const_num(value) {
-            return Ty::Num(v);
-        }
-        if let ExprKind::Name(id) = &value.kind
-            && let Some(&def) = self.res.uses.get(&id.span.start)
-        {
-            if self.is_num_param(def) {
-                return Ty::Param(def);
-            }
-            if matches!(
-                self.res.defs[def].kind,
-                DefKind::GenericParam | DefKind::Type
-            ) || (self.res.defs[def].kind == DefKind::Builtin
-                && id.name.starts_with(|c: char| c.is_uppercase()))
-            {
-                self.error(
-                    value.span,
-                    Code::Arguments, format!("`{}` is a type, and a type argument has no name: write it before the numbers, as `Grid<{}, width: 3>` (spec 2.9)", id.name, id.name),
-                );
-                return Ty::Error;
-            }
-        }
-        self.error(
-            value.span,
-            Code::Arguments, "a number in a type is a whole-number literal, a constant, or a number parameter: a number known only while running goes in `List.capacity(n)` (spec 2.9)",
-        );
-        Ty::Error
-    }
-
     /// `[T]<…>`, `{K: V}<…>` and `List<T, …>`, `Dict`, `Set`, `Ring` and
     /// `Bytes` with their numbers: `base` with its `max` or `len`.
     pub(crate) fn sized_type(&mut self, what: &str, base: Ty, nums: &[&TypeExpr]) -> Ty {
@@ -265,7 +233,7 @@ impl Checker<'_> {
                 );
                 continue;
             }
-            let v = self.num_arg(value);
+            let v = self.num_arg(value, what, &name.name);
             if let Ty::Num(x) = v
                 && !(0..=MAX_LIMIT).contains(&x)
             {
@@ -372,7 +340,7 @@ impl Checker<'_> {
                 self.error(a.span, Code::Duplicate, format!("`{pname}` is given twice"));
                 continue;
             }
-            out[i] = Some(self.num_arg(value));
+            out[i] = Some(self.num_arg(value, &owner, &pname));
         }
         // `Grid<Float, 2, 3>`: one error, showing every name.
         if let Some((at, _)) = unnamed.first() {
@@ -392,7 +360,10 @@ impl Checker<'_> {
                 Some(t) => t,
                 None if !self.is_num_param(*g) => self.fresh(),
                 None => match self.sizes.params.get(g).cloned().flatten() {
-                    Some(d) => self.num_arg(&d),
+                    Some(d) => {
+                        let pname = self.def_name(*g).to_string();
+                        self.num_arg(&d, &owner, &pname)
+                    }
                     None if infer => self.fresh(),
                     None => {
                         let pname = self.def_name(*g).to_string();
@@ -457,7 +428,7 @@ impl Checker<'_> {
                     value,
                 } => match generics.iter().find(|g| self.def_name(**g) == n.name) {
                     Some(&g) if self.is_num_param(g) => {
-                        let v = self.num_arg(value);
+                        let v = self.num_arg(value, name, &n.name);
                         out.insert(g, v);
                     }
                     _ => {

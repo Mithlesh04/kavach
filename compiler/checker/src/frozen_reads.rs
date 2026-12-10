@@ -66,12 +66,9 @@ impl Checker<'_> {
                     ),
                 ),
                 // A frozen value where a plain type is written: the wrong
-                // type, unless the reason is a name that isn't there.
+                // type.
                 Some(_) => (
-                    match why_code {
-                        Code::UnknownName => Code::UnknownName,
-                        _ => Code::TypeMismatch,
-                    },
+                    Code::TypeMismatch,
                     format!(
                         "`{}` is frozen, so it goes where a plain type is written only to a function that only reads that parameter, and `{callee}` {why}: pass {fix}, or make the parameter a `Frozen<…>` (spec 2.20)",
                         p.value
@@ -120,14 +117,15 @@ pub(crate) fn only_reads(
     }
     memo.insert((def, param), Ok(()));
     let result = (|| {
-        let f = (fns.get(&def)).ok_or((Code::TypeMismatch, "is not known here".to_string()))?;
-        let body = (f.body.as_ref()).ok_or((Code::TypeMismatch, "has no body here".to_string()))?;
+        let unseen = "has no body the compiler can read here (an interface's method, or another module's function), so it can't tell whether it only reads";
+        let f = (fns.get(&def)).ok_or((Code::TypeMismatch, unseen.to_string()))?;
+        let body = (f.body.as_ref()).ok_or((Code::TypeMismatch, unseen.to_string()))?;
         let target = match param {
             None => Target::SelfValue,
             Some(i) => {
                 let p = (f.params.iter().filter(|p| p.name.name != "self"))
                     .nth(i)
-                    .ok_or((Code::UnknownName, "has no such parameter".to_string()))?;
+                    .ok_or((Code::TypeMismatch, unseen.to_string()))?;
                 if p.is_inout {
                     let why = format!("changes `{}`: it is `inout`", p.name.name);
                     return Err((Code::Check, why));
@@ -135,7 +133,7 @@ pub(crate) fn only_reads(
                 Target::Param(
                     *c.decl
                         .get(&p.name.span.start)
-                        .ok_or((Code::UnknownName, "has no such parameter".to_string()))?,
+                        .ok_or((Code::TypeMismatch, unseen.to_string()))?,
                 )
             }
         };

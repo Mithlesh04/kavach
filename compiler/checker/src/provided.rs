@@ -9,7 +9,7 @@
 //! expression's span.
 
 use crate::checker::{Checker, Shape};
-use crate::ty::Ty;
+use crate::ty::{Prim, Ty};
 use kavach_ast::{Arg, Block, Code, Expr, ExprKind, Ident};
 use kavach_resolver::{DefId, DefKind};
 
@@ -40,6 +40,21 @@ impl Checker<'_> {
         Ty::Unit
     }
 
+    /// A type of its own that holds what alias `def` stands for: a
+    /// distinct type where one can hold it (spec 2.21), else a record.
+    fn own_type_for(&self, def: DefId, shown: &str) -> String {
+        let held = self.aliases.get(&def).map(|t| self.inf.resolve(t));
+        match held {
+            Some(t @ Ty::Prim(p))
+                if p.is_numeric() || matches!(p, Prim::Bool | Prim::Char | Prim::String) =>
+            {
+                format!("type {shown} = distinct {}", self.show(&t))
+            }
+            Some(t) => format!("type {shown} {{ value: {} }}", self.show(&t)),
+            None => format!("type {shown} = distinct String"),
+        }
+    }
+
     /// The type `name` names, when a value of it can be provided; else an
     /// error that says why.
     fn providable(&mut self, name: &Ident) -> Option<DefId> {
@@ -53,7 +68,8 @@ impl Checker<'_> {
             (DefKind::Type, Some(info)) if matches!(info.shape, Shape::Other) => (
                 Code::TypeMismatch,
                 format!(
-                    "`{shown}` is another name for a type, so it can't be provided (spec 3.12)\nhelp: make it a type of its own, as `type {shown} = distinct String`"
+                    "`{shown}` is another name for a type, so it can't be provided (spec 3.12)\nhelp: make it a type of its own, as `{}`",
+                    self.own_type_for(def, shown)
                 ),
             ),
             (DefKind::Type, Some(_)) if self.own_current(def) => (

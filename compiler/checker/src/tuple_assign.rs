@@ -55,9 +55,9 @@ impl Checker<'_> {
             }
             Ty::Error | Ty::Never => {}
             _ => {
-                let shown = self.show(&got);
+                let shown = crate::op_impls::a_shown(&self.show(&got));
                 let n = places.len();
-                self.error(value.span, Code::Check, format!("the right side is a `{shown}`, not a tuple: give one value for each of the {n} places (spec 1.14)"));
+                self.error(value.span, Code::Check, format!("the right side is {shown}, not a tuple: give one value for each of the {n} places (spec 1.14)"));
             }
         }
         for p in target.places() {

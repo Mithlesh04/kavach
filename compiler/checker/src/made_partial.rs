@@ -155,7 +155,9 @@ impl Checker<'_> {
         let whole = self.show(&t);
         for (name, ty) in given {
             let Some((_, field)) = own.iter().find(|(n, _)| *n == name) else {
-                let message = format!("`{whole}` has no field `{name}`, which `{shown}` has");
+                let message = format!(
+                    "`{whole}` has no field `{name}`, and the changes, `{shown}`, have it: `with` can't set it (spec 2.24)"
+                );
                 self.error(changes.span, Code::NoField, message);
                 continue;
             };
@@ -165,9 +167,9 @@ impl Checker<'_> {
             };
             if !self.inf.unify(&ty, &want) {
                 let message = format!(
-                    "field `{name}` is a `{}` in `{whole}`, and a `{}` in `{shown}` (spec 2.24)",
-                    self.show(field),
-                    self.show(&ty)
+                    "field `{name}` is {} in `{whole}`, and {} in the changes, `{shown}` (spec 2.24)",
+                    crate::op_impls::a_shown(&self.show(field)),
+                    crate::op_impls::a_shown(&self.show(&ty))
                 );
                 self.error(changes.span, Code::TypeMismatch, message);
             }

@@ -6,7 +6,7 @@ fn ping<T>(x: T, n: Int) -> Int {
     if n == 0 {
         return 0
     }
-    pong([x], n - 1)        // error: this call gives `pong` `[T]` for `U`, and the calls come back
+    pong([x], n - 1)        // error: this call gives `pong` `[T]` for its parameter `U` (the `T` in `[T]` is this function's)
 }
 
 fn pong<U>(x: U, n: Int) -> Int {
