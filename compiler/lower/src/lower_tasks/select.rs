@@ -39,6 +39,8 @@ struct Wait {
     got: Option<(Local, Type)>,
     /// For an arm with a `Taken.Item(…)` pattern: whether it is left out.
     out: Option<Local>,
+    /// The arm's line, where a `put` into a closed channel panics.
+    line: u32,
 }
 
 impl<'a> Lowerer<'a> {
@@ -93,7 +95,7 @@ impl<'a> Lowerer<'a> {
                 let put = at(
                     K::Rt(RtOp::ChanSelectPut, vec![chan, value]),
                     Type::Bool,
-                    line,
+                    w.line,
                 );
                 round.push(when(put, choose(i), Vec::new(), line));
                 continue;
@@ -223,6 +225,7 @@ impl<'a> Lowerer<'a> {
                 value: Some(value),
                 got: None,
                 out: None,
+                line,
             });
         }
         let taken = self.ty_of(call)?;
@@ -239,6 +242,7 @@ impl<'a> Lowerer<'a> {
             value: None,
             got: Some((got, taken)),
             out,
+            line,
         })
     }
 
