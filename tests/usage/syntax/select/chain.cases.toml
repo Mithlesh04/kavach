@@ -1,0 +1,25 @@
+schema = 1
+item = "select"
+category = "chain"
+about = "The value of a select, in parentheses, feeds the next call: {chain}."
+spec = "9.10, 1.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, string.upper, int.abs, list.map, std.time.Duration"
+template = '''
+fn main() {
+    const (send, receive) = Channel<{type}>(capacity: 1)
+    send.put({value})
+    print((select {{
+        Taken.Item(got) = receive.take() => got,
+        after 0.ms => {fallback},
+    }}){call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "type", "value", "fallback", "call", "out"]
+rows = [
+  ["then-upper", "String", "\"soda\"", "\"\"", ".upper()", "SODA"],
+  ["then-abs", "Int", "-12", "0", ".abs()", "12"],
+  ["then-map", "[Int]", "[1, 2]", "[]", ".map(n => n * 10)", "[10, 20]"],
+]

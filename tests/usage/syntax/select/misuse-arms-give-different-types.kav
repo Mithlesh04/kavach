@@ -1,0 +1,29 @@
+// Item: select
+// Category: misuse
+// About: A select used as a value gives the same type from every arm, so an arm that gives an Int where a String is wanted is refused.
+// Spec: 9.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, receiver.take, std.time.Duration
+// Fix:
+//     fn main() {
+//         const (send, names) = Channel<String>(capacity: 1)
+//         send.put("Omar")
+//         const name: String = select {
+//             Taken.Item(n) = names.take() => n,
+//             after 0.ms => "nobody",
+//         }
+//         print(name)
+//     }
+// expect compile error
+
+fn main() {
+    const (send, names) = Channel<String>(capacity: 1)
+    send.put("Omar")
+    const name: String = select {
+        Taken.Item(n) = names.take() => n,
+        after 0.ms => 0,    // error: type-mismatch
+    }
+    print(name)
+}

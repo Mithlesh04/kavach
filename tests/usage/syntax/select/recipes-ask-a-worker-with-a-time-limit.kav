@@ -1,0 +1,33 @@
+// Item: select
+// Category: recipes
+// About: Each request to a worker task waits for its answer with a time limit, so a request the worker drops is reported instead of waiting forever.
+// Spec: 9.10, 9.4, 9.7, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, spawn, for, if, sender.put, sender.close, receiver.take, template, std.time.Duration
+// expect output: 7 squared is 49
+// expect output: no answer for 12
+
+fn ask(requests: Sender<Int>, replies: Receiver<Int>, n: Int) -> String {
+    requests.put(n)
+    select {
+        Taken.Item(answer) = replies.take() => `{n} squared is {answer}`,
+        after 100.ms => `no answer for {n}`,
+    }
+}
+
+fn main() {
+    const (send_request, requests) = Channel<Int>(capacity: 1)
+    const (send_reply, replies) = Channel<Int>(capacity: 1)
+    const _worker = spawn {
+        for n in requests {
+            if n < 10 {
+                send_reply.put(n * n)
+            }
+        }
+    }
+    print(ask(send_request, replies, 7))
+    print(ask(send_request, replies, 12))
+    send_request.close()
+}

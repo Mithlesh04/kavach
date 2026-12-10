@@ -1,0 +1,22 @@
+// Item: select
+// Category: fails
+// About: A select whose channels are all open and empty, in a program with no other task to put, waits forever, so the program panics with a deadlock.
+// Spec: 9.10, 9.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.close, receiver.take
+// expect output: waiting
+// expect panic: every task is waiting for another one (a deadlock)
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 1)
+    const (send_b, b) = Channel<Int>(capacity: 1)
+    print("waiting")
+    select {
+        Taken.Item(n) = a.take() => print(`a {n}`),
+        Taken.Item(n) = b.take() => print(`b {n}`),
+    }
+    send_a.close()
+    send_b.close()
+}

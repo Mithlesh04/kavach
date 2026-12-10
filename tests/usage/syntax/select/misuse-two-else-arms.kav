@@ -1,0 +1,28 @@
+// Item: select
+// Category: misuse
+// About: A select has at most one else arm, so a second one is refused.
+// Spec: 9.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.close, receiver.take
+// Fix:
+//     fn main() {
+//         const (send, receive) = Channel<Int>(capacity: 1)
+//         send.close()
+//         select {
+//             Taken.Item(n) = receive.take() => print(n),
+//             else => print("closed"),
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        else => print("closed"),
+        else => print("closed again"),    // error: check
+    }
+}

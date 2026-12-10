@@ -1,0 +1,25 @@
+schema = 1
+item = "select"
+category = "layout"
+about = "A select laid out {layout} reads the same: its arms are separated by commas, and a line that ends with a comma or a brace goes on."
+spec = "9.10, 1.1, 1.2"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, comments, std.time.Duration"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(3)
+    {code}
+}
+'''
+expect_output = ["3"]
+columns = ["layout", "code"]
+rows = [
+  ["on-one-line-with-a-last-comma", "select { Taken.Item(n) = receive.take() => print(n), after 0.ms => print(\"none\"), }"],
+  ["arms-on-lines", "select {\n        Taken.Item(n) = receive.take() => print(n),\n        after 0.ms => print(\"none\"),\n    }"],
+  ["comments-between-arms", "select {    // the first arm that can go on runs\n        // a value is there, so this arm runs\n        Taken.Item(n) = receive.take() => print(n),    // takes the 3\n        /* when nothing came */ after 0.ms => print(\"none\"),\n    }"],
+  ["block-arms-over-lines", "select {\n        Taken.Item(n) = receive.take() => {\n            const shown = n\n            print(shown)\n        },\n        after 0.ms => {\n            print(\"none\")\n        },\n    }"],
+  ["indented-with-tabs", "select {\n\t\tTaken.Item(n) = receive.take() => print(n),\n\t\tafter 0.ms => print(\"none\"),\n\t}"],
+  ["lines-ending-with-cr-lf", "select {\r\n        Taken.Item(n) = receive.take() => print(n),\r\n        after 0.ms => print(\"none\"),\r\n    }"],
+]

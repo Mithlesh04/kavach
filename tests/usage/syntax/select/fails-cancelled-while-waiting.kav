@@ -1,0 +1,30 @@
+// Item: select
+// Category: fails
+// About: A task cancelled while it waits in a select stops there, with nothing taken or put, and its wait fails.
+// Spec: 9.10, 9.6, 9.7, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.cancel, task.wait, catch, sender.put, receiver.take, receiver.try_take, operator.default
+// expect output: the task was cancelled
+// expect output: 1
+// expect output: 0
+
+fn main() {
+    const (send_ready, ready) = Channel<Bool>(capacity: 1)
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const (_send_quiet, quiet) = Channel<Int>(capacity: 1)
+    send.put(1)
+    const waiter = spawn {
+        send_ready.put(true)
+        select {
+            Taken.Item(n) = quiet.take() => print(`quiet {n}`),
+            send.put(2) => print("put 2"),
+        }
+    }
+    const _ = ready.take()
+    waiter.cancel()
+    waiter.wait() catch e => print(e)
+    print(receive.try_take() ?? 0)
+    print(receive.try_take() ?? 0)
+}

@@ -1,0 +1,26 @@
+// Item: select
+// Category: fails
+// About: A loop takes from two channels until both are closed and empty; with no else, the select then panics.
+// Spec: 9.10, 9.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, sender.close, receiver.take, while
+// expect output: a 1
+// expect output: b 2
+// expect panic: every channel of this select is closed
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: 1)
+    const (send_b, b) = Channel<Int>(capacity: 1)
+    send_a.put(1)
+    send_b.put(2)
+    send_a.close()
+    send_b.close()
+    while true {
+        select {
+            Taken.Item(n) = a.take() => print(`a {n}`),
+            Taken.Item(n) = b.take() => print(`b {n}`),
+        }
+    }
+}

@@ -1,0 +1,108 @@
+schema = 1
+item = "select"
+category = "places"
+about = "A select {what}."
+spec = "9.10, 9.4, 9.7, 9.1, 3.1, 4.3, 4.4, 4.5, 2.5"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, receiver.take, receiver.try_take, operator.default, fn, while, for, spawn, task.wait, catch, match, record.methods, template, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["a-functions-last-expression", '''
+fn next_or(receive: Receiver<Int>, fallback: Int) -> Int {
+    select {
+        Taken.Item(n) = receive.take() => n,
+        after 0.ms => fallback,
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(8)
+    print(next_or(receive, 0))
+    print(next_or(receive, 0))''', "8\n0", "as a function's last expression, which gives the function's result"],
+  ["a-while-loop-merging-two-channels", '''
+fn merge(a: Receiver<Int>, b: Receiver<Int>) {
+    let more = true
+    while more {
+        select {
+            Taken.Item(n) = a.take() => print(`a {n}`),
+            Taken.Item(n) = b.take() => print(`b {n}`),
+            else => more = false,
+        }
+    }
+}
+
+''', '''
+    const (send_a, a) = Channel<Int>(capacity: 2)
+    const (send_b, b) = Channel<Int>(capacity: 2)
+    send_b.put(10)
+    send_a.put(1)
+    send_a.put(2)
+    send_a.close()
+    send_b.close()
+    merge(a, b)
+    print("both done")''', "a 1\na 2\nb 10\nboth done", "in a while loop that takes from two channels until both are closed, as the spec's merge does"],
+  ["a-for-loop-over-a-range", "", '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(4)
+    send.put(9)
+    for round in 1..=3 {
+        select {
+            Taken.Item(n) = receive.take() => print(`{round}: {n}`),
+            after 0.ms => print(`{round}: empty`),
+        }
+    }''', "1: 4\n2: 9\n3: empty", "in a for loop over a range, once per round"],
+  ["a-spawned-task", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const job = spawn {
+        select {
+            Taken.Item(n) = receive.take() => n * 10,
+            after 5.seconds => -1,
+        }
+    }
+    send.put(4)
+    print(job.wait() catch -2)''', "40", "as the value of a spawned block, which waits for main to put"],
+  ["a-match-arm", '''
+fn read(mode: String, receive: Receiver<Int>) -> Int {
+    match mode {
+        "wait" => select {
+            Taken.Item(n) = receive.take() => n,
+            after 1.seconds => -1,
+        },
+        _ => receive.try_take() ?? 0,
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(6)
+    send.put(7)
+    print(read("wait", receive))
+    print(read("peek", receive))
+    print(read("peek", receive))''', "6\n7\n0", "as the value of a match arm"],
+  ["a-method", '''
+type Inbox {
+    messages: Receiver<String>
+
+    fn next(self) -> String {
+        select {
+            Taken.Item(text) = self.messages.take() => text,
+            after 0.ms => "(empty)",
+        }
+    }
+}
+
+''', '''
+    const (send, messages) = Channel<String>(capacity: 1)
+    send.put("bonjour")
+    const inbox = Inbox(messages: messages)
+    print(inbox.next())
+    print(inbox.next())''', "bonjour\n(empty)", "as the body of a record's method, on a channel in a field"],
+]

@@ -1,0 +1,38 @@
+schema = 1
+item = "select"
+category = "misuse"
+about = "A select refuses {say} as an arm's wait: a wait is written as the call itself, receive.take() or send.put(v)."
+spec = "9.10, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, receiver.try_take, operator.default, sender.try_put, sender.close, timeout, catch, std.time.Duration"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        {wait} => print("went on"),    // error: check
+        after 0.ms => print("waited"),
+    }
+    print(receive.try_take() ?? 0)
+}
+'''
+fix = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        {fixed} => print("went on"),
+        after 0.ms => print("waited"),
+    }
+    print(receive.try_take() ?? 0)
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "wait", "fixed"]
+rows = [
+  ["a-take-given-a-time-limit", "a take given a time limit with .timeout", "receive.take().timeout(1.seconds) catch Taken.Closed", "receive.take()"],
+  ["try-put", "try_put", "send.try_put(2)", "send.put(2)"],
+  ["close", "close()", "send.close()", "send.put(2)"],
+  ["a-receiver-alone", "a receiver alone, with no call", "receive", "receive.take()"],
+]

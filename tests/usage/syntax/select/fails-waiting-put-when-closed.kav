@@ -1,0 +1,23 @@
+// Item: select
+// Category: fails
+// About: A select waiting to put into a full channel panics when another task closes the channel.
+// Spec: 9.10, 9.4, 9.7, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, sender.put, sender.close, receiver.take
+// expect output: closing
+// expect panic: into a closed channel
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    const _closer = spawn {
+        print("closing")
+        send.close()
+    }
+    select {
+        send.put(2) => print("put 2"),
+    }
+    print(receive.take())
+}

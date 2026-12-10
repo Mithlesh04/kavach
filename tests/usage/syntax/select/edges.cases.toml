@@ -1,0 +1,92 @@
+schema = 1
+item = "select"
+category = "edges"
+about = "A select {what}."
+spec = "9.10, 9.4, 1.6, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, receiver.take, receiver.try_take, operator.default, fn, const, for, list.filter, lambda, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["after-zero-loses-to-a-ready-arm", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        Taken.Item(n) = receive.take() => print(`took {n}`),
+        after 0.ms => print("nothing ready"),
+    }''', "took 1", "with after 0.ms and an arm that can go on: the arm runs"],
+  ["after-zero-written-first", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    select {
+        after 0.ms => print("nothing ready"),
+        Taken.Item(n) = receive.take() => print(`took {n}`),
+    }''', "took 1", "with after 0.ms written before an arm that can go on: after runs only when no other arm could go on, wherever it is written"],
+  ["a-day-long-after-with-a-ready-arm", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(2)
+    select {
+        Taken.Item(n) = receive.take() => print(`took {n}`),
+        after 1.days => print("a day passed"),
+    }''', "took 2", "with a day-long after and an arm that can go on at once"],
+  ["one-channel-in-two-arms-closed", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        got = receive.take() => print(got),
+    }''', "Closed", "with one closed, empty channel in two arms: the Taken.Item arm is left out, and the arm that keeps the whole Taken gets Closed"],
+  ["put-before-take-on-one-channel", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    select {
+        send.put(9) => print("put 9"),
+        Taken.Item(n) = receive.take() => print(`took {n}`),
+    }
+    print(receive.try_take() ?? 0)''', "put 9\n9", "with a put and a take on one empty channel: the put, written first, can go on and runs"],
+  ["six-arms-the-fifth-ready", "", '''
+    const (_s1, r1) = Channel<Int>(capacity: 1)
+    const (_s2, r2) = Channel<Int>(capacity: 1)
+    const (_s3, r3) = Channel<Int>(capacity: 1)
+    const (_s4, r4) = Channel<Int>(capacity: 1)
+    const (s5, r5) = Channel<Int>(capacity: 1)
+    const (_s6, r6) = Channel<Int>(capacity: 1)
+    s5.put(50)
+    select {
+        Taken.Item(n) = r1.take() => print(`1: {n}`),
+        Taken.Item(n) = r2.take() => print(`2: {n}`),
+        Taken.Item(n) = r3.take() => print(`3: {n}`),
+        Taken.Item(n) = r4.take() => print(`4: {n}`),
+        Taken.Item(n) = r5.take() => print(`5: {n}`),
+        Taken.Item(n) = r6.take() => print(`6: {n}`),
+    }''', "5: 50", "with six take arms, only the fifth of which can go on"],
+  ["six-arms-every-one-ready", "", '''
+    const (send, receive) = Channel<Int>(capacity: 6)
+    for n in 1..=6 {
+        send.put(n)
+    }
+    for _ in 0..6 {
+        select {
+            Taken.Item(n) = receive.take() => print(n),
+            send.put(0) => print("put 0"),
+        }
+    }''', "1\n2\n3\n4\n5\n6", "run six times with a take written before a put on the same full channel: the take runs each time, so the put never gets room first"],
+  ["select-and-after-as-names", '''
+fn select(prices: [Int], limit: Int) -> [Int] {
+    prices.filter(p => p <= limit)
+}
+
+''', '''
+    const after = 3
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(after)
+    select {
+        Taken.Item(n) = receive.take() => print(select([1, 5, 2, 8], n)),
+        after 0.ms => print("none"),
+    }''', "[1, 2]", "beside a function named select and a constant named after: both words are names everywhere but in a select"],
+]

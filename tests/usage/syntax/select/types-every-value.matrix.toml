@@ -1,0 +1,24 @@
+schema = 1
+item = "select"
+category = "types"
+about = "A select on a channel of {elem.type}, {form.say}."
+spec = "9.10, 9.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, receiver.try_take, operator.default, std.time.Duration"
+strength = "pairwise"
+template = '''
+fn main() {
+    const (send, receive) = Channel<{elem.type}>(capacity: 1)
+{form.code}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+form = [
+  { name = "take-arm", say = "whose take arm prints the value while another channel stays empty", code = "    const (_send_quit, quit) = Channel<Bool>(capacity: 1)\n    send.put({elem.sample})\n    select {{\n        quit.take() => print(\"quit\"),\n        Taken.Item(value) = receive.take() => print(value),\n    }}" },
+  { name = "as-a-value", say = "used as a value of the channel's type, with an after 0.ms arm as the fallback", code = "    send.put({elem.sample})\n    const got: {elem.type} = select {{\n        Taken.Item(value) = receive.take() => value,\n        after 0.ms => {elem.other},\n    }}\n    print(got)" },
+  { name = "put-arm", say = "whose put arm puts the value, then taken with try_take", code = "    select {{\n        send.put({elem.sample}) => {{}},\n        after 0.ms => {{}},\n    }}\n    print(receive.try_take() ?? {elem.other})" },
+]

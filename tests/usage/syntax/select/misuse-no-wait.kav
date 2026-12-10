@@ -1,0 +1,20 @@
+// Item: select
+// Category: misuse
+// About: A select with no wait on a channel, only an after arm, is refused: a select has at least one wait.
+// Spec: 9.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Duration, std.time.sleep
+// Fix:
+//     use std.time
+//
+//     fn main() {
+//         time.sleep(10.ms)
+//         print("late")
+//     }
+// expect compile error
+
+fn main() {
+    select { after 10.ms => print("late"), }    // error: check
+}

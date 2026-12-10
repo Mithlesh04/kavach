@@ -1,0 +1,32 @@
+// Item: select
+// Category: misuse
+// About: A select is a wait, so it can't be inside the function given to Shared.update.
+// Spec: 9.10, 6.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, shared.update, shared.get, sender.put, receiver.take, lambda, std.time.Duration
+// Fix:
+//     fn main() {
+//         const total = Shared(10)
+//         const (send, extra) = Channel<Int>(capacity: 1)
+//         send.put(5)
+//         const more = select {
+//             Taken.Item(n) = extra.take() => n,
+//             after 0.ms => 0,
+//         }
+//         total.update(n => n + more)
+//         print(total.get())
+//     }
+// expect compile error
+
+fn main() {
+    const total = Shared(10)
+    const (send, extra) = Channel<Int>(capacity: 1)
+    send.put(5)
+    total.update(n => n + select {
+        Taken.Item(k) = extra.take() => k,    // error: check
+        after 0.ms => 0,
+    })
+    print(total.get())
+}

@@ -1,0 +1,63 @@
+schema = 1
+item = "select"
+category = "stages"
+about = "Two {kind.name} producers of {load.count} values each, merged by a select until both are closed, count and sum the same in run and build, at every core count."
+spec = "9.10, 9.4, 9.7, 9.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, sender.put, sender.close, receiver.take, task.wait, catch, while, for, let"
+strength = "full"
+check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
+template = '''
+fn produce(send: Sender<Int>, start: Int, count: Int) -> Int {
+    for i in start..start + count {
+        send.put(i)
+    }
+    send.close()
+    count
+}
+
+fn main() {
+    const (send_a, a) = Channel<Int>(capacity: {cap})
+    const (send_b, b) = Channel<Int>(capacity: {cap})
+    const first = spawn{kind.word} produce(send_a, 0, {load.count})
+    const second = spawn{kind.word} produce(send_b, 1000, {load.count})
+    let from_a = 0
+    let from_b = 0
+    let sum = 0
+    let more = true
+    while more {
+        select {
+            Taken.Item(n) = a.take() => {
+                from_a += 1
+                sum += n
+            },
+            Taken.Item(n) = b.take() => {
+                from_b += 1
+                sum += n
+            },
+            else => more = false,
+        }
+    }
+    const sent = (first.wait() catch 0) + (second.wait() catch 0)
+    print(`{{from_a}} {{from_b}} {{sum}} {{sent}}`)
+}
+'''
+expect_output = ["{load.count} {load.count} {load.sum} {load.sent}"]
+
+[axes]
+kind = [
+  { name = "plain", word = "" },
+  { name = "thread", word = " thread" },
+  { name = "cores", word = " cores" },
+]
+cap = ["1", "4"]
+load = [
+  { name = "one-each", count = "1", sum = "1000", sent = "2" },
+  { name = "fifty-each", count = "50", sum = "52450", sent = "100" },
+  { name = "two-hundred-each", count = "200", sum = "239800", sent = "400" },
+]
+
+[run]
+cores = [1, 2, "all"]
+repeat = 5

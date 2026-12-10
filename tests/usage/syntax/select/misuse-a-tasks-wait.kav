@@ -1,0 +1,30 @@
+// Item: select
+// Category: misuse
+// About: A task's wait is not a channel's wait, so it can't be an arm of a select.
+// Spec: 9.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, sender.put, receiver.take, std.time.Duration
+// Fix:
+//     fn main() {
+//         const (send, results) = Channel<Int>(capacity: 1)
+//         const _job = spawn {
+//             send.put(6 * 7)
+//         }
+//         select {
+//             Taken.Item(n) = results.take() => print(n),
+//             after 1.seconds => print("too slow"),
+//         }
+//     }
+// expect compile error
+
+fn main() ! Error {
+    const job = spawn {
+        6 * 7
+    }
+    select {
+        try job.wait() => print("done"),    // error: check
+        after 1.seconds => print("too slow"),
+    }
+}

@@ -1,0 +1,24 @@
+// Item: select
+// Category: fails
+// About: A put arm on a channel whose receivers are all gone panics as put does, even beside an after 0.ms arm.
+// Spec: 9.10, 9.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, sender.put, std.time.Duration
+// expect output: made
+// expect panic: whose receivers are all gone
+
+fn sender_only() -> Sender<Int> {
+    const (send, _receive) = Channel<Int>(capacity: 1)
+    send
+}
+
+fn main() {
+    const send = sender_only()
+    print("made")
+    select {
+        send.put(1) => print("sent"),
+        after 0.ms => print("full"),
+    }
+}

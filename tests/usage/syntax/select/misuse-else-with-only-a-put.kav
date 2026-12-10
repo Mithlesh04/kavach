@@ -1,0 +1,27 @@
+// Item: select
+// Category: misuse
+// About: An else in a select whose only arm is a put could never run, since a put arm is never left out, so it is refused.
+// Spec: 9.10, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, receiver.try_take, operator.default, std.time.Duration
+// Fix:
+//     fn main() {
+//         const (send, receive) = Channel<Int>(capacity: 1)
+//         select {
+//             send.put(1) => print("sent"),
+//             after 0.ms => print("full"),
+//         }
+//         print(receive.try_take() ?? 0)
+//     }
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    select {
+        send.put(1) => print("sent"),
+        else => print("closed"),    // error: check
+    }
+    print(receive.try_take() ?? 0)
+}

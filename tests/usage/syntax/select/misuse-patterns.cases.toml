@@ -1,0 +1,38 @@
+schema = 1
+item = "select"
+category = "misuse"
+about = "A take arm's pattern with {say} may not match what take() gives, so it is refused: the pattern must be a name, _, or Taken.Item(p) where every value matches p."
+spec = "9.10, 1.12, 4.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, union, optional, tuple, record, std.time.Duration"
+template = '''
+{top}fn main() {
+    const (send, receive) = Channel<{type}>(capacity: 1)
+    send.put({value})
+    select {
+        {pattern} = receive.take() => print("matched"),    // error: check
+        after 0.ms => print("nothing"),
+    }
+}
+'''
+fix = '''
+{top}fn main() {
+    const (send, receive) = Channel<{type}>(capacity: 1)
+    send.put({value})
+    select {
+        {fixed} = receive.take() => print("matched"),
+        after 0.ms => print("nothing"),
+    }
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "say", "top", "type", "value", "pattern", "fixed"]
+rows = [
+  ["with-a-union-variant-inside", "a union variant inside Taken.Item", "type Event = Click(x: Int) | Key(name: String)\n\n", "Event", "Event.Key(name: \"q\")", "Taken.Item(Event.Key(_))", "Taken.Item(_)"],
+  ["with-none-inside", "none inside Taken.Item", "", "Int?", "none", "Taken.Item(none)", "Taken.Item(_)"],
+  ["with-a-range-inside", "a range inside Taken.Item", "", "Int", "5", "Taken.Item(1..=9)", "Taken.Item(_)"],
+  ["with-a-bool-literal-inside", "a Bool literal inside Taken.Item", "", "Bool", "true", "Taken.Item(true)", "Taken.Item(_)"],
+  ["with-a-literal-in-a-tuple", "a literal in a tuple inside Taken.Item", "", "(String, Int)", "(\"soda\", 0)", "Taken.Item((_, 0))", "Taken.Item((_, _))"],
+  ["with-a-literal-field-in-a-record", "a literal field in a record inside Taken.Item", "type Order {\n    id: Int\n    amount: Int\n}\n\n", "Order", "Order(id: 1, amount: 250)", "Taken.Item(Order(id: 1, amount: _))", "Taken.Item(Order(id: _, amount: _))"],
+]

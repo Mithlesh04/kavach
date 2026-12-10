@@ -1,0 +1,94 @@
+schema = 1
+item = "select"
+category = "forms"
+about = "A select written {what}."
+spec = "9.10, 9.4, 4.3, 4.4, 4.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, receiver.take, receiver.try_take, operator.default, for, continue, block, std.time.Duration"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(5)
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "body", "out", "what"]
+rows = [
+  ["item-pattern", '''
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+    }''', "5", "with one arm whose pattern Taken.Item(n) takes the value out"],
+  ["item-by-field-name", '''
+    select {
+        Taken.Item(value: n) = receive.take() => print(n),
+    }''', "5", "with Taken.Item(value: n), the field taken by its name under another name"],
+  ["item-bare-field-name", '''
+    select {
+        Taken.Item(value) = receive.take() => print(value),
+    }''', "5", "with Taken.Item(value), the bare name of the field"],
+  ["item-ignored", '''
+    select {
+        Taken.Item(_) = receive.take() => print("took one"),
+    }
+    print(receive.try_take() ?? 0)''', "took one\n0", "with Taken.Item(_), which still takes the value from the channel"],
+  ["whole-taken-kept", '''
+    select {
+        got = receive.take() => print(got),
+    }''', "Item(value: 5)", "with a name that keeps the whole Taken, printed as its variant"],
+  ["underscore-pattern", '''
+    select {
+        _ = receive.take() => print("took"),
+    }
+    print(receive.try_take() ?? 0)''', "took\n0", "with _ as the pattern, so what was taken is not kept"],
+  ["no-pattern", '''
+    select {
+        receive.take() => print("took"),
+    }
+    print(receive.try_take() ?? 0)''', "took\n0", "with a take arm and no pattern, so what was taken is not kept"],
+  ["put-arm", '''
+    select {
+        send.put(6) => print("put 6"),
+    }
+    print(receive.try_take() ?? 0)
+    print(receive.try_take() ?? 0)''', "put 6\n5\n6", "with a put arm, whose value goes into the channel after the one already there"],
+  ["after-arm", '''
+    const _ = receive.take()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after 10.ms => print("nothing for 10 ms"),
+    }''', "nothing for 10 ms", "with an after arm, which runs when its time passes and the channel stays empty"],
+  ["else-arm", '''
+    send.close()
+    for _ in 0..2 {
+        select {
+            Taken.Item(n) = receive.take() => print(n),
+            else => print("closed"),
+        }
+    }''', "5\nclosed", "with an else arm, which runs once the channel is closed and empty"],
+  ["as-a-value", '''
+    const doubled = select {
+        Taken.Item(n) = receive.take() => n * 2,
+        after 0.ms => 0,
+    }
+    print(doubled)''', "10", "as an expression whose value is the value of the arm that ran"],
+  ["block-arms", '''
+    select {
+        Taken.Item(n) = receive.take() => {
+            print("got")
+            print(n)
+        },
+        after 0.ms => {
+            print("nothing")
+        },
+    }''', "got\n5", "with blocks as the arms' bodies"],
+  ["continue-in-an-arm", '''
+    for round in 1..=2 {
+        select {
+            Taken.Item(n) = receive.take() => print(`round {round}: {n}`),
+            after 0.ms => continue,
+        }
+        print(`round {round} done`)
+    }''', "round 1: 5\nround 1 done", "with continue in an arm, which goes on with the loop around the select"],
+]

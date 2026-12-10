@@ -1,0 +1,87 @@
+schema = 1
+item = "select"
+category = "types"
+about = "A select on {what}."
+spec = "9.10, 9.4, 4.3, 2.2, 2.3, 2.4, 2.6, 2.7, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, tuple, record, union, match, optional, list.len, dict.len, generics, template"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["tuples-taken-apart", "", '''
+    const (send, receive) = Channel<(String, Int)>(capacity: 1)
+    send.put(("soda", 3))
+    select {
+        Taken.Item((name, count)) = receive.take() => print(`{name} x{count}`),
+    }''', "soda x3", "a channel of tuples, each taken apart by a tuple pattern inside Taken.Item"],
+  ["records-by-a-record-pattern", '''
+type Order {
+    id: Int
+    amount: Int
+}
+
+''', '''
+    const (send, receive) = Channel<Order>(capacity: 1)
+    send.put(Order(id: 7, amount: 250))
+    select {
+        Taken.Item(Order(id, amount)) = receive.take() => print(`order {id}: {amount}`),
+    }''', "order 7: 250", "a channel of records, each taken apart by a record pattern inside Taken.Item"],
+  ["a-union-matched-in-the-arm", '''
+type Event = Click(x: Int) | Key(name: String)
+
+''', '''
+    const (send, events) = Channel<Event>(capacity: 1)
+    send.put(Event.Key(name: "q"))
+    select {
+        Taken.Item(event) = events.take() => match event {
+            Event.Click(x) => print(`click at {x}`),
+            Event.Key(name) => print(`key {name}`),
+        },
+    }''', "key q", "a channel of a union, the variant matched in the arm's body"],
+  ["optionals-a-none-is-an-item", "", '''
+    const (send, receive) = Channel<Int?>(capacity: 1)
+    send.put(none)
+    select {
+        got = receive.take() => print(got),
+    }''', "Item(value: none)", "a channel of optionals, where a none that was put is taken as Item(value: none)"],
+  ["lists", "", '''
+    const (send, batches) = Channel<[Int]>(capacity: 1)
+    send.put([1, 2, 3])
+    select {
+        Taken.Item(batch) = batches.take() => print(`{batch.len()} in {batch}`),
+    }''', "3 in [1, 2, 3]", "a channel of lists"],
+  ["dicts", "", '''
+    const (send, stocks) = Channel<{String: Int}>(capacity: 1)
+    send.put({"apples": 3, "pears": 0})
+    select {
+        Taken.Item(stock) = stocks.take() => print(stock.len()),
+    }''', "2", "a channel of dicts"],
+  ["a-generic-function", '''
+fn first_of<T>(a: Receiver<T>, b: Receiver<T>) -> T {
+    select {
+        Taken.Item(value) = a.take() => value,
+        Taken.Item(value) = b.take() => value,
+    }
+}
+
+''', '''
+    const (_send_a, a) = Channel<String>(capacity: 1)
+    const (send_b, b) = Channel<String>(capacity: 1)
+    send_b.put("from b")
+    print(first_of(a, b))''', "from b", "the receivers of a generic function, of any item type T"],
+  ["channels-of-different-types", "", '''
+    const (_send_count, counts) = Channel<Int>(capacity: 1)
+    const (send_name, names) = Channel<String>(capacity: 1)
+    send_name.put("Anna")
+    const said = select {
+        Taken.Item(n) = counts.take() => `count {n}`,
+        Taken.Item(name) = names.take() => `name {name}`,
+    }
+    print(said)''', "name Anna", "channels of different item types in one select, whose arms all give a String"],
+]

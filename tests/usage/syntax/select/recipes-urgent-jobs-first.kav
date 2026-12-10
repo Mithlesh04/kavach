@@ -1,0 +1,49 @@
+// Item: select
+// Category: recipes
+// About: A worker takes jobs from an urgent and a normal queue, urgent ones first, until both queues are closed, and adds up the minutes.
+// Spec: 9.10, 9.4, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, sender.put, sender.close, receiver.take, while, let, template
+// expect output: urgent: fix leak
+// expect output: urgent: reset alarm
+// expect output: normal: sweep floor
+// expect output: normal: water plants
+// expect output: 80 minutes in all
+
+type Job {
+    name: String
+    minutes: Int
+}
+
+fn work(urgent: Receiver<Job>, normal: Receiver<Job>) -> Int {
+    let total = 0
+    let open = true
+    while open {
+        select {
+            Taken.Item(job) = urgent.take() => {
+                print(`urgent: {job.name}`)
+                total += job.minutes
+            },
+            Taken.Item(job) = normal.take() => {
+                print(`normal: {job.name}`)
+                total += job.minutes
+            },
+            else => open = false,
+        }
+    }
+    total
+}
+
+fn main() {
+    const (send_urgent, urgent) = Channel<Job>(capacity: 4)
+    const (send_normal, normal) = Channel<Job>(capacity: 4)
+    send_normal.put(Job(name: "sweep floor", minutes: 20))
+    send_urgent.put(Job(name: "fix leak", minutes: 45))
+    send_normal.put(Job(name: "water plants", minutes: 10))
+    send_urgent.put(Job(name: "reset alarm", minutes: 5))
+    send_urgent.close()
+    send_normal.close()
+    print(`{work(urgent, normal)} minutes in all`)
+}

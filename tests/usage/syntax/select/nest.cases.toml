@@ -1,0 +1,45 @@
+schema = 1
+item = "select"
+category = "nest"
+about = "A select {what}."
+spec = "9.10, 1.9, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, lambda, list.map, print, template, std.time.Duration"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(5)
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "body", "out", "what"]
+rows = [
+  ["as-an-argument", '''
+    print(select {
+        Taken.Item(n) = receive.take() => n,
+        after 0.ms => 0,
+    })''', "5", "as the argument of a call"],
+  ["in-arithmetic", '''
+    const total = 100 + select {
+        Taken.Item(n) = receive.take() => n,
+        after 0.ms => 0,
+    }
+    print(total)''', "105", "as the right side of +"],
+  ["in-another-selects-arm", '''
+    const (_send_quiet, quiet) = Channel<Int>(capacity: 1)
+    select {
+        Taken.Item(n) = quiet.take() => print(`quiet {n}`),
+        after 0.ms => select {
+            Taken.Item(n) = receive.take() => print(`then {n}`),
+            after 0.ms => print("neither"),
+        },
+    }''', "then 5", "as the body of another select's after arm"],
+  ["in-a-lambda-given-to-map", '''
+    const got = [1, 2].map(_round => select {
+        Taken.Item(n) = receive.take() => n,
+        after 0.ms => 0,
+    })
+    print(got)''', "[5, 0]", "as the body of a lambda given to map, once per item"],
+]

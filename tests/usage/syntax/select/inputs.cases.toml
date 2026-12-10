@@ -1,0 +1,93 @@
+schema = 1
+item = "select"
+category = "inputs"
+about = "A select whose {what}."
+spec = "9.10, 9.4, 14.4, 2.4, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take, receiver.try_take, operator.default, record, list.index, template, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["channel-from-a-record-field", '''
+type Desk {
+    orders: Receiver<Int>
+}
+
+''', '''
+    const (send, orders) = Channel<Int>(capacity: 1)
+    send.put(12)
+    const desk = Desk(orders: orders)
+    select {
+        Taken.Item(n) = desk.orders.take() => print(`order {n}`),
+        after 0.ms => print("no order"),
+    }''', "order 12", "channel is a record's field"],
+  ["channel-from-a-list-item", "", '''
+    const (send_first, first) = Channel<Int>(capacity: 1)
+    const (send_second, second) = Channel<Int>(capacity: 1)
+    send_first.put(1)
+    send_second.put(2)
+    const inboxes = [first, second]
+    select {
+        Taken.Item(n) = inboxes[1].take() => print(`second gave {n}`),
+        after 0.ms => print("nothing"),
+    }
+    print(first.try_take() ?? 0)''', "second gave 2\n1", "channel is an item of a list, and the other channel keeps its value"],
+  ["put-value-from-an-expression", "", '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const price = 21
+    select {
+        send.put(price * 2) => print("put"),
+        after 0.ms => print("full"),
+    }
+    print(receive.try_take() ?? 0)''', "put\n42", "put arm's value is an expression"],
+  ["put-value-from-a-call", '''
+fn label(id: Int) -> String {
+    `order-{id}`
+}
+
+''', '''
+    const (send, receive) = Channel<String>(capacity: 1)
+    select {
+        send.put(label(7)) => print("put"),
+        after 0.ms => print("full"),
+    }
+    print(receive.try_take() ?? "")''', "put\norder-7", "put arm's value is a call's result"],
+  ["after-a-named-duration", "", '''
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    const patience = 20.ms
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after patience => print("gave up"),
+    }''', "gave up", "after arm's time is a const Duration"],
+  ["after-a-number-of-ms", "", '''
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    let wait_ms = 10
+    wait_ms += 5
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after wait_ms.ms => print(`gave up after {wait_ms} ms`),
+    }''', "gave up after 15 ms", "after arm's time is a whole-number variable with a unit"],
+  ["after-a-sum", "", '''
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after 10.ms + 5.ms => print("gave up"),
+    }''', "gave up", "after arm's time is a sum of two durations"],
+  ["after-from-a-call", '''
+fn patience(tries: Int) -> Duration {
+    tries.ms * 5
+}
+
+''', '''
+    const (_send, receive) = Channel<Int>(capacity: 1)
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after patience(3) => print("gave up"),
+    }''', "gave up", "after arm's time is a call that gives a Duration"],
+]

@@ -1,0 +1,18 @@
+// Item: select
+// Category: basic
+// About: A select with a take arm and an after arm runs the take arm when its channel already holds a value.
+// Spec: 9.10, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, receiver.take, std.time.Duration
+// expect output: hello
+
+fn main() {
+    const (send, inbox) = Channel<String>(capacity: 2)
+    send.put("hello")
+    select {
+        Taken.Item(message) = inbox.take() => print(message),
+        after 1.seconds => print("no message"),
+    }
+}

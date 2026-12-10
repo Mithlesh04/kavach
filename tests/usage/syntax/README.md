@@ -70,6 +70,7 @@ Cases count hand-written cases plus table rows; matrices count once each, as the
 | `return` | [return/](return/README.md) | 34 + 2 matrices | `return value` leaves the function at once with `value`; in a function with no `->`, a bare `return` leaves it with nothing. |
 | `reveal` | [reveal/](reveal/README.md) | 42 | `reveal(value)` makes a secret value public, on purpose and visibly: it is the one way out of the compiler's tracking of secrets, and… |
 | `secret` | [secret/](secret/README.md) | 42 + 1 matrix | `secret` marks a field, a variant's field, a parameter or a result (`-> secret T`) that holds a secret. |
+| `select` | [select/](select/README.md) | 87 + 2 matrices | `select { arms }` waits on several channels at once and runs the arm of the first wait that can go on. |
 | `site_id` | [site-id/](site-id/README.md) | 28 | `site_id() -> Int` gives the id of the place the running hook was called from. |
 | `spawn` | [spawn/](spawn/README.md) | 30 + 5 matrices | `spawn` starts a task and gives a `Task<T>`; `.wait()` gives its result as `T ! Error`. |
 | `spawn process` | [spawn-process/](spawn-process/README.md) | 53 | `spawn process f(args)` runs a call of a function in an operating-system process of its own. |
