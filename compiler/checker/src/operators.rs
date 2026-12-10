@@ -172,7 +172,7 @@ impl Checker<'_> {
             let o = op.as_str();
             self.warn(
                 l.span,
-                Code::TypeMismatch, &format!("`{o}` on floats compares every bit, and rounding makes most computed values differ (`0.1 + 0.2` worked out while running isn't `0.3`): use `a.near(b)`, or `Decimal` for exact amounts"),
+                Code::Operators, &format!("`{o}` on floats compares every bit, and rounding makes most computed values differ (`0.1 + 0.2` worked out while running isn't `0.3`): use `a.near(b)`, or `Decimal` for exact amounts"),
             );
         }
         let signed = matches!(

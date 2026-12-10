@@ -134,6 +134,7 @@ kavach check --format json
 | A `Char` given to `push` on a `TextBuilder` | `type-mismatch` | `b.push('a')`: write `b.push_char('a')` (2.18) |
 | An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts; `2.0 * m` on a matrix (2.16) |
 | `x % 2 == 1` on a signed number (a warning) | `operators` | `if n % 2 == 1` (1.8) |
+| `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |

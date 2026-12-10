@@ -62,6 +62,18 @@ fn comparisons_that_rarely_mean_what_they_say() {
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
 }
 
+/// The float `==` warning is an operator's rule (1.8), so its code is
+/// `operators`, as `x % 2 == 1`'s is (spec 13.6).
+#[test]
+fn float_equality_warns_with_the_operators_code() {
+    let src = "fn main() {\nlet a = 0.1\nprint(a == 0.3)\nlet n = -3\nprint(n % 2 == 1)\n}";
+    let mut parsed = kavach_parser::parse(src);
+    let resolved = kavach_resolver::resolve(&parsed.file);
+    let checked = check(&mut parsed.file, &resolved, Options::default());
+    let codes: Vec<&str> = checked.warnings.iter().map(|w| w.code.as_str()).collect();
+    assert_eq!(codes, ["operators", "operators"], "{:?}", checked.warnings);
+}
+
 #[test]
 fn try_and_catch_on_what_cant_fail() {
     let src = "fn two() -> Int {\n  2\n}\n\nfn main() {\n  print(two() catch 0)\n}";
