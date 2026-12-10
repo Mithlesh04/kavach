@@ -202,7 +202,18 @@ Many small rules matter at scale because they remove arguments between teams:
       select id from orders
       `
   ```
-- *Not built yet:* **No warnings in release builds** by default: `kavach build --release` treats warnings as errors unless `[build.release] warnings = "allow"`.
+- **No warnings in release builds.** `kavach build --release` stops on a warning as on an error: it prints the warnings, then one error line, ends with exit code 1 and writes no program ([decision 0258](../decisions/0258-debug-and-release-builds.md)). `[build.release] warnings = "allow"` lets them through. Every other command only prints them.
+
+  ```
+  $ kavach build --release
+  warning: `spare` is never used: remove it, or start its name with `_` if that is on purpose
+   --> src/main.kav:2:11
+   |
+  2 |     const spare = 1
+   |           ^^^^^
+
+  error: `kavach build --release` stops on warnings (spec 12.7): fix them, or set `warnings = "allow"` in `[build.release]`
+  ```
 
 ## 12.8 Stable and experimental features
 

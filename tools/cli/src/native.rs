@@ -158,6 +158,19 @@ pub(crate) fn take_watch_nan(args: Vec<String>) -> Vec<String> {
     args
 }
 
+/// `args` without `--release` among `kavach build`'s own flags, before
+/// the file (spec 10.5): with it, a release build (decision 0258).
+pub(crate) fn take_release(args: Vec<String>) -> Vec<String> {
+    if args.first().map(String::as_str) != Some("build") {
+        return args;
+    }
+    let (args, found) = take_own(args, "--release");
+    if found {
+        kavach_driver::set_release();
+    }
+    args
+}
+
 /// `args` without `flag`, if it comes before the file or `--`, and
 /// whether it did.
 fn take_own(mut args: Vec<String>, flag: &str) -> (Vec<String>, bool) {
@@ -199,6 +212,9 @@ pub(crate) fn build(
     }
     if compiled.watch_nan {
         options.push("--watch-nan".into());
+    }
+    if kavach_driver::is_release() {
+        options.push("--release".into());
     }
     match compress {
         Some(kavach_runtime_unpack::Method::Deflate) => options.push("--compress".into()),

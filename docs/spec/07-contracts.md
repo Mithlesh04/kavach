@@ -106,14 +106,32 @@ const d = Dump(count: -1) catch e => {
 
 | Build | Checked |
 |---|---|
-| `kavach run`, `kavach test`, debug builds | Every contract, at run time |
-| `kavach build --release` | Contracts of `pub` functions and all invariants (default) (not built yet) |
+| `kavach run`, `kavach run --native`, `kavach test`, `kavach build` | Every contract, at run time |
+| `kavach build --release` | The `require` and `ensure` of `pub` functions and methods, and every invariant (default) |
 
-*Not built yet:* configure release checking in `kavach.toml` (the section is read but has no effect today):
+A release build checks less, so it runs faster; every other build checks everything, so a broken contract shows up while you develop and test ([decision 0258](../decisions/0258-debug-and-release-builds.md)). `[build.release]` in `kavach.toml` sets what a release build checks:
 
 ```toml
 [build.release]
 contracts = "public"    # "all" | "public" | "none"
+```
+
+- `"all"`: every contract, as `kavach build` checks.
+- `"public"`, the default: a `pub` function's `require` and `ensure`, which guard what callers outside the module pass in and get back, and every invariant.
+- `"none"`: only invariants. A program can catch an invariant's error (7.3), so leaving it out would change what the program does (for a maintainer's review).
+
+```kavach
+fn share(total: Int, people: Int) -> Int
+    require people > 0          // not checked by `kavach build --release`
+{
+    total / people
+}
+
+pub fn refund(amount: Int) -> Int
+    require amount >= 0         // checked by every build
+{
+    amount
+}
 ```
 
 A failed contract is a **panic** (5.6). Its message is the contract, and its place, in the form of 5.8, is the line of the `require`, `ensure` or `invariant`; for a `require` of a standard-library function, it is the line of the call (5.6):

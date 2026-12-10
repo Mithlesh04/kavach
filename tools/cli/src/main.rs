@@ -112,6 +112,8 @@ fn cli() -> ExitCode {
     let args = native::take_tracy(args);
     // `--watch-nan`: the NaN watch (spec 5.9).
     let args = native::take_watch_nan(args);
+    // `build --release`: a release build (spec 10.5, decision 0258).
+    let args = native::take_release(args);
     // The `.env` file and `--env` values (spec 10.13).
     if let ([command, ..], Some(path)) = (&args[..], args.iter().find(|a| a.ends_with(".kav")))
         && matches!(command.as_str(), "run" | "test" | "build")
@@ -385,6 +387,17 @@ pub(crate) fn load(path: &str) -> Result<Compiled, ExitCode> {
 pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
     eprint!("{}", compiled.render());
     if compiled.has_errors() {
+        return Err(ExitCode::from(1));
+    }
+    // A release build stops on a warning too (spec 12.7).
+    let warned = (compiled.messages.iter()).any(|m| m.severity == kavach_driver::Severity::Warning);
+    if warned
+        && kavach_driver::is_release()
+        && compiled.config.build.release.warnings == kavach_driver::Warnings::Error
+    {
+        eprintln!(
+            "error: `kavach build --release` stops on warnings (spec 12.7): fix them, or set `warnings = \"allow\"` in `[build.release]`"
+        );
         return Err(ExitCode::from(1));
     }
     Ok(compiled)

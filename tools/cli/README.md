@@ -34,7 +34,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/watch.rs` | `kavach run --watch`: the program run again on each change of its files; and `kavach run --hot`, which has the interpreter swap in changed functions, running again only when more than bodies changed or a file it read or embeds changed |
 | `src/hot_native.rs` | `kavach run --hot --native` (spec 10.5, decision 0211): the program in native code in a child process, which watches its files and has the JIT swap in each change; a change it can't swap in ends the child, saying why, and a new one starts |
 | `src/watched.rs` | What `--watch` and `--hot` look at: the files a program is built from, and those inside the project it read while it ran; what changed, shown from the project's root |
-| `src/native.rs` | `kavach build` and `kavach run --native`: native code with LLVM or Cranelift; `--tracy` and `--watch-nan` |
+| `src/native.rs` | `kavach build` and `kavach run --native`: native code with LLVM or Cranelift; `--tracy`, `--watch-nan` and `--release` (decision 0258) |
 | `src/pack.rs` | `kavach build --compress` and `--compress=max`: the executable packed behind the starter of `runtime/unpack` (decision 0081) |
 | `src/library.rs` | `kavach build --lib`: a shared library and its C header (spec 10.10) |
 | `src/env.rs` | `.env` files and `--env-file`, `--env NAME=value`, `--no-env-file` for `run`, `test` and `build` (spec 10.13) |
@@ -85,6 +85,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/windows_resources.rs` | `kavach build` gives a Windows executable a manifest and the icon `[build] icon` names; an icon that isn't a PNG is refused (spec 10.5) |
 | `tests/hardening.rs` | A program and a library `kavach build` writes, with both backends, have ASLR, DEP and on Linux full RELRO: `readelf` on Linux, the PE header's bits on Windows (spec 10.17) |
 | `tests/symbols.rs` | A program and a library `kavach build` writes, with both backends, have a symbol file beside them; on Linux `addr2line` reads `fib`'s lines through the program, on Windows the program names its PDB and the PDB names `fib` and its file (spec 10.5) |
+| `tests/release.rs` | `kavach build` checks every contract; `kavach build --release` checks those `[build.release] contracts` asks for, stops on a warning unless `warnings = "allow"`, and has its symbol file (spec 7.4, 12.7, decision 0258) |
 | `tests/library.rs` | `kavach build --lib`: a library package becomes a shared library with a C header, called from another language (spec 10.10) |
 | `tests/threads.rs` | A library built with `kavach build --lib` called from several threads at once (decisions 0026 and 0035) |
 | `tests/c_interop.rs` | C functions (spec 10.7) and raw memory (6.4) in native code |

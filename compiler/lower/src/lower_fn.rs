@@ -52,7 +52,13 @@ impl<'a> Lowerer<'a> {
         self.hook_site = f.is_hook.then(|| self.new_local(Type::I64));
         params.extend(self.hook_site);
         let mut body = ir::Block::default();
-        for r in &f.requires {
+        // A release build checks only some contracts (spec 7.4).
+        let (requires, ensures): (&'a [ast::Expr], &'a [ast::Expr]) = match self.checks_contracts(f)
+        {
+            true => (&f.requires, &f.ensures),
+            false => (&[], &[]),
+        };
+        for r in requires {
             let cond = self.expr(r)?;
             body.stmts.push(Stmt::Check {
                 cond,
@@ -82,7 +88,7 @@ impl<'a> Lowerer<'a> {
         };
         let line = self.line(ast_body.span);
         self.start_group_kernel(f);
-        if f.ensures.is_empty() {
+        if ensures.is_empty() {
             self.block_into(ast_body, ret != Type::Unit, &mut body)?;
             self.end_group_kernel(&mut body, line);
             if let Some(v) = body.value.take() {
@@ -92,7 +98,7 @@ impl<'a> Lowerer<'a> {
         } else {
             let result = self.new_local(ret);
             self.result = Some(result);
-            self.ensures = &f.ensures;
+            self.ensures = ensures;
             let mut inner = ir::Block::default();
             self.block_into(ast_body, ret != Type::Unit, &mut inner)?;
             self.end_group_kernel(&mut inner, line);
@@ -166,6 +172,18 @@ impl<'a> Lowerer<'a> {
 }
 
 impl Lowerer<'_> {
+    /// Whether `f`'s `require` and `ensure` are checked (spec 7.4): in
+    /// every build but `kavach build --release`, which checks those of
+    /// `pub` functions with `contracts = "public"`, and none with `"none"`.
+    fn checks_contracts(&self, f: &ast::FnDecl) -> bool {
+        use kavach_driver::Contracts;
+        match self.c.contracts {
+            Contracts::All => true,
+            Contracts::Public => self.pub_fns.contains(&f.name.span.start),
+            Contracts::None => false,
+        }
+    }
+
     /// Whether type `def` is declared in `std.vec` (spec 14.28).
     pub(crate) fn declared_in_std_vec(&self, def: kavach_resolver::DefId) -> bool {
         self.declared_in(def, "std/vec.kav")
@@ -202,5 +220,27 @@ impl Lowerer<'_> {
             .filter(|file| file.start <= start)
             .max_by_key(|file| file.start);
         file.is_some_and(|file| file.path == "std/math.kav")
+    }
+}
+
+/// Where the name of each `pub` function and method of `items` starts:
+/// the functions whose contracts a release build checks (spec 7.4).
+pub(crate) fn pub_fns(items: &[ast::Item], out: &mut std::collections::HashSet<u32>) {
+    use ast::ItemKind;
+    for item in items {
+        match &item.kind {
+            ItemKind::Fn(f) if item.is_pub => {
+                out.insert(f.name.span.start);
+            }
+            ItemKind::Type(t) => {
+                if let ast::TypeBody::Record(r) = &t.body {
+                    pub_fns(&r.methods, out);
+                }
+            }
+            ItemKind::Interface(i) => pub_fns(&i.methods, out),
+            ItemKind::Extend(e) => pub_fns(&e.methods, out),
+            ItemKind::Capability(c) => pub_fns(&c.methods, out),
+            _ => {}
+        }
     }
 }

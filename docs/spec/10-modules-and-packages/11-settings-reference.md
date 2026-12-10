@@ -27,6 +27,8 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[build]` | `board` | a dependency's name | none | 10.19: builds the program for that board package, with the `no_heap` profile |
 | `[build]` | `tasks` | a whole number, 1 or more | `4` | 10.19: the task stacks a board program has, from 1 to 16 |
 | `[build]` | `task_stack` | a whole number of bytes | `2048` | 10.19: each task stack's size on a board, at least 512 |
+| `[build.release]` | `contracts` | `"all"`, `"public"`, `"none"` | `"public"` | 7.4: the contracts `kavach build --release` checks; other commands check every contract |
+| `[build.release]` | `warnings` | `"error"`, `"allow"` | `"error"` | 12.7: whether a warning stops `kavach build --release` |
 | `[board]` | `target`, `cpu`, `linker_script`, `run` | text; `run` a list of text | none; `run` `[]` | 10.19: only in a board package |
 | `[limits]` | `file_lines` | a whole number | `500` | 12.1 |
 | `[limits]` | `fn_lines` | a whole number | `80` | 12.1 |
@@ -62,7 +64,7 @@ Every command that reads `kavach.toml` (`run`, `build`, `test`, `check` and the 
 | `[c]` | `cpp` | `true`, `false` | `false` | 10.7: links the C++ runtime, for a library written in C++ |
 | `[env]` | `file`, `vars` | the `.env` file to read; single variables that override it | `.env`, none | 10.13 |
 
-Paths are relative to the folder `kavach.toml` is in. `[run]`'s keys (`cores`, `threads`, `gpu`, `watch_nan`) are read when the program is compiled: `kavach build` writes them into the program, which doesn't read `kavach.toml` when it starts. The environment variables that win over them (`KAVACH_CORES`, `KAVACH_GPU`) are read when it starts. `[build.release]` and `[architecture]` are accepted and described where they are used (10.4), but not read yet.
+Paths are relative to the folder `kavach.toml` is in. `[run]`'s keys (`cores`, `threads`, `gpu`, `watch_nan`) are read when the program is compiled: `kavach build` writes them into the program, which doesn't read `kavach.toml` when it starts. The environment variables that win over them (`KAVACH_CORES`, `KAVACH_GPU`) are read when it starts. `[build.release]` is read only by `kavach build --release` (10.5). `[architecture]` is accepted and described where it is used (10.4), but not read yet.
 
 ### Environment variables
 

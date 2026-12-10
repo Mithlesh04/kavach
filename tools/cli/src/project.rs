@@ -59,6 +59,7 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
             "--compress=max",
             "--tracy",
             "--watch-nan",
+            "--release",
         ],
         "check" => &["--format", "json"],
         "audit" => &["--fail-on-unsafe"],

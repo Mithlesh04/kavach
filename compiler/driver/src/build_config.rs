@@ -32,8 +32,9 @@ pub struct BuildConfig {
     pub url_schemes: Vec<String>,
     /// The kinds of file the app opens (spec 10.17).
     pub file_types: Vec<FileType>,
-    /// `[build.release]` (chapter 7): accepted, not read yet.
-    pub release: Option<toml::Value>,
+    /// `[build.release]`: what `kavach build --release` checks (spec
+    /// 7.4, 12.7).
+    pub release: ReleaseConfig,
     /// The board package the program is built for (spec 10.19).
     pub board: Option<String>,
     /// How many tasks a board program may run at once (spec 10.19).
@@ -55,11 +56,70 @@ impl Default for BuildConfig {
             identifier: None,
             url_schemes: Vec::new(),
             file_types: Vec::new(),
-            release: None,
+            release: ReleaseConfig::default(),
             board: None,
             tasks: None,
             task_stack: None,
         }
+    }
+}
+
+/// `[build.release]` (spec 7.4, 12.7, decision 0258): read only by
+/// `kavach build --release`.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ReleaseConfig {
+    /// Which contracts the program checks.
+    pub contracts: Contracts,
+    /// Whether a warning stops the build.
+    pub warnings: Warnings,
+}
+
+/// Which contracts a native program checks (spec 7.4).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Contracts {
+    /// Every `require`, `ensure` and invariant: every build but
+    /// `--release`.
+    All,
+    /// `require` and `ensure` of `pub` functions, and every invariant:
+    /// `--release`'s default.
+    #[default]
+    Public,
+    /// Invariants only: a program can catch their error (spec 7.3).
+    None,
+}
+
+/// What a warning does to `kavach build --release` (spec 12.7).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Warnings {
+    /// The build stops, as on an error.
+    #[default]
+    Error,
+    /// The build goes on, as `kavach build` does.
+    Allow,
+}
+
+/// `--release` was given on the command line (spec 10.5).
+static RELEASE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Makes this run of the compiler a release build (`--release`).
+pub fn set_release() {
+    RELEASE.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether this run of the compiler makes a release build.
+pub fn is_release() -> bool {
+    RELEASE.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The contracts a program with this `kavach.toml` checks: `[build.release]`
+/// `contracts` in a release build, else all. `Compiled::contracts`.
+pub(crate) fn contracts_in(config: &crate::Config) -> Contracts {
+    match is_release() {
+        true => config.build.release.contracts,
+        false => Contracts::All,
     }
 }
 

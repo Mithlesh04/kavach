@@ -11,7 +11,7 @@
 | `kavach run --watch` | Run, and run again each time a `.kav` file, `kavach.toml`, an embedded file or a file the program read changes: the running program is stopped first (below) |
 | `kavach run --hot` | Run, and swap in each function changed in a `.kav` file while the program goes on, keeping its values (below); `kavach run --hot --native` does it in native code |
 | `kavach build` | Compile to an executable file (a project, or one file: 10.9). The program may be running while it is built again: on Windows, whose running programs can't be overwritten, the old file is set aside and removed by a later build |
-| `kavach build --release` | Optimized build |
+| `kavach build --release` | A release build: only the contracts `[build.release]` asks for (7.4), and warnings stop it (12.7) (below) |
 | `--env-file <path>`, `--env NAME=value`, `--no-env-file` | On `run`, `test` and `build`: which `.env` file and which single variables the program gets (10.13) |
 | `kavach build --lib` | Compile a library into a shared library with a C header, for other languages (10.10) |
 | `kavach build --bundle` | Write the program as an app for this system, with its menu entry or app folder and its icon (10.17) |
@@ -41,7 +41,7 @@
 | `kavach lsp` | Language server for editors, on stdin and stdout: errors as you type, with the same messages as `kavach check` and quick fixes, checked file by file (13.12); the type of what is under the cursor (hover); where a name is declared (go to definition); and the names in scope, or after a `.` the fields and methods of the value (completion) |
 | `kavach <command> --help` | Print that command's usage (`-h` too); `kavach --help` prints them all |
 
-Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)), and `build --release`: `kavach build` already optimizes. Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
+Not built yet: `api check` and `repl` (Phase 3 tools, [roadmap](../../vision/roadmap.md)). Until then they say they are not built. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
 `kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
 
@@ -190,6 +190,22 @@ hello
 Some antivirus tools distrust programs that unpack themselves, which is why packing is asked for, not done by default.
 
 A built program also carries which runtime operations its compiler knew, and which copy of Kavach built it. Linked with a runtime library from another Kavach (an old copy, another copy's left in a shared build folder, or `KAVACH_RUNTIME_LIB` pointing at one), it stops at its start with exit code 2 and a message saying so, instead of calling the wrong operations.
+
+**Debug and release builds.** Each command makes one kind of build ([decision 0258](../../decisions/0258-debug-and-release-builds.md)):
+
+| Command | Kind | Contracts (7.4) | Error trace (5.8) | Warnings (12.7) | Symbols |
+|---|---|---|---|---|---|
+| `kavach run` | debug, interpreted | every one | printed | printed | none needed: the interpreter knows each line |
+| `kavach run --native` | debug, machine code in memory | every one | printed (not built yet) | printed | line tables (not built yet) |
+| `kavach build` | optimized | every one | no | printed | the symbol file (below) |
+| `kavach build --release` | release, optimized | `[build.release] contracts`: `pub` functions' and invariants by default | no | stop the build | the symbol file (below) |
+
+`--release` comes before the file, as `--compress` does, and goes with the other `build` options: `kavach build --release --bundle`. `kavach version` lists it among the program's options.
+
+```
+$ kavach build --release
+built .kavach/bin/shop
+```
 
 **Symbols for profilers and debuggers.** Every program and library `kavach build` writes has a symbol file beside it, with no flag: `game.pdb` beside `game.exe` on Windows, which Visual Studio, WinDbg, PIX, RenderDoc and Superluminal read, and `game.debug` beside `game` on Linux, which perf, gdb and `addr2line` read. With it, a profiler or a debugger names each of the program's functions and the line each machine instruction came from. The executable holds only the symbol file's name and a value that ties the two together, so it is as small as before, runs the same, and is shipped without the symbol file. A choice for a maintainer's review: always, rather than only with a `--debug` flag ([decision 0213](../../decisions/0213-symbols-beside-the-program.md)).
 

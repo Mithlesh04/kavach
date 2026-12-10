@@ -1,6 +1,6 @@
 // Item: kavach-toml.build.release
 // Category: basic
-// About: [build.release] is accepted though it isn't read yet, so the program runs as without it.
+// About: [build.release] is read only by kavach build --release, so a private function's contract it leaves out changes nothing here.
 // Spec: 10.11, 7.4
 // Since: 1.0.0
 // Source: ai

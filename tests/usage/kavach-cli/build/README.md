@@ -8,7 +8,7 @@
 | [forms-lib-one-file](forms-lib-one-file.kav) | forms | positive | kavach build --lib with one file builds it as a library for other languages. |
 | [forms-lib-project](forms-lib-project.kav) | forms | positive | kavach build --lib in a project builds its src/lib.kav as a shared library with a C header. |
 | [forms-options.cases.toml](forms-options.cases.toml) | forms | positive, 10 rows | `kv build`, `src/main.kav`, `--compress`, `--compress=max`, `--watch-nan`, `--tracy`, `--env`, `--env-file`, `--no-env-file`, `--bundle` |
-| [forms-release](forms-release.kav) | forms | positive, known bug | kavach build --release makes an optimized build of the project. |
+| [forms-release](forms-release.kav) | forms | positive | kavach build --release makes an optimized build of the project. |
 | [inputs-one-file.cases.toml](inputs-one-file.cases.toml) | inputs | positive, 3 rows | one file, with `-o`, and packed |
 | [edges-compile-error](edges-compile-error.kav) | edges | negative | kavach build refuses a program with a type error and writes no executable. |
 | [edges-empty-main](edges-empty-main.kav) | edges | positive | A project whose main does nothing still builds, with exit code 0. |

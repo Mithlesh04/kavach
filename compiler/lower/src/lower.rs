@@ -162,6 +162,8 @@ pub(crate) struct Lowerer<'a> {
     pub(crate) item_bodies: Vec<((u32, u32), (Local, Type))>,
     /// The unsafe kernel being lowered: what its numbers hand on (spec 15.9).
     pub(crate) group_kernel: Option<crate::lower_gpu_group::GroupKernel>,
+    /// Where each `pub` function's name starts (`lower_fn::pub_fns`).
+    pub(crate) pub_fns: std::collections::HashSet<u32>,
 }
 
 /// Lowers a checked file, or reports the first feature the native
@@ -215,6 +217,7 @@ fn lower_all(
         blobs: Vec::new(),
         item_bodies: Vec::new(),
         group_kernel: None,
+        pub_fns: Default::default(),
         fn_ids: HashMap::new(),
         on_cores: std::collections::HashSet::new(),
         spread_sum: None,
@@ -270,6 +273,7 @@ fn lower_all(
         display_records: Vec::new(),
     };
     l.std_modules = crate::lower_std::std_modules(c, &l.decl);
+    crate::lower_fn::pub_fns(&c.file.items, &mut l.pub_fns);
     let mut top_level = Vec::new();
     for item in &c.file.items {
         match &item.kind {

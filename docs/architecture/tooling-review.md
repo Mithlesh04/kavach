@@ -196,7 +196,7 @@ These match their spec sections and have tests (`tools/svd/tests/`, `tools/cli/t
 **Spec:** 10.5, 10.9, 10.11. **What exists:** `--native`, `--dry-run`, `--watch`, `--hot`, `--tracy`, `--watch-nan`, `--compress`, `--lib`, `-o`, the `--env` flags; `KAVACH_BACKEND` chooses LLVM or Cranelift.
 
 - **One flag per run, in a fixed order.** `--dry-run` and `--hot` are interpreter-only and can't be combined with `--native`; the message for trying is wrong (section 1).
-- **No `--release`, and so no debug build.** Spec 5.8 (error trace) and 7.4 (contract checking) describe both kinds; 12.7 adds "no warnings in release builds". `[build.release]` is read but does nothing. Decision T1.
+- **No `--release`, and so no debug build.** Spec 5.8 (error trace) and 7.4 (contract checking) describe both kinds; 12.7 adds "no warnings in release builds". `[build.release]` is read but does nothing. Decision T1. **Built 2026-12-10** ([decision 0258](../decisions/0258-debug-and-release-builds.md)).
 - **No target choice.** `kavach build` builds for the machine it runs on only. Not promised by the spec; worth an open question in 10.5.
 - **No build timing or verbose output.** Compiler review cheap fix 9 (`KAVACH_TIMES`).
 
@@ -251,7 +251,7 @@ Each is small and safe, with the test that shows it done.
 
 ## Bigger work worth a decision record
 
-**T1. Debug and release builds.** What "a debug build" is, since spec 5.8 and 7.4 rely on it: every contract checked, the error trace, line tables and symbols. What `kavach build --release` is: `pub` contracts only (7.4), warnings as errors (12.7), symbols stripped or kept. Whether `kavach build` stays optimized by default. *Unblocks:* the error trace, `[build.release]`, profiling with symbols.
+**T1. Debug and release builds.** What "a debug build" is, since spec 5.8 and 7.4 rely on it: every contract checked, the error trace, line tables and symbols. What `kavach build --release` is: `pub` contracts only (7.4), warnings as errors (12.7), symbols stripped or kept. Whether `kavach build` stays optimized by default. *Unblocks:* the error trace, `[build.release]`, profiling with symbols. **Decided and built 2026-12-10** ([decision 0258](../decisions/0258-debug-and-release-builds.md); spec 5.8, 7.4, 10.5, 12.7: `kavach run` and `run --native` are the debug kind, `kavach build` stays optimized with every contract, `--release` checks `pub` contracts, stops on warnings and keeps the symbol file; tests in `tools/cli/tests/release.rs`). Not built yet: the error trace and line tables in `kavach run --native`.
 
 **T2. A debugger.** DAP for the interpreter first (section 13, step 2): about 2–3 weeks from reading (not estimated in detail); a per-statement hook costs interpreter speed, to measure. Native line tables second, per backend. Which tasks pause. A `debuggers` entry in the VS Code extension.
 

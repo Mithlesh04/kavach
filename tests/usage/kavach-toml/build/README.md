@@ -1,6 +1,6 @@
 # kavach-toml/build
 
-`[build]`: how `kavach build` writes the executable ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)) and ships it as an app ([10.17](../../../../docs/spec/10-modules-and-packages/17-shipping-an-app.md)), and `[build.release]`, accepted but not read yet ([7.4](../../../../docs/spec/07-contracts.md#74-how-contracts-are-checked)). The app settings and `icon` are checked by every command that reads the project (10.17), so their errors hold at every stage. All the app settings together are the conformance test [app-settings-are-kavach-toml-keys](../../../conformance/10-modules/app-settings-are-kavach-toml-keys/src/main.kav).
+`[build]`: how `kavach build` writes the executable ([10.5](../../../../docs/spec/10-modules-and-packages/05-command-line.md)) and ships it as an app ([10.17](../../../../docs/spec/10-modules-and-packages/17-shipping-an-app.md)), and `[build.release]`, which only `kavach build --release` reads ([7.4](../../../../docs/spec/07-contracts.md#74-how-contracts-are-checked), [12.7](../../../../docs/spec/12-maintainability.md#127-one-way-to-write-it)). The app settings and `icon` are checked by every command that reads the project (10.17), so their errors hold at every stage. All the app settings together are the conformance test [app-settings-are-kavach-toml-keys](../../../conformance/10-modules/app-settings-are-kavach-toml-keys/src/main.kav).
 
 | Case | Category | Check | About |
 |---|---|---|---|

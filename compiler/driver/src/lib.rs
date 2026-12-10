@@ -45,6 +45,7 @@ mod version;
 pub mod workspace;
 
 pub use agent_config::{AiPriceKey, DEFAULT_MAX_TOKENS, DEFAULT_MODEL, model_settings, price_key};
+pub use build_config::{Contracts, ReleaseConfig, Warnings, is_release, set_release};
 pub use config::{
     AgentConfig, AgentMode, AiConfig, Config, Level, Limits, TestConfig, relative_path,
 };
@@ -196,6 +197,9 @@ pub struct Compiled {
     /// Whether the program is watched for NaN (spec 5.9): `--watch-nan`,
     /// or `[run] watch_nan`.
     pub watch_nan: bool,
+    /// The contracts native code checks (spec 7.4): all, unless
+    /// `kavach build --release` asks for fewer.
+    pub contracts: Contracts,
     pub messages: Vec<Message>,
 }
 
@@ -460,6 +464,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         range_lists: checked.range_lists,
         unhandled_memory: checked.unhandled_memory,
         watch_nan: run_config::watch_nan_in(&config),
+        contracts: build_config::contracts_in(&config),
         config,
         messages,
     }
