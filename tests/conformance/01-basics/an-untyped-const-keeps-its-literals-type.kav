@@ -1,0 +1,24 @@
+// Rule: A `const` with no written type keeps its number literal's own type, `Int` or `Float`; a later use doesn't decide it.
+// Spec: 1.7
+// expect compile error
+
+fn total(price: Decimal) -> Decimal {
+    const rate = 1.5
+    price * rate                          // error: `Decimal`
+}
+
+fn total_written(price: Decimal) -> Decimal {
+    const rate: Decimal = 1.5
+    price * rate
+}
+
+fn small(n: Int8) -> Int8 {
+    let step = 2
+    n + step
+}
+
+fn main() {
+    print(total(2.0))
+    print(total_written(2.0))
+    print(small(3))
+}

@@ -259,11 +259,18 @@ impl Checker<'_> {
 
     /// The type of a variable with no written type, from its value's: a
     /// `let`, which may change, takes it without the collection's own
-    /// number (`let out = Bytes([])` may grow); a `const` keeps it.
-    pub(crate) fn let_type(&self, actual: Ty, mutable: bool) -> Ty {
+    /// number (`let out = Bytes([])` may grow); a `const` keeps it, and a
+    /// number literal in it keeps its own type, which no later use
+    /// decides: `const rate = 1.5` is a `Float` (spec 1.7).
+    pub(crate) fn let_type(&mut self, actual: Ty, mutable: bool) -> Ty {
         match (mutable, self.inf.shallow_keep(&actual)) {
             (true, Ty::Sized(..)) => self.inf.shallow(&actual),
-            _ => actual,
+            (true, _) => actual,
+            (false, _) => {
+                let gpu = self.current_fn.is_some_and(|d| self.gpu_fns.contains(&d));
+                self.settle_literals(&actual, gpu);
+                actual
+            }
         }
     }
 }

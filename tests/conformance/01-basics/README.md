@@ -226,6 +226,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.1 | [code-may-be-indented-with-tabs.kav](code-may-be-indented-with-tabs.kav) | Indentation may be written with tabs. | runs |
 | 1.7 | [a-quote-char-is-written-with-a-backslash.kav](a-quote-char-is-written-with-a-backslash.kav) | The `Char` that is a single quote is written `'\''`. | runs |
 | 1.7 | [an-unknown-template-escape-is-an-error.kav](an-unknown-template-escape-is-an-error.kav) | An escape a template doesn't know, such as `\q`, is a syntax error. | compile error |
+| 1.7 | [an-untyped-const-keeps-its-literals-type.kav](an-untyped-const-keeps-its-literals-type.kav) | A `const` with no written type keeps its number literal's own type; a later use doesn't decide it. | compile error |
 | 1.8 | [a-minus-on-an-unsigned-number-is-an-error.kav](a-minus-on-an-unsigned-number-is-an-error.kav) | A unary minus on an unsigned number type is a compile error. | compile error |
 | 1.8 | [a-minus-before-a-literal-belongs-to-it.kav](a-minus-before-a-literal-belongs-to-it.kav) | A minus before a number literal belongs to it: `-7.abs()` is 7. | runs |
 | 1.8 | [x-in-xs-outside-a-for-is-not-kavach.kav](x-in-xs-outside-a-for-is-not-kavach.kav) | `x in xs` outside a `for` is a compile error that says to write `xs.contains(x)`. | compile error |

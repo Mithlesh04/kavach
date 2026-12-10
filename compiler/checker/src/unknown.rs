@@ -75,17 +75,25 @@ impl Checker<'_> {
     /// `t` all the way down, a number literal's type its own: `2` is an
     /// `Int`, `[2.5]` a `[Float]`.
     pub(crate) fn settled(&mut self, t: &Ty) -> Ty {
+        self.settle_literals(t, false);
+        self.inf.resolve_keep(t)
+    }
+
+    /// Gives each number literal's type in `t` its own: `Int` and `Float`,
+    /// or `Int32` and `Float32` in a `gpu fn` (spec 1.7, 15.1).
+    pub(crate) fn settle_literals(&mut self, t: &Ty, gpu: bool) {
         let mut vars = Vec::new();
         vars_in(&self.inf.resolve_keep(t), &mut vars);
         for v in vars {
-            let own = match self.inf.kind(v) {
-                VarKind::IntLiteral => Prim::Int,
-                VarKind::FloatLiteral => Prim::Float,
-                VarKind::Any => continue,
+            let own = match (self.inf.kind(v), gpu) {
+                (VarKind::IntLiteral, false) => Prim::Int,
+                (VarKind::FloatLiteral, false) => Prim::Float,
+                (VarKind::IntLiteral, true) => Prim::Int32,
+                (VarKind::FloatLiteral, true) => Prim::Float32,
+                (VarKind::Any, _) => continue,
             };
             self.inf.unify(&Ty::Var(v), &Ty::Prim(own));
         }
-        self.inf.resolve_keep(t)
     }
 
     /// Why a value of type `ty` can't go into an `Unknown`, if it can't.

@@ -13,6 +13,20 @@
 
 Number literals take their type from context. `const price: Decimal = 499.99` is an exact decimal, not a float. Without context, integers are `Int` and decimals are `Float`.
 
+A `const` with no written type is such a place without context: it keeps its literal's own type, and a later use doesn't decide it (in a `gpu fn`, `Int32` and `Float32`, 15.1). A `let` may still take its type from how it is used. To make a `const` another number type, write the type:
+
+```kavach
+fn total(price: Decimal) -> Decimal {
+    const rate = 1.5
+    price * rate                  // error: `rate` is a `Float`, and `price` a `Decimal`
+}
+
+fn total_fixed(price: Decimal) -> Decimal {
+    const rate: Decimal = 1.5     // fine: the literal is a `Decimal`
+    price * rate
+}
+```
+
 A minus written before a number literal, whole or with a point, belongs to it, so the smallest value of each type can be written: `const low: Int8 = -128`, though `128` alone doesn't fit `Int8`, and `-9223372036854775808` is the smallest `Int`.
 
 ### Plain strings and templates

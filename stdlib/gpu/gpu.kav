@@ -383,7 +383,7 @@ pub type Texture: Drop {
             return self.sample(0.5, 0.5, 0)
         }
         // The face of the largest part, and where on it, as GPUs read it.
-        const (face, s, t, m) = if az >= ax and az >= ay {
+        const (face, s, t, m): (Int32, Float32, Float32, Float32) = if az >= ax and az >= ay {
             if z > 0.0 { (4, x, -y, az) } else { (5, -x, -y, az) }
         } else if ay >= ax {
             if y > 0.0 { (2, x, z, ay) } else { (3, x, -z, ay) }
