@@ -9,9 +9,10 @@
 //! what was learned; a new client knows nothing; `clear` and an
 //! alternative on another host forget it; and an alternative whose
 //! certificate isn't valid (server C) is forgotten and the request sent
-//! over TCP. And `http.request` over HTTP/2 and `http.get3` trust
-//! `roots:`, and read large answers in linear time. Everything runs on
-//! 127.0.0.1, with certificates made for the test.
+//! over TCP. And `http.request` over HTTP/2, `http.get3`, sessions and
+//! `wss://` trust `roots:`; large answers, and large HTTP/2 bodies either
+//! way, are read in linear time. Everything runs on 127.0.0.1, with
+//! certificates made for the test.
 
 #[path = "common/certs.rs"]
 mod certs;
@@ -94,8 +95,9 @@ fn a_client_remembers_where_http3_is() {
     certs::run_with_certificates("http-client", PROGRAM, expected);
 }
 
-/// `http.request` over HTTP/2 and `http.get3` trust a private authority's
-/// certificates given as `roots:` (spec 14.11), and nothing else; and
+/// `http.request` over HTTP/2, `http.get3`, a session (`http.open`) and a
+/// `wss://` WebSocket trust a private authority's certificates given as
+/// `roots:` (spec 14.11), and nothing else; and
 /// large answers come whole in time in proportion to their size: 8 MB
 /// over HTTP/3 in frames of 1 KB, and in one WebSocket message. (A large
 /// HTTP/2 answer over TLS stalls at times on Windows, a fault of the
@@ -121,6 +123,32 @@ fn kind(e: HttpError) -> String {
     match e {
         HttpError.Network(_) => "network error",
         _ => `{e}`,
+    }
+}
+
+/// HTTP/1.1 on TLS: `/ws` a WebSocket that says one thing, else hello.
+fn over_tls(r: Request) -> Response {
+    if r.path == "/ws" {
+        return http.websocket(r, s => try s.send_text("over wss"))
+    }
+    http.text(200, `hello at {r.path}`)
+}
+
+/// What a session to `url`, trusting `roots`, was answered at `/one`.
+fn session_says(url: String, roots: String) -> String uses Net {
+    const s = http.open(url, roots: roots) catch e => return kind(e)
+    const r = s.get("/one") catch e => return kind(e)
+    `{r.status} {r.body.text() ?? "?"}`
+}
+
+/// What a WebSocket to `url`, trusting `roots`, received first.
+fn socket_says(url: String, roots: String) -> String uses Net {
+    const ws = http.websocket_connect(url, roots: roots) catch e => return kind(e)
+    const m = ws.receive() catch e => return `{e}`
+    ws.close()
+    match m ?? WsMessage.Binary(data: Bytes([])) {
+        WsMessage.Text(text) => text,
+        WsMessage.Binary(_) => "?",
     }
 }
 
@@ -162,6 +190,12 @@ fn main() ! Error {
         err(e) => kind(e),
     }
     print(`HTTP/3 without roots: {plain3}`)
+    const one = try net.listen_tls("127.0.0.1:0", cert, key, protocols: ["http/1.1"])
+    const _one = spawn http.serve(one, over_tls)
+    print(`session: {session_says(`https://{one.address()}`, ca)}`)
+    print(`session without roots: {session_says(`https://{one.address()}`, "")}`)
+    print(`wss: {socket_says(`wss://{one.address()}/ws`, ca)}`)
+    print(`wss without roots: {socket_says(`wss://{one.address()}/ws`, "")}`)
 
     let started = time.monotonic_ms()
     const large3 = try http.get3(`https://{h3.address()}/big`, roots: ca)
@@ -185,8 +219,137 @@ fn http2_and_http3_trust_roots_and_large_answers_come_quickly() {
 HTTP/2 without roots: network error
 HTTP/3: 200 hello at /three
 HTTP/3 without roots: network error
+session: 200 hello at /one
+session without roots: network error
+wss: over wss
+wss without roots: network error
 large over HTTP/3: 200, 8388608 bytes, whole: true, quick: true
 large WebSocket message: 8388608 bytes, whole: true, quick: true
 ";
     certs::run_with_certificates("http-trusted", TRUSTED, expected);
+}
+
+/// Large HTTP/2 bodies come whole (spec 14.11), however many frames they
+/// come in: 2 MB in DATA frames of 4 KB to `http.serve`, from an
+/// `H2Client` to a server reading with `h2.next`, and back in frames of
+/// 4 KB; plain TCP, so no TLS. And in time in proportion to their size:
+/// 48 MB in frames of 16 KB through the reader they share, which took
+/// about 20 s in the interpreter when each frame was joined to what came
+/// before, and under 4 s now (35 ms natively). (End to end, the
+/// interpreter's sender takes about 2 ms a frame, so it shows little.)
+const LARGE_H2: &str = r#"use std.http
+use std.http.h2
+use std.http.h2.wire
+use std.http.hpack
+use std.net
+use std.time
+
+/// Says how much came, and whether it was `whole`.
+fn measured(body: Bytes, whole: Bytes) -> String {
+    `{body.len()} bytes, whole: {body == whole}`
+}
+
+/// A request's headers, with `method`.
+fn headers(method: String) -> [Header] {
+    [
+        Header(name: ":method", value: method),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ]
+}
+
+/// Sends `whole` on `stream` in DATA frames of 4 KB, ending the stream.
+fn send_in_pieces(link: Link, stream: Int, whole: Bytes) -> Link ! H2Error uses Net {
+    let l = link
+    let at = 0
+    while at < whole.len() {
+        const end = (at + 4_096).min(whole.len())
+        l = try h2.send_data(l, stream, whole[at:end], end == whole.len())
+        at = end
+    }
+    l
+}
+
+/// A server of its own: reads one request with `h2.next`, then answers
+/// it with `whole` in frames of 4 KB; says how the request's body came
+/// once the client has closed the connection.
+fn by_hand(listener: Listener, whole: Bytes) -> String ! Error uses Net {
+    const conn = try listener.accept()
+    const next = try h2.next(try h2.accept(conn, Bytes([])))
+    const m = next.message ?? fail H2Error.Protocol(reason: "no request")
+    const link = try h2.send_headers(next.link, m.stream, [Header(name: ":status", value: "200")])
+    const _ = try send_in_pieces(link, m.stream, whole)
+    drain(conn)
+    measured(m.body, whole)
+}
+
+/// Reads `conn` until the other side closes it.
+fn drain(conn: Connection) uses Net {
+    while (conn.read() catch _ => none) != none {}
+}
+
+/// `whole` through the HTTP/2 reader itself, in DATA frames of 16 KB,
+/// with `keep_bodies` after each frame as the readers call it.
+fn through_the_reader(whole: Bytes) -> String ! Error uses Net {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    // The reader's window updates go here.
+    const _draining = spawn drain(try listener.accept())
+    const started = time.monotonic_ms()
+    let l = wire.start(conn, Bytes([]))
+    const head = hpack.encode([Header(name: ":status", value: "200")])
+    l = try wire.handle(l, wire.Frame(kind: 1, flags: 4, stream: 1, payload: head))
+    let at = 0
+    while at < whole.len() {
+        const end = (at + 16_384).min(whole.len())
+        const last = if end == whole.len() { 1 } else { 0 }
+        l = try wire.handle(l, wire.Frame(kind: 0, flags: last, stream: 1, payload: whole[at:end]))
+        wire.keep_bodies(l)
+        at = end
+    }
+    const quick = time.monotonic_ms() - started < 10_000
+    conn.close()
+    `{measured(l.done[0].body, whole)}, quick: {quick}`
+}
+
+fn main() ! Error {
+    // Repeating only every 1,021 bytes, so a frame out of order shows.
+    const unit = "0123456789".repeat(102) + "x"
+    const whole = unit.repeat(2_055).bytes()[:2_097_152]
+    const served = try net.listen("127.0.0.1:0")
+    const _served = spawn http.serve(served, r => http.text(200, measured(r.body, whole)))
+    let link = try h2.begin(try net.connect(served.address()), headers("POST"))
+    link = try send_in_pieces(link, 1, whole)
+    let answer = Bytes([])
+    while true {
+        const p = try h2.pull(link)
+        link = p.link
+        answer += p.data
+        if p.ended {
+            break
+        }
+    }
+    print(`to http.serve: {answer.text() ?? "?"}`)
+
+    const own = try net.listen("127.0.0.1:0")
+    const reading = spawn by_hand(own, whole)
+    const c = try h2.connect(try net.connect(own.address()))
+    const back = try c.request(headers("PUT"), whole)
+    c.close()
+    print(`to h2.next: {try reading.wait()}`)
+    print(`to an H2Client: {measured(back.body, whole)}`)
+    const big = unit.repeat(49_297).bytes()[:50_331_648]
+    print(`through the reader: {try through_the_reader(big)}`)
+}
+"#;
+
+#[test]
+fn large_http2_bodies_come_whole_and_quickly() {
+    let expected = "to http.serve: 2097152 bytes, whole: true
+to h2.next: 2097152 bytes, whole: true
+to an H2Client: 2097152 bytes, whole: true
+through the reader: 50331648 bytes, whole: true, quick: true
+";
+    certs::run_with_certificates("http2-large", LARGE_H2, expected);
 }

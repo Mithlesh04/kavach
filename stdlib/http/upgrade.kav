@@ -305,8 +305,9 @@ pub fn events(feed: fn(EventStream) ! NetError) -> Response {
     Response(status: 200, headers: headers, body: Bytes([]), take_over: TakeOver(run: run))
 }
 
-/// A client's WebSocket to `url` (`ws://` or `wss://`).
-pub fn connect(url: String) -> WebSocket ! HttpError uses Net {
+/// A client's WebSocket to `url` (`ws://` or `wss://`), a `wss://`
+/// server's certificate checked with `roots`.
+pub fn connect(url: String, roots: String) -> WebSocket ! HttpError uses Net {
     const secure = url.starts_with("wss://")
     if not secure and not url.starts_with("ws://") {
         fail HttpError.BadUrl(url: url)
@@ -317,7 +318,7 @@ pub fn connect(url: String) -> WebSocket ! HttpError uses Net {
     const name = target.name
     const path = target.path
     const conn = if secure {
-        net.connect_tls(host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
+        net.connect_tls(host, protocols: ["http/1.1"], roots: roots) catch e => fail HttpError.Network(error: e)
     } else {
         net.connect(host) catch e => fail HttpError.Network(error: e)
     }

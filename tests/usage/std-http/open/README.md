@@ -1,6 +1,6 @@
 # std.http.open
 
-`http.open(url, limits: FetchLimits = FetchLimits()) -> Session ! HttpError` opens one HTTP/1.1 connection to the server of `url` and keeps it for several requests: `s.get(path)`, `s.post(path, body)`, `s.request(method, path, …)`, then `s.close()`. The URL's path is not used. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
+`http.open(url, limits: FetchLimits = FetchLimits(), roots: String = "") -> Session ! HttpError` opens one HTTP/1.1 connection to the server of `url`, an `https://` server's certificate checked with `roots`, and keeps it for several requests: `s.get(path)`, `s.post(path, body)`, `s.request(method, path, …)`, then `s.close()`. The URL's path is not used. It needs `Net` ([spec 14.11](../../../../docs/spec/14-standard-library/11-http.md)).
 
 | Case | Category | Check | About |
 |---|---|---|---|

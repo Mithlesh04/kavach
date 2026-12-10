@@ -165,10 +165,10 @@ extend H2Client {
                 // wait for the reading task to see more.
                 if self.start_reading(0) == Role.Read {
                     const _ = self.read_and_hand_out(0) catch e => {
-                        self.stop_reading(0)
+                        self.stop_reading(0, stream)
                         fail e
                     }
-                    self.stop_reading(0)
+                    self.stop_reading(0, stream)
                 } else {
                     const _ = self.credit_signal.take()
                 }
@@ -207,11 +207,11 @@ extend H2Client {
                 continue
             }
             const mine = self.read_and_hand_out(stream) catch e => {
-                self.stop_reading(stream)
+                self.stop_reading(stream, 0)
                 fail e
             }
             if let m = mine {
-                self.stop_reading(stream)
+                self.stop_reading(stream, 0)
                 return m
             }
         }
@@ -234,14 +234,20 @@ extend H2Client {
     }
 
     /// Stops reading, done with `stream`: another task still waiting
-    /// reads on, or none.
-    fn stop_reading(self, stream: Int) {
+    /// reads on, or none. Never the task still sending `sending` (0 for
+    /// none): it reads its own answer once its request is sent, and
+    /// handed the reading while it waits for credit, no task would read.
+    fn stop_reading(self, stream: Int, sending: Int) {
         const next = self.waiting.update_with(w => {
             let n = w
             n.streams.remove(stream)
-            const others = n.streams.values()
+            const others = n.streams.keys().filter(s => s != sending)
             n.reading = not others.is_empty()
-            (n, others.first())
+            let tell: Sender<Got>? = none
+            if let s = others.first() {
+                tell = n.streams.get(s)
+            }
+            (n, tell)
         })
         if let tell = next {
             const _ = tell.try_put(Got.Read)
@@ -262,10 +268,15 @@ extend H2Client {
     /// answer is given back instead. A broken connection fails every
     /// request awaited.
     fn read_and_hand_out(self, stream: Int) -> H2Message? ! H2Error uses Net {
-        const l = match self.read_turn.take() {
+        let l = match self.read_turn.take() {
             Taken.Item(value) => value,
             Taken.Closed => fail closed(),
         }
+        // The bodies kept so far stay out of the link while the frame is
+        // read, so nothing else holds them as they grow (`keep_bodies`).
+        // A connection that breaks or is given up loses them with it.
+        let kept = l.kept
+        l.kept = {:}
         const holding = Holding(client: self, stream: 0, sending: none, link: l, done: Shared(false))
         const read = wire.step(l) catch e => {
             const _ = holding.done.update(_ => true)
@@ -284,6 +295,9 @@ extend H2Client {
             const _ = self.signal_credit.try_put(true)
             fail gone
         }
+        next.kept = kept
+        kept = {:}
+        wire.keep_bodies(next)
         const _ = self.credit.update(_ => wire.credit_of(next))
         const _ = self.leaving.update(was => was or next.leaving)
         const _ = self.signal_credit.try_put(true)
@@ -396,7 +410,7 @@ type Holding: Drop {
             const _ = c.signal_credit.try_put(true)
         }
         if self.stream != 0 {
-            c.stop_reading(self.stream)
+            c.stop_reading(self.stream, 0)
         }
     }
 }

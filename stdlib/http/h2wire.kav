@@ -54,6 +54,8 @@ pub type Link {
     pub most_head: Int = -1
     pub past_head: Bool = false
     pub past_on: Int = 0
+    /// The body bytes `keep_bodies` took out of each stream's message.
+    pub kept: {Int: Bytes} = {:}
 }
 
 /// One frame (RFC 9113 4.1).
@@ -237,6 +239,7 @@ pub fn handle(link: Link, f: Frame) -> Link ! H2Error uses Net {
     if f.kind == 3 and f.payload.len() == 4 {
         l.resets[f.stream] = number32(f.payload, 0)
         l.partial.remove(f.stream)
+        l.kept.remove(f.stream)
     } else if f.kind == 4 and f.flags & 1 == 0 {
         l = try settings(l, f.payload)
         try write(l.conn, frame(4, 1, 0, Bytes([])))
@@ -363,6 +366,38 @@ pub fn data_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
         l = finish(l, f.stream)
     }
     l
+}
+
+/// Moves the body bytes each stream got since the last call into
+/// `l.kept`, where they grow in place, and puts them back in front of
+/// each message now whole. A reader that calls it after each `step`,
+/// while nothing else holds `l`, reads a large body in time in proportion
+/// to its size (spec 14.11), where joining them would copy each frame.
+pub fn keep_bodies(inout l: Link) {
+    // Taken out of the link first, so nothing else holds it as it grows.
+    let kept = l.kept
+    l.kept = {:}
+    for stream in l.partial.keys() {
+        let p = l.partial.get(stream) ?? continue
+        if p.body.len() > 0 {
+            // Taken out while it grows, so the dict doesn't hold it too.
+            let body = kept.get(stream) ?? Bytes([])
+            kept.remove(stream)
+            body += p.body
+            kept[stream] = body
+            p.body = Bytes([])
+            l.partial[stream] = p
+        }
+    }
+    for i in 0..l.done.len() {
+        let m = l.done[i]
+        let whole = kept.get(m.stream) ?? continue
+        kept.remove(m.stream)
+        whole += m.body
+        m.body = whole
+        l.done[i] = m
+    }
+    l.kept = kept
 }
 
 /// A frame's payload without its padding (flag 8).

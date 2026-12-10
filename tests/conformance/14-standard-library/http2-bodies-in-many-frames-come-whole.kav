@@ -1,0 +1,47 @@
+// Rule: an HTTP/2 body that comes in many DATA frames, on several streams at once, comes whole and in order: to `http.serve`'s handler, and back to each task asking on one `H2Client`.
+// Spec: 14.11
+// expect output: a: 204800 bytes, whole: true
+// expect output: b: 204800 bytes, whole: true
+// expect output: c: 204800 bytes, whole: true
+
+use std.http
+use std.http.h2
+use std.net
+
+/// Answers with the request's own body.
+fn echo(r: Request) -> Response {
+    Response(status: 200, headers: [], body: r.body)
+}
+
+/// Sends `body` on `c` and says how it came back.
+fn ask(c: H2Client, name: String, body: Bytes) -> String ! H2Error uses Net {
+    const reply = try c.request([
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: `/{name}`),
+    ], body)
+    `{name}: {reply.body.len()} bytes, whole: {reply.body == body}`
+}
+
+/// 200 KB in which no two frames' worth are alike, so a piece out of
+/// order shows.
+fn body_of(seed: Int) -> Bytes {
+    Bytes((0..204_800).map(i => UInt8((i * 7 + i / 1_000 + seed) % 256)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const c = try h2.connect(try net.connect(listener.address()))
+    // 200 KB each, in frames of 16 KB; the answers come on their streams
+    // at once, so their frames are mixed on the connection.
+    const tasks = [
+        spawn ask(c, "a", body_of(1)),
+        spawn ask(c, "b", body_of(2)),
+        spawn ask(c, "c", body_of(3)),
+    ]
+    for t in tasks {
+        print(try t.wait())
+    }
+}

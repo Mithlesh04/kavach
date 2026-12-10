@@ -164,15 +164,16 @@ pub fn accept(conn: Connection, data: Bytes) -> Link ! H2Error uses Net {
     wire.start(conn, got[24:])
 }
 
-/// The next whole request, or none once the client is done.
+/// The next whole request, or none once the client is done. Its body
+/// grows in place as its frames come (`wire.keep_bodies`).
 pub fn next(link: Link) -> Next ! H2Error uses Net {
     let l = link
     while l.done.is_empty() {
         if l.leaving and l.partial.is_empty() {
             return Next(link: l, message: none)
         }
-        const stepped = try wire.step(l)
-        l = stepped ?? return Next(link: l, message: none)
+        l = try wire.step(l) ?? return Next(link: l, message: none)
+        wire.keep_bodies(l)
     }
     const m = l.done[0]
     l.done = l.done[1:]

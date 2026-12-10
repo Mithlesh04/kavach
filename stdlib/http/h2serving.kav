@@ -98,7 +98,7 @@ pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, li
         let still: {Int: Int} = {:}
         for (stream, p) in link.partial {
             still[stream] = began.get(stream) ?? now
-            if too_large(p.headers, p.body.len(), limits) {
+            if too_large(p.headers, so_far(link, stream), limits) {
                 refused = stream
                 status = 413
             }
@@ -119,6 +119,7 @@ pub fn serve(conn: Connection, data: Bytes, handler: fn(Request) -> Response, li
             Waited.Ended => break,
         }
         link = try wire.step(link) ?? break
+        wire.keep_bodies(link)
         const _ = out.credit.update(_ => wire.credit_of(link))
         const _ = out.signal_credit.try_put(true)
     }
@@ -141,6 +142,15 @@ fn refuse(out: Out, conn: Connection, stream: Int, status: Int) uses Net {
         const got = conn.read().timeout(50.ms) catch _ => break
         dropped += (got ?? break).len()
     }
+}
+
+/// The body bytes come so far on `stream`, still in `l`'s message or kept.
+fn so_far(l: Link, stream: Int) -> Int {
+    let n = l.kept.get(stream)?.len() ?? 0
+    if let p = l.partial.get(stream) {
+        n += p.body.len()
+    }
+    n
 }
 
 /// Whether a request with `headers` and `body` bytes so far is larger than
@@ -171,7 +181,7 @@ fn wait_frame(link: Link, began: {Int: Int}, answering: Shared<Int>, limits: Ser
             left = left.min(idle)
         }
         for (stream, start) in began {
-            const body = if let p = l.partial.get(stream) { p.body.len() } else { 0 }
+            const body = so_far(l, stream)
             const due = start + limits.header_timeout.ms + body * 1_000 / limits.min_body_rate.max(1) - now
             if due <= 0 {
                 return Waited.Slow(stream: stream)

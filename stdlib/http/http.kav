@@ -269,9 +269,10 @@ pub fn events(r: Request, feed: fn(EventStream) ! NetError) -> Response {
     upgrade.events(feed)
 }
 
-/// A WebSocket to `url`, `ws://` or `wss://` (spec 14.11).
-pub fn websocket_connect(url: String) -> WebSocket ! HttpError uses Net {
-    try upgrade.connect(url)
+/// A WebSocket to `url`, `ws://` or `wss://` (spec 14.11), a `wss://`
+/// server's certificate checked with `roots` (spec 14.10).
+pub fn websocket_connect(url: String, roots: String = "") -> WebSocket ! HttpError uses Net {
+    try upgrade.connect(url, roots)
 }
 
 /// The `multipart/form-data` form in `r`, read part by part (spec 14.11).
@@ -428,11 +429,12 @@ pub type Session {
 }
 
 /// A session with the server of `url`: one connection, kept open, each
-/// response held to `limits`.
-pub fn open(url: String, limits: FetchLimits = FetchLimits()) -> Session ! HttpError uses Net {
+/// response held to `limits`, a TLS server's certificate checked with
+/// `roots` (spec 14.10).
+pub fn open(url: String, limits: FetchLimits = FetchLimits(), roots: String = "") -> Session ! HttpError uses Net {
     const target = try client.split_url(url)
     const conn = if target.secure {
-        net.connect_tls(target.host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
+        net.connect_tls(target.host, protocols: ["http/1.1"], roots: roots) catch e => fail HttpError.Network(error: e)
     } else {
         net.connect(target.host) catch e => fail HttpError.Network(error: e)
     }
