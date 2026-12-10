@@ -21,4 +21,6 @@ Spec: [2.7 Optionals](../../../../docs/spec/02-types/07-optionals.md). Usage cas
 | [edges-empty-text](edges-empty-text.kav) | edges | positive | An optional that holds empty text is present, so `?.len()` gives 0, not none. |
 | [misuse-optional-to-plain](misuse-optional-to-plain.kav) | misuse | negative | `user?.name` is an optional, so it can't go where a plain String is wanted without a default. |
 | [recipes-shipping-city](recipes-shipping-city.kav) | recipes | positive | A chain of `?.` reads a customer's city when both the customer and the address may be missing. |
+| [recipes-city-of-a-user-by-id](recipes-city-of-a-user-by-id.kav) | recipes | positive | a city through a dict and an optional address |
+| [recipes-length-of-a-delivery-note](recipes-length-of-a-delivery-note.kav) | recipes | positive | an optional note's length through `?.` calls |
 | n/a | stages | | whether the value is `none` is a value of the run; the spec gives `?.` no rule that changes with the stage (2.7) |

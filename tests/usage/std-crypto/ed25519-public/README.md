@@ -17,6 +17,8 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails-an-empty-key](fails-an-empty-key.kav) | fails | failure | `BadKey` for no bytes |
 | [recipes-share-the-key-as-text](recipes-share-the-key-as-text.kav) | recipes | positive | shared as base64 text |
+| [recipes-look-up-keys-by-id](recipes-look-up-keys-by-id.kav) | recipes | positive | trusted keys looked up by a key id from their digest |
+| [recipes-check-keys-in-a-key-store](recipes-check-keys-in-a-key-store.kav) | recipes | positive | bytes that aren't an Ed25519 key give BadKey |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Keys of other kinds: conformance [crypto-keys-of-another-kind-are-bad-key](../../../conformance/14-standard-library/crypto-keys-of-another-kind-are-bad-key.kav).

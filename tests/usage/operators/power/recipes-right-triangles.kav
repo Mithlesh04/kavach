@@ -1,0 +1,23 @@
+// Item: operator.power
+// Category: recipes
+// About: Triangles are checked for a right angle with `a ** 2 + b ** 2 == c ** 2`.
+// Spec: 1.8, 2.3, 1.12, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, destructuring, for, if
+// expect output: 3-4-5: right
+// expect output: 5-12-13: right
+// expect output: 4-5-6: not right
+
+fn is_right_triangle(a: Int, b: Int, c: Int) -> Bool {
+    a ** 2 + b ** 2 == c ** 2
+}
+
+fn main() {
+    const triangles = [(3, 4, 5), (5, 12, 13), (4, 5, 6)]
+    for (a, b, c) in triangles {
+        const kind = if is_right_triangle(a, b, c) { "right" } else { "not right" }
+        print(`{a}-{b}-{c}: {kind}`)
+    }
+}

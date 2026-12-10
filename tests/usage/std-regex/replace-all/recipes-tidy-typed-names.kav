@@ -1,0 +1,29 @@
+// Item: std.regex.Regex.replace_all
+// Category: recipes
+// About: Tidy names pasted into a form: every run of white space becomes one space, none at the ends.
+// Spec: 14.8, 14.2, 1.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, list.map, lambda, for
+// expect output: [Asha Rao]
+// expect output: [Ravi Kumar]
+// expect output: [Lena Ivanova]
+
+use std.regex
+
+fn tidy(names: [String], gaps: regex.Regex) -> [String] {
+    names.map(n => gaps.replace_all(n, " ").trim())
+}
+
+fn main() ! Error {
+    const gaps = try regex.new("\s+")
+    const pasted = [
+        "  Asha   Rao ",
+        `Ravi\tKumar`,
+        `Lena  \n Ivanova`,
+    ]
+    for name in tidy(pasted, gaps) {
+        print(`[{name}]`)
+    }
+}

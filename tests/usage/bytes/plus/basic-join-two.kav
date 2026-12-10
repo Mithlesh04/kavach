@@ -1,0 +1,13 @@
+// Item: bytes.plus
+// Category: basic
+// About: a + b gives the bytes of a followed by the bytes of b.
+// Spec: 2.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes
+// expect output: Bytes(686921)
+
+fn main() {
+    print("hi".bytes() + "!".bytes())
+}

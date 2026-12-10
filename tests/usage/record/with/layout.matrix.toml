@@ -1,0 +1,36 @@
+schema = 1
+item = "with"
+category = "layout"
+about = "A copy of a record of {count.name} {elem.type} fields, made by `with` {layout.about}, holds the new values: a line that ends with `,`, `{{` or `=` goes on (1.1)."
+spec = "1.1, 1.2, 1.8, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {count.decl}
+
+fn main() {
+    const box = Box({count.make})
+    const copy ={layout.pre}box with {count.fields}
+    print(copy.first)
+    print(copy.{count.last})
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+layout = [
+  { name = "one-line",                about = "on one line",                                                  pre = " ",          open = "{{ ",          sep = ", ",                              close = " }}" },
+  { name = "own-lines-commas",        about = "with each field on its own line, after a comma",               pre = " ",          open = "{{\n        ", sep = ",\n        ",                      close = "\n    }}" },
+  { name = "brace-on-the-last-line",  about = "with the closing brace on the last field's line",              pre = " ",          open = "{{\n        ", sep = ",\n        ",                      close = " }}" },
+  { name = "comment-after-comma",     about = "with a line comment after each comma",                         pre = " ",          open = "{{\n        ", sep = ",    // the next field\n        ", close = "\n    }}" },
+  { name = "block-comment-between",   about = "on one line with a block comment between fields",              pre = " ",          open = "{{ ",          sep = ", /* and */ ",                     close = " }}" },
+  { name = "block-comment-over-lines", about = "with a block comment over lines between fields",              pre = " ",          open = "{{ ",          sep = ", /* and\n           then */ ",       close = " }}" },
+  { name = "after-equals",            about = "starting on the line after `=`",                               pre = "\n        ", open = "{{ ",          sep = ", ",                              close = " }}" },
+]
+count = [
+  { name = "one",  decl = "{{\n    first: {elem.type}\n}}", make = "first: {elem.other}", fields = "{layout.open}first: {elem.sample}{layout.close}", last = "first" },
+  { name = "two",  decl = "{{\n    first: {elem.type}\n    second: {elem.type}\n}}", make = "first: {elem.other}, second: {elem.other}", fields = "{layout.open}first: {elem.sample}{layout.sep}second: {elem.sample}{layout.close}", last = "second" },
+  { name = "many", decl = "{{\n    first: {elem.type}\n    second: {elem.type}\n    third: {elem.type}\n    fourth: {elem.type}\n    fifth: {elem.type}\n    sixth: {elem.type}\n}}", make = "first: {elem.other}, second: {elem.other}, third: {elem.other}, fourth: {elem.other}, fifth: {elem.other}, sixth: {elem.other}", fields = "{layout.open}first: {elem.sample}{layout.sep}second: {elem.sample}{layout.sep}third: {elem.sample}{layout.sep}fourth: {elem.sample}{layout.sep}fifth: {elem.sample}{layout.sep}sixth: {elem.sample}{layout.close}", last = "sixth" },
+]

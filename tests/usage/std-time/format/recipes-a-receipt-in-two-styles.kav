@@ -1,0 +1,20 @@
+// Item: std.time.DateTime.format
+// Category: recipes
+// About: A till reads the sale's date and time from text and writes it in a long style for the receipt and a short one for the ledger.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_datetime, try, dict.to_list, for
+// expect output: receipt: Wednesday, 4 November 2026 at 9:05 PM
+// expect output: ledger: 04/11/2026 21:05
+
+use std.time
+
+fn main() ! Error {
+    const sold = try time.parse_datetime("2026-11-04T21:05:00")
+    const styles = {"receipt": "dddd, D MMMM YYYY 'at' h:mm A", "ledger": "DD/MM/YYYY HH:mm"}
+    for (place, pattern) in styles.to_list() {
+        print(`{place}: {sold.format(pattern)}`)
+    }
+}

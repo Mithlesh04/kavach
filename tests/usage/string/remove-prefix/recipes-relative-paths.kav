@@ -1,0 +1,32 @@
+// Item: string.remove_prefix
+// Category: recipes
+// About: Show the files under a project's root relative to it, and mark the ones outside.
+// Spec: 14.2, 2.7, 4.1, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with, optional, list.map, list.filter, for
+// expect output: src/main.kav
+// expect output: kavach.toml
+// expect output: outside: /etc/hosts
+// expect output: outside: /srv/apple/x
+// expect output: 2 of 4 inside
+
+fn relative(path: String, root: String) -> String? {
+    if path.starts_with(root) { path.remove_prefix(root) } else { none }
+}
+
+fn main() {
+    const root = "/srv/app/"
+    const paths = [
+        "/srv/app/src/main.kav",
+        "/srv/app/kavach.toml",
+        "/etc/hosts",
+        "/srv/apple/x",
+    ]
+    for path in paths {
+        print(relative(path, root) ?? `outside: {path}`)
+    }
+    const inside = paths.filter(p => relative(p, root) != none)
+    print(`{inside.len()} of {paths.len()} inside`)
+}

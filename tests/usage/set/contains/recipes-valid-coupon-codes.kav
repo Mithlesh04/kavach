@@ -1,0 +1,38 @@
+// Item: set.contains
+// Category: recipes
+// About: A cart gets a coupon's discount only when its code is one of the active ones.
+// Spec: 14.2, 2.4, 2.7, 4.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, return, for, operator.arithmetic
+// expect output: asha pays 450
+// expect output: ravi pays 300
+// expect output: meera pays 200
+
+type Cart {
+    user: String
+    total: Int
+    coupon?: String
+}
+
+fn price(cart: Cart, active: Set<String>) -> Int {
+    if let code = cart.coupon {
+        if active.contains(code) {
+            return cart.total * 90 / 100
+        }
+    }
+    cart.total
+}
+
+fn main() {
+    const active = Set.of("DIWALI", "WELCOME")
+    const carts = [
+        Cart(user: "asha", total: 500, coupon: "DIWALI"),
+        Cart(user: "ravi", total: 300, coupon: "EXPIRED"),
+        Cart(user: "meera", total: 200),
+    ]
+    for cart in carts {
+        print(`{cart.user} pays {price(cart, active)}`)
+    }
+}

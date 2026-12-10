@@ -1,0 +1,27 @@
+// Item: list.any
+// Category: recipes
+// About: A server needs a look when any of its CPU readings is over 90 percent; the alerts are counted.
+// Spec: 14.2, 2.2, 4.1, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, if, dict.len, operator.compound-assignment
+// expect output: alert: web-1
+// expect output: alert: db-1
+// expect output: 2 of 3 servers need a look
+
+fn main() {
+    const cpu = {
+        "web-1": [40, 55, 93],
+        "web-2": [20, 35, 30],
+        "db-1": [91, 99, 88],
+    }
+    let alerts = 0
+    for (server, readings) in cpu {
+        if readings.any(r => r > 90) {
+            print(`alert: {server}`)
+            alerts += 1
+        }
+    }
+    print(`{alerts} of {cpu.len()} servers need a look`)
+}

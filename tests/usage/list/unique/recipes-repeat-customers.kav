@@ -1,0 +1,21 @@
+// Item: list.unique
+// Category: recipes
+// About: Orders are counted against the customers who placed them, and the ones who came back are listed with their order counts.
+// Spec: 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, list.filter, list.count, for
+// expect output: 6 orders from 3 customers
+// expect output: asha: 3 orders
+// expect output: ravi: 2 orders
+
+fn main() {
+    const orders = ["asha", "ravi", "asha", "meena", "ravi", "asha"]
+    const customers = orders.unique()
+    print(`{orders.len()} orders from {customers.len()} customers`)
+    const returning = customers.filter(c => orders.count(o => o == c) > 1)
+    for c in returning {
+        print(`{c}: {orders.count(o => o == c)} orders`)
+    }
+}

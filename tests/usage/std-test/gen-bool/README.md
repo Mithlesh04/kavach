@@ -20,4 +20,6 @@
 | [misuse-a-chance](misuse-a-chance.kav) | misuse | negative | It takes no chance or other argument |
 | n/a | fails | | it takes no arguments and always gives a value: nothing can fail |
 | [recipes-shipping-fee](recipes-shipping-fee.kav) | recipes | positive | Express or not, a shipping fee from 0 to 80 |
+| [recipes-a-lamp-that-is-on-or-off](recipes-a-lamp-that-is-on-or-off.kav) | recipes | positive | a lamp's brightness only when lit |
+| [recipes-tax-unless-exempt](recipes-tax-unless-exempt.kav) | recipes | positive | tax of 18% unless exempt |
 | n/a | stages | | a `Gen` exists only while `kavach test` makes values (11.3); no other stage calls `sample` |

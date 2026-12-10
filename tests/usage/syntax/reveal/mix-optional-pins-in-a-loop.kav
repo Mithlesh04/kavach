@@ -1,0 +1,29 @@
+// Item: reveal
+// Category: mix
+// About: A for loop reads an optional secret field with if let, and reveals only whether each pin is long enough.
+// Spec: 8.7, 2.11, 4.2, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: secret, record, for, if let, if, string.len, template
+// expect output: Asha: pin set
+// expect output: Ravi: no pin
+// expect output: Mei: pin too short
+
+type Account {
+    name: String
+    secret pin: String?
+}
+
+fn main() {
+    const accounts = [Account(name: "Asha", pin: "4821"), Account(name: "Ravi", pin: none), Account(name: "Mei", pin: "77")]
+    for a in accounts {
+        if let pin = a.pin {
+            const long_enough = reveal(pin.len() == 4)
+            const status = if long_enough { "pin set" } else { "pin too short" }
+            print(`{a.name}: {status}`)
+        } else {
+            print(`{a.name}: no pin`)
+        }
+    }
+}

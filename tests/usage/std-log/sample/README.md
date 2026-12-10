@@ -20,6 +20,8 @@
 | [misuse-a-type-that-isnt-an-event](misuse-a-type-that-isnt-an-event.kav) | misuse | negative | `String` for `E` |
 | [fails-every-below-one](fails-every-below-one.kav) | fails | failure | a negative `every` |
 | [recipes-a-busy-poll-loop](recipes-a-busy-poll-loop.kav) | recipes | positive | one empty poll in five |
+| [recipes-progress-of-a-long-import](recipes-progress-of-a-long-import.kav) | recipes | positive | one progress event in every hundred rows |
+| [recipes-one-sampler-for-two-workers](recipes-one-sampler-for-two-workers.kav) | recipes | positive | two workers share one sampler's count |
 | [stages-a-known-every-of-zero](stages-a-known-every-of-zero.kav) | stages | negative | a known `every: 0` is refused while compiling (7.7); worked out, it panics |
 
 Levels counted together, `every: 0`, copies, another event type: conformance [log-sample-writes-one-in-every](../../../conformance/14-standard-library/log-sample-writes-one-in-every.kav), [log-sample-every-must-be-positive](../../../conformance/14-standard-library/log-sample-every-must-be-positive.kav), [log-sample-copies-share-the-count](../../../conformance/14-standard-library/log-sample-copies-share-the-count.kav), [log-sample-takes-only-its-event-type](../../../conformance/14-standard-library/log-sample-takes-only-its-event-type.kav).

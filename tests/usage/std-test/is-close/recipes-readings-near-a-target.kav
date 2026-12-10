@@ -1,0 +1,23 @@
+// Item: std.test.is_close
+// Category: recipes
+// About: Readings within one percent of a target are counted, for two targets.
+// Spec: 14.7, 14.2, 3.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, named-arguments, for
+// expect output: 100.0: 2
+// expect output: 98.5: 1
+
+use std.test
+
+fn near_target(readings: [Float], target: Float) -> Int {
+    readings.count(r => test.is_close(r, target, rel: 0.01))
+}
+
+fn main() {
+    const readings = [99.5, 100.4, 101.5, 98.0]
+    for target in [100.0, 98.5] {
+        print(`{target}: {near_target(readings, target)}`)
+    }
+}

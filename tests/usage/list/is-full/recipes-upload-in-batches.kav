@@ -1,0 +1,25 @@
+// Item: list.is_full
+// Category: recipes
+// About: Files are uploaded in batches of two: a full batch is sent, and the last part batch at the end.
+// Spec: 2.2, 14.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, list.is_empty
+// expect output: upload ["a.png", "b.png"]
+// expect output: upload ["c.png"]
+
+fn main() {
+    const files = ["a.png", "b.png", "c.png"]
+    let batch: [String]<max: 2> = []
+    for file in files {
+        batch.push(file)
+        if batch.is_full() {
+            print(`upload {batch}`)
+            batch = []
+        }
+    }
+    if not batch.is_empty() {
+        print(`upload {batch}`)
+    }
+}

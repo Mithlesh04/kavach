@@ -1,0 +1,50 @@
+// Item: std.grpc.call
+// Category: recipes
+// About: A price check asks three shops at once, each call in its own task, then prints the answers in the order the shops were listed and the cheapest.
+// Spec: 14.14, 9.1, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, list.min_by, tuple, if let, for
+// Needs: net
+// expect output: chai-corner: 20
+// expect output: tea-house: 25
+// expect output: leaf-and-co: 18
+// expect output: cheapest: leaf-and-co
+
+use std.grpc
+use std.net
+
+pub type Ask {
+    shop: String
+}
+
+pub type Price {
+    rupees: Int
+}
+
+fn prices(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    match ask.shop {
+        "chai-corner" => grpc.reply(Price(rupees: 20)),
+        "tea-house" => grpc.reply(Price(rupees: 25)),
+        "leaf-and-co" => grpc.reply(Price(rupees: 18)),
+        _ => grpc.failed(5, `no shop {ask.shop}`),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, prices)
+    const target = `http://{listener.address()}`
+    const chai = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "chai-corner"))
+    const tea = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "tea-house"))
+    const leaf = spawn grpc.call<Ask, Price>(target, "/shops.Prices/Get", Ask(shop: "leaf-and-co"))
+    const answers = [("chai-corner", (try chai.wait()).rupees), ("tea-house", (try tea.wait()).rupees), ("leaf-and-co", (try leaf.wait()).rupees)]
+    for (shop, rupees) in answers {
+        print(`{shop}: {rupees}`)
+    }
+    if let best = answers.min_by(a => a.1) {
+        print(`cheapest: {best.0}`)
+    }
+}

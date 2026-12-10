@@ -1,0 +1,27 @@
+// Item: stream.max
+// Category: recipes
+// About: The hottest reading of each city's week, or a note for a city with no readings.
+// Spec: 2.22, 14.2, 2.2, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.to_list, for, destructuring, if let
+// Only: interp
+// expect output: Pune: 33.0
+// expect output: Shimla: 14.0
+// expect output: Nowhere: no readings
+
+fn peak(readings: Stream<Float>) -> Float? {
+    readings.max()
+}
+
+fn main() {
+    const week: {String: [Float]} = {"Pune": [31.5, 33.0, 32.2], "Shimla": [14.0, 12.5], "Nowhere": []}
+    for (city, temps) in week.to_list() {
+        if let top = peak(temps) {
+            print(`{city}: {top}`)
+        } else {
+            print(`{city}: no readings`)
+        }
+    }
+}

@@ -1,0 +1,30 @@
+// Item: list.group_by
+// Category: recipes
+// About: Students are grouped by class, and each class shows how many it has and who scored highest.
+// Spec: 14.2, 2.2, 2.4, 2.7, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.max_by, list.len, operator.optional-chain, operator.default
+// expect output: 8A: 3 students, top Asha
+// expect output: 8B: 2 students, top John
+
+type Student {
+    name: String
+    class: String
+    score: Int
+}
+
+fn main() {
+    const students = [
+        Student(name: "Asha", class: "8A", score: 91),
+        Student(name: "Ravi", class: "8B", score: 78),
+        Student(name: "Meena", class: "8A", score: 85),
+        Student(name: "John", class: "8B", score: 88),
+        Student(name: "Sara", class: "8A", score: 70),
+    ]
+    for (class, group) in students.group_by(s => s.class) {
+        const top = group.max_by(s => s.score)?.name ?? "-"
+        print(`{class}: {group.len()} students, top {top}`)
+    }
+}

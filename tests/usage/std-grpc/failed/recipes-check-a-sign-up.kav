@@ -1,0 +1,54 @@
+// Item: std.grpc.failed
+// Category: recipes
+// About: A sign-up handler checks each field in turn and answers INVALID_ARGUMENT naming the first problem, checked by calling it directly.
+// Spec: 14.14, 14.2, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.reply, list.find, tuple, if let, match, string.is_blank, string.contains, for
+// expect output: asha: welcome
+// expect output: (blank): 3 name is empty
+// expect output: ravi: 3 email has no @
+// expect output: meera: 3 must be 13 or older
+
+use std.grpc
+
+pub type SignUp {
+    name: String
+    email: String
+    age: Int
+}
+
+pub type Welcome {
+    name: String
+}
+
+fn sign_up(call: GrpcCall) -> GrpcReply {
+    const s = grpc.read<SignUp>(call) catch _ => return grpc.failed(3, "not a sign-up")
+    const problems = [
+        (s.name.is_blank(), "name is empty"),
+        (not s.email.contains("@"), "email has no @"),
+        (s.age < 13, "must be 13 or older"),
+    ]
+    if let problem = problems.find(p => p.0) {
+        return grpc.failed(3, problem.1)
+    }
+    grpc.reply(Welcome(name: s.name))
+}
+
+fn main() {
+    const forms = [
+        SignUp(name: "asha", email: "asha@shop.example", age: 30),
+        SignUp(name: "", email: "x@shop.example", age: 20),
+        SignUp(name: "ravi", email: "ravi.shop.example", age: 20),
+        SignUp(name: "meera", email: "meera@shop.example", age: 9),
+    ]
+    for form in forms {
+        const message = grpc.encode(form)
+        const label = if form.name.is_blank() { "(blank)" } else { form.name }
+        match sign_up(GrpcCall(method: "/accounts.Users/SignUp", message: message, messages: [message])) {
+            GrpcReply.Failed(code, text) => print(`{label}: {code} {text}`),
+            _ => print(`{label}: welcome`),
+        }
+    }
+}

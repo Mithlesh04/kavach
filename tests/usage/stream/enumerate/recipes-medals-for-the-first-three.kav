@@ -1,0 +1,35 @@
+// Item: stream.enumerate
+// Category: recipes
+// About: The first three runners to finish get a medal by their place, and the loop stops at the first place with none.
+// Spec: 2.22, 14.2, 4.3, 4.4, 4.6, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, destructuring, break, string.is_empty
+// Only: interp
+// expect output: gold: Meera
+// expect output: silver: Kabir
+// expect output: bronze: Asha
+
+fn medal(place: Int) -> String {
+    match place {
+        0 => "gold",
+        1 => "silver",
+        2 => "bronze",
+        _ => "",
+    }
+}
+
+fn podium(finishers: Stream<String>) {
+    for (place, runner) in finishers.enumerate() {
+        const prize = medal(place)
+        if prize.is_empty() {
+            break
+        }
+        print(`{prize}: {runner}`)
+    }
+}
+
+fn main() {
+    podium(["Meera", "Kabir", "Asha", "Ravi", "John"])
+}

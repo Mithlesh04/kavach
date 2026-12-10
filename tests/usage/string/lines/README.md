@@ -19,4 +19,6 @@ Conformance: [text-lines-drop-crlf-endings](../../../conformance/14-standard-lib
 | [misuse-separator-argument](misuse-separator-argument.kav) | misuse | negative | lines takes no separator; split takes one. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-widest-line](recipes-widest-line.kav) | recipes | positive | Find how wide a box must be to hold the longest line of a banner. |
+| [recipes-count-log-levels](recipes-count-log-levels.kav) | recipes | positive | Count the log lines of each level, skipping blank lines. |
+| [recipes-number-the-lines](recipes-number-the-lines.kav) | recipes | positive | Print a text with right-aligned line numbers in front of its lines, as a code viewer does. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

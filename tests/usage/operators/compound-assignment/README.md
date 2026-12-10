@@ -21,5 +21,7 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-on-parameter](misuse-on-parameter.kav) | misuse | negative | A parameter can't be changed with `+=`; work on a let copy and give it back. |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | overflow and division by zero while running |
 | [recipes-stock-count](recipes-stock-count.kav) | recipes | positive | A shop's stock goes down with `-=` for each sale and up with `+=` for a delivery. |
+| [recipes-years-to-double-savings](recipes-years-to-double-savings.kav) | recipes | positive | years until savings double |
+| [recipes-build-a-report-line](recipes-build-a-report-line.kav) | recipes | positive | text and a total grown with `+=` |
 | [stages-generated-delivery](stages-generated-delivery.kav) | stages | positive, test fail | A run that adds 30 to a stock of 20 prints 50, but kavach test also tries the largest Int8 and finds that `+=` overflows. |
 | [conformance: a-let-that-always-overflows-is-an-error](../../../conformance/01-basics/a-let-that-always-overflows-is-an-error.kav) | stages | conformance | `+=` on a let of known values that always overflows is refused while compiling; already a conformance test, linked, not copied |

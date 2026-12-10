@@ -1,0 +1,26 @@
+schema = 1
+item = "std.time.sleep"
+category = "edges"
+about = "On a frozen clock, time.sleep({arg}) moves now_ms from 0 to {ms}: {says}."
+spec = "14.4, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, std.time.freeze, std.time.now_ms, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+test "an edge of sleep" {
+    time.freeze(0)
+    time.sleep({arg})
+    assert time.now_ms() == {ms}
+}
+'''
+expect_test = "pass"
+columns = ["case", "arg", "ms", "says"]
+rows = [
+  ["zero",        "0.ms",       "0",              "no time at all"],
+  ["one-ms",      "1.ms",       "1",              "the smallest step"],
+  ["thirty-days", "30.days",    "2_592_000_000",  "a month of days in no time"],
+  ["a-year",      "365.days",   "31_536_000_000", "a year of days"],
+]

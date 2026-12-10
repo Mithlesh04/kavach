@@ -5,7 +5,7 @@ about = "A Weak link {what}."
 spec = "6.2, 6.1, 9.1, 9.6, 2.2, 2.4, 2.6, 2.7, 3.3, 4.2, 4.3, 4.4"
 since = "1.0.0"
 source = "ai"
-uses = "weak.shared, shared.get, shared.update, operator.optional-chain, operator.default, if let, return, record, union, dict, for, match, spawn, task.wait, within, catch, lambda, list.filter, list.len, std.time.Duration"
+uses = "shared.get, shared.update, operator.optional-chain, operator.default, if let, return, record, union, dict, for, match, spawn, task.wait, within, catch, lambda, list.filter, list.len, std.time.Duration"
 template = '''
 {top}fn main() {
 {body}

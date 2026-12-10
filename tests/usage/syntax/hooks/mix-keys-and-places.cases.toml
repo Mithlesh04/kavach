@@ -5,7 +5,7 @@ about = "A hook {what}."
 spec = "3.11, 3.2, 2.9, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 1.9, 2.7, 5.3, 1.11"
 since = "1.0.0"
 source = "ai"
-uses = "site_id, for, if, match, while, continue, if let, catch, return, operator.default, generics, named-arguments, block, dict, record, tuple, list.push, int.convert, string.starts_with"
+uses = "site_id, for, if, match, while, continue, if let, catch, return, operator.default, generics, named-arguments, block, dict, record, tuple, list.push, int, string.starts_with"
 template = '''
 {top}fn main() {
 {body}

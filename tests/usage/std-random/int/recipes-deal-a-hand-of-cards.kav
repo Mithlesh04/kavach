@@ -1,0 +1,27 @@
+// Item: std.random.int
+// Category: recipes
+// About: A hand of five different cards is dealt from a deck of 52, drawing again when a card repeats.
+// Spec: 14.15, 4.5, 4.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.contains, list.push, list.unique, list.all
+// expect output: 5 5 true
+
+use std.random
+
+fn deal(cards: Int) -> [Int] uses Random {
+    let hand: [Int] = []
+    while hand.len() < cards {
+        const card = random.int(0, 52)
+        if not hand.contains(card) {
+            hand.push(card)
+        }
+    }
+    hand
+}
+
+fn main() {
+    const hand = deal(5)
+    print(hand.len(), hand.unique().len(), hand.all(c => 0 <= c < 52))
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: for, string.lines, string.split, int.convert, catch
+// Uses: for, string.lines, string.split, int, catch
 // expect output: 135
 
 fn total_of(csv: String) -> Int {

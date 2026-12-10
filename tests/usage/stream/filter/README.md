@@ -18,4 +18,6 @@
 | [misuse-given-as-a-list](misuse-given-as-a-list.kav) | misuse | negative | What filter gives is a stream, not a list, so a list parameter refuses it. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-passing-marks](recipes-passing-marks.kav) | recipes | positive | Keep the marks that pass, 40 or more. |
+| [recipes-orders-to-ship-today](recipes-orders-to-ship-today.kav) | recipes | positive | paid orders for one city |
+| [recipes-settings-from-a-config-file](recipes-settings-from-a-config-file.kav) | recipes | positive | settings read from a config, comments left out |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

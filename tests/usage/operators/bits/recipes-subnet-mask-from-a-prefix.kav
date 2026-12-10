@@ -1,0 +1,22 @@
+// Item: operator.bits
+// Category: recipes
+// About: A network prefix length becomes its subnet mask, each of the four bytes taken out with `>>` and `&`.
+// Spec: 1.8, 1.7, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, string, for
+// expect output: /24 255.255.255.0
+// expect output: /16 255.255.0.0
+// expect output: /30 255.255.255.252
+
+fn mask(prefix: Int) -> String {
+    const bits = (0xffff_ffff << (32 - prefix)) & 0xffff_ffff
+    [24, 16, 8, 0].map(shift => String((bits >> shift) & 0xff)).join(".")
+}
+
+fn main() {
+    for prefix in [24, 16, 30] {
+        print(`/{prefix} {mask(prefix)}`)
+    }
+}

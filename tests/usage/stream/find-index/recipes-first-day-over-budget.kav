@@ -1,0 +1,26 @@
+// Item: stream.find_index
+// Category: recipes
+// About: The first day of the week whose spending passes the budget, or a note that the budget held all week.
+// Spec: 2.22, 14.2, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, optional, for
+// expect output: budget 500: first passed on Wed
+// expect output: budget 1000: kept all week
+
+fn first_over(spending: Stream<Int>, budget: Int) -> Int? {
+    spending.find_index(s => s > budget)
+}
+
+fn main() {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+    const spent = [300, 450, 720, 200, 900]
+    for budget in [500, 1000] {
+        if let day = first_over(spent, budget) {
+            print(`budget {budget}: first passed on {days[day]}`)
+        } else {
+            print(`budget {budget}: kept all week`)
+        }
+    }
+}

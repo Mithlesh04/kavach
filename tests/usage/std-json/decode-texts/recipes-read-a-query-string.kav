@@ -1,0 +1,34 @@
+// Item: std.json.decode_texts
+// Category: recipes
+// About: Read a URL's query string into a search record, the fields it leaves out taking their defaults.
+// Spec: 2.12, 2.4, 14.2, 4.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.push, for, try, fn
+// expect output: Search(q: "tea", page: 3, exact: false)
+// expect output: Search(q: "green tea", page: 1, exact: true)
+
+use std.json
+
+type Search {
+    q: String
+    page: Int = 1
+    exact: Bool = false
+}
+
+fn parse_query(query: String) -> Search ! JsonError {
+    let names: [String] = []
+    let texts: [String?] = []
+    for pair in query.split("&") {
+        const parts = pair.split("=")
+        names.push(parts[0])
+        texts.push(parts[1])
+    }
+    try json.decode_texts<Search>(names, texts)
+}
+
+fn main() ! JsonError {
+    print(try parse_query("q=tea&page=3"))
+    print(try parse_query("exact=true&q=green tea"))
+}

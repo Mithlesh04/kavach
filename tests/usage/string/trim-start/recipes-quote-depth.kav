@@ -1,0 +1,35 @@
+// Item: string.trim_start
+// Category: recipes
+// About: Find how deeply each line of an email reply is quoted, and its text without the markers.
+// Spec: 14.2, 4.5, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, string.starts_with, string.slice, string.lines, for
+// expect output: 0: Thanks, see below.
+// expect output: 1: Can you send it?
+// expect output: 2: When is it due?
+// expect output: 2: Friday.
+
+fn quote_depth(line: String) -> (depth: Int, text: String) {
+    let depth = 0
+    let rest = line
+    while rest.trim_start().starts_with('>') {
+        rest = rest.trim_start()[1:]
+        depth += 1
+    }
+    (depth: depth, text: rest.trim_start())
+}
+
+fn main() {
+    const reply = `
+        Thanks, see below.
+        > Can you send it?
+        >> When is it due?
+        >   > Friday.
+        `
+    for line in reply.lines() {
+        const q = quote_depth(line)
+        print(`{q.depth}: {q.text}`)
+    }
+}

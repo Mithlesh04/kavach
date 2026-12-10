@@ -1,0 +1,43 @@
+// Item: std.compress.decode
+// Category: recipes
+// About: A queue message carries its body compressed inside JSON, as base64 text in a Bytes field, with the format's header name beside it.
+// Spec: 14.21, 2.12, 2.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, std.compress.from_name, std.compress.Format.name, std.json.stringify, std.json.decode, if let, for
+// expect output: gzip: hello from the queue
+// expect output: br: hello from the queue
+// expect output: rar: unknown encoding
+
+use std.compress
+use std.json
+
+type Envelope {
+    encoding: String
+    body: Bytes
+}
+
+fn send(format: Format, text: String) -> String {
+    json.stringify(Envelope(encoding: format.name(), body: compress.encode(text.bytes(), format)))
+}
+
+fn receive(message: String) -> String ! Error {
+    const envelope = try json.decode<Envelope>(message)
+    if let format = compress.from_name(envelope.encoding) {
+        const body = try compress.decode(envelope.body, format, most: 1_000_000)
+        return `{envelope.encoding}: {body.text() ?? "not text"}`
+    }
+    `{envelope.encoding}: unknown encoding`
+}
+
+fn main() ! Error {
+    const messages = [
+        send(Format.Gzip, "hello from the queue"),
+        send(Format.Brotli, "hello from the queue"),
+        `\{"encoding": "rar", "body": "AAEC"}`,
+    ]
+    for message in messages {
+        print(try receive(message))
+    }
+}

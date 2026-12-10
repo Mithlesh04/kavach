@@ -27,7 +27,7 @@ Each folder also writes its section in each TOML form (a header, dotted keys, an
 
 A mistake in a `kavach.toml` is marked on its line with `# error: settings` (13.6). A `misuse` case gives the corrected file with `Fix: kavach.toml`, and a table with `fix = { "kavach.toml" = "..." }`.
 
-Cases: 121 hand-written, 111 tables with 566 rows, 9 matrices.
+Cases: 153 hand-written, 111 tables with 566 rows, 9 matrices.
 
 Each folder's `stages` row shows where the stage changes the result ([format.md](../format.md#stages-every-case-at-every-stage)): `[build] console` applies only to what `kavach build` makes, the interpreter stops only at a C call, `kavach run` ignores `KAVACH_ENV_FILE`, a Cranelift build runs `spawn cores` tasks on one core, and a capability missing in code never called is still found by `check`. The settings read when compiling (`[agents]`, `[log]`, `[run]`, 10.11) are the same for run and build, and are marked `n/a`.
 

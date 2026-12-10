@@ -17,6 +17,8 @@
 | [misuse-bytes-for-a-password](misuse-bytes-for-a-password.kav) | misuse | negative | `Bytes` refused |
 | n/a | fails | | the spec names no failure |
 | [recipes-sign-up-and-log-in](recipes-sign-up-and-log-in.kav) | recipes | positive | sign-up and log-in |
+| [recipes-same-password-two-users](recipes-same-password-two-users.kav) | recipes | positive | the same password gives two different hashes, both check |
+| [recipes-upgrade-an-old-hash](recipes-upgrade-an-old-hash.kav) | recipes | positive | an old SHA-256 hash upgraded at log-in |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 A new salt each time: conformance [crypto-password-hashes-get-a-new-salt](../../../conformance/14-standard-library/crypto-password-hashes-get-a-new-salt.kav).

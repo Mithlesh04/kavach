@@ -1,0 +1,25 @@
+// Item: list.for_each
+// Category: recipes
+// About: Each menu is printed under its title, cheapest first, each name padded with dots up to its price.
+// Spec: 14.2, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, dict.to_list, list.sort_by, string.pad_right, tuple
+// expect output: breakfast
+// expect output: vada....30
+// expect output: idli....40
+// expect output: dosa....60
+// expect output: drinks
+// expect output: chai....15
+// expect output: lassi...50
+
+fn print_menu(title: String, menu: {String: Int}) {
+    print(title)
+    menu.to_list().sort_by(p => p.1).for_each(p => print(`{p.0.pad_right(8, '.')}{p.1}`))
+}
+
+fn main() {
+    print_menu("breakfast", {"dosa": 60, "idli": 40, "vada": 30})
+    print_menu("drinks", {"lassi": 50, "chai": 15})
+}

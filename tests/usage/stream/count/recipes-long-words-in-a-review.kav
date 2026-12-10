@@ -1,0 +1,22 @@
+// Item: stream.count
+// Category: recipes
+// About: A review is scored by how many of its words have at least a given number of letters.
+// Spec: 2.22, 14.2, 3.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.len, for, lambda
+// expect output: 4+ letters: 5
+// expect output: 6+ letters: 3
+// expect output: 9+ letters: 1
+
+fn long_words(words: Stream<String>, min_len: Int) -> Int {
+    words.count(w => w.len() >= min_len)
+}
+
+fn main() {
+    const review = "The battery lasts long and the screen is wonderful"
+    for min_len in [4, 6, 9] {
+        print(`{min_len}+ letters: {long_words(review.words(), min_len)}`)
+    }
+}

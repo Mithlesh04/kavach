@@ -1,0 +1,27 @@
+// Item: list.map
+// Category: recipes
+// About: The published blog posts get links made from their titles; drafts are left out.
+// Spec: 14.2, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, string.lower, string.replace, for
+// expect output: /blog/hello-world
+// expect output: /blog/kavach-is-here
+
+type Post {
+    title: String
+    draft: Bool
+}
+
+fn main() {
+    const posts = [
+        Post(title: "Hello World", draft: false),
+        Post(title: "Draft Ideas", draft: true),
+        Post(title: "Kavach Is Here", draft: false),
+    ]
+    const links = posts.filter(p => not p.draft).map(p => `/blog/{p.title.lower().replace(" ", "-")}`)
+    for link in links {
+        print(link)
+    }
+}

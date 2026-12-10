@@ -17,6 +17,8 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [conformance: crypto-aes-keys-are-32-bytes](../../../conformance/14-standard-library/crypto-aes-keys-are-32-bytes.kav) | fails | conformance | `BadKey` for keys of other sizes, linked, not copied |
 | [recipes-store-a-card-number](recipes-store-a-card-number.kav) | recipes | positive | a card number stored sealed |
+| [recipes-a-sealed-json-record](recipes-a-sealed-json-record.kav) | recipes | positive | a record as JSON, sealed and stored as base64 |
+| [recipes-compress-then-seal](recipes-compress-then-seal.kav) | recipes | positive | compressed before sealing, opened in reverse |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 A new nonce each time: conformance [crypto-sealing-uses-a-new-nonce-each-time](../../../conformance/14-standard-library/crypto-sealing-uses-a-new-nonce-each-time.kav).

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.run, std.gpu.atomic_add, inout
+// Uses: inout
 // Needs: gpu
 // expect output: [3, 2]
 

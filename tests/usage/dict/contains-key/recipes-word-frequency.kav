@@ -1,0 +1,22 @@
+// Item: dict.contains_key
+// Category: recipes
+// About: Count how often each word of a sentence appears, adding a word the first time it is seen.
+// Spec: 2.2, 14.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, for, if, operator.default
+// expect output: {"to": 2, "be": 2, "or": 1, "not": 1}
+
+fn main() {
+    const text = "to be or not to be"
+    let counts: {String: Int} = {:}
+    for word in text.split(" ") {
+        if counts.contains_key(word) {
+            counts[word] = (counts[word] ?? 0) + 1
+        } else {
+            counts[word] = 1
+        }
+    }
+    print(counts)
+}

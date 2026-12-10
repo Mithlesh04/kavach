@@ -18,4 +18,6 @@
 | [misuse-the-exit-as-a-code](misuse-the-exit-as-a-code.kav) | misuse | negative | an `Exit` kept as an `Int` |
 | n/a | fails | | it never fails: a code that isn't 0 is a value (14.23) |
 | [recipes-two-tools-at-once](recipes-two-tools-at-once.kav) | recipes | positive | two checks in tasks, both waited for |
+| [recipes-steps-until-one-fails](recipes-steps-until-one-fails.kav) | recipes | positive | checks run in order, stopping at the first failure |
+| [recipes-costs-of-a-tool-run](recipes-costs-of-a-tool-run.kav) | recipes | positive | the code and costs of an `Exit` |
 | n/a | stages | | `Process` is checked where the program is started, in `start`'s stages; `wait` adds nothing that differs by stage |

@@ -1,0 +1,29 @@
+// Item: std.regex.Regex.is_match
+// Category: recipes
+// About: Check each field of a sign-up form against its own pattern and list the ones that fail.
+// Spec: 14.8, 2.2, 2.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, try, dict.keys, list.filter, optional, list.join
+// expect output: invalid: phone
+
+use std.regex
+
+fn main() ! Error {
+    const rules = {
+        "email": try regex.new("^[\w.+-]+@[\w-]+\.[\w.]+$"),
+        "phone": try regex.new("^\d{10}$"),
+        "pin": try regex.new("^\d{6}$"),
+    }
+    const form = {"email": "asha@shop.in", "phone": "98765-4321", "pin": "411001"}
+    const failing = rules.keys().filter(field => {
+        const value = form[field] ?? ""
+        not (rules[field]?.is_match(value) ?? false)
+    })
+    if failing.is_empty() {
+        print("all valid")
+    } else {
+        print(`invalid: {failing.join(", ")}`)
+    }
+}

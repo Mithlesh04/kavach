@@ -1,0 +1,25 @@
+// Item: std.json.encode_texts
+// Category: recipes
+// About: Write products as rows of a plain-text table, a missing stock shown as a dash.
+// Spec: 2.12, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, operator.default, list.join, for
+// expect output: pen | 10 | 40
+// expect output: notebook | 55 | -
+
+use std.json
+
+type Product {
+    name: String
+    price: Int
+    stock: Int?
+}
+
+fn main() {
+    const products = [Product(name: "pen", price: 10, stock: 40), Product(name: "notebook", price: 55, stock: none)]
+    for p in products {
+        print(json.encode_texts(p).map(t => t ?? "-").join(" | "))
+    }
+}

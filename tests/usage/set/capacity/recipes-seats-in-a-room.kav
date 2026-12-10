@@ -1,0 +1,29 @@
+// Item: set.capacity
+// Category: recipes
+// About: Book seats in a room whose size is known only while running; guests past it go on a waiting list.
+// Spec: 2.2, 14.2, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, set.is_full, set.add, for, continue, if, fn
+// expect output: full: meera is on the waiting list
+// expect output: Set.of("asha", "ravi")
+
+fn book(seats: Int, requests: [String]) -> Set<String> {
+    let booked: Set<String> = Set.capacity(seats)
+    for name in requests {
+        if booked.contains(name) {
+            continue
+        }
+        if booked.is_full() {
+            print(`full: {name} is on the waiting list`)
+            continue
+        }
+        booked.add(name)
+    }
+    booked
+}
+
+fn main() {
+    print(book(2, ["asha", "ravi", "asha", "meera"]))
+}

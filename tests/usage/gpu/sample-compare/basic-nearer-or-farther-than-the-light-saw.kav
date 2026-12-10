@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.canvas, std.gpu.Canvas.depths, std.gpu.pipeline, std.gpu.Canvas.pixels, record
+// Uses: std.gpu.canvas, std.gpu.Canvas.depths, std.gpu.pipeline, record
 // Needs: gpu
 // expect output: at 0.2: true
 // expect output: at 0.6: false

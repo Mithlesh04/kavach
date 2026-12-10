@@ -17,4 +17,6 @@
 | [misuse-not-a-duration](misuse-not-a-duration.kav) | misuse | negative | kept as a `Duration` |
 | n/a | fails | | it never fails, and needs no capability (14.4) |
 | [recipes-time-a-request](recipes-time-a-request.kav) | recipes | positive | each request timed against a budget |
+| [recipes-time-a-step-in-a-test](recipes-time-a-step-in-a-test.kav) | recipes | positive | a step timed exactly on a frozen clock |
+| [recipes-frame-times-in-a-test](recipes-frame-times-in-a-test.kav) | recipes | positive | five frames timed against a budget |
 | [stages-a-test-counts-only-its-sleep](stages-a-test-counts-only-its-sleep.kav) | stages | positive | frozen: only the 2 ms slept count |

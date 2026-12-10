@@ -17,6 +17,8 @@
 | [misuse-len-as-a-function](misuse-len-as-a-function.kav) | misuse | negative | `len(recent)` |
 | n/a | fails | | it never fails while running |
 | [recipes-show-n-of-the-last-messages](recipes-show-n-of-the-last-messages.kav) | recipes | positive | how many recent messages are held |
+| [recipes-average-of-the-last-readings](recipes-average-of-the-last-readings.kav) | recipes | positive | an average over the ring's length |
+| [recipes-progress-of-a-buffer](recipes-progress-of-a-buffer.kav) | recipes | positive | how full a buffer is |
 | [stages-index-by-len](stages-index-by-len.kav) | stages | failure | `names[recent.len()]` past the end panics while running |
 | [conformance: ring-keeps-the-last-n](../../../conformance/02-types/ring-keeps-the-last-n.kav) | edges | positive | len of a ring made with `Ring.capacity(0)` |
 | [conformance: ring-empty-and-out-of-range-give-none](../../../conformance/14-standard-library/ring-empty-and-out-of-range-give-none.kav) | edges | positive | len after one push |

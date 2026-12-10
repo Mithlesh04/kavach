@@ -19,4 +19,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_alphanumeric is a Char method: text is checked through its chars. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-compact-code](recipes-compact-code.kav) | recipes | positive | Keep only the letters and digits of a code typed with dashes and spaces. |
+| [recipes-column-identifiers](recipes-column-identifiers.kav) | recipes | positive | Turn spreadsheet column headers into identifiers: small letters and digits, one _ between words. |
+| [recipes-password-strength](recipes-password-strength.kav) | recipes | positive | Rate passwords by mixing letters and digits, having a symbol, and length. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

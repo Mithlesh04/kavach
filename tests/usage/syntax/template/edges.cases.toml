@@ -1,0 +1,23 @@
+schema = 1
+item = "template"
+category = "edges"
+about = "A template at an edge: {edge}."
+spec = "1.7, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["empty", '``.len()', "0"],
+  ["only-a-value", '`{42}`', "42"],
+  ["an-emoji-escape-is-one-character", '`\u{1F600}`.len()', "1"],
+  ["an-escaped-brace-and-backtick", '`\{ and \``', "{ and `"],
+  ["json-braces-around-a-value", '`\{"id": {7}}`', '{"id": 7}'],
+  ["devanagari-filled-in", '`{"नमस्ते"} world`', "नमस्ते world"],
+  ["five-thousand-characters-filled-in", '`<{"x".repeat(5000)}>`.len()', "5002"],
+]

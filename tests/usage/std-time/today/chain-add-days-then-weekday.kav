@@ -1,0 +1,17 @@
+// Item: std.time.today
+// Category: chain
+// About: today's date, a week on, falls on the same weekday: 2026-01-01 and 2026-01-08 are both Thursdays.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.Date.add_days, std.time.Date.weekday
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "a week on" {
+    time.freeze(1_767_225_600_000)
+    assert time.today().add_days(7).weekday() == time.Weekday.Thursday
+}

@@ -1,0 +1,38 @@
+// Item: std.fs.list
+// Category: recipes
+// About: A tool says what each path given holds: a count of entries, empty, a file instead of a folder, or nothing at all.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, return, if, list.is_empty, for
+// Needs: files
+// expect output: photos: 2 entries
+// expect output: empty: empty
+// expect output: notes.txt: not a folder
+// expect output: gone: missing
+
+use std.fs
+
+fn describe(path: String) -> String uses Fs {
+    const names = fs.list(path) catch e => match e {
+        fs.NotFound(_) => return "missing"
+        fs.Failed(_, _) => return "not a folder"
+        _ => return "unreadable"
+    }
+    if names.is_empty() { "empty" } else { `{names.len()} entries` }
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-list-each-path"
+    try fs.create_dir(`{dir}/photos`)
+    try fs.create_dir(`{dir}/empty`)
+    try fs.write_text(`{dir}/photos/a.jpg`, "a")
+    try fs.write_text(`{dir}/photos/b.jpg`, "b")
+    try fs.write_text(`{dir}/notes.txt`, "hi")
+    for name in ["photos", "empty", "notes.txt", "gone"] {
+        const path = `{dir}/{name}`
+        print(`{name}: {describe(path)}`)
+    }
+    try fs.remove_all(dir)
+}

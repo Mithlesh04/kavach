@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: nest
+// About: A function takes a list of Points; kavach test fills the list with Points from their sample, so the ensure on the total holds for every list.
+// Spec: 11.3, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Gen.int, ensure, list.sum, list.len, int.abs
+// expect test pass
+
+type Point: Sample {
+    x: Int
+    y: Int
+
+    fn sample(gen: Gen) -> Point {
+        Point(x: gen.int(-10, 10), y: gen.int(-10, 10))
+    }
+}
+
+fn walk(route: [Point]) -> Int
+    ensure result <= 20 * route.len()
+{
+    route.sum(p => p.x.abs() + p.y.abs())
+}

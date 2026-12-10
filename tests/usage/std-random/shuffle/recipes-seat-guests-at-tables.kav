@@ -1,0 +1,30 @@
+// Item: std.random.shuffle
+// Category: recipes
+// About: Guests are shuffled and seated two to a table, and every guest gets exactly one seat.
+// Spec: 14.15, 2.19, 4.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.slice, list.push, list.flat_map, list.sort
+// expect output: 3 tables
+// expect output: true
+
+use std.random
+
+fn seating(guests: [String], per_table: Int) -> [[String]] uses Random {
+    const order = random.shuffle(guests)
+    let tables: [[String]] = []
+    let start = 0
+    while start < order.len() {
+        tables.push(order[start:start + per_table])
+        start += per_table
+    }
+    tables
+}
+
+fn main() {
+    const guests = ["asha", "ravi", "meera", "john", "lata"]
+    const tables = seating(guests, 2)
+    print(`{tables.len()} tables`)
+    print(tables.flat_map(t => t).sort() == guests.sort())
+}

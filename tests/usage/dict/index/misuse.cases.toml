@@ -1,0 +1,27 @@
+schema = 1
+item = "dict.index"
+category = "misuse"
+about = "A dict read or set that is refused when compiling: {why}."
+spec = "2.19, 2.2, 2.7, 1.4, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    const ages = {"asha": 31, "ravi": 27}
+    {line}    // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const ages = {"asha": 31, "ravi": 27}
+    const age: Int = ages["asha"] ?? 0
+    print(age)
+}
+'''
+columns = ["case", "line", "code", "why"]
+rows = [
+  ["read-kept-as-a-plain-value", "const age: Int = ages[\"asha\"]", "type-mismatch", "a read gives an Int?, which needs ?? before it is an Int"],
+  ["a-key-of-another-type", "print(ages[1])", "type-mismatch", "the keys are text"],
+  ["set-a-key-of-a-const", "ages[\"mei\"] = 40", "cannot-change", "a const dict never changes"],
+]

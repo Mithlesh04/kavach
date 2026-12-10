@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.canvas, std.gpu.Canvas.frame, std.gpu.Frame.clear, std.gpu.Frame.show, std.gpu.Canvas.pixels, match
+// Uses: std.gpu.canvas, match
 // Needs: gpu
 // Env: KAVACH_FAKE_GPU_LOSS=2
 // expect output: lost

@@ -1,0 +1,27 @@
+// Item: std.random.Key.fold
+// Category: recipes
+// About: About one user in five joins a trial, chosen by folding the key with the user's id, so the same users are chosen every run.
+// Spec: 14.15, 7.1, 14.2, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, list.filter, std.random.Key.uniform, operator.compare
+// expect output: true
+// expect output: true
+// expect test pass
+
+use std.random
+
+fn in_trial(key: random.Key, user_id: Int) -> Bool
+    require user_id >= 0 and user_id < 1_000_000
+{
+    key.fold(user_id).uniform<Float>() < 0.2
+}
+
+fn main() {
+    const key = random.key(2026)
+    const users = [101, 202, 303, 404, 505]
+    const chosen = users.filter(id => in_trial(key, id))
+    print(chosen.len() <= users.len())
+    print(chosen == users.filter(id => in_trial(key, id)))
+}

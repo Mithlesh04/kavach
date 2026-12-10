@@ -1,0 +1,21 @@
+// Item: json.list
+// Category: recipes
+// About: Count how often each tag is used across posts, skipping posts without tags.
+// Spec: 2.12, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.text, dict, for, operator.default
+// expect output: {"kavach": 1, "web": 2}
+
+fn main() {
+    const posts: Json = [{"tags": ["kavach", "web"]}, {"tags": ["web"]}, {"title": "no tags"}]
+    let counts: {String: Int} = {:}
+    for post in posts.list() ?? [] {
+        for tag in post["tags"].list() ?? [] {
+            const name = tag.text() ?? "?"
+            counts[name] = (counts[name] ?? 0) + 1
+        }
+    }
+    print(counts)
+}

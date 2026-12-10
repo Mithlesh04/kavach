@@ -1,0 +1,23 @@
+// Item: stream.filter
+// Category: recipes
+// About: A config file's lines are read into a dict of settings, leaving out blank lines and comments.
+// Spec: 2.22, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, string.is_blank, string.trim, string.starts_with, string.split, for
+// expect output: {"port": "8080", "host": "example.org"}
+
+fn settings(lines: Stream<String>) -> {String: String} {
+    let found: {String: String} = {:}
+    for line in lines.filter(l => not l.is_blank() and not l.trim().starts_with("#")) {
+        const parts = line.split("=")
+        found[parts[0].trim()] = parts[1].trim()
+    }
+    found
+}
+
+fn main() {
+    const file = ["# server", "port = 8080", "", "host = example.org", "   "]
+    print(settings(file))
+}

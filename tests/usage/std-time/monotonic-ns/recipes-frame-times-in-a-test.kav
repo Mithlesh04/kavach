@@ -1,0 +1,24 @@
+// Item: std.time.monotonic_ns
+// Category: recipes
+// About: A game's test runs five frames that each wait 16 ms on a frozen clock, times every frame, and checks that none goes past a 20 ms budget.
+// Spec: 14.4, 11.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, for, list.push, list.all, list.count
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "five frames of 16 ms" {
+    time.freeze(1_767_225_600_000)
+    let frames: [Int] = []
+    for _frame in 0..5 {
+        const start = time.monotonic_ns()
+        time.sleep(16.ms)
+        frames.push(time.monotonic_ns() - start)
+    }
+    assert frames.all(ns => ns == 16_000_000)
+    assert frames.count(ns => ns > 20_000_000) == 0
+}

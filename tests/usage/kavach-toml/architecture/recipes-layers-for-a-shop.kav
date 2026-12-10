@@ -1,0 +1,36 @@
+// Item: kavach-toml.architecture
+// Category: recipes
+// About: A shop writes down its layers, apps over libs, before the compiler checks them; the section is accepted, so the app runs as without it.
+// Spec: 12.4, 10.11, 10.14, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, kavach-toml.dependencies, use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["libs/*"]
+//
+//     [dependencies]
+//     stock = { path = "libs/stock" }
+//
+//     [architecture]
+//     layers = ["apps", "libs"]
+// File: libs/stock/kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+// File: libs/stock/src/lib.kav
+//     pub(out) fn low(counts: {String: Int}) -> [String] {
+//         counts.keys().filter(k => (counts[k] ?? 0) < 5)
+//     }
+// expect output: ["tea", "jam"]
+
+use stock
+
+fn main() {
+    print(stock.low({"tea": 2, "rice": 40, "jam": 0}))
+}

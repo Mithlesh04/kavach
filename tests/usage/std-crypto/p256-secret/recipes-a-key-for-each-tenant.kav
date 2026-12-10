@@ -1,0 +1,32 @@
+// Item: std.crypto.p256_secret
+// Category: recipes
+// About: Each tenant has its own P-256 key in a record; an invoice verifies with its own tenant's public key and not with another's.
+// Spec: 14.19, 2.4, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_public, std.crypto.p256_sign, std.crypto.p256_verify, record, list.find, if let, for
+// expect output: acme: true
+// expect output: globex: false
+// expect output: initech: no such tenant
+
+use std.crypto
+
+type Tenant {
+    name: String
+    key: Bytes
+}
+
+fn main() ! CryptoError {
+    const tenants = [Tenant(name: "acme", key: crypto.p256_secret()), Tenant(name: "globex", key: crypto.p256_secret())]
+    const invoice = "invoice 88: 4500 rupees".bytes()
+    const signature = try crypto.p256_sign(tenants[0].key, invoice)
+    for name in ["acme", "globex", "initech"] {
+        if let tenant = tenants.find(t => t.name == name) {
+            const public = try crypto.p256_public(tenant.key)
+            print(`{name}: {crypto.p256_verify(public, invoice, signature)}`)
+        } else {
+            print(`{name}: no such tenant`)
+        }
+    }
+}

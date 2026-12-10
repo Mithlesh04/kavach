@@ -1,0 +1,20 @@
+// Item: list.get
+// Category: recipes
+// About: Each person in a queue is shown with who stands before and after them; get gives none past either end.
+// Spec: 2.2, 14.2, 2.7, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, operator.default, list.len
+// expect output: Asha: before -, after Ravi
+// expect output: Ravi: before Asha, after Meena
+// expect output: Meena: before Ravi, after -
+
+fn main() {
+    const queue = ["Asha", "Ravi", "Meena"]
+    for i in 0..queue.len() {
+        const before = queue.get(i - 1) ?? "-"
+        const after = queue.get(i + 1) ?? "-"
+        print(`{queue[i]}: before {before}, after {after}`)
+    }
+}

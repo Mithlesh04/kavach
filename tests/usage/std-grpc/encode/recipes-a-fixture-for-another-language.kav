@@ -1,0 +1,29 @@
+// Item: std.grpc.encode
+// Category: recipes
+// About: A fixture for a client in another language: the exact Protocol Buffers bytes of an order and their base64, while an order of zero values encodes to nothing.
+// Spec: 14.14, 2.13, 14.20, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, bytes.is_empty, record, for, if
+// expect output: order 7: Bytes(0807120370656e) CAcSA3Blbg== (7 bytes)
+// expect output: order 0: nothing to send
+
+use std.base64
+use std.grpc
+
+pub type Order {
+    id: Int
+    item: String
+}
+
+fn main() {
+    for order in [Order(id: 7, item: "pen"), Order(id: 0, item: "")] {
+        const data = grpc.encode(order)
+        if data.is_empty() {
+            print(`order {order.id}: nothing to send`)
+        } else {
+            print(`order {order.id}: {data} {base64.encode(data)} ({data.len()} bytes)`)
+        }
+    }
+}

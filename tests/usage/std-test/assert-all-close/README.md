@@ -20,4 +20,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 2 rows | A negative `abs` or `ulps`, worked out while running: a panic |
 | [conformance: assert-all-close-names-the-first](../../../conformance/14-standard-library/assert-all-close-names-the-first.kav) | fails | failure | Lists of other lengths, and the first item not close |
 | [recipes-test-prices-with-tax](recipes-test-prices-with-tax.kav) | recipes | positive | A `test` block checks prices with tax added |
+| [recipes-test-normalised-weights](recipes-test-normalised-weights.kav) | recipes | positive | normalised weights checked in a test |
+| [recipes-compare-two-runs](recipes-compare-two-runs.kav) | recipes | positive | two runs compared item by item |
 | [stages-not-close-in-generated-tests.cases.toml](../stages-not-close-in-generated-tests.cases.toml), row `std.test.assert_all_close` | stages | positive | in a function's generated tests `NotClose` is a declared error, not a failure |

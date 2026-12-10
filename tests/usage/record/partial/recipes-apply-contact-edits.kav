@@ -1,0 +1,28 @@
+// Item: partial
+// Category: recipes
+// About: Edits to a contact are applied one after another; each prints only the fields it gives or clears.
+// Spec: 2.24, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with, for, let, record
+// expect output: apply (phone: "22222")
+// expect output: apply (note: none)
+// expect output: apply (name: "Asha Rao")
+// expect output: Contact(name: "Asha Rao", phone: "22222", note: none)
+
+type Contact {
+    name: String
+    phone: String
+    note?: String
+}
+
+fn main() {
+    let contact = Contact(name: "Asha", phone: "11111", note: "gym friend")
+    const edits: [partial Contact] = [(phone: "22222"), (note: none), (name: "Asha Rao")]
+    for edit in edits {
+        print(`apply {edit}`)
+        contact = contact with edit
+    }
+    print(contact)
+}

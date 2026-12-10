@@ -1,0 +1,25 @@
+// Item: list.map
+// Category: recipes
+// About: Each day's city temperatures in Celsius are turned into Fahrenheit and written on one line.
+// Spec: 14.2, 2.2, 2.3, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, dict, for, dict.to_list, tuple, list.join, operator.arithmetic
+// expect output: Mon: Pune 77F, Leh -40F, Delhi 104F
+// expect output: Tue: Pune 86F, Leh 41F
+
+fn to_fahrenheit(celsius: Int) -> Int {
+    celsius * 9 / 5 + 32
+}
+
+fn main() {
+    const week = {
+        "Mon": {"Pune": 25, "Leh": -40, "Delhi": 40},
+        "Tue": {"Pune": 30, "Leh": 5},
+    }
+    for (day, temps) in week {
+        const shown = temps.to_list().map(p => `{p.0} {to_fahrenheit(p.1)}F`)
+        print(`{day}: {shown.join(", ")}`)
+    }
+}

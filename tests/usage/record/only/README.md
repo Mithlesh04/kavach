@@ -22,4 +22,6 @@
 | [misuse-a-type-parameter](misuse-a-type-parameter.kav) | misuse | negative | `T only name` on a type parameter |
 | n/a | fails | | Worked out when compiling: nothing fails while running |
 | [recipes-leaderboard](recipes-leaderboard.kav) | recipes | positive | Top players with only name and score |
+| [recipes-public-directory](recipes-public-directory.kav) | recipes | positive | only the name and city of active users |
+| [recipes-shipping-labels](recipes-shipping-labels.kav) | recipes | positive | a label type made of a customer's address fields |
 | n/a | stages | | Worked out when compiling from types and field names: no value can change the result at any stage |

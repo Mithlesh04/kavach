@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.audio.Voice.fill, std.math.sin, std.time.sleep, for
+// Uses: std.math.sin, std.time.sleep, for
 // Needs: audio, clock
 // expect output: done
 

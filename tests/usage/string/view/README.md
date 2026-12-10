@@ -19,4 +19,6 @@ Conformance: [text-views-read-without-copying](../../../conformance/02-types/tex
 | [misuse-view-as-string-argument](misuse-view-as-string-argument.kav) | misuse | negative | A StrView is not a String: to_string copies it out where a String is taken. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-read-settings](recipes-read-settings.kav) | recipes | positive | Parse key=value settings with views, copying out only what is kept. |
+| [recipes-total-without-copying](recipes-total-without-copying.kav) | recipes | positive | Total an order file's quantity times price, reading numbers straight from views. |
+| [recipes-list-ini-sections](recipes-list-ini-sections.kav) | recipes | positive | List the section names of an INI file, copying out only the names it keeps. |
 | n/a | stages | | The spec gives no check while compiling for it (2.18) |

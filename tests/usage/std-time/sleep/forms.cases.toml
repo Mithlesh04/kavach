@@ -1,0 +1,28 @@
+schema = 1
+item = "std.time.sleep"
+category = "forms"
+about = "On a frozen clock, time.sleep({arg}) moves the clock on by {ms} ms: {says}."
+spec = "14.4, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, std.time.freeze, std.time.now_ms, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+test "the clock moves by the duration" {
+    time.freeze(0)
+    time.sleep({arg})
+    assert time.now_ms() == {ms}
+}
+'''
+expect_test = "pass"
+columns = ["case", "arg", "ms", "says"]
+rows = [
+  ["milliseconds",  "250.ms",       "250",        "a duration in milliseconds"],
+  ["seconds",       "2.seconds",    "2_000",      "in seconds"],
+  ["minutes",       "3.minutes",    "180_000",    "in minutes"],
+  ["hours",         "1.hours",      "3_600_000",  "in hours"],
+  ["days",          "2.days",       "172_800_000", "in days"],
+  ["named",         "d: 40.ms",     "40",         "given by name, d:"],
+]

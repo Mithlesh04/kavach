@@ -1,0 +1,36 @@
+// Item: text-builder.push
+// Category: recipes
+// About: Write a list of users as compact JSON by hand, with commas only between the objects.
+// Spec: 2.18, 1.7, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.enumerate, for, if, text-builder.push_char
+// expect output: [{"name":"Asha","age":31,"admin":true},{"name":"Ravi","age":27,"admin":false}]
+
+type User {
+    name: String
+    age: Int
+    admin: Bool
+}
+
+fn to_json(users: [User]) -> String {
+    let out = TextBuilder()
+    out.push_char('[')
+    for (i, u) in users.enumerate() {
+        if i > 0 {
+            out.push_char(',')
+        }
+        out.push(`\{"name":"{u.name}","age":{u.age},"admin":{u.admin}}`)
+    }
+    out.push_char(']')
+    out.to_string()
+}
+
+fn main() {
+    const users = [
+        User(name: "Asha", age: 31, admin: true),
+        User(name: "Ravi", age: 27, admin: false),
+    ]
+    print(to_json(users))
+}

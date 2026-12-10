@@ -13,6 +13,8 @@
 | [places.cases.toml](places.cases.toml) | places | positive, 3 rows | `[agents]` in a workspace root, a member, or both |
 | [mix.cases.toml](mix.cases.toml) | mix | positive, 4 rows | `[agents]` beside `[ai]`, `[log]` and `[capabilities]` |
 | [recipes-helpdesk-settings](recipes-helpdesk-settings.kav) | recipes | positive | a help desk's settings before its first agent |
+| [recipes-a-shop-assistant-project](recipes-a-shop-assistant-project.kav) | recipes | positive | state under `data/agents`, with `[ai]` and `[log]` |
+| [recipes-a-member-with-its-own-folder](recipes-a-member-with-its-own-folder.kav) | recipes | positive | a workspace member with its own `[agents]` folder |
 | n/a | types | | `folder` takes text only (10.11); another type isn't covered (group README) |
 | n/a | nest | | `[agents]` has no sub-section: `[agents.<Name>]` is an error ([misuse-agent-section](misuse-agent-section.cases.toml)) |
 | n/a | chain | | a setting gives no value that feeds a next call |

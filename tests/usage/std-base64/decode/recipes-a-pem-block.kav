@@ -1,0 +1,28 @@
+// Item: std.base64.decode
+// Category: recipes
+// About: The body of a PEM-style block is read by dropping its marker lines, joining the rest and decoding it; a broken block names the bad character's place.
+// Spec: 14.20, 14.2, 2.13, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.starts_with, list.filter, list.join, bytes.text, match, for
+// expect output: Kavach keeps secrets out of logs and prompts.
+// expect output: broken: BadCharacter(at: 28)
+
+use std.base64
+
+fn pem_body(block: String) -> Bytes ! Base64Error {
+    const body = block.lines().filter(line => not line.starts_with("-----")).join("")
+    try base64.decode(body)
+}
+
+fn main() {
+    const good = `-----BEGIN NOTE-----\nS2F2YWNoIGtlZXBz\nIHNlY3JldHMgb3V0\nIG9mIGxvZ3MgYW5k\nIHByb21wdHMu\n-----END NOTE-----\n`
+    const broken = `-----BEGIN NOTE-----\nS2F2YWNoIGtlZXBz\nIHNlY3JldHMg!3V0\nIG9mIGxvZ3MgYW5k\nIHByb21wdHMu\n-----END NOTE-----\n`
+    for block in [good, broken] {
+        match pem_body(block) {
+            ok(data) => print(data.text() ?? "not text"),
+            err(e) => print(`broken: {e}`),
+        }
+    }
+}

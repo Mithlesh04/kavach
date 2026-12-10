@@ -1,0 +1,39 @@
+// Item: char.is_digit
+// Category: recipes
+// About: Split quantities such as 12kg into their number and unit, reading digits from the start.
+// Spec: 14.2, 2.19, 4.5, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, string.slice, string.trim, record, optional, if let
+// expect output: Amount(value: 12, unit: "kg")
+// expect output: Amount(value: 250, unit: "g")
+// expect output: Amount(value: 3, unit: "pcs")
+// expect output: "kg" has no number
+
+type Amount {
+    value: Int
+    unit: String
+}
+
+fn read_amount(text: String) -> Amount? {
+    let i = 0
+    while i < text.len() and text[i].is_digit() {
+        i += 1
+    }
+    if i == 0 {
+        return none
+    }
+    const value = Int(text[:i]) catch 0
+    Amount(value: value, unit: text[i:].trim())
+}
+
+fn main() {
+    for text in ["12kg", "250 g", "3pcs", "kg"] {
+        if let amount = read_amount(text) {
+            print(amount)
+        } else {
+            print(`"{text}" has no number`)
+        }
+    }
+}

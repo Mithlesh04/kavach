@@ -1,0 +1,24 @@
+// Item: std.collections.zip
+// Category: recipes
+// About: Mark a multiple-choice test against its key, ignoring answers past the last question.
+// Spec: 14.9, 14.2, 2.3, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, list.enumerate, for, if, tuple
+// expect output: 3 of 4 right
+// expect output: question 2: expected a, got c
+
+use std.collections
+
+fn main() {
+    const key = ['b', 'a', 'd', 'c']
+    const answers = ['b', 'c', 'd', 'c', 'a']
+    const pairs = collections.zip(key, answers)
+    print(`{pairs.count(p => p.0 == p.1)} of {key.len()} right`)
+    for (i, pair) in pairs.enumerate() {
+        if pair.0 != pair.1 {
+            print(`question {i + 1}: expected {pair.0}, got {pair.1}`)
+        }
+    }
+}

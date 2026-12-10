@@ -1,0 +1,25 @@
+// Item: std.collections.flatten
+// Category: recipes
+// About: Make a warehouse pick list: the products of every order, counted.
+// Spec: 14.9, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.count_by, lambda
+// expect output: {"pen": 2, "ink": 1, "pad": 1}
+
+use std.collections
+
+type Order {
+    id: Int
+    skus: [String]
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, skus: ["pen", "ink"]),
+        Order(id: 2, skus: ["pad"]),
+        Order(id: 3, skus: ["pen"]),
+    ]
+    print(collections.flatten(orders.map(o => o.skus)).count_by(s => s))
+}

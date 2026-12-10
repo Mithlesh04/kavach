@@ -1,0 +1,34 @@
+// Item: std.crypto.p256_verify
+// Category: recipes
+// About: A signature sent with a request is decoded and its length checked by a match with a guard before verifying, so each refusal says why.
+// Spec: 14.19, 14.20, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign, std.base64.encode, std.base64.decode, match, catch, for
+// expect output: accepted
+// expect output: refused: 3 bytes, not 64
+// expect output: refused: forged
+// expect output: refused: not base64
+
+use std.base64
+use std.crypto
+
+fn check(public: Bytes, data: Bytes, sent: String) -> String {
+    const signature = base64.decode(sent, url: true) catch _ => return "refused: not base64"
+    match signature.len() {
+        n if n != 64 => `refused: {n} bytes, not 64`,
+        _ => if crypto.p256_verify(public, data, signature) { "accepted" } else { "refused: forged" },
+    }
+}
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const public = try crypto.p256_public(key)
+    const data = "transfer 900".bytes()
+    const good = base64.encode(try crypto.p256_sign(key, data), url: true, pad: false)
+    const other = base64.encode(try crypto.p256_sign(key, "transfer 9".bytes()), url: true, pad: false)
+    for sent in [good, "AQID", other, "@@@@"] {
+        print(check(public, data, sent))
+    }
+}

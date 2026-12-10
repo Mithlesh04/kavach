@@ -1,0 +1,33 @@
+// Item: std.time.Date.weekday
+// Category: recipes
+// About: A leave planner counts the working days from one date up to another, skipping Saturdays and Sundays.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, match, std.time.Date.add_days, operator.compound-assignment
+// expect output: 10 working days
+
+use std.time
+
+fn working_days(from: time.Date, until: time.Date) -> Int {
+    let day = from
+    let count = 0
+    while day.days_until(until) > 0 {
+        match day.weekday() {
+            time.Weekday.Saturday => {},
+            time.Weekday.Sunday => {},
+            _ => {
+                count += 1
+            },
+        }
+        day = day.add_days(1)
+    }
+    count
+}
+
+fn main() {
+    const from = time.Date(year: 2026, month: 11, day: 2)
+    const until = time.Date(year: 2026, month: 11, day: 16)
+    print(`{working_days(from, until)} working days`)
+}

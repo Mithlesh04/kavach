@@ -6,14 +6,14 @@ Usage cases for `std.process`: other programs run from Kavach, and this program'
 
 | Item | Folder | Cases | Missing |
 |---|---|---|---|
-| `std.process.run` | [run/](run/README.md) | 18 (16 positive, 1 failure, 1 negative) | - |
-| `std.process.start` | [start/](start/README.md) | 8 (6 positive, 1 failure, 1 negative) | - |
-| `std.process.peak_bytes` | [peak-bytes/](peak-bytes/README.md) | 5 (4 positive, 1 negative) | - |
-| `std.process.cpu_ms` | [cpu-ms/](cpu-ms/README.md) | 5 (4 positive, 1 negative) | - |
-| `std.process.Child.next` | [child-next/](child-next/README.md) | 6 (6 positive) | - |
-| `std.process.Child.each` | [child-each/](child-each/README.md) | 9 (8 positive, 1 negative) | - |
-| `std.process.Child.wait` | [child-wait/](child-wait/README.md) | 8 (7 positive, 1 negative) | - |
-| `std.process.Child.kill` | [child-kill/](child-kill/README.md) | 6 (5 positive, 1 negative) | - |
+| `std.process.run` | [run/](run/README.md) | 20 (18 positive, 1 failure, 1 negative) | - |
+| `std.process.start` | [start/](start/README.md) | 10 (8 positive, 1 failure, 1 negative) | - |
+| `std.process.peak_bytes` | [peak-bytes/](peak-bytes/README.md) | 7 (6 positive, 1 negative) | - |
+| `std.process.cpu_ms` | [cpu-ms/](cpu-ms/README.md) | 7 (6 positive, 1 negative) | - |
+| `std.process.Child.next` | [child-next/](child-next/README.md) | 8 (8 positive) | - |
+| `std.process.Child.each` | [child-each/](child-each/README.md) | 11 (10 positive, 1 negative) | - |
+| `std.process.Child.wait` | [child-wait/](child-wait/README.md) | 10 (9 positive, 1 negative) | - |
+| `std.process.Child.kill` | [child-kill/](child-kill/README.md) | 8 (7 positive, 1 negative) | - |
 | `stages`: `run`, `start` | [stages-test-needs-process.cases.toml](stages-test-needs-process.cases.toml) | 2 (2 negative) | - |
 | `stages`: `cpu_ms`, `peak_bytes` | [stages-no-capability-in-a-test.cases.toml](stages-no-capability-in-a-test.cases.toml) | 2 (2 positive) | - |
 | `forms`: `run`, `start` | [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | 2 (2 positive) | - |

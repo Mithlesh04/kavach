@@ -1,0 +1,26 @@
+// Item: std.random.Key.categorical
+// Category: recipes
+// About: A traffic split whose only weight above 0 is the green server's sends every request there, whatever the key.
+// Spec: 14.15, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, std.random.key
+// expect output: request 0: green
+// expect output: request 1: green
+// expect output: request 2: green
+
+use std.random
+
+fn route(key: random.Key, weights: [Float]) -> Int {
+    key.categorical(weights)
+}
+
+fn main() {
+    const servers = ["blue", "green", "canary"]
+    const all_to_green = [0.0, 1.0, 0.0]
+    for request in 0..3 {
+        const chosen = route(random.key(request), all_to_green)
+        print(`request {request}: {servers[chosen]}`)
+    }
+}

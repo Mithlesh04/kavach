@@ -1,0 +1,27 @@
+// Item: ring.is_empty
+// Category: recipes
+// About: Each test run keeps its last three failures, and a run with none says all passed.
+// Spec: 2.2, 1.11, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, ring.push
+// expect output: all passed
+// expect output: failed lately: ["timeout", "refused"]
+
+fn main() {
+    const runs = [["ok", "ok"], ["ok", "timeout", "ok", "refused"]]
+    for results in runs {
+        let failures = Ring<String, max: 3>()
+        for r in results {
+            if r != "ok" {
+                failures.push(r)
+            }
+        }
+        if failures.is_empty() {
+            print("all passed")
+        } else {
+            print(`failed lately: {failures}`)
+        }
+    }
+}

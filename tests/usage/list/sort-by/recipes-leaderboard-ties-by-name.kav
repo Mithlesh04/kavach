@@ -1,0 +1,30 @@
+// Item: list.sort_by
+// Category: recipes
+// About: A leaderboard sorts by points, highest first, and players on equal points by name.
+// Spec: 14.2, 2.2, 2.3, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, list.enumerate, for
+// expect output: 1. Asha 45
+// expect output: 2. Meena 30
+// expect output: 3. Ravi 30
+// expect output: 4. John 10
+
+type Player {
+    name: String
+    points: Int
+}
+
+fn main() {
+    const players = [
+        Player(name: "Ravi", points: 30),
+        Player(name: "Asha", points: 45),
+        Player(name: "Meena", points: 30),
+        Player(name: "John", points: 10),
+    ]
+    const board = players.sort_by(p => (-p.points, p.name))
+    for (i, p) in board.enumerate() {
+        print(`{i + 1}. {p.name} {p.points}`)
+    }
+}

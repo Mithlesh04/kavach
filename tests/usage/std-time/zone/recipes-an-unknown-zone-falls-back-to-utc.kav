@@ -1,0 +1,29 @@
+// Item: std.time.zone
+// Category: recipes
+// About: A report reads each office's zone from its settings; a name the database doesn't have is reported and UTC is used, while a fixed offset is a zone too.
+// Spec: 14.4, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, try, for
+// expect output: Asia/Tokyo: 2026-11-04T18:05:30+09:00
+// expect output: UnknownZone(name: "Mars/Base"), using UTC
+// expect output: Mars/Base: 2026-11-04T09:05:30Z
+// expect output: +05:30: 2026-11-04T14:35:30+05:30
+
+use std.time
+
+fn zone_or_utc(name: String) -> time.Zone ! Error {
+    time.zone(name) catch e => {
+        print(`{e}, using UTC`)
+        try time.zone("UTC")
+    }
+}
+
+fn main() ! Error {
+    const at = 1_793_783_130_000
+    for name in ["Asia/Tokyo", "Mars/Base", "+05:30"] {
+        const z = try zone_or_utc(name)
+        print(`{name}: {z.iso(at)}`)
+    }
+}

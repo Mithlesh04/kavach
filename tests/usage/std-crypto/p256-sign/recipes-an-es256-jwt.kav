@@ -1,0 +1,52 @@
+// Item: std.crypto.p256_sign
+// Category: recipes
+// About: An ES256 JWT is built from a JSON header and claims, signed with P-256, and split and checked by the receiver.
+// Spec: 14.19, 14.20, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_verify, std.base64.encode, std.base64.decode, std.json.stringify, string.split, record
+// expect output: 3 parts, signature 86 characters
+// expect output: valid: true
+
+use std.base64
+use std.crypto
+use std.json
+
+type Header {
+    alg: String
+    typ: String
+}
+
+type Claims {
+    sub: String
+    exp: Int
+}
+
+fn part(text: String) -> String {
+    base64.encode(text.bytes(), url: true, pad: false)
+}
+
+fn sign_jwt(key: Bytes, claims: Claims) -> String ! CryptoError {
+    const signed = `{part(json.stringify(Header(alg: "ES256", typ: "JWT")))}.{part(json.stringify(claims))}`
+    const signature = try crypto.p256_sign(key, signed.bytes())
+    `{signed}.{base64.encode(signature, url: true, pad: false)}`
+}
+
+fn valid(public: Bytes, token: String) -> Bool {
+    const parts = token.split(".")
+    if parts.len() != 3 {
+        return false
+    }
+    const signature = base64.decode(parts[2], url: true) catch _ => return false
+    const signed = `{parts[0]}.{parts[1]}`
+    crypto.p256_verify(public, signed.bytes(), signature)
+}
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const token = try sign_jwt(key, Claims(sub: "asha", exp: 1_767_225_600))
+    const parts = token.split(".")
+    print(`{parts.len()} parts, signature {parts[2].len()} characters`)
+    print(`valid: {valid(try crypto.p256_public(key), token)}`)
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "reveal"
+category = "forms"
+about = "A secret is revealed {form}."
+spec = "8.7, 2.19, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record, string.len, string.slice"
+template = '''
+type Card {
+    holder: String
+    secret number: String
+}
+
+fn main() {
+    const card = Card(holder: "Asha", number: "4111-0007")
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "expr", "out"]
+rows = [
+  ["around-a-methods-result", "reveal(card.number.len())", "9"],
+  ["before-the-method", "reveal(card.number).len()", "9"],
+  ["around-a-slice", "reveal(card.number[#4:])", "0007"],
+  ["inside-a-template", "`{card.holder} ends {reveal(card.number)[#4:]}`", "Asha ends 0007"],
+  ["around-a-comparison", "reveal(card.number == \"4111-0007\")", "true"],
+]

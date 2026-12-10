@@ -1,0 +1,30 @@
+// Item: set.contains
+// Category: recipes
+// About: Follow a site's redirects, keeping the pages seen in a set, to find where a chain ends or that it loops.
+// Spec: 14.2, 2.2, 4.2, 4.5, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, dict.get, while, if let, return
+// expect output: ends at /home
+// expect output: loops back to /a
+
+fn follow(redirects: {String: String}, start: String) -> String {
+    let page = start
+    let visited: Set<String> = Set.of()
+    while not visited.contains(page) {
+        visited.add(page)
+        if let to = redirects.get(page) {
+            page = to
+        } else {
+            return `ends at {page}`
+        }
+    }
+    `loops back to {page}`
+}
+
+fn main() {
+    const redirects = {"/old": "/new", "/new": "/home", "/a": "/b", "/b": "/a"}
+    print(follow(redirects, "/old"))
+    print(follow(redirects, "/a"))
+}

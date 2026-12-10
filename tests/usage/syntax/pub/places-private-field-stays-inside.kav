@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: use, type
+// Uses: use, record
 // File: kavach.toml
 //     [package]
 //     name = "demo"

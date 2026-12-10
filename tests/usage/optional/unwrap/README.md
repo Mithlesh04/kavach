@@ -21,4 +21,6 @@ The warning's code is `unwrap` (13.6).
 | [fails-dict-key-not-there](fails-dict-key-not-there.kav) | fails | failure | A missing key panics |
 | [conformance: unwrap-none-panics](../../../conformance/02-types/unwrap-none-panics.kav) | fails | conformance | `none` from a call panics |
 | [recipes-in-a-test](recipes-in-a-test.kav) | recipes | positive | A test reads a result it knows is there |
+| [recipes-test-a-price-lookup](recipes-test-a-price-lookup.kav) | recipes | positive | a test reads looked-up prices with unwrap |
+| [recipes-test-a-cookie-reader](recipes-test-a-cookie-reader.kav) | recipes | positive | a test unwraps values read from a cookie line |
 | [stages-let-a-loop-may-set](stages-let-a-loop-may-set.kav) | stages | warning, failure | A `let` a loop may set is not known, so unwrap panics while running; [misuse-known-none](misuse-known-none.kav) is the known case |

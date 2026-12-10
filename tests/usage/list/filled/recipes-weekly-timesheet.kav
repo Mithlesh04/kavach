@@ -1,0 +1,27 @@
+// Item: list.filled
+// Category: recipes
+// About: A timesheet holds one total per weekday, starting at 0; entries add hours to their day.
+// Spec: 2.2, 14.2, 2.3, 4.1, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, if, list.enumerate, list.sum
+// expect output: Mon: 9
+// expect output: Tue: 6
+// expect output: Fri: 7
+// expect output: total: 22
+
+fn main() {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    let hours = List<Int, len: 7>.filled(0)
+    const entries = [(0, 8), (1, 6), (0, 1), (4, 7)]
+    for (day, worked) in entries {
+        hours[day] = hours[day] + worked
+    }
+    for (i, h) in hours.enumerate() {
+        if h > 0 {
+            print(`{days[i]}: {h}`)
+        }
+    }
+    print(`total: {hours.sum(h => h)}`)
+}

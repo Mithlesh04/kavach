@@ -1,0 +1,37 @@
+// Item: env.NO_COLOR
+// Category: recipes
+// About: A payment run's output is recorded from a terminal; NO_COLOR keeps its log lines plain, and each failure is logged by its kind.
+// Spec: 14.12, 10.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.warn, std.log.error, match, for
+// Env: NO_COLOR=1
+// expect output: WARN Retry(order_id: 2)
+// expect output: ERROR Refused(order_id: 3)
+// expect output: 1 paid
+
+use std.log
+
+type Retry: LogEvent {
+    order_id: Int
+}
+
+type Refused: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    const results = [(1, "paid"), (2, "busy"), (3, "refused")]
+    let paid = 0
+    for (order_id, result) in results {
+        match result {
+            "paid" => {
+                paid += 1
+            },
+            "busy" => log.warn(Retry(order_id: order_id)),
+            _ => log.error(Refused(order_id: order_id)),
+        }
+    }
+    print(`{paid} paid`)
+}

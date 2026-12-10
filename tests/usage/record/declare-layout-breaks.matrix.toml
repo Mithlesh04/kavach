@@ -1,0 +1,37 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A {elem.type} field's default can't start the next line: inside braces the field ends with its line, and a line that starts with `=` doesn't go on from the one before (1.1), so `=` alone can't start a field ({place.about})."
+spec = "1.1, 2.4, 13.6"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {
+{place.decl}
+}
+
+fn main() {
+    const box = Box({place.make})
+    print(box.first)
+}
+'''
+fix = '''
+type Box {
+{place.fix}
+}
+
+fn main() {
+    const box = Box({place.make})
+    print(box.first)
+}
+'''
+expect_compile_error = true
+
+[axes]
+elem = { from = "values" }
+place = [
+  { name = "only-field",  about = "the only field",            decl = "    first: {elem.type}\n        = {elem.sample}    // error: syntax",                                  fix = "    first: {elem.type} = {elem.sample}",                              make = "first: {elem.sample}" },
+  { name = "first-field", about = "a field with one after it", decl = "    first: {elem.type}\n        = {elem.sample}    // error: syntax\n    second: {elem.type}",       fix = "    first: {elem.type} = {elem.sample}\n    second: {elem.type}",       make = "first: {elem.sample}, second: {elem.sample}" },
+  { name = "last-field",  about = "a field with one before it", decl = "    second: {elem.type}\n    first: {elem.type}\n        = {elem.sample}    // error: syntax", fix = "    second: {elem.type}\n    first: {elem.type} = {elem.sample}",       make = "second: {elem.sample}, first: {elem.sample}" },
+]

@@ -1,0 +1,32 @@
+// Item: std.time.parse_moment
+// Category: recipes
+// About: An importer reads timestamps, skips one written without an offset, since its moment can't be known, and sees that two stamps in different zones are one moment.
+// Spec: 14.4, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, return, list.push, list.unique
+// expect output: skipped: Invalid(text: "2026-11-04T09:05:30")
+// expect output: read 2 of 3
+// expect output: [1793783130000]
+
+use std.time
+
+fn read(text: String) -> Int? {
+    time.parse_moment(text) catch e => {
+        print(`skipped: {e}`)
+        return none
+    }
+}
+
+fn main() {
+    const stamps = ["2026-11-04T09:05:30Z", "2026-11-04T09:05:30", "2026-11-04T14:35:30+05:30"]
+    let moments: [Int] = []
+    for stamp in stamps {
+        if let at = read(stamp) {
+            moments.push(at)
+        }
+    }
+    print(`read {moments.len()} of {stamps.len()}`)
+    print(moments.unique())
+}

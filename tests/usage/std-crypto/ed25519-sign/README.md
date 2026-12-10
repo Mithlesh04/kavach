@@ -17,6 +17,8 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails-an-empty-key](fails-an-empty-key.kav) | fails | failure | `BadKey` |
 | [recipes-sign-a-release](recipes-sign-a-release.kav) | recipes | positive | a signed release manifest |
+| [recipes-a-signed-json-manifest](recipes-a-signed-json-manifest.kav) | recipes | positive | a JSON manifest signed in a JSON envelope |
+| [recipes-a-chained-audit-log](recipes-a-chained-audit-log.kav) | recipes | positive | each log line signed with the previous signature |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 RFC 8032's vectors, the same signature each time, and keys of other kinds: conformance [crypto-ed25519-verifies-rfc-8032-vectors](../../../conformance/14-standard-library/crypto-ed25519-verifies-rfc-8032-vectors.kav), [crypto-ed25519-signs-the-same-way-each-time](../../../conformance/14-standard-library/crypto-ed25519-signs-the-same-way-each-time.kav), [crypto-keys-of-another-kind-are-bad-key](../../../conformance/14-standard-library/crypto-keys-of-another-kind-are-bad-key.kav).

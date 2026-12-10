@@ -1,0 +1,23 @@
+// Item: template
+// Category: mix
+// About: A for loop over a dict of optional counts builds each report line with a template in a match arm with a guard, filling in a value with ??.
+// Spec: 1.7, 4.3, 4.4, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, dict, optional, operator.default
+// expect output: tea: 12 left
+// expect output: milk: unknown
+// expect output: sugar: sold out
+
+fn main() {
+    const stock: {String: Int?} = {"tea": 12, "milk": none, "sugar": 0}
+    for (item, count) in stock {
+        const line = match count {
+            none => `{item}: unknown`,
+            _ if (count ?? 0) == 0 => `{item}: sold out`,
+            _ => `{item}: {count ?? 0} left`,
+        }
+        print(line)
+    }
+}

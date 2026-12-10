@@ -1,0 +1,33 @@
+// Item: set.is_full
+// Category: recipes
+// About: Count the packs of stickers opened until an album, sized while running, is full.
+// Spec: 14.2, 2.2, 4.4, 3.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.capacity, set.contains, set.add, for, return, operator.logic
+// expect output: album of 4 full after 4 packs
+// expect output: -1
+
+fn fill_album(size: Int, packs: [[Int]]) -> Int {
+    let album: Set<Int> = Set.capacity(size)
+    let opened = 0
+    for pack in packs {
+        opened += 1
+        for sticker in pack {
+            if not album.contains(sticker) and not album.is_full() {
+                album.add(sticker)
+            }
+        }
+        if album.is_full() {
+            return opened
+        }
+    }
+    -1
+}
+
+fn main() {
+    const packs = [[1, 2], [2, 3], [1, 3], [4, 2], [5]]
+    print(`album of 4 full after {fill_album(4, packs)} packs`)
+    print(fill_album(6, packs))
+}

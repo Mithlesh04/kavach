@@ -19,4 +19,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_digit is a method of Char, not of text. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-phone-digits](recipes-phone-digits.kav) | recipes | positive | Read only the digits of a phone number typed with a plus, spaces and a dash. |
+| [recipes-luhn-check](recipes-luhn-check.kav) | recipes | positive | Check card numbers typed with spaces by the Luhn checksum, reading only their digits. |
+| [recipes-split-number-and-unit](recipes-split-number-and-unit.kav) | recipes | positive | Split quantities such as 12kg into their number and unit, reading digits from the start. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

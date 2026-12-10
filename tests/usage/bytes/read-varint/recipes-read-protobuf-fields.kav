@@ -1,0 +1,41 @@
+// Item: bytes.read_varint
+// Category: recipes
+// About: Read the fields of a Protocol Buffers message: each key's field number and wire type, then its value.
+// Spec: 2.13, 4.3, 1.8, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if let, match, break, operator.bits, bytes.slice, bytes.text
+// expect output: field 1: 150
+// expect output: field 2: Asha
+// expect output: field 5: wire type 1 not handled
+
+fn show_fields(msg: Bytes) {
+    let at = 0
+    while at < msg.len() {
+        const key = msg.read_varint(at) ?? (value: 0, next: msg.len())
+        const id = key.value >> 3
+        at = key.next
+        match key.value & 7 {
+            0 => {
+                const n = msg.read_varint(at) ?? (value: 0, next: msg.len())
+                print(`field {id}: {n.value}`)
+                at = n.next
+            },
+            2 => {
+                const size = msg.read_varint(at) ?? (value: 0, next: msg.len())
+                const end = size.next + Int(size.value)
+                print(`field {id}: {msg.text(size.next, end) ?? "?"}`)
+                at = end
+            },
+            other => {
+                print(`field {id}: wire type {other} not handled`)
+                break
+            },
+        }
+    }
+}
+
+fn main() {
+    show_fields(Bytes([8, 150, 1, 18, 4, 65, 115, 104, 97, 41]))
+}

@@ -18,5 +18,7 @@
 | [misuse-for-each-camel](misuse-for-each-camel.kav) | misuse | negative | `forEach` names `for_each` |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-send-invites](recipes-send-invites.kav) | recipes | positive | one invite for each guest |
+| [recipes-print-a-checklist](recipes-print-a-checklist.kav) | recipes | positive | a checklist with the done steps ticked |
+| [recipes-notify-watchers](recipes-notify-watchers.kav) | recipes | positive | each watcher of a document told of a change |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: lists-and-sets-walk-with-for-each-and-find-index](../../../conformance/14-standard-library/lists-and-sets-walk-with-for-each-and-find-index.kav) | basic | positive | for_each on a set |

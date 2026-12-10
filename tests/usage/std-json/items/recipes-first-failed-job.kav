@@ -1,0 +1,30 @@
+// Item: std.json.items
+// Category: recipes
+// About: Find the first failed job in a large JSON list of jobs, reading no further than it.
+// Spec: 2.12, 2.22, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Uses: stream.find, string.bytes, if let, record
+// expect output: first failure: job 2
+
+use std.json
+
+type Job {
+    id: Int
+    status: String
+}
+
+fn main() ! JsonError {
+    const pieces = [
+        `[\{"id": 1, "status": "ok"}, \{"id": 2, "sta`.bytes(),
+        `tus": "failed"}, \{"id": 3, "status": "failed"}]`.bytes(),
+    ]
+    const failed = try json.items<Job>(pieces).find(j => j.status == "failed")
+    if let job = failed {
+        print(`first failure: job {job.id}`)
+    } else {
+        print("all jobs ok")
+    }
+}

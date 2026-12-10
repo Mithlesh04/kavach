@@ -1,0 +1,31 @@
+// Item: string.chars
+// Category: recipes
+// About: Count each letter of a phrase, most frequent first, as a word game shows them.
+// Spec: 14.2, 2.2, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, char.is_letter, dict.to_list, list.sort_by
+// expect output: l: 4
+// expect output: a: 2
+// expect output: b: 2
+// expect output: o: 2
+// expect output: n: 1
+
+fn letter_counts(phrase: String) -> {Char: Int} {
+    let counts: {Char: Int} = {:}
+    for c in phrase.lower().chars() {
+        if c.is_letter() {
+            counts[c] = (counts[c] ?? 0) + 1
+        }
+    }
+    counts
+}
+
+fn main() {
+    const counts = letter_counts("Balloon, Ball!")
+    const ranked = counts.to_list().sort_by(p => (-p.1, p.0))
+    for (letter, count) in ranked {
+        print(`{letter}: {count}`)
+    }
+}

@@ -1,0 +1,39 @@
+// Item: string.slice
+// Category: recipes
+// About: Read a date written as YYYY-MM-DD by cutting out its parts, failing on a bad one.
+// Spec: 2.19, 2.1, 5.1, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, error-type, fail, catch, match, for
+// expect output: 2026-12-10: Date(year: 2026, month: 12, day: 10)
+// expect output: 2026-1-5: BadLength(length: 8)
+// expect output: 20xx-04-01: NotANumber(part: "20xx")
+
+type Date {
+    year: Int
+    month: Int
+    day: Int
+}
+
+type DateError = BadLength(length: Int) | NotANumber(part: String)
+
+fn number(part: String) -> Int ! DateError {
+    Int(part) catch _ => fail DateError.NotANumber(part: part)
+}
+
+fn read_date(text: String) -> Date ! DateError {
+    if text.len() != 10 {
+        fail DateError.BadLength(length: text.len())
+    }
+    Date(year: try number(text[0:4]), month: try number(text[5:7]), day: try number(text[8:10]))
+}
+
+fn main() {
+    for text in ["2026-12-10", "2026-1-5", "20xx-04-01"] {
+        match read_date(text) {
+            ok(date) => print(`{text}: {date}`),
+            err(e) => print(`{text}: {e}`),
+        }
+    }
+}

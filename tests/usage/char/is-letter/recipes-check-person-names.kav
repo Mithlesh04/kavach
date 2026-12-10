@@ -1,0 +1,35 @@
+// Item: char.is_letter
+// Category: recipes
+// About: Accept names made of letters in any script, spaces, hyphens and apostrophes, and name the first other character.
+// Spec: 14.2, 2.6, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.find, union, match, string.contains
+// expect output: Anne-Marie: ok
+// expect output: Жанна: ok
+// expect output: R2-D2: BadChar(found: '2')
+// expect output: O'Neil: ok
+// expect output: José: ok
+// expect output: Li Wei: ok
+
+type NameCheck = Fine | BadChar(found: Char)
+
+fn check(name: String) -> NameCheck {
+    const bad = name.chars().find(c => not c.is_letter() and not " -'".contains(c))
+    match bad {
+        none => NameCheck.Fine,
+        c => NameCheck.BadChar(found: c),
+    }
+}
+
+fn main() {
+    const names = ["Anne-Marie", "Жанна", "R2-D2", "O'Neil", "José", "Li Wei"]
+    for name in names {
+        const verdict = check(name)
+        match verdict {
+            NameCheck.Fine => print(`{name}: ok`),
+            NameCheck.BadChar(_) => print(`{name}: {verdict}`),
+        }
+    }
+}

@@ -1,0 +1,49 @@
+// Item: std.log.error
+// Category: recipes
+// About: An import warns about blank rows and writes an error for rows that are no number; in production the owner sets level = "error", so only the errors are written.
+// Spec: 14.12, 10.11, 5.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, std.log.warn, string.is_blank, list.enumerate, catch, continue
+// File: kavach.toml
+//     [package]
+//     name = "importer"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "error"
+// expect output: ERROR BadNumber(line: 3, text: "x9")
+// expect output: sum 19
+
+use std.log
+
+type BlankRow: LogEvent {
+    line: Int
+}
+
+type BadNumber: LogEvent {
+    line: Int
+    text: String
+}
+
+fn number(text: String) -> Int ! Error {
+    try Int(text.trim())
+}
+
+fn main() {
+    const rows = ["7", "  ", "x9", "12"]
+    let sum = 0
+    for (i, row) in rows.enumerate() {
+        if row.is_blank() {
+            log.warn(BlankRow(line: i + 1))
+            continue
+        }
+        const n = number(row) catch _ => {
+            log.error(BadNumber(line: i + 1, text: row))
+            continue
+        }
+        sum += n
+    }
+    print(`sum {sum}`)
+}

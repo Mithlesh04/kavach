@@ -1,0 +1,36 @@
+// Item: std.process.run
+// Category: recipes
+// About: Before sending reports, a tool asks git for each file's object id and prints its short form, or that git failed for a file that isn't there.
+// Spec: 14.23, 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all, string.trim, string.slice, for, if let
+// Needs: process, files
+// expect output: report.txt ce01362
+// expect output: missing.txt: git failed
+
+use std.fs
+use std.process
+
+fn short_id(path: String) -> String? ! ProcessError uses Process("git") {
+    const done = try process.run("git", ["hash-object", path])
+    if done.code != 0 {
+        return none
+    }
+    done.out.trim()[:7]
+}
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-run-short-ids"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/report.txt`, `hello\n`)
+    for name in ["report.txt", "missing.txt"] {
+        if let id = try short_id(`{dir}/{name}`) {
+            print(`{name} {id}`)
+        } else {
+            print(`{name}: git failed`)
+        }
+    }
+    try fs.remove_all(dir)
+}

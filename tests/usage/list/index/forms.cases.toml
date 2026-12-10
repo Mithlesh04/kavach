@@ -1,0 +1,22 @@
+schema = 1
+item = "list.index"
+category = "forms"
+about = "An item is read {form}."
+spec = "2.19, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let prices = [10, 20, 30, 40]
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "code", "out"]
+rows = [
+  ["from-the-start", "print(prices[0])", "10"],
+  ["from-the-end-with-hash", "print(prices[#1])", "40"],
+  ["from-the-end-with-hash-two", "print(prices[#2])", "30"],
+  ["after-it-was-set", "prices[2] = 35\n    print(prices[2])", "35"],
+  ["after-the-last-was-set-with-hash", "prices[#1] = 45\n    print(prices[3])", "45"],
+]

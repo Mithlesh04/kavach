@@ -1,0 +1,31 @@
+// Item: string.view
+// Category: recipes
+// About: List the section names of an INI file, copying out only the names it keeps.
+// Spec: 2.18, 2.19, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, if, string.lines
+// expect output: ["server", "database", "empty", "cache"]
+
+fn sections(ini: String) -> [String] {
+    let names: [String] = []
+    for line in ini.view().lines() {
+        if line.starts_with("[") and line.ends_with("]") {
+            names.push(line[1:#1].trim().to_string())
+        }
+    }
+    names
+}
+
+fn main() {
+    const ini = `
+        [server]
+        port=80
+        [database]
+        user=app
+        [ empty ]
+        [cache]
+        `
+    print(sections(ini))
+}

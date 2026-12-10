@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Shared, for, std.http.text, std.http.get, std.net.listen
+// Uses: shared, for, std.http.text, std.http.get, std.net.listen
 // Needs: net
 // expect output: visit 1
 // expect output: visit 2

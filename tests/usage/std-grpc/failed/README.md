@@ -19,4 +19,6 @@
 | [misuse-code-as-text](misuse-code-as-text.kav) | misuse | negative | A status name where the number goes |
 | [conformance: grpc-failed-keeps-its-code-and-message](../../../conformance/14-standard-library/grpc-failed-keeps-its-code-and-message.kav) | fails | failure | Covered by conformance: the client's call fails with `Status` |
 | [recipes-errors-to-statuses](recipes-errors-to-statuses.kav) | recipes | positive | A handler's own errors turned into gRPC statuses |
+| [recipes-check-a-sign-up](recipes-check-a-sign-up.kav) | recipes | positive | the first problem of a sign-up as INVALID_ARGUMENT |
+| [recipes-a-rate-limited-handler](recipes-a-rate-limited-handler.kav) | recipes | positive | RESOURCE_EXHAUSTED after two calls, counted in a Shared dict |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

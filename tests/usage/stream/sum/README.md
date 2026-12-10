@@ -17,4 +17,6 @@
 | [misuse-no-lambda](misuse-no-lambda.kav) | misuse | negative | sum takes a lambda that gives the number to add. |
 | [fails-past-the-largest-int](fails-past-the-largest-int.kav) | fails | failure | A running sum that goes past the largest Int panics. |
 | [recipes-cart-total](recipes-cart-total.kav) | recipes | positive | Add up a shopping cart, each line's quantity times its price. |
+| [recipes-paid-hours-of-a-week](recipes-paid-hours-of-a-week.kav) | recipes | positive | paid hours, overtime counted twice |
+| [recipes-sum-of-even-squares](recipes-sum-of-even-squares.kav) | recipes | positive | squares of the even numbers of a range |
 | n/a | stages | | The compile-time check of 1.8 covers `+ - *` written in the code, not `sum`, so even a list written in the code that overflows panics while running, at every stage (fails-past-the-largest-int) |

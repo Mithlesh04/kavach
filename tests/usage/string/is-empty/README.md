@@ -19,4 +19,6 @@ Conformance: [text-counts-characters-in-any-script](../../../conformance/14-stan
 | [misuse-stored-as-int](misuse-stored-as-int.kav) | misuse | negative | is_empty gives a Bool, which can't be stored as an Int. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-default-name](recipes-default-name.kav) | recipes | positive | Show a default name when a form field is left empty or only spaces. |
+| [recipes-full-name](recipes-full-name.kav) | recipes | positive | Make each person's full name from the parts they filled in, with one space between. |
+| [recipes-query-string](recipes-query-string.kav) | recipes | positive | Build a URL's query string, leaving out the parameters that have no value. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

@@ -14,6 +14,7 @@ Usage tests for `std.audio` ([spec 14.27](../../../docs/spec/14-standard-library
 | [set-volume](set-volume/README.md) | `voice.set_volume` | 1 |
 | [set-pan](set-pan/README.md) | `voice.set_pan` | 1 |
 | [outputs](outputs/README.md) | `audio.outputs`, `SoundDevice` | 1 |
+| [inputs](inputs/README.md) | `audio.inputs` | 1 |
 | [use-output](use-output/README.md) | `audio.use_output` | 1 |
 | [opus-encoder](opus-encoder/README.md) | `audio.opus_encoder`, `enc.encode` | 1 |
 | [opus-decoder](opus-decoder/README.md) | `audio.opus_decoder`, `dec.decode` | 1 |

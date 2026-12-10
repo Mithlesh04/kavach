@@ -1,0 +1,30 @@
+// Item: std.test.Sample
+// Category: mix
+// About: A ticket's sample picks a priority variant and a word for its title, and a match on the priority gives a reply time the ensure bounds.
+// Spec: 11.3, 14.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, if, ensure, string.len, std.test.Gen.pick, std.test.Gen.word
+// expect test pass
+
+type Priority = Low | High | Urgent
+
+type Ticket: Sample {
+    title: String
+    priority: Priority
+
+    fn sample(gen: Gen) -> Ticket {
+        Ticket(title: gen.word(), priority: gen.pick([Priority.Low, Priority.High, Priority.Urgent]))
+    }
+}
+
+fn reply_hours(t: Ticket) -> Int
+    ensure result >= 1 and result <= 48
+{
+    match t.priority {
+        Priority.Urgent => 1,
+        Priority.High => 8,
+        Priority.Low => if t.title.len() > 4 { 24 } else { 48 },
+    }
+}

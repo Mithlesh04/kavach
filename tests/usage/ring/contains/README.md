@@ -18,6 +18,8 @@
 | [misuse-wrong-value-type](misuse-wrong-value-type.kav) | misuse | negative | text asked of a ring of numbers |
 | n/a | fails | | it never fails while running |
 | [recipes-skip-songs-played-lately](recipes-skip-songs-played-lately.kav) | recipes | positive | songs played lately are skipped |
+| [recipes-drop-repeated-message-ids](recipes-drop-repeated-message-ids.kav) | recipes | positive | repeats among the last three ids dropped |
+| [recipes-mark-recently-opened-files](recipes-mark-recently-opened-files.kav) | recipes | positive | recently opened files marked |
 | n/a | stages | | nothing in it is checked while compiling: it never fails, so a known ring and one worked out while running give the same |
 | [conformance: a-ring-pushed-many-times-keeps-its-order](../../../conformance/02-types/a-ring-pushed-many-times-keeps-its-order.kav) | basic | positive | contains after a hundred pushes |
 | [conformance: ring-holds-records](../../../conformance/02-types/ring-holds-records.kav) | edges | positive | records by value, one dropped |

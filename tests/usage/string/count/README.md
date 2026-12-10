@@ -19,4 +19,6 @@ Conformance: [text-count-on-empty-text-and-runs](../../../conformance/14-standar
 | [misuse-test-instead-of-part](misuse-test-instead-of-part.kav) | misuse | negative | Text's count takes a part, not a test as a list's count does. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-check-csv-fields](recipes-check-csv-fields.kav) | recipes | positive | Check that each CSV line has as many fields as the header. |
+| [recipes-unbalanced-brackets](recipes-unbalanced-brackets.kav) | recipes | positive | Point to the lines of code whose round brackets don't balance. |
+| [recipes-reading-stats](recipes-reading-stats.kav) | recipes | positive | Count the sentences and words of a paragraph and the words per sentence. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

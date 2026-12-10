@@ -1,0 +1,27 @@
+// Item: union.all
+// Category: recipes
+// About: Print a numbered menu with a line for every cup size, in the order the sizes are written.
+// Spec: 2.6, 4.3, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, list.enumerate, union.name, for, fn
+// expect output: 1. Small - 120
+// expect output: 2. Medium - 160
+// expect output: 3. Large - 210
+
+type Size = Small | Medium | Large
+
+fn price(size: Size) -> Int {
+    match size {
+        Size.Small => 120,
+        Size.Medium => 160,
+        Size.Large => 210,
+    }
+}
+
+fn main() {
+    for (n, size) in Size.all().enumerate() {
+        print(`{n + 1}. {size.name()} - {price(size)}`)
+    }
+}

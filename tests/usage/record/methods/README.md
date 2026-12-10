@@ -20,6 +20,8 @@ Methods declared in a type's body with `self`, functions without `self` called o
 | [misuse-method-the-type-lacks](misuse-method-the-type-lacks.kav) | misuse | negative | A method the type doesn't have |
 | n/a | fails | | A method fails only as its body does (chapter 5) |
 | [recipes-invoice](recipes-invoice.kav) | recipes | positive | Lines, tax and total of an invoice |
+| [recipes-shopping-cart](recipes-shopping-cart.kav) | recipes | positive | a cart type that adds items and totals itself |
+| [recipes-temperature-conversions](recipes-temperature-conversions.kav) | recipes | positive | a temperature type that converts and labels itself |
 | [stages-known-argument-breaks-require](stages-known-argument-breaks-require.kav) | stages | negative | A known argument that always breaks `require`: a compile error (7.7) |
 | [stages-worked-out-argument-breaks-require](stages-worked-out-argument-breaks-require.kav) | stages | failure | The same argument worked out while running: a panic |
 

@@ -1,0 +1,29 @@
+// Item: bytes.push_varint
+// Category: recipes
+// About: Store a set of ids in few bytes: sort them, then write the gaps between them as varints.
+// Spec: 2.13, 14.2, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, for, bytes.len, operator.arithmetic
+// expect output: [17, 40, 1000, 1003, 2500]
+// expect output: Bytes(1117c00703d90b)
+// expect output: 7 bytes
+
+fn encode(ids: [Int]) -> Bytes {
+    let out: Bytes = Bytes([])
+    let previous = 0
+    for id in ids.sort() {
+        out.push_varint(UInt64(id - previous))
+        previous = id
+    }
+    out
+}
+
+fn main() {
+    const ids = [1003, 17, 1000, 2500, 40]
+    print(ids.sort())
+    const data = encode(ids)
+    print(data)
+    print(`{data.len()} bytes`)
+}

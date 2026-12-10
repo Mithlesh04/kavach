@@ -1,0 +1,23 @@
+// Item: operator.is
+// Category: recipes
+// About: A list of input events is split with `is` on a union's variant into clicks and the rest.
+// Spec: 2.15, 2.6, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, list.count, list.filter, operator.logic
+// expect output: 2 clicks, 2 other events
+
+type Event = Click(x: Int, y: Int) | Key(code: String) | Scroll(lines: Int)
+
+fn main() {
+    const events = [
+        Event.Click(x: 3, y: 4),
+        Event.Key(code: "a"),
+        Event.Scroll(lines: 2),
+        Event.Click(x: 0, y: 0),
+    ]
+    const clicks = events.count(e => e is Event.Click)
+    const others = events.filter(e => not (e is Event.Click)).len()
+    print(`{clicks} clicks, {others} other events`)
+}

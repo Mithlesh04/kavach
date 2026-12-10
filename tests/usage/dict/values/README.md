@@ -18,5 +18,7 @@
 | [misuse-values-as-a-number](misuse-values-as-a-number.kav) | misuse | negative | stored as an `Int` |
 | n/a | fails | | it never fails while running |
 | [recipes-total-stock-value](recipes-total-stock-value.kav) | recipes | positive | the total and largest stock value |
+| [recipes-budget-left](recipes-budget-left.kav) | recipes | positive | spending checked against each team's budget |
+| [recipes-delivery-times](recipes-delivery-times.kav) | recipes | positive | fastest, middle and slowest delivery |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | values in insertion order |

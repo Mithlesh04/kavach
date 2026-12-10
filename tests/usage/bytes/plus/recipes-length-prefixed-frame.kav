@@ -1,0 +1,19 @@
+// Item: bytes.plus
+// Category: recipes
+// About: A network frame is a two-byte big-endian length joined with the body, as many protocols send them.
+// Spec: 2.13, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of, string.bytes, bytes.len
+// expect output: Bytes(00026869)
+// expect output: Bytes(0000)
+
+fn frame(body: Bytes) -> Bytes {
+    Bytes.of<UInt16>(UInt16(body.len()), big_endian: true) + body
+}
+
+fn main() {
+    print(frame("hi".bytes()))
+    print(frame(Bytes([])))
+}

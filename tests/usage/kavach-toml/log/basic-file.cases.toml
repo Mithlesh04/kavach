@@ -5,7 +5,7 @@ about = "With [log] file set{extra_about}, events still go to standard output to
 spec = "14.12, 10.11"
 since = "1.0.0"
 source = "ai"
-uses = "std.log"
+uses = "std.log.info"
 needs = "files"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\n{extra}\n" }
 template = """

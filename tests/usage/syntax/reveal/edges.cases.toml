@@ -1,0 +1,27 @@
+schema = 1
+item = "reveal"
+category = "edges"
+about = "reveal of an edge value: {edge}."
+spec = "8.7, 2.11, 1.7, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record"
+template = '''
+type Vault {
+    secret value: {type}
+}
+
+fn main() {
+    const vault = Vault(value: {value})
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "type", "value", "expr", "out"]
+rows = [
+  ["an-optional-that-is-none", "String?", "none", "reveal(vault.value)", "none"],
+  ["ten-thousand-characters", "String", "\"x\".repeat(10000)", "reveal(vault.value.len())", "10000"],
+  ["a-line-break-inside", "String", "`one\\ntwo`", "reveal(vault.value)", "one\ntwo"],
+  ["the-smallest-int", "Int", "-9223372036854775808", "reveal(vault.value)", "-9223372036854775808"],
+  ["an-empty-list", "[Int]", "[]", "reveal(vault.value.len())", "0"],
+]

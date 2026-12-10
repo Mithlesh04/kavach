@@ -18,4 +18,6 @@
 | [misuse-the-year-left-out](misuse-the-year-left-out.kav) | misuse | negative | one argument |
 | [fails-month-thirteen-worked-out](fails-month-thirteen-worked-out.kav) | fails | failure | a month of 13 worked out while running breaks the `require`: a panic |
 | [recipes-a-daily-budget](recipes-a-daily-budget.kav) | recipes | positive | a budget per day |
+| [recipes-a-quarter-s-days](recipes-a-quarter-s-days.kav) | recipes | positive | each month of a quarter and the quarter's days |
+| [recipes-prorated-rent](recipes-prorated-rent.kav) | recipes | positive | the first month's rent for the days lived there |
 | [stages-a-known-month-of-zero](stages-a-known-month-of-zero.kav) | stages | negative | a month of 0 known while compiling is refused (7.7) |

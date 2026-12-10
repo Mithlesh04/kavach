@@ -1,0 +1,20 @@
+// Item: std.time.Date.iso
+// Category: recipes
+// About: Backups are named by their day in ISO form, so the names sort in date order as plain text.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, list.map, list.sort, lambda, template
+// expect output: ["backup-2025-12-31.tar", "backup-2026-01-09.tar", "backup-2026-10-02.tar"]
+
+use std.time
+
+fn main() {
+    const days = [
+        time.Date(year: 2026, month: 10, day: 2),
+        time.Date(year: 2025, month: 12, day: 31),
+        time.Date(year: 2026, month: 1, day: 9),
+    ]
+    print(days.map(d => `backup-{d.iso()}.tar`).sort())
+}

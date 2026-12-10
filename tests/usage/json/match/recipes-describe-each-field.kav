@@ -1,0 +1,32 @@
+// Item: match
+// Category: recipes
+// About: Describe what kind of JSON value each field of a row holds, matching every variant of Json.
+// Spec: 2.12, 4.3, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, for, fn, string.len
+// expect output: id: number 7
+// expect output: name: text of 4
+// expect output: admin: boolean false
+// expect output: tags: array of 2
+// expect output: manager: null
+// expect output: address: object of 1
+
+fn kind(value: Json) -> String {
+    match value {
+        Json.Null => "null",
+        Json.Boolean(value: b) => `boolean {b}`,
+        Json.Number(digits) => `number {digits}`,
+        Json.Text(value: s) => `text of {s.len()}`,
+        Json.Array(items) => `array of {items.len()}`,
+        Json.Object(fields) => `object of {fields.len()}`,
+    }
+}
+
+fn main() {
+    const row: Json = {"id": 7, "name": "Asha", "admin": false, "tags": ["a", "b"], "manager": none, "address": {"city": "Pune"}}
+    for (key, field) in row.object() ?? {:} {
+        print(`{key}: {kind(field)}`)
+    }
+}

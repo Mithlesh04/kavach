@@ -1,0 +1,20 @@
+// Item: optional.unwrap
+// Category: recipes
+// About: A test of a price lookup reads the prices it knows are there with unwrap, and checks a missing one is none.
+// Spec: 2.7, 11.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, fn, test
+// expect test pass
+
+fn find_price(menu: {String: Int}, item: String) -> Int? {
+    menu.get(item)
+}
+
+test "prices of the lunch menu" {
+    const menu = {"dosa": 60, "idli": 40}
+    assert find_price(menu, "dosa").unwrap() == 60
+    assert find_price(menu, "idli").unwrap() + find_price(menu, "dosa").unwrap() == 100
+    assert find_price(menu, "vada") == none
+}

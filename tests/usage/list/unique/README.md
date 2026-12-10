@@ -18,6 +18,8 @@
 | [misuse-key-given](misuse-key-given.kav) | misuse | negative | a key given to unique |
 | n/a | fails | | unique never fails |
 | [recipes-distinct-visitors](recipes-distinct-visitors.kav) | recipes | positive | the people who visited |
+| [recipes-tag-cloud](recipes-tag-cloud.kav) | recipes | positive | every tag once, sorted, with its post count |
+| [recipes-repeat-customers](recipes-repeat-customers.kav) | recipes | positive | customers counted once, and those who came back |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage |
 | [conformance: unique-keeps-the-first-of-each](../../../conformance/14-standard-library/unique-keeps-the-first-of-each.kav) | basic | positive | the first of each, lists as items |
 | [conformance: distinct-names-unique](../../../conformance/14-standard-library/distinct-names-unique.kav) | misuse | negative | `distinct` names unique |

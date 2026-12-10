@@ -16,6 +16,8 @@
 | [misuse-key-argument](misuse-key-argument.kav) | misuse | negative | `max(key: …)` |
 | n/a | fails | | max never fails while running |
 | [recipes-highest-bid](recipes-highest-bid.kav) | recipes | positive | the highest bid wins |
+| [recipes-longest-streak](recipes-longest-streak.kav) | recipes | positive | the longest run of days in a row |
+| [recipes-hottest-day-per-city](recipes-hottest-day-per-city.kav) | recipes | positive | each city's highest reading, or none |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-min-max-of-text-chars-and-tuples](../../../conformance/14-standard-library/list-min-max-of-text-chars-and-tuples.kav) | types | positive | text, Chars, tuples, empty list |
 | [conformance: sort-puts-nan-last](../../../conformance/14-standard-library/sort-puts-nan-last.kav) | edges | positive | `NaN` is the largest |

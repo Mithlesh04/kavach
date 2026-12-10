@@ -1,0 +1,28 @@
+// Item: dict.capacity
+// Category: recipes
+// About: Make a scoreboard with room for exactly the players of a game, then add each round's points.
+// Spec: 2.2, 2.3, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, dict.is_full, for, tuple, operator.default, fn
+// expect output: {"asha": 5, "ravi": 7, "meera": 0}
+// expect output: full: true
+
+fn scoreboard(players: [String]) -> {String: Int} {
+    let board: {String: Int} = Dict.capacity(players.len())
+    for p in players {
+        board[p] = 0
+    }
+    board
+}
+
+fn main() {
+    let board = scoreboard(["asha", "ravi", "meera"])
+    const rounds = [("ravi", 3), ("asha", 5), ("ravi", 4)]
+    for (player, points) in rounds {
+        board[player] = (board[player] ?? 0) + points
+    }
+    print(board)
+    print(`full: {board.is_full()}`)
+}

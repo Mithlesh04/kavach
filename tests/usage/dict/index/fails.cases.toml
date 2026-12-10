@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.index"
+category = "fails"
+about = "{what} panics while running."
+spec = "2.2, 2.19, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "list.push"
+template = '''
+fn {fn_line} {
+    {body}
+}
+
+fn main() {
+    {call}
+}
+'''
+expect_panic = ""
+columns = ["case", "what", "fn_line", "body", "call"]
+rows = [
+  ["push-onto-a-missing-entry", "A changing method on the entry of a key the dict doesn't have", "add(name: String)", "let groups = {\"small\": [1, 2]}\n    groups[name].push(9)\n    print(groups)", "add(\"large\")"],
+  ["a-new-key-in-a-full-dict", "Setting a new key in a dict at its limit", "add(name: String)", "let ages: {String: Int}<max: 1> = {\"asha\": 31}\n    ages[name] = 27\n    print(ages)", "add(\"ravi\")"],
+]

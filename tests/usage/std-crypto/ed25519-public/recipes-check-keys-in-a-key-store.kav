@@ -1,0 +1,30 @@
+// Item: std.crypto.ed25519_public
+// Category: recipes
+// About: Keys loaded from a key store are checked by asking each for its public key; bytes that aren't an Ed25519 secret key give BadKey.
+// Spec: 14.19, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.p256_secret, match, tuple, for
+// expect output: deploy: 32-byte public key
+// expect output: legacy: not an Ed25519 key
+// expect output: blank: not an Ed25519 key
+
+use std.crypto
+
+fn describe(key: Bytes) -> String {
+    match crypto.ed25519_public(key) {
+        ok(public) => `{public.len()}-byte public key`,
+        err(e) => match e {
+            CryptoError.BadKey(_) => "not an Ed25519 key",
+            CryptoError.Tampered => "tampered",
+        },
+    }
+}
+
+fn main() {
+    const store = [("deploy", crypto.ed25519_secret()), ("legacy", crypto.p256_secret()), ("blank", "".bytes())]
+    for (name, key) in store {
+        print(`{name}: {describe(key)}`)
+    }
+}

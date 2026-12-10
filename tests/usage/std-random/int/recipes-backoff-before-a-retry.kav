@@ -1,0 +1,30 @@
+// Item: std.random.int
+// Category: recipes
+// About: A client waits a random time before each retry, from the base delay up to twice it, the base doubling each attempt, with contracts on the range.
+// Spec: 14.15, 7.1, 7.2, 1.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, operator.power, for
+// expect output: 0 true
+// expect output: 1 true
+// expect output: 2 true
+// expect output: 3 true
+// expect test pass
+
+use std.random
+
+fn backoff_ms(attempt: Int) -> Int uses Random
+    require attempt >= 0 and attempt <= 10
+    ensure result >= 100 * 2 ** attempt and result < 200 * 2 ** attempt
+{
+    const base = 100 * 2 ** attempt
+    random.int(base, base * 2)
+}
+
+fn main() {
+    for attempt in 0..4 {
+        const wait = backoff_ms(attempt)
+        print(attempt, wait >= 100 * 2 ** attempt and wait < 200 * 2 ** attempt)
+    }
+}

@@ -1,0 +1,36 @@
+// Item: set.any
+// Category: recipes
+// About: Gather each user's login countries in a set, and flag users with any login from a blocked country.
+// Spec: 14.2, 2.2, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict.contains_key, set.add, set.contains, for, if
+// expect output: asha: ok
+// expect output: ravi: check
+
+type Login {
+    user: String
+    country: String
+}
+
+fn main() {
+    const blocked = Set.of("XX", "YY")
+    const logins = [
+        Login(user: "asha", country: "IN"),
+        Login(user: "ravi", country: "XX"),
+        Login(user: "asha", country: "US"),
+    ]
+    let countries: {String: Set<String>} = {:}
+    for login in logins {
+        if countries.contains_key(login.user) {
+            countries[login.user].add(login.country)
+        } else {
+            countries[login.user] = Set.of(login.country)
+        }
+    }
+    for (user, places) in countries {
+        const state = if places.any(c => blocked.contains(c)) { "check" } else { "ok" }
+        print(`{user}: {state}`)
+    }
+}

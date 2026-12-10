@@ -1,0 +1,43 @@
+// Item: std.crypto.check_password
+// Category: recipes
+// About: A log-in endpoint reads the JSON body, finds the user, and answers 200, 401 or 400, with check_password deciding.
+// Spec: 14.19, 2.12, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.hash_password, std.json.decode, record, dict.get, if let, catch, for
+// expect output: 200
+// expect output: 401
+// expect output: 401
+// expect output: 400
+
+use std.crypto
+use std.json
+
+type Login {
+    user: String
+    password: String
+}
+
+fn status(users: {String: String}, body: String) -> Int {
+    const login = json.decode<Login>(body) catch _ => return 400
+    if let stored = users.get(login.user) {
+        if crypto.check_password(login.password, stored) {
+            return 200
+        }
+    }
+    401
+}
+
+fn main() {
+    const users = {"asha": crypto.hash_password("correct horse")}
+    const bodies = [
+        `\{"user": "asha", "password": "correct horse"}`,
+        `\{"user": "asha", "password": "wrong"}`,
+        `\{"user": "ben", "password": "correct horse"}`,
+        `\{"user": "asha"}`,
+    ]
+    for body in bodies {
+        print(status(users, body))
+    }
+}

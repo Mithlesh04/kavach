@@ -1,0 +1,24 @@
+// Item: stream.join
+// Category: recipes
+// About: A page's breadcrumb is made from its URL path, leaving out empty parts and capitalizing the rest.
+// Spec: 2.22, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.capitalize, stream.filter, stream.map, if, for
+// Only: interp
+// expect output: Home > Shop > Books > Fiction
+// expect output: Home
+// expect output: Home > Help
+
+fn breadcrumb(parts: Stream<String>) -> String {
+    parts.filter(p => not p.is_empty()).map(p => p.capitalize()).join(" > ")
+}
+
+fn main() {
+    for path in ["/shop/books/fiction", "/", "/help"] {
+        const trail = breadcrumb(path.split("/"))
+        const label = if trail.is_empty() { "Home" } else { `Home > {trail}` }
+        print(label)
+    }
+}

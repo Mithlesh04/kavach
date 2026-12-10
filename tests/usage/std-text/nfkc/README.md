@@ -20,4 +20,6 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [misuse-two-texts](misuse-two-texts.kav) | misuse | negative | nfkc takes one text. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-search-titles](recipes-search-titles.kav) | recipes | positive | Search titles so a full-width query or a ligature in a title still matches. |
+| [recipes-full-width-quantities](recipes-full-width-quantities.kav) | recipes | positive | Read quantities typed with a full-width keyboard by turning them into plain digits first. |
+| [recipes-unique-user-names](recipes-unique-user-names.kav) | recipes | positive | Refuse user names that only look new, such as a ligature or full-width letters standing for a taken name. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

@@ -1,0 +1,23 @@
+// Item: list.describe
+// Category: recipes
+// About: Each shop's prices are summed up as their range, median and spread, from describe's fields.
+// Spec: 14.2, 2.2, 2.14, 4.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, match, anonymous-record
+// expect output: north: 80.0 to 120.0, median 100.0, spread 40.0
+// expect output: south: 90.0 to 115.0, median 97.5, spread 25.0
+
+fn main() {
+    const shops = {
+        "north": [120, 80, 100],
+        "south": [90, 95, 100, 115],
+    }
+    for (shop, prices) in shops {
+        match prices.describe(p => p) {
+            none => print(`{shop}: no prices`),
+            s => print(`{shop}: {s.min} to {s.max}, median {s.median}, spread {s.max - s.min}`),
+        }
+    }
+}

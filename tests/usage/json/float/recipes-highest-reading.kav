@@ -1,0 +1,23 @@
+// Item: json.float
+// Category: recipes
+// About: Collect a sensor's readings, skipping the null ones, and report how many there are and the highest.
+// Spec: 2.12, 14.2, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.text, if let, list.push, list.max
+// expect output: t1: 3 readings, highest 23.25
+
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse(`\{"sensor": "t1", "readings": [21.5, 22.0, null, 23.25]}`)
+    let readings: [Float] = []
+    for r in doc["readings"].list() ?? [] {
+        if let v = r.float() {
+            readings.push(v)
+        }
+    }
+    const sensor = doc["sensor"].text() ?? "?"
+    print(`{sensor}: {readings.len()} readings, highest {readings.max() ?? 0.0}`)
+}

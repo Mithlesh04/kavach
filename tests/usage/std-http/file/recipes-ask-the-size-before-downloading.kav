@@ -1,0 +1,40 @@
+// Item: std.http.file
+// Category: recipes
+// About: A client asks for each file's size with HEAD, which http.serve answers with the content-length http.file gives, and downloads only the small ones.
+// Spec: 14.11, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.serve, std.http.request, std.http.get, std.http.text, std.net.listen, list.find, operator.optional-chain, catch, continue, for, string.repeat
+// Needs: files, net
+// expect output: /small.txt: hello
+// expect output: /big.txt: 5000 bytes, skipped
+
+use std.fs
+use std.http
+use std.net
+
+fn files(r: Request) -> Response {
+    http.file(`usage-http-file-head{r.path}`) catch _ => http.text(404, "no such file")
+}
+
+fn main() ! Error {
+    const dir = "usage-http-file-head"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/small.txt`, "hello")
+    try fs.write_text(`{dir}/big.txt`, "x".repeat(5000))
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, files)
+    for path in ["/small.txt", "/big.txt"] {
+        const url = `http://{listener.address()}{path}`
+        const head = try http.request("HEAD", url)
+        const said = head.headers.find(h => h.name == "content-length")?.value ?? "0"
+        const size = Int(said) catch _ => 0
+        if size > 1000 {
+            print(`{path}: {size} bytes, skipped`)
+            continue
+        }
+        print(`{path}: {(try http.get(url)).body.text() ?? ""}`)
+    }
+    try fs.remove_all(dir)
+}

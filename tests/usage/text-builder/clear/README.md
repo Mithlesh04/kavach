@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-on-a-string](misuse-on-a-string.kav) | misuse | negative | A String never changes, so it has no clear; a builder does. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-send-in-pieces](recipes-send-in-pieces.kav) | recipes | positive | Send a text in pieces of at most 10 characters, reusing one builder. |
+| [recipes-one-line-per-team](recipes-one-line-per-team.kav) | recipes | positive | Print one line per team, reusing one builder that is cleared before each team. |
+| [recipes-batched-inserts](recipes-batched-inserts.kav) | recipes | positive | Write SQL inserts two rows at a time, clearing the builder after each statement is sent. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

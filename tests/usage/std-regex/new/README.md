@@ -21,4 +21,6 @@ Conformance: [regex-is-linear-time](../../../conformance/14-standard-library/reg
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | regex.new can fail, so its error is handled with try, catch or match. |
 | [fails-bad-pattern](fails-bad-pattern.kav) | fails | failure | A pattern that isn't valid fails with a RegexError, handled here with catch. |
 | [recipes-check-user-names](recipes-check-user-names.kav) | recipes | positive | Check user names: 3 to 16 small letters, digits or underscores. |
+| [recipes-search-with-a-user-pattern](recipes-search-with-a-user-pattern.kav) | recipes | positive | Run searches whose patterns a user typed, reporting a pattern that isn't valid instead of stopping. |
+| [recipes-mask-words-from-a-list](recipes-mask-words-from-a-list.kav) | recipes | positive | Build one pattern from a list of words to mask, then mask them in chat messages. |
 | [stages-a-bad-literal-pattern](stages-a-bad-literal-pattern.kav) | stages | negative | a bad pattern written in quotes is refused while compiling (7.7) |

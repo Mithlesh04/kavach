@@ -1,0 +1,26 @@
+schema = 1
+item = "list.index"
+category = "misuse"
+about = "An index that is refused when compiling: {why}."
+spec = "2.19, 2.2, 1.4, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    const prices = [10, 20, 30]
+    {line}    // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const prices = [10, 20, 30]
+    print(prices[1])
+}
+'''
+columns = ["case", "line", "code", "why"]
+rows = [
+  ["text-position", "print(prices[\"1\"])", "type-mismatch", "a list's position is an Int, not text"],
+  ["float-position", "print(prices[1.0])", "type-mismatch", "a list's position is an Int, not a Float"],
+  ["set-an-item-of-a-const", "prices[1] = 25", "cannot-change", "a const list never changes"],
+]

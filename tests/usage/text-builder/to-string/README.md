@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-builder-as-string](misuse-builder-as-string.kav) | misuse | negative | A builder is not a String: to_string copies its text out. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-csv-report](recipes-csv-report.kav) | recipes | positive | Build a CSV report line by line and give it back as a String. |
+| [recipes-sql-in-list](recipes-sql-in-list.kav) | recipes | positive | Build a SQL query whose IN list holds a list of ids, and give it back as a String. |
+| [recipes-cache-rendered-pages](recipes-cache-rendered-pages.kav) | recipes | positive | Render pages once into Strings kept in a dict, then serve requests from it. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

@@ -5,7 +5,7 @@ about = "gen.{func} is called inside a lambda that map runs, inside sample, to m
 spec = "14.7, 3.3, 11.3"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure, list.map"
+uses = "std.test.Sample, ensure, list.map"
 template = '''
 type Batch: Sample {
     items: [{type}]

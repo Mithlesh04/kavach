@@ -1,0 +1,23 @@
+// Item: std.random.pick
+// Category: recipes
+// About: A code review goes to a random teammate who isn't the author, or to nobody when the author works alone.
+// Spec: 14.15, 14.2, 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.contains, operator.default, operator.logic
+// expect output: true
+// expect output: nobody
+
+use std.random
+
+fn reviewer(team: [String], author: String) -> String uses Random {
+    random.pick(team.filter(name => name != author)) ?? "nobody"
+}
+
+fn main() {
+    const team = ["asha", "ravi", "meera"]
+    const chosen = reviewer(team, "asha")
+    print(chosen != "asha" and team.contains(chosen))
+    print(reviewer(["asha"], "asha"))
+}

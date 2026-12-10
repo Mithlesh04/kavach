@@ -1,0 +1,38 @@
+// Item: string.repeat
+// Category: recipes
+// About: Print a shop's categories as an outline, each indented two spaces per level.
+// Spec: 14.2, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, list
+// expect output: Shop
+// expect output:   - Books
+// expect output:     - Fiction
+// expect output:     - Science
+// expect output:   - Music
+// expect output:     - Vinyl
+
+type Category {
+    name: String
+    depth: Int
+}
+
+fn outline_line(c: Category) -> String {
+    const marker = if c.depth > 0 { "- " } else { "" }
+    "  ".repeat(c.depth) + marker + c.name
+}
+
+fn main() {
+    const categories = [
+        Category(name: "Shop", depth: 0),
+        Category(name: "Books", depth: 1),
+        Category(name: "Fiction", depth: 2),
+        Category(name: "Science", depth: 2),
+        Category(name: "Music", depth: 1),
+        Category(name: "Vinyl", depth: 2),
+    ]
+    for c in categories {
+        print(outline_line(c))
+    }
+}

@@ -1,0 +1,29 @@
+// Item: std.time.parse_date
+// Category: recipes
+// About: A sign-up check reads birth dates and works out each person's age on a given day, a year less while the birthday is still to come.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, if, operator.logic, for
+// expect output: 1990-11-24: 35, adult
+// expect output: 2001-11-04: 25, adult
+// expect output: 2008-12-01: 17, minor
+
+use std.time
+
+fn age(born: time.Date, day: time.Date) -> Int {
+    let years = day.year - born.year
+    if day.month < born.month or (day.month == born.month and day.day < born.day) {
+        years -= 1
+    }
+    years
+}
+
+fn main() ! Error {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    for text in ["1990-11-24", "2001-11-04", "2008-12-01"] {
+        const years = age(try time.parse_date(text), today)
+        print(`{text}: {years}, {if years >= 18 { "adult" } else { "minor" }}`)
+    }
+}

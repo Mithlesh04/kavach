@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.window.cursor, std.window.Cursor, if
+// Uses: test, if
 // expect test pass
 
 use std.window

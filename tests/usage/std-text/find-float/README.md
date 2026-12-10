@@ -20,4 +20,6 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [misuse-optional-as-float](misuse-optional-as-float.kav) | misuse | negative | find_float gives a Float?, so it needs a default where a Float is wanted. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-total-a-receipt](recipes-total-a-receipt.kav) | recipes | positive | Add up the prices written on the lines of a receipt. |
+| [recipes-average-readings](recipes-average-readings.kav) | recipes | positive | Average the temperatures in a sensor log, skipping lines that hold no number. |
+| [recipes-cheapest-listing](recipes-cheapest-listing.kav) | recipes | positive | Order shop listings by the price written in their text, leaving out those without one. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

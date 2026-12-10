@@ -1,0 +1,34 @@
+// Item: std.compress.Format.name
+// Category: recipes
+// About: A server writes one access-log line for each answer, naming the encoding it sent from the format, or identity when it sent none.
+// Spec: 14.21, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.optional-chain, operator.default, for
+// expect output: GET /menu 200 br 5200
+// expect output: GET /logo.png 200 identity 812
+// expect output: GET /api/orders 200 zstd 15000
+
+use std.compress
+
+type Sent {
+    path: String
+    size: Int
+    format: Format?
+}
+
+fn log_line(s: Sent) -> String {
+    `GET {s.path} 200 {s.format?.name() ?? "identity"} {s.size}`
+}
+
+fn main() {
+    const answers = [
+        Sent(path: "/menu", size: 5_200, format: Format.Brotli),
+        Sent(path: "/logo.png", size: 812, format: none),
+        Sent(path: "/api/orders", size: 15_000, format: Format.Zstd),
+    ]
+    for s in answers {
+        print(log_line(s))
+    }
+}

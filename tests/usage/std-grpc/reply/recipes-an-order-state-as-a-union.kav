@@ -1,0 +1,52 @@
+// Item: std.grpc.reply
+// Category: recipes
+// About: An order-status handler replies with a record holding a union field, sent as a oneof, and the client matches on the variant it decodes.
+// Spec: 14.14, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, union, match, for
+// expect output: order 1: waiting for payment
+// expect output: order 2: paid 250 rupees
+// expect output: order 3: refunded, out of stock
+
+use std.grpc
+
+pub type PayState = Pending | Paid(rupees: Int) | Refunded(reason: String)
+
+pub type OrderState {
+    order: Int
+    state: PayState
+}
+
+pub type Ask {
+    order: Int
+}
+
+fn state_of(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    const state = match ask.order {
+        1 => PayState.Pending,
+        2 => PayState.Paid(rupees: 250),
+        _ => PayState.Refunded(reason: "out of stock"),
+    }
+    grpc.reply(OrderState(order: ask.order, state: state))
+}
+
+fn describe(s: OrderState) -> String {
+    match s.state {
+        PayState.Pending => `order {s.order}: waiting for payment`,
+        PayState.Paid(rupees) => `order {s.order}: paid {rupees} rupees`,
+        PayState.Refunded(reason) => `order {s.order}: refunded, {reason}`,
+    }
+}
+
+fn main() ! GrpcError {
+    for order in [1, 2, 3] {
+        const message = grpc.encode(Ask(order: order))
+        match state_of(GrpcCall(method: "/shop.Orders/State", message: message, messages: [message])) {
+            GrpcReply.Message(data) => print(describe(try grpc.decode<OrderState>(data))),
+            other => print(other),
+        }
+    }
+}

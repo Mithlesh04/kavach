@@ -1,0 +1,35 @@
+// Item: std.log.span
+// Category: recipes
+// About: A checkout totals each basket inside a span; an empty basket fails inside the span, and the caller catches it and goes on.
+// Spec: 14.12, 4.8, 5.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, list.enumerate, list.sum, continue
+// expect output: basket 1: 200
+// expect output: basket 2: empty, skipped
+// expect output: basket 3: 45
+
+use std.log
+
+type BasketError = Empty
+
+fn total(prices: [Int]) -> Int ! BasketError {
+    log.span("total") {
+        if prices.is_empty() {
+            fail BasketError.Empty
+        }
+        prices.sum(p => p)
+    }
+}
+
+fn main() {
+    const baskets: [[Int]] = [[120, 80], [], [45]]
+    for (i, basket) in baskets.enumerate() {
+        const cents = total(basket) catch _ => {
+            print(`basket {i + 1}: empty, skipped`)
+            continue
+        }
+        print(`basket {i + 1}: {cents}`)
+    }
+}

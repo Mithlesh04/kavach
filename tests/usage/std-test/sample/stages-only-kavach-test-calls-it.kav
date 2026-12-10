@@ -1,0 +1,30 @@
+// Item: std.test.Sample
+// Category: stages
+// About: kavach run never calls sample, so main prints the value it makes itself; kavach test calls sample for the function's generated values, and its ensure holds.
+// Spec: 11.3, 14.7, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, std.test.Gen.int
+// expect output: Score(points: 7)
+// expect test pass
+
+type Score: Sample {
+    points: Int
+
+    fn sample(gen: Gen) -> Score {
+        Score(points: gen.int(0, 100))
+    }
+}
+
+fn grade(s: Score) -> String
+    ensure result == "pass" or result == "fail"
+{
+    if s.points >= 40 { "pass" } else { "fail" }
+}
+
+fn main() {
+    const mine = Score(points: 7)
+    print(mine)
+    const _ = grade(mine)
+}

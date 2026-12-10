@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Sample, ensure, string.starts_with
+// Uses: std.test.Sample, ensure, string.starts_with
 // expect test pass
 
 type Label: Sample {

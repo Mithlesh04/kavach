@@ -19,4 +19,6 @@
 | [conformance: json-decode-fields-of-lists-of-different-lengths-panics](../../../conformance/02-types/json-decode-fields-of-lists-of-different-lengths-panics.kav) | fails | conformance | lists of different lengths panic |
 | [conformance: json-decode-fields-refuses-a-name-given-twice](../../../conformance/02-types/json-decode-fields-refuses-a-name-given-twice.kav) | fails | conformance | a name given twice is a problem |
 | [recipes-rows-of-a-query](recipes-rows-of-a-query.kav) | recipes | positive | the rows of a query made into records and summed |
+| [recipes-users-from-database-rows](recipes-users-from-database-rows.kav) | recipes | positive | database rows made into users, broken rows reported |
+| [recipes-settings-table](recipes-settings-table.kav) | recipes | positive | a settings table read into a record with defaults |
 | n/a | stages | | only `T` is checked while compiling; the names and values are read while running, whether written in the code or not |

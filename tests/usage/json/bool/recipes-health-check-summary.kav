@@ -1,0 +1,28 @@
+// Item: json.bool
+// Category: recipes
+// About: Summarise a health check: each service is up, down, or unknown when it doesn't say.
+// Spec: 2.12, 4.2, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.object, json.index, if let, for, dict.values, list.all
+// expect output: db: up
+// expect output: cache: down
+// expect output: queue: unknown
+// expect output: all up: false
+
+use std.json
+
+fn main() ! JsonError {
+    const health = try json.parse(`\{"db": \{"up": true}, "cache": \{"up": false}, "queue": \{}}`)
+    const services = health.object() ?? {:}
+    for (service, info) in services {
+        const state = if let up = info["up"].bool() {
+            if up { "up" } else { "down" }
+        } else {
+            "unknown"
+        }
+        print(`{service}: {state}`)
+    }
+    print(`all up: {services.values().all(i => i["up"].bool() ?? false)}`)
+}

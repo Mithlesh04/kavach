@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.ai.AgentSettings, std.ai.Audit
 // expect panic: the audit log's signing key DESK_AUDIT_KEY is not set (spec 8.6)
 
 agent Desk {

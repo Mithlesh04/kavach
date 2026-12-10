@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.net.ClientCert, std.http.text, list.any
+// Uses: std.http.text, list.any
 // expect output: 403 200 403
 
 use std.http

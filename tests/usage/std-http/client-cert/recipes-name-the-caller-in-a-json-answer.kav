@@ -1,0 +1,34 @@
+// Item: std.http.Request.client_cert
+// Category: recipes
+// About: A whoami endpoint answers with the caller's certificate name, or anonymous on plain HTTP, where a request has no client certificate.
+// Spec: 14.11, 14.10, 2.7, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.json_response, std.http.get_json, std.json.of, std.net.listen, operator.optional-chain, operator.default, record, for
+// Needs: net
+// expect output: /me called by anonymous
+// expect output: /orders/7 called by anonymous
+
+use std.http
+use std.json
+use std.net
+
+type Seen {
+    caller: String
+    path: String
+}
+
+fn whoami(r: Request) -> Response {
+    const caller = r.client_cert?.common_name ?? "anonymous"
+    http.json_response(200, json.of(Seen(caller: caller, path: r.path)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, whoami)
+    for path in ["/me", "/orders/7"] {
+        const seen = try http.get_json<Seen>(`http://{listener.address()}{path}`)
+        print(`{seen.path} called by {seen.caller}`)
+    }
+}

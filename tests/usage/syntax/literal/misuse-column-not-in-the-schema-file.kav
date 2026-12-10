@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, string.split, string.trim, list.contains
+// Uses: record, string.split, string.trim, list.contains
 // File: kavach.toml
 //     [package]
 //     name = "orders"

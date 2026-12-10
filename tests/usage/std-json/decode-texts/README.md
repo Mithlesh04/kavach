@@ -19,4 +19,6 @@
 | [fails-text-that-is-not-a-number](fails-text-that-is-not-a-number.kav) | fails | failure | `1,50` is not a number |
 | [conformance: json-decode-texts-reads-each-field-by-its-type](../../../conformance/02-types/json-decode-texts-reads-each-field-by-its-type.kav) | fails | conformance | spaces, `yes` for a `Bool`, a broken invariant |
 | [recipes-read-a-csv-file-text](recipes-read-a-csv-file-text.kav) | recipes | positive | the lines of a CSV text with a header, empty cells as `none` |
+| [recipes-read-a-query-string](recipes-read-a-query-string.kav) | recipes | positive | a query string read into a record |
+| [recipes-form-with-a-bad-number](recipes-form-with-a-bad-number.kav) | recipes | positive | a form read, or the fields to fix named |
 | n/a | stages | | only `T` is checked while compiling; the texts are read while running, whether written in the code or not |

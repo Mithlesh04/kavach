@@ -1,0 +1,30 @@
+// Item: stream.flat_map
+// Category: recipes
+// About: The tags of all posts, each once, in the order first seen.
+// Spec: 2.22, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, stream.to_list, list.unique, list.join
+// Only: interp
+// expect output: rust, tips, kavach
+// expect output: 3 posts
+
+type Post {
+    title: String
+    tags: [String]
+}
+
+fn all_tags(posts: Stream<Post>) -> [String] {
+    posts.flat_map(p => p.tags).to_list().unique()
+}
+
+fn main() {
+    const posts = [
+        Post(title: "Rust tips", tags: ["rust", "tips"]),
+        Post(title: "Kavach intro", tags: ["kavach"]),
+        Post(title: "More tips", tags: ["tips", "kavach"]),
+    ]
+    print(all_tags(posts).join(", "))
+    print(`{posts.len()} posts`)
+}

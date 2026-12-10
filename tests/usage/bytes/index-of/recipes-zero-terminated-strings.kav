@@ -1,0 +1,30 @@
+// Item: bytes.index_of
+// Category: recipes
+// About: Read the zero-terminated strings packed one after another in a binary file.
+// Spec: 2.13, 2.19, 2.7, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if let, bytes.slice, bytes.text, list.push, optional
+// expect output: ["name", "Asha", "city", "Pune"]
+
+fn strings(data: Bytes) -> [String] {
+    const zero = Bytes([0])
+    let found: [String] = []
+    let rest = data
+    while true {
+        if let end = rest.index_of(zero) {
+            found.push(rest[:end].text() ?? "?")
+            rest = rest[end + 1:]
+        } else {
+            break
+        }
+    }
+    found
+}
+
+fn main() {
+    const data = "name".bytes() + Bytes([0]) + "Asha".bytes() + Bytes([0])
+    const more = "city".bytes() + Bytes([0]) + "Pune".bytes() + Bytes([0])
+    print(strings(data + more))
+}

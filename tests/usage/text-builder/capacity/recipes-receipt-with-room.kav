@@ -1,0 +1,38 @@
+// Item: text-builder.capacity
+// Category: recipes
+// About: Make room for a whole receipt up front, from the number of items, then build it.
+// Spec: 2.18, 2.2, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.len, for, string.pad_right, string.pad_left, text-builder.push, text-builder.push_char, text-builder.len
+// expect output: Rice       120
+// expect output: Tea         45
+// expect output: Dal         85
+// expect output: 45 characters
+
+type Item {
+    name: String
+    price: Int
+}
+
+fn receipt(items: [Item]) -> TextBuilder {
+    let out = TextBuilder.capacity(items.len() * 15)
+    for item in items {
+        out.push(item.name.pad_right(8))
+        out.push(`{item.price}`.pad_left(6))
+        out.push_char('\n')
+    }
+    out
+}
+
+fn main() {
+    const items = [
+        Item(name: "Rice", price: 120),
+        Item(name: "Tea", price: 45),
+        Item(name: "Dal", price: 85),
+    ]
+    const r = receipt(items)
+    print(r, end: "")
+    print(`{r.len()} characters`)
+}

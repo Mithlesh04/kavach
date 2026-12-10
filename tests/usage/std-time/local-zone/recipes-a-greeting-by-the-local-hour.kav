@@ -1,0 +1,33 @@
+// Item: std.time.local_zone
+// Category: recipes
+// About: An app greets the person by the hour their own clock shows at each moment, read from the machine's zone, here set by TZ.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.compare, record.field
+// Env: TZ=Asia/Kolkata
+// expect output: 06:35 Good morning
+// expect output: 14:35 Good afternoon
+// expect output: 20:35 Good evening
+// expect output: (Asia/Kolkata)
+
+use std.time
+
+fn greeting(hour: Int) -> String {
+    if hour < 12 {
+        "Good morning"
+    } else if hour < 17 {
+        "Good afternoon"
+    } else {
+        "Good evening"
+    }
+}
+
+fn main() {
+    const here = time.local_zone()
+    for at in [1_793_754_330_000, 1_793_783_130_000, 1_793_804_730_000] {
+        print(`{here.format(at, "HH:mm")} {greeting(here.at(at).time.hour)}`)
+    }
+    print(`({here.name})`)
+}

@@ -1,0 +1,36 @@
+// Item: std.random.bool
+// Category: recipes
+// About: A true-or-false quiz draws its answer key from a seed, so guessing all true and all false always scores the number of questions together.
+// Spec: 14.15, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, list.enumerate, for, if, operator.compound-assignment
+// expect output: 10
+// expect output: true
+
+use std.random
+
+fn answer_key(seed: Int, questions: Int) -> [Bool] uses Random {
+    random.seeded(seed) {
+        (0..questions).map(_ => random.bool())
+    }
+}
+
+fn score(key: [Bool], guesses: [Bool]) -> Int {
+    let right = 0
+    for (i, answer) in key.enumerate() {
+        if guesses[i] == answer {
+            right += 1
+        }
+    }
+    right
+}
+
+fn main() {
+    const key = answer_key(2026, 10)
+    const all_true = (0..10).map(_ => true)
+    const all_false = (0..10).map(_ => false)
+    print(score(key, all_true) + score(key, all_false))
+    print(key == answer_key(2026, 10))
+}

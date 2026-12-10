@@ -1,0 +1,46 @@
+// Item: std.grpc.serve_talks
+// Category: recipes
+// About: A help-desk bot holds a conversation: it answers each line as it arrives, and the client picks its next line from the answer until the bot says goodbye.
+// Spec: 14.14, 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.talk_with, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, string.lower, string.contains, match, if
+// Needs: net
+// expect output: bot: how can I help?
+// expect output: bot: refunds take 5 days
+// expect output: bot: goodbye
+
+use std.grpc
+use std.net
+
+pub type Line {
+    text: String
+}
+
+fn bot(call: GrpcCall) -> GrpcReply {
+    const line = grpc.read<Line>(call) catch _ => return grpc.failed(3, "not a line")
+    const text = line.text.lower()
+    const answer = if text.contains("refund") {
+        "refunds take 5 days"
+    } else if text.contains("bye") {
+        "goodbye"
+    } else {
+        "how can I help?"
+    }
+    grpc.reply(Line(text: answer))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, bot, ["/help.Desk/Chat"])
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<Line, Line>(target, "/help.Desk/Chat", [Line(text: "hello")], answer => {
+        print(`bot: {answer.text}`)
+        match answer.text {
+            "how can I help?" => [Line(text: "where is my REFUND")],
+            "refunds take 5 days" => [Line(text: "ok, bye")],
+            _ => none,
+        }
+    })
+}

@@ -1,0 +1,29 @@
+// Item: std.time.now_ms
+// Category: mix
+// About: A lambda in filter compares each order's due moment with now_ms, and a for loop over the frozen clock's moments after sleeps finds more overdue each time.
+// Spec: 14.4, 3.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, record, lambda, list.filter, list.map, list.len, list.push, for, std.time.freeze, std.time.sleep
+// Needs: clock
+// expect test pass
+
+use std.time
+
+type Order {
+    id: String
+    due_ms: Int
+}
+
+test "orders fall due as time passes" {
+    time.freeze(1_000)
+    const orders = [Order(id: "a", due_ms: 500), Order(id: "b", due_ms: 1_500), Order(id: "c", due_ms: 2_500)]
+    let counts: [Int] = []
+    for _ in 0..3 {
+        const overdue = orders.filter(o => o.due_ms < time.now_ms()).map(o => o.id)
+        counts.push(overdue.len())
+        time.sleep(1.seconds)
+    }
+    assert counts == [1, 2, 3]
+}

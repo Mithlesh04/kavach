@@ -20,4 +20,6 @@ Conformance: [text-split](../../../conformance/14-standard-library/text-split.ka
 | [misuse-no-separator](misuse-no-separator.kav) | misuse | negative | split needs a separator; words splits at white space. |
 | [fails-separator-worked-out-empty](fails-separator-worked-out-empty.kav) | fails | failure | A separator worked out to empty text panics when split runs. |
 | [recipes-read-a-csv-line](recipes-read-a-csv-line.kav) | recipes | positive | Read one CSV line of an order into its fields. |
+| [recipes-read-a-query-string](recipes-read-a-query-string.kav) | recipes | positive | Read a URL's query string into a dict; a key with no `=` is a flag set to true. |
+| [recipes-total-a-csv-column](recipes-total-a-csv-column.kav) | recipes | positive | Total a CSV file's amounts per category, counting rows whose amount isn't a number. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

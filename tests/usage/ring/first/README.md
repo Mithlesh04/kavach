@@ -17,6 +17,8 @@
 | [misuse-optional-in-arithmetic](misuse-optional-in-arithmetic.kav) | misuse | negative | `first() + 1` without `??` |
 | n/a | fails | | it never fails while running |
 | [recipes-change-over-the-window](recipes-change-over-the-window.kav) | recipes | positive | each price against the oldest of the window |
+| [recipes-oldest-alert-kept](recipes-oldest-alert-kept.kav) | recipes | positive | the oldest alert still kept |
+| [recipes-speed-over-a-window](recipes-speed-over-a-window.kav) | recipes | positive | speed from the oldest and newest positions |
 | [stages-unwrap-of-empty](stages-unwrap-of-empty.kav) | stages | failure | `first().unwrap()` on an empty ring panics while running |
 | [conformance: ring-empty-and-out-of-range-give-none](../../../conformance/14-standard-library/ring-empty-and-out-of-range-give-none.kav) | edges | positive | first of an empty ring |
 | [conformance: a-ring-pushed-many-times-keeps-its-order](../../../conformance/02-types/a-ring-pushed-many-times-keeps-its-order.kav) | edges | positive | first after a hundred pushes |

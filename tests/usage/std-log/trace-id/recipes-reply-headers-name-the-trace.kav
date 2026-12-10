@@ -1,0 +1,27 @@
+// Item: std.log.trace_id
+// Category: recipes
+// About: A server's reply headers carry the trace id when the request runs in a span, and leave it out otherwise.
+// Spec: 14.12, 2.7, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, if let, dict, print
+// expect output: {"content-type": "text/plain"}
+// expect output: {"content-type": "text/plain", "x-trace-id": "4bf92f3577b34da6a3ce929d0e0e4736"}
+
+use std.log
+
+fn reply_headers() -> {String: String} {
+    let headers = {"content-type": "text/plain"}
+    if let id = log.trace_id() {
+        headers["x-trace-id"] = id
+    }
+    headers
+}
+
+fn main() {
+    print(reply_headers())
+    log.span("GET", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        print(reply_headers())
+    }
+}

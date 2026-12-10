@@ -1,0 +1,32 @@
+// Item: stream.all
+// Category: recipes
+// About: Each batch of sensor readings raises an alarm unless every reading is between 15 and 30 degrees.
+// Spec: 2.22, 14.2, 2.4, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.compare, for, if
+// expect output: 2 readings: ok
+// expect output: 2 readings: alarm
+// expect output: 0 readings: ok
+
+type Reading {
+    sensor: String
+    celsius: Int
+}
+
+fn all_in_range(readings: Stream<Reading>, low: Int, high: Int) -> Bool {
+    readings.all(r => low <= r.celsius <= high)
+}
+
+fn main() {
+    const batches: [[Reading]] = [
+        [Reading(sensor: "hall", celsius: 21), Reading(sensor: "lab", celsius: 24)],
+        [Reading(sensor: "hall", celsius: 22), Reading(sensor: "oven", celsius: 180)],
+        [],
+    ]
+    for batch in batches {
+        const status = if all_in_range(batch, 15, 30) { "ok" } else { "alarm" }
+        print(`{batch.len()} readings: {status}`)
+    }
+}

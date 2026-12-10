@@ -17,6 +17,8 @@
 | [misuse-text-for-the-key](misuse-text-for-the-key.kav) | misuse | negative | a text key |
 | n/a | fails | | never fails: any key and data have an HMAC |
 | [recipes-check-a-webhook](recipes-check-a-webhook.kav) | recipes | positive | a webhook receiver |
+| [recipes-a-timestamped-webhook](recipes-a-timestamped-webhook.kav) | recipes | positive | a webhook with a time and an HMAC; old, forged and unreadable refused |
+| [recipes-a-signed-download-link](recipes-a-signed-download-link.kav) | recipes | positive | a download link with its expiry signed |
 | [stages-an-index-known-while-compiling](stages-an-index-known-while-compiling.kav) | stages | negative | an index written past the end: `always-fails` while compiling |
 | [stages-an-index-worked-out-while-running](stages-an-index-worked-out-while-running.kav) | stages | failure | the same index as a parameter: a panic while running |
 

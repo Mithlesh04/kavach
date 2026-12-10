@@ -1,0 +1,17 @@
+// Item: std.time.Date.iso
+// Category: places
+// About: iso is called in a lambda that map runs over a list of dates.
+// Spec: 14.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, std.time.Date.add_days, list.map, lambda, operator.range
+// expect output: ["2026-01-30", "2026-01-31", "2026-02-01"]
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 1, day: 30)
+    const days = (0..3).map(n => start.add_days(n))
+    print(days.map(d => d.iso()))
+}

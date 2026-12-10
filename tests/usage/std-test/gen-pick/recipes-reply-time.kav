@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Sample, ensure
+// Uses: std.test.Sample, ensure
 // expect test pass
 
 type Ticket: Sample {

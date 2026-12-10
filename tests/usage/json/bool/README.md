@@ -18,4 +18,6 @@
 | [misuse-optional-condition](misuse-optional-condition.kav) | misuse | negative | A `Bool?` as an `if` condition |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |
 | [recipes-tasks-left](recipes-tasks-left.kav) | recipes | positive | List the to-do items not done |
+| [recipes-feature-flags-on](recipes-feature-flags-on.kav) | recipes | positive | The flags switched on, ignoring non-booleans |
+| [recipes-health-check-summary](recipes-health-check-summary.kav) | recipes | positive | Each service up, down or unknown |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |

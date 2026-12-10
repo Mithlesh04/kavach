@@ -1,0 +1,22 @@
+// Item: list.filter
+// Category: recipes
+// About: Each sensor's readings outside a sane range are dropped before its average is worked out.
+// Spec: 14.2, 2.2, 1.8, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, operator.logic, list.len, list.mean, operator.default
+// expect output: hall: [21, 23, 22, 24], dropped 2, average 22.5
+// expect output: roof: [30, 31], dropped 1, average 30.5
+
+fn main() {
+    const sensors = {
+        "hall": [21, -999, 23, 22, 150, 24],
+        "roof": [30, 31, -999],
+    }
+    for (name, readings) in sensors {
+        const valid = readings.filter(r => r > -50 and r < 60)
+        const dropped = readings.len() - valid.len()
+        print(`{name}: {valid}, dropped {dropped}, average {valid.mean(r => r) ?? 0.0}`)
+    }
+}

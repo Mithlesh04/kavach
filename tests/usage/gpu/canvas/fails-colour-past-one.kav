@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.Frame.clear
 // Needs: gpu
 // expect panic
 

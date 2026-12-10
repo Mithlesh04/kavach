@@ -21,4 +21,6 @@
 | [misuse-argument-given](misuse-argument-given.kav) | misuse | negative | An argument given |
 | n/a | fails | | It can't fail while running |
 | [recipes-count-orders-by-status](recipes-count-orders-by-status.kav) | recipes | positive | Orders counted in each status |
+| [recipes-menu-of-sizes](recipes-menu-of-sizes.kav) | recipes | positive | A numbered menu with one line per size |
+| [recipes-attendance-with-zeros](recipes-attendance-with-zeros.kav) | recipes | positive | Attendance per mark, zeros included |
 | n/a | stages | | It takes no value and always gives the same list, known or not |

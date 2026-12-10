@@ -1,0 +1,31 @@
+// Item: stream.contains
+// Category: recipes
+// About: A request for an admin page is allowed only when the roles in its record field contain admin; other pages are always allowed.
+// Spec: 2.22, 14.2, 2.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.starts_with, if, stream
+// Only: interp
+// expect output: false
+// expect output: true
+// expect output: true
+
+type Request {
+    path: String
+    roles: Stream<String>
+}
+
+fn allowed(request: Request) -> Bool {
+    if request.path.starts_with("/admin") {
+        request.roles.contains("admin")
+    } else {
+        true
+    }
+}
+
+fn main() {
+    print(allowed(Request(path: "/admin/users", roles: ["editor"])))
+    print(allowed(Request(path: "/admin/users", roles: ["editor", "admin"])))
+    print(allowed(Request(path: "/home", roles: [])))
+}

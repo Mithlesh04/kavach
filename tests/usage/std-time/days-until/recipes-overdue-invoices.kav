@@ -1,0 +1,38 @@
+// Item: std.time.Date.days_until
+// Category: recipes
+// About: An accounts report says, for each invoice, how many days it is overdue or how many are left, chosen in match arms with guards.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, for, operator.arithmetic
+// expect output: invoice 1: overdue by 9 days
+// expect output: invoice 2: due today
+// expect output: invoice 3: 21 days left
+
+use std.time
+
+type Invoice {
+    id: Int
+    due: time.Date
+}
+
+fn status(today: time.Date, invoice: Invoice) -> String {
+    match today.days_until(invoice.due) {
+        0 => "due today",
+        n if n < 0 => `overdue by {-n} days`,
+        n => `{n} days left`,
+    }
+}
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 10)
+    const invoices = [
+        Invoice(id: 1, due: time.Date(year: 2026, month: 11, day: 1)),
+        Invoice(id: 2, due: time.Date(year: 2026, month: 11, day: 10)),
+        Invoice(id: 3, due: time.Date(year: 2026, month: 12, day: 1)),
+    ]
+    for invoice in invoices {
+        print(`invoice {invoice.id}: {status(today, invoice)}`)
+    }
+}

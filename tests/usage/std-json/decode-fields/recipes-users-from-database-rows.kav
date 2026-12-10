@@ -1,0 +1,30 @@
+// Item: std.json.decode_fields
+// Category: recipes
+// About: Make users from the rows of a database query, reporting a row whose values don't fit.
+// Spec: 2.12, 2.4, 2.7, 5.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, record, operator.default
+// expect output: 1 Asha <asha@x.in>
+// expect output: 2 Ravi <no email>
+// expect output: row 3 is broken
+
+use std.json
+
+type User {
+    id: Int
+    name: String
+    email: String?
+}
+
+fn main() {
+    const columns = ["id", "name", "email"]
+    const rows: [[Json]] = [[1, "Asha", "asha@x.in"], [2, "Ravi", none], [3, 42, none]]
+    for row in rows {
+        match json.decode_fields<User>(columns, row) {
+            ok(user) => print(`{user.id} {user.name} <{user.email ?? "no email"}>`),
+            err(_) => print(`row {row[0]} is broken`),
+        }
+    }
+}

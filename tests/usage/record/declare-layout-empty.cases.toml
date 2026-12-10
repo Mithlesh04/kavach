@@ -1,0 +1,26 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record with no fields, declared {how}, is made with empty brackets and prints as its name alone."
+spec = "1.1, 1.2, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Ready {decl}
+
+fn main() {
+    const ready = {make}
+    print(ready)
+}
+'''
+expect_output = ["Ready"]
+columns = ["layout", "how", "decl", "make"]
+rows = [
+  ["braces-with-a-space",       "with a space between its braces",                      "{ }",                                       "Ready()"],
+  ["braces-on-two-lines",       "with its closing brace on the next line",              "{\n}",                                      "Ready()"],
+  ["blank-line-inside",         "with a blank line between its braces",                 "{\n\n}",                                    "Ready()"],
+  ["comment-line-inside",       "with only a comment line inside",                      "{\n    // a marker: no fields yet\n}",       "Ready()"],
+  ["block-comment-inside",      "with only a block comment inside",                     "{ /* a marker */ }",                        "Ready()"],
+  ["made-over-two-lines",       "on one line, and made with its brackets on two lines", "{}",                                      "Ready(\n    )"],
+  ["made-with-a-comment",       "on one line, and made with a comment in its brackets", "{}",                                        "Ready(/* nothing to give */)"],
+]

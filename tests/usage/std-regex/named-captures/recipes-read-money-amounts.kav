@@ -1,0 +1,40 @@
+// Item: std.regex.Regex.named_captures
+// Category: recipes
+// About: Read money amounts into whole cents, where the cents part may be left out.
+// Spec: 14.8, 2.4, 2.7, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, optional, if let, catch, for
+// expect output: Money(currency: "USD", cents: 1250)
+// expect output: Money(currency: "INR", cents: 99900)
+// expect output: Money(currency: "EUR", cents: 1205)
+// expect output: twelve: not an amount
+
+use std.regex
+
+type Money {
+    currency: String
+    cents: Int
+}
+
+fn read_money(amount: String, rule: regex.Regex) -> Money? {
+    if let parts = rule.named_captures(amount) {
+        const whole = Int(parts["whole"] ?? "0") catch 0
+        const cents = Int(parts["cents"] ?? "0") catch 0
+        Money(currency: parts["cur"] ?? "", cents: whole * 100 + cents)
+    } else {
+        none
+    }
+}
+
+fn main() ! Error {
+    const rule = try regex.new("^(?<cur>[A-Z]{3}) ?(?<whole>\d+)(\.(?<cents>\d{2}))?$")
+    for amount in ["USD 12.50", "INR 999", "EUR12.05", "twelve"] {
+        if let money = read_money(amount, rule) {
+            print(money)
+        } else {
+            print(`{amount}: not an amount`)
+        }
+    }
+}

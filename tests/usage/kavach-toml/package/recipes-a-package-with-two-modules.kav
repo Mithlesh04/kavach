@@ -1,0 +1,32 @@
+// Item: kavach-toml.package
+// Category: recipes
+// About: A till package with an edition keeps money formatting and tax in modules of their own under src/, used by main.
+// Spec: 10.4, 10.8, 10.1, 10.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.package.edition, use, pub, string.pad_left
+// File: kavach.toml
+//     [package]
+//     name = "till"
+//     version = "1.0.0"
+//     edition = "2026"
+// File: src/money.kav
+//     pub fn format(cents: Int) -> String {
+//         `{cents / 100}.{String(cents % 100).pad_left(2, '0')}`
+//     }
+// File: src/tax.kav
+//     pub fn with_tax(cents: Int) -> Int {
+//         cents + cents * 18 / 100
+//     }
+// expect output: 11.80
+// expect output: 5.90
+
+use money
+use tax
+
+fn main() {
+    for cents in [1_000, 500] {
+        print(money.format(tax.with_tax(cents)))
+    }
+}

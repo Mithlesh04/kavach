@@ -1,0 +1,32 @@
+// Item: std.log.sample
+// Category: recipes
+// About: Two workers get the same retry sampler; its copies share one count, so every second retry of the two together is written.
+// Spec: 14.12, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.range, named-arguments
+// expect output: WARN Retrying(worker: "a", attempt: 1)
+// expect output: WARN Retrying(worker: "a", attempt: 3)
+// expect output: WARN Retrying(worker: "b", attempt: 2)
+// expect output: both workers done
+
+use std.log
+
+type Retrying: LogEvent {
+    worker: String
+    attempt: Int
+}
+
+fn work(retries: LogSampler<Retrying>, worker: String, attempts: Int) {
+    for attempt in 1..=attempts {
+        retries.warn(Retrying(worker: worker, attempt: attempt))
+    }
+}
+
+fn main() {
+    const retries = log.sample<Retrying>(every: 2)
+    work(retries, "a", 3)
+    work(retries, "b", 3)
+    print("both workers done")
+}

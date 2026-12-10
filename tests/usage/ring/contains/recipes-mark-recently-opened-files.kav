@@ -1,0 +1,24 @@
+// Item: ring.contains
+// Category: recipes
+// About: A file menu marks the files among the last two opened.
+// Spec: 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for, if
+// expect output: a.txt
+// expect output: c.txt (recent)
+
+fn label(recent: Ring<String, max: 2>, file: String) -> String {
+    if recent.contains(file) { `{file} (recent)` } else { file }
+}
+
+fn main() {
+    let recent: Ring<String, max: 2> = Ring()
+    for opened in ["a.txt", "b.txt", "c.txt"] {
+        recent.push(opened)
+    }
+    for file in ["a.txt", "c.txt"] {
+        print(label(recent, file))
+    }
+}

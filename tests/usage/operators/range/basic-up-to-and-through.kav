@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: range.to_list
 // expect output: [1, 2, 3]
 // expect output: [1, 2, 3, 4]
 

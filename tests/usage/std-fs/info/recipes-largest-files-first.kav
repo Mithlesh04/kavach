@@ -1,0 +1,31 @@
+// Item: std.fs.info
+// Category: recipes
+// About: A disk report gathers each file's size into a dict and shows the files of at least 5 bytes, largest first.
+// Spec: 14.3, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.to_list, list.sort_by, string.pad_right, for, destructuring, if
+// Needs: files
+// expect output: big.log   12 B
+// expect output: mid.csv   6 B
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-info-largest-first"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/small.txt`, "abc")
+    try fs.write_text(`{dir}/big.log`, `line1\nline2\n`)
+    try fs.write_text(`{dir}/mid.csv`, `a,b,c\n`)
+    let sizes: {String: Int} = {:}
+    for name in try fs.list(dir) {
+        sizes[name] = (try fs.info(`{dir}/{name}`)).size
+    }
+    for (name, size) in sizes.to_list().sort_by(p => -p.1) {
+        if size >= 5 {
+            print(`{name.pad_right(10)}{size} B`)
+        }
+    }
+    try fs.remove_all(dir)
+}

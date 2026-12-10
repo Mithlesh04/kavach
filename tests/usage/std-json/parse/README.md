@@ -23,4 +23,6 @@
 | [fails-name-the-error](fails-name-the-error.kav) | fails | failure | cut short, too deep, a key twice |
 | [conformance: json-limits-stop-hostile-text](../../../conformance/02-types/json-limits-stop-hostile-text.kav) | fails | conformance | the limits on hostile text |
 | [recipes-settings-with-defaults](recipes-settings-with-defaults.kav) | recipes | positive | a settings file with comments, with defaults |
+| [recipes-count-log-levels](recipes-count-log-levels.kav) | recipes | positive | JSON log lines counted by level, bad lines skipped |
+| [recipes-check-the-port](recipes-check-the-port.kav) | recipes | positive | a port read from a config with comments, and checked |
 | [stages-text-read-while-running](stages-text-read-while-running.kav) | stages | positive | text written in the program and the same text read while running give equal values: nothing is parsed while compiling |

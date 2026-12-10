@@ -1,0 +1,26 @@
+// Item: union.value
+// Category: recipes
+// About: Write an HTTP status line for each result, and count the results whose code is an error.
+// Spec: 2.6, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.name, list.count, for, fn
+// expect output: HTTP/1.1 200 Ok
+// expect output: HTTP/1.1 404 NotFound
+// expect output: HTTP/1.1 500 Failed
+// expect output: 2 errors
+
+type Status = Ok = 200 | Created = 201 | NotFound = 404 | Failed = 500
+
+fn status_line(s: Status) -> String {
+    `HTTP/1.1 {s.value()} {s.name()}`
+}
+
+fn main() {
+    const results = [Status.Ok, Status.NotFound, Status.Failed]
+    for s in results {
+        print(status_line(s))
+    }
+    print(`{results.count(s => s.value() >= 400)} errors`)
+}

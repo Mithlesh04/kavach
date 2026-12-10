@@ -1,0 +1,36 @@
+// Item: std.json.decode_texts
+// Category: recipes
+// About: Read an order form's fields as text, or name the fields the user must fix.
+// Spec: 2.12, 2.3, 5.4, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.push, list.map, list.join, match, for
+// expect output: ordered 2 x tea
+// expect output: fix qty
+
+use std.json
+
+type Order {
+    item: String
+    qty: Int
+}
+
+fn read_form(fields: [(String, String)]) -> String {
+    let names: [String] = []
+    let texts: [String?] = []
+    for (name, text) in fields {
+        names.push(name)
+        texts.push(text)
+    }
+    match json.decode_texts<Order>(names, texts) {
+        ok(order) => `ordered {order.qty} x {order.item}`,
+        err(JsonError.Invalid(problems)) => `fix {problems.map(p => p.path).join(", ")}`,
+        err(_) => "can't read the form",
+    }
+}
+
+fn main() {
+    print(read_form([("item", "tea"), ("qty", "2")]))
+    print(read_form([("item", "tea"), ("qty", "two")]))
+}

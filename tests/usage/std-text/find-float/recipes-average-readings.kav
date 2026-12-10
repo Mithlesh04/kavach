@@ -1,0 +1,29 @@
+// Item: std.text.find_float
+// Category: recipes
+// About: Average the temperatures in a sensor log, skipping lines that hold no number.
+// Spec: 14.9, 14.2, 2.7, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, list.push, list.mean, optional, for
+// expect output: 3 readings
+// expect output: mean 12.416666666666666
+
+use std.text
+
+fn readings(log: [String]) -> [Float] {
+    let found: [Float] = []
+    for line in log {
+        if let value = text.find_float(line) {
+            found.push(value)
+        }
+    }
+    found
+}
+
+fn main() {
+    const log = ["t=21.5C", "sensor offline", "temp -3.25 C", "error", "t= 19C"]
+    const values = readings(log)
+    print(`{values.len()} readings`)
+    print(`mean {values.mean(v => v) ?? 0.0}`)
+}

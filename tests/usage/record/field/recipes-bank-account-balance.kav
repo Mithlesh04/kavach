@@ -1,0 +1,26 @@
+// Item: record.field
+// Category: recipes
+// About: An account's balance field is changed by each payment, and an overdraft is reported when it goes below 0.
+// Spec: 2.4, 4.1, 4.4, 1.8, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.compound-assignment, let
+// expect output: overdrawn by 100 after paying 400
+// expect output: Asha's balance: 0
+
+type Account {
+    owner: String
+    balance: Int
+}
+
+fn main() {
+    let account = Account(owner: "Asha", balance: 0)
+    for amount in [500, -200, -400, 100] {
+        account.balance += amount
+        if account.balance < 0 {
+            print(`overdrawn by {-account.balance} after paying {-amount}`)
+        }
+    }
+    print(`{account.owner}'s balance: {account.balance}`)
+}

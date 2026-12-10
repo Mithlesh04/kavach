@@ -1,0 +1,25 @@
+// Item: unknown.is
+// Category: recipes
+// About: A payload of mixed values adds its numbers and lists of numbers, and counts what it skips.
+// Spec: 2.23, 14.2, 4.1, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.sum, operator.compound-assignment
+// expect output: total 19, skipped 2
+
+fn main() {
+    const payload: [Unknown] = [3, "x", [1, 2, 3], true, 10]
+    let total = 0
+    let skipped = 0
+    for item in payload {
+        if item is Int {
+            total += item
+        } else if item is [Int] {
+            total += item.sum(n => n)
+        } else {
+            skipped += 1
+        }
+    }
+    print(`total {total}, skipped {skipped}`)
+}

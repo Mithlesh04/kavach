@@ -1,0 +1,28 @@
+// Item: string.split
+// Category: recipes
+// About: Read a URL's query string into a dict; a key with no `=` is a flag set to true.
+// Spec: 14.2, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.get, optional
+// expect output: {"q": "red+shoes", "page": "2", "debug": "true", "size": ""}
+// expect output: page 2, debug true, size []
+
+fn query(text: String) -> {String: String} {
+    let params: {String: String} = {:}
+    for pair in text.split("&") {
+        const parts = pair.split("=")
+        params[parts[0]] = parts.get(1) ?? "true"
+    }
+    params
+}
+
+fn main() {
+    const params = query("q=red+shoes&page=2&debug&size=")
+    print(params)
+    const page = params["page"] ?? "1"
+    const debug = params["debug"] ?? "false"
+    const size = params["size"] ?? "none"
+    print(`page {page}, debug {debug}, size [{size}]`)
+}

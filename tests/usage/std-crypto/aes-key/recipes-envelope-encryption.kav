@@ -1,0 +1,39 @@
+// Item: std.crypto.aes_key
+// Category: recipes
+// About: Envelope encryption: each file gets its own data key, which is sealed with the master key and stored beside the data.
+// Spec: 14.19, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.encrypt, std.crypto.decrypt, record, try, for
+// expect output: master key: 32 bytes
+// expect output: payroll.csv: asha,52000
+// expect output: leave.csv: ravi,3 days
+
+use std.crypto
+
+type Sealed {
+    name: String
+    wrapped_key: Bytes
+    data: Bytes
+}
+
+fn seal(master: Bytes, name: String, text: String) -> Sealed ! CryptoError {
+    const data_key = crypto.aes_key()
+    const wrapped = try crypto.encrypt(master, data_key)
+    Sealed(name: name, wrapped_key: wrapped, data: try crypto.encrypt(data_key, text.bytes()))
+}
+
+fn open(master: Bytes, s: Sealed) -> String ! CryptoError {
+    const data_key = try crypto.decrypt(master, s.wrapped_key)
+    (try crypto.decrypt(data_key, s.data)).text() ?? ""
+}
+
+fn main() ! CryptoError {
+    const master = crypto.aes_key()
+    print(`master key: {master.len()} bytes`)
+    const files = [try seal(master, "payroll.csv", "asha,52000"), try seal(master, "leave.csv", "ravi,3 days")]
+    for f in files {
+        print(`{f.name}: {try open(master, f)}`)
+    }
+}

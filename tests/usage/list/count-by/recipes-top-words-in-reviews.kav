@@ -1,0 +1,19 @@
+// Item: list.count_by
+// Category: recipes
+// About: The words of customer reviews are counted, and the two used most are shown.
+// Spec: 14.2, 2.2, 2.19, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, dict.to_list, list.sort_by, list.slice, for, tuple
+// expect output: good: 3
+// expect output: food: 2
+
+fn main() {
+    const reviews = "good food good price slow service good food"
+    const counts = reviews.words().count_by(w => w)
+    const top = counts.to_list().sort_by(p => -p.1)
+    for (word, n) in top[:2] {
+        print(`{word}: {n}`)
+    }
+}

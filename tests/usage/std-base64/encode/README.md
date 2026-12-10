@@ -19,4 +19,6 @@ Conformance: [base64-encodes-and-decodes](../../../conformance/14-standard-libra
 | [misuse-text-argument](misuse-text-argument.kav) | misuse | negative | encode takes Bytes: text is turned into bytes first. |
 | n/a | fails | | can't fail: every `Bytes` value has a base64 text (14.20) |
 | [recipes-data-url](recipes-data-url.kav) | recipes | positive | Make a data URL that carries a short text inside a link. |
+| [recipes-basic-auth-header](recipes-basic-auth-header.kav) | recipes | positive | a Basic Authorization header, read back by the server |
+| [recipes-a-compressed-cart-cookie](recipes-a-compressed-cart-cookie.kav) | recipes | positive | a cart as JSON, gzip and URL-safe base64 in a cookie |
 | n/a | stages | | 14.20 doesn't say literal text is checked while compiling, so literal text and text from outside fail the same way, as a `Base64Error` value (open question) |

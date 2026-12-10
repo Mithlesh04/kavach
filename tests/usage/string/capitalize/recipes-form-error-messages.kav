@@ -1,0 +1,32 @@
+// Item: string.capitalize
+// Category: recipes
+// About: Turn a form's problems into sentences that start with a capital letter.
+// Spec: 14.2, 2.6, 4.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, list.map, for
+// expect output: Email is missing.
+// expect output: Name is longer than 20 characters.
+// expect output: Phone is missing.
+
+type Problem = Missing(field: String) | TooLong(field: String, max: Int)
+
+fn message(problem: Problem) -> String {
+    const text = match problem {
+        Problem.Missing(field) => `{field} is missing`,
+        Problem.TooLong(field, max) => `{field} is longer than {max} characters`,
+    }
+    text.capitalize() + "."
+}
+
+fn main() {
+    const problems = [
+        Problem.Missing(field: "email"),
+        Problem.TooLong(field: "name", max: 20),
+        Problem.Missing(field: "phone"),
+    ]
+    for line in problems.map(message) {
+        print(line)
+    }
+}

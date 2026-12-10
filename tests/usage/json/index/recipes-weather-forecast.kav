@@ -1,0 +1,19 @@
+// Item: json.index
+// Category: recipes
+// About: Write a forecast line for each day of a weather service's reply, advising an umbrella on rainy days.
+// Spec: 2.12, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, json.int, json.text, list.enumerate, if, for
+// expect output: day 1 in Pune: 31 C, dry
+// expect output: day 2 in Pune: 28 C, take an umbrella
+
+fn main() {
+    const reply: Json = {"city": "Pune", "days": [{"max": 31, "rain": 0}, {"max": 28, "rain": 12}]}
+    const city = reply["city"].text() ?? "?"
+    for (n, day) in (reply["days"].list() ?? []).enumerate() {
+        const note = if (day["rain"].int() ?? 0) > 5 { "take an umbrella" } else { "dry" }
+        print(`day {n + 1} in {city}: {day["max"].int() ?? 0} C, {note}`)
+    }
+}

@@ -18,4 +18,6 @@
 | [misuse-not-a-moment](misuse-not-a-moment.kav) | misuse | negative | a `Local` kept as an `Int` |
 | n/a | fails | | it never fails: every `DateTime` resolves to one of the three (14.4) |
 | [recipes-the-later-run-of-a-repeated-time](recipes-the-later-run-of-a-repeated-time.kav) | recipes | positive | a nightly job runs at the later 01:30 |
+| [recipes-jobs-on-the-night-clocks-jump](recipes-jobs-on-the-night-clocks-jump.kav) | recipes | positive | a skipped time moved later, in Berlin |
+| [recipes-alarms-that-ring-twice](recipes-alarms-that-ring-twice.kav) | recipes | positive | repeated times found, in New York |
 | n/a | stages | | 14.4 resolves while running, from the zone database; no rule differs by stage |

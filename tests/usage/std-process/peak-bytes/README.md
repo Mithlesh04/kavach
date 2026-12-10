@@ -18,4 +18,6 @@
 | [misuse-takes-no-arguments](misuse-takes-no-arguments.kav) | misuse | negative | a program name given |
 | n/a | fails | | it never fails and needs no capability (14.23) |
 | [recipes-check-a-memory-limit](recipes-check-a-memory-limit.kav) | recipes | positive | the peak checked against a limit |
+| [recipes-rows-then-the-peak](recipes-rows-then-the-peak.kav) | recipes | positive | the peak after building rows, in mebibytes |
+| [recipes-after-tasks-end](recipes-after-tasks-end.kav) | recipes | positive | the peak after three tasks end |
 | [stages-no-capability-in-a-test.cases.toml](../stages-no-capability-in-a-test.cases.toml), row `std.process.peak_bytes` | stages | positive | needs no capability, so a `test` block given none may call it |

@@ -1,0 +1,32 @@
+schema = 1
+item = "set.of"
+category = "layout"
+about = "Set.of with {elem.type} values written {layout.name} holds the same values as on one line: inside `( … )` a line break never ends the statement (1.1)."
+spec = "1.1, 1.2, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "comments, set.len, set.contains"
+strength = "pairwise"
+template = '''
+fn main() {
+    const picked: Set<{elem.type}> = {layout.code}
+    print(picked.len(), picked.contains({elem.sample}))
+}
+'''
+expect_output = ["{layout.len} {layout.has}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "empty-over-two-lines", code = "Set.of(\n    )", len = "0", has = "false" },
+  { name = "one-value-on-its-own-line", code = "Set.of(\n        {elem.sample}\n    )", len = "1", has = "true" },
+  { name = "one-value-on-its-own-line-with-a-trailing-comma", code = "Set.of(\n        {elem.sample},\n    )", len = "1", has = "true" },
+  { name = "each-value-on-its-own-line", code = "Set.of(\n        {elem.sample},\n        {elem.other}\n    )", len = "2", has = "true" },
+  { name = "each-value-on-its-own-line-with-a-trailing-comma", code = "Set.of(\n        {elem.sample},\n        {elem.other},\n    )", len = "2", has = "true" },
+  { name = "the-closing-parenthesis-on-the-last-value-line", code = "Set.of(\n        {elem.sample},\n        {elem.other})", len = "2", has = "true" },
+  { name = "the-first-value-on-the-opening-line", code = "Set.of({elem.sample},\n        {elem.other})", len = "2", has = "true" },
+  { name = "commas-at-the-start-of-lines", code = "Set.of(\n        {elem.sample}\n        , {elem.other}\n    )", len = "2", has = "true" },
+  { name = "an-equal-value-on-each-line", code = "Set.of(\n        {elem.sample},\n        {elem.sample},\n    )", len = "1", has = "true" },
+  { name = "comment-lines-between-values", code = "Set.of(\n        // the usual one\n        {elem.sample},\n        // another\n        {elem.other},\n    )", len = "2", has = "true" },
+  { name = "a-blank-line-between-values", code = "Set.of(\n        {elem.sample},\n\n        {elem.other},\n    )", len = "2", has = "true" },
+]

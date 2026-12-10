@@ -31,4 +31,6 @@
 | [misuse-a-panic-message](misuse-a-panic-message.kav) | misuse | negative | a template |
 | n/a | fails | | logging never fails: no error and no `require` |
 | [recipes-skip-bad-rows](recipes-skip-bad-rows.kav) | recipes | positive | an error per bad row, the rest imported |
+| [recipes-failed-payments](recipes-failed-payments.kav) | recipes | positive | an error event holding each payment's failure |
+| [recipes-only-errors-in-production](recipes-only-errors-in-production.kav) | recipes | positive | `level = "error"` leaves the warnings out |
 | n/a | stages | | no contract, and the spec gives no stage its own rule for events: every stage writes the same lines |

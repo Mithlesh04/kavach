@@ -1,0 +1,27 @@
+// Item: std.random.seeded
+// Category: recipes
+// About: A dungeon's walls are drawn under the level's seed, so the map has its size and is the same on every run.
+// Spec: 14.15, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.int, list.map, list.sum, list.count, operator.range
+// expect output: 5 rows of 8
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn dungeon(seed: Int, width: Int, height: Int) -> [[Bool]] uses Random {
+    random.seeded(seed) {
+        (0..height).map(_ => (0..width).map(_ => random.int(0, 4) == 0))
+    }
+}
+
+fn main() {
+    const level = dungeon(42, 8, 5)
+    print(`{level.len()} rows of {level[0].len()}`)
+    print(level == dungeon(42, 8, 5))
+    const walls = level.sum(row => row.count(w => w))
+    print(walls >= 0 and walls <= 40)
+}

@@ -1,0 +1,47 @@
+// Item: std.crypto.hmac_sha256
+// Category: recipes
+// About: A webhook's signature header carries a time and an HMAC of the time and body; the receiver refuses an old time, a bad signature and a header it can't read.
+// Spec: 14.19, 14.20, 14.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.equal, std.base64.encode, std.base64.decode, string.split, string.starts_with, string.remove_prefix, catch
+// expect output: accepted
+// expect output: too old
+// expect output: bad signature
+// expect output: unreadable header
+
+use std.base64
+use std.crypto
+
+const webhook_key = "whsec-demo"
+const tolerance = 300
+
+fn mac(at: Int, body: String) -> Bytes {
+    const signed = `{at}.{body}`
+    crypto.hmac_sha256(webhook_key.bytes(), signed.bytes())
+}
+
+fn verify(header: String, body: String, now: Int) -> String {
+    const parts = header.split(",")
+    if parts.len() != 2 or not parts[0].starts_with("t=") or not parts[1].starts_with("v1=") {
+        return "unreadable header"
+    }
+    const at = Int(parts[0].remove_prefix("t=")) catch _ => return "unreadable header"
+    if now - at > tolerance {
+        return "too old"
+    }
+    const sent = base64.decode(parts[1].remove_prefix("v1=")) catch _ => return "unreadable header"
+    if crypto.equal(mac(at, body), sent) { "accepted" } else { "bad signature" }
+}
+
+fn main() {
+    const body = `\{"event": "paid", "order": 7}`
+    const now = 1_767_225_600
+    const fresh = `t={now - 10},v1={base64.encode(mac(now - 10, body))}`
+    const stale = `t={now - 900},v1={base64.encode(mac(now - 900, body))}`
+    print(verify(fresh, body, now))
+    print(verify(stale, body, now))
+    print(verify(fresh, `\{"event": "paid", "order": 8}`, now))
+    print(verify("t=soon,v1=abc", body, now))
+}

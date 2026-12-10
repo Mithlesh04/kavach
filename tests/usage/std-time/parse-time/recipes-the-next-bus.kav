@@ -1,0 +1,33 @@
+// Item: std.time.parse_time
+// Category: recipes
+// About: A stop's timetable is read from text, and for a given time of day the next bus and the wait for it are found.
+// Spec: 14.4, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, list.push, list.find, if let, for, string.pad_left
+// expect output: at 12:10 the next bus is 12:30, in 20 minutes
+// expect output: at 19:00 there are no more buses today
+
+use std.time
+
+fn minutes(t: time.Time) -> Int {
+    t.hour * 60 + t.minute
+}
+
+fn main() ! Error {
+    const timetable = ["07:45", "08:15", "12:30", "18:05"]
+    let departures: [Int] = []
+    for text in timetable {
+        departures.push(minutes(try time.parse_time(text)))
+    }
+    for now_text in ["12:10", "19:00"] {
+        const now = minutes(try time.parse_time(now_text))
+        if let next = departures.find(d => d >= now) {
+            const shown = `{String(next / 60).pad_left(2, '0')}:{String(next % 60).pad_left(2, '0')}`
+            print(`at {now_text} the next bus is {shown}, in {next - now} minutes`)
+        } else {
+            print(`at {now_text} there are no more buses today`)
+        }
+    }
+}

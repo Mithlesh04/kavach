@@ -21,5 +21,7 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | Both sides of `**` are the same number type: an Int to a Float power is refused. |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | a negative exponent and overflow while running |
 | [recipes-count-pins](recipes-count-pins.kav) | recipes | positive | The number of PINs of a given length is 10 to the power of the length. |
+| [recipes-file-size-in-units](recipes-file-size-in-units.kav) | recipes | positive | a file size in its largest unit |
+| [recipes-right-triangles](recipes-right-triangles.kav) | recipes | positive | right triangles found with squares |
 | [stages-generated-digits](stages-generated-digits.kav) | stages | positive, test fail | A run with 4 digits prints the PIN count, but kavach test also tries a negative and a huge digit count, for which a whole-number power panics. |
 | [stages-known-power-past-largest](stages-known-power-past-largest.kav) | stages | negative | `**` of known Int8 values whose result doesn't fit always panics, so it is a compile error, as an overflow of `*` is |

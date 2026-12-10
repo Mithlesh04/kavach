@@ -1,0 +1,32 @@
+// Item: std.text.find_ints
+// Category: recipes
+// About: Count the days of a booking written as a date range, when it stays in one month.
+// Spec: 14.9, 4.3, 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, list.len, if, for
+// expect output: 2026-03-14 to 2026-03-20: 7 days
+// expect output: 2026-03-28 to 2026-04-02: crosses a month
+// expect output: next week: unreadable
+
+use std.text
+
+fn days(booking: String) -> String {
+    const parts = text.find_ints(booking)
+    match parts.len() {
+        6 => if parts[0] == parts[3] and parts[1] == parts[4] {
+            `{parts[5] - parts[2] + 1} days`
+        } else {
+            "crosses a month"
+        },
+        _ => "unreadable",
+    }
+}
+
+fn main() {
+    const bookings = ["2026-03-14 to 2026-03-20", "2026-03-28 to 2026-04-02", "next week"]
+    for b in bookings {
+        print(`{b}: {days(b)}`)
+    }
+}

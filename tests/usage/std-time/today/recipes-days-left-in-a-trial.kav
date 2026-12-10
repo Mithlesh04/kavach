@@ -1,0 +1,25 @@
+// Item: std.time.today
+// Category: recipes
+// About: A trial that ends on a set date shows how many days are left, checked in a test on two frozen days.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, int.max, std.time.freeze, std.time.Date, std.time.Date.days_until, template
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn trial_banner(ends: time.Date) -> String {
+    const left = time.today().days_until(ends).max(0)
+    `{left} days left in your trial`
+}
+
+test "the banner counts down" {
+    const ends = time.Date(year: 2026, month: 1, day: 15)
+    time.freeze(1_767_225_600_000)
+    assert trial_banner(ends) == "14 days left in your trial"
+    time.freeze(1_768_521_600_000)
+    assert trial_banner(ends) == "0 days left in your trial"
+}

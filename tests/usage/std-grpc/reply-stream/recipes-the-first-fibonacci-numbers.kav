@@ -1,0 +1,49 @@
+// Item: std.grpc.reply_stream
+// Category: recipes
+// About: A handler streams the first n Fibonacci numbers, one message each; the 0 at the start travels as an empty message and decodes back to 0.
+// Spec: 14.14, 1.14, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, while, list.push, match, for
+// expect output: first message: 0 bytes
+// expect output: [0, 1, 1, 2, 3, 5, 8]
+
+use std.grpc
+
+pub type Count {
+    n: Int
+}
+
+pub type Number {
+    value: Int
+}
+
+fn fibonacci(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Count>(call) catch _ => return grpc.failed(3, "not a count")
+    if ask.n > 90 {
+        return grpc.failed(3, "at most 90 numbers")
+    }
+    let numbers: [Number] = []
+    let (a, b) = (0, 1)
+    while numbers.len() < ask.n {
+        numbers.push(Number(value: a))
+        (a, b) = (b, a + b)
+    }
+    grpc.reply_stream(numbers)
+}
+
+fn main() ! GrpcError {
+    const message = grpc.encode(Count(n: 7))
+    match fibonacci(GrpcCall(method: "/math.Series/Fibonacci", message: message, messages: [message])) {
+        GrpcReply.Stream(messages) => {
+            print(`first message: {messages[0].len()} bytes`)
+            let values: [Int] = []
+            for data in messages {
+                values.push((try grpc.decode<Number>(data)).value)
+            }
+            print(values)
+        },
+        _ => print("not a stream"),
+    }
+}

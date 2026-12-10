@@ -1,0 +1,29 @@
+// Item: unknown.match
+// Category: recipes
+// About: Events carry payloads of any type, matched by type, with a guard for empty text.
+// Spec: 2.23, 4.3, 14.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.is_empty, list.enumerate, for, fn
+// expect output: order #17
+// expect output: note with no text
+// expect output: note: call back
+// expect output: flags: [true, false]
+
+fn handle(name: String, payload: Unknown) -> String {
+    match payload {
+        id: Int => `{name} #{id}`,
+        text: String if text.is_empty() => `{name} with no text`,
+        text: String => `{name}: {text}`,
+        _ => `{name}: {payload}`,
+    }
+}
+
+fn main() {
+    const names = ["order", "note", "note", "flags"]
+    const payloads: [Unknown] = [17, "", "call back", [true, false]]
+    for (i, payload) in payloads.enumerate() {
+        print(handle(names[i], payload))
+    }
+}

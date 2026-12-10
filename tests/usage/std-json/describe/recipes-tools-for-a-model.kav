@@ -1,0 +1,30 @@
+// Item: std.json.describe
+// Category: recipes
+// About: List the tools a program offers, with each one's doc comment and number of parameters.
+// Spec: 2.12, 3.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.len, fn, print
+// expect output: add: Adds two numbers. (params: 2)
+// expect output: greet: Says hello to someone. (params: 1)
+// expect output: 5 Hello, Asha
+
+use std.json
+
+/// Adds two numbers.
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+/// Says hello to someone.
+fn greet(name: String) -> String {
+    `Hello, {name}`
+}
+
+fn main() {
+    for tool in [json.describe(add), json.describe(greet)] {
+        print(`{tool.name}: {tool.doc} (params: {tool.params.len()})`)
+    }
+    print(add(2, 3), greet("Asha"))
+}

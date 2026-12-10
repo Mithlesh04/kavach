@@ -24,6 +24,8 @@
 | [conformance: nested-is-written-true-or-false](../../../conformance/02-types/nested-is-written-true-or-false.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | n/a | fails | | Freezing never fails while running |
 | [recipes-hand-out-a-price-list](recipes-hand-out-a-price-list.kav) | recipes | positive | A frozen price list handed out and read for a bill |
+| [recipes-tax-rates-table](recipes-tax-rates-table.kav) | recipes | positive | a frozen tax table read by a plain function |
+| [recipes-freeze-config-after-loading](recipes-freeze-config-after-loading.kav) | recipes | positive | a config built from arguments, then frozen |
 | [conformance: freeze-is-deep-by-default](../../../conformance/02-types/freeze-is-deep-by-default.kav) | edges | conformance | Already a conformance test, linked, not copied |
 | [conformance: parts-of-a-frozen-value-stay-frozen](../../../conformance/02-types/parts-of-a-frozen-value-stay-frozen.kav) | edges | conformance | Already a conformance test, linked, not copied |
 | [conformance: items-a-method-gives-stay-frozen](../../../conformance/02-types/items-a-method-gives-stay-frozen.kav) | edges | conformance | Already a conformance test, linked, not copied |

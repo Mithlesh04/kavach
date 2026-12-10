@@ -18,6 +18,8 @@
 | [misuse-the-wrong-length-in-the-type](misuse-the-wrong-length-in-the-type.kav) | misuse | negative | kept as `Bytes<len: 64>` |
 | n/a | fails | | never fails: any bytes have a digest |
 | [recipes-check-a-download](recipes-check-a-download.kav) | recipes | positive | a download checked against a published digest |
+| [recipes-a-content-addressed-store](recipes-a-content-addressed-store.kav) | recipes | positive | content stored under its digest, kept once |
+| [recipes-a-merkle-root](recipes-a-merkle-root.kav) | recipes | positive | a Merkle root of four transactions |
 | [stages-an-index-known-while-compiling](stages-an-index-known-while-compiling.kav) | stages | negative | an index written past the end: `always-fails` while compiling |
 | [stages-an-index-worked-out-while-running](stages-an-index-worked-out-while-running.kav) | stages | failure | the same index as a parameter: a panic while running |
 

@@ -20,4 +20,6 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | split takes the text to cut. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-read-settings](recipes-read-settings.kav) | recipes | positive | Read the settings of a line whose pairs are separated by ; or , with any spaces. |
+| [recipes-label-from-a-field-name](recipes-label-from-a-field-name.kav) | recipes | positive | Make a readable label from a field name joined with underscores, dashes or spaces. |
+| [recipes-words-per-sentence](recipes-words-per-sentence.kav) | recipes | positive | Split a paragraph into sentences at . ! or ? and count the words of each. |
 | n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

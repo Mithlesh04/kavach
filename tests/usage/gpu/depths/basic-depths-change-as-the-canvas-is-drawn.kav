@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.canvas, std.gpu.Texture.sample_compare, std.gpu.pipeline, std.gpu.Canvas.pixels, record
+// Uses: std.gpu.canvas, std.gpu.Texture.sample_compare, std.gpu.pipeline, record
 // Needs: gpu
 // expect output: before any draw: true
 // expect output: after a draw at 0.3: false

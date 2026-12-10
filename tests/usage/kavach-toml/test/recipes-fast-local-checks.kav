@@ -1,0 +1,31 @@
+// Item: kavach-toml.test
+// Category: recipes
+// About: A developer keeps local test runs quick, with fewer generated cases and a half-second budget per call, while the contracts still bound every input.
+// Spec: 11.9, 10.11, 7.1, 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, example, test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [test]
+//     cases = 50
+//     time_budget = "500ms"
+// expect test pass
+
+fn discount(cents: Int, percent: Int) -> Int
+    require cents >= 0 and cents <= 1_000_000_000
+    require percent >= 0 and percent <= 100
+    ensure result >= 0 and result <= cents
+    example discount(1_000, 10) == 900
+{
+    cents - cents * percent / 100
+}
+
+test "a sale of a quarter off" {
+    assert discount(400, 25) == 300
+    assert discount(0, 50) == 0
+}

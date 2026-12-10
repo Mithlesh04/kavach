@@ -21,6 +21,8 @@
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | a pure package and a granted one, with the project's default capabilities |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | short, long and underscored names; folders with a space, deep down or with a Unicode name |
 | [recipes-shop-with-two-libraries](recipes-shop-with-two-libraries.kav) | recipes | positive | a shop with a pure pricing library and a receipts library that prints |
+| [recipes-a-library-that-reads-the-environment](recipes-a-library-that-reads-the-environment.kav) | recipes | positive | a library granted only `Env` |
+| [recipes-a-vendored-geometry-library](recipes-a-vendored-geometry-library.kav) | recipes | positive | a library in a vendor folder, its type never named |
 | n/a | places | | already covered, linked not copied: a dependency's own `[dependencies]` is [syntax/package places-dependency-of-a-dependency](../../syntax/package/places-dependency-of-a-dependency.kav), a workspace member's is [syntax/workspace places-member-uses-a-member](../../syntax/workspace/places-member-uses-a-member.kav) |
 | n/a | chain | | a dependency's own dependencies get at most what it was granted: the conformance test [dependencies-of-dependencies-get-no-more](../../../conformance/10-modules/dependencies-of-dependencies-get-no-more/src/main.kav) |
 | n/a | types | | an entry is a table (10.12); a version number written as text is [misuse-registry-version](misuse-registry-version.cases.toml); another type isn't covered (group README) |

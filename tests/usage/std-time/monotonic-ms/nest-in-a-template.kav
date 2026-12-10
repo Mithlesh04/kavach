@@ -1,0 +1,19 @@
+// Item: std.time.monotonic_ms
+// Category: nest
+// About: In a test on a frozen clock, the milliseconds a sleep took are worked out inside a template.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, template, std.time.freeze, std.time.sleep
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "the time a step took" {
+    time.freeze(0)
+    const start = time.monotonic_ms()
+    time.sleep(40.ms)
+    assert `took {time.monotonic_ms() - start} ms` == "took 40 ms"
+}

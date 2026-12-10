@@ -18,6 +18,8 @@
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value instead of a test |
 | n/a | fails | | count fails only where its test does |
 | [recipes-count-server-errors](recipes-count-server-errors.kav) | recipes | positive | server errors among requests |
+| [recipes-grades-per-band](recipes-grades-per-band.kav) | recipes | positive | how many scores fall in each grade band |
+| [recipes-stock-to-reorder](recipes-stock-to-reorder.kav) | recipes | positive | items at or below their reorder level |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-count-needs-a-bool-test](../../../conformance/14-standard-library/list-count-needs-a-bool-test.kav) | misuse | negative | a test that gives a number |
 | [conformance: find-and-index-of-give-none-when-missing](../../../conformance/14-standard-library/find-and-index-of-give-none-when-missing.kav) | edges | positive | 0 when nothing passes |

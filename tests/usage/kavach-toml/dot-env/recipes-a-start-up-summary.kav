@@ -1,0 +1,30 @@
+// Item: kavach-toml.env
+// Category: recipes
+// About: A server prints the settings it starts with: the shell's value beats [env.vars], which beats the .env file, and a name only the file has comes from it.
+// Spec: 10.13, 10.11, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.env.vars, env, catch, dict, for
+// Env: LOG_LEVEL=warn
+// File: kavach.toml
+//     [package]
+//     name = "shop-api"
+//     version = "0.1.0"
+//
+//     [env.vars]
+//     PORT = 9090
+//     LOG_LEVEL = "info"
+// File: .env
+//     PORT=8080
+//     LOG_LEVEL=debug
+//     NAME=shop
+// expect output: {"PORT": "9090", "LOG_LEVEL": "warn", "NAME": "shop"}
+
+fn main() {
+    let settings: {String: String} = {:}
+    for name in ["PORT", "LOG_LEVEL", "NAME"] {
+        settings[name] = reveal(env(name) catch "?")
+    }
+    print(settings)
+}

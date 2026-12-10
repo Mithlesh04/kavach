@@ -1,0 +1,41 @@
+schema = 1
+item = "std.time.sleep"
+category = "inputs"
+about = "On a frozen clock, time.sleep takes {way}, and the clock moves on by its milliseconds."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, require, std.time.freeze, std.time.monotonic_ms, std.time.Duration, module-constant"
+needs = "clock"
+template = '''
+use std.time
+
+const step = 30.ms
+
+fn backoff(attempt: Int) -> Duration
+    require attempt >= 0 and attempt <= 100
+{
+    step * attempt
+}
+
+test "slept as given" {
+    time.freeze(0)
+    const pause = 2.seconds
+    const start = time.monotonic_ms()
+    time.sleep({d})
+    assert time.monotonic_ms() - start == {ms}
+    assert pause > step
+    assert backoff(2).ms == 60
+}
+'''
+expect_test = "pass"
+columns = ["case", "way", "d", "ms"]
+rows = [
+  ["literal",         "a written duration",          "5.ms",              "5"],
+  ["variable",        "a variable",                  "pause",             "2_000"],
+  ["module-constant", "a module constant",           "step",              "30"],
+  ["sum",             "a sum of durations",          "pause + step",      "2_030"],
+  ["difference",      "a difference of durations",   "pause - step",      "1_970"],
+  ["product",         "a duration times a number",   "step * 4",          "120"],
+  ["call-result",     "a function's result",         "backoff(3)",        "90"],
+]

@@ -1,0 +1,28 @@
+// Item: string.title
+// Category: recipes
+// About: Make a clean list of the cities customers typed, each once, in alphabetical order.
+// Spec: 14.2, 1.8, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, list.map, list.unique, list.sort, list.join
+// expect output: Kochi, New Delhi, Pune
+// expect output: 3 cities
+
+fn clean(cities: [String]) -> String {
+    const names = cities.map(c => c.trim().title())
+    names.unique().sort().join(", ")
+}
+
+fn main() {
+    const typed = [
+        " pune",
+        "KOCHI ",
+        "new delhi",
+        "Pune",
+        "kochi",
+    ]
+    const joined = clean(typed)
+    print(joined)
+    print(`{joined.split(", ").len()} cities`)
+}

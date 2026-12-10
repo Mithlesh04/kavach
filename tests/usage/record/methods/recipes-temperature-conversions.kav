@@ -1,0 +1,39 @@
+// Item: record.methods
+// Category: recipes
+// About: A temperature type converts itself to Fahrenheit, labels itself, and is made from Fahrenheit by a function on the type.
+// Spec: 2.5, 2.4, 4.1, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, operator.arithmetic
+// expect output: 0C is 32F: freezing
+// expect output: 25C is 77F: pleasant
+// expect output: 100C is 212F: hot
+
+type Temp {
+    celsius: Int
+
+    fn fahrenheit(self) -> Int {
+        self.celsius * 9 / 5 + 32
+    }
+
+    fn label(self) -> String {
+        if self.celsius <= 0 {
+            "freezing"
+        } else if self.celsius < 35 {
+            "pleasant"
+        } else {
+            "hot"
+        }
+    }
+
+    fn from_fahrenheit(f: Int) -> Temp {
+        Temp(celsius: (f - 32) * 5 / 9)
+    }
+}
+
+fn main() {
+    for t in [Temp(celsius: 0), Temp(celsius: 25), Temp.from_fahrenheit(212)] {
+        print(`{t.celsius}C is {t.fahrenheit()}F: {t.label()}`)
+    }
+}

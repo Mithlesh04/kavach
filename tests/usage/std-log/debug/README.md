@@ -31,6 +31,8 @@
 | [misuse-text-for-an-event](misuse-text-for-an-event.kav) | misuse | negative | text |
 | n/a | fails | | logging never fails: no error and no `require` |
 | [recipes-trace-a-price-lookup](recipes-trace-a-price-lookup.kav) | recipes | positive | details of a lookup, turned on by the owner |
+| [recipes-cache-hits-and-misses](recipes-cache-hits-and-misses.kav) | recipes | positive | a debug event per cache lookup, turned on with `level = "debug"` |
+| [recipes-settings-parsed-quietly](recipes-settings-parsed-quietly.kav) | recipes | positive | debug events left out at the default level, the info event written |
 | n/a | stages | | no contract; unlike the built-in `debug(…)` (1.10), which native code leaves out, the spec gives `log.debug` no rule of its own at any stage |
 
 Off by default, and `level = "debug"`: conformance [log-debug-is-off-by-default](../../../conformance/14-standard-library/log-debug-is-off-by-default.kav), [kavach-toml/log](../../kavach-toml/log/README.md).

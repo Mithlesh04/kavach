@@ -18,4 +18,6 @@
 | [misuse-text-for-a-date](misuse-text-for-a-date.kav) | misuse | negative | text is refused |
 | n/a | fails | | every two dates give a number of days |
 | [recipes-days-left-in-a-trial](recipes-days-left-in-a-trial.kav) | recipes | positive | days left in a trial |
+| [recipes-overdue-invoices](recipes-overdue-invoices.kav) | recipes | positive | overdue, due today or days left, in `match` arms |
+| [recipes-upcoming-events](recipes-upcoming-events.kav) | recipes | positive | events still to come, nearest first |
 | n/a | stages | | no stage changes the result: it has no `require` on a number (7.7) and does nothing at build time |

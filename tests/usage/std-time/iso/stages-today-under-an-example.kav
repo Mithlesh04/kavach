@@ -1,0 +1,19 @@
+// Item: std.time.Date.iso
+// Category: stages
+// About: Under kavach test an example's clock is frozen at 2026-01-01 00:00 UTC, so the iso of today is known there, while kavach run would write the real day.
+// Spec: 14.4, 7.6, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, std.time.today
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+pub fn todays_folder() -> String
+    example todays_folder() == "logs/2026-01-01"
+{
+    `logs/{time.today().iso()}`
+}

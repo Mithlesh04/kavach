@@ -1,0 +1,21 @@
+// Item: stream.slice
+// Category: recipes
+// About: A search shows at most the first few results, capitalized, and asking for more than there are gives them all.
+// Spec: 2.22, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map, stream.to_list, string.capitalize, list.len
+// Known-bug: not built (spec 2.22)
+// expect output: ["Kavach basics", "Streams", "Tasks"]
+// expect output: 4
+
+fn top_titles(results: Stream<String>, n: Int) -> [String] {
+    results[:n].map(r => r.capitalize()).to_list()
+}
+
+fn main() {
+    const found = ["kavach basics", "streams", "tasks", "channels"]
+    print(top_titles(found, 3))
+    print(top_titles(found, 10).len())
+}

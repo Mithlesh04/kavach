@@ -19,4 +19,6 @@ Spec 2.22 says `join` on a stream is not built in native code yet: the cases tha
 | [misuse-numbers](misuse-numbers.kav) | misuse | negative | join is for text and characters: a stream of Int is refused. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-one-csv-line](recipes-one-csv-line.kav) | recipes | positive | Trim each field and join the fields into one CSV line. |
+| [recipes-an-sql-in-list](recipes-an-sql-in-list.kav) | recipes | positive | ids joined into an SQL `IN` list |
+| [recipes-breadcrumb-of-a-path](recipes-breadcrumb-of-a-path.kav) | recipes | positive | a breadcrumb from a URL path |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

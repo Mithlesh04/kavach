@@ -1,0 +1,27 @@
+// Item: bytes.slice
+// Category: recipes
+// About: Drop the UTF-8 byte order mark some editors put at the start of a CSV file before reading its text.
+// Spec: 2.13, 2.19, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.text, optional, if, string.bytes, bytes.plus, for
+// expect output: name,qty (had BOM)
+// expect output: plain,text (no BOM)
+
+const bom = Bytes([0xef, 0xbb, 0xbf])
+
+fn without_bom(data: Bytes) -> (text: String, had: Bool) {
+    const had = data[:3] == bom
+    const body = if had { data[3:] } else { data }
+    (text: body.text() ?? "?", had: had)
+}
+
+fn main() {
+    const files = [bom + "name,qty".bytes(), "plain,text".bytes()]
+    for f in files {
+        const parsed = without_bom(f)
+        const note = if parsed.had { "had" } else { "no" }
+        print(`{parsed.text} ({note} BOM)`)
+    }
+}

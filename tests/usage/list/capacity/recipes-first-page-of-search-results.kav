@@ -1,0 +1,30 @@
+// Item: list.capacity
+// Category: recipes
+// About: A search keeps matching products until its page, sized while running, is full.
+// Spec: 2.2, 14.2, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.is_full, list.push, string.contains, for, if, break
+// expect output: ["green tea", "tea cups"]
+// expect output: ["green tea", "tea cups", "masala tea", "tea pot"]
+
+fn first_page(products: [String], query: String, size: Int) -> [String] {
+    let page: [String] = List.capacity(size)
+    for product in products {
+        if page.is_full() {
+            break
+        }
+        if product.contains(query) {
+            page.push(product)
+        }
+    }
+    page
+}
+
+fn main() {
+    const products = ["green tea", "tea cups", "coffee", "masala tea", "tea pot"]
+    for size in [2, 5] {
+        print(first_page(products, "tea", size))
+    }
+}

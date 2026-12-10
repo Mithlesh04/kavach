@@ -1,0 +1,23 @@
+schema = 1
+item = "list.index"
+category = "nest"
+about = "An index read inside {inside}."
+spec = "2.19, 1.7, 1.8, 4.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const prices = [10, 20, 30]
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "code", "out"]
+rows = [
+  ["arithmetic", "print(prices[0] + prices[2])", "40"],
+  ["a-template", "print(`second is {prices[1]}`)", "second is 20"],
+  ["a-list-literal", "print([prices[2], prices[0]])", "[30, 10]"],
+  ["an-if-condition", "print(if prices[0] < prices[1] { \"rising\" } else { \"falling\" })", "rising"],
+  ["another-index", "const order = [2, 0]\n    print(prices[order[0]], prices[order[1]])", "30 10"],
+  ["a-position-worked-out-from-the-length", "print(prices[prices.len() - 1])", "30"],
+]

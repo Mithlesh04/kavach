@@ -1,0 +1,20 @@
+// Item: operator.compound-assignment
+// Category: recipes
+// About: A report line grows with `+=` on text while the amounts add up with `+=` on a number.
+// Spec: 1.8, 4.4, 1.12, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, destructuring, tuple, let
+// expect output: Totals: rent=900 food=350 travel=120 all=1370
+
+fn main() {
+    let report = "Totals:"
+    let grand = 0
+    for (name, amount) in [("rent", 900), ("food", 350), ("travel", 120)] {
+        report += ` {name}={amount}`
+        grand += amount
+    }
+    report += ` all={grand}`
+    print(report)
+}

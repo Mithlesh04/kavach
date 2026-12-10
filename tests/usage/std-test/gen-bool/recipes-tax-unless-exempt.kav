@@ -1,0 +1,24 @@
+// Item: std.test.Gen.bool
+// Category: recipes
+// About: Invoices exempt or not, as gen.bool() chooses, never pay more than a fifth of the amount in tax.
+// Spec: 14.7, 11.3, 7.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, ensure, if, operator.arithmetic
+// expect test pass
+
+type Invoice: Sample {
+    amount: Int
+    exempt: Bool
+
+    fn sample(gen: Gen) -> Invoice {
+        Invoice(amount: gen.int(0, 10_000), exempt: gen.bool())
+    }
+}
+
+fn tax(inv: Invoice) -> Int
+    ensure result >= 0 and result <= inv.amount / 5
+{
+    if inv.exempt { 0 } else { inv.amount * 18 / 100 }
+}

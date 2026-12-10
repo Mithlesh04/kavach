@@ -1,0 +1,28 @@
+// Item: list.len
+// Category: recipes
+// About: A checklist shows how many tasks are done, as a percent and a bar.
+// Spec: 14.2, 2.2, 2.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.join, if
+// expect output: 3 of 4 done (75%)
+// expect output: [##.#]
+
+type Task {
+    title: String
+    done: Bool
+}
+
+fn main() {
+    const tasks = [
+        Task(title: "write report", done: true),
+        Task(title: "send invoice", done: true),
+        Task(title: "call bank", done: false),
+        Task(title: "tidy desk", done: true),
+    ]
+    const done = tasks.filter(t => t.done).len()
+    print(`{done} of {tasks.len()} done ({done * 100 / tasks.len()}%)`)
+    const bar = tasks.map(t => if t.done { "#" } else { "." }).join("")
+    print(`[{bar}]`)
+}

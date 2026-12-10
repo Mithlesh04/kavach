@@ -18,4 +18,6 @@
 | [misuse-read-twice](misuse-read-twice.kav) | misuse | negative | map reads the stream it is called on, so reading that stream again is refused. |
 | [fails-lambda-panics-midway](fails-lambda-panics-midway.kav) | fails | failure | A panic in map's lambda stops the run after the items before it have gone through every step. |
 | [recipes-celsius-to-fahrenheit](recipes-celsius-to-fahrenheit.kav) | recipes | positive | Turn temperature readings in Celsius into Fahrenheit. |
+| [recipes-cart-total-with-tax](recipes-cart-total-with-tax.kav) | recipes | positive | tax added to each price, then summed |
+| [recipes-initials-of-names](recipes-initials-of-names.kav) | recipes | positive | initials of each name |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

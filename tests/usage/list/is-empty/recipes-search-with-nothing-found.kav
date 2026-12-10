@@ -1,0 +1,22 @@
+// Item: list.is_empty
+// Category: recipes
+// About: A search lists the matching products, or says nothing was found.
+// Spec: 14.2, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.contains, list.join, for, if
+// expect output: red: red shirt, red cap
+// expect output: green: nothing found
+
+fn main() {
+    const products = ["red shirt", "blue jeans", "red cap"]
+    for query in ["red", "green"] {
+        const found = products.filter(p => p.contains(query))
+        if found.is_empty() {
+            print(`{query}: nothing found`)
+        } else {
+            print(`{query}: {found.join(", ")}`)
+        }
+    }
+}

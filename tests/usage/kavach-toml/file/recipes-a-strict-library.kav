@@ -1,0 +1,32 @@
+// Item: kavach-toml
+// Category: recipes
+// About: A statistics library makes every effect explicit, keeps the NaN watch on, and treats a long file as an error; its mean guards the empty list.
+// Spec: 10.11, 8.1, 5.9, 12.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.capabilities.default, kavach-toml.run.watch_nan, kavach-toml.limits.level, list.mean, operator.default
+// File: kavach.toml
+//     [package]
+//     name = "stats"
+//     version = "0.3.0"
+//
+//     [capabilities]
+//     default = []
+//
+//     [run]
+//     watch_nan = true
+//
+//     [limits]
+//     level = "error"
+// expect output: 3.0
+// expect output: 0.0
+
+pub fn mean(readings: [Float]) -> Float? {
+    readings.mean(r => r)
+}
+
+fn main() {
+    print(mean([2.0, 4.0]) ?? 0.0)
+    print(mean([]) ?? 0.0)
+}

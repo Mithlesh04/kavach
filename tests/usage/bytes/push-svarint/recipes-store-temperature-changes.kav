@@ -1,0 +1,34 @@
+// Item: bytes.push_svarint
+// Category: recipes
+// About: Store a day's temperatures, in tenths of a degree, as signed changes from the one before.
+// Spec: 2.13, 4.4, 1.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.len, bytes.len, operator.arithmetic
+// expect output: Bytes(d701037a006a23)
+// expect output: 7 bytes instead of 48
+
+fn encode(tenths: [Int]) -> Bytes {
+    let out: Bytes = Bytes([])
+    let previous = 0
+    for t in tenths {
+        out.push_svarint(t - previous)
+        previous = t
+    }
+    out
+}
+
+fn main() {
+    const tenths = [
+        215,
+        218,
+        212,
+        212,
+        190,
+        225,
+    ]
+    const data = encode(tenths)
+    print(data)
+    print(`{data.len()} bytes instead of {tenths.len() * 8}`)
+}

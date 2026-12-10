@@ -1,0 +1,21 @@
+// Item: list.index_of
+// Category: recipes
+// About: A clinic tells each patient their place in the queue, or that they aren't in it.
+// Spec: 14.2, 2.2, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, for, list.len
+// expect output: Meena is number 3 of 3
+// expect output: John is not in the queue
+
+fn main() {
+    const queue = ["Asha", "Ravi", "Meena"]
+    for name in ["Meena", "John"] {
+        if let i = queue.index_of(name) {
+            print(`{name} is number {i + 1} of {queue.len()}`)
+        } else {
+            print(`{name} is not in the queue`)
+        }
+    }
+}

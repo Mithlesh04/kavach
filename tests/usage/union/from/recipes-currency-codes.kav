@@ -1,0 +1,32 @@
+// Item: union.from
+// Category: recipes
+// About: Read the currency code at the start of each price, and show the price with its currency's symbol.
+// Spec: 2.6, 14.2, 4.2, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, if let, match, for, fn
+// expect output: ₹499
+// expect output: $12
+// expect output: unknown currency GBP
+
+type Currency = Rupee = "INR" | Dollar = "USD" | Euro = "EUR"
+
+fn symbol(c: Currency) -> String {
+    match c {
+        Currency.Rupee => "₹",
+        Currency.Dollar => "$",
+        Currency.Euro => "€",
+    }
+}
+
+fn main() {
+    for line in ["INR 499", "USD 12", "GBP 9"] {
+        const parts = line.split(" ")
+        if let currency = Currency.from(parts[0]) {
+            print(`{symbol(currency)}{parts[1]}`)
+        } else {
+            print(`unknown currency {parts[0]}`)
+        }
+    }
+}

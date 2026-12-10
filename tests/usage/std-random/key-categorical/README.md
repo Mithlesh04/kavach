@@ -19,6 +19,8 @@
 | [misuse-whole-number-weights](misuse-whole-number-weights.kav) | misuse | negative | `[Int]` weights |
 | [fails-a-negative-weight](fails-a-negative-weight.kav) | fails | failure | a negative weight |
 | [recipes-pick-the-next-word](recipes-pick-the-next-word.kav) | recipes | positive | the next word of generated text |
+| [recipes-a-loot-drop-table](recipes-a-loot-drop-table.kav) | recipes | positive | loot by weight, a 0 weight never dropped |
+| [recipes-all-traffic-to-one-server](recipes-all-traffic-to-one-server.kav) | recipes | positive | one weight above 0 always chosen |
 | [stages-a-known-negative-weight](stages-a-known-negative-weight.kav) | stages | negative | A negative weight written out is a compile error |
 
 All weights 0, and the weights followed: conformance [random-key-categorical-needs-a-weight](../../../conformance/14-standard-library/random-key-categorical-needs-a-weight.kav), [random-key-categorical-follows-the-weights](../../../conformance/14-standard-library/random-key-categorical-follows-the-weights.kav).

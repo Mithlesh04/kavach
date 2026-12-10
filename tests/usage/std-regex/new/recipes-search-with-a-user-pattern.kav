@@ -1,0 +1,32 @@
+// Item: std.regex.new
+// Category: recipes
+// About: Run searches whose patterns a user typed, reporting a pattern that isn't valid instead of stopping.
+// Spec: 14.8, 5.3, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, list.count, tuple, for, std.regex.Regex.is_match
+// expect output: err(or)?: 2 of 3
+// expect output: [a-z: bad pattern
+// expect output: ^\d+$: 1 of 2
+
+use std.regex
+
+fn search(pattern: String, lines: [String]) -> String {
+    const rule = regex.new(pattern) catch e => match e {
+        regex.BadPattern(_) => return `{pattern}: bad pattern`,
+    }
+    const hits = lines.count(l => rule.is_match(l))
+    `{pattern}: {hits} of {lines.len()}`
+}
+
+fn main() {
+    const searches = [
+        ("err(or)?", ["error: disk", "ok", "err 7"]),
+        ("[a-z", ["anything"]),
+        ("^\d+$", ["42", "4 2"]),
+    ]
+    for (pattern, lines) in searches {
+        print(search(pattern, lines))
+    }
+}

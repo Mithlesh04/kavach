@@ -1,0 +1,26 @@
+// Item: std.time.sleep_ns
+// Category: recipes
+// About: A sender waits a quarter second between messages, never after the last; the test checks on a frozen clock that four messages take three waits.
+// Spec: 14.4, 11.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, list.enumerate, if, list.push
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "four messages, three waits" {
+    time.freeze(1_767_225_600_000)
+    const messages = ["hello", "your order", "has shipped", "bye"]
+    let sent: [String] = []
+    for (i, message) in messages.enumerate() {
+        sent.push(message)
+        if i < messages.len() - 1 {
+            time.sleep_ns(250_000_000)
+        }
+    }
+    assert sent.len() == 4
+    assert time.now_ms() == 1_767_225_600_750
+}

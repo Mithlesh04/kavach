@@ -1,0 +1,31 @@
+// Item: operator.bits
+// Category: recipes
+// About: File permissions are flags in one number: `|` grants one, `& ~` takes one away, and `&` checks one.
+// Spec: 1.8, 1.13, 1.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, if, operator.compound-assignment, let
+// expect output: rw-
+// expect output: rwx
+// expect output: r-x
+
+const can_read = 0b100
+const can_write = 0b010
+const can_run = 0b001
+
+fn letters(mode: Int) -> String {
+    const r = if (mode & can_read) != 0 { "r" } else { "-" }
+    const w = if (mode & can_write) != 0 { "w" } else { "-" }
+    const x = if (mode & can_run) != 0 { "x" } else { "-" }
+    `{r}{w}{x}`
+}
+
+fn main() {
+    let mode = can_read | can_write
+    print(letters(mode))
+    mode |= can_run
+    print(letters(mode))
+    mode &= ~can_write
+    print(letters(mode))
+}

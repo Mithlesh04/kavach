@@ -1,0 +1,26 @@
+schema = 1
+item = "bytes.plus"
+category = "misuse"
+about = "Joining bytes this way is refused when compiling: {why}."
+spec = "2.13, 1.8, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+fn main() {
+    const data = Bytes([1, 2])
+    {line}    // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const data = Bytes([1, 2])
+    const joined: Bytes = data + "b".bytes()
+    print(joined)
+}
+'''
+columns = ["case", "line", "code", "why"]
+rows = [
+  ["kept-as-a-fixed-length", "const joined: Bytes<len: 3> = data + Bytes([3])", "type-mismatch", "a + b gives a plain Bytes, which becomes a Bytes<len: 3> only through try or catch"],
+  ["minus", "print(data - Bytes([2]))", "operators", "Bytes have + but no -"],
+]

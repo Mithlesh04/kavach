@@ -1,0 +1,26 @@
+// Item: list.flat_map
+// Category: recipes
+// About: The items of all orders are put in one list and counted per item.
+// Spec: 14.2, 2.2, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.count_by, list.len
+// expect output: 6 items
+// expect output: {"tea": 3, "sugar": 2, "milk": 1}
+
+type Order {
+    id: Int
+    items: [String]
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, items: ["tea", "sugar"]),
+        Order(id: 2, items: ["tea"]),
+        Order(id: 3, items: ["milk", "sugar", "tea"]),
+    ]
+    const all_items = orders.flat_map(o => o.items)
+    print(`{all_items.len()} items`)
+    print(all_items.count_by(i => i))
+}

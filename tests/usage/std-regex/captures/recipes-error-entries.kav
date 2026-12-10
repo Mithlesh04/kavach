@@ -1,0 +1,43 @@
+// Item: std.regex.Regex.captures
+// Category: recipes
+// About: Read the day, time and message of each error in a log into records.
+// Spec: 14.8, 2.4, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, optional, for, list.push
+// expect output: Entry(day: "2026-12-10", time: "14:03", message: "disk full")
+// expect output: Entry(day: "2026-12-11", time: "09:00", message: "db down")
+
+use std.regex
+
+type Entry {
+    day: String
+    time: String
+    message: String
+}
+
+fn errors(log: [String], line_rule: regex.Regex) -> [Entry] {
+    let found: [Entry] = []
+    for line in log {
+        if let parts = line_rule.captures(line) {
+            if parts[3] == "ERROR" {
+                found.push(Entry(day: parts[1] ?? "", time: parts[2] ?? "", message: parts[4] ?? ""))
+            }
+        }
+    }
+    found
+}
+
+fn main() ! Error {
+    const line_rule = try regex.new("^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}):\d{2} (\w+) (.*)$")
+    const log = [
+        "2026-12-10 14:03:22 ERROR disk full",
+        "2026-12-10 14:05:01 INFO saved",
+        "garbage line",
+        "2026-12-11 09:00:00 ERROR db down",
+    ]
+    for e in errors(log, line_rule) {
+        print(e)
+    }
+}

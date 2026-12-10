@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: string.view, str-view.lines, str-view.slice, str-view.trim, str-view.to_string, if-let
+// Uses: string.view, str-view.lines, str-view.slice, str-view.trim, str-view.to_string, if let
 // expect output: 42
 // expect output: missing
 

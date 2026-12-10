@@ -1,0 +1,49 @@
+// Item: std.crypto.ed25519_sign
+// Category: recipes
+// About: A release manifest is written as JSON and signed; the signature travels as base64 in a JSON envelope, and the receiver checks it before trusting the manifest.
+// Spec: 14.19, 14.20, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify, std.json.stringify, std.json.decode, std.base64.encode, std.base64.decode, string.replace
+// expect output: trusted: kavach 1.0.0, 3 files
+// expect output: rejected
+
+use std.base64
+use std.crypto
+use std.json
+
+type Manifest {
+    name: String
+    version: String
+    files: [String]
+}
+
+type Envelope {
+    manifest: String
+    signature: String
+}
+
+fn publish(key: Bytes, m: Manifest) -> String ! CryptoError {
+    const text = json.stringify(m)
+    const signature = try crypto.ed25519_sign(key, text.bytes())
+    json.stringify(Envelope(manifest: text, signature: base64.encode(signature)))
+}
+
+fn receive(public: Bytes, sent: String) -> String ! Error {
+    const envelope = try json.decode<Envelope>(sent)
+    const signature = try base64.decode(envelope.signature)
+    if not crypto.ed25519_verify(public, envelope.manifest.bytes(), signature) {
+        return "rejected"
+    }
+    const m = try json.decode<Manifest>(envelope.manifest)
+    `trusted: {m.name} {m.version}, {m.files.len()} files`
+}
+
+fn main() ! Error {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const sent = try publish(key, Manifest(name: "kavach", version: "1.0.0", files: ["kavach.exe", "LICENSE", "README.md"]))
+    print(try receive(public, sent))
+    print(try receive(public, sent.replace("1.0.0", "1.0.1")))
+}

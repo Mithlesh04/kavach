@@ -17,6 +17,8 @@
 | [misuse-descending-argument](misuse-descending-argument.kav) | misuse | negative | `descending: true` |
 | n/a | fails | | sort_by fails only where its key does |
 | [recipes-largest-files-first](recipes-largest-files-first.kav) | recipes | positive | files, largest first |
+| [recipes-leaderboard-ties-by-name](recipes-leaderboard-ties-by-name.kav) | recipes | positive | points high to low, ties by name |
+| [recipes-tasks-by-priority-then-due](recipes-tasks-by-priority-then-due.kav) | recipes | positive | tasks by priority, then by due day |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: sort-by-keeps-equal-keys-in-order](../../../conformance/14-standard-library/sort-by-keeps-equal-keys-in-order.kav) | edges | positive | stable in a long list |
 | [conformance: list-sort-by-puts-nan-keys-last](../../../conformance/14-standard-library/list-sort-by-puts-nan-keys-last.kav) | edges | positive | `NaN` keys last |

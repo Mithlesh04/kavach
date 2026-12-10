@@ -1,0 +1,20 @@
+// Item: stream.join
+// Category: recipes
+// About: The positive ids of a list are written as the IN list of an SQL query.
+// Spec: 2.22, 14.2, 2.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.filter, stream.map, string, operator.compare
+// Only: interp
+// expect output: SELECT name FROM users WHERE id IN (7, 12, 30)
+
+fn in_list(ids: Stream<Int>) -> String {
+    const joined = ids.filter(id => id > 0).map(id => String(id)).join(", ")
+    `({joined})`
+}
+
+fn main() {
+    const ids = [7, -1, 12, 30]
+    print(`SELECT name FROM users WHERE id IN {in_list(ids)}`)
+}

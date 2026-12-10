@@ -17,5 +17,7 @@
 | [misuse-full-as-a-method-name](misuse-full-as-a-method-name.kav) | misuse | negative | `recent.full()` |
 | n/a | fails | | it never fails while running |
 | [recipes-wait-for-enough-samples](recipes-wait-for-enough-samples.kav) | recipes | positive | an average once there are enough samples |
+| [recipes-rate-limit-requests](recipes-rate-limit-requests.kav) | recipes | positive | three requests in ten seconds |
+| [recipes-send-a-batch-when-full](recipes-send-a-batch-when-full.kav) | recipes | positive | a batch sent each time the ring fills |
 | n/a | stages | | nothing in it is checked while compiling: it never fails, so a known ring and one worked out while running give the same |
 | [conformance: ring-keeps-the-last-n](../../../conformance/02-types/ring-keeps-the-last-n.kav) | basic | positive | a ring made by `Ring.capacity` after 4 pushes |

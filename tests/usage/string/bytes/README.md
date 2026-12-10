@@ -19,4 +19,6 @@ Conformance: [bytes-hold-raw-data](../../../conformance/02-types/bytes-hold-raw-
 | [misuse-text-as-bytes](misuse-text-as-bytes.kav) | misuse | negative | Text is not Bytes: bytes() turns it into them. |
 | n/a | fails | | It never fails: all text is UTF-8 (2.13) |
 | [recipes-fits-a-byte-limit](recipes-fits-a-byte-limit.kav) | recipes | positive | Check that a message fits a limit counted in bytes, not characters. |
+| [recipes-note-sizes](recipes-note-sizes.kav) | recipes | positive | Report how many bytes each note's text takes in UTF-8, and how many more than its characters. |
+| [recipes-cut-to-a-byte-limit](recipes-cut-to-a-byte-limit.kav) | recipes | positive | Cut a name to fit a column limited in bytes, never splitting a character. |
 | n/a | stages | | The spec gives no check while compiling for it (2.13) |

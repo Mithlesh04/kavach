@@ -16,6 +16,8 @@
 | [misuse-set-key](misuse-set-key.kav) | misuse | negative | a set as the key |
 | n/a | fails | | max_by fails only where its key does |
 | [recipes-top-seller](recipes-top-seller.kav) | recipes | positive | the top-selling product |
+| [recipes-longest-word](recipes-longest-word.kav) | recipes | positive | the longest word of a sentence, first on a tie |
+| [recipes-best-day-for-sales](recipes-best-day-for-sales.kav) | recipes | positive | the day of the week with the most sales |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage; an empty literal list gives `none` while running, not a compile error |
 | [conformance: min-by-and-max-by-give-the-first-on-a-tie](../../../conformance/14-standard-library/min-by-and-max-by-give-the-first-on-a-tie.kav) | edges | positive | ties and an empty list |
 | [conformance: max-by-puts-nan-last](../../../conformance/14-standard-library/max-by-puts-nan-last.kav) | edges | positive | NaN after every number |

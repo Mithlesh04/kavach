@@ -1,0 +1,32 @@
+// Item: std.time.Duration
+// Category: recipes
+// About: A timesheet adds up a week's shifts as durations, writes the total as hours and minutes, and says how far it is over the 40-hour limit.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, operator.compound-assignment, operator.compare, string.pad_left
+// expect output: worked 41:15
+// expect output: over the limit by 75 minutes
+
+use std.time
+
+fn main() {
+    const shifts = [
+        ("Mon", 8.hours + 30.minutes),
+        ("Tue", 9.hours),
+        ("Wed", 7.hours + 45.minutes),
+        ("Thu", 8.hours),
+        ("Fri", 8.hours),
+    ]
+    let total = 0.ms
+    for (_, shift) in shifts {
+        total += shift
+    }
+    const minutes = total.ms / 60_000
+    print(`worked {minutes / 60}:{String(minutes % 60).pad_left(2, '0')}`)
+    const limit = 40.hours
+    if total > limit {
+        print(`over the limit by {(total - limit).ms / 60_000} minutes`)
+    }
+}

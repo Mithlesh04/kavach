@@ -1,0 +1,29 @@
+// Item: char.is_lower
+// Category: recipes
+// About: Sort CSS class names into the ones that follow the house style and the ones to rename.
+// Spec: 14.2, 2.19, 2.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.all, char.is_digit, list.push, list.join, for
+// expect output: ok: card, card-title, btn2
+// expect output: rename: Card, 2col, nav_bar
+
+fn follows_style(name: String) -> Bool {
+    name[0].is_lower() and name.chars().all(c => c.is_lower() or c.is_digit() or c == '-')
+}
+
+fn main() {
+    const classes = ["card", "card-title", "Card", "btn2", "2col", "nav_bar"]
+    let good: [String] = []
+    let rename: [String] = []
+    for name in classes {
+        if follows_style(name) {
+            good.push(name)
+        } else {
+            rename.push(name)
+        }
+    }
+    print(`ok: {good.join(", ")}`)
+    print(`rename: {rename.join(", ")}`)
+}

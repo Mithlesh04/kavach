@@ -1,0 +1,26 @@
+// Item: match
+// Category: recipes
+// About: A port read from settings is matched: missing gives the default, a low port needs admin rights.
+// Spec: 4.3, 2.7, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, fn
+// expect output: port 80 needs admin rights
+// expect output: port 8080
+// expect output: port 8080 (default)
+
+fn port_text(settings: {String: Int}) -> String {
+    match settings["port"] {
+        none => "port 8080 (default)",
+        p if p < 1024 => `port {p} needs admin rights`,
+        p => `port {p}`,
+    }
+}
+
+fn main() {
+    const configs: [{String: Int}] = [{"port": 80}, {"port": 8080}, {:}]
+    for settings in configs {
+        print(port_text(settings))
+    }
+}

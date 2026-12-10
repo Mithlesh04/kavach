@@ -18,6 +18,8 @@
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | text given to a list of numbers |
 | n/a | fails | | it never fails while running |
 | [recipes-hide-blocked-users](recipes-hide-blocked-users.kav) | recipes | positive | comments from blocked users left out |
+| [recipes-check-a-shipping-country](recipes-check-a-shipping-country.kav) | recipes | positive | orders to countries on the shipping list |
+| [recipes-take-attendance](recipes-take-attendance.kav) | recipes | positive | who of the roster is present, and who is absent |
 | n/a | stages | | contains never fails, and gives the same answer at every stage |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | basic | positive | contains on lists |
 | [misuse-types.cases.toml](misuse-types.cases.toml) | misuse | negative, 7 rows | a value of the wrong type for seven item types |

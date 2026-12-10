@@ -18,6 +18,8 @@
 | [misuse-python-swap](misuse-python-swap.kav) | misuse | negative | `a[0], a[1] = a[1], a[0]` is refused |
 | [misuse-wrong-index-type](misuse-wrong-index-type.kav) | misuse | negative | text positions are refused |
 | [recipes-move-a-song-up](recipes-move-a-song-up.kav) | recipes | positive | a song moved up a playlist |
+| [recipes-bubble-sort](recipes-bubble-sort.kav) | recipes | positive | a list sorted by swapping neighbours |
+| [recipes-reverse-a-word-in-place](recipes-reverse-a-word-in-place.kav) | recipes | positive | a word reversed by swapping from both ends |
 | n/a | stages | | the spec gives swap no compile-time check for its indexes: 2.2 shows an index past the end as a panic, as `xs[i]` gives it |
 | [conformance: swap-changes-two-items-in-place](../../../conformance/02-types/swap-changes-two-items-in-place.kav) | basic | positive | swap in place |
 | [conformance: swap-needs-a-let](../../../conformance/02-types/swap-needs-a-let.kav) | misuse | negative | swap on a const |

@@ -18,6 +18,8 @@
 | [misuse-the-format-as-text](misuse-the-format-as-text.kav) | misuse | negative | a format's name as text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | levels outside each range, worked out while running |
 | [recipes-compress-only-when-it-pays](recipes-compress-only-when-it-pays.kav) | recipes | positive | small answers sent as they are |
+| [recipes-ship-a-log-batch](recipes-ship-a-log-batch.kav) | recipes | positive | a JSON batch of log events packed with zstd and read back |
+| [recipes-a-level-for-each-file-size](recipes-a-level-for-each-file-size.kav) | recipes | positive | a zstd level picked from each file's size |
 | [stages-known-levels.cases.toml](stages-known-levels.cases.toml) | stages | negative, 5 rows | a level written in the code outside its format's range is a compile error (7.7) |
 
 Every level of every format, and gzip level 12: conformance [compress-every-level-gives-back-the-data](../../../conformance/14-standard-library/compress-every-level-gives-back-the-data.kav), [compress-levels-outside-the-range-panic](../../../conformance/14-standard-library/compress-levels-outside-the-range-panic.kav).

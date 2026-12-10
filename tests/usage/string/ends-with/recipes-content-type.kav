@@ -1,0 +1,35 @@
+// Item: string.ends_with
+// Category: recipes
+// About: Pick the content type of each file a server sends from its name's ending.
+// Spec: 14.2, 2.2, 2.7, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, list.find, optional, tuple, string.lower, for
+// expect output: index.HTML: text/html
+// expect output: logo.png: image/png
+// expect output: data.json: application/json
+// expect output: notes.txt: application/octet-stream
+
+const types = [
+    (".html", "text/html"),
+    (".css", "text/css"),
+    (".png", "image/png"),
+    (".json", "application/json"),
+]
+
+fn content_type(file: String) -> String {
+    const name = file.lower()
+    if let found = types.find(t => name.ends_with(t.0)) {
+        found.1
+    } else {
+        "application/octet-stream"
+    }
+}
+
+fn main() {
+    const files = ["index.HTML", "logo.png", "data.json", "notes.txt"]
+    for file in files {
+        print(`{file}: {content_type(file)}`)
+    }
+}

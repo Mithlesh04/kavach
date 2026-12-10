@@ -1,0 +1,32 @@
+// Item: list.pop
+// Category: recipes
+// About: Brackets in text are checked with a stack: each closing one must match the last one opened.
+// Spec: 14.2, 2.2, 4.1, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, for, if, list.push, list.is_empty, return, operator.default
+// expect output: (a[b]c): true
+// expect output: (a]: false
+// expect output: ((: false
+
+fn balanced(text: String) -> Bool {
+    let open: [Char] = []
+    for c in text.chars() {
+        if c == '(' or c == '[' {
+            open.push(c)
+        } else if c == ')' or c == ']' {
+            const want = if c == ')' { '(' } else { '[' }
+            if (open.pop() ?? ' ') != want {
+                return false
+            }
+        }
+    }
+    open.is_empty()
+}
+
+fn main() {
+    for text in ["(a[b]c)", "(a]", "(("] {
+        print(`{text}: {balanced(text)}`)
+    }
+}

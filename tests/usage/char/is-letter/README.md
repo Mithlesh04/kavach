@@ -20,4 +20,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_letter; is_alpha is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-shelf-letter](recipes-shelf-letter.kav) | recipes | positive | File a name under its first letter, skipping marks before it, or under # when it has none. |
+| [recipes-check-person-names](recipes-check-person-names.kav) | recipes | positive | Accept names made of letters in any script, spaces, hyphens and apostrophes, and name the first other character. |
+| [recipes-word-length-histogram](recipes-word-length-histogram.kav) | recipes | positive | Draw a histogram of word lengths, counting only letters so punctuation doesn't count. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

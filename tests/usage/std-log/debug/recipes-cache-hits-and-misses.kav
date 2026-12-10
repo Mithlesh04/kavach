@@ -1,0 +1,44 @@
+// Item: std.log.debug
+// Category: recipes
+// About: A price cache writes a debug event for every lookup, hit or miss; the owner sets level = "debug" to see them while tuning it.
+// Spec: 14.12, 10.11, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, dict, if let, for, operator.compound-assignment
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "debug"
+// expect output: DEBUG CacheLookup(key: "tea", hit: true)
+// expect output: DEBUG CacheLookup(key: "rice", hit: false)
+// expect output: DEBUG CacheLookup(key: "milk", hit: true)
+// expect output: basket costs 55
+
+use std.log
+
+type CacheLookup: LogEvent {
+    key: String
+    hit: Bool
+}
+
+fn price(cache: {String: Int}, key: String) -> Int {
+    if let cents = cache[key] {
+        log.debug(CacheLookup(key: key, hit: true))
+        return cents
+    }
+    log.debug(CacheLookup(key: key, hit: false))
+    0
+}
+
+fn main() {
+    const cache = {"tea": 20, "milk": 35}
+    let total = 0
+    for item in ["tea", "rice", "milk"] {
+        total += price(cache, item)
+    }
+    print(`basket costs {total}`)
+}

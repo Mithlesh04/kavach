@@ -17,6 +17,8 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | it never fails while running |
 | [recipes-pick-a-team](recipes-pick-a-team.kav) | recipes | positive | a team of three |
+| [recipes-limited-beta-signups](recipes-limited-beta-signups.kav) | recipes | positive | a beta of three people and a waiting list |
+| [recipes-sticker-album](recipes-sticker-album.kav) | recipes | positive | packs opened until a sticker album is full |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: a-limit-in-the-type-holds-at-most-max](../../../conformance/02-types/a-limit-in-the-type-holds-at-most-max.kav) | basic | positive | `Set.of(7, 7)` in a set of at most 2 |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | inputs | positive | `Set.capacity(n, first)` |

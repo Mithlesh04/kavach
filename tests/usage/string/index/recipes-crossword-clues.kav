@@ -1,0 +1,35 @@
+// Item: string.index
+// Category: recipes
+// About: Note each word's first and last letter for a crossword, kept in a record.
+// Spec: 2.19, 2.4, 1.11, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, for, lambda
+// expect output: Clue(word: "plant", first: 'p', last: 't', size: 5)
+// expect output: Clue(word: "tiger", first: 't', last: 'r', size: 5)
+// expect output: Clue(word: "radar", first: 'r', last: 'r', size: 5)
+// expect output: Clue(word: "echo", first: 'e', last: 'o', size: 4)
+
+type Clue {
+    word: String
+    first: Char
+    last: Char
+    size: Int
+}
+
+fn clue(word: String) -> Clue {
+    Clue(word: word, first: word[0], last: word[#1], size: word.len())
+}
+
+fn main() {
+    const words = [
+        "plant",
+        "tiger",
+        "radar",
+        "echo",
+    ]
+    for c in words.map(w => clue(w)) {
+        print(c)
+    }
+}

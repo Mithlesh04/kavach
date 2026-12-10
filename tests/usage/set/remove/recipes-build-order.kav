@@ -1,0 +1,30 @@
+// Item: set.remove
+// Category: recipes
+// About: Work out a build order: run each task whose set of tasks it waits on is empty, then remove it from the others' sets.
+// Spec: 14.2, 2.2, 2.7, 4.4, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.is_empty, set.contains, dict.keys, list.filter, list.contains, list.push, list.join, while, operator.optional-chain, operator.default
+// expect output: build -> test -> deploy
+
+fn main() {
+    let waits_on: {String: Set<String>} = {
+        "deploy": Set.of("build", "test"),
+        "test": Set.of("build"),
+        "build": Set.of(),
+    }
+    let order: [String] = []
+    while order.len() < waits_on.len() {
+        const ready = waits_on.keys().filter(t => not order.contains(t) and (waits_on[t]?.is_empty() ?? false))
+        for task in ready {
+            order.push(task)
+            for other in waits_on.keys() {
+                if waits_on[other]?.contains(task) ?? false {
+                    waits_on[other].remove(task)
+                }
+            }
+        }
+    }
+    print(order.join(" -> "))
+}

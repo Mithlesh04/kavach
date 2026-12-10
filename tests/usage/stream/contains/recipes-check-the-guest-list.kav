@@ -1,0 +1,28 @@
+// Item: stream.contains
+// Category: recipes
+// About: A door checks each arrival's name, trimmed and in lower case, against the guest list and counts who got in.
+// Spec: 2.22, 14.2, 4.4, 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.lower, for, if, let, operator.compound-assignment
+// Only: interp
+// expect output: not on the list: john
+// expect output: admitted 2
+
+fn on_list(guests: Stream<String>, name: String) -> Bool {
+    guests.contains(name.trim().lower())
+}
+
+fn main() {
+    const guests = ["asha", "ravi", "meera"]
+    let admitted = 0
+    for arrival in [" Asha", "RAVI ", "john"] {
+        if on_list(guests, arrival) {
+            admitted += 1
+        } else {
+            print(`not on the list: {arrival.trim()}`)
+        }
+    }
+    print(`admitted {admitted}`)
+}

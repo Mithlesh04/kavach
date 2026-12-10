@@ -5,7 +5,7 @@ about = "gen.pick takes a list of {type} and gives a {type}, one of its items."
 spec = "14.7, 11.3"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure"
+uses = "std.test.Sample, ensure"
 template = '''
 type Choice: Sample {
     value: {type}

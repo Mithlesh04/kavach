@@ -1,0 +1,31 @@
+// Item: list.all
+// Category: recipes
+// About: A student passes when every subject's mark is at least 35; otherwise the lowest mark is shown.
+// Spec: 14.2, 2.2, 2.4, 4.1, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, list.min, operator.default
+// expect output: Asha: passed
+// expect output: Ravi: failed, lowest 30
+// expect output: Meena: passed
+
+type Student {
+    name: String
+    marks: [Int]
+}
+
+fn main() {
+    const students = [
+        Student(name: "Asha", marks: [78, 64, 91]),
+        Student(name: "Ravi", marks: [55, 30, 72]),
+        Student(name: "Meena", marks: [35, 40, 99]),
+    ]
+    for s in students {
+        if s.marks.all(m => m >= 35) {
+            print(`{s.name}: passed`)
+        } else {
+            print(`{s.name}: failed, lowest {s.marks.min() ?? 0}`)
+        }
+    }
+}

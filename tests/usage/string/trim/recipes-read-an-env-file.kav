@@ -1,0 +1,30 @@
+// Item: string.trim
+// Category: recipes
+// About: Read a .env file into a dict, trimming spaces around keys and values and skipping comments.
+// Spec: 14.2, 2.2, 4.6, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.starts_with, string.split, dict, continue, for
+// expect output: {"DB_HOST": "localhost", "DB_PORT": "5432", "CACHE": "on"}
+
+fn read_env(text: String) -> {String: String} {
+    let values: {String: String} = {:}
+    for line in text.lines() {
+        const body = line.trim()
+        if body.is_empty() or body.starts_with('#') {
+            continue
+        }
+        const parts = body.split("=")
+        if parts.len() != 2 {
+            continue
+        }
+        values[parts[0].trim()] = parts[1].trim()
+    }
+    values
+}
+
+fn main() {
+    const file = `# database\nDB_HOST = localhost \nDB_PORT=5432\n\n  # cache\nCACHE =  on\nbroken`
+    print(read_env(file))
+}

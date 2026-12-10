@@ -18,6 +18,8 @@
 | [misuse-no-separator](misuse-no-separator.kav) | misuse | negative | `join()` with no separator |
 | n/a | fails | | join never fails while running |
 | [recipes-write-csv-lines](recipes-write-csv-lines.kav) | recipes | positive | CSV lines |
+| [recipes-build-a-url-path](recipes-build-a-url-path.kav) | recipes | positive | clean path parts joined into a URL path |
+| [recipes-names-in-a-sentence](recipes-names-in-a-sentence.kav) | recipes | positive | names joined with commas and a last 'and' |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-join-of-empty-and-one-item](../../../conformance/14-standard-library/list-join-of-empty-and-one-item.kav) | edges | positive | empty list, one item, empty items |
 | [conformance: join-needs-text-items](../../../conformance/14-standard-library/join-needs-text-items.kav) | misuse | negative | join of a `[Int]` |

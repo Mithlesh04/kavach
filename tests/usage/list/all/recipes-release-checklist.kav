@@ -1,0 +1,26 @@
+// Item: list.all
+// Category: recipes
+// About: A release ships only when every check on its list is done; otherwise the checks still open are named.
+// Spec: 14.2, 2.2, 2.3, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, fn, if, list.filter, list.map, list.join
+// expect output: waiting on docs, version
+// expect output: ship it
+
+fn verdict(checks: [(String, Bool)]) -> String {
+    if checks.all(c => c.1) {
+        "ship it"
+    } else {
+        const open = checks.filter(c => not c.1).map(c => c.0)
+        `waiting on {open.join(", ")}`
+    }
+}
+
+fn main() {
+    const monday = [("tests", true), ("docs", false), ("changelog", true), ("version", false)]
+    const friday = [("tests", true), ("docs", true), ("changelog", true), ("version", true)]
+    print(verdict(monday))
+    print(verdict(friday))
+}

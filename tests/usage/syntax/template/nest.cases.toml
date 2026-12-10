@@ -1,0 +1,22 @@
+schema = 1
+item = "template"
+category = "nest"
+about = "A template inside {inside}."
+spec = "1.7, 2.2, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const price = 20
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "code", "out"]
+rows = [
+  ["another-template", '`a{`b{price / 10}`}c`', "ab2c"],
+  ["a-list-literal", '[`{price}`, `{price + 1}`]', '["20", "21"]'],
+  ["a-comparison", '`{price}` == "20"', "true"],
+  ["a-computed-dict-key", '{[`k{price}`]: 1}', '{"k20": 1}'],
+  ["a-match-value", 'match `{price}` { "20" => "yes", _ => "no" }', "yes"],
+]

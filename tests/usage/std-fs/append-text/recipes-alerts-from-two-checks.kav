@@ -1,0 +1,40 @@
+// Item: std.fs.append_text
+// Category: recipes
+// About: A disk monitor runs its check twice and adds a line to one alert log for each disk at least 90% full, then shows the whole log.
+// Spec: 14.3, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, std.fs.read_text, string.lines, list.join
+// Needs: files
+// expect output: 3 alerts
+// expect output: ALERT C at 91% | ALERT C at 95% | ALERT E at 90%
+
+use std.fs
+
+type Disk {
+    name: String
+    used: Int
+}
+
+fn record_alerts(disks: [Disk], path: String) -> Int ! FsError uses Fs {
+    let alerts = 0
+    for disk in disks {
+        if disk.used >= 90 {
+            try fs.append_text(path, `ALERT {disk.name} at {disk.used}%\n`)
+            alerts += 1
+        }
+    }
+    alerts
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-append-text-alerts"
+    const path = `{dir}/alerts.log`
+    try fs.create_dir(dir)
+    const morning = try record_alerts([Disk(name: "C", used: 91), Disk(name: "D", used: 40)], path)
+    const evening = try record_alerts([Disk(name: "C", used: 95), Disk(name: "E", used: 90)], path)
+    print(`{morning + evening} alerts`)
+    print((try fs.read_text(path)).lines().join(" | "))
+    try fs.remove_all(dir)
+}

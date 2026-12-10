@@ -24,4 +24,6 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-float-range](misuse-float-range.kav) | misuse | negative | A range counts whole numbers only, so a range of Floats is refused. |
 | [misuse-float-range-type](misuse-float-range-type.kav) | misuse | negative | A range counts whole numbers only, so the type Range<Float> is refused |
 | [recipes-page-of-items](recipes-page-of-items.kav) | recipes | positive | The item numbers on one page of results are a range from the page's first item. |
+| [recipes-times-table](recipes-times-table.kav) | recipes | positive | a times table from two ranges |
+| [recipes-countdown-and-an-empty-range](recipes-countdown-and-an-empty-range.kav) | recipes | positive | a countdown, and a range that holds nothing |
 | [stages-step-worked-out-below-one](stages-step-worked-out-below-one.kav) | stages | failure | A slice of an endless range with a written step gives its numbers; the same slice with a step worked out to 0 while running panics. |

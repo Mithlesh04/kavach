@@ -1,0 +1,40 @@
+// Item: std.fs.lines
+// Category: recipes
+// About: A CSV report skips the header and any line without three fields, and adds up quantity times price.
+// Spec: 14.3, 14.2, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, int, catch, continue, if, for
+// Needs: files
+// expect output: 2 rows, total 180, 1 skipped
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-lines-csv-total"
+    const path = `{dir}/orders.csv`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `item,qty,price\ntea,2,30\ncake,1,120\nbad line\n`)
+    let header = true
+    let rows = 0
+    let skipped = 0
+    let total = 0
+    for line in try fs.lines(path) {
+        if header {
+            header = false
+            continue
+        }
+        const fields = line.split(",")
+        if fields.len() != 3 {
+            skipped += 1
+            continue
+        }
+        const qty = Int(fields[1]) catch _ => 0
+        const price = Int(fields[2]) catch _ => 0
+        total += qty * price
+        rows += 1
+    }
+    print(`{rows} rows, total {total}, {skipped} skipped`)
+    try fs.remove_all(dir)
+}

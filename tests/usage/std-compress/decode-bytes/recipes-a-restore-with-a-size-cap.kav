@@ -1,0 +1,30 @@
+// Item: std.compress.decode_bytes
+// Category: recipes
+// About: A restore tool refuses a backup that would expand past its memory cap, and says what the cap was.
+// Spec: 14.21, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode_bytes, match, tuple, for, string.repeat
+// expect output: small.bak: restored 3000 bytes
+// expect output: big.bak: refused, more than 4096 bytes
+
+use std.compress
+
+fn restore(packed: Bytes, cap: Int) -> String {
+    match compress.decode_bytes(packed, 2, cap) {
+        ok(data) => `restored {data.len()} bytes`,
+        err(e) => match e {
+            CompressError.TooLarge(most) => `refused, more than {most} bytes`,
+            CompressError.Corrupt(_) => "refused, corrupt",
+        },
+    }
+}
+
+fn main() {
+    const cap = 4_096
+    const backups = [("small.bak", "row;".repeat(750)), ("big.bak", "row;".repeat(5_000))]
+    for (name, text) in backups {
+        print(`{name}: {restore(compress.encode_bytes(text.bytes(), 2, 3), cap)}`)
+    }
+}

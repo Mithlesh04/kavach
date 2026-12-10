@@ -1,0 +1,51 @@
+// Item: kavach-toml.log.levels
+// Category: recipes
+// About: A shop writes only warnings, except for its billing module, whose events are written from debug up while a charge bug is found.
+// Spec: 14.12, 10.11, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, std.log.debug, std.log.warn, use, pub
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "warn"
+//
+//     [log.levels]
+//     billing = "debug"
+// File: src/billing.kav
+//     use std.log
+//
+//     pub type Charged: LogEvent {
+//         cents: Int
+//     }
+//
+//     pub fn charge(balance: Int, cents: Int) -> Int {
+//         log.debug(Charged(cents: cents))
+//         balance - cents
+//     }
+// expect output: DEBUG Charged(cents: 500)
+// expect output: WARN LowBalance(left: 20)
+
+use billing
+use std.log
+
+type Started: LogEvent {
+    balance: Int
+}
+
+type LowBalance: LogEvent {
+    left: Int
+}
+
+fn main() {
+    const balance = 520
+    log.info(Started(balance: balance))
+    const left = billing.charge(balance, 500)
+    if left < 100 {
+        log.warn(LowBalance(left: left))
+    }
+}

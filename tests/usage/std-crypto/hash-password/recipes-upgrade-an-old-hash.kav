@@ -1,0 +1,37 @@
+// Item: std.crypto.hash_password
+// Category: recipes
+// About: A user still stored with an old SHA-256 hash is checked the old way once at log-in, then stored again with hash_password.
+// Spec: 14.19, 14.20, 2.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.check_password, std.crypto.sha256, std.crypto.equal, std.base64.encode, std.base64.decode, string.starts_with, string.remove_prefix, tuple, for
+// expect output: asha: welcome, upgraded
+// expect output: asha: welcome
+// expect output: stored as argon2id: true
+
+use std.base64
+use std.crypto
+
+const legacy_prefix = "sha256$"
+
+fn log_in(stored: String, typed: String) -> (String, String) {
+    if stored.starts_with(legacy_prefix) {
+        const old = base64.decode(stored.remove_prefix(legacy_prefix)) catch _ => return ("bad record", stored)
+        if crypto.equal(crypto.sha256(typed.bytes()), old) {
+            return ("welcome, upgraded", crypto.hash_password(typed))
+        }
+        return ("wrong password", stored)
+    }
+    if crypto.check_password(typed, stored) { ("welcome", stored) } else { ("wrong password", stored) }
+}
+
+fn main() {
+    let stored = `{legacy_prefix}{base64.encode(crypto.sha256("tiger".bytes()))}`
+    for _ in 0..2 {
+        const (message, next) = log_in(stored, "tiger")
+        print(`asha: {message}`)
+        stored = next
+    }
+    print(`stored as argon2id: {stored.starts_with("$argon2id$")}`)
+}

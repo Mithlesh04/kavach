@@ -1,0 +1,13 @@
+// Item: template
+// Category: basic
+// About: Text in backticks is a template: each {…} is filled in with the value inside.
+// Spec: 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Hello, Asha!
+
+fn main() {
+    const name = "Asha"
+    print(`Hello, {name}!`)
+}

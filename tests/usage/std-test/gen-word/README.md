@@ -19,4 +19,6 @@
 | [misuse-a-length](misuse-a-length.kav) | misuse | negative | It takes no length |
 | n/a | fails | | it takes no arguments and always gives a value: nothing can fail |
 | [recipes-user-names](recipes-user-names.kav) | recipes | positive | A user name from two words is lowercase and 3 to 17 characters |
+| [recipes-a-heading-from-two-words](recipes-a-heading-from-two-words.kav) | recipes | positive | a heading from two words |
+| [recipes-tags-of-a-post](recipes-tags-of-a-post.kav) | recipes | positive | different tags of a post |
 | n/a | stages | | a `Gen` exists only while `kavach test` makes values (11.3); no other stage calls `sample` |

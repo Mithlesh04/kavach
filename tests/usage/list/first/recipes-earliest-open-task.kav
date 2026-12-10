@@ -1,0 +1,29 @@
+// Item: list.first
+// Category: recipes
+// About: The next task is the first of the open tasks sorted by their due day.
+// Spec: 14.2, 2.2, 2.4, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sort_by, if let, list.len
+// expect output: next: call bank (day 8)
+// expect output: 2 open
+
+type Task {
+    title: String
+    due: Int
+    done: Bool
+}
+
+fn main() {
+    const tasks = [
+        Task(title: "report", due: 12, done: false),
+        Task(title: "invoice", due: 5, done: true),
+        Task(title: "call bank", due: 8, done: false),
+    ]
+    const open = tasks.filter(t => not t.done).sort_by(t => t.due)
+    if let next = open.first() {
+        print(`next: {next.title} (day {next.due})`)
+    }
+    print(`{open.len()} open`)
+}

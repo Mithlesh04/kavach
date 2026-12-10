@@ -1,0 +1,35 @@
+// Item: text-builder.push_char
+// Category: recipes
+// About: Shorten text by run-length encoding: each run of one character becomes its count and the character.
+// Spec: 2.18, 4.5, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, while, list.len, for, text-builder.push, text-builder.to_string
+// expect output: [aaabccdddd] -> [3ab2c4d]
+// expect output: [abc] -> [abc]
+// expect output: [] -> []
+
+fn encode(text: String) -> String {
+    const chars = text.chars()
+    let out = TextBuilder()
+    let i = 0
+    while i < chars.len() {
+        let j = i
+        while j < chars.len() and chars[j] == chars[i] {
+            j += 1
+        }
+        if j - i > 1 {
+            out.push(`{j - i}`)
+        }
+        out.push_char(chars[i])
+        i = j
+    }
+    out.to_string()
+}
+
+fn main() {
+    for text in ["aaabccdddd", "abc", ""] {
+        print(`[{text}] -> [{encode(text)}]`)
+    }
+}

@@ -1,0 +1,27 @@
+// Item: only
+// Category: recipes
+// About: A public directory shows only the name and city of the active users, sorted by name.
+// Spec: 2.24, 2.14, 2.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sort_by, list.map
+// expect output: [(name: "Asha", city: "Pune"), (name: "Ravi", city: "Delhi")]
+
+type User {
+    id: Int
+    name: String
+    email: String
+    city: String
+    active: Bool
+}
+
+fn main() {
+    const users = [
+        User(id: 1, name: "Ravi", email: "ravi@x.in", city: "Delhi", active: true),
+        User(id: 2, name: "Asha", email: "asha@x.in", city: "Pune", active: true),
+        User(id: 3, name: "Meena", email: "meena@x.in", city: "Goa", active: false),
+    ]
+    const directory = users.filter(u => u.active).sort_by(u => u.name).map(u => u.only(name, city))
+    print(directory)
+}

@@ -1,0 +1,31 @@
+// Item: std.log.gauge
+// Category: recipes
+// About: A thermostat reports each sensor's latest temperature as a gauge in a series per room, then prints the mean and the warmest room.
+// Spec: 14.12, 14.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.mean, list.max_by, operator.optional-chain, named-arguments
+// expect output: mean 23.0
+// expect output: warmest kitchen
+
+use std.log
+
+type Reading {
+    room: String
+    celsius: Float
+}
+
+fn main() {
+    const readings = [
+        Reading(room: "hall", celsius: 21.0),
+        Reading(room: "kitchen", celsius: 22.0),
+        Reading(room: "hall", celsius: 23.5),
+        Reading(room: "kitchen", celsius: 25.5),
+    ]
+    for reading in readings {
+        log.gauge("temperature_c", reading.celsius, attributes: {"room": reading.room})
+    }
+    print(`mean {readings.mean(r => r.celsius) ?? 0.0}`)
+    print(`warmest {readings.max_by(r => r.celsius)?.room ?? "none"}`)
+}

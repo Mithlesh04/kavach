@@ -1,0 +1,27 @@
+// Item: std.random.Key.shuffle
+// Category: recipes
+// About: A card game shuffles the deck with the round's key and deals two cards each to four players, every card once.
+// Spec: 14.15, 2.19, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.slice, list.map, list.flat_map, list.sort, operator.range
+// expect output: [2, 2, 2, 2]
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn deal(key: random.Key, deck: [Int], players: Int) -> [[Int]] {
+    const order = key.shuffle(deck)
+    const per = order.len() / players
+    (0..players).map(p => order[p * per:(p + 1) * per])
+}
+
+fn main() {
+    const deck = (1..=8).to_list()
+    const hands = deal(random.key(55), deck, 4)
+    print(hands.map(h => h.len()))
+    print(hands.flat_map(h => h).sort() == deck)
+    print(hands == deal(random.key(55), deck, 4))
+}

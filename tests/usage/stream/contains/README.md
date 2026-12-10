@@ -19,4 +19,6 @@ Spec 2.22 says `contains` on a stream is not built in native code yet: the cases
 | [misuse-javascript-includes](misuse-javascript-includes.kav) | misuse | negative | includes is JavaScript's name: Kavach's is contains. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-username-taken](recipes-username-taken.kav) | recipes | positive | Check whether a username someone wants is already taken. |
+| [recipes-check-the-guest-list](recipes-check-the-guest-list.kav) | recipes | positive | arrivals checked against a guest list |
+| [recipes-admin-pages-need-the-role](recipes-admin-pages-need-the-role.kav) | recipes | positive | a role looked for in a record's stream field |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

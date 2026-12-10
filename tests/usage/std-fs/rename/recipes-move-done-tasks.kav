@@ -1,0 +1,32 @@
+// Item: std.fs.rename
+// Category: recipes
+// About: A task board moves each task file marked done from the todo folder to the done folder.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text, string.contains, for, if, std.fs.list, list.join
+// Needs: files
+// expect output: todo: call-bank.txt
+// expect output: done: buy-milk.txt, fix-bike.txt
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-rename-done-tasks"
+    try fs.create_dir(`{dir}/todo`)
+    try fs.create_dir(`{dir}/done`)
+    try fs.write_text(`{dir}/todo/buy-milk.txt`, "status: done")
+    try fs.write_text(`{dir}/todo/call-bank.txt`, "status: open")
+    try fs.write_text(`{dir}/todo/fix-bike.txt`, "status: done")
+    for name in try fs.list(`{dir}/todo`) {
+        if (try fs.read_text(`{dir}/todo/{name}`)).contains("done") {
+            try fs.rename(`{dir}/todo/{name}`, `{dir}/done/{name}`)
+        }
+    }
+    for folder in ["todo", "done"] {
+        const names = try fs.list(`{dir}/{folder}`)
+        print(`{folder}: {names.join(", ")}`)
+    }
+    try fs.remove_all(dir)
+}

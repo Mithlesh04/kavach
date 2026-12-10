@@ -1,0 +1,34 @@
+// Item: std.test.Gen.pick
+// Category: recipes
+// About: Prices in a currency picked from three get a one-character symbol, and their label starts with it.
+// Spec: 14.7, 11.3, 7.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, match, ensure, string.starts_with
+// expect test pass
+
+type Price: Sample {
+    amount: Int
+    currency: String
+
+    fn sample(gen: Gen) -> Price {
+        Price(amount: gen.int(0, 1_000), currency: gen.pick(["INR", "USD", "EUR"]))
+    }
+}
+
+fn symbol(p: Price) -> String
+    ensure result.len() == 1
+{
+    match p.currency {
+        "INR" => "₹",
+        "USD" => "$",
+        _ => "€",
+    }
+}
+
+fn label(p: Price) -> String
+    ensure result.starts_with(symbol(p))
+{
+    `{symbol(p)}{p.amount}`
+}

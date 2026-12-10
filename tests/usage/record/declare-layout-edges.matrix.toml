@@ -1,0 +1,39 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A {elem.type} field declared {decl.about} and given its {value.name} value {make.about} keeps that value exactly (1.1, 2.1)."
+spec = "1.1, 1.2, 2.1, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {decl.code}
+
+fn main() {
+    const box = {make.code}
+    print(box.value)
+}
+'''
+expect_output = ["{value.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "sized"] }
+value = [
+  { name = "smallest", code = "{elem.min}",    shown = "{elem.min}" },
+  { name = "largest",  code = "{elem.max}",    shown = "{elem.max}" },
+  { name = "typical",  code = "{elem.sample}", shown = "{elem.shown}" },
+]
+decl = [
+  { name = "one-line",          about = "on one line",                          code = "{ value: {elem.type} }" },
+  { name = "own-line",          about = "on its own line",                      code = "{\n    value: {elem.type}\n}" },
+  { name = "doc-comment",       about = "under a doc comment",                  code = "{\n    /// The value at its edge.\n    value: {elem.type}\n}" },
+  { name = "comment-in-field",  about = "with a block comment before its type", code = "{\n    value: /* the edge */ {elem.type}\n}" },
+  { name = "comment-after",     about = "with a line comment after it",         code = "{\n    value: {elem.type}    // smallest or largest\n}" },
+]
+make = [
+  { name = "one-line",             about = "on one line",                                  code = "Box(value: {value.code})" },
+  { name = "own-line-last-comma",  about = "on its own line, with a comma after it",       code = "Box(\n        value: {value.code},\n    )" },
+  { name = "own-line-no-comma",    about = "on its own line, with no comma after it",      code = "Box(\n        value: {value.code}\n    )" },
+  { name = "break-after-colon",    about = "with a line break after the field's colon",    code = "Box(\n        value:\n            {value.code},\n    )" },
+  { name = "comment-before-value", about = "with a block comment before the value",        code = "Box(value: /* the edge */ {value.code})" },
+]

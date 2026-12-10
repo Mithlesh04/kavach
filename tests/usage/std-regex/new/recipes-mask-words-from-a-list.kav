@@ -1,0 +1,31 @@
+// Item: std.regex.new
+// Category: recipes
+// About: Build one pattern from a list of words to mask, then mask them in chat messages.
+// Spec: 14.8, 14.2, 5.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join, try, for, std.regex.Regex.replace_all
+// expect output: Oh ****, the build failed.
+// expect output: What the **** happened?
+// expect output: Darn it.
+// expect output: darning socks
+
+use std.regex
+
+fn masker(words: [String]) -> regex.Regex ! regex.RegexError {
+    try regex.new("\b(" + words.join("|") + ")\b")
+}
+
+fn main() ! Error {
+    const mask = try masker(["darn", "heck"])
+    const messages = [
+        "Oh darn, the build failed.",
+        "What the heck happened?",
+        "Darn it.",
+        "darning socks",
+    ]
+    for m in messages {
+        print(mask.replace_all(m, "****"))
+    }
+}

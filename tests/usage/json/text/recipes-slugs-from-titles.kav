@@ -1,0 +1,22 @@
+// Item: json.text
+// Category: recipes
+// About: Make URL slugs from article titles, and report a title that isn't text.
+// Spec: 2.12, 14.2, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, if let, string.lower, string.replace, for
+// expect output: hello-world
+// expect output: kavach-is-here
+// expect output: not a title: 42
+
+fn main() {
+    const articles: Json = [{"title": "Hello World"}, {"title": "Kavach Is Here"}, {"title": 42}]
+    for a in articles.list() ?? [] {
+        if let title = a["title"].text() {
+            print(title.lower().replace(" ", "-"))
+        } else {
+            print(`not a title: {a["title"]}`)
+        }
+    }
+}

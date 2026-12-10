@@ -1,0 +1,30 @@
+// Item: string.lower
+// Category: recipes
+// About: Read commands typed in any case into a union, keeping the text of ones it doesn't know.
+// Spec: 14.2, 2.6, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, list.map, for
+// expect output: Start
+// expect output: Stop
+// expect output: Status
+// expect output: Unknown(text: "restart")
+
+type Command = Start | Stop | Status | Unknown(text: String)
+
+fn read_command(typed: String) -> Command {
+    match typed.lower() {
+        "start" => Command.Start,
+        "stop" => Command.Stop,
+        "status" => Command.Status,
+        _ => Command.Unknown(text: typed),
+    }
+}
+
+fn main() {
+    const typed = ["START", "Stop", "status", "restart"]
+    for command in typed.map(read_command) {
+        print(command)
+    }
+}

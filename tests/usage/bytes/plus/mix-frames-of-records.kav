@@ -1,0 +1,34 @@
+// Item: bytes.plus
+// Category: mix
+// About: Records are written as frames in a for loop, each a kind byte, a length and the text, joined with + and checked with a match.
+// Spec: 2.13, 2.4, 4.3, 4.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, match, string.bytes, bytes.len, operator.compound-assignment
+// expect output: Bytes(01024869020342796503)
+// expect output: 10
+
+type Message {
+    kind: String
+    text: String
+}
+
+fn kind_byte(kind: String) -> UInt8 {
+    match kind {
+        "hello" => 1,
+        "bye" => 2,
+        _ => 0,
+    }
+}
+
+fn main() {
+    const messages = [Message(kind: "hello", text: "Hi"), Message(kind: "bye", text: "Bye")]
+    let out: Bytes = Bytes([])
+    for m in messages {
+        const body = m.text.bytes()
+        out += Bytes([kind_byte(m.kind), UInt8(body.len())]) + body
+    }
+    print(out)
+    print(out.len())
+}

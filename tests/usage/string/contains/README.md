@@ -19,4 +19,6 @@ Conformance: [text-contains-needs-text-or-a-char](../../../conformance/14-standa
 | [misuse-list-part](misuse-list-part.kav) | misuse | negative | contains looks for one part, not a list of them. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-flag-blocked-words](recipes-flag-blocked-words.kav) | recipes | positive | Flag a message that mentions a blocked word, whatever its case. |
+| [recipes-route-tickets](recipes-route-tickets.kav) | recipes | positive | Send each support ticket to a team by the first keyword its subject contains. |
+| [recipes-allergen-labels](recipes-allergen-labels.kav) | recipes | positive | Label each dish of a menu with the allergens its ingredients mention. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

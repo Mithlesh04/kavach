@@ -18,6 +18,8 @@
 | [misuse-no-count](misuse-no-count.kav) | misuse | negative | no count |
 | [fails-a-negative-count](fails-a-negative-count.kav) | fails | failure | -1 |
 | [recipes-one-key-per-worker](recipes-one-key-per-worker.kav) | recipes | positive | a key for each worker of a job |
+| [recipes-keys-for-three-jobs](recipes-keys-for-three-jobs.kav) | recipes | positive | three different keys for three jobs |
+| [recipes-a-die-roll-for-each-player](recipes-a-die-roll-for-each-player.kav) | recipes | positive | a die roll per player from split keys |
 | [stages-a-known-negative-count](stages-a-known-negative-count.kav) | stages | negative | -1 known while compiling is refused; worked out while running it panics ([fails-a-negative-count](fails-a-negative-count.kav)) |
 
 Keys unlike each other and unlike `fold`'s, and Threefry's exact keys: conformance [random-split-and-fold-give-new-keys](../../../conformance/14-standard-library/random-split-and-fold-give-new-keys.kav), [random-keys-draw-from-threefry](../../../conformance/14-standard-library/random-keys-draw-from-threefry.kav).

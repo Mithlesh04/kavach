@@ -1,0 +1,23 @@
+// Item: std.time.now_ms
+// Category: places
+// About: A helper with no uses reads now_ms, since reading the clock needs no capability; a test freezes the clock and calls it.
+// Spec: 14.4, 8.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, std.time.freeze
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn age_ms(since: Int) -> Int
+    require since >= 0 and since <= 4_000_000_000_000
+{
+    time.now_ms() - since
+}
+
+test "two seconds old" {
+    time.freeze(10_000)
+    assert age_ms(8_000) == 2_000
+}

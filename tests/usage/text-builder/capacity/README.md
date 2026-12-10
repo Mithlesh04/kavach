@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-number-to-the-constructor](misuse-number-to-the-constructor.kav) | misuse | negative | TextBuilder(text) takes the text to start with; room is given with TextBuilder.capacity(n). |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-rows-of-known-size](recipes-rows-of-known-size.kav) | recipes | positive | Make room up front for rows whose size is known, then build them. |
+| [recipes-receipt-with-room](recipes-receipt-with-room.kav) | recipes | positive | Make room for a whole receipt up front, from the number of items, then build it. |
+| [recipes-id-list-with-room](recipes-id-list-with-room.kav) | recipes | positive | Build a comma-separated list of ids for a request, reserving room for six bytes each. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

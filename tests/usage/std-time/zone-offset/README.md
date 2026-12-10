@@ -18,4 +18,6 @@
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | an `Int?` kept as an `Int` |
 | n/a | fails | | it never fails: a name it doesn't know gives `none` (14.4) |
 | [recipes-a-team-across-zones](recipes-a-team-across-zones.kav) | recipes | positive | each teammate's offset in minutes |
+| [recipes-offsets-as-clock-text](recipes-offsets-as-clock-text.kav) | recipes | positive | offsets written as `+05:30` |
+| [recipes-summer-winter-and-unknown-names](recipes-summer-winter-and-unknown-names.kav) | recipes | positive | summer and winter offsets; `none` for no named zone |
 | n/a | stages | | 14.4 checks no zone name while compiling: a name written out and one read while running give the same result |

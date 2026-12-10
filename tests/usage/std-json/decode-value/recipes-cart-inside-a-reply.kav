@@ -1,0 +1,25 @@
+// Item: std.json.decode_value
+// Category: recipes
+// About: Read the items of a cart from deep inside a reply, and an empty list for a part the reply doesn't have.
+// Spec: 2.12, 5.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.index, catch, list.map, list.sum
+// expect output: ["pen", "ink"] 3
+// expect output: 0
+
+use std.json
+
+type Item {
+    sku: String
+    qty: Int
+}
+
+fn main() ! JsonError {
+    const reply = try json.parse(`\{"data": \{"cart": \{"items": [\{"sku": "pen", "qty": 2}, \{"sku": "ink", "qty": 1}]}}}`)
+    const items = json.decode_value<[Item]>(reply["data"]["cart"]["items"]) catch _ => []
+    print(items.map(i => i.sku), items.sum(i => i.qty))
+    const wishlist = json.decode_value<[Item]>(reply["data"]["wishlist"]) catch _ => []
+    print(wishlist.len())
+}

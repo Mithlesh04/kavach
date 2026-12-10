@@ -1,0 +1,36 @@
+// Item: std.time.freeze
+// Category: recipes
+// About: A login token lasts 15 minutes; the test moves a frozen clock past its end, then freezes it again at the start, as when a person sets the clock back.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, record, require, assert
+// Needs: clock
+// expect test pass
+
+use std.time
+
+type Token {
+    issued_ms: Int
+    lifetime_ms: Int
+}
+
+fn expired(token: Token, now_ms: Int) -> Bool
+    require token.issued_ms >= 0 and token.issued_ms <= 4_000_000_000_000
+    require token.lifetime_ms >= 0 and token.lifetime_ms <= 4_000_000_000_000
+    require now_ms >= 0 and now_ms <= 4_000_000_000_000
+{
+    now_ms - token.issued_ms >= token.lifetime_ms
+}
+
+test "a token lasts 15 minutes" {
+    time.freeze(1_767_225_600_000)
+    const token = Token(issued_ms: time.now_ms(), lifetime_ms: 15.minutes.ms)
+    time.sleep(10.minutes)
+    assert not expired(token, time.now_ms())
+    time.sleep(5.minutes)
+    assert expired(token, time.now_ms())
+    time.freeze(1_767_225_600_000)
+    assert not expired(token, time.now_ms())
+}

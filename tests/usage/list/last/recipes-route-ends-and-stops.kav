@@ -1,0 +1,28 @@
+// Item: list.last
+// Category: recipes
+// About: A bus route shows where it starts and ends, and the stops between them, or that it is non-stop.
+// Spec: 14.2, 2.2, 2.7, 2.19, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, list.first, operator.default, list.len, if, list.slice, list.join
+// expect output: Pune to Goa
+// expect output: via Satara, Kolhapur, Belgaum
+// expect output: Pune to Mumbai
+// expect output: non-stop
+
+fn show(stops: [String]) {
+    const start = stops.first() ?? "?"
+    const end = stops.last() ?? "?"
+    print(`{start} to {end}`)
+    if stops.len() > 2 {
+        print(`via {stops[1:#1].join(", ")}`)
+    } else {
+        print("non-stop")
+    }
+}
+
+fn main() {
+    show(["Pune", "Satara", "Kolhapur", "Belgaum", "Goa"])
+    show(["Pune", "Mumbai"])
+}

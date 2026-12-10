@@ -1,0 +1,35 @@
+// Item: kavach-toml.capabilities.default
+// Category: recipes
+// About: A shop package lets every function read its settings from the environment, with Env in default, so its pub functions need no uses.
+// Spec: 8.1, 10.11, 10.13, 8.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.env.vars, env, catch, pub
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = ["Console", "Env"]
+//
+//     [env.vars]
+//     SHOP_NAME = "Tea House"
+//     TAX_PERCENT = 5
+// expect output: Tea House charges 5% tax
+// expect output: 200 with tax is 210
+
+pub fn shop_name() -> String {
+    reveal(env("SHOP_NAME") catch "shop")
+}
+
+pub fn tax_percent() -> Int {
+    Int(reveal(env("TAX_PERCENT") catch "0")) catch 0
+}
+
+fn main() {
+    const tax = tax_percent()
+    print(`{shop_name()} charges {tax}% tax`)
+    print(`200 with tax is {200 + 200 * tax / 100}`)
+}

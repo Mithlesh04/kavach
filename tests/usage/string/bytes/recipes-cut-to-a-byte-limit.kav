@@ -1,0 +1,33 @@
+// Item: string.bytes
+// Category: recipes
+// About: Cut a name to fit a column limited in bytes, never splitting a character.
+// Spec: 2.13, 14.2, 4.4, 4.6, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, for, break, tuple, bytes.len
+// expect output: [Zoë Sal] 8 of 8 bytes
+// expect output: [plain] 5 of 10 bytes
+// expect output: [日本] 6 of 7 bytes
+
+fn fit(text: String, limit: Int) -> (kept: String, used: Int) {
+    let kept = ""
+    let used = 0
+    for c in text.chars() {
+        const size = `{c}`.bytes().len()
+        if used + size > limit {
+            break
+        }
+        kept = kept + `{c}`
+        used += size
+    }
+    (kept: kept, used: used)
+}
+
+fn main() {
+    const rows = [("Zoë Saldaña", 8), ("plain", 10), ("日本語", 7)]
+    for (text, limit) in rows {
+        const cut = fit(text, limit)
+        print(`[{cut.kept}] {cut.used} of {limit} bytes`)
+    }
+}

@@ -1,0 +1,36 @@
+// Item: std.crypto.sha512
+// Category: recipes
+// About: A server tags each page with an ETag made from its SHA-512 digest, and answers 304 when the client already holds that version.
+// Spec: 14.19, 14.20, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, bytes.slice, if let, optional
+// expect output: 200 ETag: "JQuEv5o7Ubyl5N6L"
+// expect output: 304
+// expect output: 200 ETag: "JQuEv5o7Ubyl5N6L"
+
+use std.base64
+use std.crypto
+
+fn etag(body: String) -> String {
+    const tag = base64.encode(crypto.sha512(body.bytes())[0:12], url: true, pad: false)
+    `"{tag}"`
+}
+
+fn answer(body: String, if_none_match: String?) -> String {
+    const tag = etag(body)
+    if let held = if_none_match {
+        if held == tag {
+            return "304"
+        }
+    }
+    `200 ETag: {tag}`
+}
+
+fn main() {
+    const page = "<h1>Menu</h1>"
+    print(answer(page, none))
+    print(answer(page, `"JQuEv5o7Ubyl5N6L"`))
+    print(answer(page, `"old-tag"`))
+}

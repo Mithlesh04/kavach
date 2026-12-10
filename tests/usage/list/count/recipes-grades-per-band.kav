@@ -1,0 +1,21 @@
+// Item: list.count
+// Category: recipes
+// About: Scores are counted per grade band, each band a range of marks.
+// Spec: 14.2, 2.2, 2.3, 4.4, 1.8, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, operator.logic, operator.compare
+// expect output: A: 2
+// expect output: B: 2
+// expect output: C: 1
+// expect output: F: 1
+
+fn main() {
+    const scores = [92, 75, 61, 48, 85, 33]
+    const bands = [("A", 80, 101), ("B", 60, 80), ("C", 40, 60), ("F", 0, 40)]
+    for (grade, low, high) in bands {
+        const n = scores.count(s => s >= low and s < high)
+        print(`{grade}: {n}`)
+    }
+}

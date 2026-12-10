@@ -1,0 +1,26 @@
+// Item: list.index
+// Category: recipes
+// About: A duty roster gives each day to the person at the day's index, wrapping round, and reads the last with #1.
+// Spec: 2.19, 2.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for, operator.range, operator.arithmetic, list.len
+// expect output: day 1: Asha
+// expect output: day 2: Ravi
+// expect output: day 3: Meena
+// expect output: day 4: Asha
+// expect output: day 5: Ravi
+// expect output: last in the roster: Meena
+
+fn on_duty(staff: [String], day: Int) -> String {
+    staff[day % staff.len()]
+}
+
+fn main() {
+    const staff = ["Asha", "Ravi", "Meena"]
+    for day in 0..5 {
+        print(`day {day + 1}: {on_duty(staff, day)}`)
+    }
+    print(`last in the roster: {staff[#1]}`)
+}

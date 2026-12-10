@@ -1,0 +1,25 @@
+// Item: std.crypto.random_bytes
+// Category: recipes
+// About: Each outgoing message gets a fresh 12-byte nonce in front of its body, and the receiver splits them apart by position.
+// Spec: 14.19, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice, bytes.text, bytes.len, try, for
+// expect output: 17 bytes: nonce 12, body ping!
+// expect output: 21 bytes: nonce 12, body pong pong
+
+use std.crypto
+
+fn frame(body: String) -> Bytes ! MemoryError {
+    const nonce = try crypto.random_bytes(12)
+    nonce + body.bytes()
+}
+
+fn main() ! MemoryError {
+    for body in ["ping!", "pong pong"] {
+        const message = try frame(body)
+        const nonce = message[0:12]
+        print(`{message.len()} bytes: nonce {nonce.len()}, body {message[12:].text() ?? "?"}`)
+    }
+}

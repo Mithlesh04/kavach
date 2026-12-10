@@ -1,0 +1,38 @@
+// Item: match
+// Category: recipes
+// About: A user's last login, in days ago, is matched into words: never, today, yesterday or a count.
+// Spec: 4.3, 2.7, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, fn
+// expect output: Asha: today
+// expect output: Ravi: never logged in
+// expect output: Meena: yesterday
+// expect output: John: 12 days ago
+
+type User {
+    name: String
+    days_since_login?: Int
+}
+
+fn last_seen(u: User) -> String {
+    match u.days_since_login {
+        none => "never logged in",
+        0 => "today",
+        1 => "yesterday",
+        days => `{days} days ago`,
+    }
+}
+
+fn main() {
+    const users = [
+        User(name: "Asha", days_since_login: 0),
+        User(name: "Ravi"),
+        User(name: "Meena", days_since_login: 1),
+        User(name: "John", days_since_login: 12),
+    ]
+    for u in users {
+        print(`{u.name}: {last_seen(u)}`)
+    }
+}

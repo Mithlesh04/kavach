@@ -18,6 +18,8 @@
 | [misuse-a-date-for-a-year](misuse-a-date-for-a-year.kav) | misuse | negative | a `Date` is refused |
 | n/a | fails | | every year gives an answer |
 | [recipes-the-next-leap-year](recipes-the-next-leap-year.kav) | recipes | positive | the next leap year |
+| [recipes-leap-years-around-1900](recipes-leap-years-around-1900.kav) | recipes | positive | the leap years 1896 to 1912, without 1900 |
+| [recipes-days-in-many-years](recipes-days-in-many-years.kav) | recipes | positive | days in 4 years and in 400 |
 | n/a | stages | | no stage changes the result: it has no `require` and does nothing at build time |
 
 1600, 1900, 2000 and 2100: conformance [leap-years-and-month-lengths](../../../conformance/14-standard-library/leap-years-and-month-lengths.kav).

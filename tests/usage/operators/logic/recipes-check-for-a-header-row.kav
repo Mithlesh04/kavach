@@ -1,0 +1,22 @@
+// Item: operator.logic
+// Category: recipes
+// About: A file is said to start with a header only when it has a first row and that row starts with `id,`; `and` never reads the first row of an empty file.
+// Spec: 1.8, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.len, string.starts_with
+// expect output: true
+// expect output: false
+// expect output: false
+
+fn starts_with_header(rows: [String]) -> Bool {
+    rows.len() > 0 and rows[0].starts_with("id,")
+}
+
+fn main() {
+    const files: [[String]] = [["id,name", "1,asha"], ["1,asha"], []]
+    for rows in files {
+        print(starts_with_header(rows))
+    }
+}

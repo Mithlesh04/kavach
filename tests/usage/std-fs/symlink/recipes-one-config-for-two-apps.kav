@@ -1,0 +1,35 @@
+// Item: std.fs.symlink
+// Category: recipes
+// About: Two apps link to one shared config, written relative to each link's folder, so a change to the config shows through both links.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.read_text, for
+// Needs: files
+// Only: linux, macos
+// expect output: app-a: port = 8080
+// expect output: app-b: port = 8080
+// expect output: app-a: port = 9090
+// expect output: app-b: port = 9090
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-symlink-shared-config"
+    const apps = ["app-a", "app-b"]
+    try fs.create_dir(`{dir}/shared`)
+    try fs.write_text(`{dir}/shared/app.toml`, "port = 8080")
+    for app in apps {
+        try fs.create_dir(`{dir}/{app}`)
+        try fs.symlink("../shared/app.toml", `{dir}/{app}/app.toml`)
+    }
+    for port in [8080, 9090] {
+        try fs.write_text(`{dir}/shared/app.toml`, `port = {port}`)
+        for app in apps {
+            const link = `{dir}/{app}/app.toml`
+            print(`{app}: {try fs.read_text(link)}`)
+        }
+    }
+    try fs.remove_all(dir)
+}

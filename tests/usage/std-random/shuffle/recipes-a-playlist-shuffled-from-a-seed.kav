@@ -1,0 +1,25 @@
+// Item: std.random.shuffle
+// Category: recipes
+// About: A playlist shuffled under a seed comes out the same each time, with every song in it once.
+// Spec: 14.15, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, list.all, list.contains, operator.logic
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn shuffled_playlist(songs: [String], seed: Int) -> [String] uses Random {
+    random.seeded(seed) {
+        random.shuffle(songs)
+    }
+}
+
+fn main() {
+    const songs = ["intro", "verse", "chorus", "bridge"]
+    const tonight = shuffled_playlist(songs, 19)
+    print(tonight == shuffled_playlist(songs, 19))
+    print(tonight.len() == songs.len() and songs.all(s => tonight.contains(s)))
+}

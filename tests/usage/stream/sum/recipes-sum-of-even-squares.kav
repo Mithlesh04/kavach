@@ -1,0 +1,20 @@
+// Item: stream.sum
+// Category: recipes
+// About: The squares of the even numbers in a range are added up, for two ranges.
+// Spec: 2.22, 14.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, stream.filter, int.is_even, for
+// expect output: up to 3: 4
+// expect output: up to 10: 220
+
+fn even_squares(numbers: Stream<Int>) -> Int {
+    numbers.filter(n => n.is_even()).sum(n => n * n)
+}
+
+fn main() {
+    for limit in [3, 10] {
+        print(`up to {limit}: {even_squares(1..=limit)}`)
+    }
+}

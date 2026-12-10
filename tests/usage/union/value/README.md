@@ -25,4 +25,6 @@
 | [conformance: enum-values-are-all-numbers-or-all-text](../../../conformance/02-types/enum-values-are-all-numbers-or-all-text.kav) | misuse | conformance | One kind of value per type |
 | n/a | fails | | It can't fail while running |
 | [recipes-request-line](recipes-request-line.kav) | recipes | positive | An HTTP request line from a method |
+| [recipes-http-status-lines](recipes-http-status-lines.kav) | recipes | positive | Status lines and a count of errors |
+| [recipes-country-codes-in-csv](recipes-country-codes-in-csv.kav) | recipes | positive | Customers written as CSV with country codes |
 | n/a | stages | | It always gives a value and never fails, so no stage changes its result |

@@ -1,0 +1,30 @@
+// Item: string.replace
+// Category: recipes
+// About: Fill a message's [name]-style blanks from a dict of values for each customer.
+// Spec: 14.2, 2.2, 4.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, dict, for, list
+// expect output: Hello Asha, your order #1042 ships on Monday.
+// expect output: Hello Ravi, your order #1043 ships on Friday.
+
+const message = "Hello [name], your order [order] ships on [day]."
+
+fn fill(values: {String: String}) -> String {
+    let text = message
+    for (key, value) in values {
+        text = text.replace(`[{key}]`, value)
+    }
+    text
+}
+
+fn main() {
+    const orders = [
+        {"name": "Asha", "order": "#1042", "day": "Monday"},
+        {"name": "Ravi", "order": "#1043", "day": "Friday"},
+    ]
+    for values in orders {
+        print(fill(values))
+    }
+}

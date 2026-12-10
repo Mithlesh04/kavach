@@ -1,0 +1,24 @@
+// Item: std.crypto.ed25519_secret
+// Category: recipes
+// About: A signing key is saved as base64 text in the settings, loaded back, and signs exactly as before, since Ed25519 signing is deterministic.
+// Spec: 14.19, 14.20, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_sign, std.base64.encode, std.base64.decode, dict, dict.get, operator.default, try
+// expect output: saved key: 83 bytes
+// expect output: same signature after reload: true
+
+use std.base64
+use std.crypto
+
+fn main() ! Error {
+    const key = crypto.ed25519_secret()
+    const settings = {"signing_key": base64.encode(key)}
+    const loaded = try base64.decode(settings.get("signing_key") ?? "")
+    print(`saved key: {loaded.len()} bytes`)
+    const message = "deploy v42".bytes()
+    const before = try crypto.ed25519_sign(key, message)
+    const after = try crypto.ed25519_sign(loaded, message)
+    print(`same signature after reload: {before == after}`)
+}

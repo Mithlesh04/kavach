@@ -1,0 +1,37 @@
+// Item: std.time.freeze
+// Category: recipes
+// About: A timesheet clocks a worker in and out around a lunch break; on a frozen clock moved on with sleep, the test checks the minutes worked and the time they left.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, record, require, std.time.utc
+// Needs: clock
+// expect test pass
+
+use std.time
+
+type Shift {
+    start_ms: Int
+    end_ms: Int
+}
+
+fn worked_minutes(shift: Shift) -> Int
+    require shift.start_ms >= 0 and shift.start_ms <= 4_000_000_000_000
+    require shift.end_ms >= shift.start_ms and shift.end_ms <= 4_000_000_000_000
+{
+    (shift.end_ms - shift.start_ms) / 60_000
+}
+
+test "a day with a lunch break" {
+    time.freeze(1_793_782_800_000)
+    const morning_in = time.now_ms()
+    time.sleep(3.hours + 30.minutes)
+    const morning = Shift(start_ms: morning_in, end_ms: time.now_ms())
+    time.sleep(45.minutes)
+    const afternoon_in = time.now_ms()
+    time.sleep(4.hours)
+    const afternoon = Shift(start_ms: afternoon_in, end_ms: time.now_ms())
+    assert worked_minutes(morning) + worked_minutes(afternoon) == 450
+    assert time.utc(time.now_ms()).iso() == "2026-11-04T17:15:00"
+}

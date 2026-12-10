@@ -1,0 +1,32 @@
+// Item: std.fs.read_text
+// Category: recipes
+// About: A mail-merge reads a letter template once and writes a filled-in letter for each customer.
+// Spec: 14.3, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.replace, string.lower, for, std.fs.write_text, std.fs.list
+// Needs: files
+// expect output: ["letter-asha.txt", "letter-ravi.txt", "template.txt"]
+// expect output: Dear Ravi, your order 7 ships today.
+
+use std.fs
+
+type Customer {
+    name: String
+    order: Int
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-read-text-letters"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/template.txt`, "Dear NAME, your order ORDER ships today.")
+    const letter = try fs.read_text(`{dir}/template.txt`)
+    for c in [Customer(name: "Asha", order: 12), Customer(name: "Ravi", order: 7)] {
+        const text = letter.replace("NAME", c.name).replace("ORDER", `{c.order}`)
+        try fs.write_text(`{dir}/letter-{c.name.lower()}.txt`, text)
+    }
+    print(try fs.list(dir))
+    print(try fs.read_text(`{dir}/letter-ravi.txt`))
+    try fs.remove_all(dir)
+}

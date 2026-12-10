@@ -1,0 +1,24 @@
+// Item: operator.compare
+// Category: recipes
+// About: Version numbers are compared as lists of numbers, so 1.10.0 is newer than 1.9.3 and 1.9 is older.
+// Spec: 1.8, 14.2, 5.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, catch, if, for
+// expect output: 1.10.0: update
+// expect output: 1.9.3: current
+// expect output: 1.9: older
+
+fn parse_version(text: String) -> [Int] {
+    text.split(".").map(part => Int(part) catch _ => 0)
+}
+
+fn main() {
+    const installed = parse_version("1.9.3")
+    for available in ["1.10.0", "1.9.3", "1.9"] {
+        const newer = parse_version(available)
+        const verdict = if newer > installed { "update" } else if newer == installed { "current" } else { "older" }
+        print(`{available}: {verdict}`)
+    }
+}

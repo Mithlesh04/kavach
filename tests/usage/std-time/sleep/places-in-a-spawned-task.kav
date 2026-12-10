@@ -1,0 +1,24 @@
+// Item: std.time.sleep
+// Category: places
+// About: A spawned task sleeps for a Duration while main goes on; main prints first, then waits for the task.
+// Spec: 14.4, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try
+// Needs: clock
+// expect output: main goes on
+// expect output: task woke
+
+use std.time
+
+fn nap() {
+    time.sleep(10.ms)
+    print("task woke")
+}
+
+fn main() ! Error {
+    const task = spawn nap()
+    print("main goes on")
+    try task.wait()
+}

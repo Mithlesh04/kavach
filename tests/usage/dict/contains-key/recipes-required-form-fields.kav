@@ -1,0 +1,30 @@
+// Item: dict.contains_key
+// Category: recipes
+// About: Check each submitted form for the fields it must have, and list the ones missing.
+// Spec: 2.2, 14.2, 4.1, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.is_empty, list.join, for, if, operator.default, fn
+// expect output: Asha: ok
+// expect output: Ravi: missing email
+
+fn missing(form: {String: String}, required: [String]) -> [String] {
+    required.filter(f => not form.contains_key(f))
+}
+
+fn main() {
+    const forms = [
+        {"name": "Asha", "email": "asha@x.in", "phone": "98200"},
+        {"name": "Ravi"},
+    ]
+    for form in forms {
+        const name = form["name"] ?? "?"
+        const gaps = missing(form, ["name", "email"])
+        if gaps.is_empty() {
+            print(`{name}: ok`)
+        } else {
+            print(`{name}: missing {gaps.join(", ")}`)
+        }
+    }
+}

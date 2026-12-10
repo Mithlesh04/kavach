@@ -1,0 +1,26 @@
+// Item: kavach-toml.run.threads
+// Category: recipes
+// About: A thumbnail job works out each picture's small size in on threads rounds, at most four at once by its settings; each round writes its own slot.
+// Spec: 4.9, 10.11, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: on, tuple, operator.arithmetic, list.map
+// File: kavach.toml
+//     [package]
+//     name = "thumbs"
+//     version = "0.1.0"
+//
+//     [run]
+//     threads = 4
+// expect output: ["200x150", "200x100", "200x400"]
+
+fn main() {
+    const pictures = [(4000, 3000), (1200, 600), (500, 1000)]
+    let small = [(0, 0), (0, 0), (0, 0)]
+    on threads(8) for i in 0..pictures.len() {
+        const (width, height) = pictures[i]
+        small[i] = (200, height * 200 / width)
+    }
+    print(small.map(s => `{s.0}x{s.1}`))
+}

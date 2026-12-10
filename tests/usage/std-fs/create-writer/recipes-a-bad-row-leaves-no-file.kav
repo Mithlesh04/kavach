@@ -1,0 +1,38 @@
+// Item: std.fs.create_writer
+// Category: recipes
+// About: An export stops at a blank row and returns before finish, so the writer is let go and its half-written file is deleted.
+// Spec: 14.3, 2.7, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, return, string.is_blank, match, optional, std.fs.exists
+// Needs: files
+// expect output: orders.csv: 14 bytes, there: true
+// expect output: broken.csv: nothing saved, there: false
+
+use std.fs
+
+fn export(rows: [String], path: String) -> Int? ! FsError uses Fs {
+    const w = try fs.create_writer(path)
+    for row in rows {
+        if row.is_blank() {
+            return none
+        }
+        try w.write_text(`{row}\n`)
+    }
+    try w.finish()
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-create-writer-bad-row"
+    try fs.create_dir(dir)
+    const plans = [("orders.csv", ["tea,3", "cake,12"]), ("broken.csv", ["tea,3", " ", "cake,12"])]
+    for (name, rows) in plans {
+        const path = `{dir}/{name}`
+        match try export(rows, path) {
+            none => print(`{name}: nothing saved, there: {fs.exists(path)}`)
+            size => print(`{name}: {size} bytes, there: {fs.exists(path)}`)
+        }
+    }
+    try fs.remove_all(dir)
+}

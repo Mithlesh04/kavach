@@ -1,0 +1,26 @@
+// Item: std.random.float
+// Category: recipes
+// About: A router sends about eight requests in ten to the primary server, and every request is counted once.
+// Spec: 14.15, 2.2, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, dict.keys, dict.values, list.sum, for
+// expect output: ["primary", "backup"]
+// expect output: 50
+
+use std.random
+
+fn route() -> String uses Random {
+    if random.float() < 0.8 { "primary" } else { "backup" }
+}
+
+fn main() {
+    let counts: {String: Int} = {"primary": 0, "backup": 0}
+    for _ in 0..50 {
+        const server = route()
+        counts[server] = (counts.get(server) ?? 0) + 1
+    }
+    print(counts.keys())
+    print(counts.values().sum(n => n))
+}

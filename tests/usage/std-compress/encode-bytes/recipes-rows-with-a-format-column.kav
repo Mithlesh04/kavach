@@ -1,0 +1,40 @@
+// Item: std.compress.encode_bytes
+// Category: recipes
+// About: Stored rows name their format by number; a row whose number doesn't match its data is reported as unreadable instead of stopping the job.
+// Spec: 14.21, 2.4, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode_bytes, record, catch, for, string.repeat
+// expect output: logo.svg: 900 bytes
+// expect output: notes.md: unreadable
+// expect output: tiles.bin: 4000 bytes
+
+use std.compress
+
+type Row {
+    name: String
+    format: Int
+    data: Bytes
+}
+
+fn store(name: String, format: Int, level: Int, original: Bytes) -> Row {
+    Row(name: name, format: format, data: compress.encode_bytes(original, format, level))
+}
+
+fn read(row: Row) -> String {
+    const data = compress.decode_bytes(row.data, row.format, 1_000_000) catch _ => return "unreadable"
+    `{data.len()} bytes`
+}
+
+fn main() {
+    const rows = [
+        store("logo.svg", 1, 9, "<svg/>".repeat(150).bytes()),
+        // A bad migration wrote zstd's number (2) beside gzip data (0).
+        Row(name: "notes.md", format: 2, data: compress.encode_bytes("# Notes".bytes(), 0, 6)),
+        store("tiles.bin", 4, 0, "tile".repeat(1_000).bytes()),
+    ]
+    for row in rows {
+        print(`{row.name}: {read(row)}`)
+    }
+}

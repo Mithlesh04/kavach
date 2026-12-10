@@ -1,0 +1,57 @@
+// Item: std.grpc.reply
+// Category: recipes
+// About: A catalogue handler replies with a product holding a nested price record and a list of tags, and the client decodes it whole.
+// Spec: 14.14, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.read, std.grpc.encode, std.grpc.decode, std.grpc.failed, list.find, list.join, string.pad_left, if let, match
+// expect output: Assam tea: 249.50 rupees (tea, black)
+// expect output: Filter coffee: 180.05 rupees (coffee)
+// expect output: 5: no product COF-9
+
+use std.grpc
+
+pub type Price {
+    rupees: Int
+    paise: Int
+}
+
+pub type Product {
+    sku: String
+    name: String
+    price: Price
+    tags: [String]
+}
+
+pub type Lookup {
+    sku: String
+}
+
+const catalogue = [
+    Product(sku: "TEA-1", name: "Assam tea", price: Price(rupees: 249, paise: 50), tags: ["tea", "black"]),
+    Product(sku: "COF-2", name: "Filter coffee", price: Price(rupees: 180, paise: 5), tags: ["coffee"]),
+]
+
+fn look_up(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Lookup>(call) catch _ => return grpc.failed(3, "not a lookup")
+    if let product = catalogue.find(p => p.sku == ask.sku) {
+        grpc.reply(product)
+    } else {
+        grpc.failed(5, `no product {ask.sku}`)
+    }
+}
+
+fn main() ! GrpcError {
+    for sku in ["TEA-1", "COF-2", "COF-9"] {
+        const message = grpc.encode(Lookup(sku: sku))
+        match look_up(GrpcCall(method: "/shop.Catalogue/Get", message: message, messages: [message])) {
+            GrpcReply.Message(data) => {
+                const p = try grpc.decode<Product>(data)
+                print(`{p.name}: {p.price.rupees}.{String(p.price.paise).pad_left(2, '0')} rupees ({p.tags.join(", ")})`)
+            },
+            GrpcReply.Failed(code, text) => print(`{code}: {text}`),
+            GrpcReply.Stream(_) => print("a stream"),
+        }
+    }
+}

@@ -10,6 +10,8 @@
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | one folder, `*` last or in the middle, a pattern and a folder, each named |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | an empty list, `*` skipping a folder with no `kavach.toml`, one folder of two |
 | [recipes-tools-and-libraries](recipes-tools-and-libraries.kav) | recipes | positive | an app at the root with shared libraries and a tool |
+| [recipes-an-app-and-an-admin-tool](recipes-an-app-and-an-admin-tool.kav) | recipes | positive | members named one by one |
+| [recipes-two-libraries-by-a-pattern](recipes-two-libraries-by-a-pattern.kav) | recipes | positive | `libs/*` takes both libraries |
 | n/a | places | | `[workspace]` goes in the root's `kavach.toml` (10.14), as every case here shows; whether a member may hold one of its own isn't said: see the report |
 | n/a | types | | `members` takes a list of text (10.11); another type isn't covered (group README) |
 | n/a | nest | | `[workspace]` has no sub-section (10.11) |

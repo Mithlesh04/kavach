@@ -1,0 +1,27 @@
+// Item: operator.compare
+// Category: recipes
+// About: People are sorted by a tuple of age and name, and counted when a chained comparison puts them at working age.
+// Spec: 1.8, 14.2, 2.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, list.sort_by, list.map, list.count
+// expect output: ["Kabir", "Asha", "Ravi"]
+// expect output: 3 working age
+
+type Person {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const people = [
+        Person(name: "Ravi", age: 30),
+        Person(name: "Asha", age: 30),
+        Person(name: "Kabir", age: 25),
+    ]
+    const sorted = people.sort_by(p => (p.age, p.name))
+    print(sorted.map(p => p.name))
+    const working = people.count(p => 18 <= p.age < 60)
+    print(`{working} working age`)
+}

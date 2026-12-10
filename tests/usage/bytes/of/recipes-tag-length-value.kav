@@ -1,0 +1,32 @@
+// Item: bytes.of
+// Category: recipes
+// About: Encode fields as tag, length and value, the layout many binary protocols use.
+// Spec: 2.13, 2.3, 2.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, string.bytes, bytes.plus, bytes.len
+// expect output: Bytes(0100044173686102000450756e65070000)
+// expect output: 17 bytes
+
+fn encode(fields: [(UInt8, String)]) -> Bytes {
+    let out: Bytes = Bytes([])
+    for (tag, value) in fields {
+        const data = value.bytes()
+        out = out + Bytes.of<UInt8>(tag)
+        out = out + Bytes.of<UInt16>(UInt16(data.len()), big_endian: true)
+        out = out + data
+    }
+    out
+}
+
+fn main() {
+    const fields: [(UInt8, String)] = [
+        (1, "Asha"),
+        (2, "Pune"),
+        (7, ""),
+    ]
+    const data = encode(fields)
+    print(data)
+    print(`{data.len()} bytes`)
+}

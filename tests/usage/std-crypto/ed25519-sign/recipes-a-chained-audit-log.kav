@@ -1,0 +1,41 @@
+// Item: std.crypto.ed25519_sign
+// Category: recipes
+// About: An audit log signs each line together with the previous line's signature, so a line changed later fails its check.
+// Spec: 14.19, 2.13, 2.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_verify, record, list.last, operator.optional-chain, for
+// expect output: 1 ok
+// expect output: 2 changed
+// expect output: 3 ok
+
+use std.crypto
+
+type Entry {
+    text: String
+    signature: Bytes
+}
+
+fn append(log: [Entry], key: Bytes, text: String) -> [Entry] ! CryptoError {
+    const previous = log.last()?.signature ?? "".bytes()
+    const signature = try crypto.ed25519_sign(key, previous + text.bytes())
+    log + [Entry(text: text, signature: signature)]
+}
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    let log: [Entry] = []
+    for text in ["open till", "sale 120", "close till"] {
+        log = try append(log, key, text)
+    }
+    log[1] = Entry(text: "sale 12", signature: log[1].signature)
+    let previous = "".bytes()
+    for i in 0..log.len() {
+        const good = crypto.ed25519_verify(public, previous + log[i].text.bytes(), log[i].signature)
+        const verdict = if good { "ok" } else { "changed" }
+        print(`{i + 1} {verdict}`)
+        previous = log[i].signature
+    }
+}

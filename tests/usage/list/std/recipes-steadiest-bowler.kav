@@ -1,0 +1,20 @@
+// Item: list.std
+// Category: recipes
+// About: The steadiest bowler is the one whose runs per over have the smallest standard deviation.
+// Spec: 14.2, 2.2, 2.3, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.map_values, dict.to_list, list.min_by, if let, operator.default
+// expect output: steadiest: Asha (spread 0.0)
+
+fn main() {
+    const overs = {
+        "Asha": [6, 6, 6, 6],
+        "Ravi": [2, 10, 4, 8],
+    }
+    const spread = overs.map_values(runs => runs.std(r => r) ?? 0.0)
+    if let best = spread.to_list().min_by(p => p.1) {
+        print(`steadiest: {best.0} (spread {best.1})`)
+    }
+}

@@ -6,7 +6,7 @@ spec = "14.12, 10.11"
 since = "1.0.0"
 source = "ai"
 strength = "pairwise"
-uses = "std.log"
+uses = "std.log.warn"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\n{level.line}\n{rotation.line}\n\n[log.levels]\n{levels.line}\n" }
 template = """
 use std.log

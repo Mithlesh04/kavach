@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.index"
+category = "nest"
+about = "A dict read inside {inside}."
+spec = "2.19, 2.7, 1.7, 1.8, 4.2"
+since = "1.0.0"
+source = "ai"
+uses = "operator.default, if let"
+template = '''
+fn main() {
+    const stock = {"tea": 12, "milk": 4}
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "code", "out"]
+rows = [
+  ["arithmetic-with-a-default", "print((stock[\"tea\"] ?? 0) + (stock[\"sugar\"] ?? 0))", "12"],
+  ["a-template", "print(`milk: {stock[\"milk\"] ?? 0}`)", "milk: 4"],
+  ["an-if-let", "if let n = stock[\"milk\"] {\n        print(n * 2)\n    }", "8"],
+  ["a-comparison", "print(stock[\"milk\"] == 4)", "true"],
+  ["a-list-literal", "print([stock[\"tea\"], stock[\"sugar\"]])", "[12, none]"],
+  ["another-dict-read", "const names = {\"t\": \"tea\"}\n    print(stock[names[\"t\"] ?? \"\"])", "12"],
+]

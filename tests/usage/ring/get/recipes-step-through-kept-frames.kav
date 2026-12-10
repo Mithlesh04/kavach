@@ -1,0 +1,28 @@
+// Item: ring.get
+// Category: recipes
+// About: A replay steps through positions 0 to 4 of the three frames kept, showing a placeholder past the end.
+// Spec: 2.2, 2.7, 1.8, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if let, operator.range
+// expect output: 0: f3
+// expect output: 1: f4
+// expect output: 2: f5
+// expect output: 3: (none)
+// expect output: 4: (none)
+
+fn describe(frames: Ring<String, max: 3>, at: Int) -> String {
+    if let frame = frames.get(at) {
+        `{at}: {frame}`
+    } else {
+        `{at}: (none)`
+    }
+}
+
+fn main() {
+    const frames = Ring<String, max: 3>(["f1", "f2", "f3", "f4", "f5"])
+    for i in 0..5 {
+        print(describe(frames, i))
+    }
+}

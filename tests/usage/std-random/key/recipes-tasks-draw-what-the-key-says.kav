@@ -1,0 +1,28 @@
+// Item: std.random.key
+// Category: recipes
+// About: Four tasks each draw a number from one key folded with their index, and each matches the number drawn again without a task, bit for bit.
+// Spec: 14.15, 9.1, 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, std.random.Key.fold, std.random.Key.uniform, float.bits, list.enumerate
+// expect output: 4 of 4 tasks agree
+
+use std.random
+
+fn score(key: random.Key, i: Int) -> Float {
+    key.fold(i).uniform<Float>()
+}
+
+fn main() {
+    const key = random.key(2026)
+    const tasks = (0..4).map(i => spawn score(key, i))
+    let agree = 0
+    for (i, t) in tasks.enumerate() {
+        const value = t.wait() catch _ => -1.0
+        if value.bits() == score(key, i).bits() {
+            agree += 1
+        }
+    }
+    print(`{agree} of {tasks.len()} tasks agree`)
+}

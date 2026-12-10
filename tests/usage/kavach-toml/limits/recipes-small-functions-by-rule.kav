@@ -1,0 +1,41 @@
+// Item: kavach-toml.limits.fn_lines
+// Category: recipes
+// About: A team allows at most 12 lines in a function, so a price check is split into small named steps, each well under it.
+// Spec: 12.1, 10.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, match, record, for
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     fn_lines = 12
+// expect output: tea: 20 ok
+// expect output: gold tea: 900 needs a second look
+// expect output: free sample: 0 needs a second look
+
+type Item {
+    name: String
+    cents: Int
+}
+
+fn looks_wrong(cents: Int) -> Bool {
+    cents <= 0 or cents > 500
+}
+
+fn verdict(item: Item) -> String {
+    match looks_wrong(item.cents) {
+        true => "needs a second look",
+        false => "ok",
+    }
+}
+
+fn main() {
+    const items = [Item(name: "tea", cents: 20), Item(name: "gold tea", cents: 900), Item(name: "free sample", cents: 0)]
+    for item in items {
+        print(`{item.name}: {item.cents} {verdict(item)}`)
+    }
+}

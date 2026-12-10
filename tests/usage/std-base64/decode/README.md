@@ -20,4 +20,6 @@ Conformance: [base64-encodes-and-decodes](../../../conformance/14-standard-libra
 | [fails-reasons-by-error](fails-reasons-by-error.kav) | fails | failure | Each Base64Error is matched to give the reason a token was refused. |
 | [fails-several-faults.cases.toml](fails-several-faults.cases.toml) | fails | failure, 3 rows | Text with several faults gives the first error in the spec's order. |
 | [recipes-read-a-token](recipes-read-a-token.kav) | recipes | positive | Read the middle part of a JWT-like token, URL-safe base64 without padding. |
+| [recipes-a-signed-cookie](recipes-a-signed-cookie.kav) | recipes | positive | a cookie's HMAC decoded and compared; a bad character named |
+| [recipes-a-pem-block](recipes-a-pem-block.kav) | recipes | positive | the body of a PEM-style block, marker lines dropped |
 | n/a | stages | | 14.20 doesn't say literal text is checked while compiling, so literal text and text from outside fail the same way, as a `Base64Error` value (open question) |

@@ -18,4 +18,6 @@
 | [misuse-handler-of-the-wrong-type](misuse-handler-of-the-wrong-type.kav) | misuse | negative | An HTTP handler where a gRPC one goes |
 | [conformance: grpc-calls-from-types](../../../conformance/14-standard-library/grpc-calls-from-types.kav) | fails | failure | Covered by conformance: a handler's `failed` reaches the client |
 | [recipes-a-stock-service](recipes-a-stock-service.kav) | recipes | failure | Two methods, a refused reservation, an unknown method |
+| [recipes-a-key-value-store](recipes-a-key-value-store.kav) | recipes | positive | a key-value store in a Shared dict |
+| [recipes-a-sign-in-service](recipes-a-sign-in-service.kav) | recipes | positive | passwords checked against Argon2 hashes, UNAUTHENTICATED |
 | n/a | stages | | it takes a `Listener`, which only code with `Net` opens; a `test` block without `uses Net` is refused at that line ([std-net](../../std-net/stages-test-needs-net.cases.toml)) |

@@ -1,0 +1,24 @@
+// Item: std.test.Gen.word
+// Category: recipes
+// About: A heading made from two generated words starts with the first word capitalized and is as long as both words and a space.
+// Spec: 14.7, 11.3, 7.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, ensure, string.capitalize, string.len, string.starts_with
+// expect test pass
+
+type Title: Sample {
+    first: String
+    second: String
+
+    fn sample(gen: Gen) -> Title {
+        Title(first: gen.word(), second: gen.word())
+    }
+}
+
+fn heading(t: Title) -> String
+    ensure result.len() == t.first.len() + t.second.len() + 1 and result.starts_with(t.first.capitalize())
+{
+    `{t.first.capitalize()} {t.second}`
+}

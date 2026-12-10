@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.canvas, std.gpu.pipeline, std.gpu.Frame.draw, gpu vertex fn, gpu fragment fn
+// Uses: std.gpu.canvas, std.gpu.pipeline, gpu vertex fn, gpu fragment fn
 // Needs: gpu
 // expect output: [0, 0, 255, 255]
 

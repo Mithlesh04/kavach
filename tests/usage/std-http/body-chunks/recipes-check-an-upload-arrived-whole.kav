@@ -1,0 +1,33 @@
+// Item: std.http.Request.body_chunks
+// Category: recipes
+// About: A backup service joins an upload's pieces and answers with the SHA-256 of what it got, in base64, so the client can check the upload arrived whole.
+// Spec: 14.11, 2.22, 14.19, 14.20
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, std.crypto.sha256, std.base64.encode, for, catch, string.repeat
+// Needs: net
+// Known-bug: not built (spec 2.22)
+// expect output: 280 bytes sent, intact: true
+
+use std.base64
+use std.crypto
+use std.http
+use std.net
+
+fn receive(r: Request) -> Response {
+    let all = Bytes([])
+    for piece in r.body_chunks() catch _ => return http.text(400, "cut short") {
+        all = all + piece
+    }
+    http.text(200, base64.encode(crypto.sha256(all)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, receive)
+    const upload = "backup of the orders table, ".repeat(10).bytes()
+    const answer = try http.post(`http://{listener.address()}/backups`, upload)
+    const mine = base64.encode(crypto.sha256(upload))
+    print(`{upload.len()} bytes sent, intact: {(answer.body.text() ?? "") == mine}`)
+}

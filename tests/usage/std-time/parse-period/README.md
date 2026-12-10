@@ -21,5 +21,7 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [misuse-a-duration-for-the-text](misuse-a-duration-for-the-text.kav) | misuse | negative | a `Duration` where the text goes |
 | [recipes-next-renewals-of-a-plan](recipes-next-renewals-of-a-plan.kav) | recipes | positive | three monthly renewals from the 31st |
+| [recipes-trial-then-grace](recipes-trial-then-grace.kav) | recipes | positive | a trial, then a grace period, from settings text |
+| [recipes-normalise-typed-periods](recipes-normalise-typed-periods.kav) | recipes | positive | typed periods written back in ISO form |
 | [stages-a-duration-breaks-a-date-s-require](stages-a-duration-breaks-a-date-s-require.kav) | stages | failure | a period with hours added to a `Date`: a panic while running |
 | [conformance: periods-are-iso-text-in-json](../../../conformance/14-standard-library/periods-are-iso-text-in-json.kav) | mix | conformance | a `Period` in JSON |

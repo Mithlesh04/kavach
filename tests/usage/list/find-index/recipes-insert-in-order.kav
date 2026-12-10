@@ -1,0 +1,22 @@
+// Item: list.find_index
+// Category: recipes
+// About: New scores are inserted into a sorted list before the first larger one, or at the end.
+// Spec: 14.2, 2.2, 2.19, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.slice, operator.default, list.len, for, fn
+// expect output: [5, 10, 20, 25, 30, 40, 50]
+
+fn insert_sorted(xs: [Int], x: Int) -> [Int] {
+    const at = xs.find_index(v => v > x) ?? xs.len()
+    xs[:at] + [x] + xs[at:]
+}
+
+fn main() {
+    let scores = [10, 20, 30, 40]
+    for score in [25, 50, 5] {
+        scores = insert_sorted(scores, score)
+    }
+    print(scores)
+}

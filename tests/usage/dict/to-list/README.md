@@ -17,5 +17,7 @@
 | [misuse-pairs-as-names](misuse-pairs-as-names.kav) | misuse | negative | the pairs stored as text |
 | n/a | fails | | it never fails while running |
 | [recipes-top-two-scores](recipes-top-two-scores.kav) | recipes | positive | the top two scores |
+| [recipes-most-common-words](recipes-most-common-words.kav) | recipes | positive | the two most common words |
+| [recipes-numbered-invoice-lines](recipes-numbered-invoice-lines.kav) | recipes | positive | a cart written as numbered invoice lines |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: dict-to-list-gives-the-pairs-in-order](../../../conformance/14-standard-library/dict-to-list-gives-the-pairs-in-order.kav) | chain | positive | to_list, sort_by, a slice |

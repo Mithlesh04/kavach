@@ -1,0 +1,32 @@
+// Item: string.starts_with
+// Category: recipes
+// About: Count a warehouse's products in each department, named by the prefix of their codes.
+// Spec: 14.2, 2.2, 3.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, lambda, tuple, for, module-constant
+// expect output: electronics: 3
+// expect output: books: 2
+// expect output: toys: 1
+
+const departments = [
+    ("EL-", "electronics"),
+    ("BK-", "books"),
+    ("TY-", "toys"),
+]
+
+fn main() {
+    const skus = [
+        "EL-100",
+        "BK-221",
+        "EL-305",
+        "TY-009",
+        "BK-014",
+        "EL-777",
+    ]
+    for (prefix, name) in departments {
+        const count = skus.count(s => s.starts_with(prefix))
+        print(`{name}: {count}`)
+    }
+}

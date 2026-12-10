@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: mix
+// About: A sample that may give an odd number breaks the type's invariant; such a value is not used and sample is called again, so the function only ever sees even numbers.
+// Spec: 11.3, 14.7, 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: invariant, ensure, std.test.Gen.int
+// expect test pass
+
+type Even: Sample {
+    value: Int
+    invariant value % 2 == 0
+
+    fn sample(gen: Gen) -> Even {
+        Even(value: gen.int(0, 10))
+    }
+}
+
+fn half(e: Even) -> Int
+    ensure result * 2 == e.value
+{
+    e.value / 2
+}

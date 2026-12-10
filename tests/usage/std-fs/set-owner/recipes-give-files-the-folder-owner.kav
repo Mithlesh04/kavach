@@ -1,0 +1,33 @@
+// Item: std.fs.set_owner
+// Category: recipes
+// About: Each file in a folder is given the folder's owner and group; on Windows both are none, so nothing changes and they still match.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.info, std.fs.list, for, if, operator.compound-assignment
+// Needs: files
+// expect output: 3 of 3 files have the folder's owner
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-owner-folder-owner"
+    try fs.create_dir(dir)
+    for name in ["a.txt", "b.txt", "c.txt"] {
+        try fs.write_text(`{dir}/{name}`, name)
+    }
+    const folder = try fs.info(dir)
+    const names = try fs.list(dir)
+    let matching = 0
+    for name in names {
+        const path = `{dir}/{name}`
+        try fs.set_owner(path, owner: folder.owner, group: folder.group)
+        const info = try fs.info(path)
+        if info.owner == folder.owner and info.group == folder.group {
+            matching += 1
+        }
+    }
+    print(`{matching} of {names.len()} files have the folder's owner`)
+    try fs.remove_all(dir)
+}

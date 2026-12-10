@@ -1,0 +1,30 @@
+// Item: std.crypto.encrypt
+// Category: recipes
+// About: A large export is compressed before it is sealed, since sealed data no longer compresses, and opened in the reverse order.
+// Spec: 14.19, 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt, std.compress.encode, std.compress.decode, std.compress.Format.name, for
+// expect output: zstd: 5000 bytes back, same: true
+// expect output: gzip: 5000 bytes back, same: true
+
+use std.compress
+use std.crypto
+
+fn seal(key: Bytes, data: Bytes, format: Format) -> Bytes ! CryptoError {
+    try crypto.encrypt(key, compress.encode(data, format))
+}
+
+fn open(key: Bytes, sealed: Bytes, format: Format) -> Bytes ! Error {
+    try compress.decode(try crypto.decrypt(key, sealed), format, most: 10_000_000)
+}
+
+fn main() ! Error {
+    const key = crypto.aes_key()
+    const table = "sku,qty;".repeat(625).bytes()
+    for format in [Format.Zstd, Format.Gzip] {
+        const back = try open(key, try seal(key, table, format), format)
+        print(`{format.name()}: {back.len()} bytes back, same: {back == table}`)
+    }
+}

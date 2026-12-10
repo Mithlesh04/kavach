@@ -1,0 +1,34 @@
+// Item: list.enumerate
+// Category: recipes
+// About: Players are ranked by score, numbered from 1, and the first two get a medal.
+// Spec: 14.2, 2.2, 2.4, 4.3, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, for, match, tuple
+// expect output: 1. Asha 150 (gold)
+// expect output: 2. Ravi 120 (silver)
+// expect output: 3. John 120
+// expect output: 4. Meena 90
+
+type Player {
+    name: String
+    score: Int
+}
+
+fn main() {
+    const players = [
+        Player(name: "Ravi", score: 120),
+        Player(name: "Asha", score: 150),
+        Player(name: "Meena", score: 90),
+        Player(name: "John", score: 120),
+    ]
+    for (i, p) in players.sort_by(p => -p.score).enumerate() {
+        const medal = match i {
+            0 => " (gold)",
+            1 => " (silver)",
+            _ => "",
+        }
+        print(`{i + 1}. {p.name} {p.score}{medal}`)
+    }
+}

@@ -17,6 +17,8 @@
 | [misuse-text-for-bytes](misuse-text-for-bytes.kav) | misuse | negative | text is refused |
 | n/a | fails | | never fails: any two `Bytes` compare |
 | [recipes-check-an-api-key](recipes-check-an-api-key.kav) | recipes | positive | an API key checked by its digest |
+| [recipes-check-a-csrf-token](recipes-check-a-csrf-token.kav) | recipes | positive | a CSRF token from a form against the session's |
+| [recipes-use-a-recovery-code-once](recipes-use-a-recovery-code-once.kav) | recipes | positive | recovery codes kept as digests, each used once |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 A byte changed at either end, a prefix, one byte more: conformance [crypto-equal-compares-every-byte](../../../conformance/14-standard-library/crypto-equal-compares-every-byte.kav).

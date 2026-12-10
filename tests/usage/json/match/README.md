@@ -18,6 +18,8 @@
 | [misuse-bare-variant](misuse-bare-variant.kav) | misuse | negative | A variant without `Json.` |
 | n/a | fails | | A `match` covers every variant, so it can't fail while running |
 | [recipes-flatten-paths](recipes-flatten-paths.kav) | recipes | positive | Write a config out as dotted paths |
+| [recipes-describe-each-field](recipes-describe-each-field.kav) | recipes | positive | What kind of value each field of a row holds |
+| [recipes-sum-every-number](recipes-sum-every-number.kav) | recipes | positive | Every whole number of a document added up |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same arm for a known and a parsed `Json` |
 
 Covered by conformance, not repeated: [variants-named-like-jsons-are-written-with-their-type](../../../conformance/02-types/variants-named-like-jsons-are-written-with-their-type.kav), [json-parsed-values-act-like-made-ones](../../../conformance/02-types/json-parsed-values-act-like-made-ones.kav).

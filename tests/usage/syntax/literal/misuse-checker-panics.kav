@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, panic
+// Uses: record, panic
 // Fix:
 //     fn check_route(text: String) -> [LiteralProblem] {
 //         if text.starts_with("/") {

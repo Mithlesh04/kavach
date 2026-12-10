@@ -1,0 +1,28 @@
+// Item: bytes.as_list
+// Category: recipes
+// About: Read a sensor packet of 16-bit readings as numbers and report their range and mean.
+// Spec: 2.13, 14.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list, list.min, list.max, list.mean, optional
+// expect output: 4 readings, 498 to 530
+// expect output: mean 511.25
+
+fn report(packet: Bytes) -> [String] {
+    const readings = packet.as_list<UInt16>() ?? []
+    if readings.is_empty() {
+        return ["no readings"]
+    }
+    const low = readings.min() ?? 0
+    const high = readings.max() ?? 0
+    const mean = readings.mean(r => r) ?? 0.0
+    [`{readings.len()} readings, {low} to {high}`, `mean {mean}`]
+}
+
+fn main() {
+    const packet = Bytes.of_list<UInt16>([512, 530, 498, 505])
+    for line in report(packet) {
+        print(line)
+    }
+}

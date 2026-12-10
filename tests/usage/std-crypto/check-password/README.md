@@ -18,6 +18,8 @@
 | [misuse-the-hash-left-out](misuse-the-hash-left-out.kav) | misuse | negative | no hash |
 | n/a | fails | | never fails: text that isn't a hash gives `false` |
 | [recipes-change-a-password](recipes-change-a-password.kav) | recipes | positive | change a password |
+| [recipes-a-json-log-in](recipes-a-json-log-in.kav) | recipes | positive | a JSON log-in answered 200, 401 or 400 |
+| [recipes-refuse-a-recent-password](recipes-refuse-a-recent-password.kav) | recipes | positive | a new password refused when it is one of the last three |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Text that isn't a hash, and a changed hash: conformance [crypto-check-password-is-false-for-text-that-isnt-a-hash](../../../conformance/14-standard-library/crypto-check-password-is-false-for-text-that-isnt-a-hash.kav).

@@ -1,0 +1,33 @@
+// Item: bytes.read_varint
+// Category: recipes
+// About: Read records stored one after another, each after a varint giving its length.
+// Spec: 2.13, 2.7, 4.5, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if let, break, bytes.slice, bytes.text, list.push
+// expect output: [Asha]
+// expect output: []
+// expect output: [Pune Hills]
+
+fn records(data: Bytes) -> [String] {
+    let found: [String] = []
+    let at = 0
+    while true {
+        if let size = data.read_varint(at) {
+            const end = size.next + Int(size.value)
+            found.push(data[size.next:end].text() ?? "?")
+            at = end
+        } else {
+            break
+        }
+    }
+    found
+}
+
+fn main() {
+    const data = Bytes([4]) + "Asha".bytes() + Bytes([0]) + Bytes([10]) + "Pune Hills".bytes()
+    for r in records(data) {
+        print(`[{r}]`)
+    }
+}

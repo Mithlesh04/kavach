@@ -1,0 +1,38 @@
+// Item: bytes.push_varint
+// Category: recipes
+// About: Write a small Protocol Buffers message by hand: a number, a text and a flag, each after its field key.
+// Spec: 2.13, 2.6, 4.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, string.bytes, bytes.plus, operator.bits
+// expect output: Bytes(089601120268691801)
+
+type Field = Number(id: UInt64, value: UInt64) | Text(id: UInt64, value: String)
+
+fn encode(fields: [Field]) -> Bytes {
+    let out: Bytes = Bytes([])
+    for f in fields {
+        match f {
+            Field.Number(id, value) => {
+                out.push_varint(id << 3)
+                out.push_varint(value)
+            },
+            Field.Text(id, value) => {
+                out.push_varint((id << 3) | 2)
+                out.push_varint(UInt64(value.bytes().len()))
+                out = out + value.bytes()
+            },
+        }
+    }
+    out
+}
+
+fn main() {
+    const fields = [
+        Field.Number(id: 1, value: 150),
+        Field.Text(id: 2, value: "hi"),
+        Field.Number(id: 3, value: 1),
+    ]
+    print(encode(fields))
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "template"
+category = "inputs"
+about = "A template fills in {given}."
+spec = "1.7, 3.1, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    const price = 20
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["given", "top", "code", "out"]
+rows = [
+  ["a-const", "", '`total: {price}`', "total: 20"],
+  ["arithmetic", "", '`total: {price * 3 + 1}`', "total: 61"],
+  ["a-call", "fn tax(n: Int) -> Int {\n    n / 10\n}\n\n", '`tax: {tax(price)}`', "tax: 2"],
+  ["a-method-result", "", '`even: {price.is_even()}`', "even: true"],
+  ["an-if-expression", "", '`{if price > 10 { "dear" } else { "cheap" }}`', "dear"],
+  ["a-match-expression", "", '`{match price { 20 => "twenty", _ => "other" }}`', "twenty"],
+  ["a-template-inside", "", '`<{`{price}`.len()}>`', "<2>"],
+]

@@ -1,0 +1,29 @@
+// Item: freeze
+// Category: recipes
+// About: A config is built from defaults and key=value arguments, then frozen before it is handed out.
+// Spec: 2.20, 2.2, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, string.split, list.len, for, if
+// expect output: mode = prod
+// expect output: port = 9000
+// expect output: user = asha
+
+fn load(args: [String]) -> Frozen<{String: String}> {
+    let config = {"mode": "dev", "port": "8080"}
+    for arg in args {
+        const parts = arg.split("=")
+        if parts.len() == 2 {
+            config[parts[0]] = parts[1]
+        }
+    }
+    config.freeze()
+}
+
+fn main() {
+    const config = load(["port=9000", "verbose", "mode=prod", "user=asha"])
+    for (key, value) in config {
+        print(`{key} = {value}`)
+    }
+}

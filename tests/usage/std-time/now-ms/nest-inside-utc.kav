@@ -1,0 +1,17 @@
+// Item: std.time.now_ms
+// Category: nest
+// About: The moment now_ms gives, passed to time.utc, is the DateTime now in UTC, which iso writes out.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.utc
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "now as a date and time" {
+    time.freeze(1_767_270_645_250)
+    assert time.utc(time.now_ms()).iso() == "2026-01-01T12:30:45.250"
+}

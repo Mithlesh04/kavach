@@ -1,0 +1,29 @@
+// Item: std.text.nfc
+// Category: recipes
+// About: Count the distinct names in a sign-up list, where the same name was typed with different code points.
+// Spec: 14.9, 1.7, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.unique, list.len, lambda
+// expect output: ["José", "Zoë", "Ana"]
+// expect output: 3 people, typed 5 times
+
+use std.text
+
+fn distinct(names: [String]) -> [String] {
+    names.map(n => text.nfc(n)).unique()
+}
+
+fn main() {
+    const typed = [
+        "José",
+        `Jose\u{301}`,
+        "Zoë",
+        `Zoe\u{308}`,
+        "Ana",
+    ]
+    const names = distinct(typed)
+    print(names)
+    print(`{names.len()} people, typed {typed.len()} times`)
+}

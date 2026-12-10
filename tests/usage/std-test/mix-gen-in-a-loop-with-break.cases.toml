@@ -5,7 +5,7 @@ about = "gen.{func} fills a list in a for loop that a gen.int draw may break ear
 spec = "14.7, 11.3, 2.2, 1.13, 4.1, 4.4, 4.6, 7.2"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure, for, break, if, let, list.push, module-constant"
+uses = "std.test.Sample, ensure, for, break, if, let, list.push, module-constant"
 template = '''
 const max_items = 5
 

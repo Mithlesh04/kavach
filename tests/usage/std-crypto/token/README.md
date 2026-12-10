@@ -17,4 +17,6 @@
 | [misuse-a-length-for-a-token](misuse-a-length-for-a-token.kav) | misuse | negative | a length given |
 | n/a | fails | | the spec names no failure |
 | [recipes-a-password-reset-link](recipes-a-password-reset-link.kav) | recipes | positive | a reset link |
+| [recipes-a-session-store](recipes-a-session-store.kav) | recipes | positive | session tokens in a dict, removed at sign-out |
+| [recipes-invite-links](recipes-invite-links.kav) | recipes | positive | a token for each invite, all different and URL-safe |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

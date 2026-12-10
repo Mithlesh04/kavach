@@ -1,0 +1,35 @@
+// Item: drop
+// Category: fails
+// About: A panic in the main task ends the program at once, so the drop of what main holds never runs.
+// Spec: 6.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, panic, if
+// expect output: checking
+// expect panic: negative stock
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn change() -> Int {
+    -1
+}
+
+fn check(stock: Int) -> Int {
+    if stock < 0 {
+        panic("negative stock")
+    }
+    stock
+}
+
+fn main() {
+    const _guard = Guard(name: "orders")
+    print("checking")
+    print(check(change()))
+}

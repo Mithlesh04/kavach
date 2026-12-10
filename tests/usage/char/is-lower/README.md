@@ -19,4 +19,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_lower is a Char method: text is checked through its chars. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-strong-password](recipes-strong-password.kav) | recipes | positive | Accept a password of at least 8 characters with a small letter and a capital. |
+| [recipes-detect-shouting](recipes-detect-shouting.kav) | recipes | positive | Flag chat messages written all in capitals, once they have at least two letters. |
+| [recipes-css-class-names](recipes-css-class-names.kav) | recipes | positive | Sort CSS class names into the ones that follow the house style and the ones to rename. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

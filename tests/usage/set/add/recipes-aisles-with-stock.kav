@@ -1,0 +1,32 @@
+// Item: set.add
+// Category: recipes
+// About: Collect the aisles that hold products in stock, each aisle once.
+// Spec: 14.2, 2.2, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, set.len
+// expect output: 2 aisles to check: Set.of("office", "kitchen")
+
+type Product {
+    name: String
+    aisle: String
+    stock: Int
+}
+
+fn main() {
+    const products = [
+        Product(name: "pen", aisle: "office", stock: 12),
+        Product(name: "mug", aisle: "kitchen", stock: 0),
+        Product(name: "pad", aisle: "office", stock: 4),
+        Product(name: "jar", aisle: "kitchen", stock: 3),
+        Product(name: "lamp", aisle: "home", stock: 0),
+    ]
+    let aisles: Set<String> = Set.of()
+    for p in products {
+        if p.stock > 0 {
+            aisles.add(p.aisle)
+        }
+    }
+    print(`{aisles.len()} aisles to check: {aisles}`)
+}

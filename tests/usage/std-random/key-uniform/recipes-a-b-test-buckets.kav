@@ -1,0 +1,23 @@
+// Item: std.random.Key.uniform
+// Category: recipes
+// About: Each user goes to bucket A or B of a test by a Float32 drawn from the key folded with the user, and every user lands in one.
+// Spec: 14.15, 14.2, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.map, list.count_by, dict.get, operator.default, if
+// expect output: 100
+// expect output: true
+
+use std.random
+
+fn bucket(key: random.Key, user: Int) -> String {
+    if key.fold(user).uniform<Float32>() < Float32(0.5) { "A" } else { "B" }
+}
+
+fn main() {
+    const key = random.key(31)
+    const counts = (0..100).map(u => bucket(key, u)).count_by(b => b)
+    print((counts.get("A") ?? 0) + (counts.get("B") ?? 0))
+    print(bucket(key, 42) == bucket(key, 42))
+}

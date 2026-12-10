@@ -1,0 +1,31 @@
+// Item: std.crypto.sha256
+// Category: recipes
+// About: Files are stored under the URL-safe base64 of their SHA-256 digest, so the same content is kept once however often it is saved.
+// Spec: 14.19, 14.20, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, dict, dict.contains_key, for, if
+// expect output: 4 saved, 3 stored
+// expect output: hello is at LPJNul-wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ
+
+use std.base64
+use std.crypto
+
+fn address(data: Bytes) -> String {
+    base64.encode(crypto.sha256(data), url: true, pad: false)
+}
+
+fn main() {
+    let store: {String: Bytes} = {:}
+    const saves = ["hello", "report", "hello", "photo"]
+    for text in saves {
+        const data = text.bytes()
+        const key = address(data)
+        if not store.contains_key(key) {
+            store[key] = data
+        }
+    }
+    print(`{saves.len()} saved, {store.len()} stored`)
+    print(`hello is at {address("hello".bytes())}`)
+}

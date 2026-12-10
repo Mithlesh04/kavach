@@ -1,0 +1,27 @@
+// Item: string.count
+// Category: recipes
+// About: Count the sentences and words of a paragraph and the words per sentence.
+// Spec: 14.2, 2.4, 1.11, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.words, list.len
+// expect output: Stats(sentences: 4, words: 11, per_sentence: 2)
+
+type Stats {
+    sentences: Int
+    words: Int
+    per_sentence: Int
+}
+
+fn stats(text: String) -> Stats {
+    const sentences = text.count(".") + text.count("!") + text.count("?")
+    const words = text.words().len()
+    const per_sentence = if sentences == 0 { words } else { words / sentences }
+    Stats(sentences: sentences, words: words, per_sentence: per_sentence)
+}
+
+fn main() {
+    const paragraph = "It rained. We stayed in! Did you go out? We read."
+    print(stats(paragraph))
+}

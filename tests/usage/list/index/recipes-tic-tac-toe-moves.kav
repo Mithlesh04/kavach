@@ -1,0 +1,27 @@
+// Item: list.index
+// Category: recipes
+// About: Tic-tac-toe moves set cells of a grid by row and column, and the top row is read back to find a winner.
+// Spec: 2.19, 2.2, 2.3, 4.1, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, list.join, if, operator.logic
+// expect output: XXX
+// expect output: .O.
+// expect output: ..O
+// expect output: X wins the top row
+
+fn main() {
+    let grid = [[".", ".", "."], [".", ".", "."], [".", ".", "."]]
+    const moves = [(0, 0, "X"), (1, 1, "O"), (0, 1, "X"), (2, 2, "O"), (0, 2, "X")]
+    for (row, col, mark) in moves {
+        grid[row][col] = mark
+    }
+    for row in grid {
+        print(row.join(""))
+    }
+    const top = grid[0]
+    if top[0] != "." and top[0] == top[1] and top[1] == top[2] {
+        print(`{top[0]} wins the top row`)
+    }
+}

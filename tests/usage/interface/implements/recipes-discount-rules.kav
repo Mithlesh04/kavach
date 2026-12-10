@@ -1,0 +1,54 @@
+// Item: interface.implements
+// Category: recipes
+// About: Two kinds of discount implement one interface: a list of them finds the best price, and a generic function keeps a price at 0 or more.
+// Spec: 2.8, 2.15, 2.9, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, list.min, int.max, operator.default
+// expect output: 10% off: 450
+// expect output: 75 off: 425
+// expect output: best price: 425
+// expect output: never below 0: 0
+
+interface Discount {
+    fn apply(self, price: Int) -> Int
+    fn label(self) -> String
+}
+
+type Percent: Discount {
+    off: Int
+
+    fn apply(self, price: Int) -> Int {
+        price - price * self.off / 100
+    }
+
+    fn label(self) -> String {
+        `{self.off}% off`
+    }
+}
+
+type Flat: Discount {
+    amount: Int
+
+    fn apply(self, price: Int) -> Int {
+        price - self.amount
+    }
+
+    fn label(self) -> String {
+        `{self.amount} off`
+    }
+}
+
+fn final_price<D: Discount>(d: D, price: Int) -> Int {
+    d.apply(price).max(0)
+}
+
+fn main() {
+    const rules: [Discount] = [Percent(off: 10), Flat(amount: 75)]
+    for r in rules {
+        print(`{r.label()}: {r.apply(500)}`)
+    }
+    print(`best price: {rules.map(r => r.apply(500)).min() ?? 500}`)
+    print(`never below 0: {final_price(Flat(amount: 600), 500)}`)
+}

@@ -31,4 +31,6 @@
 | [conformance: match-cases-are-written-with-their-type](../../../conformance/04-control-flow/match-cases-are-written-with-their-type.kav) | misuse | conformance | A variant without its union's name |
 | n/a | fails | | Every case is covered when compiling, so it can't fail while running |
 | [recipes-delivery-cost](recipes-delivery-cost.kav) | recipes | positive | Delivery cost from the kind of delivery |
+| [recipes-traffic-light](recipes-traffic-light.kav) | recipes | positive | A traffic light stepped through its states |
+| [recipes-bank-account-events](recipes-bank-account-events.kav) | recipes | positive | A balance worked out from account events |
 | [stages-known-value-must-still-cover](stages-known-value-must-still-cover.kav) | stages | negative | Every variant must be covered, even for a known value |

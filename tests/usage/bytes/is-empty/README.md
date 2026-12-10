@@ -19,4 +19,6 @@ Conformance: [bytes-know-when-empty](../../../conformance/02-types/bytes-know-wh
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | is_empty takes no argument. |
 | n/a | fails | | It never fails |
 | [recipes-skip-empty-chunks](recipes-skip-empty-chunks.kav) | recipes | positive | Add up the sizes of the chunks received, skipping empty ones. |
+| [recipes-read-until-the-end-chunk](recipes-read-until-the-end-chunk.kav) | recipes | positive | Join the chunks of a streamed reply until the empty chunk that marks its end, as chunked HTTP does. |
+| [recipes-filled-fields](recipes-filled-fields.kav) | recipes | positive | Show the filled fields of a binary form, skipping empty ones and marking ones that aren't text. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

@@ -1,0 +1,35 @@
+// Item: std.text.nfkd
+// Category: recipes
+// About: Catch blocked words in profile bios even when written in styled or full-width letters.
+// Spec: 14.9, 14.2, 2.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.find, string.contains, string.lower, optional, if let, for
+// expect output: blocked (spam)
+// expect output: ok
+// expect output: blocked (scam)
+
+use std.text
+
+const blocked = ["spam", "scam"]
+
+fn check(bio: String) -> String {
+    const plain = text.nfkd(bio).lower()
+    if let word = blocked.find(w => plain.contains(w)) {
+        `blocked ({word})`
+    } else {
+        "ok"
+    }
+}
+
+fn main() {
+    const bios = [
+        `Best \u{1D412}\u{1D40F}\u{1D400}\u{1D40C} deals`,
+        "I bake bread",
+        `no \u{FF53}\u{FF43}\u{FF41}\u{FF4D} here`,
+    ]
+    for bio in bios {
+        print(check(bio))
+    }
+}

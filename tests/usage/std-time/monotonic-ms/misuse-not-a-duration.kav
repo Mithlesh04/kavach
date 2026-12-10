@@ -1,0 +1,18 @@
+// Item: std.time.monotonic_ms
+// Category: misuse
+// About: monotonic_ms gives an Int of milliseconds, not a Duration; .ms makes one.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Duration
+// Fix:
+//     const mark: Duration = time.monotonic_ms().ms
+// expect compile error
+
+use std.time
+
+fn main() {
+    const mark: Duration = time.monotonic_ms()      // error: type-mismatch
+    print(mark)
+}

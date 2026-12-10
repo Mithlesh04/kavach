@@ -1,0 +1,38 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record of {count.name} {elem.type} fields, declared {layout.about}, holds the values it was made with: inside braces each line end ends a field (1.1)."
+spec = "1.1, 1.2, 2.4, 1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {count.decl}
+
+fn main() {
+    const box = Box({count.make})
+    print(box.first)
+    print(box.{count.last})
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+layout = [
+  { name = "each-on-its-own-line",       about = "with each field on its own line",                               open = "{\n    ",                          sep = "\n    ",                                close = "\n}" },
+  { name = "blank-lines-between",        about = "with a blank line between fields",                              open = "{\n    ",                          sep = "\n\n    ",                              close = "\n}" },
+  { name = "blank-lines-at-the-ends",    about = "with blank lines after the opening brace and before the closing one", open = "{\n\n    ",                  sep = "\n    ",                                close = "\n\n}" },
+  { name = "first-on-the-brace-line",    about = "with the first field on the opening brace's line",              open = "{ ",                               sep = "\n    ",                                close = "\n}" },
+  { name = "brace-on-the-last-line",     about = "with the closing brace on the last field's line",              open = "{\n    ",                          sep = "\n    ",                                close = " }" },
+  { name = "comment-after-each",         about = "with a line comment after each field",                          open = "{    // the values\n    ",         sep = "    // a value\n    ",                 close = "    // the last value\n}" },
+  { name = "comment-lines-between",      about = "with a comment line between fields",                            open = "{\n    // the values\n    ",       sep = "\n    // the next value\n    ",         close = "\n    // no more values\n}" },
+  { name = "doc-comments",               about = "with a doc comment over each field",                            open = "{\n    /// The first value.\n    ", sep = "\n\n    /// The next value.\n    ",      close = "\n}" },
+  { name = "block-comment-lines",        about = "with a block comment over lines between fields",                open = "{\n    ",                          sep = "\n    /* the next\n       value */\n    ", close = "\n}" },
+  { name = "block-comment-before-each",  about = "with a block comment before each field on its line",            open = "{\n    /* one */ ",                sep = "\n    /* next */ ",                      close = "\n}" },
+]
+count = [
+  { name = "one",  decl = "{layout.open}first: {elem.type}{layout.close}", make = "first: {elem.sample}", last = "first" },
+  { name = "two",  decl = "{layout.open}first: {elem.type}{layout.sep}second: {elem.type}{layout.close}", make = "first: {elem.sample}, second: {elem.sample}", last = "second" },
+  { name = "many", decl = "{layout.open}first: {elem.type}{layout.sep}second: {elem.type}{layout.sep}third: {elem.type}{layout.sep}fourth: {elem.type}{layout.sep}fifth: {elem.type}{layout.sep}sixth: {elem.type}{layout.close}", make = "first: {elem.sample}, second: {elem.sample}, third: {elem.sample}, fourth: {elem.sample}, fifth: {elem.sample}, sixth: {elem.sample}", last = "sixth" },
+]

@@ -13,6 +13,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an empty section, no layers, one layer, empty modules, a deep module |
 | [misuse-misspelled-section.cases.toml](misuse-misspelled-section.cases.toml) | misuse | negative, 4 rows | a misspelled `[architecture]` is a section kavach.toml doesn't have |
 | [recipes-company-layers](recipes-company-layers.kav) | recipes | positive | a company's layers and module rules in its workspace root |
+| [recipes-layers-for-a-shop](recipes-layers-for-a-shop.kav) | recipes | positive | `layers` written down, accepted |
+| [recipes-who-may-use-whom](recipes-who-may-use-whom.kav) | recipes | positive | `[architecture.modules]` rules the code keeps to |
 | n/a | types | | the keys take lists of text (12.4); another type isn't covered (group README) |
 | n/a | chain | | a setting gives no value that feeds a next call |
 | n/a | fails | | accepted but not read yet (10.11); when read, its rules are checked when compiling (12.4), so nothing fails while running |

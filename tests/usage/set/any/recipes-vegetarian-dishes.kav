@@ -1,0 +1,26 @@
+// Item: set.any
+// Category: recipes
+// About: A menu's vegetarian dishes are those where no ingredient is meat.
+// Spec: 14.2, 2.4, 1.8, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.join, set.contains, operator.logic
+// expect output: vegetarian: dal, paneer tikka
+
+type Dish {
+    name: String
+    ingredients: Set<String>
+}
+
+fn main() {
+    const meat = Set.of("chicken", "mutton", "fish")
+    const menu = [
+        Dish(name: "biryani", ingredients: Set.of("rice", "chicken", "onion")),
+        Dish(name: "dal", ingredients: Set.of("lentils", "garlic")),
+        Dish(name: "fish curry", ingredients: Set.of("fish", "coconut")),
+        Dish(name: "paneer tikka", ingredients: Set.of("paneer", "pepper")),
+    ]
+    const veg = menu.filter(d => not d.ingredients.any(i => meat.contains(i)))
+    print(`vegetarian: {veg.map(d => d.name).join(", ")}`)
+}

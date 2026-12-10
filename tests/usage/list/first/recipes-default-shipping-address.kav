@@ -1,0 +1,26 @@
+// Item: list.first
+// Category: recipes
+// About: Each user's first saved address is their default; a user with none is asked at checkout.
+// Spec: 14.2, 2.2, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.default, list.len
+// expect output: Asha (2 saved): 12 MG Road
+// expect output: Ravi (0 saved): ask at checkout
+
+type User {
+    name: String
+    addresses: [String]
+}
+
+fn main() {
+    const users = [
+        User(name: "Asha", addresses: ["12 MG Road", "4 Park Street"]),
+        User(name: "Ravi", addresses: []),
+    ]
+    for u in users {
+        const address = u.addresses.first() ?? "ask at checkout"
+        print(`{u.name} ({u.addresses.len()} saved): {address}`)
+    }
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: list.filter, list.sort_by, list.map, slice
+// Uses: list.filter, list.sort_by, list.map, list.slice
 // expect output: ["c", "d"]
 
 use std.uuid

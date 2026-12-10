@@ -1,0 +1,21 @@
+// Item: stream.flat_map
+// Category: recipes
+// About: A theatre's seat labels are made from its row letters and a range of seat numbers in each row.
+// Spec: 2.22, 14.2, 1.8, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.map, stream.to_list, lambda
+// Only: interp
+// expect output: ["A1", "A2", "A3", "B1", "B2", "B3"]
+// expect output: 6 seats
+
+fn seat_labels(rows: Stream<String>, per_row: Int) -> [String] {
+    rows.flat_map(row => (1..=per_row).map(n => `{row}{n}`)).to_list()
+}
+
+fn main() {
+    const seats = seat_labels(["A", "B"], 3)
+    print(seats)
+    print(`{seats.len()} seats`)
+}

@@ -18,5 +18,7 @@
 | [misuse-contains](misuse-contains.kav) | misuse | negative | `contains` on a dict |
 | n/a | fails | | it never fails while running |
 | [recipes-register-each-email-once](recipes-register-each-email-once.kav) | recipes | positive | each email registered once |
+| [recipes-word-frequency](recipes-word-frequency.kav) | recipes | positive | how often each word appears |
+| [recipes-required-form-fields](recipes-required-form-fields.kav) | recipes | positive | the required fields a form leaves out |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | a key held, and one in another case |

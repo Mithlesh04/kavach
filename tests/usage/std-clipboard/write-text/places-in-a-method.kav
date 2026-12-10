@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, type, std.clipboard.read_text
+// Uses: test, record, std.clipboard.read_text
 // expect test pass
 
 use std.clipboard

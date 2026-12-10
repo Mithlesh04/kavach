@@ -1,0 +1,32 @@
+// Item: bytes.len
+// Category: recipes
+// About: Summarize an upload: how many files, how many bytes in all, and the largest file.
+// Spec: 2.13, 2.4, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum, list.max_by, if let, string.repeat, string.bytes
+// expect output: 3 files, 6460 bytes
+// expect output: largest: song.mp3 (4100 bytes)
+
+type Upload {
+    name: String
+    data: Bytes
+}
+
+fn fake(name: String, size: Int) -> Upload {
+    Upload(name: name, data: "x".repeat(size).bytes())
+}
+
+fn main() {
+    const uploads = [
+        fake("photo.jpg", 2048),
+        fake("notes.txt", 312),
+        fake("song.mp3", 4100),
+    ]
+    const total = uploads.sum(u => u.data.len())
+    print(`{uploads.len()} files, {total} bytes`)
+    if let big = uploads.max_by(u => u.data.len()) {
+        print(`largest: {big.name} ({big.data.len()} bytes)`)
+    }
+}

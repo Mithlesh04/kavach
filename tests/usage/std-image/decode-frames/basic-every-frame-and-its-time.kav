@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: for, std.image.ImageFrame
+// Uses: for
 // expect output: 2 × 1 for 100 ms
 // expect output: 2 × 1 for 200 ms
 // expect output: 2 × 1 for 50 ms

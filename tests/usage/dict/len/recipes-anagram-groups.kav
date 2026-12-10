@@ -1,0 +1,29 @@
+// Item: dict.len
+// Category: recipes
+// About: Group words that are anagrams of each other, keyed by their sorted letters, and count the groups.
+// Spec: 2.2, 14.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.sort, list.join, dict.contains_key, list.push, for, if
+// expect output: 5 words, 3 groups
+// expect output: listen silent enlist
+
+fn main() {
+    const words = ["listen", "silent", "enlist", "google", "banana"]
+    let groups: {String: [String]} = {:}
+    for word in words {
+        const key = word.chars().sort().join("")
+        if groups.contains_key(key) {
+            groups[key].push(word)
+        } else {
+            groups[key] = [word]
+        }
+    }
+    print(`{words.len()} words, {groups.len()} groups`)
+    for (_, group) in groups {
+        if group.len() > 1 {
+            print(group.join(" "))
+        }
+    }
+}

@@ -1,0 +1,28 @@
+// Item: text-builder.view
+// Category: recipes
+// About: Build a settings line, then read it back into a dict through views, copying only the parts kept.
+// Spec: 2.18, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, dict, for, list.enumerate, text-builder.push, text-builder.push_char
+// expect output: host=example.com;port=8080;mode=fast
+// expect output: {"host": "example.com", "port": "8080", "mode": "fast"}
+
+fn main() {
+    const pairs = [("host", "example.com"), ("port", "8080"), ("mode", "fast")]
+    let line = TextBuilder()
+    for (i, (key, value)) in pairs.enumerate() {
+        if i > 0 {
+            line.push_char(';')
+        }
+        line.push(`{key}={value}`)
+    }
+    print(line)
+    let settings: {String: String} = {:}
+    for part in line.view().split(";") {
+        const kv = part.split("=")
+        settings[kv[0].to_string()] = kv[1].to_string()
+    }
+    print(settings)
+}

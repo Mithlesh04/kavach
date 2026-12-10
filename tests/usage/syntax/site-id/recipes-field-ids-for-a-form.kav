@@ -1,0 +1,24 @@
+// Item: site_id
+// Category: recipes
+// About: A form gives each field a stable id made from the hook's place, the same on every run.
+// Spec: 3.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: hooks, string.lower, string.replace, for
+// expect output: field-3000010-full-name
+// expect output: field-3000011-email
+
+hook fn use_field_id(label: String) -> String {
+    `field-{site_id()}-{label.lower().replace(" ", "-")}`
+}
+
+fn render_form() -> [String] {
+    [use_field_id("Full name"), use_field_id("Email")]
+}
+
+fn main() {
+    for id in render_form() {
+        print(id)
+    }
+}

@@ -1,0 +1,22 @@
+// Item: std.time.local_zone
+// Category: recipes
+// About: A backup tool names each file by the local time it was made, with the colons a file name can't hold replaced, and keeps the offset in the file's header line.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, string.replace, const, record.field
+// Env: TZ=Europe/Berlin
+// expect output: backup-2026-07-01T10-00-00.zip made 2026-07-01T10:00:00+02:00
+// expect output: backup-2026-11-04T10-05-30.zip made 2026-11-04T10:05:30+01:00
+
+use std.time
+
+fn main() {
+    const here = time.local_zone()
+    const made = [1_782_892_800_000, 1_793_783_130_000]
+    for at in made {
+        const name = `backup-{here.at(at).iso().replace(":", "-")}.zip`
+        print(`{name} made {here.iso(at)}`)
+    }
+}

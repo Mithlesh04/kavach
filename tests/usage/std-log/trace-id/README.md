@@ -18,6 +18,8 @@
 | [misuse-an-argument](misuse-an-argument.kav) | misuse | negative | an argument |
 | n/a | fails | | it never fails: outside a span it gives `none` |
 | [recipes-quote-the-trace-on-failure](recipes-quote-the-trace-on-failure.kav) | recipes | positive | a failed request's reply quotes the trace |
+| [recipes-reply-headers-name-the-trace](recipes-reply-headers-name-the-trace.kav) | recipes | positive | a reply header with the trace id only inside a span |
+| [recipes-tasks-of-one-request](recipes-tasks-of-one-request.kav) | recipes | positive | spawned lookups keep the request's trace |
 | n/a | stages | | no arguments and no contract: every stage gives the same id or `none` |
 
 Outside a span: conformance [log-name-span-outside-a-span-does-nothing](../../../conformance/14-standard-library/log-name-span-outside-a-span-does-nothing.kav), [spans-carry-the-trace](../../../conformance/14-standard-library/spans-carry-the-trace.kav).

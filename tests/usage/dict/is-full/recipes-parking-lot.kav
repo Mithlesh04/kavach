@@ -1,0 +1,35 @@
+// Item: dict.is_full
+// Category: recipes
+// About: A parking lot of two bays, driven by arrive and leave events; a car that finds it full is turned away.
+// Spec: 2.2, 2.6, 4.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, dict.remove, for, operator.compound-assignment
+// expect output: DL01: lot full
+// expect output: {"KA05": 2, "DL01": 3}
+
+type Event = Arrive(plate: String) | Leave(plate: String)
+
+fn main() {
+    let lot: {String: Int}<max: 2> = {:}
+    let ticket = 0
+    const events = [
+        Event.Arrive(plate: "MH12"),
+        Event.Arrive(plate: "KA05"),
+        Event.Arrive(plate: "DL01"),
+        Event.Leave(plate: "MH12"),
+        Event.Arrive(plate: "DL01"),
+    ]
+    for event in events {
+        match event {
+            Event.Arrive(plate) if lot.is_full() => print(`{plate}: lot full`),
+            Event.Arrive(plate) => {
+                ticket += 1
+                lot[plate] = ticket
+            }
+            Event.Leave(plate) => lot.remove(plate),
+        }
+    }
+    print(lot)
+}

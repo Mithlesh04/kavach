@@ -1,0 +1,28 @@
+// Item: set.is_full
+// Category: recipes
+// About: Let people into a beta of at most three, and put the rest on a waiting list.
+// Spec: 14.2, 2.2, 4.4, 4.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, set.add, list.push, for, continue, if
+// expect output: Set.of("asha", "ravi", "meera")
+// expect output: waiting list: ["kiran", "dev"]
+
+fn main() {
+    let beta: Set<String, max: 3> = Set.of("asha")
+    const requests = ["ravi", "asha", "meera", "kiran", "dev"]
+    let waiting: [String] = []
+    for name in requests {
+        if beta.contains(name) {
+            continue
+        }
+        if beta.is_full() {
+            waiting.push(name)
+        } else {
+            beta.add(name)
+        }
+    }
+    print(beta)
+    print(`waiting list: {waiting}`)
+}

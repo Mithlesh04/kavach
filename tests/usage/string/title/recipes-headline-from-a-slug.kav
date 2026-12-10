@@ -1,0 +1,30 @@
+// Item: string.title
+// Category: recipes
+// About: Turn a blog post's URL slug back into a headline for its card.
+// Spec: 14.2, 2.4, 1.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.replace, list.map, lambda, for
+// expect output: How To Bake Bread (12 min read)
+// expect output: Ten Tips For Kavach (3 min read)
+
+type Post {
+    slug: String
+    minutes: Int
+}
+
+fn headline(post: Post) -> String {
+    `{post.slug.replace("-", " ").title()} ({post.minutes} min read)`
+}
+
+fn main() {
+    const posts = [
+        Post(slug: "how-to-bake-bread", minutes: 12),
+        Post(slug: "ten-TIPS-for-kavach", minutes: 3),
+    ]
+    const cards = posts.map(p => headline(p))
+    for card in cards {
+        print(card)
+    }
+}

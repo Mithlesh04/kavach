@@ -1,0 +1,34 @@
+// Item: string.upper
+// Category: recipes
+// About: Check airport codes typed by users: three letters, kept in capitals.
+// Spec: 14.2, 2.7, 4.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.chars, list.all, char.is_letter, optional, if let
+// expect output: ok DEL
+// expect output: ok BOM
+// expect output: ok BLR
+// expect output: bad [MAA1]
+// expect output: ok GOA
+// expect output: bad [x]
+
+fn airport(typed: String) -> String? {
+    const code = typed.trim().upper()
+    if code.len() == 3 and code.chars().all(c => c.is_letter()) {
+        code
+    } else {
+        none
+    }
+}
+
+fn main() {
+    const typed = [" del", "bom ", "Blr", "MAA1", "goa", "x"]
+    for t in typed {
+        if let code = airport(t) {
+            print(`ok {code}`)
+        } else {
+            print(`bad [{t}]`)
+        }
+    }
+}

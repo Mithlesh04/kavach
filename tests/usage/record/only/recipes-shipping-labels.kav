@@ -1,0 +1,35 @@
+// Item: only
+// Category: recipes
+// About: A shipping label is the customer type with only its address fields, made by a function and printed.
+// Spec: 2.24, 2.14, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, fn, list.map, for
+// expect output: Asha, Pune 411001
+// expect output: Ravi, Delhi 110001
+// expect output: (name: "Asha", city: "Pune", pin: "411001")
+
+type Customer {
+    name: String
+    phone: String
+    city: String
+    pin: String
+}
+
+type Label = Customer only name, city, pin
+
+fn label(c: Customer) -> Label {
+    c.only(name, city, pin)
+}
+
+fn main() {
+    const customers = [
+        Customer(name: "Asha", phone: "98450", city: "Pune", pin: "411001"),
+        Customer(name: "Ravi", phone: "98860", city: "Delhi", pin: "110001"),
+    ]
+    for l in customers.map(label) {
+        print(`{l.name}, {l.city} {l.pin}`)
+    }
+    print(label(customers[0]))
+}

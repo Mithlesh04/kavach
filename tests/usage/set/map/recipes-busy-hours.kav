@@ -1,0 +1,23 @@
+// Item: set.map
+// Category: recipes
+// About: Turn login times, in minutes after midnight, into the hours that had logins.
+// Spec: 14.2, 2.3, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, set.add, for, operator.arithmetic
+// expect output: 9:00 - 10:00
+// expect output: 10:00 - 11:00
+// expect output: 20:00 - 21:00
+
+fn main() {
+    const logins = [("asha", 545), ("ravi", 590), ("meera", 615), ("asha", 1250)]
+    let minutes: Set<Int> = Set.of()
+    for (_, minute) in logins {
+        minutes.add(minute)
+    }
+    const hours = minutes.map(m => m / 60)
+    for hour in hours {
+        print(`{hour}:00 - {hour + 1}:00`)
+    }
+}

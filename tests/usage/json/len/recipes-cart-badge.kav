@@ -1,0 +1,28 @@
+// Item: json.len
+// Category: recipes
+// About: Write a cart's badge from how many items it holds; a cart with no items field is empty.
+// Spec: 2.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, match, for, fn
+// expect output: cart is empty
+// expect output: 1 item
+// expect output: 3 items
+// expect output: cart is empty
+
+fn badge(cart: Json) -> String {
+    const count = cart["items"].len()
+    match count {
+        0 => "cart is empty",
+        1 => "1 item",
+        _ => `{count} items`,
+    }
+}
+
+fn main() {
+    const carts: [Json] = [{"items": []}, {"items": ["pen"]}, {"items": ["pen", "ink", "pad"]}, {"user": "asha"}]
+    for cart in carts {
+        print(badge(cart))
+    }
+}

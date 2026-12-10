@@ -1,0 +1,28 @@
+// Item: dict.is_full
+// Category: recipes
+// About: An order book keeps the bids at a few price levels; a bid at a new level when it is full is dropped.
+// Spec: 2.2, 2.3, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.capacity, dict.contains_key, for, tuple, operator.default, fn
+// expect output: dropped bid at 99
+// expect output: {101: 7, 100: 3}
+
+fn book(levels: Int, bids: [(Int, Int)]) -> {Int: Int} {
+    let depth: {Int: Int} = Dict.capacity(levels)
+    for (price, qty) in bids {
+        if depth.contains_key(price) {
+            depth[price] = (depth[price] ?? 0) + qty
+        } else if depth.is_full() {
+            print(`dropped bid at {price}`)
+        } else {
+            depth[price] = qty
+        }
+    }
+    depth
+}
+
+fn main() {
+    print(book(2, [(101, 5), (100, 3), (101, 2), (99, 4)]))
+}

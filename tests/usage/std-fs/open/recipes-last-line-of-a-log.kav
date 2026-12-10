@@ -1,0 +1,31 @@
+// Item: std.fs.open
+// Category: recipes
+// About: A status tool reads only the last 16 bytes of each log and shows its last line; a log shorter than that is read whole.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.text, string.lines, list.last, operator.default, for
+// Needs: files
+// expect output: app.log: ready
+// expect output: short.log: only
+
+use std.fs
+
+fn last_line(path: String) -> String ! FsError uses Fs {
+    const f = try fs.open(path)
+    const tail = try f.read_at(16, 16, from_end: true)
+    (tail.text() ?? "").lines().last() ?? ""
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-open-last-line"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.log`, `start\nload\nready\n`)
+    try fs.write_text(`{dir}/short.log`, `only\n`)
+    for name in ["app.log", "short.log"] {
+        const path = `{dir}/{name}`
+        print(`{name}: {try last_line(path)}`)
+    }
+    try fs.remove_all(dir)
+}

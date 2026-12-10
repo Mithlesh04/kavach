@@ -1,0 +1,20 @@
+// Item: std.time.sleep
+// Category: misuse
+// About: sleep takes a Duration; a bare Int of milliseconds is refused, and goes to sleep_ms or gets a unit.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.time
+//
+//     fn main() {
+//         time.sleep(200.ms)
+//     }
+// expect compile error
+
+use std.time
+
+fn main() {
+    time.sleep(200)       // error: type-mismatch
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "std.time.monotonic_ms"
+category = "mix"
+about = "In a test on a frozen clock, a for loop sleeps {step} ms each round and keeps the clock's reading; a lambda over the readings gives the gaps: {says}."
+spec = "14.4, 11.8, 4.4, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, for, list.push, list.map, lambda, operator.range, std.time.freeze, std.time.sleep_ns"
+needs = "clock"
+template = '''
+use std.time
+
+test "even rounds" {
+    time.freeze({frozen_at})
+    let marks: [Int] = []
+    for _ in 0..4 {
+        marks.push(time.monotonic_ms())
+        time.sleep_ns({step} * 1_000_000)
+    }
+    assert marks == [{marks}]
+    assert (1..4).map(i => marks[i] - marks[i - 1]) == [{step}, {step}, {step}]
+}
+'''
+expect_test = "pass"
+columns = ["case", "frozen_at", "step", "marks", "says"]
+rows = [
+  ["from-zero",          "0",                 "10", "0, 10, 20, 30", "the clock starts at 0"],
+  ["after-a-real-date",  "1_767_225_600_000", "25", "0, 25, 50, 75", "a freeze at 2026 still starts the monotonic clock at 0"],
+]

@@ -21,4 +21,6 @@
 | [misuse-whole-int-range](misuse-whole-int-range.kav) | misuse | negative | From the smallest `Int` to the largest: the distance doesn't fit an `Int` |
 | [conformance: test-gen-int-from-above-to-fails](../../../conformance/14-standard-library/test-gen-int-from-above-to-fails.kav) | fails | failure | `from` above `to` fails the run |
 | [recipes-order-line-totals](recipes-order-line-totals.kav) | recipes | positive | Order lines always total from 50 to 10000 |
+| [recipes-sale-price-never-above-the-price](recipes-sale-price-never-above-the-price.kav) | recipes | positive | a sale price never above the price |
+| [recipes-cell-index-on-a-grid](recipes-cell-index-on-a-grid.kav) | recipes | positive | a grid cell's index in range |
 | n/a | stages | | a `Gen` exists only while `kavach test` makes values (11.3); no other stage calls `sample` |

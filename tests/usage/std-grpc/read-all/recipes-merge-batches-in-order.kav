@@ -1,0 +1,28 @@
+// Item: std.grpc.read_all
+// Category: recipes
+// About: Shards send their numbers as several batches on one call; the handler joins every batch and answers with all the numbers, sorted.
+// Spec: 14.14, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, list.flat_map, list.sort, list.map, match
+// expect output: [1, 2, 4, 5, 8, 9]
+
+use std.grpc
+
+pub type Batch {
+    nums: [Int]
+}
+
+fn merge(call: GrpcCall) -> GrpcReply {
+    const batches = grpc.read_all<Batch>(call) catch _ => return grpc.failed(3, "a batch didn't decode")
+    grpc.reply(Batch(nums: batches.flat_map(b => b.nums).sort()))
+}
+
+fn main() ! GrpcError {
+    const messages = [[5, 1, 9], [4], [8, 2]].map(nums => grpc.encode(Batch(nums: nums)))
+    match merge(GrpcCall(method: "/shards.Numbers/Merge", message: messages[0], messages: messages)) {
+        GrpcReply.Message(data) => print((try grpc.decode<Batch>(data)).nums),
+        _ => print("no answer"),
+    }
+}

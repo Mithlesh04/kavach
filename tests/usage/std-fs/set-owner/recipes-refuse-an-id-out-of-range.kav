@@ -1,0 +1,37 @@
+// Item: std.fs.set_owner
+// Category: recipes
+// About: An admin tool takes owner ids from its arguments and reports the ones outside 0 to 4294967295 as refused; text that is no number counts as -1.
+// Spec: 14.3, 14.6, 2.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args, int, catch, match, return, for
+// Needs: files
+// Only: linux, macos
+// args: 5000000000 owner
+// expect output: 5000000000: owner and group ids are 0 to 4294967295
+// expect output: owner: owner and group ids are 0 to 4294967295
+
+use std.cli
+use std.fs
+
+fn give_to(path: String, id: Int) -> String uses Fs {
+    fs.set_owner(path, owner: id) catch e => match e {
+        fs.Failed(_, reason) => return reason
+        fs.Denied(_) => return "denied"
+        _ => return "failed"
+    }
+    "changed"
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-owner-out-of-range"
+    const path = `{dir}/data.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "data")
+    for text in cli.args() {
+        const id = Int(text) catch _ => -1
+        print(`{text}: {give_to(path, id)}`)
+    }
+    try fs.remove_all(dir)
+}

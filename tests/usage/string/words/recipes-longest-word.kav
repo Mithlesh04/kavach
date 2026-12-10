@@ -1,0 +1,29 @@
+// Item: string.words
+// Category: recipes
+// About: Find the longest word of each sentence, the first one on a tie.
+// Spec: 14.2, 2.7, 4.3, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by, optional, match, for
+// expect output: quick (5)
+// expect output: contracts (9)
+// expect output: (no words)
+
+fn longest(sentence: String) -> String {
+    match sentence.words().max_by(w => w.len()) {
+        none => "(no words)",
+        word => `{word} ({word.len()})`,
+    }
+}
+
+fn main() {
+    const sentences = [
+        "The quick brown fox",
+        "Kavach checks contracts while compiling",
+        "",
+    ]
+    for s in sentences {
+        print(longest(s))
+    }
+}

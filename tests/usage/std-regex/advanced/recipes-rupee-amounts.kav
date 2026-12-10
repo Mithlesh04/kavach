@@ -1,0 +1,30 @@
+// Item: std.regex.advanced
+// Category: recipes
+// About: Add up the amounts in a note that follow a rupee sign, leaving other numbers out, with a lookbehind.
+// Spec: 14.8, 2.1, 5.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.find_all, list.map, catch, lambda, list.sum
+// expect output: [120, 45, 1200]
+// expect output: total ₹1365
+
+use std.regex
+
+fn amounts(note: String, rupees: regex.Regex) -> [Int] {
+    rupees.find_all(note).map(a => Int(a) catch 0)
+}
+
+fn main() ! Error {
+    const rupees = try regex.advanced("(?<=₹)\d+")
+    const notes = [
+        "Paid ₹120 for tea, 3 cups,",
+        "then ₹45 and ₹1200 for a bag.",
+    ]
+    let found: [Int] = []
+    for note in notes {
+        found += amounts(note, rupees)
+    }
+    print(found)
+    print(`total ₹{found.sum(a => a)}`)
+}

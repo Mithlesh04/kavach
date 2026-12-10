@@ -1,0 +1,29 @@
+// Item: std.time.sleep_ms
+// Category: recipes
+// About: A job polls a service's status, sleeping a few milliseconds between tries, until the status says ready.
+// Spec: 14.4, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, break, operator.compound-assignment, template
+// Needs: clock
+// expect output: try 1: starting
+// expect output: try 2: warming up
+// expect output: try 3: ready
+// expect output: ready after 3 tries
+
+use std.time
+
+fn main() {
+    const statuses = ["starting", "warming up", "ready", "ready"]
+    let tries = 0
+    for status in statuses {
+        tries += 1
+        print(`try {tries}: {status}`)
+        if status == "ready" {
+            break
+        }
+        time.sleep_ms(5)
+    }
+    print(`ready after {tries} tries`)
+}

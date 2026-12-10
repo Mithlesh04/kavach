@@ -1,0 +1,31 @@
+// Item: drop
+// Category: misuse
+// About: A type that says it implements Drop must have the method fn drop(self).
+// Spec: 6.1, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, interface
+// Fix:
+//     type Guard: Drop {
+//         name: String
+//
+//         fn drop(self) {
+//             print(`released {self.name}`)
+//         }
+//     }
+//
+//     fn main() {
+//         const _guard = Guard(name: "orders")
+//         print("working")
+//     }
+// expect compile error
+
+type Guard: Drop {    // error: type-mismatch
+    name: String
+}
+
+fn main() {
+    const _guard = Guard(name: "orders")
+    print("working")
+}

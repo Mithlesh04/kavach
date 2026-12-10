@@ -1,0 +1,27 @@
+// Item: json.bigint
+// Category: recipes
+// About: Add up the bytes each server sent, numbers too big for an Int together, and name the rows without a count.
+// Spec: 2.12, 2.1, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.text, if let, list.push, operator.compound-assignment
+// expect output: total 18446744073709551614 bytes
+// expect output: skipped: ["c"]
+
+use std.json
+
+fn main() ! JsonError {
+    const report = try json.parse(`[\{"host": "a", "bytes": 9223372036854775807}, \{"host": "b", "bytes": 9223372036854775807}, \{"host": "c", "bytes": "n/a"}]`)
+    let total: BigInt = 0
+    let skipped: [String] = []
+    for row in report.list() ?? [] {
+        if let bytes = row["bytes"].bigint() {
+            total += bytes
+        } else {
+            skipped.push(row["host"].text() ?? "?")
+        }
+    }
+    print(`total {total} bytes`)
+    print(`skipped: {skipped}`)
+}

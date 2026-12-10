@@ -1,0 +1,31 @@
+// Item: text-builder.view
+// Category: recipes
+// About: Build a shell command from parts, then check the built text through a view before running it.
+// Spec: 2.18, 4.4, 4.1, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list, text-builder.push
+// expect output: sudo rm -rf /tmp/cache
+// expect output: needs a second look
+
+fn needs_review(command: TextBuilder) -> Bool {
+    const text = command.view()
+    text.starts_with("sudo ") and text.contains("-rf")
+}
+
+fn main() {
+    const parts = [
+        "sudo ",
+        "rm ",
+        "-rf ",
+        "/tmp/cache",
+    ]
+    let command = TextBuilder()
+    for part in parts {
+        command.push(part)
+    }
+    print(command)
+    const verdict = if needs_review(command) { "needs a second look" } else { "fine" }
+    print(verdict)
+}

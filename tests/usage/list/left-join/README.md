@@ -19,6 +19,8 @@ Rows are tuples here.
 | [misuse-no-row](misuse-no-row.kav) | misuse | negative | the row lambda left out |
 | n/a | fails | | left_join fails only where its lambdas do |
 | [recipes-orders-with-shipping](recipes-orders-with-shipping.kav) | recipes | positive | every order with its shipping status |
+| [recipes-employees-and-desks](recipes-employees-and-desks.kav) | recipes | positive | every employee with their desk, or none yet |
+| [recipes-sales-short-of-target](recipes-sales-short-of-target.kav) | recipes | positive | reps who sold less than their target |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage |
 | [conformance: left-join-keeps-items-that-match-nothing](../../../conformance/14-standard-library/left-join-keeps-items-that-match-nothing.kav) | basic | positive | `row(a, none)` for an item that matches nothing |
 | [conformance: join-keys-are-of-one-type](../../../conformance/14-standard-library/join-keys-are-of-one-type.kav) | misuse | negative | keys of two types |

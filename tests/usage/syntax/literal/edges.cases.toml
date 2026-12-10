@@ -5,7 +5,7 @@ about = "A tagged literal at an edge: {edge}."
 spec = "10.15, 1.7"
 since = "1.0.0"
 source = "ai"
-uses = "type"
+uses = "record"
 template = """
 type Note {
     text: String

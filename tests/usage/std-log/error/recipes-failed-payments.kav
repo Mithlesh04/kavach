@@ -1,0 +1,43 @@
+// Item: std.log.error
+// Category: recipes
+// About: A payment run charges each order, writes an error event holding the failure for each one declined, and reports what it collected.
+// Spec: 14.12, 5.1, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, fail, catch, for, tuple
+// expect output: ERROR PaymentFailed(order_id: 2, reason: Declined(code: 51))
+// expect output: ERROR PaymentFailed(order_id: 3, reason: Expired)
+// expect output: collected 1400
+
+use std.log
+
+type PayError = Declined(code: Int) | Expired
+
+type PaymentFailed: LogEvent {
+    order_id: Int
+    reason: PayError
+}
+
+fn charge(order_id: Int, cents: Int) -> Int ! PayError {
+    if cents > 10_000 {
+        fail PayError.Declined(code: 51)
+    }
+    if order_id == 3 {
+        fail PayError.Expired
+    }
+    cents
+}
+
+fn main() {
+    const orders = [(1, 500), (2, 25_000), (3, 700), (4, 900)]
+    let collected = 0
+    for (order_id, cents) in orders {
+        const paid = charge(order_id, cents) catch e => {
+            log.error(PaymentFailed(order_id: order_id, reason: e))
+            0
+        }
+        collected += paid
+    }
+    print(`collected {collected}`)
+}

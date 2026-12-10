@@ -20,4 +20,6 @@
 | [misuse-named-argument-it-lacks](misuse-named-argument-it-lacks.kav) | misuse | negative | a named argument it doesn't take |
 | n/a | fails | | it never fails: every value has a printed form |
 | [recipes-write-csv-lines](recipes-write-csv-lines.kav) | recipes | positive | records written as CSV lines |
+| [recipes-product-table](recipes-product-table.kav) | recipes | positive | records written as table rows, `none` as a dash |
+| [recipes-changed-fields](recipes-changed-fields.kav) | recipes | positive | the fields that changed between two versions |
 | n/a | stages | | nothing in it is checked while compiling but its argument's type, and it can't fail |

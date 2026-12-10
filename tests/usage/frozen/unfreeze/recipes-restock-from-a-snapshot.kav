@@ -1,0 +1,24 @@
+// Item: unfreeze
+// Category: recipes
+// About: Deliveries are added to an unfrozen copy of a frozen stock snapshot; the snapshot stays as it was.
+// Spec: 2.20, 2.4, 2.2, 2.3, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, for, tuple, operator.default
+// expect output: {"tea": 8, "jam": 12, "rice": 7}
+// expect output: {"tea": 5, "jam": 0}
+
+type Stock {
+    items: {String: Int}
+}
+
+fn main() {
+    const snapshot = Stock(items: {"tea": 5, "jam": 0}).freeze()
+    let stock = snapshot.unfreeze()
+    for (name, qty) in [("jam", 12), ("tea", 3), ("rice", 7)] {
+        stock.items[name] = (stock.items[name] ?? 0) + qty
+    }
+    print(stock.items)
+    print(snapshot.items)
+}

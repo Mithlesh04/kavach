@@ -1,0 +1,29 @@
+schema = 1
+item = "drop"
+category = "places"
+about = "A Drop value made in {place} drops when that block ends."
+spec = "6.1, 4.1, 4.3, 4.5, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "record, template, if, match, while, fn, operator.compound-assignment"
+template = '''
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["an-if-block", "", "const ready = 3 > 2\n    if ready {\n        const _guard = Guard(name: \"inner\")\n        print(\"in the if\")\n    }\n    print(\"after the if\")", "in the if\nreleased inner\nafter the if"],
+  ["a-match-arm-block", "", "const count = 2\n    match count {\n        1 => print(\"one\"),\n        _ => {\n            const _guard = Guard(name: \"arm\")\n            print(\"in the arm\")\n        },\n    }\n    print(\"after the match\")", "in the arm\nreleased arm\nafter the match"],
+  ["a-function-called-twice", "fn step(n: Int) {\n    const _guard = Guard(name: `step {n}`)\n    print(`doing {n}`)\n}\n\n", "step(1)\n    step(2)", "doing 1\nreleased step 1\ndoing 2\nreleased step 2"],
+  ["each-round-of-a-while", "", "let i = 0\n    while i < 2 {\n        const _guard = Guard(name: `round {i}`)\n        i += 1\n    }\n    print(\"done\")", "released round 0\nreleased round 1\ndone"],
+]

@@ -1,0 +1,23 @@
+// Item: list.min
+// Category: recipes
+// About: The gaps between orders in time are worked out, and the smallest is shown; one order has no gap.
+// Spec: 14.2, 2.2, 1.8, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.map, list.len, match, fn
+// expect output: closest orders: 2 minutes apart
+// expect output: closest orders: only one order
+
+fn closest(times: [Int]) -> String {
+    const gaps = (1..times.len()).map(i => times[i] - times[i - 1])
+    match gaps.min() {
+        none => "only one order",
+        gap => `{gap} minutes apart`,
+    }
+}
+
+fn main() {
+    print(`closest orders: {closest([10, 25, 27, 40, 52])}`)
+    print(`closest orders: {closest([10])}`)
+}

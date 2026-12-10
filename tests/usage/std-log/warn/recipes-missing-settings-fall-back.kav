@@ -1,0 +1,31 @@
+// Item: std.log.warn
+// Category: recipes
+// About: A service reads its settings from a dict, warns for each one that is missing, and goes on with its default.
+// Spec: 14.12, 2.7, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, if let, dict.to_list, for
+// expect output: port = 8080
+// expect output: WARN MissingSetting(name: "host", fallback: "localhost")
+// expect output: host = localhost
+
+use std.log
+
+type MissingSetting: LogEvent {
+    name: String
+    fallback: String
+}
+
+fn main() {
+    const given = {"port": "8080"}
+    const defaults = {"port": "80", "host": "localhost"}
+    for (name, fallback) in defaults.to_list() {
+        if let value = given[name] {
+            print(`{name} = {value}`)
+        } else {
+            log.warn(MissingSetting(name: name, fallback: fallback))
+            print(`{name} = {fallback}`)
+        }
+    }
+}

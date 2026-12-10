@@ -17,6 +17,8 @@
 | [misuse-text-for-bytes](misuse-text-for-bytes.kav) | misuse | negative | text is refused |
 | n/a | fails | | never fails: any bytes have a digest |
 | [recipes-tls-channel-binding](recipes-tls-channel-binding.kav) | recipes | positive | `tls-server-end-point` channel binding data |
+| [recipes-subresource-integrity](recipes-subresource-integrity.kav) | recipes | positive | a Subresource Integrity value; a changed script is blocked |
+| [recipes-a-digest-for-each-chunk](recipes-a-digest-for-each-chunk.kav) | recipes | positive | short digests of 10-byte chunks find the chunk that differs |
 | [stages-an-index-known-while-compiling](stages-an-index-known-while-compiling.kav) | stages | negative | an index written past the end: `always-fails` while compiling |
 | [stages-an-index-worked-out-while-running](stages-an-index-worked-out-while-running.kav) | stages | failure | the same index as a parameter: a panic while running |
 

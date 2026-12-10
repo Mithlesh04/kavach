@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes.plus"
+category = "edges"
+about = "Bytes joined at an edge: {edge}."
+spec = "2.13, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, bytes.len, bytes.text, bytes.is_empty"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["empty-and-empty", "const none_yet: Bytes = Bytes([])\n    print((none_yet + none_yet).is_empty())", "true"],
+  ["empty-on-the-left", "const none_yet: Bytes = Bytes([])\n    print(none_yet + Bytes([255]))", "Bytes(ff)"],
+  ["the-smallest-and-largest-byte", "print(Bytes([0]) + Bytes([255]))", "Bytes(00ff)"],
+  ["halves-of-one-character", "const ka = \"क\".bytes()\n    print((ka[0:1] + ka[1:]).text() ?? \"?\")", "क"],
+  ["two-characters-joined", "print((\"क\".bytes() + \"ा\".bytes()).text() ?? \"?\")", "का"],
+  ["a-hundred-thousand-bytes", "const big = Bytes((0..100000).map(i => UInt8(i % 256)))\n    print((big + big).len())", "200000"],
+]

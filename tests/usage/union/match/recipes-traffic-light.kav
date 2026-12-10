@@ -1,0 +1,40 @@
+// Item: match
+// Category: recipes
+// About: Step a traffic light through its states, each state giving the next and how long it lasts.
+// Spec: 4.3, 2.6, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, for, fn, operator.compound-assignment
+// expect output: 0s: Red
+// expect output: 30s: Green
+// expect output: 55s: Yellow
+// expect output: 60s: Red
+
+type Light = Red | Green | Yellow
+
+fn next(light: Light) -> Light {
+    match light {
+        Light.Red => Light.Green,
+        Light.Green => Light.Yellow,
+        Light.Yellow => Light.Red,
+    }
+}
+
+fn seconds(light: Light) -> Int {
+    match light {
+        Light.Red => 30,
+        Light.Green => 25,
+        Light.Yellow => 5,
+    }
+}
+
+fn main() {
+    let light = Light.Red
+    let clock = 0
+    for _ in 0..4 {
+        print(`{clock}s: {light}`)
+        clock += seconds(light)
+        light = next(light)
+    }
+}

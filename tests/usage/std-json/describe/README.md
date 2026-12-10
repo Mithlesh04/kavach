@@ -21,4 +21,6 @@
 | [conformance: json-describe-refuses-a-parameter-with-no-schema](../../../conformance/02-types/json-describe-refuses-a-parameter-with-no-schema.kav) | misuse | conformance | a parameter with no schema |
 | n/a | fails | | it never fails while running: a type with no schema is refused while compiling |
 | [recipes-help-for-commands](recipes-help-for-commands.kav) | recipes | positive | a help line for each command of a tool |
+| [recipes-tools-for-a-model](recipes-tools-for-a-model.kav) | recipes | positive | each tool's name, doc and parameter count |
+| [recipes-route-table-docs](recipes-route-table-docs.kav) | recipes | positive | a route table described, lambdas without docs |
 | [stages-named-or-a-value](stages-named-or-a-value.kav) | stages | positive | named: known while compiling; a value: found while running |

@@ -1,0 +1,37 @@
+// Item: std.fs.remove_all
+// Category: recipes
+// About: A clean command deletes the build folder with everything in it, and says so when there is nothing left to clean.
+// Spec: 14.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, return, std.fs.exists, std.fs.list, list.join
+// Needs: files
+// expect output: before: build, src
+// expect output: cleaned
+// expect output: nothing to clean
+// expect output: after: src
+
+use std.fs
+
+fn clean(root: String) -> String ! FsError uses Fs {
+    const build = `{root}/build`
+    if not fs.exists(build) {
+        return "nothing to clean"
+    }
+    try fs.remove_all(build)
+    "cleaned"
+}
+
+fn main() ! FsError {
+    const root = "usage-fs-remove-all-clean"
+    try fs.create_dir(`{root}/build/debug`)
+    try fs.create_dir(`{root}/src`)
+    try fs.write_text(`{root}/build/debug/app.o`, "object")
+    try fs.write_text(`{root}/src/main.kav`, "fn main() {}")
+    print(`before: {(try fs.list(root)).join(", ")}`)
+    print(try clean(root))
+    print(try clean(root))
+    print(`after: {(try fs.list(root)).join(", ")}`)
+    try fs.remove_all(root)
+}

@@ -1,0 +1,22 @@
+// Item: set.sum
+// Category: recipes
+// About: Weigh a parcel by its different items, though some were scanned twice.
+// Spec: 14.2, 2.2, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, set.len, dict, operator.default, for, if
+// expect output: 3 items, 770 g
+// expect output: heavy parcel
+
+fn main() {
+    const weight_g = {"book": 400, "mug": 350, "pen": 20}
+    const scanned = ["book", "pen", "book", "mug", "pen"]
+    let parcel: Set<String> = Set.of()
+    for item in scanned {
+        parcel.add(item)
+    }
+    const total = parcel.sum(i => weight_g[i] ?? 0)
+    print(`{parcel.len()} items, {total} g`)
+    print(if total > 500 { "heavy parcel" } else { "light parcel" })
+}

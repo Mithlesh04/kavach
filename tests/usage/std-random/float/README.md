@@ -17,4 +17,6 @@
 | [misuse-a-range-as-arguments](misuse-a-range-as-arguments.kav) | misuse | negative | a range given as arguments |
 | n/a | fails | | the spec names no failure: it always gives a number |
 | [recipes-a-one-in-ten-discount](recipes-a-one-in-ten-discount.kav) | recipes | positive | a discount for one visitor in ten |
+| [recipes-estimate-pi-from-a-seed](recipes-estimate-pi-from-a-seed.kav) | recipes | positive | pi estimated from seeded points |
+| [recipes-send-most-requests-to-the-primary](recipes-send-most-requests-to-the-primary.kav) | recipes | positive | requests split between two servers, each counted |
 | n/a | stages | | no arguments and no contract: every stage gives the same |

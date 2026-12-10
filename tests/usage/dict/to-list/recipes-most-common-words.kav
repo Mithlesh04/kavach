@@ -1,0 +1,21 @@
+// Item: dict.to_list
+// Category: recipes
+// About: Count the words of a text, then list the two most common by sorting the pairs.
+// Spec: 14.2, 2.2, 2.19, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, list.sort_by, list.slice, for, tuple, operator.default
+// expect output: the: 3
+// expect output: and: 2
+
+fn main() {
+    let counts: {String: Int} = {:}
+    for word in "the cat and the hat and the bat".words() {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    const ranked = counts.to_list().sort_by(p => -p.1)
+    for (word, n) in ranked[:2] {
+        print(`{word}: {n}`)
+    }
+}

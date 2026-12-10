@@ -1,0 +1,27 @@
+// Item: std.fs.write_bytes
+// Category: recipes
+// About: A game saves its scores as 4-byte numbers, reads them back as a list, and shows the best one.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list, bytes.as_list, bytes.len, list.max, operator.default
+// Needs: files
+// expect output: 12 bytes
+// expect output: [120, 95, 300]
+// expect output: best 300
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-write-bytes-scores"
+    const path = `{dir}/scores.bin`
+    try fs.create_dir(dir)
+    try fs.write_bytes(path, Bytes.of_list<Int32>([120, 95, 300]))
+    const data = try fs.read_bytes(path)
+    const scores = data.as_list<Int32>() ?? []
+    print(`{data.len()} bytes`)
+    print(scores)
+    print(`best {scores.max() ?? 0}`)
+    try fs.remove_all(dir)
+}

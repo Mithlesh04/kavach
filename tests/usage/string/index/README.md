@@ -20,4 +20,6 @@ Conformance: [text-is-indexed-by-characters](../../../conformance/02-types/text-
 | [fails-negative-worked-out](fails-negative-worked-out.kav) | fails | failure | A negative index worked out at run time panics: a plain number counts from the start. |
 | [fails-past-the-end](fails-past-the-end.kav) | fails | failure | An index worked out past the end panics, naming the index and the length. |
 | [recipes-initials](recipes-initials.kav) | recipes | positive | Make initials from a full name by reading the first character of each word. |
+| [recipes-check-isbn-10](recipes-check-isbn-10.kav) | recipes | positive | Keep the ISBN-10 codes whose check digit is right, reading each character by position. |
+| [recipes-crossword-clues](recipes-crossword-clues.kav) | recipes | positive | Note each word's first and last letter for a crossword, kept in a record. |
 | [stages-written-negative-index](stages-written-negative-index.kav) | stages | negative | A negative index written in the code is refused while compiling and names the # form; worked out while running, it panics (fails-negative-worked-out). |

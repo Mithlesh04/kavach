@@ -19,4 +19,6 @@ Conformance: [bytes-hold-raw-data](../../../conformance/02-types/bytes-hold-raw-
 | [misuse-len-as-a-function](misuse-len-as-a-function.kav) | misuse | negative | len is a method: len(data), as Python writes it, isn't Kavach. |
 | n/a | fails | | It never fails |
 | [recipes-count-packets](recipes-count-packets.kav) | recipes | positive | Work out how many packets of at most 4 bytes a message needs. |
+| [recipes-pack-messages-into-frames](recipes-pack-messages-into-frames.kav) | recipes | positive | Pack messages into frames of at most 16 bytes, starting a new frame when the next one doesn't fit. |
+| [recipes-upload-summary](recipes-upload-summary.kav) | recipes | positive | Summarize an upload: how many files, how many bytes in all, and the largest file. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

@@ -19,4 +19,6 @@ Conformance: [negative-counts-count-as-zero](../../../conformance/14-standard-li
 | [misuse-text-count](misuse-text-count.kav) | misuse | negative | repeat takes an Int count, not text. |
 | n/a | fails | | Text past 1 GB is a `MemoryError`; not written, as the case would need that much memory |
 | [recipes-bar-chart](recipes-bar-chart.kav) | recipes | positive | Draw a bar chart of sales, one # for each sale. |
+| [recipes-boxed-titles](recipes-boxed-titles.kav) | recipes | positive | Draw a box of dashes around each section title of a report. |
+| [recipes-indented-categories](recipes-indented-categories.kav) | recipes | positive | Print a shop's categories as an outline, each indented two spaces per level. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

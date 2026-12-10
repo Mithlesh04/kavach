@@ -1,0 +1,27 @@
+// Item: ring.push
+// Category: recipes
+// About: A chat room's scrollback keeps the last two messages, which a `for` shows oldest first.
+// Spec: 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, ring.len
+// expect output: ravi: hello
+// expect output: asha: lunch?
+// expect output: 2 shown
+
+type Message {
+    sender: String
+    text: String
+}
+
+fn main() {
+    let scrollback = Ring<Message, max: 2>()
+    scrollback.push(Message(sender: "asha", text: "hi"))
+    scrollback.push(Message(sender: "ravi", text: "hello"))
+    scrollback.push(Message(sender: "asha", text: "lunch?"))
+    for m in scrollback {
+        print(`{m.sender}: {m.text}`)
+    }
+    print(`{scrollback.len()} shown`)
+}

@@ -18,4 +18,6 @@
 | [misuse-key-as-argument](misuse-key-as-argument.kav) | misuse | negative | The key given as an argument |
 | n/a | fails | | Reading a `Json` never fails (2.12) |
 | [recipes-drop-null-fields](recipes-drop-null-fields.kav) | recipes | positive | Keep the fields of a row that hold a value |
+| [recipes-unanswered-questions](recipes-unanswered-questions.kav) | recipes | positive | Unanswered questions on each survey sheet |
+| [recipes-patch-sent-fields](recipes-patch-sent-fields.kav) | recipes | positive | Only the fields a patch sends are changed |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |

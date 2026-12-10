@@ -1,0 +1,32 @@
+// Item: std.text.find_int
+// Category: recipes
+// About: Group support emails by the order number in their subject, counting those without one.
+// Spec: 14.9, 4.2, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, optional, dict, for
+// expect output: {4521: 2, 3007: 1}
+// expect output: 1 without an order number
+
+use std.text
+
+fn main() {
+    const subjects = [
+        "Re: order #4521 delayed",
+        "Where is my parcel?",
+        "Order 4521 refund",
+        "order 3007 shipped",
+    ]
+    let per_order: {Int: Int} = {:}
+    let unmatched = 0
+    for subject in subjects {
+        if let order = text.find_int(subject) {
+            per_order[order] = (per_order[order] ?? 0) + 1
+        } else {
+            unmatched += 1
+        }
+    }
+    print(per_order)
+    print(`{unmatched} without an order number`)
+}

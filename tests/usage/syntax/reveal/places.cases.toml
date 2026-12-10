@@ -1,0 +1,32 @@
+schema = 1
+item = "reveal"
+category = "places"
+about = "reveal used in {place}."
+spec = "8.7, 2.5, 3.3, 4.3, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record, record.methods, match, for, lambda, list.map, spawn, task.wait, catch"
+template = '''
+type Card {
+    holder: String
+    secret number: String
+
+    fn masked(self) -> String {
+        `****{reveal(self.number[#4:])}`
+    }
+}
+
+{top}fn main() {
+    const cards = [Card(holder: "Asha", number: "4111-0007"), Card(holder: "Ravi", number: "5500-0042")]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["a-method-of-the-record", "", "print(cards[0].masked())", "****0007"],
+  ["a-match-arm", "", "match cards[1].holder {\n        \"Ravi\" => print(reveal(cards[1].number)),\n        _ => print(cards[1].masked()),\n    }", "5500-0042"],
+  ["a-for-loop", "", "for c in cards {\n        print(c.holder, reveal(c.number[#4:]), c.masked())\n    }", "Asha 0007 ****0007\nRavi 0042 ****0042"],
+  ["a-lambda", "", "print(cards.map(c => reveal(c.number[#4:])), cards[0].masked())", "[\"0007\", \"0042\"] ****0007"],
+  ["a-spawned-task", "fn last_four(secret number: String) -> String {\n    reveal(number[#4:])\n}\n\n", "const task = spawn last_four(cards[0].number)\n    print(task.wait() catch \"\", cards[1].masked())", "0007 ****0042"],
+]

@@ -1,0 +1,28 @@
+// Item: dict.index
+// Category: recipes
+// About: An order is priced from a menu dict, and items not on the menu are listed instead of counted.
+// Spec: 2.19, 2.2, 2.7, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if let, list.push, list.is_empty, list.join, operator.compound-assignment
+// expect output: total 55
+// expect output: not on the menu: lassi
+
+fn main() {
+    const menu = {"tea": 10, "samosa": 15, "chai": 20}
+    const order = ["chai", "samosa", "lassi", "chai"]
+    let total = 0
+    let unknown: [String] = []
+    for item in order {
+        if let price = menu[item] {
+            total += price
+        } else {
+            unknown.push(item)
+        }
+    }
+    print(`total {total}`)
+    if not unknown.is_empty() {
+        print(`not on the menu: {unknown.join(", ")}`)
+    }
+}

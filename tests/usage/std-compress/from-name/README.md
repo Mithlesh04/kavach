@@ -18,6 +18,8 @@
 | [misuse-the-optional-left-unhandled](misuse-the-optional-left-unhandled.kav) | misuse | negative | `Format?` where `Format` goes |
 | n/a | fails | | never fails: an unknown name gives `none` |
 | [recipes-pick-from-accept-encoding](recipes-pick-from-accept-encoding.kav) | recipes | positive | the first known format of a header |
+| [recipes-read-by-content-encoding](recipes-read-by-content-encoding.kav) | recipes | positive | a body read by its Content-Encoding header, missing or unknown |
+| [recipes-count-encodings-in-a-log](recipes-count-encodings-in-a-log.kav) | recipes | positive | encoding names counted by format, unknown ones kept apart |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Every name and unknown names: conformance [compress-names-from-headers](../../../conformance/14-standard-library/compress-names-from-headers.kav).

@@ -1,0 +1,36 @@
+// Item: bytes.read_svarint
+// Category: recipes
+// About: Replay an account's stored balance changes, stopping where the data was cut off.
+// Spec: 2.13, 2.7, 4.3, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, match, optional, break, bytes.plus
+// expect output: +500 -> 500
+// expect output: -120 -> 380
+// expect output: +75 -> 455
+// expect output: truncated at byte 6
+
+fn replay(changes: Bytes) {
+    let balance = 0
+    let at = 0
+    while at < changes.len() {
+        match changes.read_svarint(at) {
+            none => {
+                print(`truncated at byte {at}`)
+                break
+            },
+            change => {
+                balance += change.value
+                const sign = if change.value >= 0 { "+" } else { "" }
+                print(`{sign}{change.value} -> {balance}`)
+                at = change.next
+            },
+        }
+    }
+}
+
+fn main() {
+    const stored = Bytes([244, 3, 136, 127, 203, 0])
+    replay(stored + Bytes([128]))
+}

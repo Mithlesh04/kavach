@@ -1,0 +1,36 @@
+// Item: bytes.plus
+// Category: recipes
+// About: Put a file's chunks back together in order of their sequence numbers, then check the whole against its checksum.
+// Spec: 2.13, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, for, bytes.crc32c, bytes.text, string.bytes
+// expect output: hello, world
+// expect output: checksum matches
+
+type Chunk {
+    seq: Int
+    data: Bytes
+}
+
+fn reassemble(chunks: [Chunk]) -> Bytes {
+    let whole: Bytes = Bytes([])
+    for c in chunks.sort_by(.seq) {
+        whole = whole + c.data
+    }
+    whole
+}
+
+fn main() {
+    const expected = 1771676703
+    const chunks = [
+        Chunk(seq: 2, data: "world".bytes()),
+        Chunk(seq: 0, data: "hello".bytes()),
+        Chunk(seq: 1, data: ", ".bytes()),
+    ]
+    const whole = reassemble(chunks)
+    print(whole.text() ?? "?")
+    const verdict = if whole.crc32c() == expected { "matches" } else { "differs" }
+    print(`checksum {verdict}`)
+}

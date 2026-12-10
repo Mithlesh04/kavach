@@ -1,0 +1,36 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A generic record declared with its parameters {params.about}, and a variable's type with its arguments {args.about}, holds two {elem.type} values: a line that ends with `,` goes on, inside `<…>` too (1.1)."
+spec = "1.1, 1.2, 2.4, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Pair{params.code} {
+    left: A
+    right: B
+}
+
+fn main() {
+    const pair: Pair<{elem.type},{args.code}{elem.type}> = Pair(left: {elem.sample}, right: {elem.sample})
+    print(pair.left)
+    print(pair.right)
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+params = [
+  { name = "one-line",              about = "on one line",                                   code = "<A, B>" },
+  { name = "break-after-comma",     about = "over two lines, broken after the comma",        code = "<A,\n    B>" },
+  { name = "comment-after-comma",   about = "with a line comment after the comma",           code = "<A,    // the left value's type\n    B>" },
+  { name = "block-comment-between", about = "with a block comment between them",            code = "<A, /* then */ B>" },
+  { name = "block-comment-first",   about = "with a block comment before the first",         code = "</* the left */ A, B>" },
+]
+args = [
+  { name = "one-line",              about = "on one line",                        code = " " },
+  { name = "break-after-comma",     about = "broken after the comma",             code = "\n        " },
+  { name = "block-comment-between", about = "with a block comment between them",  code = " /* and */ " },
+]

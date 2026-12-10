@@ -1,0 +1,39 @@
+// Item: drop
+// Category: mix
+// About: A lock taken in a function that can fail is released both when the function returns and when fail leaves it early, before catch gives the fallback.
+// Spec: 6.1, 5.1, 5.3, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, union, error-type, fail, catch, if, template
+// expect output: took one tea
+// expect output: released tea
+// expect output: tea left: 1
+// expect output: released milk
+// expect output: milk left: -1
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+type StockError = Empty(item: String)
+
+fn take(item: String, count: Int) -> Int ! StockError {
+    const _lock = Guard(name: item)
+    if count == 0 {
+        fail StockError.Empty(item: item)
+    }
+    print(`took one {item}`)
+    count - 1
+}
+
+fn main() {
+    const tea = take("tea", 2) catch -1
+    print(`tea left: {tea}`)
+    const milk = take("milk", 0) catch -1
+    print(`milk left: {milk}`)
+}

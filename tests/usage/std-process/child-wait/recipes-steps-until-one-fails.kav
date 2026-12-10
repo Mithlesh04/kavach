@@ -1,0 +1,40 @@
+// Item: std.process.Child.wait
+// Category: recipes
+// About: A release script runs its checks one by one, waits for each, and stops at the first that exits with a code other than 0.
+// Spec: 14.23, 2.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, record, list.enumerate, break
+// Needs: process
+// expect output: git found: ok
+// expect output: branch name main: ok
+// expect output: branch name bad..name: failed
+// expect output: stopped after 3 of 4 steps
+
+use std.process
+
+type Step {
+    name: String
+    args: [String]
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const steps = [
+        Step(name: "git found", args: ["--version"]),
+        Step(name: "branch name main", args: ["check-ref-format", "refs/heads/main"]),
+        Step(name: "branch name bad..name", args: ["check-ref-format", "refs/heads/bad..name"]),
+        Step(name: "git found again", args: ["--version"]),
+    ]
+    let ran = 0
+    for (i, step) in steps.enumerate() {
+        const exit = (try process.start("git", step.args)).wait()
+        ran = i + 1
+        if exit.code != 0 {
+            print(`{step.name}: failed`)
+            break
+        }
+        print(`{step.name}: ok`)
+    }
+    print(`stopped after {ran} of {steps.len()} steps`)
+}

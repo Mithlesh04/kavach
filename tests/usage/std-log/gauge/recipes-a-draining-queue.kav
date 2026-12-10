@@ -1,0 +1,25 @@
+// Item: std.log.gauge
+// Category: recipes
+// About: A worker drains its order queue and reports the queue's length as a gauge after each order it takes.
+// Spec: 14.12, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.pop, list.push, while, operator.default
+// expect output: [103, 102, 101]
+// expect output: queue empty: true
+
+use std.log
+
+fn main() {
+    let queue = [101, 102, 103]
+    log.gauge("queue_length", Float(queue.len()))
+    let done: [Int] = []
+    while true {
+        const order = queue.pop() ?? break
+        log.gauge("queue_length", Float(queue.len()))
+        done.push(order)
+    }
+    print(done)
+    print(`queue empty: {queue.is_empty()}`)
+}

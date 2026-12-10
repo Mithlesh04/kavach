@@ -1,0 +1,27 @@
+schema = 1
+item = "list.index"
+category = "types"
+about = "Indexing a [{type}] gives a {type}."
+spec = "2.19, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const items: [{type}] = [{first}, {second}]
+    const item: {type} = items[1]
+    print(item)
+}
+'''
+expect_output = ["{out}"]
+columns = ["type", "first", "second", "out"]
+rows = [
+  ["Int", "3", "4", "4"],
+  ["Int8", "-128", "127", "127"],
+  ["Float", "1.5", "2.5", "2.5"],
+  ["String", "\"tea\"", "\"milk\"", "milk"],
+  ["Bool", "true", "false", "false"],
+  ["Char", "'a'", "'क'", "क"],
+  ["Int?", "1", "none", "none"],
+  ["[Int]", "[1]", "[2, 3]", "[2, 3]"],
+  ["(String, Int)", "(\"a\", 1)", "(\"b\", 2)", "(\"b\", 2)"],
+]

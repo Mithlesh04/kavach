@@ -1,0 +1,28 @@
+// Item: std.time.parse_period
+// Category: recipes
+// About: A settings check reads periods people typed and writes each back in its one ISO 8601 form, naming the one it can't read.
+// Spec: 14.4, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, fn, string.pad_right
+// expect output: P2W    -> P14D
+// expect output: P18M   -> P1Y6M
+// expect output: PT90M  -> PT1H30M
+// expect output: -P1M1D -> P-1M-1D
+// expect output: P1.5D  -> Invalid(text: "P1.5D")
+
+use std.time
+
+fn normalised(text: String) -> String {
+    const period = time.parse_period(text) catch e => {
+        return `{e}`
+    }
+    period.iso()
+}
+
+fn main() {
+    for typed in ["P2W", "P18M", "PT90M", "-P1M1D", "P1.5D"] {
+        print(`{typed.pad_right(6)} -> {normalised(typed)}`)
+    }
+}

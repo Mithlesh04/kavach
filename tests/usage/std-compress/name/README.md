@@ -18,4 +18,6 @@
 | [misuse-an-argument](misuse-an-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | never fails |
 | [recipes-the-response-headers](recipes-the-response-headers.kav) | recipes | positive | a response's headers |
+| [recipes-an-access-log-line](recipes-an-access-log-line.kav) | recipes | positive | an access-log line from an optional format |
+| [recipes-our-preference-against-theirs](recipes-our-preference-against-theirs.kav) | recipes | positive | the server's preferred format the client offers |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

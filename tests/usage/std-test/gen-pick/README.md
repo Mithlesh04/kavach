@@ -19,4 +19,6 @@
 | [misuse-text-not-a-list](misuse-text-not-a-list.kav) | misuse | negative | Text is not a list of items |
 | [conformance: test-gen-pick-from-no-items-fails](../../../conformance/14-standard-library/test-gen-pick-from-no-items-fails.kav) | fails | failure | An empty list fails the run |
 | [recipes-reply-time](recipes-reply-time.kav) | recipes | positive | A ticket's priority sets one of three reply times |
+| [recipes-price-label-with-a-symbol](recipes-price-label-with-a-symbol.kav) | recipes | positive | a currency symbol and a label |
+| [recipes-delivery-days-by-zone](recipes-delivery-days-by-zone.kav) | recipes | positive | delivery days by zone and weight |
 | n/a | stages | | a `Gen` exists only while `kavach test` makes values (11.3); no other stage calls `sample` |

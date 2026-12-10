@@ -1,0 +1,22 @@
+// Item: set.of
+// Category: recipes
+// About: Count the vowels of each word with a set of vowel characters, and print the words in a column.
+// Spec: 14.2, 1.10, 1.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, string.chars, list.count, set.contains, string.pad_right, for
+// expect output: Kavach     2
+// expect output: rhythm     0
+// expect output: Education  5
+
+fn vowels(word: String) -> Int {
+    const vowel_set = Set.of('a', 'e', 'i', 'o', 'u')
+    word.lower().chars().count(c => vowel_set.contains(c))
+}
+
+fn main() {
+    for w in ["Kavach", "rhythm", "Education"] {
+        print(w.pad_right(10), vowels(w))
+    }
+}

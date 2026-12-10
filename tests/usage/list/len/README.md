@@ -17,5 +17,7 @@
 | [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(xs)` is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-count-pages](recipes-count-pages.kav) | recipes | positive | the number of pages of results |
+| [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | a bill split evenly, with what is left over |
+| [recipes-checklist-progress](recipes-checklist-progress.kav) | recipes | positive | how much of a checklist is done, as a percent and a bar |
 | n/a | stages | | len never fails, and gives the same count whether the list is known while compiling or not |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | reading methods on an empty list |

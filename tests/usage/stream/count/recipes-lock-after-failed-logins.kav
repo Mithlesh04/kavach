@@ -1,0 +1,34 @@
+// Item: stream.count
+// Category: recipes
+// About: A login log is counted per user, and a user with two or more failed logins is locked.
+// Spec: 2.22, 14.2, 2.4, 1.8, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.logic, for, if
+// expect output: asha: 2 failed, lock
+// expect output: ravi: 1 failed, allow
+
+type Attempt {
+    user: String
+    ok: Bool
+}
+
+fn failures(attempts: Stream<Attempt>, user: String) -> Int {
+    attempts.count(a => a.user == user and not a.ok)
+}
+
+fn main() {
+    const log = [
+        Attempt(user: "asha", ok: false),
+        Attempt(user: "ravi", ok: true),
+        Attempt(user: "asha", ok: false),
+        Attempt(user: "asha", ok: true),
+        Attempt(user: "ravi", ok: false),
+    ]
+    for user in ["asha", "ravi"] {
+        const failed = failures(log, user)
+        const action = if failed >= 2 { "lock" } else { "allow" }
+        print(`{user}: {failed} failed, {action}`)
+    }
+}

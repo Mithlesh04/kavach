@@ -1,0 +1,34 @@
+// Item: std.time.monotonic_ms
+// Category: recipes
+// About: A batch job handles items until its time budget is used up, measured with monotonic_ms, and stops early with break; on a frozen clock each item takes the sleep it is given.
+// Spec: 14.4, 4.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, for, break, if, require, list.all, list.len, lambda, operator.compound-assignment, std.time.freeze, std.time.sleep_ns
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn handle_within(costs_ms: [Int], budget_ms: Int) -> Int
+    require budget_ms >= 0 and budget_ms <= 10_000
+    require costs_ms.len() <= 100
+    require costs_ms.all(c => c >= 0 and c <= 1_000)
+{
+    const start = time.monotonic_ms()
+    let done = 0
+    for cost in costs_ms {
+        if time.monotonic_ms() - start >= budget_ms {
+            break
+        }
+        time.sleep_ns(cost * 1_000_000)
+        done += 1
+    }
+    done
+}
+
+test "three items fit in 100 ms" {
+    time.freeze(0)
+    assert handle_within([30, 40, 50, 60], 100) == 3
+}

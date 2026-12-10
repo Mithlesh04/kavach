@@ -1,0 +1,31 @@
+// Item: std.crypto.random_bytes
+// Category: recipes
+// About: A new API key is 24 secure random bytes shown once as URL-safe base64; the server keeps only its SHA-256 digest and checks keys against it.
+// Spec: 14.19, 14.20, 2.3, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, std.base64.decode, std.crypto.sha256, std.crypto.equal, tuple, try, catch
+// expect output: shown once: 32 characters
+// expect output: valid: true
+// expect output: one character short: false
+
+use std.base64
+use std.crypto
+
+fn new_key() -> (String, Bytes) ! MemoryError {
+    const raw = try crypto.random_bytes(24)
+    (base64.encode(raw, url: true, pad: false), crypto.sha256(raw))
+}
+
+fn valid(sent: String, stored: Bytes) -> Bool {
+    const raw = base64.decode(sent, url: true) catch _ => return false
+    crypto.equal(crypto.sha256(raw), stored)
+}
+
+fn main() ! MemoryError {
+    const (shown, stored) = try new_key()
+    print(`shown once: {shown.len()} characters`)
+    print(`valid: {valid(shown, stored)}`)
+    print(`one character short: {valid(shown[0:31], stored)}`)
+}

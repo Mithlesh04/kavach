@@ -1,0 +1,26 @@
+// Item: operator.power
+// Category: recipes
+// About: A file size is shown in the largest unit it fills, each unit 1024 ** n bytes.
+// Spec: 1.8, 4.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, operator.logic, operator.compound-assignment, for
+// expect output: 512 B
+// expect output: 4 KiB
+// expect output: 3 GiB
+
+fn human(size: Int) -> String {
+    const units = ["B", "KiB", "MiB", "GiB"]
+    let unit = 0
+    while unit + 1 < units.len() and size >= 1024 ** (unit + 1) {
+        unit += 1
+    }
+    `{size / 1024 ** unit} {units[unit]}`
+}
+
+fn main() {
+    for size in [512, 5_000, 3_221_225_472] {
+        print(human(size))
+    }
+}

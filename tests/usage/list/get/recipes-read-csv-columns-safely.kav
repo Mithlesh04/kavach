@@ -1,0 +1,24 @@
+// Item: list.get
+// Category: recipes
+// About: The city column of each CSV line is read with get, so a short line gives a default instead of a panic.
+// Spec: 2.2, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, for, operator.default
+// expect output: Asha: Pune
+// expect output: Ravi: no city
+// expect output: Meena: Delhi
+
+fn main() {
+    const lines = [
+        "Asha,31,Pune",
+        "Ravi,27",
+        "Meena,40,Delhi,extra",
+    ]
+    for line in lines {
+        const cols = line.split(",")
+        const city = cols.get(2) ?? "no city"
+        print(`{cols[0]}: {city}`)
+    }
+}

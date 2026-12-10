@@ -1,0 +1,53 @@
+// Item: std.grpc.read
+// Category: recipes
+// About: One handler serves two methods, reading a different message type for each by the call's method name; checked by calling it directly.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, match, try
+// expect output: 144
+// expect output: hello asha
+// expect output: failed 12: no method /calc.Math/Cube
+
+use std.grpc
+
+pub type Num {
+    n: Int
+}
+
+pub type Name {
+    text: String
+}
+
+pub type Answer {
+    text: String
+}
+
+fn math(call: GrpcCall) -> GrpcReply {
+    match call.method {
+        "/calc.Math/Square" => {
+            const num = grpc.read<Num>(call) catch _ => return grpc.failed(3, "not a number")
+            grpc.reply(Answer(text: `{num.n * num.n}`))
+        },
+        "/calc.Math/Greet" => {
+            const name = grpc.read<Name>(call) catch _ => return grpc.failed(3, "not a name")
+            grpc.reply(Answer(text: `hello {name.text}`))
+        },
+        _ => grpc.failed(12, `no method {call.method}`),
+    }
+}
+
+fn ask(method: String, message: Bytes) -> String ! GrpcError {
+    match math(GrpcCall(method: method, message: message, messages: [message])) {
+        GrpcReply.Message(data) => (try grpc.decode<Answer>(data)).text,
+        GrpcReply.Failed(code, text) => `failed {code}: {text}`,
+        GrpcReply.Stream(_) => "a stream",
+    }
+}
+
+fn main() ! GrpcError {
+    print(try ask("/calc.Math/Square", grpc.encode(Num(n: 12))))
+    print(try ask("/calc.Math/Greet", grpc.encode(Name(text: "asha"))))
+    print(try ask("/calc.Math/Cube", grpc.encode(Num(n: 3))))
+}

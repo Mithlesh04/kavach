@@ -1,0 +1,41 @@
+// Item: kavach-toml.c.flags
+// Category: recipes
+// About: A till links two C files and gives only the rounding file its step as a flag; the totals are rounded up to five.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, extern c, unsafe, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "till"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/add.c", "c/round.c"]
+//     flags = { "c/round.c" = ["-DROUND_TO=5"] }
+// File: c/add.c
+//     int add(int a, int b) {
+//         return a + b;
+//     }
+// File: c/round.c
+//     int round_up(int cents) {
+//         return (cents + ROUND_TO - 1) / ROUND_TO * ROUND_TO;
+//     }
+// expect output: 15
+// expect output: 20
+
+extern c "till" {
+    fn add(a: Int32, b: Int32) -> Int32
+    fn round_up(cents: Int32) -> Int32
+}
+
+fn main() {
+    for (a, b) in [(12, 1), (15, 5)] {
+        unsafe {
+            print(round_up(add(Int32(a), Int32(b))))
+        }
+    }
+}

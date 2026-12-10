@@ -1,0 +1,24 @@
+// Item: set.to_list
+// Category: recipes
+// About: A leaderboard's podium: the three highest different scores, each with the players who got it.
+// Spec: 14.2, 2.19, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, list.sort, list.slice, list.enumerate, list.filter, list.map, list.join, tuple, for
+// expect output: 1. 90: asha, meera
+// expect output: 2. 75: ravi, dev
+// expect output: 3. 60: kiran
+
+fn main() {
+    const scores = [("asha", 90), ("ravi", 75), ("meera", 90), ("kiran", 60), ("dev", 75)]
+    let distinct: Set<Int> = Set.of()
+    for (_, score) in scores {
+        distinct.add(score)
+    }
+    const podium = distinct.to_list().sort()[::-1][:3]
+    for (place, score) in podium.enumerate() {
+        const names = scores.filter(s => s.1 == score).map(s => s.0)
+        print(`{place + 1}. {score}: {names.join(", ")}`)
+    }
+}

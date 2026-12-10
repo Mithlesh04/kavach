@@ -1,0 +1,32 @@
+// Item: list.capacity
+// Category: recipes
+// About: A log reader keeps the first error lines up to a limit and counts the ones it had no room for.
+// Spec: 2.2, 2.14, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.is_full, list.push, string.starts_with, anonymous-record, for, if
+// expect output: ["ERROR disk full", "ERROR timeout"]
+// expect output: 1 more not shown
+
+fn errors(lines: [String], limit: Int) -> (kept: [String], skipped: Int) {
+    let kept: [String] = List.capacity(limit)
+    let skipped = 0
+    for line in lines {
+        if line.starts_with("ERROR") {
+            if kept.is_full() {
+                skipped += 1
+            } else {
+                kept.push(line)
+            }
+        }
+    }
+    (kept: kept, skipped: skipped)
+}
+
+fn main() {
+    const log = ["ERROR disk full", "INFO started", "ERROR timeout", "ERROR bad input", "WARN slow"]
+    const found = errors(log, 2)
+    print(found.kept)
+    print(`{found.skipped} more not shown`)
+}

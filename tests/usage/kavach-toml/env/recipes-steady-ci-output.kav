@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: env.NO_COLOR, on, std.log, std.system.cores
+// Uses: env.NO_COLOR, on, std.log.warn, std.system.cores
 // Env: KAVACH_SERIAL=1 NO_COLOR=1
 // expect output: WARN LowStock(item: "tea", left: 2)
 // expect output: cores 1

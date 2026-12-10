@@ -1,0 +1,33 @@
+// Item: std.random.float
+// Category: recipes
+// About: Random points in a square estimate pi, under a seed, so the count inside the circle repeats and the estimate stays from 0 to 4.
+// Spec: 14.15, 4.5, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, for, if, float, operator.compound-assignment
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn hits(seed: Int, points: Int) -> Int uses Random {
+    random.seeded(seed) {
+        let inside = 0
+        for _ in 0..points {
+            const x = random.float()
+            const y = random.float()
+            if x * x + y * y < 1.0 {
+                inside += 1
+            }
+        }
+        inside
+    }
+}
+
+fn main() {
+    const inside = hits(7, 1000)
+    const estimate = 4.0 * Float(inside) / 1000.0
+    print(estimate >= 0.0 and estimate <= 4.0)
+    print(inside == hits(7, 1000))
+}

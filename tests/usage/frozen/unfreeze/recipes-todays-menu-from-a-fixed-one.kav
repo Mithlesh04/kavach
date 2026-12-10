@@ -1,0 +1,19 @@
+// Item: unfreeze
+// Category: recipes
+// About: Today's menu is a copy of the frozen standard menu, with a special added and moved to the top.
+// Spec: 2.20, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, list.swap, list.join, let
+// expect output: menu: dosa, idli
+// expect output: today: upma, idli, dosa
+
+fn main() {
+    const menu = ["dosa", "idli"].freeze()
+    let today = menu.unfreeze()
+    today.push("upma")
+    today.swap(0, 2)
+    print(`menu: {menu.join(", ")}`)
+    print(`today: {today.join(", ")}`)
+}

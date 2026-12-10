@@ -1,0 +1,34 @@
+// Item: std.process.run
+// Category: recipes
+// About: A release script asks git whether each proposed branch name is well formed, by its exit code, and counts the names it may use.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, try
+// Needs: process
+// expect output: feature/login: valid
+// expect output: bad..name: invalid
+// expect output: fix bug: invalid
+// expect output: 1 of 3 names can be used
+
+use std.process
+
+fn valid(name: String) -> Bool ! ProcessError uses Process("git") {
+    const done = try process.run("git", ["check-ref-format", `refs/heads/{name}`])
+    done.code == 0
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const names = ["feature/login", "bad..name", "fix bug"]
+    let usable: [String] = []
+    for name in names {
+        if try valid(name) {
+            print(`{name}: valid`)
+            usable.push(name)
+        } else {
+            print(`{name}: invalid`)
+        }
+    }
+    print(`{usable.len()} of {names.len()} names can be used`)
+}

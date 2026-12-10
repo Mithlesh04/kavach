@@ -1,0 +1,19 @@
+// Item: list.contains
+// Category: recipes
+// About: A class roster is checked against the names present, to count them and name who is absent.
+// Spec: 14.2, 2.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count, list.filter, list.len, list.join
+// expect output: present: 3/4
+// expect output: absent: Meena
+
+fn main() {
+    const roster = ["Asha", "Ravi", "Meena", "John"]
+    const present = ["Ravi", "Asha", "John"]
+    const here = roster.count(name => present.contains(name))
+    const absent = roster.filter(name => not present.contains(name))
+    print(`present: {here}/{roster.len()}`)
+    print(`absent: {absent.join(", ")}`)
+}

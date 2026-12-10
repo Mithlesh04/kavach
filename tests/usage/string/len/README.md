@@ -19,4 +19,6 @@ Conformance: [text-counts-characters-in-any-script](../../../conformance/14-stan
 | [misuse-len-as-a-function](misuse-len-as-a-function.kav) | misuse | negative | len is a method: len(text), as Python writes it, isn't Kavach. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-fit-a-column](recipes-fit-a-column.kav) | recipes | positive | Cut a long title to fit a column, ending it with three dots. |
+| [recipes-table-column-widths](recipes-table-column-widths.kav) | recipes | positive | Print a table whose columns are as wide as their longest cell. |
+| [recipes-status-length](recipes-status-length.kav) | recipes | positive | Check a status update against a 20-character limit, saying how much room is left or how much to cut. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

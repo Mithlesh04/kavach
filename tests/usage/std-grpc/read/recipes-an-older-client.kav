@@ -1,0 +1,41 @@
+// Item: std.grpc.read
+// Category: recipes
+// About: A server reads orders from an older client that knows only the first two fields: the newer qty takes its default and the newer note is none.
+// Spec: 14.14, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, record, operator.default, catch
+// expect output: 7 pen x1, note: none
+// expect output: 8 ink x3, note: gift wrap
+// expect output: not an order
+
+use std.grpc
+
+pub type OldOrder {
+    id: Int
+    item: String
+}
+
+pub type Order {
+    id: Int
+    item: String
+    qty: Int = 1
+    note: String?
+}
+
+fn summary(call: GrpcCall) -> String {
+    const order = grpc.read<Order>(call) catch _ => return "not an order"
+    `{order.id} {order.item} x{order.qty}, note: {order.note ?? "none"}`
+}
+
+fn call_of(message: Bytes) -> GrpcCall {
+    GrpcCall(method: "/shop.Orders/Place", message: message, messages: [message])
+}
+
+fn main() {
+    print(summary(call_of(grpc.encode(OldOrder(id: 7, item: "pen")))))
+    print(summary(call_of(grpc.encode(Order(id: 8, item: "ink", qty: 3, note: "gift wrap")))))
+    // Field 1 starts as a number, and the number never comes.
+    print(summary(call_of(Bytes([8]))))
+}

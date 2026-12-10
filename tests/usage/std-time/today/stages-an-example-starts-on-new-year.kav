@@ -1,0 +1,19 @@
+// Item: std.time.today
+// Category: stages
+// About: kavach run reads the real clock, but under kavach test an example's clock is frozen at 2026-01-01 00:00 UTC, so its today is known.
+// Spec: 14.4, 7.6, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, std.time.Date.weekday
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+pub fn weekday_name() -> String
+    example weekday_name() == "Thursday"
+{
+    time.today().weekday().name()
+}

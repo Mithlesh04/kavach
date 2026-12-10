@@ -1,0 +1,34 @@
+// Item: std.time.zone_offset
+// Category: recipes
+// About: A report shows London's offset in winter and in summer, and that a fixed offset or an unknown name is no named zone, so it gives none.
+// Spec: 14.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, destructuring, if let, for
+// expect output: Asia/Kolkata in January: 19800
+// expect output: Europe/London in January: 0
+// expect output: Europe/London in July: 3600
+// expect output: +05:30 in January: not a named zone
+// expect output: Mars/Base in January: not a named zone
+
+use std.time
+
+fn main() {
+    const january = 1_767_225_600_000
+    const july = 1_782_892_800_000
+    const asks = [
+        ("Asia/Kolkata", "January", january),
+        ("Europe/London", "January", january),
+        ("Europe/London", "July", july),
+        ("+05:30", "January", january),
+        ("Mars/Base", "January", january),
+    ]
+    for (name, month, at) in asks {
+        if let seconds = time.zone_offset(name, at) {
+            print(`{name} in {month}: {seconds}`)
+        } else {
+            print(`{name} in {month}: not a named zone`)
+        }
+    }
+}

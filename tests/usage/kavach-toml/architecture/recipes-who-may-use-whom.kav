@@ -1,0 +1,47 @@
+// Item: kavach-toml.architecture
+// Category: recipes
+// About: A company writes which library may use which: invoices may use money, money uses nothing; accepted though not read yet, and the code already keeps to it.
+// Spec: 12.4, 10.11, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, use, pub(out), list.map
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     invoices = { path = "libs/invoices" }
+//
+//     [architecture.modules]
+//     "libs/invoices" = { may_use = ["libs/money"] }
+//     "libs/money" = { may_use = [] }
+// File: libs/invoices/kavach.toml
+//     [package]
+//     name = "invoices"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "../money" }
+// File: libs/invoices/src/lib.kav
+//     use money
+//
+//     pub(out) fn lines(cents: [Int]) -> [String] {
+//         cents.map(c => `due {money.show(c)}`)
+//     }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn show(cents: Int) -> String {
+//         `{cents / 100}.{String(cents % 100).pad_left(2, '0')}`
+//     }
+// expect output: ["due 12.00", "due 0.99"]
+
+use invoices
+
+fn main() {
+    print(invoices.lines([1_200, 99]))
+}

@@ -18,5 +18,7 @@
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value given instead of a test |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-first-free-username](recipes-first-free-username.kav) | recipes | positive | the first free username |
+| [recipes-next-delivery-slot](recipes-next-delivery-slot.kav) | recipes | positive | the next free delivery slot |
+| [recipes-look-up-a-sku](recipes-look-up-a-sku.kav) | recipes | positive | a product found by the start of its code |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: sets-walk-like-lists](../../../conformance/14-standard-library/sets-walk-like-lists.kav) | basic | positive | find on numbers and an empty set |

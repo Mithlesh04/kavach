@@ -1,0 +1,23 @@
+// Item: ring.to_list
+// Category: recipes
+// About: The last three pages visited are shown as breadcrumbs, in capitals, joined with `>`.
+// Spec: 2.2, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, list.map, list.join, string.upper, for
+// expect output: SHOP > SHOES > CART
+// expect output: HOME
+
+fn breadcrumbs(pages: [String]) -> String {
+    let trail = Ring<String, max: 3>()
+    for page in pages {
+        trail.push(page)
+    }
+    trail.to_list().map(p => p.upper()).join(" > ")
+}
+
+fn main() {
+    print(breadcrumbs(["home", "shop", "shoes", "cart"]))
+    print(breadcrumbs(["home"]))
+}

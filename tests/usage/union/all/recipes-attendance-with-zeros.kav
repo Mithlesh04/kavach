@@ -1,0 +1,21 @@
+// Item: union.all
+// Category: recipes
+// About: Count a week's attendance marks, listing every mark, also those that never happened.
+// Spec: 2.6, 14.2, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict, operator.default, for
+// expect output: Present: 3
+// expect output: Late: 2
+// expect output: Absent: 0
+
+type Mark = Present | Late | Absent
+
+fn main() {
+    const week = [Mark.Present, Mark.Late, Mark.Present, Mark.Present, Mark.Late]
+    const counts = week.count_by(m => m)
+    for mark in Mark.all() {
+        print(`{mark}: {counts[mark] ?? 0}`)
+    }
+}

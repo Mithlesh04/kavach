@@ -1,0 +1,29 @@
+schema = 1
+item = "std.time.today"
+category = "mix"
+about = "A for loop sleeps a day each round and keeps today's date in a list: from {start}, {says}."
+spec = "14.4, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, for, list.push, std.time.freeze, std.time.sleep, std.time.Date.iso"
+needs = "clock"
+template = '''
+use std.time
+
+test "three days in a row" {
+    time.freeze({ms})
+    let days: [String] = []
+    for _ in 0..3 {
+        days.push(time.today().iso())
+        time.sleep(1.days)
+    }
+    assert days == [{days}]
+}
+'''
+expect_test = "pass"
+columns = ["case", "start", "ms", "days", "says"]
+rows = [
+  ["new-year",       "2026-01-01", "1_767_225_600_000", '"2026-01-01", "2026-01-02", "2026-01-03"', "three days of January"],
+  ["end-of-year",    "2025-12-31", "1_767_139_200_000", '"2025-12-31", "2026-01-01", "2026-01-02"', "over the new year"],
+  ["leap-february",  "2028-02-28", "1_835_308_800_000", '"2028-02-28", "2028-02-29", "2028-03-01"', "over a leap day"],
+]

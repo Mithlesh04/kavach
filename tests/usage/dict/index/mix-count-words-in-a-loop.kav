@@ -1,0 +1,22 @@
+// Item: dict.index
+// Category: mix
+// About: A for loop counts words into a dict, reading each count with ?? and setting it by key, then an if let reads one back.
+// Spec: 2.19, 2.2, 2.7, 4.2, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.default, if let, string.words, string.lower
+// expect output: {"chai": 2, "and": 1, "samosa": 2, "more": 1}
+// expect output: samosa twice
+
+fn main() {
+    const order = "Chai and samosa more chai samosa"
+    let counts: {String: Int} = {:}
+    for word in order.lower().words() {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    print(counts)
+    if let n = counts["samosa"] {
+        print(if n == 2 { "samosa twice" } else { "samosa" })
+    }
+}

@@ -1,0 +1,36 @@
+// Item: std.process.Child.next
+// Category: recipes
+// About: A checker hashes a file that is there and one that isn't, keeps the ids from standard output, counts standard error lines apart, and sees git fail.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, std.fs.write_text, while, match, list.push
+// Needs: process, files
+// expect output: ["ce01362"]
+// expect output: errors seen: true
+// expect output: failed: true
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-next-apart"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, `hello\n`)
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/missing.txt`])
+    let ids: [String] = []
+    let errors = 0
+    while true {
+        match child.next() ?? break {
+            Output.Out(line) => ids.push(line[:7]),
+            Output.Err(_) => {
+                errors += 1
+            },
+        }
+    }
+    print(ids)
+    print(`errors seen: {errors > 0}`)
+    print(`failed: {child.wait().code != 0}`)
+    try fs.remove_all(dir)
+}

@@ -21,6 +21,8 @@
 | [misuse-a-number-for-a-name](misuse-a-number-for-a-name.kav) | misuse | negative | a number for the name |
 | [fails-a-panic-in-the-block](fails-a-panic-in-the-block.kav) | fails | failure | a panic inside the block |
 | [recipes-jobs-from-a-queue](recipes-jobs-from-a-queue.kav) | recipes | positive | each job continues its message's trace |
+| [recipes-an-import-with-a-span-per-row](recipes-an-import-with-a-span-per-row.kav) | recipes | positive | a child span per row, all in the import's trace |
+| [recipes-a-failing-step-ends-its-span](recipes-a-failing-step-ends-its-span.kav) | recipes | positive | a `fail` inside the span, caught by the caller |
 | n/a | stages | | no contract on the name or header; `--tracy` builds and `KAVACH_TRACE` write outside standard output (see the group README) |
 
 No trace before and after a span, tasks keep the trace, `from:` ignored inside a span: conformance [spans-carry-the-trace](../../../conformance/14-standard-library/spans-carry-the-trace.kav), [log-a-span-inside-another-is-its-child](../../../conformance/14-standard-library/log-a-span-inside-another-is-its-child.kav).

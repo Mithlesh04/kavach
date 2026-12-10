@@ -5,7 +5,7 @@ about = "A tagged literal's value feeds the next call: {chain}."
 spec = "10.15, 14.2"
 since = "1.0.0"
 source = "ai"
-uses = "type, string.split, string.upper, list.len, list.map, list.join"
+uses = "record, string.split, string.upper, list.len, list.map, list.join"
 template = """
 type Route {
     text: String

@@ -1,0 +1,25 @@
+// Item: std.random.Key.shuffle
+// Category: recipes
+// About: Each student's exam asks the same questions in an order from the key folded with the student's number.
+// Spec: 14.15, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.sort, for, operator.compare
+// expect output: 7 true true
+// expect output: 8 true true
+
+use std.random
+
+fn paper(key: random.Key, student: Int, questions: [String]) -> [String] {
+    key.fold(student).shuffle(questions)
+}
+
+fn main() {
+    const questions = ["Q1", "Q2", "Q3", "Q4"]
+    const key = random.key(2026)
+    for student in [7, 8] {
+        const order = paper(key, student, questions)
+        print(student, order.sort() == questions, order == paper(key, student, questions))
+    }
+}

@@ -1,0 +1,55 @@
+schema = 1
+item = "record.methods"
+category = "layout"
+about = "A method with {count.name} {elem.type} parameters besides `self`, declared {def.about} and called {call.about} with {kind.name} arguments, gives the same text: inside parentheses a line break never ends the statement, and a line that starts with `.` goes on from the one before (1.1)."
+spec = "1.1, 1.2, 2.5, 3.2, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {
+    value: {elem.type}
+
+    {count.def}
+}
+
+fn main() {
+    const box = Box(value: {elem.sample})
+    const joined = {count.call}
+    print(joined)
+}
+'''
+expect_output = ["{count.out}"]
+
+[axes]
+elem = { from = "values" }
+def = [
+  { name = "one-line",                 about = "on one line",                                              doc = "",                                                popen = "",           psep = ", ",                                pclose = "",                                  bopen = " { ",          bclose = " }" },
+  { name = "body-on-lines",            about = "with its body on lines of its own",                        doc = "",                                                popen = "",           psep = ", ",                                pclose = "",                                  bopen = " {\n        ", bclose = "\n    }" },
+  { name = "params-on-lines",          about = "with each parameter on its own line",                      doc = "",                                                popen = "\n        ", psep = ",\n        ",                       pclose = "\n    ",                            bopen = " {\n        ", bclose = "\n    }" },
+  { name = "paren-on-the-last-param",  about = "with the closing parenthesis on the last parameter's line", doc = "",                                               popen = "\n        ", psep = ",\n        ",                       pclose = "",                                  bopen = " {\n        ", bclose = "\n    }" },
+  { name = "first-on-the-name-line",   about = "with `self` on the name's line and the rest under it",     doc = "",                                                popen = "",           psep = ",\n        ",                       pclose = "",                                  bopen = " {\n        ", bclose = "\n    }" },
+  { name = "comment-after-each",       about = "with a line comment after each parameter",                 doc = "",                                                popen = "\n        ", psep = ",    // the next value\n        ",   pclose = "    // the last parameter\n    ",  bopen = " {\n        ", bclose = "\n    }" },
+  { name = "block-comment-between",    about = "on one line with block comments between parameters",      doc = "",                                                popen = "",           psep = ", /* then */ ",                     pclose = "",                                  bopen = " { ",          bclose = " }" },
+  { name = "blank-line-between",       about = "with a blank line between parameters",                     doc = "",                                                popen = "\n        ", psep = ",\n\n        ",                     pclose = "\n    ",                            bopen = " {\n        ", bclose = "\n    }" },
+  { name = "doc-comment",              about = "under a doc comment",                                      doc = "/// Joins the box's value and the values given.\n    ", popen = "", psep = ", ",                               pclose = "",                                  bopen = " {\n        ", bclose = "\n    }" },
+]
+call = [
+  { name = "one-line",              about = "on one line",                                         dot = ".",                          aopen = "",           asep = ", ",              aclose = "" },
+  { name = "args-on-lines",         about = "with each argument on its own line",                  dot = ".",                          aopen = "\n        ", asep = ",\n        ",     aclose = "\n    " },
+  { name = "paren-on-the-last-arg", about = "with the closing parenthesis on the last argument's line", dot = ".",                   aopen = "\n        ", asep = ",\n        ",     aclose = "" },
+  { name = "method-on-the-next-line", about = "with `.join` starting the next line",               dot = "\n        .",               aopen = "",           asep = ", ",              aclose = "" },
+  { name = "comment-before-the-dot", about = "with a line comment ending the line before `.join`", dot = "    // the box\n        .", aopen = "",          asep = ", ",              aclose = "" },
+  { name = "block-comment-between", about = "with block comments between arguments",              dot = ".",                          aopen = "",           asep = ", /* then */ ",   aclose = "" },
+]
+kind = [
+  { name = "positional", p1 = "",        p2 = "",         p3 = "",        p4 = "" },
+  { name = "named",      p1 = "first: ", p2 = "second: ", p3 = "third: ", p4 = "fourth: " },
+  { name = "mixed",      p1 = "",        p2 = "second: ", p3 = "third: ", p4 = "fourth: " },
+]
+count = [
+  { name = "no",   def = "{def.doc}fn join({def.popen}self{def.pclose}) -> String{def.bopen}`{{self.value}}`{def.bclose}", call = "box{call.dot}join({call.aopen}{call.aclose})", out = "{elem.shown}" },
+  { name = "one",  def = "{def.doc}fn join({def.popen}self{def.psep}first: {elem.type}{def.pclose}) -> String{def.bopen}`{{self.value}}|{{first}}`{def.bclose}", call = "box{call.dot}join({call.aopen}{kind.p1}{elem.sample}{call.aclose})", out = "{elem.shown}|{elem.shown}" },
+  { name = "two",  def = "{def.doc}fn join({def.popen}self{def.psep}first: {elem.type}{def.psep}second: {elem.type}{def.pclose}) -> String{def.bopen}`{{self.value}}|{{first}}|{{second}}`{def.bclose}", call = "box{call.dot}join({call.aopen}{kind.p1}{elem.sample}{call.asep}{kind.p2}{elem.sample}{call.aclose})", out = "{elem.shown}|{elem.shown}|{elem.shown}" },
+  { name = "four", def = "{def.doc}fn join({def.popen}self{def.psep}first: {elem.type}{def.psep}second: {elem.type}{def.psep}third: {elem.type}{def.psep}fourth: {elem.type}{def.pclose}) -> String{def.bopen}`{{self.value}}|{{first}}|{{second}}|{{third}}|{{fourth}}`{def.bclose}", call = "box{call.dot}join({call.aopen}{kind.p1}{elem.sample}{call.asep}{kind.p2}{elem.sample}{call.asep}{kind.p3}{elem.sample}{call.asep}{kind.p4}{elem.sample}{call.aclose})", out = "{elem.shown}|{elem.shown}|{elem.shown}|{elem.shown}|{elem.shown}" },
+]

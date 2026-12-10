@@ -21,4 +21,6 @@
 | [misuse-on-an-inline-union](misuse-on-an-inline-union.kav) | misuse | negative | On an inline union |
 | n/a | fails | | It can't fail while running |
 | [recipes-log-line](recipes-log-line.kav) | recipes | positive | A status in a log line |
+| [recipes-css-class-from-state](recipes-css-class-from-state.kav) | recipes | positive | A stock state as a CSS class |
+| [recipes-area-per-kind-of-shape](recipes-area-per-kind-of-shape.kav) | recipes | positive | Areas added up per kind of shape |
 | n/a | stages | | It always gives a name and never fails, so no stage changes its result |

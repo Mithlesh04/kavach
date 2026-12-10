@@ -1,0 +1,44 @@
+// Item: std.grpc.read_all
+// Category: recipes
+// About: A bulk-insert handler takes at most three rows per call and refuses a bigger batch with RESOURCE_EXHAUSTED, checked by calling it directly.
+// Spec: 14.14, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.encode, std.grpc.decode, std.grpc.reply, std.grpc.failed, list.map, match, if
+// expect output: inserted 2
+// expect output: refused (8): 4 rows, at most 3
+
+use std.grpc
+
+pub type Row {
+    name: String
+}
+
+pub type Inserted {
+    count: Int
+}
+
+const max_rows = 3
+
+fn insert(call: GrpcCall) -> GrpcReply {
+    const rows = grpc.read_all<Row>(call) catch _ => return grpc.failed(3, "a row didn't decode")
+    if rows.len() > max_rows {
+        return grpc.failed(8, `{rows.len()} rows, at most {max_rows}`)
+    }
+    grpc.reply(Inserted(count: rows.len()))
+}
+
+fn send(names: [String]) -> String ! GrpcError {
+    const messages = names.map(n => grpc.encode(Row(name: n)))
+    match insert(GrpcCall(method: "/db.Rows/Insert", message: messages[0], messages: messages)) {
+        GrpcReply.Message(data) => `inserted {(try grpc.decode<Inserted>(data)).count}`,
+        GrpcReply.Failed(code, text) => `refused ({code}): {text}`,
+        GrpcReply.Stream(_) => "a stream",
+    }
+}
+
+fn main() ! GrpcError {
+    print(try send(["asha", "ravi"]))
+    print(try send(["asha", "ravi", "meera", "john"]))
+}

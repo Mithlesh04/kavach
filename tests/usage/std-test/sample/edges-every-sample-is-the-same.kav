@@ -1,0 +1,23 @@
+// Item: std.test.Sample
+// Category: edges
+// About: A sample that picks from one value gives that value every time, so the function under test sees only it.
+// Spec: 11.3, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, std.test.Gen.pick
+// expect test pass
+
+type Currency: Sample {
+    code: String
+
+    fn sample(gen: Gen) -> Currency {
+        Currency(code: gen.pick(["INR"]))
+    }
+}
+
+fn symbol(c: Currency) -> String
+    ensure result == "₹"
+{
+    if c.code == "INR" { "₹" } else { c.code }
+}

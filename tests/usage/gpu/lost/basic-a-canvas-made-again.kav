@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.canvas, std.gpu.Canvas.pixels, for, match, fail
+// Uses: std.gpu.canvas, for, match, fail
 // Needs: gpu
 // Env: KAVACH_FAKE_GPU_LOSS=2
 // expect output: drawn

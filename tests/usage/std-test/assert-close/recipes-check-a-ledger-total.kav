@@ -1,0 +1,26 @@
+// Item: std.test.assert_close
+// Category: recipes
+// About: A ledger's total is checked against the expected balance to the cent, outside a test, handling NotClose with a return.
+// Spec: 14.7, 5.3, 3.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, return, named-arguments, list.sum
+// expect output: true
+// expect output: false
+
+use std.test
+
+fn matches(expected: Float, actual: Float) -> Bool {
+    test.assert_close(actual, expected, abs: 0.01) catch _ => {
+        return false
+    }
+    true
+}
+
+fn main() {
+    const ledger = [10.10, 20.20, 30.30]
+    const total = ledger.sum(x => x)
+    print(matches(60.6, total))
+    print(matches(60.7, total))
+}

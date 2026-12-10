@@ -1,0 +1,25 @@
+// Item: std.time.Date.add_months
+// Category: recipes
+// About: A plan billed on the 31st counts each bill's months from the start date, so a short month doesn't pull every later bill to the 28th, as chaining does.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.map, list.join, list.push, for
+// expect output: from the start: 2026-01-31, 2026-02-28, 2026-03-31, 2026-04-30, 2026-05-31
+// expect output: chained: 2026-01-31, 2026-02-28, 2026-03-28, 2026-04-28, 2026-05-28
+
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 1, day: 31)
+    const from_start = (0..5).map(i => start.add_months(i).iso())
+    print(`from the start: {from_start.join(", ")}`)
+    let bill = start
+    let chained = [bill.iso()]
+    for _ in 1..5 {
+        bill = bill.add_months(1)
+        chained.push(bill.iso())
+    }
+    print(`chained: {chained.join(", ")}`)
+}

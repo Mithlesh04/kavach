@@ -1,0 +1,30 @@
+schema = 1
+item = "std.time.Date.iso"
+category = "inputs"
+about = "iso is called on {way}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.Date, std.time.Date.add_days, module-constant"
+template = '''
+use std.time
+
+const launch = time.Date(year: 2026, month: 3, day: 9)
+
+fn due_date() -> time.Date {
+    launch.add_days(30)
+}
+
+fn main() {
+    const picked = time.Date(year: 2026, month: 12, day: 25)
+    print({date}.iso(), due_date().iso().len(), picked.iso().len())
+}
+'''
+expect_output = ["{shown} 10 10"]
+columns = ["case", "way", "date", "shown"]
+rows = [
+  ["literal-date",    "a date made where it is used",   "time.Date(year: 2025, month: 1, day: 2)", "2025-01-02"],
+  ["module-constant", "a module constant",              "launch",                                  "2026-03-09"],
+  ["call-result",     "a function's result",            "due_date()",                              "2026-04-08"],
+  ["variable",        "a variable",                     "picked",                                  "2026-12-25"],
+]

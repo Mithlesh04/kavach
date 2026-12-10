@@ -1,0 +1,25 @@
+// Item: list.find_index
+// Category: recipes
+// About: From each runner's distance after every lap, find the lap where they passed halfway.
+// Spec: 14.2, 2.2, 2.7, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.last, operator.default, if let
+// expect output: Asha: halfway after lap 3
+// expect output: Ravi: halfway after lap 5
+
+fn main() {
+    const runs = {
+        "Asha": [3, 7, 12, 18, 21],
+        "Ravi": [2, 4, 6, 8, 10, 20],
+    }
+    for (runner, km) in runs {
+        const total = km.last() ?? 0
+        if let lap = km.find_index(d => d * 2 >= total) {
+            print(`{runner}: halfway after lap {lap + 1}`)
+        } else {
+            print(`{runner}: no laps`)
+        }
+    }
+}

@@ -1,0 +1,41 @@
+// Item: std.fs.create_writer
+// Category: recipes
+// About: An export writes a CSV header and one row per sale through a writer, then reads the file back to count its lines.
+// Spec: 14.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, std.fs.lines, list.push, list.join
+// Needs: files
+// expect output: 23 bytes written
+// expect output: item,qty | tea,3 | cake,12
+
+use std.fs
+
+type Sale {
+    item: String
+    qty: Int
+}
+
+fn export(sales: [Sale], path: String) -> Int ! FsError uses Fs {
+    const w = try fs.create_writer(path)
+    try w.write_text(`item,qty\n`)
+    for sale in sales {
+        try w.write_text(`{sale.item},{sale.qty}\n`)
+    }
+    try w.finish()
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-create-writer-sales"
+    const path = `{dir}/sales.csv`
+    try fs.create_dir(dir)
+    const size = try export([Sale(item: "tea", qty: 3), Sale(item: "cake", qty: 12)], path)
+    print(`{size} bytes written`)
+    let rows: [String] = []
+    for line in try fs.lines(path) {
+        rows.push(line)
+    }
+    print(rows.join(" | "))
+    try fs.remove_all(dir)
+}

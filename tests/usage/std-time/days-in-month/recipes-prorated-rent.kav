@@ -1,0 +1,34 @@
+// Item: std.time.days_in_month
+// Category: recipes
+// About: A landlord charges the first month's rent only for the days from moving in to the month's end, whatever its length.
+// Spec: 14.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.arithmetic, std.time.Date
+// expect output: 2026-11-10: 21 of 30 days, 21000
+// expect output: 2028-02-20: 10 of 29 days, 10344
+
+use std.time
+
+type MoveIn {
+    day: time.Date
+    rent: Int
+}
+
+fn first_rent(move: MoveIn) -> Int {
+    const days = time.days_in_month(move.day.year, move.day.month)
+    move.rent * (days - move.day.day + 1) / days
+}
+
+fn main() {
+    const tenants = [
+        MoveIn(day: time.Date(year: 2026, month: 11, day: 10), rent: 30_000),
+        MoveIn(day: time.Date(year: 2028, month: 2, day: 20), rent: 30_000),
+    ]
+    for tenant in tenants {
+        const days = time.days_in_month(tenant.day.year, tenant.day.month)
+        const stayed = days - tenant.day.day + 1
+        print(`{tenant.day.iso()}: {stayed} of {days} days, {first_rent(tenant)}`)
+    }
+}

@@ -1,0 +1,23 @@
+// Item: list.max_by
+// Category: recipes
+// About: The longest word of a sentence is found, the first one on a tie; an empty sentence has none.
+// Spec: 14.2, 2.2, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.len, if let, fn
+// expect output: longest: quick (5 letters)
+// expect output: no words
+
+fn longest(sentence: String) -> String {
+    if let word = sentence.words().max_by(w => w.len()) {
+        `longest: {word} ({word.len()} letters)`
+    } else {
+        "no words"
+    }
+}
+
+fn main() {
+    print(longest("the quick brown fox jumps"))
+    print(longest(""))
+}

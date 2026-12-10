@@ -5,7 +5,7 @@ about = "[log] level = \"warn\" in {where} is that package's own, so the root's 
 spec = "14.12, 10.14, 12.2, 10.11"
 since = "1.0.0"
 source = "ai"
-uses = "std.log, kavach-toml.workspace.members"
+uses = "std.log.info, kavach-toml.workspace.members"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_log}\n", "packages/money/kavach.toml" = "[package]\nname = \"money\"\n{member_log}\n", "packages/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int {\n    amount * 100\n}\n" }
 template = '''
 use std.log

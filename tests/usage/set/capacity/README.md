@@ -17,6 +17,8 @@
 | [misuse-first-not-a-list](misuse-first-not-a-list.kav) | misuse | negative | a set as the first values |
 | [fails-too-many-first](fails-too-many-first.kav) | fails | failure | three first values for two |
 | [recipes-raffle-winners](recipes-raffle-winners.kav) | recipes | positive | different raffle winners |
+| [recipes-seats-in-a-room](recipes-seats-in-a-room.kav) | recipes | positive | seats booked until the room is full |
+| [recipes-first-error-codes](recipes-first-error-codes.kav) | recipes | positive | the first few different error codes of a log |
 | [stages-known-number](stages-known-number.kav) | stages | negative | a size known while compiling names `Set<max: 3>` |
 | [stages-worked-out-number](stages-worked-out-number.kav) | stages | positive | the same size worked out while running |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | basic | positive | `Set.capacity(n, [7, 7])` |

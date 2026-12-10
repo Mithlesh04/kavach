@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.window.set_title
+// Uses: test
 // expect test pass
 
 use std.window

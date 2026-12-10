@@ -22,6 +22,8 @@ These cases are `test` blocks and examples, run with `kavach test` (`expect test
 | [misuse-a-duration-for-a-moment](misuse-a-duration-for-a-moment.kav) | misuse | negative | a `Duration` is refused |
 | n/a | fails | | the spec names no failure: any `Int` is a moment |
 | [recipes-a-trial-that-ends](recipes-a-trial-that-ends.kav) | recipes | positive | a 30-day trial, checked at once |
+| [recipes-a-timesheet-with-a-lunch-break](recipes-a-timesheet-with-a-lunch-break.kav) | recipes | positive | minutes worked around a lunch break |
+| [recipes-a-token-that-expires](recipes-a-token-that-expires.kav) | recipes | positive | a token's 15 minutes, and the clock set back |
 | [stages-an-example-sees-a-frozen-clock](stages-an-example-sees-a-frozen-clock.kav) | stages | positive | under `kavach test`, an example's clock starts frozen at 2026-01-01 |
 
 A second freeze and the monotonic clock: conformance [tests-freeze-the-clock](../../../conformance/14-standard-library/tests-freeze-the-clock.kav).

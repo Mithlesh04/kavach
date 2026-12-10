@@ -1,0 +1,27 @@
+// Item: std.time.zone_offset
+// Category: recipes
+// About: A settings page writes each zone's offset on New Year's Day 2026 as people read it, +05:30 or -03:30, from its seconds.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.pad_left, if, for, operator.default
+// expect output: Asia/Kolkata +05:30
+// expect output: Asia/Kathmandu +05:45
+// expect output: America/New_York -05:00
+// expect output: America/St_Johns -03:30
+
+use std.time
+
+fn offset_text(seconds: Int) -> String {
+    const sign = if seconds < 0 { "-" } else { "+" }
+    const minutes = seconds.abs() / 60
+    `{sign}{String(minutes / 60).pad_left(2, '0')}:{String(minutes % 60).pad_left(2, '0')}`
+}
+
+fn main() {
+    const new_year = 1_767_225_600_000
+    for name in ["Asia/Kolkata", "Asia/Kathmandu", "America/New_York", "America/St_Johns"] {
+        print(`{name} {offset_text(time.zone_offset(name, new_year) ?? 0)}`)
+    }
+}

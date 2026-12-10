@@ -1,0 +1,44 @@
+// Item: kavach-toml.agents.folder
+// Category: recipes
+// About: In a workspace, the support bot's package keeps its agents' state in its own folder, while the root's program uses a shared library.
+// Spec: 8.5, 10.14, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, kavach-toml.dependencies, use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["bots/support", "libs/replies"]
+//
+//     [dependencies]
+//     replies = { path = "libs/replies" }
+// File: bots/support/kavach.toml
+//     [package]
+//     name = "support"
+//     version = "0.1.0"
+//
+//     [agents]
+//     folder = "state"
+// File: bots/support/src/main.kav
+//     fn main() {
+//         print("support bot")
+//     }
+// File: libs/replies/kavach.toml
+//     [package]
+//     name = "replies"
+//     version = "0.1.0"
+// File: libs/replies/src/lib.kav
+//     pub(out) fn greeting(name: String) -> String {
+//         `Hello {name}, thanks for writing.`
+//     }
+// expect output: Hello Asha, thanks for writing.
+
+use replies
+
+fn main() {
+    print(replies.greeting("Asha"))
+}

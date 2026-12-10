@@ -1,0 +1,22 @@
+// Item: ring.to_list
+// Category: recipes
+// About: The last five request times are kept as a list for their median and the slowest.
+// Spec: 2.2, 14.2, 1.11, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, list.median, list.max, for
+// expect output: [80, 95, 300, 110, 90]
+// expect output: median 95.0 ms
+// expect output: slowest 300 ms
+
+fn main() {
+    let latencies = Ring<Int, max: 5>()
+    for ms in [120, 80, 95, 300, 110, 90] {
+        latencies.push(ms)
+    }
+    const recent = latencies.to_list()
+    print(recent)
+    print(`median {recent.median(ms => ms) ?? 0.0} ms`)
+    print(`slowest {recent.max() ?? 0} ms`)
+}

@@ -1,0 +1,37 @@
+// Item: string.pad_right
+// Category: recipes
+// About: Print a checklist of tasks with their state lined up in a column.
+// Spec: 14.2, 2.6, 4.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, record, for
+// expect output: [x] Write spec    Done
+// expect output: [~] Build parser  Doing
+// expect output: [ ] Ship release  Todo
+
+type State = Todo | Doing | Done
+
+type Task {
+    title: String
+    state: State
+}
+
+fn mark(state: State) -> String {
+    match state {
+        State.Done => "[x]",
+        State.Doing => "[~]",
+        State.Todo => "[ ]",
+    }
+}
+
+fn main() {
+    const tasks = [
+        Task(title: "Write spec", state: State.Done),
+        Task(title: "Build parser", state: State.Doing),
+        Task(title: "Ship release", state: State.Todo),
+    ]
+    for t in tasks {
+        print(`{mark(t.state)} {t.title.pad_right(14)}{t.state.name()}`)
+    }
+}

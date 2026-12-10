@@ -5,7 +5,7 @@ about = "With [log] level = \"{level}\", an event at {level} is written and one 
 spec = "14.12, 10.11"
 since = "1.0.0"
 source = "ai"
-uses = "std.log"
+uses = "std.log.debug, std.log.info, std.log.warn, std.log.error"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nlevel = \"{level}\"\n" }
 template = """
 use std.log

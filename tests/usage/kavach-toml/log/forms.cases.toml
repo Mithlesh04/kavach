@@ -5,7 +5,7 @@ about = "[log] level = \"warn\" written {form} is the same setting, so the info 
 spec = "14.12, 10.11, 10.4"
 since = "1.0.0"
 source = "ai"
-uses = "std.log"
+uses = "std.log.info, std.log.warn"
 files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n" }
 template = '''
 use std.log

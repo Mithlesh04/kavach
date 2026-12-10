@@ -1,0 +1,29 @@
+// Item: std.time.parse_moment
+// Category: recipes
+// About: Three servers stamp their log lines with their own offsets; the lines are read as moments, merged in order and shown in UTC.
+// Spec: 14.4, 14.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.utc, string.split, try, list.sort_by, tuple
+// expect output: 2026-11-04T09:00:00 api started
+// expect output: 2026-11-04T09:05:30 db ready
+// expect output: 2026-11-04T09:10:00 web serving
+
+use std.time
+
+fn main() ! Error {
+    const lines = [
+        "2026-11-04T14:35:30+05:30 db ready",
+        "2026-11-04T09:00:00Z api started",
+        "2026-11-04T04:10:00-05:00 web serving",
+    ]
+    let events: [(Int, String)] = []
+    for line in lines {
+        const stamp = line.split(" ")[0]
+        events.push((try time.parse_moment(stamp), line[stamp.len() + 1:]))
+    }
+    for (at, text) in events.sort_by(e => e.0) {
+        print(`{time.utc(at).iso()} {text}`)
+    }
+}

@@ -19,4 +19,6 @@ Conformance: [text-title-and-words-in-any-script](../../../conformance/14-standa
 | [misuse-separator-argument](misuse-separator-argument.kav) | misuse | negative | words takes no separator; split takes one. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-word-count](recipes-word-count.kav) | recipes | positive | Count the words of a short essay, as an editor shows them. |
+| [recipes-longest-word](recipes-longest-word.kav) | recipes | positive | Find the longest word of each sentence, the first one on a tie. |
+| [recipes-top-three-words](recipes-top-three-words.kav) | recipes | positive | List the three most used words of a text, ignoring case. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

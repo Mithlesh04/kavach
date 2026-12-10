@@ -1,0 +1,41 @@
+// Item: std.log.span
+// Category: recipes
+// About: An import runs as one span with a child span per row; every child is in the import's trace, and after the import no span is left.
+// Spec: 14.12, 4.8, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.trace_id, std.log.info, for, operator.compound-assignment, operator.default
+// expect output: INFO Imported(rows: 3, in_one_trace: true)
+// expect output: 11 letters
+// expect output: after: no trace
+
+use std.log
+
+type Imported: LogEvent {
+    rows: Int
+    in_one_trace: Bool
+}
+
+fn import_rows(rows: [String]) -> Int {
+    log.span("import") {
+        const trace = log.trace_id()
+        let letters = 0
+        let in_trace = 0
+        for row in rows {
+            log.span("row") {
+                letters += row.len()
+                if log.trace_id() == trace {
+                    in_trace += 1
+                }
+            }
+        }
+        log.info(Imported(rows: rows.len(), in_one_trace: in_trace == rows.len()))
+        letters
+    }
+}
+
+fn main() {
+    print(`{import_rows(["tea", "rice", "milk"])} letters`)
+    print(`after: {log.trace_id() ?? "no trace"}`)
+}

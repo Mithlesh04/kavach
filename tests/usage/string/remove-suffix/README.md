@@ -19,4 +19,6 @@ Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standar
 | [misuse-no-part](misuse-no-part.kav) | misuse | negative | remove_suffix needs the part to take off. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-page-title](recipes-page-title.kav) | recipes | positive | Turn a Markdown file name into a page title. |
+| [recipes-parcel-weights](recipes-parcel-weights.kav) | recipes | positive | Add up parcel weights written in kg or g, skipping ones that aren't numbers. |
+| [recipes-singular-labels](recipes-singular-labels.kav) | recipes | positive | Label counts with a word in the singular when the count is one, made from its plural. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

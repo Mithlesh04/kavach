@@ -1,0 +1,33 @@
+// Item: distinct.value
+// Category: recipes
+// About: Order and customer ids are distinct types; the next order id is made from the largest value.
+// Spec: 2.21, 2.4, 14.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.max, list.filter, operator.default
+// expect output: next order: 105
+// expect output: customer 7: [101, 104]
+
+type OrderId = distinct Int
+type CustomerId = distinct Int
+
+type Order {
+    id: OrderId
+    customer: CustomerId
+}
+
+fn next_id(orders: [Order]) -> OrderId {
+    OrderId((orders.map(o => o.id.value).max() ?? 0) + 1)
+}
+
+fn main() {
+    const orders = [
+        Order(id: OrderId(101), customer: CustomerId(7)),
+        Order(id: OrderId(102), customer: CustomerId(9)),
+        Order(id: OrderId(104), customer: CustomerId(7)),
+    ]
+    print(`next order: {next_id(orders)}`)
+    const mine = orders.filter(o => o.customer == CustomerId(7)).map(o => o.id)
+    print(`customer 7: {mine}`)
+}

@@ -17,6 +17,8 @@
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 5 rows | keys `[run]` doesn't have, `tasks` among them |
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | every key together, at 1, 2 and all cores |
 | [recipes-lab-mean](recipes-lab-mean.kav) | recipes | positive | a lab keeps the NaN watch on, and its mean guards the empty list |
+| [recipes-region-totals-on-two-cores](recipes-region-totals-on-two-cores.kav) | recipes | positive | `cores = 2`, a slot per region |
+| [recipes-a-thumbnail-pool](recipes-a-thumbnail-pool.kav) | recipes | positive | `threads = 4` caps `on threads(8)` |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 8 rows | `cores = 1` under a header, as a dotted key, an inline table, and as hex, octal, binary and `+1` |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 10 rows | each kind of value of `cores`, `threads`, `watch_nan` and `gpu` gives the one-core results |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | `threads = 1` with nested loops, and very large `cores` and `threads` |

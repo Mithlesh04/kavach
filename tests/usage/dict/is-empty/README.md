@@ -18,5 +18,7 @@
 | [misuse-bang](misuse-bang.kav) | misuse | negative | `!` instead of `not` |
 | n/a | fails | | it never fails while running |
 | [recipes-show-a-cart](recipes-show-a-cart.kav) | recipes | positive | a cart, or a message when empty |
+| [recipes-form-errors](recipes-form-errors.kav) | recipes | positive | a form saved when it has no errors |
+| [recipes-drain-a-job-queue](recipes-drain-a-job-queue.kav) | recipes | positive | jobs run by priority until none are left |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | is_empty of a dict and an empty one |

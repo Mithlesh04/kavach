@@ -18,6 +18,8 @@
 | [misuse-no-seed](misuse-no-seed.kav) | misuse | negative | no seed |
 | n/a | fails | | the spec names no failure: every `Int` is a seed |
 | [recipes-an-experiment-that-repeats](recipes-an-experiment-that-repeats.kav) | recipes | positive | an experiment run again from its seed |
+| [recipes-experiments-keep-their-keys](recipes-experiments-keep-their-keys.kav) | recipes | positive | keys kept in experiment records, printed |
+| [recipes-tasks-draw-what-the-key-says](recipes-tasks-draw-what-the-key-says.kav) | recipes | positive | tasks draw the same numbers from one key |
 | n/a | stages | | every `Int` is a seed and keys need no capability: every stage gives the same |
 
 7, 2^32 + 5 and -1: conformance [random-key-is-a-record-of-two-words](../../../conformance/14-standard-library/random-key-is-a-record-of-two-words.kav).

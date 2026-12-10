@@ -1,0 +1,30 @@
+schema = 1
+item = "tuple"
+category = "layout"
+about = "A tuple of a {elem.type} and a String written {layout.name} holds the same items as on one line: inside `( … )` a line break never ends the statement (1.1)."
+spec = "1.1, 1.2, 1.12, 2.3"
+since = "1.0.0"
+source = "ai"
+uses = "comments, destructuring"
+strength = "pairwise"
+template = '''
+fn main() {
+    const pair: ({elem.type}, String) = {layout.code}
+    const (first, label) = pair
+    print(first, label)
+}
+'''
+expect_output = ["{elem.shown} tea"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "on-one-line", code = "({elem.sample}, \"tea\")" },
+  { name = "each-item-on-its-own-line", code = "(\n        {elem.sample},\n        \"tea\"\n    )" },
+  { name = "the-closing-parenthesis-on-the-last-item-line", code = "(\n        {elem.sample},\n        \"tea\")" },
+  { name = "the-first-item-on-the-opening-line", code = "({elem.sample},\n        \"tea\")" },
+  { name = "commas-at-the-start-of-lines", code = "(\n        {elem.sample}\n        , \"tea\"\n    )" },
+  { name = "comment-lines-between-items", code = "(\n        // the value\n        {elem.sample},\n        // its label\n        \"tea\"\n    )" },
+  { name = "a-blank-line-between-items", code = "(\n        {elem.sample},\n\n        \"tea\"\n    )" },
+  { name = "on-the-line-after-the-equals", code = "\n        ({elem.sample}, \"tea\")" },
+]

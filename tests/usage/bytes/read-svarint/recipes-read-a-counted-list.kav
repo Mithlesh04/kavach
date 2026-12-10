@@ -1,0 +1,32 @@
+// Item: bytes.read_svarint
+// Category: recipes
+// About: Read back a list of signed numbers stored as a varint count followed by the numbers.
+// Spec: 2.13, 2.7, 4.4, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.read_varint, bytes.push_varint, bytes.push_svarint, for, list.push
+// expect output: Bytes(037fac02ff7e)
+// expect output: [-1, 300, -129]
+
+fn decode(data: Bytes) -> [Int] {
+    let found: [Int] = []
+    const count = data.read_varint(0) ?? (value: 0, next: 0)
+    let at = count.next
+    for _ in 0..Int(count.value) {
+        const n = data.read_svarint(at) ?? (value: 0, next: data.len())
+        found.push(n.value)
+        at = n.next
+    }
+    found
+}
+
+fn main() {
+    let data: Bytes = Bytes([])
+    data.push_varint(3)
+    data.push_svarint(-1)
+    data.push_svarint(300)
+    data.push_svarint(-129)
+    print(data)
+    print(decode(data))
+}

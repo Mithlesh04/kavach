@@ -1,0 +1,27 @@
+// Item: std.process.peak_bytes
+// Category: recipes
+// About: Three tasks each build a part of a report; after they end, the program checks its peak, which counts every task's memory, against a limit.
+// Spec: 14.23, 9.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, list.sum, list.map
+// expect output: 3 parts, 3000 rows
+// expect output: peak within 16 GB: true
+
+use std.process
+
+fn build(part: Int) -> [String] {
+    let rows: [String] = []
+    for i in 0..1_000 {
+        rows.push(`part {part} row {i}`)
+    }
+    rows
+}
+
+fn main() {
+    const tasks = [spawn build(1), spawn build(2), spawn build(3)]
+    const sizes = tasks.map(t => (t.wait() catch []).len())
+    print(`{sizes.len()} parts, {sizes.sum(n => n)} rows`)
+    print(`peak within 16 GB: {process.peak_bytes() < 16_000_000_000}`)
+}

@@ -23,6 +23,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | an empty `[c]`, empty lists, defines with no sources |
 | [edges-path-with-a-space](edges-path-with-a-space.kav) | edges | positive | a source path with a space |
 | [recipes-tax-in-c](recipes-tax-in-c.kav) | recipes | positive | a C tax routine whose rate is a define |
+| [recipes-a-discount-rule-in-a-header](recipes-a-discount-rule-in-a-header.kav) | recipes | positive | a rate from a header in `includes` |
+| [recipes-rounding-flags-for-one-file](recipes-rounding-flags-for-one-file.kav) | recipes | positive | a flag for one of two C files |
 | n/a | types | | `sources`, `defines` and `includes` take a list of text, `flags` and `libraries` a table, `cpp` a boolean (10.11); another type isn't covered (group README) |
 | n/a | nest | | `[c]` has no sub-section (10.11) |
 | n/a | chain | | a setting gives no value that feeds a next call |

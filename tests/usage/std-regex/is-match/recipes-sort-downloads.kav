@@ -1,0 +1,30 @@
+// Item: std.regex.Regex.is_match
+// Category: recipes
+// About: Sort downloaded files into folders by the first rule whose pattern matches the name.
+// Spec: 14.8, 2.3, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.find, if let, try, for
+// expect output: cat.png -> images/
+// expect output: invoice-77.pdf -> invoices/
+// expect output: notes.pdf -> documents/
+// expect output: song.mp3 -> other/
+
+use std.regex
+
+fn main() ! Error {
+    const rules = [
+        (try regex.new("\.(jpg|png)$"), "images"),
+        (try regex.new("^invoice-\d+\.pdf$"), "invoices"),
+        (try regex.new("\.pdf$"), "documents"),
+    ]
+    const files = ["cat.png", "invoice-77.pdf", "notes.pdf", "song.mp3"]
+    for file in files {
+        if let rule = rules.find(r => r.0.is_match(file)) {
+            print(`{file} -> {rule.1}/`)
+        } else {
+            print(`{file} -> other/`)
+        }
+    }
+}

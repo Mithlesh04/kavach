@@ -18,4 +18,6 @@
 | [misuse-file-lines-given-as-a-list](misuse-file-lines-given-as-a-list.kav) | misuse | negative | A file's lines are a stream, so a function that takes a list refuses them until to_list() keeps them all |
 | n/a | fails | | A list past 1 GB panics: covered once for the group in ../limits-past.cases.toml |
 | [recipes-top-three-scores](recipes-top-three-scores.kav) | recipes | positive | Keep every score as a list so it can be sorted, then take the top three. |
+| [recipes-unique-visitors-of-a-log](recipes-unique-visitors-of-a-log.kav) | recipes | positive | each visitor once, sorted |
+| [recipes-group-status-codes](recipes-group-status-codes.kav) | recipes | positive | status codes grouped after keeping them |
 | n/a | stages | | The 1 GB limit is met while running, at every stage, even for a range written in the code (2.22, 5.6) |

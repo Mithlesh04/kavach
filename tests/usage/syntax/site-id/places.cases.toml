@@ -1,0 +1,23 @@
+schema = 1
+item = "site_id"
+category = "places"
+about = "site_id() is called in the body of {place}."
+spec = "3.11, 2.9, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "hooks, pub, generics, lambda, list.map"
+template = '''
+{top}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "call", "out"]
+rows = [
+  ["a-pub-hook", "pub hook fn use_it() -> Int {\n    site_id()\n}", "use_it()", "1"],
+  ["a-generic-hook", "hook fn use_it<T>(value: T) -> (T, Int) {\n    (value, site_id())\n}", "use_it(\"tea\")", "(\"tea\", 1)"],
+  ["a-hook-that-keeps-it-for-a-lambda", "hook fn use_it() -> [Int] {\n    const id = site_id()\n    [1, 2].map(n => n + id)\n}", "use_it()", "[2, 3]"],
+  ["a-hook-called-from-a-hook", "hook fn use_inner() -> Int {\n    site_id()\n}\n\nhook fn use_it() -> Int {\n    use_inner()\n}", "use_it()", "2000007"],
+]

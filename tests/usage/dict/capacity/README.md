@@ -17,6 +17,8 @@
 | [misuse-first-not-a-dict](misuse-first-not-a-dict.kav) | misuse | negative | a list as the first entries |
 | [fails-too-many-first](fails-too-many-first.kav) | fails | failure | three first entries for two |
 | [recipes-cache-of-n-cities](recipes-cache-of-n-cities.kav) | recipes | positive | a cache sized while running |
+| [recipes-price-cache](recipes-price-cache.kav) | recipes | positive | a price cache sized while running |
+| [recipes-scoreboard-per-player](recipes-scoreboard-per-player.kav) | recipes | positive | a scoreboard with one key per player |
 | [stages-known-number](stages-known-number.kav) | stages | negative | a size known while compiling names `Dict<max: 3>` |
 | [stages-worked-out-number](stages-worked-out-number.kav) | stages | positive | the same size worked out while running |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | basic | positive | `Dict.capacity(n, first)`, and 2000 keys |

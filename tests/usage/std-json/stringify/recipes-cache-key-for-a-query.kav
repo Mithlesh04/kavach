@@ -1,0 +1,35 @@
+// Item: std.json.stringify
+// Category: recipes
+// About: Use a search query's JSON text as a cache key, so the same query is answered from the cache.
+// Spec: 2.12, 2.4, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict.contains_key, dict.len, for, if
+// expect output: cached: {"city":"Pune","max_price":5000}
+// expect output: 2
+
+use std.json
+
+type Query {
+    city: String
+    max_price: Int
+}
+
+fn main() {
+    let cache: {String: Int} = {:}
+    const queries = [
+        Query(city: "Pune", max_price: 5000),
+        Query(city: "Goa", max_price: 3000),
+        Query(city: "Pune", max_price: 5000),
+    ]
+    for q in queries {
+        const key = json.stringify(q)
+        if cache.contains_key(key) {
+            print(`cached: {key}`)
+        } else {
+            cache[key] = q.max_price / 100
+        }
+    }
+    print(cache.len())
+}

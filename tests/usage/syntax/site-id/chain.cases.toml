@@ -1,0 +1,25 @@
+schema = 1
+item = "site_id"
+category = "chain"
+about = "The id from site_id() feeds {next}."
+spec = "3.11, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "hooks, {next}"
+template = '''
+hook fn use_it() -> {type} {
+    site_id().{call}
+}
+
+fn main() {
+    print(use_it())
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "type", "call", "out"]
+rows = [
+  ["int.is_odd", "Bool", "is_odd()", "true"],
+  ["int.is_even", "Bool", "is_even()", "false"],
+  ["int.abs", "Int", "abs()", "1"],
+  ["int.pow", "Int", "pow(3)", "1"],
+]

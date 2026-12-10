@@ -1,0 +1,20 @@
+// Item: list.join
+// Category: recipes
+// About: Parts of a web path are trimmed, lower-cased and slugged, empty ones dropped, then joined with slashes.
+// Spec: 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.filter, string.trim, string.lower, string.replace, string.is_empty
+// expect output: /shop/tea/green-tea
+
+fn path_of(parts: [String]) -> String {
+    const clean = parts
+        .map(p => p.trim().lower().replace(" ", "-"))
+        .filter(p => not p.is_empty())
+    "/" + clean.join("/")
+}
+
+fn main() {
+    print(path_of([" Shop ", "", "Tea", "green tea"]))
+}

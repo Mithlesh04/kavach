@@ -1,0 +1,30 @@
+// Item: std.random.key
+// Category: recipes
+// About: Each experiment keeps the key made from its seed in a record, and a seed past 32 bits puts its top bits in high.
+// Spec: 14.15, 2.4, 1.11, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.compare
+// expect output: baseline: Key(high: 0, low: 1)
+// expect output: tuned: Key(high: 1, low: 2)
+// expect output: true
+
+use std.random
+
+type Experiment {
+    name: String
+    key: random.Key
+}
+
+fn setup(name: String, seed: Int) -> Experiment {
+    Experiment(name: name, key: random.key(seed))
+}
+
+fn main() {
+    const runs = [setup("baseline", 1), setup("tuned", 4_294_967_298)]
+    for run in runs {
+        print(`{run.name}: {run.key}`)
+    }
+    print(runs[0].key == random.key(1))
+}

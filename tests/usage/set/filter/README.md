@@ -18,5 +18,7 @@
 | [misuse-test-gives-int](misuse-test-gives-int.kav) | misuse | negative | a test giving a number |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-friends-online](recipes-friends-online.kav) | recipes | positive | friends online now |
+| [recipes-tags-that-need-review](recipes-tags-that-need-review.kav) | recipes | positive | the tags of posts not yet approved |
+| [recipes-certificates-for-students](recipes-certificates-for-students.kav) | recipes | positive | passed students split by attendance |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: set-map-and-filter-give-sets](../../../conformance/14-standard-library/set-map-and-filter-give-sets.kav) | basic | positive | filter on many kinds of sets |

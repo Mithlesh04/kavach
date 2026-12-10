@@ -20,4 +20,6 @@ The misuse case with `findIndex` says `Known-bug: checker's other-language names
 | [misuse-javascript-name](misuse-javascript-name.kav) | misuse | negative | findIndex is JavaScript's name: Kavach's is find_index. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-first-hot-hour](recipes-first-hot-hour.kav) | recipes | positive | Find the first hour of the day hotter than 30 degrees. |
+| [recipes-first-day-over-budget](recipes-first-day-over-budget.kav) | recipes | positive | the first day over a budget |
+| [recipes-place-in-a-queue](recipes-place-in-a-queue.kav) | recipes | positive | how many are ahead of a ticket |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

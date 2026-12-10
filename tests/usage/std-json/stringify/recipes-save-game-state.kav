@@ -1,0 +1,27 @@
+// Item: std.json.stringify
+// Category: recipes
+// About: Save a player's state as JSON text after it changes, and say how long the text is.
+// Spec: 2.12, 2.4, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.push, operator.compound-assignment, string.len
+// expect output: {"name":"Asha","level":4,"items":["sword","map"]}
+// expect output: 49 characters
+
+use std.json
+
+type Player {
+    name: String
+    level: Int
+    items: [String]
+}
+
+fn main() {
+    let hero = Player(name: "Asha", level: 3, items: ["sword"])
+    hero.items.push("map")
+    hero.level += 1
+    const saved = json.stringify(hero)
+    print(saved)
+    print(`{saved.len()} characters`)
+}

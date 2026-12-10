@@ -1,0 +1,36 @@
+// Item: kavach-toml.ai.provider
+// Category: recipes
+// About: A company names its AI provider once, in the workspace root, beside its members; the root's program uses a member library.
+// Spec: 8.4, 10.14, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, kavach-toml.dependencies, use, pub(out)
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["libs/*"]
+//
+//     [dependencies]
+//     tickets = { path = "libs/tickets" }
+//
+//     [ai]
+//     provider = "anthropic"
+// File: libs/tickets/kavach.toml
+//     [package]
+//     name = "tickets"
+//     version = "0.1.0"
+// File: libs/tickets/src/lib.kav
+//     pub(out) fn urgent(subjects: [String]) -> [String] {
+//         subjects.filter(s => s.contains("refund"))
+//     }
+// expect output: ["refund please", "late refund"]
+
+use tickets
+
+fn main() {
+    print(tickets.urgent(["refund please", "wrong size", "late refund"]))
+}

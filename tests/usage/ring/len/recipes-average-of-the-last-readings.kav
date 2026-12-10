@@ -1,0 +1,26 @@
+// Item: ring.len
+// Category: recipes
+// About: The average of the last three readings divides their sum by the ring's length, 0 for an empty ring.
+// Spec: 2.2, 14.2, 1.8, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.to_list, list.sum, ring.push, return, for
+// expect output: 0
+// expect output: 30
+
+fn average(readings: Ring<Int, max: 3>) -> Int {
+    if readings.len() == 0 {
+        return 0
+    }
+    readings.to_list().sum(r => r) / readings.len()
+}
+
+fn main() {
+    let readings = Ring<Int, max: 3>()
+    print(average(readings))
+    for r in [10, 20, 30, 40] {
+        readings.push(r)
+    }
+    print(average(readings))
+}

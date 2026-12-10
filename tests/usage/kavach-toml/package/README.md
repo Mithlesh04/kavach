@@ -16,6 +16,8 @@
 | [places-workspace-root](places-workspace-root.kav) | places | positive | a workspace root's own `[package]` lets its program use `unsafe` |
 | [places-dependency-package](places-dependency-package.kav) | places | positive | a path dependency's own `[package]` |
 | [recipes-notes-app-package](recipes-notes-app-package.kav) | recipes | positive | a notes app's `[package]` |
+| [recipes-a-todo-tool-with-its-version](recipes-a-todo-tool-with-its-version.kav) | recipes | positive | a to-do tool that answers `--version` |
+| [recipes-a-package-with-two-modules](recipes-a-package-with-two-modules.kav) | recipes | positive | an edition and two modules under `src/` |
 | n/a | types | | the text keys take TOML strings and `unsafe` a boolean (10.11), in [inputs](inputs.cases.toml); another type isn't covered (group README), except an edition Kavach doesn't have ([misuse-edition](misuse-edition.cases.toml)) |
 | n/a | nest | | `[package]` has no sub-section (10.11) |
 | n/a | chain | | a setting gives no value that feeds a next call |

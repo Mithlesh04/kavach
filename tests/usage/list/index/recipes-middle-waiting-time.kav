@@ -1,0 +1,23 @@
+// Item: list.index
+// Category: recipes
+// About: The middle of the waiting times is read by index from the sorted list, and an empty list gives none.
+// Spec: 2.19, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.is_empty, list.len, optional, return
+// expect output: 12
+// expect output: none
+
+fn middle(minutes: [Int]) -> Int? {
+    if minutes.is_empty() {
+        return none
+    }
+    const sorted = minutes.sort()
+    sorted[sorted.len() / 2]
+}
+
+fn main() {
+    print(middle([12, 3, 45, 7, 20]))
+    print(middle([]))
+}

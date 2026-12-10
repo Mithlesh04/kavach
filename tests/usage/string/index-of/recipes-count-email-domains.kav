@@ -1,0 +1,27 @@
+// Item: string.index_of
+// Category: recipes
+// About: Count how many sign-ups came from each email domain.
+// Spec: 14.2, 4.3, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, optional, list.map, list.count_by, string.slice
+// expect output: {"mail.in": 2, "work.com": 1, "invalid": 1}
+
+fn domain(email: String) -> String {
+    match email.index_of("@") {
+        none => "invalid",
+        at => email[at + 1:],
+    }
+}
+
+fn main() {
+    const sign_ups = [
+        "asha@mail.in",
+        "ravi@work.com",
+        "nobody",
+        "lena@mail.in",
+    ]
+    const domains = sign_ups.map(domain)
+    print(domains.count_by(d => d))
+}

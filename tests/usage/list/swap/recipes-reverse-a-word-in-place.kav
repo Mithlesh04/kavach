@@ -1,0 +1,29 @@
+// Item: list.swap
+// Category: recipes
+// About: A word's letters are reversed in place by swapping from both ends, to check for palindromes.
+// Spec: 2.2, 14.2, 4.4, 4.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, while, list.join, for, operator.compound-assignment
+// expect output: level: level, palindrome true
+// expect output: kavach: hcavak, palindrome false
+
+fn reversed(word: String) -> String {
+    let letters = word.chars()
+    let i = 0
+    let j = letters.len() - 1
+    while i < j {
+        letters.swap(i, j)
+        i += 1
+        j -= 1
+    }
+    letters.join("")
+}
+
+fn main() {
+    for word in ["level", "kavach"] {
+        const back = reversed(word)
+        print(`{word}: {back}, palindrome {back == word}`)
+    }
+}

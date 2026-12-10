@@ -19,4 +19,6 @@ Conformance: [bytes-get-and-slice-at-the-edges](../../../conformance/02-types/by
 | [misuse-byte-as-end](misuse-byte-as-end.kav) | misuse | negative | The parts of a slice are Ints: a byte read from the data is widened first. |
 | [fails-step-worked-out-zero](fails-step-worked-out-zero.kav) | fails | failure | A step worked out to 0 panics when the slice runs. |
 | [recipes-cut-fixed-fields](recipes-cut-fixed-fields.kav) | recipes | positive | Cut a record of fixed-width fields into its parts. |
+| [recipes-split-into-packets](recipes-split-into-packets.kav) | recipes | positive | Cut a message into packets of at most four bytes, each numbered, for a small radio link. |
+| [recipes-strip-a-byte-order-mark](recipes-strip-a-byte-order-mark.kav) | recipes | positive | Drop the UTF-8 byte order mark some editors put at the start of a CSV file before reading its text. |
 | [stages-written-step-zero](stages-written-step-zero.kav) | stages | negative | A written step of 0 is refused while compiling; worked out, it panics (fails-step-worked-out-zero). |

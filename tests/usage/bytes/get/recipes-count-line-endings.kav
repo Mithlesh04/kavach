@@ -1,0 +1,33 @@
+// Item: bytes.get
+// Category: recipes
+// About: Count a file's Windows and Unix line ends, peeking at the byte after each carriage return.
+// Spec: 2.13, 4.5, 4.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, while, continue, optional, bytes.index
+// expect output: 2 Windows line ends, 1 Unix line ends
+
+fn line_ends(data: Bytes) -> (windows: Int, unix: Int) {
+    let windows = 0
+    let unix = 0
+    let i = 0
+    while i < data.len() {
+        if data[i] == 13 and data.get(i + 1) == 10 {
+            windows += 1
+            i += 2
+            continue
+        }
+        if data[i] == 10 {
+            unix += 1
+        }
+        i += 1
+    }
+    (windows: windows, unix: unix)
+}
+
+fn main() {
+    const file = `one\r\ntwo\nthree\r\n`.bytes()
+    const ends = line_ends(file)
+    print(`{ends.windows} Windows line ends, {ends.unix} Unix line ends`)
+}

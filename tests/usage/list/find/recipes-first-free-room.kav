@@ -1,0 +1,32 @@
+// Item: list.find
+// Category: recipes
+// About: A hotel gives each group the first free room with enough beds, or says none is free.
+// Spec: 14.2, 2.2, 2.4, 4.3, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, for, operator.logic
+// expect output: 2 guests: room 102
+// expect output: 4 guests: room 104
+// expect output: 5 guests: no room free
+
+type Room {
+    number: Int
+    beds: Int
+    booked: Bool
+}
+
+fn main() {
+    const rooms = [
+        Room(number: 101, beds: 1, booked: true),
+        Room(number: 102, beds: 2, booked: false),
+        Room(number: 103, beds: 3, booked: true),
+        Room(number: 104, beds: 4, booked: false),
+    ]
+    for guests in [2, 4, 5] {
+        match rooms.find(r => not r.booked and r.beds >= guests) {
+            none => print(`{guests} guests: no room free`),
+            room => print(`{guests} guests: room {room.number}`),
+        }
+    }
+}

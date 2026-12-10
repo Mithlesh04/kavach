@@ -1,0 +1,43 @@
+// Item: kavach-toml.log.console
+// Category: recipes
+// About: A background job writes its events only to a small rotated file in its folder, so its standard output holds just its own summary.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.keep, kavach-toml.log.max_bytes, std.log.info, std.log.error, for
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "nightly"
+//     version = "0.1.0"
+//
+//     [log]
+//     console = false
+//     file = "logs/nightly.log"
+//     max_bytes = 1_000_000
+//     keep = 2
+// expect output: 2 of 3 files copied
+
+use std.log
+
+type Copied: LogEvent {
+    name: String
+}
+
+type CopyFailed: LogEvent {
+    name: String
+}
+
+fn main() {
+    let copied = 0
+    for name in ["a.txt", "b.lock", "c.txt"] {
+        if name.ends_with(".lock") {
+            log.error(CopyFailed(name: name))
+        } else {
+            log.info(Copied(name: name))
+            copied += 1
+        }
+    }
+    print(`{copied} of 3 files copied`)
+}

@@ -1,0 +1,28 @@
+// Item: set.count
+// Category: recipes
+// About: Label each day of a calendar by how many of its booked hours are in the afternoon.
+// Spec: 14.2, 2.3, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, match
+// expect output: mon: busy afternoon
+// expect output: tue: free afternoon
+// expect output: wed: some meetings
+
+fn main() {
+    const bookings = [
+        ("mon", Set.of(9, 10, 14, 15, 16)),
+        ("tue", Set.of(11)),
+        ("wed", Set.of(13, 14, 10)),
+    ]
+    for (day, hours) in bookings {
+        const afternoon = hours.count(h => h >= 13)
+        const label = match afternoon {
+            0 => "free afternoon",
+            1..=2 => "some meetings",
+            _ => "busy afternoon",
+        }
+        print(`{day}: {label}`)
+    }
+}

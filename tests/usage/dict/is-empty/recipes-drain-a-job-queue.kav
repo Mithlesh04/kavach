@@ -1,0 +1,22 @@
+// Item: dict.is_empty
+// Category: recipes
+// About: Run queued jobs, the one with the lowest priority number first, until the queue is empty.
+// Spec: 2.2, 14.2, 2.3, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, dict.to_list, list.sort_by, dict.remove, tuple
+// expect output: run email
+// expect output: run report
+// expect output: run backup
+// expect output: queue empty
+
+fn main() {
+    let jobs = {"backup": 3, "email": 1, "report": 2}
+    while not jobs.is_empty() {
+        const next = jobs.to_list().sort_by(j => j.1)[0]
+        print(`run {next.0}`)
+        jobs.remove(next.0)
+    }
+    print("queue empty")
+}

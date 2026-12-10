@@ -19,4 +19,6 @@ Conformance: [bytes-index-of-finds-a-part](../../../conformance/02-types/bytes-i
 | [misuse-text-part](misuse-text-part.kav) | misuse | negative | index_of on Bytes takes Bytes, not text. |
 | n/a | fails | | It never fails: a part not found gives `none` |
 | [recipes-split-headers-from-body](recipes-split-headers-from-body.kav) | recipes | positive | Find the empty line that ends an HTTP response's headers, and read the body after it. |
+| [recipes-zero-terminated-strings](recipes-zero-terminated-strings.kav) | recipes | positive | Read the zero-terminated strings packed one after another in a binary file. |
+| [recipes-find-image-data](recipes-find-image-data.kav) | recipes | positive | Find where the image data chunk starts in each file, or say it has none. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

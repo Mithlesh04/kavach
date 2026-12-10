@@ -1,0 +1,24 @@
+// Item: std.time.days_in_month
+// Category: recipes
+// About: A planning sheet lists each month of a quarter with its length, and the quarter's days in all.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, for, list.sum
+// expect output: Jan 2026: 31 days
+// expect output: Feb 2026: 28 days
+// expect output: Mar 2026: 31 days
+// expect output: quarter: 90 days
+
+use std.time
+
+fn main() {
+    const year = 2026
+    const months = [1, 2, 3]
+    for month in months {
+        const first = time.Date(year: year, month: month, day: 1)
+        print(`{first.format("MMM YYYY")}: {time.days_in_month(year, month)} days`)
+    }
+    print(`quarter: {months.sum(m => time.days_in_month(year, m))} days`)
+}

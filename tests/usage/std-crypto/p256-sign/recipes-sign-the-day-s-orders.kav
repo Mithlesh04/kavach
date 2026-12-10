@@ -1,0 +1,31 @@
+// Item: std.crypto.p256_sign
+// Category: recipes
+// About: A till signs each order of the day as it is made; at closing, the office checks the batch and finds the order that was changed.
+// Spec: 14.19, 2.4, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_verify, record, list.push, list.find_index, if let, for
+// expect output: 3 orders signed
+// expect output: order 2 was changed
+
+use std.crypto
+
+type Signed {
+    order: String
+    signature: Bytes
+}
+
+fn main() ! CryptoError {
+    const till = crypto.p256_secret()
+    const public = try crypto.p256_public(till)
+    let day: [Signed] = []
+    for order in ["7: pen x2", "8: ink x1", "9: pad x5"] {
+        day.push(Signed(order: order, signature: try crypto.p256_sign(till, order.bytes())))
+    }
+    print(`{day.len()} orders signed`)
+    day[1] = Signed(order: "8: ink x9", signature: day[1].signature)
+    if let i = day.find_index(s => not crypto.p256_verify(public, s.order.bytes(), s.signature)) {
+        print(`order {i + 1} was changed`)
+    }
+}

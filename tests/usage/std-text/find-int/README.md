@@ -21,4 +21,6 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [misuse-number-argument](misuse-number-argument.kav) | misuse | negative | find_int reads text, not a number. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-sort-by-number](recipes-sort-by-number.kav) | recipes | positive | Sort file names by the number inside them, so page10 comes after page2. |
+| [recipes-group-mails-by-order](recipes-group-mails-by-order.kav) | recipes | positive | Group support emails by the order number in their subject, counting those without one. |
+| [recipes-total-meeting-time](recipes-total-meeting-time.kav) | recipes | positive | Add up how long a day's meetings take from durations typed in different ways. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

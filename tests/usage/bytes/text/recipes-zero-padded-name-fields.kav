@@ -1,0 +1,30 @@
+// Item: bytes.text
+// Category: recipes
+// About: Read a record whose name fields are padded with zero bytes to 8 bytes each, as C structs store them.
+// Spec: 2.13, 2.4, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, bytes.index_of, bytes.read, optional, bytes.plus
+// expect output: Person(name: "Asha", city: "Pune", age: 31)
+
+type Person {
+    name: String
+    city: String
+    age: UInt16
+}
+
+fn field(data: Bytes, start: Int) -> String {
+    const slot = data[start:start + 8]
+    const end = slot.index_of(Bytes([0])) ?? 8
+    data.text(start, start + end) ?? "?"
+}
+
+fn main() {
+    const padding = Bytes([0, 0, 0, 0])
+    const data = "Asha".bytes() + padding + "Pune".bytes() + padding + Bytes.of<UInt16>(31)
+    const name = field(data, 0)
+    const city = field(data, 8)
+    const age = data.read<UInt16>(16) ?? 0
+    print(Person(name: name, city: city, age: age))
+}

@@ -1,0 +1,29 @@
+// Item: std.fs.watch
+// Category: recipes
+// About: A reload worker waits for changes with next() until its watcher is closed; closed first, the loop ends at once with no changes.
+// Spec: 14.3, 4.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, operator.default, std.fs.create_dir
+// Needs: files
+// expect output: watching config
+// expect output: stopped after 0 changes
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-watch-stop-when-closed"
+    try fs.create_dir(`{dir}/config`)
+    const w = try fs.watch(`{dir}/config`)
+    print("watching config")
+    w.close()
+    let changes = 0
+    while true {
+        const change = w.next() ?? break
+        print(`changed: {change.path}`)
+        changes += 1
+    }
+    print(`stopped after {changes} changes`)
+    try fs.remove_all(dir)
+}

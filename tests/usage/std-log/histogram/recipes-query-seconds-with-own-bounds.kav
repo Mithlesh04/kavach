@@ -1,0 +1,32 @@
+// Item: std.log.histogram
+// Category: recipes
+// About: A database layer records each query's time in seconds, with bounds for seconds, a series per table, and lists the slow ones.
+// Spec: 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, named-arguments, for
+// expect output: 2 slow: ["orders", "carts"]
+
+use std.log
+
+type Query {
+    table: String
+    ms: Int
+}
+
+fn main() {
+    const queries = [
+        Query(table: "orders", ms: 12),
+        Query(table: "users", ms: 3),
+        Query(table: "orders", ms: 240),
+        Query(table: "carts", ms: 150),
+    ]
+    const bounds = [0.005, 0.01, 0.05, 0.1, 0.5, 1.0]
+    for query in queries {
+        const seconds = Float(query.ms) / 1000.0
+        log.histogram("db.query.duration", seconds, attributes: {"db.table": query.table}, bounds: bounds)
+    }
+    const slow = queries.filter(q => q.ms > 100)
+    print(`{slow.len()} slow: {slow.map(q => q.table)}`)
+}

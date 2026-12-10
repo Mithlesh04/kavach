@@ -1,0 +1,23 @@
+schema = 1
+item = "list.index"
+category = "edges"
+about = "An index at an edge: {edge}."
+spec = "2.19, 2.2, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const items = {list}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "list", "expr", "out"]
+rows = [
+  ["one-item-is-first-and-last", "[\"only\"]", "items[0] == items[#1]", "true"],
+  ["hash-of-the-length-is-the-first", "[5, 6, 7]", "items[#3]", "5"],
+  ["the-last-by-the-length", "[5, 6, 7]", "items[items.len() - 1]", "7"],
+  ["devanagari-text-item", "[\"नमस्ते\", \"chai\"]", "items[0].len()", "6"],
+  ["the-smallest-int-item", "[-9223372036854775808, 0]", "items[0]", "-9223372036854775808"],
+  ["the-last-of-a-hundred-thousand", "(0..100000).to_list()", "items[99999]", "99999"],
+]

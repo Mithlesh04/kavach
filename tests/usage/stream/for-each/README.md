@@ -20,4 +20,6 @@ The misuse case with `forEach` says `Known-bug: checker's other-language names d
 | [misuse-javascript-name](misuse-javascript-name.kav) | misuse | negative | forEach is JavaScript's name: Kavach's is for_each. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-print-a-receipt](recipes-print-a-receipt.kav) | recipes | positive | Print each item of a receipt on its own line. |
+| [recipes-print-an-invoice](recipes-print-an-invoice.kav) | recipes | positive | invoice lines printed, then the total |
+| [recipes-send-library-reminders](recipes-send-library-reminders.kav) | recipes | positive | a reminder per book, by a union variant |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

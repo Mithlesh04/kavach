@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: fail, catch, if, const, int.convert
+// Uses: fail, catch, if, const, int
 // expect output: web on 8080, admin on 9090
 
 literal port: Int check read_port

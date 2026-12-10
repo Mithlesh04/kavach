@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.gpu.atomic_add
 // Fix:
 //     gpu kernel fn bump(i: Int32, inout counts: [UInt32]) {
 //         const _ = gpu.atomic_add(counts[0], 1)

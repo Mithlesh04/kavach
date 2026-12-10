@@ -1,0 +1,37 @@
+// Item: std.base64.encode
+// Category: recipes
+// About: A cart is kept in a cookie as JSON, gzip-compressed and written as URL-safe base64, then read back from the cookie.
+// Spec: 14.20, 14.21, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode, std.compress.encode, std.compress.decode, std.json.stringify, std.json.decode, string.chars, list.all, list.join
+// expect output: cookie is URL-safe: true
+// expect output: 3 items: pen, ink, paper
+
+use std.base64
+use std.compress
+use std.json
+
+type Cart {
+    user: String
+    items: [String]
+}
+
+fn to_cookie(cart: Cart) -> String {
+    const packed = compress.encode(json.stringify(cart).bytes(), Format.Gzip)
+    base64.encode(packed, url: true, pad: false)
+}
+
+fn from_cookie(cookie: String) -> Cart ! Error {
+    const packed = try base64.decode(cookie, url: true)
+    const raw = try compress.decode(packed, Format.Gzip, most: 4_096)
+    try json.decode<Cart>(raw.text() ?? "")
+}
+
+fn main() ! Error {
+    const cookie = to_cookie(Cart(user: "asha", items: ["pen", "ink", "paper"]))
+    print(`cookie is URL-safe: {cookie.chars().all(c => c.is_alphanumeric() or c == '-' or c == '_')}`)
+    const cart = try from_cookie(cookie)
+    print(`{cart.items.len()} items: {cart.items.join(", ")}`)
+}

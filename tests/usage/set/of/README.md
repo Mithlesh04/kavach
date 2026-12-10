@@ -17,6 +17,8 @@
 | [misuse-two-types](misuse-two-types.kav) | misuse | negative | a number and text in one set |
 | n/a | fails | | it never fails while running |
 | [recipes-check-a-status](recipes-check-a-status.kav) | recipes | positive | a status checked against valid ones |
+| [recipes-weekend-rates](recipes-weekend-rates.kav) | recipes | positive | a weekend rate from a module constant set |
+| [recipes-count-vowels](recipes-count-vowels.kav) | recipes | positive | the vowels of each word counted |
 | [stages-known-values](stages-known-values.kav) | stages | positive | equal known values count once against `max: 1` |
 | [stages-worked-out-values](stages-worked-out-values.kav) | stages | negative | values worked out while running count one each against `max: 1` |
 | [conformance: sets-hold-equal-values-once](../../../conformance/14-standard-library/sets-hold-equal-values-once.kav) | edges | positive | equal lists, tuples, records and dicts |

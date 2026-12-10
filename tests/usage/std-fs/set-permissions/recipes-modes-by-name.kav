@@ -1,0 +1,39 @@
+// Item: std.fs.set_permissions
+// Category: recipes
+// About: A deploy step gives each file the mode a dict plans for it, then reads the modes back and names them.
+// Spec: 14.3, 4.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, destructuring, match, std.fs.info, std.fs.list
+// Needs: files
+// Only: linux, macos
+// expect output: deploy.sh: everyone may run
+// expect output: index.html: everyone may read
+// expect output: key.pem: owner only
+
+use std.fs
+
+fn describe(mode: Int) -> String {
+    match mode {
+        0o600 => "owner only"
+        0o644 => "everyone may read"
+        0o755 => "everyone may run"
+        _ => "something else"
+    }
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-permissions-modes"
+    try fs.create_dir(dir)
+    const plan = {"key.pem": 0o600, "index.html": 0o644, "deploy.sh": 0o755}
+    for (name, mode) in plan {
+        try fs.write_text(`{dir}/{name}`, name)
+        try fs.set_permissions(`{dir}/{name}`, mode)
+    }
+    for name in try fs.list(dir) {
+        const info = try fs.info(`{dir}/{name}`)
+        print(`{name}: {describe(info.permissions)}`)
+    }
+    try fs.remove_all(dir)
+}

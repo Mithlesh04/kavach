@@ -1,0 +1,34 @@
+// Item: std.crypto.ed25519_secret
+// Category: recipes
+// About: A Signer record keeps a name and its secret key, with methods to sign a message and to check a signature against its own public key.
+// Spec: 14.19, 2.4, 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_public, std.crypto.ed25519_sign, std.crypto.ed25519_verify, record, fn, for
+// expect output: ci, build 512 passed: true
+// expect output: ci, build 513 passed: false
+
+use std.crypto
+
+type Signer {
+    name: String
+    key: Bytes
+
+    fn sign(self, message: String) -> Bytes ! CryptoError {
+        try crypto.ed25519_sign(self.key, message.bytes())
+    }
+
+    fn verifies(self, message: String, signature: Bytes) -> Bool ! CryptoError {
+        crypto.ed25519_verify(try crypto.ed25519_public(self.key), message.bytes(), signature)
+    }
+}
+
+fn main() ! CryptoError {
+    const ci = Signer(name: "ci", key: crypto.ed25519_secret())
+    const signature = try ci.sign("build 512 passed")
+    for message in ["build 512 passed", "build 513 passed"] {
+        const good = try ci.verifies(message, signature)
+        print(`{ci.name}, {message}: {good}`)
+    }
+}

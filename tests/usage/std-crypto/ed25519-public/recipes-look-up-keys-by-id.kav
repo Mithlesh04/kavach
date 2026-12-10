@@ -1,0 +1,39 @@
+// Item: std.crypto.ed25519_public
+// Category: recipes
+// About: Trusted public keys are looked up by a key id, the URL-safe base64 of the first 8 bytes of their SHA-256 digest, sent beside each signature.
+// Spec: 14.19, 14.20, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_sign, std.crypto.ed25519_verify, std.crypto.sha256, std.base64.encode, dict, dict.get, if let, tuple, for
+// expect output: alice: verified
+// expect output: mallory: unknown key
+
+use std.base64
+use std.crypto
+
+fn key_id(public: Bytes) -> String {
+    base64.encode(crypto.sha256(public)[0:8], url: true, pad: false)
+}
+
+fn check(trusted: {String: Bytes}, kid: String, message: Bytes, signature: Bytes) -> String {
+    if let public = trusted.get(kid) {
+        if crypto.ed25519_verify(public, message, signature) { "verified" } else { "bad signature" }
+    } else {
+        "unknown key"
+    }
+}
+
+fn main() ! CryptoError {
+    const alice_key = crypto.ed25519_secret()
+    const mallory_key = crypto.ed25519_secret()
+    const alice_public = try crypto.ed25519_public(alice_key)
+    let trusted: {String: Bytes} = {:}
+    trusted[key_id(alice_public)] = alice_public
+    const message = "release 3.1".bytes()
+    for (name, key) in [("alice", alice_key), ("mallory", mallory_key)] {
+        const kid = key_id(try crypto.ed25519_public(key))
+        const signature = try crypto.ed25519_sign(key, message)
+        print(`{name}: {check(trusted, kid, message, signature)}`)
+    }
+}

@@ -1,0 +1,36 @@
+// Item: std.text.nfd
+// Category: recipes
+// About: Count the accents of each word by splitting its letters from their combining marks.
+// Spec: 14.9, 2.1, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.count, for, if, lambda
+// expect output: café: 1
+// expect output: naïve: 1
+// expect output: Ångström: 2
+// expect output: 4 accents in all
+
+use std.text
+
+fn accents(word: String) -> Int {
+    text.nfd(word).chars().count(c => Int(c) >= 768 and Int(c) <= 879)
+}
+
+fn main() {
+    const words = [
+        `caf\u{E9}`,
+        `na\u{EF}ve`,
+        "plain",
+        `\u{C5}ngstr\u{F6}m`,
+    ]
+    let total = 0
+    for w in words {
+        const n = accents(w)
+        if n > 0 {
+            print(`{w}: {n}`)
+            total += n
+        }
+    }
+    print(`{total} accents in all`)
+}

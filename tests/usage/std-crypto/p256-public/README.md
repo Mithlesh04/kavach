@@ -17,4 +17,6 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [conformance: crypto-keys-of-another-kind-are-bad-key](../../../conformance/14-standard-library/crypto-keys-of-another-kind-are-bad-key.kav) | fails | conformance | `BadKey` for an Ed25519 key and for no bytes, linked, not copied |
 | [recipes-share-the-key-as-text](recipes-share-the-key-as-text.kav) | recipes | positive | shared as URL-safe base64 text |
+| [recipes-publish-as-a-jwk](recipes-publish-as-a-jwk.kav) | recipes | positive | the key as a JWK: x and y from its halves |
+| [recipes-only-p256-keys-give-one](recipes-only-p256-keys-give-one.kav) | recipes | positive | an Ed25519 key gives BadKey |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

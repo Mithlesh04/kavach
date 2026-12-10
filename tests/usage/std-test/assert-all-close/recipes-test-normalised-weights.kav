@@ -1,0 +1,21 @@
+// Item: std.test.assert_all_close
+// Category: recipes
+// About: A test checks that weights scaled to add up to one are the shares worked out by hand.
+// Spec: 14.7, 11.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, try, list.sum, list.map
+// expect test pass
+
+use std.test
+
+fn normalise(weights: [Float]) -> [Float] {
+    const total = weights.sum(w => w)
+    weights.map(w => w / total)
+}
+
+test "weights add up to one" {
+    try test.assert_all_close(normalise([1.0, 1.0, 2.0]), [0.25, 0.25, 0.5])
+    try test.assert_all_close(normalise([3.0]), [1.0])
+}

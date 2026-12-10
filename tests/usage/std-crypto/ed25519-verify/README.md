@@ -18,6 +18,8 @@
 | [misuse-text-for-the-data](misuse-text-for-the-data.kav) | misuse | negative | text where `Bytes` are asked for |
 | n/a | fails | | never fails: a bad signature or key gives `false` |
 | [recipes-check-a-signed-update](recipes-check-a-signed-update.kav) | recipes | positive | an updater checks its patches |
+| [recipes-a-signed-request-header](recipes-a-signed-request-header.kav) | recipes | positive | an X-Signature header answered 200, 403, 400 or 401 |
+| [recipes-two-of-three-approvers](recipes-two-of-three-approvers.kav) | recipes | positive | two of three approvals needed |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 RFC 8032's vectors and changed bytes: conformance [crypto-ed25519-verifies-rfc-8032-vectors](../../../conformance/14-standard-library/crypto-ed25519-verifies-rfc-8032-vectors.kav).

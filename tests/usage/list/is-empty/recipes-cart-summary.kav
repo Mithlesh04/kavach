@@ -1,0 +1,27 @@
+// Item: list.is_empty
+// Category: recipes
+// About: A cart summary says the cart is empty, or gives its number of items and total.
+// Spec: 14.2, 2.2, 2.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if, return, list.len, list.sum
+// expect output: your cart is empty
+// expect output: 2 items, total 140
+
+type Line {
+    name: String
+    price: Int
+}
+
+fn summary(cart: [Line]) -> String {
+    if cart.is_empty() {
+        return "your cart is empty"
+    }
+    `{cart.len()} items, total {cart.sum(l => l.price)}`
+}
+
+fn main() {
+    print(summary([]))
+    print(summary([Line(name: "tea", price: 80), Line(name: "cake", price: 60)]))
+}

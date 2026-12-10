@@ -1,0 +1,27 @@
+// Item: bytes.write
+// Category: recipes
+// About: Bump a visit counter kept inside a small binary record, reading it and writing it back in place.
+// Spec: 2.13, 2.7, 4.4, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.read, bytes.of, bytes.plus, string.bytes, for, optional
+// expect output: Bytes(4b562a000000) count 42
+// expect output: Bytes(4b562b000000) count 43
+// expect output: Bytes(4b562c000000) count 44
+
+fn bump(record: Bytes) -> Bytes {
+    let next = record
+    const count = next.read<UInt32>(2) ?? 0
+    next.write<UInt32>(2, count + 1)
+    next
+}
+
+fn main() {
+    let record = "KV".bytes() + Bytes.of<UInt32>(41)
+    for _ in 0..3 {
+        record = bump(record)
+        const count = record.read<UInt32>(2) ?? 0
+        print(`{record} count {count}`)
+    }
+}

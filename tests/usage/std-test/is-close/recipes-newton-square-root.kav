@@ -1,0 +1,30 @@
+// Item: std.test.is_close
+// Category: recipes
+// About: Newton's method improves a square root until its square is close to the number.
+// Spec: 14.7, 4.5, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, operator.logic, let, operator.compound-assignment, for
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.test
+
+fn square_root(n: Float) -> Float {
+    let guess = n
+    let steps = 0
+    while not test.is_close(guess * guess, n) and steps < 100 {
+        guess = (guess + n / guess) / 2.0
+        steps += 1
+    }
+    guess
+}
+
+fn main() {
+    for n in [2.0, 9.0, 1e6] {
+        const root = square_root(n)
+        print(test.is_close(root * root, n))
+    }
+}

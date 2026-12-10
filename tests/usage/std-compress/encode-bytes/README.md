@@ -17,6 +17,8 @@
 | [misuse-the-level-left-out](misuse-the-level-left-out.kav) | misuse | negative | the level left out |
 | [fails-a-format-past-four](fails-a-format-past-four.kav) | fails | failure | format 5, worked out while running: a contract panic |
 | [recipes-a-format-byte-in-a-header](recipes-a-format-byte-in-a-header.kav) | recipes | positive | a file that names its format by number |
+| [recipes-rows-with-a-format-column](recipes-rows-with-a-format-column.kav) | recipes | positive | a row whose format number doesn't match its data |
+| [recipes-a-packet-with-its-length](recipes-a-packet-with-its-length.kav) | recipes | positive | a format byte and the original length in front of the data |
 | [stages-a-known-format-past-four](stages-a-known-format-past-four.kav) | stages | negative | format 5 written in the code is a compile error |
 
 Every format number: conformance [compress-format-numbers-run-underneath](../../../conformance/14-standard-library/compress-format-numbers-run-underneath.kav).

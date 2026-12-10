@@ -1,0 +1,45 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A generic record whose parameters carry the `Number` bound, written {params.about}, holds two {num.type} values (1.1, 2.9)."
+spec = "1.1, 1.2, 2.4, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Pair{params.code} {
+    left: A
+    right: B
+}
+
+fn main() {
+    const pair: Pair<{num.type}, {num.type}> = Pair(left: {num.sample}, right: {num.sample})
+    print(pair.left)
+    print(pair.right)
+}
+'''
+expect_output = ["{num.sample}", "{num.sample}"]
+
+[axes]
+num = [
+  { name = "Int8",           type = "Int8",           sample = "-128" },
+  { name = "Int16",          type = "Int16",          sample = "32767" },
+  { name = "Int32",          type = "Int32",          sample = "-2147483648" },
+  { name = "Int",            type = "Int",            sample = "9223372036854775807" },
+  { name = "UInt8",          type = "UInt8",          sample = "255" },
+  { name = "UInt16",         type = "UInt16",         sample = "0" },
+  { name = "UInt32",         type = "UInt32",         sample = "4294967295" },
+  { name = "UInt64",         type = "UInt64",         sample = "18446744073709551615" },
+  { name = "Int-bits-12",    type = "Int<bits: 12>",  sample = "-2048" },
+  { name = "UInt-bits-12",   type = "UInt<bits: 12>", sample = "4095" },
+  { name = "Float",          type = "Float",          sample = "2.5" },
+  { name = "Float32",        type = "Float32",        sample = "-0.75" },
+  { name = "Decimal",        type = "Decimal",        sample = "19.99" },
+]
+params = [
+  { name = "one-line",              about = "on one line",                                code = "<A: Number, B: Number>" },
+  { name = "break-after-comma",     about = "over two lines, broken after the comma",     code = "<A: Number,\n    B: Number>" },
+  { name = "comment-after-comma",   about = "with a line comment after the comma",        code = "<A: Number,    // the left value's type\n    B: Number>" },
+  { name = "block-comment-in-bound", about = "with a block comment between `:` and the bound", code = "<A: /* any number */ Number, B: Number>" },
+  { name = "block-comment-lines",   about = "with a block comment over lines after the comma", code = "<A: Number, /* and the\n    right one */ B: Number>" },
+]

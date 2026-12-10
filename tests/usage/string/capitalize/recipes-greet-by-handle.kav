@@ -1,0 +1,34 @@
+// Item: string.capitalize
+// Category: recipes
+// About: Greet each user by the first part of their handle, capitalized, in their language.
+// Spec: 14.2, 2.2, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, string.split, optional, for
+// expect output: Namaste, Asha!
+// expect output: Hello, Ravi!
+// expect output: Hello, Lena!
+
+type User {
+    handle: String
+    language: String
+}
+
+fn greeting(user: User, greetings: {String: String}) -> String {
+    const name = user.handle.split("_")[0].capitalize()
+    const hello = greetings[user.language] ?? "Hello"
+    `{hello}, {name}!`
+}
+
+fn main() {
+    const greetings = {"hi": "Namaste", "en": "Hello"}
+    const users = [
+        User(handle: "asha_k", language: "hi"),
+        User(handle: "ravi_m", language: "en"),
+        User(handle: "lena", language: "de"),
+    ]
+    for user in users {
+        print(greeting(user, greetings))
+    }
+}

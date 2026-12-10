@@ -1,0 +1,27 @@
+// Item: bytes.push_svarint
+// Category: recipes
+// About: Write a list of signed numbers as a varint count followed by each number, so a reader knows where it ends.
+// Spec: 2.13, 2.1, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.push_varint, list.len, for, bytes.read_varint, if let
+// expect output: Bytes(047fc000bf7f00)
+// expect output: 4 numbers, starting at byte 1
+
+fn encode(numbers: [Int]) -> Bytes {
+    let out: Bytes = Bytes([])
+    out.push_varint(UInt64(numbers.len()))
+    for n in numbers {
+        out.push_svarint(n)
+    }
+    out
+}
+
+fn main() {
+    const data = encode([-1, 64, -65, 0])
+    print(data)
+    if let count = data.read_varint(0) {
+        print(`{count.value} numbers, starting at byte {count.next}`)
+    }
+}

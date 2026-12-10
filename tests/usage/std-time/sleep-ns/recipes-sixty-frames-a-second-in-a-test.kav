@@ -1,0 +1,24 @@
+// Item: std.time.sleep_ns
+// Category: recipes
+// About: A game sleeps out a 60-a-second frame each round; on a frozen clock a whole-number sixtieth of a second, 16666666 ns, moves the clock 17 whole ms, rounded up.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, std.time.monotonic_ns, for
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "three frames at 60 a second" {
+    time.freeze(1_767_225_600_000)
+    const frame_ns = 1_000_000_000 / 60
+    const start = time.monotonic_ns()
+    for _frame in 0..3 {
+        time.sleep_ns(frame_ns)
+    }
+    assert frame_ns == 16_666_666
+    assert time.monotonic_ns() - start == 51_000_000
+    assert time.now_ms() == 1_767_225_600_051
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Sample
+// Uses: std.test.Sample
 // Fix:
 //         Score(points: gen.int(0, 10))
 // expect compile error

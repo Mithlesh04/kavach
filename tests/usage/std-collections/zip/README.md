@@ -21,4 +21,6 @@
 | [misuse-one-list](misuse-one-list.kav) | misuse | negative | one list |
 | n/a | fails | | it has no contract: any two lists give pairs |
 | [recipes-a-receipt-from-two-columns](recipes-a-receipt-from-two-columns.kav) | recipes | positive | names and prices on a receipt |
+| [recipes-mark-a-test](recipes-mark-a-test.kav) | recipes | positive | answers marked against a key |
+| [recipes-week-over-week](recipes-week-over-week.kav) | recipes | positive | this week's sales against last week's |
 | n/a | stages | | no contract: known and worked-out lists give the same pairs at every stage |

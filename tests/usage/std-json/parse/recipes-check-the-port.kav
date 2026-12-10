@@ -1,0 +1,32 @@
+// Item: std.json.parse
+// Category: recipes
+// About: Read the port from a config file with comments, use a default when it is missing, and refuse one out of range.
+// Spec: 2.12, 5.1, 5.2, 5.3, 5.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, continue, json.int, operator.logic, for
+// expect output: listening on 9000
+// expect output: listening on 8080
+// expect output: rejected: port out of range: 70000
+
+use std.json
+
+fn port(text: String) -> Int ! Error {
+    const config = try json.parse(text, comments: true)
+    const p = config["port"].int() ?? 8080
+    if p < 1 or p > 65535 {
+        fail Error(`port out of range: {p}`)
+    }
+    p
+}
+
+fn main() {
+    for text in [`\{"port": 9000, /* dev */}`, `\{}`, `\{"port": 70000}`] {
+        const p = port(text) catch e => {
+            print(`rejected: {e}`)
+            continue
+        }
+        print(`listening on {p}`)
+    }
+}

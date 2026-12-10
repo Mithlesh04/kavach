@@ -1,0 +1,23 @@
+// Item: json.object
+// Category: recipes
+// About: Merge a config file over the defaults, key by key, the file's values winning.
+// Spec: 2.12, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, dict, operator.default, fn
+// expect output: {"host": "localhost", "port": 9000, "debug": true, "name": "shop"}
+
+fn merge(defaults: Json, overrides: Json) -> {String: Json} {
+    let merged = defaults.object() ?? {:}
+    for (key, value) in overrides.object() ?? {:} {
+        merged[key] = value
+    }
+    merged
+}
+
+fn main() {
+    const defaults: Json = {"host": "localhost", "port": 8080, "debug": false}
+    const file: Json = {"port": 9000, "debug": true, "name": "shop"}
+    print(merge(defaults, file))
+}

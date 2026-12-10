@@ -1,0 +1,13 @@
+// Item: list.index
+// Category: basic
+// About: xs[i] reads the item at position i, counting from 0.
+// Spec: 2.19, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 20
+
+fn main() {
+    const prices = [10, 20, 30]
+    print(prices[1])
+}

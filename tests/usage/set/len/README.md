@@ -17,5 +17,7 @@
 | [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(tags)` is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-count-distinct-colours](recipes-count-distinct-colours.kav) | recipes | positive | different colours in a picture |
+| [recipes-daily-active-users](recipes-daily-active-users.kav) | recipes | positive | different users on each day |
+| [recipes-pangram-check](recipes-pangram-check.kav) | recipes | positive | a sentence checked for every letter |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: sets-hold-each-value-once](../../../conformance/14-standard-library/sets-hold-each-value-once.kav) | basic | positive | len after add and remove |

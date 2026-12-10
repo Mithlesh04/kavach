@@ -1,0 +1,44 @@
+// Item: std.crypto.ed25519_verify
+// Category: recipes
+// About: An API checks each request's X-Signature header, the base64 of an Ed25519 signature of the body, and answers 200, 403, 400 or 401.
+// Spec: 14.19, 14.20, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign, std.base64.encode, std.base64.decode, record, dict.get, if let, catch, for
+// expect output: 200
+// expect output: 403
+// expect output: 400
+// expect output: 401
+
+use std.base64
+use std.crypto
+
+type Request {
+    headers: {String: String}
+    body: String
+}
+
+fn status(client: Bytes, r: Request) -> Int {
+    if let sent = r.headers.get("x-signature") {
+        const signature = base64.decode(sent) catch _ => return 400
+        if crypto.ed25519_verify(client, r.body.bytes(), signature) { 200 } else { 403 }
+    } else {
+        401
+    }
+}
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const client = try crypto.ed25519_public(key)
+    const signed = base64.encode(try crypto.ed25519_sign(key, "qty=2".bytes()))
+    const requests = [
+        Request(headers: {"x-signature": signed}, body: "qty=2"),
+        Request(headers: {"x-signature": signed}, body: "qty=200"),
+        Request(headers: {"x-signature": "not base64!"}, body: "qty=2"),
+        Request(headers: {:}, body: "qty=2"),
+    ]
+    for r in requests {
+        print(status(client, r))
+    }
+}

@@ -21,6 +21,8 @@
 | [nest-files-for-two-modules](nest-files-for-two-modules.kav) | nest | positive | `[limits.files]` for the entry and a module in a folder |
 | [places-dependency-not-counted](places-dependency-not-counted.kav) | places | positive | a dependency's files aren't counted; a member's own `[limits]` are [syntax/workspace mix-root-limits-not-on-members](../../syntax/workspace/mix-root-limits-not-on-members.kav) |
 | [recipes-team-limits](recipes-team-limits.kav) | recipes | positive | a team's limits with an exception for a data table |
+| [recipes-warnings-while-prototyping](recipes-warnings-while-prototyping.kav) | recipes | positive | tight limits as warnings, none reported |
+| [recipes-small-functions-by-rule](recipes-small-functions-by-rule.kav) | recipes | positive | `fn_lines = 12`, small named steps |
 | n/a | types | | each key takes one TOML type (10.11): whole numbers, a level word, lists of patterns; another type isn't covered (group README) |
 | n/a | chain | | a setting gives no value that feeds a next call |
 | n/a | fails | | limits are checked when compiling (12.1): nothing about them fails while running |

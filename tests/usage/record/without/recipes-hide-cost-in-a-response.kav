@@ -1,0 +1,26 @@
+// Item: without
+// Category: recipes
+// About: An API answer lists the large orders without their cost price, which stays inside the shop.
+// Spec: 2.24, 2.14, 2.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map
+// expect output: [(id: 1, customer: "Asha", total: 200), (id: 3, customer: "Meena", total: 150)]
+
+type Order {
+    id: Int
+    customer: String
+    total: Int
+    cost_price: Int
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, customer: "Asha", total: 200, cost_price: 150),
+        Order(id: 2, customer: "Ravi", total: 90, cost_price: 60),
+        Order(id: 3, customer: "Meena", total: 150, cost_price: 100),
+    ]
+    const answer = orders.filter(o => o.total >= 100).map(o => o.without(cost_price))
+    print(answer)
+}

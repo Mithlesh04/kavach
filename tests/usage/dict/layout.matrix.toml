@@ -1,0 +1,33 @@
+schema = 1
+item = "dict"
+category = "layout"
+about = "A dict literal of {elem.type} values written {layout.name} holds the same keys as on one line (1.1, 1.2)."
+spec = "1.1, 1.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "comments, dict.len, dict.contains_key"
+strength = "pairwise"
+template = '''
+fn main() {
+    const prices: {String: {elem.type}} = {layout.code}
+    print(prices.len(), prices.contains_key("tea"))
+}
+'''
+expect_output = ["{layout.len} {layout.has}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+layout = [
+  { name = "empty-on-one-line", code = "{{:}}", len = "0", has = "false" },
+  { name = "one-entry-on-its-own-line", code = "{{\n        \"tea\": {elem.sample}\n    }}", len = "1", has = "true" },
+  { name = "one-entry-on-its-own-line-with-a-trailing-comma", code = "{{\n        \"tea\": {elem.sample},\n    }}", len = "1", has = "true" },
+  { name = "each-entry-on-its-own-line", code = "{{\n        \"tea\": {elem.sample},\n        \"milk\": {elem.other}\n    }}", len = "2", has = "true" },
+  { name = "each-entry-on-its-own-line-with-a-trailing-comma", code = "{{\n        \"tea\": {elem.sample},\n        \"milk\": {elem.other},\n    }}", len = "2", has = "true" },
+  { name = "the-closing-brace-on-the-last-entry-line", code = "{{\n        \"tea\": {elem.sample},\n        \"milk\": {elem.other}}}", len = "2", has = "true" },
+  { name = "the-first-entry-on-the-opening-line", code = "{{\"tea\": {elem.sample},\n        \"milk\": {elem.other}}}", len = "2", has = "true" },
+  { name = "a-key-written-twice-on-lines", code = "{{\n        \"tea\": {elem.other},\n        \"milk\": {elem.other},\n        \"tea\": {elem.sample},\n    }}", len = "2", has = "true" },
+  { name = "a-key-in-brackets-over-lines", code = "{{[\n        \"te\" + \"a\"\n    ]: {elem.sample}}}", len = "1", has = "true" },
+  { name = "comment-lines-between-entries", code = "{{\n        // the usual one\n        \"tea\": {elem.sample},\n        // another\n        \"milk\": {elem.other},\n    }}", len = "2", has = "true" },
+  { name = "a-blank-line-between-entries", code = "{{\n        \"tea\": {elem.sample},\n\n        \"milk\": {elem.other},\n    }}", len = "2", has = "true" },
+  { name = "a-block-comment-between-key-and-value", code = "{{\"tea\": /* hot */ {elem.sample}, \"milk\": {elem.other}}}", len = "2", has = "true" },
+]

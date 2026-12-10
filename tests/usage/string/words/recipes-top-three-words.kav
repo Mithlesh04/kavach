@@ -1,0 +1,31 @@
+// Item: string.words
+// Category: recipes
+// About: List the three most used words of a text, ignoring case.
+// Spec: 14.2, 2.2, 2.19, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, list.count_by, dict.to_list, list.sort_by, list.slice, list.sum, for
+// expect output: the: 4
+// expect output: cat: 2
+// expect output: saw: 2
+// expect output: 8 of 13 words
+
+fn top_words(text: String, count: Int) -> [(String, Int)] {
+    const counts = text.lower().words().count_by(w => w)
+    counts.to_list().sort_by(p => -p.1)[:count]
+}
+
+fn main() {
+    const text = `
+        the cat saw the dog
+        and the dog saw a cat
+        The end
+        `
+    const top = top_words(text, 3)
+    for (word, n) in top {
+        print(`{word}: {n}`)
+    }
+    const covered = top.sum(p => p.1)
+    print(`{covered} of {text.words().len()} words`)
+}

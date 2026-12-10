@@ -18,6 +18,8 @@
 | [misuse-python-len](misuse-python-len.kav) | misuse | negative | Python's `len(doc)` |
 | n/a | fails | | Reading a `Json` never fails (2.12): other variants give 0 |
 | [recipes-page-summary](recipes-page-summary.kav) | recipes | positive | How many items a page of results shows |
+| [recipes-cart-badge](recipes-cart-badge.kav) | recipes | positive | A cart badge from the number of items |
+| [recipes-largest-table-in-a-dump](recipes-largest-table-in-a-dump.kav) | recipes | positive | The size of each part of a dump, and the largest |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |
 
 Covered by conformance, not repeated: [json-len-counts-only-arrays-and-objects](../../../conformance/02-types/json-len-counts-only-arrays-and-objects.kav).

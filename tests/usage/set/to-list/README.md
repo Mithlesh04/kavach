@@ -18,5 +18,7 @@
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | stored as a list of another type |
 | n/a | fails | | it never fails while running |
 | [recipes-sorted-tags](recipes-sorted-tags.kav) | recipes | positive | the tags of all posts, sorted |
+| [recipes-podium-of-scores](recipes-podium-of-scores.kav) | recipes | positive | the top three different scores and who got them |
+| [recipes-merge-mailing-lists](recipes-merge-mailing-lists.kav) | recipes | positive | two mailing lists merged without repeats |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: removing-a-key-keeps-the-order-of-the-rest](../../../conformance/02-types/removing-a-key-keeps-the-order-of-the-rest.kav) | edges | positive | order kept in a large set |

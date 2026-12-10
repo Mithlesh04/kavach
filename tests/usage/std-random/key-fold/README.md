@@ -18,4 +18,6 @@
 | [misuse-a-name-for-a-number](misuse-a-name-for-a-number.kav) | misuse | negative | text is refused |
 | [fails-a-negative-number](fails-a-negative-number.kav) | fails | failure | -1 |
 | [recipes-noise-for-each-pixel](recipes-noise-for-each-pixel.kav) | recipes | positive | noise for each pixel of an image |
+| [recipes-a-key-for-each-batch](recipes-a-key-for-each-batch.kav) | recipes | positive | a key per epoch and batch |
+| [recipes-users-in-a-trial](recipes-users-in-a-trial.kav) | recipes | positive | users picked for a trial by their id |
 | [stages-a-known-negative-number](stages-a-known-negative-number.kav) | stages | negative | -1 known while compiling is refused; worked out while running it panics ([fails-a-negative-number](fails-a-negative-number.kav)) |

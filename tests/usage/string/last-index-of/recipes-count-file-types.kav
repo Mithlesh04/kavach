@@ -1,0 +1,29 @@
+// Item: string.last_index_of
+// Category: recipes
+// About: Count the files of a folder by their extension, the text after the last dot.
+// Spec: 14.2, 2.7, 2.19, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, string.slice, string.lower, list.map, list.count_by
+// expect output: {"pdf": 2, "none": 2, "jpg": 1}
+
+fn extension(file: String) -> String {
+    if let at = file.last_index_of(".") {
+        if at > 0 {
+            return file[at + 1:].lower()
+        }
+    }
+    "none"
+}
+
+fn main() {
+    const files = [
+        "report.final.PDF",
+        ".env",
+        "photo.jpg",
+        "README",
+        "scan.pdf",
+    ]
+    print(files.map(extension).count_by(e => e))
+}

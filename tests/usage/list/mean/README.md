@@ -17,6 +17,8 @@
 | [misuse-no-lambda](misuse-no-lambda.kav) | misuse | negative | mean with no lambda |
 | n/a | fails | | mean never overflows, and fails only where its lambda does |
 | [recipes-average-rating](recipes-average-rating.kav) | recipes | positive | an average rating |
+| [recipes-above-the-class-average](recipes-above-the-class-average.kav) | recipes | positive | the class average, and who scored above it |
+| [recipes-average-order-per-month](recipes-average-order-per-month.kav) | recipes | positive | the average order value of each month |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage; an empty or too short literal list gives `none` while running, not a compile error |
 | [conformance: mean-of-whole-numbers-is-a-float](../../../conformance/14-standard-library/mean-of-whole-numbers-is-a-float.kav) | types | positive | a Float, and none for an empty list |
 | [conformance: mean-adds-exactly](../../../conformance/14-standard-library/mean-adds-exactly.kav) | edges | positive | huge floats and the largest Int |

@@ -1,0 +1,32 @@
+// Item: string.count
+// Category: recipes
+// About: Point to the lines of code whose round brackets don't balance.
+// Spec: 14.2, 4.3, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, list.enumerate, for, match
+// expect output: line 1: 1 unclosed
+// expect output: line 2: ok
+// expect output: line 3: ok
+// expect output: line 4: 1 extra )
+
+fn balance(line: String) -> String {
+    match line.count("(") - line.count(")") {
+        0 => "ok",
+        open if open > 0 => `{open} unclosed`,
+        extra => `{-extra} extra )`,
+    }
+}
+
+fn main() {
+    const code = `
+        total = sum(prices(items)
+        print(total)
+        if (a and (b or c)) \{
+        check(x))
+        `
+    for (i, line) in code.lines().enumerate() {
+        print(`line {i + 1}: {balance(line)}`)
+    }
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: for, list.contains, std.font.InstalledFont
+// Uses: for, list.contains
 // Needs: machine
 // expect output: true
 

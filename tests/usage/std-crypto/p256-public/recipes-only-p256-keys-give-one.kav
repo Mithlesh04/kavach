@@ -1,0 +1,25 @@
+// Item: std.crypto.p256_public
+// Category: recipes
+// About: A key store holds keys of two kinds; asking each for its P-256 public key gives 65 bytes for a P-256 key and BadKey for an Ed25519 one.
+// Spec: 14.19, 4.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.ed25519_secret, dict, dict.to_list, match, for
+// expect output: web: 65 bytes
+// expect output: ssh: BadKey
+
+use std.crypto
+
+fn main() {
+    const store = {"web": crypto.p256_secret(), "ssh": crypto.ed25519_secret()}
+    for (name, key) in store.to_list() {
+        match crypto.p256_public(key) {
+            ok(public) => print(`{name}: {public.len()} bytes`),
+            err(e) => match e {
+                CryptoError.BadKey(_) => print(`{name}: BadKey`),
+                CryptoError.Tampered => print(`{name}: Tampered`),
+            },
+        }
+    }
+}

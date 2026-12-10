@@ -18,6 +18,8 @@
 | [misuse-find-first-index](misuse-find-first-index.kav) | misuse | negative | `find_first_index` |
 | n/a | fails | | find_index fails only where its test does |
 | [recipes-first-day-over-budget](recipes-first-day-over-budget.kav) | recipes | positive | the first day over budget |
+| [recipes-halfway-lap](recipes-halfway-lap.kav) | recipes | positive | the lap where each runner passed halfway |
+| [recipes-insert-in-order](recipes-insert-in-order.kav) | recipes | positive | each new score put in its place in a sorted list |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: lists-and-sets-walk-with-for-each-and-find-index](../../../conformance/14-standard-library/lists-and-sets-walk-with-for-each-and-find-index.kav) | edges | positive | first match, no match, empty list, records and lists |
 | [conformance: camel-case-method-names-name-snake-case](../../../conformance/14-standard-library/camel-case-method-names-name-snake-case.kav) | misuse | negative | `findIndex` |

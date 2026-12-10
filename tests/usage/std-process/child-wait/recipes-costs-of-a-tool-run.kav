@@ -1,0 +1,28 @@
+// Item: std.process.Child.wait
+// Category: recipes
+// About: A build log reads the exit code and costs that wait gives for a tool run, and checks each cost before reporting it.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, record.field, operator.logic, if
+// Needs: process
+// expect output: code 0
+// expect output: costs reported: true
+
+use std.process
+
+fn costs_ok(exit: Exit) -> Bool {
+    exit.cpu_ms >= 0 and exit.peak_bytes >= 0
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["hash-object", "--stdin"])
+    const exit = child.wait()
+    print(`code {exit.code}`)
+    if costs_ok(exit) {
+        print("costs reported: true")
+    } else {
+        print("costs reported: false")
+    }
+}

@@ -1,0 +1,44 @@
+// Item: string.trim_start
+// Category: recipes
+// About: Flatten indented settings into dotted keys, reading each line's depth from its indentation.
+// Spec: 14.2, 2.19, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.split, list.push, list.join, string.slice, for
+// expect output: server.host = example.com
+// expect output: server.port = 8080
+// expect output: server.tls.cert = a.pem
+// expect output: log = info
+
+fn flatten(text: String) -> [String] {
+    let path: [String] = []
+    let found: [String] = []
+    for line in text.lines() {
+        const body = line.trim_start()
+        const depth = (line.len() - body.len()) / 2
+        path = path[:depth]
+        const parts = body.split(":")
+        const value = parts[1].trim()
+        if value.is_empty() {
+            path.push(parts[0])
+        } else {
+            found.push(`{(path + [parts[0]]).join(".")} = {value}`)
+        }
+    }
+    found
+}
+
+fn main() {
+    const settings = `
+        server:
+          host: example.com
+          port: 8080
+          tls:
+            cert: a.pem
+        log: info
+        `
+    for line in flatten(settings) {
+        print(line)
+    }
+}

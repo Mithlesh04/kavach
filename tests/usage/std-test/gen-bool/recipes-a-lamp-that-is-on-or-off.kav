@@ -1,0 +1,33 @@
+// Item: std.test.Gen.bool
+// Category: recipes
+// About: Lamps lit or not, as gen.bool() chooses, show their brightness only when lit, and switching twice gives the lamp back.
+// Spec: 14.7, 11.3, 7.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, operator.logic, ensure, test, assert
+// expect test pass
+
+type Lamp: Sample {
+    lit: Bool
+    brightness: Int
+
+    fn sample(gen: Gen) -> Lamp {
+        Lamp(lit: gen.bool(), brightness: gen.int(0, 100))
+    }
+}
+
+fn switch(l: Lamp) -> Lamp {
+    Lamp(lit: not l.lit, brightness: l.brightness)
+}
+
+fn shown_brightness(l: Lamp) -> Int
+    ensure result >= 0 and result <= 100 and (result == 0 or l.lit)
+{
+    if l.lit { l.brightness } else { 0 }
+}
+
+test "switching twice gives the lamp back" {
+    const lamp = Lamp(lit: true, brightness: 40)
+    assert switch(switch(lamp)) == lamp
+}

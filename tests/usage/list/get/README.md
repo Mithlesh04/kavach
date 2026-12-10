@@ -17,6 +17,8 @@
 | [misuse-optional-arithmetic](misuse-optional-arithmetic.kav) | misuse | negative | `get(0) + 5` is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-read-optional-arguments](recipes-read-optional-arguments.kav) | recipes | positive | optional arguments with defaults |
+| [recipes-read-csv-columns-safely](recipes-read-csv-columns-safely.kav) | recipes | positive | a column that may be missing from a CSV line |
+| [recipes-neighbours-in-a-queue](recipes-neighbours-in-a-queue.kav) | recipes | positive | who stands before and after each person |
 | [stages-known-index-past-end](stages-known-index-past-end.kav) | stages | positive | a known index past the end compiles and gives none |
 | [conformance: get-of-a-negative-index-is-none](../../../conformance/02-types/get-of-a-negative-index-is-none.kav) | edges | positive | a negative index gives none |
 | [conformance: list-first-last-and-get-of-nothing-are-none](../../../conformance/02-types/list-first-last-and-get-of-nothing-are-none.kav) | edges | positive | get on an empty list |

@@ -1,0 +1,24 @@
+schema = 1
+item = "list.index"
+category = "inputs"
+about = "The position is {given}."
+spec = "2.19, 3.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    const prices = [10, 20, 30, 40]
+    {prep}
+    print(prices[{index}])
+}
+'''
+expect_output = ["{out}"]
+columns = ["given", "top", "prep", "index", "out"]
+rows = [
+  ["a-literal", "", "const label = \"price\"\n    print(label)", "2", "price\n30"],
+  ["a-const", "", "const at = 3", "at", "40"],
+  ["arithmetic", "", "const at = 1", "at + 1", "30"],
+  ["a-call-result", "fn middle(n: Int) -> Int {\n    n / 2\n}\n\n", "const n = prices.len()", "middle(n)", "30"],
+  ["a-hash-with-arithmetic", "", "const skip = 1", "#skip + 1", "30"],
+  ["a-let-changed-in-a-loop", "", "let at = 0\n    for p in prices {\n        if p < 25 {\n            at += 1\n        }\n    }", "at", "30"],
+]

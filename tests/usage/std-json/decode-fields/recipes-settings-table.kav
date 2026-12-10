@@ -1,0 +1,28 @@
+// Item: std.json.decode_fields
+// Category: recipes
+// About: Read a key and value settings table into a record, the settings it leaves out taking their defaults.
+// Spec: 2.12, 2.4, 2.3, 4.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.of, tuple, list.push, for, try
+// expect output: Settings(theme: "dark", page_size: 20, beta: true)
+
+use std.json
+
+type Settings {
+    theme: String
+    page_size: Int = 20
+    beta: Bool = false
+}
+
+fn main() ! JsonError {
+    const table = [("theme", json.of("dark")), ("beta", json.of(true))]
+    let names: [String] = []
+    let values: [Json] = []
+    for (name, value) in table {
+        names.push(name)
+        values.push(value)
+    }
+    print(try json.decode_fields<Settings>(names, values))
+}

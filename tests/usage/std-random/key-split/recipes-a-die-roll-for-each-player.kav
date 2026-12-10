@@ -1,0 +1,29 @@
+// Item: std.random.Key.split
+// Category: recipes
+// About: Each player rolls a die with their own key from one split, so each roll is from 1 to 6 and can be checked again.
+// Spec: 14.15, 2.2, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.categorical, list.enumerate, dict, dict.get, for
+// expect output: ["asha", "ravi", "meera"]
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn roll(key: random.Key) -> Int {
+    key.categorical([1.0, 1.0, 1.0, 1.0, 1.0, 1.0]) + 1
+}
+
+fn main() {
+    const players = ["asha", "ravi", "meera"]
+    const keys = random.key(77).split(players.len())
+    let rolls: {String: Int} = {:}
+    for (i, player) in players.enumerate() {
+        rolls[player] = roll(keys[i])
+    }
+    print(rolls.keys())
+    print(rolls.values().all(r => 1 <= r <= 6))
+    print(rolls.get("ravi") == roll(keys[1]))
+}

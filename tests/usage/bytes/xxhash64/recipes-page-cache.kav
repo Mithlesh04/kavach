@@ -1,0 +1,37 @@
+// Item: bytes.xxhash64
+// Category: recipes
+// About: Cache rendered pages under the hash of their path, rendering each page only once.
+// Spec: 2.13, 2.2, 4.1, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.contains_key, string.bytes, for, if
+// expect output: /home: rendered
+// expect output: /about: rendered
+// expect output: /home: cached
+// expect output: /shop: rendered
+// expect output: /about: cached
+// expect output: 2 hits, 3 pages
+
+fn main() {
+    const requests = [
+        "/home",
+        "/about",
+        "/home",
+        "/shop",
+        "/about",
+    ]
+    let cache: {UInt64: String} = {:}
+    let hits = 0
+    for path in requests {
+        const key = path.bytes().xxhash64()
+        if cache.contains_key(key) {
+            hits += 1
+            print(`{path}: cached`)
+        } else {
+            cache[key] = `<page {path}>`
+            print(`{path}: rendered`)
+        }
+    }
+    print(`{hits} hits, {cache.len()} pages`)
+}

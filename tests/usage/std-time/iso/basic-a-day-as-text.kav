@@ -1,0 +1,16 @@
+// Item: std.time.Date.iso
+// Category: basic
+// About: iso writes a date as ISO 8601 text, year-month-day, with the month and day in two digits.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date
+// expect output: 2026-11-04
+
+use std.time
+
+fn main() {
+    const meeting = time.Date(year: 2026, month: 11, day: 4)
+    print(meeting.iso())
+}

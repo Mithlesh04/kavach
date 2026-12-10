@@ -1,0 +1,37 @@
+// Item: list.inner_join
+// Category: recipes
+// About: Students are joined to their class teacher and listed per teacher; a class with no teacher drops out.
+// Spec: 14.2, 2.2, 2.4, 2.14, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, anonymous-record, list.group_by, dict.map_values, list.map, list.join, for, list.len
+// expect output: Mrs Rao: Asha, Meena
+// expect output: Mr Das: Ravi
+// expect output: 3 of 4 placed
+
+type Student {
+    name: String
+    class: String
+}
+
+type Teacher {
+    class: String
+    name: String
+}
+
+fn main() {
+    const students = [
+        Student(name: "Asha", class: "8A"),
+        Student(name: "Ravi", class: "8B"),
+        Student(name: "Meena", class: "8A"),
+        Student(name: "John", class: "9C"),
+    ]
+    const teachers = [Teacher(class: "8A", name: "Mrs Rao"), Teacher(class: "8B", name: "Mr Das")]
+    const rows = students.inner_join(teachers, s => s.class, t => t.class, (s, t) => (student: s.name, teacher: t.name))
+    const per_teacher = rows.group_by(r => r.teacher).map_values(g => g.map(r => r.student).join(", "))
+    for (teacher, names) in per_teacher {
+        print(`{teacher}: {names}`)
+    }
+    print(`{rows.len()} of {students.len()} placed`)
+}

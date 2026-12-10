@@ -1,0 +1,38 @@
+// Item: std.grpc.call_stream
+// Category: recipes
+// About: A client streams a text one word per message on one call, and the server answers with how many words came and the longest.
+// Spec: 14.14, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.grpc.failed, std.net.listen, string.words, list.map, list.max_by, operator.optional-chain
+// Needs: net
+// expect output: 10 words, longest: structured
+
+use std.grpc
+use std.net
+
+pub type Word {
+    text: String
+}
+
+pub type Count {
+    words: Int
+    longest: String
+}
+
+fn count(call: GrpcCall) -> GrpcReply {
+    const words = grpc.read_all<Word>(call) catch _ => return grpc.failed(3, "a word didn't decode")
+    const longest = words.max_by(w => w.text.len())?.text ?? ""
+    grpc.reply(Count(words: words.len(), longest: longest))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, count)
+    const target = `http://{listener.address()}`
+    const text = "tasks in kavach are structured so they never leak away"
+    const words = text.words().map(w => Word(text: w))
+    const c = try grpc.call_stream<Word, Count>(target, "/text.Words/Count", words)
+    print(`{c.words} words, longest: {c.longest}`)
+}

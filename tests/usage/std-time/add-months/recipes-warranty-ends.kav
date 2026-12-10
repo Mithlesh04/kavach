@@ -1,0 +1,21 @@
+// Item: std.time.Date.add_months
+// Category: recipes
+// About: A shop works out when each product's warranty ends, from a leap day of purchase; years without February 29 give the 28th.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, for, destructuring, std.time.Date
+// expect output: phone: warranty ends 2025-02-28
+// expect output: laptop: warranty ends 2026-02-28
+// expect output: fridge: warranty ends 2028-02-29
+
+use std.time
+
+fn main() {
+    const bought = time.Date(year: 2024, month: 2, day: 29)
+    const months = {"phone": 12, "laptop": 24, "fridge": 48}
+    for (product, n) in months.to_list() {
+        print(`{product}: warranty ends {bought.add_months(n).iso()}`)
+    }
+}

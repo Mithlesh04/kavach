@@ -1,0 +1,24 @@
+// Item: std.time.DateTime.format
+// Category: recipes
+// About: A log viewer sorts events by their moment and writes each with a UTC timestamp down to the millisecond.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.utc, tuple, list.sort_by, for
+// expect output: 2026-11-04 09:05:30.250 order placed
+// expect output: 2026-11-04 09:06:30.000 paid
+// expect output: 2026-11-05 09:05:30.000 shipped
+
+use std.time
+
+fn main() {
+    const events = [
+        (1_793_783_190_000, "paid"),
+        (1_793_783_130_250, "order placed"),
+        (1_793_869_530_000, "shipped"),
+    ]
+    for (at, text) in events.sort_by(e => e.0) {
+        print(`{time.utc(at).format("YYYY-MM-DD HH:mm:ss.SSS")} {text}`)
+    }
+}

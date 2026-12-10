@@ -36,5 +36,11 @@ Usage tests for `std.window` ([spec 14.22](../../../docs/spec/14-standard-librar
 | [accessibility](accessibility/README.md) | `win.accessibility` | 1 |
 | [set-menu](set-menu/README.md) | `win.set_menu`, `MenuItem`, `MenuChosen` | 1 |
 | [show-menu](show-menu/README.md) | `win.show_menu` | 1 |
+| [size](size/README.md) | `win.size` | 1 |
+| [scale](scale/README.md) | `win.scale` | 1 |
+| [number](number/README.md) | `win.number` | 1 |
+| [close](close/README.md) | `win.close` | 1 |
+| [position](position/README.md) | `win.position` | 1 |
+| [set-position](set-position/README.md) | `win.set_position`, `Moved` | 1 |
 
 `std.window` is experimental (spec [12.8](../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)), so the items above have `basic` cases only.

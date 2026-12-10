@@ -1,0 +1,41 @@
+// Item: std.grpc.call_stream
+// Category: recipes
+// About: A voting machine streams its ballots on one call; the server counts them by choice and answers with the winner.
+// Spec: 14.14, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply, std.grpc.failed, std.net.listen, list.count_by, dict.to_list, list.max_by, if let
+// Needs: net
+// expect output: dosa wins with 3 of 6 votes
+
+use std.grpc
+use std.net
+
+pub type Ballot {
+    choice: String
+}
+
+pub type Tally {
+    winner: String
+    votes: Int
+    total: Int
+}
+
+fn tally(call: GrpcCall) -> GrpcReply {
+    const ballots = grpc.read_all<Ballot>(call) catch _ => return grpc.failed(3, "a ballot didn't decode")
+    const counts = ballots.count_by(b => b.choice)
+    if let top = counts.to_list().max_by(p => p.1) {
+        return grpc.reply(Tally(winner: top.0, votes: top.1, total: ballots.len()))
+    }
+    grpc.failed(3, "no ballots")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, tally)
+    const target = `http://{listener.address()}`
+    const ballots = ["dosa", "idli", "dosa", "vada", "idli", "dosa"].map(c => Ballot(choice: c))
+    const t = try grpc.call_stream<Ballot, Tally>(target, "/vote.Booth/Cast", ballots)
+    print(`{t.winner} wins with {t.votes} of {t.total} votes`)
+}

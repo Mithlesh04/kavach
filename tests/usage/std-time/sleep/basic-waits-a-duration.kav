@@ -1,0 +1,18 @@
+// Item: std.time.sleep
+// Category: basic
+// About: sleep waits at least the Duration given, as monotonic_ms measures it.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Duration, std.time.monotonic_ms
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ms()
+    time.sleep(20.ms)
+    print(time.monotonic_ms() - start >= 20)
+}

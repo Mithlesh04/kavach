@@ -5,7 +5,7 @@ about = "gen.{func} takes its argument by name, as {names}, and the generated va
 spec = "14.7, 3.2, 11.3"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure"
+uses = "std.test.Sample, ensure"
 template = '''
 type Roll: Sample {
     value: {type}

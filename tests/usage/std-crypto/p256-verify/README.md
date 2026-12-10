@@ -18,6 +18,8 @@
 | [misuse-text-for-the-data](misuse-text-for-the-data.kav) | misuse | negative | text where `Bytes` are asked for |
 | n/a | fails | | never fails: a bad signature or key gives `false` |
 | [recipes-count-trusted-readings](recipes-count-trusted-readings.kav) | recipes | positive | meter readings kept by their signature |
+| [recipes-accept-any-current-key](recipes-accept-any-current-key.kav) | recipes | positive | a token accepted under any current key during a key change |
+| [recipes-check-the-length-first](recipes-check-the-length-first.kav) | recipes | positive | the signature's length checked in a match with a guard |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Changed data and signatures, another key, an Ed25519 signature: conformance [crypto-p256-refuses-changed-signatures](../../../conformance/14-standard-library/crypto-p256-refuses-changed-signatures.kav).

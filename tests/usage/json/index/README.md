@@ -18,6 +18,8 @@
 | [misuse-dot-for-a-key](misuse-dot-for-a-key.kav) | misuse | negative | `doc.name`, as in JavaScript, is refused |
 | n/a | fails | | Reading a `Json` never panics (2.12): a missing field reads as `Null` |
 | [recipes-read-a-config](recipes-read-a-config.kav) | recipes | positive | Settings from a JSON config, each with a default |
+| [recipes-commits-of-a-push](recipes-commits-of-a-push.kav) | recipes | positive | The commits of a push event, with missing authors |
+| [recipes-weather-forecast](recipes-weather-forecast.kav) | recipes | positive | A forecast line for each day |
 | [stages-past-the-end](stages-past-the-end.kav) | stages | positive | Past the end of a Json known while compiling is `null`, as for a parsed one |
 
 Covered by conformance, not repeated: [json-reads-never-panic](../../../conformance/02-types/json-reads-never-panic.kav), [json-reads-find-each-objects-own-field](../../../conformance/02-types/json-reads-find-each-objects-own-field.kav).

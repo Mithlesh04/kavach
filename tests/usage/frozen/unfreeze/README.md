@@ -20,6 +20,8 @@
 | [fails-wrong-key-falls-back](fails-wrong-key-falls-back.kav) | fails | positive | A wrong key fails; `catch` gives a fallback (the message is not fixed by the spec) |
 | [conformance: a-wrong-key-is-an-error](../../../conformance/02-types/a-wrong-key-is-an-error.kav) | fails | conformance | Already a conformance test, linked, not copied |
 | [recipes-apply-a-discount](recipes-apply-a-discount.kav) | recipes | positive | A frozen catalog copied and discounted |
+| [recipes-todays-menu-from-a-fixed-one](recipes-todays-menu-from-a-fixed-one.kav) | recipes | positive | a copy of a frozen menu changed for today |
+| [recipes-restock-from-a-snapshot](recipes-restock-from-a-snapshot.kav) | recipes | positive | deliveries added to an unfrozen copy of a stock snapshot |
 | [conformance: unfreeze-gives-a-copy-that-can-change](../../../conformance/02-types/unfreeze-gives-a-copy-that-can-change.kav) | basic | conformance | Already a conformance test, linked, not copied |
 | [conformance: a-key-seals-a-frozen-value](../../../conformance/02-types/a-key-seals-a-frozen-value.kav) | edges | conformance | Already a conformance test, linked, not copied |
 | [conformance: a-key-of-the-wrong-type-is-a-compile-error](../../../conformance/02-types/a-key-of-the-wrong-type-is-a-compile-error.kav) | stages | conformance | A key of the wrong type is refused while compiling; a wrong key value fails while running, in fails-wrong-key-falls-back |

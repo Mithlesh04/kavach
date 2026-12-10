@@ -19,4 +19,6 @@ Conformance: [text-slices-count-characters-and-clamp](../../../conformance/02-ty
 | [misuse-float-end](misuse-float-end.kav) | misuse | negative | The parts of a slice are Ints, not floats. |
 | [fails-step-worked-out-zero](fails-step-worked-out-zero.kav) | fails | failure | A step worked out to 0 panics when the slice runs. |
 | [recipes-mask-a-card](recipes-mask-a-card.kav) | recipes | positive | Show only the last four digits of a card number. |
+| [recipes-read-a-date](recipes-read-a-date.kav) | recipes | positive | Read a date written as YYYY-MM-DD by cutting out its parts, failing on a bad one. |
+| [recipes-group-a-licence-key](recipes-group-a-licence-key.kav) | recipes | positive | Show a licence key in groups of four characters separated by dashes. |
 | [stages-written-step-zero](stages-written-step-zero.kav) | stages | negative | A step of 0 written in the code is refused while compiling; worked out while running, it panics (fails-step-worked-out-zero). |

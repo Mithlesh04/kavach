@@ -1,0 +1,29 @@
+// Item: std.text.nfd
+// Category: recipes
+// About: Sort a class list so accented names sit with their plain letter, not after Z.
+// Spec: 14.9, 14.2, 1.8, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.filter, list.join, string.lower, list.sort_by, lambda
+// expect output: ["Adam", "Eva", "Zoë", "Åsa", "Émile"]
+// expect output: ["Adam", "Åsa", "Émile", "Eva", "Zoë"]
+
+use std.text
+
+fn sort_key(name: String) -> String {
+    const letters = text.nfd(name).chars().filter(c => Int(c) < 768 or Int(c) > 879)
+    letters.join("").lower()
+}
+
+fn main() {
+    const names = [
+        `\u{C9}mile`,
+        "Eva",
+        `Zo\u{EB}`,
+        `\u{C5}sa`,
+        "Adam",
+    ]
+    print(names.sort())
+    print(names.sort_by(sort_key))
+}

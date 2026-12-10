@@ -1,0 +1,20 @@
+// Item: std.random.bytes
+// Category: recipes
+// About: A one-time PIN takes one digit from each random byte, so it is six digits long.
+// Spec: 14.15, 2.13, 2.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list, list.map, list.join, string.chars, char.is_digit
+// expect output: 6 true
+
+use std.random
+
+fn pin(digits: Int) -> String uses Random {
+    random.bytes(digits).to_list().map(b => String(Int(b) % 10)).join("")
+}
+
+fn main() {
+    const code = pin(6)
+    print(code.len(), code.chars().all(c => c.is_digit()))
+}

@@ -18,6 +18,8 @@
 | [misuse-every](misuse-every.kav) | misuse | negative | `every` names all |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-check-a-password](recipes-check-a-password.kav) | recipes | positive | a password passes every check |
+| [recipes-exam-results](recipes-exam-results.kav) | recipes | positive | pass when every mark passes, else the lowest mark |
+| [recipes-release-checklist](recipes-release-checklist.kav) | recipes | positive | ship only when every check is done |
 | n/a | stages | | all calls its lambda while running; the spec gives it no compile-time result |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | all of an empty list is true |
 | [conformance: every-on-a-set-names-all](../../../conformance/14-standard-library/every-on-a-set-names-all.kav) | misuse | negative | `every` on a set |

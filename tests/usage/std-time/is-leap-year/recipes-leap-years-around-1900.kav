@@ -1,0 +1,21 @@
+// Item: std.time.is_leap_year
+// Category: recipes
+// About: A history quiz lists the leap years from 1896 to 1912; 1900 is missing, as the Gregorian rule says.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.filter, list.contains, list.len
+// expect output: [1896, 1904, 1908, 1912]
+// expect output: 1900 is a leap year: false
+// expect output: 4 February 29ths in 17 years
+
+use std.time
+
+fn main() {
+    const years = 1896..=1912
+    const leap = years.filter(y => time.is_leap_year(y))
+    print(leap)
+    print(`1900 is a leap year: {leap.contains(1900)}`)
+    print(`{leap.len()} February 29ths in {years.len()} years`)
+}

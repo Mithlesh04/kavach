@@ -1,0 +1,32 @@
+// Item: std.regex.Regex.named_captures
+// Category: recipes
+// About: Count the commits of a short git log by author, read from a named group.
+// Spec: 14.8, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, optional, for
+// expect output: {"asha": 2, "ravi": 1, "unknown": 1}
+
+use std.regex
+
+fn per_author(log: [String], commit: regex.Regex) -> {String: Int} {
+    let counts: {String: Int} = {:}
+    for line in log {
+        const parts = commit.named_captures(line) ?? {:}
+        const author = parts["author"] ?? "unknown"
+        counts[author] = (counts[author] ?? 0) + 1
+    }
+    counts
+}
+
+fn main() ! Error {
+    const commit = try regex.new("^(?<hash>[0-9a-f]{7}) (?<subject>.+) \((?<author>\w+)\)$")
+    const log = [
+        "a1b2c3d Fix crash on start (asha)",
+        "9f8e7d6 Add dark mode (ravi)",
+        "merge branch main",
+        "0a0b0c0 Update docs (asha)",
+    ]
+    print(per_author(log, commit))
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Shared, for, std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.net.listen
+// Uses: shared, for, std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.net.listen
 // Needs: net
 // expect output: asha is visitor 1
 // expect output: ravi is visitor 2

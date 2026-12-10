@@ -1,0 +1,35 @@
+// Item: with
+// Category: recipes
+// About: Staff with five or more years are promoted: a copy with a higher level and salary; the others stay as they were.
+// Spec: 2.4, 4.1, 14.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if, list.map, for, fn
+// expect output: Employee(name: "Asha", years: 6, level: 3, salary: 60)
+// expect output: Employee(name: "Ravi", years: 3, level: 1, salary: 30)
+
+type Employee {
+    name: String
+    years: Int
+    level: Int
+    salary: Int
+}
+
+fn promote(e: Employee) -> Employee {
+    if e.years >= 5 {
+        e with { level: e.level + 1, salary: e.salary + 10 }
+    } else {
+        e
+    }
+}
+
+fn main() {
+    const staff = [
+        Employee(name: "Asha", years: 6, level: 2, salary: 50),
+        Employee(name: "Ravi", years: 3, level: 1, salary: 30),
+    ]
+    for e in staff.map(promote) {
+        print(e)
+    }
+}

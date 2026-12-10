@@ -19,4 +19,6 @@
 | [misuse-field-it-lacks](misuse-field-it-lacks.kav) | misuse | negative | A name that isn't a field |
 | n/a | fails | | Worked out when compiling: nothing fails while running |
 | [recipes-list-changed-fields](recipes-list-changed-fields.kav) | recipes | positive | The names of the fields a change touches |
+| [recipes-refuse-locked-fields](recipes-refuse-locked-fields.kav) | recipes | positive | a change refused when it touches a locked field |
+| [recipes-read-a-patch-body](recipes-read-a-patch-body.kav) | recipes | positive | what a JSON patch body changes, from has |
 | n/a | stages | | Its argument is a field name, never a value, so nothing is worked out differently at any stage |

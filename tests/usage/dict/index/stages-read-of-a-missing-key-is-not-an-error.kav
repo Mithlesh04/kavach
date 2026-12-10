@@ -1,0 +1,13 @@
+// Item: dict.index
+// Category: stages
+// About: A read of a key a known dict doesn't hold is no compile error and no panic at any stage: a dict read is an optional, so it gives none.
+// Spec: 2.19, 2.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+
+fn main() {
+    const ages = {"asha": 31}
+    print(ages["ravi"])
+}

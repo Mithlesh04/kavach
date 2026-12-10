@@ -1,0 +1,31 @@
+// Item: bytes.is_empty
+// Category: recipes
+// About: Show the filled fields of a binary form, skipping empty ones and marking ones that aren't text.
+// Spec: 2.13, 14.2, 2.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, lambda, bytes.text, optional, for
+// expect output: 3 of 5 fields filled
+// expect output: Asha
+// expect output: Pune
+// expect output: (not text)
+
+fn show(field: Bytes) -> String {
+    field.text() ?? "(not text)"
+}
+
+fn main() {
+    const fields: [Bytes] = [
+        "Asha".bytes(),
+        Bytes([]),
+        "Pune".bytes(),
+        Bytes([255, 254]),
+        Bytes([]),
+    ]
+    const filled = fields.filter(f => not f.is_empty())
+    print(`{filled.len()} of {fields.len()} fields filled`)
+    for f in filled {
+        print(show(f))
+    }
+}

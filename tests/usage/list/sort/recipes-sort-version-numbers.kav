@@ -1,0 +1,19 @@
+// Item: list.sort
+// Category: recipes
+// About: Version numbers are sorted as lists of numbers, so 1.10.0 comes after 1.2.10.
+// Spec: 14.2, 2.2, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, list.join, catch
+// expect output: 0.9.5, 1.2.0, 1.2.10, 1.10.0
+
+fn parts(version: String) -> [Int] {
+    version.split(".").map(p => Int(p) catch 0)
+}
+
+fn main() {
+    const versions = ["1.10.0", "1.2.0", "0.9.5", "1.2.10"]
+    const sorted = versions.map(parts).sort()
+    print(sorted.map(v => v.map(n => `{n}`).join(".")).join(", "))
+}

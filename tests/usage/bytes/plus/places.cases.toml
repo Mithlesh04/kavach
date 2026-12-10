@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes.plus"
+category = "places"
+about = "Bytes joined in {place}."
+spec = "2.13, 3.1, 3.3, 4.3, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, lambda, list.map, for, match, spawn, task.wait, catch, string.bytes"
+template = '''
+{top}fn main() {
+    const end = Bytes([10])
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["a-function", "fn line(text: String, end: Bytes) -> Bytes {\n    text.bytes() + end\n}\n\n", "print(line(\"a\", end))", "Bytes(610a)"],
+  ["a-lambda", "", "print([\"a\", \"b\"].map(t => t.bytes() + end))", "[Bytes(610a), Bytes(620a)]"],
+  ["a-for-loop", "", "let out: Bytes = Bytes([])\n    for t in [\"a\", \"b\"] {\n        out += t.bytes() + end\n    }\n    print(out)", "Bytes(610a620a)"],
+  ["a-match-arm", "fn ending(windows: Bool) -> Bytes {\n    match windows {\n        true => Bytes([13]) + Bytes([10]),\n        false => Bytes([10]),\n    }\n}\n\n", "print(ending(true), ending(false) == end)", "Bytes(0d0a) true"],
+  ["a-spawned-task", "fn line(text: String, end: Bytes) -> Bytes {\n    text.bytes() + end\n}\n\n", "const task = spawn line(\"z\", end)\n    print(task.wait() catch Bytes([]))", "Bytes(7a0a)"],
+]

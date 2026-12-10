@@ -17,4 +17,6 @@
 | [misuse-talks-as-one-text](misuse-talks-as-one-text.kav) | misuse | negative | One name where a list goes |
 | [conformance: grpc-talks-answer-as-messages-arrive](../../../conformance/14-standard-library/grpc-talks-answer-as-messages-arrive.kav) | fails | failure | Covered by conformance: `failed` ends a conversation with `Status` |
 | [recipes-a-guessing-game](recipes-a-guessing-game.kav) | recipes | positive | Each guess answered with a hint as it arrives |
+| [recipes-a-help-desk-bot](recipes-a-help-desk-bot.kav) | recipes | positive | a bot that answers each line as it arrives |
+| [recipes-a-counter-with-a-limit](recipes-a-counter-with-a-limit.kav) | recipes | positive | a conversation ended with OUT_OF_RANGE |
 | n/a | stages | | it takes a `Listener`, which only code with `Net` opens; a `test` block without `uses Net` is refused at that line ([std-net](../../std-net/stages-test-needs-net.cases.toml)) |

@@ -1,0 +1,22 @@
+// Item: gpu fragment fn
+// Category: basic
+// About: A gpu fragment fn is an ordinary function on the CPU too: called there, it gives the pixel's red, green, blue and opacity.
+// Spec: 15.3, 15.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple
+// expect output: (0.25, 0.2, 0.75, 1.0)
+
+type Lit {
+    position: (Float32, Float32, Float32, Float32)
+    heat: Float32
+}
+
+gpu fragment fn glow(l: Lit) -> (Float32, Float32, Float32, Float32) {
+    (l.heat, 0.2, 1.0 - l.heat, l.position.3)
+}
+
+fn main() {
+    print(glow(Lit(position: (0.0, 0.0, 0.0, 1.0), heat: 0.25)))
+}

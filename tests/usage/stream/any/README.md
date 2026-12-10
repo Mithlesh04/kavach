@@ -20,4 +20,6 @@ The misuse case with `some` says `Known-bug: checker's other-language names don'
 | [misuse-javascript-some](misuse-javascript-some.kav) | misuse | negative | some is JavaScript's name: Kavach's is any. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-needs-restock](recipes-needs-restock.kav) | recipes | positive | Say to order more when any shelf has run out. |
+| [recipes-hold-a-message-with-a-blocked-word](recipes-hold-a-message-with-a-blocked-word.kav) | recipes | positive | a message held when any word is blocked |
+| [recipes-a-late-delivery](recipes-a-late-delivery.kav) | recipes | positive | any delivery past a grace period, `none` as on time |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

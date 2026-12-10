@@ -1,0 +1,23 @@
+// Item: std.time.parse_datetime
+// Category: recipes
+// About: A hotel reads check-in and check-out as typed on its form, then counts the nights by the dates and the hours by the UTC moments.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Date.days_until, try, record.field
+// expect output: 3 nights, 69 hours
+// expect output: late check-out: false
+
+use std.time
+
+fn main() ! Error {
+    const pattern = "DD/MM/YYYY HH:mm"
+    const check_in = try time.parse_datetime("03/11/2026 14:00", pattern)
+    const check_out = try time.parse_datetime("06/11/2026 11:00", pattern)
+    const utc = try time.zone("UTC")
+    const nights = check_in.date.days_until(check_out.date)
+    const hours = (utc.moment(check_out) - utc.moment(check_in)) / 3_600_000
+    print(`{nights} nights, {hours} hours`)
+    print(`late check-out: {check_out.time.hour >= 12}`)
+}

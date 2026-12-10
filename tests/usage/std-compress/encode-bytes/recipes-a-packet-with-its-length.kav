@@ -1,0 +1,29 @@
+// Item: std.compress.encode_bytes
+// Category: recipes
+// About: A packet carries its format number, the original length in four big-endian bytes, then the packed data; the reader decodes at most that length.
+// Spec: 14.21, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode_bytes, bytes.of, bytes.read, bytes.slice, try
+// expect output: format 3, 2400 bytes, same: true
+
+use std.compress
+
+fn packet(data: Bytes, format: Int, level: Int) -> Bytes {
+    const head = Bytes.of<UInt8>(UInt8(format)) + Bytes.of<UInt32>(UInt32(data.len()), big_endian: true)
+    head + compress.encode_bytes(data, format, level)
+}
+
+fn unpack(p: Bytes) -> Bytes ! CompressError {
+    const format = Int(p[0])
+    const size = Int(p.read<UInt32>(1, big_endian: true) ?? 0)
+    try compress.decode_bytes(p[5:], format, size)
+}
+
+fn main() ! CompressError {
+    const body = "frame ".repeat(400).bytes()
+    const p = packet(body, 3, 5)
+    const back = try unpack(p)
+    print(`format {p[0]}, {p.read<UInt32>(1, big_endian: true) ?? 0} bytes, same: {back == body}`)
+}

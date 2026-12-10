@@ -1,0 +1,18 @@
+// Item: std.time.Date.iso
+// Category: misuse
+// About: iso takes no arguments: it always writes the ISO form, so a pattern given to it is refused.
+// Spec: 14.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date
+// Fix:
+//     print(day.iso())
+// expect compile error
+
+use std.time
+
+fn main() {
+    const day = time.Date(year: 2026, month: 5, day: 1)
+    print(day.iso("dd/MM/yyyy"))       // error: arguments
+}

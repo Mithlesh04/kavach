@@ -17,6 +17,8 @@
 | [misuse-optional-result](misuse-optional-result.kav) | misuse | negative | the optional result used as a plain value |
 | n/a | fails | | min_by fails only where its key does |
 | [recipes-nearest-shop](recipes-nearest-shop.kav) | recipes | positive | the nearest shop |
+| [recipes-cheapest-supplier-per-part](recipes-cheapest-supplier-per-part.kav) | recipes | positive | the cheapest quote for each part |
+| [recipes-closest-delivery-slot](recipes-closest-delivery-slot.kav) | recipes | positive | the delivery slot nearest the time asked |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage; an empty literal list gives `none` while running, not a compile error |
 | [conformance: min-by-and-max-by-give-the-first-on-a-tie](../../../conformance/14-standard-library/min-by-and-max-by-give-the-first-on-a-tie.kav) | edges | positive | ties and an empty list |
 | [conformance: max-by-puts-nan-last](../../../conformance/14-standard-library/max-by-puts-nan-last.kav) | edges | positive | NaN after every number |

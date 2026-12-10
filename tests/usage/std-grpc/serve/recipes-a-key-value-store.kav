@@ -1,0 +1,55 @@
+// Item: std.grpc.serve
+// Category: recipes
+// About: A key-value service keeps its data in a Shared dict, so a value put by one call is there for the next, whichever task answers it.
+// Spec: 14.14, 6.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, shared.update, shared.get, std.grpc.call, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, lambda, match, if let
+// Needs: net
+// expect output: stored city
+// expect output: city = pune
+// expect output: Status(code: 5, message: "no key pin")
+
+use std.grpc
+use std.net
+
+pub type Entry {
+    key: String
+    value: String
+}
+
+fn store_calls(store: Shared<{String: String}>, call: GrpcCall) -> GrpcReply {
+    const e = grpc.read<Entry>(call) catch _ => return grpc.failed(3, "not an entry")
+    match call.method {
+        "/kv.Store/Put" => {
+            store.update(d => {
+                let next = d
+                next[e.key] = e.value
+                next
+            })
+            grpc.reply(e)
+        },
+        "/kv.Store/Get" => if let value = store.get()[e.key] {
+            grpc.reply(Entry(key: e.key, value: value))
+        } else {
+            grpc.failed(5, `no key {e.key}`)
+        },
+        _ => grpc.failed(12, `no method {call.method}`),
+    }
+}
+
+fn main() ! Error {
+    const store: Shared<{String: String}> = Shared({:})
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, call => store_calls(store, call))
+    const target = `http://{listener.address()}`
+    const put = try grpc.call<Entry, Entry>(target, "/kv.Store/Put", Entry(key: "city", value: "pune"))
+    print(`stored {put.key}`)
+    const got = try grpc.call<Entry, Entry>(target, "/kv.Store/Get", Entry(key: "city", value: ""))
+    print(`{got.key} = {got.value}`)
+    match grpc.call<Entry, Entry>(target, "/kv.Store/Get", Entry(key: "pin", value: "")) {
+        ok(entry) => print(`{entry.key} = {entry.value}`),
+        err(e) => print(e),
+    }
+}

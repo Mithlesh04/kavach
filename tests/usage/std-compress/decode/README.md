@@ -20,6 +20,8 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | one format read as another |
 | [fails-a-negative-most](fails-a-negative-most.kav) | fails | failure | a negative `most:` worked out while running panics |
 | [recipes-read-a-request-body](recipes-read-a-request-body.kav) | recipes | positive | a gzip request body, at most 1 MB |
+| [recipes-a-body-in-a-json-envelope](recipes-a-body-in-a-json-envelope.kav) | recipes | positive | a compressed body as base64 inside JSON, by its encoding name |
+| [recipes-a-log-written-in-parts](recipes-a-log-written-in-parts.kav) | recipes | positive | gzip members read as one; a copy cut short is corrupt |
 | [stages-a-known-negative-most](stages-a-known-negative-most.kav) | stages | negative | `most: -1` written in the code is a compile error |
 
 `most` reached, data cut short or empty, and gzip members: conformance [compress-decoding-stops-at-most](../../../conformance/14-standard-library/compress-decoding-stops-at-most.kav), [compress-decoding-stops-at-64-mb-by-default](../../../conformance/14-standard-library/compress-decoding-stops-at-64-mb-by-default.kav), [compress-cut-short-data-is-corrupt](../../../conformance/14-standard-library/compress-cut-short-data-is-corrupt.kav), [compress-gzip-members-decode-as-one](../../../conformance/14-standard-library/compress-gzip-members-decode-as-one.kav).

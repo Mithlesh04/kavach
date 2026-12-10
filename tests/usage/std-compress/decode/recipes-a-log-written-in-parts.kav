@@ -1,0 +1,30 @@
+// Item: std.compress.decode
+// Category: recipes
+// About: A log written in parts, each its own gzip member, is read back as one text; a copy cut short is refused as corrupt.
+// Spec: 14.21, 2.13, 2.19, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, bytes.slice, string.split, list.join, match, for
+// expect output: 3 lines: boot, login asha, logout asha
+// expect output: cut short: refused
+
+use std.compress
+
+fn read_log(packed: Bytes) -> String {
+    const raw = compress.decode(packed, Format.Gzip) catch e => match e {
+        CompressError.Corrupt(_) => return "refused",
+        CompressError.TooLarge(most) => return `more than {most} bytes`,
+    }
+    const lines = (raw.text() ?? "").split(";")
+    `{lines.len()} lines: {lines.join(", ")}`
+}
+
+fn main() {
+    let log: Bytes = Bytes([])
+    for part in ["boot", ";login asha", ";logout asha"] {
+        log = log + compress.encode(part.bytes(), Format.Gzip)
+    }
+    print(read_log(log))
+    print(`cut short: {read_log(log[0:log.len() - 4])}`)
+}

@@ -15,6 +15,8 @@ Usage tests for running and drawing on the GPU: `gpu fn` and `map` (spec [chapte
 | [canvas](canvas/README.md) | `gpu.canvas`, `frame.clear`, `canvas.pixels`, the software GPU | 4 |
 | [texture](texture/README.md) | `gpu.texture` | 3 |
 | [screen](screen/README.md) | `gpu.screen`, `Present` | 1 |
+| [vertex-fn](vertex-fn/README.md) | `gpu vertex fn` | 1 |
+| [fragment-fn](fragment-fn/README.md) | `gpu fragment fn` | 1 |
 | [pipeline](pipeline/README.md) | `gpu.pipeline`, kept between runs (not built yet) | 1 |
 | [set-clip](set-clip/README.md) | `frame.set_clip` | 1 |
 | [clear-clip](clear-clip/README.md) | `frame.clear_clip` | 1 |

@@ -5,7 +5,7 @@ about = "A tagged literal is nested {place}."
 spec = "10.15, 2.4, 3.2, 4.3, 2.2"
 since = "1.0.0"
 source = "ai"
-uses = "type, record, match, dict, fn"
+uses = "record, match, dict, fn"
 template = """
 literal kib: Int check read_kib
 

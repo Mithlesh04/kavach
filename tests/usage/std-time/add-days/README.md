@@ -18,4 +18,6 @@
 | [misuse-a-duration-for-days](misuse-a-duration-for-days.kav) | misuse | negative | a `Duration` is refused |
 | n/a | fails | | the spec names no failure: every whole number of days gives a date (a result past year 9999 is not specified) |
 | [recipes-invoice-due-date](recipes-invoice-due-date.kav) | recipes | positive | an invoice's due date |
+| [recipes-a-delivery-window](recipes-a-delivery-window.kav) | recipes | positive | three to five days after an order, with weekdays |
+| [recipes-a-sprint-plan](recipes-a-sprint-plan.kav) | recipes | positive | two-week sprints, each start and end |
 | n/a | stages | | no stage changes the result: it has no `require` on a number (7.7) and does nothing at build time |

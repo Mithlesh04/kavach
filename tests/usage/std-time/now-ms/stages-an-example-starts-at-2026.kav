@@ -1,0 +1,19 @@
+// Item: std.time.now_ms
+// Category: stages
+// About: kavach run reads the real clock, but under kavach test an example's clock is already frozen at 2026-01-01 00:00 UTC, so its now_ms is known.
+// Spec: 14.4, 7.6, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+pub fn now_seconds() -> Int
+    example now_seconds() == 1_767_225_600
+{
+    time.now_ms() / 1_000
+}

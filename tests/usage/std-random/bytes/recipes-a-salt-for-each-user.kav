@@ -1,0 +1,26 @@
+// Item: std.random.bytes
+// Category: recipes
+// About: Each user gets their own 16-byte salt for hashing a password, kept in a dict by name.
+// Spec: 14.15, 2.13, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, dict.keys, dict.values, list.all, bytes.len
+// expect output: ["asha", "ravi", "meera"]
+// expect output: true
+
+use std.random
+
+fn salts(users: [String]) -> {String: Bytes} uses Random {
+    let made: {String: Bytes} = {:}
+    for user in users {
+        made[user] = random.bytes(16)
+    }
+    made
+}
+
+fn main() {
+    const table = salts(["asha", "ravi", "meera"])
+    print(table.keys())
+    print(table.values().all(salt => salt.len() == 16))
+}

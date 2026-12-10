@@ -19,6 +19,8 @@
 | [misuse-a-float-for-a-count](misuse-a-float-for-a-count.kav) | misuse | negative | a `Float` |
 | [fails-a-negative-number-from-a-difference](fails-a-negative-number-from-a-difference.kav) | fails | failure | a negative `n` breaks the `require` |
 | [recipes-items-sold-by-region](recipes-items-sold-by-region.kav) | recipes | positive | one series per region |
+| [recipes-failed-logins-by-reason](recipes-failed-logins-by-reason.kav) | recipes | positive | failed logins counted per reason |
+| [recipes-bytes-uploaded](recipes-bytes-uploaded.kav) | recipes | positive | bytes counted, negative sizes refused first |
 | [stages-a-known-negative-number](stages-a-known-negative-number.kav) | stages | negative | a known `-1` is refused while compiling (7.7); worked out, it panics |
 
 No capability, and a negative number after good ones: conformance [log-metrics-and-spans-need-no-capability](../../../conformance/14-standard-library/log-metrics-and-spans-need-no-capability.kav), [log-count-takes-no-negative-number](../../../conformance/14-standard-library/log-count-takes-no-negative-number.kav).

@@ -1,0 +1,29 @@
+// Item: list.find_last_index
+// Category: recipes
+// About: A bank statement finds the last deposit and adds up what was spent after it.
+// Spec: 14.2, 2.2, 2.4, 2.19, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, list.slice, list.sum
+// expect output: last deposit: day 9, 1200
+// expect output: spent since: 540
+
+type Tx {
+    day: Int
+    amount: Int
+}
+
+fn main() {
+    const statement = [
+        Tx(day: 1, amount: 5000),
+        Tx(day: 3, amount: -200),
+        Tx(day: 9, amount: 1200),
+        Tx(day: 12, amount: -450),
+        Tx(day: 15, amount: -90),
+    ]
+    if let i = statement.find_last_index(t => t.amount > 0) {
+        print(`last deposit: day {statement[i].day}, {statement[i].amount}`)
+        print(`spent since: {statement[i + 1:].sum(t => -t.amount)}`)
+    }
+}

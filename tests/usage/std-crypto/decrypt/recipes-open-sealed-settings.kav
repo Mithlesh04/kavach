@@ -1,0 +1,38 @@
+// Item: std.crypto.decrypt
+// Category: recipes
+// About: Sealed settings, one name:base64 line each, are opened into a dict at start-up; a line sealed with another key is reported by name.
+// Spec: 14.19, 14.20, 2.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt, std.base64.encode, std.base64.decode, string.split, dict, dict.keys, match, for
+// expect output: db_password: opened
+// expect output: smtp_password: can't open
+// expect output: ready: ["db_password"]
+
+use std.base64
+use std.crypto
+
+fn open_all(key: Bytes, lines: [String]) -> {String: String} {
+    let out: {String: String} = {:}
+    for line in lines {
+        const parts = line.split(":")
+        const sealed = base64.decode(parts[1]) catch _ => Bytes([])
+        match crypto.decrypt(key, sealed) {
+            ok(plain) => {
+                out[parts[0]] = plain.text() ?? ""
+                print(`{parts[0]}: opened`)
+            },
+            err(_) => print(`{parts[0]}: can't open`),
+        }
+    }
+    out
+}
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const db = base64.encode(try crypto.encrypt(key, "hunter2".bytes()))
+    const smtp = base64.encode(try crypto.encrypt(crypto.aes_key(), "letmein".bytes()))
+    const settings = open_all(key, [`db_password:{db}`, `smtp_password:{smtp}`])
+    print(`ready: {settings.keys()}`)
+}

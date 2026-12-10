@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.index"
+category = "places"
+about = "A dict read by key in {place}."
+spec = "2.19, 2.7, 3.1, 3.3, 4.3, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, lambda, list.map, for, match, spawn, task.wait, catch, operator.default"
+template = '''
+{top}fn main() {
+    const stock = {"tea": 12, "milk": 0}
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["a-function", "fn count(stock: {String: Int}, item: String) -> Int {\n    stock[item] ?? 0\n}\n\n", "print(count(stock, \"sugar\"))", "0"],
+  ["a-lambda", "", "print([\"milk\", \"tea\"].map(item => stock[item] ?? 0))", "[0, 12]"],
+  ["a-for-loop-over-the-keys", "", "for item in stock.keys() {\n        print(item, stock[item] ?? 0)\n    }", "tea 12\nmilk 0"],
+  ["a-match-on-the-read", "", "match stock[\"milk\"] {\n        none => print(\"not sold\"),\n        0 => print(\"sold out\"),\n        _ => print(\"in stock\"),\n    }", "sold out"],
+  ["a-spawned-task", "fn count(stock: {String: Int}, item: String) -> Int {\n    stock[item] ?? 0\n}\n\n", "const task = spawn count(stock, \"tea\")\n    print(task.wait() catch -1)", "12"],
+]

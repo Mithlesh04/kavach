@@ -1,0 +1,23 @@
+// Item: json.bigint
+// Category: recipes
+// About: Keep each order's status under its id, read as a BigInt whether the JSON writes it as a number or as text.
+// Spec: 2.12, 2.1, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.index, json.text, dict, operator.default
+// expect output: paid
+// expect output: sent
+
+use std.json
+
+fn main() ! JsonError {
+    const reply = try json.parse(`\{"orders": [\{"id": "18446744073709551616", "status": "paid"}, \{"id": 7, "status": "sent"}]}`)
+    let status: {BigInt: String} = {:}
+    for order in reply["orders"].list() ?? [] {
+        status[order["id"].bigint() ?? 0] = order["status"].text() ?? "unknown"
+    }
+    const wanted: BigInt = 18446744073709551616
+    print(status[wanted] ?? "missing")
+    print(status[BigInt(7)] ?? "missing")
+}

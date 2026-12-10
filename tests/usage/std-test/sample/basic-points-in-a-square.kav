@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: basic
+// About: A Point implements Sample with gen.int, so every Point kavach test makes lies in the square from -10 to 10, and the ensure on its distance holds.
+// Spec: 11.3, 14.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Gen.int, ensure, int.abs
+// expect test pass
+
+type Point: Sample {
+    x: Int
+    y: Int
+
+    fn sample(gen: Gen) -> Point {
+        Point(x: gen.int(-10, 10), y: gen.int(-10, 10))
+    }
+}
+
+fn steps_from_origin(p: Point) -> Int
+    ensure result >= 0 and result <= 20
+{
+    p.x.abs() + p.y.abs()
+}

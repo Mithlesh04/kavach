@@ -1,0 +1,25 @@
+// Item: ring.push
+// Category: recipes
+// About: A search box keeps the last three searches, trimmed and in lower case, skipping empty ones and one equal to the newest.
+// Spec: 2.2, 2.7, 14.2, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, string.lower, ring.last, ring.to_list, continue, for
+// expect output: ["bags", "hats", "socks"]
+
+fn remember(searches: [String]) -> [String] {
+    let recent = Ring<String, max: 3>()
+    for query in searches {
+        const q = query.trim().lower()
+        if q.is_empty() or recent.last() == q {
+            continue
+        }
+        recent.push(q)
+    }
+    recent.to_list()
+}
+
+fn main() {
+    print(remember(["Shoes", "shoes ", "", "bags", "hats", "Socks"]))
+}

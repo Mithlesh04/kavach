@@ -1,0 +1,33 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A {elem.type} field with a default written {eq.about} is one field, and {made.about} (1.1: a line that ends with `=` goes on)."
+spec = "1.1, 1.2, 1.8, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {
+    first: {elem.type}{eq.code}{made.default}
+}
+
+fn main() {
+    const box = {made.code}
+    print(box.first)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+eq = [
+  { name = "on-one-line",              about = "on one line",                                     code = " = " },
+  { name = "value-on-the-next-line",   about = "with `=` at the line's end and the value on the next", code = " =\n        " },
+  { name = "comment-after-equals",     about = "with a line comment after `=`",                   code = " =    // the usual value\n        " },
+  { name = "block-comment-over-lines", about = "with a block comment over lines after `=`",        code = " = /* the usual\n       value */ " },
+  { name = "block-comment-before",     about = "with a block comment before `=`",                 code = " /* usual */ = " },
+]
+made = [
+  { name = "left-out", about = "a record made without it takes the default", default = "{elem.sample}", code = "Box()" },
+  { name = "given",    about = "a value given for it is kept instead",       default = "{elem.other}",  code = "Box(first: {elem.sample})" },
+]

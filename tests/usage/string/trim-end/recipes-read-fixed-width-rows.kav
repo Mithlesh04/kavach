@@ -1,0 +1,35 @@
+// Item: string.trim_end
+// Category: recipes
+// About: Read rows of a fixed-width file, taking the padding off the end of each field.
+// Spec: 14.2, 2.19, 2.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.slice, string.lines, catch, for
+// expect output: Row(name: "Asha", city: "Pune", age: 31)
+// expect output: Row(name: "Ravi", city: "Kochi", age: 27)
+// expect output: Row(name: "Lena Rao", city: "Delhi", age: 45)
+
+type Row {
+    name: String
+    city: String
+    age: Int
+}
+
+fn read_row(line: String) -> Row {
+    const name = line[0:10].trim_end()
+    const city = line[10:20].trim_end()
+    const age = Int(line[20:]) catch 0
+    Row(name: name, city: city, age: age)
+}
+
+fn main() {
+    const file = `
+        Asha      Pune      31
+        Ravi      Kochi     27
+        Lena Rao  Delhi     45
+        `
+    for line in file.lines() {
+        print(read_row(line))
+    }
+}

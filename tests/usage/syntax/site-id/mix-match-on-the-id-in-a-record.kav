@@ -1,0 +1,29 @@
+// Item: site_id
+// Category: mix
+// About: A hook names its place with a match on site_id(), with a guard, and gives it in a record.
+// Spec: 3.11, 4.3, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: hooks, match, record, list
+// expect output: [Slot(id: 1, label: "a:first"), Slot(id: 2, label: "b:even"), Slot(id: 3, label: "c:odd")]
+
+type Slot {
+    id: Int
+    label: String
+}
+
+hook fn use_slot(name: String) -> Slot {
+    const id = site_id()
+    const kind = match id {
+        1 => "first",
+        _ if id % 2 == 0 => "even",
+        _ => "odd",
+    }
+    Slot(id: id, label: `{name}:{kind}`)
+}
+
+fn main() {
+    const slots = [use_slot("a"), use_slot("b"), use_slot("c")]
+    print(slots)
+}

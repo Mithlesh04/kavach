@@ -1,0 +1,37 @@
+// Item: std.crypto.equal
+// Category: recipes
+// About: A form's CSRF token, sent as base64 text, is compared in constant time with the one kept in the session.
+// Spec: 14.19, 14.20, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256, std.base64.encode, std.base64.decode, dict.get, if let, catch
+// expect output: s1: ok
+// expect output: s1: forged
+// expect output: s1: not base64
+// expect output: s9: no session
+
+use std.base64
+use std.crypto
+
+fn check(sessions: {String: Bytes}, session: String, sent: String) -> String {
+    if let expected = sessions.get(session) {
+        const token = base64.decode(sent) catch _ => return "not base64"
+        if crypto.equal(token, expected) {
+            return "ok"
+        }
+        return "forged"
+    }
+    "no session"
+}
+
+fn main() {
+    // A fixed token keeps the case repeatable; a server makes it with crypto.random_bytes.
+    const token = crypto.sha256("session s1".bytes())
+    const sessions: {String: Bytes} = {"s1": token}
+    const form_token = base64.encode(token)
+    print(`s1: {check(sessions, "s1", form_token)}`)
+    print(`s1: {check(sessions, "s1", base64.encode("guess".bytes()))}`)
+    print(`s1: {check(sessions, "s1", "%%%")}`)
+    print(`s9: {check(sessions, "s9", form_token)}`)
+}

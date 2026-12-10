@@ -1,0 +1,36 @@
+// Item: string.pad_right
+// Category: recipes
+// About: Export people as fixed-width lines for an old system: each field cut or padded to its width.
+// Spec: 14.2, 2.19, 2.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.slice, string.pad_left, named-arguments, for
+// expect output: Asha RaghuPune....031
+// expect output: Ravi......Kochi...027
+// expect output: Lena......Bengalur045
+
+type Person {
+    name: String
+    city: String
+    age: Int
+}
+
+fn field(text: String, width: Int, fill: Char = '.') -> String {
+    text[:width].pad_right(width, fill)
+}
+
+fn line(p: Person) -> String {
+    field(p.name, 10) + field(p.city, 8) + `{p.age}`.pad_left(3, '0')
+}
+
+fn main() {
+    const people = [
+        Person(name: "Asha Raghunathan", city: "Pune", age: 31),
+        Person(name: "Ravi", city: "Kochi", age: 27),
+        Person(name: "Lena", city: "Bengaluru", age: 45),
+    ]
+    for p in people {
+        print(line(p))
+    }
+}

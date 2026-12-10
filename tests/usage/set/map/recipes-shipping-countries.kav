@@ -1,0 +1,16 @@
+// Item: set.map
+// Category: recipes
+// About: Turn the cities orders ship to into the countries they are in, each country once.
+// Spec: 14.2, 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, set.len, set.of
+// expect output: 4 cities in 3 countries: Set.of("IN", "US", "GB")
+
+fn main() {
+    const country_of = {"Pune": "IN", "Delhi": "IN", "Austin": "US", "Leeds": "GB"}
+    const cities = Set.of("Pune", "Austin", "Delhi", "Leeds", "Pune")
+    const countries = cities.map(c => country_of[c] ?? "??")
+    print(`{cities.len()} cities in {countries.len()} countries: {countries}`)
+}

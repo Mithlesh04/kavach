@@ -1,0 +1,47 @@
+// Item: std.http.events
+// Category: recipes
+// About: A shop sends an event with a JSON alert for each item that runs low, and the client decodes each data line back into a record.
+// Spec: 14.11, 2.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.EventStream.send, std.json.stringify, std.json.decode, std.net.listen, std.net.connect, record, list.filter, string.lines, string.starts_with, string.remove_prefix, string.trim_end, for, if
+// Needs: net
+// expect output: tea: 2 left
+// expect output: pen: 0 left
+
+use std.http
+use std.json
+use std.net
+
+type Alert {
+    item: String
+    left: Int
+}
+
+fn alerts(r: Request) -> Response {
+    const stock = [Alert(item: "tea", left: 2), Alert(item: "cake", left: 9), Alert(item: "pen", left: 0)]
+    http.events(r, out => {
+        for alert in stock.filter(a => a.left < 3) {
+            try out.send(json.stringify(alert), event: "low-stock")
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, alerts)
+    const crlf = `\r\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /alerts HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    for line in (all.text() ?? "").lines() {
+        if line.starts_with("data: ") {
+            const alert = try json.decode<Alert>(line.trim_end().remove_prefix("data: "))
+            print(`{alert.item}: {alert.left} left`)
+        }
+    }
+}

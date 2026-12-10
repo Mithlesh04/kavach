@@ -1,0 +1,24 @@
+// Item: list.min_by
+// Category: recipes
+// About: A delivery is booked in the slot nearest the time the customer asked for, the earlier one on a tie.
+// Spec: 14.2, 2.2, 2.7, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs, string.pad_left, for, operator.default, fn
+// expect output: for 11:40, the closest slot is 11:00
+// expect output: for 14:00, the closest slot is 13:00
+
+fn clock(minute: Int) -> String {
+    const hours = `{minute / 60}`.pad_left(2, '0')
+    const mins = `{minute % 60}`.pad_left(2, '0')
+    `{hours}:{mins}`
+}
+
+fn main() {
+    const slots = [540, 660, 780, 900]
+    for want in [700, 840] {
+        const best = slots.min_by(s => (s - want).abs()) ?? 0
+        print(`for {clock(want)}, the closest slot is {clock(best)}`)
+    }
+}

@@ -1,0 +1,19 @@
+// Item: dict.to_list
+// Category: recipes
+// About: Write a cart as numbered invoice lines, each with its quantity and price.
+// Spec: 14.2, 2.2, 2.3, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.enumerate, tuple, operator.default, for
+// expect output: 1. jam x1 = 90
+// expect output: 2. tea x3 = 60
+
+fn main() {
+    const prices = {"tea": 20, "jam": 90}
+    const cart = {"jam": 1, "tea": 3}
+    const lines = cart.to_list().map(p => `{p.0} x{p.1} = {(prices[p.0] ?? 0) * p.1}`)
+    for (n, line) in lines.enumerate() {
+        print(`{n + 1}. {line}`)
+    }
+}

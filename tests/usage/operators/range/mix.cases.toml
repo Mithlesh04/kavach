@@ -5,7 +5,7 @@ about = "Ranges together with {with}."
 spec = "1.8, 2.2, 2.19, 4.3, 4.4, 4.6"
 since = "1.0.0"
 source = "ai"
-uses = "for, match, break, list.enumerate, slicing"
+uses = "for, match, break, list.enumerate, list.slice"
 template = '''
 fn main() {
     {body}

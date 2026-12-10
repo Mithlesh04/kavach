@@ -20,4 +20,6 @@
 | [misuse-number-given](misuse-number-given.kav) | misuse | negative | A number given |
 | n/a | fails | | It gives `none`, never fails |
 | [recipes-read-statuses](recipes-read-statuses.kav) | recipes | positive | Statuses read from the lines of an export |
+| [recipes-console-commands](recipes-console-commands.kav) | recipes | positive | Typed commands read as variants |
+| [recipes-opening-hours](recipes-opening-hours.kav) | recipes | positive | Opening hours for a day name from a form |
 | [stages-written-text-is-worked-out-while-running](stages-written-text-is-worked-out-while-running.kav) | stages | warning, failure | `.unwrap()` of a parse of written text panics while running, not refused |

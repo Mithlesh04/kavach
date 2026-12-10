@@ -1,0 +1,36 @@
+// Item: std.crypto.p256_public
+// Category: recipes
+// About: A P-256 public key is published as a JWK: its first byte is 4, and x and y are its next two 32-byte halves in URL-safe base64.
+// Spec: 14.19, 14.20, 2.12, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.base64.encode, std.json.stringify, std.json.parse, bytes.slice, record
+// expect output: first byte 4
+// expect output: kty EC, crv P-256, x 43 characters, y 43 characters
+
+use std.base64
+use std.crypto
+use std.json
+
+type Jwk {
+    kty: String
+    crv: String
+    x: String
+    y: String
+}
+
+fn to_jwk(public: Bytes) -> Jwk {
+    const x = base64.encode(public[1:33], url: true, pad: false)
+    const y = base64.encode(public[33:65], url: true, pad: false)
+    Jwk(kty: "EC", crv: "P-256", x: x, y: y)
+}
+
+fn main() ! Error {
+    const public = try crypto.p256_public(crypto.p256_secret())
+    print(`first byte {public[0]}`)
+    const doc = try json.parse(json.stringify(to_jwk(public)))
+    const x = doc["x"].text() ?? ""
+    const y = doc["y"].text() ?? ""
+    print(`kty {doc["kty"].text() ?? ""}, crv {doc["crv"].text() ?? ""}, x {x.len()} characters, y {y.len()} characters`)
+}

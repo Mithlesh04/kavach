@@ -1,0 +1,22 @@
+// Item: std.time.parse_datetime
+// Category: recipes
+// About: A calendar reads an event's wall-clock time and sets reminders a day, two hours and a month after it, from periods written as text.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_period, for, try, list, operator.arithmetic
+// expect output: P1D: 2026-02-01T22:00:00
+// expect output: PT2H: 2026-02-01T00:00:00
+// expect output: P1M: 2026-02-28T22:00:00
+
+use std.time
+
+fn main() ! Error {
+    const event = try time.parse_datetime("2026-01-31T22:00")
+    for text in ["P1D", "PT2H", "P1M"] {
+        const period = try time.parse_period(text)
+        const after = event + period
+        print(`{text}: {after.iso()}`)
+    }
+}

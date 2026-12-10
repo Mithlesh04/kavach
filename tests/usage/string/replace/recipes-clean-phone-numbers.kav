@@ -1,0 +1,32 @@
+// Item: string.replace
+// Category: recipes
+// About: Strip spaces, dashes and brackets from typed phone numbers and keep the ones with 10 digits.
+// Spec: 14.2, 2.6, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, string.len, list.map, for
+// expect output: Valid(digits: "0225550142")
+// expect output: Valid(digits: "9876543210")
+// expect output: Invalid(length: 5)
+
+type Phone = Valid(digits: String) | Invalid(length: Int)
+
+fn clean(typed: String) -> Phone {
+    const digits = typed.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+    match digits.len() {
+        10 => Phone.Valid(digits: digits),
+        n => Phone.Invalid(length: n),
+    }
+}
+
+fn main() {
+    const typed = [
+        "(022) 555-0142",
+        "98 765 43210",
+        "555-01",
+    ]
+    for phone in typed.map(clean) {
+        print(phone)
+    }
+}

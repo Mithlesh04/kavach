@@ -1,0 +1,38 @@
+// Item: string.split
+// Category: recipes
+// About: Total a CSV file's amounts per category, counting rows whose amount isn't a number.
+// Spec: 14.2, 2.1, 5.3, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, dict, catch, continue, for, destructuring
+// expect output: {"food": 205, "travel": 340}
+// expect output: 1 bad row
+
+fn totals(csv: String) -> ({String: Int}, Int) {
+    let sums: {String: Int} = {:}
+    let bad = 0
+    for line in csv.lines()[1:] {
+        const cells = line.split(",")
+        const amount = Int(cells[2]) catch _ => {
+            bad += 1
+            continue
+        }
+        sums[cells[0]] = (sums[cells[0]] ?? 0) + amount
+    }
+    (sums, bad)
+}
+
+fn main() {
+    const csv = `
+        category,item,amount
+        food,rice,120
+        travel,bus,40
+        food,tea,abc
+        food,dal,85
+        travel,taxi,300
+        `
+    const (sums, bad) = totals(csv)
+    print(sums)
+    print(`{bad} bad row`)
+}

@@ -18,4 +18,6 @@
 | [misuse-counted-twice](misuse-counted-twice.kav) | misuse | negative | A stream counted twice is read twice, so the second count is refused. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-error-lines](recipes-error-lines.kav) | recipes | positive | Count the lines of a log that start with ERROR. |
+| [recipes-long-words-in-a-review](recipes-long-words-in-a-review.kav) | recipes | positive | words of a review at least so long |
+| [recipes-lock-after-failed-logins](recipes-lock-after-failed-logins.kav) | recipes | positive | failed logins per user |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

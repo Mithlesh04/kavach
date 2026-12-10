@@ -1,0 +1,38 @@
+// Item: std.log.info
+// Category: recipes
+// About: A sales import reads CSV rows, totals them per region, and writes one info event for each region's total.
+// Spec: 14.12, 14.2, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.map, list.group_by, dict.map_values, dict.to_list, try
+// expect output: INFO RegionTotal(region: "north", total: 220)
+// expect output: INFO RegionTotal(region: "south", total: 80)
+// expect output: 2 regions from 3 rows
+
+use std.log
+
+type RegionTotal: LogEvent {
+    region: String
+    total: Int
+}
+
+type Sale {
+    region: String
+    amount: Int
+}
+
+fn parse(line: String) -> Sale ! Error {
+    const parts = line.split(",")
+    Sale(region: parts[0], amount: try Int(parts[1]))
+}
+
+fn main() ! Error {
+    const lines = ["north,120", "south,80", "north,100"]
+    const sales = try lines.map(parse)
+    const totals = sales.group_by(s => s.region).map_values(g => g.sum(s => s.amount))
+    for (region, total) in totals.to_list() {
+        log.info(RegionTotal(region: region, total: total))
+    }
+    print(`{totals.len()} regions from {sales.len()} rows`)
+}

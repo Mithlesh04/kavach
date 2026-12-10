@@ -1,0 +1,21 @@
+// Item: stream.slice
+// Category: recipes
+// About: Only every nth sample of a range of readings is added up, for two steps.
+// Spec: 2.22, 2.19, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, stream.sum, for
+// Known-bug: not built (spec 2.22)
+// expect output: every 10: 450
+// expect output: every 25: 150
+
+fn sampled_total(samples: Stream<Int>, every: Int) -> Int {
+    samples[::every].sum(s => s)
+}
+
+fn main() {
+    for every in [10, 25] {
+        print(`every {every}: {sampled_total(0..100, every)}`)
+    }
+}

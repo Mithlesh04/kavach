@@ -19,4 +19,6 @@ Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standar
 | [misuse-number-part](misuse-number-part.kav) | misuse | negative | remove_prefix takes text, not a number. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-bearer-token](recipes-bearer-token.kav) | recipes | positive | Read the token from an Authorization header, or none when it isn't a Bearer token. |
+| [recipes-chat-commands](recipes-chat-commands.kav) | recipes | positive | Run the chat messages that are commands, written after a `!`. |
+| [recipes-relative-paths](recipes-relative-paths.kav) | recipes | positive | Show the files under a project's root relative to it, and mark the ones outside. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

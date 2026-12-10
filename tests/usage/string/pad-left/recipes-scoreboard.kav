@@ -1,0 +1,31 @@
+// Item: string.pad_left
+// Category: recipes
+// About: Print a scoreboard, highest first, with names on the left and scores lined up on the right.
+// Spec: 14.2, 2.4, 2.2, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, string.pad_right, for
+// expect output: Ravi   1250
+// expect output: Asha    870
+// expect output: Lena     95
+
+type Player {
+    name: String
+    score: Int
+}
+
+fn row(p: Player) -> String {
+    p.name.pad_right(6) + `{p.score}`.pad_left(5)
+}
+
+fn main() {
+    const players = [
+        Player(name: "Asha", score: 870),
+        Player(name: "Ravi", score: 1250),
+        Player(name: "Lena", score: 95),
+    ]
+    for p in players.sort_by(x => -x.score) {
+        print(row(p))
+    }
+}

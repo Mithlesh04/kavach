@@ -29,6 +29,8 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-generic-type-given-a-function](misuse-generic-type-given-a-function.kav) | misuse | negative | A generic type whose method compares its `K` can't be made with a `K` holding a function. |
 | [misuse-generic-type-written-in-a-parameter](misuse-generic-type-written-in-a-parameter.kav) | misuse | negative | The same type written with a `T` holding a function, in a parameter, is refused too. |
 | [recipes-valid-port](recipes-valid-port.kav) | recipes | positive | A chained comparison checks that a port number is between 1 and 65535. |
+| [recipes-sort-by-age-then-name](recipes-sort-by-age-then-name.kav) | recipes | positive | people sorted by age, then name |
+| [recipes-is-a-version-newer](recipes-is-a-version-newer.kav) | recipes | positive | versions compared as lists |
 | [stages-float-sum-worked-out-while-running](stages-float-sum-worked-out-while-running.kav) | stages | warning | `==` on a sum of float constants is exact and gives no warning; the same sum worked out while running differs in its last bits, so `==` warns and near is the right check. |
 
 Functions can't be compared (1.8), already in the conformance tests: two functions (`functions-cant-be-compared`), values holding one (`values-holding-functions-cant-be-compared`), a generic function's `T` (`a-generic-compare-cant-take-a-function`), a generic type's `T` made, called statically and written (`a-generic-types-compare-cant-take-a-function`), and comparing with `none` (`a-function-may-be-compared-with-none`). `std.memo` alone compares functions as the same value: [std-memo](../../std-memo/README.md).

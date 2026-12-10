@@ -1,0 +1,21 @@
+// Item: stream.to_list
+// Category: recipes
+// About: HTTP status codes are kept as a list and grouped into ok and error, in the order each group is first seen.
+// Spec: 2.22, 14.2, 2.2, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.group_by, dict.to_list, for, destructuring, if
+// expect output: ok: 3
+// expect output: error: 2
+
+fn by_status(codes: Stream<Int>) -> {String: [Int]} {
+    codes.to_list().group_by(c => if c < 400 { "ok" } else { "error" })
+}
+
+fn main() {
+    const grouped = by_status([200, 404, 301, 500, 200])
+    for (kind, codes) in grouped.to_list() {
+        print(`{kind}: {codes.len()}`)
+    }
+}

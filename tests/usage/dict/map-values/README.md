@@ -17,5 +17,7 @@
 | [misuse-wrong-result-type](misuse-wrong-result-type.kav) | misuse | negative | a lambda giving the wrong type |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-convert-prices](recipes-convert-prices.kav) | recipes | positive | prices converted, keys kept |
+| [recipes-grade-each-student](recipes-grade-each-student.kav) | recipes | positive | marks totalled, then graded |
+| [recipes-vote-shares](recipes-vote-shares.kav) | recipes | positive | each option's share of the votes |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: dict-map-values-keeps-the-keys](../../../conformance/14-standard-library/dict-map-values-keeps-the-keys.kav) | basic | positive | the keys kept in order |

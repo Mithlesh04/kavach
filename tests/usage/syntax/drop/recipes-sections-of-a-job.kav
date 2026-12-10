@@ -1,0 +1,46 @@
+// Item: drop
+// Category: recipes
+// About: A nightly job prints where each section begins and ends: a helper returns a Section, and its drop prints the end when the caller's block ends.
+// Spec: 6.1, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, fn, for, continue, string.is_empty, operator.compound-assignment, template
+// expect output: begin nightly job
+// expect output: begin import
+// expect output: kept 2
+// expect output: end import
+// expect output: imported 2
+// expect output: end nightly job
+
+type Section: Drop {
+    title: String
+
+    fn drop(self) {
+        print(`end {self.title}`)
+    }
+}
+
+fn section(title: String) -> Section {
+    print(`begin {title}`)
+    Section(title: title)
+}
+
+fn import_orders(rows: [String]) -> Int {
+    const _section = section("import")
+    let kept = 0
+    for row in rows {
+        if row.is_empty() {
+            continue
+        }
+        kept += 1
+    }
+    print(`kept {kept}`)
+    kept
+}
+
+fn main() {
+    const _job = section("nightly job")
+    const count = import_orders(["a", "", "b"])
+    print(`imported {count}`)
+}

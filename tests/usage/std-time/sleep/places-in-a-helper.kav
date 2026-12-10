@@ -1,0 +1,21 @@
+// Item: std.time.sleep
+// Category: places
+// About: A pub helper that sleeps writes uses Clock, and takes the Duration as a parameter.
+// Spec: 14.4, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, uses, std.time.Duration
+// Needs: clock
+// expect output: rested 5 ms
+
+use std.time
+
+pub fn rest(d: Duration) -> String uses Clock {
+    time.sleep(d)
+    `rested {d.ms} ms`
+}
+
+fn main() {
+    print(rest(5.ms))
+}

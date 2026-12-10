@@ -19,4 +19,6 @@ Conformance: [bytes-read-numbers-at-a-place](../../../conformance/02-types/bytes
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | read gives a number?, so it needs a default before arithmetic. |
 | n/a | fails | | It never fails: bytes that don't all fit give `none` |
 | [recipes-png-image-size](recipes-png-image-size.kav) | recipes | positive | Read an image's width and height from a PNG IHDR chunk, big-endian. |
+| [recipes-wav-format](recipes-wav-format.kav) | recipes | positive | Read the channel count, sample rate and sample size from a WAV file's header. |
+| [recipes-fixed-size-records](recipes-fixed-size-records.kav) | recipes | positive | Read 6-byte records, a big-endian sensor id and value each, until no whole record is left. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

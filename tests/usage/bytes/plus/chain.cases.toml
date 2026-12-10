@@ -1,0 +1,24 @@
+schema = 1
+item = "bytes.plus"
+category = "chain"
+about = "The joined bytes feed {next}."
+spec = "2.13, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "{next}"
+template = '''
+fn main() {
+    const head = "ok".bytes()
+    const tail = Bytes([33])
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["bytes.len", "(head + tail).len()", "3"],
+  ["bytes.text", "(head + tail).text() ?? \"?\"", "ok!"],
+  ["bytes.to_list", "(head + tail).to_list()", "[111, 107, 33]"],
+  ["bytes.index_of", "(head + tail).index_of(tail)", "2"],
+  ["bytes.index", "(head + tail)[#1]", "33"],
+]

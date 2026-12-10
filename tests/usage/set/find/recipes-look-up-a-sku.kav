@@ -1,0 +1,28 @@
+// Item: set.find
+// Category: recipes
+// About: Look up a product code by its prefix, giving a union that says whether it was found.
+// Spec: 14.2, 2.6, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, if let, string.starts_with, for
+// expect output: Found(sku: "TEA-100")
+// expect output: Found(sku: "JAM-200")
+// expect output: Missing(prefix: "OIL")
+
+type Lookup = Found(sku: String) | Missing(prefix: String)
+
+fn look_up(skus: Set<String>, prefix: String) -> Lookup {
+    if let sku = skus.find(s => s.starts_with(prefix)) {
+        Lookup.Found(sku: sku)
+    } else {
+        Lookup.Missing(prefix: prefix)
+    }
+}
+
+fn main() {
+    const skus = Set.of("TEA-100", "TEA-250", "JAM-200")
+    for prefix in ["TEA", "JAM", "OIL"] {
+        print(look_up(skus, prefix))
+    }
+}

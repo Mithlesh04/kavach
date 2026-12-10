@@ -1,0 +1,35 @@
+// Item: text-builder.replace
+// Category: recipes
+// About: Update a progress bar in place as work is done, changing only the bar and the percent.
+// Spec: 2.18, 14.2, 4.4, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, for, string.repeat, text-builder.len, list
+// expect output: [..........] 0%
+// expect output: [###.......] 30%
+// expect output: [#######...] 70%
+// expect output: [##########] 100%
+
+const width = 10
+
+fn update(bar: TextBuilder, done: Int) -> TextBuilder {
+    let next = bar
+    next.replace(1, 1 + done, "#".repeat(done))
+    next.replace(width + 3, next.len(), `{done * 10}%`)
+    next
+}
+
+fn main() {
+    let bar = TextBuilder(`[{".".repeat(width)}] 0%`)
+    print(bar)
+    const steps = [
+        3,
+        7,
+        10,
+    ]
+    for done in steps {
+        bar = update(bar, done)
+        print(bar)
+    }
+}

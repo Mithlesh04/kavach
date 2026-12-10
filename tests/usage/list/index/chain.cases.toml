@@ -1,0 +1,23 @@
+schema = 1
+item = "list.index"
+category = "chain"
+about = "The item read by index feeds {next}."
+spec = "2.19, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{next}"
+template = '''
+fn main() {
+    const words = ["tea", "milk", "chai"]
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["string.upper", "words[1].upper()", "MILK"],
+  ["string.len", "words[#1].len()", "4"],
+  ["string.starts_with", "words[1].starts_with(\"mi\")", "true"],
+  ["string.index", "words[2][0]", "c"],
+  ["string.split", "words[0].split(\"e\")", "[\"t\", \"a\"]"],
+]

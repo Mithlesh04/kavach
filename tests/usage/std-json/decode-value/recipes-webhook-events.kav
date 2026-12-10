@@ -1,0 +1,48 @@
+// Item: std.json.decode_value
+// Category: recipes
+// About: Handle webhook events, reading each event's data as the type its kind names.
+// Spec: 2.12, 4.3, 4.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, json.index, json.text, for, try
+// expect output: paid 500 on p1
+// expect output: refunded p1
+// expect output: ignored ping
+
+use std.json
+
+type Payment {
+    id: String
+    amount: Int
+}
+
+type Refund {
+    payment: String
+}
+
+fn handle(event: Json) -> String ! JsonError {
+    const kind = event["type"].text() ?? ""
+    match kind {
+        "payment" => {
+            const p = try json.decode_value<Payment>(event["data"])
+            `paid {p.amount} on {p.id}`
+        }
+        "refund" => {
+            const r = try json.decode_value<Refund>(event["data"])
+            `refunded {r.payment}`
+        }
+        _ => `ignored {kind}`,
+    }
+}
+
+fn main() ! JsonError {
+    const events: [Json] = [
+        {"type": "payment", "data": {"id": "p1", "amount": 500}},
+        {"type": "refund", "data": {"payment": "p1"}},
+        {"type": "ping", "data": none},
+    ]
+    for e in events {
+        print(try handle(e))
+    }
+}

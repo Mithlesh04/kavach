@@ -1,0 +1,29 @@
+schema = 1
+item = "list"
+category = "layout"
+about = "The {value.name} {elem.type} written twice in a list over lines, {layout.name}, keeps its exact value."
+spec = "1.1, 1.7, 2.1, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "comments, list.len, list.index"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: [{elem.type}] = {layout.open}{value.code}{layout.middle}{value.code}{layout.close}
+    print(items[0], items[#1], items.len())
+}
+'''
+expect_output = ["{value.code} {value.code} 2"]
+
+[axes]
+elem = { from = "values", family = ["int", "sized"] }
+value = [
+  { name = "smallest", code = "{elem.min}" },
+  { name = "largest", code = "{elem.max}" },
+  { name = "sample", code = "{elem.sample}" },
+]
+layout = [
+  { name = "each-on-its-own-line-with-a-trailing-comma", open = "[\n        ", middle = ",\n        ", close = ",\n    ]" },
+  { name = "with-commas-at-the-start-of-lines", open = "[\n        ", middle = "\n        , ", close = "\n    ]" },
+  { name = "the-second-after-a-comment-line", open = "[", middle = ",\n        // the same again\n        ", close = "]" },
+]

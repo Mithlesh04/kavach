@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: Sample, ensure, string.capitalize, char.is_upper
+// Uses: std.test.Sample, ensure, string.capitalize, char.is_upper
 // expect test pass
 
 type City: Sample {

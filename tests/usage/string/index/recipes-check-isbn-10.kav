@@ -1,0 +1,37 @@
+// Item: string.index
+// Category: recipes
+// About: Keep the ISBN-10 codes whose check digit is right, reading each character by position.
+// Spec: 2.19, 2.1, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, char.is_digit, list.filter, return
+// expect output: ["0306406152", "080442957X"]
+
+fn digit(c: Char) -> Int? {
+    match c {
+        'X' => 10,
+        d if d.is_digit() => Int(d) - 48,
+        _ => none,
+    }
+}
+
+fn is_valid(code: String) -> Bool {
+    if code.len() != 10 {
+        return false
+    }
+    let total = 0
+    for i in 0..10 {
+        const value = digit(code[i]) ?? 99
+        if value == 99 or (value == 10 and i < 9) {
+            return false
+        }
+        total += (10 - i) * value
+    }
+    total % 11 == 0
+}
+
+fn main() {
+    const codes = ["0306406152", "0306406153", "080442957X", "12345"]
+    print(codes.filter(is_valid))
+}

@@ -1,0 +1,37 @@
+// Item: std.crypto.rsa_verify
+// Category: recipes
+// About: A client picks the provider key a token's kid names from its key set, and refuses a token whose kid isn't there.
+// Spec: 14.19, 14.20, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode, record, list.find, if let, tuple, for
+// expect output: key-2: true
+// expect output: key-9: no such key
+
+use std.base64
+use std.crypto
+
+type Key {
+    kid: String
+    n: Bytes
+    e: Bytes
+}
+
+fn check(keys: [Key], kid: String, data: Bytes, signature: Bytes) -> String {
+    if let key = keys.find(k => k.kid == kid) {
+        `{crypto.rsa_verify(key.n, key.e, data, signature)}`
+    } else {
+        "no such key"
+    }
+}
+
+fn main() ! Base64Error {
+    // The 2048-bit key and the PKCS #1 v1.5 signature of "order 7" from conformance crypto-checks-rsa-signatures.
+    const n = try base64.decode("n/X6qmPrGtY/vKBPHFOrHvoo6ZhSbWNb0J7vOOkq5+jGDw0Srhm3U1HUynDDQZxPRaVbqJ6XBHuWGArbDiNO/4nZPkbv3Qsn3iwIYhpzaBSdWH7aDHeN2SqSj0IPs2SpFV2Avd2UQK9AsHaMsiGBn6DH8FwRgXGc0jJJFO+XUv+mPvdjp+BJiPXNNYld6O23lD43BpuqwOIGR6kpVyuHuEpNN+8bUb2w/XkdZzXzUg4uyohMlFN3R0UVqWRdpgkf0HROx077HloirQ9mm4nreEv72C0ZJNmJ55zoaPVJngaG8hv5bSd7ju53hL/FGQCG+z4Jyi8/7VppKKEpsYwDsQ==")
+    const signature = try base64.decode("bEaocGLZwSCIKK03BIJrefinHTiIHuFs/8jvcy3tosd1KPbTSggbFJXHeAG0JRYOZ3p6KkqLcOxRkPhrD0SO2v2H263tuBdKefpX3A5XSA91+NhF0ndQqjMs/0OiUa8nfRB2+mHKxdJkMk9H7xSOrPs3CDDD4gCd05IFanePbHclEPlsPusc6x9OgF0K5KBwu5DHhAMQcqCSbRvZ/Ko4xOaVDgdukBFqzVtJge9bdtyxlQ7EKGFSg7YpTpFMhDjstLg+vTOyBlUiJ+8UGWs93jDYz9u9E4S6iiATS5lnEd6OyUkCZ+bSTFLHO8aXaSOk5MtA5OB35UjyZfv7LMy/MQ==")
+    const keys = [Key(kid: "key-2", n: n, e: Bytes([1, 0, 1]))]
+    for (kid, data) in [("key-2", "order 7"), ("key-9", "order 7")] {
+        print(`{kid}: {check(keys, kid, data.bytes(), signature)}`)
+    }
+}

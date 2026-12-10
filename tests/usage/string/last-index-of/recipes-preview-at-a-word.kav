@@ -1,0 +1,39 @@
+// Item: string.last_index_of
+// Category: recipes
+// About: Shorten a post's preview at the last whole word that fits, adding three dots.
+// Spec: 14.2, 2.19, 2.4, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, string.slice, string.len, for
+// expect output: Kavach checks every...
+// expect output: Short and sweet
+// expect output: Unbreakablew...
+
+type Post {
+    title: String
+    room: Int
+}
+
+fn preview(post: Post) -> String {
+    if post.title.len() <= post.room {
+        return post.title
+    }
+    const cut = post.title[:post.room]
+    if let at = cut.last_index_of(" ") {
+        cut[:at] + "..."
+    } else {
+        cut + "..."
+    }
+}
+
+fn main() {
+    const posts = [
+        Post(title: "Kavach checks every contract before it runs", room: 24),
+        Post(title: "Short and sweet", room: 24),
+        Post(title: "Unbreakablewordthatgoesonandon", room: 12),
+    ]
+    for post in posts {
+        print(preview(post))
+    }
+}

@@ -1,0 +1,25 @@
+// Item: std.fs.create_dir
+// Category: recipes
+// About: A project tool makes its folders, nested ones included, from one list; a folder named again is no error.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.fs.list, list.join, std.fs.exists
+// Needs: files
+// expect output: docs, src, tests
+// expect output: models, views
+// expect output: true
+
+use std.fs
+
+fn main() ! FsError {
+    const root = "usage-fs-create-dir-skeleton"
+    for folder in ["src/models", "src/views", "tests", "docs", "src"] {
+        try fs.create_dir(`{root}/{folder}`)
+    }
+    print((try fs.list(root)).join(", "))
+    print((try fs.list(`{root}/src`)).join(", "))
+    print(fs.exists(`{root}/src/models`))
+    try fs.remove_all(root)
+}

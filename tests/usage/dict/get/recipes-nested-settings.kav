@@ -1,0 +1,25 @@
+// Item: dict.get
+// Category: recipes
+// About: Read a setting from a section of a nested config, with a default when the section or key is missing.
+// Spec: 2.2, 2.7, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.optional-chain, operator.default, for, tuple, fn
+// expect output: server.port = 8080
+// expect output: log.file = (default)
+// expect output: cache.size = (default)
+
+fn setting(config: {String: {String: String}}, section: String, key: String) -> String {
+    config.get(section)?.get(key) ?? "(default)"
+}
+
+fn main() {
+    const config = {
+        "server": {"host": "0.0.0.0", "port": "8080"},
+        "log": {"level": "info"},
+    }
+    for (section, key) in [("server", "port"), ("log", "file"), ("cache", "size")] {
+        print(`{section}.{key} = {setting(config, section, key)}`)
+    }
+}

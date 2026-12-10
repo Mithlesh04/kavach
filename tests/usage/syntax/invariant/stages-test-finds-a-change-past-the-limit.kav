@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: record, method
+// Uses: record, record.methods
 // expect output: 4
 // expect test fail
 

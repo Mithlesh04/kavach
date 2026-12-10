@@ -21,6 +21,8 @@
 | [misuse-the-arguments-swapped](misuse-the-arguments-swapped.kav) | misuse | negative | size first |
 | [conformance: chunks-of-size-zero-panics](../../../conformance/14-standard-library/chunks-of-size-zero-panics.kav) | fails | conformance | a size of 0 panics |
 | [recipes-batch-ids-for-a-request](recipes-batch-ids-for-a-request.kav) | recipes | positive | ids sent in batches |
+| [recipes-photo-grid](recipes-photo-grid.kav) | recipes | positive | photos laid out in rows of two |
+| [recipes-pages-of-results](recipes-pages-of-results.kav) | recipes | positive | one page of search results, or none past the end |
 | [stages-a-known-size-of-zero](stages-a-known-size-of-zero.kav) | stages | negative | a size of 0 known while compiling breaks `require size > 0`: refused (7.7) |
 
 Empty input and a size past the length: conformance [collections-module-takes-empty-lists](../../../conformance/14-standard-library/collections-module-takes-empty-lists.kav).

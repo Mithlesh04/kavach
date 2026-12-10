@@ -1,0 +1,23 @@
+// Item: json.object
+// Category: recipes
+// About: Show a user's fields with friendly labels, leaving out fields that have none.
+// Spec: 2.12, 2.2, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, dict.keys, if let, json.text, for
+// expect output: First name: Asha
+// expect output: City: Pune
+// expect output: 3 fields
+
+fn main() {
+    const labels = {"first_name": "First name", "city": "City"}
+    const user: Json = {"first_name": "Asha", "city": "Pune", "id": 7}
+    const fields = user.object() ?? {:}
+    for (key, value) in fields {
+        if let label = labels.get(key) {
+            print(`{label}: {value.text() ?? ""}`)
+        }
+    }
+    print(`{fields.keys().len()} fields`)
+}

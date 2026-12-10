@@ -21,4 +21,6 @@
 | [conformance: grpc-calls-from-types](../../../conformance/14-standard-library/grpc-calls-from-types.kav) | fails | failure | Covered by conformance: `Status` from the handler and an unknown method |
 | [conformance: grpc-a-server-nobody-runs-is-a-network-error](../../../conformance/14-standard-library/grpc-a-server-nobody-runs-is-a-network-error.kav) | fails | failure | Covered by conformance: `Network(Refused)` |
 | [recipes-total-a-bill](recipes-total-a-bill.kav) | recipes | failure | A till prices each item, skipping the one with no price |
+| [recipes-a-rate-with-a-fallback](recipes-a-rate-with-a-fallback.kav) | recipes | positive | a stored rate when the service has none |
+| [recipes-ask-three-shops-at-once](recipes-ask-three-shops-at-once.kav) | recipes | positive | three calls in three tasks, answers in list order |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.grpc.call` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

@@ -1,0 +1,27 @@
+// Item: string.lower
+// Category: recipes
+// About: Tidy a post's tags: trim them, make them small letters, keep each once and sort them.
+// Spec: 14.2, 3.3, 1.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.trim, list.map, list.unique, list.sort, lambda
+// expect output: ["go", "kavach", "rust"]
+// expect output: 3 tags from 5
+
+fn tidy(tags: [String]) -> [String] {
+    tags.map(t => t.trim().lower()).unique().sort()
+}
+
+fn main() {
+    const typed = [
+        " Kavach",
+        "rust",
+        "RUST ",
+        "Go",
+        "kavach",
+    ]
+    const tags = tidy(typed)
+    print(tags)
+    print(`{tags.len()} tags from {typed.len()}`)
+}

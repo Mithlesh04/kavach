@@ -1,0 +1,20 @@
+// Item: std.time.monotonic_ms
+// Category: edges
+// About: On a frozen clock monotonic_ms starts at 0 and doesn't jump when the clock is frozen again at another moment; it counts only what the test slept.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.sleep
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "only sleeps move it" {
+    time.freeze(5_000)
+    assert time.monotonic_ms() == 0
+    time.sleep(3.ms)
+    time.freeze(1_000)
+    assert time.monotonic_ms() == 3
+}

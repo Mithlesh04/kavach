@@ -1,0 +1,20 @@
+// Item: std.time.sleep_ms
+// Category: places
+// About: sleep_ms may be the call a spawned task makes; wait gives its result once the sleep is over.
+// Spec: 14.4, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, match
+// Needs: clock
+// expect output: slept
+
+use std.time
+
+fn main() {
+    const task = spawn time.sleep_ms(10)
+    match task.wait() {
+        ok(_) => print("slept"),
+        err(_) => print("failed"),
+    }
+}

@@ -1,0 +1,39 @@
+// Item: std.grpc.encode
+// Category: recipes
+// About: Orders are saved one after another in a log, each message behind its length as a varint, and read back one by one.
+// Spec: 14.14, 2.13, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.decode, bytes.push_varint, bytes.read_varint, bytes.slice, while, for
+// expect output: 7 pen x2
+// expect output: 300 ink x1
+// expect output: 2 messages
+
+use std.grpc
+
+pub type Order {
+    id: Int
+    item: String
+    qty: Int = 1
+}
+
+fn main() ! GrpcError {
+    let log: Bytes = Bytes([])
+    for order in [Order(id: 7, item: "pen", qty: 2), Order(id: 300, item: "ink")] {
+        const message = grpc.encode(order)
+        log.push_varint(UInt64(message.len()))
+        log = log + message
+    }
+    let at = 0
+    let count = 0
+    while at < log.len() {
+        const entry = log.read_varint(at) ?? (value: 0, next: log.len())
+        const end = entry.next + Int(entry.value)
+        const order = try grpc.decode<Order>(log[entry.next:end])
+        print(`{order.id} {order.item} x{order.qty}`)
+        at = end
+        count += 1
+    }
+    print(`{count} messages`)
+}

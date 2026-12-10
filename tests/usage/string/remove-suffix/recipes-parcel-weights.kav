@@ -1,0 +1,31 @@
+// Item: string.remove_suffix
+// Category: recipes
+// About: Add up parcel weights written in kg or g, skipping ones that aren't numbers.
+// Spec: 14.2, 2.1, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with, try, catch, fail, error-type, for
+// expect output: skipped seven: NotANumber(text: "seven")
+// expect output: total: 3325 g
+
+type WeightError = NotANumber(text: String)
+
+fn grams(weight: String) -> Int ! WeightError {
+    const kilos = weight.ends_with("kg")
+    const number = if kilos { weight.remove_suffix("kg") } else { weight.remove_suffix("g") }
+    const n = Int(number) catch _ => fail WeightError.NotANumber(text: weight)
+    if kilos { n * 1000 } else { n }
+}
+
+fn main() {
+    const weights = ["2kg", "250g", "1kg", "seven", "75g"]
+    let total = 0
+    for w in weights {
+        total += grams(w) catch e => {
+            print(`skipped {w}: {e}`)
+            continue
+        }
+    }
+    print(`total: {total} g`)
+}

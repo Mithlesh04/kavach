@@ -1,0 +1,32 @@
+// Item: string.is_empty
+// Category: recipes
+// About: Make each person's full name from the parts they filled in, with one space between.
+// Spec: 14.2, 2.4, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.join, lambda, for
+// expect output: Asha Rao
+// expect output: Ravi K. Menon
+// expect output: Lena
+
+type Person {
+    first: String
+    middle: String = ""
+    last: String = ""
+
+    fn full_name(self) -> String {
+        [self.first, self.middle, self.last].filter(p => not p.is_empty()).join(" ")
+    }
+}
+
+fn main() {
+    const people = [
+        Person(first: "Asha", last: "Rao"),
+        Person(first: "Ravi", middle: "K.", last: "Menon"),
+        Person(first: "Lena"),
+    ]
+    for person in people {
+        print(person.full_name())
+    }
+}

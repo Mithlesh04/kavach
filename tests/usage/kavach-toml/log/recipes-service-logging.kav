@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.log
+// Uses: std.log.info, std.log.warn
 // Needs: files
 // File: kavach.toml
 //     [package]

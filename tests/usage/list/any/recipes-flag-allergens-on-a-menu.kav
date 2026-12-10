@@ -1,0 +1,30 @@
+// Item: list.any
+// Category: recipes
+// About: Each dish on a menu is flagged when any of its ingredients is on the allergen list.
+// Spec: 14.2, 2.2, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, list.contains
+// expect output: kheer: contains an allergen
+// expect output: dal: safe
+// expect output: satay: contains an allergen
+
+type Dish {
+    name: String
+    ingredients: [String]
+}
+
+fn main() {
+    const allergens = ["peanut", "milk"]
+    const menu = [
+        Dish(name: "kheer", ingredients: ["rice", "milk", "sugar"]),
+        Dish(name: "dal", ingredients: ["lentils", "salt"]),
+        Dish(name: "satay", ingredients: ["chicken", "peanut"]),
+    ]
+    for dish in menu {
+        const risky = dish.ingredients.any(i => allergens.contains(i))
+        const label = if risky { "contains an allergen" } else { "safe" }
+        print(`{dish.name}: {label}`)
+    }
+}

@@ -1,0 +1,32 @@
+// Item: set.of
+// Category: recipes
+// About: A hotel charges a higher rate for nights starting on a day in its weekend set, kept as a module constant.
+// Spec: 14.2, 1.13, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, set.contains, record, list.sum, if, for
+// expect output: Asha: 5000
+// expect output: Ravi: 3000
+// expect output: total: 8000
+
+type Booking {
+    guest: String
+    day: String
+    nights: Int
+}
+
+const weekend = Set.of("sat", "sun")
+
+fn price(b: Booking) -> Int {
+    const rate = if weekend.contains(b.day) { 3000 } else { 2500 }
+    rate * b.nights
+}
+
+fn main() {
+    const bookings = [Booking(guest: "Asha", day: "fri", nights: 2), Booking(guest: "Ravi", day: "sat", nights: 1)]
+    for b in bookings {
+        print(`{b.guest}: {price(b)}`)
+    }
+    print(`total: {bookings.sum(price)}`)
+}

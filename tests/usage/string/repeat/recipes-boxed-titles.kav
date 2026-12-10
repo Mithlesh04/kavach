@@ -1,0 +1,33 @@
+// Item: string.repeat
+// Category: recipes
+// About: Draw a box of dashes around each section title of a report.
+// Spec: 14.2, 1.7, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.len, list, for, operator.compound-assignment
+// expect output: +--------+
+// expect output: | Orders |
+// expect output: +--------+
+// expect output: +----------------+
+// expect output: | Monthly report |
+// expect output: +----------------+
+
+fn boxed(title: String) -> [String] {
+    const edge = "+" + "-".repeat(title.len() + 2) + "+"
+    [edge, `| {title} |`, edge]
+}
+
+fn main() {
+    const titles = [
+        "Orders",
+        "Monthly report",
+    ]
+    let page: [String] = []
+    for t in titles {
+        page += boxed(t)
+    }
+    for line in page {
+        print(line)
+    }
+}

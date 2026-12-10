@@ -1,0 +1,26 @@
+// Item: std.test.Sample
+// Category: forms
+// About: A union implements Sample with extend instead of in its declaration, and its sample picks a variant.
+// Spec: 11.3, 14.7, 2.8, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, union, match, std.test.Gen.pick, ensure
+// expect test pass
+
+type Size = Small | Large
+
+extend Size: Sample {
+    fn sample(gen: Gen) -> Size {
+        gen.pick([Size.Small, Size.Large])
+    }
+}
+
+fn cups(size: Size) -> Int
+    ensure result == 1 or result == 2
+{
+    match size {
+        Size.Small => 1,
+        Size.Large => 2,
+    }
+}

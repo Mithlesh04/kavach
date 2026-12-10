@@ -1,0 +1,24 @@
+// Item: std.test.Gen.int
+// Category: recipes
+// About: Sales with prices and discounts from gen.int always cost from 0 up to the full price.
+// Spec: 14.7, 11.3, 7.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, ensure, operator.arithmetic
+// expect test pass
+
+type Sale: Sample {
+    price: Int
+    percent_off: Int
+
+    fn sample(gen: Gen) -> Sale {
+        Sale(price: gen.int(1, 100_000), percent_off: gen.int(0, 90))
+    }
+}
+
+fn sale_price(s: Sale) -> Int
+    ensure result >= 0 and result <= s.price
+{
+    s.price - s.price * s.percent_off / 100
+}

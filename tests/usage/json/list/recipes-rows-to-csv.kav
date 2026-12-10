@@ -1,0 +1,21 @@
+// Item: json.list
+// Category: recipes
+// About: Write a JSON array of rows as CSV lines, text cells as they are and other cells as JSON.
+// Spec: 2.12, 14.2, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.text, list.map, list.join, for
+// expect output: sku,qty
+// expect output: pen,4
+// expect output: ink,12
+
+use std.json
+
+fn main() ! JsonError {
+    const rows = try json.parse(`[["sku", "qty"], ["pen", 4], ["ink", 12]]`)
+    for row in rows.list() ?? [] {
+        const cells = (row.list() ?? []).map(c => c.text() ?? String(c))
+        print(cells.join(","))
+    }
+}

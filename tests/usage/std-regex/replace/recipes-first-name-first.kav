@@ -1,0 +1,26 @@
+// Item: std.regex.Regex.replace
+// Category: recipes
+// About: Turn a list of names written last name first into first name first, then sort it.
+// Spec: 14.8, 14.2, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.sort, list.join, lambda
+// expect output: Asha Rao, Lena Ivanova, Ravi Kumar
+
+use std.regex
+
+fn first_name_first(names: [String], order: regex.Regex) -> [String] {
+    names.map(n => order.replace(n, "$2 $1")).sort()
+}
+
+fn main() ! Error {
+    const order = try regex.new("^(\w+), (\w+)$")
+    const names = [
+        "Rao, Asha",
+        "Kumar, Ravi",
+        "Ivanova, Lena",
+    ]
+    const fixed = first_name_first(names, order)
+    print(fixed.join(", "))
+}

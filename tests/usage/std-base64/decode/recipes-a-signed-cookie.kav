@@ -1,0 +1,39 @@
+// Item: std.base64.decode
+// Category: recipes
+// About: A signed cookie is read back: its HMAC is decoded from URL-safe base64 and compared before the value is trusted, and a bad character is reported where it is.
+// Spec: 14.20, 14.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, std.crypto.hmac_sha256, std.crypto.equal, string.split, catch
+// expect output: asha: cart=3
+// expect output: asha: forged
+// expect output: asha: BadCharacter(at: 2)
+
+use std.base64
+use std.crypto
+
+const cookie_key = "cookie-key-2026"
+
+fn sign(value: String) -> String {
+    const mac = crypto.hmac_sha256(cookie_key.bytes(), value.bytes())
+    `{value}.{base64.encode(mac, url: true, pad: false)}`
+}
+
+fn read_cookie(cookie: String) -> String {
+    const parts = cookie.split(".")
+    if parts.len() != 2 {
+        return "malformed"
+    }
+    const sent = base64.decode(parts[1], url: true) catch e => return `{e}`
+    const expected = crypto.hmac_sha256(cookie_key.bytes(), parts[0].bytes())
+    if crypto.equal(sent, expected) { parts[0] } else { "forged" }
+}
+
+fn main() {
+    const good = sign("cart=3")
+    const forged = `cart=9.{good.split(".")[1]}`
+    print(`asha: {read_cookie(good)}`)
+    print(`asha: {read_cookie(forged)}`)
+    print(`asha: {read_cookie("cart=3.ab*d")}`)
+}

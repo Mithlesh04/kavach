@@ -1,0 +1,34 @@
+// Item: std.text.find_ints
+// Category: recipes
+// About: Total each player's scores from a typed score sheet, a minus sign counting as negative.
+// Spec: 14.9, 14.2, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.sum, list.max, list.is_empty, optional, for
+// expect output: Asha: total 36, best 15
+// expect output: Ravi: total 24, best 20
+// expect output: Lena: no scores
+
+use std.text
+
+fn summary(line: String) -> String {
+    const name = line.split(":")[0]
+    const points = text.find_ints(line)
+    if points.is_empty() {
+        return `{name}: no scores`
+    }
+    const best = points.max() ?? 0
+    `{name}: total {points.sum(p => p)}, best {best}`
+}
+
+fn main() {
+    const sheet = [
+        "Asha: 12, 15, 9",
+        "Ravi: 20, -3, 7",
+        "Lena: none yet",
+    ]
+    for line in sheet {
+        print(summary(line))
+    }
+}

@@ -1,0 +1,23 @@
+// Item: union.name
+// Category: recipes
+// About: Write each product's stock state as a CSS class name in an HTML badge.
+// Spec: 2.6, 14.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, tuple, for, fn
+// expect output: <span class="instock">pen</span>
+// expect output: <span class="soldout">ink</span>
+
+type Stock = InStock | LowStock | SoldOut
+
+fn badge(product: String, stock: Stock) -> String {
+    `<span class="{stock.name().lower()}">{product}</span>`
+}
+
+fn main() {
+    const shelf = [("pen", Stock.InStock), ("ink", Stock.SoldOut)]
+    for (product, stock) in shelf {
+        print(badge(product, stock))
+    }
+}

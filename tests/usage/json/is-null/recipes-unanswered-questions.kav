@@ -1,0 +1,19 @@
+// Item: json.is_null
+// Category: recipes
+// About: Count the unanswered questions on each survey sheet, a missing or null answer alike.
+// Spec: 2.12, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, json.index, list.enumerate, list.count, for
+// expect output: sheet 1: 1 unanswered
+// expect output: sheet 2: 2 unanswered
+// expect output: sheet 3: 0 unanswered
+
+fn main() {
+    const answers: Json = [{"q1": "yes", "q2": none}, {"q1": none}, {"q1": "no", "q2": "maybe"}]
+    for (n, sheet) in (answers.list() ?? []).enumerate() {
+        const blank = ["q1", "q2"].count(q => sheet[q].is_null())
+        print(`sheet {n + 1}: {blank} unanswered`)
+    }
+}

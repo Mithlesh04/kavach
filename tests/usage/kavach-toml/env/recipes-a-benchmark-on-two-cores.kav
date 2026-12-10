@@ -1,0 +1,20 @@
+// Item: env.KAVACH_CORES
+// Category: recipes
+// About: A benchmark is run with KAVACH_CORES=2 so its runs compare; its on cores loop writes each slot once, so the result is the same on any count.
+// Spec: 4.9, 10.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: on, list.filled, list.sum, list.max
+// Env: KAVACH_CORES=2
+// expect output: 333833500
+// expect output: largest 1000000
+
+fn main() {
+    let squares = List<Int, len: 1000>.filled(0)
+    on cores for i in 0..1_000 {
+        squares[i] = (i + 1) * (i + 1)
+    }
+    print(squares.sum(s => s))
+    print(`largest {squares.max() ?? 0}`)
+}

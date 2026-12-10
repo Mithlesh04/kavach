@@ -1,0 +1,32 @@
+// Item: ring.is_full
+// Category: recipes
+// About: A rate limiter allows three requests in any ten seconds, by the time of the oldest of the last three once the ring is full.
+// Spec: 2.2, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.first, ring.push, return, if, for
+// expect output: 0: allowed
+// expect output: 1: allowed
+// expect output: 2: allowed
+// expect output: 3: too many requests
+// expect output: 15: allowed
+
+fn allow(times: Ring<Int, max: 3>, now: Int, window: Int) -> Bool {
+    if not times.is_full() {
+        return true
+    }
+    now - (times.first() ?? 0) >= window
+}
+
+fn main() {
+    let times = Ring<Int, max: 3>()
+    for now in [0, 1, 2, 3, 15] {
+        if allow(times, now, 10) {
+            times.push(now)
+            print(`{now}: allowed`)
+        } else {
+            print(`{now}: too many requests`)
+        }
+    }
+}

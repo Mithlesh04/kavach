@@ -1,0 +1,31 @@
+schema = 1
+item = "drop"
+category = "nest"
+about = "A Drop value held inside {inside} drops when its holder's block ends."
+spec = "6.1, 2.3, 2.4, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "record, tuple, optional, list, template"
+template = '''
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+{top}fn main() {
+    {body}
+    print("end of main")
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "top", "body", "out"]
+rows = [
+  ["a-record-field", "type Session {\n    user: String\n    lock: Guard\n}\n\n", "const session = Session(user: \"asha\", lock: Guard(name: \"a\"))\n    print(session.user)", "asha\nend of main\nreleased a"],
+  ["a-tuple", "", "const pair = (1, Guard(name: \"a\"))\n    print(pair.0)", "1\nend of main\nreleased a"],
+  ["an-optional-that-holds-one", "", "const maybe: Guard? = Guard(name: \"a\")\n    print(maybe?.name ?? \"\")", "a\nend of main\nreleased a"],
+  ["an-optional-that-is-none", "", "const maybe: Guard? = none\n    print(maybe?.name ?? \"nothing\")", "nothing\nend of main"],
+  ["a-list-of-one", "", "const guards = [Guard(name: \"a\")]\n    print(guards.len())", "1\nend of main\nreleased a"],
+]

@@ -1,0 +1,17 @@
+// Item: std.time.monotonic_ms
+// Category: basic
+// About: monotonic_ms reads a clock that never goes back, so a second read is never below the first.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const first = time.monotonic_ms()
+    const second = time.monotonic_ms()
+    print(second >= first)
+}

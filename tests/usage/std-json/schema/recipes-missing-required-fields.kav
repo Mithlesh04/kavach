@@ -1,0 +1,31 @@
+// Item: std.json.schema
+// Category: recipes
+// About: Check request bodies against the fields a type's schema says are required.
+// Spec: 2.12, 14.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.list, json.text, json.is_null, list.map, list.filter, for, fn
+// expect output: []
+// expect output: ["total"]
+// expect output: ["id", "total"]
+
+use std.json
+
+type Order {
+    id: Int
+    total: Int
+    note: String?
+}
+
+fn missing_fields(body: Json) -> [String] {
+    const required = (json.schema<Order>()["required"].list() ?? []).map(r => r.text() ?? "")
+    required.filter(name => body[name].is_null())
+}
+
+fn main() {
+    const bodies: [Json] = [{"id": 1, "total": 50}, {"id": 2}, {"note": "gift"}]
+    for body in bodies {
+        print(missing_fields(body))
+    }
+}

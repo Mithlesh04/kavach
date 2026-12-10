@@ -1,0 +1,42 @@
+// Item: kavach-toml.agents.folder
+// Category: recipes
+// About: A shop keeps its future agents' state under data/agents, names its AI provider, and writes only warnings, while its first tool checks the stock.
+// Spec: 8.5, 8.4, 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.ai.provider, kavach-toml.log.level, std.log.warn, dict.to_list
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [agents]
+//     folder = "data/agents"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [log]
+//     level = "warn"
+// expect output: WARN OutOfStock(item: "jam")
+// expect output: 2 items in stock
+
+use std.log
+
+type OutOfStock: LogEvent {
+    item: String
+}
+
+fn main() {
+    const stock = {"tea": 12, "jam": 0, "rice": 40}
+    let in_stock = 0
+    for (item, count) in stock.to_list() {
+        if count == 0 {
+            log.warn(OutOfStock(item: item))
+        } else {
+            in_stock += 1
+        }
+    }
+    print(`{in_stock} items in stock`)
+}

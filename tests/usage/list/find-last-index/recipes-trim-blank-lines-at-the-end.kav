@@ -1,0 +1,24 @@
+// Item: list.find_last_index
+// Category: recipes
+// About: The blank lines at the end of a document are cut off, up to the last line with text.
+// Spec: 14.2, 2.2, 2.19, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.is_blank, if let, list.slice, list.join, fn
+// expect output: title |  | body
+// expect output: 0
+
+fn trim_end(lines: [String]) -> [String] {
+    if let last = lines.find_last_index(l => not l.is_blank()) {
+        lines[:last + 1]
+    } else {
+        []
+    }
+}
+
+fn main() {
+    const doc = ["title", "", "body", "", "  "]
+    print(trim_end(doc).join(" | "))
+    print(trim_end(["", " "]).len())
+}

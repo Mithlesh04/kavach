@@ -1,0 +1,20 @@
+// Item: std.collections.chunks
+// Category: recipes
+// About: Lay out a gallery's photos in numbered rows of two; the last row holds what is left.
+// Spec: 14.9, 2.2, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, list.join, for
+// expect output: row 1: a.jpg b.jpg
+// expect output: row 2: c.jpg d.jpg
+// expect output: row 3: e.jpg
+
+use std.collections
+
+fn main() {
+    const photos = ["a.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg"]
+    for (row, line) in collections.chunks(photos, 2).enumerate() {
+        print(`row {row + 1}: {line.join(" ")}`)
+    }
+}

@@ -17,5 +17,7 @@
 | [misuse-not-on-a-list](misuse-not-on-a-list.kav) | misuse | negative | `not queue` on a list is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-show-the-next-task](recipes-show-the-next-task.kav) | recipes | positive | the next task, or nothing left |
+| [recipes-cart-summary](recipes-cart-summary.kav) | recipes | positive | an empty cart said so, else its count and total |
+| [recipes-search-with-nothing-found](recipes-search-with-nothing-found.kav) | recipes | positive | matches for a search, or nothing found |
 | n/a | stages | | is_empty never fails, and gives the same answer at every stage |
 | [conformance: list-first-last-and-get-of-nothing-are-none](../../../conformance/02-types/list-first-last-and-get-of-nothing-are-none.kav) | basic | positive | is_empty with first and last |

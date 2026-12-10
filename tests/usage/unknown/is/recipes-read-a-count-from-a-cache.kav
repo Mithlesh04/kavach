@@ -1,0 +1,27 @@
+// Item: unknown.is
+// Category: recipes
+// About: A cache holds values of any type; a count is read from it only when the value is an Int.
+// Spec: 2.23, 2.2, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, if let, return, fn, for
+// expect output: visits: 42
+// expect output: name: 0
+// expect output: missing: 0
+
+fn count_of(cache: {String: Unknown}, key: String) -> Int {
+    if let v = cache.get(key) {
+        if v is Int {
+            return v
+        }
+    }
+    0
+}
+
+fn main() {
+    const cache: {String: Unknown} = {"visits": 42, "name": "shop", "ratio": 0.5}
+    for key in ["visits", "name", "missing"] {
+        print(`{key}: {count_of(cache, key)}`)
+    }
+}

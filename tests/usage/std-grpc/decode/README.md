@@ -20,4 +20,6 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 2 rows | Text past the end, a cut length |
 | [conformance: grpc-messages-that-dont-decode-are-bad-message](../../../conformance/14-standard-library/grpc-messages-that-dont-decode-are-bad-message.kav) | fails | failure | Covered by conformance: a number cut off, another type |
 | [recipes-skip-broken-messages](recipes-skip-broken-messages.kav) | recipes | positive | Saved readings decoded, the broken one counted and skipped |
+| [recipes-a-batch-from-another-service](recipes-a-batch-from-another-service.kav) | recipes | positive | packed ids from another service; a missing optional is none |
+| [recipes-messages-inside-json-events](recipes-messages-inside-json-events.kav) | recipes | positive | messages as base64 inside JSON events, by kind |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

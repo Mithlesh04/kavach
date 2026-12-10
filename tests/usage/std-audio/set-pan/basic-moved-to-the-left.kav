@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.audio.play, std.audio.sound, std.audio.Voice.is_playing, std.audio.Voice.stop
+// Uses: std.audio.play, std.audio.sound, std.audio.Voice.is_playing
 // Needs: audio
 // expect output: true
 

@@ -1,0 +1,30 @@
+// Item: string.trim
+// Category: recipes
+// About: Tally a survey's answers typed with stray spaces and capitals, and name the most common.
+// Spec: 14.2, 3.3, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, list.map, list.count_by, dict.to_list, list.max_by, if let
+// expect output: {"yes": 3, "no": 2, "maybe": 1}
+// expect output: most said: yes
+
+fn tally(answers: [String]) -> {String: Int} {
+    answers.map(a => a.trim().lower()).count_by(a => a)
+}
+
+fn main() {
+    const answers = [
+        "Yes",
+        " yes",
+        "NO ",
+        "maybe",
+        "yes  ",
+        "no",
+    ]
+    const counts = tally(answers)
+    print(counts)
+    if let top = counts.to_list().max_by(p => p.1) {
+        print(`most said: {top.0}`)
+    }
+}

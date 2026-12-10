@@ -1,0 +1,34 @@
+// Item: std.regex.Regex.captures
+// Category: recipes
+// About: Read numeric settings whose unit may be left out, turning seconds into milliseconds.
+// Spec: 14.8, 2.7, 4.3, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, match, catch, return, for
+// expect output: timeout: 30000 ms
+// expect output: retries: 5
+// expect output: delay: 250 ms
+// expect output: name=asha: not a number
+
+use std.regex
+
+fn describe(setting: String, rule: regex.Regex) -> String {
+    const parts = rule.captures(setting) ?? []
+    if parts.is_empty() {
+        return `{setting}: not a number`
+    }
+    const name = parts[1] ?? ""
+    const n = Int(parts[2] ?? "") catch 0
+    match parts[3] {
+        none => `{name}: {n}`,
+        unit => if unit == "s" { `{name}: {n * 1000} ms` } else { `{name}: {n} ms` },
+    }
+}
+
+fn main() ! Error {
+    const rule = try regex.new("^(\w+)=(\d+)(ms|s)?$")
+    for setting in ["timeout=30s", "retries=5", "delay=250ms", "name=asha"] {
+        print(describe(setting, rule))
+    }
+}

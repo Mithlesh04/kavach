@@ -18,6 +18,8 @@
 | [misuse-a-whole-number-type](misuse-a-whole-number-type.kav) | misuse | negative | `uniform<Int>` |
 | n/a | fails | | the spec names no failure: every key gives a number |
 | [recipes-a-dropout-mask](recipes-a-dropout-mask.kav) | recipes | positive | a dropout mask for training |
+| [recipes-noise-on-a-sensor](recipes-noise-on-a-sensor.kav) | recipes | positive | noise within half a degree |
+| [recipes-a-b-test-buckets](recipes-a-b-test-buckets.kav) | recipes | positive | users split into A and B |
 | n/a | stages | | no arguments and no contract; the `Random` fake doesn't change keyed draws, so every stage gives the same |
 
 The range and the exact bits: conformance [random-key-uniform-stays-below-one](../../../conformance/14-standard-library/random-key-uniform-stays-below-one.kav), [random-keys-draw-from-threefry](../../../conformance/14-standard-library/random-keys-draw-from-threefry.kav).

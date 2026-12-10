@@ -1,0 +1,40 @@
+// Item: std.fs.remove
+// Category: recipes
+// About: An uninstaller deletes each file its manifest lists, counts the ones already gone, and leaves files it didn't install.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.lines, std.fs.exists, if, for, std.fs.list
+// Needs: files
+// expect output: removed 2, already gone 1
+// expect output: left in bin: ["other"]
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-remove-uninstall"
+    const manifest = `{dir}/installed.txt`
+    try fs.create_dir(`{dir}/bin`)
+    try fs.create_dir(`{dir}/share`)
+    try fs.write_text(`{dir}/bin/tool`, "tool")
+    try fs.write_text(`{dir}/bin/other`, "other")
+    try fs.write_text(`{dir}/share/tool.txt`, "help")
+    try fs.write_text(manifest, `bin/tool\nshare/tool.txt\nbin/gone\n`)
+    let removed = 0
+    let gone = 0
+    for line in try fs.lines(manifest) {
+        const path = `{dir}/{line}`
+        if fs.exists(path) {
+            try fs.remove(path)
+            removed += 1
+        } else {
+            gone += 1
+        }
+    }
+    try fs.remove(manifest)
+    print(`removed {removed}, already gone {gone}`)
+    const bin = `{dir}/bin`
+    print(`left in bin: {try fs.list(bin)}`)
+    try fs.remove_all(dir)
+}

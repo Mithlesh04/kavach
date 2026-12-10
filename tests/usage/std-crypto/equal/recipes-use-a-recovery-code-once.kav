@@ -1,0 +1,26 @@
+// Item: std.crypto.equal
+// Category: recipes
+// About: Recovery codes are kept only as SHA-256 digests; a code entered is compared with each in constant time and crossed off once used.
+// Spec: 14.19, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.sha256, list.map, list.any, list.filter, lambda, for
+// expect output: 7Q2M-K9XD: accepted, 2 left
+// expect output: 7Q2M-K9XD: refused
+// expect output: AAAA-BBBB: refused
+
+use std.crypto
+
+fn main() {
+    let codes = ["7Q2M-K9XD", "P4LR-8WNE", "ZT6H-3JCV"].map(c => crypto.sha256(c.bytes()))
+    for entered in ["7Q2M-K9XD", "7Q2M-K9XD", "AAAA-BBBB"] {
+        const digest = crypto.sha256(entered.bytes())
+        if codes.any(c => crypto.equal(c, digest)) {
+            codes = codes.filter(c => not crypto.equal(c, digest))
+            print(`{entered}: accepted, {codes.len()} left`)
+        } else {
+            print(`{entered}: refused`)
+        }
+    }
+}

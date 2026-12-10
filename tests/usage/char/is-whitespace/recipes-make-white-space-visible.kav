@@ -1,0 +1,33 @@
+// Item: char.is_whitespace
+// Category: recipes
+// About: Show the white space of form inputs with visible marks, as an editor does, and count it.
+// Spec: 14.2, 4.3, 1.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.map, list.join, list.count, match, lambda
+// expect output: a·b (1 white space)
+// expect output: tab→here (1 white space)
+// expect output: end·¶ (2 white space)
+
+fn visible(c: Char) -> Char {
+    match c {
+        ' ' => '·',
+        '\t' => '→',
+        '\n' => '¶',
+        _ => c,
+    }
+}
+
+fn main() {
+    const inputs = [
+        "a b",
+        `tab\there`,
+        `end \n`,
+    ]
+    for text in inputs {
+        const shown = text.chars().map(visible).join("")
+        const spaces = text.chars().count(c => c.is_whitespace())
+        print(`{shown} ({spaces} white space)`)
+    }
+}

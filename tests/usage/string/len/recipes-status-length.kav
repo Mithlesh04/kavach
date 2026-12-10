@@ -1,0 +1,33 @@
+// Item: string.len
+// Category: recipes
+// About: Check a status update against a 20-character limit, saying how much room is left or how much to cut.
+// Spec: 14.2, 2.6, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, module-constant
+// expect output: Fits(left: 5)
+// expect output: TooLong(over: 36)
+
+type Verdict = Fits(left: Int) | TooLong(over: Int)
+
+const limit = 20
+
+fn check(status: String) -> Verdict {
+    const left = limit - status.len()
+    if left >= 0 {
+        Verdict.Fits(left: left)
+    } else {
+        Verdict.TooLong(over: -left)
+    }
+}
+
+fn main() {
+    const posts = [
+        "Shipping today!",
+        "This message is far too long to fit in a tiny status box",
+    ]
+    for post in posts {
+        print(check(post))
+    }
+}

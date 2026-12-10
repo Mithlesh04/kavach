@@ -1,0 +1,32 @@
+// Item: bytes.index
+// Category: recipes
+// About: Read the version, header length and packet length from the first bytes of an IP packet.
+// Spec: 2.13, 2.19, 1.8, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.bits, if, return, for
+// expect output: IPv4, header 20 bytes, packet 40 bytes
+// expect output: IPv4, header 24 bytes, packet 44 bytes
+// expect output: not IPv4 (version 6)
+
+fn describe(packet: Bytes) -> String {
+    const version = packet[0] >> 4
+    if version != 4 {
+        return `not IPv4 (version {version})`
+    }
+    const header = Int(packet[0] & 0x0f) * 4
+    const total = Int(packet[2]) * 256 + Int(packet[3])
+    `IPv4, header {header} bytes, packet {total} bytes`
+}
+
+fn main() {
+    const packets: [Bytes] = [
+        Bytes([0x45, 0, 0, 40]),
+        Bytes([0x46, 0, 0, 44]),
+        Bytes([0x60, 0, 0, 0]),
+    ]
+    for p in packets {
+        print(describe(p))
+    }
+}

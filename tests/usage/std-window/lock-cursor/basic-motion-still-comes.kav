@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.window.listen_input, std.window.events
+// Uses: test, std.window.events
 // expect test pass
 
 use std.window

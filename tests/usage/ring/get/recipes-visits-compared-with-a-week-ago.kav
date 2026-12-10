@@ -1,0 +1,29 @@
+// Item: ring.get
+// Category: recipes
+// About: Daily visits are kept for a week, and today's count is compared with the count a week ago once the week is full.
+// Spec: 2.2, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.is_full, ring.push, return, if, operator.default
+// expect output: 35 since a week ago
+// expect output: 40 since a week ago
+
+fn change_over_week(days: Ring<Int, max: 7>) -> String {
+    if not days.is_full() {
+        return "not enough days yet"
+    }
+    const week_ago = days.get(0) ?? 0
+    const today = days.get(6) ?? 0
+    `{today - week_ago} since a week ago`
+}
+
+fn main() {
+    let visits = Ring<Int, max: 7>()
+    for count in [120, 130, 125, 140, 150, 160, 155] {
+        visits.push(count)
+    }
+    print(change_over_week(visits))
+    visits.push(170)
+    print(change_over_week(visits))
+}

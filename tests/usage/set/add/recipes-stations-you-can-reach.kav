@@ -1,0 +1,38 @@
+// Item: set.add
+// Category: recipes
+// About: Walk a train map from one station, adding each station reached to a set of those already seen.
+// Spec: 14.2, 2.2, 4.4, 4.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, set.len, dict, while, for, if, list.push, operator.default
+// expect output: Set.of("Andheri", "Bandra", "Goregaon", "Dadar")
+// expect output: 2
+
+fn reachable(lines: {String: [String]}, start: String) -> Set<String> {
+    let seen = Set.of(start)
+    let queue = [start]
+    let head = 0
+    while head < queue.len() {
+        const station = queue[head]
+        head += 1
+        for to in lines[station] ?? [] {
+            if not seen.contains(to) {
+                seen.add(to)
+                queue.push(to)
+            }
+        }
+    }
+    seen
+}
+
+fn main() {
+    const lines = {
+        "Andheri": ["Bandra", "Goregaon"],
+        "Bandra": ["Dadar"],
+        "Dadar": ["Andheri"],
+        "Thane": ["Mulund"],
+    }
+    print(reachable(lines, "Andheri"))
+    print(reachable(lines, "Thane").len())
+}

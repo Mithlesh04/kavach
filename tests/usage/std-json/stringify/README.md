@@ -21,4 +21,6 @@
 | [misuse-indent-as-text](misuse-indent-as-text.kav) | misuse | negative | `indent` is a number |
 | n/a | fails | | it never fails: every value has a JSON form (2.12) |
 | [recipes-json-lines-log](recipes-json-lines-log.kav) | recipes | positive | a log written as JSON lines |
+| [recipes-save-game-state](recipes-save-game-state.kav) | recipes | positive | a game's state saved as JSON text |
+| [recipes-cache-key-for-a-query](recipes-cache-key-for-a-query.kav) | recipes | positive | a query's JSON text used as a cache key |
 | n/a | stages | | nothing in it is checked while compiling but its arguments' types, and it can't fail |

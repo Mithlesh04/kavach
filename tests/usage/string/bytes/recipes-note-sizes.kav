@@ -1,0 +1,37 @@
+// Item: string.bytes
+// Category: recipes
+// About: Report how many bytes each note's text takes in UTF-8, and how many more than its characters.
+// Spec: 2.13, 14.2, 2.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, match, bytes.len, string.len
+// expect output: plan: 8 bytes, small, 0 beyond one per character
+// expect output: café: 15 bytes, large, 3 beyond one per character
+// expect output: blank: 0 bytes, empty, 0 beyond one per character
+
+type Note {
+    title: String
+    body: String
+}
+
+fn size_label(size: Int) -> String {
+    match size {
+        0 => "empty",
+        1..=9 => "small",
+        _ => "large",
+    }
+}
+
+fn main() {
+    const notes = [
+        Note(title: "plan", body: "buy milk"),
+        Note(title: "café", body: "naïve résumé"),
+        Note(title: "blank", body: ""),
+    ]
+    for note in notes {
+        const size = note.body.bytes().len()
+        const extra = size - note.body.len()
+        print(`{note.title}: {size} bytes, {size_label(size)}, {extra} beyond one per character`)
+    }
+}

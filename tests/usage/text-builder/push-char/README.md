@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-text-argument](misuse-text-argument.kav) | misuse | negative | push_char takes a Char; text in quotes is a String, which push adds. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-group-digits](recipes-group-digits.kav) | recipes | positive | Write a number with a comma between each group of three digits. |
+| [recipes-escape-csv-fields](recipes-escape-csv-fields.kav) | recipes | positive | Write CSV fields, quoting those with commas or quotes and doubling each quote inside. |
+| [recipes-run-length-encoding](recipes-run-length-encoding.kav) | recipes | positive | Shorten text by run-length encoding: each run of one character becomes its count and the character. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

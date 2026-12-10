@@ -1,0 +1,20 @@
+// Item: json.bool
+// Category: recipes
+// About: List the feature flags switched on, treating a flag that isn't a boolean as off.
+// Spec: 2.12, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, for, if, list.push, list.join, operator.default
+// expect output: on: dark_mode, search
+
+fn main() {
+    const flags: Json = {"dark_mode": true, "beta": false, "new_cart": "yes", "search": true}
+    let enabled: [String] = []
+    for (name, value) in flags.object() ?? {:} {
+        if value.bool() ?? false {
+            enabled.push(name)
+        }
+    }
+    print(`on: {enabled.join(", ")}`)
+}

@@ -1,0 +1,30 @@
+// Item: std.fs.read_bytes
+// Category: recipes
+// About: A viewer counts the zero bytes in each file to tell binary files from text before it shows them.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list, list.count, lambda, if, for, std.fs.list, std.fs.write_bytes
+// Needs: files
+// expect output: image.bin: binary (2 zero bytes)
+// expect output: notes.txt: text
+
+use std.fs
+
+fn kind(data: Bytes) -> String {
+    const zeros = data.to_list().count(b => b == 0)
+    if zeros > 0 { `binary ({zeros} zero bytes)` } else { "text" }
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-read-bytes-kind"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/notes.txt`, "buy milk")
+    try fs.write_bytes(`{dir}/image.bin`, Bytes([137, 80, 78, 71, 0, 0, 13, 10]))
+    for name in try fs.list(dir) {
+        const data = try fs.read_bytes(`{dir}/{name}`)
+        print(`{name}: {kind(data)}`)
+    }
+    try fs.remove_all(dir)
+}

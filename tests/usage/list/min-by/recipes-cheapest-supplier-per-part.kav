@@ -1,0 +1,32 @@
+// Item: list.min_by
+// Category: recipes
+// About: Quotes are grouped by part, and each part goes to its cheapest supplier, the first on a tie.
+// Spec: 14.2, 2.2, 2.4, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.group_by, for, if let
+// expect output: bolt: B at 4
+// expect output: nut: A at 2
+// expect output: gear: B at 40
+
+type Quote {
+    part: String
+    supplier: String
+    price: Int
+}
+
+fn main() {
+    const quotes = [
+        Quote(part: "bolt", supplier: "A", price: 5),
+        Quote(part: "nut", supplier: "A", price: 2),
+        Quote(part: "bolt", supplier: "B", price: 4),
+        Quote(part: "nut", supplier: "C", price: 2),
+        Quote(part: "gear", supplier: "B", price: 40),
+    ]
+    for (part, offers) in quotes.group_by(q => q.part) {
+        if let best = offers.min_by(q => q.price) {
+            print(`{part}: {best.supplier} at {best.price}`)
+        }
+    }
+}

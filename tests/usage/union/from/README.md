@@ -19,4 +19,6 @@
 | [misuse-text-for-a-number-enum](misuse-text-for-a-number-enum.kav) | misuse | negative | Text for a number-valued enum |
 | n/a | fails | | It gives `none`, never fails |
 | [recipes-reply-codes](recipes-reply-codes.kav) | recipes | positive | A server's status codes as variants |
+| [recipes-ticket-priorities](recipes-ticket-priorities.kav) | recipes | positive | Ticket priorities read from numbers |
+| [recipes-currency-codes](recipes-currency-codes.kav) | recipes | positive | Prices shown with the symbol of their currency code |
 | n/a | stages | | The same as [parse](../parse/README.md): a call is never a known value (1.8), so its result is worked out while running |

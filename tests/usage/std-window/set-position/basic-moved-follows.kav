@@ -1,0 +1,19 @@
+// Item: std.window.set_position
+// Category: basic
+// About: set_position moves the fake window, position reads it back, and a Moved event follows, as on a real system.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.position, std.window.events
+// expect test pass
+
+use std.window
+
+test "moved twenty pixels right" uses Window with Window = fake {
+    const win = try window.open("Notes", 320, 200)
+    const start = win.position()
+    win.set_position(start.x + 20, start.y)
+    assert win.position() == (x: start.x + 20, y: start.y)
+    assert win.poll().len() == 1
+}

@@ -1,0 +1,51 @@
+// Item: std.log.name_span
+// Category: recipes
+// About: A worker runs each queued job in a span, then names the span by the job's kind, one of a few names, never by its id.
+// Spec: 14.12, 4.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, record, match, for
+// expect output: sent email 1
+// expect output: resized image 2
+// expect output: skipped job 3
+// expect output: 2 of 3 jobs done
+
+use std.log
+
+type Job {
+    id: Int
+    kind: String
+}
+
+fn run(job: Job) -> Bool {
+    log.span("job") {
+        match job.kind {
+            "email" => {
+                log.name_span("job email")
+                print(`sent email {job.id}`)
+                true
+            },
+            "image" => {
+                log.name_span("job image")
+                print(`resized image {job.id}`)
+                true
+            },
+            _ => {
+                print(`skipped job {job.id}`)
+                false
+            },
+        }
+    }
+}
+
+fn main() {
+    const jobs = [Job(id: 1, kind: "email"), Job(id: 2, kind: "image"), Job(id: 3, kind: "fax")]
+    let done = 0
+    for job in jobs {
+        if run(job) {
+            done += 1
+        }
+    }
+    print(`{done} of {jobs.len()} jobs done`)
+}

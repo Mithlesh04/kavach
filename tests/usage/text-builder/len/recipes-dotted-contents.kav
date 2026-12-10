@@ -1,0 +1,37 @@
+// Item: text-builder.len
+// Category: recipes
+// About: Print a book's contents with dots that fill each line out to the page number.
+// Spec: 2.18, 4.5, 2.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, while, for, text-builder.push, text-builder.push_char
+// expect output: Introduction...........1
+// expect output: Getting started........4
+// expect output: Errors................12
+
+type Chapter {
+    title: String
+    page: Int
+}
+
+fn contents_line(c: Chapter, width: Int) -> TextBuilder {
+    const page = `{c.page}`
+    let line = TextBuilder(c.title)
+    while line.len() + page.len() < width {
+        line.push_char('.')
+    }
+    line.push(page)
+    line
+}
+
+fn main() {
+    const chapters = [
+        Chapter(title: "Introduction", page: 1),
+        Chapter(title: "Getting started", page: 4),
+        Chapter(title: "Errors", page: 12),
+    ]
+    for c in chapters {
+        print(contents_line(c, 24))
+    }
+}

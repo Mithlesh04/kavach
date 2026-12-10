@@ -1,0 +1,19 @@
+// Item: stream.to_list
+// Category: recipes
+// About: The users who visited a site, each once and sorted, read from the first word of each log line.
+// Spec: 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.map, string.split, list.unique, list.sort, list.join
+// expect output: 3 visitors: asha, meera, ravi
+
+fn visitors(log: Stream<String>) -> [String] {
+    log.map(line => line.split(" ")[0]).to_list().unique().sort()
+}
+
+fn main() {
+    const log = ["ravi GET /", "asha GET /shop", "ravi POST /cart", "meera GET /"]
+    const people = visitors(log)
+    print(`{people.len()} visitors: {people.join(", ")}`)
+}

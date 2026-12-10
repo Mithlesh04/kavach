@@ -18,4 +18,6 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | hour 24, no time, `+0530`, no date |
 | [recipes-minutes-between-two-log-lines](recipes-minutes-between-two-log-lines.kav) | recipes | positive | minutes between two log lines |
+| [recipes-merge-logs-from-three-zones](recipes-merge-logs-from-three-zones.kav) | recipes | positive | lines with three offsets merged in UTC order |
+| [recipes-skip-stamps-without-an-offset](recipes-skip-stamps-without-an-offset.kav) | recipes | positive | a stamp without an offset skipped |
 | n/a | stages | | no stage changes the result: text written in the code is read while running, as text from outside is |

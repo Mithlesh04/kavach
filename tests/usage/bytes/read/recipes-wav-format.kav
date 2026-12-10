@@ -1,0 +1,32 @@
+// Item: bytes.read
+// Category: recipes
+// About: Read the channel count, sample rate and sample size from a WAV file's header.
+// Spec: 2.13, 2.4, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.bytes, bytes.of, bytes.plus, optional
+// expect output: Format(channels: 2, rate: 44100, bits: 16)
+// expect output: 36 header bytes
+
+type Format {
+    channels: UInt16
+    rate: UInt32
+    bits: UInt16
+}
+
+fn read_format(header: Bytes) -> Format {
+    const channels = header.read<UInt16>(22) ?? 0
+    const rate = header.read<UInt32>(24) ?? 0
+    const bits = header.read<UInt16>(34) ?? 0
+    Format(channels: channels, rate: rate, bits: bits)
+}
+
+fn main() {
+    const fmt = Bytes.of<UInt32>(16) + Bytes.of<UInt16>(1) + Bytes.of<UInt16>(2)
+    const rates = Bytes.of<UInt32>(44100) + Bytes.of<UInt32>(176400)
+    const sizes = Bytes.of<UInt16>(4) + Bytes.of<UInt16>(16)
+    const header = "RIFF".bytes() + Bytes.of<UInt32>(36) + "WAVEfmt ".bytes() + fmt + rates + sizes
+    print(read_format(header))
+    print(`{header.len()} header bytes`)
+}

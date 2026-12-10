@@ -1,0 +1,42 @@
+// Item: match
+// Category: recipes
+// About: Work out an account's balance from its events, refusing a withdrawal larger than the balance.
+// Spec: 4.3, 2.6, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, for, fn, operator.arithmetic
+// expect output: refused: withdraw 800, balance 500
+// expect output: fee sms: 15
+// expect output: balance: 285
+
+type Txn = Deposit(amount: Int) | Withdraw(amount: Int) | Fee(name: String, amount: Int)
+
+fn apply(balance: Int, txn: Txn) -> Int {
+    match txn {
+        Txn.Deposit(amount) => balance + amount,
+        Txn.Withdraw(amount) if amount > balance => {
+            print(`refused: withdraw {amount}, balance {balance}`)
+            balance
+        }
+        Txn.Withdraw(amount) => balance - amount,
+        Txn.Fee(name, amount) => {
+            print(`fee {name}: {amount}`)
+            balance - amount
+        }
+    }
+}
+
+fn main() {
+    const txns = [
+        Txn.Deposit(amount: 500),
+        Txn.Withdraw(amount: 800),
+        Txn.Fee(name: "sms", amount: 15),
+        Txn.Withdraw(amount: 200),
+    ]
+    let balance = 0
+    for txn in txns {
+        balance = apply(balance, txn)
+    }
+    print(`balance: {balance}`)
+}

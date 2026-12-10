@@ -1,0 +1,37 @@
+// Item: std.compress.encode
+// Category: recipes
+// About: An archiver picks a zstd level from each file's size, and checks that every archive opens back to the same bytes.
+// Spec: 14.21, 2.2, 2.13, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode, if, dict, dict.to_list, for, string.repeat
+// expect output: notes.txt: level 3, opens: true
+// expect output: report.csv: level 9, opens: true
+// expect output: access.log: level 19, opens: true
+
+use std.compress
+
+fn level_for(size: Int) -> Int {
+    if size < 1_000 {
+        3
+    } else if size < 100_000 {
+        9
+    } else {
+        19
+    }
+}
+
+fn main() ! CompressError {
+    const files = {
+        "notes.txt": "buy milk".bytes(),
+        "report.csv": "day,sales;".repeat(200).bytes(),
+        "access.log": "GET /index.html 200 ".repeat(6_000).bytes(),
+    }
+    for (name, data) in files.to_list() {
+        const level = level_for(data.len())
+        const packed = compress.encode(data, Format.Zstd, level: level)
+        const back = try compress.decode(packed, Format.Zstd, most: data.len())
+        print(`{name}: level {level}, opens: {back == data}`)
+    }
+}

@@ -1,0 +1,45 @@
+// Item: kavach-toml.workspace.members
+// Category: recipes
+// About: A workspace takes every folder under libs as a member with one pattern; the root's report uses both libraries.
+// Spec: 10.14, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, use, pub(out), string.pad_left
+// File: kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["libs/*"]
+//
+//     [dependencies]
+//     money = { path = "libs/money" }
+//     text = { path = "libs/text" }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn rupees(paise: Int) -> String {
+//         `{paise / 100}.{String(paise % 100).pad_left(2, '0')}`
+//     }
+// File: libs/text/kavach.toml
+//     [package]
+//     name = "text"
+//     version = "0.1.0"
+// File: libs/text/src/lib.kav
+//     pub(out) fn row(label: String, value: String) -> String {
+//         `{label.pad_right(8)}{value.pad_left(8)}`
+//     }
+// expect output: tea         2.50
+// expect output: rice       40.05
+
+use money
+use text
+
+fn main() {
+    print(text.row("tea", money.rupees(250)))
+    print(text.row("rice", money.rupees(4_005)))
+}

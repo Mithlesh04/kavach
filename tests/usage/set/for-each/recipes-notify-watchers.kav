@@ -1,0 +1,37 @@
+// Item: set.for_each
+// Category: recipes
+// About: Tell everyone watching a document about a change to it, except the person who made it.
+// Spec: 14.2, 2.2, 2.4, 4.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict.get, if let, lambda, if, for
+// expect output: to ravi: asha edited plan.md
+// expect output: to meera: ravi edited budget.xls
+
+type Change {
+    doc: String
+    author: String
+}
+
+fn notify(change: Change, watchers: {String: Set<String>}) {
+    if let people = watchers.get(change.doc) {
+        people.for_each(w => {
+            if w != change.author {
+                print(`to {w}: {change.author} edited {change.doc}`)
+            }
+        })
+    }
+}
+
+fn main() {
+    const watchers = {"plan.md": Set.of("asha", "ravi"), "budget.xls": Set.of("meera")}
+    const changes = [
+        Change(doc: "plan.md", author: "asha"),
+        Change(doc: "notes.txt", author: "ravi"),
+        Change(doc: "budget.xls", author: "ravi"),
+    ]
+    for change in changes {
+        notify(change, watchers)
+    }
+}

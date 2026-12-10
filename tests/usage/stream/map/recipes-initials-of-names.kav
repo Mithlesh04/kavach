@@ -1,0 +1,26 @@
+// Item: stream.map
+// Category: recipes
+// About: Each team member's full name becomes its initials, in capitals.
+// Spec: 2.22, 14.2, 2.19, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.words, string.upper, list.map, list.join, stream.to_list
+// expect output: ["AR", "RKS"]
+
+type Member {
+    name: String
+    team: String
+}
+
+fn initials(names: Stream<String>) -> [String] {
+    names.map(n => n.words().map(w => w.upper()[0]).join("")).to_list()
+}
+
+fn main() {
+    const members = [
+        Member(name: "asha rao", team: "web"),
+        Member(name: "ravi kumar singh", team: "data"),
+    ]
+    print(initials(members.map(m => m.name)))
+}

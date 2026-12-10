@@ -5,7 +5,7 @@ about = "Written as {form}, the numbers are {out}."
 spec = "1.8, 2.2, 2.19, 1.11"
 since = "1.0.0"
 source = "ai"
-uses = "list, for, slicing"
+uses = "list, for, list.slice"
 template = '''
 {top}fn main() {
     {body}

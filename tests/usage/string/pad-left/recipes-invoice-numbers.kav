@@ -1,0 +1,32 @@
+// Item: string.pad_left
+// Category: recipes
+// About: Write invoice numbers with leading zeros to six digits.
+// Spec: 14.2, 2.4, 1.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, lambda, for
+// expect output: INV-000042 Asha
+// expect output: INV-000007 Ravi
+// expect output: INV-001305 Lena
+
+type Invoice {
+    number: Int
+    customer: String
+
+    fn code(self) -> String {
+        "INV-" + `{self.number}`.pad_left(6, '0')
+    }
+}
+
+fn main() {
+    const invoices = [
+        Invoice(number: 42, customer: "Asha"),
+        Invoice(number: 7, customer: "Ravi"),
+        Invoice(number: 1305, customer: "Lena"),
+    ]
+    const lines = invoices.map(i => `{i.code()} {i.customer}`)
+    for line in lines {
+        print(line)
+    }
+}

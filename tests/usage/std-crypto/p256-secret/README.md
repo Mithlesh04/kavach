@@ -17,4 +17,6 @@
 | [misuse-a-curve-name](misuse-a-curve-name.kav) | misuse | negative | a curve name given |
 | n/a | fails | | the spec names no failure |
 | [recipes-sign-a-token-with-es256](recipes-sign-a-token-with-es256.kav) | recipes | positive | an ES256 token signed and checked |
+| [recipes-each-signature-differs](recipes-each-signature-differs.kav) | recipes | positive | two signatures of the same claims differ, both verify |
+| [recipes-a-key-for-each-tenant](recipes-a-key-for-each-tenant.kav) | recipes | positive | a key for each tenant in a record |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

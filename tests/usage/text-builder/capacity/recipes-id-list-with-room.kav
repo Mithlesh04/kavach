@@ -1,0 +1,28 @@
+// Item: text-builder.capacity
+// Category: recipes
+// About: Build a comma-separated list of ids for a request, reserving room for six bytes each.
+// Spec: 2.18, 2.2, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for, if, text-builder.push, text-builder.push_char, text-builder.len
+// expect output: 17,204,3051,9
+// expect output: 13 of 24 reserved
+
+fn id_list(ids: [Int]) -> TextBuilder {
+    let out = TextBuilder.capacity(ids.len() * 6)
+    for (i, id) in ids.enumerate() {
+        if i > 0 {
+            out.push_char(',')
+        }
+        out.push(`{id}`)
+    }
+    out
+}
+
+fn main() {
+    const ids = [17, 204, 3051, 9]
+    const joined = id_list(ids)
+    print(joined)
+    print(`{joined.len()} of {ids.len() * 6} reserved`)
+}

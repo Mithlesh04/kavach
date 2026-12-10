@@ -17,4 +17,6 @@
 | [misuse-pss-as-text](misuse-pss-as-text.kav) | misuse | negative | the algorithm's name for `pss` |
 | n/a | fails | | never fails: a bad signature gives `false` |
 | [recipes-check-an-id-token-by-its-alg](recipes-check-an-id-token-by-its-alg.kav) | recipes | positive | `pss` chosen by a token's `alg` |
+| [recipes-a-key-from-a-jwk](recipes-a-key-from-a-jwk.kav) | recipes | positive | n and e from a JWK in JSON |
+| [recipes-pick-the-key-by-kid](recipes-pick-the-key-by-kid.kav) | recipes | positive | the key picked by kid; an unknown kid refused |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

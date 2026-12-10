@@ -1,0 +1,18 @@
+// Item: std.window.size
+// Category: basic
+// About: In a test with the fake window, size gives the inside asked for when the window opened, and (0, 0) once close() was called.
+// Spec: 14.22, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.close
+// expect test pass
+
+use std.window
+
+test "the inside of the window" uses Window with Window = fake {
+    const win = try window.open("Notes", 640, 480)
+    assert win.size() == (width: 640, height: 480)
+    win.close()
+    assert win.size() == (width: 0, height: 0)
+}

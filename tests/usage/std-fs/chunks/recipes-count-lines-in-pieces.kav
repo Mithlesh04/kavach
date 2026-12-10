@@ -1,0 +1,27 @@
+// Item: std.fs.chunks
+// Category: recipes
+// About: A line counter reads a file in pieces of 4 bytes and counts the line-end bytes in each, so the file is never held whole.
+// Spec: 14.3, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, bytes.to_list, list.count, lambda, std.fs.write_text
+// Needs: files
+// expect output: 3 lines, read in 4 pieces of at most 4 bytes
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-chunks-count-lines"
+    const path = `{dir}/notes.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `one\ntwo\nthree\n`)
+    let lines = 0
+    let pieces = 0
+    for piece in try fs.chunks(path, 4) {
+        pieces += 1
+        lines += piece.to_list().count(b => b == 10)
+    }
+    print(`{lines} lines, read in {pieces} pieces of at most 4 bytes`)
+    try fs.remove_all(dir)
+}

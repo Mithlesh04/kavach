@@ -1,0 +1,21 @@
+// Item: stream.map
+// Category: recipes
+// About: Each price of a cart gets its tax, in whole rupees cut down, before the cart is added up, for two tax rates.
+// Spec: 2.22, 14.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.sum, operator.arithmetic, for
+// expect output: 5% tax: 785
+// expect output: 18% tax: 883
+
+fn total_with_tax(prices: Stream<Int>, rate_percent: Int) -> Int {
+    prices.map(p => p + p * rate_percent / 100).sum(p => p)
+}
+
+fn main() {
+    const cart = [200, 450, 99]
+    for rate in [5, 18] {
+        print(`{rate}% tax: {total_with_tax(cart, rate)}`)
+    }
+}

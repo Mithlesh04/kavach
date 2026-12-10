@@ -1,0 +1,35 @@
+// Item: union.parse
+// Category: recipes
+// About: A small console reads typed commands as variants, and keeps whether the service is running.
+// Spec: 2.6, 2.7, 4.3, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.capitalize, match, for, if, fn
+// expect output: running
+// expect output: unknown command: jump
+// expect output: stopped
+
+type Command = Start | Stop | Status
+
+fn run(word: String, running: Bool) -> Bool {
+    match Command.parse(word.capitalize()) {
+        none => {
+            print(`unknown command: {word}`)
+            running
+        }
+        Command.Start => true,
+        Command.Stop => false,
+        Command.Status => {
+            print(if running { "running" } else { "stopped" })
+            running
+        }
+    }
+}
+
+fn main() {
+    let running = false
+    for word in ["start", "status", "jump", "stop", "status"] {
+        running = run(word, running)
+    }
+}

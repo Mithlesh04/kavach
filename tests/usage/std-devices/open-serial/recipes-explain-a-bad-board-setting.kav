@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, match, catch
+// Uses: record, match, catch
 // expect output: board "usage-no-such-port": check the settings (0 isn't a baud rate)
 
 use std.devices

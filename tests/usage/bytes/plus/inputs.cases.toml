@@ -1,0 +1,21 @@
+schema = 1
+item = "bytes.plus"
+category = "inputs"
+about = "The bytes joined are {given}."
+spec = "2.13, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["given", "top", "code", "out"]
+rows = [
+  ["two-consts", "", "const head = Bytes([202, 254])\n    const tail = Bytes([186, 190])\n    print(head + tail)", "Bytes(cafebabe)"],
+  ["a-call-result", "fn newline() -> Bytes {\n    Bytes([13, 10])\n}\n\n", "print(\"ok\".bytes() + newline())", "Bytes(6f6b0d0a)"],
+  ["two-slices", "", "const data = Bytes([1, 2, 3, 4, 5])\n    print(data[0:2] + data[#1:])", "Bytes(010205)"],
+  ["a-let-grown-in-a-loop", "", "let all: Bytes = Bytes([])\n    for n in [7, 8, 9] {\n        all += Bytes([UInt8(n)])\n    }\n    print(all)", "Bytes(070809)"],
+  ["a-parameter", "fn framed(body: Bytes) -> Bytes {\n    Bytes([2]) + body + Bytes([3])\n}\n\n", "print(framed(\"A\".bytes()))", "Bytes(024103)"],
+]

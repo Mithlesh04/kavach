@@ -1,0 +1,20 @@
+// Item: list.filled
+// Category: recipes
+// About: A row of 8 cinema seats starts free; booked seats are marked and the free ones counted.
+// Spec: 2.2, 14.2, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.map, list.join, list.count
+// expect output: __XX___X
+// expect output: 5 seats free
+
+fn main() {
+    let seats = List<Bool, len: 8>.filled(false)
+    const booked = [2, 3, 7]
+    for seat in booked {
+        seats[seat] = true
+    }
+    print(seats.map(s => if s { "X" } else { "_" }).join(""))
+    print(`{seats.count(s => not s)} seats free`)
+}

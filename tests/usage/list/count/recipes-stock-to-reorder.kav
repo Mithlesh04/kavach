@@ -1,0 +1,30 @@
+// Item: list.count
+// Category: recipes
+// About: A shop counts the items at or below their reorder level and those out of stock, and names what to reorder.
+// Spec: 14.2, 2.2, 2.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.join
+// expect output: 3 items to reorder, 1 out of stock
+// expect output: reorder: ink, paper, clips
+
+type Item {
+    name: String
+    qty: Int
+    reorder_at: Int
+}
+
+fn main() {
+    const items = [
+        Item(name: "pens", qty: 40, reorder_at: 10),
+        Item(name: "ink", qty: 3, reorder_at: 5),
+        Item(name: "paper", qty: 0, reorder_at: 20),
+        Item(name: "clips", qty: 15, reorder_at: 15),
+    ]
+    const low = items.count(i => i.qty <= i.reorder_at)
+    const out = items.count(i => i.qty == 0)
+    print(`{low} items to reorder, {out} out of stock`)
+    const names = items.filter(i => i.qty <= i.reorder_at).map(i => i.name)
+    print(`reorder: {names.join(", ")}`)
+}

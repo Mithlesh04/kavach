@@ -20,4 +20,6 @@ Spec 2.22 says slices of a stream are not built yet: every case here says `Known
 | [misuse-negative-step](misuse-negative-step.kav) | misuse | negative | A negative step needs the whole stream, so it is refused. |
 | [fails-computed-step-of-zero](fails-computed-step-of-zero.kav) | fails | failure | A step worked out while running that is below 1 panics. |
 | [recipes-one-page-of-results](recipes-one-page-of-results.kav) | recipes | positive | Show one page of products, two to a page, reading no further than that page. |
+| [recipes-first-results-of-a-search](recipes-first-results-of-a-search.kav) | recipes | positive | the first results of a search |
+| [recipes-every-nth-sample](recipes-every-nth-sample.kav) | recipes | positive | every nth sample of a range, summed |
 | [stages-written-step-of-zero](stages-written-step-of-zero.kav) | stages | negative | A step of 0 written in the code is a compile error; worked out while running, it is a panic (fails-computed-step-of-zero). |

@@ -18,4 +18,6 @@
 | [misuse-a-name-span-as-a-value](misuse-a-name-span-as-a-value.kav) | misuse | negative | its result kept |
 | n/a | fails | | it never fails: outside a span it does nothing |
 | [recipes-name-by-the-matched-route](recipes-name-by-the-matched-route.kav) | recipes | positive | a router names the span by its pattern |
+| [recipes-name-each-job-by-its-kind](recipes-name-each-job-by-its-kind.kav) | recipes | positive | each job's span named by its kind in a `match` arm |
+| [recipes-a-helper-called-in-and-out-of-a-span](recipes-a-helper-called-in-and-out-of-a-span.kav) | recipes | positive | one helper, inside a span and outside any |
 | n/a | stages | | no contract on the name: every stage does the same |

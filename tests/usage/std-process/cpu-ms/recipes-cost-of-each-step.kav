@@ -1,0 +1,31 @@
+// Item: std.process.cpu_ms
+// Category: recipes
+// About: A batch job notes the processor time each step took, as records in a list, and checks that none is below 0.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.push, list.map, list.all, operator.range
+// expect output: 333833500
+// expect output: ["squares", "sum"]
+// expect output: no step below 0 ms: true
+
+use std.process
+
+type Step {
+    name: String
+    ms: Int
+}
+
+fn main() {
+    let steps: [Step] = []
+    let before = process.cpu_ms()
+    const squares = (1..=1_000).map(n => n * n)
+    steps.push(Step(name: "squares", ms: process.cpu_ms() - before))
+    before = process.cpu_ms()
+    const total = squares.sum(n => n)
+    steps.push(Step(name: "sum", ms: process.cpu_ms() - before))
+    print(total)
+    print(steps.map(s => s.name))
+    print(`no step below 0 ms: {steps.all(s => s.ms >= 0)}`)
+}

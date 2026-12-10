@@ -1,0 +1,24 @@
+// Item: json.int
+// Category: recipes
+// About: Alert on products running low, and on quantities that aren't whole numbers.
+// Spec: 2.12, 2.7, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.text, match, for
+// expect output: pen: reorder, only 4 left
+// expect output: pad: qty is not a number
+
+use std.json
+
+fn main() ! JsonError {
+    const stock = try json.parse(`[\{"sku": "pen", "qty": 4}, \{"sku": "ink", "qty": 40}, \{"sku": "pad", "qty": "12"}]`)
+    for item in stock.list() ?? [] {
+        const sku = item["sku"].text() ?? "?"
+        match item["qty"].int() {
+            none => print(`{sku}: qty is not a number`),
+            qty if qty < 10 => print(`{sku}: reorder, only {qty} left`),
+            _ => {},
+        }
+    }
+}

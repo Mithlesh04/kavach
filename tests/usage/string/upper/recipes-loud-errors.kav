@@ -1,0 +1,39 @@
+// Item: string.upper
+// Category: recipes
+// About: Show log entries with errors in capitals so they stand out on a console.
+// Spec: 14.2, 2.6, 4.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, record, match, for
+// expect output: service started
+// expect output: !! DISK FULL !!
+// expect output: warning: slow reply
+// expect output: !! DB DOWN !!
+
+type Level = Info | Warn | Failure
+
+type Entry {
+    level: Level
+    message: String
+}
+
+fn show(e: Entry) -> String {
+    match e.level {
+        Level.Failure => `!! {e.message.upper()} !!`,
+        Level.Warn => `warning: {e.message}`,
+        Level.Info => e.message,
+    }
+}
+
+fn main() {
+    const entries = [
+        Entry(level: Level.Info, message: "service started"),
+        Entry(level: Level.Failure, message: "disk full"),
+        Entry(level: Level.Warn, message: "slow reply"),
+        Entry(level: Level.Failure, message: "db down"),
+    ]
+    for e in entries {
+        print(show(e))
+    }
+}

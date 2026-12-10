@@ -1,0 +1,42 @@
+// Item: operator.logic
+// Category: recipes
+// About: A signup form is checked with `not`, `and` and `or`: a name, an adult or a guardian's consent, and an email with an @.
+// Spec: 1.8, 2.7, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, if, return, operator.default, for
+// expect output: Asha: ok
+// expect output: Kabir: needs a guardian
+// expect output: Meera: email is missing or wrong
+
+type Signup {
+    name: String
+    age: Int
+    email: String?
+    guardian_ok: Bool
+}
+
+fn problem(s: Signup) -> String? {
+    if s.name.is_blank() {
+        return "name is empty"
+    }
+    if not (s.age >= 18 or s.guardian_ok) {
+        return "needs a guardian"
+    }
+    if s.email == none or not (s.email ?? "").contains("@") {
+        return "email is missing or wrong"
+    }
+    none
+}
+
+fn main() {
+    const forms = [
+        Signup(name: "Asha", age: 30, email: "asha@example.org", guardian_ok: false),
+        Signup(name: "Kabir", age: 15, email: "k@example.org", guardian_ok: false),
+        Signup(name: "Meera", age: 16, email: none, guardian_ok: true),
+    ]
+    for f in forms {
+        print(`{f.name}: {problem(f) ?? "ok"}`)
+    }
+}

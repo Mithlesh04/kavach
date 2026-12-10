@@ -1,0 +1,26 @@
+// Item: std.json.items
+// Category: recipes
+// About: Add up the units of a large order export that arrives in pieces, leaving out one product, one item in memory at a time.
+// Spec: 2.12, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 2.22)
+// Uses: stream.filter, stream.sum, string.bytes, record
+// expect output: 7 items
+
+use std.json
+
+type Line {
+    sku: String
+    qty: Int
+}
+
+fn main() ! JsonError {
+    const pieces = [
+        `[\{"sku": "pen", "qty": 2}, \{"sku": "in`.bytes(),
+        `k", "qty": 5}, \{"sku": "pad", "qty": 1}]`.bytes(),
+    ]
+    const total = try json.items<Line>(pieces).filter(l => l.sku != "pad").sum(l => l.qty)
+    print(`{total} items`)
+}

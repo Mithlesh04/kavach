@@ -27,4 +27,6 @@
 | [conformance: a-variant-check-on-an-unknown-is-an-error](../../../conformance/02-types/a-variant-check-on-an-unknown-is-an-error.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | n/a | fails | | A check never fails while running: it gives `true` or `false` |
 | [recipes-format-log-fields](recipes-format-log-fields.kav) | recipes | positive | Log fields of any type on one line |
+| [recipes-read-a-count-from-a-cache](recipes-read-a-count-from-a-cache.kav) | recipes | positive | a count read from a cache only when it holds an Int |
+| [recipes-sum-numbers-in-a-payload](recipes-sum-numbers-in-a-payload.kav) | recipes | positive | numbers and number lists added, the rest skipped |
 | [stages-known-type-warns](stages-known-type-warns.kav) | stages | warning | Checked while running on an `Unknown`, answered while compiling on a known type |

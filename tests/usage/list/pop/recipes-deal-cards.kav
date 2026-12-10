@@ -1,0 +1,22 @@
+// Item: list.pop
+// Category: recipes
+// About: Each player is dealt one card from the top of the deck, and the cards left are shown.
+// Spec: 14.2, 2.2, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if let, dict
+// expect output: {"Asha": "10", "Ravi": "J", "Meena": "Q"}
+// expect output: left: ["A", "K"]
+
+fn main() {
+    let deck = ["A", "K", "Q", "J", "10"]
+    let hands: {String: String} = {:}
+    for player in ["Asha", "Ravi", "Meena"] {
+        if let card = deck.pop() {
+            hands[player] = card
+        }
+    }
+    print(hands)
+    print(`left: {deck}`)
+}

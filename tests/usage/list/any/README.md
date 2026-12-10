@@ -18,5 +18,7 @@
 | [misuse-some](misuse-some.kav) | misuse | negative | `some` names any |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-flag-late-deliveries](recipes-flag-late-deliveries.kav) | recipes | positive | one late delivery is enough |
+| [recipes-flag-allergens-on-a-menu](recipes-flag-allergens-on-a-menu.kav) | recipes | positive | dishes with any allergen in them |
+| [recipes-alert-on-high-cpu](recipes-alert-on-high-cpu.kav) | recipes | positive | servers with any reading over 90 |
 | n/a | stages | | any calls its lambda while running; the spec gives it no compile-time result |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | any of an empty list is false |

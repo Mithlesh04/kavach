@@ -1,0 +1,25 @@
+// Item: std.log.name_span
+// Category: recipes
+// About: A route helper names the current span; called from a script outside any span it does nothing, so the same helper serves both.
+// Spec: 14.12, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, std.log.trace_id, string.starts_with, operator.default
+// expect output: /orders/7 is an order (trace 4bf92f3577b34da6a3ce929d0e0e4736)
+// expect output: /help is a page (trace none)
+
+use std.log
+
+fn route(path: String) -> String {
+    const pattern = if path.starts_with("/orders/") { "order" } else { "page" }
+    log.name_span(`GET {pattern}`)
+    `{path} is {if pattern == "order" { "an" } else { "a" }} {pattern} (trace {log.trace_id() ?? "none"})`
+}
+
+fn main() {
+    log.span("GET", from: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01") {
+        print(route("/orders/7"))
+    }
+    print(route("/help"))
+}

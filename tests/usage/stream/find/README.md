@@ -18,4 +18,6 @@
 | [misuse-result-is-optional](misuse-result-is-optional.kav) | misuse | negative | find gives an Int?, which doesn't fit an Int without a default. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-first-large-payment](recipes-first-large-payment.kav) | recipes | positive | Find the first payment over 1000, or 0 when there is none. |
+| [recipes-first-free-hour](recipes-first-free-hour.kav) | recipes | positive | the first hour not booked, from a range |
+| [recipes-price-of-each-product](recipes-price-of-each-product.kav) | recipes | positive | products priced from a catalog, a missing one reported |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

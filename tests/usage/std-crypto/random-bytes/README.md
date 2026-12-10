@@ -18,6 +18,8 @@
 | [fails-past-a-gigabyte-unhandled](fails-past-a-gigabyte-unhandled.kav) | fails | failure | past 1 GB, not handled: a panic |
 | [fails-a-negative-count](fails-a-negative-count.kav) | fails | failure | a negative count worked out while running: a contract panic |
 | [recipes-a-six-digit-code](recipes-a-six-digit-code.kav) | recipes | positive | a one-time code |
+| [recipes-an-api-key-kept-as-a-digest](recipes-an-api-key-kept-as-a-digest.kav) | recipes | positive | an API key shown once, kept as its digest |
+| [recipes-a-nonce-in-front-of-each-message](recipes-a-nonce-in-front-of-each-message.kav) | recipes | positive | a 12-byte nonce in front of each message |
 | [stages-a-known-negative-count](stages-a-known-negative-count.kav) | stages | negative | `-1` written in the code is a compile error; a count past 1 GB is a `MemoryError` while running either way (5.10) |
 
 0 bytes, new bytes each time, and the error handled: conformance [crypto-random-bytes-and-tokens-are-new-each-time](../../../conformance/14-standard-library/crypto-random-bytes-and-tokens-are-new-each-time.kav), [crypto-random-bytes-too-many-fails-with-a-memory-error](../../../conformance/14-standard-library/crypto-random-bytes-too-many-fails-with-a-memory-error.kav).

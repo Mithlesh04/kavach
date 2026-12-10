@@ -1,0 +1,31 @@
+// Item: std.text.nfc
+// Category: recipes
+// About: Find a user's role by the name typed at login, whatever code points the keyboard sent.
+// Spec: 14.9, 1.8, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, optional, for, operator.compare
+// expect output: same text before nfc: false
+// expect output: Renée: admin
+// expect output: ravi: staff
+// expect output: René: unknown user
+
+use std.text
+
+fn role(accounts: {String: String}, typed: String) -> String {
+    accounts[text.nfc(typed)] ?? "unknown user"
+}
+
+fn main() {
+    const accounts = {
+        [text.nfc("Renée")]: "admin",
+        "ravi": "staff",
+    }
+    const typed = `Rene\u{301}e`
+    print(`same text before nfc: {typed == "Renée"}`)
+    const logins = [`Rene\u{301}e`, "ravi", `Rene\u{301}`]
+    for name in logins {
+        print(`{text.nfc(name)}: {role(accounts, name)}`)
+    }
+}

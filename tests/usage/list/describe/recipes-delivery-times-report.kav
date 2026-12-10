@@ -1,0 +1,23 @@
+// Item: list.describe
+// Category: recipes
+// About: A city's delivery times are summed up as their median and middle half, or reported as missing.
+// Spec: 14.2, 2.14, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, fn, anonymous-record
+// expect output: Pune: 5 deliveries, median 40.0 min, middle half 30.0 to 45.0 min
+// expect output: Nagpur: no deliveries yet
+
+fn report(city: String, minutes: [Int]) {
+    if let s = minutes.describe(m => m) {
+        print(`{city}: {s.count} deliveries, median {s.median} min, middle half {s.q1} to {s.q3} min`)
+    } else {
+        print(`{city}: no deliveries yet`)
+    }
+}
+
+fn main() {
+    report("Pune", [30, 45, 25, 60, 40])
+    report("Nagpur", [])
+}

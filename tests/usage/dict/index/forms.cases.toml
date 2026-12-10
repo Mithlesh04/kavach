@@ -1,0 +1,25 @@
+schema = 1
+item = "dict.index"
+category = "forms"
+about = "A dict is indexed {form}."
+spec = "2.19, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "operator.default, operator.optional-chain"
+template = '''
+fn main() {
+    let stock = {"tea": 12, "milk": 0}
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "code", "out"]
+rows = [
+  ["to-read-a-key-that-is-there", "print(stock[\"tea\"])", "12"],
+  ["to-read-a-key-that-is-missing", "print(stock[\"sugar\"])", "none"],
+  ["with-a-default", "print(stock[\"sugar\"] ?? 0)", "0"],
+  ["through-optional-chaining", "print(stock[\"tea\"]?.is_even())", "true"],
+  ["to-add-a-key", "stock[\"sugar\"] = 5\n    print(stock)", "{\"tea\": 12, \"milk\": 0, \"sugar\": 5}"],
+  ["to-change-a-key", "stock[\"milk\"] = 3\n    print(stock)", "{\"tea\": 12, \"milk\": 3}"],
+  ["read-with-a-default-then-set", "stock[\"tea\"] = (stock[\"tea\"] ?? 0) + 1\n    print(stock[\"tea\"])", "13"],
+]

@@ -1,0 +1,28 @@
+// Item: ring.last
+// Category: recipes
+// About: A shell runs `!!` as the last command in its history, and says when there is none.
+// Spec: 2.2, 2.7, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, optional, ring.push, for
+// expect output: no command to repeat
+// expect output: run ls
+// expect output: run ls
+// expect output: run make
+
+fn resolve(history: Ring<String, max: 5>, input: String) -> String? {
+    if input == "!!" { history.last() } else { input }
+}
+
+fn main() {
+    let history = Ring<String, max: 5>()
+    for input in ["!!", "ls", "!!", "make"] {
+        if let command = resolve(history, input) {
+            history.push(command)
+            print(`run {command}`)
+        } else {
+            print("no command to repeat")
+        }
+    }
+}

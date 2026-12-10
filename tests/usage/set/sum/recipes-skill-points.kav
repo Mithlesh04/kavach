@@ -1,0 +1,31 @@
+// Item: set.sum
+// Category: recipes
+// About: A game character learns skills while the points of the set of skills learned stay within a budget.
+// Spec: 14.2, 2.6, 4.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, set.add, for, if, fn
+// expect output: Set.of(Archery, Stealth, Healing) 10
+
+type Skill = Archery | Healing | Stealth | Smithing
+
+fn cost(skill: Skill) -> Int {
+    match skill {
+        Skill.Archery => 3,
+        Skill.Healing => 5,
+        Skill.Stealth => 2,
+        Skill.Smithing => 4,
+    }
+}
+
+fn main() {
+    const budget = 10
+    let learned = Set.of(Skill.Archery, Skill.Stealth)
+    for wish in [Skill.Healing, Skill.Smithing] {
+        if learned.sum(cost) + cost(wish) <= budget {
+            learned.add(wish)
+        }
+    }
+    print(learned, learned.sum(cost))
+}

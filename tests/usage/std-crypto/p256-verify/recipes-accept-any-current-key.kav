@@ -1,0 +1,26 @@
+// Item: std.crypto.p256_verify
+// Category: recipes
+// About: During a key change, a token passes when it verifies with any of the current public keys; one signed by an unknown key fails.
+// Spec: 14.19, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign, list.any, lambda, tuple, for
+// expect output: old key: accepted
+// expect output: new key: accepted
+// expect output: stranger: refused
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const old_key = crypto.p256_secret()
+    const new_key = crypto.p256_secret()
+    const stranger = crypto.p256_secret()
+    const current = [try crypto.p256_public(old_key), try crypto.p256_public(new_key)]
+    const token = "sub=asha;exp=1767225600".bytes()
+    for (name, key) in [("old key", old_key), ("new key", new_key), ("stranger", stranger)] {
+        const signature = try crypto.p256_sign(key, token)
+        const verdict = if current.any(public => crypto.p256_verify(public, token, signature)) { "accepted" } else { "refused" }
+        print(`{name}: {verdict}`)
+    }
+}

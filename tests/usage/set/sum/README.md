@@ -18,5 +18,7 @@
 | [misuse-text-sum](misuse-text-sum.kav) | misuse | negative | a lambda giving text |
 | [fails-overflow](fails-overflow.kav) | fails | failure | an `Int8` sum past 127 |
 | [recipes-badge-points](recipes-badge-points.kav) | recipes | positive | points for the badges earned |
+| [recipes-parcel-weight](recipes-parcel-weight.kav) | recipes | positive | the weight of a parcel's distinct items |
+| [recipes-skill-points](recipes-skill-points.kav) | recipes | positive | skills learned within a points budget |
 | n/a | stages | | a whole-number sum that leaves its type panics while running even with known values: the compile-time check of 1.8 covers `+`, `-` and `*`, not `sum` |
 | [conformance: sets-walk-like-lists](../../../conformance/14-standard-library/sets-walk-like-lists.kav) | basic | positive | sums of numbers, text lengths, an empty set |

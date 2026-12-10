@@ -1,0 +1,25 @@
+// Item: stream.enumerate
+// Category: recipes
+// About: The line numbers, counted from 1, of the ERROR lines in a log.
+// Spec: 2.22, 14.2, 4.4, 1.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, destructuring, string.starts_with, list.push, if
+// Only: interp
+// expect output: [2, 4]
+
+fn error_lines(lines: Stream<String>) -> [Int] {
+    let found: [Int] = []
+    for (i, line) in lines.enumerate() {
+        if line.starts_with("ERROR") {
+            found.push(i + 1)
+        }
+    }
+    found
+}
+
+fn main() {
+    const log = ["INFO start", "ERROR disk full", "INFO retry", "ERROR disk full"]
+    print(error_lines(log))
+}

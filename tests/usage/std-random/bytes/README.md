@@ -17,6 +17,8 @@
 | [misuse-no-count](misuse-no-count.kav) | misuse | negative | no count |
 | [fails-a-negative-count](fails-a-negative-count.kav) | fails | failure | -1 |
 | [recipes-a-session-id](recipes-a-session-id.kav) | recipes | positive | a session id for a cookie |
+| [recipes-a-salt-for-each-user](recipes-a-salt-for-each-user.kav) | recipes | positive | a 16-byte salt per user |
+| [recipes-a-six-digit-pin](recipes-a-six-digit-pin.kav) | recipes | positive | a PIN of six digits from bytes |
 | [stages-a-known-negative-count](stages-a-known-negative-count.kav) | stages | negative | -1 known while compiling is refused; worked out while running it panics ([fails-a-negative-count](fails-a-negative-count.kav)) |
 
 0, 33, 65,536 and 65,537: conformance [random-bytes-have-the-asked-length](../../../conformance/14-standard-library/random-bytes-have-the-asked-length.kav), [random-bytes-are-at-most-64-kib](../../../conformance/14-standard-library/random-bytes-are-at-most-64-kib.kav).

@@ -19,5 +19,7 @@
 | [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(stock)` is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-count-distinct-words](recipes-count-distinct-words.kav) | recipes | positive | how many different words |
+| [recipes-inventory-summary](recipes-inventory-summary.kav) | recipes | positive | products and low stock after deliveries |
+| [recipes-anagram-groups](recipes-anagram-groups.kav) | recipes | positive | words grouped by their letters |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | len before and after remove |

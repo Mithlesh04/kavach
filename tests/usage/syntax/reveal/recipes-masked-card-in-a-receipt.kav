@@ -1,0 +1,25 @@
+// Item: reveal
+// Category: recipes
+// About: A receipt shows only the last four digits of a card, revealed by a helper that takes the card as a secret parameter.
+// Spec: 8.7, 2.11, 2.19, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: secret, record, string.slice, template
+// expect output: Asha paid 499 with **** **** **** 0007
+
+type Payment {
+    customer: String
+    secret card: String
+    amount: Int
+}
+
+fn masked(secret card: String) -> String {
+    const last = reveal(card[#4:])
+    `**** **** **** {last}`
+}
+
+fn main() {
+    const payment = Payment(customer: "Asha", card: "4111 1111 1111 0007", amount: 499)
+    print(`{payment.customer} paid {payment.amount} with {masked(payment.card)}`)
+}

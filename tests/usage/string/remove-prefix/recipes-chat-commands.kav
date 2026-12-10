@@ -1,0 +1,32 @@
+// Item: string.remove_prefix
+// Category: recipes
+// About: Run the chat messages that are commands, written after a `!`.
+// Spec: 14.2, 4.3, 4.6, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, string.starts_with, string.split, match, list.get
+// expect output: rolling a d20
+// expect output: commands: roll, help, kick
+// expect output: kicking ravi
+// expect output: unknown command: dance
+
+fn run(command: String) -> String {
+    const parts = command.split(" ")
+    match parts[0] {
+        "roll" => `rolling a d{parts.get(1) ?? "6"}`,
+        "help" => "commands: roll, help, kick",
+        "kick" => `kicking {parts.get(1) ?? "nobody"}`,
+        other => `unknown command: {other}`,
+    }
+}
+
+fn main() {
+    const messages = ["!roll 20", "hello all", "!help", "!kick ravi", "!dance"]
+    for message in messages {
+        if not message.starts_with('!') {
+            continue
+        }
+        print(run(message.remove_prefix('!')))
+    }
+}

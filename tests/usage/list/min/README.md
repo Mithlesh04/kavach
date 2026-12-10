@@ -16,6 +16,8 @@
 | [misuse-optional-as-value](misuse-optional-as-value.kav) | misuse | negative | the optional kept as an `Int` |
 | n/a | fails | | min never fails while running |
 | [recipes-cheapest-fare](recipes-cheapest-fare.kav) | recipes | positive | the cheapest fare |
+| [recipes-first-appointment-of-the-day](recipes-first-appointment-of-the-day.kav) | recipes | positive | each doctor's first appointment as a clock time |
+| [recipes-closest-orders](recipes-closest-orders.kav) | recipes | positive | the smallest gap between orders |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-min-max-of-text-chars-and-tuples](../../../conformance/14-standard-library/list-min-max-of-text-chars-and-tuples.kav) | types | positive | text, Chars, tuples, empty list |
 | [conformance: sort-puts-nan-last](../../../conformance/14-standard-library/sort-puts-nan-last.kav) | edges | positive | `NaN` is not the smallest |

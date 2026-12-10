@@ -24,4 +24,6 @@
 | [misuse-message-as-text](misuse-message-as-text.kav) | misuse | negative | The `Bytes` kept as `String` |
 | n/a | fails | | `encode` can't fail |
 | [recipes-check-a-batch-size](recipes-check-a-batch-size.kav) | recipes | positive | A batch of orders checked against a size limit |
+| [recipes-a-log-of-length-prefixed-messages](recipes-a-log-of-length-prefixed-messages.kav) | recipes | positive | messages behind varint lengths in a log, read back |
+| [recipes-a-fixture-for-another-language](recipes-a-fixture-for-another-language.kav) | recipes | positive | the exact bytes and base64 of an order; zero values encode to nothing |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage; a `secret` field is written `"<secret>"` at every stage (8.7) |

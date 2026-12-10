@@ -18,6 +18,8 @@
 | [misuse-text-lambda](misuse-text-lambda.kav) | misuse | negative | a lambda giving text |
 | [fails-int8-overflow](fails-int8-overflow.kav) | fails | failure | an Int8 sum past 127 panics |
 | [recipes-cart-total](recipes-cart-total.kav) | recipes | positive | a cart's total |
+| [recipes-split-shared-expenses](recipes-split-shared-expenses.kav) | recipes | positive | who owes and who gets back after a trip |
+| [recipes-hours-worked-this-week](recipes-hours-worked-this-week.kav) | recipes | positive | the week's hours and the overtime past 40 |
 | n/a | stages | | 1.8 makes known arithmetic that always overflows a compile error only for `+`, `-` and `*` written in the code; the spec says nothing of a known sum, so only the running panic is checked (fails-int8-overflow) |
 | [conformance: float-sums-are-exact-and-rounded-once](../../../conformance/14-standard-library/float-sums-are-exact-and-rounded-once.kav) | edges | positive | exact float sums |
 | [conformance: an-empty-sum-is-zero-of-its-type](../../../conformance/02-types/an-empty-sum-is-zero-of-its-type.kav) | edges | positive | empty sums |

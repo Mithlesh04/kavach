@@ -1,0 +1,30 @@
+// Item: list.filter
+// Category: recipes
+// About: A library finds the loans out for more than 14 days and works out each fine.
+// Spec: 14.2, 2.2, 2.4, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.len, lambda
+// expect output: Asha: Gitanjali, 12 rupees
+// expect output: Meena: Malgudi Days, 2 rupees
+// expect output: 2 books overdue
+
+type Loan {
+    title: String
+    member: String
+    days_out: Int
+}
+
+fn main() {
+    const loans = [
+        Loan(title: "Gitanjali", member: "Asha", days_out: 20),
+        Loan(title: "Godaan", member: "Ravi", days_out: 5),
+        Loan(title: "Malgudi Days", member: "Meena", days_out: 15),
+    ]
+    const overdue = loans.filter(l => l.days_out > 14)
+    for loan in overdue {
+        print(`{loan.member}: {loan.title}, {(loan.days_out - 14) * 2} rupees`)
+    }
+    print(`{overdue.len()} books overdue`)
+}

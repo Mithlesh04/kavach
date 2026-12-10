@@ -24,4 +24,6 @@ A `match` on an `Unknown` takes type arms (`n: Int =>`, with or without a guard,
 | [conformance: a-value-pattern-on-an-unknown-is-an-error](../../../conformance/02-types/a-value-pattern-on-an-unknown-is-an-error.kav) | misuse | conformance | Already a conformance test, linked, not copied |
 | n/a | fails | | The `_` arm every such `match` has takes any value, so it never fails while running |
 | [recipes-cells-of-a-row](recipes-cells-of-a-row.kav) | recipes | positive | A row of mixed values as text cells |
+| [recipes-route-event-payloads](recipes-route-event-payloads.kav) | recipes | positive | event payloads matched by their type |
+| [recipes-plugin-setting-as-a-number](recipes-plugin-setting-as-a-number.kav) | recipes | positive | a plugin setting read as a number from any type |
 | n/a | stages | | Which arm an `Unknown` takes is only known while running, and `check`, `build` and `test` add nothing |

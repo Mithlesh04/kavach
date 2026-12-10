@@ -1,0 +1,42 @@
+// Item: std.grpc.each_stream
+// Category: recipes
+// About: A till sends the day's sales on one call, and the server streams back the running total after each sale.
+// Spec: 14.14, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read_all, std.grpc.reply_stream, std.grpc.failed, std.net.listen, list.push, list.map, for
+// Needs: net
+// expect output: running total: 120
+// expect output: running total: 165
+// expect output: running total: 465
+
+use std.grpc
+use std.net
+
+pub type Sale {
+    rupees: Int
+}
+
+pub type Total {
+    rupees: Int
+}
+
+fn running(call: GrpcCall) -> GrpcReply {
+    const sales = grpc.read_all<Sale>(call) catch _ => return grpc.failed(3, "a sale didn't decode")
+    let sum = 0
+    let totals: [Total] = []
+    for s in sales {
+        sum += s.rupees
+        totals.push(Total(rupees: sum))
+    }
+    grpc.reply_stream(totals)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, running)
+    const target = `http://{listener.address()}`
+    const sales = [120, 45, 300].map(r => Sale(rupees: r))
+    try grpc.each_stream<Sale, Total>(target, "/till.Sales/Running", sales, t => print(`running total: {t.rupees}`))
+}

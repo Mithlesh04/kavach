@@ -1,0 +1,36 @@
+// Item: std.fs.copy
+// Category: recipes
+// About: Each save first copies the old notes to a numbered backup and deletes the backup four saves old, so only the three newest stay.
+// Spec: 14.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists, std.fs.remove, std.fs.list, if, for, operator.range
+// Needs: files
+// expect output: ["notes.2.bak", "notes.3.bak", "notes.4.bak", "notes.txt"]
+// expect output: version 2
+
+use std.fs
+
+fn save(dir: String, version: Int) ! FsError uses Fs {
+    const current = `{dir}/notes.txt`
+    if fs.exists(current) {
+        try fs.copy(current, `{dir}/notes.{version - 1}.bak`)
+    }
+    const oldest = `{dir}/notes.{version - 4}.bak`
+    if fs.exists(oldest) {
+        try fs.remove(oldest)
+    }
+    try fs.write_text(current, `version {version}`)
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-copy-keep-three"
+    try fs.create_dir(dir)
+    for version in 1..=5 {
+        try save(dir, version)
+    }
+    print(try fs.list(dir))
+    print(try fs.read_text(`{dir}/notes.2.bak`))
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,32 @@
+// Item: std.regex.Regex.split
+// Category: recipes
+// About: Split a paragraph into sentences at . ! or ? and count the words of each.
+// Spec: 14.8, 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.is_empty, string.words, list.enumerate, for
+// expect output: 1: 3 words
+// expect output: 2: 3 words
+// expect output: 3: 4 words
+// expect output: 4: 1 words
+// expect output: 4 sentences
+
+use std.regex
+
+fn sentences(paragraph: String, ends: regex.Regex) -> [String] {
+    ends.split(paragraph).filter(s => not s.is_empty())
+}
+
+fn main() ! Error {
+    const ends = try regex.new("[.!?]\s*")
+    const paragraph = `
+        Kavach is new. It checks contracts!
+        Does it run fast? Yes.
+        `
+    const found = sentences(paragraph, ends)
+    for (i, s) in found.enumerate() {
+        print(`{i + 1}: {s.words().len()} words`)
+    }
+    print(`{found.len()} sentences`)
+}

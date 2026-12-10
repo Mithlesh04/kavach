@@ -1,0 +1,30 @@
+// Item: bytes.plus
+// Category: recipes
+// About: Build an HTTP request as bytes: the request line, the headers, a blank line and a JSON body.
+// Spec: 2.13, 1.8, 2.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, dict, for, bytes.len, bytes.text, bytes.slice
+// expect output: 106 bytes
+// expect output: ends with {"name":"Asha"}
+
+fn request(path: String, body: Bytes) -> Bytes {
+    const headers = {
+        "Host": "shop.in",
+        "Content-Type": "application/json",
+        "Content-Length": `{body.len()}`,
+    }
+    let out = `POST {path} HTTP/1.1\r\n`.bytes()
+    for (name, value) in headers {
+        out += `{name}: {value}\r\n`.bytes()
+    }
+    out + `\r\n`.bytes() + body
+}
+
+fn main() {
+    const body = `\{"name":"Asha"}`.bytes()
+    const data = request("/users", body)
+    print(`{data.len()} bytes`)
+    print(`ends with {data[#body.len():].text() ?? "?"}`)
+}

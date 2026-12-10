@@ -1,0 +1,21 @@
+// Item: list.last
+// Category: recipes
+// About: Each package's latest release is the last in its list; a package with none is unreleased.
+// Spec: 14.2, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, operator.default, list.len
+// expect output: kavach: 0.3 (3 releases)
+// expect output: rath: unreleased (0 releases)
+
+fn main() {
+    const releases: {String: [String]} = {
+        "kavach": ["0.1", "0.2", "0.3"],
+        "rath": [],
+    }
+    for (package, versions) in releases {
+        const latest = versions.last() ?? "unreleased"
+        print(`{package}: {latest} ({versions.len()} releases)`)
+    }
+}

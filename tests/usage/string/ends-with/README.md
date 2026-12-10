@@ -17,4 +17,6 @@
 | [misuse-list-of-endings](misuse-list-of-endings.kav) | misuse | negative | ends_with takes text: a list of endings is not one part. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-pick-image-files](recipes-pick-image-files.kav) | recipes | positive | Pick the image files out of a folder listing, whatever the case of their extension. |
+| [recipes-content-type](recipes-content-type.kav) | recipes | positive | Pick the content type of each file a server sends from its name's ending. |
+| [recipes-join-url-parts](recipes-join-url-parts.kav) | recipes | positive | Join a base URL and a path with exactly one slash between them. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

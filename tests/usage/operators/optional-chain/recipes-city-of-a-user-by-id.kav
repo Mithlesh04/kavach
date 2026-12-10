@@ -1,0 +1,34 @@
+// Item: operator.optional-chain
+// Category: recipes
+// About: A user's city is read through a dict lookup and an optional address with `?.`, and unknown when either is missing.
+// Spec: 2.7, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict.get, operator.default, for
+// expect output: 1 Pune
+// expect output: 2 unknown
+// expect output: 3 unknown
+
+type Address {
+    city: String
+}
+
+type User {
+    name: String
+    address: Address?
+}
+
+fn city_of(users: {Int: User}, id: Int) -> String {
+    users.get(id)?.address?.city ?? "unknown"
+}
+
+fn main() {
+    const users = {
+        1: User(name: "Asha", address: Address(city: "Pune")),
+        2: User(name: "Ravi", address: none),
+    }
+    for id in [1, 2, 3] {
+        print(id, city_of(users, id))
+    }
+}

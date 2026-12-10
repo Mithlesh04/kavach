@@ -1,0 +1,23 @@
+// Item: std.time.today
+// Category: places
+// About: A helper reads today with no uses; its example runs on the clock frozen at 2026-01-01, and a test freezes its own day.
+// Spec: 14.4, 7.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, test, assert, std.time.freeze, std.time.Date.iso
+// Needs: clock
+// expect test pass
+
+use std.time
+
+pub fn stamp() -> String
+    example stamp() == "2026-01-01"
+{
+    time.today().iso()
+}
+
+test "a stamp on another day" {
+    time.freeze(1_772_323_200_000)
+    assert stamp() == "2026-03-01"
+}

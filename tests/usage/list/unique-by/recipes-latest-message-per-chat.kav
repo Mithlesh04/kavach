@@ -1,0 +1,31 @@
+// Item: list.unique_by
+// Category: recipes
+// About: An inbox, newest first, keeps one message per sender: the first, so the newest.
+// Spec: 14.2, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.len
+// expect output: asha: on my way
+// expect output: ravi: ok
+// expect output: meena: hi
+// expect output: 3 chats
+
+type Message {
+    sender: String
+    text: String
+}
+
+fn main() {
+    const inbox = [
+        Message(sender: "asha", text: "on my way"),
+        Message(sender: "ravi", text: "ok"),
+        Message(sender: "asha", text: "leaving now"),
+        Message(sender: "meena", text: "hi"),
+    ]
+    const chats = inbox.unique_by(m => m.sender)
+    for m in chats {
+        print(`{m.sender}: {m.text}`)
+    }
+    print(`{chats.len()} chats`)
+}

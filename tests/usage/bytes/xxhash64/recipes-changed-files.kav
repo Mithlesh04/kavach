@@ -1,0 +1,34 @@
+// Item: bytes.xxhash64
+// Category: recipes
+// About: Compare two snapshots of a folder by the hash of each file, listing what was added, changed or removed.
+// Spec: 2.13, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.map_values, dict.contains_key, if let, for, string.bytes
+// expect output: changed b.txt
+// expect output: added d.txt
+// expect output: removed c.txt
+
+fn hashes(files: {String: String}) -> {String: UInt64} {
+    files.map_values(text => text.bytes().xxhash64())
+}
+
+fn main() {
+    const before = hashes({"a.txt": "alpha", "b.txt": "beta", "c.txt": "gamma"})
+    const after = hashes({"a.txt": "alpha", "b.txt": "BETA", "d.txt": "delta"})
+    for (name, hash) in after {
+        if let old = before[name] {
+            if old != hash {
+                print(`changed {name}`)
+            }
+        } else {
+            print(`added {name}`)
+        }
+    }
+    for (name, _) in before {
+        if not after.contains_key(name) {
+            print(`removed {name}`)
+        }
+    }
+}

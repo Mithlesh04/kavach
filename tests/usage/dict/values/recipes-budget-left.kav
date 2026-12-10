@@ -1,0 +1,24 @@
+// Item: dict.values
+// Category: recipes
+// About: Add up planned and spent money across teams, and name the teams over budget.
+// Spec: 2.2, 14.2, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, for, if, operator.default
+// expect output: spent 1870 of 2000
+// expect output: ads is over by 100
+
+fn main() {
+    const budget = {"design": 500, "ads": 1200, "hosting": 300}
+    const spent = {"design": 450, "ads": 1300, "hosting": 120}
+    const planned = budget.values().sum(v => v)
+    const used = spent.values().sum(v => v)
+    print(`spent {used} of {planned}`)
+    for (team, amount) in spent {
+        const limit = budget[team] ?? 0
+        if amount > limit {
+            print(`{team} is over by {amount - limit}`)
+        }
+    }
+}

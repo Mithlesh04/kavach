@@ -1,0 +1,30 @@
+// Item: string.chars
+// Category: recipes
+// About: Hide a message with a Caesar shift of 3 and read it back with a shift of 23.
+// Spec: 14.2, 2.1, 4.1, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, char.is_lower, char.is_upper, lambda
+// expect output: Phhw dw Jdwh 7, Chg!
+// expect output: Meet at Gate 7, Zed!
+
+fn shift(c: Char, by: Int) -> Char {
+    if c.is_lower() {
+        Char((Int(c) - 97 + by) % 26 + 97)
+    } else if c.is_upper() {
+        Char((Int(c) - 65 + by) % 26 + 65)
+    } else {
+        c
+    }
+}
+
+fn encode(text: String, by: Int) -> String {
+    text.chars().map(c => shift(c, by)).join("")
+}
+
+fn main() {
+    const secret = encode("Meet at Gate 7, Zed!", 3)
+    print(secret)
+    print(encode(secret, 23))
+}

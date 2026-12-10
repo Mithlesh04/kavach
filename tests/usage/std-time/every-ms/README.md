@@ -17,4 +17,6 @@
 | [misuse-a-duration](misuse-a-duration.kav) | misuse | negative | a `Duration` given |
 | n/a | fails | | it never fails (14.4) |
 | [recipes-poll-until-ready](recipes-poll-until-ready.kav) | recipes | positive | check until a job is ready |
+| [recipes-a-heartbeat-in-a-test](recipes-a-heartbeat-in-a-test.kav) | recipes | positive | five heartbeats on a frozen clock |
+| [recipes-drain-a-queue-each-round](recipes-drain-a-queue-each-round.kav) | recipes | positive | one job a round until the queue is empty |
 | [stages-a-minute-in-no-time](stages-a-minute-in-no-time.kav) | stages | positive | frozen: three one-minute rounds at once |

@@ -19,4 +19,6 @@ Conformance: [bytes-of-list-gives-a-lists-bytes](../../../conformance/02-types/b
 | [misuse-text-list](misuse-text-list.kav) | misuse | negative | Bytes.of_list takes a list of numbers, not text. |
 | n/a | fails | | It never fails: the list's type is checked while compiling |
 | [recipes-save-points-with-a-count](recipes-save-points-with-a-count.kav) | recipes | positive | Write a list of points as a count followed by the numbers, ready to save. |
+| [recipes-save-a-path](recipes-save-a-path.kav) | recipes | positive | Save a drawn path as big-endian 16-bit x and y pairs, ready to write to a file. |
+| [recipes-pack-rgb-pixels](recipes-pack-rgb-pixels.kav) | recipes | positive | Pack a row of RGB pixels into bytes for an image file, then read one pixel back. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

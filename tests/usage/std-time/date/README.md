@@ -18,4 +18,6 @@ A day of the calendar, with no time and no zone: `time.Date(year:, month:, day:)
 | [misuse-month-as-a-name](misuse-month-as-a-name.kav) | misuse | negative | a month written as text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | February 29 1900, April 31, day 0, month 13, day 32 |
 | [recipes-first-day-of-each-quarter](recipes-first-day-of-each-quarter.kav) | recipes | positive | the first day of each quarter |
+| [recipes-birthdays-this-month](recipes-birthdays-this-month.kav) | recipes | positive | November birthdays in day order, with ages |
+| [recipes-a-date-from-form-fields](recipes-a-date-from-form-fields.kav) | recipes | positive | three text fields checked before a `Date` is made |
 | [conformance: impossible-dates-cannot-be-made](../../../conformance/14-standard-library/impossible-dates-cannot-be-made.kav) | stages | conformance | a known impossible day still panics while running: 7.7 checks `require`s, not invariants |

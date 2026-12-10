@@ -17,4 +17,6 @@
 | [misuse-list-of-int](misuse-list-of-int.kav) | misuse | negative | to_list gives [UInt8], not [Int]: map widens each byte. |
 | n/a | fails | | It never fails |
 | [recipes-byte-values](recipes-byte-values.kav) | recipes | positive | Show the byte values of a text, separated by spaces. |
+| [recipes-xor-check](recipes-xor-check.kav) | recipes | positive | Work out the XOR of every byte of each frame, a check some serial devices use. |
+| [recipes-byte-frequencies](recipes-byte-frequencies.kav) | recipes | positive | Count how often each byte value appears in some data, the first step of a compressor. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

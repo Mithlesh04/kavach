@@ -1,0 +1,28 @@
+// Item: std.fs.write_durable
+// Category: recipes
+// About: An app writes its settings dict as key=value lines and forces them to the disk, then loads them back into a dict.
+// Spec: 14.3, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.to_list, list.map, list.join, string.lines, string.split, for
+// Needs: files
+// expect output: {"theme": "dark", "lang": "hi"}
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-write-durable-settings"
+    const path = `{dir}/settings.txt`
+    try fs.create_dir(dir)
+    const settings = {"theme": "dark", "lang": "hi"}
+    const text = settings.to_list().map(p => `{p.0}={p.1}`).join(`\n`)
+    try fs.write_durable(path, text.bytes())
+    let loaded: {String: String} = {:}
+    for line in (try fs.read_text(path)).lines() {
+        const parts = line.split("=")
+        loaded[parts[0]] = parts[1]
+    }
+    print(loaded)
+    try fs.remove_all(dir)
+}

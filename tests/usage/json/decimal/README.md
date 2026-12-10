@@ -18,6 +18,8 @@
 | [misuse-into-a-float](misuse-into-a-float.kav) | misuse | negative | A `Decimal` given where a `Float` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): out of range gives `none` |
 | [recipes-invoice-total](recipes-invoice-total.kav) | recipes | positive | An exact invoice total from JSON lines |
+| [recipes-wallet-balance](recipes-wallet-balance.kav) | recipes | positive | A wallet balance from credits and debits |
+| [recipes-cheapest-offer](recipes-cheapest-offer.kav) | recipes | positive | The cheapest of several shops' offers |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |
 
 Covered by conformance, not repeated: [json-keeps-decimal-places](../../../conformance/02-types/json-keeps-decimal-places.kav), [json-huge-exponents-are-out-of-range](../../../conformance/02-types/json-huge-exponents-are-out-of-range.kav).

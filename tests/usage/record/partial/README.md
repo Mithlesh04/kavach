@@ -22,6 +22,8 @@
 | [misuse-whole-record-given](misuse-whole-record-given.kav) | misuse | negative | A record where a `partial` goes |
 | [fails-null-for-a-required-field](fails-null-for-a-required-field.kav) | fails | failure | JSON `null` for a field that can't be cleared |
 | [recipes-patch-a-profile](recipes-patch-a-profile.kav) | recipes | positive | A PATCH body applied to a profile |
+| [recipes-settings-over-defaults](recipes-settings-over-defaults.kav) | recipes | positive | each user's settings over the defaults |
+| [recipes-apply-contact-edits](recipes-apply-contact-edits.kav) | recipes | positive | edits applied one by one, a cleared field too |
 | n/a | stages | | The pair already exists: a literal `none` for a field that can't be cleared is a compile error ([misuse-clear-a-required-field](misuse-clear-a-required-field.kav)); the same `null` read from JSON while running is an error value ([fails-null-for-a-required-field](fails-null-for-a-required-field.kav)) |
 
 Its method `has` is [has](../has/README.md).

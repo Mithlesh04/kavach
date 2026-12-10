@@ -1,0 +1,29 @@
+// Item: string.index_of
+// Category: recipes
+// About: Read settings whose values may hold `=`, splitting each line at its first one only.
+// Spec: 14.2, 2.19, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, dict, string.lines, string.slice, for
+// expect output: {"url": "https://x.in/?a=b", "mode": "fast", "empty": ""}
+
+fn settings(text: String) -> {String: String} {
+    let found: {String: String} = {:}
+    for line in text.lines() {
+        if let at = line.index_of("=") {
+            found[line[:at]] = line[at + 1:]
+        }
+    }
+    found
+}
+
+fn main() {
+    const text = `
+        url=https://x.in/?a=b
+        mode=fast
+        broken line
+        empty=
+        `
+    print(settings(text))
+}

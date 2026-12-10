@@ -1,0 +1,32 @@
+// Item: bytes.get
+// Category: recipes
+// About: Read a packet's flags byte, which older senders leave out, and name the flags that are set.
+// Spec: 2.13, 1.8, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, operator.bits, list.push, list.join, for
+// expect output: v2: compressed, encrypted
+// expect output: v1: plain
+// expect output: v2: plain
+
+fn describe(packet: Bytes) -> String {
+    const version = packet.get(0) ?? 0
+    const flags = packet.get(1) ?? 0
+    let names: [String] = []
+    if flags & 1 != 0 {
+        names.push("compressed")
+    }
+    if flags & 4 != 0 {
+        names.push("encrypted")
+    }
+    const shown = if names.is_empty() { "plain" } else { names.join(", ") }
+    `v{version}: {shown}`
+}
+
+fn main() {
+    const packets: [Bytes] = [Bytes([2, 0b0000_0101, 9]), Bytes([1]), Bytes([2, 0b0000_0010])]
+    for p in packets {
+        print(describe(p))
+    }
+}

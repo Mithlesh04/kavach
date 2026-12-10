@@ -1,0 +1,21 @@
+// Item: std.time.Date.add_days
+// Category: recipes
+// About: A team plans three two-week sprints: each starts 14 days after the one before and ends 13 days after its start.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, operator.arithmetic, std.time.Date
+// expect output: sprint 1: 2027-01-04 to 2027-01-17
+// expect output: sprint 2: 2027-01-18 to 2027-01-31
+// expect output: sprint 3: 2027-02-01 to 2027-02-14
+
+use std.time
+
+fn main() {
+    const first = time.Date(year: 2027, month: 1, day: 4)
+    for i in 0..3 {
+        const start = first.add_days(14 * i)
+        print(`sprint {i + 1}: {start.iso()} to {start.add_days(13).iso()}`)
+    }
+}

@@ -1,0 +1,18 @@
+// Item: std.time.today
+// Category: nest
+// About: today is passed straight to days_until, counting the days to a due date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.Date, std.time.Date.days_until
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "ten days to the due date" {
+    time.freeze(1_767_225_600_000)
+    const due = time.Date(year: 2026, month: 1, day: 11)
+    assert time.today().days_until(due) == 10
+}

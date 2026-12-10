@@ -19,4 +19,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_whitespace; is_space is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-squeeze-spaces](recipes-squeeze-spaces.kav) | recipes | positive | Collapse each run of white space in a line into one space, with none at the ends. |
+| [recipes-indentation-kinds](recipes-indentation-kinds.kav) | recipes | positive | Count a file's lines by how they are indented: spaces, tabs, a mix, or not at all. |
+| [recipes-make-white-space-visible](recipes-make-white-space-visible.kav) | recipes | positive | Show the white space of form inputs with visible marks, as an editor does, and count it. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

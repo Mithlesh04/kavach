@@ -1,0 +1,27 @@
+// Item: set.is_empty
+// Category: recipes
+// About: Check a dish against each guest's allergies: no allergen in common means the guest can eat it.
+// Spec: 14.2, 2.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.filter, set.contains, dict, for, if, fn
+// expect output: asha can eat it
+// expect output: ravi must skip it: Set.of("peanut", "milk")
+
+fn verdict(guest: String, allergies: Set<String>, dish: Set<String>) -> String {
+    const clash = dish.filter(i => allergies.contains(i))
+    if clash.is_empty() {
+        `{guest} can eat it`
+    } else {
+        `{guest} must skip it: {clash}`
+    }
+}
+
+fn main() {
+    const dish = Set.of("peanut", "rice", "milk")
+    const guests = {"asha": Set.of("gluten"), "ravi": Set.of("milk", "peanut", "egg")}
+    for (guest, allergies) in guests {
+        print(verdict(guest, allergies, dish))
+    }
+}

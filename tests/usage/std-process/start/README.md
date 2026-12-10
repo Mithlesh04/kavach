@@ -20,6 +20,8 @@
 | [fails-a-path-is-not-the-name](fails-a-path-is-not-the-name.kav) | fails | failure | `./git` under `Process("git")` is `Denied` |
 | [conformance: process-tasks-keep-their-names](../../../conformance/14-standard-library/process-tasks-keep-their-names.kav) | fails | failure | a task keeps its names |
 | [recipes-number-each-line](recipes-number-each-line.kav) | recipes | positive | number each line as it comes, then the exit code |
+| [recipes-ids-into-a-dict](recipes-ids-into-a-dict.kav) | recipes | positive | each file's short id kept in a dict by name |
+| [recipes-stop-reading-at-the-first-match](recipes-stop-reading-at-the-first-match.kav) | recipes | positive | reading stops at the first match, then `wait()` |
 | [stages-test-needs-process.cases.toml](../stages-test-needs-process.cases.toml), row `std.process.start` | stages | negative | `main` has every capability; a `test` block without `uses Process` is refused at check |
 
 The methods of `Child` have folders of their own: [child-next](../child-next/README.md), [child-each](../child-each/README.md), [child-wait](../child-wait/README.md), [child-kill](../child-kill/README.md).

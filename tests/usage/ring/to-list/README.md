@@ -17,6 +17,8 @@
 | [misuse-ring-as-a-list](misuse-ring-as-a-list.kav) | misuse | negative | a ring given to a list variable |
 | n/a | fails | | it never fails while running |
 | [recipes-chart-recent-temperatures](recipes-chart-recent-temperatures.kav) | recipes | positive | recent temperatures as bars |
+| [recipes-median-of-recent-latencies](recipes-median-of-recent-latencies.kav) | recipes | positive | median and slowest of the recent times |
+| [recipes-breadcrumbs-of-visited-pages](recipes-breadcrumbs-of-visited-pages.kav) | recipes | positive | breadcrumbs of the last pages |
 | n/a | stages | | nothing in it is checked while compiling: it never fails, so a known ring and one worked out while running give the same |
 | [conformance: ring-is-not-a-list](../../../conformance/02-types/ring-is-not-a-list.kav) | misuse | negative | a ring given to a function that takes a list |
 | [conformance: ring-empty-and-out-of-range-give-none](../../../conformance/14-standard-library/ring-empty-and-out-of-range-give-none.kav) | edges | positive | to_list of an empty ring |

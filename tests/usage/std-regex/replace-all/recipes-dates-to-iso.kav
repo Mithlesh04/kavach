@@ -1,0 +1,29 @@
+// Item: std.regex.Regex.replace_all
+// Category: recipes
+// About: Rewrite every DD/MM/YYYY date in some notes as YYYY-MM-DD, putting the groups back in a new order.
+// Spec: 14.8, 14.2, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.is_match, list.count, string.lines, for
+// expect output: Due 2026-03-14 and 2026-04-01
+// expect output: No dates here
+// expect output: Paid on 2025-12-31
+// expect output: 2 of 3 lines changed
+
+use std.regex
+
+fn main() ! Error {
+    const date = try regex.new("(\d{2})/(\d{2})/(\d{4})")
+    const notes = `
+        Due 14/03/2026 and 01/04/2026
+        No dates here
+        Paid on 31/12/2025
+        `
+    const lines = notes.lines()
+    for line in lines {
+        print(date.replace_all(line, "$3-$2-$1"))
+    }
+    const changed = lines.count(l => date.is_match(l))
+    print(`{changed} of {lines.len()} lines changed`)
+}

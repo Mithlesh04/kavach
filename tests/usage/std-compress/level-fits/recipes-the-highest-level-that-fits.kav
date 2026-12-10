@@ -1,0 +1,30 @@
+// Item: std.compress.level_fits
+// Category: recipes
+// About: A level asked for on the command line is lowered one step at a time to the highest level its format has, then used.
+// Spec: 14.21, 4.4, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode, std.compress.decode, std.compress.Format.name, while, tuple, for
+// expect output: br: asked 15, using 11, same: true
+// expect output: lz4: asked 3, using 0, same: true
+// expect output: gzip: asked 4, using 4, same: true
+
+use std.compress
+
+fn highest_fit(format: Format, asked: Int) -> Int {
+    let level = asked
+    while level > 0 and not compress.level_fits(format, level) {
+        level -= 1
+    }
+    level
+}
+
+fn main() ! CompressError {
+    const data = "level test ".repeat(100).bytes()
+    for (format, asked) in [(Format.Brotli, 15), (Format.Lz4, 3), (Format.Gzip, 4)] {
+        const level = highest_fit(format, asked)
+        const back = try compress.decode(compress.encode(data, format, level: level), format)
+        print(`{format.name()}: asked {asked}, using {level}, same: {back == data}`)
+    }
+}

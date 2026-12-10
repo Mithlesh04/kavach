@@ -1,0 +1,25 @@
+// Item: list.mean
+// Category: recipes
+// About: Orders are grouped by month, and each month shows its average order value.
+// Spec: 14.2, 2.2, 2.4, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.group_by, dict.map_values, operator.default
+// expect output: {"Jan": 200.0, "Feb": 180.0}
+
+type Order {
+    month: String
+    amount: Int
+}
+
+fn main() {
+    const orders = [
+        Order(month: "Jan", amount: 100),
+        Order(month: "Jan", amount: 300),
+        Order(month: "Feb", amount: 250),
+        Order(month: "Feb", amount: 150),
+        Order(month: "Feb", amount: 140),
+    ]
+    print(orders.group_by(o => o.month).map_values(g => g.mean(o => o.amount) ?? 0.0))
+}

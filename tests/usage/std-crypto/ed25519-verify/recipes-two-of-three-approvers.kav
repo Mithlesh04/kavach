@@ -1,0 +1,34 @@
+// Item: std.crypto.ed25519_verify
+// Category: recipes
+// About: A payment needs two of three approvers: each approval's signature is checked with its approver's public key, and the good ones are counted.
+// Spec: 14.19, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign, list.count, tuple, lambda, if
+// expect output: 2 of 3 approvals good: paid
+// expect output: 1 of 2 approvals good: held
+
+use std.crypto
+
+fn decide(payment: Bytes, approvals: [(Bytes, Bytes)]) -> String {
+    const good = approvals.count(a => crypto.ed25519_verify(a.0, payment, a.1))
+    const verdict = if good >= 2 { "paid" } else { "held" }
+    `{good} of {approvals.len()} approvals good: {verdict}`
+}
+
+fn main() ! CryptoError {
+    const asha = crypto.ed25519_secret()
+    const ravi = crypto.ed25519_secret()
+    const meera = crypto.ed25519_secret()
+    const payment = "pay 5000 to vendor 12".bytes()
+    const by_asha = try crypto.ed25519_sign(asha, payment)
+    const by_ravi = try crypto.ed25519_sign(ravi, payment)
+    const ravi_other = try crypto.ed25519_sign(ravi, "pay 50 to vendor 12".bytes())
+    const asha_public = try crypto.ed25519_public(asha)
+    const ravi_public = try crypto.ed25519_public(ravi)
+    const meera_public = try crypto.ed25519_public(meera)
+    // Meera's slot holds Asha's signature, which Meera's key doesn't verify.
+    print(decide(payment, [(asha_public, by_asha), (ravi_public, by_ravi), (meera_public, by_asha)]))
+    print(decide(payment, [(asha_public, by_asha), (ravi_public, ravi_other)]))
+}

@@ -17,6 +17,8 @@
 | [misuse-test-not-value](misuse-test-not-value.kav) | misuse | negative | a test instead of a value |
 | n/a | fails | | index_of never fails while running |
 | [recipes-move-to-next-stage](recipes-move-to-next-stage.kav) | recipes | positive | the stage after the current one |
+| [recipes-place-in-a-queue](recipes-place-in-a-queue.kav) | recipes | positive | a person's place in a queue, or not in it |
+| [recipes-day-after-n-days](recipes-day-after-n-days.kav) | recipes | positive | the weekday some days after another |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-index-of-compares-by-value](../../../conformance/14-standard-library/list-index-of-compares-by-value.kav) | types | positive | records, tuples, text and lists by value |
 | [conformance: find-and-index-of-give-none-when-missing](../../../conformance/14-standard-library/find-and-index-of-give-none-when-missing.kav) | edges | positive | missing value, first of several, empty list |

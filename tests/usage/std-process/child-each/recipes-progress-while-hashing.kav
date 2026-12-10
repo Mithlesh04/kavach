@@ -1,0 +1,36 @@
+// Item: std.process.Child.each
+// Category: recipes
+// About: A backup tool shows progress as git hashes its files, counting the lines it has seen in a Shared value the lambda updates.
+// Spec: 14.23, 6.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, shared, shared.update, shared.get, match, std.fs.write_text
+// Needs: process, files
+// expect output: [1/2] ce01362
+// expect output: [2/2] e69de29
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-each-progress"
+    try fs.create_dir(dir)
+    const files = [`{dir}/notes.txt`, `{dir}/empty.txt`]
+    try fs.write_text(files[0], `hello\n`)
+    try fs.write_text(files[1], "")
+    const seen = Shared(0)
+    const child = try process.start("git", ["hash-object"] + files)
+    child.each(out => match out {
+        Output.Out(line) => {
+            seen.update(n => n + 1)
+            print(`[{seen.get()}/{files.len()}] {line[:7]}`)
+            true
+        },
+        Output.Err(line) => {
+            print(`! {line}`)
+            true
+        },
+    })
+    try fs.remove_all(dir)
+}

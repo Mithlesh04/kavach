@@ -17,4 +17,6 @@
 | [misuse-the-function-gives-nothing](misuse-the-function-gives-nothing.kav) | misuse | negative | a lambda that gives no `Bool` |
 | n/a | fails | | it never fails: it stops at the end of the output (14.23) |
 | [recipes-short-ids](recipes-short-ids.kav) | recipes | positive | each file's short object id as it comes |
+| [recipes-progress-while-hashing](recipes-progress-while-hashing.kav) | recipes | positive | progress counted in a `Shared` value |
+| [recipes-preview-the-first-two](recipes-preview-the-first-two.kav) | recipes | positive | `false` after the second line stops it |
 | n/a | stages | | `Process` is checked where the program is started, in `start`'s stages; `each` adds nothing that differs by stage |

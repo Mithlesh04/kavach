@@ -1,0 +1,28 @@
+// Item: list.max_by
+// Category: recipes
+// About: Sales are added up per day, and the best day is the one with the largest total, the first on a tie.
+// Spec: 14.2, 2.2, 2.3, 2.4, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.group_by, dict.map_values, dict.to_list, list.sum, if let
+// expect output: best day: Mon with 300
+
+type Sale {
+    day: String
+    amount: Int
+}
+
+fn main() {
+    const sales = [
+        Sale(day: "Mon", amount: 200),
+        Sale(day: "Tue", amount: 150),
+        Sale(day: "Mon", amount: 100),
+        Sale(day: "Wed", amount: 300),
+        Sale(day: "Tue", amount: 50),
+    ]
+    const per_day = sales.group_by(s => s.day).map_values(g => g.sum(s => s.amount))
+    if let best = per_day.to_list().max_by(p => p.1) {
+        print(`best day: {best.0} with {best.1}`)
+    }
+}

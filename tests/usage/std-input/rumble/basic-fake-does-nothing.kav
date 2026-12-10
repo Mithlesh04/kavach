@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.input.Pad, std.input.is_down
+// Uses: test, std.input.pads, std.input.is_down
 // expect test pass
 
 use std.input

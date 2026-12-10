@@ -19,4 +19,6 @@ Conformance: [bytes-crc32c-checksums](../../../conformance/02-types/bytes-crc32c
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | crc32c is a method of Bytes, not of text: turn text into bytes first. |
 | n/a | fails | | It never fails: every `Bytes` has a checksum |
 | [recipes-seal-and-check-a-packet](recipes-seal-and-check-a-packet.kav) | recipes | positive | Add a CRC32C to a packet's end, then check a packet against it. |
+| [recipes-verify-downloaded-parts](recipes-verify-downloaded-parts.kav) | recipes | positive | Check each downloaded part of a file against the checksum the server sent with it. |
+| [recipes-skip-repeated-messages](recipes-skip-repeated-messages.kav) | recipes | positive | Handle each message of a queue once, skipping repeats found by their checksum. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

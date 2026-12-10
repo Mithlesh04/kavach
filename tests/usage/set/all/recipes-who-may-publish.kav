@@ -1,0 +1,24 @@
+// Item: set.all
+// Category: recipes
+// About: A user may publish only when they hold every permission publishing needs.
+// Spec: 14.2, 2.2, 4.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.of, set.contains, dict, for, fn
+// expect output: asha true
+// expect output: ravi false
+
+fn can_publish(granted: Set<String>) -> Bool {
+    Set.of("write", "review").all(p => granted.contains(p))
+}
+
+fn main() {
+    const users = {
+        "asha": Set.of("read", "write", "review"),
+        "ravi": Set.of("read", "write"),
+    }
+    for (name, granted) in users {
+        print(name, can_publish(granted))
+    }
+}

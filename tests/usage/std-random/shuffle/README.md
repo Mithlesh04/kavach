@@ -17,6 +17,8 @@
 | [misuse-a-public-function-without-random](misuse-a-public-function-without-random.kav) | misuse | negative | `uses Random` left out of a `pub fn` |
 | n/a | fails | | the spec names no failure: every list can be shuffled |
 | [recipes-a-quiz-in-a-new-order](recipes-a-quiz-in-a-new-order.kav) | recipes | positive | quiz questions in a new order |
+| [recipes-seat-guests-at-tables](recipes-seat-guests-at-tables.kav) | recipes | positive | guests seated at tables of two |
+| [recipes-a-playlist-shuffled-from-a-seed](recipes-a-playlist-shuffled-from-a-seed.kav) | recipes | positive | the same shuffled playlist for one seed |
 | n/a | stages | | no contract to break, and the spec fixes no drawn value to compare across `run` and `test` |
 
 Every item kept: conformance [random-shuffles-keep-every-item](../../../conformance/14-standard-library/random-shuffles-keep-every-item.kav).

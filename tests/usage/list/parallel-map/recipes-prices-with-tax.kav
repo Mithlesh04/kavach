@@ -1,0 +1,34 @@
+// Item: list.parallel_map
+// Category: recipes
+// About: Tax is added to each product's price in tasks, two at a time, and the bill is added up in order.
+// Spec: 9.3, 2.4, 2.14, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, anonymous-record, fn, for, list.sum
+// expect output: tea: 118
+// expect output: kettle: 295
+// expect output: cups: 47
+// expect output: bill: 460
+
+type Product {
+    name: String
+    price: Int
+}
+
+fn with_tax(price: Int) -> Int {
+    price + price * 18 / 100
+}
+
+fn main() {
+    const products = [
+        Product(name: "tea", price: 100),
+        Product(name: "kettle", price: 250),
+        Product(name: "cups", price: 40),
+    ]
+    const lines = products.parallel_map(p => (name: p.name, total: with_tax(p.price)), max: 2)
+    for line in lines {
+        print(`{line.name}: {line.total}`)
+    }
+    print(`bill: {lines.sum(l => l.total)}`)
+}

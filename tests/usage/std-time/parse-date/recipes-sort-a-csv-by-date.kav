@@ -1,0 +1,36 @@
+// Item: std.time.parse_date
+// Category: recipes
+// About: A stock list reads a best-before date from each CSV row, skips the rows whose date can't be read, and lists the rest earliest first.
+// Spec: 14.4, 5.2, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, catch, if let, list.sort_by, tuple
+// expect output: skipped jam: Invalid(text: "2026-02-30")
+// expect output: skipped milk: Invalid(text: "4 Nov")
+// expect output: 2026-01-15 rice
+// expect output: 2026-11-04 tea
+
+use std.time
+
+fn parse_row(line: String) -> (String, time.Date)? {
+    const parts = line.split(",")
+    const day = time.parse_date(parts[1]) catch e => {
+        print(`skipped {parts[0]}: {e}`)
+        return none
+    }
+    (parts[0], day)
+}
+
+fn main() {
+    const lines = ["tea,2026-11-04", "jam,2026-02-30", "rice,2026-01-15", "milk,4 Nov"]
+    let rows: [(String, time.Date)] = []
+    for line in lines {
+        if let row = parse_row(line) {
+            rows.push(row)
+        }
+    }
+    for (name, day) in rows.sort_by(r => r.1.iso()) {
+        print(`{day.iso()} {name}`)
+    }
+}

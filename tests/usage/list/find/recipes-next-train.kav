@@ -1,0 +1,36 @@
+// Item: list.find
+// Category: recipes
+// About: The next train is the first one leaving at or after the time asked, if any is left today.
+// Spec: 14.2, 2.2, 2.4, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, fn, for
+// expect output: next: Deccan Queen at 06:15
+// expect output: next: Intercity at 17:30
+// expect output: no more trains today
+
+type Train {
+    name: String
+    leaves: String
+    minute: Int
+}
+
+fn next_train(trains: [Train], now: Int) -> String {
+    if let t = trains.find(t => t.minute >= now) {
+        `next: {t.name} at {t.leaves}`
+    } else {
+        "no more trains today"
+    }
+}
+
+fn main() {
+    const trains = [
+        Train(name: "Deccan Queen", leaves: "06:15", minute: 375),
+        Train(name: "Pragati", leaves: "09:40", minute: 580),
+        Train(name: "Intercity", leaves: "17:30", minute: 1050),
+    ]
+    for now in [360, 600, 1100] {
+        print(next_train(trains, now))
+    }
+}

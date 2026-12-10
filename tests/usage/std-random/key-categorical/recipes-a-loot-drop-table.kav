@@ -1,0 +1,28 @@
+// Item: std.random.Key.categorical
+// Category: recipes
+// About: A game drops loot by weight for each kill, and the crown, weighted 0, never drops.
+// Spec: 14.15, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, std.random.Key.fold, list.map, list.all, list.contains
+// expect output: 50
+// expect output: true
+// expect output: true
+
+use std.random
+
+const items = ["coin", "potion", "sword", "crown"]
+const weights = [70.0, 25.0, 5.0, 0.0]
+
+fn drop(key: random.Key, kill: Int) -> String {
+    items[key.fold(kill).categorical(weights)]
+}
+
+fn main() {
+    const key = random.key(1234)
+    const drops = (0..50).map(kill => drop(key, kill))
+    print(drops.len())
+    print(drops.all(d => d != "crown"))
+    print(drops.all(d => items.contains(d)))
+}

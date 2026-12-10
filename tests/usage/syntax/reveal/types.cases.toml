@@ -1,0 +1,32 @@
+schema = 1
+item = "reveal"
+category = "types"
+about = "reveal of a secret {type} gives a public {type}."
+spec = "8.7, 2.11, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record"
+template = '''
+type Vault {
+    secret value: {type}
+}
+
+fn main() {
+    const vault = Vault(value: {value})
+    const shown: {type} = reveal(vault.value)
+    print(shown)
+}
+'''
+expect_output = ["{out}"]
+columns = ["type", "value", "out"]
+rows = [
+  ["Int", "42", "42"],
+  ["Float", "2.5", "2.5"],
+  ["Bool", "true", "true"],
+  ["String", "\"pin\"", "pin"],
+  ["Char", "'x'", "x"],
+  ["[Int]", "[1, 2]", "[1, 2]"],
+  ["Int?", "none", "none"],
+  ["(String, Int)", "(\"k\", 7)", "(\"k\", 7)"],
+  ["Bytes", "Bytes([1, 255])", "Bytes(01ff)"],
+]

@@ -1,0 +1,35 @@
+// Item: text-builder.is_empty
+// Category: recipes
+// About: Write a shopping list as a sentence, with commas and an `and` before the last item.
+// Spec: 2.18, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, list.len, if, for, text-builder.push
+// expect output: You bought apples, bread and milk.
+// expect output: You bought tea.
+// expect output: You bought salt and rice.
+// expect output: You bought nothing.
+
+fn phrase(items: [String]) -> String {
+    let out = TextBuilder()
+    for (i, item) in items.enumerate() {
+        if not out.is_empty() {
+            out.push(if i == items.len() - 1 { " and " } else { ", " })
+        }
+        out.push(item)
+    }
+    if out.is_empty() { "nothing" } else { out.to_string() }
+}
+
+fn main() {
+    const bags = [
+        ["apples", "bread", "milk"],
+        ["tea"],
+        ["salt", "rice"],
+        [],
+    ]
+    for bag in bags {
+        print(`You bought {phrase(bag)}.`)
+    }
+}

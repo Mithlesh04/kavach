@@ -1,0 +1,26 @@
+// Item: stream.any
+// Category: recipes
+// About: A chat holds back a message when any of its words, in any case, is on the blocked list.
+// Spec: 2.22, 14.2, 2.2, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.lower, set.of, set.contains, for, if
+// expect output: sent: Win a prize
+// expect output: held: This is a SCAM offer
+// expect output: sent: See you at noon
+
+fn has_blocked(words: Stream<String>, blocked: Set<String>) -> Bool {
+    words.any(w => blocked.contains(w.lower()))
+}
+
+fn main() {
+    const blocked = Set.of("spam", "scam")
+    for message in ["Win a prize", "This is a SCAM offer", "See you at noon"] {
+        if has_blocked(message.words(), blocked) {
+            print(`held: {message}`)
+        } else {
+            print(`sent: {message}`)
+        }
+    }
+}

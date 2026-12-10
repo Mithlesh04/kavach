@@ -1,0 +1,29 @@
+// Item: freeze
+// Category: recipes
+// About: A frozen table of tax rates is passed to a plain function that only reads it, to work out the tax on a bill.
+// Spec: 2.20, 2.2, 2.3, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, tuple, fn, operator.default
+// expect output: rice: 10
+// expect output: phone: 1800
+// expect output: novel: 0
+// expect output: lamp: 60
+// expect output: tax: 1870
+
+fn tax(rates: {String: Int}, category: String, price: Int) -> Int {
+    price * (rates[category] ?? 12) / 100
+}
+
+fn main() {
+    const rates = {"food": 5, "electronics": 18, "books": 0}.freeze()
+    const bill = [("rice", "food", 200), ("phone", "electronics", 10000), ("novel", "books", 300), ("lamp", "home", 500)]
+    let total = 0
+    for (name, category, price) in bill {
+        const t = tax(rates, category, price)
+        print(`{name}: {t}`)
+        total += t
+    }
+    print(`tax: {total}`)
+}

@@ -1,0 +1,25 @@
+// Item: std.time.every_ms
+// Category: recipes
+// About: A service sends a heartbeat each second and stops after the fifth; the test checks the rounds it counted and that the frozen clock moved five seconds.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, for, break, list.push
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "five heartbeats" {
+    time.freeze(1_767_225_600_000)
+    let beats: [Int] = []
+    for tick in time.every_ms(1_000) {
+        beats.push(tick)
+        if tick == 4 {
+            break
+        }
+    }
+    assert beats == [0, 1, 2, 3, 4]
+    assert time.now_ms() == 1_767_225_605_000
+}

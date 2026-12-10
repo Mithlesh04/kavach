@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: misuse
+// About: A type that says it implements Sample must write fn sample(gen: Gen); leaving it out is refused.
+// Spec: 11.3, 14.7, 2.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     type Seat: Sample {
+//         row: Int
+//
+//         fn sample(gen: Gen) -> Seat {
+//             Seat(row: gen.int(1, 30))
+//         }
+//     }
+// expect compile error
+
+type Seat: Sample {          // error: type-mismatch
+    row: Int
+}
+
+fn main() {
+    print(Seat(row: 4))
+}

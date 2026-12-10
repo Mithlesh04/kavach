@@ -1,0 +1,40 @@
+// Item: std.fs.create_dir
+// Category: recipes
+// About: Files in an inbox are moved into a folder per extension, each folder made when its first file needs it.
+// Spec: 14.3, 14.2, 2.7, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, string.last_index_of, std.fs.rename, std.fs.list, list.join, for
+// Needs: files
+// expect output: jpg: a.jpg, c.jpg
+// expect output: other: notes
+// expect output: pdf: b.pdf
+
+use std.fs
+
+fn kind_of(name: String) -> String {
+    if let dot = name.last_index_of(".") {
+        name[dot + 1:]
+    } else {
+        "other"
+    }
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-create-dir-sort-inbox"
+    try fs.create_dir(`{dir}/inbox`)
+    for name in ["a.jpg", "b.pdf", "c.jpg", "notes"] {
+        try fs.write_text(`{dir}/inbox/{name}`, "x")
+    }
+    for name in try fs.list(`{dir}/inbox`) {
+        const folder = `{dir}/sorted/{kind_of(name)}`
+        try fs.create_dir(folder)
+        try fs.rename(`{dir}/inbox/{name}`, `{folder}/{name}`)
+    }
+    for kind in try fs.list(`{dir}/sorted`) {
+        const files = try fs.list(`{dir}/sorted/{kind}`)
+        print(`{kind}: {files.join(", ")}`)
+    }
+    try fs.remove_all(dir)
+}

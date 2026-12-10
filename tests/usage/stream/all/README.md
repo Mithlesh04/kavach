@@ -20,4 +20,6 @@ The misuse case with `every` says `Known-bug: checker's other-language names don
 | [misuse-javascript-every](misuse-javascript-every.kav) | misuse | negative | every is JavaScript's name: Kavach's is all. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-every-guest-is-an-adult](recipes-every-guest-is-an-adult.kav) | recipes | positive | Check that every guest is 18 or older before letting the group in. |
+| [recipes-every-sensor-in-range](recipes-every-sensor-in-range.kav) | recipes | positive | every reading of a batch in range, an empty batch too |
+| [recipes-rows-of-a-csv-upload](recipes-rows-of-a-csv-upload.kav) | recipes | positive | every CSV row as wide as the header |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

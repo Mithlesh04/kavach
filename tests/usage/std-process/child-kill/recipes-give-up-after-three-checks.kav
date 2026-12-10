@@ -1,0 +1,35 @@
+// Item: std.process.Child.kill
+// Category: recipes
+// About: A script checks three times whether a slow job is still needed, then gives up on it in a helper that ends it and reports its code.
+// Spec: 14.23, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, for, operator.range, if
+// Needs: process
+// Only: linux, macos
+// expect output: not needed after 3 checks: code 137
+
+use std.process
+
+fn needed(check: Int) -> Bool {
+    check > 5
+}
+
+fn give_up(job: Child, reason: String) -> String {
+    job.kill()
+    `{reason}: code {job.wait().code}`
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const job = try process.start("sleep", ["30"])
+    let still_needed = false
+    for check in 1..=3 {
+        if needed(check) {
+            still_needed = true
+        }
+    }
+    if not still_needed {
+        print(give_up(job, "not needed after 3 checks"))
+    }
+}

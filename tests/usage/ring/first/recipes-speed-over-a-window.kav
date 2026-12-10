@@ -1,0 +1,29 @@
+// Item: ring.first
+// Category: recipes
+// About: A tracker's speed is the distance from the oldest to the newest of the last four positions, per step.
+// Spec: 2.2, 1.8, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.last, ring.len, ring.push, for, if
+// expect output: 0 0
+// expect output: 5 5
+// expect output: 12 6
+// expect output: 20 6
+// expect output: 29 8
+// expect output: 40 9
+
+fn speed(positions: Ring<Int, max: 4>) -> Int {
+    const oldest = positions.first() ?? 0
+    const newest = positions.last() ?? 0
+    const steps = positions.len() - 1
+    if steps <= 0 { 0 } else { (newest - oldest) / steps }
+}
+
+fn main() {
+    let positions = Ring<Int, max: 4>()
+    for pos in [0, 5, 12, 20, 29, 40] {
+        positions.push(pos)
+        print(pos, speed(positions))
+    }
+}

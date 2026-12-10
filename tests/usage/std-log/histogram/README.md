@@ -19,6 +19,8 @@
 | [fails-bounds-out-of-order](fails-bounds-out-of-order.kav) | fails | failure | a bound smaller than the one before |
 | [fails-a-bound-written-twice](fails-a-bound-written-twice.kav) | fails | failure | a bound equal to the one before |
 | [recipes-time-each-route](recipes-time-each-route.kav) | recipes | positive | one series per route pattern |
+| [recipes-query-seconds-with-own-bounds](recipes-query-seconds-with-own-bounds.kav) | recipes | positive | query times in seconds with their own `bounds` |
+| [recipes-request-body-sizes](recipes-request-body-sizes.kav) | recipes | positive | body sizes in bytes, the median and the largest |
 | n/a | stages | | its `require` orders the bounds; it doesn't compare a parameter with a number, so 7.7 doesn't refuse known bounds while compiling, and every stage panics as `fails` shows |
 
 Decreasing bounds after good ones: conformance [log-histogram-bounds-must-increase](../../../conformance/14-standard-library/log-histogram-bounds-must-increase.kav).

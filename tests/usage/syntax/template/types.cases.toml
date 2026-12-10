@@ -1,0 +1,28 @@
+schema = 1
+item = "template"
+category = "types"
+about = "A {type} filled into a template shows as print shows it."
+spec = "1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const shown: {type} = {value}
+    print(`[{{shown}}]`)
+}
+'''
+expect_output = ["[{out}]"]
+columns = ["type", "value", "out"]
+rows = [
+  ["Int", "-7", "-7"],
+  ["Float", "2.5", "2.5"],
+  ["Decimal", "499.00", "499.00"],
+  ["Bool", "true", "true"],
+  ["Char", "'k'", "k"],
+  ["String", '"chai"', "chai"],
+  ["[String]", '["a", "b"]', '["a", "b"]'],
+  ["{String: Int}", '{"a": 1}', '{"a": 1}'],
+  ["Int?", "none", "none"],
+  ["(Int, String)", '(1, "x")', '(1, "x")'],
+  ["Bytes", "Bytes([255])", "Bytes(ff)"],
+]

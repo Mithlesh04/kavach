@@ -1,0 +1,36 @@
+// Item: string.trim_end
+// Category: recipes
+// About: Compare two versions of a file line by line, ignoring spaces left at the ends of lines.
+// Spec: 14.2, 2.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, list.enumerate, list.get, if let, for
+// expect output: line 3: changed
+// expect output: line 5: added
+// expect output: 2 differences
+
+fn differences(before: String, after: String) -> [String] {
+    const old_lines = before.lines()
+    let found: [String] = []
+    for (i, line) in after.lines().enumerate() {
+        if let old = old_lines.get(i) {
+            if old.trim_end() != line.trim_end() {
+                found.push(`line {i + 1}: changed`)
+            }
+        } else {
+            found.push(`line {i + 1}: added`)
+        }
+    }
+    found
+}
+
+fn main() {
+    const before = `fn main() \{\n    print(1)   \n    print(2)\n}`
+    const after = `fn main() \{\n    print(1)\n    print(3)  \n}\n// end`
+    const found = differences(before, after)
+    for d in found {
+        print(d)
+    }
+    print(`{found.len()} differences`)
+}

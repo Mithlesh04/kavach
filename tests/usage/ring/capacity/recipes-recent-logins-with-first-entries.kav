@@ -1,0 +1,22 @@
+// Item: ring.capacity
+// Category: recipes
+// About: A ring made with a size and the logins already known keeps only the newest of them, then takes a new login.
+// Spec: 2.2, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.to_list, for, let
+// expect output: limit 2: ["meera", "john"]
+// expect output: limit 5: ["asha", "ravi", "meera", "john"]
+
+fn recent_logins(limit: Int, known: [String]) -> Ring<String> {
+    Ring.capacity(limit, known)
+}
+
+fn main() {
+    for limit in [2, 5] {
+        let logins = recent_logins(limit, ["asha", "ravi", "meera"])
+        logins.push("john")
+        print(`limit {limit}: {logins.to_list()}`)
+    }
+}

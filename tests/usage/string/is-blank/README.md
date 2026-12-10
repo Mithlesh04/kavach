@@ -17,4 +17,6 @@
 | [misuse-char-method-on-text](misuse-char-method-on-text.kav) | misuse | negative | is_whitespace is a Char method; text uses is_blank. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-skip-blank-lines](recipes-skip-blank-lines.kav) | recipes | positive | Print only the lines of a note that hold some text. |
+| [recipes-required-fields](recipes-required-fields.kav) | recipes | positive | List the required fields of a form that are missing or only spaces. |
+| [recipes-split-paragraphs](recipes-split-paragraphs.kav) | recipes | positive | Split a text into paragraphs at its blank lines, even lines of only spaces. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

@@ -1,0 +1,32 @@
+// Item: set.len
+// Category: recipes
+// About: Count the different users active on each day of an event log.
+// Spec: 14.2, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict.contains_key, set.add, dict.map_values, for, if
+// expect output: {"mon": 2, "tue": 1}
+
+type Event {
+    day: String
+    user: String
+}
+
+fn main() {
+    const events = [
+        Event(day: "mon", user: "asha"),
+        Event(day: "mon", user: "ravi"),
+        Event(day: "mon", user: "asha"),
+        Event(day: "tue", user: "meera"),
+    ]
+    let users: {String: Set<String>} = {:}
+    for e in events {
+        if users.contains_key(e.day) {
+            users[e.day].add(e.user)
+        } else {
+            users[e.day] = Set.of(e.user)
+        }
+    }
+    print(users.map_values(s => s.len()))
+}

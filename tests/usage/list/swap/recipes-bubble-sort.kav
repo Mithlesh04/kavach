@@ -1,0 +1,28 @@
+// Item: list.swap
+// Category: recipes
+// About: A list is sorted by swapping neighbours that are out of order until a pass makes no swap.
+// Spec: 2.2, 14.2, 4.1, 4.4, 4.5, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, for, if, operator.range, operator.compound-assignment
+// expect output: [1, 2, 4, 5]
+// expect output: 4 swaps
+
+fn main() {
+    let items = [5, 1, 4, 2]
+    let swaps = 0
+    let changed = true
+    while changed {
+        changed = false
+        for i in 0..items.len() - 1 {
+            if items[i] > items[i + 1] {
+                items.swap(i, i + 1)
+                swaps += 1
+                changed = true
+            }
+        }
+    }
+    print(items)
+    print(`{swaps} swaps`)
+}

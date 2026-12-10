@@ -19,4 +19,6 @@ Conformance: [bytes-text-of-a-range](../../../conformance/02-types/bytes-text-of
 | [misuse-optional-as-string](misuse-optional-as-string.kav) | misuse | negative | text gives a String?, so it needs a default where a String is wanted. |
 | n/a | fails | | It never fails: bytes that aren't UTF-8 give `none` |
 | [recipes-show-a-buffer](recipes-show-a-buffer.kav) | recipes | positive | Show a received buffer as text, or say how many bytes of binary it holds. |
+| [recipes-show-text-or-hex](recipes-show-text-or-hex.kav) | recipes | positive | Show each received field as text when it is valid UTF-8, and as hex bytes when it isn't. |
+| [recipes-zero-padded-name-fields](recipes-zero-padded-name-fields.kav) | recipes | positive | Read a record whose name fields are padded with zero bytes to 8 bytes each, as C structs store them. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

@@ -1,0 +1,41 @@
+// Item: std.http.Request.client_cert
+// Category: recipes
+// About: A payment service looks up each caller's SPIFFE id in a table of the paths it may call; a request without a client certificate is refused too.
+// Spec: 14.11, 14.10, 1.13, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, module-constant, dict.get, list.any, list.contains, operator.default, for
+// expect output: spiffe://shop/orders /refund: 200 /refund done
+// expect output: spiffe://shop/reports /pay: 403 not for you
+// expect output: no certificate: 403
+
+use std.http
+use std.net
+
+const may_call = {
+    "spiffe://shop/orders": ["/pay", "/refund"],
+    "spiffe://shop/reports": ["/totals"],
+}
+
+fn allowed(r: Request) -> Bool {
+    const names = r.client_cert ?? return false
+    names.uris.any(id => (may_call.get(id) ?? []).contains(r.path))
+}
+
+fn handle(r: Request) -> Response {
+    if not allowed(r) {
+        return http.text(403, "not for you")
+    }
+    http.text(200, `{r.path} done`)
+}
+
+fn main() {
+    for (id, path) in [("spiffe://shop/orders", "/refund"), ("spiffe://shop/reports", "/pay")] {
+        const names = ClientCert(common_name: "service", dns: [], uris: [id])
+        const answer = handle(Request(method: "POST", path: path, headers: [], body: Bytes([]), client_cert: names))
+        print(`{id} {path}: {answer.status} {answer.body.text() ?? ""}`)
+    }
+    const anonymous = handle(Request(method: "POST", path: "/pay", headers: [], body: Bytes([])))
+    print(`no certificate: {anonymous.status}`)
+}

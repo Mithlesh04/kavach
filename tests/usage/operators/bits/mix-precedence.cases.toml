@@ -5,7 +5,7 @@ about = "Bit operators beside other operators of 1.8's table: {why}."
 spec = "1.8, 2.1, 2.7"
 since = "1.0.0"
 source = "ai"
-uses = "operator.arithmetic, operator.power, operator.compare, operator.logic, operator.range, operator.default, range.to_list, optional"
+uses = "operator.arithmetic, operator.power, operator.compare, operator.logic, operator.range, operator.default, optional"
 template = '''
 fn main() {
     {body}

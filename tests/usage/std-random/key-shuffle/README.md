@@ -18,6 +18,8 @@
 | [misuse-text-for-a-list](misuse-text-for-a-list.kav) | misuse | negative | text is refused |
 | n/a | fails | | the spec names no failure: every list can be shuffled |
 | [recipes-a-tournament-draw](recipes-a-tournament-draw.kav) | recipes | positive | a tournament's first-round pairs |
+| [recipes-deal-cards-to-players](recipes-deal-cards-to-players.kav) | recipes | positive | a shuffled deck dealt to four players |
+| [recipes-question-order-for-each-student](recipes-question-order-for-each-student.kav) | recipes | positive | each student's questions in their own order |
 | n/a | stages | | no contract to break, and the `Random` fake doesn't change keyed draws: every stage gives the same |
 
 No items, and every order reachable: conformance [random-key-shuffle-is-a-permutation](../../../conformance/14-standard-library/random-key-shuffle-is-a-permutation.kav).

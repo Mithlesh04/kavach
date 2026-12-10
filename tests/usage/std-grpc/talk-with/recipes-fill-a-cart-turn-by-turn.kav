@@ -1,0 +1,53 @@
+// Item: std.grpc.talk_with
+// Category: recipes
+// About: A client adds items to a cart one turn at a time, sending the next item only after the server confirms the running total.
+// Spec: 14.14, 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve_talks, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, lambda, match, if
+// Needs: net
+// expect output: rice: total 60
+// expect output: dal: total 180
+// expect output: oil: total 330
+
+use std.grpc
+use std.net
+
+pub type Add {
+    index: Int
+    item: String
+    so_far: Int
+}
+
+pub type Added {
+    index: Int
+    item: String
+    total: Int
+}
+
+fn price_of(item: String) -> Int {
+    match item {
+        "rice" => 60,
+        "dal" => 120,
+        "oil" => 150,
+        _ => 0,
+    }
+}
+
+fn add(call: GrpcCall) -> GrpcReply {
+    const a = grpc.read<Add>(call) catch _ => return grpc.failed(3, "not an item")
+    grpc.reply(Added(index: a.index, item: a.item, total: a.so_far + price_of(a.item)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, add, ["/shop.Cart/Add"])
+    const target = `http://{listener.address()}`
+    const items = ["rice", "dal", "oil"]
+    try grpc.talk_with<Add, Added>(target, "/shop.Cart/Add", [Add(index: 0, item: items[0], so_far: 0)], a => {
+        print(`{a.item}: total {a.total}`)
+        const next = a.index + 1
+        if next < items.len() { [Add(index: next, item: items[next], so_far: a.total)] } else { none }
+    })
+}

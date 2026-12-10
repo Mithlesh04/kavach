@@ -1,0 +1,37 @@
+// Item: partial.has
+// Category: recipes
+// About: A PATCH body is read into a partial record, and has tells an empty patch and a cleared field apart.
+// Spec: 2.24, 2.12, 5.2, 5.5, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: partial, std.json.decode, try, list.count, if, return
+// expect output: nothing to change
+// expect output: bio cleared
+// expect output: 1 field changed
+
+use std.json
+
+type Profile {
+    name: String
+    city: String
+    bio?: String
+}
+
+fn describe_patch(body: String) -> String ! JsonError {
+    const c = try json.decode<partial Profile>(body)
+    const given = [c.has(name), c.has(city), c.has(bio)].count(b => b)
+    if given == 0 {
+        return "nothing to change"
+    }
+    if c.has(bio) and c.bio == none {
+        return "bio cleared"
+    }
+    `{given} field changed`
+}
+
+fn main() ! JsonError {
+    print(try describe_patch(`\{}`))
+    print(try describe_patch(`\{"bio": null}`))
+    print(try describe_patch(`\{"city": "Goa"}`))
+}

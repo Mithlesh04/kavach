@@ -18,4 +18,6 @@
 | [misuse-optional-as-text](misuse-optional-as-text.kav) | misuse | negative | A `String?` given where a `String` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |
 | [recipes-greet-users](recipes-greet-users.kav) | recipes | positive | Greet each user by name, or as a guest |
+| [recipes-slugs-from-titles](recipes-slugs-from-titles.kav) | recipes | positive | URL slugs made from article titles |
+| [recipes-users-in-a-city](recipes-users-in-a-city.kav) | recipes | positive | The users who live in one city |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |

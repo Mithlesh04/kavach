@@ -1,0 +1,40 @@
+// Item: dict.is_empty
+// Category: recipes
+// About: Collect a sign-up form's errors by field; a form with none is saved.
+// Spec: 2.2, 2.4, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.is_blank, if, for, fn
+// expect output: saved
+// expect output: name is required
+// expect output: age must be 18 or more
+
+type SignUp {
+    name: String
+    age: Int
+}
+
+fn check(form: SignUp) -> {String: String} {
+    let errors: {String: String} = {:}
+    if form.name.is_blank() {
+        errors["name"] = "is required"
+    }
+    if form.age < 18 {
+        errors["age"] = "must be 18 or more"
+    }
+    errors
+}
+
+fn main() {
+    for form in [SignUp(name: "Asha", age: 30), SignUp(name: " ", age: 15)] {
+        const errors = check(form)
+        if errors.is_empty() {
+            print("saved")
+        } else {
+            for (field, message) in errors {
+                print(`{field} {message}`)
+            }
+        }
+    }
+}

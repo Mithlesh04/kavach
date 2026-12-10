@@ -17,6 +17,8 @@
 | [misuse-text-for-a-list](misuse-text-for-a-list.kav) | misuse | negative | text is refused |
 | n/a | fails | | the spec names no failure: no items give `none` |
 | [recipes-a-random-greeting](recipes-a-random-greeting.kav) | recipes | positive | a greeting for a user |
+| [recipes-assign-a-reviewer](recipes-assign-a-reviewer.kav) | recipes | positive | a reviewer who isn't the author |
+| [recipes-tip-of-the-day](recipes-tip-of-the-day.kav) | recipes | positive | the same tip all day, from a seed |
 | n/a | stages | | no contract to break, and the spec fixes no drawn value to compare across `run` and `test` |
 
 Picking from no items and one item: conformance [random-pick-from-nothing-is-none](../../../conformance/14-standard-library/random-pick-from-nothing-is-none.kav).

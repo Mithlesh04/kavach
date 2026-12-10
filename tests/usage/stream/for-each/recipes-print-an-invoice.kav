@@ -1,0 +1,21 @@
+// Item: stream.for_each
+// Category: recipes
+// About: Each line of an invoice is printed with its amount, then the total of all lines.
+// Spec: 2.22, 14.2, 2.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: anonymous-record, list.sum, print
+// expect output: tea: 2 x 30 = 60
+// expect output: cake: 1 x 90 = 90
+// expect output: total: 150
+
+fn print_invoice(lines: Stream<(item: String, qty: Int, price: Int)>) {
+    lines.for_each(l => print(`{l.item}: {l.qty} x {l.price} = {l.qty * l.price}`))
+}
+
+fn main() {
+    const lines = [(item: "tea", qty: 2, price: 30), (item: "cake", qty: 1, price: 90)]
+    print_invoice(lines)
+    print(`total: {lines.sum(l => l.qty * l.price)}`)
+}

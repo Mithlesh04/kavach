@@ -1,0 +1,32 @@
+// Item: std.fs.copy_all
+// Category: recipes
+// About: A site is copied over last week's backup: the changed page is replaced, the new page added, and a page only the backup has is kept.
+// Spec: 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.create_dir, std.fs.write_text, std.fs.list, std.fs.read_text, for
+// Needs: files
+// expect output: about.html: about us
+// expect output: index.html: home v2
+// expect output: old.html: old page
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-copy-all-merge"
+    const site = `{dir}/site`
+    const backup = `{dir}/backup/site`
+    try fs.create_dir(site)
+    try fs.create_dir(backup)
+    try fs.write_text(`{site}/index.html`, "home v2")
+    try fs.write_text(`{site}/about.html`, "about us")
+    try fs.write_text(`{backup}/index.html`, "home v1")
+    try fs.write_text(`{backup}/old.html`, "old page")
+    try fs.copy_all(site, backup)
+    for name in try fs.list(backup) {
+        const page = `{backup}/{name}`
+        print(`{name}: {try fs.read_text(page)}`)
+    }
+    try fs.remove_all(dir)
+}

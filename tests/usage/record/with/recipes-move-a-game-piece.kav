@@ -1,0 +1,24 @@
+// Item: with
+// Category: recipes
+// About: A piece on a board moves by copying its position with one coordinate changed; an unknown move is skipped.
+// Spec: 2.4, 2.14, 4.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: anonymous-record, match, for, let
+// expect output: (x: 1, y: 1)
+
+fn main() {
+    let pos = (x: 0, y: 0)
+    const moves = ["up", "up", "right", "down", "jump"]
+    for m in moves {
+        pos = match m {
+            "up" => pos with { y: pos.y + 1 },
+            "down" => pos with { y: pos.y - 1 },
+            "right" => pos with { x: pos.x + 1 },
+            "left" => pos with { x: pos.x - 1 },
+            _ => pos,
+        }
+    }
+    print(pos)
+}

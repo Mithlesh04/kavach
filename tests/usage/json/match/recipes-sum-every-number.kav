@@ -1,0 +1,23 @@
+// Item: match
+// Category: recipes
+// About: Add up every whole number anywhere in a JSON document, walking arrays and objects.
+// Spec: 2.12, 4.3, 3.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: recursion, list.sum, dict.values, json.int
+// expect output: 88
+
+fn total(value: Json) -> Int {
+    match value {
+        Json.Number(digits: _) => value.int() ?? 0,
+        Json.Array(items) => items.sum(total),
+        Json.Object(fields) => fields.values().sum(total),
+        _ => 0,
+    }
+}
+
+fn main() {
+    const order: Json = {"lines": [{"qty": 2, "price": 40}, {"qty": 1, "price": 15}], "note": "gift", "shipping": 30}
+    print(total(order))
+}

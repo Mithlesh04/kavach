@@ -1,0 +1,32 @@
+// Item: std.fs.map
+// Category: recipes
+// About: A loader maps only the first 4 bytes of each file to see whether it starts with its model signature; an empty file maps as empty bytes.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes, if, for, std.fs.write_bytes
+// Needs: files
+// expect output: good.bin: model
+// expect output: bad.bin: not a model
+// expect output: empty.bin: not a model
+
+use std.fs
+
+fn is_model(path: String) -> Bool ! FsError uses Fs {
+    const head = try fs.map(path, at: 0, len: 4)
+    head == "KVMD".bytes()
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-map-signature"
+    try fs.create_dir(dir)
+    try fs.write_bytes(`{dir}/good.bin`, "KVMD".bytes() + Bytes([1, 0, 0, 0]))
+    try fs.write_bytes(`{dir}/bad.bin`, "PK".bytes() + Bytes([3, 4]))
+    try fs.write_bytes(`{dir}/empty.bin`, "".bytes())
+    for name in ["good.bin", "bad.bin", "empty.bin"] {
+        const label = if try is_model(`{dir}/{name}`) { "model" } else { "not a model" }
+        print(`{name}: {label}`)
+    }
+    try fs.remove_all(dir)
+}

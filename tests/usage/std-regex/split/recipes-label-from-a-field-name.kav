@@ -1,0 +1,30 @@
+// Item: std.regex.Regex.split
+// Category: recipes
+// About: Make a readable label from a field name joined with underscores, dashes or spaces.
+// Spec: 14.8, 14.2, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.is_empty, list.map, string.lower, list.join
+// expect output: user_id -> user id
+// expect output: createdAt-time -> createdat time
+// expect output: HTTP status code -> http status code
+
+use std.regex
+
+fn label(field: String, joins: regex.Regex) -> String {
+    const words = joins.split(field).filter(w => not w.is_empty())
+    words.map(w => w.lower()).join(" ")
+}
+
+fn main() ! Error {
+    const joins = try regex.new("[_\-\s]+")
+    const fields = [
+        "user_id",
+        "createdAt-time",
+        "HTTP status code",
+    ]
+    for f in fields {
+        print(`{f} -> {label(f, joins)}`)
+    }
+}

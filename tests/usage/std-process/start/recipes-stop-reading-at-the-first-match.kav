@@ -1,0 +1,39 @@
+// Item: std.process.start
+// Category: recipes
+// About: A tool looks for the first empty file among three by its object id, stops reading at the first match, and waits for git's end.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next, std.process.Child.wait, std.fs.write_text, while, break, match, string.starts_with
+// Needs: process, files
+// expect output: first empty file: b.txt
+// expect output: exit 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-start-first-match"
+    try fs.create_dir(dir)
+    const names = ["a.txt", "b.txt", "c.txt"]
+    try fs.write_text(`{dir}/a.txt`, `hello\n`)
+    try fs.write_text(`{dir}/b.txt`, "")
+    try fs.write_text(`{dir}/c.txt`, "")
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`, `{dir}/c.txt`])
+    let line_number = 0
+    while true {
+        match child.next() ?? break {
+            Output.Out(line) => {
+                if line.starts_with("e69de29") {
+                    print(`first empty file: {names[line_number]}`)
+                    break
+                }
+                line_number += 1
+            },
+            Output.Err(line) => print(`! {line}`),
+        }
+    }
+    print(`exit {child.wait().code}`)
+    try fs.remove_all(dir)
+}

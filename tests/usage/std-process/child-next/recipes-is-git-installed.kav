@@ -1,0 +1,25 @@
+// Item: std.process.Child.next
+// Category: recipes
+// About: A setup script reads the one line git --version prints to see that git is installed, checks that no line follows, and reports the exit code.
+// Spec: 14.23, 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, match, string.starts_with, operator.compare
+// Needs: process
+// expect output: git installed: true
+// expect output: more lines: false
+// expect output: exit 0
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const installed = match child.next() {
+        Output.Out(line) => line.starts_with("git version"),
+        _ => false,
+    }
+    print(`git installed: {installed}`)
+    print(`more lines: {child.next() != none}`)
+    print(`exit {child.wait().code}`)
+}

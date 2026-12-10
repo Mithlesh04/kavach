@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, type, list.map, list.join, string.lines, std.clipboard.read_text
+// Uses: test, record, list.map, list.join, string.lines, std.clipboard.read_text
 // expect test pass
 
 use std.clipboard

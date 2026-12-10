@@ -18,6 +18,8 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | names the database lacks, an impossible offset |
 | [recipes-a-moment-in-four-cities](recipes-a-moment-in-four-cities.kav) | recipes | positive | a world clock |
+| [recipes-who-can-join-the-call](recipes-who-can-join-the-call.kav) | recipes | positive | one moment on four clocks, against working hours |
+| [recipes-an-unknown-zone-falls-back-to-utc](recipes-an-unknown-zone-falls-back-to-utc.kav) | recipes | positive | an unknown name reported, UTC used; a fixed offset |
 | n/a | stages | | no stage changes the result: a zone's name is looked up while running, written in the code or not |
 
 Skipped and repeated times: conformance [zones-move-a-skipped-time-later](../../../conformance/14-standard-library/zones-move-a-skipped-time-later.kav), [zones-take-a-repeated-time-earlier](../../../conformance/14-standard-library/zones-take-a-repeated-time-earlier.kav).

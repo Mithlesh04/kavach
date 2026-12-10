@@ -1,0 +1,30 @@
+// Item: kavach-toml.ai.provider
+// Category: recipes
+// About: A support tool names its AI provider and logs only warnings; before any model call, it builds the prompt text from the open tickets.
+// Spec: 8.4, 10.11, 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, list.map, list.join, string.len
+// File: kavach.toml
+//     [package]
+//     name = "support"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [log]
+//     level = "warn"
+// expect output: - refund; - late order; - wrong size
+// expect output: 36 characters
+
+fn prompt(tickets: [String]) -> String {
+    tickets.map(t => `- {t}`).join("; ")
+}
+
+fn main() {
+    const text = prompt(["refund", "late order", "wrong size"])
+    print(text)
+    print(`{text.len()} characters`)
+}

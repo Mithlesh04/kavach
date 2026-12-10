@@ -1,0 +1,32 @@
+// Item: std.regex.Regex.find
+// Category: recipes
+// About: Read the version a tool prints and check it is at least 1.4.0, comparing the parts as numbers.
+// Spec: 14.8, 1.8, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, string.split, list.map, catch, operator.compare, for
+// expect output: kavach 1.4.2 (release): 1.4.2 ok
+// expect output: tool v0.9.12: 0.9.12 too old
+// expect output: no version: unknown
+// expect output: kavach 2.0.0-beta: 2.0.0 ok
+
+use std.regex
+
+fn check(banner: String, version: regex.Regex) -> String {
+    if let found = version.find(banner) {
+        const parts = found.split(".").map(p => Int(p) catch 0)
+        const verdict = if parts >= [1, 4, 0] { "ok" } else { "too old" }
+        `{found} {verdict}`
+    } else {
+        "unknown"
+    }
+}
+
+fn main() ! Error {
+    const version = try regex.new("\d+\.\d+\.\d+")
+    const banners = ["kavach 1.4.2 (release)", "tool v0.9.12", "no version", "kavach 2.0.0-beta"]
+    for b in banners {
+        print(`{b}: {check(b, version)}`)
+    }
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "template"
+category = "forms"
+about = "A template written {form}."
+spec = "1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const item = "chai"
+    const price = 20
+    const text = {code}
+    print(text)
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "code", "out"]
+rows = [
+  ["on-one-line", '`{item} costs {price}`', "chai costs 20"],
+  ["over-lines", "`\n        {item}\n        costs {price}\n        `", "chai\ncosts 20"],
+  ["with-expressions-inside", '`{item.upper()}: {price * 2}`', "CHAI: 40"],
+  ["with-an-if-inside", '`{item} is {if price > 10 { "dear" } else { "cheap" }}`', "chai is dear"],
+  ["with-a-tab-escape", '`{item}\t{price}`', "chai\t20"],
+  ["with-an-escaped-brace", '`\{{item}: {price}}`', "{chai: 20}"],
+]

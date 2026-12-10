@@ -1,0 +1,25 @@
+// Item: list.sum
+// Category: recipes
+// About: A week's hours are added from each day's start and end, and the hours past 40 are overtime.
+// Spec: 14.2, 2.2, 2.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, if, list.len
+// expect output: 42 hours over 5 days
+// expect output: overtime: 2 hours
+
+fn main() {
+    const week = [
+        ("Mon", 9, 18),
+        ("Tue", 9, 17),
+        ("Wed", 10, 19),
+        ("Thu", 9, 18),
+        ("Fri", 9, 16),
+    ]
+    const hours = week.sum(d => d.2 - d.1)
+    print(`{hours} hours over {week.len()} days`)
+    if hours > 40 {
+        print(`overtime: {hours - 40} hours`)
+    }
+}

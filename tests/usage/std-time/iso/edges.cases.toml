@@ -1,0 +1,24 @@
+schema = 1
+item = "std.time.Date.iso"
+category = "edges"
+about = "iso of {says} is {shown}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.Date"
+template = '''
+use std.time
+
+fn main() {
+    print(time.Date(year: {year}, month: {month}, day: {day}).iso())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "year", "month", "day", "shown", "says"]
+rows = [
+  ["first-day-of-a-year", "2026", "1",  "1",  "2026-01-01", "the first day of a year, padded to two digits"],
+  ["last-day-of-a-year",  "2026", "12", "31", "2026-12-31", "the last day of a year"],
+  ["leap-day",            "2028", "2",  "29", "2028-02-29", "a leap day"],
+  ["the-epoch",           "1970", "1",  "1",  "1970-01-01", "the first day of 1970"],
+  ["year-9999",           "9999", "12", "31", "9999-12-31", "the last day of year 9999"],
+]

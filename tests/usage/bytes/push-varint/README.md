@@ -19,4 +19,6 @@ Conformance: [bytes-push-varints](../../../conformance/02-types/bytes-push-varin
 | [misuse-text-number](misuse-text-number.kav) | misuse | negative | push_varint takes a UInt64, not text. |
 | n/a | fails | | It never fails: every `UInt64` has an unsigned LEB128 form |
 | [recipes-length-prefixed-words](recipes-length-prefixed-words.kav) | recipes | positive | Pack words as a varint length followed by the word's bytes, as Protocol Buffers does. |
+| [recipes-protobuf-message](recipes-protobuf-message.kav) | recipes | positive | Write a small Protocol Buffers message by hand: a number, a text and a flag, each after its field key. |
+| [recipes-compress-sorted-ids](recipes-compress-sorted-ids.kav) | recipes | positive | Store a set of ids in few bytes: sort them, then write the gaps between them as varints. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

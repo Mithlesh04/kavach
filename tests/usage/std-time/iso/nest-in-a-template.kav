@@ -1,0 +1,16 @@
+// Item: std.time.Date.iso
+// Category: nest
+// About: iso is called inside a template that builds a file name.
+// Spec: 14.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, template
+// expect output: report-2026-07-01.csv
+
+use std.time
+
+fn main() {
+    const day = time.Date(year: 2026, month: 7, day: 1)
+    print(`report-{day.iso()}.csv`)
+}

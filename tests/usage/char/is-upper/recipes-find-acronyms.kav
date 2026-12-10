@@ -1,0 +1,26 @@
+// Item: char.is_upper
+// Category: recipes
+// About: List the acronyms of a text: words of two or more capital letters, each once.
+// Spec: 14.2, 3.3, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.remove_suffix, string.chars, list.all, list.filter, list.unique, list.join
+// expect output: NASA, WHO, OK, UN
+// expect output: 4 acronyms
+
+fn acronyms(text: String) -> [String] {
+    const words = text.words().map(w => w.remove_suffix(';').remove_suffix(','))
+    const found = words.filter(w => w.len() >= 2 and w.chars().all(c => c.is_upper()))
+    found.unique()
+}
+
+fn main() {
+    const text = `
+        The NASA team met WHO staff and NASA again;
+        I said OK to the UN plan
+        `
+    const found = acronyms(text)
+    print(found.join(", "))
+    print(`{found.len()} acronyms`)
+}

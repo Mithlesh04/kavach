@@ -18,4 +18,6 @@
 | [misuse-compare-with-text](misuse-compare-with-text.kav) | misuse | negative | compared with text |
 | n/a | fails | | every date has a weekday |
 | [recipes-next-monday](recipes-next-monday.kav) | recipes | positive | the next Monday |
+| [recipes-working-days-in-a-span](recipes-working-days-in-a-span.kav) | recipes | positive | working days counted with a `while` loop |
+| [recipes-weekend-surcharge](recipes-weekend-surcharge.kav) | recipes | positive | a surcharge on Saturday and Sunday |
 | n/a | stages | | no stage changes the result: it takes no argument and does nothing at build time |

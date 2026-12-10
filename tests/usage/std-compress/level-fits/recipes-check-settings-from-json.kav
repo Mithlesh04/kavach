@@ -1,0 +1,36 @@
+// Item: std.compress.level_fits
+// Category: recipes
+// About: Compression settings read from JSON are checked before use: an unknown format and a level outside its format's range are both reported.
+// Spec: 14.21, 2.12, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.from_name, std.json.decode, record, if let, for
+// expect output: zstd 19: ok
+// expect output: zstd 25: level out of range
+// expect output: br 11: ok
+// expect output: rar 1: unknown format
+
+use std.compress
+use std.json
+
+type Setting {
+    format: String
+    level: Int
+}
+
+fn check(s: Setting) -> String {
+    if let format = compress.from_name(s.format) {
+        if compress.level_fits(format, s.level) { "ok" } else { "level out of range" }
+    } else {
+        "unknown format"
+    }
+}
+
+fn main() ! JsonError {
+    const text = `[\{"format": "zstd", "level": 19}, \{"format": "zstd", "level": 25}, \{"format": "br", "level": 11}, \{"format": "rar", "level": 1}]`
+    const settings = try json.decode<[Setting]>(text)
+    for s in settings {
+        print(`{s.format} {s.level}: {check(s)}`)
+    }
+}

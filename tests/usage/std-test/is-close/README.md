@@ -25,5 +25,7 @@
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | A negative `abs`, a negative `ulps`, a `NaN` `rel`, each worked out while running: a panic |
 | [conformance: close-floats-negative-tolerance-panics](../../../conformance/14-standard-library/close-floats-negative-tolerance-panics.kav) | fails | failure | A negative `rel` |
 | [recipes-check-an-average](recipes-check-an-average.kav) | recipes | positive | An average of readings is close to the one worked out by hand |
+| [recipes-readings-near-a-target](recipes-readings-near-a-target.kav) | recipes | positive | readings within one percent of a target |
+| [recipes-newton-square-root](recipes-newton-square-root.kav) | recipes | positive | a square root improved until close |
 | [stages-negative-ulps-written-out](stages-negative-ulps-written-out.kav) | stages | negative | `ulps: -1` written out always breaks `require ulps >= 0`: a compile error (7.7) |
 | [stages-negative-rel-written-out](stages-negative-rel-written-out.kav) | stages | negative | A negative `rel` written out is a compile error |

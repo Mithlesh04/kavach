@@ -17,4 +17,6 @@
 | [misuse-a-chance-as-an-argument](misuse-a-chance-as-an-argument.kav) | misuse | negative | a chance given as an argument |
 | n/a | fails | | the spec names no failure |
 | [recipes-who-starts-the-game](recipes-who-starts-the-game.kav) | recipes | positive | a coin toss picks the first player |
+| [recipes-a-hundred-coin-flips](recipes-a-hundred-coin-flips.kav) | recipes | positive | heads and tails of a hundred flips add up |
+| [recipes-a-true-or-false-quiz-key](recipes-a-true-or-false-quiz-key.kav) | recipes | positive | a seeded answer key scored two ways |
 | n/a | stages | | no arguments and no contract: every stage gives the same |

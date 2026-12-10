@@ -18,5 +18,7 @@
 | [misuse-includes](misuse-includes.kav) | misuse | negative | `includes` names `contains` |
 | n/a | fails | | it never fails while running |
 | [recipes-drop-stop-words](recipes-drop-stop-words.kav) | recipes | positive | stop words dropped from a query |
+| [recipes-valid-coupon-codes](recipes-valid-coupon-codes.kav) | recipes | positive | a coupon applied only when it is active |
+| [recipes-redirect-loops](recipes-redirect-loops.kav) | recipes | positive | a redirect chain that loops is caught |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: equality-compares-contents](../../../conformance/01-basics/equality-compares-contents.kav) | edges | positive | a dict found in another order |

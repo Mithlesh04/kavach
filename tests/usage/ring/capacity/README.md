@@ -16,6 +16,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | 1, exactly n, 1000, below 0, 0, Unicode |
 | [misuse-items-of-another-type](misuse-items-of-another-type.kav) | misuse | negative | text as the first items of a `Ring<Int>` |
 | [recipes-moving-average](recipes-moving-average.kav) | recipes | positive | a moving average |
+| [recipes-undo-history-of-a-set-depth](recipes-undo-history-of-a-set-depth.kav) | recipes | positive | undo steps kept to a depth from settings |
+| [recipes-recent-logins-with-first-entries](recipes-recent-logins-with-first-entries.kav) | recipes | positive | first entries past the size, then a push |
 | [stages-size-set-in-a-loop](stages-size-set-in-a-loop.kav) | stages | positive | a size a loop sets is worked out while running |
 | [conformance: capacity-with-a-known-number-is-an-error](../../../conformance/02-types/capacity-with-a-known-number-is-an-error.kav) | stages | negative | a written number names the type to write, for lists |
 | [conformance: ring-keeps-the-last-n](../../../conformance/02-types/ring-keeps-the-last-n.kav) | basic | positive | sizes 0, 2 and 3, first items |

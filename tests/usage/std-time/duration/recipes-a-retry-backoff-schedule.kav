@@ -1,0 +1,34 @@
+// Item: std.time.Duration
+// Category: recipes
+// About: A client's retry waits double each time, capped at five seconds; the schedule and its total are worked out before any wait.
+// Spec: 14.4, 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, if, operator.compare, operator.compound-assignment
+// expect output: retry 1 after 250 ms
+// expect output: retry 2 after 500 ms
+// expect output: retry 3 after 1000 ms
+// expect output: retry 4 after 2000 ms
+// expect output: retry 5 after 4000 ms
+// expect output: retry 6 after 5000 ms
+// expect output: 12750 ms in all
+
+use std.time
+
+fn main() {
+    const base = 250.ms
+    const cap = 5.seconds
+    let factor = 1
+    let total = 0.ms
+    for retry in 1..=6 {
+        let delay = base * factor
+        if delay > cap {
+            delay = cap
+        }
+        print(`retry {retry} after {delay.ms} ms`)
+        total += delay
+        factor *= 2
+    }
+    print(`{total.ms} ms in all`)
+}

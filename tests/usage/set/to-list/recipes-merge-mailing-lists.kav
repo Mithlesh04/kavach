@@ -1,0 +1,22 @@
+// Item: set.to_list
+// Category: recipes
+// About: Merge two mailing lists into one with each address once, in the order first seen.
+// Spec: 14.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.add, list, list.len, list.join, for
+// expect output: 4 addresses
+// expect output: asha@x.in;ravi@x.in;meera@x.in;kiran@x.in
+
+fn main() {
+    const newsletter = ["asha@x.in", "ravi@x.in"]
+    const customers = ["ravi@x.in", "meera@x.in", "asha@x.in", "kiran@x.in"]
+    let everyone: Set<String> = Set.of()
+    for email in newsletter + customers {
+        everyone.add(email)
+    }
+    const emails = everyone.to_list()
+    print(`{emails.len()} addresses`)
+    print(emails.join(";"))
+}

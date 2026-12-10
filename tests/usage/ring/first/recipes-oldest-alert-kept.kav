@@ -1,0 +1,26 @@
+// Item: ring.first
+// Category: recipes
+// About: Alerts go into a ring of two, and the oldest one still kept is shown.
+// Spec: 2.2, 2.4, 4.2, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, ring.push, ring.len, if let, destructuring, for
+// expect output: oldest kept: [error] disk 95%
+// expect output: 2 kept
+
+type Alert {
+    level: String
+    text: String
+}
+
+fn main() {
+    let alerts: Ring<Alert, max: 2> = Ring()
+    for (level, text) in [("warn", "disk 80%"), ("error", "disk 95%"), ("info", "cleaned up")] {
+        alerts.push(Alert(level: level, text: text))
+    }
+    if let oldest = alerts.first() {
+        print(`oldest kept: [{oldest.level}] {oldest.text}`)
+    }
+    print(`{alerts.len()} kept`)
+}

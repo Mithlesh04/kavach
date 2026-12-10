@@ -1,0 +1,23 @@
+// Item: set.remove
+// Category: recipes
+// About: Cross the items in the basket off the shopping list, and say what is still to buy.
+// Spec: 14.2, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, set.to_list, list.join, for, if
+// expect output: not on the list: bread
+// expect output: still to buy: rice, eggs
+
+fn main() {
+    let to_buy = Set.of("rice", "milk", "eggs", "tea")
+    const basket = ["milk", "tea", "bread"]
+    for item in basket {
+        if to_buy.contains(item) {
+            to_buy.remove(item)
+        } else {
+            print(`not on the list: {item}`)
+        }
+    }
+    print(`still to buy: {to_buy.to_list().join(", ")}`)
+}

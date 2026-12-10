@@ -1,0 +1,31 @@
+// Item: operator.optional-chain
+// Category: recipes
+// About: The length of an order's optional note, trimmed, is read with `?.` method calls, and 0 when there is no note.
+// Spec: 2.7, 2.4, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, string.trim, string.len, operator.default, for
+// expect output: 1: 13
+// expect output: 2: 0
+// expect output: 3: 0
+
+type Order {
+    id: Int
+    note: String?
+}
+
+fn note_length(order: Order) -> Int {
+    order.note?.trim()?.len() ?? 0
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, note: "  leave at door "),
+        Order(id: 2, note: none),
+        Order(id: 3, note: ""),
+    ]
+    for order in orders {
+        print(`{order.id}: {note_length(order)}`)
+    }
+}

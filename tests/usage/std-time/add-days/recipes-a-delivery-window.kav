@@ -1,0 +1,32 @@
+// Item: std.time.Date.add_days
+// Category: recipes
+// About: A shop promises delivery three to five days after the order, and writes the window with the weekdays a customer reads.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, tuple, for, std.time.Date
+// expect output: order 41: Mon 30 Nov to Wed 2 Dec
+// expect output: order 42: Thu 31 Dec to Sat 2 Jan
+
+use std.time
+
+type Order {
+    id: Int
+    placed: time.Date
+}
+
+fn window(placed: time.Date) -> (time.Date, time.Date) {
+    (placed.add_days(3), placed.add_days(5))
+}
+
+fn main() {
+    const orders = [
+        Order(id: 41, placed: time.Date(year: 2026, month: 11, day: 27)),
+        Order(id: 42, placed: time.Date(year: 2026, month: 12, day: 28)),
+    ]
+    for order in orders {
+        const (first, last) = window(order.placed)
+        print(`order {order.id}: {first.format("ddd D MMM")} to {last.format("ddd D MMM")}`)
+    }
+}

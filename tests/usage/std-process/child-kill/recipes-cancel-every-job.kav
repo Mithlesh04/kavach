@@ -1,0 +1,32 @@
+// Item: std.process.Child.kill
+// Category: recipes
+// About: When the user quits, a job runner ends every running job kept in a dict and reports how each one ended.
+// Spec: 14.23, 14.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, dict.values, dict.to_list, match
+// Needs: process
+// Only: linux, macos
+// expect output: backup: ended early
+// expect output: index: ended early
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const jobs = {
+        "backup": try process.start("sleep", ["30"]),
+        "index": try process.start("sleep", ["30"]),
+    }
+    for job in jobs.values() {
+        job.kill()
+    }
+    for (name, job) in jobs.to_list() {
+        const how = match job.wait().code {
+            0 => "finished",
+            137 => "ended early",
+            _ => "failed",
+        }
+        print(`{name}: {how}`)
+    }
+}

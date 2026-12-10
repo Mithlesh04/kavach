@@ -22,4 +22,6 @@ The wording of `why` is fixed by the spec only for its one example, so these cas
 | [conformance: assert-close-names-both-values](../../../conformance/14-standard-library/assert-close-names-both-values.kav) | fails | failure | What `why` says |
 | [conformance: assert-close-fails-a-test](../../../conformance/14-standard-library/assert-close-fails-a-test.kav) | fails | failure | `try` in a `test` block fails the test |
 | [recipes-test-a-unit-conversion](recipes-test-a-unit-conversion.kav) | recipes | positive | A `test` block checks a temperature conversion |
+| [recipes-check-a-ledger-total](recipes-check-a-ledger-total.kav) | recipes | positive | a ledger total checked to the cent |
+| [recipes-test-compound-interest](recipes-test-compound-interest.kav) | recipes | positive | compound interest checked in tests |
 | [stages-not-close-in-generated-tests.cases.toml](../stages-not-close-in-generated-tests.cases.toml), row `std.test.assert_close` | stages | positive | in a function's generated tests `NotClose` is a declared error, not a failure |

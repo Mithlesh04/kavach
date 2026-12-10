@@ -1,0 +1,33 @@
+// Item: std.json.encode_texts
+// Category: recipes
+// About: Show which fields of an address changed, comparing the texts of the old and new versions.
+// Spec: 2.12, 2.4, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.schema, json.object, with, list.enumerate, for, if, operator.default
+// expect output: city: Pune -> Mumbai
+// expect output: pin: 411001 -> 400001
+
+use std.json
+
+type Address {
+    street: String
+    city: String
+    pin: Int
+}
+
+fn main() {
+    const before = Address(street: "MG Road", city: "Pune", pin: 411001)
+    const after = before with { city: "Mumbai", pin: 400001 }
+    const names = (json.schema<Address>()["properties"].object() ?? {:}).keys()
+    const old_texts = json.encode_texts(before)
+    const new_texts = json.encode_texts(after)
+    for (i, name) in names.enumerate() {
+        const was = old_texts[i] ?? ""
+        const now = new_texts[i] ?? ""
+        if was != now {
+            print(`{name}: {was} -> {now}`)
+        }
+    }
+}

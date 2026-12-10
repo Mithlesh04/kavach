@@ -19,4 +19,6 @@ Conformance: [text-title-and-words-in-any-script](../../../conformance/14-standa
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is title; title_case is not a method. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-clean-a-name](recipes-clean-a-name.kav) | recipes | positive | Clean up a name typed with extra spaces and odd capitals before saving it. |
+| [recipes-headline-from-a-slug](recipes-headline-from-a-slug.kav) | recipes | positive | Turn a blog post's URL slug back into a headline for its card. |
+| [recipes-city-list](recipes-city-list.kav) | recipes | positive | Make a clean list of the cities customers typed, each once, in alphabetical order. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

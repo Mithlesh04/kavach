@@ -1,0 +1,20 @@
+// Item: std.audio.inputs
+// Category: basic
+// About: A settings screen lists the microphones, the default first, each with its channels; `KAVACH_FAKE_SOUND_DEVICES` gives the list, so no real device is read, and the output in it isn't an input.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, template
+// Needs: audio
+// Env: KAVACH_FAKE_SOUND_DEVICES=input:1:Mic;output:2:Speakers;input:2:Headset
+// expect output: Mic: 1 channels
+// expect output: Headset: 2 channels
+
+use std.audio
+
+fn main() uses Microphone, Console {
+    for d in audio.inputs() {
+        print(`{d.name}: {d.channels} channels`)
+    }
+}

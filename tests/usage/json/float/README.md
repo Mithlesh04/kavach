@@ -18,4 +18,6 @@
 | [misuse-into-a-decimal](misuse-into-a-decimal.kav) | misuse | negative | A `Float` given where a `Decimal` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): past the range it gives `none` |
 | [recipes-average-rating](recipes-average-rating.kav) | recipes | positive | The average star rating of reviews |
+| [recipes-highest-reading](recipes-highest-reading.kav) | recipes | positive | The highest of a sensor's readings, skipping nulls |
+| [recipes-celsius-to-fahrenheit](recipes-celsius-to-fahrenheit.kav) | recipes | positive | Each city's temperature in Fahrenheit |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |

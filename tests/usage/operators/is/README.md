@@ -25,4 +25,6 @@ Spec: [2.15 Interface values](../../../../docs/spec/02-types/15-interface-values
 | [edges-last-member-in-else](edges-last-member-in-else.kav) | edges | positive | After `is` has ruled out two members of a three-member union, the last else has the one left. |
 | [misuse-member-method-outside](misuse-member-method-outside.kav) | misuse | negative | The narrowing from `is` holds only inside the if: outside it the value is the whole union again. |
 | [recipes-split-a-row](recipes-split-a-row.kav) | recipes | positive | A row of mixed cells is split with `is`: numbers are added up and the else branch keeps the text. |
+| [recipes-area-of-each-shape](recipes-area-of-each-shape.kav) | recipes | positive | each shape's area by its type |
+| [recipes-count-clicks-among-events](recipes-count-clicks-among-events.kav) | recipes | positive | clicks told from other events |
 | [stages-known-type-warns](stages-known-type-warns.kav) | stages | warning | `is` on a value whose type the compiler knows is always true and warns; on an interface value it is checked while running. |

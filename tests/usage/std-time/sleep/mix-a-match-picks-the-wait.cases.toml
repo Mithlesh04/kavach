@@ -1,0 +1,35 @@
+schema = 1
+item = "std.time.sleep"
+category = "mix"
+about = "In a test on a frozen clock, a match on {level} picks how long to wait, and the clock moves on by that much."
+spec = "14.4, 11.8, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, match, union, std.time.freeze, std.time.now_ms, std.time.Duration"
+needs = "clock"
+template = '''
+use std.time
+
+type Load = Light | Busy | Full
+
+fn wait_for(load: Load) -> Duration {
+    match load {
+        Load.Light => 10.ms,
+        Load.Busy => 2.seconds,
+        Load.Full => 1.minutes,
+    }
+}
+
+test "the wait follows the load" {
+    time.freeze(0)
+    time.sleep(wait_for(Load.{level}))
+    assert time.now_ms() == {ms}
+}
+'''
+expect_test = "pass"
+columns = ["level", "ms"]
+rows = [
+  ["Light", "10"],
+  ["Busy",  "2_000"],
+  ["Full",  "60_000"],
+]

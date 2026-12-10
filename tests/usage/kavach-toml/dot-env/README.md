@@ -16,6 +16,8 @@
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 3 rows | keys `[env]` doesn't have |
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | the file, `[env.vars]` and the real environment together |
 | [recipes-port-from-env](recipes-port-from-env.kav) | recipes | positive | a server reads its port, hosts and debug switch, and converts them |
+| [recipes-a-local-env-file](recipes-a-local-env-file.kav) | recipes | positive | `.env.local` named by `[env] file` |
+| [recipes-a-start-up-summary](recipes-a-start-up-summary.kav) | recipes | positive | shell beats `[env.vars]` beats `.env` |
 | [fails-wrong-line](fails-wrong-line.kav) | fails | failure | a wrong line in `.env` ends the program at its first `env` call, exit code 2 |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | `[env] file` under a header, as a dotted key, an inline table, a literal string, a quoted key |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | `file` beside `kavach.toml`, with `./`, in folders, with no leading dot |

@@ -1,0 +1,26 @@
+// Item: ring.contains
+// Category: recipes
+// About: Messages whose id is among the last three seen are dropped as repeats; an older id comes through again.
+// Spec: 2.2, 4.4, 4.6, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, continue, list.push, for, if
+// expect output: [1, 2, 3, 4, 1]
+
+fn fresh(ids: [Int]) -> [Int] {
+    let seen = Ring<Int, max: 3>()
+    let kept: [Int] = []
+    for id in ids {
+        if seen.contains(id) {
+            continue
+        }
+        seen.push(id)
+        kept.push(id)
+    }
+    kept
+}
+
+fn main() {
+    print(fresh([1, 2, 1, 3, 4, 1, 4]))
+}

@@ -17,5 +17,7 @@
 | [misuse-count-argument](misuse-count-argument.kav) | misuse | negative | `last(2)` is refused; a slice does it |
 | n/a | fails | | it never fails while running |
 | [recipes-latest-reading](recipes-latest-reading.kav) | recipes | positive | the latest reading and the change |
+| [recipes-latest-release](recipes-latest-release.kav) | recipes | positive | each package's latest release, or unreleased |
+| [recipes-route-ends-and-stops](recipes-route-ends-and-stops.kav) | recipes | positive | a route's start, end and stops between |
 | n/a | stages | | last never fails: an empty list gives none, known or not |
 | [conformance: list-first-last-and-get-of-nothing-are-none](../../../conformance/02-types/list-first-last-and-get-of-nothing-are-none.kav) | edges | positive | last of an empty list |

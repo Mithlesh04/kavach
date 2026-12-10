@@ -18,5 +18,7 @@
 | [misuse-some](misuse-some.kav) | misuse | negative | `some` names `any` |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-allergy-check](recipes-allergy-check.kav) | recipes | positive | a dish checked for allergies |
+| [recipes-flag-risky-logins](recipes-flag-risky-logins.kav) | recipes | positive | users who logged in from a blocked country |
+| [recipes-vegetarian-dishes](recipes-vegetarian-dishes.kav) | recipes | positive | dishes with no meat in them |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: sets-walk-like-lists](../../../conformance/14-standard-library/sets-walk-like-lists.kav) | basic | positive | any on numbers, text, tuples and an empty set |

@@ -1,0 +1,28 @@
+schema = 1
+item = "reveal"
+category = "nest"
+about = "reveal used inside {inside}."
+spec = "8.7, 1.8, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record"
+template = '''
+type Card {
+    holder: String
+    secret number: String
+}
+
+{top}fn main() {
+    const card = Card(holder: "Asha", number: "4111-0007")
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "top", "expr", "out"]
+rows = [
+  ["arithmetic", "", "reveal(card.number.len()) * 2", "18"],
+  ["a-comparison", "", "reveal(card.number) == \"4111-0007\"", "true"],
+  ["a-plain-parameter", "fn width(text: String) -> Int {\n    text.len()\n}\n\n", "width(reveal(card.number))", "9"],
+  ["a-list-literal", "", "[card.holder, reveal(card.number)]", "[\"Asha\", \"4111-0007\"]"],
+  ["an-if-branch", "", "if card.holder == \"Asha\" { reveal(card.number[#4:]) } else { \"\" }", "0007"],
+]

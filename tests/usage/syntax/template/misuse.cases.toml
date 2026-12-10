@@ -1,0 +1,26 @@
+schema = 1
+item = "template"
+category = "misuse"
+about = "A template that is refused when compiling: {why}."
+spec = "1.7, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{top}fn main() {
+    const price = 20
+    {line}    // error: {code}
+}
+'''
+fix = '''
+fn main() {
+    const price = 20
+    print(`price: {price}`)
+}
+'''
+columns = ["case", "top", "line", "code", "why"]
+rows = [
+  ["a-name-not-in-scope", "", "print(`price: {prcie}`)", "unknown-name", "what is filled in must be a name in scope"],
+  ["a-call-that-gives-nothing", "fn note() {\n    print(\"noted\")\n}\n\n", "print(`price: {price} {note()}`)", "no-value", "a function that gives nothing has nothing to fill in"],
+  ["text-where-a-number-goes", "", "const total: Int = `{price}`", "type-mismatch", "a template is a String, even when it holds only a number"],
+]

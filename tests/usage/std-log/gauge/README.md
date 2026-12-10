@@ -19,4 +19,6 @@
 | [misuse-an-int-variable](misuse-an-int-variable.kav) | misuse | negative | an `Int` |
 | n/a | fails | | the spec gives `gauge` no `require` |
 | [recipes-report-memory-in-use](recipes-report-memory-in-use.kav) | recipes | positive | how full a cache is |
+| [recipes-a-draining-queue](recipes-a-draining-queue.kav) | recipes | positive | the queue's length after each order taken |
+| [recipes-room-temperatures](recipes-room-temperatures.kav) | recipes | positive | a temperature per room, then the mean and the warmest |
 | n/a | stages | | the spec gives `gauge` no `require`, so a known value is never refused while compiling |

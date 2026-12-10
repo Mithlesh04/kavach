@@ -5,7 +5,7 @@ about = "The range of `{expr}` feeds the next call: {why}."
 spec = "1.8, 2.2, 14.2"
 since = "1.0.0"
 source = "ai"
-uses = "list.map, list.filter, list.sum, list.len, list.to_list, list.join"
+uses = "list.map, list.filter, list.sum, list.len, list.join"
 template = '''
 fn main() {
     print({expr})

@@ -1,0 +1,26 @@
+// Item: ring.capacity
+// Category: recipes
+// About: An editor keeps as many undo steps as its settings say, read while running, and drops the oldest beyond that.
+// Spec: 2.2, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.len, ring.last, dict.get, operator.default, for
+// expect output: ["bold", "delete", "paste"]
+// expect output: can undo 3 steps, next: paste
+
+fn history(depth: Int, edits: [String]) -> Ring<String> {
+    let kept: Ring<String> = Ring.capacity(depth)
+    for edit in edits {
+        kept.push(edit)
+    }
+    kept
+}
+
+fn main() {
+    const settings = {"undo_depth": 3}
+    const depth = settings.get("undo_depth") ?? 10
+    const undo = history(depth, ["type a", "type b", "bold", "delete", "paste"])
+    print(undo)
+    print(`can undo {undo.len()} steps, next: {undo.last() ?? "nothing"}`)
+}

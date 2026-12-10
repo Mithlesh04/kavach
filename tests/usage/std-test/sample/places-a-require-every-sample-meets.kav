@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: places
+// About: A function's require reads a field that the type's sample always fills well, so kavach test finds values that meet it with no wasted tries.
+// Spec: 11.3, 14.7, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, std.test.Gen.int
+// expect test pass
+
+type Order: Sample {
+    quantity: Int
+
+    fn sample(gen: Gen) -> Order {
+        Order(quantity: gen.int(1, 50))
+    }
+}
+
+fn boxes(order: Order) -> Int
+    require order.quantity > 0
+    ensure result >= 1
+{
+    (order.quantity + 9) / 10
+}

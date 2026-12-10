@@ -1,0 +1,35 @@
+// Item: std.fs.symlink
+// Category: recipes
+// About: A folder listing names each entry a file, a folder or a link; info describes the link itself, not the file it points to.
+// Spec: 14.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.fs.info, std.fs.list, for
+// Needs: files
+// Only: linux, macos
+// expect output: data.csv: file
+// expect output: latest: link
+// expect output: old: folder
+
+use std.fs
+
+fn kind_name(path: String) -> String ! FsError uses Fs {
+    match (try fs.info(path)).kind {
+        FileKind.File => "file"
+        FileKind.Folder => "folder"
+        FileKind.Link => "link"
+    }
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-symlink-each-entry"
+    try fs.create_dir(`{dir}/old`)
+    try fs.write_text(`{dir}/data.csv`, "a,b")
+    try fs.symlink("data.csv", `{dir}/latest`)
+    for name in try fs.list(dir) {
+        const path = `{dir}/{name}`
+        print(`{name}: {try kind_name(path)}`)
+    }
+    try fs.remove_all(dir)
+}

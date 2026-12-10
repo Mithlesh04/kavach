@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-view-as-string](misuse-view-as-string.kav) | misuse | negative | A view is not a String: where a String is taken, to_string copies the text out. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-search-a-log](recipes-search-a-log.kav) | recipes | positive | Look for a word in a log being built, and count its lines, without copying it out. |
+| [recipes-review-a-built-command](recipes-review-a-built-command.kav) | recipes | positive | Build a shell command from parts, then check the built text through a view before running it. |
+| [recipes-read-back-what-was-built](recipes-read-back-what-was-built.kav) | recipes | positive | Build a settings line, then read it back into a dict through views, copying only the parts kept. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

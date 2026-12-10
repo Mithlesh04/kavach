@@ -1,0 +1,35 @@
+// Item: bytes.crc32c
+// Category: recipes
+// About: Check each downloaded part of a file against the checksum the server sent with it.
+// Spec: 2.13, 2.4, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.bytes, list.filter, list.enumerate, for
+// expect output: part 1: ok
+// expect output: part 2: corrupt
+// expect output: part 3: ok
+// expect output: 1 part to download again
+
+type Part {
+    data: Bytes
+    checksum: Int
+
+    fn is_intact(self) -> Bool {
+        self.data.crc32c() == self.checksum
+    }
+}
+
+fn main() {
+    const parts = [
+        Part(data: "part one of the file".bytes(), checksum: 1710221728),
+        Part(data: "part two".bytes(), checksum: 113665224),
+        Part(data: "part three!".bytes(), checksum: 3550792932),
+    ]
+    for (i, p) in parts.enumerate() {
+        const verdict = if p.is_intact() { "ok" } else { "corrupt" }
+        print(`part {i + 1}: {verdict}`)
+    }
+    const bad = parts.filter(p => not p.is_intact())
+    print(`{bad.len()} part to download again`)
+}

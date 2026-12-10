@@ -18,4 +18,6 @@
 | [misuse-twelve-hours-without-am-pm](misuse-twelve-hours-without-am-pm.kav) | misuse | negative | `h` without `A` in a pattern written in quotes: a compile error (7.7) |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | impossible minutes and seconds, other shapes, empty |
 | [recipes-is-the-shop-open](recipes-is-the-shop-open.kav) | recipes | positive | opening hours |
+| [recipes-shift-lengths](recipes-shift-lengths.kav) | recipes | positive | shifts past midnight counted into the next day |
+| [recipes-the-next-bus](recipes-the-next-bus.kav) | recipes | positive | the next departure and the wait for it |
 | n/a | stages | | no stage changes the result: text written in the code is read while running, and a bad pattern breaks a `require` that is not a comparison with a number (7.7) |

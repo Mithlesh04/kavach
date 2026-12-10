@@ -18,4 +18,6 @@
 | [misuse-milliseconds-are-an-int](misuse-milliseconds-are-an-int.kav) | misuse | negative | an `Int`, not a `Duration` |
 | n/a | fails | | it never fails and needs no capability (14.23) |
 | [recipes-check-a-time-budget](recipes-check-a-time-budget.kav) | recipes | positive | work checked against a time budget |
+| [recipes-cost-of-each-step](recipes-cost-of-each-step.kav) | recipes | positive | each step's processor time kept in a list |
+| [recipes-a-batch-event-with-its-budget](recipes-a-batch-event-with-its-budget.kav) | recipes | positive | a log event saying whether the batch kept within budget |
 | [stages-no-capability-in-a-test.cases.toml](../stages-no-capability-in-a-test.cases.toml), row `std.process.cpu_ms` | stages | positive | needs no capability, so a `test` block given none may call it |

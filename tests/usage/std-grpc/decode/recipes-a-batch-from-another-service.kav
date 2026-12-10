@@ -1,0 +1,27 @@
+// Item: std.grpc.decode
+// Category: recipes
+// About: A batch from a service in another language is decoded: its ids arrive packed in one field, and the note it left out decodes as none.
+// Spec: 14.14, 2.13, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, list.sum, operator.default, optional
+// expect output: 2 ids: 1, 300
+// expect output: total 301
+// expect output: note: none given
+
+use std.grpc
+
+pub type Batch {
+    ids: [Int]
+    note: String?
+}
+
+fn main() ! GrpcError {
+    // Field 1, packed: the tag 0x0a, 3 bytes, then the varints 1 and 300.
+    const received = Bytes([0x0a, 3, 1, 0xac, 2])
+    const batch = try grpc.decode<Batch>(received)
+    print(`{batch.ids.len()} ids: {batch.ids.map(i => String(i)).join(", ")}`)
+    print(`total {batch.ids.sum(i => i)}`)
+    print(`note: {batch.note ?? "none given"}`)
+}

@@ -22,4 +22,6 @@
 | [misuse-none-not-covered](misuse-none-not-covered.kav) | misuse | negative | No `none` arm |
 | n/a | fails | | Every case is covered when compiling, so it can't fail while running |
 | [recipes-greeting](recipes-greeting.kav) | recipes | positive | A greeting by nickname or full name |
+| [recipes-port-from-settings](recipes-port-from-settings.kav) | recipes | positive | a port read from settings, matched for none, low and other ports |
+| [recipes-last-seen](recipes-last-seen.kav) | recipes | positive | when a user was last seen, or never |
 | n/a | stages | | As [union/match](../../union/match/README.md): covering is checked when compiling, whatever the value |

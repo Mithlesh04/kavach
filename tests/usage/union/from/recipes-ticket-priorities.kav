@@ -1,0 +1,33 @@
+// Item: union.from
+// Category: recipes
+// About: Turn the priority numbers of support tickets into a priority, with Normal for an unknown number.
+// Spec: 2.6, 2.4, 2.7, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, match, for
+// expect output: queue (Low): printer jam
+// expect output: page on-call: site down
+// expect output: queue (Normal): typo
+
+type Priority = Low = 1 | Normal = 2 | Urgent = 3
+
+type Ticket {
+    title: String
+    priority: Int
+}
+
+fn main() {
+    const tickets = [
+        Ticket(title: "printer jam", priority: 1),
+        Ticket(title: "site down", priority: 3),
+        Ticket(title: "typo", priority: 7),
+    ]
+    for t in tickets {
+        const level = Priority.from(t.priority) ?? Priority.Normal
+        match level {
+            Priority.Urgent => print(`page on-call: {t.title}`),
+            _ => print(`queue ({level}): {t.title}`),
+        }
+    }
+}

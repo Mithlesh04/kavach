@@ -19,4 +19,6 @@ Conformance: [bytes-read-as-numbers](../../../conformance/02-types/bytes-read-as
 | [misuse-optional-as-list](misuse-optional-as-list.kav) | misuse | negative | as_list gives an optional list, so it needs a default. |
 | n/a | fails | | It never fails: a length that isn't whole gives `none`, as the edges rows show |
 | [recipes-loudest-sample](recipes-loudest-sample.kav) | recipes | positive | Find the loudest sample in a chunk of 16-bit audio. |
+| [recipes-sensor-packet-stats](recipes-sensor-packet-stats.kav) | recipes | positive | Read a sensor packet of 16-bit readings as numbers and report their range and mean. |
+| [recipes-check-chunk-lengths](recipes-check-chunk-lengths.kav) | recipes | positive | Add up the 32-bit numbers in each chunk of a file, and report a chunk whose length is no whole number of them. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

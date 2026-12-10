@@ -1,0 +1,35 @@
+// Item: kavach-toml.capabilities.default
+// Category: recipes
+// About: With default = [], a sales package keeps its sums pure and its one printing function says uses Console.
+// Spec: 8.1, 10.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, pub, list.sum, for
+// File: kavach.toml
+//     [package]
+//     name = "sales"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = []
+// expect output: north 220
+// expect output: south 80
+// expect output: all 300
+
+pub fn total(amounts: [Int]) -> Int {
+    amounts.sum(a => a)
+}
+
+pub fn report(rows: [(String, [Int])]) uses Console {
+    let all = 0
+    for (region, amounts) in rows {
+        print(`{region} {total(amounts)}`)
+        all += total(amounts)
+    }
+    print(`all {all}`)
+}
+
+fn main() {
+    report([("north", [120, 100]), ("south", [80])])
+}

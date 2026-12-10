@@ -1,0 +1,26 @@
+// Item: std.log.count
+// Category: recipes
+// About: A login audit reads its lines, counts each failure in a series per reason, and lists the users who failed.
+// Spec: 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.starts_with, list.filter, list.unique, named-arguments
+// expect output: 3 failed logins
+// expect output: ["ravi", "meera"]
+
+use std.log
+
+fn main() {
+    const lines = ["OK asha", "FAIL ravi bad-password", "FAIL meera locked", "FAIL ravi bad-password"]
+    let failed = 0
+    for line in lines {
+        const parts = line.split(" ")
+        if parts[0] == "FAIL" {
+            log.count("logins_failed", 1, attributes: {"reason": parts[2]})
+            failed += 1
+        }
+    }
+    print(`{failed} failed logins`)
+    print(lines.filter(l => l.starts_with("FAIL")).map(l => l.split(" ")[1]).unique())
+}

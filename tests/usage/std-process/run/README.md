@@ -24,5 +24,7 @@
 | [conformance: process-a-missing-path-is-not-found](../../../conformance/14-standard-library/process-a-missing-path-is-not-found.kav) | fails | failure | `NotFound(program)` |
 | [conformance: process-names-narrow-the-programs](../../../conformance/14-standard-library/process-names-narrow-the-programs.kav) | fails | failure | another name is `Denied` |
 | [recipes-has-the-file-changed](recipes-has-the-file-changed.kav) | recipes | positive | compare a file's object id with the known one |
+| [recipes-check-branch-names](recipes-check-branch-names.kav) | recipes | positive | valid branch names by `git check-ref-format`'s exit code |
+| [recipes-short-ids-of-a-report](recipes-short-ids-of-a-report.kav) | recipes | positive | short ids, `none` when git fails for a missing file |
 | [stages-generated-tests-skip-process](stages-generated-tests-skip-process.kav) | stages | positive | Process has no fake yet, so kavach test makes no generated cases for a function that uses it: its ensure, which no result meets, is never tried, and the run passes. |
 | [stages-test-needs-process.cases.toml](../stages-test-needs-process.cases.toml), row `std.process.run` | stages | negative | `main` has every capability; a `test` block without `uses Process` is refused at check |

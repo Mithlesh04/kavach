@@ -21,4 +21,6 @@ Conformance: [regex-replace-changes-only-the-first-match](../../../conformance/1
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | Text has no replace_all: a String's replace already changes every match. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-mask-a-card](recipes-mask-a-card.kav) | recipes | positive | Hide every digit of a card number but the last four. |
+| [recipes-tidy-typed-names](recipes-tidy-typed-names.kav) | recipes | positive | Tidy names pasted into a form: every run of white space becomes one space, none at the ends. |
+| [recipes-dates-to-iso](recipes-dates-to-iso.kav) | recipes | positive | Rewrite every DD/MM/YYYY date in some notes as YYYY-MM-DD, putting the groups back in a new order. |
 | n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

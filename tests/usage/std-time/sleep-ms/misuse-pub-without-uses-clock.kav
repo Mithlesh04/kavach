@@ -1,0 +1,29 @@
+// Item: std.time.sleep_ms
+// Category: misuse
+// About: A pub function that sleeps must say uses Clock; without a uses clause the error is on its fn line.
+// Spec: 14.4, 8.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, uses
+// Fix:
+//     use std.time
+//
+//     pub fn pause() uses Clock {
+//         time.sleep_ms(10)
+//     }
+//
+//     fn main() {
+//         pause()
+//     }
+// expect compile error
+
+use std.time
+
+pub fn pause() {               // error: capability
+    time.sleep_ms(10)
+}
+
+fn main() {
+    pause()
+}

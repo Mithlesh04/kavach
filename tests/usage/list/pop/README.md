@@ -18,6 +18,8 @@
 | [misuse-position-argument](misuse-position-argument.kav) | misuse | negative | `pop(0)` is refused |
 | [fails-missing-dict-key](fails-missing-dict-key.kav) | fails | failure | pop on a missing dict entry panics |
 | [recipes-undo-the-last-edit](recipes-undo-the-last-edit.kav) | recipes | positive | undo the last edit |
+| [recipes-balanced-brackets](recipes-balanced-brackets.kav) | recipes | positive | brackets checked with a stack |
+| [recipes-deal-cards](recipes-deal-cards.kav) | recipes | positive | one card from the top of the deck to each player |
 | n/a | stages | | pop never fails on a list: an empty one gives none; 1.8 gives no compile-time check for a missing dict key |
 | [conformance: pop-takes-the-last-item](../../../conformance/14-standard-library/pop-takes-the-last-item.kav) | basic | positive | pop, empty list, copies |
 | [conformance: pop-on-a-const-list-is-an-error](../../../conformance/14-standard-library/pop-on-a-const-list-is-an-error.kav) | misuse | negative | pop on a const |

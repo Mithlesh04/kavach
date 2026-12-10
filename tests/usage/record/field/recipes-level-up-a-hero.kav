@@ -1,0 +1,30 @@
+// Item: record.field
+// Category: recipes
+// About: A game hero's xp and level fields change as points come in; every 100 xp is a new level.
+// Spec: 2.4, 4.4, 4.5, 1.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, while, operator.compound-assignment, let
+// expect output: Kavi reached level 2
+// expect output: Kavi reached level 3
+// expect output: Hero(name: "Kavi", level: 3, xp: 30)
+
+type Hero {
+    name: String
+    level: Int = 1
+    xp: Int = 0
+}
+
+fn main() {
+    let hero = Hero(name: "Kavi")
+    for gained in [60, 50, 120] {
+        hero.xp += gained
+        while hero.xp >= 100 {
+            hero.xp -= 100
+            hero.level += 1
+            print(`{hero.name} reached level {hero.level}`)
+        }
+    }
+    print(hero)
+}

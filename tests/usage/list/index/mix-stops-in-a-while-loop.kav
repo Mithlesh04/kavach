@@ -1,0 +1,35 @@
+// Item: list.index
+// Category: mix
+// About: A while loop reads records by index, a match with a guard names each one, and break leaves at the first long stop.
+// Spec: 2.19, 4.3, 4.5, 4.6, 2.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, match, break, record, template, operator.compound-assignment
+// expect output: Gate: start
+// expect output: Market: 7 min
+// expect output: Fort: 15 min, the last stop today
+// expect output: Lake
+
+type Stop {
+    name: String
+    minutes: Int
+}
+
+fn main() {
+    const stops = [Stop(name: "Gate", minutes: 0), Stop(name: "Market", minutes: 7), Stop(name: "Fort", minutes: 15), Stop(name: "Lake", minutes: 22)]
+    let i = 0
+    while i < stops.len() {
+        const stop = stops[i]
+        match stop.minutes {
+            0 => print(`{stop.name}: start`),
+            _ if stop.minutes > 10 => {
+                print(`{stop.name}: {stop.minutes} min, the last stop today`)
+                break
+            },
+            _ => print(`{stop.name}: {stop.minutes} min`),
+        }
+        i += 1
+    }
+    print(stops[i + 1].name)
+}

@@ -1,0 +1,24 @@
+// Item: union.parse
+// Category: recipes
+// About: Answer a form asking about a day: closed at the weekend, open otherwise, and an error for a name that isn't a day.
+// Spec: 2.6, 2.7, 4.3, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.of, set.contains, match, for, if
+// expect output: Sat: closed
+// expect output: Sunday is not a day name
+// expect output: Fri: open 9 to 5
+
+type Day = Mon | Tue | Wed | Thu | Fri | Sat | Sun
+
+fn main() {
+    const weekend = Set.of(Day.Sat, Day.Sun)
+    for text in ["Sat", "Sunday", "Fri"] {
+        const message = match Day.parse(text) {
+            none => `{text} is not a day name`,
+            day => if weekend.contains(day) { `{day}: closed` } else { `{day}: open 9 to 5` },
+        }
+        print(message)
+    }
+}

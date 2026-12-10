@@ -1,0 +1,28 @@
+// Item: list.enumerate
+// Category: recipes
+// About: The lines of a source file are searched for TODO notes, each shown with its line number.
+// Spec: 14.2, 2.2, 4.1, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, string.contains, string.trim, tuple
+// expect output: line 2: // TODO: read prices
+// expect output: line 4: // TODO: format money
+// expect output: 2 to do
+
+fn main() {
+    const lines = [
+        "let total = 0",
+        "// TODO: read prices",
+        "print(total)",
+        "    // TODO: format money",
+    ]
+    let found = 0
+    for (i, line) in lines.enumerate() {
+        if line.contains("TODO") {
+            print(`line {i + 1}: {line.trim()}`)
+            found += 1
+        }
+    }
+    print(`{found} to do`)
+}

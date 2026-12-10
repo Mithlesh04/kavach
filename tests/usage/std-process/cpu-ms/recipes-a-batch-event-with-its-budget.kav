@@ -1,0 +1,26 @@
+// Item: std.process.cpu_ms
+// Category: recipes
+// About: A batch logs one event when it ends, saying whether its processor time kept within a generous budget.
+// Spec: 14.23, 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.info, list.map, string.upper, record
+// expect output: ["TEA", "RICE", "MILK"]
+// expect output: INFO BatchDone(items: 3, within_budget: true)
+
+use std.log
+use std.process
+
+type BatchDone: LogEvent {
+    items: Int
+    within_budget: Bool
+}
+
+fn main() {
+    const budget_ms = 60_000
+    const start = process.cpu_ms()
+    const names = ["tea", "rice", "milk"].map(n => n.upper())
+    print(names)
+    log.info(BatchDone(items: names.len(), within_budget: process.cpu_ms() - start <= budget_ms))
+}

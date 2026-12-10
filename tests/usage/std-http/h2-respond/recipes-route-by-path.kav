@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, match, type
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, match, record
 // Needs: net
 // expect output: /menu: 200 tea, coffee
 // expect output: /admin: 404 no such page

@@ -1,0 +1,29 @@
+// Item: union.value
+// Category: recipes
+// About: Write customers as CSV, each country as the code other systems use rather than its variant name.
+// Spec: 2.6, 2.4, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.join, for, print
+// expect output: name,country
+// expect output: Asha,IN
+// expect output: Yuki,JP
+
+type Country = India = "IN" | Japan = "JP" | Brazil = "BR"
+
+type Customer {
+    name: String
+    country: Country
+}
+
+fn main() {
+    const customers = [
+        Customer(name: "Asha", country: Country.India),
+        Customer(name: "Yuki", country: Country.Japan),
+    ]
+    print("name,country")
+    for c in customers {
+        print([c.name, c.country.value()].join(","))
+    }
+}

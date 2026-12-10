@@ -1,0 +1,24 @@
+// Item: std.time.every_ms
+// Category: recipes
+// About: A worker takes one job from its queue each half second and stops on the round that finds it empty; on a frozen clock that is four rounds, two seconds.
+// Spec: 14.4, 11.8, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, list.pop, operator.default, break
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "three jobs in four rounds" {
+    time.freeze(1_767_225_600_000)
+    let queue = ["a", "b", "c"]
+    let done: [String] = []
+    for _round in time.every_ms(500) {
+        const job = queue.pop() ?? break
+        done.push(job)
+    }
+    assert done == ["c", "b", "a"]
+    assert time.now_ms() == 1_767_225_602_000
+}

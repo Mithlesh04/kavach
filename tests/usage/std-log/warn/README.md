@@ -31,4 +31,6 @@
 | [misuse-a-level-as-an-argument](misuse-a-level-as-an-argument.kav) | misuse | negative | an extra argument |
 | n/a | fails | | logging never fails: no error and no `require` |
 | [recipes-warn-on-each-retry](recipes-warn-on-each-retry.kav) | recipes | positive | a warning for each failed attempt |
+| [recipes-low-stock-report](recipes-low-stock-report.kav) | recipes | positive | a warning per low item, from a `match` arm with a guard |
+| [recipes-missing-settings-fall-back](recipes-missing-settings-fall-back.kav) | recipes | positive | a warning per missing setting, its default used |
 | n/a | stages | | no contract, and the spec gives no stage its own rule for events: every stage writes the same lines |

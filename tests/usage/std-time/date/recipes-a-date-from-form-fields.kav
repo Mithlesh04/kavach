@@ -1,0 +1,34 @@
+// Item: std.time.Date
+// Category: recipes
+// About: A form gives a date as three text fields; each is read as a number and checked against the month's length before a Date is made, so no impossible date is ever built.
+// Spec: 14.4, 2.1, 5.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.days_in_month, try, if let, tuple, operator.logic
+// expect output: 2024-02-29
+// expect output: 2026-2-30 is not a date
+// expect output: 2026-13-1 is not a date
+
+use std.time
+
+fn date_of(year: String, month: String, day: String) -> time.Date? ! Error {
+    const y = try Int(year)
+    const m = try Int(month)
+    const d = try Int(day)
+    if m < 1 or m > 12 or d < 1 or d > time.days_in_month(y, m) {
+        return none
+    }
+    time.Date(year: y, month: m, day: d)
+}
+
+fn main() ! Error {
+    const fields = [("2024", "2", "29"), ("2026", "2", "30"), ("2026", "13", "1")]
+    for (year, month, day) in fields {
+        if let date = try date_of(year, month, day) {
+            print(date.iso())
+        } else {
+            print(`{year}-{month}-{day} is not a date`)
+        }
+    }
+}

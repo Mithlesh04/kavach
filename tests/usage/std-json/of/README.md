@@ -23,4 +23,6 @@
 | [misuse-indent-is-for-stringify](misuse-indent-is-for-stringify.kav) | misuse | negative | `indent:` belongs to `stringify` |
 | n/a | fails | | it never fails: every value has a JSON form (2.12) |
 | [recipes-reply-body](recipes-reply-body.kav) | recipes | positive | the body of a web reply |
+| [recipes-api-error-body](recipes-api-error-body.kav) | recipes | positive | each API error as a JSON body |
+| [recipes-metrics-snapshot](recipes-metrics-snapshot.kav) | recipes | positive | a snapshot of a server's metrics as JSON |
 | n/a | stages | | nothing in it is checked while compiling but its argument's type, and it can't fail |

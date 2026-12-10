@@ -1,0 +1,22 @@
+// Item: std.random.Key.uniform
+// Category: recipes
+// About: A simulated sensor adds noise of half a degree either way to a base temperature, one key fold per reading.
+// Spec: 14.15, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.Key.fold, list.map, list.all, operator.range
+// expect output: 24 readings
+// expect output: true
+
+use std.random
+
+fn readings(key: random.Key, base: Float, count: Int) -> [Float] {
+    (0..count).map(i => base + key.fold(i).uniform<Float>() - 0.5)
+}
+
+fn main() {
+    const temps = readings(random.key(8), 20.0, 24)
+    print(`{temps.len()} readings`)
+    print(temps.all(t => t >= 19.5 and t <= 20.5))
+}

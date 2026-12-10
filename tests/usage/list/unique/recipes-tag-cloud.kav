@@ -1,0 +1,30 @@
+// Item: list.unique
+// Category: recipes
+// About: The tags of all posts are listed once each, sorted, with how many posts carry each.
+// Spec: 14.2, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.flat_map, list.sort, list.map, list.join, list.count, list.contains, for
+// expect output: 3 tags: #go #rust #web
+// expect output: #go 2
+// expect output: #rust 1
+// expect output: #web 2
+
+type Post {
+    title: String
+    tags: [String]
+}
+
+fn main() {
+    const posts = [
+        Post(title: "servers", tags: ["go", "web"]),
+        Post(title: "speed", tags: ["rust", "web"]),
+        Post(title: "tools", tags: ["go"]),
+    ]
+    const tags = posts.flat_map(p => p.tags).unique().sort()
+    print(`{tags.len()} tags: {tags.map(t => "#" + t).join(" ")}`)
+    for t in tags {
+        print(`#{t} {posts.count(p => p.tags.contains(t))}`)
+    }
+}

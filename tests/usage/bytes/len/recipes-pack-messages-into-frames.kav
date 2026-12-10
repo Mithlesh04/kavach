@@ -1,0 +1,36 @@
+// Item: bytes.len
+// Category: recipes
+// About: Pack messages into frames of at most 16 bytes, starting a new frame when the next one doesn't fit.
+// Spec: 2.13, 2.2, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.plus, list.push, list.enumerate, for, module-constant
+// expect output: frame 1: 11 bytes
+// expect output: frame 2: 16 bytes
+// expect output: frame 3: 3 bytes
+
+const frame_size = 16
+
+fn frames(messages: [String]) -> [Bytes] {
+    let done: [Bytes] = []
+    let current: Bytes = Bytes([])
+    for m in messages {
+        const data = m.bytes()
+        if not current.is_empty() and current.len() + data.len() > frame_size {
+            done.push(current)
+            current = Bytes([])
+        }
+        current = current + data
+    }
+    if not current.is_empty() {
+        done.push(current)
+    }
+    done
+}
+
+fn main() {
+    for (i, f) in frames(["hi", "status ok", "a longer message", "bye"]).enumerate() {
+        print(`frame {i + 1}: {f.len()} bytes`)
+    }
+}

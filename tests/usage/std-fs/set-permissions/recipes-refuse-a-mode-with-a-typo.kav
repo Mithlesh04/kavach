@@ -1,0 +1,33 @@
+// Item: std.fs.set_permissions
+// Category: recipes
+// About: A setup script applies a mode to each file and reports the one whose mode has a digit too many, outside 0o0 to 0o7777.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring, catch, match, return
+// Needs: files
+// expect output: run.sh: set
+// expect output: data.csv: set
+// expect output: notes.txt: refused, permissions are 0o0 to 0o7777
+
+use std.fs
+
+fn apply(path: String, mode: Int) -> String uses Fs {
+    fs.set_permissions(path, mode) catch e => match e {
+        fs.Failed(_, reason) => return `refused, {reason}`
+        _ => return "failed"
+    }
+    "set"
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-permissions-typo"
+    try fs.create_dir(dir)
+    for (name, mode) in [("run.sh", 0o755), ("data.csv", 0o644), ("notes.txt", 0o66400)] {
+        const path = `{dir}/{name}`
+        try fs.write_text(path, name)
+        print(`{name}: {apply(path, mode)}`)
+    }
+    try fs.remove_all(dir)
+}

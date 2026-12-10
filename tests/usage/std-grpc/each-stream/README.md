@@ -17,4 +17,6 @@
 | [misuse-one-request-not-a-list](misuse-one-request-not-a-list.kav) | misuse | negative | One request where a list goes |
 | [conformance: grpc-two-way-streams](../../../conformance/14-standard-library/grpc-two-way-streams.kav) | fails | failure | Covered by conformance: no requests, answered with `Status` |
 | [recipes-price-a-shopping-list](recipes-price-a-shopping-list.kav) | recipes | positive | Each line of a shopping list priced as it comes back |
+| [recipes-a-phrasebook](recipes-a-phrasebook.kav) | recipes | positive | words sent, translations streamed back |
+| [recipes-running-totals](recipes-running-totals.kav) | recipes | positive | sales sent, running totals streamed back |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.grpc.each_stream` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

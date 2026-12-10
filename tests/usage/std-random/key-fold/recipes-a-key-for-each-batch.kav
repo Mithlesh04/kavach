@@ -1,0 +1,28 @@
+// Item: std.random.Key.fold
+// Category: recipes
+// About: A training loop folds the root key with the epoch, then the batch, so the key of any batch can be made again.
+// Spec: 14.15, 4.4, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, operator.compare, std.random.key
+// expect output: 6 keys
+// expect output: true
+
+use std.random
+
+fn batch_key(root: random.Key, epoch: Int, batch: Int) -> random.Key {
+    root.fold(epoch).fold(batch)
+}
+
+fn main() {
+    const root = random.key(3)
+    let keys: [random.Key] = []
+    for epoch in 0..2 {
+        for batch in 0..3 {
+            keys.push(batch_key(root, epoch, batch))
+        }
+    }
+    print(`{keys.len()} keys`)
+    print(keys[5] == root.fold(1).fold(2))
+}

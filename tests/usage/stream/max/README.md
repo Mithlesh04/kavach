@@ -19,4 +19,6 @@ Spec 2.22 says `max` on a stream is not built in native code yet: the cases that
 | [misuse-result-is-optional](misuse-result-is-optional.kav) | misuse | negative | max gives an Int?, which doesn't fit an Int without a default. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-longest-name](recipes-longest-name.kav) | recipes | positive | Find the length of the longest name, or 0 when there are no names. |
+| [recipes-highest-bid-of-an-auction](recipes-highest-bid-of-an-auction.kav) | recipes | positive | the highest bid and its bidder |
+| [recipes-hottest-day-of-each-city](recipes-hottest-day-of-each-city.kav) | recipes | positive | the hottest reading per city |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

@@ -1,0 +1,22 @@
+// Item: list.sort
+// Category: recipes
+// About: Each class's scores are sorted to show its top three, highest first, and its lowest.
+// Spec: 14.2, 2.2, 2.19, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.slice, list.first, operator.default
+// expect output: 8A: top [95, 88, 81], lowest 62
+// expect output: 8B: top [77, 55], lowest 55
+
+fn main() {
+    const classes = {
+        "8A": [81, 95, 62, 88, 70],
+        "8B": [55, 77],
+    }
+    for (class, scores) in classes {
+        const sorted = scores.sort()
+        const ranked = sorted[::-1]
+        print(`{class}: top {ranked[:3]}, lowest {sorted.first() ?? 0}`)
+    }
+}

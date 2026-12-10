@@ -1,0 +1,29 @@
+schema = 1
+item = "drop"
+category = "forms"
+about = "A Drop value is held {form}, and drops when main's block ends."
+spec = "6.1"
+since = "1.0.0"
+source = "ai"
+uses = "record, template"
+template = '''
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    {body}
+    print("end of main")
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "body", "out"]
+rows = [
+  ["by-a-name-starting-with-an-underscore", "const _guard = Guard(name: \"a\")", "end of main\nreleased a"],
+  ["by-a-name-that-is-read", "const guard = Guard(name: \"a\")\n    print(guard.name)", "a\nend of main\nreleased a"],
+  ["by-a-let", "let guard = Guard(name: \"a\")\n    print(guard.name.len())", "1\nend of main\nreleased a"],
+]

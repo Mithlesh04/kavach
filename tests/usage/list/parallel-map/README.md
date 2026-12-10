@@ -19,6 +19,8 @@
 | [fails-an-item-panics](fails-an-item-panics.kav) | fails | failure | a division by zero in one item's task |
 | [fails-first-error-in-order](fails-first-error-in-order.kav) | fails | positive | the first error in the items' order |
 | [recipes-count-words-in-documents](recipes-count-words-in-documents.kav) | recipes | positive | words counted in several documents at once |
+| [recipes-prices-with-tax](recipes-prices-with-tax.kav) | recipes | positive | tax added to each product in its own task |
+| [recipes-check-sign-up-emails](recipes-check-sign-up-emails.kav) | recipes | positive | emails checked in tasks, errors shown in their place |
 | [stages-every-core-count.matrix.toml](stages-every-core-count.matrix.toml) | stages | positive, matrix | sizes × `max`, at 1, 2 and all cores, in run and build: the results map gives |
 | [conformance: parallel-map-keeps-order-and-limit](../../../conformance/09-concurrency/parallel-map-keeps-order-and-limit.kav) | basic | positive | the order of starts and ends with `max: 2` |
 | [conformance: parallel-map-passes-a-panic-on](../../../conformance/09-concurrency/parallel-map-passes-a-panic-on.kav) | fails | failure | a panic in an item's task |

@@ -1,0 +1,39 @@
+// Item: std.compress.encode
+// Category: recipes
+// About: A batch of log events is written as JSON, packed with zstd at a high level for the trip, and read back on the other side.
+// Spec: 14.21, 2.12, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode, std.json.stringify, std.json.decode, list.filter, list.map, list.join
+// expect output: 4 events back
+// expect output: errors: disk full, timeout
+
+use std.compress
+use std.json
+
+type Event {
+    level: String
+    text: String
+}
+
+fn pack(events: [Event]) -> Bytes {
+    compress.encode(json.stringify(events).bytes(), Format.Zstd, level: 19)
+}
+
+fn unpack(packed: Bytes) -> [Event] ! Error {
+    const raw = try compress.decode(packed, Format.Zstd)
+    try json.decode<[Event]>(raw.text() ?? "[]")
+}
+
+fn main() ! Error {
+    const events = [
+        Event(level: "info", text: "started"),
+        Event(level: "error", text: "disk full"),
+        Event(level: "info", text: "retrying"),
+        Event(level: "error", text: "timeout"),
+    ]
+    const back = try unpack(pack(events))
+    print(`{back.len()} events back`)
+    print(`errors: {back.filter(e => e.level == "error").map(e => e.text).join(", ")}`)
+}

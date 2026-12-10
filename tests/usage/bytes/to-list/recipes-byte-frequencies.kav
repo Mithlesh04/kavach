@@ -1,0 +1,29 @@
+// Item: bytes.to_list
+// Category: recipes
+// About: Count how often each byte value appears in some data, the first step of a compressor.
+// Spec: 2.13, 14.2, 2.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict.to_list, list.sort_by, list.slice, for, string.bytes
+// expect output: {65: 4, 66: 3, 67: 2, 68: 1}
+// expect output: byte 65 x4
+// expect output: byte 66 x3
+// expect output: 2 rarer values
+
+fn frequencies(data: Bytes) -> {UInt8: Int} {
+    data.to_list().count_by(b => b)
+}
+
+fn main() {
+    const counts = frequencies("AAAABBBCCD".bytes())
+    print(counts)
+    const ranked = counts.to_list().sort_by(p => -p.1)
+    for (value, times) in ranked[:2] {
+        print(`byte {value} x{times}`)
+    }
+    const kinds = counts.len()
+    if kinds > 2 {
+        print(`{kinds - 2} rarer values`)
+    }
+}

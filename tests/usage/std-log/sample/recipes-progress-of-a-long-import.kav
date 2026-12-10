@@ -1,0 +1,28 @@
+// Item: std.log.sample
+// Category: recipes
+// About: A long import writes a progress event for only one row in every hundred, the first included, and adds up the rows as it goes.
+// Spec: 14.12, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, operator.compound-assignment, named-arguments
+// expect output: INFO Progress(row: 1)
+// expect output: INFO Progress(row: 101)
+// expect output: INFO Progress(row: 201)
+// expect output: imported 250 rows, checksum 31375
+
+use std.log
+
+type Progress: LogEvent {
+    row: Int
+}
+
+fn main() {
+    const progress = log.sample<Progress>(every: 100)
+    let checksum = 0
+    for row in 1..=250 {
+        progress.info(Progress(row: row))
+        checksum += row
+    }
+    print(`imported 250 rows, checksum {checksum}`)
+}

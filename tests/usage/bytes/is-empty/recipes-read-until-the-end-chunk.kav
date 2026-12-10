@@ -1,0 +1,30 @@
+// Item: bytes.is_empty
+// Category: recipes
+// About: Join the chunks of a streamed reply until the empty chunk that marks its end, as chunked HTTP does.
+// Spec: 2.13, 4.6, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break, string.bytes, bytes.plus, bytes.text, optional
+// expect output: Hello, world
+// expect output: 3 chunks before the end marker
+
+fn body(chunks: [Bytes]) -> (text: String, count: Int) {
+    let data: Bytes = Bytes([])
+    let count = 0
+    for chunk in chunks {
+        if chunk.is_empty() {
+            break
+        }
+        data = data + chunk
+        count += 1
+    }
+    (text: data.text() ?? "?", count: count)
+}
+
+fn main() {
+    const chunks = ["Hel".bytes(), "lo, ".bytes(), "world".bytes(), "".bytes(), "ignored".bytes()]
+    const reply = body(chunks)
+    print(reply.text)
+    print(`{reply.count} chunks before the end marker`)
+}

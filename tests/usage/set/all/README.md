@@ -19,6 +19,8 @@
 | [misuse-test-gives-int](misuse-test-gives-int.kav) | misuse | negative | a test giving a number |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-answers-are-options](recipes-answers-are-options.kav) | recipes | positive | every answer is an option |
+| [recipes-order-ready-to-ship](recipes-order-ready-to-ship.kav) | recipes | positive | an order ships when every item is packed |
+| [recipes-who-may-publish](recipes-who-may-publish.kav) | recipes | positive | users who hold every permission needed |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: every-on-a-set-names-all](../../../conformance/14-standard-library/every-on-a-set-names-all.kav) | misuse | negative | `every` names `all` |
 | [conformance: sets-walk-like-lists](../../../conformance/14-standard-library/sets-walk-like-lists.kav) | basic | positive | all on numbers, text and an empty set |

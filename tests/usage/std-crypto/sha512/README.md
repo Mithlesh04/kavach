@@ -17,6 +17,8 @@
 | [misuse-text-for-bytes](misuse-text-for-bytes.kav) | misuse | negative | text is refused |
 | n/a | fails | | never fails: any bytes have a digest |
 | [recipes-a-short-fingerprint](recipes-a-short-fingerprint.kav) | recipes | positive | a cache key from 8 bytes of the digest |
+| [recipes-keep-one-copy-of-each-upload](recipes-keep-one-copy-of-each-upload.kav) | recipes | positive | uploads with the same digest named as copies |
+| [recipes-an-etag-for-a-page](recipes-an-etag-for-a-page.kav) | recipes | positive | an ETag from the digest; 304 when the client holds it |
 | [stages-an-index-known-while-compiling](stages-an-index-known-while-compiling.kav) | stages | negative | an index written past the end: `always-fails` while compiling |
 | [stages-an-index-worked-out-while-running](stages-an-index-worked-out-while-running.kav) | stages | failure | the same index as a parameter: a panic while running |
 

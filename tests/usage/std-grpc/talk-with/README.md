@@ -18,4 +18,6 @@
 | [misuse-one-message-not-a-list](misuse-one-message-not-a-list.kav) | misuse | negative | One message where a list goes |
 | [conformance: grpc-talks-answer-as-messages-arrive](../../../conformance/14-standard-library/grpc-talks-answer-as-messages-arrive.kav) | fails | failure | Covered by conformance: the server ends with `Status` |
 | [recipes-read-every-page](recipes-read-every-page.kav) | recipes | positive | A long list read page by page until the last |
+| [recipes-fill-a-cart-turn-by-turn](recipes-fill-a-cart-turn-by-turn.kav) | recipes | positive | the next item sent after each running total |
+| [recipes-a-quiz](recipes-a-quiz.kav) | recipes | positive | questions answered from a dict until the quiz is over |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.grpc.talk_with` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

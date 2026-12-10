@@ -1,0 +1,28 @@
+// Item: std.crypto.sha512
+// Category: recipes
+// About: An upload service keeps one copy of each file by its SHA-512 digest, and names each upload that was a copy of an earlier one.
+// Spec: 14.19, 14.20, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, dict, dict.get, if let, tuple, for
+// expect output: b.txt is a copy of a.txt
+// expect output: d.txt is a copy of a.txt
+// expect output: 2 kept
+
+use std.base64
+use std.crypto
+
+fn main() {
+    const uploads = [("a.txt", "quarterly report"), ("b.txt", "quarterly report"), ("c.txt", "menu"), ("d.txt", "quarterly report")]
+    let first_by_digest: {String: String} = {:}
+    for (name, body) in uploads {
+        const digest = base64.encode(crypto.sha512(body.bytes()))
+        if let first = first_by_digest.get(digest) {
+            print(`{name} is a copy of {first}`)
+        } else {
+            first_by_digest[digest] = name
+        }
+    }
+    print(`{first_by_digest.len()} kept`)
+}

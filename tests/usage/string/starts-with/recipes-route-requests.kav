@@ -1,0 +1,40 @@
+// Item: string.starts_with
+// Category: recipes
+// About: Route each HTTP request line to an answer by the start of its path and its method.
+// Spec: 14.2, 4.3, 4.1, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, match, if, return, for
+// expect output: GET /users/7 -> 200 one user
+// expect output: POST /users -> 201 created
+// expect output: GET /health -> 200 ok
+// expect output: DELETE /users/7 -> 405 not allowed
+// expect output: GET /admin/stats -> 403 forbidden
+
+fn answer(request: String) -> String {
+    const parts = request.split(" ")
+    const method = parts[0]
+    const path = parts[1]
+    if path.starts_with("/admin") {
+        return "403 forbidden"
+    }
+    if path == "/health" {
+        return "200 ok"
+    }
+    if not path.starts_with("/users") {
+        return "404 not found"
+    }
+    match method {
+        "GET" => if path == "/users" { "200 user list" } else { "200 one user" },
+        "POST" => "201 created",
+        _ => "405 not allowed",
+    }
+}
+
+fn main() {
+    const requests = ["GET /users/7", "POST /users", "GET /health", "DELETE /users/7", "GET /admin/stats"]
+    for request in requests {
+        print(`{request} -> {answer(request)}`)
+    }
+}

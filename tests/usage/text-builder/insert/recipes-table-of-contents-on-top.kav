@@ -1,0 +1,35 @@
+// Item: text-builder.insert
+// Category: recipes
+// About: Build a document's sections, then insert a contents line at the very top once all headings are known.
+// Spec: 2.18, 2.2, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, list.push, list.join, text-builder.push, text-builder.to_string
+// expect output: Contents: Setup, Usage, Help
+// expect output: ## Setup
+// expect output: Install the tools.
+// expect output: ## Usage
+// expect output: Run the program.
+// expect output: ## Help
+// expect output: Ask on the forum.
+
+fn document(sections: [(String, String)]) -> String {
+    let doc = TextBuilder()
+    let headings: [String] = []
+    for (heading, text) in sections {
+        doc.push(`## {heading}\n{text}\n`)
+        headings.push(heading)
+    }
+    doc.insert(0, `Contents: {headings.join(", ")}\n`)
+    doc.to_string()
+}
+
+fn main() {
+    const sections = [
+        ("Setup", "Install the tools."),
+        ("Usage", "Run the program."),
+        ("Help", "Ask on the forum."),
+    ]
+    print(document(sections), end: "")
+}

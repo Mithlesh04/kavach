@@ -1,0 +1,25 @@
+// Item: std.json.of
+// Category: recipes
+// About: Take a snapshot of a server's metrics as JSON, with a dict, a set and a tuple in it, then read one value back.
+// Spec: 2.12, 2.4, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, set.of, tuple, json.index, json.int, operator.default
+// expect output: {"hits":{"/":120,"/cart":45},"slow":["/cart"],"window":[0,60]}
+// expect output: 45
+
+use std.json
+
+type Snapshot {
+    hits: {String: Int}
+    slow: Set<String>
+    window: (Int, Int)
+}
+
+fn main() {
+    const snap = Snapshot(hits: {"/": 120, "/cart": 45}, slow: Set.of("/cart"), window: (0, 60))
+    const doc = json.of(snap)
+    print(doc)
+    print(doc["hits"]["/cart"].int() ?? 0)
+}

@@ -19,4 +19,6 @@ Conformance: [text-already-wide-enough-is-not-padded](../../../conformance/14-st
 | [misuse-text-width](misuse-text-width.kav) | misuse | negative | pad_left's width is an Int, not text. |
 | n/a | fails | | A width over 1,000,000 panics: already a conformance test, linked above |
 | [recipes-bill-with-prices](recipes-bill-with-prices.kav) | recipes | positive | Print a bill with the names lined up on the left and the prices on the right. |
+| [recipes-invoice-numbers](recipes-invoice-numbers.kav) | recipes | positive | Write invoice numbers with leading zeros to six digits. |
+| [recipes-scoreboard](recipes-scoreboard.kav) | recipes | positive | Print a scoreboard, highest first, with names on the left and scores lined up on the right. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

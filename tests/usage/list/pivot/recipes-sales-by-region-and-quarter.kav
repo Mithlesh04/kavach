@@ -1,0 +1,32 @@
+// Item: list.pivot
+// Category: recipes
+// About: Sales are summed per region and quarter, printed whole and as one line per region.
+// Spec: 14.2, 2.2, 2.4, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum, for, dict, operator.default
+// expect output: {"north": {"Q1": 130, "Q2": 70}, "south": {"Q1": 50, "Q2": 20}}
+// expect output: north: Q1 130, Q2 70
+// expect output: south: Q1 50, Q2 20
+
+type Sale {
+    region: String
+    quarter: String
+    amount: Int
+}
+
+fn main() {
+    const sales = [
+        Sale(region: "north", quarter: "Q1", amount: 100),
+        Sale(region: "south", quarter: "Q1", amount: 50),
+        Sale(region: "north", quarter: "Q2", amount: 70),
+        Sale(region: "north", quarter: "Q1", amount: 30),
+        Sale(region: "south", quarter: "Q2", amount: 20),
+    ]
+    const table = sales.pivot(s => s.region, s => s.quarter, g => g.sum(s => s.amount))
+    print(table)
+    for (region, row) in table {
+        print(`{region}: Q1 {row["Q1"] ?? 0}, Q2 {row["Q2"] ?? 0}`)
+    }
+}

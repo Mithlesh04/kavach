@@ -18,6 +18,8 @@
 | [misuse-wrong-type](misuse-wrong-type.kav) | misuse | negative | a value of another type |
 | n/a | fails | | it never fails while running |
 | [recipes-unsubscribe](recipes-unsubscribe.kav) | recipes | positive | unsubscribed addresses removed |
+| [recipes-shopping-list](recipes-shopping-list.kav) | recipes | positive | items crossed off a shopping list |
+| [recipes-build-order](recipes-build-order.kav) | recipes | positive | tasks run once what they wait on is done |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: set-methods-on-empty-and-missing-values](../../../conformance/14-standard-library/set-methods-on-empty-and-missing-values.kav) | edges | positive | removing a value the set doesn't hold |
 | [conformance: set-readded-value-goes-last](../../../conformance/14-standard-library/set-readded-value-goes-last.kav) | edges | positive | removed and added again goes last |

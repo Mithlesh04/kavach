@@ -20,4 +20,6 @@ Conformance: [bytes-read-signed-varints](../../../conformance/02-types/bytes-rea
 | [misuse-no-place](misuse-no-place.kav) | misuse | negative | read_svarint needs the place to read from. |
 | n/a | fails | | It never fails: a number past the end or past 64 bits gives `none` |
 | [recipes-decode-deltas](recipes-decode-deltas.kav) | recipes | positive | Turn stored signed differences back into positions. |
+| [recipes-read-a-counted-list](recipes-read-a-counted-list.kav) | recipes | positive | Read back a list of signed numbers stored as a varint count followed by the numbers. |
+| [recipes-replay-balance-changes](recipes-replay-balance-changes.kav) | recipes | positive | Replay an account's stored balance changes, stopping where the data was cut off. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

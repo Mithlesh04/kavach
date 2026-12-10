@@ -17,4 +17,6 @@
 | [misuse-number-part](misuse-number-part.kav) | misuse | negative | starts_with takes text, not a number. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-skip-comments](recipes-skip-comments.kav) | recipes | positive | Read a config, skipping its comment lines. |
+| [recipes-route-requests](recipes-route-requests.kav) | recipes | positive | Route each HTTP request line to an answer by the start of its path and its method. |
+| [recipes-count-by-code-prefix](recipes-count-by-code-prefix.kav) | recipes | positive | Count a warehouse's products in each department, named by the prefix of their codes. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

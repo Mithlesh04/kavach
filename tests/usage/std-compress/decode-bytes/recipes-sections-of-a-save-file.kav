@@ -1,0 +1,33 @@
+// Item: std.compress.decode_bytes
+// Category: recipes
+// About: A save file holds sections one after another, each a format byte, a little-endian length and the packed bytes; a while loop reads them all.
+// Spec: 14.21, 2.13, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.encode_bytes, bytes.of, bytes.read, bytes.slice, while
+// expect output: player: asha lvl 7
+// expect output: map: forest
+// expect output: 2 sections
+
+use std.compress
+
+fn section(text: String, format: Int, level: Int) -> Bytes {
+    const packed = compress.encode_bytes(text.bytes(), format, level)
+    Bytes.of<UInt8>(UInt8(format)) + Bytes.of<UInt32>(UInt32(packed.len())) + packed
+}
+
+fn main() ! CompressError {
+    const save = section("player: asha lvl 7", 4, 0) + section("map: forest", 0, 9)
+    let at = 0
+    let count = 0
+    while at < save.len() {
+        const format = Int(save[at])
+        const size = Int(save.read<UInt32>(at + 1) ?? 0)
+        const start = at + 5
+        print((try compress.decode_bytes(save[start:start + size], format, 1_000_000)).text() ?? "?")
+        at = start + size
+        count += 1
+    }
+    print(`{count} sections`)
+}

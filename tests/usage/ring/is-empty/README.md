@@ -17,5 +17,7 @@
 | [misuse-given-an-argument](misuse-given-an-argument.kav) | misuse | negative | `is_empty(0)` |
 | n/a | fails | | it never fails while running |
 | [recipes-no-recent-errors](recipes-no-recent-errors.kav) | recipes | positive | healthy with no recent errors |
+| [recipes-report-recent-failures](recipes-report-recent-failures.kav) | recipes | positive | all passed, or the recent failures |
+| [recipes-status-line-of-events](recipes-status-line-of-events.kav) | recipes | positive | a status line for an empty ring |
 | n/a | stages | | nothing in it is checked while compiling: it never fails, so a known ring and one worked out while running give the same |
 | [conformance: ring-empty-and-out-of-range-give-none](../../../conformance/14-standard-library/ring-empty-and-out-of-range-give-none.kav) | basic | positive | empty, then one push |

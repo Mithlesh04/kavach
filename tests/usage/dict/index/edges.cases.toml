@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.index"
+category = "edges"
+about = "A dict read or set at an edge: {edge}."
+spec = "2.19, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let table: {String: Int} = {literal}
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "literal", "code", "out"]
+rows = [
+  ["an-empty-dict", "{:}", "print(table[\"a\"])", "none"],
+  ["the-empty-text-key", "{\"\": 0, \"a\": 1}", "print(table[\"\"])", "0"],
+  ["a-devanagari-key", "{\"चाय\": 20}", "print(table[\"चाय\"])", "20"],
+  ["keys-that-differ-in-case", "{\"Tea\": 1}", "print(table[\"tea\"], table[\"Tea\"])", "none 1"],
+  ["a-key-set-again-keeps-its-place", "{\"a\": 1, \"b\": 2}", "table[\"a\"] = 9\n    print(table)", "{\"a\": 9, \"b\": 2}"],
+  ["a-full-dict-changes-a-key-it-holds", "{\"a\": 1}", "let small: {String: Int}<max: 1> = {\"a\": 1}\n    small[\"a\"] = table[\"a\"] ?? 0\n    print(small)", "{\"a\": 1}"],
+]

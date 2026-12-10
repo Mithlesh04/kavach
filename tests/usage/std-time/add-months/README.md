@@ -18,4 +18,6 @@
 | [misuse-the-singular-name](misuse-the-singular-name.kav) | misuse | negative | `add_month` is no method |
 | n/a | fails | | the spec names no failure |
 | [recipes-a-subscription-renewal](recipes-a-subscription-renewal.kav) | recipes | positive | when a subscription renews |
+| [recipes-bill-from-the-start-date](recipes-bill-from-the-start-date.kav) | recipes | positive | months counted from the start, against chaining |
+| [recipes-warranty-ends](recipes-warranty-ends.kav) | recipes | positive | warranties from a leap day of purchase |
 | n/a | stages | | no stage changes the result: it has no `require` on a number (7.7) and does nothing at build time |

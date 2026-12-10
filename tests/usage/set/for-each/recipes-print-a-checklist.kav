@@ -1,0 +1,21 @@
+// Item: set.for_each
+// Category: recipes
+// About: Print a packing checklist in order, ticking the steps that are done.
+// Spec: 14.2, 3.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, if, lambda, print
+// expect output: [x] pack
+// expect output: [ ] label
+// expect output: [x] weigh
+// expect output: [ ] ship
+
+fn main() {
+    const steps = Set.of("pack", "label", "weigh", "ship")
+    const done = Set.of("pack", "weigh")
+    steps.for_each(step => {
+        const mark = if done.contains(step) { "x" } else { " " }
+        print(`[{mark}] {step}`)
+    })
+}

@@ -5,7 +5,7 @@ about = "gen.{func} fills a union variant's payload, chosen by an if on a row fr
 spec = "14.7, 11.3, 2.6, 2.4, 1.13, 1.9, 4.1, 4.3, 7.2"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure, union, record, module-constant, if, match"
+uses = "std.test.Sample, ensure, union, record, module-constant, if, match"
 template = '''
 const rows = 20
 

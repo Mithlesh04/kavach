@@ -1,0 +1,41 @@
+// Item: kavach-toml.dependencies
+// Category: recipes
+// About: A delivery app uses a geometry library kept in its vendor folder; the app never names the library's type, only its functions.
+// Spec: 10.12, 10.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), record, list.map
+// File: kavach.toml
+//     [package]
+//     name = "delivery"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geo = { path = "vendor/geo" }
+// File: vendor/geo/kavach.toml
+//     [package]
+//     name = "geo"
+//     version = "2.0.0"
+// File: vendor/geo/src/lib.kav
+//     pub(out) type Point {
+//         x: Int
+//         y: Int
+//     }
+//
+//     pub(out) fn point(x: Int, y: Int) -> Point {
+//         Point(x: x, y: y)
+//     }
+//
+//     pub(out) fn blocks(a: Point, b: Point) -> Int {
+//         (a.x - b.x).abs() + (a.y - b.y).abs()
+//     }
+// expect output: [7, 3]
+
+use geo
+
+fn main() {
+    const shop = geo.point(0, 0)
+    const stops = [geo.point(3, 4), geo.point(-1, 2)]
+    print(stops.map(s => geo.blocks(shop, s)))
+}

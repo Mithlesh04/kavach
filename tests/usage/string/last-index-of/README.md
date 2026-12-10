@@ -19,4 +19,6 @@ Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-
 | [misuse-no-part](misuse-no-part.kav) | misuse | negative | last_index_of needs the part to look for. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-file-name-of-a-path](recipes-file-name-of-a-path.kav) | recipes | positive | Get a file's name from a path: the text after the last slash. |
+| [recipes-count-file-types](recipes-count-file-types.kav) | recipes | positive | Count the files of a folder by their extension, the text after the last dot. |
+| [recipes-preview-at-a-word](recipes-preview-at-a-word.kav) | recipes | positive | Shorten a post's preview at the last whole word that fits, adding three dots. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

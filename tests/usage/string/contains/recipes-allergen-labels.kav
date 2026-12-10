@@ -1,0 +1,32 @@
+// Item: string.contains
+// Category: recipes
+// About: Label each dish of a menu with the allergens its ingredients mention.
+// Spec: 14.2, 2.2, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, list.filter, list.join, list.is_empty, lambda
+// expect output: satay: contains peanut
+// expect output: lassi: contains milk
+// expect output: salad: no listed allergens
+
+fn label(dish: String, ingredients: String, allergens: [String]) -> String {
+    const found = allergens.filter(a => ingredients.contains(a))
+    if found.is_empty() {
+        `{dish}: no listed allergens`
+    } else {
+        `{dish}: contains {found.join(", ")}`
+    }
+}
+
+fn main() {
+    const allergens = ["peanut", "milk", "egg"]
+    const menu = {
+        "satay": "chicken, peanut sauce, rice",
+        "lassi": "yogurt, milk, mango",
+        "salad": "lettuce, tomato, lemon",
+    }
+    for (dish, ingredients) in menu {
+        print(label(dish, ingredients, allergens))
+    }
+}

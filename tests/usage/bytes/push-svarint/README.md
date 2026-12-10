@@ -20,4 +20,6 @@ Conformance: [bytes-push-signed-varints](../../../conformance/02-types/bytes-pus
 | [misuse-float-number](misuse-float-number.kav) | misuse | negative | push_svarint takes an Int, not a Float. |
 | n/a | fails | | It never fails: every `Int` has a signed LEB128 form |
 | [recipes-delta-encode-times](recipes-delta-encode-times.kav) | recipes | positive | Store times as the signed differences between them, which take fewer bytes. |
+| [recipes-store-temperature-changes](recipes-store-temperature-changes.kav) | recipes | positive | Store a day's temperatures, in tenths of a degree, as signed changes from the one before. |
+| [recipes-list-with-a-count](recipes-list-with-a-count.kav) | recipes | positive | Write a list of signed numbers as a varint count followed by each number, so a reader knows where it ends. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

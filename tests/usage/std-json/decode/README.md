@@ -24,5 +24,7 @@
 | [conformance: json-decode-lists-every-problem](../../../conformance/02-types/json-decode-lists-every-problem.kav) | fails | conformance | every problem, in order |
 | [conformance: json-decode-checks-invariants](../../../conformance/02-types/json-decode-checks-invariants.kav) | fails | conformance | a broken invariant is a problem |
 | [recipes-read-an-api-page](recipes-read-an-api-page.kav) | recipes | positive | one page of a web service's orders, its extra fields skipped |
+| [recipes-load-a-todo-list](recipes-load-a-todo-list.kav) | recipes | positive | a to-do list read from JSON, defaults filled in |
+| [recipes-reject-a-bad-request](recipes-reject-a-bad-request.kav) | recipes | positive | a request body accepted, or each problem named |
 | [stages-text-read-while-running](stages-text-read-while-running.kav) | stages | positive | text written in the program and the same text read while running give equal records |
 | [conformance: json-decode-of-a-generic-is-checked-where-it-is-used](../../../conformance/02-types/json-decode-of-a-generic-is-checked-where-it-is-used.kav) | stages | conformance | a type parameter is checked while compiling, where it gets a real type |

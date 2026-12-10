@@ -23,6 +23,12 @@ Usage cases for `std.time`: durations, dates, times of day, moments, zones, patt
 | [parse-period](parse-period/README.md) | `std.time.parse_period` | reading a period as ISO 8601 text |
 | [monotonic-ns](monotonic-ns/README.md) | `std.time.monotonic_ns` | nanoseconds from the clock that never jumps |
 | [sleep-ns](sleep-ns/README.md) | `std.time.sleep_ns` | a wait in nanoseconds |
+| [sleep-ms](sleep-ms/README.md) | `std.time.sleep_ms` | a wait in milliseconds |
+| [sleep](sleep/README.md) | `std.time.sleep` | a wait for a `Duration` |
+| [now-ms](now-ms/README.md) | `std.time.now_ms` | the moment now, read on a frozen clock |
+| [today](today/README.md) | `std.time.today` | today's date in UTC, read on a frozen clock |
+| [monotonic-ms](monotonic-ms/README.md) | `std.time.monotonic_ms` | milliseconds from the clock that never goes back |
+| [iso](iso/README.md) | `std.time.Date.iso` | a date as ISO 8601 text |
 | [every-ms](every-ms/README.md) | `std.time.every_ms` | a round every few milliseconds |
 | [zone-offset](zone-offset/README.md) | `std.time.zone_offset` | a named zone's offset, in seconds |
 | [zone-resolve](zone-resolve/README.md) | `std.time.Zone.resolve` | which moments show a time of day |
@@ -30,6 +36,6 @@ Usage cases for `std.time`: durations, dates, times of day, moments, zones, patt
 
 ## Not covered yet
 
-- `now_ms`, `monotonic_ms`, `today` and `now` outside a test: their results depend on the real clock. They are used under `time.freeze` only. `monotonic_ns` has its own folder: outside a test its cases print only comparisons (`Needs: clock`).
-- `sleep`, `sleep_ms`, `every` and `after` as items of their own: they wait on the real clock outside a test. `sleep`, `now_ms`, `every` and `after` appear in [freeze](freeze/README.md) cases, on the frozen clock. `sleep_ns` and `every_ms` have their own folders, with short waits (`Needs: clock`).
+- `now` as an item of its own. `now_ms`, `today` and `now` outside a test: their results depend on the real clock, so the `now-ms` and `today` folders read them under `time.freeze` or in an example only. `monotonic_ms` and `monotonic_ns` have their own folders: outside a test their cases print only comparisons (`Needs: clock`).
+- `every` and `after` as items of their own: they wait on the real clock outside a test. `every` and `after` appear in [freeze](freeze/README.md) cases, on the frozen clock. `sleep`, `sleep_ms`, `sleep_ns` and `every_ms` have their own folders, with short waits (`Needs: clock`).
 - `z.moment` and `z.format` as items of their own: they appear only in other items' cases ([zone](zone/README.md)) and conformance tests so far.

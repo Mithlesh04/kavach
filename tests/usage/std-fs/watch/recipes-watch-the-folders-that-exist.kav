@@ -1,0 +1,32 @@
+// Item: std.fs.watch
+// Category: recipes
+// About: A dev server starts a watcher for each folder it is told about and reports a folder that isn't there as not found.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, return, for, std.fs.create_dir
+// Needs: files
+// expect output: src: watching
+// expect output: assets: not found
+
+use std.fs
+
+fn start(path: String) -> String uses Fs {
+    const w = fs.watch(path) catch e => match e {
+        fs.NotFound(_) => return "not found"
+        _ => return "can't watch"
+    }
+    w.close()
+    "watching"
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-watch-existing"
+    try fs.create_dir(`{dir}/src`)
+    for name in ["src", "assets"] {
+        const path = `{dir}/{name}`
+        print(`{name}: {start(path)}`)
+    }
+    try fs.remove_all(dir)
+}

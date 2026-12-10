@@ -1,0 +1,27 @@
+// Item: stream.find_index
+// Category: recipes
+// About: A ticket's place in a queue says how many people are ahead of it, or that it isn't in the queue.
+// Spec: 2.22, 14.2, 2.4, 2.7, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, if, for
+// expect output: ticket 21: 2 ahead of you
+// expect output: ticket 30: not in the queue
+
+type Ticket {
+    number: Int
+}
+
+fn position(queue: Stream<Ticket>, number: Int) -> Int? {
+    queue.find_index(t => t.number == number)
+}
+
+fn main() {
+    const queue = [Ticket(number: 17), Ticket(number: 18), Ticket(number: 21)]
+    for number in [21, 30] {
+        const ahead = position(queue, number) ?? -1
+        const text = if ahead < 0 { "not in the queue" } else { `{ahead} ahead of you` }
+        print(`ticket {number}: {text}`)
+    }
+}

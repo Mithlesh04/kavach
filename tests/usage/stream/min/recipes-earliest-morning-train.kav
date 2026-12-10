@@ -1,0 +1,25 @@
+// Item: stream.min
+// Category: recipes
+// About: The earliest train at or after six in the morning from each station, with times written as HH:MM text, which sorts in time order.
+// Spec: 2.22, 14.2, 1.8, 2.7, 2.2, 4.4, 1.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: stream.filter, operator.compare, operator.default, dict, dict.to_list, for, destructuring
+// Only: interp
+// expect output: Pune: 07:05
+// expect output: Lonavala: none today
+
+fn earliest(departures: Stream<String>) -> String {
+    departures.filter(t => t >= "06:00").min() ?? "none today"
+}
+
+fn main() {
+    const stations: {String: [String]} = {
+        "Pune": ["09:15", "05:40", "07:05", "18:30"],
+        "Lonavala": ["04:30"],
+    }
+    for (station, times) in stations.to_list() {
+        print(`{station}: {earliest(times)}`)
+    }
+}

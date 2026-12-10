@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.image.new, range, list.map, list.sum
+// Uses: std.image.new, operator.range, list.map, list.sum
 // expect output: 60
 
 use std.image

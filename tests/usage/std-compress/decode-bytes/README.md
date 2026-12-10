@@ -18,6 +18,8 @@
 | [fails-data-in-another-format](fails-data-in-another-format.kav) | fails | failure | `Corrupt` |
 | [fails-a-format-past-four](fails-a-format-past-four.kav) | fails | failure | a format number past 4 worked out while running breaks the contract |
 | [recipes-unpack-by-the-format-byte](recipes-unpack-by-the-format-byte.kav) | recipes | positive | records unpacked by their format's number |
+| [recipes-a-restore-with-a-size-cap](recipes-a-restore-with-a-size-cap.kav) | recipes | positive | a backup past the memory cap refused with TooLarge |
+| [recipes-sections-of-a-save-file](recipes-sections-of-a-save-file.kav) | recipes | positive | sections of a save file read in a while loop |
 | [stages-a-known-format-past-four](stages-a-known-format-past-four.kav) | stages | negative | format 5 written in the code is a compile error |
 
 Every format number: conformance [compress-format-numbers-run-underneath](../../../conformance/14-standard-library/compress-format-numbers-run-underneath.kav).

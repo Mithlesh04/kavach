@@ -1,0 +1,41 @@
+// Item: std.time.Date.weekday
+// Category: recipes
+// About: A delivery service adds ten percent to orders delivered on a Saturday or Sunday, and totals the week.
+// Spec: 14.4, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, list.sum, for
+// expect output: Friday 500
+// expect output: Saturday 440
+// expect output: Sunday 330
+// expect output: Monday 200
+// expect output: total 1470
+
+use std.time
+
+type Delivery {
+    day: time.Date
+    cents: Int
+}
+
+fn price(delivery: Delivery) -> Int {
+    match delivery.day.weekday() {
+        time.Weekday.Saturday => delivery.cents + delivery.cents / 10,
+        time.Weekday.Sunday => delivery.cents + delivery.cents / 10,
+        _ => delivery.cents,
+    }
+}
+
+fn main() {
+    const deliveries = [
+        Delivery(day: time.Date(year: 2026, month: 11, day: 6), cents: 500),
+        Delivery(day: time.Date(year: 2026, month: 11, day: 7), cents: 400),
+        Delivery(day: time.Date(year: 2026, month: 11, day: 8), cents: 300),
+        Delivery(day: time.Date(year: 2026, month: 11, day: 9), cents: 200),
+    ]
+    for delivery in deliveries {
+        print(`{delivery.day.weekday()} {price(delivery)}`)
+    }
+    print(`total {deliveries.sum(d => price(d))}`)
+}

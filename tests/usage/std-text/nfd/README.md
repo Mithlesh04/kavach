@@ -20,4 +20,6 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | nfd takes the text to change. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-remove-accents](recipes-remove-accents.kav) | recipes | positive | Take the accents off a word: split it with nfd and drop the combining marks. |
+| [recipes-count-accents](recipes-count-accents.kav) | recipes | positive | Count the accents of each word by splitting its letters from their combining marks. |
+| [recipes-sort-names-ignoring-accents](recipes-sort-names-ignoring-accents.kav) | recipes | positive | Sort a class list so accented names sit with their plain letter, not after Z. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

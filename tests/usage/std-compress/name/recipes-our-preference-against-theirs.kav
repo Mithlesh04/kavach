@@ -1,0 +1,25 @@
+// Item: std.compress.Format.name
+// Category: recipes
+// About: A server takes the first format of its own preference list whose name the client's Accept-Encoding offers, or identity.
+// Spec: 14.21, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim, string.lower, list.map, list.find, list.contains, operator.optional-chain, for
+// expect output: gzip, zstd -> zstd
+// expect output: br;q=1.0, GZIP -> br
+// expect output: compress -> identity
+
+use std.compress
+
+fn choose(accept: String) -> String {
+    const offered = accept.split(",").map(p => p.split(";")[0].trim().lower())
+    const ours = [Format.Zstd, Format.Brotli, Format.Gzip]
+    ours.find(f => offered.contains(f.name()))?.name() ?? "identity"
+}
+
+fn main() {
+    for accept in ["gzip, zstd", "br;q=1.0, GZIP", "compress"] {
+        print(`{accept} -> {choose(accept)}`)
+    }
+}

@@ -17,4 +17,6 @@
 | [misuse-a-duration](misuse-a-duration.kav) | misuse | negative | a `Duration` given |
 | n/a | fails | | it never fails (14.4) |
 | [recipes-frame-pacing](recipes-frame-pacing.kav) | recipes | positive | a game loop sleeps out each frame's time |
+| [recipes-sixty-frames-a-second-in-a-test](recipes-sixty-frames-a-second-in-a-test.kav) | recipes | positive | frame waits rounded up to whole ms on a frozen clock |
+| [recipes-a-rate-limited-sender](recipes-a-rate-limited-sender.kav) | recipes | positive | waits between messages, not after the last |
 | [stages-frozen-rounds-up](stages-frozen-rounds-up.kav) | stages | positive | frozen: 2.5 ms moves the clock 3 ms |

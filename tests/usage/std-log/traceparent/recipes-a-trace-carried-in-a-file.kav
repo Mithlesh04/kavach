@@ -1,0 +1,36 @@
+// Item: std.log.traceparent
+// Category: recipes
+// About: A job writes its span's header to a file in its own folder; a later step reads it back and continues the same trace.
+// Spec: 14.12, 14.3, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, std.log.trace_id, std.fs.create_dir, std.fs.write_text, std.fs.read_text, std.fs.remove_all, string.trim
+// Needs: files
+// expect output: same trace: true
+
+use std.fs
+use std.log
+
+fn hand_off(path: String) -> String ! Error uses Fs {
+    log.span("export") {
+        try fs.write_text(path, log.traceparent() ?? "")
+        log.trace_id() ?? ""
+    }
+}
+
+fn pick_up(path: String) -> String ! Error uses Fs {
+    const header = try fs.read_text(path)
+    log.span("import", from: header.trim()) {
+        log.trace_id() ?? ""
+    }
+}
+
+fn main() ! Error uses Fs, Console {
+    const dir = "usage-log-traceparent-recipe"
+    try fs.create_dir(dir)
+    const sent = try hand_off(`{dir}/trace.txt`)
+    const got = try pick_up(`{dir}/trace.txt`)
+    print(`same trace: {sent == got}`)
+    try fs.remove_all(dir)
+}

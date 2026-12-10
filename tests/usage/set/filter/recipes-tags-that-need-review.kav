@@ -1,0 +1,25 @@
+// Item: set.filter
+// Category: recipes
+// About: List, for each post, the tags that are not on the approved list.
+// Spec: 14.2, 2.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, set.is_empty, dict, for, if
+// expect output: Budget day: review Set.of("money")
+// expect output: New phone: review Set.of("gadgets", "money")
+
+fn main() {
+    const approved = Set.of("news", "sport", "tech")
+    const posts = {
+        "Budget day": Set.of("news", "money"),
+        "Cup final": Set.of("sport"),
+        "New phone": Set.of("tech", "gadgets", "money"),
+    }
+    for (title, tags) in posts {
+        const fresh = tags.filter(t => not approved.contains(t))
+        if not fresh.is_empty() {
+            print(`{title}: review {fresh}`)
+        }
+    }
+}

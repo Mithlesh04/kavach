@@ -1,0 +1,40 @@
+// Item: std.crypto.hmac_sha256
+// Category: recipes
+// About: A download link carries its expiry time and an HMAC of the path and expiry, so the server can check a link it made without storing it.
+// Spec: 14.19, 14.20, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.equal, std.base64.encode, string.split, string.replace, if
+// expect output: /files/report.pdf?expires=1767225600&sig=d7Ms_PXzxi8ZYiQG271TF9K_4l9dQ5SmOzvLLKH5Tpo
+// expect output: valid
+// expect output: changed
+
+use std.base64
+use std.crypto
+
+const link_key = "link-secret"
+
+fn signature(path_and_expiry: String) -> String {
+    base64.encode(crypto.hmac_sha256(link_key.bytes(), path_and_expiry.bytes()), url: true, pad: false)
+}
+
+fn make_link(path: String, expires: Int) -> String {
+    const base = `{path}?expires={expires}`
+    `{base}&sig={signature(base)}`
+}
+
+fn check(link: String) -> String {
+    const parts = link.split("&sig=")
+    if parts.len() != 2 {
+        return "unsigned"
+    }
+    if crypto.equal(signature(parts[0]).bytes(), parts[1].bytes()) { "valid" } else { "changed" }
+}
+
+fn main() {
+    const link = make_link("/files/report.pdf", 1_767_225_600)
+    print(link)
+    print(check(link))
+    print(check(link.replace("expires=1767225600", "expires=1893456000")))
+}

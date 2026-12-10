@@ -5,7 +5,7 @@ about = "[log] level = \"warn\" with [log.levels] {levels_about}: an event type'
 spec = "14.12, 10.11"
 since = "1.0.0"
 source = "ai"
-uses = "std.log, use, pub"
+uses = "std.log.info, use, pub"
 files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nlevel = \"warn\"\n\n[log.levels]\n{levels}\n", "src/billing.kav" = "use std.log\n\npub type Invoiced: LogEvent {\n    number: Int\n}\n\npub fn invoice(number: Int) {\n    log.info(Invoiced(number: number))\n}\n" }
 template = '''
 use billing

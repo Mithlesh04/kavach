@@ -1,0 +1,30 @@
+// Item: string.slice
+// Category: recipes
+// About: Show a licence key in groups of four characters separated by dashes.
+// Spec: 2.19, 4.5, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push, list.join, string.len
+// expect output: ABCD-1234-EFGH-56
+// expect output: XY
+
+fn grouped(key: String, size: Int) -> String {
+    let groups: [String] = []
+    let start = 0
+    while start < key.len() {
+        groups.push(key[start:start + size])
+        start += size
+    }
+    groups.join("-")
+}
+
+fn main() {
+    const keys = [
+        "ABCD1234EFGH56",
+        "XY",
+    ]
+    for key in keys {
+        print(grouped(key, 4))
+    }
+}

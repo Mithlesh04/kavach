@@ -1,0 +1,32 @@
+// Item: list.pivot
+// Category: recipes
+// About: Exam attempts become a table of each student's best mark per subject, and each student's total.
+// Spec: 14.2, 2.2, 2.4, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, list.max, operator.default, for, dict.values, list.sum
+// expect output: {"Asha": {"maths": 85, "art": 60}, "Ravi": {"maths": 90, "art": 75}}
+// expect output: Asha: 145
+// expect output: Ravi: 165
+
+type Attempt {
+    student: String
+    subject: String
+    marks: Int
+}
+
+fn main() {
+    const attempts = [
+        Attempt(student: "Asha", subject: "maths", marks: 70),
+        Attempt(student: "Asha", subject: "maths", marks: 85),
+        Attempt(student: "Asha", subject: "art", marks: 60),
+        Attempt(student: "Ravi", subject: "maths", marks: 90),
+        Attempt(student: "Ravi", subject: "art", marks: 75),
+    ]
+    const best = attempts.pivot(a => a.student, a => a.subject, g => g.map(a => a.marks).max() ?? 0)
+    print(best)
+    for (student, subjects) in best {
+        print(`{student}: {subjects.values().sum(m => m)}`)
+    }
+}

@@ -1,0 +1,19 @@
+// Item: set.filter
+// Category: recipes
+// About: Split the students who passed into those who get a certificate and those whose attendance was too low.
+// Spec: 14.2, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, set.contains, set.to_list, list.join
+// expect output: certificates: Asha, Kiran
+// expect output: attendance too low: Meera
+
+fn main() {
+    const attendance = {"Asha": 90, "Ravi": 95, "Meera": 60, "Kiran": 80}
+    const passed = Set.of("Asha", "Meera", "Kiran")
+    const certified = passed.filter(name => (attendance[name] ?? 0) >= 75)
+    const held_back = passed.filter(name => not certified.contains(name))
+    print(`certificates: {certified.to_list().join(", ")}`)
+    print(`attendance too low: {held_back.to_list().join(", ")}`)
+}

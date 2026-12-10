@@ -1,0 +1,32 @@
+// Item: record.methods
+// Category: recipes
+// About: A cart type has a function that makes an empty cart and methods that add an item and give the total.
+// Spec: 2.5, 2.4, 2.3, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with, tuple, list.sum, list.len
+// expect output: 2 items, total 80
+// expect output: Cart(items: [("tea", 20), ("cake", 60)])
+
+type Cart {
+    items: [(String, Int)]
+
+    fn empty() -> Cart {
+        Cart(items: [])
+    }
+
+    fn add(self, name: String, price: Int) -> Cart {
+        self with { items: self.items + [(name, price)] }
+    }
+
+    fn total(self) -> Int {
+        self.items.sum(i => i.1)
+    }
+}
+
+fn main() {
+    const cart = Cart.empty().add("tea", 20).add("cake", 60)
+    print(`{cart.items.len()} items, total {cart.total()}`)
+    print(cart)
+}

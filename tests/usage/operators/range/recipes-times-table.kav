@@ -1,0 +1,21 @@
+// Item: operator.range
+// Category: recipes
+// About: A times table is printed with `..=` ranges, one for the rows and one inside each row.
+// Spec: 1.8, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.map, list.join, string
+// expect output: 1 2 3 4 5
+// expect output: 2 4 6 8 10
+// expect output: 3 6 9 12 15
+
+fn row(n: Int, upto: Int) -> String {
+    (1..=upto).map(i => String(n * i)).join(" ")
+}
+
+fn main() {
+    for n in 1..=3 {
+        print(row(n, 5))
+    }
+}

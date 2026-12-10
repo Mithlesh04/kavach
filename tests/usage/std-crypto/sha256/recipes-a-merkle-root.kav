@@ -1,0 +1,28 @@
+// Item: std.crypto.sha256
+// Category: recipes
+// About: A block's transactions are hashed, then hashed in pairs level by level, until one Merkle root is left.
+// Spec: 14.19, 2.13, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.push, while, for, bytes
+// expect output: Bytes(ea59a369466be42d1a4783f09ae0721a5a157d6dba9c4b053d407b5a4b9af145)
+
+use std.crypto
+
+fn merkle_root(items: [String]) -> Bytes<len: 32> {
+    let level = items.map(t => crypto.sha256(t.bytes()))
+    while level.len() > 1 {
+        let next: [Bytes<len: 32>] = []
+        const pairs = level.len() / 2
+        for i in 0..pairs {
+            next.push(crypto.sha256(level[2 * i] + level[2 * i + 1]))
+        }
+        level = next
+    }
+    level[0]
+}
+
+fn main() {
+    print(merkle_root(["tx1", "tx2", "tx3", "tx4"]))
+}

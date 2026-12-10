@@ -17,4 +17,6 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [conformance: crypto-keys-of-another-kind-are-bad-key](../../../conformance/14-standard-library/crypto-keys-of-another-kind-are-bad-key.kav) | fails | conformance | `BadKey` for an Ed25519 key, linked, not copied |
 | [recipes-answer-a-login-challenge](recipes-answer-a-login-challenge.kav) | recipes | positive | a signed login challenge |
+| [recipes-an-es256-jwt](recipes-an-es256-jwt.kav) | recipes | positive | an ES256 JWT built, split and checked |
+| [recipes-sign-the-day-s-orders](recipes-sign-the-day-s-orders.kav) | recipes | positive | the day's orders signed; the changed one found |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

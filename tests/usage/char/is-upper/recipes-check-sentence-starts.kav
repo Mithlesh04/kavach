@@ -1,0 +1,37 @@
+// Item: char.is_upper
+// Category: recipes
+// About: Point out the sentences of a text that don't start with a capital letter.
+// Spec: 14.2, 2.19, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, list.push, string.trim, list.enumerate, for, continue
+// expect output: sentence 2 starts small: prices drop at noon.
+// expect output: sentence 4 starts small: will you buy?
+// expect output: 2 of 4 start with a capital
+
+fn sentences(text: String) -> [String] {
+    let found: [String] = []
+    let current = ""
+    for c in text.chars() {
+        current = current + `{c}`
+        if c == '.' or c == '!' or c == '?' {
+            found.push(current.trim())
+            current = ""
+        }
+    }
+    found
+}
+
+fn main() {
+    const parts = sentences("Shipping starts today. prices drop at noon. Stock is low! will you buy?")
+    let good = 0
+    for (i, s) in parts.enumerate() {
+        if s[0].is_upper() {
+            good += 1
+            continue
+        }
+        print(`sentence {i + 1} starts small: {s}`)
+    }
+    print(`{good} of {parts.len()} start with a capital`)
+}

@@ -1,0 +1,33 @@
+// Item: list.push
+// Category: recipes
+// About: An order's history is built by pushing one line for each event, written by matching the event.
+// Spec: 2.2, 2.6, 14.2, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, fn, list.join
+// expect output: #1 placed; #2 placed; #1 shipped; #2 cancelled: out of stock
+
+type Event = Placed(id: Int) | Shipped(id: Int) | Cancelled(id: Int, reason: String)
+
+fn line_for(e: Event) -> String {
+    match e {
+        Event.Placed(id) => `#{id} placed`,
+        Event.Shipped(id) => `#{id} shipped`,
+        Event.Cancelled(id, reason) => `#{id} cancelled: {reason}`,
+    }
+}
+
+fn main() {
+    const events = [
+        Event.Placed(id: 1),
+        Event.Placed(id: 2),
+        Event.Shipped(id: 1),
+        Event.Cancelled(id: 2, reason: "out of stock"),
+    ]
+    let history: [String] = []
+    for e in events {
+        history.push(line_for(e))
+    }
+    print(history.join("; "))
+}

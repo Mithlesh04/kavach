@@ -1,0 +1,25 @@
+// Item: list.is_full
+// Category: recipes
+// About: A car park of 3 spaces lets cars in and shows the spaces left, until it is full.
+// Spec: 2.2, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, list.len
+// expect output: MH12: parked, 2 left
+// expect output: KA01: parked, 1 left
+// expect output: DL05: parked, 0 left
+// expect output: TN09: lot full
+
+fn main() {
+    let lot: [String]<max: 3> = []
+    const arriving = ["MH12", "KA01", "DL05", "TN09"]
+    for car in arriving {
+        if lot.is_full() {
+            print(`{car}: lot full`)
+        } else {
+            lot.push(car)
+            print(`{car}: parked, {3 - lot.len()} left`)
+        }
+    }
+}

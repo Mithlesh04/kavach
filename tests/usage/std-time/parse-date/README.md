@@ -18,6 +18,8 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | impossible days, other shapes, extra text |
 | [recipes-days-to-a-date-typed-by-a-user](recipes-days-to-a-date-typed-by-a-user.kav) | recipes | positive | a date typed in a form |
+| [recipes-sort-a-csv-by-date](recipes-sort-a-csv-by-date.kav) | recipes | positive | rows with an unreadable date skipped, the rest sorted |
+| [recipes-age-on-a-day](recipes-age-on-a-day.kav) | recipes | positive | ages worked out from birth dates |
 | n/a | stages | | no stage changes the result: text written in the code is read while running, as text from outside is, and a bad pattern breaks a `require` that is not a comparison with a number (7.7) |
 
 More refused texts, and patterns read back: conformance [parse-date-refuses-anything-else](../../../conformance/14-standard-library/parse-date-refuses-anything-else.kav), [time-patterns-read-what-they-write](../../../conformance/14-standard-library/time-patterns-read-what-they-write.kav).

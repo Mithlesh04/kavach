@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: const, type
+// Uses: const, record
 // expect output: home is /
 
 type Route {

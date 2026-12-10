@@ -1,0 +1,35 @@
+// Item: text-builder.clear
+// Category: recipes
+// About: Print one line per team, reusing one builder that is cleared before each team.
+// Spec: 2.18, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.group_by, list.enumerate, for, text-builder.push
+// expect output: sales: Asha, Lena
+// expect output: tech: Ravi, Tom
+// expect output: admin: Mia
+
+type Person {
+    name: String
+    team: String
+}
+
+fn main() {
+    const staff = [
+        Person(name: "Asha", team: "sales"),
+        Person(name: "Ravi", team: "tech"),
+        Person(name: "Lena", team: "sales"),
+        Person(name: "Tom", team: "tech"),
+        Person(name: "Mia", team: "admin"),
+    ]
+    let line = TextBuilder()
+    for (team, people) in staff.group_by(.team) {
+        line.clear()
+        line.push(`{team}: `)
+        for (i, p) in people.enumerate() {
+            line.push(if i == 0 { p.name } else { `, {p.name}` })
+        }
+        print(line)
+    }
+}

@@ -1,0 +1,35 @@
+// Item: bytes.index_of
+// Category: recipes
+// About: Find where the image data chunk starts in each file, or say it has none.
+// Spec: 2.13, 4.3, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, optional, string.bytes, bytes.plus, for
+// expect output: a.png: image data at byte 20
+// expect output: b.png: no image data
+// expect output: c.txt: no image data
+
+type File {
+    name: String
+    data: Bytes
+}
+
+fn describe(f: File) -> String {
+    match f.data.index_of("IDAT".bytes()) {
+        none => `{f.name}: no image data`,
+        at => `{f.name}: image data at byte {at}`,
+    }
+}
+
+fn main() {
+    const png = Bytes([137, 80, 78, 71, 13, 10, 26, 10])
+    const files = [
+        File(name: "a.png", data: png + "....IHDR....IDAT....IEND".bytes()),
+        File(name: "b.png", data: png + "....IHDR....IEND".bytes()),
+        File(name: "c.txt", data: "hello".bytes()),
+    ]
+    for f in files {
+        print(describe(f))
+    }
+}

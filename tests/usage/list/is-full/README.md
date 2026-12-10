@@ -17,6 +17,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | max 0, max 1, one short, nested |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | `is_full(2)` is refused |
 | [recipes-seats-and-a-waiting-list](recipes-seats-and-a-waiting-list.kav) | recipes | positive | seats, then a waiting list |
+| [recipes-upload-in-batches](recipes-upload-in-batches.kav) | recipes | positive | files sent in batches of two |
+| [recipes-parking-lot-sign](recipes-parking-lot-sign.kav) | recipes | positive | cars parked until the lot is full |
 | n/a | stages | | is_full never fails, and gives the same answer at every stage |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | basic | positive | is_full on capacity collections |
 | [conformance: a-push-past-a-limit-in-the-type-panics](../../../conformance/02-types/a-push-past-a-limit-in-the-type-panics.kav) | fails | failure | a push when is_full is true |

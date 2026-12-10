@@ -1,0 +1,25 @@
+// Item: operator.range
+// Category: recipes
+// About: A countdown is a range reversed with a slice, and a range whose end comes before its start runs no round.
+// Spec: 1.8, 2.19, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.slice, for, operator.compound-assignment, let
+// expect output: [3, 2, 1]
+// expect output: []
+// expect output: rounds of 5..1: 0
+
+fn countdown(top: Int) -> [Int] {
+    (1..=top).to_list()[::-1]
+}
+
+fn main() {
+    print(countdown(3))
+    print(countdown(0))
+    let rounds = 0
+    for _ in 5..1 {
+        rounds += 1
+    }
+    print(`rounds of 5..1: {rounds}`)
+}

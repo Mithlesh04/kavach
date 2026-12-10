@@ -1,0 +1,26 @@
+// Item: std.fs.write_bytes
+// Category: recipes
+// About: A drawing tool saves a 2-by-1 picture as a PPM file, a text header followed by raw pixel bytes, and reads its first pixel back.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes, bytes.len, bytes.index, std.fs.read_bytes
+// Needs: files
+// expect output: 17 bytes
+// expect output: first pixel: 255 0 0
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-write-bytes-image"
+    const path = `{dir}/dot.ppm`
+    try fs.create_dir(dir)
+    const header = `P6 2 1 255\n`
+    const pixels = Bytes([255, 0, 0, 0, 0, 255])
+    try fs.write_bytes(path, header.bytes() + pixels)
+    const data = try fs.read_bytes(path)
+    print(`{data.len()} bytes`)
+    print(`first pixel: {data[11]} {data[12]} {data[13]}`)
+    try fs.remove_all(dir)
+}

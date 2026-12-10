@@ -1,0 +1,25 @@
+// Item: std.test.Gen.pick
+// Category: recipes
+// About: Parcels for a zone picked from 1, 2 and 3 always take from 1 to 7 days, a heavy one a day more.
+// Spec: 14.7, 11.3, 7.2, 1.8, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, ensure, if, operator.compare
+// expect test pass
+
+type Parcel: Sample {
+    zone: Int
+    weight_kg: Int
+
+    fn sample(gen: Gen) -> Parcel {
+        Parcel(zone: gen.pick([1, 2, 3]), weight_kg: gen.int(1, 30))
+    }
+}
+
+fn delivery_days(p: Parcel) -> Int
+    ensure 1 <= result <= 7
+{
+    const base = p.zone * 2 - 1
+    if p.weight_kg > 20 { base + 1 } else { base }
+}

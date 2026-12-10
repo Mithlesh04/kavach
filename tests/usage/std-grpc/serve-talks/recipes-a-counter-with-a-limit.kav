@@ -1,0 +1,40 @@
+// Item: std.grpc.serve_talks
+// Category: recipes
+// About: A conversation on a counter: the server answers each step, then ends the call with OUT_OF_RANGE when a step passes the limit, and the client gets that status as talk_with's error.
+// Spec: 14.14, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.talk_with, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, catch, lambda
+// Needs: net
+// expect output: at 1
+// expect output: at 2
+// expect output: at 3
+// expect output: stopped: Status(code: 11, message: "step 4 is past 3")
+
+use std.grpc
+use std.net
+
+pub type Step {
+    n: Int
+}
+
+const limit = 3
+
+fn counter(call: GrpcCall) -> GrpcReply {
+    const step = grpc.read<Step>(call) catch _ => return grpc.failed(3, "not a step")
+    if step.n > limit {
+        return grpc.failed(11, `step {step.n} is past {limit}`)
+    }
+    grpc.reply(Step(n: step.n))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, counter, ["/game.Counter/Step"])
+    const target = `http://{listener.address()}`
+    grpc.talk_with<Step, Step>(target, "/game.Counter/Step", [Step(n: 1)], s => {
+        print(`at {s.n}`)
+        [Step(n: s.n + 1)]
+    }) catch e => print(`stopped: {e}`)
+}

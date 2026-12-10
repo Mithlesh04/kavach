@@ -20,6 +20,8 @@ Reading a record's field with `record.name`, and setting it through a `let` (`us
 | [misuse-misspelled-field](misuse-misspelled-field.kav) | misuse | negative | A field the type doesn't have |
 | n/a | fails | | Reading a field never fails while running |
 | [recipes-bill-total](recipes-bill-total.kav) | recipes | positive | Each line's amount and the bill's total |
+| [recipes-bank-account-balance](recipes-bank-account-balance.kav) | recipes | positive | a balance changed through its field, with an overdraft warning |
+| [recipes-level-up-a-hero](recipes-level-up-a-hero.kav) | recipes | positive | a hero's fields changed as points come in |
 | [stages-literal-too-big-for-a-field](stages-literal-too-big-for-a-field.kav) | stages | negative | A literal that doesn't fit an `Int8` field, set through a `let`: a compile error |
 | [stages-worked-out-too-big-for-a-field](stages-worked-out-too-big-for-a-field.kav) | stages | failure | The same value worked out while running: a panic |
 

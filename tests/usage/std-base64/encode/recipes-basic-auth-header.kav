@@ -1,0 +1,39 @@
+// Item: std.base64.encode
+// Category: recipes
+// About: A client sends Basic credentials as base64 text, and the server reads the user name back out of the header.
+// Spec: 14.20, 14.2, 2.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.decode, string.starts_with, string.remove_prefix, string.contains, string.split, bytes.text, if let, for
+// expect output: Authorization: Basic YXNoYTpvcGVuIHNlc2FtZQ==
+// expect output: signed in as asha
+// expect output: refused
+
+use std.base64
+
+fn basic_header(user: String, password: String) -> String {
+    const pair = `{user}:{password}`
+    `Basic {base64.encode(pair.bytes())}`
+}
+
+fn user_of(header: String) -> String? {
+    if not header.starts_with("Basic ") {
+        return none
+    }
+    const raw = base64.decode(header.remove_prefix("Basic ")) catch _ => return none
+    const pair = raw.text() ?? ""
+    if pair.contains(":") { pair.split(":")[0] } else { none }
+}
+
+fn main() {
+    const header = basic_header("asha", "open sesame")
+    print(`Authorization: {header}`)
+    for sent in [header, "Basic not*base64"] {
+        if let user = user_of(sent) {
+            print(`signed in as {user}`)
+        } else {
+            print("refused")
+        }
+    }
+}

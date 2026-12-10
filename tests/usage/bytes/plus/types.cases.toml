@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes.plus"
+category = "types"
+about = "{left} + {right} gives a plain Bytes, whatever lengths their types fix."
+spec = "2.13, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const a: {left} = Bytes([1, 2])
+    const b: {right} = Bytes([3])
+    const joined: Bytes = a + b
+    print(joined.len())
+}
+'''
+expect_output = ["3"]
+columns = ["case", "left", "right"]
+rows = [
+  ["plain-and-plain", "Bytes", "Bytes"],
+  ["fixed-and-plain", "Bytes<len: 2>", "Bytes"],
+  ["plain-and-fixed", "Bytes", "Bytes<len: 1>"],
+  ["fixed-and-fixed", "Bytes<len: 2>", "Bytes<len: 1>"],
+]

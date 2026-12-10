@@ -1,0 +1,27 @@
+// Item: kavach-toml.limits.level
+// Category: recipes
+// About: A prototype keeps tight limits but only as warnings while it grows; its functions stay short, so nothing is reported.
+// Spec: 12.1, 10.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.limits.file_lines, kavach-toml.limits.fn_lines, string.split, list.map, list.sum
+// File: kavach.toml
+//     [package]
+//     name = "proto"
+//     version = "0.0.1"
+//
+//     [limits]
+//     file_lines = 300
+//     fn_lines = 20
+//     level = "warn"
+// expect output: 3 orders, 245 in all
+
+fn amounts(csv: String) -> [Int] {
+    csv.split(",").map(part => Int(part) catch 0)
+}
+
+fn main() {
+    const orders = amounts("120,80,45")
+    print(`{orders.len()} orders, {orders.sum(o => o)} in all`)
+}

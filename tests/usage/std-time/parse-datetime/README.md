@@ -18,4 +18,6 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error not handled |
 | [fails.cases.toml](fails.cases.toml) | fails | positive, 6 rows | a space, a one-digit hour, a leap second, an offset, no time, a day that doesn't exist |
 | [recipes-minutes-between-two-times](recipes-minutes-between-two-times.kav) | recipes | positive | minutes between two times typed as text |
+| [recipes-a-hotel-stay](recipes-a-hotel-stay.kav) | recipes | positive | nights by date, hours by moment, from a pattern |
+| [recipes-reminders-after-an-event](recipes-reminders-after-an-event.kav) | recipes | positive | reminders a period after a wall-clock time |
 | [stages-a-pattern-known-while-compiling](stages-a-pattern-known-while-compiling.kav) | stages | negative | a broken pattern written out is refused at check |

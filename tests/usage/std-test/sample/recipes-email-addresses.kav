@@ -1,0 +1,24 @@
+// Item: std.test.Sample
+// Category: recipes
+// About: The spec's Email: sample builds an address from a word and a picked domain, the invariant keeps the @, and the domain is always one of two.
+// Spec: 11.3, 14.7, 7.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: invariant, ensure, template, std.test.Gen.word, std.test.Gen.pick, string.split, list.last, string.contains
+// expect test pass
+
+type Email: Sample {
+    value: String
+    invariant value.contains("@")
+
+    fn sample(gen: Gen) -> Email {
+        Email(value: `{gen.word()}@{gen.pick(["example.com", "test.in"])}`)
+    }
+}
+
+fn domain(e: Email) -> String
+    ensure result == "example.com" or result == "test.in"
+{
+    e.value.split("@").last() ?? ""
+}

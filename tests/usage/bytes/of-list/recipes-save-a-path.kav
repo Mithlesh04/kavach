@@ -1,0 +1,31 @@
+// Item: bytes.of_list
+// Category: recipes
+// About: Save a drawn path as big-endian 16-bit x and y pairs, ready to write to a file.
+// Spec: 2.13, 2.4, 14.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.flat_map, lambda, bytes.len
+// expect output: Bytes(000afffb012c002affff0000)
+// expect output: 12 bytes for 3 points
+
+type Point {
+    x: Int16
+    y: Int16
+}
+
+fn encode(path: [Point]) -> Bytes {
+    const numbers = path.flat_map(p => [p.x, p.y])
+    Bytes.of_list<Int16>(numbers, big_endian: true)
+}
+
+fn main() {
+    const path = [
+        Point(x: 10, y: -5),
+        Point(x: 300, y: 42),
+        Point(x: -1, y: 0),
+    ]
+    const data = encode(path)
+    print(data)
+    print(`{data.len()} bytes for {path.len()} points`)
+}

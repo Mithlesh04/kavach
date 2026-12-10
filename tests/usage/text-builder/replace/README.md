@@ -19,4 +19,6 @@ Conformance: [text-builder-replace-start-after-end-panics](../../../conformance/
 | [misuse-like-string-replace](misuse-like-string-replace.kav) | misuse | negative | A builder's replace takes a range of positions, not the text to find as String's replace does. |
 | n/a | fails | | A start after the end panics: already a conformance test, linked above |
 | [recipes-mask-a-password](recipes-mask-a-password.kav) | recipes | positive | Hide the password in a form line before it is logged. |
+| [recipes-apply-spelling-fixes](recipes-apply-spelling-fixes.kav) | recipes | positive | Apply a spell checker's fixes to a sentence, last one first so earlier positions stay right. |
+| [recipes-progress-bar](recipes-progress-bar.kav) | recipes | positive | Update a progress bar in place as work is done, changing only the bar and the percent. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

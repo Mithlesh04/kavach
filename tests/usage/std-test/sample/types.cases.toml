@@ -1,0 +1,32 @@
+schema = 1
+item = "std.test.Sample"
+category = "types"
+about = "A record whose field is {says} implements Sample, and every value kavach test makes keeps the measure from {lo} to {hi}."
+spec = "11.3, 14.7"
+since = "1.0.0"
+source = "ai"
+uses = "ensure, if, optional, operator.optional-chain, operator.default, std.test.Gen.int, std.test.Gen.bool, std.test.Gen.word, std.test.Gen.pick"
+template = '''
+type Item: Sample {
+    value: {type}
+
+    fn sample(gen: Gen) -> Item {
+        Item(value: {make})
+    }
+}
+
+fn measure(item: Item) -> Int
+    ensure result >= {lo} and result <= {hi}
+{
+    {expr}
+}
+'''
+expect_test = "pass"
+columns = ["case", "type", "says", "make", "expr", "lo", "hi"]
+rows = [
+  ["int",         "Int",     "an Int from gen.int",                "gen.int(1, 6)",                               "item.value",                     "1", "6"],
+  ["bool",        "Bool",    "a Bool from gen.bool",               "gen.bool()",                                  "if item.value { 1 } else { 0 }", "0", "1"],
+  ["string",      "String",  "a String from gen.word",             "gen.word()",                                  "item.value.len()",               "1", "8"],
+  ["list-of-int", "[Int]",   "a list of Int picked whole",         "gen.pick([[1], [1, 2], [1, 2, 3]])",          "item.value.len()",               "1", "3"],
+  ["optional",    "String?", "an optional String, none or a word", "if gen.bool() { gen.word() } else { none }",  "item.value?.len() ?? 0",         "0", "8"],
+]

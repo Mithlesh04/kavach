@@ -1,0 +1,29 @@
+// Item: std.fs.append_text
+// Category: recipes
+// About: A visitor book adds one line per name given on the command line, then counts the visits per name from the whole log.
+// Spec: 14.3, 14.6, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args, std.fs.lines, list.count_by, list.push, for
+// Needs: files
+// args: asha ravi asha
+// expect output: {"asha": 2, "ravi": 1}
+
+use std.cli
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-append-text-visits"
+    const book = `{dir}/visits.log`
+    try fs.create_dir(dir)
+    for name in cli.args() {
+        try fs.append_text(book, `{name}\n`)
+    }
+    let names: [String] = []
+    for line in try fs.lines(book) {
+        names.push(line)
+    }
+    print(names.count_by(n => n))
+    try fs.remove_all(dir)
+}

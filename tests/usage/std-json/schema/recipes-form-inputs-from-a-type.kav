@@ -1,0 +1,31 @@
+// Item: std.json.schema
+// Category: recipes
+// About: Pick a form input for each field of a type, from the type its schema gives the field.
+// Spec: 2.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index, json.object, json.text, match, for
+// expect output: name: text box
+// expect output: age: number box
+// expect output: newsletter: checkbox
+
+use std.json
+
+type Signup {
+    name: String
+    age: Int
+    newsletter: Bool
+}
+
+fn main() {
+    const schema = json.schema<Signup>()
+    for (field, rule) in schema["properties"].object() ?? {:} {
+        const input = match rule["type"].text() ?? "" {
+            "integer" => "number box",
+            "boolean" => "checkbox",
+            _ => "text box",
+        }
+        print(`{field}: {input}`)
+    }
+}

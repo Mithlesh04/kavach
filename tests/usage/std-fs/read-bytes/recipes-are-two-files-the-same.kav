@@ -1,0 +1,30 @@
+// Item: std.fs.read_bytes
+// Category: recipes
+// About: A sync tool compares pairs of files byte for byte to decide which copies changed.
+// Spec: 14.3, 2.13, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring, if, std.fs.write_text
+// Needs: files
+// expect output: a.txt = b.txt
+// expect output: a.txt != c.txt
+
+use std.fs
+
+fn same(left: String, right: String) -> Bool ! FsError uses Fs {
+    (try fs.read_bytes(left)) == (try fs.read_bytes(right))
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-read-bytes-same"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "hello")
+    try fs.write_text(`{dir}/b.txt`, "hello")
+    try fs.write_text(`{dir}/c.txt`, "hellO")
+    for (left, right) in [("a.txt", "b.txt"), ("a.txt", "c.txt")] {
+        const sign = if try same(`{dir}/{left}`, `{dir}/{right}`) { "=" } else { "!=" }
+        print(`{left} {sign} {right}`)
+    }
+    try fs.remove_all(dir)
+}

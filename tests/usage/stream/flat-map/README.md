@@ -19,4 +19,6 @@ Spec 2.22 says `flat_map` on a stream is not built in native code yet: the cases
 | [misuse-read-in-a-loop](misuse-read-in-a-loop.kav) | misuse | negative | A stream read inside a loop that comes round again is read twice, so it is refused. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-count-a-word-in-lines](recipes-count-a-word-in-lines.kav) | recipes | positive | Count how often a word appears across many lines, splitting each line into words. |
+| [recipes-every-tag-once](recipes-every-tag-once.kav) | recipes | positive | every post's tags, each once |
+| [recipes-seat-labels-of-each-row](recipes-seat-labels-of-each-row.kav) | recipes | positive | seat labels for each row |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

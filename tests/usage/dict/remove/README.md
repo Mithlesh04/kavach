@@ -19,6 +19,8 @@
 | [misuse-on-const](misuse-on-const.kav) | misuse | negative | on a `const` |
 | [fails-missing-entry](fails-missing-entry.kav) | fails | failure | on the entry of a missing key |
 | [recipes-drop-expired-sessions](recipes-drop-expired-sessions.kav) | recipes | positive | expired sessions removed |
+| [recipes-cancel-orders](recipes-cancel-orders.kav) | recipes | positive | orders cancelled, unknown ids reported |
+| [recipes-borrow-library-books](recipes-borrow-library-books.kav) | recipes | positive | a book taken off the shelf with its last copy |
 | n/a | stages | | a change is checked only while running: a missing entry panics whether the key is known or not (2.2; 1.8 lists no compile check for it) |
 | [conformance: removing-a-key-keeps-the-order-of-the-rest](../../../conformance/02-types/removing-a-key-keeps-the-order-of-the-rest.kav) | edges | positive | order kept in a large dict |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | edges | positive | removing a missing key |

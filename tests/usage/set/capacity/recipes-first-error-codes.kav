@@ -1,0 +1,30 @@
+// Item: set.capacity
+// Category: recipes
+// About: Keep the first few different error codes of a log, stopping when the set sized while running is full.
+// Spec: 2.2, 14.2, 4.4, 4.6, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.starts_with, string.remove_prefix, set.contains, set.is_full, set.add, set.to_list, list.join, break, continue
+// expect output: 3 codes: E12, E40, E77
+
+fn distinct_codes(limit: Int, log: [String]) -> Set<String> {
+    let codes: Set<String> = Set.capacity(limit)
+    for line in log {
+        if not line.starts_with("ERROR ") {
+            continue
+        }
+        const code = line.remove_prefix("ERROR ")
+        if not codes.contains(code) and codes.is_full() {
+            break
+        }
+        codes.add(code)
+    }
+    codes
+}
+
+fn main() {
+    const log = ["INFO start", "ERROR E12", "ERROR E40", "ERROR E12", "WARN slow", "ERROR E77", "ERROR E90"]
+    const codes = distinct_codes(3, log)
+    print(`{codes.len()} codes: {codes.to_list().join(", ")}`)
+}

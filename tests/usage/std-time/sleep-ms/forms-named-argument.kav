@@ -1,0 +1,17 @@
+// Item: std.time.sleep_ms
+// Category: forms
+// About: sleep_ms takes its milliseconds by name, ms:.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments
+// Needs: clock
+// expect output: awake
+
+use std.time
+
+fn main() {
+    time.sleep_ms(ms: 5)
+    print("awake")
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "site_id"
+category = "nest"
+about = "site_id() used inside {inside}."
+spec = "3.11, 1.7, 1.8, 2.3, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "hooks"
+template = '''
+{top}hook fn use_it() -> {type} {
+    {body}
+}
+
+fn main() {
+    print(use_it())
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "top", "type", "body", "out"]
+rows = [
+  ["a-template", "", "String", "`slot {{site_id()}}`", "slot 1"],
+  ["arithmetic", "", "Int", "site_id() * 100 + 7", "107"],
+  ["a-comparison", "", "Bool", "site_id() == 1", "true"],
+  ["a-tuple", "", "(String, Int)", "(\"slot\", site_id())", "(\"slot\", 1)"],
+  ["a-record", "type Slot {\n    id: Int\n}\n\n", "Slot", "Slot(id: site_id())", "Slot(id: 1)"],
+  ["an-if-condition", "", "String", "if site_id() > 0 { \"placed\" } else { \"nowhere\" }", "placed"],
+]

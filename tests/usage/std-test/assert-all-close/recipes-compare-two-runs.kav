@@ -1,0 +1,31 @@
+// Item: std.test.assert_all_close
+// Category: recipes
+// About: Two runs of a calculation are compared item by item, outside a test, and lists of other lengths or values don't match.
+// Spec: 14.7, 5.3, 3.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, return, named-arguments, list.map
+// expect output: true
+// expect output: false
+// expect output: false
+
+use std.test
+
+fn scale(xs: [Float], factor: Float) -> [Float] {
+    xs.map(x => x * factor)
+}
+
+fn same_results(a: [Float], b: [Float]) -> Bool {
+    test.assert_all_close(a, b, rel: 1e-6) catch _ => {
+        return false
+    }
+    true
+}
+
+fn main() {
+    const base = [0.1, 0.2, 0.3]
+    print(same_results(scale(base, 3.0), [0.3, 0.6, 0.9]))
+    print(same_results(scale(base, 3.0), [0.3, 0.6]))
+    print(same_results(scale(base, 3.1), [0.3, 0.6, 0.9]))
+}

@@ -1,0 +1,45 @@
+// Item: string.contains
+// Category: recipes
+// About: Send each support ticket to a team by the first keyword its subject contains.
+// Spec: 14.2, 2.4, 2.7, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.find, optional, tuple, string.lower, for
+// expect output: #101 -> billing
+// expect output: #102 -> engineering
+// expect output: #103 -> accounts
+// expect output: #104 -> general
+
+type Ticket {
+    id: Int
+    subject: String
+}
+
+const routes = [
+    ("refund", "billing"),
+    ("invoice", "billing"),
+    ("password", "accounts"),
+    ("crash", "engineering"),
+]
+
+fn team_for(ticket: Ticket) -> String {
+    const subject = ticket.subject.lower()
+    if let route = routes.find(r => subject.contains(r.0)) {
+        route.1
+    } else {
+        "general"
+    }
+}
+
+fn main() {
+    const tickets = [
+        Ticket(id: 101, subject: "Refund for order 7"),
+        Ticket(id: 102, subject: "App CRASH on start"),
+        Ticket(id: 103, subject: "Change my Password"),
+        Ticket(id: 104, subject: "Hello there"),
+    ]
+    for t in tickets {
+        print(`#{t.id} -> {team_for(t)}`)
+    }
+}

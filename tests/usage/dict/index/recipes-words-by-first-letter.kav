@@ -1,0 +1,23 @@
+// Item: dict.index
+// Category: recipes
+// About: Words are grouped by their first letter: a new letter sets its key, a known one has the word pushed onto its list.
+// Spec: 2.19, 2.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.contains_key, list.push, string.index, for, if
+// expect output: {"a": ["apple", "avocado"], "b": ["banana", "blueberry"], "c": ["cherry"]}
+
+fn main() {
+    const words = ["apple", "banana", "avocado", "cherry", "blueberry"]
+    let groups: {String: [String]} = {:}
+    for word in words {
+        const letter = `{word[0]}`
+        if groups.contains_key(letter) {
+            groups[letter].push(word)
+        } else {
+            groups[letter] = [word]
+        }
+    }
+    print(groups)
+}

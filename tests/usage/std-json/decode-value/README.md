@@ -20,4 +20,6 @@
 | [conformance: json-decode-refuses-null-in-a-field-with-a-default](../../../conformance/02-types/json-decode-refuses-null-in-a-field-with-a-default.kav) | fails | conformance | `null` is not a missing field |
 | [conformance: json-decode-text-booleans-arrays-and-objects-must-match](../../../conformance/02-types/json-decode-text-booleans-arrays-and-objects-must-match.kav) | fails | conformance | every kind must match |
 | [recipes-unwrap-an-envelope](recipes-unwrap-an-envelope.kav) | recipes | positive | the users inside a reply's status and data fields |
+| [recipes-webhook-events](recipes-webhook-events.kav) | recipes | positive | each webhook event's data read as its own type |
+| [recipes-cart-inside-a-reply](recipes-cart-inside-a-reply.kav) | recipes | positive | a cart's items read from deep in a reply |
 | [stages-literal-or-parsed](stages-literal-or-parsed.kav) | stages | positive | a `Json` literal and the same text parsed while running decode to equal records |

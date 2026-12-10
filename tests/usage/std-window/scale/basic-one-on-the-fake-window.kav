@@ -1,0 +1,16 @@
+// Item: std.window.scale
+// Category: basic
+// About: The fake window is at scale 1, so one point is one pixel.
+// Spec: 14.22, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.window
+
+test "a point is a pixel" uses Window with Window = fake {
+    const win = try window.open("Notes", 320, 200)
+    assert win.scale() == 1.0
+}

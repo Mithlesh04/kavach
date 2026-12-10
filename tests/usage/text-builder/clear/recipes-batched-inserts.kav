@@ -1,0 +1,32 @@
+// Item: text-builder.clear
+// Category: recipes
+// About: Write SQL inserts two rows at a time, clearing the builder after each statement is sent.
+// Spec: 2.18, 2.3, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.enumerate, for, if, text-builder.push, text-builder.is_empty
+// expect output: INSERT INTO people VALUES ('Asha', 31), ('Ravi', 27);
+// expect output: INSERT INTO people VALUES ('Lena', 45), ('Tom', 19);
+// expect output: INSERT INTO people VALUES ('Mia', 52);
+
+fn main() {
+    const rows = [("Asha", 31), ("Ravi", 27), ("Lena", 45), ("Tom", 19), ("Mia", 52)]
+    let sql = TextBuilder()
+    let in_batch = 0
+    for (i, (name, age)) in rows.enumerate() {
+        if sql.is_empty() {
+            sql.push("INSERT INTO people VALUES ")
+        } else {
+            sql.push(", ")
+        }
+        sql.push(`('{name}', {age})`)
+        in_batch += 1
+        if in_batch == 2 or i == rows.len() - 1 {
+            sql.push(";")
+            print(sql)
+            sql.clear()
+            in_batch = 0
+        }
+    }
+}

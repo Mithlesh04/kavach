@@ -1,0 +1,23 @@
+// Item: set.find
+// Category: recipes
+// About: Offer the first delivery slot after now that isn't booked, or say there is none today.
+// Spec: 14.2, 2.7, 4.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, match, operator.logic, fn
+// expect output: next slot at 15:00
+// expect output: no slot today
+
+fn first_free(slots: Set<Int>, booked: Set<Int>, after: Int) -> String {
+    match slots.find(s => s > after and not booked.contains(s)) {
+        none => "no slot today",
+        slot => `next slot at {slot}:00`,
+    }
+}
+
+fn main() {
+    const slots = Set.of(9, 11, 13, 15, 17)
+    print(first_free(slots, Set.of(11, 13), 10))
+    print(first_free(slots, Set.of(15, 17), 14))
+}

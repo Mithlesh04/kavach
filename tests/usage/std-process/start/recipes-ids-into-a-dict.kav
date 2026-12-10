@@ -1,0 +1,35 @@
+// Item: std.process.start
+// Category: recipes
+// About: A sync tool hashes its files with one git call, reads the ids as they come, and keeps each file's short id in a dict by name.
+// Spec: 14.23, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.Child.next, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, dict, while, match
+// Needs: process, files
+// expect output: {"notes.txt": "ce01362", "empty.txt": "e69de29"}
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-start-dict"
+    try fs.create_dir(dir)
+    const names = ["notes.txt", "empty.txt"]
+    try fs.write_text(`{dir}/notes.txt`, `hello\n`)
+    try fs.write_text(`{dir}/empty.txt`, "")
+    const child = try process.start("git", ["hash-object", `{dir}/notes.txt`, `{dir}/empty.txt`])
+    let ids: {String: String} = {:}
+    let n = 0
+    while true {
+        match child.next() ?? break {
+            Output.Out(line) => {
+                ids[names[n]] = line[:7]
+                n += 1
+            },
+            Output.Err(line) => print(`! {line}`),
+        }
+    }
+    print(ids)
+    try fs.remove_all(dir)
+}

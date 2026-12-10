@@ -1,0 +1,26 @@
+// Item: std.regex.Regex.find_all
+// Category: recipes
+// About: Count the hashtags used across posts, ignoring case.
+// Spec: 14.8, 14.2, 3.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.flat_map, list.map, string.lower, list.count_by, lambda
+// expect output: {"#kavach": 2, "#rust": 1, "#release": 1}
+
+use std.regex
+
+fn tag_counts(posts: [String], tag: regex.Regex) -> {String: Int} {
+    const tags = posts.flat_map(p => tag.find_all(p)).map(t => t.lower())
+    tags.count_by(t => t)
+}
+
+fn main() ! Error {
+    const tag = try regex.new("#\w+")
+    const posts = [
+        "Loving #Kavach and #rust today",
+        "New release! #kavach #release",
+        "no tags here",
+    ]
+    print(tag_counts(posts, tag))
+}

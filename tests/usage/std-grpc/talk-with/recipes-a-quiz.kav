@@ -1,0 +1,55 @@
+// Item: std.grpc.talk_with
+// Category: recipes
+// About: A quiz server asks a question in each answer; the client looks up its reply in a dict and stops when the server says the quiz is over.
+// Spec: 14.14, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve_talks, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen, list.find_index, dict.get, operator.default, tuple, lambda, if
+// Needs: net
+// expect output: Q: capital of India
+// expect output: Q: 2 + 2
+// expect output: score: 1 of 2
+
+use std.grpc
+use std.net
+
+pub type Turn {
+    question: String
+    answer: String
+    score: Int
+}
+
+const questions = [("capital of India", "delhi"), ("2 + 2", "4")]
+
+fn quiz(call: GrpcCall) -> GrpcReply {
+    const t = grpc.read<Turn>(call) catch _ => return grpc.failed(3, "not a turn")
+    let score = t.score
+    let next = 0
+    if let i = questions.find_index(q => q.0 == t.question) {
+        if questions[i].1 == t.answer {
+            score += 1
+        }
+        next = i + 1
+    }
+    if next == questions.len() {
+        return grpc.reply(Turn(question: "over", answer: "", score: score))
+    }
+    grpc.reply(Turn(question: questions[next].0, answer: "", score: score))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve_talks(listener, quiz, ["/fun.Quiz/Play"])
+    const target = `http://{listener.address()}`
+    const known = {"capital of India": "delhi", "2 + 2": "5"}
+    try grpc.talk_with<Turn, Turn>(target, "/fun.Quiz/Play", [Turn(question: "", answer: "", score: 0)], t => {
+        if t.question == "over" {
+            print(`score: {t.score} of {questions.len()}`)
+            none
+        } else {
+            print(`Q: {t.question}`)
+            [Turn(question: t.question, answer: known.get(t.question) ?? "?", score: t.score)]
+        }
+    })
+}

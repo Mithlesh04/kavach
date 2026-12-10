@@ -1,0 +1,28 @@
+// Item: drop
+// Category: edges
+// About: A thousand Drop values made in a for loop each drop at the end of their own round, so only the rounds the drop prints show, in order.
+// Spec: 6.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, operator.range, if
+// expect output: released 0
+// expect output: released 500
+// expect output: done
+
+type Ticket: Drop {
+    number: Int
+
+    fn drop(self) {
+        if self.number % 500 == 0 {
+            print(`released {self.number}`)
+        }
+    }
+}
+
+fn main() {
+    for n in 0..1000 {
+        const _ticket = Ticket(number: n)
+    }
+    print("done")
+}

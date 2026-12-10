@@ -1,0 +1,22 @@
+// Item: ring.is_empty
+// Category: recipes
+// About: A status line says no events yet for an empty ring, and names the newest event otherwise.
+// Spec: 2.2, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.last, if, operator.default
+// expect output: no events yet
+// expect output: last: upload
+
+fn status_line(events: Ring<String, max: 5>) -> String {
+    if events.is_empty() { "no events yet" } else { `last: {events.last() ?? ""}` }
+}
+
+fn main() {
+    let events = Ring<String, max: 5>()
+    print(status_line(events))
+    events.push("login")
+    events.push("upload")
+    print(status_line(events))
+}

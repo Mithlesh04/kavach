@@ -27,4 +27,6 @@ Spec: [2.7 Optionals](../../../../docs/spec/02-types/07-optionals.md). Usage cas
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | 0, false, empty text and an empty list are values |
 | [misuse-default-of-another-type](misuse-default-of-another-type.kav) | misuse | negative | The default after `??` must fit the optional's type: an Int can't stand in for a String. |
 | [recipes-port-setting](recipes-port-setting.kav) | recipes | positive | A setting read from a dict falls back to a default port when the key is missing. |
+| [recipes-display-name-fallbacks](recipes-display-name-fallbacks.kav) | recipes | positive | nickname, else full name, else guest |
+| [recipes-count-words](recipes-count-words.kav) | recipes | positive | word counts starting from 0 |
 | n/a | stages | | whether the left side is `none` is a value of the run; the spec gives `??` no rule that changes with the stage (2.7) |

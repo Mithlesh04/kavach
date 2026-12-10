@@ -1,0 +1,41 @@
+// Item: interface.implements
+// Category: recipes
+// About: Rectangles and squares implement one area interface, so one list holds both and their areas add up.
+// Spec: 2.8, 2.15, 2.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.sum
+// expect output: Rect(w: 3, h: 4): 12
+// expect output: Square(side: 5): 25
+// expect output: Rect(w: 2, h: 2): 4
+// expect output: total area: 41
+
+interface Area {
+    fn area(self) -> Int
+}
+
+type Rect: Area {
+    w: Int
+    h: Int
+
+    fn area(self) -> Int {
+        self.w * self.h
+    }
+}
+
+type Square: Area {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+fn main() {
+    const shapes: [Area] = [Rect(w: 3, h: 4), Square(side: 5), Rect(w: 2, h: 2)]
+    for s in shapes {
+        print(`{s}: {s.area()}`)
+    }
+    print(`total area: {shapes.sum(s => s.area())}`)
+}

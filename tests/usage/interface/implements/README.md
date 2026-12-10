@@ -35,4 +35,6 @@ A type promises an interface's methods with `type T: I { … }` or `extend T: I 
 | [fails-panic-inside-a-method](fails-panic-inside-a-method.kav) | fails | failure | An index past the end inside the method panics |
 | [conformance: interface-methods-can-fail](../../../conformance/02-types/interface-methods-can-fail.kav) | fails | conformance | An error through an interface value: already a conformance test, linked, not copied |
 | [recipes-notify-by-channel](recipes-notify-by-channel.kav) | recipes | positive | One message sent by email and by SMS |
+| [recipes-area-of-mixed-shapes](recipes-area-of-mixed-shapes.kav) | recipes | positive | shapes of two types in one list, by their interface |
+| [recipes-discount-rules](recipes-discount-rules.kav) | recipes | positive | discount rules behind one interface, and a generic bound |
 | [stages-known-or-checked-while-running](stages-known-or-checked-while-running.kav) | stages | warning | `is` answered while compiling on a known type, checked while running on an interface value |

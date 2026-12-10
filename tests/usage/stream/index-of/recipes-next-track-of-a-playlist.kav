@@ -1,0 +1,28 @@
+// Item: stream.index_of
+// Category: recipes
+// About: A player finds the current track's place and plays the next one, starting over after the last or for a track it doesn't know.
+// Spec: 2.22, 14.2, 1.8, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.default, operator.arithmetic, list.len, for
+// Only: interp
+// expect output: intro -> verse
+// expect output: chorus -> intro
+// expect output: unknown -> intro
+
+fn position(tracks: Stream<String>, name: String) -> Int? {
+    tracks.index_of(name)
+}
+
+fn next_track(playlist: [String], current: String) -> String {
+    const at = position(playlist, current) ?? -1
+    playlist[(at + 1) % playlist.len()]
+}
+
+fn main() {
+    const playlist = ["intro", "verse", "chorus"]
+    for current in ["intro", "chorus", "unknown"] {
+        print(`{current} -> {next_track(playlist, current)}`)
+    }
+}

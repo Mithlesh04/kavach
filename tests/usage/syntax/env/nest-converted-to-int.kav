@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: reveal, try, int.convert
+// Uses: reveal, try, int
 // Env: SHOP_PORT=8080
 // expect output: 8081
 

@@ -1,0 +1,25 @@
+// Item: list.index_of
+// Category: recipes
+// About: The weekday some days after a given one is found from its place in the week.
+// Spec: 14.2, 2.2, 4.3, 2.7, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, fn, operator.arithmetic
+// expect output: Mon
+// expect output: Sat
+// expect output: unknown day
+
+fn day_after(today: String, days: Int) -> String {
+    const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    match week.index_of(today) {
+        none => "unknown day",
+        i => week[(i + days) % 7],
+    }
+}
+
+fn main() {
+    print(day_after("Fri", 3))
+    print(day_after("Wed", 10))
+    print(day_after("Funday", 1))
+}

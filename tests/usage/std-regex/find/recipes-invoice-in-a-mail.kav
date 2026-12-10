@@ -1,0 +1,30 @@
+// Item: std.regex.Regex.find
+// Category: recipes
+// About: Find the first invoice number each customer's mail mentions.
+// Spec: 14.8, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, for
+// expect output: Asha: INV-2041
+// expect output: Ravi: no invoice
+// expect output: Lena: INV-3307
+
+use std.regex
+
+type Mail {
+    sender: String
+    body: String
+}
+
+fn main() ! Error {
+    const invoice = try regex.new("INV-\d{4}")
+    const mails = [
+        Mail(sender: "Asha", body: "Please pay INV-2041 by Friday. INV-1999 is paid."),
+        Mail(sender: "Ravi", body: "Thanks for the call!"),
+        Mail(sender: "Lena", body: "Ref: INV-3307"),
+    ]
+    for m in mails {
+        print(`{m.sender}: {invoice.find(m.body) ?? "no invoice"}`)
+    }
+}

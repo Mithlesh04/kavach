@@ -26,4 +26,6 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-not-before-compare](misuse-not-before-compare.kav) | misuse | negative | `not` binds tighter than `>`, so `not count > 5` applies `not` to an Int; put the comparison in parentheses. |
 | [misuse-precedence.cases.toml](misuse-precedence.cases.toml) | misuse | negative, 5 rows | `not` before `is`, `?.` and `??`, and an Int or an optional given to `and` or `or` |
 | [recipes-free-shipping](recipes-free-shipping.kav) | recipes | positive | An order ships free when it is large or the buyer is a member, and it isn't going far away. |
+| [recipes-check-for-a-header-row](recipes-check-for-a-header-row.kav) | recipes | positive | a header row, an empty file never read |
+| [recipes-validate-a-signup-form](recipes-validate-a-signup-form.kav) | recipes | positive | a signup form checked |
 | n/a | stages | | `and`, `or` and `not` have no rule that changes with the stage; a condition that tests a known let is in [syntax/if](../../syntax/if/README.md) |

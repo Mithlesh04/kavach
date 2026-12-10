@@ -17,5 +17,7 @@
 | [misuse-ddof](misuse-ddof.kav) | misuse | negative | NumPy's `ddof:` |
 | n/a | fails | | var fails only where its lambda does |
 | [recipes-steadier-machine](recipes-steadier-machine.kav) | recipes | positive | the steadier of two machines |
+| [recipes-safer-fund](recipes-safer-fund.kav) | recipes | positive | the fund whose returns vary least |
+| [recipes-check-a-scale](recipes-check-a-scale.kav) | recipes | positive | a scale is calibrated when its weighings vary little |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage; an empty or too short literal list gives `none` while running, not a compile error |
 | [conformance: var-and-std-divide-by-count-minus-one](../../../conformance/14-standard-library/var-and-std-divide-by-count-minus-one.kav) | basic | positive | sample and population forms |

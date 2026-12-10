@@ -17,6 +17,8 @@
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | it never fails while running |
 | [recipes-limit-sessions](recipes-limit-sessions.kav) | recipes | positive | at most two sessions |
+| [recipes-parking-lot](recipes-parking-lot.kav) | recipes | positive | cars parked until the lot is full |
+| [recipes-order-book-levels](recipes-order-book-levels.kav) | recipes | positive | an order book that keeps a few price levels |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: a-limit-in-the-type-holds-at-most-max](../../../conformance/02-types/a-limit-in-the-type-holds-at-most-max.kav) | basic | positive | a dict of at most 2 |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | inputs | positive | `Dict.capacity(n, first)` |

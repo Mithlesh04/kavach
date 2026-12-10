@@ -1,0 +1,27 @@
+// Item: kavach-toml.build
+// Category: recipes
+// About: A chess app's shipping settings: the name people see, its menu place, bundle identifier, the chess: links and the .pgn files it opens.
+// Spec: 10.17, 10.5, 10.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.build.url_schemes, kavach-toml.build.file_types, string.words, list.filter
+// File: kavach.toml
+//     [package]
+//     name = "chess"
+//     version = "0.4.0"
+//     description = "Plays and reads chess games"
+//
+//     [build]
+//     display_name = "Chess Board"
+//     categories = ["Game"]
+//     identifier = "com.example.chess"
+//     url_schemes = ["chess"]
+//     file_types = [{ name = "Chess game", extensions = ["pgn"] }]
+// expect output: 6 moves
+
+fn main() {
+    const game = "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6"
+    const moves = game.words().filter(w => not w.ends_with("."))
+    print(`{moves.len()} moves`)
+}

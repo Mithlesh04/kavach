@@ -1,0 +1,31 @@
+// Item: operator.default
+// Category: recipes
+// About: A user's display name is the nickname, else the full name, else guest, with `??` chained.
+// Spec: 2.7, 1.8, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, for
+// expect output: ash
+// expect output: Ravi Kumar
+// expect output: guest
+
+type Profile {
+    nickname: String?
+    full_name: String?
+}
+
+fn display_name(p: Profile) -> String {
+    p.nickname ?? p.full_name ?? "guest"
+}
+
+fn main() {
+    const profiles = [
+        Profile(nickname: "ash", full_name: "Asha Rao"),
+        Profile(nickname: none, full_name: "Ravi Kumar"),
+        Profile(nickname: none, full_name: none),
+    ]
+    for p in profiles {
+        print(display_name(p))
+    }
+}

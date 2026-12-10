@@ -1,0 +1,27 @@
+// Item: std.regex.Regex.find_all
+// Category: recipes
+// About: List the domains a chat message links to, each once.
+// Spec: 14.8, 14.2, 2.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, string.split, list.unique, list.len, lambda
+// expect output: 3 links
+// expect output: ["kavachlang.com", "example.com"]
+
+use std.regex
+
+fn domains(links: [String]) -> [String] {
+    links.map(l => l.split("/")[2]).unique()
+}
+
+fn main() ! Error {
+    const link = try regex.new("https?://[^\s,]+")
+    const message = `
+        Docs at https://kavachlang.com/docs and http://example.com/a,
+        mirror https://kavachlang.com/x
+        `
+    const links = link.find_all(message)
+    print(`{links.len()} links`)
+    print(domains(links))
+}

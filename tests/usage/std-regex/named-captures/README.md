@@ -20,4 +20,6 @@ Conformance: [regex-captures-mark-groups-that-did-not-take-part](../../../confor
 | [misuse-key-without-default](misuse-key-without-default.kav) | misuse | negative | Reading a key from the dict gives a String?, so it needs a default. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-read-log-lines](recipes-read-log-lines.kav) | recipes | positive | Read the level and message of each log line with named groups. |
+| [recipes-commits-per-author](recipes-commits-per-author.kav) | recipes | positive | Count the commits of a short git log by author, read from a named group. |
+| [recipes-read-money-amounts](recipes-read-money-amounts.kav) | recipes | positive | Read money amounts into whole cents, where the cents part may be left out. |
 | n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

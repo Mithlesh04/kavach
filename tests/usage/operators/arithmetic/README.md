@@ -33,6 +33,8 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-combinations.cases.toml](misuse-combinations.cases.toml) | misuse | negative, 4 rows | an optional before `??` without parentheses, a whole literal beside a Float in a lambda, a Decimal times a Float, an Int8 and an Int in a match guard |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 10 rows | overflow and division by zero while running |
 | [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | A bill is split among friends with `/`, and `%` gives the rupees left over. |
+| [recipes-clock-from-seconds](recipes-clock-from-seconds.kav) | recipes | positive | seconds shown as h:mm:ss |
+| [recipes-average-rating-in-tenths](recipes-average-rating-in-tenths.kav) | recipes | positive | an average rating in tenths |
 | [stages-literals-past-int-and-a-known-let](stages-literals-past-int-and-a-known-let.kav) | stages | negative | A sum of literals past Int is worked out exactly as a BigInt, but the same sum with its first number in a let is Int arithmetic the compiler knows always overflows. |
 | [stages-generated-divisor](stages-generated-divisor.kav) | stages | positive, test fail | A run that divides by 4 prints the share, but kavach test also tries 0 people and finds the division by zero. |
 | [stages-negate-the-known-smallest](stages-negate-the-known-smallest.kav) | stages | negative | A minus before a known Int8 of -128 always panics, as 128 does not fit, so it is a compile error, while a minus before 127 is fine |

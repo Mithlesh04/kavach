@@ -18,6 +18,8 @@
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | text onto a ring of floats |
 | n/a | fails | | it never fails while running |
 | [recipes-tail-of-a-log](recipes-tail-of-a-log.kav) | recipes | positive | the last lines of a log |
+| [recipes-recent-searches-without-repeats](recipes-recent-searches-without-repeats.kav) | recipes | positive | the last three searches, no repeats |
+| [recipes-chat-scrollback](recipes-chat-scrollback.kav) | recipes | positive | a chat's last two messages |
 | n/a | stages | | nothing in it is checked while compiling: it never fails, so a known ring and one worked out while running give the same |
 | [conformance: a-ring-in-its-type-keeps-the-last-n](../../../conformance/02-types/a-ring-in-its-type-keeps-the-last-n.kav) | basic | positive | pushes in a loop drop the oldest |
 | [conformance: a-ring-pushed-many-times-keeps-its-order](../../../conformance/02-types/a-ring-pushed-many-times-keeps-its-order.kav) | edges | positive | a hundred pushes, small number types |

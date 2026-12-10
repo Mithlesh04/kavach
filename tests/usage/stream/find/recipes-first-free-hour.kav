@@ -1,0 +1,22 @@
+// Item: stream.find
+// Category: recipes
+// About: The first free hour of a working day is found from a range of hours and a set of booked ones.
+// Spec: 2.22, 14.2, 1.8, 2.2, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, set.of, set.contains, if let, operator.default
+// expect output: first free hour: 11:00
+// expect output: -1
+
+fn first_free(hours: Stream<Int>, booked: Set<Int>) -> Int? {
+    hours.find(hour => not booked.contains(hour))
+}
+
+fn main() {
+    const booked = Set.of(9, 10, 12)
+    if let hour = first_free(9..17, booked) {
+        print(`first free hour: {hour}:00`)
+    }
+    print(first_free(9..12, Set.of(9, 10, 11)) ?? -1)
+}

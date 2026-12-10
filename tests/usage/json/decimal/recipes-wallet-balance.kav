@@ -1,0 +1,25 @@
+// Item: json.decimal
+// Category: recipes
+// About: Work out a wallet's balance exactly from its credits and debits, some amounts sent as text.
+// Spec: 2.12, 2.1, 1.8, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.index, operator.compound-assignment, if, for
+// expect output: balance 139.55
+
+use std.json
+
+fn main() ! JsonError {
+    const history = try json.parse(`[\{"kind": "credit", "amount": 250.00}, \{"kind": "debit", "amount": 99.95}, \{"kind": "debit", "amount": "10.50"}]`)
+    let balance: Decimal = 0
+    for t in history.list() ?? [] {
+        const amount = t["amount"].decimal() ?? 0.00
+        if t["kind"] == "credit" {
+            balance += amount
+        } else {
+            balance -= amount
+        }
+    }
+    print(`balance {balance}`)
+}

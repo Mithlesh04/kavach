@@ -1,0 +1,19 @@
+// Item: dict.keys
+// Category: recipes
+// About: List, sorted, the feature flags that the code no longer reads.
+// Spec: 2.2, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.of, set.contains, list.filter, list.sort, for, operator.default
+// expect output: remove flag beta_search (now false)
+// expect output: remove flag old_footer (now false)
+
+fn main() {
+    const flags = {"dark_mode": true, "old_footer": false, "new_cart": true, "beta_search": false}
+    const used = Set.of("dark_mode", "new_cart")
+    const stale = flags.keys().filter(k => not used.contains(k)).sort()
+    for name in stale {
+        print(`remove flag {name} (now {flags[name] ?? false})`)
+    }
+}

@@ -1,0 +1,20 @@
+// Item: std.time.utc
+// Category: recipes
+// About: A usage report counts events per UTC day from their moments and draws a bar for each day.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict.to_list, string.repeat, for
+// expect output: 2026-11-04 ###
+// expect output: 2026-11-05 #
+
+use std.time
+
+fn main() {
+    const events = [1_793_783_130_250, 1_793_786_730_000, 1_793_790_330_000, 1_793_869_530_000]
+    const per_day = events.count_by(ms => time.utc(ms).date.iso())
+    for (day, count) in per_day.to_list() {
+        print(`{day} {"#".repeat(count)}`)
+    }
+}

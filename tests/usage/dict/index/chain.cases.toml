@@ -1,0 +1,22 @@
+schema = 1
+item = "dict.index"
+category = "chain"
+about = "The value read by key feeds {next} through ?. or ??."
+spec = "2.19, 2.7, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "{next}, operator.optional-chain, operator.default"
+template = '''
+fn main() {
+    const notes = {"tea": "Assam, strong", "milk": ""}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["string.upper", "notes[\"tea\"]?.upper()", "ASSAM, STRONG"],
+  ["string.split", "(notes[\"tea\"] ?? \"\").split(\", \")", "[\"Assam\", \"strong\"]"],
+  ["string.is_empty", "notes[\"milk\"]?.is_empty()", "true"],
+  ["string.len", "notes[\"sugar\"]?.len() ?? -1", "-1"],
+]

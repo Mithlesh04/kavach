@@ -1,0 +1,37 @@
+// Item: list.inner_join
+// Category: recipes
+// About: Order lines are joined to the product list to price them; a line for an unknown product is left out.
+// Spec: 14.2, 2.2, 2.4, 2.14, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, anonymous-record, for, list.sum
+// expect output: cake: 60
+// expect output: tea: 60
+// expect output: tea: 20
+// expect output: total: 140
+
+type Product {
+    id: Int
+    name: String
+    price: Int
+}
+
+type Line {
+    product_id: Int
+    qty: Int
+}
+
+fn main() {
+    const products = [
+        Product(id: 1, name: "tea", price: 20),
+        Product(id: 2, name: "cake", price: 60),
+        Product(id: 3, name: "jam", price: 90),
+    ]
+    const order = [Line(product_id: 2, qty: 1), Line(product_id: 1, qty: 3), Line(product_id: 4, qty: 2), Line(product_id: 1, qty: 1)]
+    const priced = order.inner_join(products, l => l.product_id, p => p.id, (l, p) => (name: p.name, cost: l.qty * p.price))
+    for line in priced {
+        print(`{line.name}: {line.cost}`)
+    }
+    print(`total: {priced.sum(l => l.cost)}`)
+}

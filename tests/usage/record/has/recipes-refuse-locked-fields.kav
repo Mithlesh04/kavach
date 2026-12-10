@@ -1,0 +1,38 @@
+// Item: partial.has
+// Category: recipes
+// About: An account change is refused when it touches a field that is locked, and applied otherwise.
+// Spec: 2.24, 2.4, 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: partial, with, if, return, operator.logic, fn
+// expect output: refused: email is locked once verified
+// expect output: ok: asha@x.in, pro
+// expect output: ok: ravi@new.in, free
+// expect output: refused: only support can verify
+
+type Account {
+    email: String
+    plan: String = "free"
+    verified: Bool = false
+}
+
+fn change(account: Account, c: partial Account) -> String {
+    if c.has(verified) {
+        return "refused: only support can verify"
+    }
+    if account.verified and c.has(email) {
+        return "refused: email is locked once verified"
+    }
+    const updated = account with c
+    `ok: {updated.email}, {updated.plan}`
+}
+
+fn main() {
+    const asha = Account(email: "asha@x.in", verified: true)
+    const ravi = Account(email: "ravi@x.in")
+    print(change(asha, (email: "asha@new.in")))
+    print(change(asha, (plan: "pro")))
+    print(change(ravi, (email: "ravi@new.in")))
+    print(change(ravi, (verified: true)))
+}

@@ -1,0 +1,29 @@
+schema = 1
+item = "reveal"
+category = "inputs"
+about = "reveal is given {given}."
+spec = "8.7, 2.11"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record, fn, list"
+template = '''
+type Card {
+    holder: String
+    secret number: String
+}
+
+{top}fn main() {
+    const card = Card(holder: "Asha", number: "4111-0007")
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["given", "top", "body", "out"]
+rows = [
+  ["a-secret-result", "fn token() -> secret String {\n    \"t-9\"\n}\n\n", "print(card.holder, reveal(token()))", "Asha t-9"],
+  ["a-secret-parameter", "fn last_four(secret number: String) -> String {\n    reveal(number[#4:])\n}\n\n", "print(last_four(card.number))", "0007"],
+  ["a-const-set-from-a-secret", "", "const number = card.number\n    print(reveal(number))", "4111-0007"],
+  ["a-let-given-a-secret-later", "", "let note = \"none yet\"\n    note = card.number\n    print(reveal(note))", "4111-0007"],
+  ["a-list-holding-a-secret", "", "print(reveal([card.holder, card.number]))", "[\"Asha\", \"4111-0007\"]"],
+  ["a-tuple-holding-a-secret", "", "print(reveal((card.holder, card.number.len())))", "(\"Asha\", 9)"],
+]

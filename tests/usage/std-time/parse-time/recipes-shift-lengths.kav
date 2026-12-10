@@ -1,0 +1,38 @@
+// Item: std.time.parse_time
+// Category: recipes
+// About: A rota reads shifts written as start-end times, counts a shift past midnight into the next day, and totals the hours.
+// Spec: 14.4, 14.2, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, try, if, operator.compound-assignment
+// expect output: 09:00-17:30: 510 minutes
+// expect output: 22:00-06:00: 480 minutes
+// expect output: 08:15-12:45: 270 minutes
+// expect output: 21 hours in all
+
+use std.time
+
+fn minutes(t: time.Time) -> Int {
+    t.hour * 60 + t.minute
+}
+
+fn length(shift: String) -> Int ! Error {
+    const ends = shift.split("-")
+    const start = minutes(try time.parse_time(ends[0]))
+    let end = minutes(try time.parse_time(ends[1]))
+    if end < start {
+        end += 24 * 60
+    }
+    end - start
+}
+
+fn main() ! Error {
+    let total = 0
+    for shift in ["09:00-17:30", "22:00-06:00", "08:15-12:45"] {
+        const n = try length(shift)
+        print(`{shift}: {n} minutes`)
+        total += n
+    }
+    print(`{total / 60} hours in all`)
+}

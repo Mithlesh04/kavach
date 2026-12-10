@@ -1,0 +1,40 @@
+// Item: list.sort_by
+// Category: recipes
+// About: Tasks are sorted by priority, then by due day, with each priority turned into a rank by match.
+// Spec: 14.2, 2.2, 2.3, 2.4, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, union.name, record, for, tuple
+// expect output: High: call bank
+// expect output: High: fix login
+// expect output: Medium: write report
+// expect output: Low: buy milk
+
+type Priority = High | Medium | Low
+
+type Task {
+    title: String
+    priority: Priority
+    due: Int
+}
+
+fn rank(p: Priority) -> Int {
+    match p {
+        Priority.High => 0,
+        Priority.Medium => 1,
+        Priority.Low => 2,
+    }
+}
+
+fn main() {
+    const tasks = [
+        Task(title: "write report", priority: Priority.Medium, due: 5),
+        Task(title: "fix login", priority: Priority.High, due: 9),
+        Task(title: "buy milk", priority: Priority.Low, due: 1),
+        Task(title: "call bank", priority: Priority.High, due: 3),
+    ]
+    for t in tasks.sort_by(t => (rank(t.priority), t.due)) {
+        print(`{t.priority.name()}: {t.title}`)
+    }
+}

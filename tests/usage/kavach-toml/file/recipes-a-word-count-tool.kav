@@ -1,0 +1,50 @@
+// Item: kavach-toml
+// Category: recipes
+// About: A word-count tool's settings: its package, a function length limit, fewer generated cases, and warnings only in its log.
+// Spec: 10.11, 10.4, 12.1, 11.9, 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.log.level, std.log.warn, string.words, list.count_by, list.enumerate
+// File: kavach.toml
+//     [package]
+//     name = "wc"
+//     version = "0.2.0"
+//     description = "Counts the words in text"
+//
+//     [limits]
+//     fn_lines = 30
+//
+//     [test]
+//     cases = 100
+//
+//     [log]
+//     level = "warn"
+// expect output: WARN EmptyLine(line: 2)
+// expect output: {"the": 2, "tea": 1, "is": 2, "hot": 1, "milk": 1, "cold": 1}
+
+use std.log
+
+type EmptyLine: LogEvent {
+    line: Int
+}
+
+type Counted: LogEvent {
+    words: Int
+}
+
+fn main() {
+    const text = ["the tea is hot", "", "the milk is cold"]
+    let words: [String] = []
+    for (i, line) in text.enumerate() {
+        if line.is_empty() {
+            log.warn(EmptyLine(line: i + 1))
+            continue
+        }
+        for word in line.words() {
+            words.push(word)
+        }
+    }
+    log.info(Counted(words: words.len()))
+    print(words.count_by(w => w))
+}

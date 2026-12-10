@@ -1,0 +1,23 @@
+schema = 1
+item = "bytes.plus"
+category = "nest"
+about = "Bytes joined inside {inside}."
+spec = "2.13, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const head = Bytes([104, 105])
+    const tail = Bytes([33])
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "code", "out"]
+rows = [
+  ["a-comparison", "print(head + tail == \"hi!\".bytes())", "true"],
+  ["a-template", "print(`sent {head + tail}`)", "sent Bytes(686921)"],
+  ["a-list-literal", "print([head + tail, tail + head])", "[Bytes(686921), Bytes(216869)]"],
+  ["an-if", "print(if (head + tail).len() > 2 { \"long\" } else { \"short\" })", "long"],
+  ["a-tuple", "print((head + tail, tail))", "(Bytes(686921), Bytes(21))"],
+]

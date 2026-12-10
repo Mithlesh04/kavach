@@ -1,0 +1,29 @@
+// Item: unknown.match
+// Category: recipes
+// About: A plugin's settings may be numbers or text; each is read as a number, with a fallback for the rest.
+// Spec: 2.23, 4.3, 2.1, 5.3, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, catch, if let, for, fn
+// expect output: retries = 3
+// expect output: timeout = 30
+// expect output: verbose = 1
+// expect output: workers = 1
+// expect output: port = 1
+
+fn as_int(value: Unknown, fallback: Int) -> Int {
+    match value {
+        n: Int => n,
+        s: String => Int(s) catch fallback,
+        _ => fallback,
+    }
+}
+
+fn main() {
+    const settings: {String: Unknown} = {"retries": 3, "timeout": "30", "verbose": true, "workers": "many"}
+    for key in ["retries", "timeout", "verbose", "workers", "port"] {
+        const value = if let v = settings.get(key) { as_int(v, 1) } else { 1 }
+        print(`{key} = {value}`)
+    }
+}

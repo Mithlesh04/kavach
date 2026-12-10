@@ -18,6 +18,8 @@
 | [misuse-text-for-a-moment](misuse-text-for-a-moment.kav) | misuse | negative | text is refused |
 | n/a | fails | | the spec names no failure for any `Int` (a moment past year 9999 is written with more digits) |
 | [recipes-a-unix-timestamp](recipes-a-unix-timestamp.kav) | recipes | positive | a Unix timestamp shown in UTC |
+| [recipes-events-per-day](recipes-events-per-day.kav) | recipes | positive | events counted per UTC day |
+| [recipes-the-busiest-hour](recipes-the-busiest-hour.kav) | recipes | positive | tickets counted per UTC hour |
 | n/a | stages | | no stage changes the result: it has no `require` and does nothing at build time |
 
 Before 1970 and round trips: conformance [utc-moments-round-trip](../../../conformance/14-standard-library/utc-moments-round-trip.kav).

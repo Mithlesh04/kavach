@@ -1,0 +1,23 @@
+// Item: drop
+// Category: basic
+// About: A type that implements Drop runs its drop when the block that holds its value ends, after the code that follows its last use.
+// Spec: 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, template
+// expect output: working
+// expect output: released orders
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn main() {
+    const _guard = Guard(name: "orders")
+    print("working")
+}

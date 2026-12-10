@@ -29,5 +29,7 @@ Spec: [1.8 Operators](../../../../docs/spec/01-basics/08-operators.md). Usage ca
 | [misuse-combinations.cases.toml](misuse-combinations.cases.toml) | misuse | negative, 3 rows | `&` on a range type in a condition, `>>` on a Float in a lambda, `&` on an optional in a template |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | negative and too-wide shifts, overflow |
 | [recipes-pack-a-color](recipes-pack-a-color.kav) | recipes | positive | Red, green and blue are packed into one number with `<<` and `\|`, and green is read back with `>>` and `&`. |
+| [recipes-file-permission-flags](recipes-file-permission-flags.kav) | recipes | positive | permission flags granted, taken and checked |
+| [recipes-subnet-mask-from-a-prefix](recipes-subnet-mask-from-a-prefix.kav) | recipes | positive | a subnet mask from a prefix length |
 | [stages-generated-shift](stages-generated-shift.kav) | stages | positive, test fail | A run with small bit numbers builds the permission mask, but kavach test also tries -1 and the largest Int, for which the shift panics. |
 | [stages-known-shift-past-width](stages-known-shift-past-width.kav) | stages | negative | A shift of known values that always panics is a compile error, as an overflow of `+` is |

@@ -18,4 +18,6 @@
 | [misuse-kept-as-another-type](misuse-kept-as-another-type.kav) | misuse | negative | The record kept as an `Int` |
 | [fails-a-broken-message](fails-a-broken-message.kav) | fails | failure | A message cut off: `BadMessage` |
 | [recipes-check-an-order](recipes-check-an-order.kav) | recipes | positive | An order handler refuses an order with no quantity |
+| [recipes-two-methods-two-types](recipes-two-methods-two-types.kav) | recipes | positive | a different message type for each method |
+| [recipes-an-older-client](recipes-an-older-client.kav) | recipes | positive | an older client's order: a default and a none for the new fields |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

@@ -1,0 +1,28 @@
+// Item: kavach-toml.test.time_budget
+// Category: recipes
+// About: A nightly job runs kavach test --deep with many more cases and two seconds per call, on a rounding function bounded by its contracts.
+// Spec: 11.9, 10.11, 7.1, 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.test, require, ensure, example
+// File: kavach.toml
+//     [package]
+//     name = "ledger"
+//     version = "0.1.0"
+//
+//     [test]
+//     cases = 300
+//     deep_cases = 100_000
+//     time_budget = "2s"
+// expect test pass
+
+fn round_to_five(cents: Int) -> Int
+    require cents >= 0 and cents <= 1_000_000_000
+    ensure result % 5 == 0
+    ensure result >= cents and result - cents < 5
+    example round_to_five(12) == 15
+    example round_to_five(20) == 20
+{
+    (cents + 4) / 5 * 5
+}

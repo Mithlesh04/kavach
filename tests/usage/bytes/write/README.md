@@ -19,4 +19,6 @@ Conformance: [bytes-write-numbers-in-place](../../../conformance/02-types/bytes-
 | [misuse-text-value](misuse-text-value.kav) | misuse | negative | write's value is a number of the type it names, not text. |
 | [fails-past-the-end](fails-past-the-end.kav) | fails | failure | A write whose bytes don't all fit panics: it never makes the Bytes longer. |
 | [recipes-length-prefix](recipes-length-prefix.kav) | recipes | positive | Build a message whose first two bytes give the length of its body. |
+| [recipes-fill-in-a-checksum](recipes-fill-in-a-checksum.kav) | recipes | positive | Leave room for a 16-bit checksum at a packet's end, then write it in once the body is known. |
+| [recipes-bump-a-stored-counter](recipes-bump-a-stored-counter.kav) | recipes | positive | Bump a visit counter kept inside a small binary record, reading it and writing it back in place. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

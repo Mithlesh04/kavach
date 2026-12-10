@@ -19,4 +19,6 @@ Conformance: [bytes-read-varints](../../../conformance/02-types/bytes-read-varin
 | [misuse-text-place](misuse-text-place.kav) | misuse | negative | read_varint takes the place as an Int. |
 | n/a | fails | | It never fails: a number past the end or past 64 bits gives `none` |
 | [recipes-round-trip-a-list](recipes-round-trip-a-list.kav) | recipes | positive | Write a list of numbers as varints and read them all back. |
+| [recipes-read-protobuf-fields](recipes-read-protobuf-fields.kav) | recipes | positive | Read the fields of a Protocol Buffers message: each key's field number and wire type, then its value. |
+| [recipes-length-prefixed-records](recipes-length-prefixed-records.kav) | recipes | positive | Read records stored one after another, each after a varint giving its length. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

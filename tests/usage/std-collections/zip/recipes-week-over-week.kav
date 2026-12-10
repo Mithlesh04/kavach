@@ -1,0 +1,24 @@
+// Item: std.collections.zip
+// Category: recipes
+// About: Compare each day's sales with the same day last week, saying up, down or the same.
+// Spec: 14.9, 14.2, 2.3, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, for, if, tuple
+// expect output: mon: up 10
+// expect output: tue: down 10
+// expect output: wed: same 0
+
+use std.collections
+
+fn main() {
+    const days = ["mon", "tue", "wed"]
+    const last_week = [120, 90, 150]
+    const this_week = [130, 80, 150]
+    const change = collections.zip(last_week, this_week).map(p => p.1 - p.0)
+    for (day, diff) in collections.zip(days, change) {
+        const arrow = if diff > 0 { "up" } else if diff < 0 { "down" } else { "same" }
+        print(`{day}: {arrow} {diff.abs()}`)
+    }
+}

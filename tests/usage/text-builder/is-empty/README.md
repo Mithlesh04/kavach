@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-builder-as-condition](misuse-builder-as-condition.kav) | misuse | negative | A builder is not a Bool: ask is_empty. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-join-filled-fields](recipes-join-filled-fields.kav) | recipes | positive | Join the filled-in parts of an address, with a comma only between them. |
+| [recipes-csv-with-one-header](recipes-csv-with-one-header.kav) | recipes | positive | Export paid orders as CSV, writing the header only before the first row. |
+| [recipes-list-in-a-sentence](recipes-list-in-a-sentence.kav) | recipes | positive | Write a shopping list as a sentence, with commas and an `and` before the last item. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

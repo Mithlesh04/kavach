@@ -1,0 +1,39 @@
+// Item: text-builder.is_empty
+// Category: recipes
+// About: Export paid orders as CSV, writing the header only before the first row.
+// Spec: 2.18, 2.4, 3.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, for, text-builder.push, text-builder.push_char
+// expect output: id,customer,total
+// expect output: 1,Asha,120
+// expect output: 3,Lena,300
+
+type Order {
+    id: Int
+    customer: String
+    total: Int
+    paid: Bool
+}
+
+fn export(orders: [Order]) -> TextBuilder {
+    let csv = TextBuilder()
+    for o in orders.filter(.paid) {
+        if csv.is_empty() {
+            csv.push(`id,customer,total\n`)
+        }
+        csv.push(`{o.id},{o.customer},{o.total}`)
+        csv.push_char('\n')
+    }
+    csv
+}
+
+fn main() {
+    const orders = [
+        Order(id: 1, customer: "Asha", total: 120, paid: true),
+        Order(id: 2, customer: "Ravi", total: 40, paid: false),
+        Order(id: 3, customer: "Lena", total: 300, paid: true),
+    ]
+    print(export(orders), end: "")
+}

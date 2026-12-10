@@ -5,7 +5,7 @@ about = "A match on what gen.{func} gives picks a field's value inside sample."
 spec = "14.7, 4.3, 11.3"
 since = "1.0.0"
 source = "ai"
-uses = "Sample, ensure, match"
+uses = "std.test.Sample, ensure, match"
 template = '''
 type Parcel: Sample {
     label: String

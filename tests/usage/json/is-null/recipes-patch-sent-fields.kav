@@ -1,0 +1,30 @@
+// Item: json.is_null
+// Category: recipes
+// About: Apply a patch to a profile, changing only the fields the patch sends.
+// Spec: 2.12, 2.4, 4.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, json.index, json.text, if, operator.logic, fn
+// expect output: Profile(name: "Asha", city: "Mumbai")
+
+type Profile {
+    name: String
+    city: String
+}
+
+fn apply(p: Profile, patch: Json) -> Profile {
+    let out = p
+    if not patch["name"].is_null() {
+        out.name = patch["name"].text() ?? p.name
+    }
+    if not patch["city"].is_null() {
+        out.city = patch["city"].text() ?? p.city
+    }
+    out
+}
+
+fn main() {
+    const patch: Json = {"city": "Mumbai"}
+    print(apply(Profile(name: "Asha", city: "Pune"), patch))
+}

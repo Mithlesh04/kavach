@@ -1,0 +1,27 @@
+// Item: string.lines
+// Category: recipes
+// About: Count the log lines of each level, skipping blank lines.
+// Spec: 14.2, 1.7, 2.2, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.is_blank, string.split, list.map, list.count_by
+// expect output: {"INFO": 2, "WARN": 2, "ERROR": 1}
+
+fn level_counts(log: String) -> {String: Int} {
+    const filled = log.lines().filter(line => not line.is_blank())
+    const levels = filled.map(line => line.split(" ")[0])
+    levels.count_by(level => level)
+}
+
+fn main() {
+    const log = `
+        INFO start
+        WARN slow disk
+
+        INFO request /
+        ERROR db down
+        WARN retry
+        `
+    print(level_counts(log))
+}

@@ -5,7 +5,7 @@ about = "A tagged template with param takes {input} as its parameter; the value 
 spec = "10.15, 1.7, 2.12"
 since = "1.0.0"
 source = "ai"
-uses = "type, json, record"
+uses = "record, json"
 template = """
 type Query {
     text: String

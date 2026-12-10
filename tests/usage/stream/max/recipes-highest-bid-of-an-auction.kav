@@ -1,0 +1,32 @@
+// Item: stream.max
+// Category: recipes
+// About: An auction finds the highest bid and the bidder who made it, and an auction with no bids gives 0.
+// Spec: 2.22, 14.2, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, stream.map, list.find, operator.optional-chain, operator.default
+// Only: interp
+// expect output: sold for 750 to ravi
+// expect output: no bids: 0
+
+type Bid {
+    bidder: String
+    amount: Int
+}
+
+fn highest(bids: Stream<Bid>) -> Int {
+    bids.map(b => b.amount).max() ?? 0
+}
+
+fn main() {
+    const bids = [
+        Bid(bidder: "asha", amount: 500),
+        Bid(bidder: "ravi", amount: 750),
+        Bid(bidder: "meera", amount: 620),
+    ]
+    const top = highest(bids)
+    const winner = bids.find(b => b.amount == top)
+    print(`sold for {top} to {winner?.bidder ?? "nobody"}`)
+    print(`no bids: {highest([])}`)
+}

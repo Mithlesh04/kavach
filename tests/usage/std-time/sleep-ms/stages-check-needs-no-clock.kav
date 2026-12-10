@@ -1,0 +1,15 @@
+// Item: std.time.sleep_ms
+// Category: stages
+// About: Calling sleep_ms is a wait only while the program runs; kavach check reads the call, waits for nothing and finds no error.
+// Spec: 14.4, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check
+
+use std.time
+
+fn main() {
+    time.sleep_ms(3_600_000)
+    print("an hour later")
+}

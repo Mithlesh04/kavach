@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, std.net.listen, std.net.connect
+// Uses: record, std.net.listen, std.net.connect
 // Needs: net
 // expect output: set: idle 45 s, every 5 s, 6 probes
 

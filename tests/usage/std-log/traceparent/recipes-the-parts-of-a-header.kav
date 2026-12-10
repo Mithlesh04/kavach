@@ -1,0 +1,27 @@
+// Item: std.log.traceparent
+// Category: recipes
+// About: A gateway splits the header into its W3C parts before passing it on: four parts, a 32-digit trace id and a 16-digit span id; outside a span there is none.
+// Spec: 14.12, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.span, string.split, string.len, if let
+// expect output: outside a span: none
+// expect output: 4 parts, trace 32 digits, span 16 digits
+
+use std.log
+
+fn describe() -> String {
+    if let header = log.traceparent() {
+        const parts = header.split("-")
+        return `{parts.len()} parts, trace {parts[1].len()} digits, span {parts[2].len()} digits`
+    }
+    "none"
+}
+
+fn main() {
+    print(`outside a span: {describe()}`)
+    log.span("gateway") {
+        print(describe())
+    }
+}

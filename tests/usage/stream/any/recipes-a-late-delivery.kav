@@ -1,0 +1,30 @@
+// Item: stream.any
+// Category: recipes
+// About: A day's deliveries are flagged when any of them is later than the grace period, a missing delay counting as on time.
+// Spec: 2.22, 14.2, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.default, for
+// expect output: grace 15: true
+// expect output: grace 60: false
+
+type Delivery {
+    route: String
+    late_by_minutes: Int?
+}
+
+fn any_late(deliveries: Stream<Delivery>, grace: Int) -> Bool {
+    deliveries.any(d => (d.late_by_minutes ?? 0) > grace)
+}
+
+fn main() {
+    const today = [
+        Delivery(route: "north", late_by_minutes: none),
+        Delivery(route: "south", late_by_minutes: 10),
+        Delivery(route: "east", late_by_minutes: 45),
+    ]
+    for grace in [15, 60] {
+        print(`grace {grace}: {any_late(today, grace)}`)
+    }
+}

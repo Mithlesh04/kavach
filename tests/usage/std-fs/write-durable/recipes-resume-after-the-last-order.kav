@@ -1,0 +1,37 @@
+// Item: std.fs.write_durable
+// Category: recipes
+// About: An order worker forces the number of each finished order to the disk, so after a restart it knows where to go on from.
+// Spec: 14.3, 2.13, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.text, int, catch, operator.default, for
+// Needs: files
+// expect output: processed order 1
+// expect output: processed order 2
+// expect output: processed order 3
+// expect output: resuming after order 3
+
+use std.fs
+
+fn process(path: String, orders: [Int]) ! FsError uses Fs {
+    for order in orders {
+        print(`processed order {order}`)
+        const text = `{order}`
+        try fs.write_durable(path, text.bytes())
+    }
+}
+
+fn resume_point(path: String) -> Int ! FsError uses Fs {
+    const text = (try fs.read_bytes(path)).text() ?? "0"
+    Int(text) catch _ => 0
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-write-durable-resume"
+    const path = `{dir}/last-order`
+    try fs.create_dir(dir)
+    try process(path, [1, 2, 3])
+    print(`resuming after order {try resume_point(path)}`)
+    try fs.remove_all(dir)
+}

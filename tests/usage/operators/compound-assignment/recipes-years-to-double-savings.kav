@@ -1,0 +1,26 @@
+// Item: operator.compound-assignment
+// Category: recipes
+// About: Savings grow by whole rupees of interest each year with `+=`, and `years += 1` counts the years until they double.
+// Spec: 1.8, 4.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, let, operator.arithmetic, for
+// expect output: 10%: 8 years
+// expect output: 25%: 4 years
+
+fn years_to_double(start: Int, rate_percent: Int) -> Int {
+    let balance = start
+    let years = 0
+    while balance < start * 2 {
+        balance += balance * rate_percent / 100
+        years += 1
+    }
+    years
+}
+
+fn main() {
+    for rate in [10, 25] {
+        print(`{rate}%: {years_to_double(1000, rate)} years`)
+    }
+}

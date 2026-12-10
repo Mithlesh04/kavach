@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: reveal, try, catch, int.convert, bool.convert
+// Uses: reveal, try, catch, int, bool
 // Env: SHOP_PORT=9000
 // expect output: listening on 9000, debug false
 

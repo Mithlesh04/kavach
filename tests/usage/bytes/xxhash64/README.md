@@ -19,4 +19,6 @@ Conformance: [bytes-xxhash64-hashes](../../../conformance/02-types/bytes-xxhash6
 | [misuse-stored-as-int](misuse-stored-as-int.kav) | misuse | negative | xxhash64 gives a UInt64, which is not an Int. |
 | n/a | fails | | It never fails: every `Bytes` has a hash |
 | [recipes-detect-a-change](recipes-detect-a-change.kav) | recipes | positive | Tell whether data changed since its hash was saved. |
+| [recipes-page-cache](recipes-page-cache.kav) | recipes | positive | Cache rendered pages under the hash of their path, rendering each page only once. |
+| [recipes-changed-files](recipes-changed-files.kav) | recipes | positive | Compare two snapshots of a folder by the hash of each file, listing what was added, changed or removed. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

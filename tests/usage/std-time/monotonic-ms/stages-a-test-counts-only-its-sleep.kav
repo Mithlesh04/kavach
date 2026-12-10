@@ -1,0 +1,19 @@
+// Item: std.time.monotonic_ms
+// Category: stages
+// About: Run for real, monotonic_ms counts time that passed; under kavach test on a frozen clock it counts only what the test slept, so a minute's sleep reads as exactly 60000.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.sleep
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+test "a minute in no time" {
+    time.freeze(0)
+    time.sleep(1.minutes)
+    assert time.monotonic_ms() == 60_000
+}

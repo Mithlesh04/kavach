@@ -1,0 +1,34 @@
+// Item: list.sum
+// Category: recipes
+// About: Friends share a trip's costs evenly: each one's payments are summed to see who owes and who gets money back.
+// Spec: 14.2, 2.2, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.len, for, if
+// expect output: Asha gets back 700
+// expect output: Ravi owes 200
+// expect output: Meena owes 500
+
+type Expense {
+    paid_by: String
+    amount: Int
+}
+
+fn main() {
+    const friends = ["Asha", "Ravi", "Meena"]
+    const expenses = [
+        Expense(paid_by: "Asha", amount: 900),
+        Expense(paid_by: "Ravi", amount: 300),
+        Expense(paid_by: "Asha", amount: 300),
+    ]
+    const share = expenses.sum(e => e.amount) / friends.len()
+    for name in friends {
+        const paid = expenses.filter(e => e.paid_by == name).sum(e => e.amount)
+        if paid >= share {
+            print(`{name} gets back {paid - share}`)
+        } else {
+            print(`{name} owes {share - paid}`)
+        }
+    }
+}

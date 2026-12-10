@@ -1,0 +1,33 @@
+// Item: text-builder.replace
+// Category: recipes
+// About: Apply a spell checker's fixes to a sentence, last one first so earlier positions stay right.
+// Spec: 2.18, 14.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, for, text-builder.to_string
+// expect output: The cat sat on the mat and slept.
+
+type Fix {
+    start: Int
+    end: Int
+    text: String
+}
+
+fn apply(sentence: String, fixes: [Fix]) -> String {
+    let out = TextBuilder(sentence)
+    for change in fixes.sort_by(f => -f.start) {
+        out.replace(change.start, change.end, change.text)
+    }
+    out.to_string()
+}
+
+fn main() {
+    const sentence = "Teh cat sat on teh mat adn slept."
+    const fixes = [
+        Fix(start: 0, end: 3, text: "The"),
+        Fix(start: 15, end: 18, text: "the"),
+        Fix(start: 23, end: 26, text: "and"),
+    ]
+    print(apply(sentence, fixes))
+}

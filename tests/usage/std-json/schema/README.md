@@ -31,4 +31,6 @@
 | [conformance: json-schema-of-a-type-that-holds-itself-is-a-compile-error](../../../conformance/02-types/json-schema-of-a-type-that-holds-itself-is-a-compile-error.kav) | misuse | conformance | nor a record or union that holds itself |
 | n/a | fails | | it never fails while running: a type with no schema is refused while compiling |
 | [recipes-list-required-fields](recipes-list-required-fields.kav) | recipes | positive | the fields a form needs, for its user |
+| [recipes-form-inputs-from-a-type](recipes-form-inputs-from-a-type.kav) | recipes | positive | a form input for each field, from its schema type |
+| [recipes-missing-required-fields](recipes-missing-required-fields.kav) | recipes | positive | the required fields a body leaves out |
 | n/a | stages | | it is worked out from a type alone; no value known or unknown reaches it |

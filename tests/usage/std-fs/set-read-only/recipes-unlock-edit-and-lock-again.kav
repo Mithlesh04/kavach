@@ -1,0 +1,39 @@
+// Item: std.fs.set_read_only
+// Category: recipes
+// About: A price editor unlocks a locked file for one change, writes it, and locks it again, so it stays read-only.
+// Spec: 14.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.info, std.fs.write_text, std.fs.read_text, if
+// Needs: files
+// expect output: was locked: true
+// expect output: text: tea = 35
+// expect output: locked again: true
+
+use std.fs
+
+fn edit(path: String, text: String) -> Bool ! FsError uses Fs {
+    const was_locked = (try fs.info(path)).read_only
+    if was_locked {
+        try fs.set_read_only(path, false)
+    }
+    try fs.write_text(path, text)
+    if was_locked {
+        try fs.set_read_only(path, true)
+    }
+    was_locked
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-read-only-edit"
+    const path = `{dir}/prices.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "tea = 30")
+    try fs.set_read_only(path, true)
+    print(`was locked: {try edit(path, "tea = 35")}`)
+    print(`text: {try fs.read_text(path)}`)
+    print(`locked again: {(try fs.info(path)).read_only}`)
+    try fs.set_read_only(path, false)
+    try fs.remove_all(dir)
+}

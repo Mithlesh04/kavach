@@ -1,0 +1,29 @@
+schema = 1
+item = "list"
+category = "layout"
+about = "`if` and `for` items of a list literal written {layout} give the same items: inside `[ … ]` a line break never ends the statement, even after an item's `}` (1.1)."
+spec = "1.1, 1.2, 2.2, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "if, for, comments, operator.arithmetic,list.filter, string.upper, string.len"
+template = '''
+fn menu(paid: Bool, pages: [String]) -> [String] {
+    {code}
+}
+
+fn main() {
+    print(menu(true, ["faq", "terms"]))
+    print(menu(false, []))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "layout", "code", "out"]
+rows = [
+  ["else-on-the-next-line", "with `else` on the line after the `if` item's `}`", "[\n        \"order\",\n        if paid {\n            \"paid\"\n        }\n        else {\n            \"due\"\n        },\n    ] + pages", "[\"order\", \"paid\", \"faq\", \"terms\"]\n[\"order\", \"due\"]"],
+  ["brace-on-the-next-line", "with each item's `{` on the line after its `if` or `for`", "[\n        \"order\",\n        if paid\n        {\n            \"paid\"\n        },\n        for p in pages\n        {\n            p\n        },\n    ]", "[\"order\", \"paid\", \"faq\", \"terms\"]\n[\"order\"]"],
+  ["for-body-over-lines", "with a `for` item whose body is two lines", "[\n        if paid { \"paid\" } else { \"due\" },\n        for p in pages {\n            const shout = p.upper()\n            shout\n        },\n    ]", "[\"paid\", \"FAQ\", \"TERMS\"]\n[\"due\"]"],
+  ["iterable-chain-on-the-next-line", "with the `for` item's list worked out by a method on the next line", "[\n        for p in pages\n            .filter(page => page.len() > 3) {\n            p\n        },\n        if not paid { \"due\" },\n    ]", "[\"terms\"]\n[\"due\"]"],
+  ["condition-broken-after-and", "with an `if` item's condition broken after `and`, and an `else if`", "[\n        if paid and\n            pages.len() > 1 {\n            \"bulk\"\n        } else if paid {\n            \"single\"\n        } else {\n            \"due\"\n        },\n    ]", "[\"bulk\"]\n[\"due\"]"],
+  ["commas-at-the-start-of-lines", "with each comma at the start of the next item's line", "[\n        \"order\"\n        , if paid { \"paid\" }\n        , for p in pages { p }\n    ]", "[\"order\", \"paid\", \"faq\", \"terms\"]\n[\"order\"]"],
+  ["comment-lines-and-a-blank-line", "with comment lines, a blank line and a comment after an item", "[\n        // always first\n        \"order\",\n\n        // only when paid\n        if paid { \"paid\" },\n        for p in pages { p },    // every page\n    ]", "[\"order\", \"paid\", \"faq\", \"terms\"]\n[\"order\"]"],
+]

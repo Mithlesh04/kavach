@@ -1,0 +1,19 @@
+// Item: json.len
+// Category: recipes
+// About: Size each part of a database dump, arrays and objects alike, and name the largest.
+// Spec: 2.12, 14.2, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.object, dict.map_values, dict.to_list, list.max_by, if let
+// expect output: {"users": 3, "orders": 5, "settings": 2}
+// expect output: largest: orders (5)
+
+fn main() {
+    const dump: Json = {"users": [1, 2, 3], "orders": [1, 2, 3, 4, 5], "settings": {"theme": "dark", "lang": "hi"}}
+    const sizes = (dump.object() ?? {:}).map_values(t => t.len())
+    print(sizes)
+    if let top = sizes.to_list().max_by(p => p.1) {
+        print(`largest: {top.0} ({top.1})`)
+    }
+}

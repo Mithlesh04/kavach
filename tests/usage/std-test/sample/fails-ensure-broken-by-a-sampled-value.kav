@@ -1,0 +1,23 @@
+// Item: std.test.Sample
+// Category: fails
+// About: Every value the sample gives has a negative x, and the function returns it, so its ensure that the result is not negative fails under kavach test.
+// Spec: 11.3, 14.7, 7.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure, std.test.Gen.int
+// expect test fail
+
+type Point: Sample {
+    x: Int
+
+    fn sample(gen: Gen) -> Point {
+        Point(x: gen.int(-10, -1))
+    }
+}
+
+fn distance(p: Point) -> Int
+    ensure result >= 0
+{
+    p.x
+}

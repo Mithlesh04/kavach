@@ -19,4 +19,6 @@
 | [misuse-list-kept-as-one](misuse-list-kept-as-one.kav) | misuse | negative | The list kept as one record |
 | [fails-one-broken-message](fails-one-broken-message.kav) | fails | failure | One message cut off |
 | [recipes-add-up-a-cart](recipes-add-up-a-cart.kav) | recipes | positive | A cart handler totals every line streamed to it |
+| [recipes-a-bulk-insert-with-a-limit](recipes-a-bulk-insert-with-a-limit.kav) | recipes | positive | at most three rows per call |
+| [recipes-merge-batches-in-order](recipes-merge-batches-in-order.kav) | recipes | positive | batches joined and sorted |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

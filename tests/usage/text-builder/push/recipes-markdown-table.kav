@@ -1,0 +1,40 @@
+// Item: text-builder.push
+// Category: recipes
+// About: Build a Markdown table of an order's lines for a README or a chat message.
+// Spec: 2.18, 2.4, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.join, for, text-builder.push_char
+// expect output: | Item | Qty | Total |
+// expect output: |---|---|---|
+// expect output: | Pen | 3 | 30 |
+// expect output: | Notebook | 2 | 90 |
+// expect output: | Bag | 1 | 600 |
+
+type Line {
+    item: String
+    qty: Int
+    price: Int
+}
+
+fn table(lines: [Line]) -> TextBuilder {
+    let md = TextBuilder()
+    md.push(`| Item | Qty | Total |\n`)
+    md.push(`|---|---|---|\n`)
+    for l in lines {
+        const cells = [l.item, `{l.qty}`, `{l.qty * l.price}`]
+        md.push(`| {cells.join(" | ")} |`)
+        md.push_char('\n')
+    }
+    md
+}
+
+fn main() {
+    const lines = [
+        Line(item: "Pen", qty: 3, price: 10),
+        Line(item: "Notebook", qty: 2, price: 45),
+        Line(item: "Bag", qty: 1, price: 600),
+    ]
+    print(table(lines), end: "")
+}

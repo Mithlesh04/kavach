@@ -1,0 +1,31 @@
+// Item: bytes.of_list
+// Category: recipes
+// About: Pack a row of RGB pixels into bytes for an image file, then read one pixel back.
+// Spec: 2.13, 2.4, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.flat_map, bytes.slice, bytes.to_list
+// expect output: Bytes(ff00000080ff0c2238)
+// expect output: [0, 128, 255]
+
+type Pixel {
+    r: UInt8
+    g: UInt8
+    b: UInt8
+}
+
+fn pack(row: [Pixel]) -> Bytes {
+    Bytes.of_list<UInt8>(row.flat_map(p => [p.r, p.g, p.b]))
+}
+
+fn main() {
+    const row = [
+        Pixel(r: 255, g: 0, b: 0),
+        Pixel(r: 0, g: 128, b: 255),
+        Pixel(r: 12, g: 34, b: 56),
+    ]
+    const data = pack(row)
+    print(data)
+    print(data[3:6].to_list())
+}

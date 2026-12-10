@@ -1,0 +1,29 @@
+// Item: std.log.warn
+// Category: recipes
+// About: A stock check walks the stock dict and writes a warning for each item running low, chosen in a match arm with a guard.
+// Spec: 14.12, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.to_list, match, for, destructuring
+// expect output: WARN LowStock(item: "tea", left: 3)
+// expect output: WARN LowStock(item: "jam", left: 0)
+// expect output: checked 3 items
+
+use std.log
+
+type LowStock: LogEvent {
+    item: String
+    left: Int
+}
+
+fn main() {
+    const stock = {"tea": 3, "rice": 40, "jam": 0}
+    for (item, left) in stock.to_list() {
+        match left {
+            n if n < 5 => log.warn(LowStock(item: item, left: n)),
+            _ => {},
+        }
+    }
+    print(`checked {stock.len()} items`)
+}

@@ -1,0 +1,27 @@
+// Item: std.crypto.token
+// Category: recipes
+// About: Signing in makes a session token that maps to the user; a request with it finds the user, and after signing out it finds no one.
+// Spec: 14.19, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.get, dict.remove, operator.default
+// expect output: request as asha
+// expect output: forged token: request as guest
+// expect output: after sign-out: request as guest
+
+use std.crypto
+
+fn who(sessions: {String: String}, token: String) -> String {
+    `request as {sessions.get(token) ?? "guest"}`
+}
+
+fn main() {
+    let sessions: {String: String} = {:}
+    const token = crypto.token()
+    sessions[token] = "asha"
+    print(who(sessions, token))
+    print(`forged token: {who(sessions, crypto.token())}`)
+    sessions.remove(token)
+    print(`after sign-out: {who(sessions, token)}`)
+}

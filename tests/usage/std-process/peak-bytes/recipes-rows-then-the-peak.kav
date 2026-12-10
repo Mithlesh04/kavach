@@ -1,0 +1,29 @@
+// Item: std.process.peak_bytes
+// Category: recipes
+// About: An export builds its rows, then reads the memory peak again: it never shrinks, and in mebibytes it stays under a 16 GiB limit.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.push, for, operator.range, operator.compare
+// expect output: 10000 rows
+// expect output: peak never shrinks: true
+// expect output: under the limit: true
+
+use std.process
+
+fn mebibytes(bytes: Int) -> Int {
+    bytes / 1_048_576
+}
+
+fn main() {
+    const before = process.peak_bytes()
+    let rows: [String] = []
+    for i in 0..10_000 {
+        rows.push(`order {i}`)
+    }
+    const after = process.peak_bytes()
+    print(`{rows.len()} rows`)
+    print(`peak never shrinks: {after >= before}`)
+    print(`under the limit: {mebibytes(after) < 16_384}`)
+}

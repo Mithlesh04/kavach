@@ -1,0 +1,32 @@
+// Item: text-builder.remove
+// Category: recipes
+// About: Cut filler words out of a draft sentence where the builder's view finds them.
+// Spec: 2.18, 2.7, 4.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, for, string.len, text-builder.view, text-builder.len, text-builder.to_string
+// expect output: This is a simple and easy fix.
+// expect output: 18 characters removed
+
+fn tighten(draft: String, fillers: [String]) -> TextBuilder {
+    let text = TextBuilder(draft)
+    for word in fillers {
+        if let at = text.view().find(word) {
+            text.remove(at, at + word.len())
+        }
+    }
+    text
+}
+
+fn main() {
+    const draft = "This is a very simple and really quite easy fix."
+    const fillers = [
+        "very ",
+        "really ",
+        "quite ",
+    ]
+    const result = tighten(draft, fillers)
+    print(result)
+    print(`{draft.len() - result.len()} characters removed`)
+}

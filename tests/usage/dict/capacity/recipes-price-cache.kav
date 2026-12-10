@@ -1,0 +1,32 @@
+// Item: dict.capacity
+// Category: recipes
+// About: Cache prices in a dict sized while running; once it is full, new items are looked up each time.
+// Spec: 2.2, 4.4, 4.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.contains_key, dict.is_full, for, continue, if, fn
+// expect output: 4 misses, cached {"tea": 30, "jam": 30}
+
+fn price_of(item: String) -> Int {
+    item.len() * 10
+}
+
+fn serve(cache_size: Int, requests: [String]) {
+    let cache: {String: Int} = Dict.capacity(cache_size)
+    let misses = 0
+    for item in requests {
+        if cache.contains_key(item) {
+            continue
+        }
+        misses += 1
+        if not cache.is_full() {
+            cache[item] = price_of(item)
+        }
+    }
+    print(`{misses} misses, cached {cache}`)
+}
+
+fn main() {
+    serve(2, ["tea", "jam", "tea", "rice", "jam", "rice"])
+}

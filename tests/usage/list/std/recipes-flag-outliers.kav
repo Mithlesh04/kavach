@@ -1,0 +1,19 @@
+// Item: list.std
+// Category: recipes
+// About: Readings more than 1.5 standard deviations from the mean are flagged, with the population form.
+// Spec: 14.2, 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean, list.filter, float.abs, operator.default
+// expect output: mean 16.0, spread 12.0
+// expect output: outliers: [40.0]
+
+fn main() {
+    const readings = [10.0, 10.0, 10.0, 10.0, 40.0]
+    const mean = readings.mean(r => r) ?? 0.0
+    const spread = readings.std(r => r, correction: 0) ?? 0.0
+    print(`mean {mean}, spread {spread}`)
+    const outliers = readings.filter(r => (r - mean).abs() > 1.5 * spread)
+    print(`outliers: {outliers}`)
+}

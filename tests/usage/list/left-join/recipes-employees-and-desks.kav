@@ -1,0 +1,30 @@
+// Item: list.left_join
+// Category: recipes
+// About: Every employee is listed with their desk, and those with no desk yet are listed too.
+// Spec: 14.2, 2.2, 2.4, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.optional-chain, operator.default, for
+// expect output: Asha: A-04
+// expect output: Ravi: no desk yet
+// expect output: Meena: B-12
+
+type Employee {
+    id: Int
+    name: String
+}
+
+type Desk {
+    employee: Int
+    code: String
+}
+
+fn main() {
+    const staff = [Employee(id: 1, name: "Asha"), Employee(id: 2, name: "Ravi"), Employee(id: 3, name: "Meena")]
+    const desks = [Desk(employee: 3, code: "B-12"), Desk(employee: 1, code: "A-04")]
+    const rows = staff.left_join(desks, e => e.id, d => d.employee, (e, d) => `{e.name}: {d?.code ?? "no desk yet"}`)
+    for row in rows {
+        print(row)
+    }
+}

@@ -1,0 +1,27 @@
+// Item: std.regex.advanced
+// Category: recipes
+// About: Point to the lines of a draft that repeat a word, using a backreference.
+// Spec: 14.8, 2.7, 4.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.regex.Regex.captures, if let, list.enumerate, optional, for
+// expect output: line 1: "the" twice
+// expect output: line 3: "it" twice
+
+use std.regex
+
+fn main() ! Error {
+    const doubled = try regex.advanced("\b(\w+)\s+\1\b")
+    const draft = [
+        "This is the the plan.",
+        "Nothing wrong here.",
+        "We will ship it it soon.",
+    ]
+    for (i, line) in draft.enumerate() {
+        if let parts = doubled.captures(line) {
+            const word = parts[1] ?? ""
+            print(`line {i + 1}: "{word}" twice`)
+        }
+    }
+}

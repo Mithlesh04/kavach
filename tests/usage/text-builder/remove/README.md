@@ -19,4 +19,6 @@ Conformance: [text-builder-start-after-end-panics](../../../conformance/02-types
 | [misuse-one-position](misuse-one-position.kav) | misuse | negative | remove takes a start and an end; to remove to the end, give len as the end. |
 | n/a | fails | | A start after the end panics: already a conformance test, linked above |
 | [recipes-strip-a-comment](recipes-strip-a-comment.kav) | recipes | positive | Take an HTML comment out of a page being built. |
+| [recipes-drop-the-last-comma](recipes-drop-the-last-comma.kav) | recipes | positive | List what is in stock with a comma after each, then remove the comma left after the last one. |
+| [recipes-cut-filler-words](recipes-cut-filler-words.kav) | recipes | positive | Cut filler words out of a draft sentence where the builder's view finds them. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

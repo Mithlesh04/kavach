@@ -17,6 +17,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, inferred item type, last room, Unicode, list, none, largest UInt8 |
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | text onto a list of numbers |
 | [recipes-collect-form-errors](recipes-collect-form-errors.kav) | recipes | positive | errors collected from a form |
+| [recipes-fizz-buzz](recipes-fizz-buzz.kav) | recipes | positive | the words of FizzBuzz pushed onto a list |
+| [recipes-order-history-lines](recipes-order-history-lines.kav) | recipes | positive | a line pushed for each order event |
 | n/a | stages | | the spec gives push no compile-time check: a push onto a full list panics (2.2, 1.8 lists no push), see limits-full.cases.toml |
 | [conformance: a-push-past-a-limit-in-the-type-panics](../../../conformance/02-types/a-push-past-a-limit-in-the-type-panics.kav) | fails | failure | push onto a full list |
 | [conformance: a-changing-method-on-a-missing-dict-key-panics](../../../conformance/02-types/a-changing-method-on-a-missing-dict-key-panics.kav) | fails | failure | push on a missing dict entry |

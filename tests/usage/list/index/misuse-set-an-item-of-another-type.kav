@@ -1,0 +1,20 @@
+// Item: list.index
+// Category: misuse
+// About: An item set by index must have the list's item type, so text in a list of Int is refused.
+// Spec: 2.19, 2.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         let prices = [10, 20, 30]
+//         prices[0] = 15
+//         print(prices)
+//     }
+// expect compile error
+
+fn main() {
+    let prices = [10, 20, 30]
+    prices[0] = "fifteen"    // error: type-mismatch
+    print(prices)
+}

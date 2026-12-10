@@ -1,0 +1,23 @@
+// Item: list.index
+// Category: stages
+// About: A for loop over a range of known numbers is checked when compiling, so its last round reading past a known list is refused, not left to panic.
+// Spec: 1.8, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range
+// Fix:
+//     fn main() {
+//         const sizes = [1, 2, 3]
+//         for i in 0..3 {
+//             print(sizes[i])
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    const sizes = [1, 2, 3]
+    for i in 0..4 {
+        print(sizes[i])    // error: always-fails
+    }
+}

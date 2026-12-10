@@ -1,0 +1,43 @@
+// Item: std.grpc.reply_stream
+// Category: recipes
+// About: A server streams the rows of a CSV text as messages, skipping the header line, and the client prints each row as it arrives.
+// Spec: 14.14, 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.each, std.grpc.read, std.grpc.failed, std.net.listen, string.lines, string.split, list.slice, list.map
+// Needs: net
+// expect output: asha lives in pune
+// expect output: ravi lives in delhi
+// expect output: meera lives in goa
+
+use std.grpc
+use std.net
+
+pub type Ask {
+    file: String
+}
+
+pub type Row {
+    name: String
+    city: String
+}
+
+fn rows(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    if ask.file != "people.csv" {
+        return grpc.failed(5, `no file {ask.file}`)
+    }
+    const sheet = `name,city\nasha,pune\nravi,delhi\nmeera,goa\n`
+    grpc.reply_stream(sheet.lines()[1:].map(line => {
+        const cells = line.split(",")
+        Row(name: cells[0], city: cells[1])
+    }))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, rows)
+    const target = `http://{listener.address()}`
+    try grpc.each<Ask, Row>(target, "/files.Csv/Rows", Ask(file: "people.csv"), r => print(`{r.name} lives in {r.city}`))
+}

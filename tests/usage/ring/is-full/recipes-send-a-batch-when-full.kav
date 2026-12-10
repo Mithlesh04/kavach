@@ -1,0 +1,25 @@
+// Item: ring.is_full
+// Category: recipes
+// About: Events are sent in batches of three as soon as the ring fills, and a new ring starts each batch.
+// Spec: 2.2, 4.4, 4.1, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, ring.to_list, ring.len, for, if, operator.compound-assignment
+// expect output: send ["a", "b", "c"]
+// expect output: send ["d", "e", "f"]
+// expect output: 2 batches sent, 1 waiting
+
+fn main() {
+    let batch = Ring<String, max: 3>()
+    let sent = 0
+    for event in ["a", "b", "c", "d", "e", "f", "g"] {
+        batch.push(event)
+        if batch.is_full() {
+            print(`send {batch.to_list()}`)
+            batch = Ring<String, max: 3>()
+            sent += 1
+        }
+    }
+    print(`{sent} batches sent, {batch.len()} waiting`)
+}

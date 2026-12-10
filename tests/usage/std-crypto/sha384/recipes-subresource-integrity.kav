@@ -1,0 +1,28 @@
+// Item: std.crypto.sha384
+// Category: recipes
+// About: A page's script tag gets a Subresource Integrity value, sha384- and the base64 of the script's digest, and a changed script no longer matches it.
+// Spec: 14.19, 14.20, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.base64.encode, tuple, for, if
+// expect output: <script src="app.js" integrity="sha384-c23foA8LVWSqmGoVRqUsf5lASwN8unYNRr8qJuhkkWwU4ICLN6WArwfv+Tb+yBxn">
+// expect output: app.js: loads
+// expect output: app.js (changed): blocked
+
+use std.base64
+use std.crypto
+
+fn integrity(script: String) -> String {
+    `sha384-{base64.encode(crypto.sha384(script.bytes()))}`
+}
+
+fn main() {
+    const script = "console.log('hi')"
+    const pinned = integrity(script)
+    print(`<script src="app.js" integrity="{pinned}">`)
+    for (label, served) in [("app.js", script), ("app.js (changed)", "console.log('pwned')")] {
+        const verdict = if integrity(served) == pinned { "loads" } else { "blocked" }
+        print(`{label}: {verdict}`)
+    }
+}

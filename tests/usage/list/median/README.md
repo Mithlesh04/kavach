@@ -16,6 +16,8 @@
 | [misuse-text-values](misuse-text-values.kav) | misuse | negative | a lambda giving text |
 | n/a | fails | | median fails only where its lambda does |
 | [recipes-typical-house-price](recipes-typical-house-price.kav) | recipes | positive | the typical price next to the mean |
+| [recipes-commute-with-one-bad-day](recipes-commute-with-one-bad-day.kav) | recipes | positive | median and mean of commutes with one slow day |
+| [recipes-median-pay-per-team](recipes-median-pay-per-team.kav) | recipes | positive | each team's median pay, or no one yet |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage; an empty or too short literal list gives `none` while running, not a compile error |
 | [conformance: median-is-halfway-for-an-even-count](../../../conformance/14-standard-library/median-is-halfway-for-an-even-count.kav) | edges | positive | odd and even counts, an empty list |
 | [conformance: mean-keeps-float32-and-decimal](../../../conformance/14-standard-library/mean-keeps-float32-and-decimal.kav) | types | positive | Float32 and Decimal |

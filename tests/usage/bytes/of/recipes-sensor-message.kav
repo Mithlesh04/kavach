@@ -1,0 +1,31 @@
+// Item: bytes.of
+// Category: recipes
+// About: Build a sensor's message from a time, a temperature and a station number, each in its own binary type.
+// Spec: 2.13, 2.4, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, bytes.plus, bytes.len, for
+// expect output: Bytes(00f153650000ac4103) (9 bytes)
+// expect output: Bytes(3cf15365000088c003) (9 bytes)
+
+type Reading {
+    time: UInt32
+    celsius: Float32
+    station: UInt8
+
+    fn encode(self) -> Bytes {
+        Bytes.of<UInt32>(self.time) + Bytes.of<Float32>(self.celsius) + Bytes.of<UInt8>(self.station)
+    }
+}
+
+fn main() {
+    const readings = [
+        Reading(time: 1700000000, celsius: 21.5, station: 3),
+        Reading(time: 1700000060, celsius: -4.25, station: 3),
+    ]
+    for r in readings {
+        const message = r.encode()
+        print(`{message} ({message.len()} bytes)`)
+    }
+}

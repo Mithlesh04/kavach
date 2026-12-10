@@ -1,0 +1,23 @@
+// Item: dict.keys
+// Category: recipes
+// About: Write rows of dicts as CSV, with the header taken from the keys of the first row.
+// Spec: 2.2, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join, operator.default, for
+// expect output: name,city,age
+// expect output: Asha,Pune,31
+// expect output: Ravi,,27
+
+fn main() {
+    const rows = [
+        {"name": "Asha", "city": "Pune", "age": "31"},
+        {"name": "Ravi", "age": "27"},
+    ]
+    const header = rows[0].keys()
+    print(header.join(","))
+    for row in rows {
+        print(header.map(h => row[h] ?? "").join(","))
+    }
+}

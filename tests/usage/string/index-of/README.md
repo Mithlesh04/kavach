@@ -19,4 +19,6 @@ Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | index_of gives an Int?, so a default is needed before arithmetic. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-mask-an-email](recipes-mask-an-email.kav) | recipes | positive | Hide the user part of an email address, keeping its first letter and the domain. |
+| [recipes-split-at-the-first-equals](recipes-split-at-the-first-equals.kav) | recipes | positive | Read settings whose values may hold `=`, splitting each line at its first one only. |
+| [recipes-count-email-domains](recipes-count-email-domains.kav) | recipes | positive | Count how many sign-ups came from each email domain. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

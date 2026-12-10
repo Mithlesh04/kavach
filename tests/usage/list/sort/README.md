@@ -17,6 +17,8 @@
 | [misuse-set-has-no-order](misuse-set-has-no-order.kav) | misuse | negative | sort of a set |
 | n/a | fails | | sort never fails while running |
 | [recipes-guest-list-in-order](recipes-guest-list-in-order.kav) | recipes | positive | a guest list in order |
+| [recipes-top-three-scores](recipes-top-three-scores.kav) | recipes | positive | each class's top three scores and its lowest |
+| [recipes-sort-version-numbers](recipes-sort-version-numbers.kav) | recipes | positive | versions sorted by their numbers, not their text |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: sort-and-slices-give-copies](../../../conformance/14-standard-library/sort-and-slices-give-copies.kav) | edges | positive | the list doesn't change; empty list |
 | [conformance: sort-puts-nan-last](../../../conformance/14-standard-library/sort-puts-nan-last.kav) | edges | positive | `NaN` last |

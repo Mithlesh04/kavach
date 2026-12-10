@@ -19,4 +19,6 @@ Spec 2.22 says `min` on a stream is not built in native code yet: the cases that
 | [misuse-items-with-no-order](misuse-items-with-no-order.kav) | misuse | negative | min needs items with an order; anonymous records have none. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-cheapest-price](recipes-cheapest-price.kav) | recipes | positive | Find the cheapest price, or 0 when there are no prices. |
+| [recipes-earliest-morning-train](recipes-earliest-morning-train.kav) | recipes | positive | the earliest train after six |
+| [recipes-cheapest-quote-then-by-name](recipes-cheapest-quote-then-by-name.kav) | recipes | positive | the cheapest quote, a tie decided by name |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

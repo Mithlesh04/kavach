@@ -1,0 +1,30 @@
+schema = 1
+item = "site_id"
+category = "misuse"
+about = "site_id() is only for a hook's own body, so calling it {place} is refused."
+spec = "3.11"
+since = "1.0.0"
+source = "ai"
+uses = "hooks, lambda, spawn, record.methods"
+expect_compile_error = true
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+fix = '''
+hook fn use_it() -> Int {
+    site_id()
+}
+
+fn main() {
+    print(use_it())
+}
+'''
+columns = ["place", "top", "body"]
+rows = [
+  ["in-main", "", "print(site_id())    // error: wrong-place"],
+  ["in-a-lambda-inside-a-hook", "hook fn use_it() -> [Int] {\n    [1, 2].map(n => n + site_id())    // error: wrong-place\n}\n\n", "print(use_it())"],
+  ["in-a-spawn-inside-a-hook", "hook fn use_it() -> Int {\n    const task = spawn site_id()    // error: wrong-place\n    task.wait() catch 0\n}\n\n", "print(use_it())"],
+  ["in-a-method", "type Row {\n    name: String\n\n    fn tag(self) -> String {\n        `{self.name}#{site_id()}`    // error: wrong-place\n    }\n}\n\n", "print(Row(name: \"r\").tag())"],
+]

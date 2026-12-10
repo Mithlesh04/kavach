@@ -1,0 +1,33 @@
+// Item: char.is_letter
+// Category: recipes
+// About: Draw a histogram of word lengths, counting only letters so punctuation doesn't count.
+// Spec: 14.2, 2.2, 1.8, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.chars, list.count, dict, dict.keys, list.sort, string.repeat
+// expect output: 1 letters: #
+// expect output: 2 letters: #
+// expect output: 3 letters: ##
+// expect output: 4 letters: #
+// expect output: 5 letters: #
+// expect output: 6 letters: #
+
+fn lengths(text: String) -> {Int: Int} {
+    let counts: {Int: Int} = {:}
+    for word in text.words() {
+        const letters = word.chars().count(c => c.is_letter())
+        if letters > 0 {
+            counts[letters] = (counts[letters] ?? 0) + 1
+        }
+    }
+    counts
+}
+
+fn main() {
+    const counts = lengths("Hi! It's 2026, and Kavach (v1.0) ships soon...")
+    for size in counts.keys().sort() {
+        const bar = "#".repeat(counts[size] ?? 0)
+        print(`{size} letters: {bar}`)
+    }
+}

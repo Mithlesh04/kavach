@@ -1,0 +1,51 @@
+// Item: std.grpc.decode
+// Category: recipes
+// About: An event bus carries Protocol Buffers messages inside JSON, as base64 text in a Bytes field, and each is decoded as the type its kind names.
+// Spec: 14.14, 2.12, 2.13, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, record, match, try, for
+// expect output: order 7: pen
+// expect output: refund for 7: 250 rupees
+// expect output: skipped a ping
+
+use std.grpc
+use std.json
+
+pub type Order {
+    id: Int
+    item: String
+}
+
+pub type Refund {
+    order: Int
+    rupees: Int
+}
+
+type Event {
+    kind: String
+    payload: Bytes
+}
+
+fn show(e: Event) -> String ! GrpcError {
+    match e.kind {
+        "order" => {
+            const o = try grpc.decode<Order>(e.payload)
+            `order {o.id}: {o.item}`
+        },
+        "refund" => {
+            const r = try grpc.decode<Refund>(e.payload)
+            `refund for {r.order}: {r.rupees} rupees`
+        },
+        _ => `skipped a {e.kind}`,
+    }
+}
+
+fn main() ! Error {
+    const text = `[\{"kind": "order", "payload": "CAcSA3Blbg=="}, \{"kind": "refund", "payload": "CAcQ+gE="}, \{"kind": "ping", "payload": ""}]`
+    const events = try json.decode<[Event]>(text)
+    for e in events {
+        print(try show(e))
+    }
+}

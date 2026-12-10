@@ -1,0 +1,35 @@
+// Item: std.json.describe
+// Category: recipes
+// About: Describe the handlers of a route table, given as function values; a lambda has no description.
+// Spec: 2.12, 2.7, 3.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, operator.optional-chain, operator.default, lambda
+// expect output: GET /products - Lists the products.
+// expect output: GET /cart - Shows the cart.
+// expect output: GET /health - no description
+
+use std.json
+
+/// Lists the products.
+fn list_products() -> [String] {
+    ["pen", "ink"]
+}
+
+/// Shows the cart.
+fn show_cart() -> [String] {
+    []
+}
+
+fn main() {
+    const routes: [(String, fn() -> [String])] = [
+        ("/products", list_products),
+        ("/cart", show_cart),
+        ("/health", () => ["ok"]),
+    ]
+    for (path, handler) in routes {
+        const doc = json.describe(handler)?.doc ?? "no description"
+        print(`GET {path} - {doc}`)
+    }
+}

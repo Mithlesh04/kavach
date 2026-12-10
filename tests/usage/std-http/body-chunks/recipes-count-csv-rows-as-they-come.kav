@@ -1,0 +1,31 @@
+// Item: std.http.Request.body_chunks
+// Category: recipes
+// About: An import endpoint reads a CSV upload a piece at a time, joins the pieces into text and counts the rows after the header, skipping blank lines.
+// Spec: 14.11, 2.22, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, for, catch, string.lines, string.is_blank, list.filter
+// Needs: net
+// Known-bug: not built (spec 2.22)
+// expect output: 200 3 rows after the header
+
+use std.http
+use std.net
+
+fn import_rows(r: Request) -> Response {
+    let text = ""
+    for piece in r.body_chunks() catch _ => return http.text(400, "cut short") {
+        text = text + (piece.text() ?? "")
+    }
+    const rows = text.lines().filter(line => not line.is_blank())
+    http.text(200, `{rows.len() - 1} rows after the header`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, import_rows)
+    const csv = `sku,qty\ntea,2\ncake,1\n\npen,5\n`
+    const answer = try http.post(`http://{listener.address()}/import`, csv.bytes())
+    print(`{answer.status} {answer.body.text() ?? ""}`)
+}

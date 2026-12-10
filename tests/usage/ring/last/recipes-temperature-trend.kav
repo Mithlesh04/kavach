@@ -1,0 +1,26 @@
+// Item: ring.last
+// Category: recipes
+// About: The trend of the last four temperatures compares the newest with the oldest.
+// Spec: 2.2, 1.8, 2.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.first, ring.push, if, operator.default, for
+// expect output: [19.0, 21.5, 22.0, 20.0] rising
+// expect output: [25.0, 24.0] falling
+
+fn trend(temps: Ring<Float, max: 4>) -> String {
+    const oldest = temps.first() ?? 0.0
+    const newest = temps.last() ?? 0.0
+    if newest > oldest { "rising" } else if newest < oldest { "falling" } else { "steady" }
+}
+
+fn main() {
+    let temps = Ring<Float, max: 4>()
+    for t in [18.5, 19.0, 21.5, 22.0, 20.0] {
+        temps.push(t)
+    }
+    print(temps, trend(temps))
+    const cooling = Ring<Float, max: 4>([25.0, 24.0])
+    print(cooling, trend(cooling))
+}

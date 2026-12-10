@@ -1,0 +1,33 @@
+// Item: string.view
+// Category: recipes
+// About: Total an order file's quantity times price, reading numbers straight from views.
+// Spec: 2.18, 2.1, 5.3, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, continue, string.slice
+// expect output: total 530, 1 bad row
+
+fn total(csv: String) -> (sum: Int, bad: Int) {
+    let sum = 0
+    let bad = 0
+    for line in csv.view().lines()[1:] {
+        const fields = line.split(",")
+        const qty = Int(fields[1]) catch _ => {
+            bad += 1
+            continue
+        }
+        const price = Int(fields[2]) catch _ => {
+            bad += 1
+            continue
+        }
+        sum += qty * price
+    }
+    (sum: sum, bad: bad)
+}
+
+fn main() {
+    const csv = `sku,qty,price\nA1,3,120\nB2,x,40\nC3,2,85`
+    const t = total(csv)
+    print(`total {t.sum}, {t.bad} bad row`)
+}

@@ -1,0 +1,35 @@
+// Item: std.text.nfkc
+// Category: recipes
+// About: Read quantities typed with a full-width keyboard by turning them into plain digits first.
+// Spec: 14.9, 2.1, 5.3, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, continue, for, string.trim
+// expect output: 12
+// expect output: 3
+// expect output: 5
+// expect output: skipped two
+// expect output: total 20
+
+use std.text
+
+fn main() {
+    const typed = [
+        `\u{FF11}\u{FF12}`,
+        "3",
+        `\u{FF15} `,
+        "two",
+    ]
+    let total = 0
+    for t in typed {
+        const plain = text.nfkc(t).trim()
+        const n = Int(plain) catch _ => {
+            print(`skipped {plain}`)
+            continue
+        }
+        print(n)
+        total += n
+    }
+    print(`total {total}`)
+}

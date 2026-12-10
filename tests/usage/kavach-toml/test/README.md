@@ -14,6 +14,8 @@
 | [places.cases.toml](places.cases.toml) | places | positive, 3 rows | `[test]` in a workspace root, a member, or both |
 | [fails-test-runs-forever](fails-test-runs-forever.kav) | fails | failure | a test that never ends is stopped, and `kavach test` fails |
 | [recipes-shop-ci-budget](recipes-shop-ci-budget.kav) | recipes | positive | a shop's counts and budget for its contracts and test |
+| [recipes-fast-local-checks](recipes-fast-local-checks.kav) | recipes | positive | fewer cases and a half-second budget |
+| [recipes-a-nightly-deep-run](recipes-a-nightly-deep-run.kav) | recipes | positive | many deep cases and two seconds a call |
 | n/a | nest | | `[test]` has no sub-section (10.11) |
 | n/a | chain | | a setting gives no value that feeds a next call |
 | n/a | layout | | TOML's own layout (spaces, comments, blank lines) is read by the TOML reader; the tool's layout variants rewrite Kavach code only |

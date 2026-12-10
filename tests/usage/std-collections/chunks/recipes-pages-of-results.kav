@@ -1,0 +1,24 @@
+// Item: std.collections.chunks
+// Category: recipes
+// About: Show one page of search results, and an empty page past the last one.
+// Spec: 14.9, 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.get, operator.default, list.len, fn
+// expect output: ["tea cup", "tea bags"]
+// expect output: []
+// expect output: 3 pages
+
+use std.collections
+
+fn page(results: [String], size: Int, number: Int) -> [String] {
+    collections.chunks(results, size).get(number - 1) ?? []
+}
+
+fn main() {
+    const results = ["tea", "teapot", "tea cup", "tea bags", "teak"]
+    print(page(results, 2, 2))
+    print(page(results, 2, 4))
+    print(`{collections.chunks(results, 2).len()} pages`)
+}

@@ -1,0 +1,42 @@
+// Item: std.time.zone
+// Category: recipes
+// About: A scheduler shows a call's moment on each teammate's clock and counts who has it within working hours, 09:00 to 18:00.
+// Spec: 14.4, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_moment, record, for, if, try
+// expect output: asha: Wed 18:30, outside working hours
+// expect output: ben: Wed 13:00, in working hours
+// expect output: chen: Wed 08:00, outside working hours
+// expect output: dana: Wed 14:00, in working hours
+// expect output: 2 of 4 can join
+
+use std.time
+
+type Mate {
+    name: String
+    zone: String
+}
+
+fn main() ! Error {
+    const call = try time.parse_moment("2026-11-04T13:00:00Z")
+    const team = [
+        Mate(name: "asha", zone: "Asia/Kolkata"),
+        Mate(name: "ben", zone: "Europe/London"),
+        Mate(name: "chen", zone: "America/New_York"),
+        Mate(name: "dana", zone: "Europe/Berlin"),
+    ]
+    let can_join = 0
+    for mate in team {
+        const z = try time.zone(mate.zone)
+        const hour = z.at(call).time.hour
+        const at_work = hour >= 9 and hour < 18
+        if at_work {
+            can_join += 1
+        }
+        const how = if at_work { "in" } else { "outside" }
+        print(`{mate.name}: {z.format(call, "ddd HH:mm")}, {how} working hours`)
+    }
+    print(`{can_join} of {team.len()} can join`)
+}

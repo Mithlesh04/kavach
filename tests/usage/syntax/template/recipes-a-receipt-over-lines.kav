@@ -1,0 +1,31 @@
+// Item: template
+// Category: recipes
+// About: A receipt is written as a template over lines, with an empty line kept and the common indentation removed.
+// Spec: 1.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, fn
+// expect output: Dear Asha,
+// expect output:
+// expect output: Order #1042 is on its way.
+// expect output: Total: 499 rupees
+
+type Order {
+    id: Int
+    customer: String
+    total: Int
+}
+
+fn receipt(order: Order) -> String {
+    `
+    Dear {order.customer},
+
+    Order #{order.id} is on its way.
+    Total: {order.total} rupees
+    `
+}
+
+fn main() {
+    print(receipt(Order(id: 1042, customer: "Asha", total: 499)))
+}

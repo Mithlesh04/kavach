@@ -1,0 +1,28 @@
+// Item: list.unique_by
+// Category: recipes
+// About: Bookings sorted by day keep each room's first, so its earliest guest.
+// Spec: 14.2, 2.2, 2.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, for
+// expect output: room 102: Meena on day 2
+// expect output: room 101: Asha on day 3
+
+type Booking {
+    room: Int
+    guest: String
+    day: Int
+}
+
+fn main() {
+    const bookings = [
+        Booking(room: 102, guest: "Ravi", day: 5),
+        Booking(room: 101, guest: "Asha", day: 3),
+        Booking(room: 102, guest: "Meena", day: 2),
+        Booking(room: 101, guest: "John", day: 7),
+    ]
+    for b in bookings.sort_by(b => b.day).unique_by(b => b.room) {
+        print(`room {b.room}: {b.guest} on day {b.day}`)
+    }
+}

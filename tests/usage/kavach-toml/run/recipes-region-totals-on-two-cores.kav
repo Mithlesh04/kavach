@@ -1,0 +1,27 @@
+// Item: kavach-toml.run.cores
+// Category: recipes
+// About: A sales report caps itself at two cores; its on cores loop fills each region's total in its own slot, so the result is the same on any count.
+// Spec: 4.9, 10.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: on, list.sum, list.len, tuple
+// File: kavach.toml
+//     [package]
+//     name = "sales"
+//     version = "0.1.0"
+//
+//     [run]
+//     cores = 2
+// expect output: [220, 80, 155]
+// expect output: 455 in all
+
+fn main() {
+    const regions = [("north", [120, 100]), ("south", [80]), ("east", [55, 60, 40])]
+    let totals = [0, 0, 0]
+    on cores for i in 0..regions.len() {
+        totals[i] = regions[i].1.sum(a => a)
+    }
+    print(totals)
+    print(`{totals.sum(t => t)} in all`)
+}

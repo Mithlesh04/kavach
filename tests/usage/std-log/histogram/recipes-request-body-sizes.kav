@@ -1,0 +1,26 @@
+// Item: std.log.histogram
+// Category: recipes
+// About: A server records each request body's size in bytes, a series per method, with byte-sized bounds, and prints the median and the largest.
+// Spec: 14.12, 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.median, list.max, named-arguments, for
+// expect output: median 1200.0 bytes
+// expect output: largest 5000 bytes
+
+use std.log
+
+fn main() {
+    const requests = [("POST", 300), ("PUT", 5_000), ("POST", 1_200)]
+    for (method, bytes) in requests {
+        log.histogram(
+            "http.request.body.size",
+            Float(bytes),
+            attributes: {"http.request.method": method},
+            bounds: [1024.0, 4096.0, 16384.0],
+        )
+    }
+    print(`median {requests.median(r => r.1) ?? 0.0} bytes`)
+    print(`largest {requests.map(r => r.1).max() ?? 0} bytes`)
+}

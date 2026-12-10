@@ -1,0 +1,33 @@
+// Item: text-builder.to_string
+// Category: recipes
+// About: Build a SQL query whose IN list holds a list of ids, and give it back as a String.
+// Spec: 2.18, 2.2, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for, if, text-builder.push, string.len
+// expect output: SELECT name FROM users WHERE id IN (7, 12, 30)
+// expect output: 46 characters
+
+fn query(ids: [Int]) -> String {
+    let sql = TextBuilder("SELECT name FROM users WHERE id IN (")
+    for (i, id) in ids.enumerate() {
+        if i > 0 {
+            sql.push(", ")
+        }
+        sql.push(`{id}`)
+    }
+    sql.push(")")
+    sql.to_string()
+}
+
+fn main() {
+    const ids = [
+        7,
+        12,
+        30,
+    ]
+    const text = query(ids)
+    print(text)
+    print(`{text.len()} characters`)
+}

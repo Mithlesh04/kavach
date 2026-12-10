@@ -19,5 +19,7 @@
 | [misuse-test-not-bool](misuse-test-not-bool.kav) | misuse | negative | a lambda giving a number |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-in-stock-products](recipes-in-stock-products.kav) | recipes | positive | the products in stock |
+| [recipes-overdue-library-books](recipes-overdue-library-books.kav) | recipes | positive | loans past 14 days, with their fines |
+| [recipes-drop-bad-sensor-readings](recipes-drop-bad-sensor-readings.kav) | recipes | positive | readings outside a sane range dropped before the average |
 | n/a | stages | | filter calls its lambda while running; the spec gives it no compile-time result |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | filter of an empty list |

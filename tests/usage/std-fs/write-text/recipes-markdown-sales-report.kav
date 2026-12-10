@@ -1,0 +1,35 @@
+// Item: std.fs.write_text
+// Category: recipes
+// About: Sales are totalled per region and saved as a Markdown table, which is read back and shown.
+// Spec: 14.3, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.group_by, dict.map_values, list.sum, list.push, list.join, for, destructuring
+// Needs: files
+// expect output: | region | total |
+// expect output: |---|---|
+// expect output: | north | 220 |
+// expect output: | south | 80 |
+
+use std.fs
+
+type Sale {
+    region: String
+    amount: Int
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-write-text-markdown"
+    const path = `{dir}/report.md`
+    try fs.create_dir(dir)
+    const sales = [Sale(region: "north", amount: 120), Sale(region: "south", amount: 80), Sale(region: "north", amount: 100)]
+    const totals = sales.group_by(s => s.region).map_values(g => g.sum(s => s.amount))
+    let lines = ["| region | total |", "|---|---|"]
+    for (region, total) in totals {
+        lines.push(`| {region} | {total} |`)
+    }
+    try fs.write_text(path, lines.join(`\n`))
+    print(try fs.read_text(path))
+    try fs.remove_all(dir)
+}

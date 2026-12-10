@@ -1,0 +1,26 @@
+// Item: optional.unwrap
+// Category: recipes
+// About: A test of a cookie-line reader unwraps the values it knows are there, and checks a key with no value is none.
+// Spec: 2.7, 11.8, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, string.trim, string.upper, for, return, test
+// expect test pass
+
+fn value_of(line: String, key: String) -> String? {
+    for part in line.split(";") {
+        const pair = part.split("=")
+        if pair.len() == 2 and pair[0].trim() == key {
+            return pair[1].trim()
+        }
+    }
+    none
+}
+
+test "reads each key of a cookie line" {
+    const line = "theme=dark; lang = hi; seen"
+    assert value_of(line, "theme").unwrap() == "dark"
+    assert value_of(line, "lang").unwrap().upper() == "HI"
+    assert value_of(line, "seen") == none
+}

@@ -1,0 +1,53 @@
+// Item: std.grpc.failed
+// Category: recipes
+// About: A rate-limited handler lets each client make two calls and answers RESOURCE_EXHAUSTED after that, counting calls in a Shared dict.
+// Spec: 14.14, 6.2, 9.5, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared, shared.update, std.grpc.serve, std.grpc.call, std.grpc.read, std.grpc.reply, std.net.listen, lambda, dict, match, for
+// Needs: net
+// expect output: asha: ok
+// expect output: asha: ok
+// expect output: asha: Status(code: 8, message: "asha: limit is 2 calls")
+// expect output: ravi: ok
+
+use std.grpc
+use std.net
+
+pub type Ask {
+    client: String
+}
+
+pub type Done {
+    calls: Int
+}
+
+const limit = 2
+
+fn limited(calls: Shared<{String: Int}>, call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    const counts = calls.update(c => {
+        let next = c
+        next[ask.client] = (c[ask.client] ?? 0) + 1
+        next
+    })
+    const used = counts[ask.client] ?? 0
+    if used > limit {
+        return grpc.failed(8, `{ask.client}: limit is {limit} calls`)
+    }
+    grpc.reply(Done(calls: used))
+}
+
+fn main() ! Error {
+    const calls: Shared<{String: Int}> = Shared({:})
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, call => limited(calls, call))
+    const target = `http://{listener.address()}`
+    for client in ["asha", "asha", "asha", "ravi"] {
+        match grpc.call<Ask, Done>(target, "/api.Limited/Do", Ask(client: client)) {
+            ok(_) => print(`{client}: ok`),
+            err(e) => print(`{client}: {e}`),
+        }
+    }
+}

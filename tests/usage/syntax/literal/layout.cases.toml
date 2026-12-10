@@ -5,7 +5,7 @@ about = "A tagged literal written {layout} holds the text {shown}."
 spec = "10.15, 1.7"
 since = "1.0.0"
 source = "ai"
-uses = "type, string.starts_with"
+uses = "record, string.starts_with"
 template = """
 type Route {
     text: String

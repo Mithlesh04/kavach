@@ -20,5 +20,7 @@
 | [misuse-gives-nothing](misuse-gives-nothing.kav) | misuse | negative | a lambda that only prints |
 | [fails-index-in-lambda](fails-index-in-lambda.kav) | fails | failure | an index out of range inside the lambda |
 | [recipes-prices-with-tax](recipes-prices-with-tax.kav) | recipes | positive | each price with tax |
+| [recipes-blog-post-links](recipes-blog-post-links.kav) | recipes | positive | links for the published posts |
+| [recipes-weather-in-fahrenheit](recipes-weather-in-fahrenheit.kav) | recipes | positive | each day's city temperatures turned into Fahrenheit |
 | n/a | stages | | map calls its lambda while running; the spec gives it no compile-time result |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | map of an empty list |

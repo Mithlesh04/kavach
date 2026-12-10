@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, std.net.parse_ip, std.net.Cidr.contains
+// Uses: record, std.net.parse_ip, std.net.Cidr.contains
 // expect output: 10.1.1.5: deny
 // expect output: 10.2.0.1: allow
 // expect output: 192.0.2.1: deny

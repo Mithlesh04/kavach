@@ -10,6 +10,8 @@
 | [places.cases.toml](places.cases.toml) | places | positive, 2 rows | `[ai]` in a workspace root or a member |
 | [mix-with-env-vars](mix-with-env-vars.kav) | mix | positive | `[ai]` beside `[capabilities]` and `[env.vars]` |
 | [recipes-support-bot-settings](recipes-support-bot-settings.kav) | recipes | positive | a support project's provider and agents' folder, with its key in `.env` |
+| [recipes-a-ticket-prompt-builder](recipes-a-ticket-prompt-builder.kav) | recipes | positive | a provider named, a prompt built before any call |
+| [recipes-one-provider-for-a-workspace](recipes-one-provider-for-a-workspace.kav) | recipes | positive | the provider named once, in a workspace root |
 | n/a | inputs, edges | | `provider` takes one value, `"anthropic"` (10.11), in [basic-provider](basic-provider.kav); another value's result isn't said (below) |
 | n/a | types | | `provider` takes text only (10.11); another type isn't covered (group README) |
 | n/a | nest | | `[ai]` has no sub-section (10.11) |

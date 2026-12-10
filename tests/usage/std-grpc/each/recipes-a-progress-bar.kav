@@ -1,0 +1,43 @@
+// Item: std.grpc.each
+// Category: recipes
+// About: A client draws a progress bar from each update the server streams while a job runs.
+// Spec: 14.14, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply_stream, std.grpc.failed, std.net.listen, string.repeat, string.pad_right, operator.range, lambda
+// Needs: net
+// expect output: [##        ] 25%
+// expect output: [#####     ] 50%
+// expect output: [#######   ] 75%
+// expect output: [##########] 100%
+
+use std.grpc
+use std.net
+
+pub type Job {
+    steps: Int
+}
+
+pub type Progress {
+    percent: Int
+}
+
+fn run(call: GrpcCall) -> GrpcReply {
+    const job = grpc.read<Job>(call) catch _ => return grpc.failed(3, "not a job")
+    if job.steps < 1 or job.steps > 100 {
+        return grpc.failed(3, "1 to 100 steps")
+    }
+    grpc.reply_stream((1..=job.steps).map(i => Progress(percent: i * 100 / job.steps)))
+}
+
+fn bar(percent: Int) -> String {
+    `[{"#".repeat(percent / 10).pad_right(10)}] {percent}%`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, run)
+    const target = `http://{listener.address()}`
+    try grpc.each<Job, Progress>(target, "/jobs.Runner/Run", Job(steps: 4), p => print(bar(p.percent)))
+}

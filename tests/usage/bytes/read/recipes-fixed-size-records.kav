@@ -1,0 +1,36 @@
+// Item: bytes.read
+// Category: recipes
+// About: Read 6-byte records, a big-endian sensor id and value each, until no whole record is left.
+// Spec: 2.13, 2.7, 4.5, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if let, break, bytes.of, bytes.plus, bytes.len
+// expect output: sensor 7: 215
+// expect output: sensor 8: -40
+// expect output: sensor 9: 1000
+// expect output: 2 bytes left over
+
+fn read_all(data: Bytes) -> Int {
+    let at = 0
+    while true {
+        if let id = data.read<UInt16>(at, big_endian: true) {
+            if let value = data.read<Int32>(at + 2, big_endian: true) {
+                print(`sensor {id}: {value}`)
+                at += 6
+                continue
+            }
+        }
+        break
+    }
+    data.len() - at
+}
+
+fn main() {
+    let data: Bytes = Bytes([])
+    for (id, value) in [(7, 215), (8, -40), (9, 1000)] {
+        data = data + Bytes.of<UInt16>(UInt16(id), big_endian: true) + Bytes.of<Int32>(Int32(value), big_endian: true)
+    }
+    data = data + Bytes([0, 10])
+    print(`{read_all(data)} bytes left over`)
+}

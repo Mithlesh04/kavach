@@ -19,4 +19,6 @@ Conformance: [text-trim-start-and-end-take-tabs-and-line-breaks](../../../confor
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | trim_start takes no argument. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-outline-depth](recipes-outline-depth.kav) | recipes | positive | Read how deep each item of an outline is from its indentation. |
+| [recipes-flatten-nested-settings](recipes-flatten-nested-settings.kav) | recipes | positive | Flatten indented settings into dotted keys, reading each line's depth from its indentation. |
+| [recipes-quote-depth](recipes-quote-depth.kav) | recipes | positive | Find how deeply each line of an email reply is quoted, and its text without the markers. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

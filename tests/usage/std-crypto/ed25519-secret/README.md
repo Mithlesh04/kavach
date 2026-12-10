@@ -17,6 +17,8 @@
 | [misuse-a-seed-for-the-key](misuse-a-seed-for-the-key.kav) | misuse | negative | a seed given |
 | n/a | fails | | the spec names no failure |
 | [recipes-a-key-for-each-device](recipes-a-key-for-each-device.kav) | recipes | positive | one key for each device |
+| [recipes-save-and-reload-the-key](recipes-save-and-reload-the-key.kav) | recipes | positive | a key saved as base64 signs the same after reloading |
+| [recipes-a-signer-record](recipes-a-signer-record.kav) | recipes | positive | a record with methods that sign and verify |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Kept in a `secret` field: conformance [crypto-secret-keys-pass-to-crypto](../../../conformance/14-standard-library/crypto-secret-keys-pass-to-crypto.kav), [crypto-secret-keys-dont-print](../../../conformance/14-standard-library/crypto-secret-keys-dont-print.kav).

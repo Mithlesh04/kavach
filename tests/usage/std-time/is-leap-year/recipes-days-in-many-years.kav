@@ -1,0 +1,25 @@
+// Item: std.time.is_leap_year
+// Category: recipes
+// About: A calendar library adds up the days in a span of years; four years have 1461 days, and the Gregorian cycle of 400 years has 146097.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.sum, if, fn
+// expect output: 2024 to 2027: 1461 days
+// expect output: 2000 to 2399: 146097 days
+
+use std.time
+
+fn days_in_year(year: Int) -> Int {
+    if time.is_leap_year(year) { 366 } else { 365 }
+}
+
+fn days_from(first: Int, last: Int) -> Int {
+    (first..=last).sum(y => days_in_year(y))
+}
+
+fn main() {
+    print(`2024 to 2027: {days_from(2024, 2027)} days`)
+    print(`2000 to 2399: {days_from(2000, 2399)} days`)
+}

@@ -20,4 +20,6 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [misuse-list-argument](misuse-list-argument.kav) | misuse | negative | find_ints reads one text, not a list of them. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-compare-versions](recipes-compare-versions.kav) | recipes | positive | Compare two version numbers by their parts, where comparing the text would be wrong. |
+| [recipes-days-in-a-booking](recipes-days-in-a-booking.kav) | recipes | positive | Count the days of a booking written as a date range, when it stays in one month. |
+| [recipes-score-sheet](recipes-score-sheet.kav) | recipes | positive | Total each player's scores from a typed score sheet, a minus sign counting as negative. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

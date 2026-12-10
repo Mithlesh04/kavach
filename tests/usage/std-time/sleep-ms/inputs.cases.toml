@@ -1,0 +1,28 @@
+schema = 1
+item = "std.time.sleep_ms"
+category = "inputs"
+about = "time.sleep_ms takes {way}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+needs = "clock"
+template = '''
+use std.time
+
+const pause_ms = 4
+
+fn main() {
+    const pause = pause_ms * 2
+    time.sleep_ms({ms})
+    print(pause > 0)
+}
+'''
+expect_output = ["true"]
+columns = ["case", "way", "ms"]
+rows = [
+  ["literal",         "a literal",         "3"],
+  ["variable",        "a variable",        "pause"],
+  ["module-constant", "a module constant", "pause_ms"],
+  ["expression",      "an expression",     "pause - pause_ms"],
+  ["zero",            "zero",              "0"],
+]

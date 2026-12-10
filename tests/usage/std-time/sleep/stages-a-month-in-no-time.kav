@@ -1,0 +1,19 @@
+// Item: std.time.sleep
+// Category: stages
+// About: Run for real, sleep(30.days) would wait a month; under kavach test on a frozen clock it waits for nothing and moves the clock on 30 days.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.now_ms
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+test "a month passes at once" {
+    time.freeze(1_767_225_600_000)
+    time.sleep(30.days)
+    assert time.now_ms() == 1_767_225_600_000 + 2_592_000_000
+}

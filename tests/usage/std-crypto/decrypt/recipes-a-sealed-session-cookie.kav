@@ -1,0 +1,32 @@
+// Item: std.crypto.decrypt
+// Category: recipes
+// About: A sealed session cookie is opened: a good one gives the session, one cut short is Tampered, and one that isn't base64 is refused before decrypting.
+// Spec: 14.19, 14.20, 4.3, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.encrypt, std.base64.encode, std.base64.decode, bytes.slice, match, for
+// expect output: user=asha
+// expect output: Tampered
+// expect output: not base64
+
+use std.base64
+use std.crypto
+
+fn read_cookie(key: Bytes, cookie: String) -> String {
+    const sealed = base64.decode(cookie, url: true) catch _ => return "not base64"
+    match crypto.decrypt(key, sealed) {
+        ok(data) => data.text() ?? "not text",
+        err(e) => `{e}`,
+    }
+}
+
+fn main() ! CryptoError {
+    const key = crypto.aes_key()
+    const sealed = try crypto.encrypt(key, "user=asha".bytes())
+    const good = base64.encode(sealed, url: true, pad: false)
+    const cut = base64.encode(sealed[0:sealed.len() - 1], url: true, pad: false)
+    for cookie in [good, cut, "user=asha"] {
+        print(read_cookie(key, cookie))
+    }
+}

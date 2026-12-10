@@ -18,5 +18,7 @@
 | [misuse-result-is-a-set](misuse-result-is-a-set.kav) | misuse | negative | the result stored as a list |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-email-domains](recipes-email-domains.kav) | recipes | positive | the domains of email addresses |
+| [recipes-shipping-countries](recipes-shipping-countries.kav) | recipes | positive | the countries of the cities an order ships to |
+| [recipes-busy-hours](recipes-busy-hours.kav) | recipes | positive | the hours in which people logged in |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: set-map-and-filter-give-sets](../../../conformance/14-standard-library/set-map-and-filter-give-sets.kav) | basic | positive | map and filter on many kinds of sets |

@@ -1,0 +1,35 @@
+// Item: std.fs.copy_all
+// Category: recipes
+// About: A backup helper reports the copy into the folder itself as refused, before anything is copied, and then copies to a folder beside it.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, return, for, std.fs.exists
+// Needs: files
+// expect output: refused: the copy would be inside the folder it copies
+// expect output: false
+// expect output: copied to usage-fs-copy-all-not-inside/site-backup
+// expect output: true
+
+use std.fs
+
+fn back_up(source: String, target: String) -> String uses Fs {
+    fs.copy_all(source, target) catch e => match e {
+        fs.Failed(_, reason) => return `refused: {reason}`
+        _ => return "failed"
+    }
+    `copied to {target}`
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-copy-all-not-inside"
+    const site = `{dir}/site`
+    try fs.create_dir(site)
+    try fs.write_text(`{site}/index.html`, "home")
+    for target in [`{site}/backup`, `{dir}/site-backup`] {
+        print(back_up(site, target))
+        print(fs.exists(`{target}/index.html`))
+    }
+    try fs.remove_all(dir)
+}

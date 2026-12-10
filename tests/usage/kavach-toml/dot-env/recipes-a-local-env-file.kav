@@ -1,0 +1,30 @@
+// Item: kavach-toml.env.file
+// Category: recipes
+// About: A developer keeps local database settings in .env.local, named by [env] file, with a comment, spaces around an = and an export line, and the program converts each text it reads.
+// Spec: 10.13, 10.11, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, try, string.split, kavach-toml.env
+// File: kavach.toml
+//     [package]
+//     name = "shop-api"
+//     version = "0.1.0"
+//
+//     [env]
+//     file = ".env.local"
+// File: .env.local
+//     # my machine's database
+//     DB_HOST=localhost
+//     DB_PORT = 5432
+//     export FEATURES="search,cart"
+// expect output: db at localhost:5432
+// expect output: 2 features: ["search", "cart"]
+
+fn main() ! Error {
+    const host = reveal(try env("DB_HOST"))
+    const port = try Int(reveal(try env("DB_PORT")))
+    const features = reveal(try env("FEATURES")).split(",")
+    print(`db at {host}:{port}`)
+    print(`{features.len()} features: {features}`)
+}

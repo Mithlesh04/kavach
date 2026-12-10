@@ -1,0 +1,31 @@
+// Item: partial
+// Category: recipes
+// About: Each user's settings are the defaults with the fields the user gave, applied with with.
+// Spec: 2.24, 2.4, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: with, record, fn, for
+// expect output: Settings(theme: "dark", font: 14, lang: "en")
+// expect output: Settings(theme: "light", font: 18, lang: "hi")
+
+type Settings {
+    theme: String
+    font: Int
+    lang: String
+}
+
+fn defaults() -> Settings {
+    Settings(theme: "light", font: 14, lang: "en")
+}
+
+fn effective(mine: partial Settings) -> Settings {
+    defaults() with mine
+}
+
+fn main() {
+    const users: [partial Settings] = [(theme: "dark"), (font: 18, lang: "hi")]
+    for mine in users {
+        print(effective(mine))
+    }
+}

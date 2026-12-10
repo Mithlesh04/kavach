@@ -20,6 +20,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 10 rows | empty, one-letter, Unicode and long values that keep to the rules |
 | [fails-panic-with-console-false](fails-panic-with-console-false.kav) | fails | failure | a panic still ends a `console = false` program, exit code 101 |
 | [recipes-notes-app](recipes-notes-app.kav) | recipes | positive | a notes app's settings for shipping it |
+| [recipes-a-chess-app](recipes-a-chess-app.kav) | recipes | positive | a chess app's name, menu place, links and file types |
+| [recipes-a-bank-tool-for-release](recipes-a-bank-tool-for-release.kav) | recipes | positive | maker, copyright, `--version` and `[build.release]` |
 | n/a | types | | each key takes one TOML type (10.11), in [inputs](inputs.cases.toml); a value of another type isn't covered (group README) |
 | n/a | chain | | a setting gives no value that feeds a next call |
 | n/a | layout | | TOML's own layout (spaces, comments, blank lines) is read by the TOML reader; the tool's layout variants rewrite Kavach code only |

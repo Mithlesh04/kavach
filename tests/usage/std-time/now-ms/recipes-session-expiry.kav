@@ -1,0 +1,33 @@
+// Item: std.time.now_ms
+// Category: recipes
+// About: A session stores when it started; it is expired once now_ms is 30 minutes past that, checked in a test that freezes and then sleeps past the limit.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, record, module-constant, require, std.time.freeze, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+const session_length = 30.minutes
+
+type Session {
+    started_ms: Int
+}
+
+fn expired(s: Session) -> Bool
+    require s.started_ms >= 0 and s.started_ms <= 4_000_000_000_000
+{
+    time.now_ms() - s.started_ms >= session_length.ms
+}
+
+test "a session lasts thirty minutes" {
+    time.freeze(1_767_225_600_000)
+    const s = Session(started_ms: time.now_ms())
+    time.sleep(29.minutes)
+    assert not expired(s)
+    time.sleep(1.minutes)
+    assert expired(s)
+}

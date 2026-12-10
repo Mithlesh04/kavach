@@ -1,0 +1,33 @@
+// Item: std.log.debug
+// Category: recipes
+// About: A settings reader writes a debug event per setting and one info event at the end; with the default level only the info line is written.
+// Spec: 14.12, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log.info, string.split, string.trim, list.map, for
+// expect output: INFO SettingsLoaded(count: 2)
+// expect output: ["port=8080", "host=shop.local"]
+
+use std.log
+
+type SettingRead: LogEvent {
+    name: String
+}
+
+type SettingsLoaded: LogEvent {
+    count: Int
+}
+
+fn read_settings(text: String) -> [String] {
+    const settings = text.split(";").map(part => part.trim())
+    for setting in settings {
+        log.debug(SettingRead(name: setting.split("=")[0]))
+    }
+    log.info(SettingsLoaded(count: settings.len()))
+    settings
+}
+
+fn main() {
+    print(read_settings("port=8080; host=shop.local"))
+}

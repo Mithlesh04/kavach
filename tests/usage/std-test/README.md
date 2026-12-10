@@ -8,13 +8,14 @@ Usage cases for `std.test` ([spec 14.7](../../../docs/spec/14-standard-library/0
 
 | Item | Folder | Cases | Missing |
 |---|---|---|---|
-| `std.test.is_close` | [is-close/](is-close/README.md) | 20 (15 positive, 2 negative, 3 failure) | - |
-| `std.test.assert_close` | [assert-close/](assert-close/README.md) | 15 (11 positive, 1 negative, 3 failure) | - |
-| `std.test.assert_all_close` | [assert-all-close/](assert-all-close/README.md) | 12 (8 positive, 1 negative, 3 failure) | - |
-| `std.test.Gen.int` | [gen-int/](gen-int/README.md) | 10 (9 positive, 1 negative) | - |
-| `std.test.Gen.bool` | [gen-bool/](gen-bool/README.md) | 6 (5 positive, 1 negative) | - |
-| `std.test.Gen.pick` | [gen-pick/](gen-pick/README.md) | 9 (8 positive, 1 negative) | - |
-| `std.test.Gen.word` | [gen-word/](gen-word/README.md) | 7 (6 positive, 1 negative) | - |
+| `std.test.is_close` | [is-close/](is-close/README.md) | 22 (17 positive, 2 negative, 3 failure) | - |
+| `std.test.assert_close` | [assert-close/](assert-close/README.md) | 17 (13 positive, 1 negative, 3 failure) | - |
+| `std.test.assert_all_close` | [assert-all-close/](assert-all-close/README.md) | 14 (10 positive, 1 negative, 3 failure) | - |
+| `std.test.Gen.int` | [gen-int/](gen-int/README.md) | 12 (11 positive, 1 negative) | - |
+| `std.test.Gen.bool` | [gen-bool/](gen-bool/README.md) | 8 (7 positive, 1 negative) | - |
+| `std.test.Gen.pick` | [gen-pick/](gen-pick/README.md) | 11 (10 positive, 1 negative) | - |
+| `std.test.Gen.word` | [gen-word/](gen-word/README.md) | 9 (8 positive, 1 negative) | - |
+| `std.test.Sample` | [sample/](sample/README.md) | 16 (14 positive, 1 negative, 1 failure) | - |
 | `stages`: `assert_close`, `assert_all_close` | [stages-not-close-in-generated-tests.cases.toml](stages-not-close-in-generated-tests.cases.toml) | 2 (2 positive) | - |
 | `forms`: the close-float functions | [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | 3 (3 positive) | - |
 | `types`: the close-float functions | [types-float32.cases.toml](types-float32.cases.toml) | 3 (3 positive) | - |

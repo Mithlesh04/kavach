@@ -1,0 +1,37 @@
+// Item: std.text.nfkc
+// Category: recipes
+// About: Refuse user names that only look new, such as a ligature or full-width letters standing for a taken name.
+// Spec: 14.9, 14.2, 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.of, set.contains, set.add, string.lower, for, if
+// expect output: finn: taken
+// expect output: asha: taken
+// expect output: ravi: yours
+// expect output: ravi: taken
+
+use std.text
+
+fn key(name: String) -> String {
+    text.nfkc(name).lower()
+}
+
+fn main() {
+    let taken = Set.of("finn", "asha")
+    const wanted = [
+        `\u{FB01}nn`,
+        "Asha",
+        "ravi",
+        `\u{FF32}avi`,
+    ]
+    for name in wanted {
+        const k = key(name)
+        if taken.contains(k) {
+            print(`{k}: taken`)
+        } else {
+            taken.add(k)
+            print(`{k}: yours`)
+        }
+    }
+}

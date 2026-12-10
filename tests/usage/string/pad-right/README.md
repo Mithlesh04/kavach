@@ -19,4 +19,6 @@ Conformance: [text-pad-width-over-a-million-panics](../../../conformance/14-stan
 | [misuse-wrong-argument-name](misuse-wrong-argument-name.kav) | misuse | negative | pad_right's fill is named fill, not char. |
 | n/a | fails | | A width over 1,000,000 panics: already a conformance test, linked above |
 | [recipes-dotted-settings](recipes-dotted-settings.kav) | recipes | positive | Print settings as two columns, the names padded with dots. |
+| [recipes-fixed-width-export](recipes-fixed-width-export.kav) | recipes | positive | Export people as fixed-width lines for an old system: each field cut or padded to its width. |
+| [recipes-task-checklist](recipes-task-checklist.kav) | recipes | positive | Print a checklist of tasks with their state lined up in a column. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

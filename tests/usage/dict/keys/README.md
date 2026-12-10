@@ -19,6 +19,8 @@
 | [misuse-keys-as-text](misuse-keys-as-text.kav) | misuse | negative | stored as one `String` |
 | n/a | fails | | it never fails while running |
 | [recipes-missing-settings](recipes-missing-settings.kav) | recipes | positive | settings missing from a file |
+| [recipes-csv-header-from-rows](recipes-csv-header-from-rows.kav) | recipes | positive | a CSV header taken from the first row's keys |
+| [recipes-stale-feature-flags](recipes-stale-feature-flags.kav) | recipes | positive | feature flags no code reads any more |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | keys in insertion order |
 | [conformance: removing-a-key-keeps-the-order-of-the-rest](../../../conformance/02-types/removing-a-key-keeps-the-order-of-the-rest.kav) | edges | positive | order kept after removing |

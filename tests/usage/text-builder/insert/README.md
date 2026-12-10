@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-arguments-swapped](misuse-arguments-swapped.kav) | misuse | negative | insert takes the position first, then the text. |
 | n/a | fails | | It never fails: a position past the end is clamped (2.18) |
 | [recipes-country-code](recipes-country-code.kav) | recipes | positive | Add the country code to a phone number that doesn't have one. |
+| [recipes-table-of-contents-on-top](recipes-table-of-contents-on-top.kav) | recipes | positive | Build a document's sections, then insert a contents line at the very top once all headings are known. |
+| [recipes-currency-sign](recipes-currency-sign.kav) | recipes | positive | Put the rupee sign in front of each amount, after the minus sign when there is one. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

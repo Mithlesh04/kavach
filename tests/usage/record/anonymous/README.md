@@ -23,6 +23,8 @@ A record value or type written inline, `(w: 2, h: 3)` and `(w: Int, h: Int)`, wi
 | [misuse-a-field-it-lacks](misuse-a-field-it-lacks.kav) | misuse | negative | A field it doesn't have |
 | n/a | fails | | Checked when compiling: nothing about the record fails while running |
 | [recipes-word-stats](recipes-word-stats.kav) | recipes | positive | Word count and longest word as named fields |
+| [recipes-temperature-range-per-city](recipes-temperature-range-per-city.kav) | recipes | positive | a function gives each city's low and high as one record |
+| [recipes-pick-columns-for-a-report](recipes-pick-columns-for-a-report.kav) | recipes | positive | two columns picked out of employee records |
 | [stages-literal-too-big-for-a-field](stages-literal-too-big-for-a-field.kav) | stages | negative | A literal that doesn't fit an `Int8` field of a literal: a compile error |
 | [stages-worked-out-too-big-for-a-field](stages-worked-out-too-big-for-a-field.kav) | stages | failure | The same value worked out while running: a panic |
 

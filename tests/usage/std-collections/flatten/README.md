@@ -22,4 +22,6 @@
 | [misuse-a-flat-list](misuse-a-flat-list.kav) | misuse | negative | a flat list |
 | n/a | fails | | it has no contract: any list of lists is flattened |
 | [recipes-every-tag-once](recipes-every-tag-once.kav) | recipes | positive | every tag of every post, once |
+| [recipes-students-in-a-school](recipes-students-in-a-school.kav) | recipes | positive | every student of every class, and the empty classes |
+| [recipes-pick-list](recipes-pick-list.kav) | recipes | positive | a warehouse pick list from many orders |
 | n/a | stages | | no contract: known and worked-out lists give the same items at every stage |

@@ -1,0 +1,23 @@
+// Item: ring.len
+// Category: recipes
+// About: A download buffer shows how full it is as it takes chunks, staying at 100% once full.
+// Spec: 2.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ring.push, for, operator.arithmetic, const
+// expect output: 1/4 25%
+// expect output: 2/4 50%
+// expect output: 3/4 75%
+// expect output: 4/4 100%
+// expect output: 4/4 100%
+
+fn main() {
+    const size = 4
+    let buffer = Ring<String, max: 4>()
+    for chunk in ["c1", "c2", "c3", "c4", "c5"] {
+        buffer.push(chunk)
+        const percent = buffer.len() * 100 / size
+        print(`{buffer.len()}/{size} {percent}%`)
+    }
+}

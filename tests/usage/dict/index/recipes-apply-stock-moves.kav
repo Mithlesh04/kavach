@@ -1,0 +1,24 @@
+// Item: dict.index
+// Category: recipes
+// About: Stock moves read each count with a default of 0 and set it back, adding new items, then the low ones are named.
+// Spec: 2.19, 2.2, 2.3, 2.7, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, if, operator.default, dict
+// expect output: {"tea": 1, "jam": 6, "rice": 6}
+// expect output: low: tea
+
+fn main() {
+    let stock = {"tea": 5, "jam": 2}
+    const moves = [("tea", -3), ("jam", 4), ("rice", 6), ("tea", -1)]
+    for (name, qty) in moves {
+        stock[name] = (stock[name] ?? 0) + qty
+    }
+    print(stock)
+    for (name, qty) in stock {
+        if qty < 3 {
+            print(`low: {name}`)
+        }
+    }
+}

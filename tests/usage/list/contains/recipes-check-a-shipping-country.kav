@@ -1,0 +1,32 @@
+// Item: list.contains
+// Category: recipes
+// About: Each order ships only when its country is on the list of countries the shop ships to.
+// Spec: 14.2, 2.2, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if
+// expect output: #1 ships to IN
+// expect output: #2 can't ship to FR
+// expect output: #3 ships to GB
+
+type Order {
+    id: Int
+    country: String
+}
+
+fn main() {
+    const ships_to = ["IN", "US", "GB"]
+    const orders = [
+        Order(id: 1, country: "IN"),
+        Order(id: 2, country: "FR"),
+        Order(id: 3, country: "GB"),
+    ]
+    for order in orders {
+        if ships_to.contains(order.country) {
+            print(`#{order.id} ships to {order.country}`)
+        } else {
+            print(`#{order.id} can't ship to {order.country}`)
+        }
+    }
+}

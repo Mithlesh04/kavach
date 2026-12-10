@@ -1,0 +1,40 @@
+schema = 1
+item = "with"
+category = "layout"
+about = "`with` can't start a line: a line that ends with a {elem.type} record's name ends the statement, as only a line that starts with `.` goes on (1.1), and `with` can't start one ({place.about})."
+spec = "1.1, 2.4, 13.6"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {
+    first: {elem.type}
+}
+
+fn main() {
+    const box = Box(first: {elem.other})
+{place.code}
+}
+'''
+fix = '''
+type Box {
+    first: {elem.type}
+}
+
+fn main() {
+    const box = Box(first: {elem.other})
+{place.fix}
+}
+'''
+expect_compile_error = true
+
+[axes]
+elem = { from = "values" }
+place = [
+  { name = "after-a-const", about = "after a `const`'s value",
+    code = "    const copy = box\n        with {{ first: {elem.sample} }}    // error: syntax\n    print(copy.first)",
+    fix = "    const copy = box with {{ first: {elem.sample} }}\n    print(copy.first)" },
+  { name = "in-a-functions-last-line", about = "in the last line of a function that gives the copy",
+    code = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box\n        with {{ first: {elem.sample} }}    // error: syntax",
+    fix = "    print(changed(box).first)\n}\n\nfn changed(box: Box) -> Box {\n    box with {{ first: {elem.sample} }}" },
+]

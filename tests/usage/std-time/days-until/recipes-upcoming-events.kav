@@ -1,0 +1,28 @@
+// Item: std.time.Date.days_until
+// Category: recipes
+// About: A countdown page drops the events already past and lists the rest, nearest first, with the days until each.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.map, list.filter, list.sort_by, for
+// expect output: demo in 16 days
+// expect output: launch in 51 days
+
+use std.time
+
+fn main() {
+    const today = time.Date(year: 2026, month: 11, day: 4)
+    const events = [
+        ("launch", time.Date(year: 2026, month: 12, day: 25)),
+        ("review", time.Date(year: 2026, month: 10, day: 1)),
+        ("demo", time.Date(year: 2026, month: 11, day: 20)),
+    ]
+    const upcoming = events
+        .map(e => (e.0, today.days_until(e.1)))
+        .filter(e => e.1 >= 0)
+        .sort_by(e => e.1)
+    for (name, days) in upcoming {
+        print(`{name} in {days} days`)
+    }
+}

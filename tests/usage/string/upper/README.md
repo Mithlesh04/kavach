@@ -19,4 +19,6 @@ Conformance: [text-upper-is-not-a-number-method](../../../conformance/14-standar
 | [misuse-on-a-char](misuse-on-a-char.kav) | misuse | negative | upper is a method of text, not of Char: a character is turned into text first. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-country-code](recipes-country-code.kav) | recipes | positive | Turn what a user typed into a country code. |
+| [recipes-airport-codes](recipes-airport-codes.kav) | recipes | positive | Check airport codes typed by users: three letters, kept in capitals. |
+| [recipes-loud-errors](recipes-loud-errors.kav) | recipes | positive | Show log entries with errors in capitals so they stand out on a console. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

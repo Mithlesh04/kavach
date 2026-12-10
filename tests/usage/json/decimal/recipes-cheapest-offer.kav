@@ -1,0 +1,21 @@
+// Item: json.decimal
+// Category: recipes
+// About: Pick the cheapest offer from several shops, leaving out the one without a price.
+// Spec: 2.12, 14.2, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.list, json.is_null, json.len, list.filter, list.min_by, if let
+// expect output: B at 1249.50
+// expect output: 1 offer without a price
+
+use std.json
+
+fn main() ! JsonError {
+    const offers = try json.parse(`[\{"shop": "A", "price": 1299.00}, \{"shop": "B", "price": 1249.50}, \{"shop": "C"}]`)
+    const priced = (offers.list() ?? []).filter(o => not o["price"].is_null())
+    if let best = priced.min_by(o => o["price"].decimal() ?? 0.0) {
+        print(`{best["shop"].text() ?? "?"} at {best["price"].decimal() ?? 0.0}`)
+    }
+    print(`{offers.len() - priced.len()} offer without a price`)
+}

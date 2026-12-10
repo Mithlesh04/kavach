@@ -1,0 +1,29 @@
+// Item: std.fs.exists
+// Category: recipes
+// About: A CI check lists the files a project must have that are missing and ends with code 1 when any is.
+// Spec: 14.3, 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, lambda, list.join, list.is_empty, if, std.cli.exit
+// Needs: files
+// expect output: missing: LICENSE, kavach.toml
+// expect exit: 1
+
+use std.cli
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-exists-required"
+    try fs.create_dir(`{dir}/src`)
+    try fs.write_text(`{dir}/README.md`, "# Shop")
+    const required = ["README.md", "LICENSE", "kavach.toml", "src"]
+    const missing = required.filter(name => not fs.exists(`{dir}/{name}`))
+    try fs.remove_all(dir)
+    if missing.is_empty() {
+        print("all there")
+    } else {
+        print(`missing: {missing.join(", ")}`)
+        cli.exit(1)
+    }
+}

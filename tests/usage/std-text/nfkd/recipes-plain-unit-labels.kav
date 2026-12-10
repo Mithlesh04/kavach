@@ -1,0 +1,30 @@
+// Item: std.text.nfkd
+// Category: recipes
+// About: Write unit labels with superscripts and Roman numerals as plain characters for an old printer.
+// Spec: 14.9, 1.7, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, tuple, for, lambda
+// expect output: m² -> m2
+// expect output: cm³ -> cm3
+// expect output: ⅠⅡ floor -> III floor
+// expect output: km -> km
+
+use std.text
+
+fn plain(label: String) -> (shown: String, printed: String) {
+    (shown: label, printed: text.nfkd(label))
+}
+
+fn main() {
+    const labels = [
+        `m\u{B2}`,
+        `cm\u{B3}`,
+        `\u{2160}\u{2161} floor`,
+        "km",
+    ]
+    for p in labels.map(l => plain(l)) {
+        print(`{p.shown} -> {p.printed}`)
+    }
+}

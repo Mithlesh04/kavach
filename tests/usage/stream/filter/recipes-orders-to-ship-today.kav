@@ -1,0 +1,29 @@
+// Item: stream.filter
+// Category: recipes
+// About: The ids of the paid orders going to one city, picked from all orders.
+// Spec: 2.22, 14.2, 2.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.logic, stream.map, stream.to_list
+// expect output: [101, 104]
+
+type Order {
+    id: Int
+    paid: Bool
+    city: String
+}
+
+fn ship_today(orders: Stream<Order>, city: String) -> [Int] {
+    orders.filter(o => o.paid and o.city == city).map(o => o.id).to_list()
+}
+
+fn main() {
+    const orders = [
+        Order(id: 101, paid: true, city: "Pune"),
+        Order(id: 102, paid: false, city: "Pune"),
+        Order(id: 103, paid: true, city: "Delhi"),
+        Order(id: 104, paid: true, city: "Pune"),
+    ]
+    print(ship_today(orders, "Pune"))
+}

@@ -1,0 +1,37 @@
+// Item: std.fs.remove
+// Category: recipes
+// About: A tidy-up removes each empty folder and keeps a folder that still holds a file, told apart by the NotEmpty error.
+// Spec: 14.3, 5.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match, return, for, std.fs.list
+// Needs: files
+// expect output: a: removed
+// expect output: b: kept, not empty
+// expect output: c: removed
+// expect output: left: ["b"]
+
+use std.fs
+
+fn tidy(path: String) -> String uses Fs {
+    fs.remove(path) catch e => match e {
+        fs.NotEmpty(_) => return "kept, not empty"
+        _ => return "can't remove"
+    }
+    "removed"
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-remove-empty-folders"
+    for name in ["a", "b", "c"] {
+        try fs.create_dir(`{dir}/{name}`)
+    }
+    try fs.write_text(`{dir}/b/keep.txt`, "keep")
+    for name in try fs.list(dir) {
+        const path = `{dir}/{name}`
+        print(`{name}: {tidy(path)}`)
+    }
+    print(`left: {try fs.list(dir)}`)
+    try fs.remove_all(dir)
+}

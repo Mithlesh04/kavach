@@ -1,0 +1,37 @@
+// Item: std.text.find_float
+// Category: recipes
+// About: Order shop listings by the price written in their text, leaving out those without one.
+// Spec: 14.9, 2.4, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sort_by, optional, for
+// expect output: Ruler: 9.99
+// expect output: Gel pen: 12.5
+// expect output: Notebook: 45.0
+// expect output: 1 without a price
+
+use std.text
+
+type Listing {
+    name: String
+    price_text: String
+
+    fn price(self) -> Float? {
+        text.find_float(self.price_text)
+    }
+}
+
+fn main() {
+    const listings = [
+        Listing(name: "Gel pen", price_text: "₹12.50 / piece"),
+        Listing(name: "Notebook", price_text: "₹45 each"),
+        Listing(name: "Eraser", price_text: "price on request"),
+        Listing(name: "Ruler", price_text: "₹9.99"),
+    ]
+    const priced = listings.filter(l => l.price() != none)
+    for item in priced.sort_by(l => l.price() ?? 0.0) {
+        print(`{item.name}: {item.price() ?? 0.0}`)
+    }
+    print(`{listings.len() - priced.len()} without a price`)
+}

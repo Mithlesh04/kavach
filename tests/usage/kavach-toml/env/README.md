@@ -32,6 +32,8 @@ The environment variables for running programs, listed in [10.11](../../../../do
 | [edges-kavach-fake-gpus.cases.toml](edges-kavach-fake-gpus.cases.toml) | edges | positive, 5 rows | entries that don't read as a GPU, a trailing `;`, a Unicode name, one GPU twice |
 | [places-workspace-root](places-workspace-root.kav) | places | positive | `KAVACH_SERIAL` at a workspace root wins over its `[run] cores` |
 | [recipes-steady-ci-output](recipes-steady-ci-output.kav) | recipes | positive | a CI job with `KAVACH_SERIAL` and `NO_COLOR` |
+| [recipes-plain-log-lines-for-a-recorder](recipes-plain-log-lines-for-a-recorder.kav) | recipes | positive | `NO_COLOR` with log lines of each kind |
+| [recipes-a-benchmark-on-two-cores](recipes-a-benchmark-on-two-cores.kav) | recipes | positive | `KAVACH_CORES=2`, the same result on any count |
 | n/a | places | | a variable set in `[env.vars]` or `.env` instead of the real environment: whether `KAVACH_CORES` and the others count from there isn't said (10.13 reads those files at the first `env` call, 4.9 reads `KAVACH_CORES` when the program starts); see the report |
 | n/a | types | | a variable's value is always text (10.13); each variable reads it as its Values column says (10.11), in [inputs](inputs.cases.toml) and the basic cases |
 | n/a | nest | | an environment variable has no parts |

@@ -1,0 +1,39 @@
+// Item: std.text.find_int
+// Category: recipes
+// About: Add up how long a day's meetings take from durations typed in different ways.
+// Spec: 14.9, 14.2, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum, optional, for, string.pad_left
+// expect output: Stand-up: 15 min
+// expect output: Planning: 90 min
+// expect output: Lunch: 0 min
+// expect output: Review: 45 min
+// expect output: total 2h 30m
+
+use std.text
+
+type Meeting {
+    title: String
+    length: String
+
+    fn minutes(self) -> Int {
+        text.find_int(self.length) ?? 0
+    }
+}
+
+fn main() {
+    const meetings = [
+        Meeting(title: "Stand-up", length: "15 min"),
+        Meeting(title: "Planning", length: "about 90 minutes"),
+        Meeting(title: "Lunch", length: "-"),
+        Meeting(title: "Review", length: "45 min"),
+    ]
+    for m in meetings {
+        print(`{m.title}: {m.minutes()} min`)
+    }
+    const total = meetings.sum(m => m.minutes())
+    const minutes = `{total % 60}`.pad_left(2, '0')
+    print(`total {total / 60}h {minutes}m`)
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: test, std.window.open, std.gpu.Present, std.gpu.Frame.clear, std.gpu.Frame.show
+// Uses: test, std.window.open, std.gpu.canvas
 // expect test pass
 
 use std.gpu

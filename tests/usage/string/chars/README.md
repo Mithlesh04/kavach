@@ -19,4 +19,6 @@ Conformance: [text-chars-are-code-points](../../../conformance/14-standard-libra
 | [misuse-list-of-strings](misuse-list-of-strings.kav) | misuse | negative | chars gives a list of Char, not of String. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-check-a-pin](recipes-check-a-pin.kav) | recipes | positive | Accept a PIN only when it is four characters, all digits. |
+| [recipes-letter-frequency](recipes-letter-frequency.kav) | recipes | positive | Count each letter of a phrase, most frequent first, as a word game shows them. |
+| [recipes-caesar-cipher](recipes-caesar-cipher.kav) | recipes | positive | Hide a message with a Caesar shift of 3 and read it back with a shift of 23. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

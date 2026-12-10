@@ -1,0 +1,44 @@
+// Item: std.log.count
+// Category: recipes
+// About: An uploader adds each file's size to a byte counter and refuses entries with a negative size, which the counter's require would not take.
+// Spec: 14.12, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.push, list.sum, if, string.split
+// expect output: refused broken.bin
+// expect output: 3 files sent, 4500 bytes
+
+use std.log
+
+type Upload {
+    name: String
+    bytes: Int
+}
+
+fn send(upload: Upload) -> Bool {
+    if upload.bytes < 0 {
+        return false
+    }
+    log.count("bytes_uploaded", upload.bytes)
+    log.count("files_uploaded", 1, attributes: {"kind": upload.name.split(".")[1]})
+    true
+}
+
+fn main() {
+    const uploads = [
+        Upload(name: "notes.txt", bytes: 1_000),
+        Upload(name: "photo.png", bytes: 3_000),
+        Upload(name: "broken.bin", bytes: -1),
+        Upload(name: "todo.txt", bytes: 500),
+    ]
+    let sent: [Upload] = []
+    for upload in uploads {
+        if send(upload) {
+            sent.push(upload)
+        } else {
+            print(`refused {upload.name}`)
+        }
+    }
+    print(`{sent.len()} files sent, {sent.sum(u => u.bytes)} bytes`)
+}

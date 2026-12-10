@@ -1,0 +1,31 @@
+schema = 1
+item = "list"
+category = "layout"
+about = "In a list over lines, {what}: inside `[ … ]` a line break never separates items (1.1), so the parser can't read it."
+spec = "1.1, 2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn menu(pages: [String]) -> [String] {
+    {code}
+}
+
+fn main() {
+    print(menu(["faq"]))
+}
+'''
+fix = '''
+fn menu(pages: [String]) -> [String] {
+    {fixed}
+}
+
+fn main() {
+    print(menu(["faq"]))
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "code", "fixed"]
+rows = [
+  ["no-comma-between-items-on-lines", "two items on their own lines with no comma between them", "[\n        \"home\",\n        \"cart\"\n        \"help\"    // error: syntax\n    ] + pages", "[\n        \"home\",\n        \"cart\",\n        \"help\",\n    ] + pages"],
+  ["no-comma-after-a-for-item", "a plain item on the line after a `for` item, with no comma between them", "[\n        for p in pages { p }\n        \"help\"    // error: syntax\n    ]", "[\n        for p in pages { p },\n        \"help\",\n    ]"],
+]

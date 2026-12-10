@@ -1,0 +1,28 @@
+// Item: list.mean
+// Category: recipes
+// About: A class's average score is shown, with the students who scored above it.
+// Spec: 14.2, 2.2, 2.4, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, list.filter, list.sum, list.len, list.map, list.join
+// expect output: average 74.0
+// expect output: above average: Asha, Meena
+
+type Score {
+    name: String
+    marks: Int
+}
+
+fn main() {
+    const scores = [
+        Score(name: "Asha", marks: 80),
+        Score(name: "Ravi", marks: 65),
+        Score(name: "Meena", marks: 90),
+        Score(name: "John", marks: 61),
+    ]
+    print(`average {scores.mean(s => s.marks) ?? 0.0}`)
+    const total = scores.sum(s => s.marks)
+    const above = scores.filter(s => s.marks * scores.len() > total).map(s => s.name)
+    print(`above average: {above.join(", ")}`)
+}

@@ -19,4 +19,6 @@ Spec 2.22 says `index_of` on a stream is not built in native code yet: the cases
 | [misuse-javascript-name](misuse-javascript-name.kav) | misuse | negative | indexOf is JavaScript's name: Kavach's is index_of. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-menu-position](recipes-menu-position.kav) | recipes | positive | Find where a command sits in a menu. |
+| [recipes-next-track-of-a-playlist](recipes-next-track-of-a-playlist.kav) | recipes | positive | the track after the current one, wrapping round |
+| [recipes-rank-on-a-leaderboard](recipes-rank-on-a-leaderboard.kav) | recipes | positive | a player's rank by points |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

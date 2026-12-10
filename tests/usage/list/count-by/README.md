@@ -17,6 +17,7 @@
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-visits-per-day](recipes-visits-per-day.kav) | recipes | positive | a bar chart of visits per day |
 | [recipes-sales-per-region](recipes-sales-per-region.kav) | recipes | positive | sales records counted per region with `.region` |
+| [recipes-top-words-in-reviews](recipes-top-words-in-reviews.kav) | recipes | positive | the two most used words in reviews |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage |
 | [conformance: count-by-counts-each-key](../../../conformance/14-standard-library/count-by-counts-each-key.kav) | basic | positive | word counts |
 | [conformance: group-by-keys-compare-as-dict-keys](../../../conformance/14-standard-library/group-by-keys-compare-as-dict-keys.kav) | edges | positive | `0.0` and `-0.0` count as one key |

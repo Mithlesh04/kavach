@@ -1,0 +1,26 @@
+// Item: std.json.parse
+// Category: recipes
+// About: Count the lines of a JSON-lines log by level, skipping lines that aren't JSON.
+// Spec: 2.12, 5.3, 14.2, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, catch, continue, json.index, json.text, operator.default, for
+// expect output: {"info": 1, "error": 2} bad lines: 1
+
+use std.json
+
+fn main() {
+    const log = `\{"level": "info"}\n\{"level": "error"}\nnot json\n\{"level": "error"}`
+    let counts: {String: Int} = {:}
+    let bad = 0
+    for line in log.lines() {
+        const entry = json.parse(line) catch _ => {
+            bad += 1
+            continue
+        }
+        const level = entry["level"].text() ?? "unknown"
+        counts[level] = (counts[level] ?? 0) + 1
+    }
+    print(counts, `bad lines: {bad}`)
+}

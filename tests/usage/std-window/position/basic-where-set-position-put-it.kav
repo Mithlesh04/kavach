@@ -1,0 +1,19 @@
+// Item: std.window.position
+// Category: basic
+// About: On the fake window, position gives where set_position moved the window's outer top-left corner, and (0, 0) once close() was called.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.set_position, std.window.close
+// expect test pass
+
+use std.window
+
+test "where the window is" uses Window with Window = fake {
+    const win = try window.open("Notes", 320, 200)
+    win.set_position(100, 50)
+    assert win.position() == (x: 100, y: 50)
+    win.close()
+    assert win.position() == (x: 0, y: 0)
+}

@@ -1,0 +1,24 @@
+// Item: list.var
+// Category: recipes
+// About: A scale weighs the same 1 kg four times; a small variance means it is calibrated.
+// Spec: 14.2, 2.2, 4.1, 4.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, if let, if, operator.compare
+// expect output: scale A: variance 2.0, calibrated
+// expect output: scale B: variance 50.0, needs calibration
+
+fn check(name: String, grams: [Int]) -> String {
+    if let v = grams.var(g => g, correction: 0) {
+        const verdict = if v <= 4.0 { "calibrated" } else { "needs calibration" }
+        `{name}: variance {v}, {verdict}`
+    } else {
+        `{name}: no weighings`
+    }
+}
+
+fn main() {
+    print(check("scale A", [1000, 1002, 998, 1000]))
+    print(check("scale B", [990, 1010, 1000, 1000]))
+}

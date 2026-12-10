@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: fail, catch, int.convert
+// Uses: fail, catch, int
 // expect output: 65536
 
 literal kib: Int check read_kib

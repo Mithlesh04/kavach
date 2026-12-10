@@ -1,0 +1,29 @@
+// Item: std.time.monotonic_ns
+// Category: recipes
+// About: A test times a step that waits 250 ms; on a frozen clock the time taken is exactly the wait, so the budget check is exact too.
+// Spec: 14.4, 11.8, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, require, assert
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn within(took_ns: Int, budget_ms: Int) -> Bool
+    require took_ns >= 0 and took_ns <= 1_000_000_000_000_000
+    require budget_ms >= 0 and budget_ms <= 1_000_000_000
+{
+    took_ns <= budget_ms * 1_000_000
+}
+
+test "a step that waits 250 ms" {
+    time.freeze(1_767_225_600_000)
+    const start = time.monotonic_ns()
+    time.sleep(250.ms)
+    const took = time.monotonic_ns() - start
+    assert took == 250_000_000
+    assert within(took, 250)
+    assert not within(took, 249)
+}

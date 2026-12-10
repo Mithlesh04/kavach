@@ -19,4 +19,6 @@ Conformance: [bytes-get-and-slice-at-the-edges](../../../conformance/02-types/by
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | get gives a UInt8?, so a default is needed before arithmetic. |
 | n/a | fails | | It never fails: an index outside the bytes gives `none` |
 | [recipes-read-a-version-byte](recipes-read-a-version-byte.kav) | recipes | positive | Read a file's version byte, which an old file doesn't have. |
+| [recipes-optional-flags-byte](recipes-optional-flags-byte.kav) | recipes | positive | Read a packet's flags byte, which older senders leave out, and name the flags that are set. |
+| [recipes-count-line-endings](recipes-count-line-endings.kav) | recipes | positive | Count a file's Windows and Unix line ends, peeking at the byte after each carriage return. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

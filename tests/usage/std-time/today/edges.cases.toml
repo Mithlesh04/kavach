@@ -1,0 +1,26 @@
+schema = 1
+item = "std.time.today"
+category = "edges"
+about = "On a clock frozen at {ms}, {says}, today is {day}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, std.time.freeze, std.time.Date.iso"
+needs = "clock"
+template = '''
+use std.time
+
+test "an edge day" {
+    time.freeze({ms})
+    assert time.today().iso() == "{day}"
+}
+'''
+expect_test = "pass"
+columns = ["case", "ms", "day", "says"]
+rows = [
+  ["zero",              "0",                 "1970-01-01", "the moment 0"],
+  ["last-ms-of-a-day",  "86_399_999",        "1970-01-01", "the last millisecond of the first day"],
+  ["first-ms-next-day", "86_400_000",        "1970-01-02", "the first millisecond of the next day"],
+  ["before-1970",       "-1",                "1969-12-31", "one millisecond before 1970"],
+  ["leap-day",          "1_835_395_200_000", "2028-02-29", "a leap day"],
+]

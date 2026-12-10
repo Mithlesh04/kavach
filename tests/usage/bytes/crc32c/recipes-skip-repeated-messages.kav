@@ -1,0 +1,33 @@
+// Item: bytes.crc32c
+// Category: recipes
+// About: Handle each message of a queue once, skipping repeats found by their checksum.
+// Spec: 2.13, 14.2, 2.2, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, list.contains, list.push, for, continue
+// expect output: handle hello
+// expect output: handle status?
+// expect output: skip hello
+// expect output: handle bye
+// expect output: skip status?
+
+fn main() {
+    const queue = [
+        "hello",
+        "status?",
+        "hello",
+        "bye",
+        "status?",
+    ]
+    let seen: [Int] = []
+    for message in queue {
+        const sum = message.bytes().crc32c()
+        if seen.contains(sum) {
+            print(`skip {message}`)
+            continue
+        }
+        seen.push(sum)
+        print(`handle {message}`)
+    }
+}

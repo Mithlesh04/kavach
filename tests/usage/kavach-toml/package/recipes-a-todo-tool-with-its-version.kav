@@ -1,0 +1,25 @@
+// Item: kavach-toml.package
+// Category: recipes
+// About: A to-do tool names itself, its version and description, and answers --version itself; run plainly, it lists what is still open.
+// Spec: 10.4, 10.5, 10.17, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.build.version_flag, list.filter, string.starts_with, string.remove_prefix, for
+// File: kavach.toml
+//     [package]
+//     name = "todo"
+//     version = "2.1.0"
+//     description = "Keeps a short list of things to do"
+//
+//     [build]
+//     version_flag = true
+// expect output: buy tea
+// expect output: call the baker
+
+fn main() {
+    const items = ["[ ] buy tea", "[x] pay rent", "[ ] call the baker"]
+    for item in items.filter(i => i.starts_with("[ ]")) {
+        print(item.remove_prefix("[ ] "))
+    }
+}

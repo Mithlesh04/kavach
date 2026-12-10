@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if let, std.font.InstalledFont.load, std.font.shape
+// Uses: if let, std.font.installed, std.font.shape
 // Needs: machine
 // expect output: true
 

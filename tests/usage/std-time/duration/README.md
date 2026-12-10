@@ -18,4 +18,6 @@ A length of time: a record with one field, `ms`. A whole number followed by `ms`
 | [misuse-fraction-before-a-unit](misuse-fraction-before-a-unit.kav) | misuse | negative | `1.5.seconds` is refused |
 | [conformance: durations-stay-within-their-range](../../../conformance/14-standard-library/durations-stay-within-their-range.kav), [a-unit-too-large-overflows](../../../conformance/14-standard-library/a-unit-too-large-overflows.kav) | fails | conformance | past ±10^15 ms and past `Int` |
 | [recipes-playlist-length](recipes-playlist-length.kav) | recipes | positive | a playlist's length as minutes and seconds |
+| [recipes-a-weekly-timesheet](recipes-a-weekly-timesheet.kav) | recipes | positive | a week's shifts added, the total against a 40-hour limit |
+| [recipes-a-retry-backoff-schedule](recipes-a-retry-backoff-schedule.kav) | recipes | positive | doubling waits capped at five seconds |
 | [stages-known-past-the-range.cases.toml](stages-known-past-the-range.cases.toml) | stages | negative, 2 rows | a product past 10^15 ms, and days past `Int`, known while compiling: compile errors (7.7) |

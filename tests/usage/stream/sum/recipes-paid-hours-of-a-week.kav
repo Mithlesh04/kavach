@@ -1,0 +1,27 @@
+// Item: stream.sum
+// Category: recipes
+// About: A week's paid hours count each overtime hour twice, and a shift with no overtime counts none.
+// Spec: 2.22, 14.2, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.default, operator.arithmetic
+// expect output: 3 shifts, 26 paid hours
+
+type Shift {
+    hours: Int
+    overtime: Int?
+}
+
+fn paid_hours(shifts: Stream<Shift>) -> Int {
+    shifts.sum(s => s.hours + (s.overtime ?? 0) * 2)
+}
+
+fn main() {
+    const week = [
+        Shift(hours: 8, overtime: none),
+        Shift(hours: 8, overtime: 2),
+        Shift(hours: 6, overtime: none),
+    ]
+    print(`{week.len()} shifts, {paid_hours(week)} paid hours`)
+}

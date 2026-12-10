@@ -1,0 +1,31 @@
+// Item: std.fs.info
+// Category: recipes
+// About: Before an edit, a tool shows which files of a folder are read-only, then unlocks them again to clean up.
+// Spec: 14.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.set_read_only, std.fs.list, for, if
+// Needs: files
+// expect output: draft.txt: can edit
+// expect output: final.txt: locked
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-info-locked"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/draft.txt`, "draft")
+    try fs.write_text(`{dir}/final.txt`, "final")
+    try fs.set_read_only(`{dir}/final.txt`, true)
+    for name in try fs.list(dir) {
+        const path = `{dir}/{name}`
+        if (try fs.info(path)).read_only {
+            print(`{name}: locked`)
+            try fs.set_read_only(path, false)
+        } else {
+            print(`{name}: can edit`)
+        }
+    }
+    try fs.remove_all(dir)
+}

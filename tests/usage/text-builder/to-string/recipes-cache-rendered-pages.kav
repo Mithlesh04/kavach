@@ -1,0 +1,34 @@
+// Item: text-builder.to_string
+// Category: recipes
+// About: Render pages once into Strings kept in a dict, then serve requests from it.
+// Spec: 2.18, 2.2, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, for, optional, text-builder.push
+// expect output: <h1>About us</h1>
+// expect output: <h1>Welcome</h1>
+// expect output: 404
+
+type Page {
+    slug: String
+    title: String
+}
+
+fn render(page: Page) -> String {
+    let html = TextBuilder("<h1>")
+    html.push(page.title)
+    html.push("</h1>")
+    html.to_string()
+}
+
+fn main() {
+    const pages = [Page(slug: "home", title: "Welcome"), Page(slug: "about", title: "About us")]
+    let cache: {String: String} = {:}
+    for page in pages {
+        cache[page.slug] = render(page)
+    }
+    for slug in ["about", "home", "contact"] {
+        print(cache[slug] ?? "404")
+    }
+}

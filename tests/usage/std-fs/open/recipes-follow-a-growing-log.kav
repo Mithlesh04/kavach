@@ -1,0 +1,32 @@
+// Item: std.fs.open
+// Category: recipes
+// About: A log follower notes the size it has read up to, and after the log grows it reads only the lines added since.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.append_text, bytes.text, string.lines, operator.default, for
+// Needs: files
+// expect output: new: ready
+// expect output: new: serve
+// expect output: 5 -> 17 bytes
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-open-follow"
+    const path = `{dir}/app.log`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `boot\n`)
+    const f = try fs.open(path)
+    const seen = try f.size()
+    try fs.append_text(path, `ready\n`)
+    try fs.append_text(path, `serve\n`)
+    const now = try f.size()
+    const added = try f.read_at(seen, now - seen)
+    for line in (added.text() ?? "").lines() {
+        print(`new: {line}`)
+    }
+    print(`{seen} -> {now} bytes`)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,20 @@
+// Item: list.median
+// Category: recipes
+// About: One slow commute pulls the mean up, while the median stays at the typical day.
+// Spec: 14.2, 2.2, 2.7, 4.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean, operator.default, if, operator.compare
+// expect output: mean 41.0 min, median 28.0 min
+// expect output: one slow day pulls the mean up
+
+fn main() {
+    const commutes = [25, 30, 28, 95, 27]
+    const mean = commutes.mean(c => c) ?? 0.0
+    const median = commutes.median(c => c) ?? 0.0
+    print(`mean {mean} min, median {median} min`)
+    if mean > median * 1.2 {
+        print("one slow day pulls the mean up")
+    }
+}

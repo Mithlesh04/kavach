@@ -1,0 +1,25 @@
+// Item: list.join
+// Category: recipes
+// About: Names are written as a sentence: commas between them, and 'and' before the last.
+// Spec: 14.2, 2.2, 2.19, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, list.len, list.slice, fn
+// expect output: nobody liked this
+// expect output: Asha liked this
+// expect output: Asha, Ravi and Meena liked this
+
+fn and_list(names: [String]) -> String {
+    match names.len() {
+        0 => "nobody",
+        1 => names[0],
+        _ => `{names[:#1].join(", ")} and {names[#1]}`,
+    }
+}
+
+fn main() {
+    print(`{and_list([])} liked this`)
+    print(`{and_list(["Asha"])} liked this`)
+    print(`{and_list(["Asha", "Ravi", "Meena"])} liked this`)
+}

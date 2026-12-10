@@ -1,0 +1,35 @@
+// Item: without
+// Category: recipes
+// About: Two versions of each product are compared without their update time, to see which really changed.
+// Spec: 2.24, 2.14, 2.4, 14.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, list.enumerate, if
+// expect output: tea: unchanged
+// expect output: cake: changed
+
+type Product {
+    name: String
+    price: Int
+    stock: Int
+    updated_at: Int
+}
+
+fn main() {
+    const before = [
+        Product(name: "tea", price: 20, stock: 5, updated_at: 100),
+        Product(name: "cake", price: 60, stock: 2, updated_at: 100),
+    ]
+    const after = [
+        Product(name: "tea", price: 20, stock: 5, updated_at: 200),
+        Product(name: "cake", price: 65, stock: 2, updated_at: 200),
+    ]
+    for (i, p) in after.enumerate() {
+        if p.without(updated_at) == before[i].without(updated_at) {
+            print(`{p.name}: unchanged`)
+        } else {
+            print(`{p.name}: changed`)
+        }
+    }
+}

@@ -1,0 +1,40 @@
+// Item: kavach-toml.c.includes
+// Category: recipes
+// About: A shop's C discount routine reads its rate from a header in an include folder; Kavach wraps it and applies it to a price list.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, extern c, unsafe, list.map
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/discount.c"]
+//     includes = ["include"]
+// File: include/rules.h
+//     #define DISCOUNT_PERCENT 10
+// File: c/discount.c
+//     #include <rules.h>
+//
+//     int discounted(int cents) {
+//         return cents - cents * DISCOUNT_PERCENT / 100;
+//     }
+// expect output: [900, 450, 90]
+
+extern c "shop" {
+    fn discounted(cents: Int32) -> Int32
+}
+
+fn sale_price(cents: Int32) -> Int32 {
+    unsafe { discounted(cents) }
+}
+
+fn main() {
+    const prices: [Int32] = [1_000, 500, 100]
+    print(prices.map(sale_price))
+}

@@ -19,4 +19,6 @@ Conformance: [text-replace-changes-every-match](../../../conformance/14-standard
 | [misuse-count-argument](misuse-count-argument.kav) | misuse | negative | replace takes no count: it always changes every match. |
 | [fails-empty-old](fails-empty-old.kav) | fails | failure | An empty part to replace, worked out while running, panics, as an empty separator does for split. |
 | [recipes-url-slug](recipes-url-slug.kav) | recipes | positive | Make the slug of a URL from a title. |
+| [recipes-fill-a-message](recipes-fill-a-message.kav) | recipes | positive | Fill a message's [name]-style blanks from a dict of values for each customer. |
+| [recipes-clean-phone-numbers](recipes-clean-phone-numbers.kav) | recipes | positive | Strip spaces, dashes and brackets from typed phone numbers and keep the ones with 10 digits. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

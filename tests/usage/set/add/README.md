@@ -17,6 +17,8 @@
 | [misuse-push](misuse-push.kav) | misuse | negative | `push` on a set |
 | [fails-past-max](fails-past-max.kav) | fails | failure | a new value in a full set |
 | [recipes-unique-visitors](recipes-unique-visitors.kav) | recipes | positive | unique visitors |
+| [recipes-stations-you-can-reach](recipes-stations-you-can-reach.kav) | recipes | positive | stations reached from one, walking a graph |
+| [recipes-aisles-with-stock](recipes-aisles-with-stock.kav) | recipes | positive | the aisles of products in stock |
 | n/a | stages | | a change is checked only while running: adding to a full set panics whether the value is known or not (2.2; 1.8 lists no compile check for it). The compile-time half, a literal past `max`, is [limits-past.cases.toml](../limits-past.cases.toml) |
 | [conformance: set-changes-need-a-var](../../../conformance/14-standard-library/set-changes-need-a-var.kav) | misuse | negative | add on a `const` |
 | [conformance: set-add-needs-the-item-type](../../../conformance/14-standard-library/set-add-needs-the-item-type.kav) | misuse | negative | a value of another type |

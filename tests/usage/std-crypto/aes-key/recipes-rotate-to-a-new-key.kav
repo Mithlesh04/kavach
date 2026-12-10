@@ -1,0 +1,41 @@
+// Item: std.crypto.aes_key
+// Category: recipes
+// About: Key rotation: every stored note is opened with the old key and sealed again with a new one, after which the old key opens none of them.
+// Spec: 14.19, 2.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.encrypt, std.crypto.decrypt, list.push, list.join, for, match
+// expect output: 3 notes rotated
+// expect output: new key: note 1, note 2, note 3
+// expect output: old key: Tampered
+
+use std.crypto
+
+fn rotate(notes: [Bytes], old_key: Bytes, new_key: Bytes) -> [Bytes] ! CryptoError {
+    let out: [Bytes] = []
+    for sealed in notes {
+        out.push(try crypto.encrypt(new_key, try crypto.decrypt(old_key, sealed)))
+    }
+    out
+}
+
+fn main() ! CryptoError {
+    const old_key = crypto.aes_key()
+    let notes: [Bytes] = []
+    for text in ["note 1", "note 2", "note 3"] {
+        notes.push(try crypto.encrypt(old_key, text.bytes()))
+    }
+    const new_key = crypto.aes_key()
+    const rotated = try rotate(notes, old_key, new_key)
+    print(`{rotated.len()} notes rotated`)
+    let texts: [String] = []
+    for sealed in rotated {
+        texts.push((try crypto.decrypt(new_key, sealed)).text() ?? "")
+    }
+    print(`new key: {texts.join(", ")}`)
+    match crypto.decrypt(old_key, rotated[0]) {
+        ok(_) => print("old key: still opens"),
+        err(e) => print(`old key: {e}`),
+    }
+}

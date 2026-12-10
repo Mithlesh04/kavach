@@ -1,0 +1,33 @@
+// Item: string.lines
+// Category: recipes
+// About: Print a text with right-aligned line numbers in front of its lines, as a code viewer does.
+// Spec: 14.2, 2.2, 1.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, string.pad_left, for
+// expect output:   1 | Roses are red,
+// expect output:   2 | violets are blue,
+// expect output:   3 | Kavach checks types
+// expect output:   4 | and so do you.
+
+fn numbered(text: String) -> [String] {
+    let out: [String] = []
+    for (i, line) in text.lines().enumerate() {
+        const number = `{i + 1}`.pad_left(3)
+        out.push(`{number} | {line}`)
+    }
+    out
+}
+
+fn main() {
+    const poem = `
+        Roses are red,
+        violets are blue,
+        Kavach checks types
+        and so do you.
+        `
+    for line in numbered(poem) {
+        print(line)
+    }
+}

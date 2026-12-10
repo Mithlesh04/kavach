@@ -5,7 +5,7 @@ about = "r.client_cert {what}, on requests made by hand with the names a certifi
 spec = "14.11, 14.10, {spec}"
 since = "1.0.0"
 source = "ai"
-uses = "std.net.ClientCert, {uses}"
+uses = "{uses}"
 template = '''
 use std.http
 use std.net

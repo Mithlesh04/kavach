@@ -1,0 +1,35 @@
+// Item: char.is_lower
+// Category: recipes
+// About: Flag chat messages written all in capitals, once they have at least two letters.
+// Spec: 14.2, 2.4, 3.3, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.chars, list.filter, list.any, char.is_letter, for
+// expect output: asha: fine
+// expect output: ravi: shouting
+// expect output: lena: shouting
+// expect output: tom: fine
+
+type Message {
+    author: String
+    text: String
+}
+
+fn is_shouting(m: Message) -> Bool {
+    const letters = m.text.chars().filter(c => c.is_letter())
+    letters.len() >= 2 and not letters.any(c => c.is_lower())
+}
+
+fn main() {
+    const messages = [
+        Message(author: "asha", text: "Hello there"),
+        Message(author: "ravi", text: "WHY IS THIS BROKEN"),
+        Message(author: "lena", text: "OK 👍"),
+        Message(author: "tom", text: "123 456"),
+    ]
+    for m in messages {
+        const verdict = if is_shouting(m) { "shouting" } else { "fine" }
+        print(`{m.author}: {verdict}`)
+    }
+}

@@ -1,0 +1,24 @@
+// Item: dict.remove
+// Category: recipes
+// About: Cancel open orders by id, and report ids that aren't open.
+// Spec: 2.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.contains_key, for, if
+// expect output: cancelled 102
+// expect output: no open order 105
+// expect output: {101: "tea", 103: "rice"}
+
+fn main() {
+    let open = {101: "tea", 102: "jam", 103: "rice"}
+    for id in [102, 105] {
+        if open.contains_key(id) {
+            open.remove(id)
+            print(`cancelled {id}`)
+        } else {
+            print(`no open order {id}`)
+        }
+    }
+    print(open)
+}

@@ -21,6 +21,8 @@
 | [misuse-rotation-key-spelling.cases.toml](misuse-rotation-key-spelling.cases.toml) | misuse | negative, 5 rows | `max_byte`, `maxbytes`, `max-bytes`, `keeps` and `kept` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | `max_bytes = 1`, `keep = 1`, the largest `max_bytes`, deep, spaced and Unicode file paths |
 | [recipes-service-logging](recipes-service-logging.kav) | recipes | positive | a service's screen and rotated file logging, with a chatty type kept quiet |
+| [recipes-file-only-logging](recipes-file-only-logging.kav) | recipes | positive | events only in a small rotated file |
+| [recipes-debug-for-one-module](recipes-debug-for-one-module.kav) | recipes | positive | `warn` overall, `debug` for the billing module |
 | n/a | types | | each key takes one TOML type (10.11), in [inputs](inputs.cases.toml) and the basic cases; another type isn't covered (group README), except `[log.otlp]` without `endpoint` ([misuse-otlp-needs-endpoint](misuse-otlp-needs-endpoint.kav)) |
 | n/a | chain | | a setting gives no value that feeds a next call |
 | n/a | fails | | the spec names no failure while running that comes from `[log]`: what happens when the log file can't be written isn't said (14.12); see the report |

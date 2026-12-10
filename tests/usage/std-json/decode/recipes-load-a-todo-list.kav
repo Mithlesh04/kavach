@@ -1,0 +1,27 @@
+// Item: std.json.decode
+// Category: recipes
+// About: Load a to-do list from JSON, a task without `done` taking the default, and count what is left.
+// Spec: 2.12, 2.4, 5.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, try, for, if, list.count
+// expect output: [x] buy milk
+// expect output: [ ] call Ravi
+// expect output: 1 left
+
+use std.json
+
+type Task {
+    title: String
+    done: Bool = false
+}
+
+fn main() ! JsonError {
+    const tasks = try json.decode<[Task]>(`[\{"title": "buy milk", "done": true}, \{"title": "call Ravi"}]`)
+    for t in tasks {
+        const mark = if t.done { "x" } else { " " }
+        print(`[{mark}] {t.title}`)
+    }
+    print(`{tasks.count(t => not t.done)} left`)
+}

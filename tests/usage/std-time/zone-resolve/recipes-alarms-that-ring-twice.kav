@@ -1,0 +1,26 @@
+// Item: std.time.Zone.resolve
+// Category: recipes
+// About: An alarm app warns which alarms happen twice in New York on the night the clocks go back, and how far apart the two are.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_datetime, match, for, operator.arithmetic
+// expect output: 00:30 once
+// expect output: 01:30 twice, 60 minutes apart
+// expect output: 02:30 once
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    for alarm in ["00:30", "01:30", "02:30"] {
+        const wall = try time.parse_datetime(`2026-11-01T{alarm}`)
+        const how = match new_york.resolve(wall) {
+            time.Local.Repeated(earlier, later) => `twice, {(later - earlier) / 60_000} minutes apart`,
+            time.Local.Skipped(_, _) => "never",
+            time.Local.Exact(_) => "once",
+        }
+        print(`{alarm} {how}`)
+    }
+}

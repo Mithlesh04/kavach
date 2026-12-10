@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.memo.new, function values, list
+// Uses: std.memo.new, function-values, list
 // expect output: ran
 // expect output: ran
 

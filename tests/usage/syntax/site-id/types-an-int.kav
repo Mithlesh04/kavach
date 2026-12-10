@@ -1,0 +1,20 @@
+// Item: site_id
+// Category: types
+// About: site_id() gives an Int, so it can be kept in an Int constant and used in whole-number arithmetic.
+// Spec: 3.11, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: hooks, const, operator.arithmetic
+// expect output: 20
+
+hook fn use_slot() -> Int {
+    const id: Int = site_id()
+    id * 10
+}
+
+fn main() {
+    const first = use_slot()
+    const second = use_slot()
+    print(first + second - 10)
+}

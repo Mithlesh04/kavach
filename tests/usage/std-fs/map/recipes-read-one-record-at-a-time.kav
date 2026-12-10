@@ -1,0 +1,33 @@
+// Item: std.fs.map
+// Category: recipes
+// About: A score file holds records of two 4-byte numbers; each record is mapped alone by its offset, and a part past the end is empty.
+// Spec: 14.3, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list, bytes.read, bytes.len, operator.default, for, std.fs.write_bytes
+// Needs: files
+// expect output: player 1 scored 50
+// expect output: player 2 scored 75
+// expect output: player 3 scored 90
+// expect output: past the end: 0 bytes
+
+use std.fs
+
+fn field(record: Bytes, at: Int) -> Int {
+    Int(record.read<UInt32>(at) ?? UInt32(0))
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-map-one-record"
+    const path = `{dir}/scores.bin`
+    try fs.create_dir(dir)
+    try fs.write_bytes(path, Bytes.of_list<UInt32>([1, 50, 2, 75, 3, 90]))
+    for index in 0..3 {
+        const record = try fs.map(path, at: index * 8, len: 8)
+        print(`player {field(record, 0)} scored {field(record, 4)}`)
+    }
+    const past = try fs.map(path, at: 24, len: 8)
+    print(`past the end: {past.len()} bytes`)
+    try fs.remove_all(dir)
+}

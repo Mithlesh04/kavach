@@ -17,6 +17,8 @@
 | [misuse-start-argument](misuse-start-argument.kav) | misuse | negative | `enumerate(1)` is refused |
 | n/a | fails | | it never fails while running |
 | [recipes-numbered-receipt](recipes-numbered-receipt.kav) | recipes | positive | a numbered receipt |
+| [recipes-leaderboard-with-medals](recipes-leaderboard-with-medals.kav) | recipes | positive | ranks with medals for the first two |
+| [recipes-find-todo-lines](recipes-find-todo-lines.kav) | recipes | positive | the line numbers of TODO notes |
 | n/a | stages | | enumerate never fails, and gives the same pairs at every stage |
 | [conformance: enumerate-gives-index-and-item](../../../conformance/02-types/enumerate-gives-index-and-item.kav) | basic | positive | enumerate as a value |
 | [conformance: list-reading-methods-on-empty-and-full-lists](../../../conformance/02-types/list-reading-methods-on-empty-and-full-lists.kav) | edges | positive | enumerate of an empty list |

@@ -18,5 +18,7 @@
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value given instead of a test |
 | n/a | fails | | it fails only where its lambda does |
 | [recipes-weekend-days-open](recipes-weekend-days-open.kav) | recipes | positive | weekend days a shop is open |
+| [recipes-quiz-score](recipes-quiz-score.kav) | recipes | positive | a quiz scored right minus wrong |
+| [recipes-busy-afternoons](recipes-busy-afternoons.kav) | recipes | positive | days labelled by their afternoon meetings |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: sets-walk-like-lists](../../../conformance/14-standard-library/sets-walk-like-lists.kav) | basic | positive | count on numbers |

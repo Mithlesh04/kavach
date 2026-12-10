@@ -19,4 +19,6 @@ Conformance: [bytes-of-gives-a-numbers-bytes](../../../conformance/02-types/byte
 | [misuse-text-value](misuse-text-value.kav) | misuse | negative | Bytes.of takes a number; text becomes bytes with bytes(). |
 | n/a | fails | | It never fails: the number's type is checked while compiling |
 | [recipes-build-a-header](recipes-build-a-header.kav) | recipes | positive | Build a file header: a magic text, a version and a size, big-endian. |
+| [recipes-tag-length-value](recipes-tag-length-value.kav) | recipes | positive | Encode fields as tag, length and value, the layout many binary protocols use. |
+| [recipes-sensor-message](recipes-sensor-message.kav) | recipes | positive | Build a sensor's message from a time, a temperature and a station number, each in its own binary type. |
 | n/a | stages | | The spec gives it no check while compiling: the same values give the same result at every stage |

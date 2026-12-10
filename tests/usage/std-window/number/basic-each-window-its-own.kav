@@ -1,0 +1,17 @@
+// Item: std.window.number
+// Category: basic
+// About: Each open window has its own number, which std.gpu draws into it by.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open
+// expect test pass
+
+use std.window
+
+test "two windows, two numbers" uses Window with Window = fake {
+    const main = try window.open("Editor", 800, 600)
+    const tools = try window.open("Tools", 200, 600)
+    assert main.number() != tools.number()
+}

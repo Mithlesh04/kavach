@@ -1,0 +1,38 @@
+schema = 1
+item = "record"
+category = "literals"
+about = "A record of {count.name} {elem.type} fields made {layout.about} holds each value: inside parentheses a line break never ends the statement (1.1)."
+spec = "1.1, 1.2, 2.4, 1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Box {count.decl}
+
+fn main() {
+    const box = Box{count.make}
+    print(box.first)
+    print(box.{count.last})
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+layout = [
+  { name = "one-line",               about = "on one line",                                                open = "(",                                   colon = " ",               sep = ", ",                                close = ")" },
+  { name = "own-lines-last-comma",   about = "with each field on its own line and a comma after the last", open = "(\n        ",                           colon = " ",               sep = ",\n        ",                        close = ",\n    )" },
+  { name = "own-lines-no-last-comma", about = "with each field on its own line and no comma after the last", open = "(\n        ",                         colon = " ",               sep = ",\n        ",                        close = "\n    )" },
+  { name = "paren-on-the-last-line", about = "with the closing parenthesis on the last field's line",     open = "(\n        ",                           colon = " ",               sep = ",\n        ",                        close = ")" },
+  { name = "first-on-the-name-line", about = "with the first field on the name's line and the rest under it", open = "(",                                colon = " ",               sep = ",\n        ",                        close = ")" },
+  { name = "break-after-colon",      about = "with each value on the line after its name",                 open = "(\n        ",                           colon = "\n            ", sep = ",\n        ",                        close = ",\n    )" },
+  { name = "comment-after-comma",    about = "with a line comment after each comma",                       open = "(\n        ",                           colon = " ",               sep = ",    // the next value\n        ",  close = ",    // the last value\n    )" },
+  { name = "comment-lines",          about = "with a comment line before each field",                      open = "(\n        // the first value\n        ", colon = " ",            sep = ",\n        // the next value\n        ", close = ",\n    )" },
+  { name = "block-comment-between",  about = "on one line with a block comment between fields",           open = "(",                                   colon = " ",               sep = ", /* and */ ",                       close = ")" },
+  { name = "blank-line-between",     about = "with a blank line between fields",                           open = "(\n        ",                           colon = " ",               sep = ",\n\n        ",                      close = ",\n    )" },
+]
+count = [
+  { name = "one",  decl = "{\n    first: {elem.type}\n}", make = "{layout.open}first:{layout.colon}{elem.sample}{layout.close}", last = "first" },
+  { name = "two",  decl = "{\n    first: {elem.type}\n    second: {elem.type}\n}", make = "{layout.open}first:{layout.colon}{elem.sample}{layout.sep}second:{layout.colon}{elem.sample}{layout.close}", last = "second" },
+  { name = "many", decl = "{\n    first: {elem.type}\n    second: {elem.type}\n    third: {elem.type}\n    fourth: {elem.type}\n    fifth: {elem.type}\n    sixth: {elem.type}\n}", make = "{layout.open}first:{layout.colon}{elem.sample}{layout.sep}second:{layout.colon}{elem.sample}{layout.sep}third:{layout.colon}{elem.sample}{layout.sep}fourth:{layout.colon}{elem.sample}{layout.sep}fifth:{layout.colon}{elem.sample}{layout.sep}sixth:{layout.colon}{elem.sample}{layout.close}", last = "sixth" },
+]

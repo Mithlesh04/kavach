@@ -1,0 +1,28 @@
+// Item: set.is_empty
+// Category: recipes
+// About: Take reviewers off each pull request as they approve it; one with nobody left is ready to merge.
+// Spec: 14.2, 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.remove, set.to_list, list.join, dict, for, if
+// expect output: fix-login: waiting for ravi
+// expect output: new-logo: ready to merge
+
+fn main() {
+    let pending = {
+        "fix-login": Set.of("asha", "ravi"),
+        "new-logo": Set.of("meera"),
+    }
+    const approvals = [("fix-login", "asha"), ("new-logo", "meera")]
+    for (pr, reviewer) in approvals {
+        pending[pr].remove(reviewer)
+    }
+    for (pr, waiting) in pending {
+        if waiting.is_empty() {
+            print(`{pr}: ready to merge`)
+        } else {
+            print(`{pr}: waiting for {waiting.to_list().join(", ")}`)
+        }
+    }
+}

@@ -1,0 +1,28 @@
+// Item: dict.remove
+// Category: recipes
+// About: Lend library books: a title leaves the shelf when its last copy is borrowed.
+// Spec: 2.2, 2.7, 4.1, 4.4, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, operator.default, if, for
+// expect output: {"Gitanjali": 1}
+
+fn borrow(shelf: {String: Int}, title: String) -> {String: Int} {
+    let books = shelf
+    const copies = books[title] ?? 0
+    if copies == 1 {
+        books.remove(title)
+    } else if copies > 1 {
+        books[title] = copies - 1
+    }
+    books
+}
+
+fn main() {
+    let shelf = {"Gitanjali": 2, "Godaan": 1}
+    for title in ["Godaan", "Gitanjali", "Godaan"] {
+        shelf = borrow(shelf, title)
+    }
+    print(shelf)
+}

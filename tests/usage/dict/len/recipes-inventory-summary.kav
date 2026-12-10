@@ -1,0 +1,19 @@
+// Item: dict.len
+// Category: recipes
+// About: After the day's deliveries, say how many products are stocked and how many are low.
+// Spec: 2.2, 14.2, 2.3, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.values, list.count, for, tuple, operator.default
+// expect output: 4 products, 1 low on stock
+
+fn main() {
+    let stock = {"pen": 40, "ink": 3, "pad": 12}
+    const deliveries = [("ink", 20), ("clip", 100)]
+    for (sku, qty) in deliveries {
+        stock[sku] = (stock[sku] ?? 0) + qty
+    }
+    const low = stock.values().count(q => q < 15)
+    print(`{stock.len()} products, {low} low on stock`)
+}

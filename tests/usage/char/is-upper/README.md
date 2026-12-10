@@ -19,4 +19,6 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_upper; is_capital is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |
 | [recipes-split-camel-case](recipes-split-camel-case.kav) | recipes | positive | Turn a camelCase name into words for a label. |
+| [recipes-find-acronyms](recipes-find-acronyms.kav) | recipes | positive | List the acronyms of a text: words of two or more capital letters, each once. |
+| [recipes-check-sentence-starts](recipes-check-sentence-starts.kav) | recipes | positive | Point out the sentences of a text that don't start with a capital letter. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

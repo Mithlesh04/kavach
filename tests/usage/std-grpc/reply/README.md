@@ -19,4 +19,6 @@
 | [misuse-reply-kept-as-bytes](misuse-reply-kept-as-bytes.kav) | misuse | negative | The reply kept as `Bytes` |
 | n/a | fails | | `reply` can't fail |
 | [recipes-look-up-a-user](recipes-look-up-a-user.kav) | recipes | positive | A user found, or `NOT_FOUND` |
+| [recipes-an-order-state-as-a-union](recipes-an-order-state-as-a-union.kav) | recipes | positive | a union field sent as a oneof, matched by the client |
+| [recipes-a-product-with-nested-fields](recipes-a-product-with-nested-fields.kav) | recipes | positive | a nested record and a list in the reply |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

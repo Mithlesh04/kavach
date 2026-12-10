@@ -1,0 +1,32 @@
+// Item: bytes.index
+// Category: recipes
+// About: Check frames whose last byte is the sum of the others, cut to one byte.
+// Spec: 2.13, 2.19, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.arithmetic, if, bytes.len
+// expect output: Bytes(01020306): ok
+// expect output: Bytes(0a141e3d): bad, expected 60
+// expect output: Bytes(c8642c): ok
+
+fn sum_of_body(frame: Bytes) -> Int {
+    let total = 0
+    for i in 0..frame.len() - 1 {
+        total += Int(frame[i])
+    }
+    total % 256
+}
+
+fn main() {
+    const frames: [Bytes] = [
+        Bytes([1, 2, 3, 6]),
+        Bytes([10, 20, 30, 61]),
+        Bytes([200, 100, 44]),
+    ]
+    for f in frames {
+        const expected = sum_of_body(f)
+        const verdict = if expected == Int(f[#1]) { "ok" } else { `bad, expected {expected}` }
+        print(`{f}: {verdict}`)
+    }
+}

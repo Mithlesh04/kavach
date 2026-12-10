@@ -1,0 +1,35 @@
+// Item: std.crypto.encrypt
+// Category: recipes
+// About: A patient record is written as JSON, sealed, and stored as base64 text; reading it back undoes each step in turn.
+// Spec: 14.19, 14.20, 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.aes_key, std.crypto.decrypt, std.json.stringify, std.json.decode, std.base64.encode, std.base64.decode, record
+// expect output: Patient(name: "Asha", blood: "B+", allergies: ["penicillin"])
+
+use std.base64
+use std.crypto
+use std.json
+
+type Patient {
+    name: String
+    blood: String
+    allergies: [String]
+}
+
+fn store(key: Bytes, p: Patient) -> String ! CryptoError {
+    base64.encode(try crypto.encrypt(key, json.stringify(p).bytes()))
+}
+
+fn load(key: Bytes, stored: String) -> Patient ! Error {
+    const sealed = try base64.decode(stored)
+    const plain = try crypto.decrypt(key, sealed)
+    try json.decode<Patient>(plain.text() ?? "")
+}
+
+fn main() ! Error {
+    const key = crypto.aes_key()
+    const stored = try store(key, Patient(name: "Asha", blood: "B+", allergies: ["penicillin"]))
+    print(try load(key, stored))
+}

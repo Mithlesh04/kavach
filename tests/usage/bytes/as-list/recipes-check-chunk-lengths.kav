@@ -1,0 +1,29 @@
+// Item: bytes.as_list
+// Category: recipes
+// About: Add up the 32-bit numbers in each chunk of a file, and report a chunk whose length is no whole number of them.
+// Spec: 2.13, 2.7, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.of_list, bytes.plus, match, optional, list.sum, list.enumerate
+// expect output: chunk 1: sum 13
+// expect output: chunk 2: broken, 9 bytes
+// expect output: chunk 3: sum 0
+
+fn describe(chunk: Bytes) -> String {
+    match chunk.as_list<Int32>() {
+        none => `broken, {chunk.len()} bytes`,
+        values => `sum {values.sum(v => Int(v))}`,
+    }
+}
+
+fn main() {
+    const chunks: [Bytes] = [
+        Bytes.of_list<Int32>([10, -4, 7]),
+        Bytes.of_list<Int32>([100, 200]) + Bytes([9]),
+        Bytes([]),
+    ]
+    for (i, chunk) in chunks.enumerate() {
+        print(`chunk {i + 1}: {describe(chunk)}`)
+    }
+}

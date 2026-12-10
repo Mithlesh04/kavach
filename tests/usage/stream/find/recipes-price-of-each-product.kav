@@ -1,0 +1,35 @@
+// Item: stream.find
+// Category: recipes
+// About: A shopping list is priced from a catalog, and a product the catalog doesn't have is reported and skipped.
+// Spec: 2.22, 14.2, 5.3, 5.5, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, if let, fail, catch, for
+// expect output: no product SUGAR
+// expect output: total 180
+
+type Product {
+    code: String
+    price: Int
+}
+
+fn price_of(catalog: Stream<Product>, code: String) -> Int ! Error {
+    if let product = catalog.find(p => p.code == code) {
+        return product.price
+    }
+    fail Error(`no product {code}`)
+}
+
+fn main() {
+    const catalog = [Product(code: "TEA", price: 120), Product(code: "MILK", price: 60)]
+    let total = 0
+    for code in ["TEA", "MILK", "SUGAR"] {
+        const price = price_of(catalog, code) catch e => {
+            print(e)
+            0
+        }
+        total += price
+    }
+    print(`total {total}`)
+}

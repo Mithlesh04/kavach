@@ -1,0 +1,28 @@
+// Item: std.time.sleep
+// Category: recipes
+// About: A reminder job sleeps a day between nudges, and a test freezes the clock to check the third nudge's date without waiting.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, for, list.push, std.time.freeze, std.time.today, std.time.Date.iso
+// Needs: clock
+// expect test pass
+
+use std.time
+
+fn nudges(count: Int) -> [String] uses Clock
+    require count >= 0 and count <= 30
+{
+    let sent: [String] = []
+    for _ in 0..count {
+        time.sleep(1.days)
+        sent.push(time.today().iso())
+    }
+    sent
+}
+
+test "three daily nudges" {
+    time.freeze(1_767_225_600_000)
+    assert nudges(3) == ["2026-01-02", "2026-01-03", "2026-01-04"]
+}

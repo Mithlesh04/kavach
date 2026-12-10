@@ -1,0 +1,41 @@
+// Item: std.compress.from_name
+// Category: recipes
+// About: A client reads each response body by its Content-Encoding header, which may be missing, in any case, or a name it doesn't know.
+// Spec: 14.21, 2.2, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.decode, std.compress.encode, record, dict.get, if let, operator.default, for
+// expect output: GZIP: menu of the day
+// expect output: (none): menu of the day
+// expect output: compress: can't read it
+
+use std.compress
+
+type Reply {
+    headers: {String: String}
+    body: Bytes
+}
+
+fn body_text(reply: Reply) -> String {
+    if let name = reply.headers.get("content-encoding") {
+        if let format = compress.from_name(name) {
+            const data = compress.decode(reply.body, format) catch _ => return "corrupt"
+            return data.text() ?? "not text"
+        }
+        return "can't read it"
+    }
+    reply.body.text() ?? "not text"
+}
+
+fn main() {
+    const menu = "menu of the day".bytes()
+    const replies = [
+        Reply(headers: {"content-encoding": "GZIP"}, body: compress.encode(menu, Format.Gzip)),
+        Reply(headers: {:}, body: menu),
+        Reply(headers: {"content-encoding": "compress"}, body: menu),
+    ]
+    for reply in replies {
+        print(`{reply.headers.get("content-encoding") ?? "(none)"}: {body_text(reply)}`)
+    }
+}

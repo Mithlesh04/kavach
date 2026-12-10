@@ -18,6 +18,8 @@
 | [misuse-the-arguments-swapped](misuse-the-arguments-swapped.kav) | misuse | negative | level first |
 | n/a | fails | | never fails: any level gives `true` or `false` |
 | [recipes-fall-back-to-the-usual-level](recipes-fall-back-to-the-usual-level.kav) | recipes | positive | a level from settings, or the usual one |
+| [recipes-check-settings-from-json](recipes-check-settings-from-json.kav) | recipes | positive | settings from JSON checked: unknown format, level out of range |
+| [recipes-the-highest-level-that-fits](recipes-the-highest-level-that-fits.kav) | recipes | positive | an asked level lowered to the highest that fits |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
 Every format's range: conformance [compress-levels-fit-each-formats-range](../../../conformance/14-standard-library/compress-levels-fit-each-formats-range.kav).

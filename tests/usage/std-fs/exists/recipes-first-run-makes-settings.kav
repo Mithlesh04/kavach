@@ -1,0 +1,33 @@
+// Item: std.fs.exists
+// Category: recipes
+// About: On its first run a tool writes default settings; on the next it finds them and keeps them.
+// Spec: 14.3, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, return, std.fs.write_text, std.fs.read_text, string.trim
+// Needs: files
+// expect output: created
+// expect output: found
+// expect output: theme = "light"
+
+use std.fs
+
+fn ensure_settings(path: String) -> String ! FsError uses Fs {
+    if fs.exists(path) {
+        return "found"
+    }
+    try fs.write_text(path, `theme = "light"\n`)
+    "created"
+}
+
+fn main() ! FsError {
+    const dir = "usage-fs-exists-first-run"
+    const path = `{dir}/settings.toml`
+    try fs.create_dir(dir)
+    for _ in 0..2 {
+        print(try ensure_settings(path))
+    }
+    print((try fs.read_text(path)).trim())
+    try fs.remove_all(dir)
+}

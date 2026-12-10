@@ -1,0 +1,18 @@
+// Item: std.window.close
+// Category: basic
+// About: After close() a window has no events left to give, and its size is (0, 0).
+// Spec: 14.22, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.events, std.window.size
+// expect test pass
+
+use std.window
+
+test "a closed window gives nothing" uses Window with Window = fake {
+    const win = try window.open("Notes", 320, 200)
+    win.close()
+    assert win.poll() == []
+    assert win.size() == (width: 0, height: 0)
+}

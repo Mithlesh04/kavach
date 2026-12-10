@@ -1,0 +1,29 @@
+// Item: union.name
+// Category: recipes
+// About: Add up the areas of shapes per kind, grouping by each variant's name.
+// Spec: 2.6, 4.3, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, list.group_by, dict.map_values, list.sum, fn
+// expect output: {"Square": 17, "Circle": 12, "Triangle": 9}
+
+type Shape = Circle(radius: Int) | Square(side: Int) | Triangle(base: Int, height: Int)
+
+fn area(s: Shape) -> Int {
+    match s {
+        Shape.Circle(radius) => 3 * radius * radius,
+        Shape.Square(side) => side * side,
+        Shape.Triangle(base, height) => base * height / 2,
+    }
+}
+
+fn main() {
+    const shapes = [
+        Shape.Square(side: 4),
+        Shape.Circle(radius: 2),
+        Shape.Square(side: 1),
+        Shape.Triangle(base: 6, height: 3),
+    ]
+    print(shapes.group_by(s => s.name()).map_values(g => g.sum(area)))
+}

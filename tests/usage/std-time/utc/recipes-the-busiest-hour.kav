@@ -1,0 +1,20 @@
+// Item: std.time.utc
+// Category: recipes
+// About: A support desk counts its tickets per UTC hour from their moments and names the busiest hour.
+// Spec: 14.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict.to_list, list.sort_by, string.pad_left
+// expect output: {9: 2, 10: 1, 11: 1}
+// expect output: busiest: 09:00 to 10:00
+
+use std.time
+
+fn main() {
+    const tickets = [1_793_783_130_250, 1_793_786_730_000, 1_793_790_330_000, 1_793_869_530_000]
+    const per_hour = tickets.count_by(ms => time.utc(ms).time.hour)
+    print(per_hour)
+    const busiest = per_hour.to_list().sort_by(p => -p.1)[0].0
+    print(`busiest: {String(busiest).pad_left(2, '0')}:00 to {String(busiest + 1).pad_left(2, '0')}:00`)
+}

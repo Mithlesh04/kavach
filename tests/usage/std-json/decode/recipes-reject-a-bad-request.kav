@@ -1,0 +1,33 @@
+// Item: std.json.decode
+// Category: recipes
+// About: A sign-up handler creates the user from a JSON body, or answers with every problem found in it.
+// Spec: 2.12, 5.4, 4.3, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, list.map, list.join, for, record
+// expect output: created Asha
+// expect output: at "": a field `name`
+// expect output: at "admin": no field of this name
+
+use std.json
+
+type NewUser {
+    name: String
+    age: Int
+}
+
+fn register(body: String) -> String {
+    match json.decode<NewUser>(body) {
+        ok(user) => `created {user.name}`,
+        err(JsonError.Invalid(problems)) => problems.map(p => `at "{p.path}": {p.expected}`).join("; "),
+        err(e) => `bad request: {e}`,
+    }
+}
+
+fn main() {
+    const bodies = [`\{"name": "Asha", "age": 30}`, `\{"age": 30}`, `\{"name": "Ravi", "age": 30, "admin": true}`]
+    for body in bodies {
+        print(register(body))
+    }
+}

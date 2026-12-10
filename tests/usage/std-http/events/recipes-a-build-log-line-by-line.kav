@@ -1,0 +1,51 @@
+// Item: std.http.events
+// Category: recipes
+// About: A build server sends each step as an event with an id; a step whose log has two lines goes out as two data lines, which the client picks out of the stream.
+// Spec: 14.11, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.EventStream.send, std.net.listen, std.net.connect, record, list.enumerate, list.filter, list.map, string.lines, string.starts_with, string.trim_end, for
+// Needs: net
+// expect output: data: compile: 12 files
+// expect output: data: no warnings
+// expect output: data: test: 40 passed
+
+use std.http
+use std.net
+
+type Step {
+    name: String
+    log: String
+}
+
+fn build_feed(r: Request) -> Response {
+    const steps = [
+        Step(name: "compile", log: `12 files\nno warnings`),
+        Step(name: "test", log: "40 passed"),
+    ]
+    http.events(r, out => {
+        for (i, step) in steps.enumerate() {
+            try out.send(`{step.name}: {step.log}`, event: "step", id: `{i + 1}`)
+        }
+    })
+}
+
+fn data_lines(address: String) -> [String] ! NetError {
+    const crlf = `\r\n`
+    const conn = try net.connect(address)
+    try conn.write(`GET /build HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    (all.text() ?? "").lines().filter(line => line.starts_with("data:")).map(line => line.trim_end())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, build_feed)
+    for line in try data_lines(listener.address()) {
+        print(line)
+    }
+}

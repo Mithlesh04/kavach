@@ -17,4 +17,6 @@
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | lower takes no argument. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-same-email](recipes-same-email.kav) | recipes | positive | Tell whether two typed emails are the same, ignoring case and spaces around them. |
+| [recipes-commands-in-any-case](recipes-commands-in-any-case.kav) | recipes | positive | Read commands typed in any case into a union, keeping the text of ones it doesn't know. |
+| [recipes-tidy-tags](recipes-tidy-tags.kav) | recipes | positive | Tidy a post's tags: trim them, make them small letters, keep each once and sort them. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

@@ -1,0 +1,27 @@
+// Item: std.compress.from_name
+// Category: recipes
+// About: The Content-Encoding names of an access log are counted by the format they stand for, and the names no format has are kept apart.
+// Spec: 14.21, 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.compress.Format.name, dict, list.push, if let, operator.default, for
+// expect output: {"gzip": 3, "br": 1, "zstd": 1}
+// expect output: unknown: ["compress", "sdch"]
+
+use std.compress
+
+fn main() {
+    const seen = ["gzip", "x-gzip", "br", "compress", "ZSTD", "GZip", "sdch"]
+    let counts: {String: Int} = {:}
+    let unknown: [String] = []
+    for name in seen {
+        if let format = compress.from_name(name) {
+            counts[format.name()] = (counts[format.name()] ?? 0) + 1
+        } else {
+            unknown.push(name)
+        }
+    }
+    print(counts)
+    print(`unknown: {unknown}`)
+}

@@ -19,4 +19,6 @@ Spec 2.22 says `enumerate` on a stream is not built in native code yet: the case
 | [misuse-index-a-pair](misuse-index-a-pair.kav) | misuse | negative | What enumerate gives is a stream, which has no s[i]: keep it with to_list() first. |
 | n/a | fails | | Reading a list or a range can't fail, and the method has no panic of its own; a failed read of a file belongs to std-fs (2.22) |
 | [recipes-numbered-list](recipes-numbered-list.kav) | recipes | positive | Print a shopping list with a number before each item, starting at 1. |
+| [recipes-line-numbers-of-errors](recipes-line-numbers-of-errors.kav) | recipes | positive | the line numbers of a log's ERROR lines |
+| [recipes-medals-for-the-first-three](recipes-medals-for-the-first-three.kav) | recipes | positive | medals by place, stopping after the third |
 | n/a | stages | | No value of a stream is known while compiling, and a stream gives the same items, order and errors in the interpreter and native code (2.22), so no stage changes the result |

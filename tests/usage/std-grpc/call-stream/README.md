@@ -18,4 +18,6 @@
 | [misuse-one-request-not-a-list](misuse-one-request-not-a-list.kav) | misuse | negative | One request where a list goes |
 | [conformance: grpc-client-streams-send-every-message](../../../conformance/14-standard-library/grpc-client-streams-send-every-message.kav) | fails | failure | Covered by conformance: no requests, answered with `Status` |
 | [recipes-sum-meter-readings](recipes-sum-meter-readings.kav) | recipes | positive | A day of meter readings summed on one call |
+| [recipes-count-the-words-of-a-text](recipes-count-the-words-of-a-text.kav) | recipes | positive | a text sent one word per message |
+| [recipes-tally-the-ballots](recipes-tally-the-ballots.kav) | recipes | positive | ballots streamed and tallied |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.grpc.call_stream` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

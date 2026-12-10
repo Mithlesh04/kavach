@@ -1,0 +1,22 @@
+// Item: std.time.parse_period
+// Category: recipes
+// About: A plan's trial and grace periods come from its settings as text; the trial is added to the start date, then the grace to the trial's end.
+// Spec: 14.4, 2.7, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, operator.default, try, std.time.Date
+// expect output: trial ends 2026-02-03
+// expect output: grace ends 2026-03-03
+
+use std.time
+
+fn main() ! Error {
+    const settings = {"trial": "P14D", "grace": "P1M"}
+    const trial = try time.parse_period(settings["trial"] ?? "PT0S")
+    const grace = try time.parse_period(settings["grace"] ?? "PT0S")
+    const started = time.Date(year: 2026, month: 1, day: 20)
+    const trial_ends = started + trial
+    print(`trial ends {trial_ends.iso()}`)
+    print(`grace ends {(trial_ends + grace).iso()}`)
+}

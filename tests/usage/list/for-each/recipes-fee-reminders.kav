@@ -1,0 +1,27 @@
+// Item: list.for_each
+// Category: recipes
+// About: A club sends a reminder to each member who owes fees, then prints what is owed in all.
+// Spec: 14.2, 2.2, 2.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.sum, lambda
+// expect output: reminder to Ravi: 300 due
+// expect output: reminder to Meena: 150 due
+// expect output: total due: 450
+
+type Member {
+    name: String
+    due: Int
+}
+
+fn main() {
+    const members = [
+        Member(name: "Asha", due: 0),
+        Member(name: "Ravi", due: 300),
+        Member(name: "Meena", due: 150),
+    ]
+    const owing = members.filter(m => m.due > 0)
+    owing.for_each(m => print(`reminder to {m.name}: {m.due} due`))
+    print(`total due: {owing.sum(m => m.due)}`)
+}

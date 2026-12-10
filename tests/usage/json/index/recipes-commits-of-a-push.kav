@@ -1,0 +1,25 @@
+// Item: json.index
+// Category: recipes
+// About: List the commits of a push event, reading nested fields by key and position, with defaults for what is missing.
+// Spec: 2.12, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.parse, json.len, json.text, json.is_null, for
+// expect output: 2 commits to kavach
+// expect output: - Fix parser by Asha
+// expect output: - Docs by unknown
+// expect output: true
+
+use std.json
+
+fn main() ! JsonError {
+    const event = try json.parse(`\{"repo": "kavach", "commits": [\{"author": \{"name": "Asha"}, "message": "Fix parser"}, \{"author": \{}, "message": "Docs"}]}`)
+    const count = event["commits"].len()
+    print(`{count} commits to {event["repo"].text() ?? "?"}`)
+    for i in 0..count {
+        const commit = event["commits"][i]
+        print(`- {commit["message"].text() ?? ""} by {commit["author"]["name"].text() ?? "unknown"}`)
+    }
+    print(event["commits"][5]["message"].is_null())
+}

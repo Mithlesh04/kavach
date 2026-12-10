@@ -19,6 +19,8 @@
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value instead of a test |
 | n/a | fails | | find fails only where its test does |
 | [recipes-look-up-a-user-by-email](recipes-look-up-a-user-by-email.kav) | recipes | positive | a user found by a typed email |
+| [recipes-next-train](recipes-next-train.kav) | recipes | positive | the first train at or after a time |
+| [recipes-first-free-room](recipes-first-free-room.kav) | recipes | positive | the first free room with enough beds |
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: find-and-index-of-give-none-when-missing](../../../conformance/14-standard-library/find-and-index-of-give-none-when-missing.kav) | edges | positive | no match, several matches, empty list |
 | [conformance: list-methods](../../../conformance/14-standard-library/list-methods.kav) | basic | positive | find with `??` |

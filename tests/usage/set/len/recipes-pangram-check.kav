@@ -1,0 +1,27 @@
+// Item: set.len
+// Category: recipes
+// About: A sentence is a pangram when the set of its letters holds all 26.
+// Spec: 14.2, 4.4, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lower, string.chars, char.is_letter, set.add, for, fn
+// expect output: 26 letters, pangram: true
+// expect output: 7 letters, pangram: false
+
+fn letters(sentence: String) -> Set<Char> {
+    let seen: Set<Char> = Set.of()
+    for c in sentence.lower().chars() {
+        if c.is_letter() {
+            seen.add(c)
+        }
+    }
+    seen
+}
+
+fn main() {
+    for sentence in ["The quick brown fox jumps over the lazy dog", "Hello world"] {
+        const count = letters(sentence).len()
+        print(`{count} letters, pangram: {count == 26}`)
+    }
+}

@@ -1,0 +1,22 @@
+// Item: std.random.bool
+// Category: recipes
+// About: A hundred coin flips are tallied as heads and tails, which always add up to a hundred.
+// Spec: 14.15, 14.2, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.count, operator.range, operator.logic
+// expect output: 100 flips, all counted: true
+
+use std.random
+
+fn flips(n: Int) -> [Bool] uses Random {
+    (0..n).map(_ => random.bool())
+}
+
+fn main() {
+    const results = flips(100)
+    const heads = results.count(f => f)
+    const tails = results.count(f => not f)
+    print(`{results.len()} flips, all counted: {heads + tails == 100}`)
+}

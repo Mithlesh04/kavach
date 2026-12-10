@@ -1,0 +1,40 @@
+// Item: std.time.Date.iso
+// Category: mix
+// About: A for loop keys a dict by the month part of each order's iso text, with a match giving a label per weekday kind.
+// Spec: 14.4, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, std.time.Date.weekday, for, match, dict, dict.get, operator.default, string.slice, record
+// expect output: {"2026-01": 2, "2026-02": 1}
+// expect output: 2026-01-03 weekend
+// expect output: 2026-01-05 weekday
+// expect output: 2026-02-01 weekend
+
+use std.time
+
+type Order {
+    placed: time.Date
+}
+
+fn main() {
+    const orders = [
+        Order(placed: time.Date(year: 2026, month: 1, day: 3)),
+        Order(placed: time.Date(year: 2026, month: 1, day: 5)),
+        Order(placed: time.Date(year: 2026, month: 2, day: 1)),
+    ]
+    let per_month: {String: Int} = {:}
+    for o in orders {
+        const month = o.placed.iso()[0:7]
+        per_month[month] = (per_month.get(month) ?? 0) + 1
+    }
+    print(per_month)
+    for o in orders {
+        const kind = match o.placed.weekday() {
+            time.Weekday.Saturday => "weekend",
+            time.Weekday.Sunday => "weekend",
+            _ => "weekday",
+        }
+        print(`{o.placed.iso()} {kind}`)
+    }
+}

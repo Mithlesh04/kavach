@@ -1,0 +1,37 @@
+// Item: string.is_blank
+// Category: recipes
+// About: Split a text into paragraphs at its blank lines, even lines of only spaces.
+// Spec: 14.2, 1.7, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, list.push, list.join, list.enumerate, for
+// expect output: 1. First paragraph, on two lines.
+// expect output: 2. Second one.
+// expect output: 3. Third, also two.
+
+fn paragraphs(text: String) -> [String] {
+    let found: [String] = []
+    let current: [String] = []
+    for line in text.lines() {
+        if line.is_blank() {
+            if not current.is_empty() {
+                found.push(current.join(" "))
+                current = []
+            }
+        } else {
+            current.push(line)
+        }
+    }
+    if not current.is_empty() {
+        found.push(current.join(" "))
+    }
+    found
+}
+
+fn main() {
+    const text = `First paragraph,\non two lines.\n   \nSecond one.\n\n\nThird,\nalso two.`
+    for (i, p) in paragraphs(text).enumerate() {
+        print(`{i + 1}. {p}`)
+    }
+}

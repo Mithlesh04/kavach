@@ -1,0 +1,29 @@
+// Item: bytes.slice
+// Category: recipes
+// About: Cut a message into packets of at most four bytes, each numbered, for a small radio link.
+// Spec: 2.13, 2.19, 4.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, list.push, list.enumerate, string.bytes, bytes.text, for
+// expect output: 0: Bytes(48656c6c) Hell
+// expect output: 1: Bytes(6f2c204b) o, K
+// expect output: 2: Bytes(61766163) avac
+// expect output: 3: Bytes(6821) h!
+
+fn packets(data: Bytes, size: Int) -> [Bytes] {
+    let found: [Bytes] = []
+    let start = 0
+    while start < data.len() {
+        found.push(data[start:start + size])
+        start += size
+    }
+    found
+}
+
+fn main() {
+    const message = "Hello, Kavach!".bytes()
+    for (i, p) in packets(message, 4).enumerate() {
+        print(`{i}: {p} {p.text() ?? "?"}`)
+    }
+}

@@ -27,4 +27,6 @@
 | [misuse-arm-for-a-left-out-variant](misuse-arm-for-a-left-out-variant.kav) | misuse | negative | A `match` arm for a variant left out |
 | n/a | fails | | Worked out when compiling: nothing fails while running |
 | [recipes-users-as-json](recipes-users-as-json.kav) | recipes | positive | Users written as JSON without passwords |
+| [recipes-hide-cost-in-a-response](recipes-hide-cost-in-a-response.kav) | recipes | positive | orders sent out without their cost price |
+| [recipes-compare-ignoring-timestamps](recipes-compare-ignoring-timestamps.kav) | recipes | positive | two versions compared without their timestamps |
 | n/a | stages | | Worked out when compiling from types and field names: no value can change the result at any stage |

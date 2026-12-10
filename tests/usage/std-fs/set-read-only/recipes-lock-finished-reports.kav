@@ -1,0 +1,35 @@
+// Item: std.fs.set_read_only
+// Category: recipes
+// About: A reporting job locks every file whose name ends in .final, shows which files are locked, and unlocks them again to clean up.
+// Spec: 14.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with, for, if, std.fs.info, std.fs.list
+// Needs: files
+// expect output: draft.txt: writable
+// expect output: q1.final: read-only
+// expect output: q2.final: read-only
+
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-fs-set-read-only-finals"
+    try fs.create_dir(dir)
+    for name in ["q1.final", "draft.txt", "q2.final"] {
+        try fs.write_text(`{dir}/{name}`, name)
+        if name.ends_with(".final") {
+            try fs.set_read_only(`{dir}/{name}`, true)
+        }
+    }
+    const names = try fs.list(dir)
+    for name in names {
+        const locked = (try fs.info(`{dir}/{name}`)).read_only
+        const label = if locked { "read-only" } else { "writable" }
+        print(`{name}: {label}`)
+    }
+    for name in names {
+        try fs.set_read_only(`{dir}/{name}`, false)
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,36 @@
+// Item: text-builder.len
+// Category: recipes
+// About: Fit an SMS into 50 characters, adding each optional part only while it still fits.
+// Spec: 2.18, 2.7, 4.2, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, optional, for, continue, string.len, text-builder.push_char
+// expect output: Hi Asha, your order 1042 has shipped. - Shop
+// expect output: 44 characters, 1 part left out
+
+fn sms(parts: [String?], limit: Int) -> (text: String, left_out: Int) {
+    let text = TextBuilder()
+    let left_out = 0
+    for part in parts {
+        if let p = part {
+            const gap = if text.is_empty() { 0 } else { 1 }
+            if text.len() + gap + p.len() > limit {
+                left_out += 1
+                continue
+            }
+            if gap == 1 {
+                text.push_char(' ')
+            }
+            text.push(p)
+        }
+    }
+    (text: text.to_string(), left_out: left_out)
+}
+
+fn main() {
+    const parts = ["Hi Asha,", none, "your order 1042 has shipped.", "Track it in the app.", "- Shop"]
+    const message = sms(parts, 50)
+    print(message.text)
+    print(`{message.text.len()} characters, {message.left_out} part left out`)
+}

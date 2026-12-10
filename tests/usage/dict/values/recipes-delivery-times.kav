@@ -1,0 +1,17 @@
+// Item: dict.values
+// Category: recipes
+// About: From each order's delivery time, find the fastest, the middle and the slowest, and the late ones.
+// Spec: 2.2, 14.2, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.filter, list.len
+// expect output: fastest 18, middle 30, slowest 45
+// expect output: 2 orders over half an hour
+
+fn main() {
+    const minutes = {"order-1": 32, "order-2": 18, "order-3": 45, "order-4": 25, "order-5": 30}
+    const times = minutes.values().sort()
+    print(`fastest {times[0]}, middle {times[times.len() / 2]}, slowest {times[#1]}`)
+    print(minutes.values().filter(m => m > 30).len(), "orders over half an hour")
+}

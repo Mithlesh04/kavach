@@ -1,0 +1,20 @@
+// Item: dict.map_values
+// Category: recipes
+// About: Turn a poll's vote counts into each option's share, in whole percent.
+// Spec: 14.2, 2.2, 1.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.values, list.sum, for, operator.arithmetic
+// expect output: tea: 60%
+// expect output: coffee: 30%
+// expect output: juice: 10%
+
+fn main() {
+    const votes = {"tea": 12, "coffee": 6, "juice": 2}
+    const total = votes.values().sum(v => v)
+    const shares = votes.map_values(v => `{v * 100 / total}%`)
+    for (drink, share) in shares {
+        print(`{drink}: {share}`)
+    }
+}

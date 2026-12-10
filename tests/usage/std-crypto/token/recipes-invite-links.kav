@@ -1,0 +1,24 @@
+// Item: std.crypto.token
+// Category: recipes
+// About: Each invited email gets its own token for its invite link; the tokens all differ, all have the same length, and none needs escaping in a URL.
+// Spec: 14.19, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.values, list.unique, list.all, string.chars, for
+// expect output: 3 invites, 3 different tokens
+// expect output: all 43 characters: true
+// expect output: url-safe: true
+
+use std.crypto
+
+fn main() {
+    let invites: {String: String} = {:}
+    for email in ["asha@shop.example", "ravi@shop.example", "meera@shop.example"] {
+        invites[email] = crypto.token()
+    }
+    const tokens = invites.values()
+    print(`{invites.len()} invites, {tokens.unique().len()} different tokens`)
+    print(`all 43 characters: {tokens.all(t => t.len() == 43)}`)
+    print(`url-safe: {tokens.all(t => t.chars().all(c => c.is_alphanumeric() or c == '-' or c == '_'))}`)
+}

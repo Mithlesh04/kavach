@@ -1,0 +1,33 @@
+// Item: std.crypto.sha384
+// Category: recipes
+// About: A file is checked in 10-byte chunks, each with the first 4 bytes of its SHA-384 digest, so a copy can tell which chunk differs.
+// Spec: 14.19, 2.13, 2.19, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice, list.push, while, for, if
+// expect output: [Bytes(a1207003), Bytes(d016c456), Bytes(83f7d7b4)]
+// expect output: chunk 1 differs
+
+use std.crypto
+
+fn chunk_sums(data: Bytes) -> [Bytes] {
+    let sums: [Bytes] = []
+    let start = 0
+    while start < data.len() {
+        sums.push(crypto.sha384(data[start:start + 10])[0:4])
+        start += 10
+    }
+    sums
+}
+
+fn main() {
+    const original = chunk_sums("abcdefghijklmnopqrstuvwxyz".bytes())
+    const copy = chunk_sums("abcdefghijklmnoPqrstuvwxyz".bytes())
+    print(original)
+    for i in 0..original.len() {
+        if original[i] != copy[i] {
+            print(`chunk {i} differs`)
+        }
+    }
+}

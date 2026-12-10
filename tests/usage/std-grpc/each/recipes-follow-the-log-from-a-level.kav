@@ -1,0 +1,46 @@
+// Item: std.grpc.each
+// Category: recipes
+// About: A log viewer asks for the lines at or above a level and prints each as it is streamed; a level the server doesn't know fails the call.
+// Spec: 14.14, 2.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.grpc.serve, std.grpc.read, std.grpc.reply_stream, std.grpc.failed, std.net.listen, list.index_of, list.filter, list.map, tuple, catch, for
+// Needs: net
+// expect output: warn: disk 91% full
+// expect output: error: disk full
+// expect output: can't follow: Status(code: 3, message: "no level loud")
+
+use std.grpc
+use std.net
+
+pub type Follow {
+    level: String
+}
+
+pub type Line {
+    level: String
+    text: String
+}
+
+const levels = ["debug", "info", "warn", "error"]
+const lines = [("info", "server up"), ("debug", "cache warm"), ("warn", "disk 91% full"), ("error", "disk full")]
+
+fn follow(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Follow>(call) catch _ => return grpc.failed(3, "not a follow")
+    const lowest = levels.index_of(ask.level) ?? -1
+    if lowest < 0 {
+        return grpc.failed(3, `no level {ask.level}`)
+    }
+    const shown = lines.filter(l => (levels.index_of(l.0) ?? 0) >= lowest)
+    grpc.reply_stream(shown.map(l => Line(level: l.0, text: l.1)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn grpc.serve(listener, follow)
+    const target = `http://{listener.address()}`
+    for level in ["warn", "loud"] {
+        grpc.each<Follow, Line>(target, "/logs.Viewer/Follow", Follow(level: level), l => print(`{l.level}: {l.text}`)) catch e => print(`can't follow: {e}`)
+    }
+}

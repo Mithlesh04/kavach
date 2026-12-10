@@ -1,0 +1,20 @@
+// Item: std.collections.flatten
+// Category: recipes
+// About: List every student of a school from its classes, sorted, and name the classes with nobody in them.
+// Spec: 14.9, 2.2, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.values, dict.keys, list.sort, list.join, list.filter, operator.default
+// expect output: 3 students: Asha, Meera, Ravi
+// expect output: empty classes: ["6C"]
+
+use std.collections
+
+fn main() {
+    const classes: {String: [String]} = {"6A": ["Ravi", "Asha"], "6B": ["Meera"], "6C": []}
+    const everyone = collections.flatten(classes.values())
+    print(`{everyone.len()} students: {everyone.sort().join(", ")}`)
+    const empty = classes.keys().filter(c => (classes[c] ?? []).is_empty())
+    print(`empty classes: {empty}`)
+}

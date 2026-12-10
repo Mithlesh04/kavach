@@ -19,6 +19,8 @@ The spec fixes the generator but gives no drawn values, so cases compare two run
 | [misuse-a-public-function-without-random](misuse-a-public-function-without-random.kav) | misuse | negative | `uses Random` left out |
 | n/a | fails | | the spec names no failure: every `Int` is a seed |
 | [recipes-a-level-from-a-seed](recipes-a-level-from-a-seed.kav) | recipes | positive | a game level every player shares |
+| [recipes-a-dungeon-map](recipes-a-dungeon-map.kav) | recipes | positive | a dungeon map that repeats |
+| [recipes-loot-in-a-nested-seed](recipes-loot-in-a-nested-seed.kav) | recipes | positive | an inner seed leaves the outer numbers alone |
 | n/a | stages | | every `Int` is a seed, and the seed wins over the `Random` fake, so `test` gives what `run` does ([mix-in-a-test-block](mix-in-a-test-block.kav)) |
 
 Nested seeds, and every function following the seed: conformance [a-seed-gives-the-same-numbers](../../../conformance/14-standard-library/a-seed-gives-the-same-numbers.kav), [an-inner-seed-leaves-the-outer-where-it-was](../../../conformance/14-standard-library/an-inner-seed-leaves-the-outer-where-it-was.kav), [every-random-function-follows-the-seed](../../../conformance/14-standard-library/every-random-function-follows-the-seed.kav).

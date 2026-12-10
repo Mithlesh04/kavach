@@ -1,0 +1,38 @@
+schema = 1
+item = "reveal"
+category = "misuse"
+about = "reveal written this way is refused: {why}."
+spec = "8.7, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "secret, record, list.map, lambda"
+expect_compile_error = true
+template = '''
+type Card {
+    holder: String
+    secret number: String
+}
+
+fn main() {
+    const card = Card(holder: "Asha", number: "4111-0007")
+    {line}    // error: {code}
+}
+'''
+fix = '''
+type Card {
+    holder: String
+    secret number: String
+}
+
+fn main() {
+    const card = Card(holder: "Asha", number: "4111-0007")
+    print(card.holder, reveal(card.number))
+}
+'''
+columns = ["case", "line", "code", "why"]
+rows = [
+  ["no-argument", "print(card.holder, reveal())", "arguments", "it takes the one value to reveal"],
+  ["two-arguments", "print(reveal(card.number, card.holder))", "arguments", "it takes one value; reveal each secret on its own"],
+  ["only-one-part-revealed", "print(reveal(card.number[0:4]), card.number[#4:])", "secret", "the part outside reveal is still a secret"],
+  ["inside-a-lambda-over-a-secret-list", "print([card.number].map(n => reveal(n)))", "secret", "a method of a secret gives a secret whatever its lambda returns, so reveal goes around the whole call"],
+]

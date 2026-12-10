@@ -18,6 +18,8 @@
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | An `Int?` given where an `Int` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): a number that doesn't fit gives `none` |
 | [recipes-count-items](recipes-count-items.kav) | recipes | positive | Add up the quantities of an order's lines |
+| [recipes-page-count](recipes-page-count.kav) | recipes | positive | How many pages a result needs |
+| [recipes-reorder-alerts](recipes-reorder-alerts.kav) | recipes | positive | Products to reorder, and quantities that aren't numbers |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |
 
 Covered by conformance, not repeated: [json-int-and-bigint-read-only-whole-numbers](../../../conformance/02-types/json-int-and-bigint-read-only-whole-numbers.kav).

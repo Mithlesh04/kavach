@@ -16,6 +16,8 @@
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zero, Unicode, nested, room left, optionals |
 | [misuse-first-not-a-list](misuse-first-not-a-list.kav) | misuse | negative | a number as the first items |
 | [recipes-take-a-batch](recipes-take-a-batch.kav) | recipes | positive | a batch of orders sized while running |
+| [recipes-first-page-of-search-results](recipes-first-page-of-search-results.kav) | recipes | positive | a page of results as big as the page size |
+| [recipes-keep-the-first-errors](recipes-keep-the-first-errors.kav) | recipes | positive | errors kept up to a limit, the rest counted |
 | [stages-known-number](stages-known-number.kav) | stages | negative | a size known while compiling is refused |
 | [stages-worked-out-number](stages-worked-out-number.kav) | stages | positive | the same size worked out while running |
 | [conformance: capacity-holds-at-most-n](../../../conformance/02-types/capacity-holds-at-most-n.kav) | basic | positive | capacity of lists, dicts and sets |

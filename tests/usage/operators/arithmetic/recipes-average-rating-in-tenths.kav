@@ -1,0 +1,27 @@
+// Item: operator.arithmetic
+// Category: recipes
+// About: An average star rating is worked out in whole tenths, rounded half up, and shown with one digit after the point.
+// Spec: 1.8, 14.2, 2.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sum, list.is_empty, return, if
+// expect output: 4.3 stars
+
+type Review {
+    stars: Int
+}
+
+fn average_tenths(reviews: [Review]) -> Int {
+    if reviews.is_empty() {
+        return 0
+    }
+    const total = reviews.sum(r => r.stars) * 10
+    (total + reviews.len() / 2) / reviews.len()
+}
+
+fn main() {
+    const reviews = [Review(stars: 5), Review(stars: 4), Review(stars: 4)]
+    const tenths = average_tenths(reviews)
+    print(`{tenths / 10}.{tenths % 10} stars`)
+}

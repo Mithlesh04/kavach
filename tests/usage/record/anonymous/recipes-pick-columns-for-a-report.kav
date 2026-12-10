@@ -1,0 +1,28 @@
+// Item: anonymous-record
+// Category: recipes
+// About: A report picks the name and salary of one department's staff into anonymous records, sorted by name.
+// Spec: 2.14, 2.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, list.sort_by
+// expect output: [(name: "Asha", salary: 70), (name: "Meena", salary: 60)]
+
+type Employee {
+    name: String
+    dept: String
+    salary: Int
+}
+
+fn main() {
+    const staff = [
+        Employee(name: "Ravi", dept: "design", salary: 50),
+        Employee(name: "Meena", dept: "web", salary: 60),
+        Employee(name: "Asha", dept: "web", salary: 70),
+    ]
+    const report = staff
+        .filter(e => e.dept == "web")
+        .map(e => (name: e.name, salary: e.salary))
+        .sort_by(r => r.name)
+    print(report)
+}

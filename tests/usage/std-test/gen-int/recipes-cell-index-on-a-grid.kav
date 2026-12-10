@@ -1,0 +1,27 @@
+// Item: std.test.Gen.int
+// Category: recipes
+// About: Cells of an 8 by 6 grid from gen.int always have an index from 0 below 48.
+// Spec: 14.7, 11.3, 7.2, 1.13, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, module-constant, record, ensure, operator.compare
+// expect test pass
+
+const width = 8
+const height = 6
+
+type Cell: Sample {
+    row: Int
+    col: Int
+
+    fn sample(gen: Gen) -> Cell {
+        Cell(row: gen.int(0, height - 1), col: gen.int(0, width - 1))
+    }
+}
+
+fn index_of_cell(c: Cell) -> Int
+    ensure 0 <= result < width * height
+{
+    c.row * width + c.col
+}

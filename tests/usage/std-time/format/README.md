@@ -18,4 +18,6 @@
 | [misuse-hours-in-a-date](misuse-hours-in-a-date.kav) | misuse | negative | an hour in a `Date`'s pattern written in quotes: a compile error (7.7) |
 | [fails-pattern-worked-out-while-running](fails-pattern-worked-out-while-running.kav) | fails | failure | the same pattern worked out while running panics; conformance covers `mm`, `h`, `Z` and unknown letters ([time-patterns-*](../../../conformance/14-standard-library/time-patterns-have-only-their-fields.kav)) |
 | [recipes-an-http-date-header](recipes-an-http-date-header.kav) | recipes | positive | an HTTP date header |
+| [recipes-log-line-timestamps](recipes-log-line-timestamps.kav) | recipes | positive | UTC timestamps down to the millisecond |
+| [recipes-a-receipt-in-two-styles](recipes-a-receipt-in-two-styles.kav) | recipes | positive | a long and a short style from one date and time |
 | n/a | stages | | no stage changes the result: a pattern's `require` is not a comparison with a number, so a bad pattern written in the code panics while running, as one worked out does (7.7) |

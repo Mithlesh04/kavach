@@ -18,6 +18,8 @@
 | [misuse-field-as-text](misuse-field-as-text.kav) | misuse | negative | a field's name given as text |
 | n/a | fails | | unique_by fails only where its key does |
 | [recipes-latest-price-per-item](recipes-latest-price-per-item.kav) | recipes | positive | the latest price of each item |
+| [recipes-latest-message-per-chat](recipes-latest-message-per-chat.kav) | recipes | positive | the newest message from each sender |
+| [recipes-first-booking-per-room](recipes-first-booking-per-room.kav) | recipes | positive | each room's earliest booking |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage |
 | [conformance: unique-keeps-the-first-of-each](../../../conformance/14-standard-library/unique-keeps-the-first-of-each.kav) | basic | positive | the first text of each length |
 | [conformance: distinct-names-unique](../../../conformance/14-standard-library/distinct-names-unique.kav) | misuse | negative | `distinct` names unique and unique_by |

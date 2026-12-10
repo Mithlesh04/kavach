@@ -19,4 +19,6 @@
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | a read that can fail must be handled |
 | [fails-bad-item-after-good-ones](fails-bad-item-after-good-ones.kav) | fails | failure | an item that isn't the type, after one that is |
 | [recipes-count-big-orders](recipes-count-big-orders.kav) | recipes | positive | the big orders of an array that arrives in pieces |
+| [recipes-units-in-an-export](recipes-units-in-an-export.kav) | recipes | positive | the units of a large export, read item by item |
+| [recipes-first-failed-job](recipes-first-failed-job.kav) | recipes | positive | the first failed job of a large job list |
 | n/a | stages | | nothing in it is known while compiling but `T`; the bytes arrive while running |

@@ -1,0 +1,29 @@
+// Item: std.time.Zone.resolve
+// Category: recipes
+// About: A scheduler checks its night jobs in Berlin on the night the clocks jump forward, and moves the one whose time is skipped to the time it would have been.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.parse_datetime, match, for, try
+// expect output: 01:30 runs at 2026-03-29T01:30:00+01:00
+// expect output: 02:30 is skipped; runs at 2026-03-29T03:30:00+02:00
+// expect output: 03:30 runs at 2026-03-29T03:30:00+02:00
+
+use std.time
+
+fn plan(zone: time.Zone, text: String) -> String ! Error {
+    match zone.resolve(try time.parse_datetime(text)) {
+        time.Local.Exact(ms) => `runs at {zone.iso(ms)}`,
+        time.Local.Skipped(_, later) => `is skipped; runs at {zone.iso(later)}`,
+        time.Local.Repeated(earlier, _) => `happens twice; runs at {zone.iso(earlier)}`,
+    }
+}
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    for at in ["01:30", "02:30", "03:30"] {
+        const wall = `2026-03-29T{at}`
+        print(`{at} {try plan(berlin, wall)}`)
+    }
+}

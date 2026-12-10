@@ -18,6 +18,8 @@
 | [misuse-the-optional-used-as-text](misuse-the-optional-used-as-text.kav) | misuse | negative | a `String?` used as a `String` |
 | n/a | fails | | it never fails: outside a span it gives `none` |
 | [recipes-carry-a-trace-over-a-queue](recipes-carry-a-trace-over-a-queue.kav) | recipes | positive | a trace carried on queued messages |
+| [recipes-a-trace-carried-in-a-file](recipes-a-trace-carried-in-a-file.kav) | recipes | positive | the header written to a file and continued from it |
+| [recipes-the-parts-of-a-header](recipes-the-parts-of-a-header.kav) | recipes | positive | the header's four parts and their lengths |
 | n/a | stages | | no arguments and no contract: every stage gives the same header or `none` |
 
 The header's shape: conformance [log-traceparent-names-the-trace-and-span](../../../conformance/14-standard-library/log-traceparent-names-the-trace-and-span.kav).

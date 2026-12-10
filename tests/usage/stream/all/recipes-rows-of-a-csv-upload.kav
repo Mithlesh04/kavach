@@ -1,0 +1,24 @@
+// Item: stream.all
+// Category: recipes
+// About: An uploaded CSV is accepted only when every row after the header has as many fields as the header.
+// Spec: 2.22, 14.2, 2.19, 1.7, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.split, list.slice, if
+// expect output: a row is short: fix the file
+
+fn same_width(rows: Stream<String>, width: Int) -> Bool {
+    rows.all(row => row.split(",").len() == width)
+}
+
+fn main() {
+    const upload = `name,city,age\nAsha,Pune,31\nRavi,Delhi`
+    const lines = upload.lines()
+    const header = lines[0].split(",")
+    if same_width(lines[1:], header.len()) {
+        print("every row has", header.len(), "fields")
+    } else {
+        print("a row is short: fix the file")
+    }
+}

@@ -1,0 +1,27 @@
+// Item: std.json.of
+// Category: recipes
+// About: Turn each kind of API error into the JSON body the reply sends.
+// Spec: 2.12, 2.6, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, dict, fn
+// expect output: {"error":"not_found","path":"/admin"}
+// expect output: {"error":"forbidden"}
+
+use std.json
+
+type ApiError = NotFound(path: String) | Forbidden
+
+fn error_body(e: ApiError) -> Json {
+    match e {
+        ApiError.NotFound(path) => json.of({"error": "not_found", "path": path}),
+        ApiError.Forbidden => json.of({"error": "forbidden"}),
+    }
+}
+
+fn main() {
+    for e in [ApiError.NotFound(path: "/admin"), ApiError.Forbidden] {
+        print(error_body(e))
+    }
+}

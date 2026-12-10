@@ -1,0 +1,26 @@
+// Item: std.random.pick
+// Category: recipes
+// About: The tip of the day is picked under the day's number as a seed, so it is the same all day.
+// Spec: 14.15, 1.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded, module-constant, list.contains, operator.default
+// expect output: true
+// expect output: true
+
+use std.random
+
+const tips = ["Drink water", "Take a walk", "Sleep early"]
+
+fn tip_of_the_day(day: Int) -> String uses Random {
+    random.seeded(day) {
+        random.pick(tips) ?? ""
+    }
+}
+
+fn main() {
+    const today = tip_of_the_day(340)
+    print(tips.contains(today))
+    print(today == tip_of_the_day(340))
+}

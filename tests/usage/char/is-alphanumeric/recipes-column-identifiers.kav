@@ -1,0 +1,32 @@
+// Item: char.is_alphanumeric
+// Category: recipes
+// About: Turn spreadsheet column headers into identifiers: small letters and digits, one _ between words.
+// Spec: 14.2, 4.1, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, string.lower, string.ends_with, string.remove_prefix, string.remove_suffix, for
+// expect output: Order ID (2026) -> order_id_2026
+// expect output: Unit Price -> unit_price
+// expect output: qty--sold -> qty_sold
+// expect output: % -> column
+
+fn identifier(header: String) -> String {
+    let name = ""
+    for c in header.lower().chars() {
+        if c.is_alphanumeric() {
+            name = name + `{c}`
+        } else if not name.ends_with('_') {
+            name = name + "_"
+        }
+    }
+    const trimmed = name.remove_prefix('_').remove_suffix('_')
+    if trimmed.is_empty() { "column" } else { trimmed }
+}
+
+fn main() {
+    const headers = ["Order ID (2026)", "  Unit Price  ", "qty--sold", "%"]
+    for h in headers {
+        print(`{h.trim()} -> {identifier(h)}`)
+    }
+}

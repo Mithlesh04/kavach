@@ -1,0 +1,31 @@
+// Item: string.len
+// Category: recipes
+// About: Print a table whose columns are as wide as their longest cell.
+// Spec: 14.2, 2.2, 3.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.max, string.pad_right, list.join, for
+// expect output: item     | qty | city
+// expect output: notebook | 12  | Pune
+// expect output: pen      | 250 | Kochi
+
+fn widths(rows: [[String]]) -> [Int] {
+    (0..rows[0].len()).map(c => rows.map(r => r[c].len()).max() ?? 0)
+}
+
+fn main() {
+    const rows = [
+        ["item", "qty", "city"],
+        ["notebook", "12", "Pune"],
+        ["pen", "250", "Kochi"],
+    ]
+    const sizes = widths(rows)
+    for row in rows {
+        let cells: [String] = []
+        for (c, cell) in row.enumerate() {
+            cells.push(if c + 1 < row.len() { cell.pad_right(sizes[c]) } else { cell })
+        }
+        print(cells.join(" | "))
+    }
+}

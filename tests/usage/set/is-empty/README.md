@@ -18,5 +18,7 @@
 | [misuse-compare-with-zero](misuse-compare-with-zero.kav) | misuse | negative | compared with 0 |
 | n/a | fails | | it never fails while running |
 | [recipes-common-free-time](recipes-common-free-time.kav) | recipes | positive | no free time in common |
+| [recipes-pending-reviews](recipes-pending-reviews.kav) | recipes | positive | pull requests ready once no reviewer is left |
+| [recipes-allergens-in-a-dish](recipes-allergens-in-a-dish.kav) | recipes | positive | a dish checked against each guest's allergies |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: set-methods-on-empty-and-missing-values](../../../conformance/14-standard-library/set-methods-on-empty-and-missing-values.kav) | basic | positive | an empty set and one with values |

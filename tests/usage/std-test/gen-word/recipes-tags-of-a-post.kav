@@ -1,0 +1,23 @@
+// Item: std.test.Gen.word
+// Category: recipes
+// About: A post with three generated tags has from one to three different tags, as words may repeat.
+// Spec: 14.7, 11.3, 7.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Sample, record, list.unique, list.len, ensure
+// expect test pass
+
+type Post: Sample {
+    tags: [String]
+
+    fn sample(gen: Gen) -> Post {
+        Post(tags: [gen.word(), gen.word(), gen.word()])
+    }
+}
+
+fn tag_count(p: Post) -> Int
+    ensure 1 <= result <= 3
+{
+    p.tags.unique().len()
+}

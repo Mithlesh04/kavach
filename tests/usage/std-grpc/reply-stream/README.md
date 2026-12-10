@@ -19,4 +19,6 @@
 | [misuse-one-value-not-a-list](misuse-one-value-not-a-list.kav) | misuse | negative | One value where a list goes |
 | n/a | fails | | `reply_stream` can't fail |
 | [recipes-stream-search-results](recipes-stream-search-results.kav) | recipes | positive | Search results streamed one product each |
+| [recipes-the-first-fibonacci-numbers](recipes-the-first-fibonacci-numbers.kav) | recipes | positive | Fibonacci numbers, the 0 as an empty message |
+| [recipes-stream-the-rows-of-a-csv](recipes-stream-the-rows-of-a-csv.kav) | recipes | positive | CSV rows streamed to a client |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |

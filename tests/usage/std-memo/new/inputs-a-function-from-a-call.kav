@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.memo.Memo.call, function values
+// Uses: std.memo.Memo.call, function-values
 // expect output: $12.50
 
 use std.memo

@@ -18,4 +18,6 @@
 | [misuse-loop-over-an-optional](misuse-loop-over-an-optional.kav) | misuse | negative | A `for` over the optional itself |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |
 | [recipes-collect-emails](recipes-collect-emails.kav) | recipes | positive | Collect users' emails, skipping the missing ones |
+| [recipes-rows-to-csv](recipes-rows-to-csv.kav) | recipes | positive | JSON rows of cells written as CSV |
+| [recipes-tag-counts](recipes-tag-counts.kav) | recipes | positive | How often each tag is used across posts |
 | [stages-known-and-parsed](stages-known-and-parsed.kav) | stages | positive | The same result on a `Json` known while compiling and one parsed while running |

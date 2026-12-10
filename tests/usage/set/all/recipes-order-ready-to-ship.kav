@@ -1,0 +1,33 @@
+// Item: set.all
+// Category: recipes
+// About: An order is ready to ship when every item in it is packed; an order with no items is ready too.
+// Spec: 14.2, 2.4, 4.1, 4.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set.contains, record, fn, for, if
+// expect output: order 1: ship
+// expect output: order 2: wait
+// expect output: order 3: ship
+
+type Order {
+    id: Int
+    items: Set<String>
+}
+
+fn ready(order: Order, packed: Set<String>) -> Bool {
+    order.items.all(item => packed.contains(item))
+}
+
+fn main() {
+    const packed = Set.of("tea", "jam", "rice")
+    const orders = [
+        Order(id: 1, items: Set.of("tea", "jam")),
+        Order(id: 2, items: Set.of("tea", "oil")),
+        Order(id: 3, items: Set.of()),
+    ]
+    for order in orders {
+        const state = if ready(order, packed) { "ship" } else { "wait" }
+        print(`order {order.id}: {state}`)
+    }
+}

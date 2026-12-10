@@ -17,4 +17,6 @@
 | [misuse-characters-to-trim](misuse-characters-to-trim.kav) | misuse | negative | trim takes no characters to remove, as Python's strip does; remove_prefix and remove_suffix take text off. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-read-tags](recipes-read-tags.kav) | recipes | positive | Read tags typed with spaces around the commas, dropping empty ones. |
+| [recipes-read-an-env-file](recipes-read-an-env-file.kav) | recipes | positive | Read a .env file into a dict, trimming spaces around keys and values and skipping comments. |
+| [recipes-tally-survey-answers](recipes-tally-survey-answers.kav) | recipes | positive | Tally a survey's answers typed with stray spaces and capitals, and name the most common. |
 | n/a | stages | | The spec gives no check while compiling for it: a call on literals runs as one on values worked out (14.2) |

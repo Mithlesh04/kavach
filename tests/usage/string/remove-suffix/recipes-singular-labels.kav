@@ -1,0 +1,36 @@
+// Item: string.remove_suffix
+// Category: recipes
+// About: Label counts with a word in the singular when the count is one, made from its plural.
+// Spec: 14.2, 4.1, 2.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.ends_with, if, tuple, for, list.map
+// expect output: 1 box
+// expect output: 3 items
+// expect output: 1 category
+// expect output: 2 glass
+// expect output: 1 user
+
+fn singular(plural: String) -> String {
+    if plural.ends_with("ies") {
+        plural.remove_suffix("ies") + "y"
+    } else if plural.ends_with("xes") or plural.ends_with("sses") {
+        plural.remove_suffix("es")
+    } else if plural.ends_with("ss") {
+        plural
+    } else {
+        plural.remove_suffix("s")
+    }
+}
+
+fn label(word: String, n: Int) -> String {
+    if n == 1 { `{n} {singular(word)}` } else { `{n} {word}` }
+}
+
+fn main() {
+    const counts = [("boxes", 1), ("items", 3), ("categories", 1), ("glass", 2), ("users", 1)]
+    for line in counts.map(c => label(c.0, c.1)) {
+        print(line)
+    }
+}

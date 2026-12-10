@@ -18,4 +18,6 @@
 | [conformance: grpc-streams-deliver-each-message](../../../conformance/14-standard-library/grpc-streams-deliver-each-message.kav) | fails | failure | Covered by conformance: `Status` from the handler |
 | [conformance: grpc-a-server-nobody-runs-is-a-network-error](../../../conformance/14-standard-library/grpc-a-server-nobody-runs-is-a-network-error.kav) | fails | failure | Covered by conformance: nobody listening |
 | [recipes-track-a-parcel](recipes-track-a-parcel.kav) | recipes | failure | Each step of a parcel shown; an unknown parcel is `NOT_FOUND` |
+| [recipes-a-progress-bar](recipes-a-progress-bar.kav) | recipes | positive | a progress bar from streamed updates |
+| [recipes-follow-the-log-from-a-level](recipes-follow-the-log-from-a-level.kav) | recipes | positive | log lines at or above a level; an unknown level fails |
 | [stages-test-needs-net.cases.toml](../stages-test-needs-net.cases.toml), row `std.grpc.each` | stages | negative | `main` has every capability; a `test` block without `uses Net` is refused at check |

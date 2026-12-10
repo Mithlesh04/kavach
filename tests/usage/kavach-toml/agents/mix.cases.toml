@@ -5,7 +5,7 @@ about = "[agents] folder beside {other_about} is valid, and the program's own wo
 spec = "8.5, 10.11, 8.4, 14.12, 8.1"
 since = "1.0.0"
 source = "ai"
-uses = "std.log"
+uses = "std.log.info"
 files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents]\nfolder = \"state/agents\"\n\n{other}\n" }
 template = '''
 use std.log

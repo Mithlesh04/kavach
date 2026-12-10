@@ -18,5 +18,7 @@
 | [misuse-no-cell](misuse-no-cell.kav) | misuse | negative | the cell lambda left out |
 | n/a | fails | | pivot fails only where its lambdas do |
 | [recipes-attendance-table](recipes-attendance-table.kav) | recipes | positive | an attendance table |
+| [recipes-sales-by-region-and-quarter](recipes-sales-by-region-and-quarter.kav) | recipes | positive | sales summed per region and quarter |
+| [recipes-best-mark-per-subject](recipes-best-mark-per-subject.kav) | recipes | positive | each student's best mark in each subject |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so a literal list and one worked out while running give the same result in every stage |
 | [conformance: pivot-groups-by-two-keys](../../../conformance/14-standard-library/pivot-groups-by-two-keys.kav) | basic | positive | sums per region and month, a missing cell |

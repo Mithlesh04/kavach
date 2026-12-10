@@ -1,0 +1,21 @@
+// Item: std.time.sleep_ms
+// Category: places
+// About: A pub helper that sleeps writes uses Clock, and main, which has every capability, calls it.
+// Spec: 14.4, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, pub
+// Needs: clock
+// expect output: rested 5 ms
+
+use std.time
+
+pub fn rest(ms: Int) -> String uses Clock {
+    time.sleep_ms(ms)
+    `rested {ms} ms`
+}
+
+fn main() {
+    print(rest(5))
+}

@@ -1,0 +1,30 @@
+// Item: text-builder.push_char
+// Category: recipes
+// About: Write CSV fields, quoting those with commas or quotes and doubling each quote inside.
+// Spec: 2.18, 14.2, 4.1, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.chars, string.contains, if, for, list.map, list.join
+// expect output: Asha,"Say ""hi""","Pune, MH",42
+
+fn csv_field(field: String) -> String {
+    if not field.contains('"') and not field.contains(',') {
+        return field
+    }
+    let out = TextBuilder()
+    out.push_char('"')
+    for c in field.chars() {
+        out.push_char(c)
+        if c == '"' {
+            out.push_char('"')
+        }
+    }
+    out.push_char('"')
+    out.to_string()
+}
+
+fn main() {
+    const fields = ["Asha", `Say "hi"`, "Pune, MH", "42"]
+    print(fields.map(csv_field).join(","))
+}

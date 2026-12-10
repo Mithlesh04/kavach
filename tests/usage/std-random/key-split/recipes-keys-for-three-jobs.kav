@@ -1,0 +1,24 @@
+// Item: std.random.Key.split
+// Category: recipes
+// About: One key is split into three for three jobs of a training run; the new keys differ from each other and from the root, and the split repeats.
+// Spec: 14.15, 1.12, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, destructuring, list.all, operator.logic
+// expect output: 3
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.random
+
+fn main() {
+    const root = random.key(10)
+    const keys = root.split(3)
+    const (shuffle_key, dropout_key, init_key) = (keys[0], keys[1], keys[2])
+    print(keys.len())
+    print(shuffle_key != dropout_key and dropout_key != init_key and shuffle_key != init_key)
+    print(keys.all(k => k != root))
+    print(root.split(3) == keys)
+}

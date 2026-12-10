@@ -1,0 +1,28 @@
+// Item: string.is_blank
+// Category: recipes
+// About: List the required fields of a form that are missing or only spaces.
+// Spec: 14.2, 2.2, 2.7, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, list.filter, optional, lambda, list.join
+// expect output: missing: email, phone, city
+
+fn missing(form: {String: String}, required: [String]) -> [String] {
+    required.filter(name => (form[name] ?? "").is_blank())
+}
+
+fn main() {
+    const form = {
+        "name": "Asha",
+        "email": "   ",
+        "city": "",
+    }
+    const required = ["name", "email", "phone", "city"]
+    const gaps = missing(form, required)
+    if gaps.is_empty() {
+        print("all filled")
+    } else {
+        print(`missing: {gaps.join(", ")}`)
+    }
+}

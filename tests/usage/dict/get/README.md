@@ -19,6 +19,8 @@
 | [misuse-wrong-key-type](misuse-wrong-key-type.kav) | misuse | negative | a position given as the key |
 | n/a | fails | | it never fails while running |
 | [recipes-translate-words](recipes-translate-words.kav) | recipes | positive | words translated with a default |
+| [recipes-price-an-order](recipes-price-an-order.kav) | recipes | positive | an order priced from a menu |
+| [recipes-nested-settings](recipes-nested-settings.kav) | recipes | positive | a setting read from a section, with a default |
 | n/a | stages | | the spec checks none of its values while compiling (1.8 covers operators, indexes and `unwrap`, not this method), so values known while compiling and values worked out while running give the same result in every stage |
 | [conformance: map-methods-read-keys-and-values](../../../conformance/02-types/map-methods-read-keys-and-values.kav) | basic | positive | get of a key held and one missing |
 | [misuse-types.cases.toml](misuse-types.cases.toml) | misuse | negative, 7 rows | a key of the wrong type for seven key types |

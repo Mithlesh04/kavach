@@ -19,4 +19,6 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | [misuse-length](misuse-length.kav) | misuse | negative | The method is len; length is not a method. |
 | n/a | fails | | It never fails (2.18) |
 | [recipes-headline](recipes-headline.kav) | recipes | positive | Add words to a headline until the next one would pass 20 characters. |
+| [recipes-dotted-contents](recipes-dotted-contents.kav) | recipes | positive | Print a book's contents with dots that fill each line out to the page number. |
+| [recipes-sms-within-a-limit](recipes-sms-within-a-limit.kav) | recipes | positive | Fit an SMS into 50 characters, adding each optional part only while it still fits. |
 | n/a | stages | | The spec gives no check while compiling for a builder (2.18): it runs the same with literals |

@@ -1,0 +1,19 @@
+// Item: std.time.monotonic_ms
+// Category: chain
+// About: The milliseconds between two reads become a Duration with .ms, which compares with a limit.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.time.freeze, std.time.sleep, std.time.Duration
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "within a second" {
+    time.freeze(0)
+    const start = time.monotonic_ms()
+    time.sleep(250.ms)
+    assert (time.monotonic_ms() - start).ms < 1.seconds
+}

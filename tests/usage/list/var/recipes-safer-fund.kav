@@ -1,0 +1,25 @@
+// Item: list.var
+// Category: recipes
+// About: The population variance of each fund's yearly returns is shown, and the safer fund is the smaller one.
+// Spec: 14.2, 2.2, 2.3, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.map_values, dict.to_list, list.min_by, for, if let, operator.default
+// expect output: growth fund: 4.0
+// expect output: steady fund: 0.0
+// expect output: safer: steady fund
+
+fn main() {
+    const returns = {
+        "growth fund": [2, 4, 4, 4, 5, 5, 7, 9],
+        "steady fund": [5, 5, 5, 5],
+    }
+    const risk = returns.map_values(r => r.var(x => x, correction: 0) ?? 0.0)
+    for (fund, v) in risk {
+        print(`{fund}: {v}`)
+    }
+    if let safer = risk.to_list().min_by(p => p.1) {
+        print(`safer: {safer.0}`)
+    }
+}

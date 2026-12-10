@@ -18,5 +18,7 @@
 | [misuse-wrong-value-type](misuse-wrong-value-type.kav) | misuse | negative | text for a list of Int |
 | n/a | fails | | it never fails while running |
 | [recipes-tic-tac-toe-board](recipes-tic-tac-toe-board.kav) | recipes | positive | a game board of fixed size |
+| [recipes-book-cinema-seats](recipes-book-cinema-seats.kav) | recipes | positive | a row of seats, some booked |
+| [recipes-weekly-timesheet](recipes-weekly-timesheet.kav) | recipes | positive | hours per weekday, added up |
 | n/a | stages | | `n` is a number in the type, always known while compiling (2.9); there is no running form to compare |
 | [conformance: a-fixed-length-list-is-filled](../../../conformance/02-types/a-fixed-length-list-is-filled.kav) | basic | positive | filled with a number parameter |

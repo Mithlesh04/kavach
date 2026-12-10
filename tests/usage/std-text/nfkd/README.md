@@ -20,4 +20,6 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [misuse-bytes-argument](misuse-bytes-argument.kav) | misuse | negative | nfkd takes text, not Bytes. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-make-a-slug](recipes-make-a-slug.kav) | recipes | positive | Make a URL slug: split accents and compatibility characters off, keep ASCII, join the words with -. |
+| [recipes-plain-unit-labels](recipes-plain-unit-labels.kav) | recipes | positive | Write unit labels with superscripts and Roman numerals as plain characters for an old printer. |
+| [recipes-catch-styled-spam](recipes-catch-styled-spam.kav) | recipes | positive | Catch blocked words in profile bios even when written in styled or full-width letters. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

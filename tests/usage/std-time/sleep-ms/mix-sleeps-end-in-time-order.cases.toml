@@ -1,0 +1,34 @@
+schema = 1
+item = "std.time.sleep_ms"
+category = "mix"
+about = "Three spawned tasks sleep {a}, {b} and {c} ms; they print as their sleeps end, and sleeps that end together in the order they began: {says}."
+spec = "14.4, 9.7"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try"
+needs = "clock"
+template = '''
+use std.time
+
+fn report(name: String, ms: Int) {
+    time.sleep_ms(ms)
+    print(name)
+}
+
+fn main() ! Error {
+    const first = spawn report("a", {a})
+    const second = spawn report("b", {b})
+    const third = spawn report("c", {c})
+    try first.wait()
+    try second.wait()
+    try third.wait()
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "a", "b", "c", "out", "says"]
+rows = [
+  ["shortest-last",   "90", "30", "60", "b\nc\na", "the shortest ends first"],
+  ["all-equal",       "40", "40", "40", "a\nb\nc", "equal sleeps keep the order they began in"],
+  ["two-tie-first",   "80", "20", "20", "b\nc\na", "the two short ones tie and keep their order"],
+  ["already-ordered", "10", "20", "30", "a\nb\nc", "each longer than the one before"],
+]

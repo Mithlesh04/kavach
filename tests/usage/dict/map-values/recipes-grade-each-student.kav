@@ -1,0 +1,25 @@
+// Item: dict.map_values
+// Category: recipes
+// About: Total each student's marks, then turn each total into a grade, keeping the students in order.
+// Spec: 14.2, 2.2, 4.3, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, match, fn
+// expect output: {"asha": 275, "ravi": 215, "meera": 165}
+// expect output: {"asha": "A", "ravi": "B", "meera": "C"}
+
+fn grade(total: Int) -> String {
+    match total {
+        250..=300 => "A",
+        200..=249 => "B",
+        _ => "C",
+    }
+}
+
+fn main() {
+    const marks = {"asha": [92, 88, 95], "ravi": [70, 65, 80], "meera": [50, 60, 55]}
+    const totals = marks.map_values(m => m.sum(x => x))
+    print(totals)
+    print(totals.map_values(grade))
+}

@@ -14,6 +14,8 @@
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | each `default` with a function that writes `uses` or leaves it to be inferred, reading `[env.vars]` |
 | [edges-default-empty-main-and-private](edges-default-empty-main-and-private.kav) | edges | positive | `default = []`: `main` and a private function still print |
 | [recipes-pure-pricing](recipes-pure-pricing.kav) | recipes | positive | a pricing package whose pub functions are pure |
+| [recipes-env-for-every-function](recipes-env-for-every-function.kav) | recipes | positive | `Env` in `default`, read by `pub` functions without `uses` |
+| [recipes-a-report-that-says-it-prints](recipes-a-report-that-says-it-prints.kav) | recipes | positive | `default = []`, one function with `uses Console` |
 | n/a | types | | `default` takes a list of capability names only (10.11); another type isn't covered (group README) |
 | n/a | nest | | `[capabilities]` has no sub-section (10.11) |
 | n/a | chain | | a setting gives no value that feeds a next call |

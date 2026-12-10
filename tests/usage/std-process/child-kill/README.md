@@ -18,4 +18,6 @@
 | [misuse-its-result-kept](misuse-its-result-kept.kav) | misuse | negative | its result kept in a name |
 | n/a | fails | | 14.23 gives it no error and no panic |
 | [recipes-stop-what-is-not-needed](recipes-stop-what-is-not-needed.kav) | recipes | positive | a job no longer needed, ended, its end reported |
+| [recipes-cancel-every-job](recipes-cancel-every-job.kav) | recipes | positive | every job in a dict ended, how each ended reported |
+| [recipes-give-up-after-three-checks](recipes-give-up-after-three-checks.kav) | recipes | positive | a helper ends a job no longer needed |
 | n/a | stages | | `Process` is checked where the program is started, in `start`'s stages; `kill` adds nothing that differs by stage |

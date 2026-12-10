@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: type, string.ends_with
+// Uses: record, string.ends_with
 // expect warning
 // expect output: /orders/
 

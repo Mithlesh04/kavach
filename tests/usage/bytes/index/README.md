@@ -19,4 +19,6 @@ Conformance: [a-byte-is-a-uint8](../../../conformance/02-types/a-byte-is-a-uint8
 | [misuse-compare-with-char](misuse-compare-with-char.kav) | misuse | negative | A byte is a UInt8, so it is compared with a number, not a Char. |
 | [fails-past-the-end](fails-past-the-end.kav) | fails | failure | An index worked out past the end panics. |
 | [recipes-read-a-port](recipes-read-a-port.kav) | recipes | positive | Read a big-endian port number from the two bytes of a header. |
+| [recipes-read-an-ipv4-header](recipes-read-an-ipv4-header.kav) | recipes | positive | Read the version, header length and packet length from the first bytes of an IP packet. |
+| [recipes-trailing-sum-byte](recipes-trailing-sum-byte.kav) | recipes | positive | Check frames whose last byte is the sum of the others, cut to one byte. |
 | [stages-written-index-past-fixed-length](stages-written-index-past-fixed-length.kav) | stages | negative | An index written past a Bytes<len: n> is refused while compiling; worked out, it panics (fails-past-the-end). |

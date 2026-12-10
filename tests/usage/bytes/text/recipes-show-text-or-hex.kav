@@ -1,0 +1,33 @@
+// Item: bytes.text
+// Category: recipes
+// About: Show each received field as text when it is valid UTF-8, and as hex bytes when it isn't.
+// Spec: 2.13, 1.11, 2.7, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, string.bytes, bytes.slice, for
+// expect output: text: Asha
+// expect output: binary: Bytes(ff0010)
+// expect output: text: café
+// expect output: binary: Bytes(636166c3)
+
+fn show(field: Bytes) -> String {
+    if let text = field.text() {
+        `text: {text}`
+    } else {
+        `binary: {field}`
+    }
+}
+
+fn main() {
+    const cafe = "café".bytes()
+    const fields: [Bytes] = [
+        "Asha".bytes(),
+        Bytes([0xff, 0x00, 0x10]),
+        cafe,
+        cafe[:4],
+    ]
+    for f in fields {
+        print(show(f))
+    }
+}

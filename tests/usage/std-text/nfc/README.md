@@ -20,4 +20,6 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [misuse-as-a-method](misuse-as-a-method.kav) | misuse | negative | nfc is a function of std.text, not a method of String. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-look-up-a-name](recipes-look-up-a-name.kav) | recipes | positive | Look up a name in a dict by a key that is the same however the name was typed. |
+| [recipes-count-distinct-names](recipes-count-distinct-names.kav) | recipes | positive | Count the distinct names in a sign-up list, where the same name was typed with different code points. |
+| [recipes-log-in-by-name](recipes-log-in-by-name.kav) | recipes | positive | Find a user's role by the name typed at login, whatever code points the keyboard sent. |
 | n/a | stages | | 14.9 checks no literal while compiling, so a literal and text from outside give the same result at every stage |

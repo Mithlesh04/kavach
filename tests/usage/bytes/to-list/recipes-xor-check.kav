@@ -1,0 +1,30 @@
+// Item: bytes.to_list
+// Category: recipes
+// About: Work out the XOR of every byte of each frame, a check some serial devices use.
+// Spec: 2.13, 1.8, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.bits, list, bytes.plus
+// expect output: [1, 2, 3, 0] xor 0
+// expect output: [16, 32, 49, 7] xor 6
+// expect output: [255] xor 255
+
+fn xor_of(frame: Bytes) -> UInt8 {
+    let check: UInt8 = 0
+    for b in frame.to_list() {
+        check = check ^ b
+    }
+    check
+}
+
+fn main() {
+    const frames: [Bytes] = [
+        Bytes([1, 2, 3, 0]),
+        Bytes([16, 32, 49, 7]),
+        Bytes([255]),
+    ]
+    for f in frames {
+        print(`{f.to_list()} xor {xor_of(f)}`)
+    }
+}

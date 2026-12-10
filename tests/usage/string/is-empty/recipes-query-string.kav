@@ -1,0 +1,30 @@
+// Item: string.is_empty
+// Category: recipes
+// About: Build a URL's query string, leaving out the parameters that have no value.
+// Spec: 14.2, 2.2, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, continue, list.push, list.join, string.replace
+// expect output: ?q=red+shoes&sort=price
+
+fn query(params: {String: String}) -> String {
+    let parts: [String] = []
+    for (key, value) in params {
+        if value.is_empty() {
+            continue
+        }
+        parts.push(`{key}={value.replace(" ", "+")}`)
+    }
+    "?" + parts.join("&")
+}
+
+fn main() {
+    const params = {
+        "q": "red shoes",
+        "page": "",
+        "sort": "price",
+        "color": "",
+    }
+    print(query(params))
+}
