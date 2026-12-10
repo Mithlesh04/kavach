@@ -86,8 +86,8 @@ fn on_gpu(a: i64, b: i64, plan: &[i64], code: i64) -> Option<i64> {
     if checking {
         let mut words = vec![0u8; n * 4];
         kavach_runtime_gpu::read(result, &mut words).ok()?;
-        let slots = (words.chunks_exact(4))
-            .map(|b| slot(u32::from_le_bytes(b.try_into().unwrap_or_default()), word))
+        let slots = (words.as_chunks::<4>().0.iter())
+            .map(|b| slot(u32::from_le_bytes(*b), word))
             .collect();
         PENDING.with(|p| p.borrow_mut().push_back((slots, word, 1)));
         return None;
@@ -159,11 +159,11 @@ fn rounded(parts: &Resident, n: usize, list_ty: Type, checking: bool) -> i64 {
     if kavach_runtime_gpu::read(parts, &mut bytes).is_err() {
         return 0;
     }
-    let words: Vec<u32> = (bytes.chunks_exact(4))
-        .map(|b| u32::from_le_bytes(b.try_into().unwrap_or_default()))
+    let words: Vec<u32> = (bytes.as_chunks::<4>().0.iter())
+        .map(|b| u32::from_le_bytes(*b))
         .collect();
-    let sums: Vec<f32> = (words.chunks_exact(LANE_WORDS))
-        .map(super::grouped::float_sum)
+    let sums: Vec<f32> = (words.as_chunks::<LANE_WORDS>().0.iter())
+        .map(|lane| super::grouped::float_sum(lane))
         .collect();
     if checking {
         let slots = sums.iter().map(|s| slot(s.to_bits(), Type::F32)).collect();

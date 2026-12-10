@@ -52,8 +52,10 @@ fn go(
     let mut back = vec![0u8; out * 4];
     read(&held[reads], &mut back)?;
     Ok(back
-        .chunks_exact(4)
-        .map(|b| u32::from_le_bytes(b.try_into().unwrap()))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|b| u32::from_le_bytes(*b))
         .collect())
 }
 
