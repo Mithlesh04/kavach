@@ -18,4 +18,6 @@
 | [misuse-list-for-text](misuse-list-for-text.kav) | misuse | negative | A list of text in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-log-info-lines](recipes-log-info-lines.kav) | recipes | positive | A logging function that tags lines with a blue `[info]` |
+| [recipes-links-in-a-help-text](recipes-links-in-a-help-text.kav) | recipes | positive | Each link in a help text in blue |
+| [recipes-shopping-list-by-shop](recipes-shopping-list-by-shop.kav) | recipes | positive | Shop names in bold blue, styles nested, items under them |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.blue` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

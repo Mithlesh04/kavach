@@ -18,4 +18,6 @@
 | [misuse-int-for-text](misuse-int-for-text.kav) | misuse | negative | An `Int` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-show-settings](recipes-show-settings.kav) | recipes | positive | Settings listed with each value in white |
+| [recipes-scoreboard](recipes-scoreboard.kav) | recipes | positive | Players ranked by score, names in white |
+| [recipes-receipt-total](recipes-receipt-total.kav) | recipes | positive | Line amounts and the total in white |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.white` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

@@ -1,0 +1,30 @@
+// Item: std.io.is_terminal
+// Category: recipes
+// About: A stock tool prints a padded table for people at a terminal and CSV for programs reading a pipe or a file.
+// Spec: 14.6, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, for, if, list.map, list.join, string.pad_right
+// expect output: name,qty
+// expect output: tea,3
+// expect output: cake,12
+
+use std.io
+
+type Stock {
+    name: String
+    qty: Int
+}
+
+fn main() {
+    const stock = [Stock(name: "tea", qty: 3), Stock(name: "cake", qty: 12)]
+    if io.is_terminal() {
+        for s in stock {
+            print(`{s.name.pad_right(8)}{s.qty}`)
+        }
+    } else {
+        print("name,qty")
+        print(stock.map(s => `{s.name},{s.qty}`).join(`\n`))
+    }
+}

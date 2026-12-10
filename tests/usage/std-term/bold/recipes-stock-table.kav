@@ -1,0 +1,26 @@
+// Item: std.term.bold
+// Category: recipes
+// About: A stock table prints a bold header and padded rows; the header prints as plain text when output is not a terminal.
+// Spec: 14.13, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, string.pad_right, for
+// expect output: item  qty
+// expect output: soda  3
+// expect output: jam   12
+
+use std.term
+
+type Stock {
+    item: String
+    qty: Int
+}
+
+fn main() {
+    const stock = [Stock(item: "soda", qty: 3), Stock(item: "jam", qty: 12)]
+    print(term.bold("item".pad_right(6) + "qty"))
+    for s in stock {
+        print(`{s.item.pad_right(6)}{s.qty}`)
+    }
+}

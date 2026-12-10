@@ -1,0 +1,29 @@
+// Item: std.term.green
+// Category: recipes
+// About: A price board compares today's prices with yesterday's: rises in green, falls in red, no change plain.
+// Spec: 14.13, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.red, dict, for, destructuring, operator.default, if
+// expect output: soda +5
+// expect output: muffin -10
+// expect output: milk =
+
+use std.term
+
+fn main() {
+    const yesterday = {"soda": 30, "muffin": 120, "milk": 25}
+    const today = {"soda": 35, "muffin": 110, "milk": 25}
+    for (item, old) in yesterday {
+        const diff = (today[item] ?? old) - old
+        const shown = if diff > 0 {
+            term.green(`+{diff}`)
+        } else if diff < 0 {
+            term.red(`{diff}`)
+        } else {
+            "="
+        }
+        print(`{item} {shown}`)
+    }
+}

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: dict, dict.to_list, list.map, list.join, string.lines, string.split, for
 // Needs: files
-// expect output: {"theme": "dark", "lang": "hi"}
+// expect output: {"theme": "dark", "lang": "fr"}
 
 use std.fs
 
@@ -15,7 +15,7 @@ fn main() ! FsError {
     const dir = "usage-fs-write-durable-settings"
     const path = `{dir}/settings.txt`
     try fs.create_dir(dir)
-    const settings = {"theme": "dark", "lang": "hi"}
+    const settings = {"theme": "dark", "lang": "fr"}
     const text = settings.to_list().map(p => `{p.0}={p.1}`).join(`\n`)
     try fs.write_durable(path, text.bytes())
     let loaded: {String: String} = {:}

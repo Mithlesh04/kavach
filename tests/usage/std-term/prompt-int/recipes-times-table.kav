@@ -1,0 +1,25 @@
+// Item: std.term.prompt_int
+// Category: recipes
+// About: A times table asks for a number and prints its first three multiples, or says so when no number comes.
+// Spec: 14.13, 14.6, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, for, operator.range, operator.arithmetic
+// Stdin:
+//     7
+// expect output: Number? 7 x 1 = 7
+// expect output: 7 x 2 = 14
+// expect output: 7 x 3 = 21
+
+use std.term
+
+fn main() {
+    if let n = term.prompt_int("Number?") {
+        for k in 1..=3 {
+            print(`{n} x {k} = {n * k}`)
+        }
+    } else {
+        print("no number given")
+    }
+}

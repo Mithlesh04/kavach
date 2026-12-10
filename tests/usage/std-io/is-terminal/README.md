@@ -20,4 +20,6 @@ A case's output is captured, so it is never a terminal here.
 | [misuse-a-stream-argument](misuse-a-stream-argument.kav) | misuse | negative | an argument passed to it |
 | n/a | fails | | it gives a `Bool` for any output; 14.6 gives it no error and no panic |
 | [recipes-progress-or-a-log](recipes-progress-or-a-log.kav) | recipes | positive | a progress line on a terminal, plain lines otherwise |
+| [recipes-table-or-csv](recipes-table-or-csv.kav) | recipes | positive | a padded table on a terminal, CSV otherwise |
+| [recipes-spinner-only-on-a-terminal](recipes-spinner-only-on-a-terminal.kav) | recipes | positive | a spinner only on a terminal; a pipe gets the summary |
 | [stages-false-under-test](stages-false-under-test.kav) | stages | positive | Under kavach test the output goes to the test, not to a terminal, so io.is_terminal is false there on any machine. |

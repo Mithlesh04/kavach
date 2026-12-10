@@ -1,0 +1,21 @@
+// Item: std.term.style
+// Category: recipes
+// About: A row of load numbers gets a background by level, given only bg by name; it prints as plain numbers when output is not a terminal.
+// Spec: 14.13, 3.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments, list.map, lambda, if, list.join
+// expect output: 12 48 91
+
+use std.term
+
+fn cell(load: Int) -> String {
+    const color = if load >= 80 { Color.Red } else if load >= 40 { Color.Yellow } else { Color.Green }
+    term.style(`{load}`, bg: color)
+}
+
+fn main() {
+    const loads = [12, 48, 91]
+    print(loads.map(l => cell(l)).join(" "))
+}

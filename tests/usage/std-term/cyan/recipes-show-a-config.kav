@@ -1,0 +1,27 @@
+// Item: std.term.cyan
+// Category: recipes
+// About: A config viewer reads key = value lines, skips comments, and shows each key in cyan.
+// Spec: 14.13, 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.starts_with, string.split, string.trim, continue, for
+// expect output: name: shop
+// expect output: port: 8080
+
+use std.term
+
+fn main() {
+    const config = `
+        # the shop's settings
+        name = shop
+        port = 8080
+        `
+    for line in config.lines() {
+        if line.starts_with('#') {
+            continue
+        }
+        const parts = line.split("=")
+        print(`{term.cyan(parts[0].trim())}: {parts[1].trim()}`)
+    }
+}

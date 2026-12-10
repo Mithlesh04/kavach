@@ -1,0 +1,23 @@
+// Item: std.term.magenta
+// Category: recipes
+// About: Notes show their #tags in magenta, and the tags of all notes are counted at the end.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, string.starts_with, list.map, list.flat_map, list.filter, list.count_by, list.join, for
+// expect output: call the bank #work
+// expect output: buy milk #home
+// expect output: send the report #work
+// expect output: tags: {"#work": 2, "#home": 1}
+
+use std.term
+
+fn main() {
+    const notes = ["call the bank #work", "buy milk #home", "send the report #work"]
+    for note in notes {
+        print(note.words().map(w => if w.starts_with('#') { term.magenta(w) } else { w }).join(" "))
+    }
+    const tags = notes.flat_map(n => n.words().filter(w => w.starts_with('#')))
+    print(`tags: {tags.count_by(t => t)}`)
+}

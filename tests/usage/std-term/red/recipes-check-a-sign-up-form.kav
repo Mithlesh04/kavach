@@ -1,0 +1,36 @@
+// Item: std.term.red
+// Category: recipes
+// About: A form check shows each problem's field in red, the age read as a number, and counts the problems.
+// Spec: 14.13, 2.1, 4.3, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, destructuring, match, int, catch, if
+// expect output: email: missing @
+// expect output: age: not a number
+// expect output: 2 problems
+
+use std.term
+
+fn problem(field: String, value: String) -> String? {
+    match field {
+        "email" if not value.contains("@") => "missing @"
+        "age" => {
+            const age = Int(value) catch _ => -1
+            if age < 0 { "not a number" } else { none }
+        }
+        _ => none
+    }
+}
+
+fn main() {
+    const form = {"name": "Anna", "email": "anna.example.com", "age": "x1"}
+    let problems = 0
+    for (field, value) in form {
+        if let p = problem(field, value) {
+            print(`{term.red(field)}: {p}`)
+            problems += 1
+        }
+    }
+    print(`{problems} problems`)
+}

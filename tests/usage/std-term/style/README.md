@@ -19,4 +19,6 @@
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | Colors without the text to style are refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-badge-each-job](recipes-badge-each-job.kav) | recipes | positive | A `PASS` or `FAIL` badge in front of each job |
+| [recipes-badges-from-a-union](recipes-badges-from-a-union.kav) | recipes | positive | A badge per union variant, matched |
+| [recipes-heat-row](recipes-heat-row.kav) | recipes | positive | A background per load level, given only `bg` |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.style` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

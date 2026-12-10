@@ -1,0 +1,23 @@
+// Item: std.term.white
+// Category: recipes
+// About: A receipt shows each line's amount and the total in white, the total added with sum.
+// Spec: 14.13, 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring, list.sum
+// expect output: soda x2 = 60
+// expect output: muffin x1 = 120
+// expect output: total 180
+
+use std.term
+
+fn main() {
+    const lines = [("soda", 2, 30), ("muffin", 1, 120)]
+    for (item, qty, price) in lines {
+        const amount = `{qty * price}`
+        print(`{item} x{qty} = {term.white(amount)}`)
+    }
+    const total = `{lines.sum(l => l.1 * l.2)}`
+    print(`total {term.white(total)}`)
+}

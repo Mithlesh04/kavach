@@ -1,0 +1,24 @@
+// Item: std.term.prompt_int
+// Category: recipes
+// About: A cart asks how many of each item; the input ends before the last question, which counts as 0, and the total is printed.
+// Spec: 14.13, 14.6, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, destructuring, operator.default, operator.compound-assignment
+// Stdin:
+//     2
+//     1
+// expect output: soda? muffin? milk? total 180 cents
+
+use std.term
+
+fn main() {
+    const prices = {"soda": 30, "muffin": 120, "milk": 25}
+    let total = 0
+    for (item, price) in prices {
+        const qty = term.prompt_int(`{item}?`) ?? 0
+        total += qty * price
+    }
+    print(`total {total} cents`)
+}

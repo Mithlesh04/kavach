@@ -20,4 +20,6 @@
 | [misuse-step-without-count](misuse-step-without-count.kav) | misuse | negative | `step` needs how many steps were done |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-copy-files-with-a-bar](recipes-copy-files-with-a-bar.kav) | recipes | positive | A copy job steps the bar once per file and prints only its summary |
+| [recipes-bar-while-writing-files](recipes-bar-while-writing-files.kav) | recipes | positive | An export steps the bar per file it writes |
+| [recipes-nothing-to-do](recipes-nothing-to-do.kav) | recipes | positive | A job of 0 steps draws no bar at all |
 | n/a | stages | | the runner's output is never a terminal, so at every stage the bar prints nothing (14.13) |

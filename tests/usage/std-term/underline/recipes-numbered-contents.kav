@@ -1,0 +1,25 @@
+// Item: std.term.underline
+// Category: recipes
+// About: A table of contents underlines each chapter title and numbers its sections under it, as 1.1 and 1.2.
+// Spec: 14.13, 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.enumerate, for, destructuring, operator.arithmetic
+// expect output: 1. Basics
+// expect output:   1.1 Names
+// expect output:   1.2 Values
+// expect output: 2. Files
+// expect output:   2.1 Reading
+
+use std.term
+
+fn main() {
+    const chapters = [("Basics", ["Names", "Values"]), ("Files", ["Reading"])]
+    for (i, (title, sections)) in chapters.enumerate() {
+        print(`{i + 1}. {term.underline(title)}`)
+        for (j, section) in sections.enumerate() {
+            print(`  {i + 1}.{j + 1} {section}`)
+        }
+    }
+}

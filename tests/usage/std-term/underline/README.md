@@ -18,4 +18,6 @@
 | [misuse-two-texts](misuse-two-texts.kav) | misuse | negative | term.underline with two texts is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-number-the-sections](recipes-number-the-sections.kav) | recipes | positive | A numbered table of contents with underlined names |
+| [recipes-menu-shortcut-letters](recipes-menu-shortcut-letters.kav) | recipes | positive | Each menu entry's key letter underlined |
+| [recipes-numbered-contents](recipes-numbered-contents.kav) | recipes | positive | Underlined chapter titles with numbered sections under them |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.underline` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

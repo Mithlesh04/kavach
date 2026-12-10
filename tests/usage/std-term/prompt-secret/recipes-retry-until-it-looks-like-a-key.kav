@@ -1,0 +1,26 @@
+// Item: std.term.prompt_secret
+// Category: recipes
+// About: A setup asks for an API token again until it looks like a key, checking only the revealed result, and never prints the token.
+// Spec: 14.13, 14.6, 8.7, 2.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, operator.default, if
+// Stdin:
+//     hello
+//     sk-12345678
+// expect output: API token? not a key, try again
+// expect output: API token? saved
+
+use std.term
+
+fn main() {
+    while true {
+        const token = term.prompt_secret("API token?") ?? break
+        if reveal(token.text.starts_with("sk-")) {
+            print("saved")
+            break
+        }
+        print("not a key, try again")
+    }
+}

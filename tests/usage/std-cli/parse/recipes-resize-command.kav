@@ -1,0 +1,29 @@
+// Item: std.cli.parse
+// Category: recipes
+// About: An image tool has two commands; resize without a height keeps the 4:3 shape, and a parse error prints and ends with code 2.
+// Spec: 14.6, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, catch, if, std.cli.exit
+// args: resize --width 800
+// expect output: resize to 800 x 600
+
+use std.cli
+
+type Command = Resize(width: Int, height: Int = 0) | Info
+
+fn main() {
+    const command = cli.parse<Command>() catch e => {
+        print(e)
+        cli.exit(2)
+        return
+    }
+    match command {
+        Command.Resize(width, height) => {
+            const h = if height == 0 { width * 3 / 4 } else { height }
+            print(`resize to {width} x {h}`)
+        }
+        Command.Info => print("info")
+    }
+}

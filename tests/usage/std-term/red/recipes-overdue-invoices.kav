@@ -1,0 +1,27 @@
+// Item: std.term.red
+// Category: recipes
+// About: An invoice list marks the invoices more than 30 days overdue in red and counts them; the marks print as plain text when output is not a terminal.
+// Spec: 14.13, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, for, list.len
+// expect output: INV-1 OVERDUE 45 days
+// expect output: INV-3 OVERDUE 31 days
+// expect output: 2 overdue
+
+use std.term
+
+type Invoice {
+    id: String
+    days_late: Int
+}
+
+fn main() {
+    const invoices = [Invoice(id: "INV-1", days_late: 45), Invoice(id: "INV-2", days_late: 10), Invoice(id: "INV-3", days_late: 31)]
+    const overdue = invoices.filter(i => i.days_late > 30)
+    for inv in overdue {
+        print(`{inv.id} {term.red("OVERDUE")} {inv.days_late} days`)
+    }
+    print(`{overdue.len()} overdue`)
+}

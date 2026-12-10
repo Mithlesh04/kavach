@@ -20,4 +20,6 @@
 | [misuse-answer-as-plain-int](misuse-answer-as-plain-int.kav) | misuse | negative | The answer is optional: it can't be kept as `Int` without a default |
 | n/a | fails | | It never fails: the end of input gives `none` |
 | [recipes-add-up-typed-numbers](recipes-add-up-typed-numbers.kav) | recipes | positive | Numbers typed are added up until the input ends |
+| [recipes-times-table](recipes-times-table.kav) | recipes | positive | A number typed, its first three multiples printed |
+| [recipes-quantities-for-a-cart](recipes-quantities-for-a-cart.kav) | recipes | positive | A quantity per item; the end of input counts as 0 |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.prompt_int` | stages | positive | under `kavach test` `io.read_line` gives `none` at once, so no test waits for an answer |

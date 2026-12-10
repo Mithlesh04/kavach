@@ -30,4 +30,6 @@
 | [conformance: cli-parse-reports-missing-options](../../../conformance/14-standard-library/cli-parse-reports-missing-options.kav) | fails | failure | a required option missing |
 | [conformance: cli-parse-refuses-an-unknown-option](../../../conformance/14-standard-library/cli-parse-refuses-an-unknown-option.kav) | fails | failure | an unknown option |
 | [recipes-backup-options](recipes-backup-options.kav) | recipes | positive | a backup tool's options, a flag among them |
+| [recipes-resize-command](recipes-resize-command.kav) | recipes | positive | two commands; resize keeps the shape when the height is left out |
+| [recipes-report-options-with-an-optional](recipes-report-options-with-an-optional.kav) | recipes | positive | an option joined with `=`, and an optional one left out |
 | [stages-test-needs-env.cases.toml](../stages-test-needs-env.cases.toml), row `std.cli.parse` | stages | negative | `main` has every capability; a `test` block without `uses Env` is refused at check |

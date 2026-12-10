@@ -19,4 +19,6 @@
 | [misuse-pub-fn-without-uses-env](misuse-pub-fn-without-uses-env.kav) | misuse | negative | a `pub fn` without `uses Env` |
 | n/a | fails | | it can't fail: it ends the program with the code given; a non-zero code is its use, in inputs |
 | [recipes-stop-without-a-name](recipes-stop-without-a-name.kav) | recipes | failure | the usage, then exit 2, when no name is given |
+| [recipes-exit-code-counts-failures](recipes-exit-code-counts-failures.kav) | recipes | failure | the number of failed checks as the exit code |
+| [recipes-stop-at-a-bad-line](recipes-stop-at-a-bad-line.kav) | recipes | failure | input read until a line that isn't a number, then exit 3 |
 | [stages-test-needs-env.cases.toml](../stages-test-needs-env.cases.toml), row `std.cli.exit` | stages | negative | `main` has every capability; a `test` block without `uses Env` is refused at check |

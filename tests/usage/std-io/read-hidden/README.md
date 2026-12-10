@@ -22,4 +22,6 @@ A case's standard input is a pipe holding the text of its `Stdin:` header, so `r
 | [misuse-optional-as-text](misuse-optional-as-text.kav) | misuse | negative | `String?` kept as `String` |
 | n/a | fails | | the end of input is `none`, not a failure; 14.6 gives it no error and no panic |
 | [recipes-confirm-a-new-password](recipes-confirm-a-new-password.kav) | recipes | positive | a new password asked twice, compared |
+| [recipes-log-in-with-a-pin](recipes-log-in-with-a-pin.kav) | recipes | positive | a name read plainly, a PIN hidden, checked against a dict |
+| [recipes-ask-until-the-password-is-strong](recipes-ask-until-the-password-is-strong.kav) | recipes | positive | a hidden password asked again until it is strong enough |
 | [stages-none-under-test](stages-none-under-test.kav) | stages | positive | `run` reads the piped line; under `kavach test` it gives `none` at once (14.6) |

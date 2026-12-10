@@ -1,0 +1,27 @@
+// Item: std.io.read_hidden
+// Category: recipes
+// About: A login reads the user name as a normal line and the PIN hidden, then checks the PIN against a dict of users.
+// Spec: 14.6, 2.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.read_line, std.io.write, dict, operator.default, if
+// Stdin:
+//     anna
+//     4821
+// expect output: user? pin? welcome, anna
+
+use std.io
+
+fn main() {
+    const pins = {"anna": "4821", "liam": "1234"}
+    io.write("user? ")
+    const user = io.read_line() ?? ""
+    io.write("pin? ")
+    const pin = io.read_hidden() ?? ""
+    if (pins[user] ?? "") == pin and not pin.is_empty() {
+        print(`welcome, {user}`)
+    } else {
+        print("wrong user or pin")
+    }
+}

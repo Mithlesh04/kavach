@@ -20,4 +20,5 @@
 | n/a | fails | | It never fails: the end of input gives `none` |
 | [recipes-check-a-pin](recipes-check-a-pin.kav) | recipes | positive | A PIN typed is compared with the stored one |
 | [recipes-connect-with-an-api-token](recipes-connect-with-an-api-token.kav) | recipes | positive | The spec's example: the token's `text` goes to `connect`'s `secret` parameter |
+| [recipes-retry-until-it-looks-like-a-key](recipes-retry-until-it-looks-like-a-key.kav) | recipes | positive | A token asked again until it looks like a key, never printed |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.prompt_secret` | stages | positive | under `kavach test` `io.read_hidden` gives `none`, so it does too (14.6) |

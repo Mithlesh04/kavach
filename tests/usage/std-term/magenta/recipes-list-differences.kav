@@ -1,0 +1,23 @@
+// Item: std.term.magenta
+// Category: recipes
+// About: Two versions of a list are compared: removed items get a magenta minus, added ones a magenta plus.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.contains, lambda, for
+// expect output: - milk
+// expect output: + jam
+
+use std.term
+
+fn main() {
+    const old = ["soda", "milk", "bread"]
+    const new = ["soda", "bread", "jam"]
+    for item in old.filter(i => not new.contains(i)) {
+        print(`{term.magenta("-")} {item}`)
+    }
+    for item in new.filter(i => not old.contains(i)) {
+        print(`{term.magenta("+")} {item}`)
+    }
+}

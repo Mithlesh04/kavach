@@ -18,4 +18,6 @@
 | [misuse-int-for-text](misuse-int-for-text.kav) | misuse | negative | An `Int` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-total-a-receipt](recipes-total-a-receipt.kav) | recipes | positive | A receipt's total under a bold label |
+| [recipes-stock-table](recipes-stock-table.kav) | recipes | positive | A bold header over padded rows |
+| [recipes-winner-of-a-vote](recipes-winner-of-a-vote.kav) | recipes | positive | Votes counted, the winner in bold |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.bold` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

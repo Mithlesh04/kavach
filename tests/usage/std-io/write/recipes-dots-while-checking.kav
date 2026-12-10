@@ -1,0 +1,20 @@
+// Item: std.io.write
+// Category: recipes
+// About: A checker writes a dot for each step on one line, then ends the line with a summary.
+// Spec: 14.6, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.len, print
+// expect output: checking... done (3 steps)
+
+use std.io
+
+fn main() {
+    const steps = ["disk", "network", "backup"]
+    io.write("checking")
+    for _ in steps {
+        io.write(".")
+    }
+    print(` done ({steps.len()} steps)`)
+}

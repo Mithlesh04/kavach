@@ -19,4 +19,6 @@
 | [misuse-number-for-text](misuse-number-for-text.kav) | misuse | negative | A number in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-report-failed-checks](recipes-report-failed-checks.kav) | recipes | positive | A check report with each failure labelled in red |
+| [recipes-overdue-invoices](recipes-overdue-invoices.kav) | recipes | positive | Invoices over 30 days late marked in red and counted |
+| [recipes-check-a-sign-up-form](recipes-check-a-sign-up-form.kav) | recipes | positive | Each field with a problem named in red |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.red` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

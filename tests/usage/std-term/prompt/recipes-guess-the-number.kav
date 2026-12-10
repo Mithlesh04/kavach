@@ -1,0 +1,35 @@
+// Item: std.term.prompt
+// Category: recipes
+// About: A guessing game asks until the guess is right, says higher or lower each time, and counts the tries; a pipe answers it.
+// Spec: 14.13, 14.6, 2.1, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, int, catch, if, operator.compound-assignment
+// Stdin:
+//     3
+//     9
+//     7
+// expect output: Guess? too low
+// expect output: Guess? too high
+// expect output: Guess? right in 3 tries
+
+use std.term
+
+fn main() {
+    const secret_number = 7
+    let tries = 0
+    while true {
+        const answer = term.prompt("Guess?") ?? break
+        const guess = Int(answer) catch _ => 0
+        tries += 1
+        if guess < secret_number {
+            print("too low")
+        } else if guess > secret_number {
+            print("too high")
+        } else {
+            print(`right in {tries} tries`)
+            break
+        }
+    }
+}

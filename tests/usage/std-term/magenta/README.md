@@ -18,4 +18,6 @@
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | term.magenta without its text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-highlight-a-search-word](recipes-highlight-a-search-word.kav) | recipes | positive | Matching log lines with the search word in magenta |
+| [recipes-highlight-tags](recipes-highlight-tags.kav) | recipes | positive | `#tags` in magenta, then counted |
+| [recipes-list-differences](recipes-list-differences.kav) | recipes | positive | Removed and added items marked with a magenta sign |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.magenta` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

@@ -20,4 +20,6 @@
 | [misuse-its-result-kept](misuse-its-result-kept.kav) | misuse | negative | its result kept in a name |
 | n/a | fails | | 14.6 gives it no error and no panic |
 | [recipes-ask-for-a-name](recipes-ask-for-a-name.kav) | recipes | positive | a prompt, the answer read, a greeting on the same line |
+| [recipes-dots-while-checking](recipes-dots-while-checking.kav) | recipes | positive | a dot per step on one line, then a summary |
+| [recipes-receipt-on-one-line](recipes-receipt-on-one-line.kav) | recipes | positive | items written with commas between, the total at the end |
 | n/a | stages | | `io.write` prints the same at every stage; under `kavach test` its output is captured (11.8) and `Console` is always there, so nothing changes |

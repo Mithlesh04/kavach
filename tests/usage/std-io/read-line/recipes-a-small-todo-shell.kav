@@ -1,0 +1,32 @@
+// Item: std.io.read_line
+// Category: recipes
+// About: A to-do shell reads commands line by line, adds and removes items, lists them, and names a command it doesn't know.
+// Spec: 14.6, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, match, string.split, list.filter, list.push, list.join
+// Stdin:
+//     add milk
+//     add eggs
+//     done milk
+//     list
+//     jump
+// expect output: todo: eggs
+// expect output: unknown command: jump
+
+use std.io
+
+fn main() {
+    let items: [String] = []
+    while true {
+        const line = io.read_line() ?? break
+        const parts = line.split(" ")
+        match parts[0] {
+            "add" => items.push(parts[1])
+            "done" => items = items.filter(i => i != parts[1])
+            "list" => print(`todo: {items.join(", ")}`)
+            _ => print(`unknown command: {parts[0]}`)
+        }
+    }
+}

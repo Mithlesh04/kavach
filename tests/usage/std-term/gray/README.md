@@ -18,4 +18,6 @@
 | [misuse-optional-text](misuse-optional-text.kav) | misuse | negative | An optional text in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-grey-out-skipped-tests](recipes-grey-out-skipped-tests.kav) | recipes | positive | Skipped tests shown in gray |
+| [recipes-comments-in-a-script](recipes-comments-in-a-script.kav) | recipes | positive | Comment lines of a numbered script in gray |
+| [recipes-faded-times-in-a-log](recipes-faded-times-in-a-log.kav) | recipes | positive | Each log entry's time in gray, debug entries skipped |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.gray` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

@@ -21,4 +21,6 @@
 | [conformance: term-old-ask-names-are-errors](../../../conformance/14-standard-library/term-old-ask-names-are-errors.kav) | misuse | negative | `term.ask` is refused and names `term.prompt` |
 | n/a | fails | | It never fails: the end of input gives `none` |
 | [recipes-greet-a-new-user](recipes-greet-a-new-user.kav) | recipes | positive | A sign-up script answered through a pipe |
+| [recipes-guess-the-number](recipes-guess-the-number.kav) | recipes | positive | A guessing game asked until the guess is right |
+| [recipes-shopping-list-until-done](recipes-shopping-list-until-done.kav) | recipes | positive | Items asked for until the answer is `done` |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.prompt` | stages | positive | under `kavach test` `io.read_line` gives `none` at once, so no test waits for an answer |

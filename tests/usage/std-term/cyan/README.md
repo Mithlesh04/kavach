@@ -18,4 +18,6 @@
 | [misuse-two-texts](misuse-two-texts.kav) | misuse | negative | term.cyan with two texts is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-suggest-a-command](recipes-suggest-a-command.kav) | recipes | positive | The closest command suggested in cyan |
+| [recipes-next-steps](recipes-next-steps.kav) | recipes | positive | Numbered next commands in cyan |
+| [recipes-show-a-config](recipes-show-a-config.kav) | recipes | positive | Config keys in cyan, comments skipped |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.cyan` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

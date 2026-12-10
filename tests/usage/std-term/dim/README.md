@@ -18,4 +18,6 @@
 | [misuse-int-for-text](misuse-int-for-text.kav) | misuse | negative | An `Int` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-show-cached-steps](recipes-show-cached-steps.kav) | recipes | positive | Build steps from the cache marked with a faint note |
+| [recipes-hints-under-errors](recipes-hints-under-errors.kav) | recipes | positive | A faint hint under each error that has one, from an optional field |
+| [recipes-unchanged-files-faded](recipes-unchanged-files-faded.kav) | recipes | positive | Unchanged files faint in a sync summary, both kinds counted |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.dim` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

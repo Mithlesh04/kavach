@@ -1,0 +1,27 @@
+// Item: std.term.prompt
+// Category: recipes
+// About: A shopping list asks for items until the answer is done, trims each one, and prints the list.
+// Spec: 14.13, 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, string.trim, if, list.push, list.join
+// Stdin:
+//     milk
+//     eggs
+//     done
+// expect output: Item? Item? Item? 2 items: milk, eggs
+
+use std.term
+
+fn main() {
+    let items: [String] = []
+    while true {
+        const item = (term.prompt("Item?") ?? break).trim()
+        if item == "done" {
+            break
+        }
+        items.push(item)
+    }
+    print(`{items.len()} items: {items.join(", ")}`)
+}

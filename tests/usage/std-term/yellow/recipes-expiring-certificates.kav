@@ -1,0 +1,33 @@
+// Item: std.term.yellow
+// Category: recipes
+// About: A certificate check says expired in red, renew soon in yellow under 30 days, and ok otherwise, through a match with guards.
+// Spec: 14.13, 4.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.red, record, match, for
+// expect output: shop.example: ok
+// expect output: api.example: renew soon
+// expect output: old.example: expired
+
+use std.term
+
+type Cert {
+    host: String
+    days_left: Int
+}
+
+fn state(days: Int) -> String {
+    match days {
+        d if d <= 0 => term.red("expired")
+        d if d < 30 => term.yellow("renew soon")
+        _ => "ok"
+    }
+}
+
+fn main() {
+    const certs = [Cert(host: "shop.example", days_left: 200), Cert(host: "api.example", days_left: 12), Cert(host: "old.example", days_left: 0)]
+    for c in certs {
+        print(`{c.host}: {state(c.days_left)}`)
+    }
+}

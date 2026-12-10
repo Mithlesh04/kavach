@@ -1,0 +1,26 @@
+// Item: std.cli.args
+// Category: recipes
+// About: A greeter splits its arguments into flags that start with - and names, and greets each name, saying more with -v.
+// Spec: 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, string.starts_with, list.contains, for, if
+// args: -v anna liam
+// expect output: 2 names, verbose
+// expect output: hello, anna
+// expect output: hello, liam
+
+use std.cli
+
+fn main() {
+    const args = cli.args()
+    const flags = args.filter(a => a.starts_with("-"))
+    const names = args.filter(a => not a.starts_with("-"))
+    if flags.contains("-v") {
+        print(`{names.len()} names, verbose`)
+    }
+    for name in names {
+        print(`hello, {name}`)
+    }
+}

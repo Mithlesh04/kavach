@@ -24,4 +24,6 @@ A case reads the text of its `Stdin:` header; a case without one meets the end o
 | [conformance: io-needs-console](../../../conformance/14-standard-library/io-needs-console/src/main.kav) | misuse | negative | without default capabilities, a function must list `Console` |
 | n/a | fails | | the end of input is `none`, not a failure; 14.6 gives it no error and no panic |
 | [recipes-add-up-typed-prices](recipes-add-up-typed-prices.kav) | recipes | positive | prices read one per line, then totalled |
+| [recipes-a-small-todo-shell](recipes-a-small-todo-shell.kav) | recipes | positive | commands read line by line and matched |
+| [recipes-mean-of-readings](recipes-mean-of-readings.kav) | recipes | positive | readings read until the end, blank lines skipped, mean and highest |
 | [stages-none-under-test](stages-none-under-test.kav) | stages | positive | kavach run reads the line given on standard input; under kavach test io.read_line gives none at once, so a test never waits for typing. |

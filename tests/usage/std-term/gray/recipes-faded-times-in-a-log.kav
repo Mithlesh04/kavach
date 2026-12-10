@@ -1,0 +1,24 @@
+// Item: std.term.gray
+// Category: recipes
+// About: A log viewer greys out each entry's time, written in the entry, and skips debug entries with continue.
+// Spec: 14.13, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring, match, continue
+// expect output: 09:00 INFO start
+// expect output: 09:05 WARN disk 91% full
+
+use std.term
+
+fn main() {
+    const entries = [("09:00", "info", "start"), ("09:02", "debug", "cache warm"), ("09:05", "warn", "disk 91% full")]
+    for (time, level, message) in entries {
+        const label = match level {
+            "debug" => continue
+            "warn" => "WARN"
+            _ => "INFO"
+        }
+        print(`{term.gray(time)} {label} {message}`)
+    }
+}

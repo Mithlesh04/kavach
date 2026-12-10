@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: dict, for, destructuring, std.fs.list, std.fs.read_text
 // Needs: files
-// expect output: ["invoice-7.txt", "letter-to-asha.txt"]
+// expect output: ["invoice-7.txt", "letter-to-anna.txt"]
 // expect output: Dear customer,
 
 use std.fs
@@ -18,11 +18,11 @@ fn main() ! FsError {
     try fs.create_dir(`{dir}/project`)
     try fs.write_text(`{dir}/templates/letter.txt`, "Dear customer,")
     try fs.write_text(`{dir}/templates/invoice.txt`, "Invoice no. 0")
-    const plan = {"letter.txt": "letter-to-asha.txt", "invoice.txt": "invoice-7.txt"}
+    const plan = {"letter.txt": "letter-to-anna.txt", "invoice.txt": "invoice-7.txt"}
     for (source, target) in plan {
         try fs.copy(`{dir}/templates/{source}`, `{dir}/project/{target}`)
     }
     print(try fs.list(`{dir}/project`))
-    print(try fs.read_text(`{dir}/project/letter-to-asha.txt`))
+    print(try fs.read_text(`{dir}/project/letter-to-anna.txt`))
     try fs.remove_all(dir)
 }

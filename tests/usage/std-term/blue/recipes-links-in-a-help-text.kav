@@ -1,0 +1,19 @@
+// Item: std.term.blue
+// Category: recipes
+// About: A help screen shows every word that is a link in blue; the lines print as plain text when output is not a terminal.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.words, list.map, lambda, string.starts_with, list.join, for
+// expect output: Docs: https://kavachlang.com/docs
+// expect output: Ask at https://kavachlang.com/help any time
+
+use std.term
+
+fn main() {
+    const help = ["Docs: https://kavachlang.com/docs", "Ask at https://kavachlang.com/help any time"]
+    for line in help {
+        print(line.words().map(w => if w.starts_with("https://") { term.blue(w) } else { w }).join(" "))
+    }
+}

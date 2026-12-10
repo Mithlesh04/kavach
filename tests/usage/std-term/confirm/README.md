@@ -18,4 +18,6 @@
 | [misuse-no-default](misuse-no-default.kav) | misuse | negative | `default` must be given |
 | n/a | fails | | It never fails: the end of input gives `default` |
 | [recipes-ask-before-deleting](recipes-ask-before-deleting.kav) | recipes | positive | Temporary files deleted after a `yes` |
+| [recipes-confirm-each-file](recipes-confirm-each-file.kav) | recipes | positive | One question per file; only the yes answers deleted |
+| [recipes-updates-default-to-yes](recipes-updates-default-to-yes.kav) | recipes | positive | No input, so the default `true` installs every update |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.confirm` | stages | positive | under `kavach test` `io.read_line` gives `none` at once, so no test waits for an answer |

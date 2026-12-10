@@ -1,0 +1,22 @@
+// Item: std.io.is_terminal
+// Category: recipes
+// About: A downloader turns a spinner while it works only on a terminal; a pipe gets just the summary line.
+// Spec: 14.6, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.io.write, for, list.enumerate, destructuring, operator.arithmetic
+// expect output: downloaded 3 files
+
+use std.io
+
+fn main() {
+    const frames = ["|", "/", "-"]
+    const files = ["a.zip", "b.zip", "c.zip"]
+    for (i, _) in files.enumerate() {
+        if io.is_terminal() {
+            io.write(`\r{frames[i % 3]}`)
+        }
+    }
+    print(`downloaded {files.len()} files`)
+}

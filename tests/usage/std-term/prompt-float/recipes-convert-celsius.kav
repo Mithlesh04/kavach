@@ -1,0 +1,24 @@
+// Item: std.term.prompt_float
+// Category: recipes
+// About: A converter turns each temperature typed in Celsius into Fahrenheit until the input ends.
+// Spec: 14.13, 14.6, 1.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, operator.arithmetic, operator.default
+// Stdin:
+//     100
+//     37.5
+// expect output: Celsius? 212.0 F
+// expect output: Celsius? 99.5 F
+// expect output: Celsius? bye
+
+use std.term
+
+fn main() {
+    while true {
+        const c = term.prompt_float("Celsius?") ?? break
+        print(`{c * 9.0 / 5.0 + 32.0} F`)
+    }
+    print("bye")
+}

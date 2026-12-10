@@ -20,4 +20,6 @@ A case's output is captured, so it never shows colors here.
 | [misuse-a-color-argument](misuse-a-color-argument.kav) | misuse | negative | an argument passed to it |
 | n/a | fails | | it gives a `Bool` for any output; 14.6 gives it no error and no panic |
 | [recipes-mark-a-failure](recipes-mark-a-failure.kav) | recipes | positive | red `FAIL` only where colors show |
+| [recipes-service-status](recipes-service-status.kav) | recipes | positive | up and down painted through one helper only where colors show |
+| [recipes-bar-chart-legend](recipes-bar-chart-legend.kav) | recipes | positive | a chart's legend says when colors are off |
 | [stages-off-under-test](stages-off-under-test.kav) | stages | positive | Under kavach test the output is not a terminal, so io.colors is false there, whatever NO_COLOR says. |

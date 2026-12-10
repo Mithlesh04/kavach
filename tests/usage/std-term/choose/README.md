@@ -19,4 +19,6 @@
 | [misuse-answer-as-plain-int](misuse-answer-as-plain-int.kav) | misuse | negative | The answer is optional: it can't be kept as `Int` without a default |
 | n/a | fails | | It never fails: an answer that is not an option gives `none` |
 | [recipes-a-till](recipes-a-till.kav) | recipes | positive | items added from a menu until the end of input |
+| [recipes-pick-a-size](recipes-pick-a-size.kav) | recipes | positive | a size chosen, its price looked up by the index |
+| [recipes-a-wrong-answer-keeps-the-default](recipes-a-wrong-answer-keeps-the-default.kav) | recipes | positive | an answer not among the options gives `none`, so the first theme is used |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.choose` | stages | positive | under `kavach test` it gets no answer and gives `none` |

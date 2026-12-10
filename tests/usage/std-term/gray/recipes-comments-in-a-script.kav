@@ -1,0 +1,27 @@
+// Item: std.term.gray
+// Category: recipes
+// About: A script viewer numbers each line and greys out the comment lines; they print as plain text when output is not a terminal.
+// Spec: 14.13, 14.2, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.lines, string.trim_start, string.starts_with, list.enumerate, for, destructuring, if
+// expect output: 1: # build the app
+// expect output: 2: make
+// expect output: 3:   # then test it
+// expect output: 4: make test
+
+use std.term
+
+fn main() {
+    const script = `
+        # build the app
+        make
+          # then test it
+        make test
+        `
+    for (i, line) in script.lines().enumerate() {
+        const shown = if line.trim_start().starts_with('#') { term.gray(line) } else { line }
+        print(`{i + 1}: {shown}`)
+    }
+}

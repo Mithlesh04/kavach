@@ -1,0 +1,28 @@
+// Item: std.term.dim
+// Category: recipes
+// About: An error list prints a faint hint under each error that has one, read from an optional field.
+// Spec: 14.13, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, if let, for
+// expect output: missing --name
+// expect output:   hint: add --name Anna
+// expect output: port 70000 is too large
+
+use std.term
+
+type Problem {
+    message: String
+    hint: String? = none
+}
+
+fn main() {
+    const problems = [Problem(message: "missing --name", hint: "add --name Anna"), Problem(message: "port 70000 is too large")]
+    for p in problems {
+        print(p.message)
+        if let hint = p.hint {
+            print(term.dim(`  hint: {hint}`))
+        }
+    }
+}

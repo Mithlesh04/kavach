@@ -1,0 +1,27 @@
+// Item: std.term.style
+// Category: recipes
+// About: Each job's result is a union variant, matched to a badge with its own text and background color; the badges print as plain text when output is not a terminal.
+// Spec: 14.13, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, tuple, destructuring
+// expect output: PASS build
+// expect output: FAIL deploy: timeout
+// expect output: SKIP docs
+
+use std.term
+
+type Outcome = Passed | Failed(reason: String) | Skipped
+
+fn main() {
+    const jobs = [("build", Outcome.Passed), ("deploy", Outcome.Failed(reason: "timeout")), ("docs", Outcome.Skipped)]
+    for (name, result) in jobs {
+        const line = match result {
+            Outcome.Passed => `{term.style("PASS", fg: Color.Black, bg: Color.Green)} {name}`
+            Outcome.Failed(reason) => `{term.style("FAIL", fg: Color.White, bg: Color.Red)} {name}: {reason}`
+            Outcome.Skipped => `{term.style("SKIP", bg: Color.Gray)} {name}`
+        }
+        print(line)
+    }
+}

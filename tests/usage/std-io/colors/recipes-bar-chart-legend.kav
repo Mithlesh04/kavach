@@ -1,0 +1,22 @@
+// Item: std.io.colors
+// Category: recipes
+// About: A bar chart says in its legend when colors are off, and draws each day's bar with # marks.
+// Spec: 14.6, 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.repeat, tuple, for, destructuring, if
+// expect output: (colors off)
+// expect output: mon ###
+// expect output: tue #####
+
+use std.io
+
+fn main() {
+    if not io.colors() {
+        print("(colors off)")
+    }
+    for (day, count) in [("mon", 3), ("tue", 5)] {
+        print(`{day} {"#".repeat(count)}`)
+    }
+}

@@ -1,0 +1,25 @@
+// Item: std.term.prompt_float
+// Category: recipes
+// About: A teacher types grades until the input ends; the program prints their mean and how many there were.
+// Spec: 14.13, 14.6, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, list.push, list.mean, operator.default
+// Stdin:
+//     8.5
+//     9.5
+//     7
+//     7
+// expect output: Grade? Grade? Grade? Grade? Grade? mean 8.0 of 4
+
+use std.term
+
+fn main() {
+    let grades: [Float] = []
+    while true {
+        const grade = term.prompt_float("Grade?") ?? break
+        grades.push(grade)
+    }
+    print(`mean {grades.mean(g => g) ?? 0.0} of {grades.len()}`)
+}

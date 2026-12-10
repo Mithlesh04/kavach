@@ -1,0 +1,29 @@
+// Item: std.io.read_line
+// Category: recipes
+// About: A logger reads one temperature per line until the input ends, skips blank lines, and prints the count, the mean and the highest.
+// Spec: 14.6, 14.2, 2.1, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, string.is_blank, continue, float, catch, list.push, list.mean, list.max, operator.default
+// Stdin:
+//     20.5
+//     21.5
+//     22.0
+//     24.0
+// expect output: 4 readings, mean 22.0, highest 24.0
+
+use std.io
+
+fn main() {
+    let readings: [Float] = []
+    while true {
+        const line = io.read_line() ?? break
+        if line.is_blank() {
+            continue
+        }
+        readings.push(Float(line) catch _ => 0.0)
+    }
+    const mean = readings.mean(r => r) ?? 0.0
+    print(`{readings.len()} readings, mean {mean}, highest {readings.max() ?? 0.0}`)
+}

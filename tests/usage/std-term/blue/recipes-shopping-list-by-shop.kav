@@ -1,0 +1,25 @@
+// Item: std.term.blue
+// Category: recipes
+// About: A shopping list shows each shop's name in bold blue, styles nested, with its items under it.
+// Spec: 14.13, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.bold, dict, for, destructuring
+// expect output: Market
+// expect output: - apples
+// expect output: - pears
+// expect output: Bakery
+// expect output: - bread
+
+use std.term
+
+fn main() {
+    const list = {"Market": ["apples", "pears"], "Bakery": ["bread"]}
+    for (shop, items) in list {
+        print(term.bold(term.blue(shop)))
+        for item in items {
+            print(`- {item}`)
+        }
+    }
+}

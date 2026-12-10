@@ -1,0 +1,24 @@
+// Item: std.term.yellow
+// Category: recipes
+// About: A request log is sorted slowest first and each request over 500 ms gets a yellow slow mark.
+// Spec: 14.13, 14.2, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.sort_by, for, destructuring, if
+// expect output: /search 900 ms slow
+// expect output: /cart 620 ms slow
+// expect output: /home 80 ms
+
+use std.term
+
+fn main() {
+    const requests = [("/home", 80), ("/search", 900), ("/cart", 620)]
+    for (path, ms) in requests.sort_by(r => -r.1) {
+        if ms > 500 {
+            print(`{path} {ms} ms {term.yellow("slow")}`)
+        } else {
+            print(`{path} {ms} ms`)
+        }
+    }
+}

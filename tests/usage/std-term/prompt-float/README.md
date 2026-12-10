@@ -19,4 +19,6 @@
 | [misuse-answer-as-plain-float](misuse-answer-as-plain-float.kav) | misuse | negative | The answer is optional: it can't be kept as `Float` without a default |
 | n/a | fails | | It never fails: the end of input gives `none` |
 | [recipes-split-a-bill](recipes-split-a-bill.kav) | recipes | positive | A bill typed at the prompt split three ways |
+| [recipes-convert-celsius](recipes-convert-celsius.kav) | recipes | positive | Each Celsius value typed turned into Fahrenheit until the input ends |
+| [recipes-average-grade](recipes-average-grade.kav) | recipes | positive | Grades typed until the input ends, then their mean |
 | [stages-no-answer-under-test.cases.toml](../stages-no-answer-under-test.cases.toml), row `std.term.prompt_float` | stages | positive | under `kavach test` `io.read_line` gives `none` at once, so no test waits for an answer |

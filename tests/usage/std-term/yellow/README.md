@@ -18,4 +18,6 @@
 | [conformance: term-needs-console](../../../conformance/14-standard-library/term-needs-console/src/main.kav) | misuse | negative | In a package without default capabilities, `yellow` needs `uses Console` |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-warn-about-full-disks](recipes-warn-about-full-disks.kav) | recipes | positive | A yellow warning for each disk at least 90% full |
+| [recipes-slow-requests](recipes-slow-requests.kav) | recipes | positive | Requests slowest first, slow ones marked in yellow |
+| [recipes-expiring-certificates](recipes-expiring-certificates.kav) | recipes | positive | Certificates to renew soon in yellow, expired in red |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.yellow` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

@@ -1,0 +1,27 @@
+// Item: std.cli.parse
+// Category: recipes
+// About: A log report reads a limit given with =, a format, and an optional start date that falls back to the start when left out.
+// Spec: 14.6, 2.7, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, operator.default, catch, std.cli.exit
+// args: --limit=3 --format json
+// expect output: last 3 entries as json, since the start
+
+use std.cli
+
+type Options {
+    limit: Int = 10
+    format: String = "text"
+    since: String?
+}
+
+fn main() {
+    const options = cli.parse<Options>() catch e => {
+        print(e)
+        cli.exit(2)
+        return
+    }
+    print(`last {options.limit} entries as {options.format}, since {options.since ?? "the start"}`)
+}

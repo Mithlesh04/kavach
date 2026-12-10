@@ -1,0 +1,30 @@
+// Item: std.term.progress
+// Category: recipes
+// About: A sync finds no file to upload, so its bar has a total of 0 and draws nothing at all; the job says so itself.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, for, if, list.is_empty
+// expect output: nothing to upload
+
+use std.term
+
+type Upload {
+    name: String
+    changed: Bool
+}
+
+fn main() {
+    const files = [Upload(name: "a.txt", changed: false), Upload(name: "b.txt", changed: false)]
+    const todo = files.filter(f => f.changed)
+    let bar = term.progress(todo.len())
+    for f in todo {
+        print(`uploading {f.name}`)
+        bar = bar.step(1)
+    }
+    bar.done()
+    if todo.is_empty() {
+        print("nothing to upload")
+    }
+}

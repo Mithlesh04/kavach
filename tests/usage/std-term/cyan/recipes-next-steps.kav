@@ -1,0 +1,21 @@
+// Item: std.term.cyan
+// Category: recipes
+// About: After making a project, a tool numbers the commands to run next and shows each in cyan.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.enumerate, for, destructuring, operator.arithmetic
+// expect output: Next:
+// expect output: 1. kavach build
+// expect output: 2. kavach run src/main.kav
+
+use std.term
+
+fn main() {
+    const steps = ["kavach build", "kavach run src/main.kav"]
+    print("Next:")
+    for (i, step) in steps.enumerate() {
+        print(`{i + 1}. {term.cyan(step)}`)
+    }
+}

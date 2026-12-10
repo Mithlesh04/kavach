@@ -1,0 +1,22 @@
+// Item: std.term.green
+// Category: recipes
+// About: A checklist marks done tasks with a green [x] and counts them; the marks print as plain text when output is not a terminal.
+// Spec: 14.13, 2.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, destructuring, if, list.count
+// expect output: [x] buy milk
+// expect output: [ ] call the bank
+// expect output: 1 of 2 done
+
+use std.term
+
+fn main() {
+    const tasks = [("buy milk", true), ("call the bank", false)]
+    for (task, done) in tasks {
+        const mark = if done { term.green("[x]") } else { "[ ]" }
+        print(`{mark} {task}`)
+    }
+    print(`{tasks.count(t => t.1)} of {tasks.len()} done`)
+}

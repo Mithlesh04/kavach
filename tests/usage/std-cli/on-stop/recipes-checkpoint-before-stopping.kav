@@ -1,0 +1,29 @@
+// Item: std.cli.on_stop
+// Category: recipes
+// About: An import holds its stop while it writes a checkpoint file after each step, so a stop can only come between steps; no stop comes, so all steps run.
+// Spec: 14.6, 5.8, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.read_text, for, if, break
+// Needs: files
+// expect output: checkpoint: step 3 of 3
+
+use std.cli
+use std.fs
+
+fn main() ! FsError {
+    const dir = "usage-cli-on-stop-checkpoint"
+    const path = `{dir}/checkpoint.txt`
+    try fs.create_dir(dir)
+    const hold = cli.on_stop(grace: 10.seconds)
+    for step in 1..=3 {
+        if hold.asked() {
+            break
+        }
+        try fs.write_text(path, `step {step} of 3`)
+    }
+    hold.done()
+    print(`checkpoint: {try fs.read_text(path)}`)
+    try fs.remove_all(dir)
+}

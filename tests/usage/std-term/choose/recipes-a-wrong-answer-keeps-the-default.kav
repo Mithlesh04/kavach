@@ -1,0 +1,23 @@
+// Item: std.term.choose
+// Category: recipes
+// About: An answer that is not one of the options gives none, so the theme falls back to the first one, and its background comes from a dict.
+// Spec: 14.13, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.default, list.index, dict
+// Stdin:
+//     5
+// expect output: Theme?
+// expect output:   1. light
+// expect output:   2. dark
+// expect output: Choose 1-2: using light on white
+
+use std.term
+
+fn main() {
+    const themes = ["light", "dark"]
+    const backgrounds = {"light": "white", "dark": "black"}
+    const theme = themes[term.choose("Theme?", themes) ?? 0]
+    print(`using {theme} on {backgrounds[theme] ?? "white"}`)
+}

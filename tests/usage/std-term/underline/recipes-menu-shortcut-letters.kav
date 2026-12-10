@@ -1,0 +1,22 @@
+// Item: std.term.underline
+// Category: recipes
+// About: A menu underlines the first letter of each entry, the key that picks it, and lists those keys.
+// Spec: 14.13, 2.19, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.slice, string.lower, list.map, list.join, for
+// expect output: Open
+// expect output: Save
+// expect output: Quit
+// expect output: keys: o s q
+
+use std.term
+
+fn main() {
+    const entries = ["Open", "Save", "Quit"]
+    for entry in entries {
+        print(term.underline(entry[:1]) + entry[1:])
+    }
+    print(`keys: {entries.map(e => e[:1].lower()).join(" ")}`)
+}

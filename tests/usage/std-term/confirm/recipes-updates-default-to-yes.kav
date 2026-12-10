@@ -1,0 +1,26 @@
+// Item: std.term.confirm
+// Category: recipes
+// About: An updater asks with default true; with no input it installs every update, and a no would install only the security ones.
+// Spec: 14.13, 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, if, list.len
+// expect output: Install all 3 updates? [Y/n] installing 3 updates
+
+use std.term
+
+type Update {
+    name: String
+    security: Bool
+}
+
+fn main() {
+    const updates = [Update(name: "fonts", security: false), Update(name: "ssl", security: true), Update(name: "icons", security: false)]
+    const chosen = if term.confirm(`Install all {updates.len()} updates?`, default: true) {
+        updates
+    } else {
+        updates.filter(u => u.security)
+    }
+    print(`installing {chosen.len()} updates`)
+}

@@ -1,0 +1,28 @@
+// Item: std.cli.on_stop
+// Category: recipes
+// About: A worker holds its stop while it takes jobs off a queue, checks for a stop before each one, and lets go once the queue is empty.
+// Spec: 14.6, 5.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.pop, while, break, operator.default, if
+// expect output: done job-1
+// expect output: done job-2
+// expect output: done job-3
+// expect output: queue empty
+
+use std.cli
+
+fn main() {
+    const hold = cli.on_stop(grace: 30.seconds)
+    let queue = ["job-3", "job-2", "job-1"]
+    while true {
+        if hold.asked() {
+            break
+        }
+        const job = queue.pop() ?? break
+        print(`done {job}`)
+    }
+    hold.done()
+    print("queue empty")
+}

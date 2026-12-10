@@ -1,0 +1,24 @@
+// Item: std.term.bold
+// Category: recipes
+// About: A vote is counted per choice and the winner is shown in bold, found with max_by over the counts.
+// Spec: 14.13, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict.to_list, list.max_by, if let, for, destructuring
+// expect output: soda 3
+// expect output: juice 2
+// expect output: winner: soda
+
+use std.term
+
+fn main() {
+    const votes = ["soda", "juice", "soda", "juice", "soda"]
+    const counts = votes.count_by(v => v)
+    for (choice, n) in counts {
+        print(`{choice} {n}`)
+    }
+    if let best = counts.to_list().max_by(p => p.1) {
+        print(`winner: {term.bold(best.0)}`)
+    }
+}

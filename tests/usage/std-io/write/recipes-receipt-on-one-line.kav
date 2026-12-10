@@ -1,0 +1,23 @@
+// Item: std.io.write
+// Category: recipes
+// About: A receipt writes each item on one line with commas between them, then prints the total at the end of that line.
+// Spec: 14.6, 4.4, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, for, list.enumerate, destructuring, if, operator.compound-assignment
+// expect output: tea 30, cake 120 = 150
+
+use std.io
+
+fn main() {
+    let total = 0
+    for (i, (name, price)) in [("tea", 30), ("cake", 120)].enumerate() {
+        if i > 0 {
+            io.write(", ")
+        }
+        io.write(`{name} {price}`)
+        total += price
+    }
+    print(` = {total}`)
+}

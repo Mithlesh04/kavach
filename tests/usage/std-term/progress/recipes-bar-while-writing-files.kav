@@ -1,0 +1,28 @@
+// Item: std.term.progress
+// Category: recipes
+// About: An export steps its bar once per file it writes; the bar prints nothing when output is not a terminal, so only the summary shows.
+// Spec: 14.13, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.list, for, list.len, list.join
+// Needs: files
+// expect output: wrote 3 files: a.csv, b.csv, c.csv
+
+use std.fs
+use std.term
+
+fn main() ! FsError {
+    const dir = "usage-term-progress-export"
+    const names = ["a.csv", "b.csv", "c.csv"]
+    try fs.create_dir(dir)
+    let bar = term.progress(names.len())
+    for name in names {
+        try fs.write_text(`{dir}/{name}`, "id,qty")
+        bar = bar.step(1)
+    }
+    bar.done()
+    const written = try fs.list(dir)
+    print(`wrote {written.len()} files: {written.join(", ")}`)
+    try fs.remove_all(dir)
+}

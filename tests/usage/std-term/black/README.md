@@ -18,4 +18,6 @@
 | [misuse-bytes-for-text](misuse-bytes-for-text.kav) | misuse | negative | `Bytes` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-list-package-versions](recipes-list-package-versions.kav) | recipes | positive | A list of packages with each version in black |
+| [recipes-week-calendar](recipes-week-calendar.kav) | recipes | positive | Weekdays in black, the weekend in red, picked by a `match` guard |
+| [recipes-ledger-balances](recipes-ledger-balances.kav) | recipes | positive | Zero balances in black, debts in red, credits in green |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.black` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

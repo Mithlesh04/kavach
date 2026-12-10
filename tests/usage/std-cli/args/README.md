@@ -21,5 +21,7 @@ A case gives its arguments with the `// args:` header, separated by spaces, so a
 | [conformance: cli-args-need-env](../../../conformance/14-standard-library/cli-args-need-env.kav) | misuse | negative | a `pub fn` without `uses Env` |
 | [fails-first-of-no-arguments](fails-first-of-no-arguments.kav) | fails | failure | index 0 of no arguments panics |
 | [recipes-total-the-prices-given](recipes-total-the-prices-given.kav) | recipes | positive | prices given as arguments, totalled |
+| [recipes-count-each-word](recipes-count-each-word.kav) | recipes | positive | each word given counted, the most frequent first |
+| [recipes-flags-and-names](recipes-flags-and-names.kav) | recipes | positive | flags told from names, each name greeted |
 | [stages-test-needs-env.cases.toml](../stages-test-needs-env.cases.toml), row `std.cli.args` | stages | negative | `main` has every capability; a `test` block without `uses Env` is refused at check |
 | [stages-fake-env-gives-no-arguments](stages-fake-env-gives-no-arguments.kav) | stages | positive | under `with Env = fake`, `cli.args()` is `[]` |

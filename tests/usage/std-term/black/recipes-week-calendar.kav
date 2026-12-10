@@ -1,0 +1,24 @@
+// Item: std.term.black
+// Category: recipes
+// About: A one-line calendar shows weekdays in black and the weekend in red; the line prints as plain text when output is not a terminal.
+// Spec: 14.13, 4.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.red, list.enumerate, for, destructuring, match, list.push, list.join
+// expect output: Mon Tue Wed Thu Fri Sat Sun
+
+use std.term
+
+fn main() {
+    const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    let shown: [String] = []
+    for (i, day) in days.enumerate() {
+        const text = match i {
+            n if n >= 5 => term.red(day)
+            _ => term.black(day)
+        }
+        shown.push(text)
+    }
+    print(shown.join(" "))
+}

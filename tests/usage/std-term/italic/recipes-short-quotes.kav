@@ -1,0 +1,28 @@
+// Item: std.term.italic
+// Category: recipes
+// About: A quote of the day keeps the quotes short enough for one line and shows each author in italics.
+// Spec: 14.13, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, string.len, for
+// expect output: Simple is better. - Anna
+// expect output: Test what you change. - Kenji
+
+use std.term
+
+type Quote {
+    text: String
+    author: String
+}
+
+fn main() {
+    const quotes = [
+        Quote(text: "Simple is better.", author: "Anna"),
+        Quote(text: "A very long quote that would never fit on one short line of a terminal.", author: "Omar"),
+        Quote(text: "Test what you change.", author: "Kenji"),
+    ]
+    for q in quotes.filter(q => q.text.len() <= 40) {
+        print(`{q.text} - {term.italic(q.author)}`)
+    }
+}

@@ -18,4 +18,6 @@
 | [misuse-bool-for-text](misuse-bool-for-text.kav) | misuse | negative | A `Bool` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-mark-passed-tests](recipes-mark-passed-tests.kav) | recipes | positive | Each passed test marked with a green `ok` |
+| [recipes-checklist](recipes-checklist.kav) | recipes | positive | Done tasks with a green `[x]`, counted |
+| [recipes-price-changes](recipes-price-changes.kav) | recipes | positive | Price rises in green, falls in red |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.green` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |

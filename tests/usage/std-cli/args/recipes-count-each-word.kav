@@ -1,0 +1,21 @@
+// Item: std.cli.args
+// Category: recipes
+// About: A tool counts how often each word given on its command line appears and shows the most frequent first; equal counts keep their first order.
+// Spec: 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, dict.to_list, list.sort_by, for, destructuring
+// args: tea coffee tea milk tea
+// expect output: tea 3
+// expect output: coffee 1
+// expect output: milk 1
+
+use std.cli
+
+fn main() {
+    const counts = cli.args().count_by(w => w)
+    for (word, n) in counts.to_list().sort_by(p => -p.1) {
+        print(`{word} {n}`)
+    }
+}

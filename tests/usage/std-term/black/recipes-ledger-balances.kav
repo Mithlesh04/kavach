@@ -1,0 +1,28 @@
+// Item: std.term.black
+// Category: recipes
+// About: A ledger shows zero balances in black, debts in red and credits in green, each after its padded account name.
+// Spec: 14.13, 14.2, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.red, std.term.green, dict, for, destructuring, if, string.pad_right
+// expect output: cash    0
+// expect output: bank    250
+// expect output: card    -40
+
+use std.term
+
+fn main() {
+    const accounts = {"cash": 0, "bank": 250, "card": -40}
+    for (name, amount) in accounts {
+        const text = `{amount}`
+        const shown = if amount == 0 {
+            term.black(text)
+        } else if amount < 0 {
+            term.red(text)
+        } else {
+            term.green(text)
+        }
+        print(name.pad_right(8) + shown)
+    }
+}

@@ -1,0 +1,25 @@
+// Item: std.term.choose
+// Category: recipes
+// About: A coffee order lets the person choose a size and looks up its price by the index chosen.
+// Spec: 14.13, 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, optional, list.index
+// Stdin:
+//     2
+// expect output: Size?
+// expect output:   1. small
+// expect output:   2. large
+// expect output: Choose 1-2: large costs 50 cents
+
+use std.term
+
+fn main() {
+    const sizes = ["small", "large"]
+    const prices = [30, 50]
+    match term.choose("Size?", sizes) {
+        none => print("no size chosen")
+        i => print(`{sizes[i]} costs {prices[i]} cents`)
+    }
+}

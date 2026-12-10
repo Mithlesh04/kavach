@@ -1,0 +1,31 @@
+// Item: std.cli.exit
+// Category: recipes
+// About: A health check prints each failed check and ends with the number of failures as its exit code, so a script can tell how bad it is.
+// Spec: 14.6, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, for, if
+// expect output: FAIL disk
+// expect output: FAIL backup
+// expect output: 2 of 3 checks failed
+// expect exit: 2
+
+use std.cli
+
+type Check {
+    name: String
+    ok: Bool
+}
+
+fn main() {
+    const checks = [Check(name: "disk", ok: false), Check(name: "network", ok: true), Check(name: "backup", ok: false)]
+    const failed = checks.filter(c => not c.ok)
+    for c in failed {
+        print(`FAIL {c.name}`)
+    }
+    print(`{failed.len()} of {checks.len()} checks failed`)
+    if not failed.is_empty() {
+        cli.exit(failed.len())
+    }
+}

@@ -19,4 +19,6 @@ A case can't send its program a stop signal, so every case here runs with no sto
 | [misuse-grace-as-a-number](misuse-grace-as-a-number.kav) | misuse | negative | a bare number for the grace |
 | n/a | fails | | nothing fails without a stop signal, which a case can't send |
 | [recipes-finish-the-batch](recipes-finish-the-batch.kav) | recipes | positive | a batch saved under a hold, then let go |
+| [recipes-drain-a-queue](recipes-drain-a-queue.kav) | recipes | positive | jobs taken off a queue under a hold, let go when it is empty |
+| [recipes-checkpoint-before-stopping](recipes-checkpoint-before-stopping.kav) | recipes | positive | a checkpoint file written after each step under a hold |
 | n/a | stages | | `on_stop` needs no capability and the spec gives it no rule that differs by stage; a case can't send a stop signal |

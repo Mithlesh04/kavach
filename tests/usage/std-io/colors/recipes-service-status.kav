@@ -1,0 +1,24 @@
+// Item: std.io.colors
+// Category: recipes
+// About: A status page paints up and down only where colors show, through one helper, and writes plain words to a pipe or a test.
+// Spec: 14.6, 1.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, destructuring, if
+// expect output: api: up
+// expect output: db: down
+
+use std.io
+
+fn paint(code: Int, text: String) -> String {
+    if io.colors() { `\u{1B}[{code}m{text}\u{1B}[0m` } else { text }
+}
+
+fn main() {
+    const services = {"api": true, "db": false}
+    for (name, up) in services {
+        const state = if up { paint(32, "up") } else { paint(31, "down") }
+        print(`{name}: {state}`)
+    }
+}

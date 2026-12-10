@@ -1,0 +1,25 @@
+// Item: std.term.confirm
+// Category: recipes
+// About: A clean-up asks about each file in turn and deletes only the ones answered yes, then lists them.
+// Spec: 14.13, 14.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list.push, list.join
+// Stdin:
+//     y
+//     n
+//     yes
+// expect output: Delete a.tmp? [y/N] Delete b.tmp? [y/N] Delete c.tmp? [y/N] deleted 2: a.tmp, c.tmp
+
+use std.term
+
+fn main() {
+    let deleted: [String] = []
+    for name in ["a.tmp", "b.tmp", "c.tmp"] {
+        if term.confirm(`Delete {name}?`, default: false) {
+            deleted.push(name)
+        }
+    }
+    print(`deleted {deleted.len()}: {deleted.join(", ")}`)
+}

@@ -1,0 +1,19 @@
+// Item: std.term.italic
+// Category: recipes
+// About: A reading log groups books by year, years in the order first seen, and shows the titles in italics.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: tuple, list.group_by, list.map, list.join, for, destructuring
+// expect output: 2019: Rain Song, Old Town
+// expect output: 2021: Blue Hill
+
+use std.term
+
+fn main() {
+    const books = [(2019, "Rain Song"), (2021, "Blue Hill"), (2019, "Old Town")]
+    for (year, group) in books.group_by(b => b.0) {
+        print(`{year}: {group.map(b => term.italic(b.1)).join(", ")}`)
+    }
+}

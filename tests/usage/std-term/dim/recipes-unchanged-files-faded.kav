@@ -1,0 +1,27 @@
+// Item: std.term.dim
+// Category: recipes
+// About: A sync summary shows unchanged files faint and changed ones plain, then counts both.
+// Spec: 14.13, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.values, list.count, for, destructuring, if
+// expect output: notes.txt changed
+// expect output: todo.txt unchanged
+// expect output: plan.md changed
+// expect output: 2 changed, 1 unchanged
+
+use std.term
+
+fn main() {
+    const files = {"notes.txt": true, "todo.txt": false, "plan.md": true}
+    for (name, changed) in files {
+        if changed {
+            print(`{name} changed`)
+        } else {
+            print(term.dim(`{name} unchanged`))
+        }
+    }
+    const count = files.values().count(c => c)
+    print(`{count} changed, {files.len() - count} unchanged`)
+}

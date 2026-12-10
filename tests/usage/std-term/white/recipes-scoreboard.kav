@@ -1,0 +1,25 @@
+// Item: std.term.white
+// Category: recipes
+// About: A scoreboard ranks players by score and shows each name in white.
+// Spec: 14.13, 14.2, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.sort_by, list.enumerate, for, destructuring
+// expect output: 1. Liam 120
+// expect output: 2. Anna 95
+// expect output: 3. Maria 80
+
+use std.term
+
+type Player {
+    name: String
+    score: Int
+}
+
+fn main() {
+    const players = [Player(name: "Anna", score: 95), Player(name: "Maria", score: 80), Player(name: "Liam", score: 120)]
+    for (i, p) in players.sort_by(p => -p.score).enumerate() {
+        print(`{i + 1}. {term.white(p.name)} {p.score}`)
+    }
+}

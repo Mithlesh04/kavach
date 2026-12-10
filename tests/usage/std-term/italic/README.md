@@ -18,4 +18,6 @@
 | [misuse-bool-for-text](misuse-bool-for-text.kav) | misuse | negative | A `Bool` in place of text is refused |
 | n/a | fails | | It never fails while running; the negative cases are `misuse` |
 | [recipes-list-book-titles](recipes-list-book-titles.kav) | recipes | positive | Book titles in italics |
+| [recipes-short-quotes](recipes-short-quotes.kav) | recipes | positive | Short quotes, each author in italics |
+| [recipes-books-by-year](recipes-books-by-year.kav) | recipes | positive | Books grouped by year, titles in italics |
 | [stages-plain-under-test.cases.toml](../stages-plain-under-test.cases.toml), row `std.term.italic` | stages | positive | under `kavach test` the output is not a terminal, so the text comes back unchanged |
