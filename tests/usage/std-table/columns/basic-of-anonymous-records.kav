@@ -10,5 +10,5 @@
 use std.table
 
 fn main() {
-    print(table.of([(name: "Asha", age: 31)]).columns())
+    print(table.of([(name: "Anna", age: 31)]).columns())
 }

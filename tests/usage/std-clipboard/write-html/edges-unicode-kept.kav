@@ -1,6 +1,6 @@
 // Item: std.clipboard.write_html
 // Category: edges
-// About: HTML in Devanagari, with an emoji, and its twin are read back whole.
+// About: HTML in Japanese and Greek, with an emoji, and its twin are read back whole.
 // Spec: 14.17, 11.5
 // Since: 1.0.0
 // Source: ai
@@ -11,7 +11,7 @@
 use std.clipboard
 
 test "Unicode HTML is kept" uses Clipboard {
-    try clipboard.write_html("<h1>नमस्ते 🙏</h1>", "नमस्ते 🙏")
-    assert (try clipboard.read_html()) == "<h1>नमस्ते 🙏</h1>"
-    assert (try clipboard.read_text()) == "नमस्ते 🙏"
+    try clipboard.write_html("<h1>日本語 Ωμέγα 🙏</h1>", "日本語 Ωμέγα 🙏")
+    assert (try clipboard.read_html()) == "<h1>日本語 Ωμέγα 🙏</h1>"
+    assert (try clipboard.read_text()) == "日本語 Ωμέγα 🙏"
 }

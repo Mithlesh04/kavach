@@ -12,7 +12,7 @@
 use std.system
 
 fn step_away() ! SystemError uses System.critical.write {
-    try system.lock("asha")         // error: arguments
+    try system.lock("anna")         // error: arguments
 }
 
 fn main() {

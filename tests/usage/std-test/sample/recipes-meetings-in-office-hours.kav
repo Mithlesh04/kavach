@@ -1,0 +1,25 @@
+// Item: std.test.Sample
+// Category: recipes
+// About: Meetings are sampled from 9 with 1 to 3 hours, and the invariant that they end by 18 drops the rest, so every meeting ends from 10 to 18.
+// Spec: 11.3, 14.7, 7.3, 7.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Gen.int, record, invariant, ensure
+// expect test pass
+
+type Meeting: Sample {
+    start: Int
+    hours: Int
+    invariant start + hours <= 18
+
+    fn sample(gen: Gen) -> Meeting {
+        Meeting(start: gen.int(9, 17), hours: gen.int(1, 3))
+    }
+}
+
+fn end_hour(meeting: Meeting) -> Int
+    ensure 10 <= result <= 18
+{
+    meeting.start + meeting.hours
+}

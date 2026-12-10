@@ -13,6 +13,6 @@ use std.clipboard
 test "the last write wins" uses Clipboard {
     const order = 12
     try clipboard.write_text(`order {order}`)
-    try clipboard.write_text("नमस्ते, चाय")
-    assert (try clipboard.read_text()) == "नमस्ते, चाय"
+    try clipboard.write_text("日本語, Ωμέγα")
+    assert (try clipboard.read_text()) == "日本語, Ωμέγα"
 }

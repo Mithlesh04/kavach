@@ -17,6 +17,6 @@ fn start_check(me: system.User) -> String {
 
 fn main() {
     print(start_check(system.User(name: "root", home: "/root", admin: true)))
-    print(start_check(system.User(name: "asha", home: "/home/asha", admin: false)))
+    print(start_check(system.User(name: "anna", home: "/home/anna", admin: false)))
     const _now = start_check(system.user())
 }

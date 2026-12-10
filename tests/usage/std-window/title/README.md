@@ -5,7 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-reads-what-was-set](basic-reads-what-was-set.kav) | basic | positive | the opening title, then the one set |
-| [edges-after-close-and-unicode](edges-after-close-and-unicode.kav) | edges | positive | an empty title, a Devanagari title, after `close()` |
+| [edges-after-close-and-unicode](edges-after-close-and-unicode.kav) | edges | positive | an empty title, a Japanese and Cyrillic title, after `close()` |
 | [nest-title-in-text](nest-title-in-text.kav) | nest | positive | in a template and a comparison |
 | [misuse-set-title-takes-text](misuse-set-title-takes-text.kav) | misuse | negative | a number as the title |
 | n/a | inputs, chain | | it takes no arguments, and gives `String`, covered by the `string` group |

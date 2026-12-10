@@ -36,6 +36,6 @@ columns = ["func", "type", "call"]
 rows = [
   ["int",  "Int",    "gen.int(1, 99)"],
   ["bool", "Bool",   "gen.bool()"],
-  ["pick", "String", 'gen.pick(["Asha", "Ravi"])'],
+  ["pick", "String", 'gen.pick(["Anna", "Liam"])'],
   ["word", "String", "gen.word()"],
 ]

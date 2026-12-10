@@ -1,0 +1,28 @@
+// Item: std.test.Sample
+// Category: recipes
+// About: Baskets of 0 to 5 prices, sampled with a for loop, pay 50 for delivery below 1000 and nothing from 1000, so a total never passes 2500.
+// Spec: 11.3, 14.7, 7.2, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.test.Gen.int, record, for, let, list.push, list.sum, if, ensure
+// expect test pass
+
+type Basket: Sample {
+    prices: [Int]
+
+    fn sample(gen: Gen) -> Basket {
+        let prices: [Int] = []
+        for _ in 0..gen.int(0, 5) {
+            prices.push(gen.int(1, 500))
+        }
+        Basket(prices: prices)
+    }
+}
+
+fn amount_due(basket: Basket) -> Int
+    ensure 50 <= result <= 2_500
+{
+    const total = basket.prices.sum(p => p)
+    if total >= 1_000 { total } else { total + 50 }
+}

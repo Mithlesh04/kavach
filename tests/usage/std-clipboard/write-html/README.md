@@ -11,7 +11,7 @@
 | [mix-text-replaces-html](mix-text-replaces-html.kav) | mix | positive | text written after HTML leaves no HTML |
 | [mix-a-match-on-an-optional-score](mix-a-match-on-an-optional-score.kav) | mix | positive | a `match` with a guard on an optional score picks the HTML and its text, for each entry of a dict |
 | [edges-empty-html-reads-none](edges-empty-html-reads-none.kav) | edges | positive | `""` reads as `none`, the twin stays |
-| [edges-unicode-kept](edges-unicode-kept.kav) | edges | positive | Devanagari and an emoji |
+| [edges-unicode-kept](edges-unicode-kept.kav) | edges | positive | Japanese, Greek and an emoji |
 | [misuse-needs-the-text-twin](misuse-needs-the-text-twin.kav) | misuse | negative | the twin left out |
 | [recipes-copy-a-price-table](recipes-copy-a-price-table.kav) | recipes | positive | an HTML table with tab-separated lines |
 | [stages-test-needs-clipboard.cases.toml](../stages-test-needs-clipboard.cases.toml), row `std.clipboard.write_html` | stages | negative | a `test` block without `uses Clipboard` is refused at check |

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: list.filter, list.map, list.join
 // Needs: machine
-// expect output: asha, ops
+// expect output: anna, ops
 
 use std.system
 
@@ -17,7 +17,7 @@ fn admins(accounts: [system.Account]) -> String {
 
 fn main() uses System.critical.read, Console {
     print(admins([
-        system.Account(name: "asha", full_name: "Asha Rao", admin: true),
+        system.Account(name: "anna", full_name: "Anna Lee", admin: true),
         system.Account(name: "guest", full_name: "", admin: false),
         system.Account(name: "ops", full_name: "Operations", admin: true),
     ]))

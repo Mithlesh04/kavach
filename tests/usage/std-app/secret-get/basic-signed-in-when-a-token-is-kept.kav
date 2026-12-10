@@ -16,7 +16,7 @@ fn signed_in(person: String) -> Bool ! AppError uses Keychain {
 }
 
 test "signed in once a token is kept" uses Keychain {
-    assert not (try signed_in("ravi"))
-    try app.secret_set("api.example.com", "ravi", "r-42")
-    assert (try signed_in("ravi"))
+    assert not (try signed_in("liam"))
+    try app.secret_set("api.example.com", "liam", "l-42")
+    assert (try signed_in("liam"))
 }

@@ -11,7 +11,7 @@
 use std.clipboard
 
 test "text is not a file" uses Clipboard {
-    try clipboard.write_text("/home/asha/notes.txt")
+    try clipboard.write_text("/home/anna/notes.txt")
     assert (try clipboard.read_files()) == none
     try clipboard.write_html(`<a href="notes.txt">notes</a>`, "notes")
     assert (try clipboard.read_files()) == none

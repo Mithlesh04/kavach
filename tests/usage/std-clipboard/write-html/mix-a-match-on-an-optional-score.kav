@@ -20,12 +20,12 @@ fn copy_status(name: String, score: Int?) ! ClipboardError uses Clipboard {
 }
 
 test "the HTML and its text follow the score" uses Clipboard {
-    const scores: {String: Int?} = {"asha": 72, "ravi": none, "mira": 31}
+    const scores: {String: Int?} = {"anna": 72, "liam": none, "mira": 31}
     let texts: [String] = []
     for (name, score) in scores {
         try copy_status(name, score)
         texts.push(try clipboard.read_text())
     }
-    assert texts == ["asha: 72", "ravi: not graded", "mira: 31, failed"]
+    assert texts == ["anna: 72", "liam: not graded", "mira: 31, failed"]
     assert ((try clipboard.read_html()) ?? "").contains("<s>mira: 31</s>")
 }

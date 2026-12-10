@@ -11,8 +11,8 @@
 use std.clipboard
 
 test "read_text gives the twin" uses Clipboard {
-    const customer = "Asha"
+    const customer = "Anna"
     const total = 240
     try clipboard.write_html(`<p>{customer}: <b>{total}</b></p>`, `{customer}: {total}`)
-    assert (try clipboard.read_text()) == "Asha: 240"
+    assert (try clipboard.read_text()) == "Anna: 240"
 }

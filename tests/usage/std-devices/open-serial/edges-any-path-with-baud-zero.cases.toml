@@ -21,6 +21,6 @@ expect_output = ["Failed(path: {path}, reason: \"0 isn't a baud rate\")"]
 columns = ["name", "path"]
 rows = [
   ["an-empty-path",       "\"\""],
-  ["a-unicode-path",      "\"पोर्ट-७\""],
+  ["a-unicode-path",      "\"ポート-7\""],
   ["a-path-with-spaces",  "\"usage no such port\""],
 ]

@@ -13,7 +13,7 @@ type Price: Sample {
     currency: String
 
     fn sample(gen: Gen) -> Price {
-        Price(amount: gen.int(0, 1_000), currency: gen.pick(["INR", "USD", "EUR"]))
+        Price(amount: gen.int(0, 1_000), currency: gen.pick(["JPY", "USD", "EUR"]))
     }
 }
 
@@ -21,7 +21,7 @@ fn symbol(p: Price) -> String
     ensure result.len() == 1
 {
     match p.currency {
-        "INR" => "₹",
+        "JPY" => "¥",
         "USD" => "$",
         _ => "€",
     }

@@ -16,5 +16,5 @@ fn deny(id: String, person: String) -> Bool uses Approvals {
 }
 
 test "a denial with a reason" uses Approvals {
-    assert not deny("RefundBot-3-1", "asha")
+    assert not deny("RefundBot-3-1", "anna")
 }

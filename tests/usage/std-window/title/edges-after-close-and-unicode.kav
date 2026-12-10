@@ -13,7 +13,7 @@ use std.window
 test "the title stays after close" uses Window with Window = fake {
     const win = try window.open("", 320, 200)
     assert win.title() == ""
-    win.set_title("नमस्ते - संपादक")
+    win.set_title("日本語 - Редактор")
     win.close()
-    assert win.title() == "नमस्ते - संपादक"
+    assert win.title() == "日本語 - Редактор"
 }

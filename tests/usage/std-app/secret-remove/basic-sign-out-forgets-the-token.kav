@@ -15,8 +15,8 @@ fn sign_out(person: String) ! AppError uses Keychain {
 }
 
 test "after signing out no token is kept" uses Keychain {
-    try app.secret_set("Skyfall", "asha", "a-7")
-    try sign_out("asha")
-    try sign_out("asha")
-    assert reveal(try app.secret_get("Skyfall", "asha")) == none
+    try app.secret_set("Skyfall", "anna", "a-7")
+    try sign_out("anna")
+    try sign_out("anna")
+    assert reveal(try app.secret_get("Skyfall", "anna")) == none
 }

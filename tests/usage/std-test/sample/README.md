@@ -18,6 +18,8 @@
 | [fails-ensure-broken-by-a-sampled-value](fails-ensure-broken-by-a-sampled-value.kav) | fails | failure | every sampled value breaks the `ensure` |
 | [misuse-no-sample-method](misuse-no-sample-method.kav) | misuse | negative | `: Sample` without `fn sample` |
 | [recipes-email-addresses](recipes-email-addresses.kav) | recipes | positive | the spec's `Email` |
+| [recipes-a-basket-with-free-delivery](recipes-a-basket-with-free-delivery.kav) | recipes | positive | a list of prices filled in a `for` loop, and a delivery fee |
+| [recipes-meetings-in-office-hours](recipes-meetings-in-office-hours.kav) | recipes | positive | an `invariant` keeps every meeting inside office hours |
 | [stages-only-kavach-test-calls-it](stages-only-kavach-test-calls-it.kav) | stages | positive | `kavach run` doesn't call `sample`; `kavach test` does |
 
 Not written: a sample whose every value breaks the invariant (11.3 says the value isn't used and `sample` is called again, but not when the run gives up). The `Gen` methods' cases each use `Sample` too.

@@ -21,7 +21,7 @@ fn copy_summary(lines: [Line]) ! ClipboardError uses Clipboard {
 }
 
 test "the summary pastes as one line per item" uses Clipboard {
-    try copy_summary([Line(item: "chai", count: 2), Line(item: "samosa", count: 3)])
+    try copy_summary([Line(item: "soda", count: 2), Line(item: "muffin", count: 3)])
     const pasted = try clipboard.read_text()
-    assert pasted.lines() == ["2 × chai", "3 × samosa"]
+    assert pasted.lines() == ["2 × soda", "3 × muffin"]
 }
