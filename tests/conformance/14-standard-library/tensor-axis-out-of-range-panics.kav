@@ -1,10 +1,13 @@
-// Rule: An axis is from 0 up to `t.dims()`, not including it; another breaks the method's contract.
+// Rule: An axis is from 0 up to `t.dims()`, not including it; another, worked out while running, breaks the method's contract.
 // Spec: 14.33
 // expect panic: contract failed: require shapes.has_axis(self.shape.len(), axis)
 
 use std.tensor
 
+fn summed(axis: Int) -> [Int] {
+    tensor.zeros<Int>([2, 3]).sum(axis: axis).items
+}
+
 fn main() {
-    const axis = 2
-    print(tensor.zeros<Int>([2, 3]).sum(axis: axis).items)
+    print(summed(2))
 }

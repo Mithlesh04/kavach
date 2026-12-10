@@ -306,7 +306,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.31.2, 11.5, 11.8 | [font-system-fonts-are-fake-under-test.kav](font-system-fonts-are-fake-under-test.kav) | Under `kavach test`, with `System` faked, the system's fonts are `Noto Sans` and `Noto Sans Mono` at 10 points. | tests pass |
 | 14.33 | [tensors-check-their-shapes.kav](tensors-check-their-shapes.kav) | Tensors: products, item-by-item operations, transposes and sums; a shape that doesn't fit is a panic naming both shapes. | runs |
 | 14.33 | [tensor-arange-counts-by-its-step.kav](tensor-arange-counts-by-its-step.kav) | `tensor.arange(start, end, step)` holds `start + i * step` while below `end`, or above it for a negative step. | runs |
-| 14.33 | [tensor-arange-step-of-zero-panics.kav](tensor-arange-step-of-zero-panics.kav) | `tensor.arange` requires a step other than 0: a step of 0 breaks its contract. | panic |
+| 14.33 | [tensor-arange-step-of-zero-panics.kav](tensor-arange-step-of-zero-panics.kav) | `tensor.arange` requires a step other than 0: a step of 0 worked out while running breaks its contract. | panic |
 | 14.33, 5.10 | [tensor-arange-too-big-fails-with-a-memory-error.kav](tensor-arange-too-big-fails-with-a-memory-error.kav) | `tensor.arange` works out how many numbers it makes first, so too many fail with a `MemoryError` before any is made. | runs |
 | 14.33 | [tensor-linspace-ends-exactly-at-end.kav](tensor-linspace-ends-exactly-at-end.kav) | `tensor.linspace(start, end, count)` spaces `count` numbers evenly, the last exactly `end`; a count of 1 gives `[start]` and 0 none. | runs |
 | 14.33, 5.10 | [tensor-too-big-fails-with-a-memory-error.kav](tensor-too-big-fails-with-a-memory-error.kav) | A tensor whose numbers' memory can't be had fails with a `MemoryError`, so the program can make a smaller one. | runs |
@@ -366,7 +366,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.33 | [tensor-mean-var-and-std.kav](tensor-mean-var-and-std.kav) | `mean` divides the exact sum by the count; `var` and `std` divide by the count minus `correction`, 1 unless given. | runs |
 | 14.33 | [tensor-cumsum-runs-along-the-last-axis.kav](tensor-cumsum-runs-along-the-last-axis.kav) | `t.cumsum()` gives the running sums along the last axis, or along `axis:`, the shape kept. | runs |
 | 14.33 | [tensor-reduction-of-an-empty-axis-panics.kav](tensor-reduction-of-an-empty-axis-panics.kav) | `min`, `max`, `argmin`, `argmax` and `mean` along an axis of size 0 break their contract; `sum` gives 0 there. | panic |
-| 14.33 | [tensor-axis-out-of-range-panics.kav](tensor-axis-out-of-range-panics.kav) | An axis is from 0 up to `t.dims()`, not including it; another breaks the method's contract. | panic |
+| 14.33 | [tensor-axis-out-of-range-panics.kav](tensor-axis-out-of-range-panics.kav) | An axis is from 0 up to `t.dims()`, not including it; another, worked out while running, breaks the method's contract. | panic |
 | 14.33 | [tensor-written-negative-axis-is-an-error.kav](tensor-written-negative-axis-is-an-error.kav) | A written negative axis is a compile error, as `xs[-1]` is. | compile error |
 | 14.33 | [tensor-sort-and-argsort.kav](tensor-sort-and-argsort.kav) | `t.sort()` sorts along the last axis, or `axis:`, `NaN` last; `t.argsort()` gives the indexes that would sort it, equal numbers keeping their order. | runs |
 | 14.33 | [tensor-unique-gives-each-number-once.kav](tensor-unique-gives-each-number-once.kav) | `t.unique()` gives every number once, sorted, all `NaN`s as one, last. | runs |
