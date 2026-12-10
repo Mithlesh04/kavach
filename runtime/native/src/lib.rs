@@ -323,6 +323,34 @@ fn ignore_broken_pipes() {
     }
 }
 
+/// Room for 1,024 open files, made while the process has one thread.
+/// Linux grows a process's table of open files as it fills (64 places,
+/// then 128, 256, ...), and when several threads share it, each growth
+/// waits for every core to pass a quiet point: 10-15 ms on a 64-core
+/// machine, during which no thread can open a file or socket. With a
+/// worker per core, each with its own readiness queue, a program's first
+/// socket crossed 64 and 128 at once (`benchmarks/net`). Grown before
+/// the first thread, the table needs no such wait until 1,024.
+#[cfg(target_os = "linux")]
+fn room_for_files() {
+    use std::os::fd::AsRawFd;
+    let Ok(null) = std::fs::File::open("/dev/null") else {
+        return;
+    };
+    // SAFETY: `fcntl` copies `null`, which is open, to the lowest free
+    // number from 1,023 up (or fails, past the process's limit), and the
+    // copy is closed at once: no other code has its number.
+    unsafe {
+        let copy = libc::fcntl(null.as_raw_fd(), libc::F_DUPFD_CLOEXEC, 1023);
+        if copy >= 0 {
+            libc::close(copy);
+        }
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn room_for_files() {}
+
 /// The start of an executable made by `kavach build`: its generated C
 /// `main` calls this with the entry function, the program's file path and
 /// its shape table (as written by `kavach_kir::encode_shapes`).
@@ -342,6 +370,8 @@ pub unsafe extern "C-unwind" fn kv_main(
     shapes_len: usize,
     limit_slot: Option<extern "C-unwind" fn() -> *mut usize>,
 ) -> i32 {
+    // First: no thread may start before it.
+    room_for_files();
     // Only LLVM-built programs give one (`rt::set_limit_slot`).
     if let Some(slot) = limit_slot {
         rt::set_limit_slot(slot);
@@ -374,5 +404,21 @@ pub unsafe extern "C-unwind" fn kv_main(
             eprintln!("kavach: the program crashed");
             101
         }
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    /// The table of open files has room for 1,024 (`FDSize` in
+    /// `/proc/self/status`).
+    #[test]
+    fn room_for_files_grows_the_table() {
+        super::room_for_files();
+        let status = std::fs::read_to_string("/proc/self/status").unwrap();
+        let size: usize = (status.lines())
+            .find_map(|l| l.strip_prefix("FDSize:"))
+            .and_then(|n| n.trim().parse().ok())
+            .unwrap();
+        assert!(size >= 1024, "FDSize {size}");
     }
 }
