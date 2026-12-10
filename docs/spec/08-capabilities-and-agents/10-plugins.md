@@ -79,7 +79,7 @@ Rules:
 7. **Each call has a budget of `steps`** (each call of a function and each turn of a loop is one; default 1,000,000), counted by rule, so a plugin runs out at the same step on every machine. **`memory`** (default 64 MB) is the most the plugin's process may hold, kept by the system (below); a count of the bytes a call's values hold, the same on every machine, is not built yet.
 8. **A call that can't finish fails, and the program goes on.** A call that runs past its steps or memory, nests its calls deeper than the interpreter allows, or panics, fails with `Denied(reason)`, the reason starting with the plugin's name: `forever.kav: it ran out of steps: 100000`. The panic's message is printed. A call whose process crashed, broke a rule of its sandbox, or took longer than 10 seconds (below) fails the same way. The plugin can be called again: after its process ended, the next call starts a new one.
 9. **A plugin keeps no state between calls,** and reads nothing from disk. Its module constants are worked out when it is loaded (1.13), and can't hold state that changes. What it needs is passed in through its calls, and given back as their results, as `on_alarm`'s `guards` is.
-10. **`plugin.load<T>` is written on one line,** as above: the compiler makes it into a call of code written for it, which takes the same place in the line.
+10. **`plugin.load<T>` is written on one line,** from `plugin` to the `>`, as above: the compiler makes it into a call of code written for it, which takes the same place in the line. The arguments after it may go on lines of their own, as any call's may.
 
 ### The plugin's process
 

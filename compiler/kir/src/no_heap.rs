@@ -51,19 +51,43 @@ const ON_A_BOARD: &[RtOp] = &[
 
 /// Takes out what every program's start does that a board has no use
 /// for: the text `--version` prints (spec 10.5), which is made on the
-/// heap. A board program has no command line.
+/// heap, as a board program has no command line; and the registration
+/// of each standard library type's `drop` (6.1), as such a type holds
+/// what an operating system gives (a file, a socket), and the call
+/// that would make one is refused at its own line.
 pub fn strip_start(program: &mut Program) {
     // With tasks, `main` runs the program's own `main` as its body.
-    for f in &mut program.functions {
-        f.body.stmts.retain(|s| {
-            !matches!(
-                s,
-                Stmt::Expr(Expr {
-                    kind: ExprKind::Rt(RtOp::CliVersion, _),
-                    ..
-                })
-            )
-        });
+    for i in 0..program.functions.len() {
+        let stmts = &program.functions[i].body.stmts;
+        let kept: Vec<bool> = stmts.iter().map(|s| !started(program, s)).collect();
+        let mut kept = kept.into_iter();
+        (program.functions[i].body.stmts).retain(|_| kept.next().unwrap_or(true));
+    }
+}
+
+/// Whether `s` is one of the start's statements `strip_start` takes out.
+fn started(program: &Program, s: &Stmt) -> bool {
+    let Stmt::Expr(Expr {
+        kind: ExprKind::Rt(op, args),
+        ..
+    }) = s
+    else {
+        return false;
+    };
+    match op {
+        RtOp::CliVersion => true,
+        // Its closure's function calls the type's `drop`.
+        RtOp::DropRegister => match args.get(1).map(|a| &a.kind) {
+            Some(ExprKind::Closure { func, .. }) => {
+                let body = &program.functions[*func as usize].body;
+                crate::walk::any_in_block(
+                    body,
+                    &mut |x| matches!(x.kind, ExprKind::Call(f, _) if program.in_std(program.functions[f as usize].line)),
+                )
+            }
+            _ => false,
+        },
+        _ => false,
     }
 }
 
@@ -74,6 +98,7 @@ pub fn check(program: &Program) -> Vec<(u32, String)> {
         program,
         out: Vec::new(),
         seen: vec![false; program.functions.len()],
+        line: 1,
     };
     found.function(program.entry, None);
     found.out.sort_by_key(|(line, _)| *line);
@@ -85,6 +110,9 @@ struct Found<'a> {
     program: &'a Program,
     out: Vec<(u32, String)>,
     seen: Vec<bool>,
+    /// The line of the code being read: an expression the compiler made
+    /// without a line of its own (0) is reported there.
+    line: u32,
 }
 
 impl Found<'_> {
@@ -98,7 +126,12 @@ impl Found<'_> {
         if func.external.is_some() {
             return;
         }
+        let outer = self.line;
+        if func.line != 0 {
+            self.line = func.line;
+        }
         self.block(&func.body, via);
+        self.line = outer;
     }
 
     fn block(&mut self, block: &Block, via: Option<(u32, &str)>) {
@@ -139,6 +172,15 @@ impl Found<'_> {
     }
 
     fn expr(&mut self, x: &Expr, via: Option<(u32, &str)>) {
+        let outer = self.line;
+        if x.line != 0 {
+            self.line = x.line;
+        }
+        self.expr_at(x, via);
+        self.line = outer;
+    }
+
+    fn expr_at(&mut self, x: &Expr, via: Option<(u32, &str)>) {
         match &x.kind {
             // `panic(`…`)`: its parts are written one by one.
             ExprKind::Rt(RtOp::PanicText, args) => {
@@ -161,7 +203,7 @@ impl Found<'_> {
                 return;
             }
             ExprKind::Rt(op, _) if !ON_A_BOARD.contains(op) => {
-                self.error(x.line, via, format!("`{op:?}`, which a board doesn't have"));
+                self.error(x.line, via, called(*op));
             }
             ExprKind::Closure { .. } | ExprKind::CallValue(..) => {
                 self.error(x.line, via, "a function used as a value".into());
@@ -215,6 +257,7 @@ impl Found<'_> {
     }
 
     fn error(&mut self, line: u32, via: Option<(u32, &str)>, what: String) {
+        let line = if line == 0 { self.line } else { line };
         let (line, text) = match via {
             Some((at, name)) => (
                 at,
@@ -230,6 +273,15 @@ impl Found<'_> {
             ),
         };
         self.out.push((line, text));
+    }
+}
+
+/// What a call of `op` is, as the program wrote it: `fs.exists`, or
+/// `List.push`, from the built-in catalog.
+fn called(op: RtOp) -> String {
+    match crate::catalog::BUILTINS.iter().find(|b| b.op == Some(op)) {
+        Some(b) => format!("`{}.{}`", b.recv, b.name),
+        None => "this call".into(),
     }
 }
 

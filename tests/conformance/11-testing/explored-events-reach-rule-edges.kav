@@ -1,0 +1,26 @@
+// Rule: exploring tries the numbers next to those in an agent's `limit` and `approve` conditions as its events' arguments, so a rule's edge is reached.
+// Spec: 11.6
+// expect test fail
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    limit Payments.refund {
+        amount <= 7_777
+    }
+
+    on request(order_id: Int, amount: Int) ! Error {
+        if amount == 7_778 {
+            panic("one past the limit")
+        }
+        const r = try Payments.refund(order_id, amount)
+        assert r.id == r.id
+    }
+}

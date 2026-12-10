@@ -20,7 +20,7 @@ impl<'a> Interp<'a> {
         failure: Option<String>,
     ) -> bool {
         let mark = if failure.is_some() { "✗" } else { "✓" };
-        let mut text = format!("{}   {ran} scenarios   {mark}\n", a.name.name);
+        let mut text = format!("{}   {}   {mark}\n", a.name.name, scenarios(ran));
         if let Some(why) = &failure {
             text.push_str(&format!("  ✗ {why}\n"));
         }
@@ -28,7 +28,7 @@ impl<'a> Interp<'a> {
         for (i, rule) in rules.iter().enumerate() {
             let shown = format!("limit {}: {}", rule.target, rule.text);
             text.push_str(&match tally.rules.get(&i) {
-                None => format!("  ! {shown}: never reached in {ran} scenarios\n"),
+                None => format!("  ! {shown}: never reached in {}\n", scenarios(ran)),
                 Some([allowed, _, broken]) if *broken > 0 => format!(
                     "  ! {shown}: {allowed} calls allowed, {broken} broke it and ran: observe mode only reports it (8.5)\n"
                 ),
@@ -39,7 +39,7 @@ impl<'a> Interp<'a> {
         }
         for (k, shown) in self.approval_texts(&approvals).into_iter().enumerate() {
             text.push_str(&match tally.approvals.get(&k) {
-                None => format!("  ! {shown}: never asked in {ran} scenarios\n"),
+                None => format!("  ! {shown}: never asked in {}\n", scenarios(ran)),
                 Some([asked, 0, 0, 0]) => {
                     format!(
                         "  ✓ {shown}: needed {asked} times: observe mode only reports it (8.5)\n"
@@ -56,10 +56,19 @@ impl<'a> Interp<'a> {
         }
         for ((ok, failed), n) in &tally.pairs {
             text.push_str(&format!(
-                "  ! {failed} fails after {ok} succeeded in {n} scenarios, and the event ends there. Is this intended?\n"
+                "  ! {failed} fails after {ok} succeeded in {}, and the event ends there. Is this intended?\n",
+                scenarios(*n)
             ));
         }
         self.out.push_str(&text);
         failure.is_some()
+    }
+}
+
+/// `1 scenario`, `2 scenarios`.
+fn scenarios(n: usize) -> String {
+    match n {
+        1 => "1 scenario".into(),
+        n => format!("{n} scenarios"),
     }
 }

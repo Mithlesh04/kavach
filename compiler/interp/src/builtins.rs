@@ -113,8 +113,15 @@ impl<'a> Interp<'a> {
                 };
                 totals.added = Some(arg.clone());
                 totals.used = true;
+                let shown = totals.shown.clone();
                 match totals.sum.clone() {
-                    Some(before) => self.arith(BinaryOp::Add, before, arg, span),
+                    // A total that doesn't fit panics, naming the rule (8.3).
+                    Some(before) => self.arith(BinaryOp::Add, before, arg, span).map_err(|_| {
+                        self.panic(
+                            format!("overflow: the total of {shown} doesn't fit in its type"),
+                            span,
+                        )
+                    }),
                     None => Ok(arg),
                 }
             }

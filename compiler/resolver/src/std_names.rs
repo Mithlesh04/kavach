@@ -69,19 +69,33 @@ impl Resolver {
                     continue;
                 }
                 let others: Vec<&(usize, DefId)> = all.iter().filter(|(b, _)| *b != m).collect();
-                let picked: Vec<&&(usize, DefId)> = match others.len() {
-                    0 | 1 => others.iter().collect(),
-                    _ => (others.iter())
-                        .filter(|(b, _)| covering(*b).is_some())
-                        .collect(),
+                // One type offered again by another module (`pub use`)
+                // is still one type.
+                let distinct = |list: &[&(usize, DefId)]| {
+                    let mut defs: Vec<DefId> = list.iter().map(|(_, d)| *d).collect();
+                    defs.sort_unstable();
+                    defs.dedup();
+                    defs
                 };
-                if let [(_, def)] = picked.as_slice() {
+                let picked: Vec<DefId> = match distinct(&others).len() {
+                    0 | 1 => distinct(&others),
+                    _ => distinct(
+                        &(others.iter().copied())
+                            .filter(|(b, _)| covering(*b).is_some())
+                            .collect::<Vec<_>>(),
+                    ),
+                };
+                if let [def] = picked.as_slice() {
                     scope.insert(name.clone(), *def);
                 } else if !others.is_empty() {
+                    // A part of a module (`std.system.parts`) is shown as
+                    // the module a program uses (`std.system`).
                     let mut shown: Vec<String> = (others.iter())
                         .map(|(b, _)| names[covering(*b).unwrap_or(*b)].clone())
+                        .map(|n| n.splitn(3, '.').take(2).collect::<Vec<_>>().join("."))
                         .collect();
                     shown.sort();
+                    shown.dedup();
                     let key = (m, name.clone());
                     self.modules.ambiguous_types.insert(key, shown);
                 }

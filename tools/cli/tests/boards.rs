@@ -415,3 +415,52 @@ fn a_board_that_isnt_a_dependency_is_named() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Each refusal is shown as other errors are: the file relative to the
+/// folder `kavach` runs in, whatever path it was given, a line of the
+/// program's own (never 0) and a column; and a capability's call by the
+/// name the program wrote, never the run-time operation's.
+#[test]
+fn refusals_name_what_the_program_wrote_where_it_wrote_it() {
+    let cases = [
+        (
+            "capability",
+            "use std.fs\n\nfn main() uses Fs {\n    print(fs.exists(\"a.txt\"))\n}\n",
+            "`fs.exists` needs the heap or an operating system",
+            "main.kav:4:5",
+        ),
+        (
+            "made-text",
+            "fn main() {\n    const n = 4\n    const s = `n = {n}`\n    print(s)\n}\n",
+            "text made while running",
+            "main.kav:3:5",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (name, main, why, at) in cases {
+        let dir = project(&format!("shown-{name}"), main);
+        let absolute = dir.join("main.kav").display().to_string();
+        let out = kavach(&dir, &["check", &absolute], None);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        let places: Vec<&str> = (stderr.lines())
+            .filter_map(|l| l.strip_prefix(" --> "))
+            .collect();
+        let fine = out.status.code() == Some(1)
+            && stderr.contains(why)
+            && places.first() == Some(&at)
+            && places
+                .iter()
+                .all(|p| p.starts_with("main.kav:") && !p.ends_with(":0"))
+            && !["DropRegister", "FsExists", "which a board doesn't have"]
+                .iter()
+                .any(|s| stderr.contains(s));
+        if !fine {
+            wrong.push(format!(
+                "{name}: exit {:?}, said {stderr:?}",
+                out.status.code()
+            ));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

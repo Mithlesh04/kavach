@@ -185,14 +185,18 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             let total = with_pending(a, |p, s| {
                 p.used = true;
                 p.added = Some(x.clone());
+                let rule = &s.guard.rules[b as usize];
+                let shown = format!("limit {}: {}", rule.target, rule.text);
                 match s.guard.totals(b as usize).0 {
-                    Some(before) => before.add(&x),
-                    None => Some(x.clone()),
+                    Some(before) => before.add(&x).ok_or(shown),
+                    None => Ok(x.clone()),
                 }
             });
-            let Some(total) = total else {
-                crate::rt::panic_with("a limit's total doesn't fit", 0);
-            };
+            // A total that doesn't fit panics, naming the rule (spec 8.3).
+            let total = total.unwrap_or_else(|shown| {
+                let why = format!("overflow: the total of {shown} doesn't fit in its type");
+                crate::rt::panic_with(&why, line)
+            });
             slot_of(&total, ty)
         }
         RtOp::AgentNeed => {

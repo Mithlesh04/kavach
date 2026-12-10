@@ -146,8 +146,7 @@ fn reported(compiled: &kavach_driver::Compiled, path: &str, e: BoardError) -> Ex
         BoardError::Unsupported(u) => crate::native::unsupported(compiled, path, &u),
         BoardError::NoHeap(lines) => {
             for (line, why) in lines {
-                let (shown, at) = crate::native::place(compiled, path, line);
-                eprintln!("error: {why}\n --> {shown}:{at}\n");
+                eprintln!("error: {why}\n --> {}\n", shown_at(compiled, path, line));
             }
             ExitCode::from(1)
         }
@@ -156,4 +155,16 @@ fn reported(compiled: &kavach_driver::Compiled, path: &str, e: BoardError) -> Ex
             ExitCode::from(3)
         }
     }
+}
+
+/// Where line `line` of the program is, as other errors show a place:
+/// its file, relative to the folder the command runs in, the line, and
+/// the column of the line's first character that isn't a space.
+fn shown_at(compiled: &kavach_driver::Compiled, path: &str, line: u32) -> String {
+    let (file, at) = crate::native::place(compiled, path, line);
+    let text = compiled.src.lines().nth((line as usize).saturating_sub(1));
+    let column = text.map_or(1, |t| {
+        t.chars().take_while(|c| c.is_whitespace()).count() + 1
+    });
+    format!("{}:{at}:{column}", kavach_driver::display_path(file))
 }

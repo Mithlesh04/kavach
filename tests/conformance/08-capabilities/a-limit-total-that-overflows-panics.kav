@@ -1,0 +1,45 @@
+// Rule: a `sum` in a `limit` whose total doesn't fit the amount's type panics, naming the rule, and the call isn't made.
+// Spec: 8.3, 5.6
+// expect output: 1: refunded r1
+// expect output: true
+// expect output: made 1
+// expect stderr: panic: overflow: the total of limit Payments.refund: sum(amount) <= 100 per day doesn't fit in its type
+// expect stderr:   at a-limit-total-that-overflows-panics.kav:29
+
+type Receipt { id: String }
+type PaymentError = Declined | Denied(reason: String)
+
+capability Payments {
+    fn refund(order_id: Int, amount: Int) -> Receipt ! PaymentError
+}
+
+type FakePayments: Payments {
+    made: Shared<Int>
+
+    fn refund(self, order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        self.made.update(n => n + 1)
+        Receipt(id: `r{order_id}`)
+    }
+}
+
+agent Bot {
+    can Payments.refund
+
+    limit Payments.refund {
+        sum(amount) <= 100 per day
+    }
+
+    on refund(order_id: Int, amount: Int) -> Receipt ! PaymentError {
+        try Payments.refund(order_id, amount)
+    }
+}
+
+fn main() {
+    const made = Shared(0)
+    const bot = Bot.start(Payments: FakePayments(made: made))
+    const first = bot.refund(1, -9_000_000_000_000_000_000) catch e => Receipt(id: `{e}`)
+    print(`1: refunded {first.id}`)
+    const second = bot.refund(2, -9_000_000_000_000_000_000) catch e => Receipt(id: `{e}`)
+    print(second.id.starts_with("panicked: overflow: the total of limit Payments.refund: sum(amount) <= 100 per day doesn't fit in its type at "))
+    print(`made {made.get()}`)
+}

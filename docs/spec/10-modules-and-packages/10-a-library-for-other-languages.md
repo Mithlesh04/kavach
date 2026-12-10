@@ -24,7 +24,7 @@ double a = geometry_area(2.0, 3.5);     // 7.0
   ```kavach
   pub type AgeError = Negative | TooOld(age: Int)
 
-  pub fn check_age(age: Int) -> Int ! AgeError {
+  pub(out) fn check_age(age: Int) -> Int ! AgeError {
       if age < 0 { fail AgeError.Negative }
       if age > 150 { fail AgeError.TooOld(age: age) }
       age

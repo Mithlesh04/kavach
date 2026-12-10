@@ -78,6 +78,8 @@ Inside a `limit` block, the arguments of the limited method are in scope by name
 
 Windows: `per minute`, `per hour`, `per day`, `per week`, `per month`.
 
+**`sum`** adds with `+`, as everywhere: a total that doesn't fit the amount's type panics, as overflow does (5.6), naming the rule: `overflow: the total of limit Payments.refund: sum(amount) <= 50_000 per day doesn't fit in its type`. The call isn't made. Give the amount a range (`amount: Int<range: 1..=20_000>`, 2.1), and the total won't overflow in practice (for a maintainer's review, 2026-12-10).
+
 **`held`** counts calls under way, not calls made. Tasks (9.1) let a handler make many calls at once; a ninth call while eight run is refused with `Denied`, `limit broken: held <= 8`, and a call after one of them returned may run:
 
 ```kavach

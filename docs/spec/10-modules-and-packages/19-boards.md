@@ -145,7 +145,8 @@ Each is an error of `kavach build`, `kavach run` and `kavach check`, at the line
 
 ```kavach
 fn main() {
-    const xs = [1, 2, 3]        // error on a board: a list without a limit known when building needs the heap
+    let xs = [1, 2, 3]          // allowed: its length is known when building
+    xs.push(4)                  // error on a board: a list without a limit known when building needs the heap
     print(xs.len())
 }
 ```

@@ -64,6 +64,18 @@ impl<'p> Decls<'p> {
                 d.methods.push((f, sources[at].text.as_str()));
             }
         }
+        // Rule 1: each method can be refused.
+        for (f, src) in &d.methods {
+            if let Some(e) = &f.errors
+                && !refusable(parsed, e)
+            {
+                return Err(format!(
+                    "`{}`, the error of `{interface}.{}`, must have the variant `Denied(reason: String)`: a plugin's call can always be refused (spec 8.10)",
+                    text(e, src),
+                    f.name.name
+                ));
+            }
+        }
         for (name, _) in caps {
             match declared(parsed, name) {
                 Some((at, item)) if matches!(item.kind, ItemKind::Capability(_)) => {
@@ -130,6 +142,30 @@ impl<'p> Decls<'p> {
         }
         Ok(d)
     }
+}
+
+/// Whether the error type `e` is a union of the program's with the
+/// variant `Denied(reason: String)` (spec 8.10, rule 1).
+fn refusable(parsed: &[Vec<Item>], e: &TypeExpr) -> bool {
+    let named = |t: &TypeExpr| match &t.kind {
+        TypeKind::Named { path, args } if args.is_empty() => {
+            path.segments.last().map(|s| s.name.clone())
+        }
+        _ => None,
+    };
+    let Some((_, item)) = named(e).and_then(|n| declared(parsed, &n)) else {
+        return false;
+    };
+    let ItemKind::Type(t) = &item.kind else {
+        return false;
+    };
+    let TypeBody::Union(vs) = &t.body else {
+        return false;
+    };
+    vs.iter().any(|v| {
+        v.name.name == "Denied"
+            && matches!(v.fields.as_slice(), [f] if f.name.name == "reason" && named(&f.ty).as_deref() == Some("String"))
+    })
 }
 
 fn fns_of(items: &[Item]) -> impl Iterator<Item = &FnDecl> {

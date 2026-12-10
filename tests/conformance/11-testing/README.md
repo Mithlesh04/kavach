@@ -66,6 +66,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8 | [ai-fake-answers-must-fit.kav](ai-fake-answers-must-fit.kav) | A scripted answer that isn't a valid `T` of its `ask` is a panic. | tests fail |
 | 11.8 | [ai-fake-takes-only-answers.kav](ai-fake-takes-only-answers.kav) | `Ai`'s fake takes only `answers:`, a list written in the test. | compile error |
 | 11.6 | [agents-are-explored.kav](agents-are-explored.kav) | Each agent's handlers get generated events; a handler that panics fails the run. | tests fail |
+| 11.6 | [explored-events-reach-rule-edges.kav](explored-events-reach-rule-edges.kav) | Exploring tries the numbers next to those in an agent's `limit` and `approve` conditions, so a rule's edge is reached. | tests fail |
 | 11.6, 8.3 | [explored-approvals-time-out.kav](explored-approvals-time-out.kav) | Exploring answers approvals as approved, rejected or timed out; a timeout refuses the call. | tests fail |
 | 11.6, 8.7 | [explored-secrets-stay-hidden.kav](explored-secrets-stay-hidden.kav) | A secret of an event that reaches the output fails the run. | tests fail |
 | 11.6 | [a-finding-does-not-fail-the-run.kav](a-finding-does-not-fail-the-run.kav) | A finding, such as a call failing after another succeeded, doesn't fail the run. | tests pass |

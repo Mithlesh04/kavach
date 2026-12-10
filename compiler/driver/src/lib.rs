@@ -227,7 +227,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         }
     }
     // `plugin.load` calls, made into Kavach code (spec 8.10).
-    let plugin_problems = plugins::expand(&mut sources);
+    let plugin_code = plugins::expand(&mut sources);
     // Only the modules the program uses (decision 0024).
     let used = std_modules::used(&sources);
     sources.extend(used);
@@ -306,14 +306,6 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         .map(|e| error(e.code, &e.message, e.span))
         .collect();
     let syntax_errors = messages.len();
-    for p in plugin_problems {
-        let at = files[p.source].start + p.at;
-        messages.push(error(
-            Code::Check,
-            &p.text,
-            Span::new(at as usize, at as usize),
-        ));
-    }
     messages.extend((resolution.errors.iter()).map(|e| error(e.code, &e.message, e.span)));
     // A test file with no module beside it (spec 11.8).
     for (f, s) in files.iter().zip(&sources) {
@@ -377,6 +369,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
         text: w.message.clone(),
         span: w.span,
     }));
+    plugins::place(plugin_code, &files, &mut messages, syntax_errors);
     for (f, s) in files.iter().zip(&sources) {
         if is_builtin(&s.path) {
             continue;

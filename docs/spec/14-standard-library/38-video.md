@@ -71,11 +71,12 @@ fn clip_sound(mix: Sound) -> [Packet] ! VideoError {
 |---|---|
 | `video.aac_encoder(rate, channels) -> AacEncoder ! VideoError` | An encoder of sound at `rate` frames a second (44,100 or 48,000) with 1 or 2 `channels` into AAC-LC packets. `Unavailable` where the system has no AAC encoder |
 | `enc.rate`, `enc.channels: Int` | What it was made with |
-| `enc.encode(sound) -> [Packet] ! VideoError` | The packets of `sound`, of the encoder's rate and channels, after the sound it was given before: each packet holds 1,024 frames, so the last few frames wait for the next call |
+| `enc.encode(sound) -> [Packet] ! VideoError` | The packets that are ready, of `sound`, of the encoder's rate and channels, after the sound it was given before: each packet holds 1,024 frames, so the last few frames wait for the next call, and the system's encoder may hold a packet or two more, as a video encoder holds pictures. So 24,000 frames give 21 to 23 packets here, and `finish` gives the rest |
 | `enc.finish() -> [Packet] ! VideoError` | The packets of the frames it still holds, the last one filled out with silence. `encode` after it is a panic (a contract) |
 
 - An AAC packet is one raw AAC frame, with no ADTS header, as MP4 keeps it; its `at` is its first frame's number from 0, counted at the encoder's rate, and every AAC packet is a key packet. The MP4 package writes the 2 bytes MP4 wants for the stream (AAC-LC, its rate and its channels) itself.
 - The bit rate is 128 kb/s for stereo and 96 kb/s for mono, and can't be set yet. (for a maintainer's review)
+- How many packets `encode` holds back is the system encoder's: Windows's holds two (2026-12-10). A program that needs every packet takes `finish`'s too. (for a maintainer's review)
 - A `rate` or `channels` other than those, or a sound of another rate or channels than the encoder's, breaks a `require`, so it panics.
 - AAC sits in `std.video`, not `std.audio`, as it is there for clips and comes from the same system framework, with the same `Unavailable` on systems without it. (for a maintainer's review)
 

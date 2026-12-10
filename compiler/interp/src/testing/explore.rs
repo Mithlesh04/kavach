@@ -124,6 +124,19 @@ impl<'a> Interp<'a> {
         if targets.is_empty() {
             return false;
         }
+        // Numbers in its `limit` and `approve` conditions are tried as a
+        // `require`'s are (spec 11.6, *Events*), so each rule's edge is
+        // reached.
+        let (rules, _, approvals) = self.guards(&a.members);
+        let texts = (rules.iter().map(|r| r.text.clone()))
+            .chain(self.approval_texts(&approvals))
+            .collect::<Vec<_>>();
+        let near = super::targets::numbers_in(texts.iter().map(String::as_str));
+        for t in &mut targets {
+            t.near.extend(&near);
+            t.near.sort_unstable();
+            t.near.dedup();
+        }
         let mut tally = Tally::default();
         let (mut ran, mut failure) = (0, None);
         for n in 0..opts.cases {
@@ -205,8 +218,15 @@ impl<'a> Interp<'a> {
                 }
             }
             let t = &targets[rng.below(targets.len())];
+            // One argument in four is a value always tried first (11.3).
             let args: Option<Vec<Value<'a>>> = (t.params.iter())
-                .map(|g| self.generate(g, Pick::Random, &t.near, &mut rng, 0))
+                .map(|g| {
+                    let pick = match rng.below(4) {
+                        0 => Pick::Edge(rng.below(1 << 16)),
+                        _ => Pick::Random,
+                    };
+                    self.generate(g, pick, &t.near, &mut rng, 0)
+                })
                 .collect();
             let Some(args) = args else { continue };
             args.iter().for_each(|v| secrets_in(v, &mut secrets));

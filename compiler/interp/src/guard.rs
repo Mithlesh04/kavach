@@ -64,6 +64,8 @@ pub(crate) struct Totals<'a> {
     /// Whether it read `held`, and the calls under way it reads.
     pub(crate) held: bool,
     pub(crate) held_now: i128,
+    /// The rule, as its report shows it, for an overflow's panic.
+    pub(crate) shown: String,
 }
 
 fn target_of(path: &Path) -> String {
@@ -212,6 +214,10 @@ impl<'a> Interp<'a> {
                 let tokens_now = agent.guard.borrow_mut().tokens(i, &c);
                 let cost_now = agent.guard.borrow_mut().cost(i, &c);
                 let held_now = agent.guard.borrow().held(i);
+                let shown = {
+                    let g = agent.guard.borrow();
+                    format!("limit {}: {}", g.rules[i].target, g.rules[i].text)
+                };
                 self.totals = Some(Totals {
                     sum: sum.map(value_of),
                     count: i128::from(count),
@@ -223,6 +229,7 @@ impl<'a> Interp<'a> {
                     cost_now: Some(cost_now),
                     held: false,
                     held_now: i128::from(held_now),
+                    shown,
                 });
                 let code = &agent.rules[i];
                 let ok = self.with_args(code.expr, &code.params, args);

@@ -205,7 +205,7 @@ pub(crate) fn critical(c: &str) -> bool {
 }
 
 /// Whole numbers written in `texts` (the `require`s of a function).
-fn numbers_in<'t>(texts: impl Iterator<Item = &'t str>) -> Vec<i128> {
+pub(super) fn numbers_in<'t>(texts: impl Iterator<Item = &'t str>) -> Vec<i128> {
     let mut out = Vec::new();
     for text in texts {
         for word in text.split(|c: char| !(c.is_ascii_digit() || c == '_')) {

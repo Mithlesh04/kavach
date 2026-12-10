@@ -275,3 +275,35 @@ fn a_standard_type_name_is_the_used_modules() {
         ]
     );
 }
+
+/// A type in a part of a module (`std.system.parts`), offered by the
+/// module too, is named by the module a program uses (spec 14.1), never
+/// by the part: the error names `std.c`, not `std.c.parts`.
+#[test]
+fn a_part_s_type_is_named_by_its_module() {
+    let a = "pub type Thing {\n    pub s: String\n}\n";
+    let c = "pub use std.c.parts.{Thing}\n\npub fn made() -> Int {\n    0\n}\n";
+    let parts = "pub type Thing {\n    pub n: Int\n}\n";
+    let program = |uses: &str| format!("{uses}\n\nfn f(t: Thing) -> Int {{\n    0\n}}\n");
+    let run = |uses: &str| {
+        let text = program(uses);
+        let all = [
+            ("main", text.as_str()),
+            ("std.a", a),
+            ("std.c", c),
+            ("std.c.parts", parts),
+        ];
+        let (src, res) = resolve_parts(&all);
+        let errors: Vec<String> = res.errors.iter().map(|e| e.message.clone()).collect();
+        let at = src.find("Thing)").expect("the parameter's type") as u32;
+        let def = res.def_at(at).and_then(|d| d.span);
+        let module = def.map(|d| res.modules[res.module_at(d.start)].name.clone());
+        (errors, module)
+    };
+    let (errors, module) = run("use std.c");
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(module.as_deref(), Some("std.c.parts"));
+    let want = "`Thing` is a type of `std.a` and `std.c`: write it through its module, as `a.Thing` or `c.Thing` (spec 14.1)";
+    assert_eq!(run("").0, [want]);
+    assert_eq!(run("use std.a\nuse std.c").0, [want]);
+}
