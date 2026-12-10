@@ -97,7 +97,7 @@ The kind is worked out from the `expect` lines; it is never written.
 | failure | Correct code that fails while running, as the spec says | `expect panic`, `expect exit: N` with N not 0, an error value printed, `expect test fail` |
 | warning | Compiles with a warning, then runs | `expect warning` |
 
-Every item needs at least one positive case and one negative or failure case. An experimental item (spec [12.8](../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)) has `basic` cases only: its README marks the other categories `n/a` with that reason, and then needs no negative or failure case.
+Every item needs at least one positive case and one negative or failure case. An experimental item (spec [12.8](../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)) is covered like any other, in every category; its cases are rewritten when it changes (a maintainer's choice, 2026-12-10).
 
 ## A hand-written case: `.kav`
 

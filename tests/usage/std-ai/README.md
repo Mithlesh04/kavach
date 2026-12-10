@@ -2,7 +2,7 @@
 
 Usage cases for `std.ai`: the models `ask` uses, the `Provider` interface and its `Anthropic` implementation, and what asks take ([spec 8.4](../../../docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md)). `ask<T>` itself is a keyword, in [syntax](../syntax/); `std.agents` has [its own group](../std-agents/README.md).
 
-Models and providers are experimental (spec [12.8](../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features), decision 0190), so each item has a `basic` case only; the other categories wait until they are stable. No case calls a model or the network: a provider's methods are plain functions, called here on `Anthropic()` with requests and replies written in the case. Many more rules are in the conformance tests (`tests/conformance/08-capabilities/`).
+Models and providers are experimental (spec [12.8](../../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)); they are still covered in every category (format.md), and their cases are rewritten when they change. No case calls a model or the network: a provider's methods are plain functions, called here on `Anthropic()` with requests and replies written in the case. Many more rules are in the conformance tests (`tests/conformance/08-capabilities/`).
 
 | Folder | Item | About |
 |---|---|---|
