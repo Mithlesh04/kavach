@@ -12,7 +12,8 @@
 // itself is in `h2.kav` (decision 0022). `get3` speaks HTTP/3, over
 // QUIC (`h3.kav`). The server is in `server.kav`, and its HTTP/3 side in
 // `h3serving.kav`, and a `Client` that remembers where servers speak
-// HTTP/3 in `remembering.kav`. Variants are written
+// HTTP/3 in `remembering.kav`; URLs in parts in `url.kav`, and forms,
+// read and sent, in `multipart.kav`. Variants are written
 // `HttpError.BadUrl`: a program may have its own.
 
 use std.fs
@@ -25,9 +26,11 @@ use std.json
 use std.log
 use std.http.message
 use std.http.multipart
+pub use std.http.multipart.{FormField, form_fields, post_form, post_multipart}
 pub use std.http.remembering.{Client, new_client}
 use std.http.server
 use std.http.upgrade
+pub use std.http.url.{Param, Url, parse_query, parse_url, query_text}
 use std.net
 use std.time
 

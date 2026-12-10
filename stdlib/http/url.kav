@@ -1,0 +1,103 @@
+// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// https://kavachlang.com | https://github.com/Mithlesh04/kavach
+
+// URLs in parts, and queries as names and values, for std.http (spec
+// 14.11, *URLs in parts*), as the web's `URL` and `URLSearchParams` do.
+// `std.http` shows these names as its own.
+
+use std.http
+use std.http.client
+
+/// One name and value of a query or a plain form, decoded.
+pub type Param {
+    pub name: String
+    pub value: String
+}
+
+/// A URL in parts: the path and fragment as sent, the query decoded.
+pub type Url {
+    pub scheme: String
+    pub host: String
+    pub port: Int
+    pub path: String = "/"
+    pub query: [Param] = []
+    pub fragment: String = ""
+
+    /// The URL as text again: the port only when it isn't the scheme's
+    /// own, the query written with `query_text`.
+    pub fn text(self) -> String {
+        const port = if self.port == own_port(self.scheme) { "" } else { `:{self.port}` }
+        const query = if self.query.is_empty() { "" } else { `?{query_text(self.query)}` }
+        const fragment = if self.fragment.is_empty() { "" } else { `#{self.fragment}` }
+        `{self.scheme}://{self.host}{port}{self.path}{query}{fragment}`
+    }
+}
+
+/// The port a scheme uses when a URL names none.
+fn own_port(scheme: String) -> Int
+    example own_port("https") == 443
+    example own_port("ws") == 80
+{
+    if scheme == "https" or scheme == "wss" { 443 } else { 80 }
+}
+
+/// `text` in parts; `BadUrl` for what a request would refuse (spec 14.11).
+pub fn parse_url(text: String) -> Url ! HttpError
+    example parse_url("http://a.example/x?q=1#top").fragment == "top"
+    example parse_url("wss://[::1]:9000").port == 9000
+    example parse_url("https://a.example").path == "/"
+    example parse_url("ftp://a.example/") fails HttpError.BadUrl(url: "ftp://a.example/")
+{
+    const sep = text.index_of("://") ?? fail HttpError.BadUrl(url: text)
+    const scheme = text[:sep]
+    if not ["http", "https", "ws", "wss"].contains(scheme) {
+        fail HttpError.BadUrl(url: text)
+    }
+    // Checked as a request checks it: `ws` as `http`, `wss` as `https`.
+    const secure = scheme == "https" or scheme == "wss"
+    const as_http = (if secure { "https" } else { "http" }) + text[sep:]
+    const target = client.split_url(as_http) catch e => fail HttpError.BadUrl(url: text)
+    const colon = target.host.last_index_of(":") ?? fail HttpError.BadUrl(url: text)
+    const port = Int(target.host[colon + 1:]) catch e => fail HttpError.BadUrl(url: text)
+    const rest = text[sep + 3:]
+    const hash = rest.index_of("#")
+    const fragment = if let h = hash { rest[h + 1:] } else { "" }
+    const before = rest[:hash ?? rest.len()]
+    const question = before.index_of("?")
+    const query = if let q = question { try parse_query(before[q + 1:]) } else { [] }
+    const sent = target.path
+    const path = sent[:sent.index_of("?") ?? sent.len()]
+    Url(scheme: scheme, host: target.name, port: port, path: path, query: query, fragment: fragment)
+}
+
+/// The names and values in `text`, a query or a plain form, in order:
+/// split at each `&`, then at the first `=`, `+` read as a space and each
+/// part percent-decoded.
+pub fn parse_query(text: String) -> [Param] ! HttpError
+    example parse_query("q=green+tea&page=2") == [Param(name: "q", value: "green tea"), Param(name: "page", value: "2")]
+    example parse_query("a&&b=&c=%3D") == [Param(name: "a", value: ""), Param(name: "b", value: ""), Param(name: "c", value: "=")]
+    example parse_query("") == []
+    example parse_query("x=100%") fails HttpError.BadUrl(url: "100%")
+{
+    let params: [Param] = []
+    for piece in text.split("&") {
+        if piece.is_empty() {
+            continue
+        }
+        const eq = piece.index_of("=") ?? piece.len()
+        const name = try http.percent_decode(piece[:eq].replace("+", " "))
+        const value = if eq < piece.len() { try http.percent_decode(piece[eq + 1:].replace("+", " ")) } else { "" }
+        params.push(Param(name: name, value: value))
+    }
+    params
+}
+
+/// `params` as a query: `name=value` joined with `&`, each part
+/// percent-encoded.
+pub fn query_text(params: [Param]) -> String
+    example query_text([Param(name: "q", value: "green tea"), Param(name: "a&b", value: "=")]) == "q=green%20tea&a%26b=%3D"
+    example query_text([]) == ""
+{
+    params.map(p => `{http.percent_encode(p.name)}={http.percent_encode(p.value)}`).join("&")
+}

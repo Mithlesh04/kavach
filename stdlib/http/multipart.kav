@@ -2,14 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-// Forms sent as `multipart/form-data`, for std.http (spec 14.11,
-// decision 0090): read a part at a time, each part's data as it comes,
-// from a body read whole or one read with `read_body`, so a large upload
-// is never all in memory. Programs call `http.form(r)`.
+// Forms for std.http (spec 14.11). Read: `multipart/form-data` a part
+// at a time, each part's data as it comes, from a body read whole or one
+// read with `read_body`, so a large upload is never all in memory
+// (decision 0090), and plain forms whole (`form_fields`). Sent: plain
+// forms, and `multipart/form-data` with files streamed from disk.
+// Programs call `http.form(r)`, `http.form_fields(r)`, `http.post_form`
+// and `http.post_multipart`.
 
 use std.http
+use std.http.client
 use std.http.hpack
 use std.http.message
+use std.http.url
+use std.http.url.{Param}
 use std.net
 
 /// The most a part's headers may take.
@@ -205,4 +211,100 @@ fn param(header: String, key: String) -> String? {
 
 fn bad(reason: String) -> HttpError {
     HttpError.BadMessage(reason: `form: {reason}`)
+}
+
+/// A field of a form to send: a plain one, or a file when it has a
+/// `filename`. Its data is `value`, then each piece of `stream`.
+pub type FormField {
+    pub name: String
+    pub value: Bytes = Bytes([])
+    pub filename: String? = none
+    pub content_type: String = ""
+    pub stream: Chunks? = none
+}
+
+/// The fields of the plain form (`application/x-www-form-urlencoded`)
+/// in request `r`.
+pub fn form_fields(r: Request) -> [Param] ! HttpError uses Net {
+    const kind = r.header("content-type") ?? ""
+    if not kind.lower().starts_with("application/x-www-form-urlencoded") {
+        fail bad("not an application/x-www-form-urlencoded body")
+    }
+    let body = r.body
+    if r.stream != none {
+        while true {
+            const piece = r.read_body() catch e => fail HttpError.Network(error: e)
+            body += piece ?? break
+        }
+    }
+    const text = body.text() ?? fail bad("the form isn't text")
+    url.parse_query(text) catch e => fail bad("a `%` without two hexadecimal digits")
+}
+
+/// Posts `fields` as a plain form (spec 14.11).
+pub fn post_form(target: String, fields: [Param]) -> Response ! HttpError uses Net {
+    const kind = [Header(name: "content-type", value: "application/x-www-form-urlencoded")]
+    try client.call("POST", target, kind, url.query_text(fields).bytes(), FetchLimits(), "")
+}
+
+/// Posts `fields` as `multipart/form-data` over HTTP/1.1, in chunks, each
+/// field's stream sent a piece at a time as it is read (spec 14.11).
+pub fn post_multipart(target: String, fields: [FormField]) -> Response ! HttpError uses Net {
+    const t = try client.split_url(target)
+    const conn = if t.secure {
+        net.connect_tls(t.host, protocols: ["http/1.1"]) catch e => fail HttpError.Network(error: e)
+    } else {
+        net.connect(t.host) catch e => fail HttpError.Network(error: e)
+    }
+    // Random, so no file holds it.
+    const boundary = "kavach-" + net.websocket_key().replace("+", "-").replace("/", "_").replace("=", "")
+    const crlf = message.crlf()
+    let head = `POST {t.path} HTTP/1.1{crlf}host: {t.name}{crlf}`
+    for h in client.traced([]) {
+        head += `{h.name}: {h.value}{crlf}`
+    }
+    head += `content-type: multipart/form-data; boundary={boundary}{crlf}transfer-encoding: chunked{crlf}{crlf}`
+    try send(conn, head.bytes())
+    for f in fields {
+        let about = `--{boundary}{crlf}content-disposition: form-data; name="{quoted(f.name)}"`
+        if let name = f.filename {
+            const kind = if f.content_type.is_empty() { "application/octet-stream" } else { f.content_type }
+            about += `; filename="{quoted(name)}"{crlf}content-type: {kind}`
+        } else if not f.content_type.is_empty() {
+            about += `{crlf}content-type: {f.content_type}`
+        }
+        try send(conn, chunk((about + crlf + crlf).bytes() + f.value))
+        if let pieces = f.stream {
+            for piece in pieces {
+                try send(conn, chunk(piece))
+            }
+        }
+        try send(conn, chunk(crlf.bytes()))
+    }
+    try send(conn, chunk(`--{boundary}--{crlf}`.bytes()) + `0{crlf}{crlf}`.bytes())
+    try client.read_response(conn, "POST", t.name, FetchLimits())
+}
+
+/// `data` as one chunk of a chunked body; nothing for no data.
+fn chunk(data: Bytes) -> Bytes
+    example chunk("abc".bytes()) == `3\u{D}\nabc\u{D}\n`.bytes()
+    example chunk(Bytes([])) == Bytes([])
+{
+    if data.is_empty() {
+        return data
+    }
+    const crlf = message.crlf()
+    `{message.hex(data.len())}{crlf}`.bytes() + data + crlf.bytes()
+}
+
+fn send(conn: Connection, data: Bytes) ! HttpError uses Net {
+    conn.write(data) catch e => fail HttpError.Network(error: e)
+}
+
+/// A name for a quoted header value: `"`, CR and LF percent-encoded, as
+/// browsers send them.
+fn quoted(name: String) -> String
+    example quoted(`a"b\u{D}\n`) == "a%22b%0D%0A"
+{
+    name.replace(`"`, "%22").replace(`\u{D}`, "%0D").replace(`\n`, "%0A")
 }

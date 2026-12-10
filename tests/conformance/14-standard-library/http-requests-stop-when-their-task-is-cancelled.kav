@@ -1,0 +1,66 @@
+// Rule: a request stops at once when the task making it is cancelled, or when its `.timeout(d)` passes: while it waits for the answer and while it sends a large body; its connection is closed, so the server sees it end.
+// Spec: 14.11, 9.6
+// expect output: get cancelled: stopped, quick true, server saw the end: true
+// expect output: timed out after 200 ms: quick true, server saw the end: true
+// expect output: upload cancelled: stopped, quick true, server saw the end: true
+
+use std.http
+use std.net
+use std.time
+
+/// Accepts one connection, says so on `told`, then reads it to its end
+/// (after `wait_ms`, to let a sender fill its buffers): whether the end
+/// came within 5 s.
+fn listen_once(listener: Listener, told: Sender<Bool>, wait_ms: Int) -> Bool ! NetError uses Net, Clock {
+    const conn = try listener.accept()
+    told.put(true)
+    time.sleep_ms(wait_ms)
+    const started = time.monotonic_ms()
+    while (try conn.read().timeout(5.seconds)) != none {}
+    time.monotonic_ms() - started < 5_000
+}
+
+fn main() ! Error {
+    // Cancelled while it waits for an answer that never comes.
+    let listener = try net.listen("127.0.0.1:0")
+    let (told, heard) = Channel<Bool>(capacity: 1)
+    let server = spawn listen_once(listener, told, 0)
+    const fetching = spawn http.get(`http://{listener.address()}/`)
+    const _ = heard.take()
+    let started = time.monotonic_ms()
+    fetching.cancel()
+    let ended = match fetching.wait() {
+        ok(_) => "answered",
+        err(_) => "stopped",
+    }
+    let quick = time.monotonic_ms() - started < 2_000
+    print(`get cancelled: {ended}, quick {quick}, server saw the end: {try server.wait()}`)
+
+    // A time limit on the call.
+    listener = try net.listen("127.0.0.1:0")
+    (told, heard) = Channel<Bool>(capacity: 1)
+    server = spawn listen_once(listener, told, 0)
+    started = time.monotonic_ms()
+    const said = match http.get(`http://{listener.address()}/`).timeout(200.ms) {
+        ok(r) => `{r.status}`,
+        err(e) => `{e}`,
+    }
+    quick = time.monotonic_ms() - started < 2_000
+    print(`{said}: quick {quick}, server saw the end: {try server.wait()}`)
+
+    // Cancelled while it sends 64 MB the server doesn't read yet.
+    listener = try net.listen("127.0.0.1:0")
+    (told, heard) = Channel<Bool>(capacity: 1)
+    server = spawn listen_once(listener, told, 300)
+    const uploading = spawn http.post(`http://{listener.address()}/`, "x".repeat(67_108_864).bytes())
+    const _ = heard.take()
+    time.sleep_ms(100)
+    started = time.monotonic_ms()
+    uploading.cancel()
+    ended = match uploading.wait() {
+        ok(_) => "answered",
+        err(_) => "stopped",
+    }
+    quick = time.monotonic_ms() - started < 2_000
+    print(`upload cancelled: {ended}, quick {quick}, server saw the end: {try server.wait()}`)
+}

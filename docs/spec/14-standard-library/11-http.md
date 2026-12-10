@@ -9,7 +9,7 @@ pub type HttpError = Network(error: NetError) | BadUrl(url: String) | BadMessage
     Status(code: Int) | BadJson(error: JsonError) | TooLarge(field: String, limit: Int)
 ```
 
-A served request's `path` is the path alone, without the `?query`: `GET /search?q=tea` reaches the handler with `r.path == "/search"`. Its `query` is the text after `?`, as sent, and `""` when there is none: here `r.query == "q=tea"`.
+A served request's `path` is the path alone, without the `?query`: `GET /search?q=tea` reaches the handler with `r.path == "/search"`. Its `query` is the text after `?`, as sent, and `""` when there is none: here `r.query == "q=tea"`. `http.parse_query(r.query)` splits it into its names and values, decoded (*URLs in parts*, below).
 
 A served request's `peer` is the address of whoever opened the connection (`conn.peer()`, 14.10), for limits per client; behind a proxy it is the proxy's, so trust a forwarded address only from a proxy you list. A request made by hand has `""`. With mutual TLS, `r.client_cert` holds the names on the client's certificate (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise.
 
@@ -185,6 +185,15 @@ fn upload(r: Request) -> Response ! HttpError uses Net, Console {
 }
 ```
 
+**Sending forms.** `http.post_form(url, fields: [Param]) -> Response ! HttpError` posts a plain form: `content-type: application/x-www-form-urlencoded`, its body `http.query_text(fields)`. `http.post_multipart(url, fields: [FormField]) -> Response ! HttpError` posts a `multipart/form-data` form, as the web's `FormData` does. A `FormField(name: String, value: Bytes = Bytes([]), filename: String? = none, content_type: String = "", stream: Stream<Bytes>? = none)` is a plain field, or a file when it has a `filename`; its data is `value`, then each piece of `stream`, so a file given as `fs.chunks(path, 65_536)` (14.3) is read from disk as it is sent, never whole in memory. A file's `content_type` is `application/octet-stream` when not given. The form goes over HTTP/1.1, in chunks, between boundaries made of random bytes; a `"`, CR or LF in a name or a file's name is sent as `%22`, `%0D` or `%0A`, as browsers send them. Both hold the response to the default `FetchLimits`.
+
+```kavach
+const photo = FormField(name: "photo", filename: "cat.jpg", content_type: "image/jpeg", stream: try fs.chunks("cat.jpg", 65_536))
+const r = try http.post_multipart("https://shop.example/upload", [FormField(name: "title", value: "Cat".bytes()), photo])
+```
+
+`http.form_fields(r) -> [Param] ! HttpError` reads a plain form a server was sent: an `application/x-www-form-urlencoded` body, from `r.body` or `r.read_body()` alike, split by `http.parse_query`. A body of another type, one that isn't UTF-8, or a `%` without two hexadecimal digits fails with `BadMessage`.
+
 **WebSockets and events.** A handler can answer with a response that takes over the connection ([decision 0092](../../decisions/0092-websockets-and-server-sent-events.md)): the server sends its head, then gives the connection to a function, on the connection's own task, until that function returns.
 
 | Written | Gives |
@@ -254,6 +263,22 @@ match http.percent_decode("100%") {
 }
 ```
 
+**URLs in parts.** `http.parse_url(text) -> Url ! HttpError` splits a URL as the web's `URL` does, and `url.text()` puts one together again. It takes `http://`, `https://`, `ws://` and `wss://` URLs by the rules above, and fails with `BadUrl` as a request would. `Url(scheme: String, host: String, port: Int, path: String = "/", query: [Param] = [], fragment: String = "")` holds the scheme without `://`, the host as written (an IPv6 address in its brackets), the port (the scheme's own when left out: 80, or 443 for `https` and `wss`), the path and the fragment percent-encoded, as sent (`http.percent_decode` decodes them), and the query as a list of `Param(name: String, value: String)`, decoded. `url.text()` writes the port only when it isn't the scheme's own, and the query with `http.query_text`.
+
+| Function | Gives |
+|---|---|
+| `http.parse_query(text) -> [Param] ! HttpError` | The names and values in a query or a form's text, in order, a name given twice kept twice: split at each `&` (empty pieces left out), then at the first `=` (none: the value is `""`), each `+` read as a space and each part percent-decoded; fails as `http.percent_decode` does |
+| `http.query_text(params) -> String` | `params` as a query: `name=value` joined with `&`, each name and value percent-encoded with `http.percent_encode` |
+
+```kavach
+const url = try http.parse_url("https://shop.example/search?q=green+tea&page=2#top")
+print(url.port)                                           // 443
+print(url.query.find(p => p.name == "q")?.value)          // green tea
+const next = Url(scheme: url.scheme, host: url.host, port: url.port, path: url.path,
+    query: [Param(name: "q", value: "green tea"), Param(name: "page", value: "3")])
+print(next.text())                     // https://shop.example/search?q=green%20tea&page=3
+```
+
 **What a request may hold.** A request's method and headers often come from outside too, so they can't add a line either. A method must be an HTTP token (RFC 9110 5.6.2): one or more ASCII letters, digits and ``!#$%&'*+-.^_`|~``. So must a header's name. A header's value must not hold a CR, LF or NUL; a tab and characters past ASCII are fine. Anything else fails with `BadMessage` before anything is sent: in `http.request` and a session's `s.request`, over HTTP/1.1 and HTTP/2 alike (HTTP/2 sends header names in lower case). The other calls choose their method and headers themselves.
 
 ```kavach
@@ -283,6 +308,17 @@ Over HTTP/1.1 a CR and LF together end a header line. A header line with whitesp
 
 ```kavach
 conn.write(`GET / HTTP/1.1\r\nhost: x\r\nx-id : 7\r\n\r\n`.bytes())   // HTTP/1.1 400 Bad Request
+```
+
+**Stopping a request.** A request stops when the task making it is cancelled (9.6), as the web's `AbortController` stops one: `task.cancel()`, or a time limit, `http.get(url).timeout(d)`. It stops at once, wherever it waits (connecting, sending its body or reading the answer); its connection is closed, so the server sees it end, and what it held is released.
+
+```kavach
+const fetching = spawn http.get("http://127.0.0.1:8080/slow")
+fetching.cancel()                                          // the connection closes now
+match http.get("http://127.0.0.1:8080/slow").timeout(2.seconds) {
+    ok(r) => print(r.status),
+    err(e) => print(e),                                    // timed out after 2000 ms
+}
 ```
 
 **A client's limits.** A server can be broken or hostile too: one that sends headers or a body without end would make a client read until its memory runs out. So every response a client reads is held to `FetchLimits`, whose fields have safe defaults, as a server is held to `ServeLimits`: `http.get(url)` is already protected. `http.request` and `http.open` take `limits:` for the calls that need more; `http.get`, `http.post` and the JSON calls use the defaults. A maintainer kept these defaults (2026-11-29).
@@ -440,6 +476,5 @@ const second = try web.get("https://example.com/news") // over HTTP/3
 
 ## Open questions
 
-- A request's `query` split into its names and values, decoded (today the raw text, above).
 - HTTP/3, the rest: WebSockets over HTTP/3 (RFC 9220) and server-sent events, QPACK's dynamic table, a handler cancelled when its client resets one request's stream (not the connection), and each try on a QUIC connection pumping every connection of its listener, which costs more as connections grow.
 - A `Client`'s rest: keeping its connections open for its next requests (HTTP/1.1, HTTP/2 and QUIC; `h3.request` already carries several on one QUIC connection), alternatives on another host, `ma` and `persist`, and a shorter wait for an alternative that doesn't answer (today QUIC's handshake deadline).

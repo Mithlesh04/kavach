@@ -1,0 +1,61 @@
+// Rule: `http.post_form` sends a plain form that `http.form_fields` reads back, and `http.post_multipart` sends fields and a file streamed from disk that `http.form` reads part by part; `http.form_fields` refuses a body of another type.
+// Spec: 14.11
+// expect output: plain: [Param(name: "title", value: "Tea & cake"), Param(name: "n", value: "2")]
+// expect output: title (none, text/plain): Tea & cake
+// expect output: photo (cat.bin, image/png): 300000 bytes, whole: true
+// expect output: notes (notes.txt, application/octet-stream): 0 bytes, whole: false
+// expect output: not plain: BadMessage(reason: "form: not an application/x-www-form-urlencoded body")
+
+use std.fs
+use std.http
+use std.net
+
+/// What the server read, as text: the plain form at `/plain`, else each
+/// part of a `multipart/form-data` form.
+fn read(r: Request, file: Bytes) -> Response ! HttpError uses Net {
+    if r.path == "/plain" {
+        return http.text(200, `plain: {try http.form_fields(r)}`)
+    }
+    if r.path == "/wrong" {
+        const said = match http.form_fields(r) {
+            ok(fields) => `{fields}`,
+            err(e) => `{e}`,
+        }
+        return http.text(200, `not plain: {said}`)
+    }
+    const form = try http.form(r)
+    let lines: [String] = []
+    while true {
+        const part = (try form.next()) ?? break
+        if part.filename == none {
+            lines.push(`{part.name} (none, {part.content_type}): {try part.text()}`)
+            continue
+        }
+        let got = Bytes([])
+        while true {
+            got += (try part.read()) ?? break
+        }
+        lines.push(`{part.name} ({part.filename ?? "?"}, {part.content_type}): {got.len()} bytes, whole: {got == file}`)
+    }
+    http.text(200, lines.join(`\n`))
+}
+
+fn main() ! Error {
+    const path = "kavach-form-upload-test.bin"
+    const file = Bytes((0..300_000).map(i => UInt8(i * 7 % 251)))
+    try fs.write_bytes(path, file)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => read(r, file) catch e => http.text(400, `{e}`))
+    const base = `http://{listener.address()}`
+    const plain = try http.post_form(`{base}/plain`, [Param(name: "title", value: "Tea & cake"), Param(name: "n", value: "2")])
+    print(plain.body.text() ?? "?")
+    const sent = try http.post_multipart(`{base}/multi`, [
+        FormField(name: "title", value: "Tea & cake".bytes()),
+        FormField(name: "photo", filename: "cat.bin", content_type: "image/png", stream: try fs.chunks(path, 65_536)),
+        FormField(name: "notes", filename: "notes.txt"),
+    ])
+    print(sent.body.text() ?? "?")
+    const wrong = try http.post(`{base}/wrong`, "a=1".bytes())
+    print(wrong.body.text() ?? "?")
+    try fs.remove(path)
+}

@@ -1,0 +1,33 @@
+// Rule: `http.parse_url` splits a URL into its scheme, host, port (the scheme's own when left out), path, decoded query and fragment, and `url.text()` puts it together again; `http.parse_query` and `http.query_text` read and write a query's names and values; a URL a request would refuse fails with `BadUrl`.
+// Spec: 14.11
+// expect output: https shop.example 443 /search top
+// expect output: q = green tea
+// expect output: q = more
+// expect output: page = 2
+// expect output: https://shop.example/search?q=green%20tea&q=more&page=2#top
+// expect output: ws://[::1]:9000/live
+// expect output: 1 [Param(name: "a b", value: "x=y"), Param(name: "c", value: "")]
+// expect output: a%20b=x%3Dy&c=
+// expect output: BadUrl(url: "http://user:pw@shop.example/")
+// expect output: BadUrl(url: "100%")
+
+use std.http
+
+fn main() ! Error {
+    const url = try http.parse_url("https://shop.example/search?q=green+tea&q=more&page=2#top")
+    print(`{url.scheme} {url.host} {url.port} {url.path} {url.fragment}`)
+    for p in url.query {
+        print(`{p.name} = {p.value}`)
+    }
+    print(url.text())
+    print(Url(scheme: "ws", host: "[::1]", port: 9000, path: "/live").text())
+    const params = try http.parse_query("a+b=x%3Dy&&c")
+    print(`{params.len() - 1} {params}`)
+    print(http.query_text(params))
+    for bad in ["http://user:pw@shop.example/", "http://shop.example/?q=100%"] {
+        match http.parse_url(bad) {
+            ok(u) => print(u.text()),
+            err(e) => print(e),
+        }
+    }
+}
