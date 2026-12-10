@@ -46,6 +46,20 @@ Measured 2026-11-03, i7-13700HX, in ms. Linux is WSL Ubuntu 24.04, g++ 13 `-O2`,
 
 **What the numbers say:** before, every wait slept at least 1 ms, and on Windows a 1 ms sleep lasts a whole 15.6 ms timer tick. Now a waiting task sleeps until the system says its socket is ready. With a poller thread of its own, each wake-up went through three threads; with the scheduler's thread waiting on the queue itself, it goes through one switch, as in C++. Then the turn passing between tasks (decision 0020) got cheaper: only the next task's thread is woken, and a thread whose turn may come spins for up to 50 µs before it sleeps (at most 4 threads at once), so it sees its turn in well under a microsecond (`runtime/core/src/tasks/turns.rs`). On Linux, Kavach is now 2.8× faster than C++ with blocking sockets: the kernel puts C++'s reader to sleep and wakes it on every trip. On Windows each socket call costs more, and Kavach makes about twice as many as a blocking read (a try that would block, then the readiness queue), so there it is a little slower than Python.
 
+### Linux build server: system calls a round trip (2026-12-10)
+
+Measured on the 64-thread Linux build server, in a Docker container, with other jobs running beside it. *Before* is Kavach at fcb884a12, *now* adds one change (`runtime/core/src/tasks/io.rs`). Each figure is the best of 9 runs, in ms, as a range over 5 rounds run one after another, the programs in turns; g++ 13 `-O2`. *One core:* pinned with `taskset -c 5`, Kavach with `KAVACH_CORES=1`. *All cores:* nothing pinned. A Kavach program that does nothing takes 2–3 ms.
+
+| Program | One core: before | One core: now | One core: C++ | All cores: before | All cores: now | All cores: C++ |
+|---|---|---|---|---|---|---|
+| `pingpong` | 243–251 | 234–240 | 237–242 | 197–202 | 184–197 | 175–252 |
+| `clients` (100 × 100 trips) | 291–311 | 288–300 | 243–290 | | | 24–28 |
+| `clients_cores` (100 × 100 trips) | | | | 84–94 | 81–88 | 24–28 |
+
+Counted with a wrapper around the C library's calls (no `strace` or `perf` in the container), `pingpong` on one core made 10 system calls a round trip: 2 `send`, 4 `recv` (2 of them found nothing), 2 `epoll_wait` and 2 `futex`. C++ makes 4 (2 `read`, 2 `write`) but blocks in each read, so the kernel switches threads about 15,000 times; Kavach's tasks switch with none. The `futex` calls were the scheduler's `notify_all` after each wake-up, a system call even when no thread waits. With one worker, the thread that waits on the readiness queue is the scheduler's own and is awake, so it now skips it: 8 calls a round trip, about 4% faster on one core.
+
+Skipping the read that would find nothing, after a short read had emptied the socket (as Tokio does), took the count to 6 and `clients` to C++'s 4, but changed the times by no more than the spread of the rounds, as on 2026-11-05 below, and two unit tests of the model call's token server sometimes timed out with it, a lost wake-up not yet understood. It was not kept. What is left is the kernel's own work: the system time of `pingpong` is 0.15 s of its 0.19 s, nearly all of it in `send` and `recv`. On all cores, `clients_cores` stays about 3.3× behind C++: that is the cost of waking workers on other cores ([tasks on all cores](../../docs/architecture/tasks-on-all-cores.md#measured-so-far)), not of the network's calls.
+
 ### Windows: completion-based reads and writes, against Go (2026-12-02)
 
 Kavach on Windows now reads and writes sockets through completions, as Go does ([decision 0159](../../docs/decisions/0159-iocp-reads-and-writes-on-windows.md)). *Before* is Kavach at 67d6ddd, *now* at 3d4427ec3 (both `kavach build`, LLVM backend, release runtime); Go 1.22.6. Each figure is the best of 9 runs, in ms, and each cell gives the range over 3 rounds run one after another; the programs ran in turns. Times are whole processes started through `cmd /c start`, which alone takes 50–60 ms (the *start* row). The machine was quiet: 5.7–5.8 GB free and 7–20% CPU load before each run.
