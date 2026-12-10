@@ -202,7 +202,11 @@ const PIECE: [&str; 5] = [
 
 /// Programs the spec shows that the compiler doesn't take yet, as their
 /// section says (*Not built yet*): the page, and a line of the program.
-const NOT_BUILT: [(&str, &str); 0] = [];
+const NOT_BUILT: [(&str, &str); 1] = [
+    // 2.22: a failed read sent to the statement's `try`, written on a
+    // chain that opens a stream and reads it.
+    ("02-types/22-streams.md", "fs.lines(\"server.log\").count("),
+];
 
 /// Every whole program in the spec, a `kavach` block with a `fn main`,
 /// compiles, but on the lines marked `// error` or `// compile error`,

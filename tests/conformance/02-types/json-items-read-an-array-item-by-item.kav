@@ -20,7 +20,7 @@ fn told(p: Bytes) -> Bytes {
 }
 
 fn main() ! JsonError {
-    const pieces = ["[{\"id\": 1, \"to".bytes(), "tal\": 10}, {\"id\"".bytes(), ": 2, \"total\": 20}]".bytes()]
+    const pieces = [`[\{"id": 1, "to`.bytes(), `tal": 10}, \{"id"`.bytes(), `: 2, "total": 20}]`.bytes()]
     const source: Stream<Bytes> = pieces
     const orders = try json.items<Order>(source.map(told))
     for o in orders {

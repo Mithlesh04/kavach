@@ -122,7 +122,7 @@ impl Items {
     /// The next item's text. `Ok(None)` when more bytes are needed, or
     /// when the array has ended (`done`). After `end`, it never asks for
     /// more: it gives an item, the end or an error.
-    pub fn next(&mut self) -> Result<Option<String>, Failed> {
+    pub fn next_item(&mut self) -> Result<Option<String>, Failed> {
         loop {
             if self.state == State::Failed {
                 return Ok(None);
@@ -227,7 +227,7 @@ mod tests {
         let mut pieces = text.as_bytes().chunks(size);
         let mut out = Vec::new();
         loop {
-            match items.next()? {
+            match items.next_item()? {
                 Some(item) => out.push(item),
                 None if items.done() => return Ok(out),
                 None => match pieces.next() {

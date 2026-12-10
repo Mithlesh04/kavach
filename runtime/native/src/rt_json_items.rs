@@ -42,7 +42,7 @@ fn item(p: &mut Pull, code: i64, line: i32) -> i64 {
     };
     let items = (p.state.downcast_mut::<Items>()).expect("`json.items` keeps its array");
     let failed = loop {
-        match items.next() {
+        match items.next_item() {
             Ok(Some(text)) => {
                 let text = crate::shapes::new_str(text, first_of(&Shape::Str));
                 retain(limits);

@@ -71,7 +71,7 @@ impl<'a> Interp<'a> {
     ) -> Result<Option<Value<'a>>, Flow<'a>> {
         loop {
             let (got, done, source) = match &mut *s.borrow_mut() {
-                Node::JsonItems(source, r) => (r.items.next(), r.items.done(), source.clone()),
+                Node::JsonItems(source, r) => (r.items.next_item(), r.items.done(), source.clone()),
                 _ => return Ok(None),
             };
             let failed = match got {

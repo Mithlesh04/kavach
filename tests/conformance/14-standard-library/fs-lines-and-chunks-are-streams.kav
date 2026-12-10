@@ -13,7 +13,7 @@ fn longest(lines: Stream<String>) -> Int {
 
 fn main() ! Error uses Fs {
     const path = "kavach-lines-stream.txt"
-    try fs.write_text(path, "ERROR one\nfine\nERROR two\n")
+    try fs.write_text(path, `ERROR one\nfine\nERROR two\n`)
     const lines = try fs.lines(path)
     print(lines.count(l => l.starts_with("ERROR")))
     print(longest(try fs.lines(path)))
