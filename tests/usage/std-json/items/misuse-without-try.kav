@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 2.12)
+// Known-bug: not built (spec 2.22)
 // Fix:
 //     print(try json.items<Int>(chunks).count(n => n > 1))
 // expect compile error

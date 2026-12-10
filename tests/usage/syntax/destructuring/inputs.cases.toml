@@ -5,7 +5,6 @@ about = "A pattern takes apart {what}."
 spec = "1.12, 2.3, 4.4"
 since = "1.0.0"
 source = "ai"
-known_bug = { "a-const-list" = "not built (spec 1.12)" }
 template = '''
 {top}fn main() {
 {body}

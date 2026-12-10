@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.net.listen, for, if
 // Needs: net
-// Known-bug: not built (spec 14.11)
+// Known-bug: not built (spec 2.22)
 // expect output: too large
 
 use std.http

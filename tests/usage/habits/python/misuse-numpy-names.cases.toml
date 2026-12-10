@@ -5,8 +5,8 @@ about = "{about}"
 spec = "14.33, 13.6"
 since = "1.0.0"
 source = "ai"
-uses = "std.tensor"
-known_bug = { "concat" = "not built (spec 14.33)", "cat" = "not built (spec 14.33)" }
+uses = "std.tensor.of_rows"
+known_bug = { "concat" = "checker's numpy_name covers methods only, not tensor.concat/cat", "cat" = "checker's numpy_name covers methods only, not tensor.concat/cat" }
 template = '''
 use std.tensor
 

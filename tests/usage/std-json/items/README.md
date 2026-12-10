@@ -2,7 +2,7 @@
 
 `json.items<T>(source) -> Stream<T> ! JsonError`: the items of the JSON array in `source`, a `Stream<Bytes>`, read and decoded one at a time as the stream reaches them, as `json.decode<T>` decodes them, with its named arguments. Only the item being read is in memory. Text that isn't one array, or an item that isn't a `T`, fails at that item, after the items before it were given; the failure goes to the `try` or `catch` of the statement that reads the stream (2.22). Spec [2.12](../../../../docs/spec/02-types/12-json.md#stdjson), [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-**Not built yet** (spec 2.12 says so): every case here carries `Known-bug: not built (spec 2.12)`. The cases give lists of `Bytes` where the `Stream<Bytes>` goes, so none needs files or the network.
+**Not built yet** (spec 2.22 says so): every case here carries `Known-bug: not built (spec 2.22)`. The cases give lists of `Bytes` where the `Stream<Bytes>` goes, so none needs files or the network.
 
 | Case | Category | Check | About |
 |---|---|---|---|

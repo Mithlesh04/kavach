@@ -5,7 +5,7 @@ about = "json.items<{type}> reads an array of {type} items."
 spec = "2.12, 2.22"
 since = "1.0.0"
 source = "ai"
-known_bug = { "an-int" = "not built (spec 2.12)", "a-string" = "not built (spec 2.12)", "a-bool" = "not built (spec 2.12)", "a-list" = "not built (spec 2.12)" }
+known_bug = { "an-int" = "not built (spec 2.22)", "a-string" = "not built (spec 2.22)", "a-bool" = "not built (spec 2.22)", "a-list" = "not built (spec 2.22)" }
 template = '''
 use std.json
 

@@ -5,7 +5,7 @@ about = "json.items reads {name}."
 spec = "2.12, 2.22"
 since = "1.0.0"
 source = "ai"
-known_bug = { "an-empty-array" = "not built (spec 2.12)", "an-item-split-across-pieces" = "not built (spec 2.12)", "a-piece-per-character" = "not built (spec 2.12)", "unicode-split-inside-a-character" = "not built (spec 2.12)", "white-space-around" = "not built (spec 2.12)" }
+known_bug = { "an-empty-array" = "not built (spec 2.22)", "an-item-split-across-pieces" = "not built (spec 2.22)", "a-piece-per-character" = "not built (spec 2.22)", "unicode-split-inside-a-character" = "not built (spec 2.22)", "white-space-around" = "not built (spec 2.22)" }
 template = '''
 use std.json
 

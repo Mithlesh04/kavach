@@ -2,7 +2,7 @@
 
 `s.contains(x)` is `true` when an item equals `x`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `contains` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`. The misuse case with `includes` says `Known-bug: not built (spec 13.6)`: 13.6 doesn't build `not-kavach` for other languages' method names yet.
+Spec 2.22 says `contains` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`. The misuse case with `includes` says `Known-bug: checker's other-language names don't cover Stream or Ring receivers`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

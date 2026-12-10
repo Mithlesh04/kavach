@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: not built (spec 14.11)
+// Known-bug: not built (spec 2.22)
 // Fix:
 //     const data = r.body
 // expect compile error

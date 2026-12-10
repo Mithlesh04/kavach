@@ -18,4 +18,4 @@ Many rules of 2.12 already have conformance tests in [tests/conformance/02-types
 | [stringify/](stringify/README.md) | `std.json.stringify` | 17 | JSON text for any value, compact or indented |
 | [schema/](schema/README.md) | `std.json.schema` | 18 | A type's JSON Schema, as a `Json` |
 | [describe/](describe/README.md) | `std.json.describe` | 12 | A function's name, doc, parameters, result, error, capabilities and examples |
-| [items/](items/README.md) | `std.json.items` | 20 | The items of a JSON array read one at a time as a stream; not built yet (2.12) |
+| [items/](items/README.md) | `std.json.items` | 20 | The items of a JSON array read one at a time as a stream; not built yet (2.22) |

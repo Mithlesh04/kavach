@@ -2,7 +2,7 @@
 
 `s.find_index(f)` gives the position of the first item `f` is true for, or `none`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-The misuse case with `findIndex` says `Known-bug: not built (spec 13.6)`: 13.6 doesn't build `not-kavach` for other languages' method names yet.
+The misuse case with `findIndex` says `Known-bug: checker's other-language names don't cover Stream or Ring receivers`.
 
 | Case | Category | Check | About |
 |---|---|---|---|
