@@ -258,7 +258,7 @@ fn a_store_outside_the_texture_panics_as_the_cpu() {
         let (_, err) = run(src, true, &[("KAVACH_GPU", mode)]);
         assert!(
             err.contains("require x >= 0 and y >= 0 and Int(x) < self.width")
-                && (mode == "cpu" || err.contains("main.kav:10") || err.contains("main.kav:21")),
+                && (mode == "cpu" || err.contains("main.kav:12") || err.contains("main.kav:23")),
             "KAVACH_GPU={mode}: {err}"
         );
     }
