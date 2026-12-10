@@ -59,23 +59,23 @@ rows = [
 }
 
 fn lookup(code: String) -> String ! Error {
-    if code == "IN" {
-        return "India"
+    if code == "FR" {
+        return "France"
     }
     fail Error("unknown code")
-}''', '''print(wait_or(spawn lookup("IN"), "?"), wait_or(spawn lookup("XX"), "?"))''', "India ?"],
+}''', '''print(wait_or(spawn lookup("FR"), "?"), wait_or(spawn lookup("XX"), "?"))''', "France ?"],
   ["of-an-optional-record", "gives an optional record, read through ?. with ?? defaults", "2.7, 2.4, 5.3", "optional, record, catch, operator.optional-chain, operator.default, if", '''type City {
     name: String
-    pin?: Int
+    postcode?: Int
 }
 
 fn find_city(name: String) -> City? {
-    if name == "Rome" { City(name: "Rome", pin: 118) } else { none }
+    if name == "Rome" { City(name: "Rome", postcode: 118) } else { none }
 }''', '''const job = spawn find_city("Rome")
     const other = spawn find_city("Oslo")
     const rome = job.wait() catch none
     const oslo = other.wait() catch none
-    print(rome?.pin ?? 0, oslo?.name ?? "not found")''', "118 not found"],
+    print(rome?.postcode ?? 0, oslo?.name ?? "not found")''', "118 not found"],
   ["on-tasks-of-a-record-method", "on tasks that call a record's method, inside map's lambda", "2.5, 3.3, 5.3", "record, list.map, lambda, catch", '''type Pair {
     left: Int
     right: Int

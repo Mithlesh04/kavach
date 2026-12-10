@@ -17,7 +17,7 @@ columns = ["case", "type", "char", "shown"]
 rows = [
   ["ascii-to-Int",         "Int",      "'a'",            "97"],
   ["ascii-to-UInt8",       "UInt8",    "'z'",            "122"],
-  ["devanagari-to-UInt32", "UInt32",   "'क'",            "2325"],
+  ["cyrillic-to-UInt32",   "UInt32",   "'ж'",            "1078"],
   ["emoji-to-Int",         "Int",      "'\\u{1F600}'",   "128512"],
   ["tab-to-Int16",         "Int16",    "'\\t'",          "9"],
 ]
