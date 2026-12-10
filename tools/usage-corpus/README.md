@@ -2,7 +2,7 @@
 
 The tool for the usage cases in [tests/usage/](../../tests/usage/README.md) ([decision 0189](../../docs/decisions/0189-usage-test-corpus.md)). It is for the Kavach repository only: it isn't a command of `kavach`, and developers who write programs in Kavach never need it; their own tests are spec [chapter 11](../../docs/spec/11-testing/README.md)'s.
 
-Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`. Run it from anywhere inside the repository. Its commands only read the cases and never run one; `index` writes the tables it keeps. What each command answers is in [usage-tests.md](../../docs/architecture/usage-tests.md#commands-for-people-and-ai).
+Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`. Run it from anywhere inside the repository. Its commands only read the cases, except `run`, which runs the cases one feature names (by spec section, item or ID, never the whole corpus at once) through a `kavach` binary; `index` writes the tables it keeps. What each command answers is in [usage-tests.md](../../docs/architecture/usage-tests.md#commands-for-people-and-ai).
 
 | File | Job |
 |---|---|
@@ -15,3 +15,11 @@ Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kav
 | `src/find.rs` | `find`: cases by item or by header |
 | `src/show.rs` | `show`: one case, or one table row as the program made of it |
 | `src/map.rs` | `map`: every case by spec section, as JSON for the docs site |
+| `src/run.rs` | `run`: picking the cases, running them in parallel, `run.json` and `report.txt` |
+| `src/runcase.rs` | A case read in full for running: every header and block, its `expect` lines and marked codes |
+| `src/matrix.rs` | A matrix's combinations: the covering array (in-parameter-order) and one per bad value |
+| `src/stages.rs` | One case through its stages (`check`, `run`, `build`, `release`, `fmt`, `fix`, `test`) or its `Command:` lines |
+| `src/compare.rs` | What the stages compare: output, exit, panic, stderr, error and warning codes, a `Fix:` |
+| `src/layout.rs` | `run --layouts`: the program as tokens, and the `spaces`, `tight` and `comments` variants |
+| `src/layout_lines.rs` | The variants that break brackets over lines: `lines`, `lines-bare`, `open-close`, `params`, `nested` |
+| `src/proc.rs` | One program run with a time limit, its process group ended with it |

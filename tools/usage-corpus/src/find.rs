@@ -101,7 +101,7 @@ fn header_name(key: &str) -> String {
 
 /// Whether a list header (`string.trim, list.map`) names `wanted`, or
 /// something inside it: `std.fs` names `std.fs.read`.
-fn listed(value: &str, wanted: &str) -> bool {
+pub(super) fn listed(value: &str, wanted: &str) -> bool {
     value.split(',').map(str::trim).any(|v| {
         v == wanted
             || v.strip_prefix(wanted)

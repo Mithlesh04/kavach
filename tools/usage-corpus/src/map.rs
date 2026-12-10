@@ -250,7 +250,7 @@ fn entry_json(e: &Entry) -> String {
 }
 
 /// `text` as a JSON string.
-fn quote(text: &str) -> String {
+pub(super) fn quote(text: &str) -> String {
     let mut out = String::from("\"");
     for c in text.chars() {
         match c {

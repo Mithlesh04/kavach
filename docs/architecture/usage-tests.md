@@ -1,6 +1,6 @@
 # Usage tests: how the tool works
 
-**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show` and `map` ([tools/usage-corpus/](../../tools/usage-corpus/README.md)). Everything that runs cases is planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
+**Status: partly built.** The commands that only read the cases are built: `check`, `index`, `gaps`, `find`, `show` and `map` ([tools/usage-corpus/](../../tools/usage-corpus/README.md)). `run` is built for one feature at a time, layout variants included (below); the cache, the blocked order, `failing` and `export` are planned. The cases in [tests/usage/](../../tests/usage/README.md) are written now and run as a whole before the 1.0 release ([decision 0189](../decisions/0189-usage-test-corpus.md)).
 
 This page is for whoever builds the tool, `kavach-usage-corpus`. It is a tool for the Kavach repository only, not a command of `kavach`: developers who write programs in Kavach never need it, and their own tests are chapter 11's. Build it once with `cargo build -p kavach-usage-corpus`; it is `target/debug/kavach-usage-corpus`, run from anywhere inside the repository. How to write a case is in [tests/usage/format.md](../../tests/usage/format.md).
 
@@ -50,6 +50,17 @@ The usage tests check every way of using every item of the language and the stan
 - **Results are cached** by the hash of the compiler's binary and the hash of the case's expanded program. When neither changed, the case isn't run again.
 - **Order.** An item's `basic` cases run first. When one fails, the item's other cases are reported as blocked, not run.
 - **Known bugs.** A case with `Known-bug:` must fail. When it passes, the run fails and says to remove the line, so the marker can't go stale.
+
+### `run`, as built
+
+`kavach-usage-corpus run --spec 9.10,14.11 --find std.http <id or folder> --container-ok --jobs N --timeout S --kavach PATH --out DIR` runs the cases one feature names, never the whole corpus at once: a run with no `--spec`, `--find` or ID is refused. A maintainer chose this on 2026-12-10: the corpus runs per feature, on the build server, in throwaway containers.
+
+- **Picking.** `--spec 14.11` picks every case whose `Spec:` names 14.11 or a section inside it (14.11.3). `--find` matches `Item:` and `Uses:` as `find` does. An ID or folder picks the cases under it. Tables give one case per row, matrices one per combination.
+- **Stages.** A case runs in the stages `Stages:` names, or all: `check` (`kavach check --format json`: the errors' and warnings' codes and lines must be the marked ones; a case that compiles must have no unmarked warning), `run`, `build` and `release` (the same output, exit code, panic text and standard error; `release` is skipped while `kavach build --help` has no `--release`), `fmt` (`--check`; not for `layout` cases or syntax errors), `fix` (when the case has `Fix:` and a fix marked `safe` is offered: the file then holds the `Fix:` lines), and `test` (`expect test`, or must pass when the case has tests, examples or contracts). A case that must not compile is only checked, formatted and fixed. A case with `Command:` runs its commands instead, and the `expect` lines and `Expect-file:` check the last.
+- **Filters.** `Only:` skips a case on other systems and the stages of the other engine. `Needs:` skips a case unless `--container-ok` says this is a throwaway container. A matrix's `[run]` axes run each program once per core count (`KAVACH_CORES`; `all` leaves it unset) and `repeat` times.
+- **Results.** Each case is `PASS`, `FAIL`, `KNOWN` (a `Known-bug:` case that fails, as it should), `STALE` (a `Known-bug:` case that passes) or `SKIPPED`, with the reason. Standard output lists the failures and stale marks and the counts; `--out` (default `target/usage`) gets `report.txt`, every case, and `run.json`. The exit code is 1 when a case failed or a mark is stale.
+- **Layout variants.** `--layouts` also runs each positive case's variants (not `layout` cases, nor cases whose `expect stderr` names lines), each as a stage `layout~<variant>`: `spaces`, `lines`, `lines-bare` (no trailing commas), `open-close` (the items on one line of their own, the closing bracket on its own line), `params` (definitions only, each parameter with its default on its own line, the return type after the `)`), `nested` (`lines` inside each item too), `comments` and `tight`. Each must print what the case prints, and `kavach fmt` must turn it back into the case (all but `comments`: fmt keeps comments). The rewrite is lexical: only the space between tokens changes, so brackets holding only type names stay. A maintainer asked for the four new variants on 2026-12-10, per feature, never across the corpus.
+- **Isolation.** Each case gets a new folder; each program a time limit (`--timeout`, 60 s; builds four times that) and, on Linux and macOS, a process group that is ended with it.
 
 ## Reports
 
@@ -137,14 +148,14 @@ Run results are not written into the indexes: they would change thousands of lin
 
 ## Commands for people and AI
 
-Every question has a command, so nobody has to read folders to find an answer (spec 13). Output is one line per fact, with no decoration. Built: `check`, `index`, `gaps`, `find`, `show`, `map`; the rest is planned.
+Every question has a command, so nobody has to read folders to find an answer (spec 13). Output is one line per fact, with no decoration. Built: `check`, `index`, `gaps`, `find`, `show`, `map`, `run`; the rest is planned.
 
 | Command | Answers |
 |---|---|
 | `kavach-usage-corpus gaps [spec \| group/item]` | What is missing: categories, dimensions, negative cases, `needs-spec`. Then, or alone with `spec`: each spec section no case cites (unless the corpus README's table "Spec sections with no cases" gives a reason), each standard-library function no case calls, and each type parameter (`Int<bits: …>`, `List<max: …>`, `Channel<T>(capacity: …)`) no case gives its type. Each round that adds to the spec runs it |
 | `kavach-usage-corpus failing` | Failures grouped by cause (above) |
-| `kavach-usage-corpus run <id or folder> [--failed]` | Runs those cases only; `--failed` runs only the last failures |
-| `kavach-usage-corpus show <id>` | One case, or one table row expanded; a table alone lists its row IDs. A matrix shows as written: its combinations come with the runner |
+| `kavach-usage-corpus run [--spec N.N,…] [--find <item>] [<id or folder>…] [--container-ok]` | Runs those cases only ([as built](#run-as-built)); planned: `--failed` runs only the last failures |
+| `kavach-usage-corpus show <id>` | One case, or one table row or matrix combination expanded; a table alone lists its row IDs. A matrix alone shows as written |
 | `kavach-usage-corpus find <item>` / `find "<Header>: <value>"` | Every case whose `Item:` or `Uses:` names the item or something inside it (`std.fs` finds `std.fs.read`); or whose header holds the value (`Needs: net`; `Known-bug:` alone means the header is there). A table whose rows all match is one line with its row count |
 | `kavach-usage-corpus affected <spec section \| item>` | The cases a change there affects |
 | `kavach-usage-corpus new <group/item> <category>` | A new case file with its headers filled in |

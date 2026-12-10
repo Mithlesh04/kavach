@@ -6,8 +6,8 @@
 //! (decision 0189, docs/architecture/usage-tests.md). A tool for the Kavach
 //! repository only, not part of the `kavach` command that developers use:
 //! `cargo run -p kavach-usage-corpus -- <command>`. These commands only
-//! read the cases, and never run one; `index` writes the README tables
-//! the tool keeps. One line per fact, so answers stay short; `map` gives
+//! read the cases, except `run`, which runs the cases one feature names;
+//! `index` writes the README tables the tool keeps. One line per fact, so answers stay short; `map` gives
 //! JSON, for the docs site.
 
 /// `println!` that stops quietly when the reader has gone, as when the
@@ -33,13 +33,21 @@ macro_rules! print {
 
 mod case;
 mod check;
+mod compare;
 mod find;
 mod gaps;
 mod index;
+mod layout;
+mod layout_lines;
 mod map;
+mod matrix;
+mod proc;
+mod run;
+mod runcase;
 mod show;
 mod spec_gaps;
 mod spec_names;
+mod stages;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -53,7 +61,7 @@ const CATEGORIES: [&str; 14] = [
 /// The dimensions of format.md, for the types a program stores.
 const DIMENSIONS: [&str; 6] = ["limits", "literals", "declare", "convert", "ops", "shapes"];
 
-const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map";
+const USAGE: &str = "usage: kavach-usage-corpus check | index [--check] | gaps [spec | group/item] | find <item> | find <Header>: <value> | show <id> | map | run [--spec N.N,…] [--find <item>] [<id or folder>…] [--container-ok] [--layouts] [--jobs N] [--timeout S] [--kavach PATH] [--out DIR]";
 
 /// `kavach-usage-corpus <command> …`, from inside the Kavach repository.
 fn main() -> ExitCode {
@@ -74,6 +82,7 @@ fn main() -> ExitCode {
         ["find", query @ ..] if !query.is_empty() => find::find(&root, &query.join(" ")),
         ["show", id] => show::show(&root, id),
         ["map"] => map::map(&root),
+        ["run", rest @ ..] => run::run(&root, rest),
         _ => {
             eprintln!("error: {USAGE}");
             ExitCode::from(2)

@@ -6,7 +6,8 @@
 //! printed as it is; a table's row, `int/abs/edges#Int-zero`, is printed
 //! as the program the tool makes of it, with its headers as a `.kav`
 //! case has them; a table without a row lists its rows' IDs. A matrix's
-//! combinations are made by the runner, which isn't built yet.
+//! combination, `list/shapes#bind=const,fill=one`, is printed as the
+//! program the runner makes of it.
 
 use super::case::{self, Row};
 use std::collections::BTreeMap;
@@ -55,9 +56,25 @@ pub(super) fn show(root: &Path, id: &str) -> ExitCode {
             ExitCode::SUCCESS
         }
         (".kav", Some(_)) => fail(&format!("`{base}` is a hand-written case: it has no rows")),
-        _ => fail(&format!(
-            "`{base}` is a matrix: its combinations are made by the runner, not built yet; `kavach-usage-corpus show {base}` prints the matrix"
-        )),
+        (_, Some(wanted)) => {
+            let Ok(matrix) = case::parse(&text) else {
+                return fail(&format!("{base}.matrix.toml can't be read"));
+            };
+            let found = super::matrix::combinations(&text, &matrix, &case::values(root));
+            match found.iter().find(|(_, row)| row.id == wanted) {
+                Some((table, row)) => {
+                    print!("{}", expand(table, row));
+                    ExitCode::SUCCESS
+                }
+                None => {
+                    let ids: Vec<&str> = found.iter().map(|(_, r)| r.id.as_str()).collect();
+                    fail(&format!(
+                        "no combination `{wanted}` in {base}.matrix.toml; it has: {}",
+                        ids.join(" ")
+                    ))
+                }
+            }
+        }
     }
 }
 
@@ -103,7 +120,7 @@ fn block(text: &str, out: &mut Vec<String>) {
 }
 
 /// One row of a table, as a `.kav` case: headers, then the program.
-fn expand(table: &Table, row: &Row) -> String {
+pub(super) fn expand(table: &Table, row: &Row) -> String {
     let vars = &row.vars;
     let get = |key: &str| table.get(key).map(|v| case::fill(&case::text(v), vars));
     let all = |key: &str| -> Vec<String> {
