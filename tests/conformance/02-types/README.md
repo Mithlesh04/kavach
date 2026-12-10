@@ -368,6 +368,15 @@ The tests are listed in eight files, by section:
 | 2.22 | [a-stream-has-no-method-that-needs-every-item.kav](a-stream-has-no-method-that-needs-every-item.kav) | A list method that needs every item, as `sort`, is a compile error on a stream that says to write `.to_list()` first. | compile error |
 | 2.22 | [a-stream-in-a-list-or-a-lambda-is-an-error.kav](a-stream-in-a-list-or-a-lambda-is-an-error.kav) | A list, dict, set or tuple can't hold a stream, and a lambda or a task can't use one, for now. | compile error |
 | 2.22 | [find-index-on-a-stream-gives-the-place.kav](find-index-on-a-stream-gives-the-place.kav) | `find_index` on a stream gives the place of its first match, counted from 0, or `none` when nothing matches. | runs |
+| 2.22 | [a-failed-read-goes-to-the-statements-try.kav](a-failed-read-goes-to-the-statements-try.kav) | A stream opened and read in one statement sends a failed read to the `try` on the call that opened it. | runs |
+| 2.22 | [a-failed-read-goes-to-the-statements-catch.kav](a-failed-read-goes-to-the-statements-catch.kav) | A stream opened and read in one statement sends a failed open or read to the `catch` on the call that opened it. | runs |
+| 2.22 | [a-failed-read-goes-to-a-for-header-with-steps.kav](a-failed-read-goes-to-a-for-header-with-steps.kav) | A `for` header with `try` around a chain of steps that opens a stream takes its failed read. | runs |
+| 2.22 | [json-items-broken-text-goes-to-the-statements-catch.kav](json-items-broken-text-goes-to-the-statements-catch.kav) | Broken JSON in a `json.items` stream read in the statement that makes it goes to that statement's `catch`. | runs |
+| 2.22 | [flat-map-and-enumerate-step-a-stream.kav](flat-map-and-enumerate-step-a-stream.kav) | `flat_map` and `enumerate` are steps of a stream, item by item, and stop with the method's answer. | runs |
+| 2.22 | [contains-and-index-of-read-a-stream-to-the-answer.kav](contains-and-index-of-read-a-stream-to-the-answer.kav) | `contains` and `index_of` read a stream until they find an equal item. | runs |
+| 2.22 | [a-step-kept-in-a-value-is-read-later.kav](a-step-kept-in-a-value-is-read-later.kav) | Steps kept in a value, given or returned, still run item by item when the stream is read. | runs |
+| 2.22 | [an-endless-range-is-not-a-stream.kav](an-endless-range-is-not-a-stream.kav) | A range that never ends is not a stream, for now. | compile error |
+| 2.22 | [printing-comparing-or-indexing-a-stream-is-an-error.kav](printing-comparing-or-indexing-a-stream-is-an-error.kav) | Printing a stream, `==` on one and `s[i]` are compile errors that say to write `.to_list()`. | compile error |
 | 2.6 | [enum-variants-carry-text.kav](enum-variants-carry-text.kav) | An enum's variants may carry text: `value()` gives it, `from(text)` gives the variant or `none`. | runs |
 | 2.6 | [variant-text-leaves-the-name-as-it-is.kav](variant-text-leaves-the-name-as-it-is.kav) | A variant with text still prints as its name; `name()` and `parse` stay by name. | runs |
 | 2.6 | [match-on-variants-with-text.kav](match-on-variants-with-text.kav) | A `match` on variants that carry text works as on any enum. | runs |

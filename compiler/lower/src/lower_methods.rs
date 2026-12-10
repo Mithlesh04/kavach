@@ -159,7 +159,7 @@ impl<'a> Lowerer<'a> {
             return Ok(looped);
         }
         // A stream read item by item (spec 2.22).
-        if let Some(read) = self.stream_call(base, &name.name, args, ty, span)? {
+        if let Some(read) = self.stream_call(call, base, &name.name, args, ty, span)? {
             return Ok(read);
         }
         let receiver = self.expr(base)?;

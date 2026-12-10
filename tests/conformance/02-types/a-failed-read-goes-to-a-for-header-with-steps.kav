@@ -1,0 +1,21 @@
+// Rule: A `for` whose header has `try` around a chain of steps that opens a stream sends a failed read there, as a header around the opening alone does.
+// Spec: 2.22
+// expect output: line: FINE
+// expect output: try gave: NotText(path: "kavach-t-stream-for.txt")
+
+use std.fs
+
+fn shout_all(path: String) ! FsError uses Fs, Console {
+    for line in try fs.lines(path).map(l => l.upper()).filter(l => l.len() > 0) {
+        print(`line: {line}`)
+    }
+    print("never here: the read failed")
+}
+
+fn main() ! FsError uses Fs, Console {
+    const path = "kavach-t-stream-for.txt"
+    const bad = Bytes([UInt8(255), UInt8(10)])
+    try fs.write_bytes(path, `fine\n\n`.bytes() + bad)
+    shout_all(path) catch e => print(`try gave: {e}`)
+    try fs.remove(path)
+}

@@ -6,6 +6,7 @@
 //! with its contracts is in `call_frames.rs`; the two ways to run a file,
 //! `main` and tests, are in `run.rs`.
 
+use crate::files::ReadPlace;
 use crate::value::{Field, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::Prim;
@@ -73,6 +74,10 @@ pub(crate) struct Interp<'a> {
     /// A place is emptied for a moment while its list changes in place:
     /// invariants are checked when the list is put back (spec 7.3).
     pub(crate) emptying: bool,
+    /// The `try` and `catch` being worked out, each by where it is and
+    /// its frame: a stream opened in one sends a failed read there while
+    /// it is still being worked out (spec 2.22, `files.rs`).
+    pub(crate) read_places: Vec<ReadPlace>,
     /// `c[k] += a` on a program's own type is `c[k] = c[k].add(a)`
     /// (spec 2.16): the receiver `c[k]`, by its span, is the place's
     /// value, so its keys are worked out once (spec 3.10).
@@ -221,6 +226,7 @@ impl<'a> Interp<'a> {
             result: Vec::new(),
             invariant_fields: Vec::new(),
             emptying: false,
+            read_places: Vec::new(),
             held_receiver: None,
             panic_trail: Default::default(),
             out: String::new(),

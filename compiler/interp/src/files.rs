@@ -18,7 +18,13 @@ pub struct Reader {
     file: BufReader<Box<dyn Read>>,
     path: String,
     chunk: Option<usize>,
+    /// The `try` or `catch` it was opened in.
+    place: Option<ReadPlace>,
 }
+
+/// A `try` or `catch` being worked out: where it is, and the depth of
+/// its function's frame.
+pub type ReadPlace = (u32, usize);
 
 impl std::fmt::Debug for Reader {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -73,6 +79,7 @@ impl<'a> Interp<'a> {
             file: BufReader::new(Box::new(file)),
             path: path.to_string(),
             chunk,
+            place: self.opened_place(),
         }))))
     }
 
@@ -82,14 +89,57 @@ impl<'a> Interp<'a> {
             file: BufReader::new(Box::new(std::io::Cursor::new(data))),
             path: path.to_string(),
             chunk,
+            place: self.opened_place(),
         })))
+    }
+
+    /// The `try` or `catch` a stream opened now sends its failed reads
+    /// to (spec 2.22): the innermost one being worked out, when it is in
+    /// this function.
+    pub(crate) fn opened_place(&self) -> Option<ReadPlace> {
+        (self.read_places.last().copied()).filter(|p| p.1 == self.frames.len())
+    }
+
+    /// Whether a stream opened in `place` sends a failed read there: its
+    /// `try` or `catch` is still being worked out, in this function.
+    pub(crate) fn place_open(&self, place: Option<ReadPlace>) -> bool {
+        place.is_some_and(|p| p.1 == self.frames.len() && self.read_places.contains(&p))
+    }
+
+    /// `x` worked out as the operand of the `try` or `catch` at `at`:
+    /// streams opened in it send failed reads there (spec 2.22).
+    pub(crate) fn in_read_place<T>(&mut self, at: Span, x: impl FnOnce(&mut Self) -> T) -> T {
+        self.read_places.push((at.start, self.frames.len()));
+        let out = x(self);
+        self.read_places.pop();
+        out
+    }
+
+    /// The next item of a `for` loop over a stream whose header `iter`
+    /// has `try` or `catch` around the chain that opens it (spec 2.22):
+    /// a failed read goes there, as a reader's does (`reader_next`).
+    pub(crate) fn header_pull(
+        &mut self,
+        s: &crate::streams::Stream<'a>,
+        iter: &'a Expr,
+        span: Span,
+    ) -> Result<Option<Value<'a>>, Flow<'a>> {
+        if !matches!(iter.kind, ExprKind::Try { .. } | ExprKind::Catch { .. }) {
+            return self.pull(s, span);
+        }
+        self.leaving = false;
+        match self.in_read_place(iter.span, |me| me.pull(s, span)) {
+            Err(Flow::Fail(err)) if !self.leaving => self.header_failed(iter, err).map(|()| None),
+            other => other,
+        }
     }
 
     /// The next item of a `for` loop over a reader, or `None` at the end.
     /// A failed read goes to the `try` or `catch` of the loop's header
     /// `iter` (spec 14.3): `try` returns the error, `catch` runs its
-    /// handler and ends the loop. Without either, or with no header (a
-    /// stream's reader, spec 2.22), it is a panic.
+    /// handler and ends the loop. With no header (a stream's reader, spec
+    /// 2.22), it goes to the `try` or `catch` the file was opened in while
+    /// that is being worked out; otherwise it is a panic.
     pub(crate) fn reader_next(
         &mut self,
         r: &Shared,
@@ -113,6 +163,10 @@ impl<'a> Interp<'a> {
                         };
                         self.header_failed(iter, err).map(|()| None)
                     }
+                    None if self.place_open(r.borrow().place) => {
+                        self.leaving = false;
+                        Err(self.fs_error(&path, e))
+                    }
                     _ => Err(self.panic(format!("can't read {path}: {e}"), span)),
                 };
             }
@@ -126,7 +180,7 @@ impl<'a> Interp<'a> {
     /// Error `err` from a read in the loop whose header is `iter`, handled
     /// as the header's `try` or `catch` handles one (spec 14.3): `Ok`
     /// when the loop should end.
-    fn header_failed(&mut self, iter: &'a Expr, err: Value<'a>) -> Result<(), Flow<'a>> {
+    pub(crate) fn header_failed(&mut self, iter: &'a Expr, err: Value<'a>) -> Result<(), Flow<'a>> {
         match &iter.kind {
             ExprKind::Try { context, .. } => {
                 let err = match context {

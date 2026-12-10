@@ -256,7 +256,7 @@ impl<'a> Interp<'a> {
                 None => item,
             };
             let item = match &stream {
-                Some(s) => match self.pull(s, span)? {
+                Some(s) => match self.header_pull(s, iter, span)? {
                     Some(v) => v,
                     None => break,
                 },

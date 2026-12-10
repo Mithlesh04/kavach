@@ -17,9 +17,10 @@ use crate::shapes::{item_owned, len_of, shape};
 use kavach_kir::{RtOp, Shape};
 
 /// A stream the runtime makes: `next` gives its next item, an optional
-/// of type `code`, from what it holds and keeps.
+/// of type `code`, from what it holds and keeps. When its `fails` is
+/// set, a failed read is 0 with the error set (spec 2.22), else a panic.
 pub struct Pull {
-    pub next: fn(&mut Pull, i64, i32) -> i64,
+    pub next: fn(&mut Pull, i64, i32, bool) -> i64,
     /// The objects it holds, released with it.
     pub held: Vec<i64>,
     /// What it keeps between items.
@@ -42,7 +43,7 @@ pub(crate) fn new_pull(pull: Pull, code: i64) -> i64 {
 /// type `code` whose items closure `f` (owned) gives, until it gives
 /// `none`.
 pub fn from_fn(f: i64, code: i64) -> i64 {
-    fn call(p: &mut Pull, _code: i64, _line: i32) -> i64 {
+    fn call(p: &mut Pull, _code: i64, _line: i32, _fails: bool) -> i64 {
         let f = p.held[0];
         // SAFETY: the checker types the function given to `net.pieces_id`
         // `fn() -> T?`, which the code generator compiles as
@@ -84,8 +85,9 @@ pub fn reader_of(x: i64, code: i64) -> i64 {
 }
 
 /// The next item of stream `r` (owned) as an optional of type `code`, when
-/// it is a cursor or a receiver; `None` for a file's reader.
-pub fn next(r: i64, code: i64, line: i32) -> Option<i64> {
+/// it is a cursor, a receiver or a [`Pull`]; `None` for a file's reader.
+/// `fails` as a [`Pull`]'s.
+pub fn next(r: i64, code: i64, fails: bool, line: i32) -> Option<i64> {
     if matches!(&*data(r).borrow(), Data::Receiver(_)) {
         let take = |op, r| crate::rt_channels::chan_op(op, r, 0, 0, code, line);
         let v = take(RtOp::ChanTakeValue, r);
@@ -100,7 +102,7 @@ pub fn next(r: i64, code: i64, line: i32) -> Option<i64> {
         release(r);
         let mut p = pull.lock().unwrap_or_else(|e| e.into_inner());
         let next = p.next;
-        return Some(next(&mut p, code, line));
+        return Some(next(&mut p, code, line, fails));
     }
     let item = match &mut *data(r).borrow_mut() {
         Data::Items(_, at, end) if *at >= *end => None,

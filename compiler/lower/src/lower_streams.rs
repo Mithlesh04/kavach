@@ -12,98 +12,89 @@
 
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_lambda::LIST_LOOPS;
+use crate::lower_stream_loop::Failed;
 use kavach_ast as ast;
-use kavach_checker::STREAM_STEPS;
-use kavach_kir::RtOp;
-use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type, UnOp};
+use kavach_checker::{STREAM_STEPS, Ty};
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Stmt, Type};
 
 /// A chain's steps, the last written first: each its call, its name and
-/// its function.
-type Steps<'a> = Vec<(&'a ast::Expr, &'a str, &'a ast::Expr)>;
+/// its function (`enumerate` has none).
+pub(crate) type Steps<'a> = Vec<(&'a ast::Expr, &'a str, Option<&'a ast::Expr>)>;
 
 impl<'a> Lowerer<'a> {
-    /// Whether the value of `e` is a stream.
-    fn is_stream(&self, e: &ast::Expr) -> bool {
-        (self.c.expr_types.get(&(e.span.start, e.span.end))).is_some_and(kavach_checker::is_stream)
+    /// Whether the value of `e` is a stream, or a call that can fail
+    /// opens one (spec 2.22).
+    pub(crate) fn is_stream(&self, e: &ast::Expr) -> bool {
+        match self.c.expr_types.get(&(e.span.start, e.span.end)) {
+            Some(Ty::Result(ok, _)) => kavach_checker::is_stream(ok),
+            Some(t) => kavach_checker::is_stream(t),
+            None => false,
+        }
     }
 
     /// The steps of chain `e` over a stream, and the stream they read.
-    fn stream_steps(&self, mut e: &'a ast::Expr) -> Lowered<(Steps<'a>, &'a ast::Expr)> {
+    pub(crate) fn stream_steps(&self, mut e: &'a ast::Expr) -> Lowered<(Steps<'a>, &'a ast::Expr)> {
         let mut steps = Vec::new();
         while let ast::ExprKind::Call { callee, args, .. } = &e.kind
             && let ast::ExprKind::Field { base, name, .. } = &callee.kind
             && self.is_stream(base)
             && STREAM_STEPS.contains(&name.name.as_str())
         {
-            let (true, [g]) = (matches!(name.name.as_str(), "map" | "filter"), &args[..]) else {
-                return Err(self.unsupported(format!("`{}` on a stream", name.name), e.span));
+            let f = match (name.name.as_str(), &args[..]) {
+                ("enumerate", []) => None,
+                ("map" | "filter" | "flat_map", [g]) => Some(&g.value),
+                _ => return Err(self.unsupported(format!("`{}` on a stream", name.name), e.span)),
             };
-            steps.push((e, name.name.as_str(), &g.value));
+            steps.push((e, name.name.as_str(), f));
             e = base;
         }
         Ok((steps, e))
     }
 
     /// The type of the items that leave `steps` over stream `root`.
-    fn stream_item(&mut self, steps: &Steps<'a>, root: &'a ast::Expr) -> Lowered<Type> {
+    pub(crate) fn stream_item(&mut self, steps: &Steps<'a>, root: &'a ast::Expr) -> Lowered<Type> {
         let last = steps.first().map_or(root, |s| s.0);
         match self.ty_of(last).map(|t| self.shapes.shape(t).cloned())? {
-            Some(Shape::Reader(item)) => Ok(item),
+            Some(ir::Shape::Reader(item)) => Ok(item),
             _ => Err(self.unsupported("this stream", last.span)),
         }
     }
 
-    /// A loop that takes each item of stream `root`, runs it through
-    /// `steps`, and then `body`, which reads it in `var`.
-    fn stream_loop(
+    /// Where a failed read of `root` goes when a method reads it: into the
+    /// call's error (`pending_error`), kept in `error` or a new local,
+    /// with the statement that starts it. `None` when `root` can't fail.
+    fn read_error(
         &mut self,
-        steps: &Steps<'a>,
         root: &'a ast::Expr,
-        var: Local,
-        body: Block,
+        error: Option<Local>,
         line: u32,
-    ) -> Lowered<Vec<Stmt>> {
-        let reader = self.expr(root)?;
-        let Some(Shape::Reader(item)) = self.shapes.shape(reader.ty).cloned() else {
-            return Err(self.unsupported("this stream", root.span));
-        };
-        let (n, inner) = self.through_steps(steps, var, body, item, line)?;
-        let (r, opt) = (
-            self.new_local(reader.ty),
-            self.shapes_intern(Shape::Optional(item)),
-        );
-        let o = self.new_local(opt);
-        let next = K::Rt(RtOp::ReaderNext, vec![self.local_expr(r, line)]);
-        let present = self.at(
-            K::IsSome(Box::new(self.local_expr(o, line))),
-            Type::Bool,
-            line,
-        );
-        let ended = self.at(K::Unary(UnOp::Not, Box::new(present)), Type::Bool, line);
-        let leave = Block {
-            stmts: vec![Stmt::Break],
-            value: None,
-        };
-        let taken = K::Unwrap(Box::new(self.local_expr(o, line)));
-        let mut stmts = vec![
-            Stmt::Let(o, self.at(next, opt, line)),
-            Stmt::Expr(self.at(
-                K::If(Box::new(ended), leave, Block::default()),
-                Type::Unit,
-                line,
-            )),
-            Stmt::Let(n, self.at(taken, item, line)),
-        ];
-        stmts.extend(inner.stmts);
-        let body = Block { stmts, value: None };
-        let cond = self.at(K::Bool(true), Type::Bool, line);
-        Ok(vec![Stmt::Let(r, reader), Stmt::While { cond, body }])
+    ) -> Lowered<Option<(Failed<'a>, Option<Stmt>)>> {
+        if !self.can_fail(root) {
+            return Ok(None);
+        }
+        if let Some(e) = error {
+            return Ok(Some((Failed::Into(e), None)));
+        }
+        let err = self.read_error_type(root)?;
+        let held = self.held_error(err);
+        let e = self.new_local(held);
+        let start = Stmt::Let(e, self.at(K::None, held, line));
+        Ok(Some((Failed::Into(e), Some(start))))
+    }
+
+    /// The error a reading method's call fails with, when its stream's
+    /// opening can fail: `outcome` takes it (`pending_error`).
+    fn reads_fail(&mut self, failed: &Option<(Failed<'a>, Option<Stmt>)>) {
+        if let Some((Failed::Into(e), _)) = failed {
+            self.pending_error = Some(*e);
+        }
     }
 
     /// `s.steps….name(args)` on a stream `s`, a method that reads it: one
     /// loop. `None` when `base` is no stream.
     pub(crate) fn stream_call(
         &mut self,
+        call: &'a ast::Expr,
         base: &'a ast::Expr,
         name: &str,
         args: &'a [ast::Arg],
@@ -114,6 +105,10 @@ impl<'a> Lowerer<'a> {
             return Ok(None);
         }
         let line = self.line(span);
+        // A step kept as a value, not read here (`lower_stream_kept.rs`).
+        if STREAM_STEPS.contains(&name) {
+            return self.kept_steps(call).map(Some);
+        }
         let (steps, root) = self.stream_steps(base)?;
         let item = self.stream_item(&steps, root)?;
         let ends = |m: &str| LIST_LOOPS.contains(&m) && !matches!(m, "map" | "filter" | "flat_map");
@@ -122,7 +117,11 @@ impl<'a> Lowerer<'a> {
                 let (acc, var) = (self.new_local(ty), self.new_local(item));
                 let pushed = self.push_to(acc, self.local_expr(var, line));
                 let mut stmts = vec![Stmt::Let(acc, self.at(K::List(Vec::new()), ty, line))];
-                stmts.extend(self.stream_loop(&steps, root, var, pushed, line)?);
+                let failed = self.read_error(root, None, line)?;
+                let into = failed.as_ref().map(|f| f.0);
+                stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
+                stmts.extend(self.stream_loop(&steps, root, var, pushed, line, into)?);
+                self.reads_fail(&failed);
                 let value = Some(Box::new(self.local_expr(acc, line)));
                 return Ok(Some(self.at(K::Block(Block { stmts, value }), ty, line)));
             }
@@ -131,6 +130,9 @@ impl<'a> Lowerer<'a> {
                 return self
                     .stream_whole(&steps, root, item, name, sep, ty, line)
                     .map(Some);
+            }
+            ("contains" | "index_of", [v]) => {
+                return (self.stream_find(&steps, root, item, name, &v.value, ty, line)).map(Some);
             }
             (m, [f]) if ends(m) => {
                 let list = self.list_type(item);
@@ -172,9 +174,19 @@ impl<'a> Lowerer<'a> {
             counted.append(&mut body.stmts);
             body.stmts = counted;
         }
-        read.extend(self.stream_loop(&steps, root, var, body, line)?);
+        // A function given that can fail has set the call's error: a
+        // failed read sets it too.
+        let given = self.pending_error.take();
+        let failed = self.read_error(root, given, line)?;
+        let into = failed.as_ref().map(|f| f.0);
+        read.extend(self.stream_loop(&steps, root, var, body, line, into)?);
         b.stmts.splice(i..i, read);
         b.stmts.remove(0);
+        if let Some(start) = failed.as_ref().and_then(|f| f.1.clone()) {
+            b.stmts.insert(0, start);
+        }
+        self.pending_error = given;
+        self.reads_fail(&failed);
         Ok(Some(ir::Expr {
             kind: K::Block(b),
             ..looped
@@ -237,7 +249,11 @@ impl<'a> Lowerer<'a> {
         };
         let acc_ty = self.locals[acc as usize];
         stmts.push(Stmt::Let(acc, self.at(start, acc_ty, line)));
-        stmts.extend(self.stream_loop(steps, root, var, round, line)?);
+        let failed = self.read_error(root, None, line)?;
+        let into = failed.as_ref().map(|f| f.0);
+        stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
+        stmts.extend(self.stream_loop(steps, root, var, round, line, into)?);
+        self.reads_fail(&failed);
         let mut value = self.local_expr(acc, line);
         if let Some(sep) = sep {
             match self.more_method("join", vec![value, sep], ty, line) {
@@ -250,7 +266,9 @@ impl<'a> Lowerer<'a> {
     }
 
     /// `for pattern in s.steps…` over a stream (spec 2.22), or a `for`
-    /// over a receiver or a stream with no steps (`receive_loop`).
+    /// over a receiver or a stream with no steps (`receive_loop`). A
+    /// header with `try` or `catch` around a chain that opens the stream
+    /// takes its failed open or read (14.3).
     pub(crate) fn stream_for(
         &mut self,
         pattern: &'a ast::Pattern,
@@ -258,10 +276,16 @@ impl<'a> Lowerer<'a> {
         body: &'a ast::Block,
         out: &mut Vec<Stmt>,
     ) -> Lowered<()> {
-        let (steps, root) = self.stream_steps(iter)?;
+        let chain = match &iter.kind {
+            ast::ExprKind::Try { expr, .. } | ast::ExprKind::Catch { expr, .. } => expr,
+            _ => iter,
+        };
+        let (steps, root) = self.stream_steps(chain)?;
         if steps.is_empty() {
             return self.receive_loop(pattern, iter, body, out);
         }
+        let failed =
+            (!std::ptr::eq(chain, iter) && self.can_fail(root)).then_some(Failed::Header(iter));
         let item = self.stream_item(&steps, root)?;
         let var = self.new_local(item);
         let mut b = Block::default();
@@ -272,7 +296,73 @@ impl<'a> Lowerer<'a> {
         }
         self.block_into(body, false, &mut b)?;
         let line = self.line(iter.span);
-        out.extend(self.stream_loop(&steps, root, var, b, line)?);
+        out.extend(self.stream_loop(&steps, root, var, b, line, failed)?);
         Ok(())
+    }
+
+    /// `contains(v)` or `index_of(v)` at the end of a stream's steps: the
+    /// first item equal to `v` ends the loop, as on a list.
+    #[allow(clippy::too_many_arguments)]
+    fn stream_find(
+        &mut self,
+        steps: &Steps<'a>,
+        root: &'a ast::Expr,
+        item: Type,
+        name: &str,
+        wanted: &'a ast::Expr,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        // `v` is worked out before the stream is read.
+        let v = self.expr(wanted)?;
+        let v = self.coerce(v, item)?;
+        let w = self.new_local(item);
+        let (var, count) = (self.new_local(item), self.new_local(Type::I64));
+        let acc = self.new_local(ty);
+        let (start, found) = match name {
+            "contains" => (K::Bool(false), K::Bool(true)),
+            _ => (K::None, K::Some(Box::new(self.local_expr(count, line)))),
+        };
+        let list = self.list_type(item);
+        let one = self.at(K::List(vec![self.local_expr(var, line)]), list, line);
+        let place = self.shapes_intern(ir::Shape::Optional(Type::I64));
+        let at = K::Rt(
+            kavach_kir::RtOp::ListIndexOf,
+            vec![one, self.local_expr(w, line)],
+        );
+        let equal = self.at(
+            K::IsSome(Box::new(self.at(at, place, line))),
+            Type::Bool,
+            line,
+        );
+        let mut set = self.assign(acc, self.at(found, ty, line));
+        set.stmts.push(Stmt::Break);
+        let step = K::Binary(
+            BinOp::Add,
+            Box::new(self.local_expr(count, line)),
+            Box::new(self.at(K::Int(1), Type::I64, line)),
+        );
+        let mut round = vec![Stmt::Expr(self.at(
+            K::If(Box::new(equal), set, Block::default()),
+            Type::Unit,
+            line,
+        ))];
+        round.extend(self.assign(count, self.at(step, Type::I64, line)).stmts);
+        let round = Block {
+            stmts: round,
+            value: None,
+        };
+        let mut stmts = vec![
+            Stmt::Let(w, v),
+            Stmt::Let(count, self.at(K::Int(0), Type::I64, line)),
+            Stmt::Let(acc, self.at(start, ty, line)),
+        ];
+        let failed = self.read_error(root, None, line)?;
+        let into = failed.as_ref().map(|f| f.0);
+        stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
+        stmts.extend(self.stream_loop(steps, root, var, round, line, into)?);
+        self.reads_fail(&failed);
+        let value = Some(Box::new(self.local_expr(acc, line)));
+        Ok(self.at(K::Block(Block { stmts, value }), ty, line))
     }
 }

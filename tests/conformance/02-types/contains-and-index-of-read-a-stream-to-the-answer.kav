@@ -1,0 +1,24 @@
+// Rule: `contains` and `index_of` read a stream until they find an equal item, and leave the rest unread.
+// Spec: 2.22
+// expect output: read 1
+// expect output: read 2
+// expect output: true
+// expect output: 1
+// expect output: none
+// expect output: false
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2, 3]
+    print(s.map(seen).contains(2))
+    const words: Stream<String> = ["a", "b", "c"]
+    print(words.index_of("b") ?? -1)
+    const more: Stream<String> = ["a"]
+    print(more.index_of("z"))
+    const nums: Stream<Int> = 1..4
+    print(nums.filter(n => n > 1).contains(1))
+}

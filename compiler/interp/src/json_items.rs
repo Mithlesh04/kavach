@@ -24,6 +24,8 @@ pub(crate) struct Reading {
     ty: Ty,
     limits: Limits,
     ignore: bool,
+    /// The `try` or `catch` it was made in (spec 2.22, `files.rs`).
+    place: Option<crate::files::ReadPlace>,
 }
 
 impl<'a> Interp<'a> {
@@ -56,6 +58,7 @@ impl<'a> Interp<'a> {
             ty: item.into_iter().next().unwrap_or(Ty::Error),
             limits,
             ignore,
+            place: self.opened_place(),
         };
         let node = Node::JsonItems(source, Box::new(reading));
         Ok(Value::Stream(Rc::new(RefCell::new(node))))
@@ -63,7 +66,9 @@ impl<'a> Interp<'a> {
 
     /// The next item of `json.items` stream `s`, or `None` at the
     /// array's end. Text that isn't one array, or an item that isn't a
-    /// `T`, panics, as a failed read of a stream does (spec 2.22).
+    /// `T`, fails as a failed read of a stream does (spec 2.22): at the
+    /// `try` or `catch` it was made in while that is worked out, else a
+    /// panic.
     pub(crate) fn next_json_item(
         &mut self,
         s: &Stream<'a>,
@@ -95,6 +100,14 @@ impl<'a> Interp<'a> {
                 }
                 Err(ItemsFailed::Json(e)) => self.json_error(e),
             };
+            let place = match &*s.borrow() {
+                Node::JsonItems(_, r) => r.place,
+                _ => None,
+            };
+            if self.place_open(place) {
+                self.leaving = false;
+                return Err(Flow::Fail(failed));
+            }
             let shown = failed.display();
             return Err(self.panic(format!("can't read the JSON array: {shown}"), span));
         }

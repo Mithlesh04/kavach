@@ -384,8 +384,12 @@ impl<'a> Interp<'a> {
             _ => self.eval(base)?,
         };
         // A stream's methods read it item by item (spec 2.22).
+        // A stream a call that can fail opened, too.
         if let Some(t) = self.c.expr_types.get(&(base.span.start, base.span.end))
-            && kavach_checker::is_stream(t)
+            && match t {
+                kavach_checker::Ty::Result(ok, _) => kavach_checker::is_stream(ok),
+                t => kavach_checker::is_stream(t),
+            }
         {
             let args = args.into_iter().map(|(_, v)| v).collect();
             return self.stream_method(receiver, &name.name, args, span);

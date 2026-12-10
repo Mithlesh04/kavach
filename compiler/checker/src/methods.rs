@@ -22,6 +22,8 @@ impl Checker<'_> {
         args: &[Arg],
     ) -> Ty {
         let t = self.method_call_typed(e, base, name, generics, args);
+        // `try fs.lines(p).count(f)`: the opening's error (spec 2.22).
+        let t = self.opened_error(base, &name.name, t, e.span);
         // After the call, so the arguments' types are known (spec 6.3).
         self.check_arena_call(base, name, args);
         // An item a method gives out of a frozen value is frozen (2.20).
@@ -51,7 +53,7 @@ impl Checker<'_> {
         if let Some(t) = self.frozen_method(e, base, name, args) {
             return t;
         }
-        let mut recv = self.value(base, None);
+        let mut recv = self.stream_base(base, &name.name);
         // A literal receiver such as `5.wrapping_add(1)` is an `Int` by default.
         if let Ty::Var(v) = self.inf.shallow(&recv) {
             let default = match self.inf.kind(v) {

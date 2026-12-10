@@ -224,7 +224,7 @@ pub fn open(path: i64, size: Option<i64>, code: i64) -> i64 {
 /// when the loop's header handles it (`fails`, spec 14.3), else a panic.
 pub fn next(r: i64, code: i64, fails: bool, line: i32) -> i64 {
     // A list, a range or a receiver read as a stream (spec 2.22).
-    if let Some(item) = crate::rt_streams::next(r, code, line) {
+    if let Some(item) = crate::rt_streams::next(r, code, fails, line) {
         return item;
     }
     crate::rt_tasks::turn();

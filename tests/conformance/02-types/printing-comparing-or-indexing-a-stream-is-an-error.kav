@@ -1,0 +1,12 @@
+// Rule: Printing a stream, comparing two with `==` and `s[i]` need every item, so each is a compile error that says to write `.to_list()` first.
+// Spec: 2.22
+// expect compile error
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    const t: Stream<Int> = [1, 2]
+    const u: Stream<Int> = [3]
+    print(s)   // error: printing a stream needs every item: print `s.to_list()`
+    print(t == [1, 2])   // error: `==` on a stream needs every item
+    print(u[0])   // error: `u[i]` needs the items before it: write `u.to_list()[i]`
+}

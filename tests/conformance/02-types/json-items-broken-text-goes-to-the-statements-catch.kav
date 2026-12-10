@@ -1,0 +1,20 @@
+// Rule: A `json.items` stream read in the statement that makes it sends broken text, or an item that isn't a `T`, to that statement's `catch`, after the items before it were worked on.
+// Spec: 2.22
+// expect output: item 1
+// expect output: item 2
+// expect output: caught a JsonError
+// expect output: -1
+
+use std.json
+
+fn main() {
+    const pieces = ["[1, 2", ", oops]"].map(t => t.bytes())
+    const total = json.items<Int>(pieces).map(n => {
+        print(`item {n}`)
+        n
+    }).sum(n => n) catch _ => {
+        print("caught a JsonError")
+        -1
+    }
+    print(total)
+}

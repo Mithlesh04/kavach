@@ -10,7 +10,7 @@
 use crate::builtins::MethodSig;
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Expr, ExprKind};
+use kavach_ast::{Code, Expr, ExprKind, Span};
 
 /// A stream's methods that give a new stream: nothing is read yet.
 pub const STREAM_STEPS: [&str; 4] = ["map", "filter", "flat_map", "enumerate"];
@@ -87,5 +87,83 @@ impl Checker<'_> {
             m.ret = Ty::Builtin("Stream", vec![*made]);
         }
         Some(m)
+    }
+}
+
+impl Checker<'_> {
+    /// The type of `base`, the receiver of method `method`. A stream
+    /// opened by a call that can fail, read or stepped by the method, is
+    /// the stream: the method's call passes the error on (`opened_error`),
+    /// so `try fs.lines(p).count(f)` sends a failed open or read to its
+    /// `try` (spec 2.22).
+    pub(crate) fn stream_base(&mut self, base: &Expr, method: &str) -> Ty {
+        let t = self.infer(base, None);
+        match self.opened_by(&t, method) {
+            Some(ok) => ok,
+            None => self.handled(base, t),
+        }
+    }
+
+    /// The stream a call of type `t` opens, when it can fail and `method`
+    /// steps or reads it.
+    fn opened_by(&mut self, t: &Ty, method: &str) -> Option<Ty> {
+        let Ty::Result(ok, _) = t else {
+            return None;
+        };
+        let stepped = STREAM_STEPS.contains(&method) || STREAM_READS.contains(&method);
+        (stepped && is_stream(&self.inf.resolve(ok))).then(|| (**ok).clone())
+    }
+
+    /// `t`, the type of method `method`'s call on `base`, with the error of
+    /// the call that opened the stream `base` is, when it is one.
+    pub(crate) fn opened_error(&mut self, base: &Expr, method: &str, t: Ty, span: Span) -> Ty {
+        let Some(Ty::Result(ok, err)) = self.type_at(base.span) else {
+            return t;
+        };
+        if self
+            .opened_by(&Ty::Result(ok, err.clone()), method)
+            .is_none()
+        {
+            return t;
+        }
+        let err = *err;
+        match t {
+            Ty::Result(ok, own) => {
+                if !self.inf.unify(&own, &err) {
+                    let (a, b) = (self.show(&err), self.show(&own));
+                    self.error(span, Code::Check, format!("the stream fails with `{a}` and the function given here with `{b}`: give them one error type (spec 5.2)"));
+                }
+                Ty::Result(ok, own)
+            }
+            Ty::Error => Ty::Error,
+            t => Ty::Result(Box::new(t), Box::new(err)),
+        }
+    }
+
+    /// A stream printed, compared with `==` or `!=`, or indexed: each
+    /// needs every item, so it is an error that says to keep them with
+    /// `.to_list()` first (spec 2.22). `what` is the use, `t` the value's
+    /// type.
+    pub(crate) fn stream_misuse(&mut self, e: &Expr, t: &Ty, what: &str) -> bool {
+        if !is_stream(&self.inf.resolve(t)) {
+            return false;
+        }
+        let name = match &e.kind {
+            ExprKind::Name(id) => id.name.as_str(),
+            _ => "s",
+        };
+        let fix = match what {
+            "index" => format!(
+                "`{name}[i]` needs the items before it: write `{name}.to_list()[i]` to keep them all in memory"
+            ),
+            "print" => format!(
+                "printing a stream needs every item: print `{name}.to_list()` to keep them all in memory"
+            ),
+            op => format!(
+                "`{op}` on a stream needs every item: compare `{name}.to_list()` to keep them all in memory"
+            ),
+        };
+        self.error(e.span, Code::TypeMismatch, format!("{fix} (spec 2.22)"));
+        true
     }
 }

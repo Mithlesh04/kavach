@@ -211,6 +211,10 @@ impl Checker<'_> {
                 json
             }
             Ty::Error | Ty::Var(_) => Ty::Error,
+            other if self.stream_misuse(base, &other, "index") => {
+                self.value(index, None);
+                Ty::Error
+            }
             other => {
                 let shown = self.show(&other);
                 let help = self.unknown_help(&other, base, "[Int]", "$[…]");

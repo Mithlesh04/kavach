@@ -33,9 +33,9 @@ pub fn items(a: i64, b: i64, c: i64, code: i64) -> i64 {
 }
 
 /// The next item, an optional of type `code`. Text that isn't one array,
-/// or an item that isn't a `T`, panics, as a failed read of a stream
-/// does (spec 2.22).
-fn item(p: &mut Pull, code: i64, line: i32) -> i64 {
+/// or an item that isn't a `T`, fails as a failed read of a stream does
+/// (spec 2.22): 0 with the `JsonError` set when `fails`, else a panic.
+fn item(p: &mut Pull, code: i64, line: i32, fails: bool) -> i64 {
     let (source, limits, templates) = (p.held[0], p.held[1], p.held[2]);
     let Shape::Optional(t) = shape(type_of(code)) else {
         return 0;
@@ -75,6 +75,10 @@ fn item(p: &mut Pull, code: i64, line: i32) -> i64 {
             Err(ItemsFailed::Json(e)) => break crate::rt_json::error(e),
         }
     };
+    if fails {
+        crate::rt_errors::set_error(failed);
+        return 0;
+    }
     let shown = crate::display::display(failed, obj(failed).ty(), true);
     panic_with(&format!("can't read the JSON array: {shown}"), line)
 }

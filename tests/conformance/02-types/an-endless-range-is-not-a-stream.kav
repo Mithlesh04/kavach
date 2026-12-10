@@ -1,0 +1,11 @@
+// Rule: A range that never ends is not a stream for now: given where a `Stream<Int>` is expected, it is a compile error.
+// Spec: 2.22
+// expect compile error
+
+fn first(s: Stream<Int>) -> Int {
+    s.find(x => x > 5) ?? 0
+}
+
+fn main() {
+    print(first(1..infinity))   // error: a range that never ends
+}

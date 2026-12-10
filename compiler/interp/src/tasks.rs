@@ -322,6 +322,7 @@ impl<'a> Interp<'a> {
             result: Vec::new(),
             invariant_fields: Vec::new(),
             emptying: false,
+            read_places: Vec::new(),
             held_receiver: None,
             panic_trail: Default::default(),
             out: String::new(),

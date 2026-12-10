@@ -16,7 +16,13 @@ const STRING: Ty = Ty::Prim(Prim::String);
 impl Checker<'_> {
     /// The type of `e`, which must not be an unhandled failure (spec 5).
     pub(crate) fn value(&mut self, e: &Expr, expected: Option<&Ty>) -> Ty {
-        match self.infer(e, expected) {
+        let t = self.infer(e, expected);
+        self.handled(e, t)
+    }
+
+    /// Type `t` of `e`, which must not be an unhandled failure (spec 5).
+    pub(crate) fn handled(&mut self, e: &Expr, t: Ty) -> Ty {
+        match t {
             Ty::Result(ok, _) if self.in_example => *ok,
             // The one error a call may leave unhandled: a failure there
             // is a panic with its message (spec 5.10).

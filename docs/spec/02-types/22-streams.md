@@ -13,7 +13,7 @@ fn main() ! FsError uses Fs, Console {
 
 A stream gives the same items, in the same order, with the same errors, in the interpreter and in native code.
 
-*Not built yet:* slices of a stream, failed reads sent to the statement's `try` or `catch` (today a failed read panics, but in a `for`'s header, 14.3), endless ranges refused as streams, the errors for printing, comparing and indexing a stream and for a stream in a written list type, and, in native code, `flat_map`, `enumerate`, `contains` and `index_of` on a stream, and a step kept in a value instead of read where it is written.
+*Not built yet:* slices of a stream, the error for a stream in a written list, dict or tuple type, and, in native code, `enumerate` and `flat_map` in steps kept in a value (below), and functions that can fail there.
 
 ## Where streams come from
 
@@ -103,7 +103,11 @@ A source that can fail (a file, a network body, JSON text) sends a failed read t
 const errors = try fs.lines("server.log").count(l => l.contains("ERROR"))   // a failed read returns its FsError
 ```
 
-A stream kept and read in a later statement, or given to a function, has no such place: a failed read is then a panic, as 14.3 says of a reader kept in a variable.
+The steps' functions may fail too (3.3): the stream's error and theirs must then be one type (5.2). A `for` whose header has `try` or `catch` around such a chain works the same way: `for line in try fs.lines(path).map(l => l.trim())`.
+
+A stream kept and read in a later statement, or given to a function, has no such place: a failed read is then a panic, as 14.3 says of a reader kept in a variable. So is a stream opened inside another call of the statement, by a `try` of its own: in `try json.items<Order>(try fs.chunks(path, 65_536)).count(f)`, a failed read of the file is a panic, while broken JSON goes to the outer `try` (for a maintainer's review: the inner `try` has been worked out by the time the file is read).
+
+**A step kept in a value.** Steps need not be read where they are written: `json.items<Order>(src.map(f))` gives the stream `src.map(f)` to a function, and a function may return one. Its items still go through every step one at a time, when the stream is read.
 
 ## Ranges that never end
 

@@ -309,28 +309,30 @@ impl<'a> Interp<'a> {
                 false,
             )),
             ExprKind::DotLambda(body) => Ok(self.closure(Vec::new(), body, true)),
-            ExprKind::Try { expr, context } => match self.eval_checked(expr) {
-                Err(Flow::Fail(err)) => {
-                    let err = match context {
-                        Some(c) => {
-                            let text = self.eval(c)?.display();
-                            Value::Context(Rc::from(text), Box::new(err))
-                        }
-                        None => err,
-                    };
-                    self.note_try(&err, e.span);
-                    self.leaving = true;
-                    Err(Flow::Fail(err))
+            ExprKind::Try { expr, context } => {
+                match self.in_read_place(e.span, |me| me.eval_checked(expr)) {
+                    Err(Flow::Fail(err)) => {
+                        let err = match context {
+                            Some(c) => {
+                                let text = self.eval(c)?.display();
+                                Value::Context(Rc::from(text), Box::new(err))
+                            }
+                            None => err,
+                        };
+                        self.note_try(&err, e.span);
+                        self.leaving = true;
+                        Err(Flow::Fail(err))
+                    }
+                    other => other,
                 }
-                other => other,
-            },
+            }
             ExprKind::Catch {
                 expr,
                 binding,
                 handler,
             } => {
                 self.leaving = false;
-                let caught = self.eval_checked(expr);
+                let caught = self.in_read_place(e.span, |me| me.eval_checked(expr));
                 match caught {
                     // One raised by `fail` or `try` in an argument leaves the
                     // function instead (spec 5.3).

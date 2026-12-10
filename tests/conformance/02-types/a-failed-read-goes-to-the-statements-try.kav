@@ -1,0 +1,29 @@
+// Rule: A stream opened and read in one statement sends a failed read to the `try` on the call that opened it, after the items before it were worked on.
+// Spec: 2.22
+// expect output: read fine
+// expect output: try gave: NotText(path: "kavach-t-stream-try.txt")
+
+use std.fs
+
+fn seen(line: String) -> String {
+    print(`read {line}`)
+    line
+}
+
+fn errors(path: String) -> Int ! FsError uses Fs, Console {
+    try fs.lines(path).map(seen).count(l => l.starts_with("ERROR"))
+}
+
+fn main() ! FsError uses Fs, Console {
+    const path = "kavach-t-stream-try.txt"
+    const bad = Bytes([UInt8(255), UInt8(10)])
+    try fs.write_bytes(path, `fine\n`.bytes() + bad + `ERROR\n`.bytes())
+    const n = errors(path) catch e => {
+        print(`try gave: {e}`)
+        -1
+    }
+    if n >= 0 {
+        print(n)
+    }
+    try fs.remove(path)
+}

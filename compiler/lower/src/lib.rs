@@ -112,6 +112,8 @@ mod lower_slices;
 mod lower_statics;
 mod lower_std;
 mod lower_stmt;
+mod lower_stream_kept;
+mod lower_stream_loop;
 mod lower_streams;
 mod lower_tagged;
 mod lower_tasks;

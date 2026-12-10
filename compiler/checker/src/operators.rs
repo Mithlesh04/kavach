@@ -145,6 +145,9 @@ impl Checker<'_> {
             return;
         }
         self.no_fn_compare(op, l, r, t);
+        if self.stream_misuse(l, t, op.as_str()) {
+            return;
+        }
         if self.in_example {
             return;
         }

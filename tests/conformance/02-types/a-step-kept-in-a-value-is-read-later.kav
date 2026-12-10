@@ -1,0 +1,28 @@
+// Rule: A stream's steps may be kept in a value, given to a function or returned, and their items still go through every step one at a time when it is read.
+// Spec: 2.22
+// expect output: read 1
+// expect output: got 2
+// expect output: read 2
+// expect output: read 3
+// expect output: got 6
+// expect output: 30
+
+use std.json
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn odd_doubled(s: Stream<Int>) -> Stream<Int> {
+    s.map(seen).filter(x => x % 2 == 1).map(x => x * 2)
+}
+
+fn main() ! JsonError {
+    for x in odd_doubled([1, 2, 3]) {
+        print(`got {x}`)
+    }
+    const texts: Stream<String> = ["[10, ", "20]"]
+    const pieces = texts.map(t => t.bytes())
+    print(try json.items<Int>(pieces).sum(n => n))
+}

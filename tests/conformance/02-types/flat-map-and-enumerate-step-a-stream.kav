@@ -1,0 +1,29 @@
+// Rule: `flat_map` and `enumerate` are steps of a stream: each item goes through them before the next is read, and a method that has its answer stops there.
+// Spec: 2.22
+// expect output: read 1
+// expect output: read 2
+// expect output: [(0, 1), (1, 10), (2, 2), (3, 20)]
+// expect output: read 1
+// expect output: read 2
+// expect output: 20
+// expect output: 3
+
+fn seen(x: Int) -> Int {
+    print(`read {x}`)
+    x
+}
+
+fn main() {
+    const s: Stream<Int> = [1, 2]
+    print(s.map(seen).flat_map(x => [x, x * 10]).enumerate().to_list())
+    const t: Stream<Int> = [1, 2, 3]
+    print(t.map(seen).flat_map(x => [x, x * 10]).find(x => x > 10) ?? 0)
+    const u: Stream<String> = ["a", "b", "c", "d"]
+    let last = 0
+    for (i, w) in u.enumerate() {
+        if w == "d" {
+            last = i
+        }
+    }
+    print(last)
+}

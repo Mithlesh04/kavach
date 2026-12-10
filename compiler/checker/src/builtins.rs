@@ -341,7 +341,8 @@ impl Checker<'_> {
             match &a.name {
                 // A value after `sep:` is the parser's error already.
                 None => {
-                    self.value(&a.value, None);
+                    let t = self.value(&a.value, None);
+                    self.stream_misuse(&a.value, &t, "print");
                 }
                 Some(n) if n.name == "sep" || n.name == "end" => {
                     if given.contains(&n.name.as_str()) {
