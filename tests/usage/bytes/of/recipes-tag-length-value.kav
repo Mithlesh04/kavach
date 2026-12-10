@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: tuple, for, string.bytes, bytes.plus, bytes.len
-// expect output: Bytes(0100044173686102000450756e65070000)
+// expect output: Bytes(010004416e6e610200044f736c6f070000)
 // expect output: 17 bytes
 
 fn encode(fields: [(UInt8, String)]) -> Bytes {
@@ -22,8 +22,8 @@ fn encode(fields: [(UInt8, String)]) -> Bytes {
 
 fn main() {
     const fields: [(UInt8, String)] = [
-        (1, "Asha"),
-        (2, "Pune"),
+        (1, "Anna"),
+        (2, "Oslo"),
         (7, ""),
     ]
     const data = encode(fields)

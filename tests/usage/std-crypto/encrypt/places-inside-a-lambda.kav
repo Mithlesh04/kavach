@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, catch, std.crypto.aes_key, std.crypto.decrypt
-// expect output: Asha Ben
+// expect output: Anna Ben
 
 use std.crypto
 
 fn main() ! CryptoError {
     const key = crypto.aes_key()
-    const sealed = ["Asha", "Ben"].map(name => crypto.encrypt(key, name.bytes()) catch _ => Bytes([]))
+    const sealed = ["Anna", "Ben"].map(name => crypto.encrypt(key, name.bytes()) catch _ => Bytes([]))
     const first = (try crypto.decrypt(key, sealed[0])).text() ?? ""
     const second = (try crypto.decrypt(key, sealed[1])).text() ?? ""
     print(`{first} {second}`)

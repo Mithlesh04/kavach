@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: while, if let, break, bytes.slice, bytes.text, list.push
-// expect output: [Asha]
+// expect output: [Anna]
 // expect output: []
-// expect output: [Pune Hills]
+// expect output: [Oslo Hills]
 
 fn records(data: Bytes) -> [String] {
     let found: [String] = []
@@ -26,7 +26,7 @@ fn records(data: Bytes) -> [String] {
 }
 
 fn main() {
-    const data = Bytes([4]) + "Asha".bytes() + Bytes([0]) + Bytes([10]) + "Pune Hills".bytes()
+    const data = Bytes([4]) + "Anna".bytes() + Bytes([0]) + Bytes([10]) + "Oslo Hills".bytes()
     for r in records(data) {
         print(`[{r}]`)
     }

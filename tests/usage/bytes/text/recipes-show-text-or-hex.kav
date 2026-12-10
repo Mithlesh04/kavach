@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: if let, string.bytes, bytes.slice, for
-// expect output: text: Asha
+// expect output: text: Anna
 // expect output: binary: Bytes(ff0010)
 // expect output: text: café
 // expect output: binary: Bytes(636166c3)
@@ -22,7 +22,7 @@ fn show(field: Bytes) -> String {
 fn main() {
     const cafe = "café".bytes()
     const fields: [Bytes] = [
-        "Asha".bytes(),
+        "Anna".bytes(),
         Bytes([0xff, 0x00, 0x10]),
         cafe,
         cafe[:4],

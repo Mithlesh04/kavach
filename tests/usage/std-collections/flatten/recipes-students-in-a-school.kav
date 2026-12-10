@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: dict.values, dict.keys, list.sort, list.join, list.filter, operator.default
-// expect output: 3 students: Asha, Meera, Ravi
+// expect output: 3 students: Anna, Liam, Maria
 // expect output: empty classes: ["6C"]
 
 use std.collections
 
 fn main() {
-    const classes: {String: [String]} = {"6A": ["Ravi", "Asha"], "6B": ["Meera"], "6C": []}
+    const classes: {String: [String]} = {"6A": ["Liam", "Anna"], "6B": ["Maria"], "6C": []}
     const everyone = collections.flatten(classes.values())
     print(`{everyone.len()} students: {everyone.sort().join(", ")}`)
     const empty = classes.keys().filter(c => (classes[c] ?? []).is_empty())

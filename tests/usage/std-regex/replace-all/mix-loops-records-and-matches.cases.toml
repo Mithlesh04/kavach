@@ -20,13 +20,13 @@ rows = [
     for line in `a  b\n  c\td  `.lines() {
         print(`[{spaces.replace_all(line.trim(), " ")}]`)
     }''', "[a b]\n[c d]"],
-  ["patterns-made-from-the-keys-of-a-dict", "", '''    const values = {"name": "Asha", "day": "Monday"}
+  ["patterns-made-from-the-keys-of-a-dict", "", '''    const values = {"name": "Anna", "day": "Monday"}
     let letter = "Dear <name>, see you <day>, <name>."
     for (key, value) in values {
         const slot = try regex.new(`<{key}>`)
         letter = slot.replace_all(letter, value)
     }
-    print(letter)''', "Dear Asha, see you Monday, Asha."],
+    print(letter)''', "Dear Anna, see you Monday, Anna."],
   ["named-groups-in-a-lambda-in-map", "", '''    const date = try regex.new("(?<d>\d{2})/(?<m>\d{2})")
     print(["01/02 and 03/04", "none"].map(s => date.replace_all(s, "${m}-${d}")))''', '["02-01 and 04-03", "none"]'],
   ["a-record-method-given-the-pattern", '''type Post {

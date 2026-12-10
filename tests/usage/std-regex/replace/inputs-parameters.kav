@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Rao, Asha
+// expect output: Lee, Anna
 
 use std.regex
 
@@ -15,5 +15,5 @@ fn last_first(name: String, rule: regex.Regex, layout: String) -> String {
 
 fn main() ! Error {
     const two_words = try regex.new("(\w+) (\w+)")
-    print(last_first("Asha Rao", two_words, "$2, $1"))
+    print(last_first("Anna Lee", two_words, "$2, $1"))
 }

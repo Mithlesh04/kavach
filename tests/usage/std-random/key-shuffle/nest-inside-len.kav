@@ -10,5 +10,5 @@
 use std.random
 
 fn main() {
-    print(`{random.key(6).shuffle(["Asha", "Ben", "Chen", "Dara"]).len()} players`)
+    print(`{random.key(6).shuffle(["Anna", "Ben", "Chen", "Dara"]).len()} players`)
 }

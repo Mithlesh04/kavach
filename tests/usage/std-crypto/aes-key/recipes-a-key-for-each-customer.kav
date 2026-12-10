@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.encrypt, std.crypto.decrypt, dict
-// expect output: asha: invoice 7
+// expect output: anna: invoice 7
 // expect output: ben: tampered
 
 use std.crypto
@@ -20,10 +20,10 @@ fn open(key: Bytes, sealed: Bytes) -> String {
 }
 
 fn main() ! CryptoError {
-    const keys = {"asha": crypto.aes_key(), "ben": crypto.aes_key()}
-    const asha_key = keys.get("asha") ?? Bytes([])
+    const keys = {"anna": crypto.aes_key(), "ben": crypto.aes_key()}
+    const anna_key = keys.get("anna") ?? Bytes([])
     const ben_key = keys.get("ben") ?? Bytes([])
-    const sealed = try crypto.encrypt(asha_key, "invoice 7".bytes())
-    print(`asha: {open(asha_key, sealed)}`)
+    const sealed = try crypto.encrypt(anna_key, "invoice 7".bytes())
+    print(`anna: {open(anna_key, sealed)}`)
     print(`ben: {open(ben_key, sealed)}`)
 }

@@ -16,7 +16,7 @@ fn main() ! Error {
         "phone": try regex.new("^\d{10}$"),
         "pin": try regex.new("^\d{6}$"),
     }
-    const form = {"email": "asha@shop.in", "phone": "98765-4321", "pin": "411001"}
+    const form = {"email": "anna@shop.io", "phone": "98765-4321", "pin": "482913"}
     const failing = rules.keys().filter(field => {
         const value = form[field] ?? ""
         not (rules[field]?.is_match(value) ?? false)

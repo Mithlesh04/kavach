@@ -17,5 +17,5 @@ type Player {
 
 fn main() {
     print(random.shuffle((0..10).map(i => i)).sum(n => n))
-    print(random.shuffle([Player(name: "Asha"), Player(name: "Ben")]).len())
+    print(random.shuffle([Player(name: "Anna"), Player(name: "Ben")]).len())
 }

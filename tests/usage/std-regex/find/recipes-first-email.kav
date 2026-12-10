@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: asha.rao@example.com
+// expect output: anna.lee@example.com
 // expect output: no email
 
 use std.regex
@@ -16,6 +16,6 @@ fn first_email(message: String, email: regex.Regex) -> String {
 
 fn main() ! Error {
     const email = try regex.new("[\w.+-]+@[\w-]+\.[\w.]+")
-    print(first_email("write to asha.rao@example.com or ravi@example.org", email))
+    print(first_email("write to anna.lee@example.com or liam@example.org", email))
     print(first_email("call me", email))
 }

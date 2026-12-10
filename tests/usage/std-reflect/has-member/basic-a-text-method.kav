@@ -8,5 +8,5 @@
 // expect output: true false
 
 fn main() {
-    print(`{"chai".has_member("upper")} {"chai".has_member("shout")}`)
+    print(`{"soda".has_member("upper")} {"soda".has_member("shout")}`)
 }

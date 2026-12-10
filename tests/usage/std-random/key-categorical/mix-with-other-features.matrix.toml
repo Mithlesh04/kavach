@@ -45,7 +45,7 @@ code = '''
 [[axes.with]]
 name = "method"
 how = "in a method of a record that holds the items and their weights"
-out = "rice\ndal"
+out = "rice\nsoup"
 decl = '''
 type Menu {
     dishes: [String]
@@ -58,7 +58,7 @@ type Menu {
 
 '''
 code = '''
-    const menu = Menu(dishes: ["dal", "rice"], weights: [1.0, 1.0])
+    const menu = Menu(dishes: ["soup", "rice"], weights: [1.0, 1.0])
     print(menu.choose(random.key(7)))
     print(menu.choose(random.key(2)))'''
 

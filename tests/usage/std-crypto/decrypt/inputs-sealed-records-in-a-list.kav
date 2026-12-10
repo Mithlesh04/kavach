@@ -6,14 +6,14 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.aes_key, std.crypto.encrypt
-// expect output: Asha
+// expect output: Anna
 // expect output: Ben
 
 use std.crypto
 
 fn main() ! CryptoError {
     const key = crypto.aes_key()
-    const stored = [try crypto.encrypt(key, "Asha".bytes()), try crypto.encrypt(key, "Ben".bytes())]
+    const stored = [try crypto.encrypt(key, "Anna".bytes()), try crypto.encrypt(key, "Ben".bytes())]
     for sealed in stored {
         print((try crypto.decrypt(key, sealed)).text() ?? "")
     }

@@ -39,7 +39,7 @@ rows = [
   ["a-module-constant-pattern", '''const price_pattern = "\d+\.\d{2}"
 
 ''', '''    const prices = try regex.new(price_pattern)
-    print(prices.find_all("tea 1.50, cake 12.25").map(p => `Rs {p}`).join(", "))''', "Rs 1.50, Rs 12.25"],
+    print(prices.find_all("tea 1.50, cake 12.25").map(p => `EUR {p}`).join(", "))''', "EUR 1.50, EUR 12.25"],
   ["a-record-field-and-a-method-in-a-filter", '''type Rule {
     name: String
     check: regex.Regex

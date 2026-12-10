@@ -14,10 +14,10 @@ template = '''
 expect_output = ["{out}"]
 columns = ["with", "decls", "body", "out"]
 rows = [
-  ["first-and-last-of-each-word-in-a-template", "", '''    for word in "Asha ravi".words() {
+  ["first-and-last-of-each-word-in-a-template", "", '''    for word in "Anna liam".words() {
         const data = word.bytes()
         print(`{word}: {data[0]} {data[#1]}`)
-    }''', "Asha: 65 97\nravi: 114 105"],
+    }''', "Anna: 65 97\nliam: 108 109"],
   ["matched-on-values-ranges-and-a-guard", '''fn kind(tag: UInt8) -> String {
     match tag {
         0 => "nil",

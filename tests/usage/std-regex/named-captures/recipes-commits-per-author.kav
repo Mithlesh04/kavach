@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, optional, for
-// expect output: {"asha": 2, "ravi": 1, "unknown": 1}
+// expect output: {"anna": 2, "liam": 1, "unknown": 1}
 
 use std.regex
 
@@ -23,10 +23,10 @@ fn per_author(log: [String], commit: regex.Regex) -> {String: Int} {
 fn main() ! Error {
     const commit = try regex.new("^(?<hash>[0-9a-f]{7}) (?<subject>.+) \((?<author>\w+)\)$")
     const log = [
-        "a1b2c3d Fix crash on start (asha)",
-        "9f8e7d6 Add dark mode (ravi)",
+        "a1b2c3d Fix crash on start (anna)",
+        "9f8e7d6 Add dark mode (liam)",
         "merge branch main",
-        "0a0b0c0 Update docs (asha)",
+        "0a0b0c0 Update docs (anna)",
     ]
     print(per_author(log, commit))
 }

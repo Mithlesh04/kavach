@@ -57,6 +57,6 @@ rows = [
 }
 
 ''', '''    const word = try regex.new("\w+")
-    const (first, count) = name_parts("Asha  K. Rao", word)
-    print(`{first} has {count} parts`)''', "Asha has 3 parts"],
+    const (first, count) = name_parts("Anna  K. Lee", word)
+    print(`{first} has {count} parts`)''', "Anna has 3 parts"],
 ]

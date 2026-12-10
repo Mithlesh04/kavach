@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: std.crypto.encrypt, std.crypto.decrypt, record, try, for
 // expect output: master key: 32 bytes
-// expect output: payroll.csv: asha,52000
-// expect output: leave.csv: ravi,3 days
+// expect output: payroll.csv: anna,52000
+// expect output: leave.csv: liam,3 days
 
 use std.crypto
 
@@ -32,7 +32,7 @@ fn open(master: Bytes, s: Sealed) -> String ! CryptoError {
 fn main() ! CryptoError {
     const master = crypto.aes_key()
     print(`master key: {master.len()} bytes`)
-    const files = [try seal(master, "payroll.csv", "asha,52000"), try seal(master, "leave.csv", "ravi,3 days")]
+    const files = [try seal(master, "payroll.csv", "anna,52000"), try seal(master, "leave.csv", "liam,3 days")]
     for f in files {
         print(`{f.name}: {try open(master, f)}`)
     }

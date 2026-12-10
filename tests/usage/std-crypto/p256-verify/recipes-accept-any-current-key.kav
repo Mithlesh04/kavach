@@ -17,7 +17,7 @@ fn main() ! CryptoError {
     const new_key = crypto.p256_secret()
     const stranger = crypto.p256_secret()
     const current = [try crypto.p256_public(old_key), try crypto.p256_public(new_key)]
-    const token = "sub=asha;exp=1767225600".bytes()
+    const token = "sub=anna;exp=1767225600".bytes()
     for (name, key) in [("old key", old_key), ("new key", new_key), ("stranger", stranger)] {
         const signature = try crypto.p256_sign(key, token)
         const verdict = if current.any(public => crypto.p256_verify(public, token, signature)) { "accepted" } else { "refused" }

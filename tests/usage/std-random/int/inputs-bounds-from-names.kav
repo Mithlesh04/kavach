@@ -14,7 +14,7 @@ fn main() {
     const low = 100
     const n = random.int(low, low + 10)
     print(n >= 100 and n < 110)
-    const names = ["Asha", "Ben", "Chen"]
+    const names = ["Anna", "Ben", "Chen"]
     const i = random.int(0, names.len())
     print(i >= 0 and i < 3)
 }

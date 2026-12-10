@@ -11,10 +11,10 @@
 use std.random
 
 fn greet(name: String) -> String uses Random {
-    const greetings = ["Hello", "Namaste", "Welcome"]
+    const greetings = ["Hello", "Bonjour", "Welcome"]
     `{random.pick(greetings) ?? "Hello"}, {name}!`
 }
 
 fn main() {
-    print(greet("Asha").ends_with(", Asha!"))
+    print(greet("Anna").ends_with(", Anna!"))
 }

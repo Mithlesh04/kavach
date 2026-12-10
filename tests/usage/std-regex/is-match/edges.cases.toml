@@ -18,7 +18,7 @@ columns = ["case", "pattern", "input", "out", "says"]
 rows = [
   ["empty-anchored", '"^$"',    '""',       "true",  "^$ matches empty text."],
   ["star-empty",     '"x*"',    '""',       "true",  "x* matches empty text, with no x."],
-  ["case",           '"chai"',  '"Chai"',   "false", "Without (?i), case counts."],
+  ["case",           '"soda"',  '"Soda"',   "false", "Without (?i), case counts."],
   ["accent",         '"é"',     '"café"',   "true",  "A pattern may hold any Unicode character."],
   ["no-match",       '"\d"',    '"abc"',    "false", "Text without a match gives false."],
 ]

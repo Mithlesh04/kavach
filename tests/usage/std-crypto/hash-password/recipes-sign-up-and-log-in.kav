@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.check_password, dict
-// expect output: asha: welcome
-// expect output: asha: wrong password
+// expect output: anna: welcome
+// expect output: anna: wrong password
 // expect output: ben: no such user
 
 use std.crypto
@@ -22,8 +22,8 @@ fn log_in(users: {String: String}, name: String, typed: String) -> String {
 
 fn main() {
     let users: {String: String} = {:}
-    users["asha"] = crypto.hash_password("correct horse")
-    print(`asha: {log_in(users, "asha", "correct horse")}`)
-    print(`asha: {log_in(users, "asha", "correct horses")}`)
+    users["anna"] = crypto.hash_password("correct horse")
+    print(`anna: {log_in(users, "anna", "correct horse")}`)
+    print(`anna: {log_in(users, "anna", "correct horses")}`)
     print(`ben: {log_in(users, "ben", "correct horse")}`)
 }

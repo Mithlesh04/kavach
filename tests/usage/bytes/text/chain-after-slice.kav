@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: bytes.slice
-// expect output: ch
+// expect output: so
 
 fn main() {
-    print("chai".bytes()[0:2].text() ?? "")
+    print("soda".bytes()[0:2].text() ?? "")
 }

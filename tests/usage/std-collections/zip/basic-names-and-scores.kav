@@ -5,10 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: [("Asha", 91), ("Ben", 78)]
+// expect output: [("Anna", 91), ("Ben", 78)]
 
 use std.collections
 
 fn main() {
-    print(collections.zip(["Asha", "Ben"], [91, 78]))
+    print(collections.zip(["Anna", "Ben"], [91, 78]))
 }

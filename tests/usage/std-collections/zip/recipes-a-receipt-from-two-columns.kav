@@ -7,13 +7,13 @@
 // Schema: 1
 // Uses: list.sum
 // expect output: tea 20.00
-// expect output: samosa 15.50
+// expect output: muffin 15.50
 // expect output: total 35.50
 
 use std.collections
 
 fn main() {
-    const items = ["tea", "samosa"]
+    const items = ["tea", "muffin"]
     const prices: [Decimal] = [20.00, 15.50]
     for (item, price) in collections.zip(items, prices) {
         print(item, price)

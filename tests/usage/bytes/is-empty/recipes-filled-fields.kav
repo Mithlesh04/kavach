@@ -7,8 +7,8 @@
 // Schema: 1
 // Uses: list.filter, lambda, bytes.text, optional, for
 // expect output: 3 of 5 fields filled
-// expect output: Asha
-// expect output: Pune
+// expect output: Anna
+// expect output: Oslo
 // expect output: (not text)
 
 fn show(field: Bytes) -> String {
@@ -17,9 +17,9 @@ fn show(field: Bytes) -> String {
 
 fn main() {
     const fields: [Bytes] = [
-        "Asha".bytes(),
+        "Anna".bytes(),
         Bytes([]),
-        "Pune".bytes(),
+        "Oslo".bytes(),
         Bytes([255, 254]),
         Bytes([]),
     ]

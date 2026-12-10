@@ -9,7 +9,7 @@
 // expect output: timeout: 30000 ms
 // expect output: retries: 5
 // expect output: delay: 250 ms
-// expect output: name=asha: not a number
+// expect output: name=anna: not a number
 
 use std.regex
 
@@ -28,7 +28,7 @@ fn describe(setting: String, rule: regex.Regex) -> String {
 
 fn main() ! Error {
     const rule = try regex.new("^(\w+)=(\d+)(ms|s)?$")
-    for setting in ["timeout=30s", "retries=5", "delay=250ms", "name=asha"] {
+    for setting in ["timeout=30s", "retries=5", "delay=250ms", "name=anna"] {
         print(describe(setting, rule))
     }
 }

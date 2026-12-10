@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: dict
-// expect output: Asha
+// expect output: Anna
 
 use std.uuid
 
 fn main() {
-    const names = {[uuid.Uuid(high: 0, low: 1)]: "Asha", [uuid.Uuid(high: 0, low: 2)]: "Ravi"}
+    const names = {[uuid.Uuid(high: 0, low: 1)]: "Anna", [uuid.Uuid(high: 0, low: 2)]: "Liam"}
     print(names.get(uuid.Uuid(high: 0, low: 1)) ?? "nobody")
 }

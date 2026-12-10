@@ -9,6 +9,6 @@
 // expect output: [true, true]
 
 fn main() {
-    const words = ["tea", "chai"]
+    const words = ["tea", "soda"]
     print(words.map(w => w.has_member("upper")))
 }

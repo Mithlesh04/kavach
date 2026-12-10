@@ -11,7 +11,7 @@
 use std.random
 
 fn main() {
-    const guests = ["Asha", "Ben", "Chen"]
+    const guests = ["Anna", "Ben", "Chen"]
     let seats = 0
     for (seat, _guest) in random.shuffle(guests).enumerate() {
         seats += seat + 1

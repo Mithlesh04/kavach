@@ -57,7 +57,7 @@ fn read_version(rule: regex.Regex, tag: String) -> Version? {
     }
     print(stock)''', '{"tea": 3, "milk": 12}'],
   ["a-lambda-in-count-over-the-groups", "", '''    const name = try regex.new("(\w+) (\w+ )?(\w+)")
-    for full in ["Asha Rao", "Ravi K Das"] {
+    for full in ["Anna Lee", "Liam K Ito"] {
         const groups = name.captures(full) ?? []
         print(groups.count(g => g != none))
     }''', "3\n4"],

@@ -27,8 +27,8 @@ fn main() {
 expect_output = ["{shown}"]
 columns = ["id", "names", "scores", "shown"]
 rows = [
-  ["same-length", '["Asha", "Ben", "Chen"]', "[72, none, 50]", 'Asha: passed with 72\nBen: absent\nChen: passed with 50\n[("Asha", 72), ("Ben", none), ("Chen", 50)]'],
-  ["more-names-than-scores", '["Asha", "Ben", "Chen"]', "[49]", 'Asha: failed with 49\n[("Asha", 49)]'],
-  ["more-scores-than-names", '["Dev"]', "[none, 90]", 'Dev: absent\n[("Dev", none)]'],
+  ["same-length", '["Anna", "Ben", "Chen"]', "[72, none, 50]", 'Anna: passed with 72\nBen: absent\nChen: passed with 50\n[("Anna", 72), ("Ben", none), ("Chen", 50)]'],
+  ["more-names-than-scores", '["Anna", "Ben", "Chen"]', "[49]", 'Anna: failed with 49\n[("Anna", 49)]'],
+  ["more-scores-than-names", '["Ben"]', "[none, 90]", 'Ben: absent\n[("Ben", none)]'],
   ["no-names", "[]", "[10]", '[]'],
 ]

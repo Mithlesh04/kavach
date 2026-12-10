@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.compress.encode_bytes, bytes.of, bytes.read, bytes.slice, while
-// expect output: player: asha lvl 7
+// expect output: player: anna lvl 7
 // expect output: map: forest
 // expect output: 2 sections
 
@@ -18,7 +18,7 @@ fn section(text: String, format: Int, level: Int) -> Bytes {
 }
 
 fn main() ! CompressError {
-    const save = section("player: asha lvl 7", 4, 0) + section("map: forest", 0, 9)
+    const save = section("player: anna lvl 7", 4, 0) + section("map: forest", 0, 9)
     let at = 0
     let count = 0
     while at < save.len() {

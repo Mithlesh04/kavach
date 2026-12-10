@@ -6,15 +6,15 @@
 // Source: ai
 // Schema: 1
 // Uses: std.regex.Regex.is_match
-// expect output: asha_31 true
+// expect output: anna_31 true
 // expect output: x false
-// expect output: Ravi false
+// expect output: Liam false
 
 use std.regex
 
 fn main() ! Error {
     const valid = try regex.new("^[a-z0-9_]{3,16}$")
-    for name in ["asha_31", "x", "Ravi"] {
+    for name in ["anna_31", "x", "Liam"] {
         print(name, valid.is_match(name))
     }
 }

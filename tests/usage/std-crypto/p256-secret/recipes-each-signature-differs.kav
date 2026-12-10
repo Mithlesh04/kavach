@@ -15,7 +15,7 @@ use std.crypto
 fn main() ! CryptoError {
     const key = crypto.p256_secret()
     const public = try crypto.p256_public(key)
-    const json_claims = `\{"sub":"asha"}`
+    const json_claims = `\{"sub":"anna"}`
     const claims = base64.encode(json_claims.bytes(), url: true, pad: false).bytes()
     let signatures: [Bytes] = []
     for _ in 0..2 {

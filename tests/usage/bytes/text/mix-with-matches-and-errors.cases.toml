@@ -45,11 +45,11 @@ fn decode(raw: Bytes) -> String ! DecodeError {
 
 ''', " ! Error", '''    print(try decode("ok".bytes()))
     print(decode(Bytes([255, 254])) catch e => `failed: {e}`)''', "ok\nfailed: NotText(size: 2)"],
-  ["of-ranges-kept-in-a-dict-keyed-by-text", "", "", '''    const raw = "AshaPune".bytes()
+  ["of-ranges-kept-in-a-dict-keyed-by-text", "", "", '''    const raw = "AnnaOslo".bytes()
     const fields = {"name": (0, 4), "city": (4, 8)}
     for (field, span) in fields {
         print(`{field}: {raw.text(span.0, span.1) ?? "?"}`)
-    }''', "name: Asha\ncity: Pune"],
+    }''', "name: Anna\ncity: Oslo"],
   ["in-lambdas-given-to-map-then-joined", "", "", '''    const words = "tea café".words().map(w => w.bytes())
     print(words.map(b => b.text() ?? "?").map(t => t.upper()).join("+"))''', "TEA+CAFÉ"],
   ["of-a-range-that-cuts-a-character", "", "", '''    const name = "née".bytes()

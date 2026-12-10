@@ -16,7 +16,7 @@ fn quiz_order(questions: [String]) -> [String] uses Random {
 }
 
 fn main() {
-    const questions = ["2 + 2?", "Capital of India?", "Largest ocean?"]
+    const questions = ["2 + 2?", "Capital of Japan?", "Largest ocean?"]
     const order = quiz_order(questions)
     print(`{order.len()} questions`)
     print(order.sort() == questions.sort())

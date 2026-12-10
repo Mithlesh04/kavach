@@ -18,7 +18,7 @@ expect_output = ["{output}"]
 columns = ["case", "ptype", "rtype", "body", "props", "output"]
 rows = [
   ["int-to-bool",       "Int",             "Bool",      "p > 10",               "12",                         "true"],
-  ["text-to-int",       "String",          "Int",       "p.len()",              '"chai"',                     "4"],
+  ["text-to-int",       "String",          "Int",       "p.len()",              '"soda"',                     "4"],
   ["list-to-int",       "[Int]",           "Int",       "p.sum(x => x)",        "[1, 2, 3]",                  "6"],
   ["tuple-to-text",     "(String, Int)",   "String",    "`{p.0}={p.1}`",        '("size", 3)',                "size=3"],
   ["optional-to-text",  "Int?",            "String",    'if p == none { "none" } else { "some" }', "none", "none"],

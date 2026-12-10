@@ -7,11 +7,11 @@
 // Schema: 1
 // Uses: string.bytes, dict, for, bytes.len, bytes.text, bytes.slice
 // expect output: 106 bytes
-// expect output: ends with {"name":"Asha"}
+// expect output: ends with {"name":"Anna"}
 
 fn request(path: String, body: Bytes) -> Bytes {
     const headers = {
-        "Host": "shop.in",
+        "Host": "shop.io",
         "Content-Type": "application/json",
         "Content-Length": `{body.len()}`,
     }
@@ -23,7 +23,7 @@ fn request(path: String, body: Bytes) -> Bytes {
 }
 
 fn main() {
-    const body = `\{"name":"Asha"}`.bytes()
+    const body = `\{"name":"Anna"}`.bytes()
     const data = request("/users", body)
     print(`{data.len()} bytes`)
     print(`ends with {data[#body.len():].text() ?? "?"}`)

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.aes_key, std.crypto.decrypt, std.json.stringify, std.json.decode, std.base64.encode, std.base64.decode, record
-// expect output: Patient(name: "Asha", blood: "B+", allergies: ["penicillin"])
+// expect output: Patient(name: "Anna", blood: "B+", allergies: ["penicillin"])
 
 use std.base64
 use std.crypto
@@ -30,6 +30,6 @@ fn load(key: Bytes, stored: String) -> Patient ! Error {
 
 fn main() ! Error {
     const key = crypto.aes_key()
-    const stored = try store(key, Patient(name: "Asha", blood: "B+", allergies: ["penicillin"]))
+    const stored = try store(key, Patient(name: "Anna", blood: "B+", allergies: ["penicillin"]))
     print(try load(key, stored))
 }

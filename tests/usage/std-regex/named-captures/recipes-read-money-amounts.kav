@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: record, dict, optional, if let, catch, for
 // expect output: Money(currency: "USD", cents: 1250)
-// expect output: Money(currency: "INR", cents: 99900)
+// expect output: Money(currency: "CHF", cents: 99900)
 // expect output: Money(currency: "EUR", cents: 1205)
 // expect output: twelve: not an amount
 
@@ -30,7 +30,7 @@ fn read_money(amount: String, rule: regex.Regex) -> Money? {
 
 fn main() ! Error {
     const rule = try regex.new("^(?<cur>[A-Z]{3}) ?(?<whole>\d+)(\.(?<cents>\d{2}))?$")
-    for amount in ["USD 12.50", "INR 999", "EUR12.05", "twelve"] {
+    for amount in ["USD 12.50", "CHF 999", "EUR12.05", "twelve"] {
         if let money = read_money(amount, rule) {
             print(money)
         } else {

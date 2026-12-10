@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: string.split, bytes.text
-// expect output: {"sub":"asha"}
+// expect output: {"sub":"anna"}
 
 use std.base64
 
@@ -17,5 +17,5 @@ fn payload(token: String) -> String {
 }
 
 fn main() {
-    print(payload("e30.eyJzdWIiOiJhc2hhIn0.c2ln"))
+    print(payload("e30.eyJzdWIiOiJhbm5hIn0.c2ln"))
 }

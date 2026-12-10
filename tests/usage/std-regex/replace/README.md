@@ -20,6 +20,6 @@ Conformance: [regex-replace-changes-only-the-first-match](../../../conformance/1
 | [misuse-missing-with](misuse-missing-with.kav) | misuse | negative | replace takes the text and what to put: one argument is not enough. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |
 | [recipes-mask-an-email](recipes-mask-an-email.kav) | recipes | positive | Hide an email's user name but its first letter; `${first}` puts the named group back. |
-| [recipes-one-country-prefix](recipes-one-country-prefix.kav) | recipes | positive | Write Indian phone numbers with one +91 prefix, whatever prefix they were typed with. |
+| [recipes-one-country-prefix](recipes-one-country-prefix.kav) | recipes | positive | Write French phone numbers with one +33 prefix, whatever prefix they were typed with. |
 | [recipes-first-name-first](recipes-first-name-first.kav) | recipes | positive | Turn a list of names written last name first into first name first, then sort it. |
 | n/a | stages | | a bad pattern written in quotes is refused while compiling, at `regex.new` or `regex.advanced` (14.8); the method checks nothing more while compiling |

@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: std.compress.decode
-// expect output: नमस्ते, दुनिया
+// expect output: こんにちは, 世界
 
 use std.compress
 
 fn main() ! Error {
-    const back = try compress.decode(compress.encode("नमस्ते, दुनिया".bytes(), Format.Lz4), Format.Lz4)
+    const back = try compress.decode(compress.encode("こんにちは, 世界".bytes(), Format.Lz4), Format.Lz4)
     print(back.text() ?? "")
 }

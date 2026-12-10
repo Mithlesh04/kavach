@@ -11,6 +11,6 @@
 use std.reflect
 
 fn main() {
-    const rates: {String: Float} = {"INR": 1.0}
+    const rates: {String: Float} = {"EUR": 1.0}
     print(reflect.type_of(rates).name.upper())
 }

@@ -11,5 +11,5 @@ use std.regex
 
 fn main() ! Error {
     const user = try regex.new("(?<first>\w)[^@]*@")
-    print(user.replace("asha@example.com", "${first}***@"))
+    print(user.replace("anna@example.com", "${first}***@"))
 }

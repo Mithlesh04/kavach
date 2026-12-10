@@ -17,6 +17,6 @@ fn matches(pattern: String, line: String) -> Bool ! regex.RegexError {
 }
 
 fn main() ! Error {
-    print(try matches("^[a-z]+$", "chai"))
-    print(try matches("^[a-z]+$", "Chai"))
+    print(try matches("^[a-z]+$", "soda"))
+    print(try matches("^[a-z]+$", "Soda"))
 }

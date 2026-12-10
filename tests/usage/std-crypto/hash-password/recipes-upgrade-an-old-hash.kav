@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.check_password, std.crypto.sha256, std.crypto.equal, std.base64.encode, std.base64.decode, string.starts_with, string.remove_prefix, tuple, for
-// expect output: asha: welcome, upgraded
-// expect output: asha: welcome
+// expect output: anna: welcome, upgraded
+// expect output: anna: welcome
 // expect output: stored as argon2id: true
 
 use std.base64
@@ -30,7 +30,7 @@ fn main() {
     let stored = `{legacy_prefix}{base64.encode(crypto.sha256("tiger".bytes()))}`
     for _ in 0..2 {
         const (message, next) = log_in(stored, "tiger")
-        print(`asha: {message}`)
+        print(`anna: {message}`)
         stored = next
     }
     print(`stored as argon2id: {stored.starts_with("$argon2id$")}`)

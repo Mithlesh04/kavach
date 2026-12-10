@@ -23,7 +23,7 @@ fn seating(guests: [String], per_table: Int) -> [[String]] uses Random {
 }
 
 fn main() {
-    const guests = ["asha", "ravi", "meera", "john", "lata"]
+    const guests = ["anna", "liam", "maria", "john", "omar"]
     const tables = seating(guests, 2)
     print(`{tables.len()} tables`)
     print(tables.flat_map(t => t).sort() == guests.sort())

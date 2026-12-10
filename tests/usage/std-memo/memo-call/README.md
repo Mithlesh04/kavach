@@ -19,7 +19,7 @@ Most cases print inside `f`, so the output shows each time it runs.
 | [places-in-a-map-lambda](places-in-a-map-lambda.kav) | places | positive | inside `map`'s lambda, alternating props |
 | [mix-a-frame-loop](mix-a-frame-loop.kav) | mix | positive | a `for` loop of frames |
 | [mix-handlers-in-a-list](mix-handlers-in-a-list.kav) | mix | positive | named functions in a list of props |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty list, text and dict, `Int`'s largest, Devanagari, 0.0 |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty list, text and dict, `Int`'s largest, Japanese, 0.0 |
 | [edges-nan-always-runs](edges-nan-always-runs.kav) | edges | positive | NaN runs every time |
 | [edges-back-to-earlier-props](edges-back-to-earlier-props.kav) | edges | positive | only the last result is kept |
 | [edges-same-body-two-functions](edges-same-body-two-functions.kav) | edges | positive | two named functions with one body |

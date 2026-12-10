@@ -13,7 +13,7 @@
 | [chain-split-into-fields](chain-split-into-fields.kav) | chain | positive | then `split` |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | in a `test` block |
 | [mix-a-secret-field](mix-a-secret-field.kav) | mix | positive | kept in a `secret` field |
-| [edges-empty-and-unicode-passwords](edges-empty-and-unicode-passwords.kav) | edges | positive | empty, Devanagari |
+| [edges-empty-and-unicode-passwords](edges-empty-and-unicode-passwords.kav) | edges | positive | empty, Japanese |
 | [misuse-bytes-for-a-password](misuse-bytes-for-a-password.kav) | misuse | negative | `Bytes` refused |
 | n/a | fails | | the spec names no failure |
 | [recipes-sign-up-and-log-in](recipes-sign-up-and-log-in.kav) | recipes | positive | sign-up and log-in |

@@ -44,7 +44,7 @@ fn passes(check: Check, name: String) -> Bool {
 }
 
 ''', '''    const checks = [Check.Pattern(rule: try regex.advanced("^(?!.*admin)")), Check.Length(min: 4)]
-    for name in ["asha", "admin1", "bo"] {
+    for name in ["anna", "admin1", "bo"] {
         print(name, checks.all(c => passes(c, name)))
-    }''', "asha true\nadmin1 false\nbo false"],
+    }''', "anna true\nadmin1 false\nbo false"],
 ]

@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: list.filter, list.map, list.join
 // expect output: amount,customer,id
-// expect output: 499.0,Asha,7
+// expect output: 499.0,Anna,7
 
 use std.reflect.{MemberKind}
 
@@ -24,7 +24,7 @@ type Invoice {
 fn main() {
     const header = Invoice.members().filter(m => m.kind == MemberKind.Field).map(m => m.name).join(",")
     print(header)
-    const invoice = Invoice(id: 7, customer: "Asha", amount: 499.0)
+    const invoice = Invoice(id: 7, customer: "Anna", amount: 499.0)
     if not invoice.is_large() {
         print(`{invoice.amount},{invoice.customer},{invoice.id}`)
     }

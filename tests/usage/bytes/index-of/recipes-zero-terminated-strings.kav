@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: while, if let, bytes.slice, bytes.text, list.push, optional
-// expect output: ["name", "Asha", "city", "Pune"]
+// expect output: ["name", "Anna", "city", "Oslo"]
 
 fn strings(data: Bytes) -> [String] {
     const zero = Bytes([0])
@@ -24,7 +24,7 @@ fn strings(data: Bytes) -> [String] {
 }
 
 fn main() {
-    const data = "name".bytes() + Bytes([0]) + "Asha".bytes() + Bytes([0])
-    const more = "city".bytes() + Bytes([0]) + "Pune".bytes() + Bytes([0])
+    const data = "name".bytes() + Bytes([0]) + "Anna".bytes() + Bytes([0])
+    const more = "city".bytes() + Bytes([0]) + "Oslo".bytes() + Bytes([0])
     print(strings(data + more))
 }

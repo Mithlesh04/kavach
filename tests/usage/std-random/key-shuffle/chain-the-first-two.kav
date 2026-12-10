@@ -10,7 +10,7 @@
 use std.random
 
 fn pair(seed: Int) -> [String] {
-    random.key(seed).shuffle(["Asha", "Ben", "Chen", "Dara"])[0:2]
+    random.key(seed).shuffle(["Anna", "Ben", "Chen", "Dara"])[0:2]
 }
 
 fn main() {

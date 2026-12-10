@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.random.Key.categorical, list.enumerate, dict, dict.get, for
-// expect output: ["asha", "ravi", "meera"]
+// expect output: ["anna", "liam", "maria"]
 // expect output: true
 // expect output: true
 
@@ -17,7 +17,7 @@ fn roll(key: random.Key) -> Int {
 }
 
 fn main() {
-    const players = ["asha", "ravi", "meera"]
+    const players = ["anna", "liam", "maria"]
     const keys = random.key(77).split(players.len())
     let rolls: {String: Int} = {:}
     for (i, player) in players.enumerate() {
@@ -25,5 +25,5 @@ fn main() {
     }
     print(rolls.keys())
     print(rolls.values().all(r => 1 <= r <= 6))
-    print(rolls.get("ravi") == roll(keys[1]))
+    print(rolls.get("liam") == roll(keys[1]))
 }

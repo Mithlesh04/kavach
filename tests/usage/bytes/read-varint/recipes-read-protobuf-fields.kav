@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: while, if let, match, break, operator.bits, bytes.slice, bytes.text
 // expect output: field 1: 150
-// expect output: field 2: Asha
+// expect output: field 2: Anna
 // expect output: field 5: wire type 1 not handled
 
 fn show_fields(msg: Bytes) {
@@ -37,5 +37,5 @@ fn show_fields(msg: Bytes) {
 }
 
 fn main() {
-    show_fields(Bytes([8, 150, 1, 18, 4, 65, 115, 104, 97, 41]))
+    show_fields(Bytes([8, 150, 1, 18, 4, 65, 110, 110, 97, 41]))
 }

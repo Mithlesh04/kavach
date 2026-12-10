@@ -5,14 +5,14 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: asha
+// expect output: anna
 // expect output: home
 
 use std.regex
 
 fn main() ! Error {
     const address = try regex.new("(?<user>\w+)@(?<host>\w+)")
-    const parts = address.named_captures("asha@home") ?? {:}
+    const parts = address.named_captures("anna@home") ?? {:}
     print(parts["user"] ?? "")
     print(parts["host"] ?? "")
 }

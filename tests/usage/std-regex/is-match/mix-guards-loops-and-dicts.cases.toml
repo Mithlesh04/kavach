@@ -37,13 +37,13 @@ rows = [
     print(word)''', "stre"],
   ["values-of-a-dict-keyed-by-text", '''    const has_digit = try regex.new("\d")
     let flagged: {String: Bool} = {:}
-    for name in ["asha", "r2d2", "bo7"] {
+    for name in ["anna", "r2d2", "bo7"] {
         flagged[name] = has_digit.is_match(name)
     }
-    print(flagged)''', '{"asha": false, "r2d2": true, "bo7": true}'],
+    print(flagged)''', '{"anna": false, "r2d2": true, "bo7": true}'],
   ["optionals-read-with-a-default-in-a-template", '''    const email = try regex.new("^[\w.]+@\w+\.\w+$")
-    const saved: [String?] = ["asha@example.com", none, "not an email"]
+    const saved: [String?] = ["anna@example.com", none, "not an email"]
     for contact in saved {
         print(`{contact ?? "none"}: {email.is_match(contact ?? "")}`)
-    }''', "asha@example.com: true\nnone: false\nnot an email: false"],
+    }''', "anna@example.com: true\nnone: false\nnot an email: false"],
 ]

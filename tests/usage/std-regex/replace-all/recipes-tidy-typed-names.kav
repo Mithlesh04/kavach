@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: string.trim, list.map, lambda, for
-// expect output: [Asha Rao]
-// expect output: [Ravi Kumar]
+// expect output: [Anna Lee]
+// expect output: [Liam Silva]
 // expect output: [Lena Ivanova]
 
 use std.regex
@@ -19,8 +19,8 @@ fn tidy(names: [String], gaps: regex.Regex) -> [String] {
 fn main() ! Error {
     const gaps = try regex.new("\s+")
     const pasted = [
-        "  Asha   Rao ",
-        `Ravi\tKumar`,
+        "  Anna   Lee ",
+        `Liam\tSilva`,
         `Lena  \n Ivanova`,
     ]
     for name in tidy(pasted, gaps) {

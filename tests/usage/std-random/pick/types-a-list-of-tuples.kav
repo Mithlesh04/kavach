@@ -10,6 +10,6 @@
 use std.random
 
 fn main() {
-    const menu = [("tea", 20), ("chai", 20), ("lassi", 20)]
+    const menu = [("tea", 20), ("soda", 20), ("latte", 20)]
     print(random.pick(menu)?.1 ?? 0)
 }

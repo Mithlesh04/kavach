@@ -14,7 +14,7 @@ use std.crypto
 
 fn main() {
     let invites: {String: String} = {:}
-    for email in ["asha@shop.example", "ravi@shop.example", "meera@shop.example"] {
+    for email in ["anna@shop.example", "liam@shop.example", "maria@shop.example"] {
         invites[email] = crypto.token()
     }
     const tokens = invites.values()

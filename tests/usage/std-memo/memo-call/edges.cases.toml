@@ -26,6 +26,6 @@ rows = [
   ["empty-text",    "String",        '""',                          "empty text"],
   ["empty-dict",    "{String: Int}", "{:}",                         "an empty dict"],
   ["largest-int",   "Int",           "9_223_372_036_854_775_807",   "`Int`'s largest value"],
-  ["unicode-text",  "String",        '"नमस्ते"',                     "text in Devanagari"],
+  ["unicode-text",  "String",        '"こんにちは"',                  "text in Japanese"],
   ["float-zero",    "Float",         "0.0",                         "0.0"],
 ]

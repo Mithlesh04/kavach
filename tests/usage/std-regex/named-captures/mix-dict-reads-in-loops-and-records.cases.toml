@@ -17,9 +17,9 @@ expect_output = ["{out}"]
 columns = ["with", "decls", "body", "out"]
 rows = [
   ["optional-chain-in-a-loop-over-lines", "", '''    const login = try regex.new("user=(?<user>\w+)")
-    for line in `GET / user=asha\nGET /health\nPOST /cart user=ravi`.lines() {
+    for line in `GET / user=anna\nGET /health\nPOST /cart user=liam`.lines() {
         print(login.named_captures(line)?.get("user") ?? "anonymous")
-    }''', "asha\nanonymous\nravi"],
+    }''', "anna\nanonymous\nliam"],
   ["match-arms-with-a-guard-on-a-key", "", '''    const weight = try regex.new("(?<value>\d+)(?<unit>kg|g)?")
     for note in ["5kg", "250g", "12", "none"] {
         const line = match weight.named_captures(note) {
@@ -39,11 +39,11 @@ rows = [
 }
 
 ''', '''    const price = try regex.new("(?<currency>[A-Z]{3}) ?(?<amount>\d+)")
-    const found = price.named_captures("total: INR 450") ?? {:}
+    const found = price.named_captures("total: CHF 450") ?? {:}
     const money = Money(amount: Int(found["amount"] ?? "0") catch 0, currency: found["currency"] ?? "???")
-    print(money.show())''', "450 INR"],
+    print(money.show())''', "450 CHF"],
   ["lambdas-in-map-and-filter", "", '''    const pair = try regex.new("(?<key>\w+)=(?<value>\w*)")
-    const settings = "mode=fast; level=; user=asha".split("; ")
+    const settings = "mode=fast; level=; user=anna".split("; ")
     const found = settings.map(s => pair.named_captures(s) ?? {:})
     print(found.filter(d => (d["value"] ?? "") != "").map(d => d["key"] ?? ""))''', '["mode", "user"]'],
   ["a-module-constant-pattern-and-a-template", '''const date_rule = "(?<day>\d{2})/(?<month>\d{2})/(?<year>\d{4})"

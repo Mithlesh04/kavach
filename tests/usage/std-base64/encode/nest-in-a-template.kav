@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Uses: string.bytes
-// expect output: Basic YXNoYTpzZWNyZXQ=
+// expect output: Basic YW5uYTpzZWNyZXQ=
 
 use std.base64
 
 fn main() {
-    const user = "asha"
+    const user = "anna"
     const password = "secret"
     const pair = `{user}:{password}`
     print(`Basic {base64.encode(pair.bytes())}`)

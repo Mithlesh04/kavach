@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Uses: std.base64.encode, std.crypto.hmac_sha256, std.crypto.equal, string.split, catch
-// expect output: asha: cart=3
-// expect output: asha: forged
-// expect output: asha: BadCharacter(at: 2)
+// expect output: anna: cart=3
+// expect output: anna: forged
+// expect output: anna: BadCharacter(at: 2)
 
 use std.base64
 use std.crypto
@@ -33,7 +33,7 @@ fn read_cookie(cookie: String) -> String {
 fn main() {
     const good = sign("cart=3")
     const forged = `cart=9.{good.split(".")[1]}`
-    print(`asha: {read_cookie(good)}`)
-    print(`asha: {read_cookie(forged)}`)
-    print(`asha: {read_cookie("cart=3.ab*d")}`)
+    print(`anna: {read_cookie(good)}`)
+    print(`anna: {read_cookie(forged)}`)
+    print(`anna: {read_cookie("cart=3.ab*d")}`)
 }

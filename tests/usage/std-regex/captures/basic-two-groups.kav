@@ -5,11 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: ["asha@home", "asha", "home"]
+// expect output: ["anna@home", "anna", "home"]
 
 use std.regex
 
 fn main() ! Error {
     const address = try regex.new("(\w+)@(\w+)")
-    print(address.captures("mail asha@home now") ?? [])
+    print(address.captures("mail anna@home now") ?? [])
 }

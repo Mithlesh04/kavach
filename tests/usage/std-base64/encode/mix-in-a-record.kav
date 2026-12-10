@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, string.bytes
-// expect output: Credential(kind: "basic", value: "YXNoYTpwdw==")
+// expect output: Credential(kind: "basic", value: "YW5uYTpwdw==")
 
 use std.base64
 
@@ -16,5 +16,5 @@ type Credential {
 }
 
 fn main() {
-    print(Credential(kind: "basic", value: base64.encode("asha:pw".bytes())))
+    print(Credential(kind: "basic", value: base64.encode("anna:pw".bytes())))
 }

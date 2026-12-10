@@ -6,9 +6,9 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print("chai".has_member("len"))
+//     print("soda".has_member("len"))
 // expect compile error
 
 fn main() {
-    print("chai".has_member(3))     // error: type-mismatch
+    print("soda".has_member(3))     // error: type-mismatch
 }

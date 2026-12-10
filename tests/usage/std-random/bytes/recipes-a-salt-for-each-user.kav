@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, for, dict.keys, dict.values, list.all, bytes.len
-// expect output: ["asha", "ravi", "meera"]
+// expect output: ["anna", "liam", "maria"]
 // expect output: true
 
 use std.random
@@ -20,7 +20,7 @@ fn salts(users: [String]) -> {String: Bytes} uses Random {
 }
 
 fn main() {
-    const table = salts(["asha", "ravi", "meera"])
+    const table = salts(["anna", "liam", "maria"])
     print(table.keys())
     print(table.values().all(salt => salt.len() == 16))
 }

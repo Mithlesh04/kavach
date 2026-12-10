@@ -14,8 +14,8 @@ use std.crypto
 fn main() ! CryptoError {
     const key = crypto.aes_key()
     let cards: {String: Bytes} = {:}
-    cards["asha"] = try crypto.encrypt(key, "4242 4242 4242 4242".bytes())
+    cards["anna"] = try crypto.encrypt(key, "4242 4242 4242 4242".bytes())
     print(`stored {cards.len()} card`)
-    const sealed = cards.get("asha") ?? Bytes([])
+    const sealed = cards.get("anna") ?? Bytes([])
     print(`charging card {(try crypto.decrypt(key, sealed)).text() ?? ""}`)
 }

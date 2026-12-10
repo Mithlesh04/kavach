@@ -19,7 +19,7 @@ type Tenant {
 
 fn main() ! CryptoError {
     const tenants = [Tenant(name: "acme", key: crypto.p256_secret()), Tenant(name: "globex", key: crypto.p256_secret())]
-    const invoice = "invoice 88: 4500 rupees".bytes()
+    const invoice = "invoice 88: 4500 euros".bytes()
     const signature = try crypto.p256_sign(tenants[0].key, invoice)
     for name in ["acme", "globex", "initech"] {
         if let tenant = tenants.find(t => t.name == name) {

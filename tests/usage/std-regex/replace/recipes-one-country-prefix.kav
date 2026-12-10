@@ -1,30 +1,30 @@
 // Item: std.regex.Regex.replace
 // Category: recipes
-// About: Write Indian phone numbers with one +91 prefix, whatever prefix they were typed with.
+// About: Write French phone numbers with one +33 prefix, whatever prefix they were typed with.
 // Spec: 14.8, 14.2, 4.1, 3.3
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: string.starts_with, if, list.map, lambda, for
-// expect output: +91 9876543210
-// expect output: +91 9876543210
-// expect output: +91 9876543210
-// expect output: +91 9876543210
+// expect output: +33 612345678
+// expect output: +33 612345678
+// expect output: +33 612345678
+// expect output: +33 612345678
 
 use std.regex
 
 fn with_prefix(phone: String, prefix: regex.Regex) -> String {
-    const once = prefix.replace(phone, "+91 ")
-    if once.starts_with("+91 ") { once } else { "+91 " + once }
+    const once = prefix.replace(phone, "+33 ")
+    if once.starts_with("+33 ") { once } else { "+33 " + once }
 }
 
 fn main() ! Error {
-    const prefix = try regex.new("^(\+91|0091|0)")
+    const prefix = try regex.new("^(\+33|0033|0)")
     const phones = [
-        "09876543210",
-        "+919876543210",
-        "00919876543210",
-        "9876543210",
+        "0612345678",
+        "+33612345678",
+        "0033612345678",
+        "612345678",
     ]
     for phone in phones.map(p => with_prefix(p, prefix)) {
         print(phone)

@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.compress.encode, bytes.slice, string.split, list.join, match, for
-// expect output: 3 lines: boot, login asha, logout asha
+// expect output: 3 lines: boot, login anna, logout anna
 // expect output: cut short: refused
 
 use std.compress
@@ -22,7 +22,7 @@ fn read_log(packed: Bytes) -> String {
 
 fn main() {
     let log: Bytes = Bytes([])
-    for part in ["boot", ";login asha", ";logout asha"] {
+    for part in ["boot", ";login anna", ";logout anna"] {
         log = log + compress.encode(part.bytes(), Format.Gzip)
     }
     print(read_log(log))

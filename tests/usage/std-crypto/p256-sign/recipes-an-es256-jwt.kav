@@ -45,7 +45,7 @@ fn valid(public: Bytes, token: String) -> Bool {
 
 fn main() ! CryptoError {
     const key = crypto.p256_secret()
-    const token = try sign_jwt(key, Claims(sub: "asha", exp: 1_767_225_600))
+    const token = try sign_jwt(key, Claims(sub: "anna", exp: 1_767_225_600))
     const parts = token.split(".")
     print(`{parts.len()} parts, signature {parts[2].len()} characters`)
     print(`valid: {valid(try crypto.p256_public(key), token)}`)

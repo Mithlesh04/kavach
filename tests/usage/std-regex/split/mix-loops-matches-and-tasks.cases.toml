@@ -40,10 +40,10 @@ rows = [
     print(codes.map(c => dash.split(c)))
     print(codes.sum(c => dash.split(c).len()))''', "[[\"a\", \"b\", \"c\"], [\"d\"]]\n4"],
   ["if-let-on-a-part-read-with-get", "", '''    const space = try regex.new("\s+")
-    const parts = space.split("Asha   Rao")
+    const parts = space.split("Anna   Lee")
     if let last = parts.get(1) {
         print(`{last}, {parts[0]}`)
-    }''', "Rao, Asha"],
+    }''', "Lee, Anna"],
   ["a-spawned-task", '''fn count_parts(line: String, sep: regex.Regex) -> Int {
     sep.split(line).len()
 }

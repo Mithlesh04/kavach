@@ -16,8 +16,8 @@ fn reviewer(team: [String], author: String) -> String uses Random {
 }
 
 fn main() {
-    const team = ["asha", "ravi", "meera"]
-    const chosen = reviewer(team, "asha")
-    print(chosen != "asha" and team.contains(chosen))
-    print(reviewer(["asha"], "asha"))
+    const team = ["anna", "liam", "maria"]
+    const chosen = reviewer(team, "anna")
+    print(chosen != "anna" and team.contains(chosen))
+    print(reviewer(["anna"], "anna"))
 }

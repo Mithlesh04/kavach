@@ -10,7 +10,7 @@
 use std.collections
 
 fn main() {
-    const names = ["Asha", "Ben", "Chen"]
+    const names = ["Anna", "Ben", "Chen"]
     const scores = [91, 78, 64]
     print(collections.zip(names, scores)[1:])
 }

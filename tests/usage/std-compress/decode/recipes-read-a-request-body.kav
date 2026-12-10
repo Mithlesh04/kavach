@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: std.compress.encode, catch
-// expect output: name=asha&city=pune
+// expect output: name=anna&city=oslo
 // expect output: refused: too large
 
 use std.compress
@@ -20,6 +20,6 @@ fn read_body(body: Bytes) -> String {
 }
 
 fn main() {
-    print(read_body(compress.encode("name=asha&city=pune".bytes(), Format.Gzip)))
+    print(read_body(compress.encode("name=anna&city=oslo".bytes(), Format.Gzip)))
     print(read_body(compress.encode("a".repeat(2_000_000).bytes(), Format.Gzip)))
 }

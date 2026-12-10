@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: list.map, list.sort, list.join, lambda
-// expect output: Asha Rao, Lena Ivanova, Ravi Kumar
+// expect output: Anna Lee, Lena Ivanova, Liam Silva
 
 use std.regex
 
@@ -17,8 +17,8 @@ fn first_name_first(names: [String], order: regex.Regex) -> [String] {
 fn main() ! Error {
     const order = try regex.new("^(\w+), (\w+)$")
     const names = [
-        "Rao, Asha",
-        "Kumar, Ravi",
+        "Lee, Anna",
+        "Silva, Liam",
         "Ivanova, Lena",
     ]
     const fixed = first_name_first(names, order)

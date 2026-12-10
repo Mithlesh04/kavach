@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: dict, dict.get, dict.remove, operator.default
-// expect output: request as asha
+// expect output: request as anna
 // expect output: forged token: request as guest
 // expect output: after sign-out: request as guest
 
@@ -19,7 +19,7 @@ fn who(sessions: {String: String}, token: String) -> String {
 fn main() {
     let sessions: {String: String} = {:}
     const token = crypto.token()
-    sessions[token] = "asha"
+    sessions[token] = "anna"
     print(who(sessions, token))
     print(`forged token: {who(sessions, crypto.token())}`)
     sessions.remove(token)

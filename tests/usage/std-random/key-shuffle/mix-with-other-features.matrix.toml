@@ -19,7 +19,7 @@ expect_output = ["{with.out}"]
 [[axes.with]]
 name = "records"
 how = "on a list of records, sorted back by a field afterwards"
-out = '["Asha", "Ben", "Chen"]'
+out = '["Anna", "Ben", "Chen"]'
 decl = '''
 type Player {
     name: String
@@ -28,7 +28,7 @@ type Player {
 
 '''
 code = '''
-    const players = [Player(name: "Asha", rank: 1), Player(name: "Ben", rank: 2), Player(name: "Chen", rank: 3)]
+    const players = [Player(name: "Anna", rank: 1), Player(name: "Ben", rank: 2), Player(name: "Chen", rank: 3)]
     const order = random.key(4).shuffle(players)
     print(order.sort_by(p => p.rank).map(p => p.name))'''
 

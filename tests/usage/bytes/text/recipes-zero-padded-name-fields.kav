@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: record, bytes.index_of, bytes.read, optional, bytes.plus
-// expect output: Person(name: "Asha", city: "Pune", age: 31)
+// expect output: Person(name: "Anna", city: "Oslo", age: 31)
 
 type Person {
     name: String
@@ -22,7 +22,7 @@ fn field(data: Bytes, start: Int) -> String {
 
 fn main() {
     const padding = Bytes([0, 0, 0, 0])
-    const data = "Asha".bytes() + padding + "Pune".bytes() + padding + Bytes.of<UInt16>(31)
+    const data = "Anna".bytes() + padding + "Oslo".bytes() + padding + Bytes.of<UInt16>(31)
     const name = field(data, 0)
     const city = field(data, 8)
     const age = data.read<UInt16>(16) ?? 0

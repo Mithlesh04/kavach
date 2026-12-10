@@ -10,7 +10,7 @@
 use std.random
 
 fn main() {
-    const drinks = ["tea", "coffee", "lassi"]
+    const drinks = ["tea", "coffee", "latte"]
     const chosen = random.pick(drinks) ?? ""
     print(drinks.contains(chosen))
 }

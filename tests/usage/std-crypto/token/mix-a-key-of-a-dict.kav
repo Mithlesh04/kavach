@@ -6,13 +6,13 @@
 // Source: ai
 // Schema: 1
 // Uses: dict
-// expect output: asha
+// expect output: anna
 
 use std.crypto
 
 fn main() {
     let sessions: {String: String} = {:}
     const id = crypto.token()
-    sessions[id] = "asha"
+    sessions[id] = "anna"
     print(sessions.get(id) ?? "nobody")
 }

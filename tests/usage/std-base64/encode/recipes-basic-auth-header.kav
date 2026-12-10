@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: std.base64.decode, string.starts_with, string.remove_prefix, string.contains, string.split, bytes.text, if let, for
-// expect output: Authorization: Basic YXNoYTpvcGVuIHNlc2FtZQ==
-// expect output: signed in as asha
+// expect output: Authorization: Basic YW5uYTpvcGVuIHNlc2FtZQ==
+// expect output: signed in as anna
 // expect output: refused
 
 use std.base64
@@ -27,7 +27,7 @@ fn user_of(header: String) -> String? {
 }
 
 fn main() {
-    const header = basic_header("asha", "open sesame")
+    const header = basic_header("anna", "open sesame")
     print(`Authorization: {header}`)
     for sent in [header, "Basic not*base64"] {
         if let user = user_of(sent) {

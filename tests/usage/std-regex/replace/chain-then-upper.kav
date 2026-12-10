@@ -6,11 +6,11 @@
 // Source: ai
 // Schema: 1
 // Uses: string.upper
-// expect output: HELLO, ASHA
+// expect output: HELLO, ANNA
 
 use std.regex
 
 fn main() ! Error {
     const name = try regex.new("NAME")
-    print(name.replace("hello, NAME", "Asha").upper())
+    print(name.replace("hello, NAME", "Anna").upper())
 }

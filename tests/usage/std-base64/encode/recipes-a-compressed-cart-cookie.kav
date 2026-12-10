@@ -30,7 +30,7 @@ fn from_cookie(cookie: String) -> Cart ! Error {
 }
 
 fn main() ! Error {
-    const cookie = to_cookie(Cart(user: "asha", items: ["pen", "ink", "paper"]))
+    const cookie = to_cookie(Cart(user: "anna", items: ["pen", "ink", "paper"]))
     print(`cookie is URL-safe: {cookie.chars().all(c => c.is_alphanumeric() or c == '-' or c == '_')}`)
     const cart = try from_cookie(cookie)
     print(`{cart.items.len()} items: {cart.items.join(", ")}`)

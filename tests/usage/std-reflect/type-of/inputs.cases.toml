@@ -17,7 +17,7 @@ expect_output = ["{type_name} {kind}"]
 columns = ["name", "code", "type_name", "kind"]
 rows = [
   ["a-float", "2.5", "Float", "Float"],
-  ["text", "\"chai\"", "String", "String"],
+  ["text", "\"soda\"", "String", "String"],
   ["a-char", "'k'", "Char", "Char"],
   ["a-bool", "true", "Bool", "Bool"],
   ["a-list-of-floats", "[1.5, 2.5]", "[Float]", "List"],

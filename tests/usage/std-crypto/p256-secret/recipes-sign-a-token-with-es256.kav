@@ -19,9 +19,9 @@ fn main() ! CryptoError {
     const key = crypto.p256_secret()
     const public = try crypto.p256_public(key)
     const header = part(`\{"alg":"ES256"}`)
-    const asha = part(`\{"sub":"asha"}`)
+    const anna = part(`\{"sub":"anna"}`)
     const admin = part(`\{"sub":"admin"}`)
-    const signed = `{header}.{asha}`
+    const signed = `{header}.{anna}`
     const forged = `{header}.{admin}`
     const signature = try crypto.p256_sign(key, signed.bytes())
     print(`{crypto.p256_verify(public, signed.bytes(), signature)} {crypto.p256_verify(public, forged.bytes(), signature)}`)

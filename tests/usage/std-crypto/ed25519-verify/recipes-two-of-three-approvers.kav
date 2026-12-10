@@ -18,17 +18,17 @@ fn decide(payment: Bytes, approvals: [(Bytes, Bytes)]) -> String {
 }
 
 fn main() ! CryptoError {
-    const asha = crypto.ed25519_secret()
-    const ravi = crypto.ed25519_secret()
-    const meera = crypto.ed25519_secret()
+    const anna = crypto.ed25519_secret()
+    const liam = crypto.ed25519_secret()
+    const maria = crypto.ed25519_secret()
     const payment = "pay 5000 to vendor 12".bytes()
-    const by_asha = try crypto.ed25519_sign(asha, payment)
-    const by_ravi = try crypto.ed25519_sign(ravi, payment)
-    const ravi_other = try crypto.ed25519_sign(ravi, "pay 50 to vendor 12".bytes())
-    const asha_public = try crypto.ed25519_public(asha)
-    const ravi_public = try crypto.ed25519_public(ravi)
-    const meera_public = try crypto.ed25519_public(meera)
-    // Meera's slot holds Asha's signature, which Meera's key doesn't verify.
-    print(decide(payment, [(asha_public, by_asha), (ravi_public, by_ravi), (meera_public, by_asha)]))
-    print(decide(payment, [(asha_public, by_asha), (ravi_public, ravi_other)]))
+    const by_anna = try crypto.ed25519_sign(anna, payment)
+    const by_liam = try crypto.ed25519_sign(liam, payment)
+    const liam_other = try crypto.ed25519_sign(liam, "pay 50 to vendor 12".bytes())
+    const anna_public = try crypto.ed25519_public(anna)
+    const liam_public = try crypto.ed25519_public(liam)
+    const maria_public = try crypto.ed25519_public(maria)
+    // Maria's slot holds Anna's signature, which Maria's key doesn't verify.
+    print(decide(payment, [(anna_public, by_anna), (liam_public, by_liam), (maria_public, by_anna)]))
+    print(decide(payment, [(anna_public, by_anna), (liam_public, liam_other)]))
 }

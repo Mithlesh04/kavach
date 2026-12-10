@@ -42,8 +42,8 @@ rows = [
 }
 
 ''', '''    const user = try regex.new("(?<head>\w)\w*@")
-    print(mask("asha@example.com", user))
-    print(mask("ravi@example.com", user, keep: "?@"))''', "a***@example.com\n?@example.com"],
+    print(mask("anna@example.com", user))
+    print(mask("liam@example.com", user, keep: "?@"))''', "a***@example.com\n?@example.com"],
   ["match-arms-on-text", "", '''    const digits = try regex.new("\d+")
     for kind in ["phone", "pin", "name"] {
         const shown = match kind {

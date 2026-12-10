@@ -20,5 +20,5 @@ rows = [
   ["no-bytes-most-zero",  "no bytes and a most of 0",                 "Bytes([])",                 "Zstd",    "2", "0",   "0"],
   ["most-is-the-length",  "most exactly the length of the data",      '"abc".repeat(10).bytes()',  "Brotli",  "3", "30",  "30"],
   ["one-byte",            "one byte",                                 "Bytes([255])",              "Lz4",     "4", "1",   "1"],
-  ["unicode-text",        "UTF-8 text past ASCII",                    '"नमस्ते".bytes()',          "Deflate", "1", "100", "18"],
+  ["unicode-text",        "UTF-8 text past ASCII",                    '"こんにちは".bytes()',           "Deflate", "1", "100", "15"],
 ]

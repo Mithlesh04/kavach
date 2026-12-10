@@ -6,8 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, optional, for
-// expect output: Asha: INV-2041
-// expect output: Ravi: no invoice
+// expect output: Anna: INV-2041
+// expect output: Liam: no invoice
 // expect output: Lena: INV-3307
 
 use std.regex
@@ -20,8 +20,8 @@ type Mail {
 fn main() ! Error {
     const invoice = try regex.new("INV-\d{4}")
     const mails = [
-        Mail(sender: "Asha", body: "Please pay INV-2041 by Friday. INV-1999 is paid."),
-        Mail(sender: "Ravi", body: "Thanks for the call!"),
+        Mail(sender: "Anna", body: "Please pay INV-2041 by Friday. INV-1999 is paid."),
+        Mail(sender: "Liam", body: "Thanks for the call!"),
         Mail(sender: "Lena", body: "Ref: INV-3307"),
     ]
     for m in mails {

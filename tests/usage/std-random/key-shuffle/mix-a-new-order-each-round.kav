@@ -13,7 +13,7 @@
 use std.random
 
 fn main() {
-    const players = ["Asha", "Ben", "Chen"]
+    const players = ["Anna", "Ben", "Chen"]
     const k = random.key(30)
     for round in 0..3 {
         const order = k.fold(round).shuffle(players)

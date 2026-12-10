@@ -6,18 +6,18 @@
 // Source: ai
 // Schema: 1
 // Uses: example, list.unique, list.sort
-// expect output: ["asha", "ravi"]
+// expect output: ["anna", "liam"]
 // expect test pass
 
 use std.collections
 
 fn roster(teams: [[String]]) -> [String]
-    example roster([["ravi", "asha"], ["asha", "chen"]]) == ["asha", "chen", "ravi"]
+    example roster([["liam", "anna"], ["anna", "chen"]]) == ["anna", "chen", "liam"]
     example roster([[], []]) == []
 {
     collections.flatten(teams).unique().sort()
 }
 
 fn main() {
-    print(roster([["ravi"], ["asha", "ravi"], []]))
+    print(roster([["liam"], ["anna", "liam"], []]))
 }
