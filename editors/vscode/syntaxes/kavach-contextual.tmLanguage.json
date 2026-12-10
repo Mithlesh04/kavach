@@ -53,6 +53,16 @@
       "match": "\\bhook\\b(?=\\s+fn\\b)"
     },
     {
+      "comment": "`select` is a keyword only before `{`: a wait on several channels (spec 9.10); elsewhere it is an ordinary name",
+      "name": "keyword.control.kavach",
+      "match": "\\bselect\\b(?=\\s*\\{)"
+    },
+    {
+      "comment": "`after` is a keyword only at the start of a `select` arm, before its time: `after 5.seconds => …` (spec 9.10); elsewhere it is an ordinary name",
+      "name": "keyword.control.kavach",
+      "match": "^\\s*\\bafter\\b(?=\\s+[^\\s.=(])"
+    },
+    {
       "comment": "`provide` is a keyword only before a type's name and `=` (spec 3.12)",
       "name": "keyword.other.kavach",
       "match": "\\bprovide\\b(?=\\s+[A-Za-z_]\\w*\\s*=(?!=))"

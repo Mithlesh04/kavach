@@ -311,3 +311,11 @@ fn register(addr: UInt<bits: 12>) -> Int {
 //                ^^^^ support.type.primitive.kavach
     Int(addr)
 }
+const got = select {
+//          ^^^^^^ keyword.control.kavach
+    Taken.Item(n) = orders.take() => n,
+    after 5.seconds => 0,
+//  ^^^^^ keyword.control.kavach
+}
+const select = 1
+//    ^^^^^^ source.kavach - keyword.control.kavach
