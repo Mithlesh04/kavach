@@ -9,7 +9,7 @@
 //! error; `fmt`, `fix` and `test` run those commands. A case with
 //! `Command:` runs its commands instead.
 
-use super::compare::{compare, first, has_tests, holds, message, shown};
+use super::compare::{compare, first, first_difference, has_tests, holds, message, shown};
 use super::proc::{self, Ran};
 use super::runcase::{Mark, RunCase};
 use std::path::{Path, PathBuf};
@@ -164,6 +164,18 @@ impl Runner<'_> {
     ) -> Ran {
         let mut cmd = Command::new(program);
         cmd.args(args);
+        // A case's settings are its own: none of Kavach's variables comes
+        // from the runner's environment, but `KAVACH_GPU`, which gives a
+        // container its software GPU, and not even that for a case whose
+        // `kavach.toml` chooses the GPU itself (`[run] gpu`).
+        let chooses_gpu = (self.case.files.iter())
+            .any(|(_, text)| text.lines().any(|l| l.trim_start().starts_with("gpu =")));
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("KAVACH_") && (name != "KAVACH_GPU" || chooses_gpu) {
+                cmd.env_remove(&k);
+            }
+        }
         for (k, v) in &self.case.env {
             cmd.env(k, v);
         }
@@ -458,25 +470,4 @@ impl Runner<'_> {
             .find(|(path, want)| super::read(&self.proj.join(path)).replace("\r\n", "\n") != *want)
             .map(|(path, _)| format!("{path} doesn't hold its Expect-file: text"))
     }
-}
-
-/// The first line where `got` differs from `want`, both shown.
-fn first_difference(got: &str, want: &str) -> Option<String> {
-    if got == want {
-        return None;
-    }
-    let (mut g, mut w) = (got.lines(), want.lines());
-    for n in 1.. {
-        match (g.next(), w.next()) {
-            (None, None) => return Some("the line ends differ".into()),
-            (a, b) if a != b => {
-                let cut = |l: Option<&str>| {
-                    l.map_or("(none)".to_string(), |l| l.chars().take(100).collect())
-                };
-                return Some(format!("line {n} is {:?}, want {:?}", cut(a), cut(b)));
-            }
-            _ => {}
-        }
-    }
-    None
 }

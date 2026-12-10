@@ -144,6 +144,27 @@ pub(super) fn has_tests(text: &str) -> bool {
     })
 }
 
+/// The first line where `got` differs from `want`, both shown.
+pub(super) fn first_difference(got: &str, want: &str) -> Option<String> {
+    if got == want {
+        return None;
+    }
+    let (mut g, mut w) = (got.lines(), want.lines());
+    for n in 1.. {
+        match (g.next(), w.next()) {
+            (None, None) => return Some("the line ends differ".into()),
+            (a, b) if a != b => {
+                let cut = |l: Option<&str>| {
+                    l.map_or("(none)".to_string(), |l| l.chars().take(100).collect())
+                };
+                return Some(format!("line {n} is {:?}, want {:?}", cut(a), cut(b)));
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
