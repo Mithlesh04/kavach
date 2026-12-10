@@ -1,0 +1,23 @@
+// Rule: A tensor operation's result stays in GPU memory until the CPU reads it; every read sees its numbers: its items, printing it, and equality.
+// Spec: 15.10
+// expect output: Tensor(shape: [2, 2], items: [15.0, 23.0, 31.0, 39.0])
+// expect output: 39.0
+// expect output: true
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const raw: [Float32] = [1.0, 2.0, 3.0, 4.0]
+    let t = tensor.of(raw.map(x => same(x)))
+    for _ in 0..3 {
+        t = t * 2.0 + 1.0
+    }
+    print(t.reshape([2, 2]))
+    print(t.items[3])
+    const want: [Float32] = [15.0, 23.0, 31.0, 39.0]
+    print(t == tensor.of(want))
+}

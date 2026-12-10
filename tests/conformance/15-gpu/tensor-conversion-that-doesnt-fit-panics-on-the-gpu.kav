@@ -1,0 +1,17 @@
+// Rule: A conversion on the GPU of a number the type can't hold is done again on the CPU, so it panics with the CPU's message.
+// Spec: 15.10, 2.1
+// expect output: [1]
+// expect panic: doesn't fit in Int32
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const fs: [Float32] = [1.5, 3000000000.0]
+    const f = tensor.of(fs.map(x => same(x)))
+    print(Tensor<Int32>(f[0:1]).items)
+    print(Tensor<Int32>(f).items)
+}

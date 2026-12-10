@@ -24,7 +24,7 @@ extend<T> Tensor<T> {
     pub fn sum(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis)
     {
-        gpu_lanes(self, axis, 10) ?? ops.checked(lanes_to(self, axis, "sum", false, xs => total(xs)))
+        gpu_lanes<T, T>(self, axis, 10) ?? ops.checked(lanes_to(self, axis, "sum", false, xs => total(xs)))
     }
 
     /// The product of every number, in order from index 0 up.
@@ -47,7 +47,7 @@ extend<T> Tensor<T> {
     pub fn min(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        gpu_lanes(self, axis, 11) ?? ops.checked(lanes_to(self, axis, "min", true, xs => xs[smallest(xs) ?? 0]))
+        gpu_lanes<T, T>(self, axis, 11) ?? ops.checked(lanes_to(self, axis, "min", true, xs => xs[smallest(xs) ?? 0]))
     }
 
     /// The largest number, or `none` for no numbers; `NaN` if there is one.
@@ -58,7 +58,7 @@ extend<T> Tensor<T> {
     pub fn max(self, axis: Int) -> Tensor<T> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        gpu_lanes(self, axis, 12) ?? ops.checked(lanes_to(self, axis, "max", true, xs => xs[largest(xs) ?? 0]))
+        gpu_lanes<T, T>(self, axis, 12) ?? ops.checked(lanes_to(self, axis, "max", true, xs => xs[largest(xs) ?? 0]))
     }
 
     /// The place in `items` of the first smallest number.
@@ -69,7 +69,7 @@ extend<T> Tensor<T> {
     pub fn argmin(self, axis: Int) -> Tensor<Int> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        lanes_to(self, axis, "argmin", true, xs => smallest(xs) ?? 0)
+        gpu_lanes<T, Int>(self, axis, 15) ?? ops.checked(lanes_to(self, axis, "argmin", true, xs => smallest(xs) ?? 0))
     }
 
     /// The place in `items` of the first largest number.
@@ -80,7 +80,7 @@ extend<T> Tensor<T> {
     pub fn argmax(self, axis: Int) -> Tensor<Int> where T: Number
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        lanes_to(self, axis, "argmax", true, xs => largest(xs) ?? 0)
+        gpu_lanes<T, Int>(self, axis, 16) ?? ops.checked(lanes_to(self, axis, "argmax", true, xs => largest(xs) ?? 0))
     }
 
     /// The exact sum divided by the count, rounded once; `none` for no
@@ -92,7 +92,7 @@ extend<T> Tensor<T> {
     pub fn mean(self, axis: Int) -> Tensor<T> where T: Floating
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > 0
     {
-        lanes_to(self, axis, "mean", true, xs => average(xs) ?? T(0))
+        gpu_lanes<T, T>(self, axis, 13) ?? ops.checked(lanes_to(self, axis, "mean", true, xs => average(xs) ?? T(0)))
     }
 
     /// The variance: the squared distances from the mean, summed exactly
@@ -108,7 +108,7 @@ extend<T> Tensor<T> {
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
         require correction > self.shape[axis] - (1 << 31)
     {
-        spread(self, axis, correction, "var", xs => variance(xs, correction) ?? T(0))
+        gpu_var(self, axis, correction) ?? ops.checked(spread(self, axis, correction, "var", xs => variance(xs, correction) ?? T(0)))
     }
 
     /// The standard deviation, the square root of the variance.
@@ -122,7 +122,9 @@ extend<T> Tensor<T> {
         require shapes.has_axis(self.shape.len(), axis) and self.shape[axis] > correction
         require correction > self.shape[axis] - (1 << 31)
     {
-        spread(self, axis, correction, "std", xs => math.sqrt(variance(xs, correction) ?? T(0)))
+        // The variance on the GPU, or checked against it, then each root.
+        const v = gpu_var(self, axis, correction) ?? ops.checked(spread(self, axis, correction, "std", xs => variance(xs, correction) ?? T(0)))
+        v.map(x => math.sqrt(x))
     }
 
     /// The Euclidean norm: the square root of the sum of the squares,
@@ -331,16 +333,29 @@ fn variance<T: Number>(xs: [T], correction: Int) -> T?
 }
 
 /// Reduction `code` of each lane along `axis` (10 `sum`, 11 `min`, 12
-/// `max`) on the GPU (spec 15.10), or `none` for the CPU to work it out.
-/// The CPU's panic for a lane of no numbers comes first.
-fn gpu_lanes<T>(t: Tensor<T>, axis: Int, code: Int) -> Tensor<T>?
+/// `max`, 13 `mean`, 15 `argmin`, 16 `argmax`) on the GPU (spec 15.10),
+/// or `none` for the CPU to work it out. The CPU's panic for a lane of
+/// no numbers comes first.
+fn gpu_lanes<T, U>(t: Tensor<T>, axis: Int, code: Int) -> Tensor<U>?
     require shapes.has_axis(t.shape.len(), axis)
 {
     if t.shape[axis] == 0 {
         return none
     }
     const (outer, inner) = (shapes.sized(t.shape[:axis]), shapes.sized(t.shape[axis + 1:]))
-    ops.gpu_of(t, [code, outer, t.shape[axis], inner], shapes.without(t.shape, axis))
+    ops.gpu_to<T, U>(t, [code, outer, t.shape[axis], inner], shapes.without(t.shape, axis))
+}
+
+/// The variance of each lane along `axis` on the GPU: the means first,
+/// then the squared distances from them, each sum exact (spec 15.10).
+fn gpu_var<T>(t: Tensor<T>, axis: Int, correction: Int) -> Tensor<T>?
+    require shapes.has_axis(t.shape.len(), axis)
+{
+    if t.shape[axis] <= correction {
+        return none
+    }
+    const (outer, inner) = (shapes.sized(t.shape[:axis]), shapes.sized(t.shape[axis + 1:]))
+    ops.gpu_of(t, [14, outer, t.shape[axis], inner, correction], shapes.without(t.shape, axis))
 }
 
 /// `f` of each lane along `axis`, as a tensor with that dimension taken

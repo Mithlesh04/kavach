@@ -5,9 +5,10 @@
 //! The signature of `matrix.product_id<T>(a, b, sizes)`, the product of
 //! `std.tensor`'s `a @ b` on flat lists of items (spec 14.33, decisions
 //! 0111 and 0136), and of `matrix.view_id<T>(b)`, behind
-//! `tensor.view_bytes` (decision 0184), and of `matrix.gpu_id<T>(a, b,
-//! plan)` and `matrix.checked_id<T>(items)`, behind tensors on the GPU
-//! (spec 15.10, decision 0254). The item type comes as a type
+//! `tensor.view_bytes` (decision 0184), and of `matrix.gpu_id<T, U>(a,
+//! b, plan)`, `matrix.where_id<T>(mask, a, b, plan)` and
+//! `matrix.checked_id<T>(items)`, behind tensors on the GPU (spec 15.10,
+//! decisions 0254 and 0255). The item type comes as a type
 //! argument. Only the standard library may `use std.matrix` (`stdlib.rs`).
 
 use crate::checker::Checker;
@@ -47,8 +48,21 @@ impl Checker<'_> {
         match name {
             // The sizes: rows, inner, columns, and 1 for `fast`.
             "product_id" => Some((vec![a, b, p("sizes", &ints)], items)),
-            // What the GPU works out, or `none` for the CPU to.
-            "gpu_id" => Some((vec![a, b, p("plan", &ints)], Ty::Optional(Box::new(items)))),
+            // What the GPU works out, items of the second type argument
+            // when there is one, or `none` for the CPU to.
+            "gpu_id" => {
+                let out = match generics.get(1) {
+                    Some(u) => Ty::List(Box::new(self.lower(u, None))),
+                    None => items,
+                };
+                Some((vec![a, b, p("plan", &ints)], Ty::Optional(Box::new(out))))
+            }
+            // `where` on the GPU: the mask, then `a` and `b`.
+            "where_id" => {
+                let mask = p("mask", &Ty::List(Box::new(Ty::Prim(Prim::Bool))));
+                let plan = p("plan", &ints);
+                Some((vec![mask, a, b, plan], Ty::Optional(Box::new(items))))
+            }
             // The CPU's numbers, compared with the GPU's under `check`.
             "checked_id" => Some((vec![a], items)),
             _ => None,

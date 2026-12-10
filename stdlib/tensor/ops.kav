@@ -66,76 +66,77 @@ extend<T> Tensor<T>: Add<Tensor<T>>, Add<T>, Sub<Tensor<T>>, Sub<T>, Mul<Tensor<
     }
 
     pub fn lt(self, other: Tensor<T>) -> Tensor<Bool> where T: Number {
-        each(self, other, "<", (a, b) => a < b)
+        arith(self, other, "<", 40, (a, b) => a < b)
     }
 
     pub fn lt(self, other: T) -> Tensor<Bool> where T: Number {
-        self.map(x => x < other)
+        by_number<T, Bool>(self, other, 40) ?? checked(self.map(x => x < other))
     }
 
     pub fn le(self, other: Tensor<T>) -> Tensor<Bool> where T: Number {
-        each(self, other, "<=", (a, b) => a <= b)
+        arith(self, other, "<=", 41, (a, b) => a <= b)
     }
 
     pub fn le(self, other: T) -> Tensor<Bool> where T: Number {
-        self.map(x => x <= other)
+        by_number<T, Bool>(self, other, 41) ?? checked(self.map(x => x <= other))
     }
 
     pub fn gt(self, other: Tensor<T>) -> Tensor<Bool> where T: Number {
-        each(self, other, ">", (a, b) => a > b)
+        arith(self, other, ">", 42, (a, b) => a > b)
     }
 
     pub fn gt(self, other: T) -> Tensor<Bool> where T: Number {
-        self.map(x => x > other)
+        by_number<T, Bool>(self, other, 42) ?? checked(self.map(x => x > other))
     }
 
     pub fn ge(self, other: Tensor<T>) -> Tensor<Bool> where T: Number {
-        each(self, other, ">=", (a, b) => a >= b)
+        arith(self, other, ">=", 43, (a, b) => a >= b)
     }
 
     pub fn ge(self, other: T) -> Tensor<Bool> where T: Number {
-        self.map(x => x >= other)
+        by_number<T, Bool>(self, other, 43) ?? checked(self.map(x => x >= other))
     }
 
     /// `m & n`: both, item by item, after broadcasting; the bits of whole
     /// numbers.
     pub fn bit_and(self, other: Tensor<T>) -> Tensor<T> where T: BitAnd {
-        each(self, other, "&", (a, b) => a & b)
+        arith(self, other, "&", 46, (a, b) => a & b)
     }
 
     pub fn bit_and(self, other: T) -> Tensor<T> where T: BitAnd {
-        self.map(x => x & other)
+        by_number<T, T>(self, other, 46) ?? checked(self.map(x => x & other))
     }
 
     /// `m | n`: either, item by item, after broadcasting.
     pub fn bit_or(self, other: Tensor<T>) -> Tensor<T> where T: BitOr {
-        each(self, other, "|", (a, b) => a | b)
+        arith(self, other, "|", 47, (a, b) => a | b)
     }
 
     pub fn bit_or(self, other: T) -> Tensor<T> where T: BitOr {
-        self.map(x => x | other)
+        by_number<T, T>(self, other, 47) ?? checked(self.map(x => x | other))
     }
 
     /// `~m`: each `Bool` turned over; each whole number's bits.
     pub fn bit_not(self) -> Tensor<T> where T: BitNot {
-        self.map(x => ~x)
+        gpu_of(self, [48], self.shape) ?? checked(self.map(x => ~x))
     }
 
     /// A mask: whether each number equals `other`'s, after broadcasting.
     pub fn eq(self, other: Tensor<T>) -> Tensor<Bool> {
-        each(self, other, "eq", (a, b) => a == b)
+        arith(self, other, "eq", 44, (a, b) => a == b)
     }
 
     /// A mask: whether each number differs from `other`'s.
     pub fn ne(self, other: Tensor<T>) -> Tensor<Bool> {
-        each(self, other, "ne", (a, b) => a != b)
+        arith(self, other, "ne", 45, (a, b) => a != b)
     }
 
     /// Each number limited to `lo..=hi`, as a number's `clamp`.
     pub fn clamp(self, lo: T, hi: T) -> Tensor<T> where T: Number
         require not (lo > hi)
     {
-        self.map(x => if lo != lo { lo } else if hi != hi { hi } else if x < lo { lo } else if x > hi { hi } else { x })
+        const made = matrix.gpu_id<T>(self.items, [lo, hi], [51]) ?? return checked(self.map(x => if lo != lo { lo } else if hi != hi { hi } else if x < lo { lo } else if x > hi { hi } else { x }))
+        Tensor(shape: self.shape, items: made)
     }
 
     /// `a @ b`: the matrix product, each number adding its products in
@@ -168,6 +169,11 @@ fn product<T: Number>(a: Tensor<T>, b: Tensor<T>, fast: Bool) -> Tensor<T> {
         panic(`\`@\` needs {a.shape}'s last size ({k}) to match {b.shape}'s {which} ({k2})`)
     }
     const batch = shapes.broadcast(sa[:na - 2], sb[:nb - 2]) ?? panic(shapes.no_broadcast(sa[:na - 2], sb[:nb - 2], "@"))
+    if batch.len() == 0 and k > 0 {
+        if let made = matrix.gpu_id<T>(a.items, b.items, [20, m, k, p]) {
+            return Tensor(shape: shapes.product_dims(a.shape, b.shape, m, p), items: made)
+        }
+    }
     const xa = shapes.spread(sa, a.items, batch + [m, k])
     const xb = shapes.spread(sb, b.items, batch + [k, p])
     const count = shapes.sized(batch)
@@ -178,46 +184,46 @@ fn product<T: Number>(a: Tensor<T>, b: Tensor<T>, fast: Bool) -> Tensor<T> {
             out.push(T(0))
         }
     } else if count == 1 {
-        out = matrix.gpu_id<T>(xa, xb, [20, m, k, p]) ?? matrix.checked_id<T>(matrix.product_id<T>(xa, xb, sizes))
+        out = matrix.checked_id<T>(matrix.product_id<T>(xa, xb, sizes))
     } else {
         for at in 0..count {
             const left = xa[at * m * k:(at + 1) * m * k]
             out += matrix.product_id<T>(left, xb[at * k * p:(at + 1) * k * p], sizes)
         }
     }
-    let shape = batch
-    if a.shape.len() > 1 {
-        shape.push(m)
-    }
-    if b.shape.len() > 1 {
-        shape.push(p)
-    }
-    Tensor(shape: shape, items: out)
+    Tensor(shape: batch + shapes.product_dims(a.shape, b.shape, m, p), items: out)
 }
 
 /// `f(x, y)` for each pair of numbers of `a` and `b`, broadcast to one
 /// shape, on the GPU when it takes operator `code` (spec 15.10), else on
-/// the CPU; `op` names the operator in a panic.
-fn arith<T>(a: Tensor<T>, b: Tensor<T>, op: String, code: Int, f: fn(T, T) -> T) -> Tensor<T> {
+/// the CPU; `op` names the operator in a panic. The GPU's numbers go
+/// only into a tensor: the compiler fetches a tensor's numbers before the
+/// CPU reads them (`compiler/passes/src/gpu_tensors.rs`).
+fn arith<T, U>(a: Tensor<T>, b: Tensor<T>, op: String, code: Int, f: fn(T, T) -> U) -> Tensor<U> {
     const out = shapes.broadcast(a.shape, b.shape) ?? panic(shapes.no_broadcast(a.shape, b.shape, op))
     const plan = [code, out.len()] + out + shapes.steps(a.shape, out) + shapes.steps(b.shape, out)
-    if let made = matrix.gpu_id<T>(a.items, b.items, plan) {
+    if let made = matrix.gpu_id<T, U>(a.items, b.items, plan) {
         return Tensor(shape: out, items: made)
     }
     checked(each(a, b, op, f))
 }
 
 /// Operator `code` of `a` and the number `x` on the GPU, or `none`.
-fn by_number<T>(a: Tensor<T>, x: T, code: Int) -> Tensor<T>? {
+fn by_number<T, U>(a: Tensor<T>, x: T, code: Int) -> Tensor<U>? {
     const plan = [code, a.shape.len()] + a.shape + shapes.strides(a.shape) + shapes.steps([], a.shape)
-    Tensor(shape: a.shape, items: matrix.gpu_id<T>(a.items, [x], plan) ?? return none)
+    Tensor(shape: a.shape, items: matrix.gpu_id<T, U>(a.items, [x], plan) ?? return none)
 }
 
 /// The numbers of shape `shape` that the GPU works out from `t`'s by
 /// `plan` (spec 15.10, `runtime/gpu/src/tensor.rs`), or `none` for the
 /// CPU to.
 pub fn gpu_of<T>(t: Tensor<T>, plan: [Int], shape: [Int]) -> Tensor<T>? {
-    Tensor(shape: shape, items: matrix.gpu_id<T>(t.items, [], plan) ?? return none)
+    gpu_to<T, T>(t, plan, shape)
+}
+
+/// The same, giving numbers of type `U`.
+pub fn gpu_to<T, U>(t: Tensor<T>, plan: [Int], shape: [Int]) -> Tensor<U>? {
+    Tensor(shape: shape, items: matrix.gpu_id<T, U>(t.items, [], plan) ?? return none)
 }
 
 /// `t`, once `KAVACH_GPU=check` compared its numbers with the GPU's, when

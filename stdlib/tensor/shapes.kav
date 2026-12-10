@@ -280,6 +280,22 @@ pub fn no_axis(axis: Int, dims: Int, what: String) -> String {
     `\`{what}\` has no axis {axis}: a tensor of {dims} dimensions has axes 0 to {dims.checked_sub(1) ?? 0}`
 }
 
+/// The last dimensions of `a @ b`, `m` rows by `p` columns: a 1-D
+/// operand's dimension is taken out.
+pub fn product_dims(a: [Int], b: [Int], m: Int, p: Int) -> [Int]
+    example product_dims([2, 3], [3], 2, 1) == [2]
+    example product_dims([3], [3, 4], 1, 4) == [4]
+{
+    let dims: [Int] = []
+    if a.len() > 1 {
+        dims.push(m)
+    }
+    if b.len() > 1 {
+        dims.push(p)
+    }
+    dims
+}
+
 /// `shape` without dimension `axis`.
 pub fn without(shape: [Int], axis: Int) -> [Int]
     require axis >= 0 and axis < shape.len()

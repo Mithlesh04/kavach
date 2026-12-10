@@ -90,6 +90,8 @@ pub(crate) fn finish(
         );
     }
     let roots = kavach_passes::prune::keep_reachable(&mut functions, roots);
+    // Tensors go to the GPU only in a program that uses it (spec 15.10).
+    kavach_passes::gpu_tensors::tensors_on_gpu(&mut functions, &l.shapes.list);
     // Before the passes that would free a `Drop` value at its last use.
     // A `Weak` can tell when its `Shared` is freed, so in a program that
     // makes one, a `Shared` too lives to the end of its block (spec 6.2).

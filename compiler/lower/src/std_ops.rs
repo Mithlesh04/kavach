@@ -43,6 +43,7 @@ pub(crate) fn std_op(module: &str, name: &str) -> Option<RtOp> {
         ("matrix", "product_id") => RtOp::MatrixProduct,
         ("matrix", "view_id") => RtOp::BytesView,
         ("matrix", "gpu_id") => RtOp::GpuTensor,
+        ("matrix", "where_id") => RtOp::GpuTensorWhere,
         ("matrix", "checked_id") => RtOp::GpuCheck,
         ("log", "metric_id") => RtOp::OtlpMetric,
         ("log", "trace_id_text") => RtOp::ScopeTraceId,

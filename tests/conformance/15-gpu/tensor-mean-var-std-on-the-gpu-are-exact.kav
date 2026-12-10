@@ -1,0 +1,21 @@
+// Rule: `mean`, `var` and `std` along an axis of a `Float32` tensor on the GPU give the CPU's numbers: each sum exact, divided and rounded once.
+// Spec: 15.10, 14.33
+// expect output: [2.3333333, 0.33333334]
+// expect output: [1.0, 4.0] [1.0, 2.0]
+// expect output: [0.25, 1.0, 2.25]
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const raw: [Float32] = [1.0, 2.0, 4.0, 100000000.0, 1.0, -100000000.0]
+    const t = tensor.of(raw.map(x => same(x))).reshape([2, 3])
+    print(t.mean(axis: 1).items)
+    const ys: [Float32] = [1.0, 2.0, 3.0, 2.0, 4.0, 6.0]
+    const u = tensor.of(ys.map(x => same(x))).reshape([2, 3])
+    print(`{u.var(axis: 1).items} {u.std(axis: 1).items}`)
+    print(u.var(axis: 0, correction: 0).items)
+}

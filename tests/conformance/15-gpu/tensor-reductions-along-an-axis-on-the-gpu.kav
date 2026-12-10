@@ -7,8 +7,13 @@
 
 use std.tensor
 
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
 fn main() {
-    const xs: [Int32] = [1, -2, 3, 4, 5, -6]
+    const raw: [Int32] = [1, -2, 3, 4, 5, -6]
+    const xs = raw.map(x => same(x))
     const m = tensor.of(xs).reshape([2, 3])
     print(`{m.sum(axis: 0).items} {m.sum(axis: 1).items}`)
     const fs: [Float32] = [1e30, 1.0, -1e30, 0.5, 0.25, 0.0]

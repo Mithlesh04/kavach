@@ -1,0 +1,24 @@
+// Rule: `Tensor<U>(t)` on the GPU converts each number as `U(x)` does: whole numbers to the nearest `Float32`, ties to even, and floats to whole numbers with the fraction cut off.
+// Spec: 15.10, 2.1
+// expect output: [16777216.0, -16777220.0, 3.0, -7.0]
+// expect output: [-2, 2, 1000000000]
+// expect output: [2, 1000000000]
+
+use std.tensor
+
+gpu fn whole(x: Int32) -> Int32 {
+    x
+}
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const ns: [Int32] = [16777217, -16777219, 3, -7]
+    print(Tensor<Float32>(tensor.of(ns.map(x => whole(x)))).items)
+    const fs: [Float32] = [-2.7, 2.7, 1000000000.0]
+    const f = tensor.of(fs.map(x => same(x)))
+    print(Tensor<Int32>(f).items)
+    print(Tensor<UInt32>(f[1:]).items)
+}

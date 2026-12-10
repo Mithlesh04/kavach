@@ -5,8 +5,13 @@
 
 use std.tensor
 
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
 fn main() {
-    const xs: [Float32] = [1.0, 2.0, 3.0]
+    const raw: [Float32] = [1.0, 2.0, 3.0]
+    const xs = raw.map(x => same(x))
     let t = tensor.of(xs) * 2.0
     print((t + 1.0).items)
     t[1] = 100.0

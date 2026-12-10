@@ -1,0 +1,32 @@
+// Rule: Comparisons of tensors on the GPU give masks with the CPU's answers, `NaN` comparing false and `-0.0` equal to `0.0`, and `&`, `|` and `~` combine masks there.
+// Spec: 15.10, 1.8
+// expect output: [true, false, false, false]
+// expect output: [true, false, true, true]
+// expect output: [false, false, false, true]
+// expect output: [false, false, true, true]
+// expect output: [false, false, true, true] [true, true, false, false]
+// expect output: [true, false, false, true]
+// expect output: [false, false, false, true]
+// expect output: [false, true, true, false]
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const raw: [Float32] = [1.0, 0.0 / 0.0, -0.0, 2.0]
+    const a = tensor.of(raw.map(x => same(x)))
+    const bs: [Float32] = [2.0, 1.0, 0.0, 2.0]
+    const b = tensor.of(bs)
+    print((a < b).items)
+    print((a <= b).items)
+    print((a > 1.0).items)
+    print((a >= b).items)
+    print(`{a.eq(b).items} {a.ne(b).items}`)
+    const m = (a < b) | (a > 1.0)
+    print(m.items)
+    print((m & a.eq(b)).items)
+    print((~m).items)
+}

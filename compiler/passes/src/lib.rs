@@ -17,6 +17,7 @@ pub mod exits;
 pub mod fuse;
 pub mod gpu_later;
 pub mod gpu_stay;
+pub mod gpu_tensors;
 pub mod inline;
 pub mod inout_stash;
 pub mod jam;

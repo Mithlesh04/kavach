@@ -366,7 +366,7 @@ print(s.ifft().re.items)          // [1.0, 0.0, -1.0, 0.0]
 
 ## On the GPU
 
-Tensors of `Float32`, `Int32` and `UInt32` run on the GPU as lists do, with no code changed: their operators, `@`, `transpose` and reductions along an axis, when their numbers are in GPU memory already. What runs there, and how its results match the CPU's, is in 15.10 ([decision 0254](../../decisions/0254-tensors-on-the-gpu.md)). A tensor of `Float` (64 bits), `Decimal` or another whole-number type stays on the CPU: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
+Tensors of `Float32`, `Int32` and `UInt32` run on the GPU as lists do, with no code changed: their operators, comparisons, `where`, `clamp`, conversions, `@`, `transpose` and reductions along an axis, when their numbers are in GPU memory already. What runs there, and how its results match the CPU's, is in 15.10 ([decision 0254](../../decisions/0254-tensors-on-the-gpu.md), [decision 0255](../../decisions/0255-tensor-results-stay-until-read.md)). A tensor of `Float` (64 bits), `Decimal` or another whole-number type stays on the CPU: a `gpu fn` takes only those four types (15.1), and WGSL has no 64-bit floats.
 
 ## NumPy's names
 

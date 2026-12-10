@@ -3,38 +3,59 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! The kernels of `std.tensor`'s operations on the GPU (spec 15.10,
-//! decision 0254), run as a `gpu.run`'s are (`run.rs`): one or two lists
-//! read, the result's list written, one number of the result for each
-//! thread. `info` holds the number of results, the lists' lengths, then
-//! the operation's plan after its code (`std.tensor`'s `matrix.gpu_id`):
+//! decisions 0254 and 0255), run as a `gpu.run`'s are (`run.rs`): one to
+//! three lists read, the result's list written, one number of the result
+//! for each thread. A `Bool` is one word, 0 or 1, as a `map` keeps it.
+//! `info` holds the number of results, the lists' lengths, then the
+//! operation's plan after its code (`std.tensor`'s `matrix.gpu_id`):
 //!
 //! | Code | Operation | Plan |
 //! |---|---|---|
 //! | 1 to 5 | `+ - * / %`, broadcast | the dimensions `d`, the result's sizes, each operand's steps |
 //! | 6 | `-a` | nothing |
 //! | 10, 11, 12 | `sum`, `min`, `max` along an axis | the lanes' count before the axis, its size, the count after it |
+//! | 13, 14 | `mean`, `var` along an axis: each lane's exact parts | the same, and for `var` the correction; `var` reads the means too |
+//! | 15, 16 | `argmin`, `argmax` along an axis | the same |
 //! | 20 | `a @ b` | rows, inner size, columns |
 //! | 30 | `transpose` | the batch, rows, columns |
+//! | 40 to 45 | `< <= > >=`, `eq`, `ne`, broadcast: a mask | as `+` |
+//! | 46, 47, 48 | `&`, `\|` (broadcast), `~` | as `+`; nothing |
+//! | 50 | `where(mask, a, b)`, broadcast | as `+`, three operands |
+//! | 51 | `clamp(lo, hi)`, the two in the second list | nothing |
+//! | 52 | `Tensor<U>(t)` | nothing |
 //!
-//! Whole numbers are checked: an overflow or a division by zero stops
-//! the kernel, and the CPU does the operation again, so it panics with
-//! its own message and line. A `Float32` sum along an axis leaves each
-//! lane's exact parts, `LANE_WORDS` words, as a sum per key does
+//! Whole numbers are checked: an overflow, a division by zero or a number
+//! a conversion can't hold stops the kernel, and the CPU does the
+//! operation again, so it panics with its own message and line. A
+//! `Float32` sum, mean or variance along an axis leaves each lane's exact
+//! parts, `LANE_WORDS` words, as a sum per key does
 //! (`compiler/backend/wgsl/src/grouped.rs`); the CPU rounds them.
 
-/// The item types a tensor on the GPU holds.
+#[path = "tensor_bodies.rs"]
+mod bodies;
+
+use bodies::{
+    TRANSPOSE, binary, bits, clamp, compare, converted, each, lane, lane_at, lane_parts, negated,
+    product,
+};
+
+/// The item types a tensor on the GPU holds, and `I64`, the `Int` an
+/// `argmin` gives: two words, the low first.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Item {
     F32,
     I32,
     U32,
+    Bool,
+    I64,
 }
 
 /// The words of `info` every tensor kernel declares (16 `vec4`s).
 pub const INFO_WORDS: usize = 64;
 
-/// The most dimensions an operation item by item takes on the GPU.
-pub const MOST_DIMS: usize = 16;
+/// The most dimensions an operation item by item takes on the GPU: its
+/// plan of three operands' steps fits `info`.
+pub const MOST_DIMS: usize = 12;
 
 /// The words of a `Float32` lane's exact parts: flags, then 18 64-bit
 /// counts of 16-bit pieces above zero and 18 below.
@@ -42,35 +63,80 @@ pub const LANE_WORDS: usize = 73;
 
 /// The name of operation `code` in `KAVACH_PAR_LOG`'s notes.
 pub fn op_name(code: i64) -> &'static str {
+    const NAMES: [(i64, &str); 25] = [
+        (1, "+"),
+        (2, "-"),
+        (3, "*"),
+        (4, "/"),
+        (5, "%"),
+        (6, "-"),
+        (10, "sum"),
+        (11, "min"),
+        (12, "max"),
+        (13, "mean"),
+        (14, "var"),
+        (15, "argmin"),
+        (16, "argmax"),
+        (20, "@"),
+        (40, "<"),
+        (41, "<="),
+        (42, ">"),
+        (43, ">="),
+        (44, "eq"),
+        (45, "ne"),
+        (46, "&"),
+        (47, "|"),
+        (48, "~"),
+        (50, "where"),
+        (51, "clamp"),
+    ];
     match code {
-        1 => "+",
-        2 | 6 => "-",
-        3 => "*",
-        4 => "/",
-        5 => "%",
-        10 => "sum",
-        11 => "min",
-        12 => "max",
-        20 => "@",
-        _ => "transpose",
+        30 => "transpose",
+        52 => "conversion",
+        _ => NAMES.iter().find(|(c, _)| *c == code).map_or("?", |n| n.1),
     }
 }
 
-/// The kernel of operation `code` on items of type `item`, and how many
-/// lists it reads; `None` for one the GPU doesn't do on such items.
-pub fn kernel(code: i64, item: Item) -> Option<(String, usize)> {
-    let float = item == Item::F32;
+/// Whether operation `code` on items `from` can stop its kernel: whole
+/// numbers' checks, and conversions. One that can't needn't be waited
+/// for: the next GPU call, or the CPU's read of its numbers, waits.
+pub fn may_stop(code: i64, from: Item, to: Item) -> bool {
+    match code {
+        1..=6 | 10 | 20 => from != Item::F32,
+        52 => from != to && to != Item::F32,
+        _ => false,
+    }
+}
+
+/// The kernel of operation `code` on items of type `from`, giving items
+/// of type `to`, and how many lists it reads; `None` for one the GPU
+/// doesn't do on such items.
+pub fn kernel(code: i64, from: Item, to: Item) -> Option<(String, usize)> {
+    let float = from == Item::F32;
+    let number = matches!(from, Item::F32 | Item::I32 | Item::U32);
+    let whole = matches!(from, Item::Bool | Item::I32 | Item::U32);
+    let same = from == to && from != Item::I64;
     let (reads, body) = match code {
-        1..=4 => (2, each(binary(code, item)?)),
-        5 if !float => (2, each(binary(code, item)?)),
-        6 => (1, format!("    out[i] = {};\n", negated(item))),
-        10 if float => (1, lane_parts()),
-        10..=12 => (1, lane(code, item)),
-        20 => (2, product(item)),
-        30 => (1, TRANSPOSE.to_string()),
+        1..=4 if same && number => (2, each(2, &binary(code, from))),
+        5 if same && number && !float => (2, each(2, &binary(code, from))),
+        6 if same && number => (1, format!("    out[i] = {};\n", negated(from))),
+        10 | 13 if float && to == Item::F32 => (1, lane_parts(false)),
+        14 if float && to == Item::F32 => (2, lane_parts(true)),
+        10..=12 if same && number => (1, lane(code, from)),
+        15 | 16 if number && to == Item::I64 => (1, lane(code, from)),
+        20 if same && number => (2, product(from)),
+        30 if same => (1, TRANSPOSE.to_string()),
+        40..=43 if number && to == Item::Bool => (2, each(2, &compare(code, from))),
+        44 | 45 if from != Item::I64 && to == Item::Bool => (2, each(2, &compare(code, from))),
+        46 | 47 if same && whole => (2, each(2, &bits(code, from))),
+        48 if same && whole => (1, format!("    out[i] = {};\n", bits(code, from))),
+        50 if same => (3, each(3, "select(wc, wb, wa != 0u)")),
+        51 if same && number => (2, clamp(from)),
+        52 if number && matches!(to, Item::F32 | Item::I32 | Item::U32) => (1, converted(from, to)),
         _ => return None,
     };
-    let mut text = format!("// work 1\n// kernel {}w1\n", "r1 ".repeat(reads));
+    let words = if to == Item::I64 { 2 } else { 1 };
+    let mut text = format!("// work 1\n// kernel {}w{words}\n", "r1 ".repeat(reads));
     for k in 0..reads {
         text.push_str(&format!(
             "@group(0) @binding({k}) var<storage, read> x{k}: array<u32>;\n"
@@ -97,6 +163,9 @@ pub fn kernel(code: i64, item: Item) -> Option<(String, usize)> {
          \x20   let i = id.x + id.y * groups.x * 256u;\n\
          \x20   if (i >= at(0u)) { return; }\n",
     );
+    if matches!(code, 10..=16) {
+        text.push_str(lane_at());
+    }
     text.push_str(&body);
     text.push_str("}\n");
     Some((text, reads))
@@ -139,157 +208,20 @@ fn order(b: u32) -> u32 {
     if ((x >> 31u) != 0u) { return ~x; }
     return x | 0x80000000u;
 }
-";
-
-/// The result `a op b`, from words `wa` and `wb`, as a word.
-fn binary(code: i64, item: Item) -> Option<String> {
-    let op = ["+", "-", "*", "/", "%"][(code - 1) as usize];
-    let name = ["add", "sub", "mul", "div", "rem"][(code - 1) as usize];
-    Some(match item {
-        Item::F32 => format!("bitcast<u32>(bitcast<f32>(wa) {op} bitcast<f32>(wb))"),
-        Item::I32 => format!("bitcast<u32>({name}_i(bitcast<i32>(wa), bitcast<i32>(wb)))"),
-        Item::U32 => format!("{name}_u(wa, wb)"),
-    })
+// `a < b` and `a == b` of `Float32`s by their bits: false with a `NaN`.
+fn lt_f(a: u32, b: u32) -> bool { return !is_nan(a) && !is_nan(b) && order(a) < order(b); }
+fn eq_f(a: u32, b: u32) -> bool { return !is_nan(a) && !is_nan(b) && order(a) == order(b); }
+// The `Float32` nearest whole number `x`, ties to even, by its bits.
+fn f32_of_u(x: u32) -> u32 {
+    if (x < 0x1000000u) { return bitcast<u32>(f32(x)); }
+    let top = 31u - countLeadingZeros(x);
+    let cut = top - 23u;
+    var m = x >> cut;
+    let rest = x & ((1u << cut) - 1u);
+    let half = 1u << (cut - 1u);
+    if (rest > half || (rest == half && (m & 1u) == 1u)) { m = m + 1u; }
+    return ((top + 127u) << 23u) + (m - 0x800000u);
 }
-
-/// Item `i` of a result item by item: each operand's place worked out
-/// from `i`, the last dimension first, by its steps.
-fn each(value: String) -> String {
-    format!(
-        "    let d = plan(0u);
-    var r = i;
-    var ia = 0u;
-    var ib = 0u;
-    for (var k = d; k > 0u; k = k - 1u) {{
-        let s = plan(k);
-        let c = r % s;
-        r = r / s;
-        ia = ia + c * plan(d + k);
-        ib = ib + c * plan(2u * d + k);
-    }}
-    let wa = x0[ia];
-    let wb = x1[ib];
-    out[i] = {value};
-"
-    )
-}
-
-/// `-x0[i]` as a word: a float's sign turned, as the CPU's `-` turns it.
-fn negated(item: Item) -> &'static str {
-    match item {
-        Item::F32 => "x0[i] ^ 0x80000000u",
-        Item::I32 => "bitcast<u32>(sub_i(0, bitcast<i32>(x0[i])))",
-        Item::U32 => "sub_u(0u, x0[i])",
-    }
-}
-
-/// Item `i` of `a @ b`: row `i / p`, column `i % p`, its products added
-/// in order from `k` = 0, as `runtime/matrix`'s exact product does.
-fn product(item: Item) -> String {
-    let (zero, step) = match item {
-        Item::F32 => (
-            "0u",
-            "bitcast<u32>(bitcast<f32>(acc) + bitcast<f32>(wa) * bitcast<f32>(wb))",
-        ),
-        Item::I32 => (
-            "0u",
-            "bitcast<u32>(add_i(bitcast<i32>(acc), mul_i(bitcast<i32>(wa), bitcast<i32>(wb))))",
-        ),
-        Item::U32 => ("0u", "add_u(acc, mul_u(wa, wb))"),
-    };
-    format!(
-        "    let inner = plan(1u);
-    let p = plan(2u);
-    let row = i / p;
-    let col = i % p;
-    var acc = {zero};
-    for (var k = 0u; k < inner; k = k + 1u) {{
-        let wa = x0[row * inner + k];
-        let wb = x1[k * p + col];
-        acc = {step};
-    }}
-    out[i] = acc;
-"
-    )
-}
-
-/// The first and steps of lane `i`, along the axis.
-const LANE_AT: &str = "    let len = plan(1u);
-    let inner = plan(2u);
-    let base = (i / inner) * len * inner + i % inner;
-";
-
-/// Lane `i`'s `sum`, `min` or `max` of whole numbers or floats, in
-/// order, as `std.tensor`'s `total`, `smallest` and `largest` work it out.
-fn lane(code: i64, item: Item) -> String {
-    let (lt, gt) = match item {
-        Item::F32 => (
-            "(!is_nan(x) && !is_nan(best) && order(x) < order(best)) || (is_nan(best) && !is_nan(x))",
-            "!is_nan(best) && (is_nan(x) || order(x) > order(best))",
-        ),
-        Item::I32 => (
-            "bitcast<i32>(x) < bitcast<i32>(best)",
-            "bitcast<i32>(x) > bitcast<i32>(best)",
-        ),
-        Item::U32 => ("x < best", "x > best"),
-    };
-    let (start, step) = match (code, item) {
-        (10, Item::I32) => (
-            "0u",
-            "best = bitcast<u32>(add_i(bitcast<i32>(best), bitcast<i32>(x)));".to_string(),
-        ),
-        (10, _) => ("0u", "best = add_u(best, x);".to_string()),
-        (11, _) => ("x0[base]", format!("if ({lt}) {{ best = x; }}")),
-        _ => ("x0[base]", format!("if ({gt}) {{ best = x; }}")),
-    };
-    format!(
-        "{LANE_AT}    var best = {start};
-    for (var j = 0u; j < len; j = j + 1u) {{
-        let x = x0[base + j * inner];
-        {step}
-    }}
-    out[i] = best;
-"
-    )
-}
-
-/// Lane `i`'s `Float32`s added exactly into its parts at `out[i *
-/// LANE_WORDS]`, as `FLOAT_ADD` of `compiler/backend/wgsl/src/grouped.rs`
-/// adds one into a key's slot, without atomics: the lane is this
-/// thread's alone.
-fn lane_parts() -> String {
-    format!(
-        "{LANE_AT}    let flags = i * {LANE_WORDS}u;
-    for (var j = 0u; j < len; j = j + 1u) {{
-        let b = x0[base + j * inner];
-        let e = (b >> 23u) & 0xffu;
-        let m = b & 0x7fffffu;
-        if (e == 0xffu) {{
-            if (m != 0u) {{ out[flags] |= 1u; }} else if ((b >> 31u) != 0u) {{ out[flags] |= 4u; }} else {{ out[flags] |= 2u; }}
-            continue;
-        }}
-        if (b != 0x80000000u) {{ out[flags] |= 8u; }}
-        if ((b & 0x7fffffffu) == 0u) {{ continue; }}
-        var mant = m;
-        var p = 0u;
-        if (e != 0u) {{ mant = m | 0x800000u; p = e - 1u; }}
-        let off = p % 16u;
-        let place = flags + 1u + select(0u, 36u, (b >> 31u) != 0u) + 2u * (p / 16u);
-        add64(place, (mant << off) & 0xffffu);
-        add64(place + 2u, (mant >> (16u - off)) & 0xffffu);
-        if (off != 0u) {{ add64(place + 4u, mant >> (32u - off)); }}
-    }}
-"
-    )
-}
-
-/// Item `i` of the transpose: `b * plane + j * rows + r` takes item `b *
-/// plane + r * cols + j`.
-const TRANSPOSE: &str = "    let rows = plan(1u);
-    let cols = plan(2u);
-    let plane = rows * cols;
-    let r = i % plane;
-    out[i] = x0[(i / plane) * plane + (r % rows) * cols + r / rows];
 ";
 
 #[cfg(test)]

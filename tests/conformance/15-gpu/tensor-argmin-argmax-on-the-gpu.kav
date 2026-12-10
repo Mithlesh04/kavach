@@ -1,0 +1,17 @@
+// Rule: `argmin` and `argmax` along an axis on the GPU give the CPU's places: the first smallest, and the first largest or first `NaN`.
+// Spec: 15.10, 14.33
+// expect output: [1, 0] [0, 1]
+// expect output: [1, 0, 0] [0, 1, 1]
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const raw: [Float32] = [2.0, -1.0, -1.0, 0.0, 0.0 / 0.0, 5.0]
+    const t = tensor.of(raw.map(x => same(x))).reshape([2, 3])
+    print(`{t.argmin(axis: 1).items} {t.argmax(axis: 1).items}`)
+    print(`{t.argmin(axis: 0).items} {t.argmax(axis: 0).items}`)
+}

@@ -28,6 +28,8 @@ The passes over [KIR](../kir/README.md) after lowering. Each takes KIR and gives
 | `src/gpu_stay.rs` | GPU `map` results kept in a local, or read only by a GPU op, stay on the GPU; other reads of the local fetch them first |
 | `src/gpu_stay/run.rs` | A `gpu.run`'s lists stay on the GPU: neither the run nor its loop on the CPU fetches them (spec 15.7) |
 | `src/gpu_stay/tests.rs` | Which reads of a list kept on the GPU fetch it |
+| `src/gpu_tensors.rs` | Tensors on the GPU (spec 15.10, decision 0255): a program with no other GPU work keeps them on the CPU and links no GPU code; otherwise every read of a tensor's numbers fetches them first |
+| `src/gpu_tensors/tests.rs` | Which programs reach the GPU's tensor operations, and which reads fetch |
 | `src/gpu_later.rs` | A loop's `total += xs.map(f).sum(g)` doesn't wait for the sum: its statement runs later, in order (tests in `src/gpu_later/tests.rs`) |
 | `src/gpu_later/fits.rs` | Which statements of a loop can run later (spec 15.2) |
 | `src/fuse.rs` | Fusing list pipelines over a list or range into one loop, with the steps run again one at a time as a fallback (tests in `src/fuse/tests.rs`) |

@@ -187,8 +187,18 @@ GpuGroupGive,
 /// `gpu.barrier()` (spec 15.9): on the CPU the number gives way to the
 /// next of its group; `compiler/backend/wgsl` writes the GPU's barrier.
 GpuBarrier,
-/// A tensor's operation on the GPU (spec 15.10, decision 0254,
-/// `runtime/native/src/rt_gpu/tensor.rs`): `matrix.gpu_id<T>(a, b,
+/// A tensor's operation on the GPU (spec 15.10, decisions 0254 and 0255,
+/// `runtime/native/src/rt_gpu/tensor.rs`): `matrix.gpu_id<T, U>(a, b,
 /// plan)`, the numbers of lists `a` and `b` worked out as list `c`, the
-/// plan, says; gives the result's list, or `none` for the CPU to do it.
+/// plan, says; gives the result's list, only in GPU memory until the CPU
+/// reads it, or `none` for the CPU to do it.
 GpuTensor,
+/// `matrix.where_id<T>(mask, a, b, plan)`: `where` on the GPU, as
+/// `GpuTensor`; the plan goes where the type's code would, and the
+/// result's type is `a`'s.
+GpuTensorWhere,
+/// Brings back every list of the program's only in GPU memory, and gives
+/// its operand: before the runtime reads a value that holds a tensor
+/// (printing, equality, hashing…), whose numbers may be only there
+/// (`compiler/passes/src/gpu_tensors.rs`).
+GpuFetchAll,

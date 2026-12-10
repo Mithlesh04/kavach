@@ -371,6 +371,17 @@ pub(super) fn fetch(list: i64, line: i32) -> i64 {
     list
 }
 
+/// Brings back every list of this program's only in GPU memory, before
+/// the runtime reads `value`, which may hold one: a tensor whose numbers
+/// a GPU operation left there (spec 15.10). Gives `value`.
+pub(super) fn fetch_all(value: i64) -> i64 {
+    let stale: Vec<i64> = with(|r| r.iter().filter(|k| k.stale).map(|k| k.list).collect());
+    for list in stale {
+        fetch(list, 0);
+    }
+    value
+}
+
 /// Copies `items` from GPU memory into `list`'s own: as they are for a
 /// packed list of 32-bit items, field by field for a flat list of
 /// records or tuples.
@@ -382,6 +393,18 @@ pub(super) fn bring_back(list: i64, items: &kavach_runtime_gpu::Resident) {
     }
     let ty = obj(list).ty();
     let width = crate::flat::row_width(ty);
+    // `Bool`s, one word each there (`with_kernel_bytes`), packed here.
+    if let size @ (1 | 2) = crate::flat::item_size(ty) {
+        let mut bytes = vec![0u8; n * 4];
+        if kavach_runtime_gpu::read(items, &mut bytes).is_err() {
+            panic_with(kavach_runtime_gpu::lost::stopped(items), 0);
+        }
+        let words = crate::heap::slots_mut(list);
+        for (i, w) in bytes.as_chunks::<4>().0.iter().enumerate() {
+            crate::flat::set_item(words, i, size, u64::from(u32::from_le_bytes(*w)));
+        }
+        return;
+    }
     if width == 0 {
         // Two words an item for `Int`s and `UInt64`s (spec 15.8).
         let size = if super::run::wide(ty) { 8 } else { 4 };

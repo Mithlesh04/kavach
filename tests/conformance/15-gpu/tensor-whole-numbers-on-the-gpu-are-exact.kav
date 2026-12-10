@@ -7,8 +7,13 @@
 
 use std.tensor
 
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
 fn main() {
-    const xs: [Int32] = [-7, 7, 12, 24]
+    const raw: [Int32] = [-7, 7, 12, 24]
+    const xs = raw.map(x => same(x))
     const ds: [Int32] = [3, 3, 13, 12]
     const t = tensor.of(xs)
     const d = tensor.of(ds)

@@ -1,0 +1,19 @@
+// Rule: `where(mask, a, b)` on the GPU takes `a`'s number where the mask is `true` and `b`'s elsewhere, the three broadcast to one shape.
+// Spec: 15.10, 14.33
+// expect output: [1.0, 0.0, 3.0, 0.0, 5.0, 0.0]
+// expect output: [10.0, -2.0, 30.0, -4.0, 20.0, -6.0]
+
+use std.tensor
+
+gpu fn same(x: Float32) -> Float32 {
+    x
+}
+
+fn main() {
+    const raw: [Float32] = [1.0, -2.0, 3.0, -4.0, 5.0, -6.0]
+    const a = tensor.of(raw.map(x => same(x))).reshape([2, 3])
+    const fill: [Float32] = [0.0]
+    print(tensor.where(a > 0.0, a, tensor.of(fill).reshape([])).items)
+    const row: [Float32] = [10.0, 20.0, 30.0]
+    print(tensor.where(a < 0.0, a, tensor.of(row)).items)
+}

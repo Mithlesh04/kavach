@@ -5,8 +5,13 @@
 
 use std.tensor
 
+gpu fn same(x: Int32) -> Int32 {
+    x
+}
+
 fn main() {
-    const xs: [Int32] = [2, 2147483647]
+    const raw: [Int32] = [2, 2147483647]
+    const xs = raw.map(x => same(x))
     const ones: [Int32] = [1, 1]
     const t = tensor.of(xs)
     print((tensor.of(ones) * 3).items)

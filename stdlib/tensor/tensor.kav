@@ -221,7 +221,7 @@ pub type Tensor<T>: Index<[Part], T>, Index<Tensor<Bool>, Tensor<T>>, Slice<[Par
 
     /// `Tensor<U>(t)`: each number converted to `U`.
     fn converted<U: Number>(self) -> Tensor<U> where T: Number {
-        Tensor(shape: self.shape, items: self.items.map(x => U(x)))
+        ops.gpu_to<T, U>(self, [52], self.shape) ?? ops.checked(Tensor(shape: self.shape, items: self.items.map(x => U(x))))
     }
 
     /// Whether any number passes `f`.
@@ -434,13 +434,17 @@ pub fn random_int(shape: [Int], from: Int, until: Int) -> Tensor<Int> uses Rando
 pub fn where<T>(mask: Tensor<Bool>, a: Tensor<T>, b: Tensor<T>) -> Tensor<T> {
     const both = shapes.broadcast(mask.shape, a.shape) ?? panic(shapes.no_broadcast(mask.shape, a.shape, "where"))
     const out = shapes.broadcast(both, b.shape) ?? panic(shapes.no_broadcast(both, b.shape, "where"))
+    const plan = [50, out.len()] + out + shapes.steps(mask.shape, out) + shapes.steps(a.shape, out) + shapes.steps(b.shape, out)
+    if let made = matrix.where_id<T>(mask.items, a.items, b.items, plan) {
+        return Tensor(shape: out, items: made)
+    }
     const m = shapes.spread(mask.shape, mask.items, out)
     const (xa, xb) = (shapes.spread(a.shape, a.items, out), shapes.spread(b.shape, b.items, out))
     let items: [T] = []
     for i in 0..m.len() {
         items.push(if m[i] { xa[i] } else { xb[i] })
     }
-    Tensor(shape: out, items: items)
+    ops.checked(Tensor(shape: out, items: items))
 }
 
 /// The parts one after another along `axis`; their other sizes must
