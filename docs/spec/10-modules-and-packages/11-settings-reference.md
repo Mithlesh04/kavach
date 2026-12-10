@@ -100,6 +100,8 @@ For running programs:
 | `KAVACH_PROCESS_CALL` | a number | Set by `spawn process` for the program it starts: run only that call; not for setting by hand | 9.8 |
 | `KAVACH_TEST_FAKES` | capability names split by `,` | Set by `kavach test` for each native test it runs (11.2): the fakes of 11.5 that test is given, as `Env` or `Clock`; not for setting by hand | 11.2 |
 | `KAVACH_TEST_SEED` | a number | Set by `kavach test` for each native test it runs (11.2): the seed its random numbers are drawn from, as in the interpreter (11.5); not for setting by hand | 11.2 |
+| `KAVACH_TEST_SCRIPT` | a file's path | Set by `kavach test` for each native test it runs (11.2): the file holding the window events, frames and tray clicks the test scripted (11.8); not for setting by hand | 11.2 |
+| `KAVACH_TEST_APPROVALS` | answers `yes` or `no` split by `,`, in `[` and `]` | Set by `kavach test` for each native test it runs that scripts them (11.2): the test block's `approvals:` (11.8); not for setting by hand | 11.2 |
 | `KAVACH_WATCH_READS` | a file's path | Set by `kavach run --watch` for the program it runs: where the program notes the files it reads, so a change to one runs it again; not for setting by hand | 10.5 |
 | `KAVACH_HOT_AGAIN` | a file's path | Set by `kavach run --hot --native` for the program it runs: it runs hot, and writes there why it must run again; not for setting by hand | 10.5 |
 | `KAVACH_PLUGIN_HOST` | a file's path | Where a program that loads plugins finds `kavach-plugin-host`, instead of beside itself (where `kavach build` puts it; `kavach run` looks beside `kavach`) | 8.10 |

@@ -220,7 +220,7 @@ pub type FormField {
     pub value: Bytes = Bytes([])
     pub filename: String? = none
     pub content_type: String = ""
-    pub stream: Chunks? = none
+    pub stream: Stream<Bytes>? = none
 }
 
 /// The fields of the plain form (`application/x-www-form-urlencoded`)

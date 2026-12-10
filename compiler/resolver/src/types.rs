@@ -64,7 +64,7 @@ impl Resolver {
                 "`{name}` is a value, not a type: `<` after a name and `>` before `(` make a call with a type argument, not two comparisons (spec 1.8)
 help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
             );
-            return self.error(t.span, Code::Check, message);
+            return self.error(t.span, Code::Operators, message);
         }
         generics.iter().for_each(|t| self.type_expr(t));
     }
