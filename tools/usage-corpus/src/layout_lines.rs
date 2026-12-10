@@ -165,10 +165,20 @@ fn breakable(toks: &[Tok], i: usize, name: &str) -> Option<usize> {
                 && items(inside).len() + usize::from(inside.iter().any(|t| t.is(":"))) > 1
         }
     };
-    let only_types = inside.iter().all(|t| match t.kind {
-        Kind::Word => t.text.starts_with(char::is_uppercase),
-        Kind::Str => false,
-        _ => true,
+    // A type: only type names outside its `<…>` parameters.
+    let mut angle = 0;
+    let only_types = inside.iter().all(|t| {
+        match t.text.as_str() {
+            "<" if t.kind == Kind::Punct => angle += 1,
+            ">" if t.kind == Kind::Punct => angle -= 1,
+            _ => {}
+        }
+        match t.kind {
+            _ if angle > 0 => true,
+            Kind::Word => t.text.starts_with(char::is_uppercase),
+            Kind::Str => false,
+            _ => true,
+        }
     });
     (fits && !only_types && (name != "params" || definition)).then_some(close)
 }
@@ -235,7 +245,7 @@ fn trim(toks: &[Tok]) -> &[Tok] {
 mod tests {
     use super::super::layout::variant;
 
-    const PROGRAM: &str = "fn add(a: Int, b: Int = 2) -> Int {\n    a + b\n}\n\nfn main() {\n    const xs: [Int] = [1, add(2, 3)]\n    print(xs[0], add(a: 1))\n    const d = {\"a\": 1, \"b\": 2}\n    print(d)\n}\n";
+    const PROGRAM: &str = "fn add(a: Int, b: Int = 2) -> Int {\n    a + b\n}\n\nfn main() {\n    const m: [[Int<bits: 12>]] = []\n    const xs: [Int] = [1, add(2, 3)]\n    print(xs[0], add(a: 1))\n    const d = {\"a\": 1, \"b\": 2}\n    print(d)\n}\n";
 
     #[test]
     fn each_variant_breaks_what_it_names() {
@@ -279,6 +289,7 @@ mod tests {
             ),
             "{nested}"
         );
+        assert!(lines.contains("const m: [[Int<bits: 12>]] = []"), "{lines}");
         assert!(variant("fn main() {\n    print()\n}\n", "lines").is_none());
     }
 }

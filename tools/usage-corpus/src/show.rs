@@ -194,9 +194,14 @@ pub(super) fn expand(table: &Table, row: &Row) -> String {
 
 /// The `expect_` keys as the `// expect` lines of a `.kav` case.
 fn expect_lines(table: &Table, vars: &BTreeMap<String, String>, out: &mut Vec<String>) {
+    // A row's value may hold `\n`, written as two characters in a
+    // literal string: in the lines a case prints, it breaks the line.
+    let broken: BTreeMap<String, String> = (vars.iter())
+        .map(|(k, v)| (k.clone(), v.replace("\\n", "\n")))
+        .collect();
     let lines = |key: &str| -> Vec<String> {
         let found = case::texts(table.get(key));
-        let filled = found.iter().map(|t| case::fill(t, vars));
+        let filled = found.iter().map(|t| case::fill(t, &broken));
         filled
             .flat_map(|t| t.split('\n').map(str::to_string).collect::<Vec<_>>())
             .collect()
