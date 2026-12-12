@@ -29,11 +29,12 @@
 
 /// Asks the system to back the mapping of the block at `at`, `size` bytes
 /// long, with huge pages. A failure (huge pages turned off) leaves the
-/// block as it was.
+/// block as it was. Not under Miri, which refuses this `madvise` and has
+/// no pages to back (`scripts/memcheck.sh miri`).
 #[inline]
 pub(crate) fn advise(at: *mut u8, size: usize) {
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    if size >= 2 << 20 && !cfg!(feature = "memcheck") {
+    if size >= 2 << 20 && !cfg!(feature = "memcheck") && !cfg!(miri) {
         // Pages of 4 KB; blocks under one huge page, 2 MB, aren't marked.
         const PAGE: usize = 4096;
         let start = at as usize & !(PAGE - 1);
