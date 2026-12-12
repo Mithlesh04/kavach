@@ -27,9 +27,9 @@ fn hello(r: Request) -> Response {
 }
 
 test "hello says who" {
-    const r = http.call(hello, "GET", "/hi?asha")
+    const r = http.call(hello, "GET", "/hi?anna")
     assert r.status == 200
-    assert r.body.text() == "hello asha"
+    assert r.body.text() == "hello anna"
     assert r.header("Content-Type") == "text/plain; charset=utf-8"
 }
 ```

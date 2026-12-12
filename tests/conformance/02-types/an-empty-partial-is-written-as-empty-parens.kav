@@ -4,7 +4,7 @@
 // expect output: false
 // expect output: {}
 // expect output: (nick: "ash")
-// expect output: Asha
+// expect output: Anna
 
 use std.json
 
@@ -21,6 +21,6 @@ fn main() {
     print(json.stringify(c))
     c.nick = "ash"
     print(c)
-    const u = User(id: 1, name: "Asha", nick: none)
+    const u = User(id: 1, name: "Anna", nick: none)
     print((u with c).name)
 }
