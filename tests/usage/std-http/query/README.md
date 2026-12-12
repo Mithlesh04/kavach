@@ -1,6 +1,6 @@
 # std.http.Request.query
 
-`r.query: String` is a served request's text after `?`, as sent, and `""` when there is none; `r.path` is then the path alone. `GET /search?q=tea` reaches the handler with `r.path == "/search"` and `r.query == "q=tea"`. A request made by hand has `""` unless it is given. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`r.query: String` is a served request's text after `?`, as sent, and `""` when there is none; `r.path` is then the path alone. `GET /search?q=tea` reaches the handler with `r.path == "/search"` and `r.query == "q=tea"`. A request made by hand has `""` unless it is given. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 The client sends a path's space percent-encoded and leaves out a `#fragment` (14.11, *What a URL may hold*), which the edges table relies on.
 

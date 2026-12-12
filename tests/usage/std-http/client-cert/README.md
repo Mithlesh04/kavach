@@ -1,6 +1,6 @@
 # std.http.Request.client_cert
 
-`r.client_cert: ClientCert?` holds, with mutual TLS, the names on the certificate the client showed (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise, and `none` for a request made by hand unless it is given. It is set by the server on HTTP/1.1, HTTP/2 and HTTP/3. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md) and [std.net.Connection.client_cert](../../std-net/client-cert/README.md).
+`r.client_cert: ClientCert?` holds, with mutual TLS, the names on the certificate the client showed (`conn.client_cert()`, 14.10), for allowing callers by name; `none` otherwise, and `none` for a request made by hand unless it is given. It is set by the server on HTTP/1.1, HTTP/2 and HTTP/3. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md) and [std.net.Connection.client_cert](../../std-net/client-cert/README.md).
 
 Mutual TLS needs certificates, which the spec gives no case, so a served request is checked only on plain HTTP, where it is `none`; the names themselves are given by hand, as a test of a handler gives them.
 

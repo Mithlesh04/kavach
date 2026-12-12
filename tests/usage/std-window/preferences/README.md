@@ -1,6 +1,6 @@
 # std.window.preferences
 
-`window.preferences() -> Preferences` reads what the person chose for their desktop: `theme` (`Theme.Light` or `Theme.Dark`), `accent` (three `Float`s from 0 to 1), `high_contrast`, `reduced_motion` and `text_scale`, and for text boxes `caret_blink_ms`, `wheel_lines`, `double_click_ms` and `double_click_distance`, with defaults. It needs `Window`. Under `with Window = fake` it gives the defaults. Spec [14.22.4](../../../../docs/spec/14-standard-library/22-window/04-desktop-preferences.md), [11.5](../../../../docs/spec/11-testing.md#115-capabilities-are-faked-automatically).
+`window.preferences() -> Preferences` reads what the person chose for their desktop: `theme` (`Theme.Light` or `Theme.Dark`), `accent` (three `Float`s from 0 to 1), `high_contrast`, `reduced_motion` and `text_scale`, and for text boxes `caret_blink_ms`, `wheel_lines`, `double_click_ms` and `double_click_distance`, with defaults. It needs `Window`. Under `with Window = fake` it gives the defaults. Spec [14.22.4](../../../../docs/spec/14-standard-library/22-window/04-desktop-preferences.md), [11.5](../../../../docs/spec/11-testing/05-capabilities-are-faked.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

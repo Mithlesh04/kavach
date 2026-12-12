@@ -1,6 +1,6 @@
 # std.http.h2.respond
 
-`h2.respond(link, stream, headers, body) -> Link ! H2Error` sends a whole response on `stream`: its headers (`:status` first), then its body, ending the stream. A server that speaks HTTP/2 itself reads each request with `h2.next` and answers it with `respond`; it gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`h2.respond(link, stream, headers, body) -> Link ! H2Error` sends a whole response on `stream`: its headers (`:status` first), then its body, ending the stream. A server that speaks HTTP/2 itself reads each request with `h2.next` and answers it with `respond`; it gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` (`h2.accept`, `h2.next`) and asks it with `h2.request` or an `H2Client`.
 

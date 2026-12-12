@@ -1,6 +1,6 @@
 # std.http.Request.headers_named
 
-`r.headers_named(name) -> [String]` gives the values of every header named `name`, the name in any case, in the order they came. Headers are a list, and a name may come more than once: two `cookie` lines stay two values, never one. `r.header(name)` gives the first alone. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md) and [decision 0087](../../../../docs/decisions/0087-http-headers-and-server-limits.md).
+`r.headers_named(name) -> [String]` gives the values of every header named `name`, the name in any case, in the order they came. Headers are a list, and a name may come more than once: two `cookie` lines stay two values, never one. `r.header(name)` gives the first alone. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md) and [decision 0087](../../../../docs/decisions/0087-http-headers-and-server-limits.md).
 
 Most cases make a `Request` by hand, as a test of a handler does, so they need no network; the places case reads one `http.serve` received. A request made by hand has its header names in lower case, as a served one has them.
 

@@ -1,6 +1,6 @@
 # std.http.h2.send_trailers
 
-`h2.send_trailers(link, stream, trailers) -> Link ! H2Error` sends header fields after a response's body and ends the stream, as gRPC sends its `grpc-status`. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`h2.send_trailers(link, stream, trailers) -> Link ! H2Error` sends header fields after a response's body and ends the stream, as gRPC sends its `grpc-status`. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` and asks it with `h2.request`. The cases check that the trailers end the stream, so the answer comes whole. What the client sees of the trailers is left out: the spec doesn't say whether `h2.request`'s `H2Message` holds them.
 

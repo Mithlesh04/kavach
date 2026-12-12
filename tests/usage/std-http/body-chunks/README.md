@@ -1,6 +1,6 @@
 # std.http.Request.body_chunks
 
-`r.body_chunks() -> Stream<Bytes> ! NetError` gives the pieces of a request's body not read yet as a stream (2.22), and a body read whole as one piece. Streams and `body_chunks` are not built yet, so every case here says `Known-bug: not built (spec 14.11)`. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`r.body_chunks() -> Stream<Bytes> ! NetError` gives the pieces of a request's body not read yet as a stream (2.22), and a body read whole as one piece. Streams and `body_chunks` are not built yet, so every case here says `Known-bug: not built (spec 14.11)`. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|

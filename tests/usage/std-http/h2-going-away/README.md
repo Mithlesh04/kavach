@@ -1,6 +1,6 @@
 # std.http.h2.H2Client.going_away
 
-`c.going_away() -> Bool` says whether the server said it is going away (`GOAWAY`) or the connection of the `H2Client` `c` broke: a pool replaces such a client with a new one. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`c.going_away() -> Bool` says whether the server said it is going away (`GOAWAY`) or the connection of the `H2Client` `c` broke: a pool replaces such a client with a new one. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 Each case talks to a server the same program starts on `127.0.0.1:0`: `http.serve`, which keeps the connection, or a server of its own that hangs up after the first request. A server's `GOAWAY` comes only on a stop signal, which no case sends.
 

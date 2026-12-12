@@ -1,6 +1,6 @@
 # std.http.h2.send_headers
 
-`h2.send_headers(link, stream, headers) -> Link ! H2Error` sends a response's headers (`:status` first) on `stream` and leaves the stream open: `h2.send_data` sends the body after them, and `h2.send_trailers` may end it. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`h2.send_headers(link, stream, headers) -> Link ! H2Error` sends a response's headers (`:status` first) on `stream` and leaves the stream open: `h2.send_data` sends the body after them, and `h2.send_trailers` may end it. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` (`h2.accept`, `h2.next`) and asks it with `h2.request`.
 

@@ -1,6 +1,6 @@
 # std.http.h2.send_data
 
-`h2.send_data(link, stream, data, end) -> Link ! H2Error` sends `data` (`Bytes`) on `stream`; `end: Bool` ends this side of the stream. A server sends a response's body with it after `h2.send_headers`; flow control is handled, so a large piece waits for the other side's window. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http.md).
+`h2.send_data(link, stream, data, end) -> Link ! H2Error` sends `data` (`Bytes`) on `stream`; `end: Bool` ends this side of the stream. A server sends a response's body with it after `h2.send_headers`; flow control is handled, so a large piece waits for the other side's window. It gives the `Link` to use next. See [spec 14.11](../../../../docs/spec/14-standard-library/11-http/README.md).
 
 Each case runs its own HTTP/2 server without TLS on `127.0.0.1:0` and asks it with `h2.request`. A client's `send_data` after `h2.begin` is left out: the spec doesn't say which stream `begin` opens, nor what `pull` gives.
 
