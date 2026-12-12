@@ -135,7 +135,11 @@ fn c_main(
     // A native test's scripted approvals (spec 11.8), read first.
     if program.approvals {
         let read = module
-            .declare_function("kv_read_approvals", Linkage::Import, &module.make_signature())
+            .declare_function(
+                "kv_read_approvals",
+                Linkage::Import,
+                &module.make_signature(),
+            )
             .map_err(|e| e.to_string())?;
         let read = module.declare_func_in_func(read, b.func);
         b.ins().call(read, &[]);

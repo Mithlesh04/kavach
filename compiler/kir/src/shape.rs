@@ -5,7 +5,7 @@
 //! The layout of heap values: `Shape` and its fields and variants, by
 //! `TypeId` in `Program::shapes`.
 
-use crate::ir::{Type, TypeId};
+use crate::ir::Type;
 
 /// The layout of a heap value.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
