@@ -33,6 +33,7 @@ fn program(main: Vec<Stmt>, helper: Vec<Stmt>, path: &str) -> Program {
         quiet_from: 2,
         notes: vec![],
         tracy: false,
+        approvals: false,
         cores: false,
         blobs: vec![],
     }

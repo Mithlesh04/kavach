@@ -49,6 +49,7 @@ fn program(main: Vec<Stmt>) -> Program {
         quiet_from: 1,
         notes: vec![],
         tracy: false,
+        approvals: false,
         cores: false,
         blobs: vec![],
     }

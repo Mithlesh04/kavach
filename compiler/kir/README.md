@@ -6,7 +6,8 @@ This crate holds only what they share: the KIR types, `RtOp`, `Shape`, how lists
 
 | File | Job |
 |---|---|
-| `src/ir.rs` | The KIR types, including heap shapes (`Shape`) |
+| `src/ir.rs` | The KIR types |
+| `src/shape.rs` | The layout of heap values (`Shape`), by `TypeId` |
 | `src/lib.rs` | The crate: its modules, the table of `std.crypto`'s functions, and the system libraries a program links |
 | `src/list_layout.rs` | How a list lays out its items: flat records and tuples, packed small numbers, text in two words |
 | `src/c_abi.rs` | How this machine's C passes a `struct` by value (Windows x64, x86-64 System V), and the descriptor the backends follow; `src/c_abi/tests.rs` checks the ABI documents' examples |

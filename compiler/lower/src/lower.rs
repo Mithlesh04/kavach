@@ -439,6 +439,7 @@ fn lower_all(
         shapes: l.shapes.list,
         notes: notes.into_iter().map(|(l, n)| (l, n.to_string())).collect(),
         tracy: false,
+        approvals: false,
         cores,
         blobs: std::mem::take(&mut l.blobs),
     })

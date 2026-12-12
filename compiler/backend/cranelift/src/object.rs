@@ -132,6 +132,14 @@ fn c_main(
         let tracy = module.declare_func_in_func(tracy, b.func);
         b.ins().call(tracy, &[]);
     }
+    // A native test's scripted approvals (spec 11.8), read first.
+    if program.approvals {
+        let read = module
+            .declare_function("kv_read_approvals", Linkage::Import, &module.make_signature())
+            .map_err(|e| e.to_string())?;
+        let read = module.declare_func_in_func(read, b.func);
+        b.ins().call(read, &[]);
+    }
     let text = |id: DataId, len: usize, b: &mut FunctionBuilder| {
         let gv = module.declare_data_in_func(id, b.func);
         let ptr = b.ins().symbol_value(types::I64, gv);

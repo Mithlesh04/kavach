@@ -227,8 +227,6 @@ pub unsafe fn run_entry(entry: *const u8, fails: bool) -> i32 {
     rt_coroutines::make_host();
     let check_leaks = std::env::var_os("KAVACH_CHECK_LEAKS").is_some();
     rt::kv_free_at_exit.store(check_leaks as usize, std::sync::atomic::Ordering::Relaxed);
-    // A native test's scripted approvals (spec 11.8), checked at its end.
-    rt_approvals::read_script();
     let error = call_entry(entry, fails);
     rt::flush();
     // `main`'s error first: an end hook that panics ends the program,

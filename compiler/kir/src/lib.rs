@@ -16,6 +16,7 @@ pub mod ir;
 mod list_layout;
 pub mod no_heap;
 mod rt_op;
+mod shape;
 pub mod walk;
 
 pub use encode::{decode_shapes, encode_shapes};

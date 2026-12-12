@@ -83,8 +83,11 @@ fn script() -> Option<&'static Mutex<ScriptedApprovals>> {
 }
 
 /// Reads the script before the program runs, so its end is checked
-/// even when no request came.
-pub(crate) fn read_script() {
+/// even when no request came: a native test's `main` calls it when
+/// `kavach test` gives it approvals (`Program::approvals`), so other
+/// programs don't link this code.
+#[unsafe(no_mangle)]
+pub extern "C-unwind" fn kv_read_approvals() {
     let _ = script();
 }
 

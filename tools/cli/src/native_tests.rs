@@ -102,7 +102,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
     }
     // Then the whole program: bodies, wrappers and `main`, without the
     // tests the native compiler can't build yet.
-    let (program, todo) = loop {
+    let (mut program, todo) = loop {
         let todo = todo(&outcomes);
         if todo.is_empty() {
             return finish(outcomes);
@@ -130,6 +130,16 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
             _ => return all_not_run(outcomes, &why),
         }
     };
+    // A test with `approvals: [...]` (spec 11.8) has its `main` read them.
+    program.approvals = (todo.iter()).any(|&i| {
+        matches!(
+            tests[i].kind,
+            NativeKind::Block {
+                approvals: Some(_),
+                ..
+            }
+        )
+    });
     let folder = kavach_link::build_folder("kavach-test");
     let exe = folder.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
     let built = std::fs::create_dir_all(&folder)

@@ -43,7 +43,10 @@ use std::process::Command;
 /// 806 KB on Linux (2026-11-29). A panic in the standard library
 /// showing the library's own line under the caller's (spec 5.6), among
 /// the round's other changes to the paths every program takes: 814 KB on
-/// Linux (2026-11-30).
+/// Linux (2026-11-30). Reading a native test's scripted approvals at the
+/// start of every program (spec 11.8) took it to 822 KB; only a test
+/// given approvals reads them now, and our crates are built with
+/// `opt-level = 1` in development: 730 KB on Linux (2026-12-11).
 const BUDGET: u64 = 816 * 1024;
 
 /// What a list `push` that may grow its list adds to "hello world": the
