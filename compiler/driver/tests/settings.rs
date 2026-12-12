@@ -192,7 +192,8 @@ fn variables_in(dir: &Path, found: &mut BTreeSet<String>) {
                     .chars()
                     .take_while(|c| c.is_ascii_uppercase() || *c == '_')
                     .collect();
-                if piece[var.len()..].starts_with('"') {
+                // `"KAVACH_"` alone is the prefix, not a variable.
+                if !var.is_empty() && piece[var.len()..].starts_with('"') {
                     found.insert(format!("KAVACH_{var}"));
                 }
             }
