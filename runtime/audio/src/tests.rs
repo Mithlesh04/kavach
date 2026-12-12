@@ -226,7 +226,8 @@ fn a_file_that_is_not_sound_is_refused_at_once() {
 }
 
 /// A voice the program fills (`audio.voice`): room for 50 ms at first,
-/// less once fed, and its frames played as given.
+/// less once fed, none while it holds half a second, what is past that
+/// dropped, and its frames played as given.
 #[test]
 fn a_fed_voice_plays_what_it_is_given() {
     use crate::stream::{AHEAD, fed, room};
@@ -237,6 +238,14 @@ fn a_fed_voice_plays_what_it_is_given() {
         .collect();
     source.ring.write(frames.iter().copied());
     assert_eq!(room(&source), AHEAD - 200);
+    // Past half a second, a feed is dropped: the next frames played are
+    // still the first ones given.
+    let full = crate::stream::fed();
+    full.ring.write(std::iter::repeat_n(0.25f32, 2 * 24_000));
+    assert_eq!(room(&full), 0);
+    full.ring.write(std::iter::repeat_n(0.75f32, 2 * 4_800));
+    assert_eq!(full.ring.capacity() - full.ring.room(), 2 * 24_000);
+    assert_eq!(full.ring.pop(), Some(0.25));
     let controls = Arc::new(Controls::new(1.0, 0.0));
     let v = Voice::streamed(source, controls);
     let mut voices = vec![v];

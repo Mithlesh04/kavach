@@ -179,9 +179,9 @@ fn main() uses Audio {
     const first = out.room()
     print(first > 0 and first <= 2_400)
     out.feed(block(24_000))
-    print(out.room())
+    print(out.room() <= 2_400)
     out.feed(block(4_800))
-    print(out.room())
+    print(out.room() <= 2_400)
     const s = audio.sound([0.5, -0.5], 48_000, 2)
     const played = audio.play(s, volume: 0.0, looped: true) catch _ => {
         print(\"refused\")
@@ -202,16 +202,19 @@ fn main() uses Audio {
 ";
 
 /// A voice the program feeds a block at a time (spec 14.27): it takes
-/// up to 50 ms at first, holds half a second, and drops what is past it;
-/// any other voice, and one stopped, takes nothing; an odd number of
-/// samples breaks `feed`'s contract.
+/// up to 50 ms at first, and never more; any other voice, and one
+/// stopped, takes nothing; an odd number of samples breaks `feed`'s
+/// contract. How much it takes once fed depends on how much the device
+/// has played meanwhile: on a loaded machine the sound thread may wait,
+/// then play a burst, so the exact counts (half a second held, what is
+/// past it dropped) are checked without a device, in `runtime/audio`.
 #[test]
 fn a_voice_is_fed_blocks_while_it_has_room() {
     let Some(printed) = run_both(FED, "fed", &[]) else {
         return;
     };
     for (text, errors) in printed {
-        assert_eq!(text, "true\n0\n0\n0\n0\n", "{errors}");
+        assert_eq!(text, "true\ntrue\ntrue\n0\n0\n", "{errors}");
         assert!(errors.contains("contract failed"), "{errors}");
     }
 }
