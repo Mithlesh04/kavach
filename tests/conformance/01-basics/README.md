@@ -55,6 +55,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.8 | [a-value-between-angles-is-read-as-a-type-argument.kav](a-value-between-angles-is-read-as-a-type-argument.kav) | `x < y > (z)` is a call with a type argument; with `y` a value, the one error says how to compare. | compile error |
 | 1.8 | [assignment-is-a-statement.kav](assignment-is-a-statement.kav) | Assignment is a statement, not an expression. | compile error |
 | 1.8 | [integer-division-truncates.kav](integer-division-truncates.kav) | Int / Int is an Int, truncated. | runs |
+| 1.8 | [the-smallest-number-divided-by-itself-is-one.kav](the-smallest-number-divided-by-itself-is-one.kav) | Division by a signed type's smallest value truncates too: it divided by itself is 1, anything else 0. | runs |
 | 1.8 | [a-remainder-of-an-unsigned-number-is-exact.kav](a-remainder-of-an-unsigned-number-is-exact.kav) | `%` keeps its meaning for every value of an unsigned type, those in the top half of its range too. | runs |
 | 1.8, 3.10 | [a-remainder-works-out-its-divisor.kav](a-remainder-works-out-its-divisor.kav) | `a % b` works out `b` even when `a` is smaller than it: a conversion in `b` that doesn't fit panics. | panic |
 | 1.8 | [remainders-of-a-loop-counter.kav](remainders-of-a-loop-counter.kav) | `i % n` of a counted loop's counter is its remainder in every round, from any start, with `continue`, `break` and nested loops. | runs |

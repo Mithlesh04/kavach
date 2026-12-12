@@ -195,9 +195,11 @@ impl FnGen<'_, '_> {
             .constant(b)
             .is_some_and(|c| signed(c) != 0 && signed(c) != -1)
         {
+            if op == BinOp::Div && ty.is_signed() {
+                return self.signed_div(ty, a, b);
+            }
             let ins = self.b.ins();
             return match (op, ty.is_signed()) {
-                (BinOp::Div, true) => ins.sdiv(a, b),
                 (BinOp::Div, false) => ins.udiv(a, b),
                 (_, true) => ins.srem(a, b),
                 (_, false) => ins.urem(a, b),
@@ -229,7 +231,32 @@ impl FnGen<'_, '_> {
         let is_min = self.b.ins().icmp(IntCC::Equal, a, min);
         let overflow = self.b.ins().band(is_min, minus_one);
         self.overflow_check(overflow, op, a, b, ty, line);
-        self.b.ins().sdiv(a, b)
+        self.signed_div(ty, a, b)
+    }
+
+    /// `a / b` for a signed type, without a check. Cranelift 0.125 turns
+    /// `sdiv` by a constant that is the type's smallest value into a
+    /// shift, reading it as the positive power of two its bits make: an
+    /// `Int8`'s `-128 / -128` gave -1. Its optimizer may make the divisor
+    /// a constant after this code is made (a function's result, a
+    /// conversion), so every signed division goes around it: by the
+    /// smallest value, the answer is 1 when `a` is it too, else 0.
+    /// When `b` is another constant, the optimizer folds the selects away.
+    fn signed_div(&mut self, ty: Type, a: Value, b: Value) -> Value {
+        let cty = cl_type(ty).expect("an integer");
+        let min = self.int(cty, i64::MIN >> (64 - ty.bits()));
+        let one = self.int(cty, 1);
+        let b_is_min = self.b.ins().icmp(IntCC::Equal, b, min);
+        let divisor = self.b.ins().select(b_is_min, one, b);
+        let quotient = self.b.ins().sdiv(a, divisor);
+        let a_is_min = self.b.ins().icmp(IntCC::Equal, a, min);
+        // A comparison gives an `i8` 0 or 1.
+        let by_min = if cty == types::I8 {
+            a_is_min
+        } else {
+            self.b.ins().uextend(cty, a_is_min)
+        };
+        self.b.ins().select(b_is_min, by_min, quotient)
     }
 
     /// A comparison giving a Bool. `or_equal` turns `<` into `<=` (for ranges).

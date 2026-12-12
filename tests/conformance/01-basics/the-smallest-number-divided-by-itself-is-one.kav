@@ -1,0 +1,40 @@
+// Rule: Division truncates for every signed type, also by the type's smallest value: it divided by itself is 1, and anything else divided by it is 0.
+// Spec: 1.8
+// expect output: 1 1 0
+// expect output: 0 0 -127
+// expect output: 0 0 127
+// expect output: 0 0 -1
+// expect output: 1 1 0
+// expect output: 0 0 9
+// expect output: 1 1 0
+// expect output: 0 0 -2147483647
+// expect output: 1 1 0
+// expect output: 0 0 3
+
+fn int8(x: Int8) -> Int8 { x }
+fn int16(x: Int16) -> Int16 { x }
+fn int32(x: Int32) -> Int32 { x }
+fn int(x: Int) -> Int { x }
+
+fn main() {
+    const small: Int8 = -128
+    const eights: [Int8] = [-128, -127, 127, -1]
+    for x in eights {
+        print(`{x / small} {x / int8(small)} {x % small}`)
+    }
+    const small16: Int16 = -32768
+    const sixteens: [Int16] = [-32768, 9]
+    for x in sixteens {
+        print(`{x / small16} {x / int16(small16)} {x % small16}`)
+    }
+    const small32: Int32 = -2147483648
+    const thirty_twos: [Int32] = [-2147483648, -2147483647]
+    for x in thirty_twos {
+        print(`{x / small32} {x / int32(small32)} {x % small32}`)
+    }
+    const small64 = -9223372036854775808
+    const sixty_fours = [-9223372036854775808, 3]
+    for x in sixty_fours {
+        print(`{x / small64} {x / int(small64)} {x % small64}`)
+    }
+}
