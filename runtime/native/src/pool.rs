@@ -340,6 +340,7 @@ mod tests {
     /// that makes few objects never clears a whole 2 MB page; the blocks
     /// after it are whole huge pages.
     #[test]
+    #[allow(unsafe_code)]
     fn only_a_pools_later_blocks_are_huge() {
         let mut pool = Pool {
             free: [null_mut(); MAX_SLOTS + 1],
@@ -352,6 +353,14 @@ mod tests {
         pool.next = pool.end;
         let second = take_from(&mut pool, 3, 32, false);
         assert_eq!(pool.end as usize - second as usize, BLOCK);
+        // This pool ends with the test, so its blocks are freed here; a
+        // pool of a program's keeps them (LeakSanitizer found them lost).
+        for (block, bytes) in [(first, FIRST_BLOCK), (second, BLOCK)] {
+            let layout = Layout::from_size_align(bytes, BLOCK_ALIGN).expect("a block layout");
+            // SAFETY: each object is the first of a block `take_from` asked
+            // for with this layout, and nothing uses the pool after this.
+            unsafe { std::alloc::dealloc(block, layout) };
+        }
     }
 
     /// A thread that ends leaves the rest of its block, and the next
