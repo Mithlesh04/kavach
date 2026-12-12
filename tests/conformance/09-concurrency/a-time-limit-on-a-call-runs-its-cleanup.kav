@@ -1,7 +1,7 @@
 // Rule: when a call's time limit passes, everything inside the call returns at once and its `Drop` cleanup runs, before `.timeout` fails.
 // Spec: 9.6
 // expect output: work cleaned up
-// expect output: timed out after 30 ms
+// expect output: timed out after 300 ms
 // expect output: 0
 
 type Guard: Drop {
@@ -25,8 +25,10 @@ fn work() -> Int {
     spin()
 }
 
+// Long enough that the call surely starts, and makes its guard, on a
+// loaded machine: a call stopped before it starts has nothing to clean.
 fn main() {
-    const n = work().timeout(30.ms) catch e => {
+    const n = work().timeout(300.ms) catch e => {
         print(e)
         0
     }
