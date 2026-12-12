@@ -83,7 +83,9 @@ fn tour() uses Net {
     }
 }
 
-test "native code fakes the network" uses Net with Net = fake {
+// The HTTP client times its requests (14.11.11): a native test reads
+// only the fake clock (11.5).
+test "native code fakes the network" uses Net with Net = fake, Clock = fake {
     assert magnitude(-1) == 1
     tour()
 }
