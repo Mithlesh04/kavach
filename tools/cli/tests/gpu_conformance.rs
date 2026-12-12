@@ -10,6 +10,7 @@
 //! lists on the CPU.
 
 mod common;
+#[allow(dead_code)]
 #[path = "common/programs.rs"]
 mod programs;
 #[path = "common/gpu.rs"]

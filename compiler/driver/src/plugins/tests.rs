@@ -212,7 +212,7 @@ fn a_generic_interface_is_refused_by_its_name() {
         );
         let mut sources = vec![Source::single("game.kav", &game)];
         let problems = super::expand(&mut sources);
-        let texts: Vec<&str> = problems.iter().map(|p| p.text.as_str()).collect();
+        let texts: Vec<&str> = problems.problems.iter().map(|p| p.text.as_str()).collect();
         assert_eq!(texts, [super::glue::GENERIC], "{written}");
     }
 }
