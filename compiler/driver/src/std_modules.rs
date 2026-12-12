@@ -299,7 +299,7 @@ mod tests {
     /// once hid the `Display` interface from every program.
     #[test]
     fn no_standard_type_takes_a_prelude_name() {
-        for (path, _, text) in BUILTIN {
+        for (path, _, text) in BUILTIN.iter() {
             for item in kavach_parser::parse(text).file.items {
                 let name = match &item.kind {
                     ItemKind::Type(t) => &t.name.name,

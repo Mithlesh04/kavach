@@ -36,6 +36,7 @@ mod run_config;
 mod schema;
 mod std_modules;
 mod std_table;
+mod std_table_http;
 mod tables;
 mod tensors;
 mod toml_places;

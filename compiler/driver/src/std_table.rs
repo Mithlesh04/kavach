@@ -6,8 +6,15 @@
 //! the path tools show, its module name and its source. Which of them a
 //! program gets is `std_modules.rs`'s.
 
-/// The modules: path, module name and source.
-pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
+use std::sync::LazyLock;
+
+/// The modules, in the order a program gets them: path, module name and
+/// source.
+pub(crate) static BUILTIN: LazyLock<Vec<(&str, &str, &str)>> =
+    LazyLock::new(|| [FIRST, crate::std_table_http::HTTP, REST].concat());
+
+/// The modules before `std.http`'s own (`std_table_http.rs`).
+const FIRST: &[(&str, &str, &str)] = &[
     (
         "std/json.kav",
         "std.json",
@@ -308,136 +315,10 @@ pub(crate) const BUILTIN: &[(&str, &str, &str)] = &[
         "std.literals",
         include_str!("../../../stdlib/literals/literals.kav"),
     ),
-    (
-        "std/http/upgrade.kav",
-        "std.http.upgrade",
-        include_str!("../../../stdlib/http/upgrade.kav"),
-    ),
-    (
-        "std/http/multipart.kav",
-        "std.http.multipart",
-        include_str!("../../../stdlib/http/multipart.kav"),
-    ),
-    (
-        "std/http/server.kav",
-        "std.http.server",
-        include_str!("../../../stdlib/http/server.kav"),
-    ),
-    (
-        "std/http/hpack.kav",
-        "std.http.hpack",
-        include_str!("../../../stdlib/http/hpack.kav"),
-    ),
-    (
-        "std/term.kav",
-        "std.term",
-        include_str!("../../../stdlib/term/term.kav"),
-    ),
-    (
-        "std/log.kav",
-        "std.log",
-        include_str!("../../../stdlib/log/log.kav"),
-    ),
-    (
-        "std/http/message.kav",
-        "std.http.message",
-        include_str!("../../../stdlib/http/message.kav"),
-    ),
-    (
-        "std/http/client.kav",
-        "std.http.client",
-        include_str!("../../../stdlib/http/client.kav"),
-    ),
-    (
-        "std/http/h2/wire.kav",
-        "std.http.h2.wire",
-        include_str!("../../../stdlib/http/h2wire.kav"),
-    ),
-    (
-        "std/http/h2/client.kav",
-        "std.http.h2.client",
-        include_str!("../../../stdlib/http/h2client.kav"),
-    ),
-    (
-        "std/http/h2.kav",
-        "std.http.h2",
-        include_str!("../../../stdlib/http/h2.kav"),
-    ),
-    (
-        "std/http/h2/serving.kav",
-        "std.http.h2.serving",
-        include_str!("../../../stdlib/http/h2serving.kav"),
-    ),
-    (
-        "std/http/h3.kav",
-        "std.http.h3",
-        include_str!("../../../stdlib/http/h3.kav"),
-    ),
-    (
-        "std/http/h3/serving.kav",
-        "std.http.h3.serving",
-        include_str!("../../../stdlib/http/h3serving.kav"),
-    ),
-    (
-        "std/http/remembering.kav",
-        "std.http.remembering",
-        include_str!("../../../stdlib/http/remembering.kav"),
-    ),
-    (
-        "std/http/url.kav",
-        "std.http.url",
-        include_str!("../../../stdlib/http/url.kav"),
-    ),
-    (
-        "std/http/caching.kav",
-        "std.http.caching",
-        include_str!("../../../stdlib/http/caching.kav"),
-    ),
-    (
-        "std/http/compressing.kav",
-        "std.http.compressing",
-        include_str!("../../../stdlib/http/compressing.kav"),
-    ),
-    (
-        "std/http/cookies.kav",
-        "std.http.cookies",
-        include_str!("../../../stdlib/http/cookies.kav"),
-    ),
-    (
-        "std/http/cors.kav",
-        "std.http.cors",
-        include_str!("../../../stdlib/http/cors.kav"),
-    ),
-    (
-        "std/http/files.kav",
-        "std.http.files",
-        include_str!("../../../stdlib/http/files.kav"),
-    ),
-    (
-        "std/http/testing.kav",
-        "std.http.testing",
-        include_str!("../../../stdlib/http/testing.kav"),
-    ),
-    (
-        "std/http/eventsource.kav",
-        "std.http.eventsource",
-        include_str!("../../../stdlib/http/eventsource.kav"),
-    ),
-    (
-        "std/http/policy.kav",
-        "std.http.policy",
-        include_str!("../../../stdlib/http/policy.kav"),
-    ),
-    (
-        "std/http/proxying.kav",
-        "std.http.proxying",
-        include_str!("../../../stdlib/http/proxying.kav"),
-    ),
-    (
-        "std/http/sending.kav",
-        "std.http.sending",
-        include_str!("../../../stdlib/http/sending.kav"),
-    ),
+];
+
+/// The modules after `std.http`'s own.
+const REST: &[(&str, &str, &str)] = &[
     (
         "std/ai.kav",
         "std.ai",
