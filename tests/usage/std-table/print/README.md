@@ -7,3 +7,4 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-two-columns](basic-two-columns.kav) | basic | positive | a table printed as a grid |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.table` is experimental (spec 12.8): basic cases only until it is stable |

@@ -1,0 +1,18 @@
+// Item: std.time.parse_datetime
+// Category: forms
+// About: parse_datetime takes a pattern as a second argument, by name too, and reads the text it describes.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-11-04T09:05:00
+// expect output: true
+
+use std.time
+
+fn main() ! Error {
+    const by_position = try time.parse_datetime("04/11/2026 09:05", "DD/MM/YYYY HH:mm")
+    const by_name = try time.parse_datetime(text: "04/11/2026 09:05", pattern: "DD/MM/YYYY HH:mm")
+    print(by_position.iso())
+    print(by_position == by_name)
+}

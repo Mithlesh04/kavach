@@ -21,3 +21,8 @@
 | [invariants-call-no-function-that-uses-capabilities](../../../conformance/07-contracts/invariants-call-no-function-that-uses-capabilities.kav) | misuse | conformance | an invariant that uses a capability |
 | [stages-test-finds-a-change-past-the-limit](stages-test-finds-a-change-past-the-limit.kav) | stages | positive; failure under test | main's basket has room; `kavach test` makes the full basket, which keeps the invariant, and the method breaks it |
 | n/a | layout | | made by the tool from other cases |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | an invariant made of a comparison, two fields, a chained comparison, `not`/`and`, a field's method, a pure function, a module constant, a walk of a list, an optional field |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a generic type made with every type of values.toml, its invariant on another field or on a list of `T` |
+| [types-ordered.matrix.toml](types-ordered.matrix.toml) | types | positive; matrix, pairwise | `low <= high` over the number types and `String`, made and changed |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | a record with an invariant inside another, its inner field changed, a list of them, an optional one, `with` inside `with` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | methods that copy with `with` chained, `with`s in a row, made with `catch` then a method, down to zero and back |

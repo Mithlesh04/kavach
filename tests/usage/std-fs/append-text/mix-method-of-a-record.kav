@@ -1,0 +1,35 @@
+// Item: std.fs.append_text
+// Category: mix
+// About: A record's method appends to its own log file, under a folder kept in a module constant, with a named argument that has a default.
+// Spec: 14.3, 2.5, 1.13, 3.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods, module-constant, named-arguments, string.lines, std.fs.read_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: ["info: opened", "warn: till short by 20"]
+
+use std.fs
+
+const folder = "usage-fs-append-text-mix-method"
+
+type Journal {
+    name: String
+
+    fn path(self) -> String {
+        `{folder}/{self.name}.log`
+    }
+
+    fn add(self, entry: String, level: String = "info") ! FsError uses Fs.write {
+        try fs.append_text(self.path(), `{level}: {entry}\n`)
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    try fs.create_dir(folder)
+    const shop = Journal(name: "shop")
+    try shop.add("opened")
+    try shop.add("till short by 20", level: "warn")
+    print((try fs.read_text(shop.path())).lines())
+    try fs.remove_all(folder)
+}

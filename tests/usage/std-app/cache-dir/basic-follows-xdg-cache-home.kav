@@ -1,0 +1,22 @@
+// Item: std.app.cache_dir
+// Category: basic
+// About: On Linux a program's cache folder is `$XDG_CACHE_HOME/name`, made if missing.
+// Spec: 14.30
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// Only: linux
+// Env: XDG_CACHE_HOME=/tmp/kavach-usage-cache
+// expect output: /tmp/kavach-usage-cache/Skyfall
+// expect output: true
+
+use std.app
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const cache = try app.cache_dir("Skyfall")
+    print(cache)
+    print(fs.exists(cache))
+}

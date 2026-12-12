@@ -1,0 +1,20 @@
+// Item: std.tensor.Quantized
+// Category: basic
+// About: A Quantized tensor is made from its layout, its shape and its blocks' bytes, and gives them back as fields.
+// Spec: 14.35
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Q4
+// expect output: [2, 32]
+// expect output: 36
+
+use std.tensor
+
+fn main() {
+    const blocks = Bytes((0..36).map(_ => UInt8(0)))
+    const q = Quantized(format: Quant.Q4, shape: [2, 32], blocks: blocks)
+    print(q.format)
+    print(q.shape)
+    print(q.blocks.len())
+}

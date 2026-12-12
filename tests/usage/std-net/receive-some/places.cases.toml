@@ -1,0 +1,50 @@
+schema = 1
+item = "std.net.UdpSocket.receive_some"
+category = "places"
+about = "sock.receive_some is called {where}, inside a function with uses Net, and gives only whole datagrams there, whatever was lost."
+spec = "14.10, 8.1, 3.3, 4.3, 4.4, 5.3, 9.1, 9.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.send, std.net.UdpSocket.address, timeout, catch, list.all, lambda, spawn, task.wait, match, for"
+needs = "net"
+template = '''
+use std.net
+
+fn whole(got: [Datagram]) -> Bool {
+    got.all(d => (d.data.text() ?? "") == "ping")
+}
+
+fn run(sock: UdpSocket) -> Bool ! Error uses Net {
+    try sock.send("ping".bytes(), sock.address())
+    {code}
+}
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    print(try run(sock))
+    sock.close()
+}
+'''
+expect_output = ["true"]
+columns = ["name", "where", "code"]
+rows = [
+  ["function", "directly in the function", 'whole(sock.receive_some().timeout(500.ms) catch _ => [])'],
+  ["task", "in a task the function spawns", '''const task = spawn {
+        sock.receive_some().timeout(500.ms) catch _ => []
+    }
+    whole(try task.wait())'''],
+  ["lambda", "in a lambda", '''const take = () => (sock.receive_some().timeout(500.ms) catch _ => [])
+    whole(take())'''],
+  ["match-arm", "in a match arm", '''const role = "relay"
+    match role {
+        "relay" => whole(sock.receive_some().timeout(500.ms) catch _ => []),
+        _ => false,
+    }'''],
+  ["loop", "in each round of a for loop", '''let passed = 0
+    for _round in 1..=2 {
+        if whole(sock.receive_some().timeout(500.ms) catch _ => []) {
+            passed += 1
+        }
+    }
+    passed == 2'''],
+]

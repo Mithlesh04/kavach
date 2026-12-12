@@ -1,0 +1,28 @@
+// Item: match
+// Category: mix
+// About: A function whose body is a match has example lines, and main counts a module constant's list with it.
+// Spec: 4.3, 7.6, 1.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, module-constant, list.count
+// expect output: 2
+// expect test pass
+
+type Level = Low | Mid | High
+
+const alarms = [Level.High, Level.Low, Level.High, Level.Mid]
+
+fn is_urgent(level: Level) -> Bool
+    example is_urgent(Level.High)
+    example not is_urgent(Level.Low)
+{
+    match level {
+        Level.High => true,
+        _ => false,
+    }
+}
+
+fn main() {
+    print(alarms.count(a => is_urgent(a)))
+}

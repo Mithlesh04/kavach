@@ -1,0 +1,26 @@
+// Item: ptr.text_ansi
+// Category: edges
+// About: Off Windows, text_ansi() is text(), so UTF-8 bytes read as UTF-8.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free
+// Only: native, linux, macos
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: é
+
+fn main() {
+    unsafe {
+        const word: Ptr<UInt8> = alloc(3)
+        word.write(0, 195)
+        word.write(1, 169)
+        print(word.text_ansi() ?? "?")
+        free(word)
+    }
+}

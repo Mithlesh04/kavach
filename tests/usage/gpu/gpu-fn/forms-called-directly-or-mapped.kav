@@ -1,0 +1,23 @@
+// Item: gpu fn
+// Category: forms
+// About: A `gpu fn` is given to `map` by name, called through a lambda, or called directly as an ordinary function, and each way gives the same numbers.
+// Spec: 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda
+// Needs: gpu
+// expect output: [4, 9, 16]
+// expect output: [4, 9, 16]
+// expect output: 4 9 16
+
+gpu fn square(n: Int32) -> Int32 {
+    n * n
+}
+
+fn main() {
+    const sides: [Int32] = [2, 3, 4]
+    print(sides.map(square))
+    print(sides.map(side => square(side)))
+    print(`{square(2)} {square(3)} {square(4)}`)
+}

@@ -1,0 +1,33 @@
+// Item: kavach-cli.fix
+// Category: mix
+// About: kavach fix at a workspace's root fixes the .kav files of each member too, here var written as let.
+// Spec: 10.5, 10.14, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.workspace.members, let
+// Command: kavach fix
+// File: kavach.toml
+//     [workspace]
+//     members = ["packages/report"]
+// File: packages/report/kavach.toml
+//     [package]
+//     name = "report"
+//     version = "0.1.0"
+// File: packages/report/src/main.kav
+//     fn main() {
+//         var lines = 0
+//         lines += 3
+//         print(lines)
+//     }
+// Expect-file: packages/report/src/main.kav
+//     fn main() {
+//         let lines = 0
+//         lines += 3
+//         print(lines)
+//     }
+// expect exit: 0
+
+fn main() {
+    print("workspace")
+}

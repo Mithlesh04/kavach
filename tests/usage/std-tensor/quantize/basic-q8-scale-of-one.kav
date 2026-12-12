@@ -1,0 +1,19 @@
+// Item: std.tensor.Tensor.quantize
+// Category: basic
+// About: quantize(Quant.Q8) takes as scale the smallest Float16 at or above the largest size over 127, here 1.0, and rounds each number to the nearest step.
+// Spec: 14.35
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Quantized.dequantize
+// expect output: Bytes(003c7f00)
+// expect output: 1.0
+
+use std.tensor
+
+fn main() {
+    const w = tensor.of([127.0] + (0..31).map(i => Float(i) + 0.4))
+    const q = w.quantize(Quant.Q8)
+    print(q.blocks[0:4])
+    print(q.dequantize()[2])
+}

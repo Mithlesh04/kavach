@@ -1,0 +1,20 @@
+// Item: std.http.Request.query
+// Category: misuse
+// About: query is the text after ? as sent, not a dict of its pairs: a program splits it itself.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const query: String = r.query
+// expect compile error
+
+use std.http
+
+fn search(r: Request) -> Response {
+    const query: {String: String} = r.query     // error: type-mismatch
+    http.text(200, query.get("q") ?? "")
+}
+
+fn main() {
+}

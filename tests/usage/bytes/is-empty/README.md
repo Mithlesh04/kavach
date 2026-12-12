@@ -14,7 +14,7 @@ Conformance: [bytes-know-when-empty](../../../conformance/02-types/bytes-know-wh
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | is_empty is the test inside a filter. |
 | [chain-after-bytes](chain-after-bytes.kav) | chain | positive | is_empty works on what bytes gives for empty text. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-text-and-optionals.cases.toml](mix-with-text-and-optionals.cases.toml) | mix | positive, 7 rows | is_empty for each line, as a match guard, through dict get and `?.`, in lambdas, as a while condition, on an optional field, and in a require |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | is_empty takes no argument. |
 | n/a | fails | | It never fails |

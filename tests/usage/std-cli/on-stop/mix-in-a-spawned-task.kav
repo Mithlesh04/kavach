@@ -1,0 +1,24 @@
+// Item: std.cli.on_stop
+// Category: mix
+// About: A hold taken in main covers work a spawned task does, and is let go once the task's result is in.
+// Spec: 14.6, 5.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.cli.StopHold.done
+// expect output: 6
+// expect output: stopped: false
+
+use std.cli
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn main() {
+    const hold = cli.on_stop(grace: 2.seconds)
+    const task = spawn total([1, 2, 3])
+    print(task.wait() catch 0)
+    print(`stopped: {hold.asked()}`)
+    hold.done()
+}

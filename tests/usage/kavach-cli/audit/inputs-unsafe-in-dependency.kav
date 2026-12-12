@@ -20,7 +20,7 @@
 //     version = "0.1.0"
 //     unsafe = true
 // File: libs/buffers/src/lib.kav
-//     pub fn third_of(first: Int, second: Int, third: Int) -> Int {
+//     pub(out) fn third_of(first: Int, second: Int, third: Int) -> Int {
 //         unsafe {
 //             const items: Ptr<Int> = alloc(3)
 //             items.write(0, first)

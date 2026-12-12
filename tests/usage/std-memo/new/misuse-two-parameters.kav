@@ -1,0 +1,23 @@
+// Item: std.memo.new
+// Category: misuse
+// About: A memo keeps a function of one value; two values go in a tuple or a record.
+// Spec: 14.37, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn area(size: (Int, Int)) -> Int {
+//         size.0 * size.1
+//     }
+// expect compile error
+
+use std.memo
+
+fn area(width: Int, height: Int) -> Int {
+    width * height
+}
+
+fn main() {
+    const cached = memo.new(area)      // error: type-mismatch
+    print(cached.call((3, 4)))
+}

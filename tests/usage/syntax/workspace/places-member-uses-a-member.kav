@@ -1,7 +1,7 @@
 // Item: workspace
 // Category: places
 // About: One workspace member uses another by a path from its own folder, and the root uses the first.
-// Spec: 10.14, 10.12
+// Spec: 10.14, 10.12, 12.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

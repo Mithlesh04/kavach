@@ -9,3 +9,4 @@
 | [fails-zero-width](fails-zero-width.kav) | fails | failure | a width of 0 |
 | [misuse-pixels-are-numbers](misuse-pixels-are-numbers.kav) | misuse | negative | text in the pixels |
 | n/a | nest, chain, edges | | the wrong pixel count and sizes outside the range: in the conformance tests |
+| n/a | forms, layout, types, places, mix, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

@@ -1,0 +1,14 @@
+// Item: std.tensor.arange
+// Category: basic
+// About: arange with a negative step counts down while above the end, which it leaves out.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [1.0, 0.75, 0.5, 0.25]
+
+use std.tensor
+
+fn main() {
+    print(tensor.arange(1.0, 0.0, -0.25).items)
+}

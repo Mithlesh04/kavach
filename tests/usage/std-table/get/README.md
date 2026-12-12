@@ -7,3 +7,4 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-in-and-out-of-range](basic-in-and-out-of-range.kav) | basic | positive | a row or none |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.table` is experimental (spec 12.8): basic cases only until it is stable |

@@ -1,0 +1,37 @@
+// Item: kavach-cli.add
+// Category: recipes
+// About: A shop adds its tax library and runs kavach test, whose example uses the library's function.
+// Spec: 10.5, 10.12, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.test, example, use
+// Command: kavach add tax --path libs/tax
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/tax/kavach.toml
+//     [package]
+//     name = "tax"
+//     version = "0.1.0"
+// File: libs/tax/src/lib.kav
+//     pub(out) fn with_tax(amount: Int) -> Int {
+//         amount + amount * 18 / 100
+//     }
+// expect test pass
+
+use tax
+
+fn price(items: Int) -> Int
+    require items >= 0
+    require items <= 1_000_000
+    example price(2) == 236
+{
+    tax.with_tax(items * 100)
+}
+
+fn main() {
+    print(price(3))
+}

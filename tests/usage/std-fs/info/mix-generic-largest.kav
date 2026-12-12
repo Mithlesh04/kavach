@@ -1,0 +1,32 @@
+// Item: std.fs.info
+// Category: mix
+// About: Sizes from fs.info, gathered by a lambda with try, go to a generic function bounded by Comparable, which also takes the names.
+// Spec: 14.3, 2.9, 3.3, 5.2, 14.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, lambda, list.map, list.max, operator.default, string.repeat, std.fs.list, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: [3, 12, 7]
+// expect output: 12
+// expect output: c.txt
+
+use std.fs
+
+fn largest<T: Comparable>(items: [T]) -> T? {
+    items.max()
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-info-mix-generic"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "x".repeat(3))
+    try fs.write_text(`{dir}/b.txt`, "x".repeat(12))
+    try fs.write_text(`{dir}/c.txt`, "x".repeat(7))
+    const names = try fs.list(dir)
+    const sizes = try names.map(name => (try fs.info(`{dir}/{name}`)).size)
+    print(sizes)
+    print(largest(sizes) ?? 0)
+    print(largest(names) ?? "none")
+    try fs.remove_all(dir)
+}

@@ -13,6 +13,10 @@ The dimension files are at the top; each method has a folder.
 | [limits-max-past](limits-max-past.kav) | limits | negative | A limit past 4,294,967,294 in a list's type is a compile error |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 14 rows | list literals of every item type, as they print |
 | [literals-past.cases.toml](literals-past.cases.toml) | literals | negative, 5 rows | items that don't fit the list's item type |
+| [literals-if-and-for.cases.toml](literals-if-and-for.cases.toml) | literals | positive, 13 rows | `if`, `else if`, `if let` and `for` items: no item for a false `if`, one a round, nested, a block body, a loop of its own with `break` |
+| [literals-if-and-for-refused.cases.toml](literals-if-and-for-refused.cases.toml) | literals | negative, 5 rows | `break` and `continue` in an item's `for`, items of another type |
+| [literals-if-and-for-in-order](literals-if-and-for-in-order.kav) | literals | positive | plain, `if` and `for` items in the order written |
+| [literals-if-and-for-with-try](literals-if-and-for-with-try.kav) | literals | positive | `try` inside a `for` item fails the whole function |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 9 rows | `let` and `const`, every spelling of the type |
 | [declare-past.cases.toml](declare-past.cases.toml) | declare | negative, 3 rows | `[Int, len: 3]`, conversions without `try` |
 | [declare-destructure-call](declare-destructure-call.kav) | declare | positive | a function's list of lists taken apart with defaults |
@@ -20,11 +24,16 @@ The dimension files are at the top; each method has a folder.
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 9 rows | ranges, bytes, sets and text to lists, and back |
 | [convert-limit.cases.toml](convert-limit.cases.toml) | convert | positive, 7 rows | a plain list made limited with `catch` |
 | [convert-try-fixed-length](convert-try-fixed-length.kav) | convert | positive | `try List<Float, len: 3>(values)` in a function |
+| [convert-fixed-length-to-plain](convert-fixed-length-to-plain.kav) | convert | positive | a `[Float]<len: 3>` given where a plain list is expected, then pushed to |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 20 rows | `+`, `==`, order, indexing, `#k`, slices |
 | [ops-change.cases.toml](ops-change.cases.toml) | ops | positive, 10 rows | setting items and slices, `+=`, `op=`, tuple assignment |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 5 rows | const slices, written negative index, known index past the end, order of sets |
 | [ops-panics.cases.toml](ops-panics.cases.toml) | ops | failure, 6 rows | indexes out of range, slice lengths, a step of 0 |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types × limits × fill × nesting × let/const, pairwise |
+| [limits-bound-past.cases.toml](limits-bound-past.cases.toml) | limits | negative, 6 rows | a limit in the type past 4,294,967,294, or below 0 |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types (with `Bytes` and the sized types of values.toml: widths, a range, places, a length) × limits × fill × nesting × let/const, pairwise |
+| [shapes-nested.matrix.toml](shapes-nested.matrix.toml) | shapes | positive, matrix | items that carry their own numbers (a list of at most 2 or exactly 3, a dict, a set, a ring, `Bytes<len: 2>`, fixed places) × the limit × fill × let/const, pairwise, with an item past its own limit as the bad value |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a rest pattern with `if let`, `+=` in a `for` with `continue`, a union payload read with `#1`, `get` with `?.` and `??`, slices in a dict, a `max` list filled in `while`, a checked index in an error function, a list of tasks, tuple assignment of nested items, `==` in a generic function, slices joined in an example |
+| [mix-if-and-for-items.cases.toml](mix-if-and-for-items.cases.toml) | mix | positive, 6 rows | `if` and `for` items with record fields in a template, dict values with `??`, a `match` with a guard, a lambda, a spawned task, a generic function with `if let` |
 | [all/](all/README.md) | method | 15 cases | `list.all` |
 | [any/](any/README.md) | method | 15 cases | `list.any` |
 | [capacity/](capacity/README.md) | method | 18 cases | `List.capacity(n)` |

@@ -1,0 +1,49 @@
+schema = 1
+item = "std.time.parse_time"
+category = "mix"
+about = "A function that can fail splits a shift's text, reads both times with try into a record, and main matches ok and err to print the shift's length or skip it: {name}."
+spec = "14.4, 2.4, 5.1, 5.2, 5.4, 5.5, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "record, try, fail, if, match, string.split, list.len, std.time.Time.iso"
+template = '''
+use std.time
+
+type Shift {
+    start: time.Time
+    end: time.Time
+}
+
+fn minutes(t: time.Time) -> Int {
+    t.hour * 60 + t.minute
+}
+
+fn read_shift(text: String) -> Shift ! Error {
+    const parts = text.split("-")
+    if parts.len() != 2 {
+        fail Error(`not a shift: {{text}}`)
+    }
+    Shift(start: try time.parse_time(parts[0]), end: try time.parse_time(parts[1]))
+}
+
+fn main() {
+    const text = "{text}"
+    match read_shift(text) {
+        ok(shift) => {
+            const length = (minutes(shift.end) - minutes(shift.start) + 1440) % 1440
+            print(`{{shift.start.iso()}} to {{shift.end.iso()}}: {{length}} min`)
+        },
+        err(_) => print(`skipped {{text}}`),
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "text", "out"]
+rows = [
+  ["a-day-shift",               "09:00-17:30",    "09:00:00 to 17:30:00: 510 min"],
+  ["a-night-shift-past-midnight", "22:00-06:00",  "22:00:00 to 06:00:00: 480 min"],
+  ["seconds-in-the-start",      "08:15:30-12:00", "08:15:30 to 12:00:00: 225 min"],
+  ["an-hour-past-23",           "25:00-06:00",    "skipped 25:00-06:00"],
+  ["one-time-only",             "09:00",          "skipped 09:00"],
+  ["a-one-digit-hour",          "9:00-17:00",     "skipped 9:00-17:00"],
+]

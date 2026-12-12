@@ -1,0 +1,36 @@
+// Item: std.net.UdpSocket.send_all
+// Category: recipes
+// About: A game server sends the same state to every player in one call: a datagram for each player's address, made from a list of player records.
+// Spec: 14.10, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address, record, list.map, lambda
+// Needs: net
+// expect output: tick 7 sent to 3 players
+
+use std.net
+
+type Player {
+    name: String
+    address: String
+}
+
+fn send_state(server: UdpSocket, players: [Player], tick: Int) ! NetError uses Net {
+    const state = `tick {tick}`.bytes()
+    try server.send_all(players.map(p => Datagram(data: state, from: p.address)))
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const asha = try net.bind("127.0.0.1:0")
+    const ravi = try net.bind("127.0.0.1:0")
+    const mei = try net.bind("127.0.0.1:0")
+    const players = [
+        Player(name: "asha", address: asha.address()),
+        Player(name: "ravi", address: ravi.address()),
+        Player(name: "mei", address: mei.address()),
+    ]
+    try send_state(server, players, 7)
+    print(`tick 7 sent to {players.len()} players`)
+}

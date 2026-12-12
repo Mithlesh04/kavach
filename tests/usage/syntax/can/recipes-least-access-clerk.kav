@@ -1,0 +1,47 @@
+// Item: can
+// Category: recipes
+// About: A clerk agent is granted only the one ledger method it calls and the console, so it records payments and prints a receipt, and can do nothing else.
+// Spec: 8.3, 8.2, 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, for, try
+// expect output: receipt 1: 250
+// expect output: receipt 2: 400
+// expect output: recorded 650
+
+type LedgerError = Full | Denied(reason: String)
+
+capability Ledger {
+    fn add(amount: Int) -> Int ! LedgerError
+    fn clear() -> Int ! LedgerError
+}
+
+type Book: Ledger {
+    fn add(self, amount: Int) -> Int ! LedgerError {
+        amount
+    }
+
+    fn clear(self) -> Int ! LedgerError {
+        0
+    }
+}
+
+agent Clerk {
+    can Console, Ledger.add
+
+    on pay(number: Int, amount: Int) -> Int ! Error {
+        const added = try Ledger.add(amount)
+        print(`receipt {number}: {added}`)
+        added
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start(Ledger: Book())
+    let total = 0
+    for (number, amount) in [(1, 250), (2, 400)] {
+        total += try clerk.pay(number, amount)
+    }
+    print(`recorded {total}`)
+}

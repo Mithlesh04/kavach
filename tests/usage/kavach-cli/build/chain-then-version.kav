@@ -1,0 +1,20 @@
+// Item: kavach-cli.build
+// Category: chain
+// About: The program kavach build writes carries what built it, so kavach version reads it and ends with exit code 0.
+// Spec: 10.5, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.version
+// Only: linux, macos
+// Command: kavach build
+// Command: kavach version .kavach/bin/shop
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

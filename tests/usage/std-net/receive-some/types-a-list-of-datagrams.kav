@@ -1,0 +1,24 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: types
+// About: receive_some gives a [Datagram], kept with its type written; each Datagram's data is Bytes and its from a String, read into lists of their types.
+// Spec: 14.10, 2.2, 2.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send, std.net.UdpSocket.address, timeout, catch, list.map, list.all, lambda
+// Needs: net
+// expect output: true
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.send("tea".bytes(), sock.address())
+    const got: [Datagram] = sock.receive_some().timeout(2.seconds) catch _ => []
+    const sizes: [Int] = got.map(d => d.data.len())
+    const senders: [String] = got.map(d => d.from)
+    print(sizes.all(n => n == 3))
+    print(senders.all(from => from == sock.address()))
+    sock.close()
+}

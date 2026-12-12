@@ -1,0 +1,20 @@
+// Item: list.map
+// Category: misuse
+// About: The `gpu fn` given to `map` takes the list's item type: a `gpu fn` of `Float32` can't map a list of `Int32`s.
+// Spec: 15.2, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn
+// Fix:
+//     const counts: [Float32] = [1.0, 2.0, 3.0]
+// expect compile error
+
+gpu fn grow(x: Float32) -> Float32 {
+    x * 1.5
+}
+
+fn main() {
+    const counts: [Int32] = [1, 2, 3]
+    print(counts.map(grow))          // error: type-mismatch
+}

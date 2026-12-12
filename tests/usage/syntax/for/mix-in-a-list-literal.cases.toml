@@ -1,0 +1,60 @@
+schema = 1
+item = "for"
+category = "mix"
+about = "A `for` inside a list literal {what}."
+spec = "2.2, 4.4, 5.2, 5.3, 4.3, 2.7, 2.4, 3.3, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "list, try, fail, catch, match, union, optional, operator.default, record, if, lambda, list.map, dict, tuple"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["try-in-the-body", '''
+type ParseError = Bad(text: String)
+
+fn parse(text: String) -> Int ! ParseError {
+    Int(text) catch _ => fail ParseError.Bad(text: text)
+}
+
+fn parse_all(texts: [String]) -> [Int] ! ParseError {
+    [for t in texts { try parse(t) }]
+}
+
+''', '''
+    print(parse_all(["1", "2"]) catch _ => [0])
+    print(parse_all(["1", "x"]) catch _ => [-1])''', "[1, 2]\n[-1]", "passes a `try`'s error on from the function, as in any expression"],
+  ["match-in-the-body", '''
+type Shape = Circle(radius: Int) | Square(side: Int)
+
+''', '''
+    const shapes = [Shape.Circle(radius: 2), Shape.Square(side: 3)]
+    print([for s in shapes {
+        match s {
+            Shape.Circle(radius) => `circle {radius}`,
+            Shape.Square(side) => `square {side}`,
+        }
+    }])''', "[\"circle 2\", \"square 3\"]", "gives each round a `match`'s value"],
+  ["optionals-with-a-default", "", '''
+    const nicks: [String?] = ["asha", none]
+    print([for n in nicks { n ?? "guest" }])''', "[\"asha\", \"guest\"]", "over optionals gives each value or a default with `??`"],
+  ["record-field-under-an-if", '''
+type Order {
+    id: Int
+    paid: Bool
+}
+
+''', '''
+    const orders = [Order(id: 1, paid: true), Order(id: 2, paid: false), Order(id: 3, paid: true)]
+    print([for o in orders { if o.paid { o.id } }])''', "[1, 3]", "over records gives a field, only where an `if` on another field holds"],
+  ["in-a-lambda", "", '''
+    const rows = [[1, 2], [3]]
+    print(rows.map(row => [for n in row { n * 10 }]))''', "[[10, 20], [30]]", "in a lambda's body makes a list for each item `map` gives it"],
+  ["over-a-dicts-pairs", "", '''
+    const prices = {"tea": 10, "bun": 25}
+    print([for (name, price) in prices { `{name}: {price}` }])''', "[\"tea: 10\", \"bun: 25\"]", "over a dict's pairs, in the order they were added, each in a template"],
+]

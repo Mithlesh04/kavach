@@ -1,0 +1,27 @@
+schema = 1
+item = "main"
+category = "mix"
+about = "main together with {with}."
+spec = "1.3, 1.13, 3.2, 3.3, 4.2, 4.3, 4.4, 5.3, 5.5, 2.5, 2.6, 2.9, 7.1, 9.1, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, require, try, catch, fail, for, if let, dict, match, generics, test, assert, module-constant, lambda, list.map, named-arguments, record, union"
+template = '''
+{top}fn main(){sig} {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "sig", "body", "out"]
+rows = [
+  ["a-task-waited-for-with-a-fallback", "fn square(n: Int) -> Int\n    require n >= -1000 and n <= 1000\n{\n    n * n\n}\n\n", "", "const job = spawn square(12)\n    print(job.wait() catch 0)", "144"],
+  ["try-in-a-loop-under-the-error-catch-all", "fn quantity(text: String) -> Int ! Error {\n    const n = Int(text) catch _ => fail Error(`not a number: {text}`)\n    n\n}\n\n", " ! Error", "let total = 0\n    for text in [\"2\", \"3\", \"5\"] {\n        total += try quantity(text)\n    }\n    print(total)", "10"],
+  ["if-let-on-a-dict-entry", "", "", "const stock = {\"pens\": 4, \"ink\": 0}\n    if let count = stock[\"pens\"] {\n        print(`pens: {count}`)\n    } else {\n        print(\"no pens\")\n    }", "pens: 4"],
+  ["a-match-with-guards-in-a-for", "", "", "for n in [3, 12, 40] {\n        const size = match n {\n            k if k < 10 => \"small\",\n            k if k < 30 => \"medium\",\n            _ => \"large\",\n        }\n        print(size)\n    }", "small\nmedium\nlarge"],
+  ["a-generic-function-with-a-bound", "fn larger<T: Comparable>(a: T, b: T) -> T {\n    if a > b { a } else { b }\n}\n\n", "", "print(larger(3, 9), larger(\"ant\", \"bee\"))", "9 bee"],
+  ["a-test-block-beside-it", "fn double(n: Int) -> Int\n    require n >= -1000 and n <= 1000\n{\n    n * 2\n}\n\ntest \"double of 4 is 8\" {\n    assert double(4) == 8\n}\n\n", "", "print(double(21))", "42"],
+  ["a-module-constant-in-a-lambda", "const rate = 3\n\n", "", "print([10, 20].map(p => p * rate))", "[30, 60]"],
+  ["a-default-left-out-and-given-by-name", "fn greet(name: String, greeting: String = \"Hello\") -> String {\n    `{greeting}, {name}`\n}\n\n", "", "print(greet(\"Asha\"))\n    print(greet(\"Ravi\", greeting: \"Hi\"))", "Hello, Asha\nHi, Ravi"],
+  ["a-method-of-a-record-in-a-template", "type Cart {\n    count: Int\n\n    fn label(self) -> String {\n        `{self.count} items`\n    }\n}\n\n", "", "print(Cart(count: 3).label())", "3 items"],
+  ["a-union-payload-matched-in-a-loop", "type Shape = Circle(radius: Int) | Square(side: Int)\n\n", "", "for shape in [Shape.Circle(radius: 2), Shape.Square(side: 3)] {\n        print(match shape {\n            Shape.Circle(radius) => `circle {radius}`,\n            Shape.Square(side) => `square {side}`,\n        })\n    }", "circle 2\nsquare 3"],
+]

@@ -1,0 +1,30 @@
+schema = 1
+item = "example"
+category = "inputs"
+about = "An example's call takes {what}, and kavach test checks it."
+spec = "7.6, 3.2, 11.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn work({params}) -> {ret}
+    example {ex}
+{
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "top", "params", "ret", "ex", "body", "what"]
+rows = [
+  ["a-literal", "", "n: Int", "Bool", "work(3) == true", "n > 0", "a whole-number literal"],
+  ["a-negative-literal", "", "n: Int", "Int", "work(-7) == -7", "n.min(0)", "a negative literal"],
+  ["a-text-literal", "", "text: String", "Int", "work(\"chai\") == 4", "text.len()", "a text literal"],
+  ["a-method-result", "", "text: String", "Int", "work(\"  chai \".trim()) == 4", "text.len()", "the result of a method"],
+  ["a-record", "type Box {\n    size: Int\n}\n\n", "box: Box", "Bool", "work(Box(size: 3)) == true", "box.size > 0", "a record made in the example"],
+  ["a-list", "", "items: [Int]", "Int", "work([4, 5, 6]) == 3", "items.len()", "a list literal"],
+  ["a-named-argument", "", "text: String, loud: Bool = false", "String", "work(\"tea\", loud: true) == \"TEA\"", "if loud { text.upper() } else { text }", "a named argument"],
+  ["a-default-left-out", "", "text: String, loud: Bool = false", "String", "work(\"tea\") == \"tea\"", "if loud { text.upper() } else { text }", "an argument left to its default"],
+  ["a-lambda", "", "items: [Int], keep: fn(Int) -> Bool", "Int", "work([1, 5, 9], x => x > 4) == 2", "items.filter(keep).len()", "a lambda"],
+  ["a-tuple", "", "pair: (Int, Int)", "Int", "work((3, 8)) == 8", "pair.0.max(pair.1)", "a tuple"],
+  ["none", "", "found: Int?", "Int", "work(none) == 0", "found ?? 0", "`none` for an optional parameter"],
+  ["a-dict", "", "ages: {String: Int}", "Int", "work({\"asha\": 30, \"ravi\": 41}) == 2", "ages.len()", "a dict literal"],
+]

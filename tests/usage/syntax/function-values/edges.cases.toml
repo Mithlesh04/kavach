@@ -1,0 +1,26 @@
+schema = 1
+item = "function-values"
+category = "edges"
+about = "A function value at an edge: {edge}."
+spec = "3.4, 2.7, 1.11, 3.13"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, optional, if let"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["edge", "top", "code", "out"]
+rows = [
+  ["no-parameters", "fn answer() -> Int {\n    42\n}\n\n", "const op: fn() -> Int = answer\n    print(op())", "42"],
+  ["no-parameters-and-no-result", "fn hello() {\n    print(\"hello\")\n}\n\n", "const op: fn() = hello\n    op()", "hello"],
+  ["printed", "fn answer() -> Int {\n    42\n}\n\n", "const op = answer\n    print(op, op())", "<function> 42"],
+  ["an-optional-function-that-is-none", "", "const op: (fn() -> Int)? = none\n    print(if let f = op { f() } else { -1 })", "-1"],
+  ["a-function-giving-an-optional", "", "const op: fn() -> Int? = () => none\n    print(op() ?? 0)", "0"],
+  ["many-parameters", "fn sum_six(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) -> Int {\n    a + b + c + d + e + f\n}\n\n", "const op: fn(Int, Int, Int, Int, Int, Int) -> Int = sum_six\n    print(op(1, 2, 3, 4, 5, 6))", "21"],
+  ["an-empty-list-of-functions", "", "const ops: [fn(Int) -> Int] = []\n    print(ops.len())", "0"],
+  ["a-function-on-unicode-text", "fn first_char(word: String) -> Char {\n    word[0]\n}\n\n", "const op: fn(String) -> Char = first_char\n    print(op(\"नमस्ते\"), op(\"é\"))", "न é"],
+  ["the-same-function-twice-in-a-list", "fn inc(n: Int) -> Int {\n    n + 1\n}\n\n", "const ops = [inc, inc]\n    print(ops[0](ops[1](0)))", "2"],
+]

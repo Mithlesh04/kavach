@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: pub-out
+// Uses: pub(out)
 // Command: kavach build --lib geometry.kav
 // File: geometry.kav
 //     pub(out) fn area(width: Float, height: Float) -> Float {

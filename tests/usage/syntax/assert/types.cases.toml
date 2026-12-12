@@ -1,0 +1,16 @@
+schema = 1
+item = "assert"
+category = "types"
+about = "An assert that a {type} equals itself holds, so the value is printed after it."
+spec = "11.8, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {sample}
+    assert value == {sample}
+    print(value)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

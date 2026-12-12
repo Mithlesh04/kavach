@@ -34,5 +34,14 @@ Every case that touches files says `Needs: files` and works only inside a folder
 | `stages`, every item | [stages-wrong-half.cases.toml](stages-wrong-half.cases.toml) | 25 (25 negative) | - |
 | `stages`, 16 items | [stages-outside-folder.cases.toml](stages-outside-folder.cases.toml) | 16 (16 failure) | - |
 | `stages`, 18 items | [stages-fake-disk.cases.toml](stages-fake-disk.cases.toml) | 18 (18 positive) | `set_owner` failing on the fake disk |
+| `forms`, 24 items | [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | 24 (24 positive) | - |
+| `places`, 24 items | [places-in-a-helper.cases.toml](places-in-a-helper.cases.toml) | 24 (24 positive) | - |
+| `mix`, 24 items | [mix-in-a-for-loop.cases.toml](mix-in-a-for-loop.cases.toml) | 24 (24 positive) | - |
+| `mix`, 16 items | [mix-catch-each-error.cases.toml](mix-catch-each-error.cases.toml) | 19 (19 positive) | - |
+| `mix`, 23 items | [mix-in-a-spawned-task.cases.toml](mix-in-a-spawned-task.cases.toml) | 23 (23 positive) | - |
+| `mix`, 12 items | [mix-in-a-test-block.cases.toml](mix-in-a-test-block.cases.toml) | 13 (13 positive) | - |
+| `mix`, 7 items | [mix-results-in-a-record.cases.toml](mix-results-in-a-record.cases.toml) | 7 (7 positive) | - |
 
 The `stages` tables cover one item per row: what `kavach check` refuses (`Fs.read` and `Fs.write` are checked while compiling), what fails only when the program runs (a folder is checked then, even for a path written out), what a test given `with Fs = fake` does on a disk in memory, and what that disk keeps of read-only, permission bits and links ([stages-fake-disk-keeps-details.cases.toml](stages-fake-disk-keeps-details.cases.toml)).
+
+The `forms`, `places` and `mix` tables cover every item but `symlink`, which works only on Linux and macOS in a case and has its own files. Each row's folder is made from its item's name.

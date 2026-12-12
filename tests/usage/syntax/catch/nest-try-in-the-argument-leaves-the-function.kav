@@ -1,0 +1,38 @@
+// Item: catch
+// Category: nest
+// About: A call's catch handles only that call's own error: a `try` in its argument that fails leaves the function instead.
+// Spec: 5.3, 5.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, return, union, error-type
+// expect output: Asha
+// expect output: nothing: Missing(id: 8)
+// expect output: left find: NotANumber(text: "x")
+
+type ParseError = NotANumber(text: String)
+type LookupError = Missing(id: Int)
+type AppError = ParseError | LookupError
+
+fn parse(text: String) -> Int ! ParseError {
+    Int(text) catch _ => fail ParseError.NotANumber(text: text)
+}
+
+fn lookup(id: Int) -> String ! LookupError {
+    if id != 7 {
+        fail LookupError.Missing(id: id)
+    }
+    "Asha"
+}
+
+fn find(text: String) -> String ! AppError {
+    lookup(try parse(text)) catch e => {
+        return `nothing: {e}`
+    }
+}
+
+fn main() {
+    print(find("7") catch _ => "failed")
+    print(find("8") catch _ => "failed")
+    print(find("x") catch e => `left find: {e}`)
+}

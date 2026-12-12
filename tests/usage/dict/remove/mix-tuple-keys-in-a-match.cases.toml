@@ -1,0 +1,28 @@
+schema = 1
+item = "dict.remove"
+category = "mix"
+about = "A for loop over to_list of a dict with tuple keys removes each key a match guard picks ({id}), and the dict prints whole."
+spec = "2.2, 2.3, 4.3, 4.4, 14.2, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "tuple, match, for, dict.to_list, destructuring"
+template = '''
+fn main() {{
+    let board: {{(Int, Int): String}} = {board}
+    for (cell, piece) in board.to_list() {{
+        match cell {{
+            (row, _) if row >= {cut} => board.remove(cell)
+            _ => print(`{{piece}} stays at {{cell}}`)
+        }}
+    }}
+    print(board)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "cut", "board", "shown"]
+rows = [
+  ["middle-row-goes",   "1", '{(0, 0): "rook", (1, 2): "pawn", (0, 3): "king"}',     'rook stays at (0, 0)\nking stays at (0, 3)\n{(0, 0): "rook", (0, 3): "king"}'],
+  ["every-row-goes",    "0", '{(2, 2): "pawn"}',                                     '{:}'],
+  ["no-row-goes",       "5", '{(4, 1): "queen"}',                                    'queen stays at (4, 1)\n{(4, 1): "queen"}'],
+  ["a-key-twice",       "1", '{(3, 3): "pawn", (0, 0): "rook", (3, 3): "knight"}',   'rook stays at (0, 0)\n{(0, 0): "rook"}'],
+]

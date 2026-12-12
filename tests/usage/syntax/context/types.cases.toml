@@ -1,0 +1,30 @@
+schema = 1
+item = "context"
+category = "types"
+about = "context goes in front of the message of {kind}, the text print shows for it."
+spec = "5.7, 5.1, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch"
+template = '''
+{top}fn step() -> Int ! {error} {
+    fail {made}
+}
+
+fn run() -> Int ! Error {
+    try step() context "running"
+}
+
+fn main() {
+    print(run() catch e => `{{e}}`)
+}
+'''
+expect_output = ["running: {shown}"]
+columns = ["kind", "top", "error", "made", "shown"]
+rows = [
+  ["an-error-from-a-message", "", "Error", "Error(\"disk full\")", "disk full"],
+  ["a-variant-without-fields", "type Problem = Empty | Broken\n\n", "Problem", "Problem.Empty", "Empty"],
+  ["a-variant-with-fields", "type Problem = TooLarge(value: Int) | Broken\n\n", "Problem", "Problem.TooLarge(value: 200)", "TooLarge(value: 200)"],
+  ["a-variant-with-text", "type Problem = NotFound(path: String) | Broken\n\n", "Problem", "Problem.NotFound(path: \"a.txt\")", "NotFound(path: \"a.txt\")"],
+  ["a-record", "type Problem {\n    code: Int\n}\n\n", "Problem", "Problem(code: 4)", "Problem(code: 4)"],
+]

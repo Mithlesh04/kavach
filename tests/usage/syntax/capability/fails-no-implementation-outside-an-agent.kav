@@ -1,0 +1,26 @@
+// Item: capability
+// Category: fails
+// About: Outside an agent and a test, nothing implements a declared capability, so its call fails with Denied; passed on with try, it ends main with exit code 1.
+// Spec: 8.2, 5.5, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// expect exit: 1
+// expect stderr: error: Denied(reason: "no implementation of Refunds")
+// expect stderr:   at fails-no-implementation-outside-an-agent.kav:21
+// expect stderr:   at fails-no-implementation-outside-an-agent.kav:25
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+fn refund_one() -> Int ! RefundError uses Refunds {
+    try Refunds.refund(7, 40)
+}
+
+fn main() ! Error {
+    print(try refund_one())
+}

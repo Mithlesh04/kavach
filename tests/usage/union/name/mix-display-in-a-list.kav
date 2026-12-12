@@ -1,0 +1,23 @@
+// Item: union.name
+// Category: mix
+// About: An enum's Display, made from name(), is how its variants show in a printed list and in a template.
+// Spec: 2.6, 2.5, 2.8, 1.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, interface.implements, string.lower
+// expect output: [small, large]
+// expect output: size large
+
+type Size = Small | Large
+
+extend Size: Display {
+    fn display(self) -> String {
+        self.name().lower()
+    }
+}
+
+fn main() {
+    print([Size.Small, Size.Large])
+    print(`size {Size.Large}`)
+}

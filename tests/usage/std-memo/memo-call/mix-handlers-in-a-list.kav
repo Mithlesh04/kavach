@@ -1,0 +1,26 @@
+// Item: std.memo.Memo.call
+// Category: mix
+// About: Props holding named functions are the same when each is the same function named again; the same functions in another order are a change.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, function values, list
+// expect output: ran
+// expect output: ran
+
+use std.memo
+
+fn save() -> Int { 1 }
+
+fn close() -> Int { 2 }
+
+fn main() {
+    const toolbar = memo.new((actions: [fn() -> Int]) => {
+        print("ran")
+        actions.len()
+    })
+    const _ = toolbar.call([save, close])
+    const _ = toolbar.call([save, close])
+    const _ = toolbar.call([close, save])
+}

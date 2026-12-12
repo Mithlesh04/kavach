@@ -1,0 +1,27 @@
+schema = 1
+item = "ring.push"
+category = "types"
+about = "push of the sample onto a Ring of {elem.type} at most 2, {fill.name}, keeps at most 2, the sample last."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "ring.len, ring.contains"
+strength = "pairwise"
+template = """
+fn main() {
+    let recent: Ring<{elem.type}, max: 2> = {fill.code}
+    recent.push({elem.sample})
+    print(recent.len())
+    print(recent.contains({elem.sample}))
+}
+"""
+expect_output = ["{fill.out}", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "Ring()", out = "1" },
+  { name = "one", code = "Ring<{elem.type}, max: 2>([{elem.sample}])", out = "2" },
+  { name = "full", code = "Ring<{elem.type}, max: 2>([{elem.sample}, {elem.other}])", out = "2" },
+  { name = "over", code = "Ring<{elem.type}, max: 2>([{elem.other}, {elem.sample}, {elem.other}])", out = "2" },
+]

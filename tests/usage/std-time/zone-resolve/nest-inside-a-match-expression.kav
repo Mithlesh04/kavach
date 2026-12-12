@@ -1,0 +1,20 @@
+// Item: std.time.Zone.resolve
+// Category: nest
+// About: resolve is called inside a match whose value is printed.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime, match
+// expect output: 3600000
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const dt = try time.parse_datetime("2026-11-01T01:30:00")
+    print(match new_york.resolve(dt) {
+        time.Local.Repeated(earlier, later) => later - earlier,
+        _ => 0,
+    })
+}

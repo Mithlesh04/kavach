@@ -1,0 +1,68 @@
+schema = 1
+item = "string.upper"
+category = "mix"
+about = "upper {with}."
+spec = "14.2, 1.7, 1.8, 1.11, 2.2, 2.4, 2.7, 2.19, 2.20, 3.3, 4.3, 4.4, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, for, string.slice, operator.compound-assignment, string.chars, dict, operator.default, match, list.map, record, freeze, lambda, operator.optional-chain, list.sort_by, example"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["words-loop", "builds initials with += in a loop over words", "", '''
+    let initials = ""
+    for word in "portable network graphics".words() {
+        initials += word[0:1].upper()
+    }
+    print(initials)''', "PNG"],
+  ["chars-in-a-template", "works on each Char of a loop over chars, put in a template first, and one character becomes two", "", '''
+    for c in "a1ß".chars() {
+        print(`{c}`.upper())
+    }''', "A\n1\nSS"],
+  ["dict-key", "makes the key looked up in a dict keyed by text, with ?? for a missing one", "", '''
+    const countries = {"IN": "India", "JP": "Japan"}
+    for typed in ["in", "Jp", "xx"] {
+        print(countries[typed.upper()] ?? "unknown")
+    }''', "India\nJapan\nunknown"],
+  ["match-on-the-result", "is the value a match compares with text arms", '''
+fn level(name: String) -> Int {
+    match name.upper() {
+        "DEBUG" => 0,
+        "INFO" => 1,
+        _ => 2,
+    }
+}
+
+''', '''
+    print(["debug", "Info", "warn"].map(level))''', "[0, 1, 2]"],
+  ["frozen-records", "changes a field of each record in a frozen list, inside a template", '''
+type Badge {
+    name: String
+    role: String
+}
+
+''', '''
+    const team = [Badge(name: "asha", role: "lead"), Badge(name: "ravi", role: "dev")].freeze()
+    for badge in team {
+        print(`{badge.name.upper()} ({badge.role})`)
+    }''', "ASHA (lead)\nRAVI (dev)"],
+  ["optional-chain-in-map", "is called through ?. on optional items, in a lambda given to map", "", '''
+    const nicks: [String?] = ["kd", none]
+    print(nicks.map(n => n?.upper() ?? "-"))''', '["KD", "-"]'],
+  ["sort-by-key", "is the key of sort_by, so case doesn't change the order", "", '''
+    print(["bay", "ant", "Cow"].sort_by(w => w.upper()))''', '["ant", "bay", "Cow"]'],
+  ["example-line", "runs on a slice in a function with an example line", '''
+fn code(name: String) -> String
+    example code("india") == "IND"
+{
+    name[:3].upper()
+}
+
+''', '''
+    print(code("japan"))''', "JAP"],
+]

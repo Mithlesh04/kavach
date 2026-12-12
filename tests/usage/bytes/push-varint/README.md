@@ -14,7 +14,7 @@ Conformance: [bytes-push-varints](../../../conformance/02-types/bytes-push-varin
 | n/a | nest | | It gives nothing, so it can't be used inside an expression |
 | n/a | chain | | It gives nothing, so nothing can follow it |
 | [places-in-a-function](places-in-a-function.kav) | places | positive | push_varint runs inside a function that builds a message and gives it back. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-words-and-loops.cases.toml](mix-with-words-and-loops.cases.toml) | mix | positive, 5 rows | push_varint before each word, in loops over a list and a dict keyed by text, read back in a while loop, and in a lambda |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | push_varint of numbers at the edges of one, two and ten bytes. |
 | [misuse-text-number](misuse-text-number.kav) | misuse | negative | push_varint takes a UInt64, not text. |
 | n/a | fails | | It never fails: every `UInt64` has an unsigned LEB128 form |

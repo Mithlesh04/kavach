@@ -5,13 +5,13 @@ about = "test.is_close of {a} and {b}, at the edge {edge}, is {shown}."
 spec = "14.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.test
 
 fn main() {
     print(test.is_close({a}, {b}))
 }
-"""
+'''
 expect_output = ["{shown}"]
 columns = ["edge", "a", "b", "shown"]
 rows = [

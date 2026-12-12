@@ -14,6 +14,7 @@
 | [chain-then-max](chain-then-max.kav) | chain | positive | then `max` |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-with-match](mix-with-match.kav) | mix | positive | tested by a `match` |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `leading-zeros`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | zero, one, -1, each type's ends |
 | [misuse-float](misuse-float.kav) | misuse | negative | on a `Float` |
 | n/a | fails | | leading_zeros never fails |

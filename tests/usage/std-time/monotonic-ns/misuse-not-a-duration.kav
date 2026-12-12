@@ -1,0 +1,17 @@
+// Item: std.time.monotonic_ns
+// Category: misuse
+// About: monotonic_ns gives an Int of nanoseconds, not a Duration.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const now = time.monotonic_ns()
+// expect compile error
+
+use std.time
+
+fn main() {
+    const now: Duration = time.monotonic_ns()      // error: type-mismatch
+    print(now)
+}

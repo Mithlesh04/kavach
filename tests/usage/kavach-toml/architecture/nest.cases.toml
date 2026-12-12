@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "nest"
+about = "[architecture.modules] written {form} is accepted though not read yet, so the program runs as without it."
+spec = "12.4, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
+template = '''
+fn main() {
+    print("rules written down")
+}
+'''
+expect_output = ["rules written down"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",            "as an [architecture.modules] table",          "[architecture.modules]\n\"libs/orders\" = { may_use = [\"libs/payments\"] }\n\"libs/payments\" = { may_use = [] }" ],
+  ["with-layers",       "after [architecture]'s layers",               "[architecture]\nlayers = [\"apps\", \"libs\"]\n\n[architecture.modules]\n\"libs/orders\" = { may_use = [\"libs/payments\"] }" ],
+  ["inline-in-section", "as an inline table inside [architecture]",    "[architecture]\nmodules = { \"libs/orders\" = { may_use = [\"libs/payments\"] } }" ],
+  ["module-table",      "as one table per module",                     "[architecture.modules.\"libs/orders\"]\nmay_use = [\"libs/payments\"]\n\n[architecture.modules.\"libs/payments\"]\nmay_use = []" ],
+]

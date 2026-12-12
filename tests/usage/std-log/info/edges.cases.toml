@@ -5,7 +5,7 @@ about = "An event with {name} is written as print shows it."
 spec = "14.12, 1.11"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.log
 
 type Note: LogEvent {
@@ -15,7 +15,7 @@ type Note: LogEvent {
 fn main() {
     log.info(Note({values}))
 }
-"""
+'''
 expect_output = ["INFO {shown}"]
 columns = ["name", "fields", "values", "shown"]
 rows = [

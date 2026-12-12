@@ -12,15 +12,15 @@
 
 use std.system
 
-fn cameras(devices: [Device]) -> String {
+fn cameras(devices: [system.Device]) -> String {
     const names = devices.filter(d => d.kind == "camera" and d.connected).map(d => d.name)
     if names.len() == 0 { "none" } else { names.join(", ") }
 }
 
 fn main() {
-    const desk = Device(kind: "camera", name: "Desk Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.1", connected: true)
-    const old = Device(kind: "camera", name: "Old Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.0", connected: false)
-    const keys = Device(kind: "keyboard", name: "Keys", maker: "Usage Co", driver: "hid", driver_version: "", connected: true)
+    const desk = system.Device(kind: "camera", name: "Desk Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.1", connected: true)
+    const old = system.Device(kind: "camera", name: "Old Cam", maker: "Usage Co", driver: "uvcvideo", driver_version: "1.0", connected: false)
+    const keys = system.Device(kind: "keyboard", name: "Keys", maker: "Usage Co", driver: "hid", driver_version: "", connected: true)
     print(cameras([desk, old, keys]))
     print(cameras([keys]))
     const _found = cameras(system.devices())

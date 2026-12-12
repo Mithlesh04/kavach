@@ -11,14 +11,14 @@ fn combine(first: BigInt, second: {right}) {
 }
 
 fn main() {
-    combine(1, 2)
+    combine(1, {arg})
 }
 '''
 expect_compile_error = true
-columns = ["case", "op", "right"]
+columns = ["case", "op", "right", "arg"]
 rows = [
-  ["times-Float",           "*",  "Float"],
-  ["less-than-UInt64",      "<",  "UInt64"],
-  ["plus-Decimal",          "+",  "Decimal"],
-  ["minus-UInt-bits-128",   "-",  "UInt<bits: 128>"],
+  ["times-Float",           "*",  "Float",            "2.0"],
+  ["less-than-UInt64",      "<",  "UInt64",           "2"],
+  ["plus-Decimal",          "+",  "Decimal",          "2"],
+  ["minus-UInt-bits-128",   "-",  "UInt<bits: 128>",  "2"],
 ]

@@ -1,0 +1,47 @@
+// Item: literal
+// Category: misuse
+// About: A problem whose `fix` names the right text is refused, and `kavach fix` writes that text in place of the characters it marks.
+// Spec: 10.15, 12.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, string.index_of, operator.default
+// Fix:
+//     type Query {
+//         text: String
+//     }
+//
+//     literal sql: Query check check_sql
+//
+//     fn check_sql(text: String) -> [LiteralProblem] {
+//         const at = text.index_of("selct") ?? -1
+//         if at < 0 {
+//             return []
+//         }
+//         [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+//     }
+//
+//     fn main() {
+//         const orders = sql"select id from orders"
+//         print(orders.text)
+//     }
+// expect compile error
+
+type Query {
+    text: String
+}
+
+literal sql: Query check check_sql
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    const at = text.index_of("selct") ?? -1
+    if at < 0 {
+        return []
+    }
+    [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+}
+
+fn main() {
+    const orders = sql"selct id from orders"     // error: literal
+    print(orders.text)
+}

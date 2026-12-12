@@ -1,0 +1,89 @@
+schema = 1
+item = "only"
+category = "mix"
+about = "A record with only some fields is used {what}."
+spec = "2.24, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+type User {
+    id: Int
+    name: String
+    email: String
+    nick?: String
+}
+
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["taken-apart", "after it is made, taken apart by field name", "1.12", "destructuring", '''fn card(u: User) -> (User only name, email) {
+    u.only(name, email)
+}''', '''const { name, email } = card(User(id: 1, name: "Asha", email: "a@x.in"))
+    print(name, email)''', "Asha a@x.in"],
+  ["as-dict-values", "as a dict's value type, in parentheses as it names two fields", "2.2, 2.7, 4.4", "dict, for, operator.optional-chain, operator.default", '''fn book(users: [User]) -> {String: (User only id, email)} {
+    let found: {String: (User only id, email)} = {:}
+    for u in users {
+        found[u.name] = u.only(id, email)
+    }
+    found
+}''', '''const users = [User(id: 1, name: "Asha", email: "a@x.in"), User(id: 2, name: "Ravi", email: "r@x.in")]
+    const contacts = book(users)
+    print(contacts["Ravi"]?.email ?? "-", contacts["Meera"]?.email ?? "-")''', "r@x.in -"],
+  ["kept-optional-field", "with a kept field that may be left out, read with ??", "2.4, 2.7", "optional, operator.default", '''fn shown_name(u: (User only name, nick)) -> String {
+    u.nick ?? u.name
+}''', '''print(shown_name(User(id: 1, name: "Asha", email: "a@x.in").only(name, nick)))
+    print(shown_name(User(id: 2, name: "Ravi", email: "r@x.in", nick: "ravi_k").only(name, nick)))''', "Asha\nravi_k"],
+  ["as-the-result-of-a-function-that-fails", "as the result of a function that fails, with catch giving a literal of the type", "5.1, 5.3, 5.5, 1.7", "fail, catch, string.contains", '''fn contact(u: User) -> (User only name, email) ! Error {
+    if not u.email.contains("@") {
+        fail Error(`bad email for {u.name}`)
+    }
+    u.only(name, email)
+}''', '''const good = contact(User(id: 1, name: "Asha", email: "a@x.in")) catch (name: "-", email: "-")
+    print(good.email)
+    const bad = contact(User(id: 2, name: "Ravi", email: "ravi")) catch e => {
+        print(e)
+        (name: "-", email: "-")
+    }
+    print(bad.email)''', "a@x.in\nbad email for Ravi\n-"],
+  ["from-a-spawned-task", "as the result of a spawned task", "9.1, 5.3", "spawn, task.wait, catch", '''fn ids(u: User) -> User only id {
+    u.only(id)
+}''', '''const task = spawn ids(User(id: 42, name: "Meera", email: "m@x.in"))
+    print((task.wait() catch (id: 0)).id)''', "42"],
+  ["of-a-generic-record-with-a-bound", "of a generic record, in a function bounded by Comparable, given Strings", "2.9, 4.1", "generics, if", '''type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn left_of<T: Comparable>(a: Pair<T, Int>, b: Pair<T, Int>) -> (Pair<T, Int> only left) {
+    if a.left >= b.left { a.only(left) } else { b.only(left) }
+}''', '''print(left_of(Pair(left: "fig", right: 1), Pair(left: "kiwi", right: 2)).left)''', "kiwi"],
+  ["matched-with-a-guard", "as the value a match reads, with a guard on two fields", "4.3, 1.8", "match, operator.logic, string.ends_with", '''fn kind(u: User) -> String {
+    match u.only(id, email) {
+        v if v.id < 100 and v.email.ends_with(".in") => "early, in India",
+        v if v.id < 100 => "early",
+        _ => "later",
+    }
+}''', '''print(kind(User(id: 7, name: "Asha", email: "a@x.in")))
+    print(kind(User(id: 8, name: "Ravi", email: "r@x.com")))
+    print(kind(User(id: 900, name: "Meera", email: "m@x.in")))''', "early, in India\nearly\nlater"],
+  ["checked-by-a-test-block", "as a function's result, checked by a test block", "11.8", "test, assert", '''fn card(u: User) -> (User only name, email) {
+    u.only(name, email)
+}
+
+test "card keeps the email" {
+    const c = card(User(id: 1, name: "Asha", email: "a@x.in"))
+    assert c.email == "a@x.in"
+}''', '''print(card(User(id: 2, name: "Ravi", email: "r@x.in")).name)''', "Ravi"],
+  ["in-a-template-in-a-loop", "in a template, for each user of a for loop", "4.4, 1.7, 1.11", "for", '''fn short(u: User) -> (User only id, name) {
+    u.only(id, name)
+}''', '''for u in [User(id: 1, name: "Asha", email: "a@x.in"), User(id: 2, name: "Ravi", email: "r@x.in")] {
+        print(`user {short(u)}`)
+    }''', "user (id: 1, name: \"Asha\")\nuser (id: 2, name: \"Ravi\")"],
+]

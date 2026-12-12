@@ -1,0 +1,39 @@
+schema = 1
+item = "std.term.prompt_secret"
+category = "mix"
+about = "term.prompt_secret's answer is used {how}; only what reveal gives is printed."
+spec = "14.13, 14.6, 8.7, 2.7, 4.2, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if let, reveal, match"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["if-let-answer", "in if let, its length checked through reveal", "4821", '''
+    if let pin = term.prompt_secret("PIN?") {
+        print(reveal(pin.text.len() == 4))
+    } else {
+        print("no PIN")
+    }''', "PIN? true"],
+  ["if-let-none", "in if let, at the end of input", "", '''
+    if let pin = term.prompt_secret("PIN?") {
+        print(reveal(pin.text.len() == 4))
+    } else {
+        print("no PIN")
+    }''', "PIN? no PIN"],
+  ["match-on-revealed-length", "in a match on its revealed length, with a guard", "hunter2", '''
+    const password = term.prompt_secret("Password?") ?? Secret(text: "")
+    match reveal(password.text.len()) {
+        0 => print("empty"),
+        n if n < 8 => print(`too short by {8 - n}`),
+        _ => print("long enough"),
+    }''', "Password? too short by 1"],
+]

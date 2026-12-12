@@ -1,0 +1,45 @@
+// Item: kavach-toml.log
+// Category: recipes
+// About: A small service logs to its screen and to a rotated file, and keeps a chatty event type quiet.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "info"
+//     file = "logs/shop.log"
+//     max_bytes = 5_000_000
+//     keep = 3
+//
+//     [log.levels]
+//     CacheHit = "warn"
+// expect output: INFO OrderPlaced(order_id: 7, total: 377)
+// expect output: WARN SlowReply(ms: 900)
+
+use std.log
+
+type OrderPlaced: LogEvent {
+    order_id: Int
+    total: Int
+}
+
+type CacheHit: LogEvent {
+    key: String
+}
+
+type SlowReply: LogEvent {
+    ms: Int
+}
+
+fn main() {
+    log.info(CacheHit(key: "prices"))
+    log.info(OrderPlaced(order_id: 7, total: 377))
+    log.warn(SlowReply(ms: 900))
+}

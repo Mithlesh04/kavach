@@ -1,0 +1,16 @@
+// Item: std.time.sleep_ns
+// Category: misuse
+// About: sleep_ns takes nanoseconds as an Int; a Duration goes to time.sleep.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     time.sleep(2.ms)
+// expect compile error
+
+use std.time
+
+fn main() {
+    time.sleep_ns(2.ms)       // error: type-mismatch
+}

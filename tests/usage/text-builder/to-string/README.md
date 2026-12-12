@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | String's methods work on what to_string gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-records-dicts-and-tasks.cases.toml](mix-records-dicts-and-tasks.cases.toml) | mix | positive, 6 rows | to_string into a record field, a dict key in brackets, a match on text, copies kept in a list, a spawned task, the same as String(b) |
 | [edges-copy-kept](edges-copy-kept.kav) | edges | positive | The String to_string gave keeps its text when the builder changes after. |
 | [misuse-builder-as-string](misuse-builder-as-string.kav) | misuse | negative | A builder is not a String: to_string copies its text out. |
 | n/a | fails | | It never fails (2.18) |

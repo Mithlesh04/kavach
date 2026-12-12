@@ -1,0 +1,31 @@
+// Item: std.http.Request.body_chunks
+// Category: basic
+// About: A body read whole comes from body_chunks as one piece.
+// Spec: 14.11, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.net.listen, for
+// Needs: net
+// Known-bug: not built (spec 14.11)
+// expect output: 1 piece, 13 bytes
+
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response {
+    let pieces = 0
+    let size = 0
+    for piece in r.body_chunks() catch _ => return http.text(400, "cut short") {
+        pieces += 1
+        size += piece.len()
+    }
+    http.text(200, `{pieces} piece, {size} bytes`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, upload)
+    const answer = try http.post(`http://{listener.address()}/upload`, "hello, server".bytes())
+    print(answer.body.text() ?? "")
+}

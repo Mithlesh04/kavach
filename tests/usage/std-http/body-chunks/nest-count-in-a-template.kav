@@ -1,0 +1,26 @@
+// Item: std.http.Request.body_chunks
+// Category: nest
+// About: body_chunks is read inside an expression, through the stream's count, caught with a default.
+// Spec: 14.11, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.net.listen, stream.count
+// Needs: net
+// Known-bug: not built (spec 14.11)
+// expect output: 1 pieces
+
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response {
+    const pieces = r.body_chunks().count(_ => true) catch _ => 0
+    http.text(200, `{pieces} pieces`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, upload)
+    const answer = try http.post(`http://{listener.address()}/upload`, "hello, server".bytes())
+    print(answer.body.text() ?? "")
+}

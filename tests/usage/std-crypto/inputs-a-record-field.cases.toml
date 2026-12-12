@@ -1,0 +1,24 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "inputs"
+about = "crypto.{func} takes its key from a field of an anonymous record."
+spec = "14.19, 2.14"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.crypto
+
+fn main() ! CryptoError {
+    const keys = (key: {key}, name: "shop")
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "key", "expr", "out"]
+rows = [
+  ["ed25519_public", "crypto.ed25519_secret()", "(try crypto.ed25519_public(keys.key)).len()", "32"],
+  ["p256_public", "crypto.p256_secret()", "(try crypto.p256_public(keys.key)).len()", "65"],
+  ["p256_sign", "crypto.p256_secret()", "(try crypto.p256_sign(keys.key, keys.name.bytes())).len()", "64"],
+  ["p256_verify", "crypto.p256_secret()", "crypto.p256_verify(try crypto.p256_public(keys.key), keys.name.bytes(), try crypto.p256_sign(keys.key, keys.name.bytes()))", "true"],
+  ["rsa_verify", "Bytes([1, 0, 1])", "crypto.rsa_verify(Bytes([]), keys.key, keys.name.bytes(), Bytes([]))", "false"],
+]

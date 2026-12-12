@@ -1,0 +1,31 @@
+// Item: kavach-toml.log.max_bytes
+// Category: basic
+// About: With a small max_bytes the log file is started again while the program runs, and standard output still shows every event in order.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log, for
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//
+//     [log]
+//     file = "logs/app.log"
+//     max_bytes = 60
+// expect output: INFO Sold(item: "tea")
+// expect output: INFO Sold(item: "rice")
+// expect output: INFO Sold(item: "milk")
+
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+fn main() {
+    for item in ["tea", "rice", "milk"] {
+        log.info(Sold(item: item))
+    }
+}

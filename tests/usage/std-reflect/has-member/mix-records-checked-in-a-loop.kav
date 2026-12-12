@@ -1,0 +1,41 @@
+// Item: std.reflect.has_member
+// Category: mix
+// About: has_member's answers for two records, one with an optional field and a method, are kept in tuples and printed by a for loop with an if expression in a template.
+// Spec: 14.32, 2.3, 2.4, 2.7, 1.9, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, record.methods, optional, operator.default, tuple, destructuring, for, if
+// expect output: invoice coupon: yes
+// expect output: invoice label: yes
+// expect output: receipt coupon: no
+// expect output: receipt len: no
+// expect output: invoice of 12.5 with no coupon, receipt of 3.0
+
+type Invoice {
+    total: Float
+    coupon: String?
+
+    fn label(self) -> String {
+        `invoice of {self.total}`
+    }
+}
+
+type Receipt {
+    total: Float
+}
+
+fn main() {
+    const invoice = Invoice(total: 12.5, coupon: none)
+    const receipt = Receipt(total: 3.0)
+    const checks = [
+        ("invoice coupon", invoice.has_member("coupon")),
+        ("invoice label", invoice.has_member("label")),
+        ("receipt coupon", receipt.has_member("coupon")),
+        ("receipt len", receipt.has_member("len")),
+    ]
+    for (what, found) in checks {
+        print(`{what}: {if found { "yes" } else { "no" }}`)
+    }
+    print(`{invoice.label()} with {invoice.coupon ?? "no coupon"}, receipt of {receipt.total}`)
+}

@@ -1,0 +1,36 @@
+schema = 1
+item = "invariant"
+category = "types"
+about = "An invariant that orders two {elem.type} fields holds when they are equal, {form.about}."
+spec = "7.3, 2.9, 2.16, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "record, generics"
+strength = "pairwise"
+template = """
+type Span<T: Comparable> {
+    low: T
+    high: T
+
+    invariant low <= high
+}
+
+fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+# The number types and `String` meet `Comparable` as they are (2.16).
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "text", "sized"] }
+
+[[axes.form]]
+name = "made"
+about = "when made"
+body = "const span: Span<{elem.type}> = Span(low: {elem.sample}, high: {elem.sample})\n    print(span.high)"
+
+[[axes.form]]
+name = "changed"
+about = "after a change"
+body = "let span: Span<{elem.type}> = Span(low: {elem.sample}, high: {elem.sample})\n    span.high = {elem.sample}\n    print(span.low)"

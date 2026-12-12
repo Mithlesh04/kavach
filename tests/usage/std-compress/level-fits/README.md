@@ -13,6 +13,7 @@
 | [chain-filter-the-levels](chain-filter-the-levels.kav) | chain | positive | inside `filter` |
 | [places-in-a-require](places-in-a-require.kav) | places | positive | in a function's `require` |
 | [mix-settings-as-tuples](mix-settings-as-tuples.kav) | mix | positive | tuples, `for` and `from_name` |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 6 rows | nested `for` with `break`, counts in a dict, a guarded `match`, a record method, frozen tuples, a module constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 14 rows | each format's ends and one past |
 | [misuse-the-arguments-swapped](misuse-the-arguments-swapped.kav) | misuse | negative | level first |
 | n/a | fails | | never fails: any level gives `true` or `false` |

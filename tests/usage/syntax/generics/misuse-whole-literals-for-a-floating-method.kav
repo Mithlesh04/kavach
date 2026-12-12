@@ -1,0 +1,22 @@
+// Item: generics
+// Category: misuse
+// About: A whole-number literal is not a float, so a pair made of them can't call a method that needs `T: Floating`: write 1.0.
+// Spec: 2.9, 2.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods
+// Fix:
+//     print(Pair(a: 1.0, b: 2.0).mean())
+// expect compile error
+
+type Pair<T: Number> {
+    a: T
+    b: T
+
+    fn mean(self) -> T where T: Floating { (self.a + self.b) / 2.0 }
+}
+
+fn main() {
+    print(Pair(a: 1, b: 2).mean())     // error: type-mismatch
+}

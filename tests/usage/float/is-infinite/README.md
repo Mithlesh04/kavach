@@ -13,6 +13,19 @@
 | n/a | chain | | it gives a `Bool`, which `if`, `not` and lambdas use rather than chain; see nest |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-optional](mix-optional.kav) | mix | positive | an infinite limit becomes none, the whole-number form of no limit |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `is-infinite`: inside a record's method |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `is-infinite`: in tuples kept in a dict, printed whole |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `is-infinite`: in a lambda that closes over a local |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `is-infinite`: in two spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](../mix-if-let.cases.toml) | mix | positive, 1 row | the row `is-infinite`: under an `if let` with an `else` |
+| [mix-optional-chain.cases.toml](../mix-optional-chain.cases.toml) | mix | positive, 1 row | the row `is-infinite`: called through `?.`, with `??` for none |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `is-infinite`: on a union variant's payload in a `match` |
+| [mix-named-default.cases.toml](../mix-named-default.cases.toml) | mix | positive, 1 row | the row `is-infinite`: with default and named arguments |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `is-infinite`: a module constant in an `example` |
+| [mix-frozen-list.cases.toml](../mix-frozen-list.cases.toml) | mix | positive, 1 row | the row `is-infinite`: mapped over a frozen list |
+| [mix-match-flag.cases.toml](../mix-match-flag.cases.toml) | mix | positive, 1 row | the row `is-infinite`: the guard of a `match` arm |
+| [mix-for-continue.cases.toml](../mix-for-continue.cases.toml) | mix | positive, 1 row | the row `is-infinite`: in a `for` loop that goes on with `continue` |
+| [mix-error-catch-continue.cases.toml](../mix-error-catch-continue.cases.toml) | mix | positive, 1 row | the row `is-infinite`: the reason a function fails, with `catch` and `continue` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | the largest and lowest values, `NaN`, `-0.0`, a division by zero |
 | [misuse-on-int](misuse-on-int.kav) | misuse | negative | an `Int` has no infinity |
 | n/a | fails | | is_infinite never panics |

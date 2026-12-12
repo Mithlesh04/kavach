@@ -1,0 +1,19 @@
+// Item: list
+// Category: literals
+// About: `try` works inside a `for` item as in any expression: the first text that isn't a number makes the whole function fail.
+// Spec: 2.2, 2.1, 5.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, try, catch
+// expect output: [3, 14, 15]
+// expect output: []
+
+fn numbers(texts: [String]) -> [Int] ! Error {
+    [for t in texts { try Int(t) }]
+}
+
+fn main() {
+    print(numbers(["3", "14", "15"]) catch _ => [])
+    print(numbers(["3", "x"]) catch _ => [])
+}

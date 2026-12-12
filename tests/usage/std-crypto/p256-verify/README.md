@@ -5,12 +5,19 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-a-good-signature](basic-a-good-signature.kav) | basic | positive | true for its data |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | every argument by name: row `p256_verify` |
 | n/a | layout | | made by the tool from other cases |
+| [inputs-a-record-field.cases.toml](../inputs-a-record-field.cases.toml) | inputs | positive, 1 row | the key from a field of an anonymous record: row `p256_verify` |
 | n/a | types | | takes three `Bytes` and gives a `Bool` |
+| [nest-in-a-template-keyed.cases.toml](../nest-in-a-template-keyed.cases.toml) | nest | positive, 1 row | inside a template string: row `p256_verify` |
+| n/a | chain | | it gives a `Bool`, which has no method to chain |
+| [places-in-a-spawned-task-keyed.cases.toml](../places-in-a-spawned-task-keyed.cases.toml) | places | positive, 1 row | the call a spawned task runs: row `p256_verify` |
+| [mix-in-a-for-loop.cases.toml](../mix-in-a-for-loop.cases.toml) | mix | positive, 1 row | called for each note in a `for` loop: row `p256_verify` |
 | [edges-empty-and-cut-signatures](edges-empty-and-cut-signatures.kav) | edges | positive | empty, cut short |
-| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | negative | `try` on a `Bool` |
+| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a `Bool`: a warning |
+| [misuse-text-for-the-data](misuse-text-for-the-data.kav) | misuse | negative | text where `Bytes` are asked for |
 | n/a | fails | | never fails: a bad signature or key gives `false` |
 | [recipes-count-trusted-readings](recipes-count-trusted-readings.kav) | recipes | positive | meter readings kept by their signature |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
 
-Not covered yet: forms, inputs, nest, chain, places, mix. Changed data and signatures, another key, an Ed25519 signature: conformance [crypto-p256-refuses-changed-signatures](../../../conformance/14-standard-library/crypto-p256-refuses-changed-signatures.kav).
+Changed data and signatures, another key, an Ed25519 signature: conformance [crypto-p256-refuses-changed-signatures](../../../conformance/14-standard-library/crypto-p256-refuses-changed-signatures.kav).

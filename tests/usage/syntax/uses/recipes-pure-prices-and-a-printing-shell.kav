@@ -1,0 +1,42 @@
+// Item: uses
+// Category: recipes
+// About: A package with no default capabilities keeps its price rules pure, and only the one function that prints lists Console.
+// Spec: 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, for
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [capabilities]
+//     default = []
+// expect output: tea 20
+// expect output: cake 45
+// expect output: total 65
+
+type Line {
+    name: String
+    price: Int
+    count: Int
+}
+
+fn line_total(line: Line) -> Int {
+    line.price * line.count
+}
+
+fn print_receipt(lines: [Line]) uses Console {
+    let total = 0
+    for line in lines {
+        print(line.name, line_total(line))
+        total += line_total(line)
+    }
+    print("total", total)
+}
+
+fn main() {
+    print_receipt([Line(name: "tea", price: 10, count: 2), Line(name: "cake", price: 45, count: 1)])
+}

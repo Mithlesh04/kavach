@@ -1,6 +1,6 @@
 // Item: std.json.decode_value
 // Category: recipes
-// About: Read the users from a reply that wraps them in a status and a data field, and give none back when the status is not ok.
+// About: Read the users from a reply that wraps them in a status and a data field, and give an empty list when the status is not ok.
 // Spec: 2.12, 5.3
 // Since: 1.0.0
 // Source: ai

@@ -1,0 +1,26 @@
+schema = 1
+item = "spawn"
+category = "nest"
+about = "spawn nested with itself or another construct: {nesting}."
+spec = "9.1, 9.2, 4.4, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, for, if"
+template = '''
+fn square(n: Int) -> Int {
+    n * n
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "body", "out"]
+rows = [
+  ["tasks-kept-in-a-list-by-a-for", "let tasks: [Task<Int>] = []\n    for n in [1, 2, 3] {\n        tasks.push(spawn square(n))\n    }\n    let total = 0\n    for task in tasks {\n        total += task.wait() catch 0\n    }\n    print(total)", "14"],
+  ["a-spawned-block-that-spawns-and-waits", "const outer = spawn {\n        const inner = spawn square(3)\n        (inner.wait() catch 0) + 1\n    }\n    print(outer.wait() catch 0)", "10"],
+  ["three-spawned-blocks-deep", "const top = spawn {\n        const mid = spawn {\n            const low = spawn square(2)\n            (low.wait() catch 0) * 10\n        }\n        (mid.wait() catch 0) + 1\n    }\n    print(top.wait() catch 0)", "41"],
+  ["an-argument-that-waits-for-another-task", "const first = spawn square(2)\n    const second = spawn square(first.wait() catch 0)\n    print(second.wait() catch 0)", "16"],
+  ["one-task-from-each-branch-of-an-if", "const big = true\n    const task = if big { spawn square(9) } else { spawn square(1) }\n    print(task.wait() catch 0)", "81"],
+]

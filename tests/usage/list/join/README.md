@@ -13,8 +13,8 @@
 | [nest-rows-in-map](nest-rows-in-map.kav) | nest | positive | join inside map, then join the rows |
 | [chain-split-reverse-join](chain-split-reverse-join.kav) | chain | positive | split, reverse, join |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Unicode, long separator, empty items, separator inside items, Chars |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | a chain over records, `match` arms, optional items with `??`, a `for` over a dict, an error function with `try`, a generic bound, Chars in a `for`, tasks, a method with a default, a test block |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | Unicode, long separator, empty items, separator inside items, Chars |
 | [misuse-no-separator](misuse-no-separator.kav) | misuse | negative | `join()` with no separator |
 | n/a | fails | | join never fails while running |
 | [recipes-write-csv-lines](recipes-write-csv-lines.kav) | recipes | positive | CSV lines |

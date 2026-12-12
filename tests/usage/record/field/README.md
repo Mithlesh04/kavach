@@ -13,6 +13,8 @@ Reading a record's field with `record.name`, and setting it through a `let` (`us
 | [chain-through-nested-records](chain-through-nested-records.kav) | chain | positive | A field of a field, then a method |
 | [places-in-a-for-loop](places-in-a-for-loop.kav) | places | positive | Read for each record of a list |
 | [mix-field-of-a-found-record](mix-field-of-a-found-record.kav) | mix | positive | `?.item` on the optional `find` gives |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 12 rows | In a match guard, an optional field in a `for`, an error function with `try`, `require` and `ensure`, a closure, a generic record with a bound, records in a dict, a union payload, tasks, a module constant, a `while` with `break`, a frozen record |
+| [mix-destructuring.cases.toml](mix-destructuring.cases.toml) | mix | positive, 8 rows | Fields taken apart: renamed, nested, with a default, by the type's name, in a `for` with `enumerate`, into `let`s, inside a tuple, in a loop over a range |
 | [edges-nested-field-set-through-let](edges-nested-field-set-through-let.kav) | edges | positive | Setting a nested field changes only the copy |
 | [edges-op-assign-on-a-field](edges-op-assign-on-a-field.kav) | edges | positive | `+=` on a field |
 | [misuse-misspelled-field](misuse-misspelled-field.kav) | misuse | negative | A field the type doesn't have |

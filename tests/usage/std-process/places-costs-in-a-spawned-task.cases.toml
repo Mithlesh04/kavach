@@ -1,0 +1,22 @@
+schema = 1
+item = "std.process.{func}"
+category = "places"
+about = "process.{func} may be the call a spawned task makes: it is this program's cost, never below 0."
+spec = "14.23, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn"
+template = '''
+use std.process
+
+fn main() {
+    const task = spawn process.{func}()
+    print((task.wait() catch -1) >= 0)
+}
+'''
+expect_output = ["true"]
+columns = ["func"]
+rows = [
+  ["cpu_ms"],
+  ["peak_bytes"],
+]

@@ -4,7 +4,10 @@ Usage tests for `std.clipboard` ([spec 14.17](../../../docs/spec/14-standard-lib
 
 | Item | Covers | Cases |
 |---|---|---|
-| [write-text](write-text/README.md) | `clipboard.write_text` | 9 |
-| [read-text](read-text/README.md) | `clipboard.read_text`, `ClipboardError` | 6 |
-| [write-image](write-image/README.md) | `clipboard.write_image`, `clipboard.read_image` | 6 |
-| [stages-test-needs-clipboard.cases.toml](stages-test-needs-clipboard.cases.toml) | `stages` of all three | 3 (3 negative) |
+| [write-text](write-text/README.md) | `clipboard.write_text` | 10 |
+| [read-text](read-text/README.md) | `clipboard.read_text`, `ClipboardError` | 7 |
+| [write-image](write-image/README.md) | `clipboard.write_image`, `clipboard.read_image` | 7 |
+| [write-html](write-html/README.md) | `clipboard.write_html` | 10 |
+| [read-html](read-html/README.md) | `clipboard.read_html` | 9 |
+| [read-files](read-files/README.md) | `clipboard.read_files` | 8 |
+| [stages-test-needs-clipboard.cases.toml](stages-test-needs-clipboard.cases.toml) | `stages` of all six | 6 (6 negative) |

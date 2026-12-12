@@ -1,0 +1,59 @@
+schema = 1
+item = "bytes.slice"
+category = "mix"
+about = "A slice of Bytes together with other features: {with}."
+spec = "2.13, 2.19, 1.7, 1.8, 2.2, 2.4, 2.5, 3.2, 3.3, 4.1, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.lines, for, if, bytes.text, operator.default, list.filter, lambda, record, record.methods, dict, named-arguments"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["fixed-width-fields-of-each-line", "", '''    for line in `ID07\nNM42`.lines() {
+        const data = line.bytes()
+        print(`{data[0:2].text() ?? "?"} {data[2:].text() ?? "?"}`)
+    }''', "ID 07\nNM 42"],
+  ["chunks-from-places-a-lambda-picks", "", '''    const data = "abcdefg".bytes()
+    for start in (0..data.len()).filter(i => i % 3 == 0) {
+        print(data[start:start + 3].text() ?? "?")
+    }''', "abc\ndef\ng"],
+  ["compared-in-an-if-else-chain", '''fn kind(data: Bytes) -> String {
+    const magic = data[0:2]
+    if magic == Bytes([31, 139]) {
+        "gzip"
+    } else if magic == "PK".bytes() {
+        "zip"
+    } else {
+        "unknown"
+    }
+}
+
+''', '''    print(kind(Bytes([31, 139, 8])), kind("PK34".bytes()), kind(Bytes([1])))''', "gzip zip unknown"],
+  ["in-a-record-method", '''type Frame {
+    raw: Bytes
+
+    fn body(self) -> Bytes {
+        self.raw[2:]
+    }
+}
+
+''', '''    const frame = Frame(raw: "##hi".bytes())
+    print(frame.body().text() ?? "?", frame.body().len())''', "hi 2"],
+  ["kept-in-a-dict-keyed-by-text", "", '''    const date = "2026-12-08".bytes()
+    const parts = {"year": date[0:4], "month": date[5:7], "day": date[8:]}
+    for (name, part) in parts {
+        print(`{name} {part.text() ?? "?"}`)
+    }''', "year 2026\nmonth 12\nday 08"],
+  ["reversed-with-a-negative-step", "", '''    const word = "stressed".bytes()
+    print(word[::-1].text() ?? "?")''', "desserts"],
+  ["cut-at-a-named-argument-with-a-default", '''fn head(data: Bytes, n: Int = 3) -> Bytes {
+    data[:n]
+}
+
+''', '''    print(head("ab".bytes()).len(), head("abcdef".bytes(), n: 5).len())''', "2 5"],
+]

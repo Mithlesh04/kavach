@@ -1,0 +1,30 @@
+// Item: std.net.Connection.peer_user
+// Category: edges
+// About: On macOS and Windows, peer_user gives none even on a Unix socket, and print writes it as none, as in the spec's example.
+// Spec: 14.10, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.connect_unix
+// Needs: net, files
+// Only: macos, windows
+// expect output: none
+
+use std.net
+
+fn who(listener: Listener) -> Int? ! NetError uses Net {
+    const conn = try listener.accept()
+    const user = conn.peer_user()
+    conn.close()
+    user
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("db.sock")
+    const server = spawn who(listener)
+    const conn = try net.connect_unix("db.sock")
+    const user = try server.wait()
+    print(user)
+    conn.close()
+    listener.close()
+}

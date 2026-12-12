@@ -1,0 +1,20 @@
+// Item: std.devices.open_serial_id
+// Category: misuse
+// About: Opening a port can fail, so the error of open_serial_id must be handled.
+// Spec: 14.18, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = try devices.open_serial_id("/dev/ttyUSB0", 115_200)
+// expect compile error
+
+use std.devices
+
+fn open_board() ! DeviceError uses Serial {
+    const id = devices.open_serial_id("/dev/ttyUSB0", 115_200)     // error: can-fail
+    devices.close_serial(id)
+}
+
+fn main() {
+}

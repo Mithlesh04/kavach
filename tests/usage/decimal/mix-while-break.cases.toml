@@ -1,0 +1,36 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A while loop raises a reading step by step and breaks once `{call}` passes a limit."
+spec = "14.2, 2.1, 1.11, 4.5, 4.6, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "while, break, if"
+template = '''
+fn rounds(start: Decimal) -> Int {
+    let reading = start
+    let count = 0
+    while count < 6 {
+        if {call} > 4 {
+            break
+        }
+        reading += 1.5
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    print(rounds({a}), rounds({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "reading.abs()", "-2.345", "19.995", "5", "0"],
+  ["clamp", "decimal.clamp", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "5", "0"],
+  ["max", "decimal.max", "reading.max(1.50)", "-2.345", "19.995", "5", "0"],
+  ["min", "decimal.min", "reading.min(1.50)", "-2.345", "19.995", "6", "6"],
+  ["round", "decimal.round", "reading.round(2)", "-2.345", "19.995", "5", "0"],
+  ["round-even", "decimal.round_even", "reading.round_even(2)", "-2.345", "19.995", "5", "0"],
+]

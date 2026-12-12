@@ -1,0 +1,26 @@
+// Item: std.clipboard.read_html
+// Category: recipes
+// About: A mail editor pastes HTML when the clipboard has it, and the text, escaped, when it holds only text.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, if let, string.replace, std.clipboard.read_text, std.clipboard.write_text, std.clipboard.write_html
+// expect test pass
+
+use std.clipboard
+
+fn pasted() -> String ! ClipboardError uses Clipboard {
+    if let html = try clipboard.read_html() {
+        return html
+    }
+    const text = try clipboard.read_text()
+    `<p>{text.replace("&", "&amp;").replace("<", "&lt;")}</p>`
+}
+
+test "rich when there is HTML, plain otherwise" uses Clipboard {
+    try clipboard.write_text("a < b & c")
+    assert (try pasted()) == "<p>a &lt; b &amp; c</p>"
+    try clipboard.write_html("<i>rich</i>", "rich")
+    assert (try pasted()) == "<i>rich</i>"
+}

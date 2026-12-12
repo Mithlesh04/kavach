@@ -1,0 +1,23 @@
+schema = 1
+item = "std.uuid.Uuid.compare"
+category = "edges"
+about = "The order is that of unsigned bits: {what}."
+spec = "14.36"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    print({left} < {right})
+}
+'''
+expect_output = ["{result}"]
+columns = ["case", "left", "right", "result", "what"]
+rows = [
+  ["nil-below-max",       "uuid.Uuid(high: 0, low: 0)",  "uuid.Uuid(high: -1, low: -1)", "true",  "the nil UUID is below the max one"],
+  ["top-bit-is-larger",   "uuid.Uuid(high: 9_223_372_036_854_775_807, low: 0)", "uuid.Uuid(high: -9_223_372_036_854_775_807 - 1, low: 0)", "true", "7fff… is below 8000…, though as Ints the second is smaller"],
+  ["low-top-bit",         "uuid.Uuid(high: 0, low: 1)",  "uuid.Uuid(high: 0, low: -1)",  "true",  "a negative low is a large one"],
+  ["high-decides-first",  "uuid.Uuid(high: 0, low: -1)", "uuid.Uuid(high: 1, low: 0)",   "true",  "high is compared before low"],
+  ["equal-is-not-less",   "uuid.Uuid(high: 5, low: 5)",  "uuid.Uuid(high: 5, low: 5)",   "false", "equal UUIDs are not less"],
+]

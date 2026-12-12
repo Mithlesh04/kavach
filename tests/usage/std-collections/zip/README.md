@@ -13,6 +13,10 @@
 | [chain-then-slice](chain-then-slice.kav) | chain | positive | then a slice |
 | [places-in-a-module-constant](places-in-a-module-constant.kav) | places | positive | a module constant |
 | [mix-take-pairs-apart-in-the-for](mix-take-pairs-apart-in-the-for.kav) | mix | positive | a tuple pattern in `for`, a running total |
+| [mix-optional-scores-in-a-match.cases.toml](mix-optional-scores-in-a-match.cases.toml) | mix | positive, 4 rows | optional items matched with `none` and a guard in a `for`, the pairs printed whole |
+| [mix-records-a-dict-and-a-closure.cases.toml](mix-records-a-dict-and-a-closure.cases.toml) | mix | positive, 4 rows | records, a lambda over a local, a dict filled in a `for`, `get` with `??` |
+| [mix-a-generic-weighted-sum-in-a-task.cases.toml](mix-a-generic-weighted-sum-in-a-task.cases.toml) | mix | positive, 5 rows | a generic function with a `Number` bound, a module constant, a spawned task |
+| [mix-a-union-and-break](mix-a-union-and-break.kav) | mix | positive | union variants made in a lambda, `match` in a `for` with `break` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | either list shorter, one pair, both empty |
 | [misuse-one-list](misuse-one-list.kav) | misuse | negative | one list |
 | n/a | fails | | it has no contract: any two lists give pairs |

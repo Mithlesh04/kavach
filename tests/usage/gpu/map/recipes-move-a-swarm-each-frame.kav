@@ -1,0 +1,31 @@
+// Item: list.map
+// Category: recipes
+// About: Move a swarm of dots along a line each frame with one GPU `map`, bouncing them off the ends, then read where they are.
+// Spec: 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, record, for, if, return, lambda
+// Needs: gpu
+// expect output: [90, 70, 40]
+
+type Dot {
+    x: Int32
+    vx: Int32
+}
+
+gpu fn fly(d: Dot) -> Dot {
+    const x = d.x + d.vx
+    if x < 0 or x > 100 {
+        return Dot(x: x.clamp(0, 100), vx: -d.vx)
+    }
+    Dot(x: x, vx: d.vx)
+}
+
+fn main() {
+    let swarm = [Dot(x: 0, vx: 30), Dot(x: 90, vx: 15), Dot(x: 50, vx: -40)]
+    for _ in 0..3 {
+        swarm = swarm.map(fly)
+    }
+    print(swarm.map(d => d.x))
+}

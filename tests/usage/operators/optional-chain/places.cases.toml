@@ -1,0 +1,27 @@
+schema = 1
+item = "operator.optional-chain"
+category = "places"
+about = "`word?.upper()` gives TEA {place}."
+spec = "2.7, 1.13, 2.5, 3.1, 3.2, 3.3, 4.1, 4.3, 4.4, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, if, named-arguments"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["TEA"]
+columns = ["place", "top", "body"]
+rows = [
+  ["module-constant", "const word: String? = \"tea\"\nconst loud = word?.upper()\n\n", "print(loud)"],
+  ["function-result", "fn loud(word: String?) -> String? {\n    word?.upper()\n}\n\n", "print(loud(\"tea\"))"],
+  ["method", "type Note {\n    word: String?\n\n    fn loud(self) -> String? {\n        self.word?.upper()\n    }\n}\n\n", "print(Note(word: \"tea\").loud())"],
+  ["lambda", "", "const loud = (word: String?) => word?.upper()\n    print(loud(\"tea\"))"],
+  ["task", "fn loud(word: String?) -> String? {\n    word?.upper()\n}\n\n", "const task = spawn loud(\"tea\")\n    print(task.wait() catch none)"],
+  ["loop-body", "", "const words: [String?] = [\"tea\"]\n    for word in words {\n        print(word?.upper())\n    }"],
+  ["match-arm", "", "const word: String? = \"tea\"\n    match 1 {\n        1 => print(word?.upper()),\n        _ => print(\"\"),\n    }"],
+  ["if-condition", "", "const word: String? = \"tea\"\n    if word?.upper() == \"TEA\" {\n        print(\"TEA\")\n    }"],
+  ["template", "", "const word: String? = \"tea\"\n    print(`{word?.upper() ?? \"\"}`)"],
+  ["parameter-default", "fn padded(shown: String? = [\"tea\"].first()?.upper()) -> String? {\n    shown\n}\n\n", "print(padded())"],
+]

@@ -14,7 +14,7 @@ Conformance: [bytes-text-of-a-range](../../../conformance/02-types/bytes-text-of
 | [nest-in-if-let](nest-in-if-let.kav) | nest | positive | text is the value an if let takes apart. |
 | [chain-after-slice](chain-after-slice.kav) | chain | positive | text reads a slice of bytes. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-matches-and-errors.cases.toml](mix-with-matches-and-errors.cases.toml) | mix | positive, 7 rows | text for each packet, through if let and a match on the text, in a function that fails, of ranges in a dict keyed by text, in lambdas, and in a record method |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-optional-as-string](misuse-optional-as-string.kav) | misuse | negative | text gives a String?, so it needs a default where a String is wanted. |
 | n/a | fails | | It never fails: bytes that aren't UTF-8 give `none` |

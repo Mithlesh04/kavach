@@ -13,6 +13,7 @@
 | [chain-there-and-back](chain-there-and-back.kav) | chain | positive | `utc_ms` and `add_days` |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant |
 | [mix-days-between-two-moments](mix-days-between-two-moments.kav) | mix | positive | with `days_until` on the dates |
+| [mix-days-of-moments-from-tasks.cases.toml](mix-days-of-moments-from-tasks.cases.toml) | mix | positive, 4 rows | in spawned tasks waited for in order, dates counted in a dict, `if let` on the last |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | milliseconds, a leap day, the ends of years |
 | [misuse-text-for-a-moment](misuse-text-for-a-moment.kav) | misuse | negative | text is refused |
 | n/a | fails | | the spec names no failure for any `Int` (a moment past year 9999 is written with more digits) |

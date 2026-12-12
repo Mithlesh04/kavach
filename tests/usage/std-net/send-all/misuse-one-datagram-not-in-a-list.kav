@@ -1,0 +1,19 @@
+// Item: std.net.UdpSocket.send_all
+// Category: misuse
+// About: send_all takes a list of datagrams; one Datagram alone is sent with send, or put in a list.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address
+// Fix:
+//     try sock.send_all([one])
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const one = Datagram(data: "a".bytes(), from: sock.address())
+    try sock.send_all(one)       // error: type-mismatch
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "embed"
+category = "forms"
+about = "embed reads {what}: the same three bytes, `AB` and a line end."
+spec = "10.16, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "bytes"
+template = '''
+fn main() {
+    const code = embed({path})
+    print(code[0], code.len())
+}
+'''
+expect_output = ["65 3"]
+files = { "kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+''', "assets/code.txt" = '''
+AB
+''', "code.txt" = '''
+AB
+''', "assets/deep/inner/code.txt" = '''
+AB
+''' }
+columns = ["case", "path", "what"]
+rows = [
+  ["quotes", "\"assets/code.txt\"", "a path in quotes"],
+  ["backticks", "`assets/code.txt`", "a path in backticks with no `{…}`"],
+  ["at-the-root", "\"code.txt\"", "a file at the package's root"],
+  ["folders-deep", "\"assets/deep/inner/code.txt\"", "a file three folders down"],
+  ["dot-dot-inside", "\"assets/deep/../code.txt\"", "a `..` that stays inside the package"],
+]

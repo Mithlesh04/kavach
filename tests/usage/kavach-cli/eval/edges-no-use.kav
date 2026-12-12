@@ -1,0 +1,14 @@
+// Item: kavach-cli.eval
+// Category: edges
+// About: kavach eval's program has no use line, so a standard module outside the prelude, std.math, is an unknown name: exit code 1.
+// Spec: 10.9, 10.2, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt
+// Command: kavach eval "math.sqrt(16.0)"
+// expect exit: 1
+
+fn main() {
+    print("not this one")
+}

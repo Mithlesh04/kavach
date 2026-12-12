@@ -1,0 +1,13 @@
+// Item: std.ai.Anthropic.estimate
+// Category: basic
+// About: Anthropic's estimate of a prompt of 8 characters is 2 tokens.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "Refunds?", schema: Json.Null, strict: false)
+    print(Anthropic().estimate(call)?.tokens ?? -1)
+}

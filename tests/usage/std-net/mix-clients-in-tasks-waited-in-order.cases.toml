@@ -1,0 +1,70 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "Three clients run at once, each in a task of its own that {what}; main waits for the tasks in the order it made them, so the answers print in that order."
+spec = "14.10, 9.1, 4.4, 4.5, 4.6, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, for, while, break, operator.default, timeout, std.net.listen, std.net.connect, std.net.Listener.accept, std.net.Listener.address, std.net.Connection.read, std.net.Connection.write, string.upper, string.trim"
+needs = "net"
+template = '''
+use std.net
+
+fn read_line(conn: Connection) -> String ! NetError uses Net {
+    let text = ""
+    while not text.ends_with(`\n`) {
+        text = text + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    text.trim()
+}
+
+fn answer_each(listener: Listener, count: Int) ! NetError uses Net {
+    for _ in 0..count {
+        const conn = try listener.accept()
+        const asked = try read_line(conn)
+        try conn.write(asked.upper().bytes())
+        conn.close()
+    }
+}
+
+fn ask(address: String, word: String) -> String ! NetError uses Net {
+    const conn = try net.connect(address)
+    {send}
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    {answer}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn answer_each(listener, 3)
+    const tasks = [
+        spawn ask(listener.address(), "tea"),
+        spawn ask(listener.address(), "milk"),
+        spawn ask(listener.address(), "sugar"),
+    ]
+    for task in tasks {
+        print(try task.wait())
+    }
+    try server.wait()
+    listener.close()
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "send", "answer", "out"]
+rows = [
+  ["std.net.connect", "connects, sends a word and reads the answer until the server closes", '''try conn.write(`{word}\n`.bytes())''', 'reply.text() ?? "?"', "TEA\nMILK\nSUGAR"],
+  ["std.net.Connection.set_no_delay", "lets small writes wait before it sends, which changes no byte of the answer", '''conn.set_no_delay(false)
+    try conn.write(`{word}\n`.bytes())''', 'reply.text() ?? "?"', "TEA\nMILK\nSUGAR"],
+  ["std.net.set_keepalive", "turns keepalive on before it sends, which changes no byte of the answer", '''try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+    try conn.write(`{word}\n`.bytes())''', 'reply.text() ?? "?"', "TEA\nMILK\nSUGAR"],
+  ["std.net.Connection.peer_user", "adds the peer user, none on TCP, given a default with ??", '''const user = conn.peer_user()
+    try conn.write(`{word}\n`.bytes())''', '`{reply.text() ?? "?"} user {user ?? -1}`', "TEA user -1\nMILK user -1\nSUGAR user -1"],
+  ["std.net.Connection.peer_certificate", "adds the length of the server's certificate, none on plain TCP, read through ?. and ??", '''const der = conn.peer_certificate()
+    try conn.write(`{word}\n`.bytes())''', '`{reply.text() ?? "?"} certificate {der?.len() ?? 0} bytes`', "TEA certificate 0 bytes\nMILK certificate 0 bytes\nSUGAR certificate 0 bytes"],
+  ["std.net.Connection.client_cert", "adds whether a client certificate is there, none without mutual TLS", '''const names = conn.client_cert()
+    try conn.write(`{word}\n`.bytes())''', '''const who = if names == none { "anonymous" } else { "named" }
+    `{reply.text() ?? "?"} {who}`''', "TEA anonymous\nMILK anonymous\nSUGAR anonymous"],
+]

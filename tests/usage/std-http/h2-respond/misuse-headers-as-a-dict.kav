@@ -1,0 +1,20 @@
+// Item: std.http.h2.respond
+// Category: misuse
+// About: h2.respond takes its headers as a list of Header, :status first, not as a dict.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return try h2.respond(link, stream, [Header(name: ":status", value: "200")], body)
+// expect compile error
+
+use std.http
+use std.http.h2
+
+fn answer(link: Link, stream: Int, body: Bytes) -> Link ! H2Error uses Net {
+    return try h2.respond(link, stream, {":status": "200"}, body)     // error: type-mismatch
+}
+
+fn main() {
+}

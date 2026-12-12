@@ -1,0 +1,30 @@
+schema = 1
+item = "match"
+category = "edges"
+about = "A match at an edge: {edge}."
+spec = "4.3, 2.1, 2.3, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "tuple, optional"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["only-a-catch-all", "const n = 7\n    print(match n { _ => \"anything\" })", "anything"],
+  ["only-a-name", "const n = 7\n    print(match n { seen => seen * 2 })", "14"],
+  ["every-guard-false-falls-through", "const n = 7\n    print(match n { a if a > 10 => \"big\", b if b < 0 => \"minus\", _ => \"small\" })", "small"],
+  ["the-first-of-two-matching-arms-wins", "const n = 5\n    print(match n { 1..=9 => \"digit\", 5 => \"five\", _ => \"other\" })", "digit"],
+  ["empty-text", "const word = \"\"\n    print(match word { \"\" => \"empty\", _ => \"some\" })", "empty"],
+  ["unicode-text", "const word = \"नमस्ते\"\n    print(match word { \"नमस्ते\" => \"hindi\", _ => \"other\" })", "hindi"],
+  ["a-unicode-char", "const letter = 'é'\n    print(match letter { 'é' => \"e acute\", _ => \"other\" })", "e acute"],
+  ["the-largest-int", "const n = 9223372036854775807\n    print(match n { 9223372036854775807 => \"largest\", _ => \"other\" })", "largest"],
+  ["the-smallest-int8", "const n: Int8 = -128\n    print(match n { -128 => \"smallest\", _ => \"other\" })", "smallest"],
+  ["both-bools-and-no-catch-all", "const ok = false\n    print(match ok { true => \"yes\", false => \"no\" })", "no"],
+  ["a-tuple-of-tuples", "const p = ((1, 2), 3)\n    print(match p { ((1, b), c) => b + c, _ => 0 })", "5"],
+  ["a-range-at-its-bounds", "for n in [0, 1, 9, 10] {\n        print(match n { 1..=9 => \"in\", _ => \"out\" })\n    }", "out\nin\nin\nout"],
+  ["none-then-a-name", "const found: Int? = 41\n    print(match found { none => 0, age => age + 1 })", "42"],
+]

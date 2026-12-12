@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, std.fs.read_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -18,7 +18,7 @@ fn main() ! FsError uses Fs, Console {
     print("[" + (try fs.read_text(dir + "/a.txt")) + "]")
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["[{shown}]"]
 columns = ["name", "start", "more", "shown"]
 rows = [

@@ -1,0 +1,78 @@
+schema = 1
+item = "string.starts_with"
+category = "mix"
+about = "starts_with {with}."
+spec = "14.2, 1.7, 1.10, 1.11, 2.2, 2.4, 2.7, 2.19, 3.2, 3.3, 4.2, 4.3, 4.4, 4.5, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "match, string.lines, for, dict, dict.keys, list.find, if let, lambda, list.all, list.count, record, operator.default, list.first, operator.optional-chain, while, string.slice, operator.compound-assignment, example, named-arguments, operator.logic"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["match-guards-on-lines", "is the guard of match arms that sort the lines of a loop over lines", '''
+fn kind(line: String) -> String {
+    match line {
+        "" => "blank",
+        _ if line.starts_with('#') => "comment",
+        _ if line.starts_with("    ") => "code",
+        _ => "text",
+    }
+}
+
+''', '''
+    for line in `# note\n\n    total = 1\nhello`.lines() {
+        print(kind(line))
+    }''', "comment\nblank\ncode\ntext"],
+  ["find-a-dict-key", "is the test find runs on a dict's keys, and if let reads the key it found", "", '''
+    const routes = {"/api/": "api", "/static/": "files"}
+    for path in ["/api/users", "/static/a.css", "/home"] {
+        if let prefix = routes.keys().find(p => path.starts_with(p)) {
+            print(`{path} -> {routes[prefix] ?? "?"}`)
+        } else {
+            print(`{path} -> page`)
+        }
+    }''', "/api/users -> api\n/static/a.css -> files\n/home -> page"],
+  ["lambdas-in-a-template", "is the test of lambdas given to all and count, inside a template", "", '''
+    const tags = ["#tea", "#milk", "cake"]
+    const every_one = tags.all(t => t.starts_with('#'))
+    print(`all tagged: {every_one}, tagged: {tags.count(t => t.starts_with('#'))}`)''', "all tagged: false, tagged: 2"],
+  ["record-optional-field", "checks a record's field, beside a field that may be left out", '''
+type Link {
+    url: String
+    title?: String
+}
+
+''', '''
+    const links = [Link(url: "https://a.in", title: "Home"), Link(url: "ftp://b.in")]
+    for link in links {
+        const safe = link.url.starts_with("https://")
+        print(`{link.title ?? "untitled"} safe={safe}`)
+    }''', "Home safe=true\nuntitled safe=false"],
+  ["optional-chain", "is called through ?. on the first line, which an empty text doesn't have", "", '''
+    for text in [`#!/bin/sh\necho hi`, ""] {
+        print(text.lines().first()?.starts_with("#!") ?? false)
+    }''', "true\nfalse"],
+  ["while-loop", "is the condition of a while loop that cuts the part off each round", "", '''
+    let path = "../../docs"
+    let ups = 0
+    while path.starts_with("../") {
+        path = path[3:]
+        ups += 1
+    }
+    print(ups, path)''', "2 docs"],
+  ["example-and-default", "runs in a function whose Char has a default, passed by name, with example lines", '''
+fn is_command(line: String, prefix: Char = '/') -> Bool
+    example is_command("/help")
+    example not is_command("help")
+{
+    line.starts_with(prefix)
+}
+
+''', '''
+    print(is_command("/quit"), is_command("!quit", prefix: '!'), is_command(""))''', "true true false"],
+]

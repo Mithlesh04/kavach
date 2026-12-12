@@ -1,0 +1,17 @@
+// Item: std.ai.Anthropic.read
+// Category: basic
+// About: Anthropic's provider reads a reply with status 401 as the trouble BadKey.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: BadKey
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "?", schema: Json.Null, strict: false)
+    const denied = HttpReply(status: 401, headers: {:}, body: `\{"type":"error","error":\{"type":"authentication_error","message":"invalid x-api-key"}}`)
+    match Anthropic().read(call, denied) {
+        Reply.Problem(kind: k, message: _, wait: _) => print(k),
+        other => print(other),
+    }
+}

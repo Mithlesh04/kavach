@@ -1,0 +1,20 @@
+// Item: std.clipboard.read_files
+// Category: misuse
+// About: `read_files` can fail, so its result needs `try`, `catch` or `match`.
+// Spec: 14.17, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const files = try clipboard.read_files()
+// expect compile error
+
+use std.clipboard
+
+fn copied() -> [String]? ! ClipboardError uses Clipboard {
+    const files = clipboard.read_files()      // error: can-fail
+    files
+}
+
+fn main() {
+}

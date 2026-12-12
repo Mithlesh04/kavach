@@ -1,0 +1,96 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} is called in a loop over a few inputs, and a match picks what to print: {how}."
+spec = "14.11, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, match"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "how", "imports", "body", "out"]
+rows = [
+  ["text", "a page or a 404 by path", "use std.http", '''for path in ["/", "/old"] {
+        const page = match path {
+            "/" => http.text(200, "home"),
+            _ => http.text(404, `no {path}`),
+        }
+        print(`{page.status} {page.body.text() ?? ""}`)
+    }''', "200 home\n404 no /old"],
+  ["json_response", "a 201 or a 400 by the quantity", "use std.http\nuse std.json", '''for qty in [2, 0] {
+        const answer = match qty {
+            0 => http.json_response(400, json.of("no cups")),
+            _ => http.json_response(201, json.of(qty)),
+        }
+        print(answer.status)
+    }''', "201\n400"],
+  ["read_json", "a number read, or a body that isn't one", "use std.http", '''for text in ["2", "two"] {
+        match http.read_json<Int>(Request(method: "POST", path: "/cups", headers: [], body: text.bytes())) {
+            ok(n) => print(`{n} cups`),
+            err(_) => print(`not a number: {text}`),
+        }
+    }''', "2 cups\nnot a number: two"],
+  ["percent_encode", "words that need no escape kept as they are", "use std.http", '''for word in ["tea", "chai latte", "café"] {
+        const encoded = http.percent_encode(word)
+        match encoded == word {
+            true => print(`{word}: as it is`),
+            false => print(`{word}: {encoded}`),
+        }
+    }''', "tea: as it is\nchai latte: chai%20latte\ncafé: caf%C3%A9"],
+  ["percent_decode", "a value decoded, or the error of a bad escape", "use std.http", '''for text in ["tea%20time", "100%"] {
+        match http.percent_decode(text) {
+            ok(decoded) => print(decoded),
+            err(e) => print(e),
+        }
+    }''', "tea time\nBadUrl(url: \"100%\")"],
+  ["form", "a plain field or a file, by its file name", "use std.http", '''const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="item"{crlf}{crlf}tea{crlf}` +
+        `--B{crlf}content-disposition: form-data; name="note"; filename="note.txt"{crlf}{crlf}hello{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const form = try http.form(Request(method: "POST", path: "/upload", headers: [kind], body: body.bytes()))
+    while true {
+        const part = (try form.next()) ?? break
+        match part.filename ?? "" {
+            "" => print(`{part.name}: {try part.text()}`),
+            file => print(`{file}: {(try part.text()).len()} bytes`),
+        }
+    }''', "item: tea\nnote.txt: 5 bytes"],
+  ["hpack.decode", "a header, or a block that names index 0", "use std.http.hpack", '''for block in [Bytes([130]), Bytes([128])] {
+        match hpack.decode(block, hpack.new_table(4096)) {
+            ok(d) => print(`{d.headers[0].name}: {d.headers[0].value}`),
+            err(_) => print("malformed"),
+        }
+    }''', ":method: GET\nmalformed"],
+  ["hpack.encode", "one byte for a whole static entry, more for text", "use std.http.hpack", '''for h in [Header(name: ":method", value: "GET"), Header(name: "x-shop", value: "tea")] {
+        match hpack.encode([h]).len() {
+            1 => print(`{h.name}: one byte`),
+            _ => print(`{h.name}: written out`),
+        }
+    }''', ":method: one byte\nx-shop: written out"],
+  ["hpack.huffman", "a status told apart from other text", "use std.http.hpack", '''for code in [Bytes([100, 2]), Bytes([174, 195, 119, 26, 75])] {
+        match (try hpack.huffman(code)).text() ?? "" {
+            "302" => print("a redirect"),
+            word => print(`cache: {word}`),
+        }
+    }''', "a redirect\ncache: private"],
+  ["h3.decode", "the method told apart from other fields", "use std.http.h3", '''for block in [Bytes([0, 0, 209]), Bytes([0, 0, 193])] {
+        for h in try h3.decode(block) {
+            match h.name {
+                ":method" => print(`method {h.value}`),
+                _ => print(`{h.name} {h.value}`),
+            }
+        }
+    }''', "method GET\n:path /"],
+  ["h3.encode", "a block with fields, and one with none", "use std.http.h3", '''for headers in [[Header(name: ":path", value: "/")], []] {
+        match (try h3.decode(h3.encode(headers))).len() {
+            0 => print("no fields"),
+            n => print(`{n} field`),
+        }
+    }''', "1 field\nno fields"],
+]

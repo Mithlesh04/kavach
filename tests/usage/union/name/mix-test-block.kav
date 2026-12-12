@@ -1,0 +1,24 @@
+// Item: union.name
+// Category: mix
+// About: A test block checks a banner made from name() for every variant all() gives.
+// Spec: 2.6, 11.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, union.all, list.map, list.join, string.upper
+// expect output: [REVIEW]
+// expect test pass
+
+type Phase = Draft | Review | Live
+
+fn banner(p: Phase) -> String {
+    `[{p.name().upper()}]`
+}
+
+test "every phase has a banner in capitals" {
+    assert Phase.all().map(p => banner(p)).join(" ") == "[DRAFT] [REVIEW] [LIVE]"
+}
+
+fn main() {
+    print(banner(Phase.Review))
+}

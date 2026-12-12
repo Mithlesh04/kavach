@@ -14,6 +14,10 @@ A `match` on an `Unknown` takes type arms (`n: Int =>`, with or without a guard,
 | [chain-methods-in-an-arm](chain-methods-in-an-arm.kav) | chain | positive | Text methods on the arm's value |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda |
 | [mix-sum-payloads](mix-sum-payloads.kav) | mix | positive | In a loop over records |
+| [mix-guards-on-type-arms.cases.toml](mix-guards-on-type-arms.cases.toml) | mix | positive, 8 rows | Type arms with guards, a record's field and two members in one arm |
+| [mix-arms-that-fail](mix-arms-that-fail.kav) | mix | positive | Arms that `fail`, caught in a `for` loop |
+| [mix-break-in-an-arm](mix-break-in-an-arm.kav) | mix | positive | A guarded arm that `break`s a `while` loop |
+| [mix-values-of-a-dict](mix-values-of-a-dict.kav) | mix | positive | On a dict's values, after the dict is printed |
 | [edges-an-optional-arm](edges-an-optional-arm.kav) | edges | positive | An `Int?` matches `Int?`, not `Int` |
 | [misuse-record-pattern](misuse-record-pattern.kav) | misuse | negative | A record pattern |
 | [conformance: a-match-on-an-unknown-needs-a-wildcard-arm](../../../conformance/02-types/a-match-on-an-unknown-needs-a-wildcard-arm.kav) | misuse | conformance | Already a conformance test, linked, not copied |

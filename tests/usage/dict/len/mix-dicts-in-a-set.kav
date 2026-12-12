@@ -1,0 +1,18 @@
+// Item: dict.len
+// Category: mix
+// About: Equal dicts are one value in a set, and set.map and set.sum read each dict's len.
+// Spec: 2.2, 14.2, 1.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set, set.map, set.sum, lambda
+// expect output: Set.of(1, 2)
+// expect output: 3
+// expect output: Set.of({"tea": 1}, {"jam": 2, "rusk": 1})
+
+fn main() {
+    const orders = Set.of({"tea": 1}, {"jam": 2, "rusk": 1}, {"tea": 1})
+    print(orders.map(order => order.len()))
+    print(orders.sum(order => order.len()))
+    print(orders)
+}

@@ -1,0 +1,19 @@
+schema = 1
+item = "kavach-cli.new"
+category = "edges"
+about = "kavach new takes {what}, {folder}, as a lowercase kebab-case name, and ends with exit code 0."
+spec = "10.5, 10.3"
+since = "1.0.0"
+source = "ai"
+command = "kavach new {folder}"
+template = '''
+fn main() {
+    print("not this one")
+}
+'''
+expect_exit = 0
+columns = ["name", "what", "folder"]
+rows = [
+  ["one-letter",  "a name of one letter",  "a"],
+  ["many-words",  "a name of six words",   "my-very-small-order-bot-api"],
+]

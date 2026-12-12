@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid
+// Category: misuse
+// About: A Uuid needs both its halves, high and low.
+// Spec: 14.36, 2.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = uuid.Uuid(high: 1, low: 0)
+// expect compile error
+
+use std.uuid
+
+fn main() {
+    const id = uuid.Uuid(high: 1)      // error: arguments
+    print(id)
+}

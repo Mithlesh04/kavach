@@ -1,0 +1,28 @@
+// Item: union.value
+// Category: mix
+// About: A record's method sums the number values of the variants in its list field, for each record in a for loop.
+// Spec: 2.6, 2.4, 2.5, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, record.methods, list.sum, for
+// expect output: Asha: 12
+// expect output: Ravi: 11
+
+type Coin = One = 1 | Two = 2 | Five = 5 | Ten = 10
+
+type Purse {
+    owner: String
+    coins: [Coin]
+
+    fn total(self) -> Int {
+        self.coins.sum(c => c.value())
+    }
+}
+
+fn main() {
+    const purses = [Purse(owner: "Asha", coins: [Coin.Ten, Coin.Two]), Purse(owner: "Ravi", coins: [Coin.Five, Coin.Five, Coin.One])]
+    for p in purses {
+        print(`{p.owner}: {p.total()}`)
+    }
+}

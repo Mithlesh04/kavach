@@ -1,0 +1,17 @@
+// Item: std.clipboard.write_html
+// Category: forms
+// About: The HTML and its text twin may be passed by name, `html:` and `text:`.
+// Spec: 14.17, 3.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_html, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "named html and text" uses Clipboard {
+    try clipboard.write_html(html: "<i>draft</i>", text: "draft")
+    assert (try clipboard.read_html()) == "<i>draft</i>"
+    assert (try clipboard.read_text()) == "draft"
+}

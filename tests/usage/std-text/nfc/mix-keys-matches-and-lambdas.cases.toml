@@ -1,0 +1,48 @@
+schema = 1
+item = "std.text.nfc"
+category = "mix"
+about = "nfc together with {with}."
+spec = "14.9, 1.7, 2.2, 2.5, 4.3, 4.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, dict, record, record.methods, operator.default, list.map, list.count, lambda, string.words, string.lines, string.len, string.contains"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["keys-of-a-dict-keyed-by-text", "", '''    let counts: {String: Int} = {:}
+    for name in [`Jose\u{301}`, `Jos\u{E9}`, "Ana"] {
+        const key = text.nfc(name)
+        counts[key] = (counts[key] ?? 0) + 1
+    }
+    print(counts.len(), counts[`Jos\u{E9}`] ?? 0)''', "2 2"],
+  ["a-guard-in-a-match-arm", "", '''    for word in [`cafe\u{301}`, "cafe"] {
+        const kind = match text.nfc(word) {
+            w if w == `caf\u{E9}` => "with accent",
+            _ => "plain",
+        }
+        print(kind)
+    }''', "with accent\nplain"],
+  ["a-lambda-in-map-over-words", "", '''    const typed = `Zoe\u{308} and Rene\u{301}e`
+    print(typed.words().map(w => text.nfc(w).len()))''', "[3, 3, 5]"],
+  ["a-lambda-in-count-over-lines", "", '''    const query = `Jos\u{E9}`
+    const names = `Jose\u{301} Rao\nAna Jose\nJos\u{E9} K`
+    print(names.lines().count(l => text.nfc(l).contains(query)))''', "2"],
+  ["a-record-method-that-compares", '''type Person {
+    name: String
+
+    fn same_as(self, other: Person) -> Bool {
+        text.nfc(self.name) == text.nfc(other.name)
+    }
+}
+
+''', '''    const typed = Person(name: `Ame\u{301}lie`)
+    const saved = Person(name: `Am\u{E9}lie`)
+    print(typed.same_as(saved))''', "true"],
+]

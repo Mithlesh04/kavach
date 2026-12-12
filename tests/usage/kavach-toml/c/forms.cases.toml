@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-toml.c"
+category = "forms"
+about = "[c] written {form} is the same setting, so the C file is compiled with ANSWER=42 and linked into the program."
+spec = "10.7, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "extern c, unsafe"
+only = "native"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"calc\"\nunsafe = true\n", "c/answer.c" = "int answer(void) {\n    return ANSWER;\n}\n" }
+template = '''
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}
+'''
+expect_output = ["42"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under a [c] header",                    "[c]\nsources = [\"c/answer.c\"]\ndefines = [\"ANSWER=42\"]" ],
+  ["dotted",          "as dotted keys at the top",             "c.sources = [\"c/answer.c\"]\nc.defines = [\"ANSWER=42\"]" ],
+  ["inline",          "as an inline table",                    "c = { sources = [\"c/answer.c\"], defines = [\"ANSWER=42\"] }" ],
+  ["literal-strings", "with literal strings",                  "[c]\nsources = ['c/answer.c']\ndefines = ['ANSWER=42']" ],
+  ["lists-on-lines",  "with each list over lines, a comma last", "[c]\nsources = [\n    \"c/answer.c\",\n]\ndefines = [\n    \"ANSWER=42\",\n]" ],
+]

@@ -1,0 +1,29 @@
+// Item: destructuring
+// Category: layout
+// About: A pattern may go over several lines: inside brackets a line break never ends the statement, and inside braces each line ends with a comma or the opening brace.
+// Spec: 1.12, 1.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9 18 2
+// expect output: asha 31
+
+type User {
+    name: String
+    age: Int
+}
+
+fn main() {
+    const [
+        open,
+        close,
+        ...rest
+    ] = [9, 18, 20, 22]
+    print(open, close, rest.len())
+    const user = User(name: "asha", age: 31)
+    const {
+        name,
+        age: years,
+    } = user
+    print(name, years)
+}

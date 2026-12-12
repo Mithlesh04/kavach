@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-cli.add"
+category = "misuse"
+about = "{what}, so kavach add prints its usage with exit code 2, before it fetches anything."
+spec = "10.5, 10.12"
+since = "1.0.0"
+source = "ai"
+command = "kavach add money {options}"
+files = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+''' }
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 2
+columns = ["name", "options", "what"]
+rows = [
+  ["tag-and-branch", "--git money-repo --tag v1.0.0 --branch main",    "--tag, --branch and --rev are one choice, so a tag and a branch together are a command line kavach add doesn't take"],
+  ["tag-and-rev",    "--git money-repo --tag v1.0.0 --rev 445b5b6",    "a tag and a commit together name two versions, a command line kavach add doesn't take"],
+  ["branch-and-rev", "--git money-repo --branch main --rev 445b5b6",   "a branch and a commit together name two versions, a command line kavach add doesn't take"],
+  ["no-source",      "--tag v1.0.0",                                   "a tag with no --git or --path says where nothing comes from"],
+  ["git-no-url",     "--git",                                          "--git with no URL after it is a command line kavach add can't read"],
+]

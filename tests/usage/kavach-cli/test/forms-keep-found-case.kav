@@ -1,0 +1,32 @@
+// Item: kavach-cli.test
+// Category: forms
+// About: kavach test --keep turns a found case that passes now into an example on its function, saying what the call gives.
+// Spec: 11.4, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// Command: kavach test --keep
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/cart.kav
+//     pub fn label(count: Int) -> String {
+//         if count == 0 { "empty" } else { `{count} items` }
+//     }
+// File: tests/found/cart.kavf
+//     label(0)
+// Expect-file: src/cart.kav
+//     pub fn label(count: Int) -> String
+//         example label(0) == "empty"
+//     {
+//         if count == 0 { "empty" } else { `{count} items` }
+//     }
+// expect exit: 0
+
+use cart
+
+fn main() {
+    print(cart.label(3))
+}

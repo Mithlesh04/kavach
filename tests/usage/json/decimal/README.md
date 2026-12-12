@@ -13,6 +13,7 @@
 | [chain-sum-an-array](chain-sum-an-array.kav) | chain | positive | `list()` then `sum` with `decimal()` |
 | [places-function-result](places-function-result.kav) | places | positive | A function's result, keeping its scale |
 | [mix-if-expression](mix-if-expression.kav) | mix | positive | Compared with a limit in an `if` expression |
+| [mix-fail-at-a-bad-price.cases.toml](mix-fail-at-a-bad-price.cases.toml) | mix | positive, 6 rows | Added over `enumerate`, a `fail` at the first bad price, the result matched |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Scale kept, a whole number, text, past the exponent limit |
 | [misuse-into-a-float](misuse-into-a-float.kav) | misuse | negative | A `Decimal` given where a `Float` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): out of range gives `none` |

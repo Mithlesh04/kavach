@@ -1,0 +1,24 @@
+// Item: std.time.Zone.resolve
+// Category: places
+// About: resolve is called for each time of day in a for loop.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, std.time.parse_datetime
+// expect output: exact
+// expect output: skipped
+// expect output: exact
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    for text in ["2026-03-08T01:59:00", "2026-03-08T02:30:00", "2026-03-08T03:00:00"] {
+        match new_york.resolve(try time.parse_datetime(text)) {
+            time.Local.Exact(_) => print("exact"),
+            time.Local.Skipped(_, _) => print("skipped"),
+            time.Local.Repeated(_, _) => print("repeated"),
+        }
+    }
+}

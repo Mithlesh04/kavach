@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | variables, expressions, calls, list items |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [../len/types.matrix.toml](../len/types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-set-of-sets](nest-set-of-sets.kav) | nest | positive | sets inside a set |
 | [chain-map-len](chain-map-len.kav) | chain | positive | Set.of, map, len |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-for-and-match-against-a-module-constant.cases.toml](mix-for-and-match-against-a-module-constant.cases.toml) | mix | positive, 4 rows | a `for` loop with `match` against a module constant set, and `==` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | empty, one, equal values, -0.0, Unicode, case, dicts, Int8 limits, none |
 | [misuse-two-types](misuse-two-types.kav) | misuse | negative | a number and text in one set |
 | n/a | fails | | it never fails while running |

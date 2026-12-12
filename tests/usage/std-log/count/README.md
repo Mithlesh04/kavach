@@ -13,6 +13,8 @@
 | n/a | chain | | it gives nothing |
 | [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | in a spawned task |
 | [mix-inside-a-span](mix-inside-a-span.kav) | mix | positive | inside a span |
+| [mix-a-test-block](mix-a-test-block.kav) | mix | positive | in a function a `test` block checks |
+| [mix-skipped-rows-in-a-catch](mix-skipped-rows-in-a-catch.kav) | mix | positive | in a `catch` handler that goes on with `continue` |
 | [edges-zero-and-a-large-number](edges-zero-and-a-large-number.kav) | edges | positive | 0 and the largest `Int` |
 | [misuse-a-float-for-a-count](misuse-a-float-for-a-count.kav) | misuse | negative | a `Float` |
 | [fails-a-negative-number-from-a-difference](fails-a-negative-number-from-a-difference.kav) | fails | failure | a negative `n` breaks the `require` |

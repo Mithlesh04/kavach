@@ -1,0 +1,46 @@
+schema = 1
+item = "operator.bits"
+category = "inputs"
+about = "`{op.sym}` with 12 on the left from {left.about} and 2 on the right from {right.about} gives {op.out}."
+spec = "1.8, 1.4, 2.4, 2.7, 3.1, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, optional, if"
+strength = "pairwise"
+template = '''
+{left.top}{right.top}fn main() {
+    {left.prep}{right.prep}print({left.code} {op.sym} {right.code})
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "and", sym = "&", out = "0" },
+  { name = "or", sym = "|", out = "14" },
+  { name = "xor", sym = "^", out = "14" },
+  { name = "shift-left", sym = "<<", out = "48" },
+  { name = "shift-right", sym = ">>", out = "3" },
+]
+left = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "12" },
+  { name = "hex-literal", about = "a hex literal", top = "", prep = "", code = "0xc" },
+  { name = "const", about = "a const", top = "", prep = "const flags = 12\n    ", code = "flags" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let flags = 0\n    flags = 12\n    ", code = "flags" },
+  { name = "call", about = "a call's result", top = "fn flags() -> Int {\n    12\n}\n\n", prep = "", code = "flags()" },
+  { name = "field", about = "a record's field", top = "type Port {\n    flags: Int\n}\n\n", prep = "const port = Port(flags: 12)\n    ", code = "port.flags" },
+  { name = "item", about = "a list item", top = "", prep = "const masks = [12, 1]\n    ", code = "masks[0]" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "", code = "(8 | 4)" },
+  { name = "default", about = "an optional's default", top = "", prep = "const saved: Int? = 12\n    ", code = "(saved ?? 0)" },
+  { name = "if", about = "an if expression", top = "", prep = "const wide = true\n    ", code = "(if wide { 12 } else { 1 })" },
+]
+right = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "2" },
+  { name = "binary-literal", about = "a binary literal", top = "", prep = "", code = "0b10" },
+  { name = "const", about = "a const", top = "", prep = "const step = 2\n    ", code = "step" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let step = 0\n    step = 2\n    ", code = "step" },
+  { name = "call", about = "a call's result", top = "fn step() -> Int {\n    2\n}\n\n", prep = "", code = "step()" },
+  { name = "item", about = "a list item", top = "", prep = "const steps = [2, 7]\n    ", code = "steps[0]" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "", code = "(1 + 1)" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"ab\".len()" },
+]

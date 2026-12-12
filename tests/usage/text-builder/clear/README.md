@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | [places-in-a-for-loop](places-in-a-for-loop.kav) | places | positive | One builder is cleared and filled again on each round of a loop. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-unions-and-inout.cases.toml](mix-loops-unions-and-inout.cases.toml) | mix | positive, 5 rows | clear in a lines loop that makes paragraphs, with a copy kept, through inout, as a match arm on text and on a union variant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | one row per case; each row says what it shows |
 | [misuse-on-a-string](misuse-on-a-string.kav) | misuse | negative | A String never changes, so it has no clear; a builder does. |
 | n/a | fails | | It never fails (2.18) |

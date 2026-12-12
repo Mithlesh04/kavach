@@ -1,0 +1,18 @@
+// Item: std.time.sleep_ns
+// Category: basic
+// About: sleep_ns waits at least the nanoseconds given, as monotonic_ns measures them.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.monotonic_ns
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ns()
+    time.sleep_ns(1_000_000)
+    print(time.monotonic_ns() - start >= 1_000_000)
+}

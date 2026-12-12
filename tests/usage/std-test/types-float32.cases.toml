@@ -1,0 +1,22 @@
+schema = 1
+item = "std.test.{func}"
+category = "types"
+about = "test.{func} takes Float32 values, T being Float32, with Float32's own default tolerances."
+spec = "14.7, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.test
+
+fn main() ! NotClose {
+    {stmt}
+    print("close")
+}
+'''
+expect_output = ["close"]
+columns = ["func", "stmt"]
+rows = [
+  ["is_close",         "if not test.is_close(Float32(0.1) * Float32(3.0), Float32(0.3)) {\n        return\n    }"],
+  ["assert_close",     "try test.assert_close(Float32(0.1) * Float32(3.0), Float32(0.3))"],
+  ["assert_all_close", "try test.assert_all_close([Float32(0.1) * Float32(3.0), Float32(0.5)], [Float32(0.3), Float32(0.5)])"],
+]

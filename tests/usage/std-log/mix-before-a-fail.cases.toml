@@ -1,0 +1,51 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} writes its line just before a fail, the error goes up through try, and the caller's catch gives a fallback."
+spec = "14.12, 5.1, 5.2, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, fail, try, catch, union, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type QtyError = Negative(value: Int)
+
+type Rejected: LogEvent {
+    value: Int
+}
+
+fn checked(qty: Int) -> Int ! QtyError {
+    if qty < 0 {
+        log.{func}(Rejected(value: qty))
+        fail QtyError.Negative(value: qty)
+    }
+    qty
+}
+
+fn total(quantities: [Int]) -> Int ! QtyError {
+    let sum = 0
+    for qty in quantities {
+        sum += try checked(qty)
+    }
+    sum
+}
+
+fn main() {
+    print(total([2, 3]) catch 0)
+    const fallback = total([4, -1, 5]) catch e => {
+        print(`stopped: {{e}}`)
+        0
+    }
+    print(fallback)
+}
+'''
+expect_output = ["5", "{upper} Rejected(value: -1)", "stopped: Negative(value: -1)", "0"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

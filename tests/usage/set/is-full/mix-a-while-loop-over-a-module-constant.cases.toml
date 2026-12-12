@@ -1,0 +1,30 @@
+schema = 1
+item = "set.is_full"
+category = "mix"
+about = "A while loop adds the draws of a module constant list to a set of at most {max} until is_full says stop or the draws run out ({id})."
+spec = "14.2, 2.2, 1.13, 4.5, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, while, operator.logic, list.len, set.add, operator.compound-assignment"
+template = '''
+const draws = [4, 9, 4, 2, 7, 9]
+
+fn main() {
+    let picked: Set<Int, max: {max}> = Set.of()
+    let i = 0
+    while not picked.is_full() and i < draws.len() {
+        picked.add(draws[i])
+        i += 1
+    }
+    print(picked, i)
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "max", "out"]
+rows = [
+  ["max-one",               "1", "Set.of(4) 1"],
+  ["full-after-a-repeat",   "3", "Set.of(4, 9, 2) 4"],
+  ["full-at-the-fifth",     "4", "Set.of(4, 9, 2, 7) 5"],
+  ["draws-run-out",         "5", "Set.of(4, 9, 2, 7) 6"],
+  ["max-zero",              "0", "Set.of() 0"],
+]

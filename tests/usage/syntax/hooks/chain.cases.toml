@@ -1,0 +1,25 @@
+schema = 1
+item = "hooks"
+category = "chain"
+about = "A hook's result feeds the next call: {chain}."
+spec = "3.11, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "site_id, string.upper, string.split, list.len"
+template = """
+hook fn use_label(name: String) -> String {
+    `{{name}}#{{site_id()}}`
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["then-upper", "print(use_label(\"menu\").upper())", "MENU#1"],
+  ["then-split-then-len", "print(use_label(\"a\").split(\"#\").len())", "2"],
+  ["then-ends-with", "print(use_label(\"tab\").ends_with(\"#1\"))", "true"],
+  ["into-a-function", "print([use_label(\"x\")].map(s => s.len()))", "[3]"],
+]

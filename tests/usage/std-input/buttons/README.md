@@ -9,3 +9,4 @@
 | [edges-the-order-is-fixed](edges-the-order-is-fixed.kav) | edges | positive | the whole list, in the spec's order |
 | [misuse-is-a-list](misuse-is-a-list.kav) | misuse | negative | kept in a `String` |
 | n/a | inputs, nest | | it takes no arguments |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

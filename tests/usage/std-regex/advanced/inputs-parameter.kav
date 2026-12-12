@@ -11,7 +11,7 @@
 
 use std.regex
 
-fn amount_before(unit: String, line: String) -> String? ! RegexError {
+fn amount_before(unit: String, line: String) -> String? ! regex.RegexError {
     const pattern = try regex.advanced(`\\d+(?= {unit})`)
     pattern.find(line)
 }

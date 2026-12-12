@@ -6,7 +6,7 @@ spec = "14.6, 5.8"
 since = "1.0.0"
 source = "ai"
 uses = "std.cli.StopHold.asked, std.cli.StopHold.done"
-template = """
+template = '''
 use std.cli
 
 fn main() {
@@ -14,7 +14,7 @@ fn main() {
     print(hold.asked())
     hold.done()
 }
-"""
+'''
 expect_output = ["false"]
 columns = ["name", "call"]
 rows = [

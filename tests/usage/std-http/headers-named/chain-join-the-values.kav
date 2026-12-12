@@ -1,0 +1,19 @@
+// Item: std.http.Request.headers_named
+// Category: chain
+// About: The values of a repeated header are joined into one line for a log.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.join
+// expect output: via: proxy-a; proxy-b
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [
+        Header(name: "via", value: "proxy-a"),
+        Header(name: "via", value: "proxy-b"),
+    ], body: Bytes([]))
+    print(`via: {r.headers_named("via").join("; ")}`)
+}

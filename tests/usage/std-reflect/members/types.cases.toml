@@ -1,0 +1,22 @@
+schema = 1
+item = "std.reflect.members"
+category = "types"
+about = "{type}.members() lists the members of {what}: {member} {has}."
+spec = "14.32, 2.23"
+since = "1.0.0"
+source = "ai"
+uses = "list.any"
+template = '''
+fn main() {
+    print({type}.members().any(m => m.name == "{member}"))
+}
+'''
+expect_output = ["{out}"]
+columns = ["type", "what", "member", "has", "out"]
+rows = [
+  ["Set",     "every set",                                        "contains", "is there",                      "true"],
+  ["Ring",    "every ring",                                       "push",     "is there",                      "true"],
+  ["String",  "text",                                             "upper",    "is there",                      "true"],
+  ["Int",     "whole numbers",                                    "abs",      "is there",                      "true"],
+  ["Unknown", "Unknown, which has none",                          "len",      "is not there",                  "false"],
+]

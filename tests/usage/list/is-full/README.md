@@ -13,7 +13,7 @@
 | [nest-in-while](nest-in-while.kav) | nest | positive | `while not batch.is_full()` |
 | [chain-capacity](chain-capacity.kav) | chain | positive | `List.capacity(n, first).is_full()` |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | `break` out of a `for`, a method giving an optional, a tuple in `match`, an error function with `try`, a generic bound, `List.capacity` in tasks, a dict of limited lists through `inout`, an example |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | max 0, max 1, one short, nested |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | `is_full(2)` is refused |
 | [recipes-seats-and-a-waiting-list](recipes-seats-and-a-waiting-list.kav) | recipes | positive | seats, then a waiting list |

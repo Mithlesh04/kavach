@@ -1,0 +1,82 @@
+schema = 1
+item = "list.map"
+category = "mix"
+about = "map {what}."
+spec = "2.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["match-in-the-lambda", "gives each union variant a label through a match in its lambda", "2.6, 4.3, 1.11", "union, match, lambda", '''type Shape = Circle(r: Int) | Square(side: Int)''', '''const shapes = [Shape.Circle(r: 2), Shape.Square(side: 3)]
+    const labels = shapes.map(s => match s {
+        Shape.Circle(r) => `circle {r}`,
+        Shape.Square(side) => `square {side}`,
+    })
+    print(labels)''', '["circle 2", "square 3"]'],
+  ["optionals-with-a-default", "turns a list of optionals into plain numbers with ?? and a module constant", "2.7, 1.13, 1.11", "optional, operator.default, module-constant", '''const fallback = 0''', '''const readings: [Int?] = [4, none, 9]
+    print(readings.map(r => r ?? fallback))''', "[4, 0, 9]"],
+  ["to-tuples-taken-apart-in-for", "makes tuples from records, taken apart in a for loop", "2.3, 2.4, 4.4, 1.12", "record, tuple, for, destructuring", '''type Item {
+    name: String
+    qty: Int
+}''', '''const items = [Item(name: "pen", qty: 3), Item(name: "ink", qty: 1)]
+    for (name, qty) in items.map(i => (i.name, i.qty * 2)) {
+        print(`{name} x{qty}`)
+    }''', "pen x6\nink x2"],
+  ["chain-over-nested-lists", "of nested lists through a named function, then filter, sort_by and a slice", "3.4, 14.2, 2.19, 1.11", "function-values, list.sum, list.filter, list.sort_by, list", '''fn total(row: [Int]) -> Int {
+    row.sum(x => x)
+}''', '''const rows = [[3, 4], [10], [1, 1, 1], []]
+    print(rows.map(total).filter(t => t > 0).sort_by(t => -t)[:2])''', "[10, 7]"],
+  ["try-inside-the-lambda", "takes a lambda with try, so the whole map is tried, and a catch handler skips the failed order", "3.3, 5.1, 5.2, 5.3, 4.3, 4.6, 1.11", "error-type, fail, try, catch, match, for, continue, list.sum", '''type PriceError = Unknown(name: String)
+
+fn price(name: String) -> Int ! PriceError {
+    match name {
+        "tea" => 20,
+        "jam" => 90,
+        _ => fail PriceError.Unknown(name: name),
+    }
+}
+
+fn bill(names: [String]) -> Int ! PriceError {
+    const prices = try names.map(n => try price(n))
+    prices.sum(p => p)
+}''', '''for order in [["tea", "jam", "tea"], ["tea", "cake"]] {
+        const total = bill(order) catch e => {
+            print(`error: {e}`)
+            continue
+        }
+        print(`total {total}`)
+    }''', "total 130\nerror: Unknown(name: \"cake\")"],
+  ["in-a-generic-number-function", "runs in a function bounded by Number, given Ints and Floats", "2.9, 1.11", "generics", '''fn scaled<T: Number>(items: [T], by: T) -> [T] {
+    items.map(x => x * by)
+}''', '''print(scaled([1, 2, 3], 10), scaled([0.5, 1.5], 2.0))''', "[10, 20, 30] [1.0, 3.0]"],
+  ["closure-in-a-record-method", "runs in a record's method, its lambda reading the method's parameter", "2.4, 2.5", "record", '''type Menu {
+    prices: [Int]
+
+    fn with_service(self, percent: Int) -> [Int] {
+        self.prices.map(p => p + p * percent / 100)
+    }
+}''', '''print(Menu(prices: [100, 250]).with_service(10))''', "[110, 275]"],
+  ["over-a-range-in-a-task", "of a range runs in a spawned task, and its list comes out of wait", "9.1, 5.3, 1.8", "spawn, task.wait, catch, operator.range", '''fn squares(n: Int) -> [Int] {
+    (1..=n).map(i => i * i)
+}''', '''const task = spawn squares(4)
+    print(task.wait() catch [])''', "[1, 4, 9, 16]"],
+  ["dict-reads-in-the-lambda", "reads a module constant dict for each name, with a default for a missing key", "1.13, 2.7, 1.11", "module-constant, dict, operator.default", '''const stock = {"tea": 4, "jam": 0}''', '''print(["tea", "jam", "rice"].map(n => stock[n] ?? -1))''', "[4, 0, -1]"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6, 2.19, 1.11", "example, string.slice", '''fn initials(names: [String]) -> [String]
+    example initials(["Asha Rao", "ravi"]) == ["A", "r"]
+{
+    names.map(n => n[:1])
+}''', '''print(initials(["Meera", "Dev"]))''', '["M", "D"]'],
+  ["to-records-printed", "makes records, and the whole list prints", "2.4, 1.11", "record, print", '''type Point {
+    x: Int
+    y: Int
+}''', '''print([1, 2].map(i => Point(x: i, y: i * 10)))''', "[Point(x: 1, y: 10), Point(x: 2, y: 20)]"],
+]

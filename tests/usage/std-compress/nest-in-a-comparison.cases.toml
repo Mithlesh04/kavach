@@ -1,0 +1,21 @@
+schema = 1
+item = "std.compress.{func}"
+category = "nest"
+about = "compress.{func} is called inside a comparison: {way}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = "deflate ".repeat(30).bytes()
+    print({expr})
+}
+'''
+expect_output = ["true"]
+columns = ["func", "way", "expr"]
+rows = [
+  ["encode_bytes", "its result is the data decode reads, inside ==", "(try compress.decode(compress.encode_bytes(data, 1, 9), Format.Deflate)) == data"],
+  ["decode_bytes", "its result is compared with ==, most from len",  "(try compress.decode_bytes(compress.encode(data, Format.Deflate), 1, data.len())) == data"],
+]

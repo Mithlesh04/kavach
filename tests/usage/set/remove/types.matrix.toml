@@ -1,0 +1,26 @@
+schema = 1
+item = "set.remove"
+category = "types"
+about = "remove of the sample from a set of {elem.type}, {fill.name}, leaves {fill.out} values without it."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "set.contains"
+strength = "pairwise"
+template = '''
+fn main() {
+    let values: Set<{elem.type}> = {fill.code}
+    values.remove({elem.sample})
+    print(values.len())
+    print(values.contains({elem.sample}))
+}
+'''
+expect_output = ["{fill.out}", "false"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "0" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "1" },
+  { name = "others", code = "Set.of({elem.other})", out = "1" },
+]

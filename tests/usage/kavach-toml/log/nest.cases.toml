@@ -1,0 +1,26 @@
+schema = 1
+item = "kavach-toml.log.levels"
+category = "nest"
+about = "[log] level = \"warn\" with [log.levels] {levels_about}: an event type's level wins over its module's, which wins over level, so the info event is {shown_about}."
+spec = "14.12, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.log, use, pub"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nlevel = \"warn\"\n\n[log.levels]\n{levels}\n", "src/billing.kav" = "use std.log\n\npub type Invoiced: LogEvent {\n    number: Int\n}\n\npub fn invoice(number: Int) {\n    log.info(Invoiced(number: number))\n}\n" }
+template = '''
+use billing
+
+fn main() {
+    billing.invoice(7)
+    print("billed")
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "levels", "levels_about", "shown_about", "out"]
+rows = [
+  ["module-louder",       "billing = \"debug\"",                         "billing = \"debug\"",                         "written",   "INFO Invoiced(number: 7)\nbilled" ],
+  ["module-at-info",      "billing = \"info\"",                          "billing = \"info\"",                          "written",   "INFO Invoiced(number: 7)\nbilled" ],
+  ["type-beats-module",   "billing = \"error\"\nInvoiced = \"info\"",    "billing = \"error\" and Invoiced = \"info\"", "written",   "INFO Invoiced(number: 7)\nbilled" ],
+  ["type-quieter",        "billing = \"debug\"\nInvoiced = \"error\"",   "billing = \"debug\" and Invoiced = \"error\"", "left out", "billed" ],
+  ["module-quieter",      "billing = \"error\"",                         "billing = \"error\"",                         "left out",  "billed" ],
+]

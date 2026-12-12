@@ -1,0 +1,26 @@
+schema = 1
+item = "timeout"
+category = "types"
+about = ".timeout on a call that gives a {elem.type} in time gives that value, {handle.name}."
+spec = "9.6, 5.2, 5.3, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.Duration"
+strength = "pairwise"
+template = '''
+fn make() -> {elem.type} {
+    {elem.sample}
+}
+
+fn main(){handle.sig} {
+    {handle.code}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+handle = [
+  { name = "passed on with try", sig = " ! Error", code = "const value: {elem.type} = try make().timeout(1.seconds)\n    print(value)" },
+  { name = "caught with a default", sig = "", code = "print(make().timeout(1.seconds) catch {elem.other})" },
+]

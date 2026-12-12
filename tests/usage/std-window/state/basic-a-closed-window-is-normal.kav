@@ -1,0 +1,19 @@
+// Item: std.window.state
+// Category: basic
+// About: A window maximized under the fake is `Maximized` at once; once closed, its state is `Normal`.
+// Spec: 14.22.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.maximize
+// expect test pass
+
+use std.window
+
+test "a closed window says Normal" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.maximize()
+    assert win.state() == WindowState.Maximized
+    win.close()
+    assert win.state() == WindowState.Normal
+}

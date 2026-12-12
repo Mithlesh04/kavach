@@ -1,0 +1,53 @@
+schema = 1
+item = "std.net.{func}"
+category = "mix"
+about = "net.{func}, called {place.where} inside a function with uses Net(host: \"localhost\"), fails with Denied matched in a catch arm, while main, outside the limit, makes the same call."
+spec = "14.10, 8.1, 5.3, 5.5, 4.3, 9.1, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "uses, catch, match, spawn, task.wait, lambda, std.net.Listener.address, std.net.Listener.close"
+needs = "net"
+strength = "full"
+template = '''
+use std.net
+
+fn local_only(address: String) -> String uses Net(host: "localhost") {
+    {place.code}
+    opened.close()
+    "inside the limit: opened"
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const address = listener.address()
+    print(local_only(address))
+    const outside = try {func.call}
+    print("outside the limit: opened")
+    outside.close()
+    listener.close()
+}
+'''
+expect_output = ["inside the limit: Denied", "outside the limit: opened"]
+
+[axes]
+func = [
+  { name = "listen", call = 'net.listen(address.split(":")[0] + ":0")' },
+  { name = "connect", call = "net.connect(address)" },
+  { name = "bind", call = 'net.bind(address.split(":")[0] + ":0")' },
+]
+place = [
+  { name = "direct", where = "directly", code = '''const opened = {func.call} catch e => match e {
+        NetError.Denied(_) => return "inside the limit: Denied",
+        _ => return "inside the limit: another error",
+    }''' },
+  { name = "task", where = "in a task it spawns, which keeps the limit", code = '''const task = spawn {func.call}
+    const opened = task.wait() catch e => match e {
+        NetError.Denied(_) => return "inside the limit: Denied",
+        _ => return "inside the limit: another error",
+    }''' },
+  { name = "lambda", where = "in a lambda that closes over the address", code = '''const open = () => {func.call}
+    const opened = open() catch e => match e {
+        NetError.Denied(_) => return "inside the limit: Denied",
+        _ => return "inside the limit: another error",
+    }''' },
+]

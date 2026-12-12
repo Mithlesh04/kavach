@@ -1,0 +1,76 @@
+schema = 1
+item = "ptr.write_volatile"
+category = "mix"
+about = "p.write_volatile(v), on memory from alloc standing in for a device's registers, together with another feature: {how}."
+spec = "6.5, 6.4, 4.1, 4.3, 4.4, 2.6, 2.13, 3.2, 5.1, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.free, ptr.read_volatile, for, string.bytes, bytes.to_list, list.push, bytes.text, operator.default, match, union, fn, named-arguments, if, fail, catch, error-type"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["each-byte-of-a-text", "a for loop sends each byte of a text to a data register, and what it held each time is kept", "", '''unsafe {
+        const data: Ptr<UInt8> = alloc(1)
+        let sent: [UInt8] = []
+        for byte in "OK".bytes().to_list() {
+            data.write_volatile(byte)
+            sent.push(data.read_volatile())
+        }
+        print(Bytes(sent).text() ?? "?")
+        free(data)
+    }''', "OK"],
+  ["value-from-a-match-on-a-union", "a match on each variant gives the level written to a fan's register", '''type Speed = Off | Slow | Fast
+
+''', '''unsafe {
+        const fan: Ptr<UInt32> = alloc(1)
+        const speeds = [Speed.Fast, Speed.Off, Speed.Slow]
+        for speed in speeds {
+            const level: UInt32 = match speed {
+                Speed.Off => 0,
+                Speed.Slow => 50,
+                Speed.Fast => 100,
+            }
+            fan.write_volatile(level)
+            print(fan.read_volatile())
+        }
+        free(fan)
+    }''', "100\n0\n50"],
+  ["value-with-a-default", "a safe function writes the speed given by name, or its default", '''fn set_speed(register: Ptr<UInt32>, speed: UInt32 = 100) {
+    unsafe { register.write_volatile(speed) }
+}
+
+''', '''const fan: Ptr<UInt32> = unsafe { alloc(1) }
+    set_speed(fan)
+    print(unsafe { fan.read_volatile() })
+    set_speed(fan, speed: 250)
+    print(unsafe { fan.read_volatile() })
+    unsafe { free(fan) }''', "100\n250"],
+  ["not-written-after-a-fail", "a function that can fail refuses a level too high before it writes, so catch prints the error and the register keeps its value", '''fn set_level(register: Ptr<UInt32>, level: Int) ! Error {
+    if level > 255 {
+        fail Error(`level {level} is too high`)
+    }
+    unsafe { register.write_volatile(UInt32(level)) }
+}
+
+''', '''const light: Ptr<UInt32> = unsafe { alloc(1) }
+    for level in [40, 300] {
+        set_level(light, level) catch e => {
+            print(e)
+        }
+        print(unsafe { light.read_volatile() })
+    }
+    unsafe { free(light) }''', "40\nlevel 300 is too high\n40"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "device"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

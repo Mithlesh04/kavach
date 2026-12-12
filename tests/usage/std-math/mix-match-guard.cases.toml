@@ -1,0 +1,75 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{call} is matched by arms whose guards test its sign and size: {a}, {b} and {c} give {o1}, {o2} and {o3}."
+spec = "14.5, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+template = '''
+use std.math
+
+fn describe(reading: Float) -> String {
+    match {call} {
+        result if result < 0.0 => "below zero",
+        result if result > 1.0 => "above one",
+        _ => "zero to one",
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+    print(describe({c}))
+}
+'''
+expect_output = ["{o1}", "{o2}", "{o3}"]
+columns = ["case", "func", "call", "a", "b", "c", "o1", "o2", "o3"]
+rows = [
+  ["sqrt", "std.math.sqrt", "math.sqrt(reading)", "0.25", "2.0", "9.0", "zero to one", "above one", "above one"],
+  ["floor", "std.math.floor", "math.floor(reading)", "2.25", "0.75", "-1.5", "above one", "zero to one", "below zero"],
+  ["ceil", "std.math.ceil", "math.ceil(reading)", "2.25", "0.75", "-1.5", "above one", "zero to one", "below zero"],
+  ["round", "std.math.round", "math.round(reading)", "2.5", "0.25", "-1.5", "above one", "zero to one", "below zero"],
+  ["trunc", "std.math.trunc", "math.trunc(reading)", "2.75", "-1.5", "0.5", "above one", "below zero", "zero to one"],
+  ["sign", "std.math.sign", "math.sign(reading)", "-2.5", "3.0", "0.5", "below zero", "zero to one", "zero to one"],
+  ["copysign", "std.math.copysign", "math.copysign(2.0, reading)", "-0.5", "3.0", "-4.0", "below zero", "above one", "below zero"],
+  ["fma", "std.math.fma", "math.fma(reading, 2.0, -1.0)", "0.25", "1.5", "0.75", "below zero", "above one", "zero to one"],
+  ["abs", "std.math.abs", "math.abs(reading)", "-2.5", "0.75", "3.0", "above one", "zero to one", "above one"],
+  ["min", "std.math.min", "math.min(reading, 1.0)", "0.5", "2.0", "-1.5", "zero to one", "zero to one", "below zero"],
+  ["max", "std.math.max", "math.max(reading, 1.0)", "0.5", "2.0", "-1.5", "zero to one", "above one", "zero to one"],
+  ["clamp", "std.math.clamp", "math.clamp(reading, 0.0, 1.0)", "-0.5", "0.25", "3.0", "zero to one", "zero to one", "zero to one"],
+  ["pi", "std.math.pi", "reading * math.pi", "0.5", "2.0", "-1.0", "above one", "above one", "below zero"],
+  ["e", "std.math.e", "reading * math.e", "0.5", "2.0", "-1.0", "above one", "above one", "below zero"],
+  ["tau", "std.math.tau", "reading * math.tau", "0.25", "2.0", "-1.0", "above one", "above one", "below zero"],
+  ["to-radians", "std.math.to_radians", "math.to_radians(reading)", "90.0", "45.0", "180.0", "above one", "zero to one", "above one"],
+  ["to-degrees", "std.math.to_degrees", "math.to_degrees(reading)", "0.5", "1.0", "-1.0", "above one", "above one", "below zero"],
+  ["sin", "std.math.sin", "math.sin(reading)", "0.5", "2.0", "-1.0", "zero to one", "zero to one", "below zero"],
+  ["cos", "std.math.cos", "math.cos(reading)", "0.5", "2.0", "3.0", "zero to one", "below zero", "below zero"],
+  ["tan", "std.math.tan", "math.tan(reading)", "0.5", "1.0", "-1.0", "zero to one", "above one", "below zero"],
+  ["asin", "std.math.asin", "math.asin(reading)", "0.5", "-0.5", "0.25", "zero to one", "below zero", "zero to one"],
+  ["acos", "std.math.acos", "math.acos(reading)", "0.5", "-0.5", "0.25", "above one", "above one", "above one"],
+  ["atan", "std.math.atan", "math.atan(reading)", "0.5", "2.0", "-1.0", "zero to one", "above one", "below zero"],
+  ["atan2", "std.math.atan2", "math.atan2(reading, 1.0)", "0.5", "2.0", "-1.0", "zero to one", "above one", "below zero"],
+  ["exp", "std.math.exp", "math.exp(reading)", "0.5", "-1.0", "2.0", "above one", "zero to one", "above one"],
+  ["ln", "std.math.ln", "math.ln(reading)", "0.5", "2.0", "10.0", "below zero", "zero to one", "above one"],
+  ["log10", "std.math.log10", "math.log10(reading)", "0.5", "2.0", "1000.0", "below zero", "zero to one", "above one"],
+  ["log2", "std.math.log2", "math.log2(reading)", "0.5", "3.0", "8.0", "below zero", "above one", "above one"],
+  ["log", "std.math.log", "math.log(reading, 3.0)", "9.0", "0.5", "30.0", "above one", "below zero", "above one"],
+  ["log1p", "std.math.log1p", "math.log1p(reading)", "0.5", "0.001", "2.0", "zero to one", "zero to one", "above one"],
+  ["expm1", "std.math.expm1", "math.expm1(reading)", "0.5", "0.001", "-1.0", "zero to one", "zero to one", "below zero"],
+  ["cbrt", "std.math.cbrt", "math.cbrt(reading)", "-8.0", "2.0", "27.0", "below zero", "above one", "above one"],
+  ["hypot", "std.math.hypot", "math.hypot(reading, 4.0)", "3.0", "0.5", "-2.0", "above one", "above one", "above one"],
+  ["remainder", "std.math.remainder", "math.remainder(reading, 2.0)", "5.5", "1.5", "7.25", "below zero", "below zero", "below zero"],
+  ["erf", "std.math.erf", "math.erf(reading)", "0.5", "1.0", "-1.0", "zero to one", "zero to one", "below zero"],
+  ["erfc", "std.math.erfc", "math.erfc(reading)", "0.5", "1.0", "-1.0", "zero to one", "zero to one", "above one"],
+  ["gamma", "std.math.gamma", "math.gamma(reading)", "0.5", "3.0", "5.5", "above one", "above one", "above one"],
+  ["lgamma", "std.math.lgamma", "math.lgamma(reading)", "0.5", "3.0", "10.0", "zero to one", "zero to one", "above one"],
+  ["sinh", "std.math.sinh", "math.sinh(reading)", "0.5", "1.0", "-2.0", "zero to one", "above one", "below zero"],
+  ["cosh", "std.math.cosh", "math.cosh(reading)", "0.5", "1.0", "-2.0", "above one", "above one", "above one"],
+  ["tanh", "std.math.tanh", "math.tanh(reading)", "0.5", "1.0", "-2.0", "zero to one", "zero to one", "below zero"],
+  ["asinh", "std.math.asinh", "math.asinh(reading)", "0.5", "1.0", "-2.0", "zero to one", "zero to one", "below zero"],
+  ["acosh", "std.math.acosh", "math.acosh(reading)", "1.5", "2.0", "10.0", "zero to one", "above one", "above one"],
+  ["atanh", "std.math.atanh", "math.atanh(reading)", "0.5", "-0.5", "0.25", "zero to one", "below zero", "zero to one"],
+  ["exp2", "std.math.exp2", "math.exp2(reading)", "0.5", "3.0", "-1.0", "above one", "above one", "zero to one"],
+  ["pow", "std.math.pow", "math.pow(reading, 1.5)", "0.5", "2.0", "9.0", "zero to one", "above one", "above one"],
+]

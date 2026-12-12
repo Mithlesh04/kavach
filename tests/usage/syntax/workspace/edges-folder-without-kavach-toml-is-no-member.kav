@@ -1,0 +1,37 @@
+// Item: workspace
+// Category: edges
+// About: `packages/*` takes only the folders in packages/ that have a kavach.toml, so a folder of plain notes beside them is no member.
+// Spec: 10.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, use
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// File: packages/drafts/ideas.txt
+//     not a package
+// expect output: 300
+
+use money
+
+fn main() {
+    print(money.cents(3))
+}

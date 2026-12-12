@@ -1,0 +1,27 @@
+schema = 1
+item = "within"
+category = "types"
+about = "A task given a time limit that gives a {elem.type} in time gives that value at its wait, {body.name}."
+spec = "9.6, 9.1, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, std.time.Duration"
+strength = "pairwise"
+template = '''
+fn make() -> {elem.type} {
+    {elem.sample}
+}
+
+fn main() {
+    const job: Task<{elem.type}> = spawn {body.code} within 1.seconds
+    print(job.wait() catch {elem.other})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+body = [
+  { name = "from a call", code = "make()" },
+  { name = "from a block", code = "{\n        make()\n    }" },
+]

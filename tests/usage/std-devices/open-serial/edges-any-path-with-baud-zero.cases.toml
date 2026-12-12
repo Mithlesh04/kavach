@@ -6,7 +6,7 @@ spec = "14.18, 1.11"
 since = "1.0.0"
 source = "ai"
 uses = "catch"
-template = """
+template = '''
 use std.devices
 
 fn main() uses Serial, Console {
@@ -16,7 +16,7 @@ fn main() uses Serial, Console {
     }
     port.close()
 }
-"""
+'''
 expect_output = ["Failed(path: {path}, reason: \"0 isn't a baud rate\")"]
 columns = ["name", "path"]
 rows = [

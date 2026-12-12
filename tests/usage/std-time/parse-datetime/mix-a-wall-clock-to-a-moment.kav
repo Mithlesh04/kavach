@@ -1,0 +1,18 @@
+// Item: std.time.parse_datetime
+// Category: mix
+// About: A DateTime read from text becomes a moment through a zone, and is written in another.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Zone.moment, std.time.Zone.iso
+// expect output: 2026-03-28T16:30:00+05:30
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const india = try time.zone("Asia/Kolkata")
+    const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+    print(india.iso(noon))
+}

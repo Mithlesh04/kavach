@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid
+// Category: nest
+// About: high and low are the first and last 64 bits, each negative when its first bit is 1.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: 1 -1
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("00000000-0000-0001-ffff-ffffffffffff")
+    print(id.high, id.low)
+}

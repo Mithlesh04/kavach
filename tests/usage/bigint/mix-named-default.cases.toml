@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` in a function whose parameters have defaults, called with and without named arguments."
+spec = "14.2, 14.5, 2.1, 1.11, 3.2, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, string"
+template = '''
+fn report(reading: {in_type} = {default}, label: String = "reading") -> String {
+    const shown = {call}
+    `{{label}}: {{shown}}`
+}
+
+fn main() {
+    print(report({a}))
+    print(report(label: "default"))
+    print(report({b}, label: "second"))
+}
+'''
+expect_output = ["{first}", "{middle}", "{last}"]
+columns = ["case", "func", "in_type", "default", "call", "a", "b", "first", "middle", "last"]
+rows = [
+  ["abs", "bigint.abs", "BigInt", "1", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "reading: 1180591620717411303424", "default: 1", "second: 100000000000000000000"],
+  ["clamp", "bigint.clamp", "BigInt", "1", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "reading: 0", "default: 1", "second: 10000000000000000000"],
+  ["max", "bigint.max", "BigInt", "1", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "reading: 18446744073709551616", "default: 18446744073709551616", "second: 100000000000000000000"],
+  ["min", "bigint.min", "BigInt", "1", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "reading: -1180591620717411303424", "default: 1", "second: 18446744073709551616"],
+]

@@ -1,0 +1,19 @@
+// Item: std.memo.new
+// Category: chain
+// About: A memo is made and called in one chain.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call
+// expect output: 42
+
+use std.memo
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    print(memo.new(double).call(21))
+}

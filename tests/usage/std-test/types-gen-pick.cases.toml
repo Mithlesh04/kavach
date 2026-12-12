@@ -1,0 +1,31 @@
+schema = 1
+item = "std.test.Gen.pick"
+category = "types"
+about = "gen.pick takes a list of {type} and gives a {type}, one of its items."
+spec = "14.7, 11.3"
+since = "1.0.0"
+source = "ai"
+uses = "Sample, ensure"
+template = '''
+type Choice: Sample {
+    value: {type}
+
+    fn sample(gen: Gen) -> Choice {
+        Choice(value: gen.pick({items}))
+    }
+}
+
+fn allowed(c: Choice) -> Bool
+    ensure result
+{
+    {items}.index_of(c.value) != none
+}
+'''
+expect_test = "pass"
+columns = ["type", "items"]
+rows = [
+  ["Int",    "[10, 20, 30]"],
+  ["Float",  "[0.5, 1.5]"],
+  ["Bool",   "[true]"],
+  ["[Int]",  "[[1], [1, 2]]"],
+]

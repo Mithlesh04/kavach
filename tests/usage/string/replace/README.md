@@ -14,7 +14,7 @@ Conformance: [text-replace-changes-every-match](../../../conformance/14-standard
 | [nest-in-a-conversion](nest-in-a-conversion.kav) | nest | positive | replace is called inside a conversion to read a price written with a comma. |
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on what replace gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-cleaning.cases.toml](mix-cleaning.cases.toml) | mix | positive, 7 rows | in a loop over lines, a match guard with recursion, ?. on a dict, a closure, require and example, a frozen dict, with |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-count-argument](misuse-count-argument.kav) | misuse | negative | replace takes no count: it always changes every match. |
 | [fails-empty-old](fails-empty-old.kav) | fails | failure | An empty part to replace, worked out while running, panics, as an empty separator does for split. |

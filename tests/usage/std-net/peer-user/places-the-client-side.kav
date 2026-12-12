@@ -1,0 +1,27 @@
+// Item: std.net.Connection.peer_user
+// Category: places
+// About: The client's side of a Unix socket has a peer too: on Linux, peer_user gives the server's user id.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.connect_unix
+// Needs: net, files
+// Only: linux
+// expect output: true
+
+use std.net
+
+fn take_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("cache.sock")
+    const server = spawn take_one(listener)
+    const conn = try net.connect_unix("cache.sock")
+    print(conn.peer_user() != none)
+    try server.wait()
+    listener.close()
+}

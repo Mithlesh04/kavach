@@ -7,12 +7,18 @@ The wording of `why` is fixed by the spec only for its one example, so these cas
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-check-a-total](basic-check-a-total.kav) | basic | positive | A sum of three prices is close to 0.6 |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | `a:`, `b:` and a tolerance by name: row `assert_close` |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | A measured value with `rel`, `abs` or both |
+| [types-float32.cases.toml](../types-float32.cases.toml) | types | positive, 1 row | `Float32` values, with `Float32`'s defaults: row `assert_close` |
 | [nest-inside-a-match](nest-inside-a-match.kav) | nest | positive | Its result matched as `ok` or `err` inside `print` |
 | n/a | chain | | It gives nothing but its error |
+| [places-in-a-helper.cases.toml](../places-in-a-helper.cases.toml) | places | positive, 1 row | in a helper that fails with `NotClose`, caught in main: row `assert_close` |
+| [mix-in-a-for-loop.cases.toml](../mix-in-a-for-loop.cases.toml) | mix | positive, 1 row | each pair checked in a `for` loop, counted: row `assert_close` |
+| [mix-readings-with-optional-targets.cases.toml](../mix-readings-with-optional-targets.cases.toml) | mix | positive, 1 row | in a generic function bound to `Floating` with a `catch` fallback; a `for` loop matches each record's optional target with a guard: row `assert_close` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Both zeros, two infinities, `Float32`, a tiny number and 0 |
-| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | `NaN` and `NaN`, infinity and the largest float, the two infinities: `NotClose` |
 | [misuse-error-not-handled](misuse-error-not-handled.kav) | misuse | negative | Its `NotClose` must be handled |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | `NaN` and `NaN`, infinity and the largest float, the two infinities: `NotClose` |
 | [conformance: assert-close-names-both-values](../../../conformance/14-standard-library/assert-close-names-both-values.kav) | fails | failure | What `why` says |
 | [conformance: assert-close-fails-a-test](../../../conformance/14-standard-library/assert-close-fails-a-test.kav) | fails | failure | `try` in a `test` block fails the test |
 | [recipes-test-a-unit-conversion](recipes-test-a-unit-conversion.kav) | recipes | positive | A `test` block checks a temperature conversion |

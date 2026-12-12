@@ -1,0 +1,38 @@
+// Item: std.net.set_keepalive
+// Category: recipes
+// About: A client keeps a long-lived database connection, so it turns keepalive on before sending queries over it.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, std.net.Connection.read, std.net.Connection.write
+// Needs: net
+// expect output: 1 row
+
+use std.net
+
+fn database(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const _query = try conn.read().timeout(5.seconds)
+    try conn.write("1 row".bytes())
+    conn.close()
+}
+
+fn open_db(address: String) -> Connection ! NetError uses Net {
+    const conn = try net.connect(address)
+    try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+    conn
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn database(listener)
+    const db = try open_db(listener.address())
+    try db.write("select 1".bytes())
+    let answer = Bytes([])
+    while true {
+        answer = answer + ((try db.read().timeout(5.seconds)) ?? break)
+    }
+    print(answer.text() ?? "?")
+    try server.wait()
+}

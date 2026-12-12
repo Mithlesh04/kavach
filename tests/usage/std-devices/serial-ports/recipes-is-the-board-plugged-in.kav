@@ -1,0 +1,21 @@
+// Item: std.devices.serial_ports
+// Category: recipes
+// About: Before opening it, a tool checks that the board its settings name is among the ports, and says so plainly when it isn't.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.contains
+// Needs: machine
+// expect output: board usage-no-such-port is not plugged in
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const wanted = "usage-no-such-port"
+    if devices.serial_ports().contains(wanted) {
+        print(`board {wanted} found`)
+    } else {
+        print(`board {wanted} is not plugged in`)
+    }
+}

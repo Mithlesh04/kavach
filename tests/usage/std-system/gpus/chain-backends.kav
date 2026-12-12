@@ -12,6 +12,6 @@
 use std.system
 
 fn main() uses System {
-    const software = system.gpus().filter(g => g.kind == GpuKind.Software).len()
+    const software = system.gpus().filter(g => g.kind == system.GpuKind.Software).len()
     print(software >= 0)
 }

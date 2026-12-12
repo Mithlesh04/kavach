@@ -1,0 +1,22 @@
+// Item: std.tasks.set_priority
+// Category: places
+// About: In a spawn thread block, set_priority asks for that task's own thread only; main's thread stays as it was, and wait gives the block's value.
+// Spec: 9.9, 9.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: spawn, task.wait, catch
+// expect output: sound ready
+// expect output: game goes on
+
+use std.tasks
+
+fn main() {
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)
+        "sound ready"
+    }
+    print(sound.wait() catch "no sound")
+    print("game goes on")
+}

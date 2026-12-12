@@ -1,0 +1,21 @@
+// Item: std.devices.serial_ports
+// Category: basic
+// About: devices.serial_ports lists the serial ports there are by their paths; the list may be empty, and no path in it is empty.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Needs: machine
+// expect output: listed
+
+use std.devices
+
+fn main() uses Serial, Console {
+    for path in devices.serial_ports() {
+        if path == "" {
+            print("an empty path")
+        }
+    }
+    print("listed")
+}

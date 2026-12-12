@@ -12,12 +12,12 @@
 
 use std.system
 
-fn machine_name(m: MachineModel) -> String {
+fn machine_name(m: system.MachineModel) -> String {
     if m.maker == "" { m.product } else { `{m.maker} {m.product}` }
 }
 
 fn main() {
-    print(machine_name(MachineModel(maker: "LENOVO", product: "ThinkPad X1", family: "ThinkPad")))
-    print(machine_name(MachineModel(maker: "", product: "MacBookPro18,1", family: "")))
+    print(machine_name(system.MachineModel(maker: "LENOVO", product: "ThinkPad X1", family: "ThinkPad")))
+    print(machine_name(system.MachineModel(maker: "", product: "MacBookPro18,1", family: "")))
     print(machine_name(system.model()).len() >= 0)
 }

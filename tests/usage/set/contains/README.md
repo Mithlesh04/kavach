@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-tuple-value](inputs-tuple-value.kav) | inputs | positive | a tuple worked out while running |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-in-filter](nest-in-filter.kav) | nest | positive | the test of a list's filter |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-guard-on-a-union-payload.cases.toml](mix-guard-on-a-union-payload.cases.toml) | mix | positive, 4 rows | a frozen module constant read in a `match` guard on a union's payload |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, -0.0, case, lists, sets, none, Unicode |
 | [ops-nan](../ops-nan.kav) | edges | positive | a NaN worked out twice is found |
 | [misuse-includes](misuse-includes.kav) | misuse | negative | `includes` names `contains` |

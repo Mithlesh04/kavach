@@ -1,0 +1,35 @@
+// Item: std.cli.parse
+// Category: mix
+// About: A helper parses the options with try, fails with its own message when a value is out of range, and main catches it, prints it and exits with 2.
+// Spec: 14.6, 5.2, 5.3, 5.5, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, catch, if, std.cli.exit
+// args: --name report --copies 0
+// expect output: --copies must be 1 or more, not 0
+// expect exit: 2
+
+use std.cli
+
+type Options {
+    name: String
+    copies: Int = 1
+}
+
+fn read_options() -> Options ! Error uses Env {
+    const options = try cli.parse<Options>()
+    if options.copies < 1 {
+        fail Error(`--copies must be 1 or more, not {options.copies}`)
+    }
+    options
+}
+
+fn main() {
+    const options = read_options() catch e => {
+        print(e)
+        cli.exit(2)
+        return
+    }
+    print(`printing {options.copies} of {options.name}`)
+}

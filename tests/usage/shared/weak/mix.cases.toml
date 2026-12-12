@@ -1,0 +1,109 @@
+schema = 1
+item = "shared.weak"
+category = "mix"
+about = "A Weak link {what}."
+spec = "6.2, 6.1, 9.1, 9.6, 2.2, 2.4, 2.6, 2.7, 3.3, 4.2, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "weak.shared, shared.get, shared.update, operator.optional-chain, operator.default, if let, return, record, union, dict, for, match, spawn, task.wait, within, catch, lambda, list.filter, list.len, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["read-through-optional-chain-and-default", '''
+type Team {
+    name: String
+}
+
+fn team_name(link: Weak<Team>) -> String {
+    link.shared()?.get()?.name ?? "no team"
+}
+
+fn disbanded_team() -> Weak<Team> {
+    const red = Shared(Team(name: "red"))
+    red.weak()
+}
+
+''', '''
+    const blue = Shared(Team(name: "blue"))
+    print(team_name(blue.weak()))
+    print(team_name(disbanded_team()))''', "blue\nno team", "is read through ?. and ?? in one line: the team's name while it lives, the default once its block has ended"],
+  ["in-an-optional-field-of-a-record", '''
+type Folder {
+    name: String
+    parent?: Weak<Folder>
+}
+
+fn parent_name(folder: Folder) -> String {
+    if let link = folder.parent {
+        if let parent = link.shared() {
+            return parent.get().name
+        }
+        return "parent gone"
+    }
+    "top"
+}
+
+fn orphan() -> Folder {
+    const tmp = Shared(Folder(name: "tmp"))
+    Folder(name: "old", parent: tmp.weak())
+}
+
+''', '''
+    const home = Shared(Folder(name: "home"))
+    const docs = Folder(name: "docs", parent: home.weak())
+    print(parent_name(docs))
+    print(parent_name(home.get()))
+    print(parent_name(orphan()))''', "home\ntop\nparent gone", "kept in a record's optional field is followed with two if lets: to a live parent, to none, and to a parent whose block ended"],
+  ["counted-with-a-filter-lambda", '''
+type Session {
+    user: String
+}
+
+fn ended_session(user: String) -> Weak<Session> {
+    const session = Shared(Session(user: user))
+    session.weak()
+}
+
+''', '''
+    const asha = Shared(Session(user: "asha"))
+    const mina = Shared(Session(user: "mina"))
+    const links = [asha.weak(), ended_session("ravi"), mina.weak()]
+    const active = links.filter(link => link.shared() != none).len()
+    print(`{active} of {links.len()} active`)''', "2 of 3 active", "in a list is tested in a lambda given to filter, which keeps the links whose Shared still lives"],
+  ["passed-to-a-task-with-a-time-limit", '''
+fn read_through(link: Weak<Int>) -> Int {
+    link.shared()?.get() ?? -1
+}
+
+''', '''
+    const score = Shared(41)
+    score.update(n => n + 1)
+    const job = spawn read_through(score.weak()) within 1.seconds
+    print(job.wait() catch 0)''', "42", "is passed to a spawned task given a time limit, and reads the value main's Shared holds"],
+  ["in-a-union-payload-in-a-dict", '''
+type Owner = Person(link: Weak<String>) | Nobody
+
+fn owner_text(owner: Owner) -> String {
+    match owner {
+        Owner.Person(link) => link.shared()?.get() ?? "left",
+        Owner.Nobody => "nobody",
+    }
+}
+
+fn lost_owner() -> Owner {
+    const ravi = Shared("ravi")
+    Owner.Person(link: ravi.weak())
+}
+
+''', '''
+    const asha = Shared("asha")
+    const owners = {"cup": Owner.Person(link: asha.weak()), "pen": Owner.Nobody, "mug": lost_owner()}
+    for (thing, owner) in owners {
+        print(`{thing}: {owner_text(owner)}`)
+    }''', "cup: asha\npen: nobody\nmug: left", "in a union variant's payload, kept as a dict's value, is matched in a for loop in insertion order"],
+]

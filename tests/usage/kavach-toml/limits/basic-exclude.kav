@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: not built (spec 12.1)
 // File: kavach.toml
 //     [package]
 //     name = "shop"

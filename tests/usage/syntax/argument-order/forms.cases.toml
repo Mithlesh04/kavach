@@ -5,7 +5,7 @@ about = "Arguments written in this form are worked out once each, left to right 
 spec = "3.10, 3.2, 1.8"
 since = "1.0.0"
 source = "ai"
-uses = "named-arguments, list, dict, tuple, operator.or, operator.and"
+uses = "named-arguments, list, dict, tuple, operator.logic"
 template = """
 fn say(n: Int) -> Int {
     print(n)
@@ -31,8 +31,8 @@ rows = [
   ["method-receiver-first", "add(say(1).wrapping_add(say(2)), say(3))", "1", "2", "3"],
   ["list-items", "add([say(1), say(2)][1], say(3))", "1", "2", "3"],
   ["tuple-items", "add((say(1), say(2)).0, say(3))", "1", "2", "3"],
-  ["dict-key-before-value", "add({say(1): say(2)}.len(), say(3))", "1", "2", "3"],
-  ["text-template-parts", "add(`{{say(1)}}{{say(2)}}`.len(), say(3))", "1", "2", "3"],
+  ["dict-key-before-value", "add({[say(1)]: say(2)}.len(), say(3))", "1", "2", "3"],
+  ["text-template-parts", "add(`{say(1)}{say(2)}`.len(), say(3))", "1", "2", "3"],
   ["or-needs-its-right", "add(if say(1) > 5 or say(2) > 0 { say(3) } else { 0 }, 0)", "1", "2", "3"],
   ["and-skips-its-right", "add(if say(1) > 5 and say(4) > 0 { say(8) } else { say(2) }, say(3))", "1", "2", "3"],
 ]

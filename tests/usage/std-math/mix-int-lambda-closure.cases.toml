@@ -1,0 +1,37 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda adds a local offset, kept as it was when the lambda was made, and gives {call}; map uses it on [5, 12, 0]."
+spec = "14.5, 3.3, 3.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, let"
+template = '''
+use std.math
+
+fn main() {
+    const counts = [5, 12, 0]
+    let offset = 1
+    const shown = (raw: Int) => {
+        const count = raw + offset
+        {call}
+    }
+    offset = 100
+    print(counts.map(shown))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "out"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "[6, 1, 1]"],
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "[12, 52, 4]"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count)", "[false, true, false]"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "[720, 6227020800, 1]"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "[2, 3, 1]"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "[15, 78, 0]"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "[30, 156, 0]"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "[4, 3, 9]"],
+  ["min", "std.math.min", "math.min(count, 5)", "[5, 5, 1]"],
+  ["max", "std.math.max", "math.max(count, 5)", "[6, 13, 5]"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "[6, 6, 2]"],
+]

@@ -1,0 +1,56 @@
+schema = 1
+item = "char.is_letter"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["lines-loop-skips-the-rest", "is_letter on each line's first character keeps the lines that start with a word; or stops before an empty line is indexed.", "14.2, 4.4, 4.6, 1.7, 1.8, 2.19", "string.lines, for, continue, if, string.is_empty, string.index, operator.logic", "", '''    for line in `# stock\ntea 3\n\n9 bags\nmilk 2`.lines() {
+        if line.is_empty() or not line[0].is_letter() {
+            continue
+        }
+        print(line)
+    }''', "tea 3\nmilk 2"],
+  ["match-on-text-with-a-guard", "A match on a word has a text arm, then a name arm whose guard asks is_letter of every character.", "14.2, 4.3", "match, string.words, list.map, list.all, string.chars, lambda", '''fn describe(word: String) -> String {
+    match word {
+        "the" => "article",
+        w if w.chars().all(c => c.is_letter()) => "word",
+        _ => "mixed",
+    }
+}
+
+''', '''    print("the cat r2d2 Жук".words().map(describe))''', '["article", "word", "mixed", "word"]'],
+  ["find-in-a-template", "is_letter inside find gives a Char?, shown in a template with ?? for a tag with no letter.", "14.2, 2.7, 1.7, 1.11", "list.find, string.chars, lambda, operator.default, for", "", '''    for tag in ["#12", "--", "#todo"] {
+        const first = tag.chars().find(c => c.is_letter())
+        print(`{tag}: {first ?? '-'}`)
+    }''', "#12: -\n--: -\n#todo: t"],
+  ["record-method", "A record's method keeps the first character of each word when is_letter is true for it.", "14.2, 2.4, 2.5", "record, record.methods, string.words, list.map, list.filter, list.join, string.index, lambda", '''type Person {
+    name: String
+
+    fn initials(self) -> String {
+        self.name.words().map(w => w[0]).filter(c => c.is_letter()).join("")
+    }
+}
+
+''', '''    print(Person(name: "Asha (Ravi) Rao").initials())''', "AR"],
+  ["dict-keyed-by-text", "is_letter counts the letters of each word into a dict keyed by the word, printed whole.", "14.2, 2.2, 4.4, 1.11", "dict, for, string.words, list.count, string.chars, lambda", "", '''    let counts: {String: Int} = {:}
+    for word in "tea-2 milk Ωmega".words() {
+        counts[word] = word.chars().count(c => c.is_letter())
+    }
+    print(counts)''', '{"tea-2": 3, "milk": 4, "Ωmega": 5}'],
+  ["spawned-task", "A spawned task counts letters with is_letter, and wait gives the count.", "14.2, 9.1", "spawn, task.wait, catch, list.count, string.chars, lambda", '''fn letters(text: String) -> Int {
+    text.chars().count(c => c.is_letter())
+}
+
+''', '''    const task = spawn letters("Flat 4B, Pune")
+    print(task.wait() catch 0)''', "9"],
+]

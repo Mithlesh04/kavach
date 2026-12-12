@@ -1,0 +1,28 @@
+schema = 1
+item = "gpu fn"
+category = "edges"
+about = "A `gpu fn` clamps {what}, and the mapped list keeps it as the CPU does."
+spec = "15.1, 15.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "list.map"
+needs = "gpu"
+template = '''
+gpu fn keep(x: {type}) -> {type} {
+    x.clamp({low}, {high})
+}
+
+fn main() {
+    const xs: [{type}] = [{value}]
+    print(xs.map(keep))
+}
+'''
+expect_output = ["[{output}]"]
+columns = ["name", "what", "type", "low", "high", "value", "output"]
+rows = [
+  ["int32-smallest",  "the smallest `Int32` to its whole range",   "Int32",  "-2147483648", "2147483647", "-2147483648", "-2147483648"],
+  ["int32-largest",   "the largest `Int32` to its whole range",    "Int32",  "-2147483648", "2147483647", "2147483647",  "2147483647"],
+  ["uint32-zero",     "a `UInt32` of 0 to its whole range",        "UInt32", "0",           "4294967295", "0",           "0"],
+  ["uint32-largest",  "the largest `UInt32` to its whole range",   "UInt32", "0",           "4294967295", "4294967295",  "4294967295"],
+  ["int32-to-narrow", "the largest `Int32` to -5 to 5",            "Int32",  "-5",          "5",          "2147483647",  "5"],
+]

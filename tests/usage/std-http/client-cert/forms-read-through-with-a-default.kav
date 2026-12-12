@@ -1,0 +1,23 @@
+// Item: std.http.Request.client_cert
+// Category: forms
+// About: ?. reads the common name when there is a certificate, and ?? gives a default when there is none.
+// Spec: 14.11, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.ClientCert
+// expect output: orders
+// expect output: anonymous
+
+use std.http
+use std.net
+
+fn caller(r: Request) -> String {
+    r.client_cert?.common_name ?? "anonymous"
+}
+
+fn main() {
+    const names = ClientCert(common_name: "orders", dns: [], uris: [])
+    print(caller(Request(method: "GET", path: "/", headers: [], body: Bytes([]), client_cert: names)))
+    print(caller(Request(method: "GET", path: "/", headers: [], body: Bytes([]))))
+}

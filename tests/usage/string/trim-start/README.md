@@ -14,7 +14,7 @@ Conformance: [text-trim-start-and-end-take-tabs-and-line-breaks](../../../confor
 | [nest-count-indentation](nest-count-indentation.kav) | nest | positive | trim_start's length is subtracted from the line's to count its indentation. |
 | [chain-read-a-heading](chain-read-a-heading.kav) | chain | positive | trim_start, remove_prefix and trim_start again read a Markdown heading. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-indentation.cases.toml](mix-indentation.cases.toml) | mix | positive, 7 rows | before a match on a Char, a dict key, find with ?., record fields, sort_by, a named default, a spawned task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | trim_start takes no argument. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

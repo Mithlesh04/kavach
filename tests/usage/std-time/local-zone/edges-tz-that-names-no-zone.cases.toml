@@ -1,0 +1,24 @@
+schema = 1
+item = "std.time.local_zone"
+category = "edges"
+about = "TZ={tz}, {name}, is passed over: local_zone still gives a zone the database has, never that text, and never fails."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+env = { TZ = "{tz}" }
+template = '''
+use std.time
+
+fn main() ! Error {
+    const here = time.local_zone()
+    const again = try time.zone(here.name)
+    print(`{{here.name != "{tz}"}} {{again.name == here.name}}`)
+}
+'''
+expect_output = ["true true"]
+columns = ["name", "tz"]
+rows = [
+  ["a-name-the-database-lacks", "Atlantis/Capital"],
+  ["a-posix-rule",              "IST-5:30"],
+]

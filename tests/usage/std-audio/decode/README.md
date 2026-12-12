@@ -7,5 +7,6 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-wav-made-in-the-program](basic-wav-made-in-the-program.kav) | basic | positive | a 52-byte WAV file built from numbers |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
 
-Playing, voices and recording reach the sound device, so no case plays a sound; their capabilities (`Audio`, `Microphone`) are checked in the conformance tests ([tests/conformance/14-standard-library](../../../conformance/14-standard-library/README.md)).
+Recording reaches the microphone, so no case records; the capabilities of playing and recording (`Audio`, `Microphone`) are checked in the conformance tests ([tests/conformance/14-standard-library](../../../conformance/14-standard-library/README.md)).

@@ -1,0 +1,21 @@
+schema = 1
+item = "spawn process"
+category = "fails"
+about = "A call run by spawn process {way}, and .wait() gives the error."
+spec = "9.8, 9.1, 9.6, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, catch"
+needs = "process"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["way", "top", "body", "out"]
+rows = [
+  ["fails-with-its-own-error", "type Problem = Empty\n\nfn first(xs: [Int]) -> Int ! Problem {\n    if xs.is_empty() {\n        fail Problem.Empty\n    }\n    xs[0]\n}\n\n", "const job = spawn process first([])\n    print(job.wait() catch e => {\n        print(e)\n        -1\n    })", "Empty\n-1"],
+  ["panics", "fn pick(xs: [Int], at: Int) -> Int {\n    xs[at]\n}\n\n", "const job = spawn process pick([1, 2], 5)\n    const got = job.wait() catch e => {\n        print(`{e}`.starts_with(\"panicked: index 5 is out of range\"))\n        -1\n    }\n    print(got)", "true\n-1"],
+  ["is-cancelled-while-it-spins", "fn spin() -> Int {\n    let n = 0\n    while true {\n        n = n % 1000 + 1\n    }\n    n\n}\n\n", "const job = spawn process spin()\n    job.cancel()\n    print(job.wait() catch e => {\n        print(e)\n        -1\n    })", "the task was cancelled\n-1"],
+]

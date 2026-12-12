@@ -1,0 +1,23 @@
+// Item: std.net.parse_ip
+// Category: mix
+// About: An address's version field, matched in a match, tells IPv4 from IPv6.
+// Spec: 14.10, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: 192.0.2.7 is IPv4
+// expect output: 2001:db8::7 is IPv6
+
+use std.net
+
+fn main() ! Error {
+    for text in ["192.0.2.7", "2001:DB8::7"] {
+        const ip = try net.parse_ip(text)
+        const kind = match ip.version {
+            4 => "IPv4",
+            _ => "IPv6",
+        }
+        print(`{ip} is {kind}`)
+    }
+}

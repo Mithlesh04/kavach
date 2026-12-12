@@ -1,0 +1,41 @@
+// Item: kavach-cli.add
+// Category: mix
+// About: kavach add puts a second dependency beside one already in [dependencies], and the program uses both.
+// Spec: 10.5, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, kavach-cli.run, use
+// Command: kavach add geometry --path libs/geometry
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "libs/money" }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(whole: Int) -> Int {
+//         whole * 100
+//     }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect output: 600
+
+use geometry
+use money
+
+fn main() {
+    print(money.cents(geometry.area(2, 3)))
+}

@@ -1,0 +1,22 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: misuse
+// About: going_away gives a Bool and never fails, so try on it handles an error that can't happen.
+// Spec: 14.11, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     if c.going_away() {
+// expect compile error
+
+use std.http.h2
+
+fn still_good(c: H2Client) -> Bool {
+    if try c.going_away() {     // error: can-fail
+        return false
+    }
+    true
+}
+
+fn main() {
+}

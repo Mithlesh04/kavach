@@ -1,0 +1,17 @@
+// Item: std.ai.count
+// Category: basic
+// About: A test block without with Ai = real calls no provider method, so the count is 0 tokens, marked as a dry run.
+// Spec: 8.4, 11.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.ai
+
+test "a test block counts nothing" uses Ai {
+    const n = try ai.count("Refund order 7?")
+    assert n.tokens == 0
+    assert String(n) == "about 0 tokens (dry run: nothing was counted)"
+}

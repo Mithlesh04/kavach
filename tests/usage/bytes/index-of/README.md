@@ -14,7 +14,7 @@ Conformance: [bytes-index-of-finds-a-part](../../../conformance/02-types/bytes-i
 | [nest-in-a-slice](nest-in-a-slice.kav) | nest | positive | index_of's position ends a slice that takes the first line of a message. |
 | [chain-after-slice](chain-after-slice.kav) | chain | positive | index_of works on a slice. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-lines-and-optionals.cases.toml](mix-with-lines-and-optionals.cases.toml) | mix | positive, 6 rows | index_of for each line through if let, in a match with a guard, with a dict keyed by text, in lambdas, after an optional chain, and in a while loop that splits |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-text-part](misuse-text-part.kav) | misuse | negative | index_of on Bytes takes Bytes, not text. |
 | n/a | fails | | It never fails: a part not found gives `none` |

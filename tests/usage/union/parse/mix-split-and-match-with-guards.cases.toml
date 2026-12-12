@@ -1,0 +1,38 @@
+schema = 1
+item = "union.parse"
+category = "mix"
+about = "The line \"{line}\" is split, its count converted with catch, and parse's result matched with a guard and an arm for none."
+spec = "2.6, 2.7, 2.1, 4.3, 5.3, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.split, catch, match"
+template = '''
+type Command = Start | Stop | Wait
+
+fn plan(line: String) -> String {
+    const parts = line.split(" ")
+    const count = Int(parts[1]) catch 0
+    match Command.parse(parts[0]) {
+        Command.Wait if count > 5 => "long wait",
+        Command.Wait => `wait {{count}}`,
+        Command.Start => "go",
+        Command.Stop => "halt",
+        none => `unknown: {{parts[0]}}`,
+    }
+}
+
+fn main() {
+    print(plan("{line}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "line", "shown"]
+rows = [
+  ["start",           "Start 0",   "go"],
+  ["wait-at-limit",   "Wait 5",    "wait 5"],
+  ["wait-past-limit", "Wait 6",    "long wait"],
+  ["count-not-a-number", "Wait x", "wait 0"],
+  ["stop",            "Stop 1",    "halt"],
+  ["other-word",      "Jump 1",    "unknown: Jump"],
+  ["other-case",      "wait 9",    "unknown: wait"],
+]

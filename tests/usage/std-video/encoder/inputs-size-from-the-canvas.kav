@@ -1,0 +1,22 @@
+// Item: std.video.encoder
+// Category: inputs
+// About: An encoder takes its size from the canvas it will read, `canvas.width` and `canvas.height`, and its rate from a constant.
+// Spec: 14.38, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, const
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 320 × 180 at 24 a second
+
+use std.gpu
+use std.video
+
+fn main() ! Error uses Window, Console {
+    const fps = 24
+    const canvas = try gpu.canvas(320, 180)
+    const enc = try video.encoder(canvas.width, canvas.height, fps)
+    print(`{enc.width} × {enc.height} at {enc.fps} a second`)
+}

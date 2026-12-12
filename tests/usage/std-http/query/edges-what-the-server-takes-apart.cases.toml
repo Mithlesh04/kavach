@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.Request.query"
+category = "edges"
+about = "When the client asks for {asked}, the handler gets {name}: path {path} and query \"{query}\"."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.serve, std.http.get, std.http.text, std.net.listen"
+needs = "net"
+template = '''
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.text(200, `{{r.path}} | {{r.query}}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    print((try http.get("http://" + listener.address() + "{asked}")).body.text() ?? "")
+}
+'''
+expect_output = ["{path} | {query}"]
+columns = ["name", "asked", "path", "query"]
+rows = [
+  ["a-question-mark-with-nothing-after", "/search?",           "/search", ""],
+  ["the-fragment-left-out",              "/menu?page=2#top",   "/menu",   "page=2"],
+  ["a-space-sent-encoded",               "/search?q=tea cup",  "/search", "q=tea%20cup"],
+  ["a-second-question-mark-kept",        "/ask?q=why?",        "/ask",    "q=why?"],
+  ["percent-escapes-kept-as-sent",       "/search?q=caf%C3%A9", "/search", "q=caf%C3%A9"],
+]

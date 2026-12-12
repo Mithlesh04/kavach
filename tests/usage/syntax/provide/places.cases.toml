@@ -6,7 +6,7 @@ spec = "3.12, 2.21"
 since = "1.0.0"
 source = "ai"
 uses = "distinct, if, for, match, lambda, record"
-template = """
+template = '''
 type Tag = distinct String
 
 fn tagged(text: String) -> String {
@@ -17,7 +17,7 @@ fn tagged(text: String) -> String {
 fn main() {
     {body}
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["place", "top", "body", "out"]
 rows = [

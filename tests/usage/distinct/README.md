@@ -11,7 +11,7 @@ Float types are left out of `ops.cases.toml`: `==` on floats worked out while ru
 | [literals.cases.toml](literals.cases.toml) | literals | 5 rows | Made from a literal, arithmetic, a call, another's value |
 | [literals-past.cases.toml](literals-past.cases.toml) | literals | 5 rows | Made from a value of another type |
 | [declare.cases.toml](declare.cases.toml) | declare | one row per built-in type | A distinct type of each type it can hold |
-| [declare-past.cases.toml](declare-past.cases.toml) | declare | 6 rows | Types it can't hold |
+| [declare-past.cases.toml](declare-past.cases.toml) | declare | 7 rows | Types it can't hold |
 | [convert.cases.toml](convert.cases.toml) | convert | 7 rows | `.value`, text, a template, in lists and dicts, sorted |
 | [convert-json.cases.toml](convert-json.cases.toml) | convert | 5 rows | JSON, written and read back |
 | [ops.cases.toml](ops.cases.toml) | ops | one row per whole-number type | `==` and `!=` |

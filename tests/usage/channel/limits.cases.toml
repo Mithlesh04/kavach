@@ -6,7 +6,7 @@ spec = "9.4"
 since = "1.0.0"
 source = "ai"
 uses = "sender.try_put, sender.close, for"
-template = """
+template = '''
 fn main() {
     const (send, receive) = Channel<Int>(capacity: {cap})
     let accepted = 0
@@ -22,7 +22,7 @@ fn main() {
     }
     print(`{{accepted}} {{taken}}`)
 }
-"""
+'''
 expect_output = ["{cap} {cap}"]
 columns = ["cap"]
 rows = [

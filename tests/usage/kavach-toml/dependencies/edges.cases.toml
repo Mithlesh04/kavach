@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "edges"
+about = "A dependency named {dep} in the folder {folder}, {what}, is used by that name."
+spec = "10.12, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out)"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies]\n{dep} = {{ path = \"{folder}\" }}\n", "{folder}/kavach.toml" = "[package]\nname = \"{dep}\"\nversion = \"0.1.0\"\n", "{folder}/src/lib.kav" = "pub(out) fn count() -> Int {\n    3\n}\n" }
+template = '''
+use {dep}
+
+fn main() {
+    print({dep}.count())
+}
+'''
+expect_output = ["3"]
+columns = ["name", "dep", "folder", "what"]
+rows = [
+  ["one-letter",       "m",                       "libs/m",                  "a name of one letter" ],
+  ["digits",           "geo2d",                   "libs/geo2d",              "a name with digits" ],
+  ["underscores",      "shop_ui_kit",             "libs/shop_ui_kit",        "a name with underscores" ],
+  ["long-name",        "receipts_and_invoices_v2", "libs/receipts_and_invoices_v2", "a long name" ],
+  ["folder-space",     "money",                   "libs/my money",           "a folder with a space" ],
+  ["folder-deep",      "money",                   "vendor/libs/shared/money", "a folder four levels down" ],
+  ["folder-unicode",   "money",                   "libs/पैसा",                "a folder with a Unicode name" ],
+]

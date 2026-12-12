@@ -1,0 +1,29 @@
+// Item: only
+// Category: types
+// About: Inside `if e is DbError.NotFound`, e is a DbError only NotFound, so a function that takes that form accepts it.
+// Spec: 2.24, 2.15, 2.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.is, if
+// expect output: NotFound: try again later
+// expect output: give up
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn retry_note(e: DbError only NotFound) -> String {
+    `{e.name()}: try again later`
+}
+
+fn describe(e: DbError) -> String {
+    if e is DbError.NotFound {
+        retry_note(e)
+    } else {
+        "give up"
+    }
+}
+
+fn main() {
+    print(describe(DbError.NotFound(key: "a7")))
+    print(describe(DbError.Down(reason: "disk")))
+}

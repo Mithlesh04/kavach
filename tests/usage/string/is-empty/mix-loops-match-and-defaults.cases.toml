@@ -1,0 +1,74 @@
+schema = 1
+item = "string.is_empty"
+category = "mix"
+about = "{about}"
+spec = "14.2, 2.19, 4.1, 4.3, 4.4, 4.5, 4.6, 2.2, 2.7, 3.2, 3.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.slice, for, continue, while, if, match, list.push, list.any, list.all, lambda, dict, dict.get, operator.optional-chain, named-arguments"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-with-continue", "A for loop over lines skips the empty one with continue and keeps the rest in a list.", "", '''
+    let kept: [String] = []
+    for line in `a\n\nb\n`.lines() {
+        if line.is_empty() {
+            continue
+        }
+        kept.push(line)
+    }
+    print(kept)''', '["a", "b"]'],
+  ["match-guard-on-text", "A match on text tests is_empty in a guard before the arm that takes any name.", '''
+fn greet(name: String) -> String {
+    match name {
+        n if n.is_empty() => "Hello, stranger",
+        n => `Hello, {n}`,
+    }
+}
+
+''', '''
+    print(greet(""))
+    print(greet("Asha"))''', '''
+Hello, stranger
+Hello, Asha'''],
+  ["dict-get-optional-chain", "is_empty runs through ?. on a dict's get, and gives none for a missing key.", "", '''
+    const nicks = {"asha": "", "ravi": "rk"}
+    print(nicks.get("asha")?.is_empty())
+    print(nicks.get("ravi")?.is_empty())
+    print(nicks.get("meera")?.is_empty())''', '''
+true
+false
+none'''],
+  ["named-argument-default", "A function gives its fallback for empty text, with the default and with a named argument.", '''
+fn label(text: String, fallback: String = "(none)") -> String {
+    if text.is_empty() { fallback } else { text }
+}
+
+''', '''
+    print(label(""))
+    print(label("", fallback: "-"))
+    print(label("tea"))''', '''
+(none)
+-
+tea'''],
+  ["lambdas-in-any-and-all", "Lambdas given to any and all test each text with is_empty.", "", '''
+    const parts = ["a", ""]
+    print(parts.any(s => s.is_empty()))
+    print(parts.all(s => s.is_empty()))''', '''
+true
+false'''],
+  ["while-loop-on-a-slice", "A while loop cuts the first character off until the text is empty.", "", '''
+    let rest = "abc"
+    while not rest.is_empty() {
+        print(rest)
+        rest = rest[1:]
+    }''', '''
+abc
+bc
+c'''],
+]

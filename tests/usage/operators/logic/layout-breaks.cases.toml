@@ -1,0 +1,31 @@
+schema = 1
+item = "operator.logic"
+category = "layout"
+about = "A line that starts with `{word}` doesn't continue the line before it (1.1), and `{word}` can't start a statement."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const paid = true
+    const shipped = false
+    const ready = paid
+        {word} shipped    // error: syntax
+    print(ready)
+}
+'''
+fix = '''
+fn main() {
+    const paid = true
+    const shipped = false
+    const ready = paid {word}
+        shipped
+    print(ready)
+}
+'''
+expect_compile_error = true
+columns = ["case", "word"]
+rows = [
+  ["and", "and"],
+  ["or", "or"],
+]

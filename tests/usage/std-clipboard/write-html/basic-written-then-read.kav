@@ -1,0 +1,16 @@
+// Item: std.clipboard.write_html
+// Category: basic
+// About: HTML written to the clipboard with its plain-text twin is read back as it was written.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_html
+// expect test pass
+
+use std.clipboard
+
+test "copied HTML is pasted as HTML" uses Clipboard {
+    try clipboard.write_html("<b>order 7</b> refunded", "order 7 refunded")
+    assert (try clipboard.read_html()) == "<b>order 7</b> refunded"
+}

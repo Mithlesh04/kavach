@@ -1,0 +1,32 @@
+// Item: kavach-toml.limits.files
+// Category: nest
+// About: [limits.files] gives two files their own limits, the entry and a module in a folder, so both compile under file_lines = 3.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 60
+//     "src/billing/invoice.kav" = 10
+// File: src/billing/invoice.kav
+//     pub fn total(prices: [Int]) -> Int {
+//         const subtotal = prices.sum(p => p)
+//         const tax = subtotal * 18 / 100
+//         subtotal + tax
+//     }
+// expect output: 377
+
+use billing.invoice
+
+fn main() {
+    print(invoice.total([120, 120, 80]))
+}

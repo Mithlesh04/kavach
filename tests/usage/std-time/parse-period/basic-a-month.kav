@@ -1,0 +1,15 @@
+// Item: std.time.parse_period
+// Category: basic
+// About: time.parse_period reads a period written as ISO 8601 writes a duration; P1M is one month.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: P1M: 1 months, 0 days, 0 ms
+
+use std.time
+
+fn main() ! Error {
+    const p = try time.parse_period("P1M")
+    print(`{p.iso()}: {p.months} months, {p.days} days, {p.duration.ms} ms`)
+}

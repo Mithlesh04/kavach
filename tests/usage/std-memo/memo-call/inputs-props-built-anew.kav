@@ -1,0 +1,32 @@
+// Item: std.memo.Memo.call
+// Category: inputs
+// About: Props from a variable and equal props built anew by a call count as the same, so the function runs once.
+// Spec: 14.37, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, record
+// expect output: drawing Inbox
+// expect output: Inbox: 3
+// expect output: Inbox: 3
+
+use std.memo
+
+type Row {
+    label: String
+    count: Int
+}
+
+fn inbox() -> Row {
+    Row(label: "Inbox", count: 3)
+}
+
+fn main() {
+    const row = memo.new((r: Row) => {
+        print(`drawing {r.label}`)
+        `{r.label}: {r.count}`
+    })
+    const first = inbox()
+    print(row.call(first))
+    print(row.call(inbox()))
+}

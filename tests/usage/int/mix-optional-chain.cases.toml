@@ -1,0 +1,47 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`?.{method}` on the first item of a list of {in_type}, with `??` giving a fallback for an empty list."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "list.first, operator.optional-chain, operator.default"
+template = '''
+fn first_shown(readings: [{in_type}]) -> {out_type} {
+    readings.first()?.{method} ?? {fallback}
+}
+
+fn main() {
+    print(first_shown([{a}, {b}]), first_shown([]))
+}
+'''
+expect_output = ["{first} {fallback}"]
+columns = ["case", "func", "in_type", "out_type", "method", "a", "b", "fallback", "first"]
+rows = [
+  ["abs", "int.abs", "Int<range: -20..=20>", "Int<range: -20..=20>", "abs()", "-7", "12", "0", "7"],
+  ["neg", "int.neg", "Int", "Int", "neg()", "-7", "12", "0", "7"],
+  ["bit-not", "int.bit_not", "Int8", "Int8", "bit_not()", "-7", "12", "0", "6"],
+  ["count-ones", "int.count_ones", "UInt8", "Int", "count_ones()", "7", "12", "0", "3"],
+  ["leading-zeros", "int.leading_zeros", "Int16", "Int", "leading_zeros()", "-7", "12", "0", "0"],
+  ["trailing-zeros", "int.trailing_zeros", "UInt16", "Int", "trailing_zeros()", "7", "12", "0", "0"],
+  ["sub", "int.sub", "UInt32", "UInt32", "sub(5)", "7", "12", "0", "2"],
+  ["mul", "int.mul", "UInt64", "UInt64", "mul(3)", "7", "12", "0", "21"],
+  ["div", "int.div", "Int<bits: 12>", "Int<bits: 12>", "div(4)", "-7", "12", "0", "-1"],
+  ["rem", "int.rem", "UInt<bits: 12>", "UInt<bits: 12>", "rem(4)", "7", "12", "0", "3"],
+  ["mod", "int.mod", "Int<bits: 24>", "Int<bits: 24>", "mod(4)", "-7", "12", "0", "1"],
+  ["div-floor", "int.div_floor", "Int", "Int", "div_floor(4)", "-7", "12", "0", "-2"],
+  ["min", "int.min", "Int", "Int", "min(10)", "-7", "12", "0", "-7"],
+  ["max", "int.max", "Int8", "Int8", "max(10)", "-7", "12", "0", "10"],
+  ["clamp", "int.clamp", "UInt8", "UInt8", "clamp(0, 10)", "7", "12", "0", "7"],
+  ["bit-and", "int.bit_and", "Int16", "Int16", "bit_and(6)", "-7", "12", "0", "0"],
+  ["bit-or", "int.bit_or", "UInt16", "UInt16", "bit_or(6)", "7", "12", "0", "7"],
+  ["wrapping-add", "int.wrapping_add", "Int32", "Int32", "wrapping_add(120)", "-7", "12", "0", "113"],
+  ["pow", "int.pow", "UInt32", "UInt32", "pow(2)", "7", "12", "0", "49"],
+  ["is-even", "int.is_even", "Int", "Bool", "is_even()", "-7", "12", "false", "false"],
+  ["is-odd", "int.is_odd", "Int", "Bool", "is_odd()", "-7", "12", "false", "true"],
+  ["checked-add", "int.checked_add", "Int<bits: 24>", "Int<bits: 24>", "checked_add(120)", "-7", "12", "0", "113"],
+  ["checked-sub", "int.checked_sub", "Int", "Int", "checked_sub(120)", "-7", "12", "0", "-127"],
+  ["checked-mul", "int.checked_mul", "Int", "Int", "checked_mul(20)", "-7", "12", "0", "-140"],
+  ["checked-div", "int.checked_div", "Int8", "Int8", "checked_div(4)", "-7", "12", "0", "-1"],
+  ["checked-pow", "int.checked_pow", "UInt8", "UInt8", "checked_pow(3)", "7", "12", "0", "0"],
+]

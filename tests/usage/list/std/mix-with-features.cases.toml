@@ -1,0 +1,81 @@
+schema = 1
+item = "list.std"
+category = "mix"
+about = "std {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["per-group-in-a-for-loop", "of each group a group_by makes is shown in a for loop over the groups", "2.4, 4.4, 1.11, 2.7", "record, list.group_by, for, operator.default", '''type Reading {
+    sensor: String
+    value: Float
+}''', '''const readings = [
+        Reading(sensor: "a", value: 1.0),
+        Reading(sensor: "b", value: 4.0),
+        Reading(sensor: "a", value: 3.0),
+        Reading(sensor: "a", value: 5.0),
+        Reading(sensor: "b", value: 4.0),
+    ]
+    for (sensor, group) in readings.group_by(.sensor) {
+        print(`{sensor}: {group.std(.value) ?? 0.0}`)
+    }''', "a: 2.0\nb: 0.0"],
+  ["if-let-and-a-named-correction", "of one value is none for if let to find, and 0.0 with correction 0 by name", "1.13, 4.2, 2.7", "module-constant, if let, operator.default, named-arguments", '''const waits = [7]''', '''if let spread = waits.std(w => w) {
+        print(`spread {spread}`)
+    } else {
+        print("too few to measure")
+    }
+    print(waits.std(w => w, correction: 0) ?? -1.0)''', "too few to measure\n0.0"],
+  ["matched-with-none-and-a-guard", "gives an optional that a match takes apart with none, a guarded name and the rest", "4.3, 2.7, 1.11", "match, optional", '''fn verdict(spread: Float?) -> String {
+    match spread {
+        none => "no data",
+        s if s > 1.0 => `unsteady ({s})`,
+        _ => "steady",
+    }
+}''', '''print(verdict([1, 3, 5].std(x => x)), verdict([2, 2].std(x => x)), verdict([4].std(x => x)))''', "unsteady (2.0) steady no data"],
+  ["in-a-generic-function", "runs in a generic function bounded by Number, a Float for Ints and Float32s alike", "2.9, 2.1", "generics, named-arguments, operator.default", '''fn spread<T: Number>(values: [T]) -> Float {
+    values.std(v => v, correction: 0) ?? 0.0
+}''', '''print(spread([1, 3]), spread([Float32(2.0), Float32(6.0)]))''', "1.0 2.0"],
+  ["after-try-in-an-error-function", "runs on floats read with try in a function that can fail, and main catches the error", "5.2, 5.3, 5.5, 2.1", "try, catch, for, list.push, string.split, float", '''fn spread_of(text: String) -> Float ! Error {
+    let values: [Float] = []
+    for part in text.split(" ") {
+        values.push(try Float(part))
+    }
+    values.std(v => v) ?? 0.0
+}''', '''print(spread_of("10 20 30") catch -1.0)
+    print(spread_of("10 x") catch -1.0)''', "10.0\n-1.0"],
+  ["inside-spawned-tasks", "runs in two tasks, a value and none printed after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, optional", '''fn sample_std(xs: [Int]) -> Float? {
+    xs.std(x => x)
+}''', '''const a = spawn sample_std([2, 4, 6])
+    const b = spawn sample_std([5])
+    print(a.wait() catch none, b.wait() catch none)''', "2.0 none"],
+  ["in-a-record-method", "runs in a record's method, compared with > and shown", "2.4, 2.5, 1.8", "record, named-arguments, operator.default, operator.compare", '''type Class {
+    marks: [Int]
+
+    fn spread(self) -> Float {
+        self.marks.std(m => m, correction: 0) ?? 0.0
+    }
+}''', '''print(Class(marks: [60, 70, 80, 90]).spread() > 10.0, Class(marks: [50, 50]).spread())''', "true 0.0"],
+  ["per-dict-value", "of each value of a dict of lists, through map_values, an optional where too short", "1.13, 2.2, 1.11, 2.7", "module-constant, dict.map_values, optional", '''const prices = {"tea": [10, 20, 30], "jam": [5]}''', '''print(prices.map_values(p => p.std(x => x)))''', "{\"tea\": 10.0, \"jam\": none}"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example, named-arguments, operator.default", '''fn steadiness(xs: [Float]) -> Float
+    example steadiness([3.0, 5.0]) == 1.0
+{
+    xs.std(x => x, correction: 0) ?? 0.0
+}''', '''print(steadiness([1.0, 1.0, 4.0, 4.0]))''', "1.5"],
+  ["in-a-test-block", "of text lengths is checked by a test block against zero", "11.8, 1.8", "test, assert, string.len, operator.default", '''fn spread_of_lengths(words: [String]) -> Float {
+    words.std(w => w.len()) ?? 0.0
+}
+
+test "spread_of_lengths of equal words is zero" {
+    assert spread_of_lengths(["ab", "cd", "ef"]) == 0.0
+}''', '''print(spread_of_lengths(["a", "abcde", "abc"]))''', "2.0"],
+]

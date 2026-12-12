@@ -1,0 +1,41 @@
+schema = 1
+item = "std.collections.flatten"
+category = "mix"
+about = "Posts, records with an optional list of tags, give their tags through ?? to flatten; a match guard sums them up, and a for loop skips untagged posts with continue ({id})."
+spec = "14.9, 2.4, 2.7, 4.3, 4.4, 4.6, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, optional, operator.default, lambda, match, for, if, continue, operator.compare, list.map, list.len"
+template = '''
+use std.collections
+
+type Post {
+    title: String
+    tags: [String]?
+}
+
+fn main() {
+    const posts: [Post] = {posts}
+    const tags = collections.flatten(posts.map(post => post.tags ?? []))
+    const summary = match tags.len() {
+        0 => "no tags"
+        n if n > 3 => `{{n}} tags, too many`
+        n => `{{n}} tags`
+    }
+    print(summary)
+    for post in posts {
+        if post.tags == none {
+            continue
+        }
+        print(`{{post.title}}: {{post.tags}}`)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "posts", "shown"]
+rows = [
+  ["every-post-tagged", '[Post(title: "Fast servers", tags: ["web", "rust"]), Post(title: "First steps", tags: ["kavach"])]', '3 tags\nFast servers: ["web", "rust"]\nFirst steps: ["kavach"]'],
+  ["a-post-untagged", '[Post(title: "Notes", tags: none), Post(title: "Tips", tags: ["a", "b", "c", "d"])]', '4 tags, too many\nTips: ["a", "b", "c", "d"]'],
+  ["an-empty-list-is-not-none", '[Post(title: "Draft", tags: [])]', 'no tags\nDraft: []'],
+  ["no-posts", '[]', 'no tags'],
+]

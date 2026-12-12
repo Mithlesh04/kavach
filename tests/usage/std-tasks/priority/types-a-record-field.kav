@@ -1,0 +1,20 @@
+// Item: std.tasks.Priority
+// Category: types
+// About: A record may have a Priority field, which the record prints by its variant's name.
+// Spec: 9.9, 2.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Worker(name: "sound", level: High)
+
+use std.tasks
+
+type Worker {
+    name: String
+    level: tasks.Priority
+}
+
+fn main() {
+    print(Worker(name: "sound", level: tasks.Priority.High))
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "std.json.schema"
+category = "mix"
+about = "A for loop over a schema's properties matches each field's type with a guard, and an if reads minimum and anyOf: {name}."
+spec = "2.12, 4.1, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, destructuring, match, if, json.index, json.object, json.is_null, json.len"
+template = '''
+use std.json
+
+type Product {
+    {fields}
+}
+
+fn main() {
+    const props = json.schema<Product>()["properties"]
+    for (name, field) in props.object() ?? {:} {
+        const kind = match field["type"] {
+            Json.Text(t) if t == "integer" => if field["minimum"].is_null() { "whole" } else { "whole, not negative" },
+            Json.Text(t) => t,
+            _ => if field["anyOf"].len() > 0 { "optional" } else { "?" },
+        }
+        print(name, kind)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "fields", "shown"]
+rows = [
+  ["text-unsigned-and-float", "title: String\n    stock: UInt8\n    price: Float", "title string\nstock whole, not negative\nprice number"],
+  ["int-list-and-bool",       "id: Int\n    tags: [String]\n    active: Bool",     "id whole\ntags array\nactive boolean"],
+  ["an-optional",             "id: Int\n    note: String?",                         "id whole\nnote optional"],
+  ["decimal-and-uint64",      "total: Decimal\n    big: UInt64",                    "total number\nbig whole, not negative"],
+]

@@ -1,0 +1,35 @@
+schema = 1
+item = "std.net.connect_unix"
+category = "inputs"
+about = "net.connect_unix takes the socket's path as {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.listen_unix, std.net.Listener.accept"
+needs = "net, files"
+template = '''
+use std.net
+
+fn take_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const path = "orders.sock"
+    const listener = try net.listen_unix(path)
+    const server = spawn take_one(listener)
+    const conn = try net.connect_unix({path})
+    print("connected")
+    conn.close()
+    try server.wait()
+    listener.close()
+}
+'''
+expect_output = ["connected"]
+columns = ["name", "path"]
+rows = [
+  ["a-variable",                 'path'],
+  ["the-listener-s-address",     'listener.address()'],
+  ["a-template",                 '`{path.split(".")[0]}.sock`'],
+]

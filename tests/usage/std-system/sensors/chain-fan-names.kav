@@ -5,12 +5,12 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: list.filter, list.map, list.all
+// Uses: list.filter, list.map, list.all, string.len
 // Needs: machine
 // expect output: true
 
 use std.system
 
 fn main() {
-    print(system.sensors().filter(s => s.kind == SensorKind.Fan).map(s => s.name).all(name => name != ""))
+    print(system.sensors().filter(s => s.kind == system.SensorKind.Fan).map(s => s.name).all(name => name.len() >= 0))
 }

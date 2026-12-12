@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | named function, lambdas to numbers, text, tuples |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-map-values](nest-in-map-values.kav) | nest | positive | map_values inside map_values |
 | [chain-to-list](chain-to-list.kav) | chain | positive | map_values, to_list, sort_by |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-union-values-and-a-closure.cases.toml](mix-union-values-and-a-closure.cases.toml) | mix | positive, 4 rows | union values, a lambda closing over a local |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, Unicode, optionals, lists, tuple keys |
 | [misuse-wrong-result-type](misuse-wrong-result-type.kav) | misuse | negative | a lambda giving the wrong type |
 | n/a | fails | | it fails only where its lambda does |

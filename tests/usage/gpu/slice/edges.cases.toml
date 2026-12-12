@@ -1,0 +1,32 @@
+schema = 1
+item = "list.slice"
+category = "edges"
+about = "{what} of a list in GPU memory gives the CPU's items."
+spec = "15.4, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, list.map"
+needs = "gpu"
+env = { KAVACH_GPU = "on" }
+template = '''
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [0, 1, 2, 3, 4, 5]
+    xs = xs.map(step)
+    print({slice})
+}
+'''
+expect_output = ["{items}"]
+columns = ["case", "slice", "items", "what"]
+rows = [
+  ["whole",              "xs[:]",       "[1, 2, 3, 4, 5, 6]", "The whole slice"],
+  ["empty",              "xs[3:3]",     "[]",                 "An empty slice"],
+  ["from-the-end",       "xs[#2:]",     "[5, 6]",             "A slice from #2"],
+  ["backwards",          "xs[::-1]",    "[6, 5, 4, 3, 2, 1]", "A backwards slice"],
+  ["backwards-by-two",   "xs[#1:0:-2]", "[6, 4, 2]",          "A backwards slice by two"],
+  ["clamped-end",        "xs[4:100]",   "[5, 6]",             "A slice past the end, clamped"],
+  ["every-third",        "xs[1::3]",    "[2, 5]",             "A slice of every third item"],
+]

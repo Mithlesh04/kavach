@@ -1,0 +1,86 @@
+schema = 1
+item = "std.net.parse_cidr"
+category = "mix"
+about = "net.parse_cidr's networks are used {how}."
+spec = "14.10, 1.13, 2.2, 2.4, 2.6, 2.7, 2.20, 4.2, 4.3, 4.4, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.parse_ip, std.net.Cidr.contains, for"
+template = '''
+use std.net
+
+{decls}fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "decls", "body", "out"]
+rows = [
+  ["as-a-module-constant-made-with-catch", '''const office = net.parse_cidr("10.0.0.0/8") catch _ => panic("the office network is written wrong")
+
+''', '''for text in ["10.20.30.40", "192.0.2.1"] {
+        print(`{text}: {office.contains(try net.parse_ip(text))}`)
+    }''', "10.20.30.40: true\n192.0.2.1: false"],
+  ["in-records-with-a-default-and-a-field-left-out-found-with-if-let", '''type Rule {
+    network: Cidr
+    label?: String
+    allow: Bool = true
+}
+
+fn decide(rules: [Rule], client: IpAddress) -> String {
+    if let rule = rules.find(r => r.network.contains(client)) {
+        const name = rule.label ?? rule.network.display()
+        return if rule.allow { `{name}: allowed` } else { `{name}: refused` }
+    }
+    "no rule: refused"
+}
+
+''', '''const rules = [
+        Rule(network: try net.parse_cidr("10.9.0.0/16"), allow: false),
+        Rule(network: try net.parse_cidr("10.0.0.0/8"), label: "office"),
+    ]
+    for text in ["10.9.1.2", "10.1.1.1", "192.0.2.1"] {
+        print(`{text} {decide(rules, try net.parse_ip(text))}`)
+    }''', "10.9.1.2 10.9.0.0/16: refused\n10.1.1.1 office: allowed\n192.0.2.1 no rule: refused"],
+  ["as-the-keys-of-a-dict-of-counts", "", '''const clients = ["10.1.2.3", "192.168.1.9", "10.7.7.7", "203.0.113.5"]
+    let counts = {"10.0.0.0/8": 0, "192.168.0.0/16": 0}
+    let unknown = 0
+    for text in clients {
+        const ip = try net.parse_ip(text)
+        let placed = false
+        for network in counts.keys() {
+            if (try net.parse_cidr(network)).contains(ip) {
+                counts[network] = (counts[network] ?? 0) + 1
+                placed = true
+            }
+        }
+        if not placed {
+            unknown += 1
+        }
+    }
+    print(counts)
+    print(`unknown: {unknown}`)''', '''{"10.0.0.0/8": 2, "192.168.0.0/16": 1}
+unknown: 1'''],
+  ["in-a-frozen-list-read-with-any", "", '''const allowed = [try net.parse_cidr("10.0.0.0/8"), try net.parse_cidr("172.16.0.0/12")].freeze()
+    const client = try net.parse_ip("172.20.1.1")
+    print(`{allowed.len()} networks, {client} allowed: {allowed.any(n => n.contains(client))}`)''', "2 networks, 172.20.1.1 allowed: true"],
+  ["in-a-union-variant-matched-with-a-guard", '''type Verdict = Allowed(network: Cidr) | Refused(client: IpAddress)
+
+fn check(allowed: [Cidr], client: IpAddress) -> Verdict {
+    for network in allowed {
+        if network.contains(client) {
+            return Verdict.Allowed(network: network)
+        }
+    }
+    Verdict.Refused(client: client)
+}
+
+''', '''const allowed = [try net.parse_cidr("10.0.0.0/8")]
+    for text in ["10.0.0.5", "2001:db8::9", "192.0.2.4"] {
+        match check(allowed, try net.parse_ip(text)) {
+            Verdict.Allowed(network) => print(`{text} via {network}`),
+            Verdict.Refused(client) if client.version == 6 => print(`{client} refused: IPv6`),
+            Verdict.Refused(client) => print(`{client} refused`),
+        }
+    }''', "10.0.0.5 via 10.0.0.0/8\n2001:db8::9 refused: IPv6\n192.0.2.4 refused"],
+]

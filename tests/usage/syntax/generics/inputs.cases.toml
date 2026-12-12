@@ -1,0 +1,31 @@
+schema = 1
+item = "generics"
+category = "inputs"
+about = "A generic function's type comes from {input}."
+spec = "2.9, 3.4"
+since = "1.0.0"
+source = "ai"
+uses = "fn, list, optional, function-values"
+template = """
+fn first<T>(items: [T]) -> T? {
+    items.get(0)
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "code", "out"]
+rows = [
+  ["a-list-literal-argument", "print(first([4, 5]))", "4"],
+  ["a-const-argument", "const names = [\"asha\", \"ravi\"]\n    print(first(names))", "asha"],
+  ["a-call-argument", "const words = \"b a\".split(\" \")\n    print(first(words))", "b"],
+  ["a-typed-list", "const sizes: [UInt8] = [200, 3]\n    print(first(sizes))", "200"],
+  ["written-at-the-call", "print(first<Int>([]))", "none"],
+  ["where-the-result-goes", "const found: Char? = first(['k', 'é'])\n    print(found)", "k"],
+  ["a-function-value-type", "const pick: fn([Bool]) -> Bool? = first\n    print(pick([false, true]))", "false"],
+  ["a-list-of-records", "const points = [(x: 1, y: 2)]\n    print(first(points))", "(x: 1, y: 2)"],
+  ["a-list-of-lists", "print(first([[1, 2], [3]]))", "[1, 2]"],
+  ["a-list-of-optionals", "const slots: [Int?] = [none, 3]\n    print(first(slots) ?? -1)", "-1"],
+]

@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.eq
+// Category: basic
+// About: eq with a number gives a mask, true only where the number is equal.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: [false, false, true, false]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.of([3.0, -1.0, 4.0, -1.5])
+    print(t.eq(4.0).items)
+}

@@ -1,0 +1,14 @@
+// Item: std.ai.Anthropic.read_count
+// Category: basic
+// About: Anthropic's provider reads the count from input_tokens in the counting call's reply.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "Refund?", schema: Json.Null, strict: false)
+    const reply = HttpReply(status: 200, headers: {:}, body: `\{"input_tokens": 7}`)
+    print(Anthropic().read_count(call, reply) ?? -1)
+}

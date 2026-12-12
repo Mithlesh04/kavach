@@ -1,0 +1,35 @@
+// Item: match
+// Category: mix
+// About: One arm of a match fails with an error, and the caller's for loop catches it and goes on.
+// Spec: 4.3, 4.4, 5.1, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, for
+// expect output: skipped: Unsupported(code: "X1")
+// expect output: 142
+
+type Payment = Card(amount: Int) | Cash(amount: Int) | Voucher(code: String)
+
+type PayError = Unsupported(code: String)
+
+fn charge(p: Payment) -> Int ! PayError {
+    match p {
+        Payment.Card(amount) => amount + 2,
+        Payment.Cash(amount) => amount,
+        Payment.Voucher(code) => fail PayError.Unsupported(code: code),
+    }
+}
+
+fn main() {
+    const payments = [Payment.Card(amount: 100), Payment.Voucher(code: "X1"), Payment.Cash(amount: 40)]
+    let total = 0
+    for p in payments {
+        const cost = charge(p) catch e => {
+            print(`skipped: {e}`)
+            0
+        }
+        total += cost
+    }
+    print(total)
+}

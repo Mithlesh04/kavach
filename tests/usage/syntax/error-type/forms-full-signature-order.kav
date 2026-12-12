@@ -14,7 +14,8 @@ type TransferError = NotEnough(short: Int)
 
 pub fn transfer(from: Int, to: Int, amount: Int) -> (Int, Int)
     ! TransferError
-    require amount > 0
+    require amount > 0 and amount < 1_000_000_000
+    require to >= 0 and to < 1_000_000_000
     ensure result.0 == from - amount
 {
     if amount > from {

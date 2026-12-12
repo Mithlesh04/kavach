@@ -1,0 +1,15 @@
+// Item: std.net.parse_cidr
+// Category: nest
+// About: A network made in place can be asked about an address in the same expression.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.parse_ip, std.net.Cidr.contains
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    print((try net.parse_cidr("10.0.0.0/8")).contains(try net.parse_ip("10.20.30.40")))
+}

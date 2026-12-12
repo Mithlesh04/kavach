@@ -1,0 +1,22 @@
+// Item: std.memo.new
+// Category: misuse
+// About: Comparing functions is std.memo's alone: == on two memos, which hold functions, stays a compile error.
+// Spec: 14.37, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(a.call(2) == b.call(2))
+// expect compile error
+
+use std.memo
+
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const a = memo.new(double)
+    const b = a
+    print(a == b)      // error: operators
+}

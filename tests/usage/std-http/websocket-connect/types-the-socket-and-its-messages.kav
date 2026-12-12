@@ -1,0 +1,48 @@
+// Item: std.http.websocket_connect
+// Category: types
+// About: http.websocket_connect gives a WebSocket, whose receive gives a WsMessage? that is Text with a String or Binary with Bytes.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.http.WebSocket.send_bytes, std.net.listen
+// Needs: net
+// expect output: text: tea
+// expect output: bytes: 2
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const ws: WebSocket = try http.websocket_connect(`ws://{listener.address()}/echo`)
+    try ws.send_text("tea")
+    try ws.send_bytes(Bytes([7, 8]))
+    for _ in 0..2 {
+        const reply: WsMessage? = try ws.receive()
+        match reply ?? WsMessage.Text(text: "nothing") {
+            WsMessage.Text(text) => {
+                const words: String = text
+                print(`text: {words}`)
+            },
+            WsMessage.Binary(data) => {
+                const raw: Bytes = data
+                print(`bytes: {raw.len()}`)
+            },
+        }
+    }
+    ws.close()
+}

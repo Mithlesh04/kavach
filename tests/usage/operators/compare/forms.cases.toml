@@ -1,0 +1,29 @@
+schema = 1
+item = "operator.compare"
+category = "forms"
+about = "Written as {form}, the comparison gives {out}."
+spec = "1.8, 2.16, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "operator.logic, int.compare, generics, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["not-equal", "", "const stock = 3\n    print(stock != 0)", "true"],
+  ["not-of-equal", "", "const stock = 3\n    print(not (stock == 0))", "true"],
+  ["less-than", "", "const price = 40\n    print(price < 50)", "true"],
+  ["greater-than-turned-round", "", "const price = 40\n    print(50 > price)", "true"],
+  ["at-most", "", "const price = 40\n    print(price <= 40)", "true"],
+  ["not-of-greater-than", "", "const price = 40\n    print(not (price > 40))", "true"],
+  ["a-chain", "", "const hour = 10\n    print(9 <= hour < 17)", "true"],
+  ["a-chain-spelled-out", "", "const hour = 10\n    print(9 <= hour and hour < 17)", "true"],
+  ["the-compare-method", "", "print(7.compare(9) < 0)", "true"],
+  ["a-comparable-bound", "fn earlier<T: Comparable>(first: T, second: T) -> Bool {\n    first < second\n}\n\n", "print(earlier(7, 9))", "true"],
+  ["an-own-type-operator", "type Money: Comparable {\n    cents: Int\n\n    fn compare(self, other: Money) -> Int {\n        self.cents - other.cents\n    }\n}\n\n", "print(Money(cents: 7) < Money(cents: 9))", "true"],
+  ["an-own-type-method", "type Money: Comparable {\n    cents: Int\n\n    fn compare(self, other: Money) -> Int {\n        self.cents - other.cents\n    }\n}\n\n", "print(Money(cents: 7).compare(Money(cents: 9)) < 0)", "true"],
+]

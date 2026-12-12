@@ -1,0 +1,50 @@
+schema = 1
+item = "std.regex.advanced"
+category = "mix"
+about = "regex.advanced together with {with}."
+spec = "14.8, 5.2, 5.3, 4.3, 4.4, 2.2, 2.6, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, for, if, match, dict, union, lambda, string.words, string.lines, string.len, list.filter, list.all, std.regex.new, std.regex.Regex.is_match, std.regex.Regex.find"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-lookahead-in-a-filter-over-words", "", '''    const before_digit = try regex.advanced("[a-z]+(?=\d)")
+    print("tea2 milk cake9".words().filter(w => before_digit.is_match(w)))''', '["tea2", "cake9"]'],
+  ["a-backreference-in-a-loop-over-lines", "", '''    const doubled = try regex.advanced("\b(\w+) \1\b")
+    for line in `the the cat\na dog\nis is it`.lines() {
+        if doubled.is_match(line) {
+            print(`repeated: {line}`)
+        }
+    }''', "repeated: the the cat\nrepeated: is is it"],
+  ["a-catch-that-falls-back-to-the-linear-engine", '''fn finder(pattern: String) -> regex.Regex ! Error {
+    regex.advanced(pattern) catch _ => try regex.new("\w+")
+}
+
+''', '''    print((try finder("(?=")).find("hi there") ?? "-")''', "hi"],
+  ["rules-in-a-dict-keyed-by-text", "", '''    const rules = {"digit": "(?=.*\d)", "capital": "(?=.*[A-Z])", "long": "^.{8,}$"}
+    for (name, rule) in rules {
+        const check = try regex.advanced(rule)
+        print(`{name}: {check.is_match("hidden12")}`)
+    }''', "digit: true\ncapital: false\nlong: true"],
+  ["a-union-payload-matched-in-all", '''type Check = Pattern(rule: regex.Regex) | Length(min: Int)
+
+fn passes(check: Check, name: String) -> Bool {
+    match check {
+        Check.Pattern(rule) => rule.is_match(name),
+        Check.Length(min) => name.len() >= min,
+    }
+}
+
+''', '''    const checks = [Check.Pattern(rule: try regex.advanced("^(?!.*admin)")), Check.Length(min: 4)]
+    for name in ["asha", "admin1", "bo"] {
+        print(name, checks.all(c => passes(c, name)))
+    }''', "asha true\nadmin1 false\nbo false"],
+]

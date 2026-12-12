@@ -13,6 +13,18 @@
 | [chain-then-is-even](chain-then-is-even.kav) | chain | positive | the `Int` it gives feeds `is_even` |
 | [places-lambda](places-lambda.kav) | places | positive | inside a lambda |
 | [mix-if-else](mix-if-else.kav) | mix | positive | the sign of compare picks one of three branches of an if |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `compare`: inside a record's method |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `compare`: in tuples kept in a dict, printed whole |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `compare`: in a lambda that closes over a local |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `compare`: in two spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](../mix-if-let.cases.toml) | mix | positive, 1 row | the row `compare`: under an `if let` with an `else` |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `compare`: on a union variant's payload in a `match` |
+| [mix-named-default.cases.toml](../mix-named-default.cases.toml) | mix | positive, 1 row | the row `compare`: with default and named arguments |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `compare`: a module constant in an `example` |
+| [mix-frozen-list.cases.toml](../mix-frozen-list.cases.toml) | mix | positive, 1 row | the row `compare`: mapped over a frozen list |
+| [mix-match-flag.cases.toml](../mix-match-flag.cases.toml) | mix | positive, 1 row | the row `compare`: the guard of a `match` arm |
+| [mix-for-continue.cases.toml](../mix-for-continue.cases.toml) | mix | positive, 1 row | the row `compare`: in a `for` loop that goes on with `continue` |
+| [mix-error-catch-continue.cases.toml](../mix-error-catch-continue.cases.toml) | mix | positive, 1 row | the row `compare`: the reason a function fails, with `catch` and `continue` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | both zeros, infinities, `NaN`, the smallest values |
 | [misuse-int-argument](misuse-int-argument.kav) | misuse | negative | an `Int` argument |
 | n/a | fails | | compare never panics |

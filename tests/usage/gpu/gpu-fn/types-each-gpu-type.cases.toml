@@ -6,7 +6,7 @@ spec = "15.1, 15.2"
 since = "1.0.0"
 source = "ai"
 needs = "gpu"
-template = """
+template = '''
 gpu fn step(v: {type}) -> {type} {{
     {body}
 }}
@@ -15,7 +15,7 @@ fn main() {{
     const items: [{type}] = {input}
     print(items.map(step))
 }}
-"""
+'''
 expect_output = ["{output}"]
 columns = ["name", "type", "body", "input", "output"]
 rows = [

@@ -1,0 +1,47 @@
+// Item: std.gpu.Frame.set_premultiplied
+// Category: basic
+// About: White at opacity 0 adds light when colours are premultiplied, so a black pixel turns white; blended by its opacity, as at first, it leaves the pixel black.
+// Spec: 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.pipeline, std.gpu.Frame.draw, gpu vertex fn, gpu fragment fn
+// Needs: gpu
+// expect output: premultiplied: 255
+// expect output: by opacity: 0
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+/// White, already multiplied by an opacity of 0: light added, nothing covered.
+gpu fragment fn glow(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 0.0)
+}
+
+/// The red part of a 1 × 1 black canvas after the glow is drawn over it.
+fn red(premultiplied: Bool) -> UInt8 ! GpuError uses Window {
+    const canvas = try gpu.canvas(1, 1)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 0.0)
+    frame.set_premultiplied(premultiplied)
+    frame.draw(gpu.pipeline(place, glow), [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)])
+    frame.show()
+    canvas.pixels()[0]
+}
+
+fn main() ! GpuError uses Window, Console {
+    print(`premultiplied: {try red(true)}`)
+    print(`by opacity: {try red(false)}`)
+}

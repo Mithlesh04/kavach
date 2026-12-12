@@ -1,0 +1,39 @@
+schema = 1
+item = "std.cli.parse"
+category = "mix"
+about = "The options cli.parse fills, with their defaults and an optional, are used {how}."
+spec = "14.6, 2.4, 2.7, 1.11, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "record, optional, operator.default, operator.optional-chain, if, match, lambda, list, list.filter, list.map, tuple, dict, string.upper"
+args = "{argv}"
+template = '''
+use std.cli
+
+type Options {
+    name: String = "guest"
+    count: Int = 1
+    tag: String?
+    loud: Bool = false
+}
+
+fn main() ! CliError {
+    const options = try cli.parse<Options>()
+    print({shown})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "argv", "shown", "out"]
+rows = [
+  ["whole-record", "by printing the whole record", "--count 2 --tag tea", "options", 'Options(name: "guest", count: 2, tag: "tea", loud: false)'],
+  ["if-else-value", "in an if expression on a flag", "--loud --name ada", "if options.loud { options.name.upper() } else { options.name }", "ADA"],
+  ["default-with-fallback", "in a string template, the optional with ??", "--name ada", '`{options.name}: {options.tag ?? "untagged"}`', "ada: untagged"],
+  ["optional-chain", "through ?. on the optional", "--tag=tea", 'options.tag?.upper() ?? "no tag"', "TEA"],
+  ["match-guard-taken", "in a match whose guard holds", "--count 5", 'match options.count { 1 => "one", n if n > 3 => `many: {n}`, n => `a few: {n}` }', "many: 5"],
+  ["match-guard-passed", "in a match whose guard fails", "--count 2", 'match options.count { 1 => "one", n if n > 3 => `many: {n}`, n => `a few: {n}` }', "a few: 2"],
+  ["match-default-count", "in a match on the count left at its default", "", 'match options.count { 1 => "one", n if n > 3 => `many: {n}`, n => `a few: {n}` }', "one"],
+  ["list-last-wins", "in a list, an option given twice keeping its last value", "--name ann --name bea", '[options.name, options.tag ?? "-"]', '["bea", "-"]'],
+  ["tuple", "in a tuple", "--count 4 --loud", "(options.count, options.loud)", "(4, true)"],
+  ["lambda-closure", "inside lambdas that read the options", "--count 2 --tag box", '[1, 2, 3].filter(n => n <= options.count).map(n => `{options.tag ?? "item"}{n}`)', '["box1", "box2"]'],
+  ["dict-key", "as a dict's key, in brackets", "--name ada --count 2", "{[options.name]: options.count}", '{"ada": 2}'],
+]

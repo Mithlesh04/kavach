@@ -1,0 +1,37 @@
+schema = 1
+item = "literal"
+category = "misuse"
+about = "A checker that gives a {type} is refused at the tag: a constant can't be made of one."
+spec = "10.15, 13.6"
+since = "1.0.0"
+source = "ai"
+template = """
+literal value: {type} check read    // error: literal
+
+fn read(text: String) -> {type} ! [LiteralProblem] {
+    {body}
+}
+
+fn main() {
+    print(value"x")
+}
+"""
+fix = """
+literal value: String check read
+
+fn read(text: String) -> String ! [LiteralProblem] {
+    text
+}
+
+fn main() {
+    print(value"x")
+}
+"""
+expect_compile_error = true
+columns = ["name", "type", "body"]
+rows = [
+  ["dict", "{String: Int}", "{[text]: 1}"],
+  ["optional", "Int?", "if text.is_empty() { none } else { 1 }"],
+  ["bytes", "Bytes", "text.bytes()"],
+  ["decimal", "Decimal", "Decimal(text) catch 0.0"],
+]

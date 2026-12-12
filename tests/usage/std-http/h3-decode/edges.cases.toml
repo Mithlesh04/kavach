@@ -1,0 +1,26 @@
+schema = 1
+item = "std.http.h3.decode"
+category = "edges"
+about = "h3.decode of {how} gives {shown}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http.h3
+
+fn main() ! H3Error {
+    const fields = try h3.decode(Bytes([{bytes}]))
+    print(fields.len())
+    for h in fields {
+        print(`{{h.name}}: {{h.value}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "bytes", "shown", "out"]
+rows = [
+  ["a-block-with-no-field-lines", "0, 0", "no headers", "0"],
+  ["the-second-static-entry", "0, 0, 193", "static entry 1, :path /", "1\n:path: /"],
+  ["the-last-static-entry", "0, 0, 255, 35", "static entry 98, whose index takes a second byte", "1\nx-frame-options: sameorigin"],
+  ["the-same-entry-twice", "0, 0, 209, 209", "a header once for each line", "2\n:method: GET\n:method: GET"],
+]

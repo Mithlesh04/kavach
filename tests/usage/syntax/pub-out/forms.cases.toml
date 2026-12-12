@@ -6,13 +6,13 @@ spec = "10.1, 10.12"
 since = "1.0.0"
 source = "ai"
 uses = "use, package"
-template = """
+template = '''
 use money
 
 fn main() {
     print({read})
 }
-"""
+'''
 expect_output = ["rupee"]
 columns = ["name", "decl", "read"]
 rows = [
@@ -28,7 +28,7 @@ pub(out) type Currency {
 ]
 
 [files]
-"kavach.toml" = """
+"kavach.toml" = '''
 [package]
 name = "demo"
 version = "0.1.0"
@@ -36,7 +36,7 @@ edition = "2026"
 
 [dependencies]
 money = { path = "money" }
-"""
+'''
 "money/kavach.toml" = """
 [package]
 name = "money"

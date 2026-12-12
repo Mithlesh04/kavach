@@ -7,12 +7,8 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, std.fs.info"
 needs = "files"
-template = """
+template = '''
 use std.fs
-
-fn locked() -> Bool {
-    true
-}
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-set-read-only-inputs"
@@ -25,13 +21,13 @@ fn main() ! FsError uses Fs, Console {
     try fs.set_read_only(path, false)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["name", "setup", "flag"]
 rows = [
   ["a literal",           "// the Bool is written out",   "true"],
   ["a variable",          "const keep = true",            "keep"],
   ["an expression",       "const editable = false",       "not editable"],
-  ["a function's result", "// the Bool comes from a call", "locked()"],
+  ["a function's result", "const locked = () => true",    "locked()"],
   ["a named argument",    "// the parameter is named",    "read_only: true"],
 ]

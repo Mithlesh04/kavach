@@ -1,0 +1,64 @@
+schema = 1
+item = "std.regex.Regex.captures"
+category = "mix"
+about = "captures' [String?]? together with {with}."
+spec = "14.8, 2.7, 4.2, 4.3, 4.4, 2.2, 2.4, 2.1, 5.3, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, match, if let, for, record, dict, list.map, list.count, operator.default, operator.optional-chain, string.remove_prefix, string.lines, catch, return, lambda"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["match-arms-with-a-guard-on-a-group", "", '''    const version = try regex.new("v(\d+)\.(\d+)(-beta)?")
+    for tag in ["v1.2", "v3.0-beta", "latest"] {
+        const kind = match version.captures(tag) {
+            none => "not a version",
+            groups if groups[3] != none => "beta",
+            groups => `release {groups[1] ?? ""}`,
+        }
+        print(`{tag}: {kind}`)
+    }''', "v1.2: release 1\nv3.0-beta: beta\nlatest: not a version"],
+  ["a-lambda-in-map-printing-the-whole-list", "", '''    const pair = try regex.new("(\w+):(\w+)?")
+    print(["a:1", "b:", "c"].map(s => pair.captures(s)))''', '[["a:1", "a", "1"], ["b:", "b", none], none]'],
+  ["a-record-with-an-optional-field", '''type Version {
+    major: Int
+    minor: Int
+    label: String?
+}
+
+fn read_version(rule: regex.Regex, tag: String) -> Version? {
+    if let groups = rule.captures(tag) {
+        return Version(
+            major: Int(groups[1] ?? "0") catch 0,
+            minor: Int(groups[2] ?? "0") catch 0,
+            label: groups[3]?.remove_prefix("-"),
+        )
+    }
+    none
+}
+
+''', '''    const rule = try regex.new("(\d+)\.(\d+)(-\w+)?")
+    print(read_version(rule, "2.10-rc"))
+    print(read_version(rule, "3.1"))
+    print(read_version(rule, "next"))''', "Version(major: 2, minor: 10, label: \"rc\")\nVersion(major: 3, minor: 1, label: none)\nnone"],
+  ["a-dict-keyed-by-text-filled-in-a-loop-over-lines", "", '''    const entry = try regex.new("(\w+) (\d+)")
+    let stock: {String: Int} = {:}
+    for line in `tea 3\nmilk 12\nbad line`.lines() {
+        if let groups = entry.captures(line) {
+            stock[groups[1] ?? "?"] = Int(groups[2] ?? "0") catch 0
+        }
+    }
+    print(stock)''', '{"tea": 3, "milk": 12}'],
+  ["a-lambda-in-count-over-the-groups", "", '''    const name = try regex.new("(\w+) (\w+ )?(\w+)")
+    for full in ["Asha Rao", "Ravi K Das"] {
+        const groups = name.captures(full) ?? []
+        print(groups.count(g => g != none))
+    }''', "3\n4"],
+]

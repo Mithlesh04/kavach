@@ -1,0 +1,45 @@
+// Item: std.http.websocket_connect
+// Category: mix
+// About: A client sends each message of a list in a for loop, a match choosing send_text or send_bytes, and reads each echo back.
+// Spec: 14.11, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, std.http.serve, std.http.websocket, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.http.WebSocket.send_bytes, std.net.listen
+// Needs: net
+// expect output: back as text: tea
+// expect output: back as 3 bytes
+// expect output: back as text: milk
+
+use std.http
+use std.net
+
+fn echo(r: Request) -> Response {
+    http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, echo)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/echo`)
+    const outgoing = [WsMessage.Text(text: "tea"), WsMessage.Binary(data: Bytes([1, 2, 3])), WsMessage.Text(text: "milk")]
+    for message in outgoing {
+        match message {
+            WsMessage.Text(text) => try ws.send_text(text),
+            WsMessage.Binary(data) => try ws.send_bytes(data),
+        }
+        match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+            WsMessage.Text(text) => print(`back as text: {text}`),
+            WsMessage.Binary(data) => print(`back as {data.len()} bytes`),
+        }
+    }
+    ws.close()
+}

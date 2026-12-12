@@ -1,0 +1,25 @@
+// Item: std.uuid.Uuid.compare
+// Category: recipes
+// About: A list endpoint gives the next page as the rows whose id is after the last one the client saw.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.sort_by, list.map, slice
+// expect output: ["c", "d"]
+
+use std.uuid
+
+type Row {
+    id: uuid.Uuid
+    name: String
+}
+
+fn page_after(rows: [Row], last: uuid.Uuid, size: Int) -> [Row] {
+    rows.filter(r => r.id > last).sort_by(.id)[0:size]
+}
+
+fn main() {
+    const rows = ["a", "b", "c", "d", "e"].enumerate().map(p => Row(id: uuid.Uuid(high: 0, low: p.0), name: p.1))
+    print(page_after(rows, rows[1].id, 2).map(r => r.name))
+}

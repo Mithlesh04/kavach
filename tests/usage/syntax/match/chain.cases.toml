@@ -1,0 +1,23 @@
+schema = 1
+item = "match"
+category = "chain"
+about = "The value of a match, in parentheses, feeds the next call: {chain}."
+spec = "4.3, 1.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, string.repeat, int.abs, list.sort, list.map, list.join"
+template = '''
+fn main() {
+    const code = {code_value}
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "code_value", "code", "out"]
+rows = [
+  ["then-upper", "200", "print((match code { 200 => \"ok\", _ => \"error\" }).upper())", "OK"],
+  ["then-repeat", "1", "print((match code { 1 => \"ab\", _ => \"\" }).repeat(3))", "ababab"],
+  ["then-abs", "3", "print((match code { 3 => -30, _ => 0 }).abs())", "30"],
+  ["then-sort-then-join", "2", "print((match code { 2 => [\"b\", \"c\", \"a\"], _ => [] }).sort().join(\"-\"))", "a-b-c"],
+  ["then-map-then-a-default", "5", "print((match code { 5 => [1, 2], _ => [] }).map(n => n * 5).last() ?? 0)", "10"],
+]

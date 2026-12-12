@@ -1,0 +1,26 @@
+schema = 1
+item = "if"
+category = "places"
+about = "An if stands in this place: {place}."
+spec = "4.1, 1.9, 2.5, 3.2, 7.1, 9.1, 1.3"
+since = "1.0.0"
+source = "ai"
+uses = "fn, record, spawn, require, for, match"
+template = """
+{top}fn main() {
+    {body}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["function-body", "fn sign(n: Int) -> String {\n    if n < 0 { \"minus\" } else { \"plus\" }\n}\n\n", "print(sign(-3))", "minus"],
+  ["method-body", "type Stock {\n    count: Int\n\n    fn label(self) -> String {\n        if self.count == 0 { \"sold out\" } else { \"in stock\" }\n    }\n}\n\n", "print(Stock(count: 0).label())", "sold out"],
+  ["parameter-default", "fn fee(member: Bool, amount: Int = if member { 0 } else { 50 }) -> Int {\n    amount\n}\n\n", "print(fee(true))", "0"],
+  ["require-contract", "fn halve(n: Int) -> Int\n    require if n > 0 { n % 2 == 0 } else { true }\n{\n    n / 2\n}\n\n", "print(halve(8))", "4"],
+  ["task-body", "fn grade(score: Int) -> String {\n    if score >= 50 { \"pass\" } else { \"fail\" }\n}\n\n", "const task = spawn grade(70)\n    print(task.wait() catch \"lost\")", "pass"],
+  ["spawned-block", "", "const score = 30\n    const task = spawn {\n        if score >= 50 { \"pass\" } else { \"fail\" }\n    }\n    print(task.wait() catch \"lost\")", "fail"],
+  ["loop-body", "", "for n in [1, 2, 3] {\n        if n == 2 {\n            print(n)\n        }\n    }", "2"],
+  ["match-arm-value", "", "const code = 1\n    const paid = true\n    const text = match code {\n        1 => if paid { \"paid one\" } else { \"due one\" },\n        _ => \"other\",\n    }\n    print(text)", "paid one"],
+  ["return-value", "fn cap(n: Int) -> Int {\n    return if n > 10 { 10 } else { n }\n}\n\n", "print(cap(42))", "10"],
+]

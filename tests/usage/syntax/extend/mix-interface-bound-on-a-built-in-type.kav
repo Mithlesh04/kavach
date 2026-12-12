@@ -1,0 +1,29 @@
+// Item: extend
+// Category: mix
+// About: Int meets a generic function's interface bound only after extend Int: Describe, and then a list of them works too.
+// Spec: 2.5, 2.8, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: interface, generics, list.map
+// expect output: #7
+// expect output: ["#1", "#2"]
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+extend Int: Describe {
+    fn describe(self) -> String {
+        `#{self}`
+    }
+}
+
+fn show<T: Describe>(item: T) -> String {
+    item.describe()
+}
+
+fn main() {
+    print(show(7))
+    print([1, 2].map(n => show(n)))
+}

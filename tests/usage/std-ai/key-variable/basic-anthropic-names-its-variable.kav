@@ -1,0 +1,12 @@
+// Item: std.ai.Anthropic.key_variable
+// Category: basic
+// About: Anthropic's provider names ANTHROPIC_API_KEY as the variable that holds its key.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ANTHROPIC_API_KEY
+
+fn main() {
+    print(Anthropic().key_variable())
+}

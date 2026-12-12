@@ -1,0 +1,26 @@
+schema = 1
+item = "print"
+category = "forms"
+about = "print written {form}."
+spec = "1.10, 1.11, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "code", "out"]
+rows = [
+  ["with-no-values", "print(\"a\")\n    print()\n    print(\"b\")", "a\n\nb"],
+  ["with-one-value", "print(42)", "42"],
+  ["with-several-values", "print(\"total\", 3, true)", "total 3 true"],
+  ["with-sep", "print(1, 2, 3, sep: \", \")", "1, 2, 3"],
+  ["with-an-empty-sep", "print(\"ab\", \"cd\", sep: \"\")", "abcd"],
+  ["with-end", "print(\"loading\", end: \"\")\n    print(\"...done\")", "loading...done"],
+  ["with-end-as-a-template", "print(\"one\", end: `;\\n`)\n    print(\"two\")", "one;\ntwo"],
+  ["with-sep-and-end", "print(1, 2, sep: \"+\", end: \"\")\n    print(\"=3\")", "1+2=3"],
+  ["with-end-before-sep", "print(1, 2, end: \"\", sep: \"-\")\n    print(\"!\")", "1-2!"],
+  ["with-a-list-as-one-value", "print([1, 2], \"x\")", "[1, 2] x"],
+]

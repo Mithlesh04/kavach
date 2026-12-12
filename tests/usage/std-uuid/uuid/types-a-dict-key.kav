@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid
+// Category: types
+// About: A Uuid is a dict's key, found again by an equal Uuid made anew.
+// Spec: 14.36, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict
+// expect output: Asha
+
+use std.uuid
+
+fn main() {
+    const names = {[uuid.Uuid(high: 0, low: 1)]: "Asha", [uuid.Uuid(high: 0, low: 2)]: "Ravi"}
+    print(names.get(uuid.Uuid(high: 0, low: 1)) ?? "nobody")
+}

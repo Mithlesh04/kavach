@@ -14,7 +14,7 @@ Conformance: [text-remove-prefix-takes-one-copy](../../../conformance/14-standar
 | [nest-in-a-map](nest-in-a-map.kav) | nest | positive | remove_prefix is called inside map's lambda. |
 | [chain-then-lower](chain-then-lower.kav) | chain | positive | lower works on what remove_prefix gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-markers.cases.toml](mix-markers.cases.toml) | mix | positive, 7 rows | in a match on a Char, a loop over words, a dict key, ?. on optionals, record fields in lambdas, a union payload, a frozen list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-number-part](misuse-number-part.kav) | misuse | negative | remove_prefix takes text, not a number. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

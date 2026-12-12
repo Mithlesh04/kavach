@@ -1,0 +1,23 @@
+// Item: union.all
+// Category: mix
+// About: all() fills a dict keyed by the variants with zeros, then a for loop counts the orders in it.
+// Spec: 2.6, 2.2, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, operator.default
+// expect output: {Pending: 1, Paid: 2, Refunded: 0}
+
+type Status = Pending | Paid | Refunded
+
+fn main() {
+    const orders = [Status.Paid, Status.Pending, Status.Paid]
+    let counts: {Status: Int} = {:}
+    for s in Status.all() {
+        counts[s] = 0
+    }
+    for o in orders {
+        counts[o] = (counts[o] ?? 0) + 1
+    }
+    print(counts)
+}

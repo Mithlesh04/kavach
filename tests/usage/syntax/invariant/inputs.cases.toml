@@ -1,0 +1,27 @@
+schema = 1
+item = "invariant"
+category = "inputs"
+about = "An invariant made of {input} holds for a value that keeps it."
+spec = "7.3, 7.5, 1.8, 1.13, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "record, module-constant, operator.compare, operator.logic, list.all"
+template = """
+{top}fn main() {
+    const value = {make}
+    print(value)
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "make", "out"]
+rows = [
+  ["a-comparison-with-a-literal", "type Stock {\n    count: Int\n\n    invariant count >= 0\n}\n\n", "Stock(count: 3)", "Stock(count: 3)"],
+  ["two-fields", "type Span {\n    low: Int\n    high: Int\n\n    invariant low <= high\n}\n\n", "Span(low: 2, high: 5)", "Span(low: 2, high: 5)"],
+  ["a-chained-comparison", "type Percent {\n    value: Int\n\n    invariant 0 <= value <= 100\n}\n\n", "Percent(value: 100)", "Percent(value: 100)"],
+  ["and-or-not", "type Door {\n    open: Bool\n    locked: Bool\n\n    invariant not (open and locked)\n}\n\n", "Door(open: true, locked: false)", "Door(open: true, locked: false)"],
+  ["a-method-of-a-field", "type Name {\n    text: String\n\n    invariant not text.is_empty()\n}\n\n", "Name(text: \"Asha\")", "Name(text: \"Asha\")"],
+  ["a-pure-function", "fn is_even(n: Int) -> Bool {\n    n % 2 == 0\n}\n\ntype Pair {\n    size: Int\n\n    invariant is_even(self.size)\n}\n\n", "Pair(size: 4)", "Pair(size: 4)"],
+  ["a-module-constant", "const limit = 10\n\ntype Basket {\n    items: Int\n\n    invariant items <= limit\n}\n\n", "Basket(items: 10)", "Basket(items: 10)"],
+  ["a-walk-of-a-list", "type Track {\n    times: [Int]\n\n    invariant times.all(t => t >= 0)\n}\n\n", "Track(times: [0, 5])", "Track(times: [0, 5])"],
+  ["an-optional-field", "type Contact {\n    phone: String?\n\n    invariant (phone?.len() ?? 10) == 10\n}\n\n", "Contact(phone: none)", "Contact(phone: none)"],
+]

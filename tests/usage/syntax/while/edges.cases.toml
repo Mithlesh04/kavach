@@ -1,0 +1,21 @@
+schema = 1
+item = "while"
+category = "edges"
+about = "A while at an edge: {edge}."
+spec = "4.5, 3.10, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "top", "body", "out"]
+rows = [
+  ["false-at-the-start-runs-no-round", "", "let n = 5\n    while n < 3 {\n        n += 1\n    }\n    print(n)", "5"],
+  ["exactly-one-round", "", "let n = 2\n    while n < 3 {\n        n += 1\n    }\n    print(n)", "3"],
+  ["a-hundred-thousand-rounds", "", "let n = 0\n    let total = 0\n    while n < 100_000 {\n        n += 1\n        total += n\n    }\n    print(total)", "5000050000"],
+  ["condition-worked-out-each-round", "fn below_two(n: Int) -> Bool {\n    print(`check {n}`)\n    n < 2\n}\n\n", "let n = 0\n    while below_two(n) {\n        n += 1\n    }\n    print(n)", "check 0\ncheck 1\ncheck 2\n2"],
+  ["counts-up-to-the-largest-int8", "", "let n: Int8 = 120\n    while n < 127 {\n        n += 1\n    }\n    print(n)", "127"],
+]

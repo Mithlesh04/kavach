@@ -1,0 +1,39 @@
+schema = 1
+item = "fail"
+category = "inputs"
+about = "fail gives back {what}, and the caller's catch prints it."
+spec = "5.1, 5.3, 1.11, 1.13, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch, error-type"
+template = '''
+type Problem = Missing | Bad(code: Int)
+
+{top}fn check(n: Int) -> Int ! Problem {
+{prep}    if n < 0 {
+        fail {value}
+    }
+    n
+}
+
+fn main() {
+    const got = check(-1) catch e => {
+        print(e)
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["{shown}", "0"]
+columns = ["input", "top", "prep", "value", "shown", "what"]
+rows = [
+  ["a-variant", "", "", "Problem.Missing", "Missing", "a variant written out"],
+  ["a-literal-field", "", "", "Problem.Bad(code: 7)", "Bad(code: 7)", "a variant with a literal field"],
+  ["the-parameter", "", "", "Problem.Bad(code: n)", "Bad(code: -1)", "a variant holding the parameter"],
+  ["an-expression", "", "", "Problem.Bad(code: n * 100 - 1)", "Bad(code: -101)", "a variant holding an expression"],
+  ["a-const", "", "    const problem = Problem.Bad(code: 3)\n", "problem", "Bad(code: 3)", "an error held in a const"],
+  ["a-module-constant", "const not_found = Problem.Missing\n\n", "", "not_found", "Missing", "an error held in a module constant"],
+  ["a-call", "fn problem_for(n: Int) -> Problem {\n    Problem.Bad(code: n * 10)\n}\n\n", "", "problem_for(n)", "Bad(code: -10)", "the error a function makes"],
+  ["an-if", "", "", "if n < -5 { Problem.Missing } else { Problem.Bad(code: 1) }", "Bad(code: 1)", "the error an if chooses"],
+  ["a-match", "", "", "match n { -1 => Problem.Missing, _ => Problem.Bad(code: n) }", "Missing", "the error a match chooses"],
+]

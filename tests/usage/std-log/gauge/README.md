@@ -13,6 +13,8 @@
 | n/a | chain | | it gives nothing |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda given to `for_each` |
 | [mix-one-series-for-each-queue](mix-one-series-for-each-queue.kav) | mix | positive | a series per record in a `for` loop |
+| [mix-an-example-line](mix-an-example-line.kav) | mix | positive | in a function with an `example` line |
+| [mix-a-while-loop](mix-a-while-loop.kav) | mix | positive | in a `while` loop |
 | [edges-special-floats](edges-special-floats.kav) | edges | positive | negative, `0.0`, `-0.0` |
 | [misuse-an-int-variable](misuse-an-int-variable.kav) | misuse | negative | an `Int` |
 | n/a | fails | | the spec gives `gauge` no `require` |

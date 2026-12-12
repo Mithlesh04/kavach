@@ -1,0 +1,26 @@
+// Item: ask
+// Category: misuse
+// About: A record that holds itself has no schema, so `ask` for one is refused at the call.
+// Spec: 8.4, 2.12, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, optional, try
+// Fix:
+//     type Step {
+//         text: String
+//         next: String?
+//     }
+// expect compile error
+
+type Step {
+    text: String
+    next: Step?
+}
+
+fn plan(goal: String) -> Step ! AiError uses Ai {
+    try ask<Step>(`The first step of: {goal}`)     // error: type-mismatch
+}
+
+fn main() {
+}

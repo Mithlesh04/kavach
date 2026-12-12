@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.optional-chain"
+category = "layout"
+about = "`?.` written {layout} means what it means on one line."
+spec = "1.1, 1.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "comments, operator.default"
+template = '''
+fn main() {
+    const word: String? = "tea"
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-before-it-inside-parentheses", "const loud = (word\n        ?.upper())\n    print(loud)", "TEA"],
+  ["a-chain-over-lines-inside-parentheses", "const size = (word\n        ?.upper()\n        ?.len())\n    print(size)", "3"],
+  ["over-lines-in-an-argument-list", "print(\n        word\n            ?.upper()\n    )", "TEA"],
+  ["a-block-comment-before-it", "print(word /* maybe */ ?.upper())", "TEA"],
+]

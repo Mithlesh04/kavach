@@ -1,0 +1,39 @@
+schema = 1
+item = "set.find"
+category = "mix"
+about = "A function fails with its own error when find gives none, read with if let; another passes it on with try, and main's catch prints the error ({id})."
+spec = "14.2, 5.1, 5.2, 5.3, 4.2, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "error-type, union, if let, return, fail, try, catch, lambda, string.starts_with, set.of"
+template = '''
+type LookupError = NoMatch(prefix: String)
+
+fn first_with(names: Set<String>, prefix: String) -> String ! LookupError {
+    if let name = names.find(n => n.starts_with(prefix)) {
+        return name
+    }
+    fail LookupError.NoMatch(prefix: prefix)
+}
+
+fn pair(names: Set<String>, a: String, b: String) -> String ! LookupError {
+    const first = try first_with(names, a)
+    const second = try first_with(names, b)
+    `{{first}} and {{second}}`
+}
+
+fn main() {
+    const users = Set.of("ravi", "asha", "arjun")
+    print(pair(users, "{a}", "{b}") catch e => `missing {{e}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "a", "b", "out"]
+rows = [
+  ["both-found",         "a",  "r",  "asha and ravi"],
+  ["longer-prefixes",    "ar", "as", "arjun and asha"],
+  ["same-twice",         "r",  "r",  "ravi and ravi"],
+  ["empty-prefix-first", "",   "a",  "ravi and asha"],
+  ["first-missing",      "z",  "a",  'missing NoMatch(prefix: "z")'],
+  ["second-missing",     "a",  "A",  'missing NoMatch(prefix: "A")'],
+]

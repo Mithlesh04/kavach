@@ -1,0 +1,34 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop keeps the readings that pass `{call}` and goes on with `continue`, counting the others."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 4.4, 4.6, 2.2, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "for, continue, if, list.push, string"
+template = '''
+fn sort_out(readings: [Float]) -> String {
+    let kept: [Float] = []
+    let skipped = 0
+    for reading in readings {
+        if {call} {
+            kept.push(reading)
+            continue
+        }
+        skipped += 1
+    }
+    `kept {{kept}}, skipped {{skipped}}`
+}
+
+fn main() {
+    print(sort_out([{a}, {b}, {third}]))
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "call", "a", "b", "third", "printed"]
+rows = [
+  ["compare", "float.compare", "reading.compare(1.5) < 0", "0.75", "2.5", "0.0 / 0.0", "kept [0.75], skipped 2"],
+  ["near", "float.near", "reading.near(0.3)", "0.30000000000000004", "0.31", "0.0 / 0.0", "kept [0.30000000000000004], skipped 2"],
+  ["is-infinite", "float.is_infinite", "reading.is_infinite()", "-infinity", "2.5", "0.0 / 0.0", "kept [-inf], skipped 2"],
+  ["is-nan", "float.is_nan", "reading.is_nan()", "0.0 / 0.0", "2.5", "-infinity", "kept [NaN], skipped 2"],
+]

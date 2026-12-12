@@ -1,0 +1,29 @@
+schema = 1
+item = "ptr.call"
+category = "types"
+about = "{says}"
+spec = "10.7, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, extern c, ptr.from_int, ptr.address"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"distances\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+extern c "{lib}" {
+    const {symbol}: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const f: Ptr<{kind}> = Ptr.from_int({symbol}.address())
+        print(f.call({args}))
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "lib", "symbol", "kind", "args", "out", "says"]
+rows = [
+  ["int32",      "c", "abs",    "fn(Int32) -> Int32",          "-7",        "7",   "An Int32 goes as C's int."],
+  ["two-floats", "m", "fmax",   "fn(Float, Float) -> Float",   "2.5, 4.0",  "4.0", "Two Floats go as C's doubles."],
+  ["text",       "c", "strlen", "fn(String) -> UInt64",        '"chai"',    "4",   "Text is copied for C, as for a function declared in extern c."],
+]

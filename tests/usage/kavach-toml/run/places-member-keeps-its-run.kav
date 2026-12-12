@@ -1,0 +1,35 @@
+// Item: kavach-toml.run.watch_nan
+// Category: places
+// About: A member's [run] is its own, so its watch_nan doesn't stop the root's program at a NaN.
+// Spec: 10.14, 12.2, 5.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: infinity, float.is_nan, kavach-toml.workspace.members
+// File: kavach.toml
+//     [package]
+//     name = "lab"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+// File: packages/stats/kavach.toml
+//     [package]
+//     name = "stats"
+//     version = "0.1.0"
+//
+//     [run]
+//     watch_nan = true
+// File: packages/stats/src/lib.kav
+//     pub(out) fn count() -> Int {
+//         2
+//     }
+// expect output: true
+
+fn spread(high: Float, low: Float) -> Float {
+    high - low
+}
+
+fn main() {
+    print(spread(infinity, infinity).is_nan())
+}

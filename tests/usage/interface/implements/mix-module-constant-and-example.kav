@@ -1,0 +1,42 @@
+// Item: interface.implements
+// Category: mix
+// About: A module constant holds a list of interface values, and a function that maps over it has an example line.
+// Spec: 2.8, 2.15, 1.13, 7.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, example, list.map, list.join
+// expect output: Good day, Dr Ravi / Hi Ravi!
+// expect test pass
+
+interface Greeter {
+    fn greet(self, name: String) -> String
+}
+
+type Formal: Greeter {
+    title: String
+
+    fn greet(self, name: String) -> String {
+        `Good day, {self.title} {name}`
+    }
+}
+
+type Casual: Greeter {
+    mark: String
+
+    fn greet(self, name: String) -> String {
+        `Hi {name}{self.mark}`
+    }
+}
+
+const greeters: [Greeter] = [Formal(title: "Dr"), Casual(mark: "!")]
+
+fn greet_all(name: String) -> [String]
+    example greet_all("Asha") == ["Good day, Dr Asha", "Hi Asha!"]
+{
+    greeters.map(g => g.greet(name))
+}
+
+fn main() {
+    print(greet_all("Ravi").join(" / "))
+}

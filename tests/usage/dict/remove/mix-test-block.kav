@@ -1,0 +1,30 @@
+// Item: dict.remove
+// Category: mix
+// About: A function removes the keys a set names from a copy of a dict, and a test block checks the rest keep their order.
+// Spec: 2.2, 11.8, 14.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: set, for, if, dict.contains_key, dict.keys, test, assert
+// expect output: {"jam": 2}
+// expect test pass
+
+fn drop_all(stock: {String: Int}, gone: Set<String>) -> {String: Int} {
+    let left = stock
+    for item in gone {
+        if left.contains_key(item) {
+            left.remove(item)
+        }
+    }
+    left
+}
+
+test "dropped items are gone and the rest keep their order" {
+    const left = drop_all({"tea": 1, "jam": 2, "rusk": 3}, Set.of("jam", "salt"))
+    assert left == {"tea": 1, "rusk": 3}
+    assert left.keys() == ["tea", "rusk"]
+}
+
+fn main() {
+    print(drop_all({"tea": 1, "jam": 2}, Set.of("tea")))
+}

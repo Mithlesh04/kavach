@@ -1,0 +1,29 @@
+// Item: std.tasks.Priority
+// Category: mix
+// About: A record's optional Priority field is read with ?. and ??, so a worker that names none runs at Normal.
+// Spec: 9.9, 2.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.optional-chain, operator.default, union.name, for
+// expect output: sound: High
+// expect output: index: Normal
+// expect output: sound named High
+// expect output: index named none
+
+use std.tasks
+
+type Worker {
+    name: String
+    level?: tasks.Priority
+}
+
+fn main() {
+    const workers = [Worker(name: "sound", level: tasks.Priority.High), Worker(name: "index")]
+    for worker in workers {
+        print(`{worker.name}: {worker.level ?? tasks.Priority.Normal}`)
+    }
+    for worker in workers {
+        print(`{worker.name} named {worker.level?.name()}`)
+    }
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.post, std.http.Session.get, string.upper
+// Uses: std.http.serve, std.http.text, std.net.listen, std.http.Session.post, std.http.Session.get, string.upper, string.trim
 // Needs: net
 // expect output: POST TEA
 // expect output: GET

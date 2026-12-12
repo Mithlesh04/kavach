@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-cli.help"
+category = "inputs"
+about = "{command} prints {what}, and ends with exit code 0."
+spec = "10.5"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 0
+columns = ["name", "command", "what"]
+rows = [
+  ["top-short",        "kavach -h",                  "the usage of every command, as --help does"],
+  ["kv-top",           "kv --help",                  "the usage of every command through the kv alias"],
+  ["kv-command",       "kv run --help",              "the usage of run through the kv alias"],
+  ["audit-verify",     "kavach audit verify --help", "the usage of audit verify, a command of two words"],
+  ["fix-short",        "kavach fix -h",              "the usage of fix"],
+  ["build-short",      "kavach build -h",            "the usage of build"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

@@ -5,13 +5,13 @@ about = "test.assert_close fails with NotClose for {a} and {b} ({case}), and the
 spec = "14.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.test
 
 fn main() {
     test.assert_close({a}, {b}) catch _ => print("not close")
 }
-"""
+'''
 expect_output = ["not close"]
 columns = ["case", "a", "b"]
 rows = [

@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.version
+// Category: misuse
+// About: version is a method, not a field: a Uuid's fields are high and low.
+// Spec: 14.36, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(uuid.v4().version())
+// expect compile error
+
+use std.uuid
+
+fn main() {
+    print(uuid.v4().version)      // error: no-field
+}

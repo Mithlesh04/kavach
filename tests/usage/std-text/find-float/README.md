@@ -15,6 +15,7 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [chain-after-replace](chain-after-replace.kav) | chain | positive | find_float reads text where replace turned a decimal comma into a dot. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `find_float` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `find_float` |
+| [mix-optionals-in-loops-records-and-defaults.cases.toml](mix-optionals-in-loops-records-and-defaults.cases.toml) | mix | positive, 6 rows | if let and if over lines, match arms with a guard, max_by, an optional record field, a dict's values, a default argument |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-optional-as-float](misuse-optional-as-float.kav) | misuse | negative | find_float gives a Float?, so it needs a default where a Float is wanted. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |

@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.is"
+category = "mix"
+about = "`is` together with {with}."
+spec = "2.15, 2.6, 1.11, 1.12, 2.2, 2.3, 2.4, 2.5, 2.20, 4.1, 4.3, 4.4, 4.6, 5.1, 5.2, 5.3, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "union, error-type, fail, try, catch, if, for, break, match, record, record.methods, lambda, list.count, list.map, destructuring, tuple, freeze, spawn, task.wait, string.len, operator.compound-assignment"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "body", "out"]
+rows = [
+  ["try-and-fail-in-a-function-that-can-fail", "type CellError = NotANumber(text: String)\n\nfn number(cell: Int | String) -> Int ! CellError {\n    if cell is Int {\n        cell\n    } else {\n        fail CellError.NotANumber(text: cell)\n    }\n}\n\nfn total(cells: [Int | String]) -> Int ! CellError {\n    let sum = 0\n    for cell in cells {\n        sum += try number(cell)\n    }\n    sum\n}\n\n", "print(total([4, 5]) catch -1, total([4, \"x\"]) catch -1)", "9 -1"],
+  ["a-dict-of-mixed-values-in-match-guards", "", "const settings: {String: String | Int | Bool} = {\"name\": \"shop\", \"port\": 8080, \"debug\": false}\n    for (key, value) in settings {\n        match value {\n            _ if value is Int => print(`{key} is a number`),\n            _ if value is Bool => print(`{key} is a switch`),\n            _ => print(`{key} is text`),\n        }\n    }", "name is text\nport is a number\ndebug is a switch"],
+  ["a-record-method", "type Cell {\n    value: Int | String\n\n    fn width(self) -> Int {\n        const value = self.value\n        if value is String {\n            value.len()\n        } else {\n            1\n        }\n    }\n}\n\n", "const cells = [Cell(value: \"tea\"), Cell(value: 42)]\n    print(cells.map(c => c.width()))", "[3, 1]"],
+  ["a-closure-over-a-local", "", "const wanted = 10\n    const cells: [Int | String] = [4, \"x\", 40, 12]\n    print(cells.count(c => if c is Int { c > wanted } else { false }))", "2"],
+  ["a-tuple-taken-apart", "", "const pair: (String, Int | String) = (\"port\", 80)\n    const (name, value) = pair\n    if value is Int {\n        print(name, value + 1)\n    }", "port 81"],
+  ["a-variant-payload", "type Event = Click(at: Int | String) | Close\n\n", "const events = [Event.Click(at: 3), Event.Click(at: \"menu\"), Event.Close]\n    for event in events {\n        match event {\n            Event.Click(at) => print(if at is Int { `click at {at}` } else { `click on {at}` }),\n            Event.Close => print(\"close\"),\n        }\n    }", "click at 3\nclick on menu\nclose"],
+  ["a-frozen-list", "", "const cells: [Int | String] = [1, \"a\", 2]\n    const kept = cells.freeze()\n    print(kept.count(c => c is Int))", "2"],
+  ["a-for-loop-with-break", "", "const cells: [Int | String] = [3, 9, \"stop\", 4]\n    let total = 0\n    for cell in cells {\n        if cell is Int {\n            total += cell\n        } else {\n            break\n        }\n    }\n    print(total)", "12"],
+  ["tasks-and-wait", "fn kind(cell: Int | String) -> String {\n    if cell is Int { \"number\" } else { \"text\" }\n}\n\n", "const first = spawn kind(4)\n    const second = spawn kind(\"x\")\n    print(first.wait() catch \"error\", second.wait() catch \"error\")", "number text"],
+]

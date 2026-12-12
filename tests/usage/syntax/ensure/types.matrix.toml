@@ -1,0 +1,69 @@
+schema = 1
+item = "ensure"
+category = "types"
+about = "An ensure on a {shape.what} of {elem.type} holds, and the function gives the value."
+spec = "7.2, 7.5, 1.8, 2.7, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "generics"
+strength = "pairwise"
+template = '''
+{shape.top}
+fn main() {
+    print({shape.call})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# Floats are left out: `==` on a float worked out while running is a
+# warning (1.8), and every float `result` is worked out while running.
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.shape]]
+name = "plain"
+what = "plain result"
+call = "keep({elem.sample})"
+top = '''
+fn keep(value: {elem.type}) -> {elem.type}
+    ensure result == value
+{
+    value
+}
+'''
+
+[[axes.shape]]
+name = "optional"
+what = "optional result"
+call = "maybe({elem.sample})"
+top = '''
+fn maybe(value: {elem.type}) -> {elem.type}?
+    ensure result == value
+{
+    value
+}
+'''
+
+[[axes.shape]]
+name = "list"
+what = "list result, read by its first item,"
+call = "twice({elem.sample})[0]"
+top = '''
+fn twice(value: {elem.type}) -> [{elem.type}]
+    ensure result.len() == 2 and result[0] == value
+{
+    [value, value]
+}
+'''
+
+[[axes.shape]]
+name = "generic"
+what = "generic function's result"
+call = "keep<{elem.type}>({elem.sample})"
+top = '''
+fn keep<T>(value: T) -> T
+    ensure result == value
+{
+    value
+}
+'''

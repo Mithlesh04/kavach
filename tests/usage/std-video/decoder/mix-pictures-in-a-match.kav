@@ -1,0 +1,41 @@
+// Item: std.video.decoder
+// Category: mix
+// About: A player matches each packet's result: pictures are counted, and a packet that can't be decoded is counted as bad and skipped.
+// Spec: 14.38, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.video.encoder, std.gpu.canvas, for, match
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 1 picture, 1 bad packet
+
+use std.gpu
+use std.video
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.6, 0.0)
+    frame.show()
+    const enc = try video.encoder(64, 64, 30)
+    const good = (try enc.encode(canvas)) + (try enc.finish())
+    const bad = Packet(data: Bytes([7, 7, 7]), at: 1, key: false)
+    const dec = try video.decoder(VideoCodec.H264)
+    let shown = 0
+    let skipped = 0
+    for p in good + [bad] {
+        match dec.decode(p) {
+            ok(pictures) => {
+                shown += pictures.len()
+            },
+            err(VideoError.BadVideo(_)) => {
+                skipped += 1
+            },
+            err(e) => fail e,
+        }
+    }
+    shown += (try dec.finish()).len()
+    print(`{shown} picture, {skipped} bad packet`)
+}

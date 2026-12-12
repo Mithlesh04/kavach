@@ -13,6 +13,7 @@
 | [chain-parity](chain-parity.kav) | chain | positive | then `is_odd` |
 | [places-in-lambda](places-in-lambda.kav) | places | positive | inside a lambda |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | in a `for` loop with `if` |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `count-ones`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | zero, -1, each type's ends |
 | [misuse-bigint](misuse-bigint.kav) | misuse | negative | on a `BigInt` |
 | n/a | fails | | count_ones never fails |

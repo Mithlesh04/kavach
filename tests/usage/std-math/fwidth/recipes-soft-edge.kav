@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: gpu-fragment-fn, std.math.max, std.math.clamp
+// Uses: gpu fragment fn, std.math.max, std.math.clamp
 // expect output: (1.0, 1.0, 1.0, 1.0)
 // expect output: (1.0, 1.0, 1.0, 0.0)
 

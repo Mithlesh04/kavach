@@ -1,0 +1,76 @@
+schema = 1
+item = "ptr.from_int"
+category = "mix"
+about = "Ptr.from_int(n) together with another feature: {how}."
+spec = "6.4, 6.5, 2.2, 2.4, 3.1, 4.1, 4.3, 4.4, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free, ptr.address, fn, if, string, for, record, record.field, match"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["null-checked-with-an-if", "a safe function's if tells the null pointer, made where a parameter's type gives its type, from one that holds a value", '''fn describe(p: Ptr<Int>) -> String {
+    unsafe {
+        if p.address() == 0 {
+            "null"
+        } else {
+            `holds {p.read(0)}`
+        }
+    }
+}
+
+''', '''const cell: Ptr<Int> = unsafe { alloc(1) }
+    unsafe { cell.write(0, 5) }
+    print(describe(cell))
+    print(describe(unsafe { Ptr.from_int(0) }))
+    unsafe { free(cell) }''', "holds 5\nnull"],
+  ["addresses-in-a-list", "addresses kept in a list are turned back into pointers in a for loop", "", '''unsafe {
+        const cells: Ptr<Int> = alloc(2)
+        cells[0] = 3
+        cells[1] = 4
+        const addresses = [cells.address(), (cells + 1).address()]
+        let total = 0
+        for address in addresses {
+            const p: Ptr<Int> = Ptr.from_int(address)
+            total += p[0]
+        }
+        print(total)
+        free(cells)
+    }''', "7"],
+  ["address-kept-in-a-record", "an address kept as a record's Int field becomes a pointer again", '''type Handle {
+    address: Int
+}
+
+''', '''unsafe {
+        const cell: Ptr<Int32> = alloc(1)
+        cell[0] = 21
+        const handle = Handle(address: cell.address())
+        const again: Ptr<Int32> = Ptr.from_int(handle.address)
+        print(again[0] * 2)
+        free(cell)
+    }''', "42"],
+  ["match-on-the-address", "a match on each pointer's address names the null pointer in a list", "", '''unsafe {
+        const cell: Ptr<UInt8> = alloc(1)
+        const pointers: [Ptr<UInt8>] = [Ptr.from_int(0), cell]
+        for p in pointers {
+            print(match p.address() {
+                0 => "null",
+                _ => "set",
+            })
+        }
+        free(cell)
+    }''', "null\nset"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "handles"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

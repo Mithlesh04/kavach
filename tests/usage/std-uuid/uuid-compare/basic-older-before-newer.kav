@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid.compare
+// Category: basic
+// About: Two UUIDs compare by their bits, so a v7 made earlier is less than one made later.
+// Spec: 14.36, 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: true
+
+use std.uuid
+
+fn main() ! Error {
+    const older = try uuid.parse("017f22e2-79b0-7cc3-98c4-dc0c0c07398f")
+    const newer = try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")
+    print(older < newer)
+}

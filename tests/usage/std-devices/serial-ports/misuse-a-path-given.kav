@@ -1,0 +1,17 @@
+// Item: std.devices.serial_ports
+// Category: misuse
+// About: serial_ports takes nothing: it lists every port, and a program looks for the one it wants.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const there = devices.serial_ports().contains("COM3")
+// expect compile error
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const there = devices.serial_ports("COM3")     // error: arguments
+    print(there)
+}

@@ -6,7 +6,7 @@ spec = "14.14"
 since = "1.0.0"
 source = "ai"
 uses = "bytes.to_list"
-template = """
+template = '''
 use std.grpc
 
 type Box {
@@ -16,7 +16,7 @@ type Box {
 fn main() {
     print(grpc.encode(Box(value: {value})).to_list())
 }
-"""
+'''
 expect_output = ["{bytes}"]
 columns = ["case", "field_type", "value", "bytes"]
 rows = [

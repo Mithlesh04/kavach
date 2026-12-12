@@ -14,7 +14,7 @@ Conformance: [text-chars-are-code-points](../../../conformance/14-standard-libra
 | [nest-in-a-for-loop](nest-in-a-for-loop.kav) | nest | positive | chars is walked by a for loop, printing each code point. |
 | [chain-reverse-and-join](chain-reverse-and-join.kav) | chain | positive | chars, a reversed slice and join turn text around. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-match-loops-and-tasks.cases.toml](mix-match-loops-and-tasks.cases.toml) | mix | positive, 7 rows | chars through a match into a dict, in count and filter lambdas, first with ??, a tuple result, a template, unique, and a spawned task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-list-of-strings](misuse-list-of-strings.kav) | misuse | negative | chars gives a list of Char, not of String. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

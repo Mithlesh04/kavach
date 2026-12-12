@@ -1,0 +1,37 @@
+schema = 1
+item = "dict.capacity"
+category = "mix"
+about = "A function with a default argument makes the dict with Dict.capacity ({id}), and a for loop over a module constant fills it until is_full breaks out."
+spec = "2.2, 1.13, 3.2, 4.4, 4.6, 1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, named-arguments, for, if, break, dict.is_full, dict.contains_key, string.len"
+template = '''
+const cities = ["pune", "goa", "agra"]
+
+fn cache(size: Int, first: {{String: Int}} = {{:}}) -> {{String: Int}} {{
+    Dict.capacity(size, first)
+}}
+
+fn main() {{
+    let temps = {call}
+    for city in cities {{
+        if temps.is_full() {{
+            break
+        }}
+        if not temps.contains_key(city) {{
+            temps[city] = city.len() * 10
+        }}
+    }}
+    print(temps, temps.is_full())
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "call", "shown"]
+rows = [
+  ["room-for-two",          'cache(2)',                                     '{"pune": 40, "goa": 30} true'],
+  ["room-for-all",          'cache(5)',                                     '{"pune": 40, "goa": 30, "agra": 40} false'],
+  ["first-entry-by-name",   'cache(2, first: {"goa": 1})',                  '{"goa": 1, "pune": 40} true'],
+  ["below-zero",            'cache(-1)',                                    '{:} true'],
+  ["every-argument-named",  'cache(size: 3, first: {"agra": 7, "pune": 2})', '{"agra": 7, "pune": 2, "goa": 30} true'],
+]

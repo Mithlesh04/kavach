@@ -13,6 +13,7 @@
 | [chain-sum-an-array](chain-sum-an-array.kav) | chain | positive | `list()` then `sum` with `int()` |
 | [places-in-a-require](places-in-a-require.kav) | places | positive | In a `require` clause |
 | [mix-match-a-range](mix-match-a-range.kav) | mix | positive | Matched against ranges |
+| [mix-generic-total-in-a-for-loop.cases.toml](mix-generic-total-in-a-for-loop.cases.toml) | mix | positive, 5 rows | Kept with `if let` in a `for` loop, added by a generic function with a `Number` bound |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | The largest `Int`, `7.0`, text, null |
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | An `Int?` given where an `Int` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): a number that doesn't fit gives `none` |

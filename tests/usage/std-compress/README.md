@@ -14,6 +14,12 @@ The spec doesn't fix the compressed bytes, so cases check that decoding gives ba
 | [encode-bytes](encode-bytes/README.md) | `std.compress.encode_bytes` | compressing, with the format as a number |
 | [decode-bytes](decode-bytes/README.md) | `std.compress.decode_bytes` | decompressing, with the format as a number |
 
-## Not covered yet
+## Tables for several items
 
-- `encode_bytes` and `decode_bytes` have `basic`, a negative or failure case and `recipes` only; their READMEs list what is left.
+Each row covers one item, named in its first column.
+
+| File | Category | Check |
+|---|---|---|
+| [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | forms | positive, 2 rows |
+| [nest-in-a-comparison.cases.toml](nest-in-a-comparison.cases.toml) | nest | positive, 2 rows |
+| [places-in-a-spawned-task.cases.toml](places-in-a-spawned-task.cases.toml) | places | positive, 2 rows |

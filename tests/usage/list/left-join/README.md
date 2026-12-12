@@ -14,7 +14,7 @@ Rows are tuples here.
 | [nest-per-day](nest-per-day.kav) | nest | positive | left_join inside map |
 | [chain-missing-users](chain-missing-users.kav) | chain | positive | left_join, filter, map, unique |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | a chain over records, an optional union matched with a guard, pairs with `if let`, an error function with `try`, a generic key, a task, a dict as pairs, an example |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, no match, two matches, mixed |
 | [misuse-no-row](misuse-no-row.kav) | misuse | negative | the row lambda left out |
 | n/a | fails | | left_join fails only where its lambdas do |

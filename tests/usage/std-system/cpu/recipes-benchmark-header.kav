@@ -12,13 +12,13 @@
 
 use std.system
 
-fn header(cpu: Cpu, threads: Int) -> String {
+fn header(cpu: system.Cpu, threads: Int) -> String {
     const model = if cpu.model == "" { "unknown processor" } else { cpu.model }
     const speed = if cpu.mhz == 0 { "speed unknown" } else { `{cpu.mhz} MHz` }
     `{model}, {speed}, {threads} threads`
 }
 
 fn main() {
-    print(header(Cpu(model: "", vendor: "", mhz: 0), 4))
+    print(header(system.Cpu(model: "", vendor: "", mhz: 0), 4))
     print(header(system.cpu(), system.cores().logical).ends_with(" threads"))
 }

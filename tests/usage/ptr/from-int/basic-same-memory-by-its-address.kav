@@ -1,0 +1,26 @@
+// Item: ptr.from_int
+// Category: basic
+// About: Ptr.from_int(n) is the pointer to the address n, so one made from another's address reaches the same memory.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.address, ptr.write, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 12
+
+fn main() {
+    unsafe {
+        const cells: Ptr<Int32> = alloc(1)
+        const same: Ptr<Int32> = Ptr.from_int(cells.address())
+        same.write(0, 12)
+        print(cells.read(0))
+        free(cells)
+    }
+}

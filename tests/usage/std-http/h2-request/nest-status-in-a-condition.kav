@@ -1,0 +1,33 @@
+// Item: std.http.h2.request
+// Category: nest
+// About: The answer of h2.request is read inside an if condition, the call itself written in place.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.net.connect
+// Needs: net
+// expect output: the shop is open
+
+use std.http
+use std.http.h2
+use std.net
+
+fn shop(r: Request) -> Response {
+    http.text(200, "open")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const conn = try net.connect(listener.address())
+    const head = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ]
+    if ((try h2.request(conn, head, Bytes([]))).headers.get(":status") ?? "") == "200" {
+        print("the shop is open")
+    }
+}

@@ -1,0 +1,18 @@
+// Item: std.clipboard.write_html
+// Category: inputs
+// About: The HTML and its twin are made from variables and templates; a program that pastes only text gets the twin from `read_text`.
+// Spec: 14.17, 1.7, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "read_text gives the twin" uses Clipboard {
+    const customer = "Asha"
+    const total = 240
+    try clipboard.write_html(`<p>{customer}: <b>{total}</b></p>`, `{customer}: {total}`)
+    assert (try clipboard.read_text()) == "Asha: 240"
+}

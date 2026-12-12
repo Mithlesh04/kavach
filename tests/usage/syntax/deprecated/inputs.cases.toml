@@ -1,0 +1,32 @@
+schema = 1
+item = "deprecated"
+category = "inputs"
+about = "A call to a deprecated function given {what} warns, and the function runs."
+spec = "12.6, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{line}
+fn paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+fn to_paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+{top}fn main() {
+{prep}    print({call})        // warning: deprecated
+}
+'''
+expect_output = ["{out}"]
+expect_warning = true
+columns = ["case", "line", "top", "prep", "call", "out", "what"]
+rows = [
+  ["a-literal", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(12)", "1200", "a literal"],
+  ["a-const", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "    const rupees = 12\n", "paise(rupees)", "1200", "a const"],
+  ["an-expression", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(5 + 7)", "1200", "an expression, which the fix keeps whole"],
+  ["a-call", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "fn twelve() -> Int {\n    12\n}\n\n", "", "paise(twelve())", "1200", "another function's result"],
+  ["both-arguments", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(12, 5)", "1205", "both arguments, by place"],
+  ["named-arguments", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(extra: 5, rupees: 12)", "1205", "both arguments, by name"],
+]

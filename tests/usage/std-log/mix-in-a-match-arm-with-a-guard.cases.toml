@@ -1,0 +1,40 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a match arm whose guard picks the low stock, in a for loop over records."
+spec = "14.12, 4.3, 4.4, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, for, match, record"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Stock {
+    item: String
+    left: Int
+}
+
+type LowStock: LogEvent {
+    item: String
+    left: Int
+}
+
+fn main() {
+    const shelf = [Stock(item: "tea", left: 2), Stock(item: "jam", left: 9)]
+    for stock in shelf {
+        match stock {
+            Stock(item, left) if left < 5 => log.{func}(LowStock(item: item, left: left)),
+            Stock(item) => print(`{{item}} is fine`),
+        }
+    }
+}
+'''
+expect_output = ["{upper} LowStock(item: \"tea\", left: 2)", "jam is fine"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

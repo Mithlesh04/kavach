@@ -1,0 +1,18 @@
+// Item: union.name
+// Category: inputs
+// About: name() of a variant that from() found by its text value, with ?? for a fallback, is the variant's name, not its value.
+// Spec: 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.from, operator.default
+// expect output: UnitedKingdom
+// expect output: UnitedKingdom
+
+type Country = India = "IN" | UnitedStates = "US" | UnitedKingdom = "GB"
+
+fn main() {
+    const home = Country.from("GB") ?? Country.India
+    print(home)
+    print(home.name())
+}

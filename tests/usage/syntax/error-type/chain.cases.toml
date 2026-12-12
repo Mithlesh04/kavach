@@ -1,0 +1,31 @@
+schema = 1
+item = "error-type"
+category = "chain"
+about = "The value of a call that can fail feeds the next step: {what}."
+spec = "5.1, 5.2, 5.3, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch"
+template = '''
+type Problem = Missing | Bad(code: Int)
+
+fn parse(n: Int) -> Int ! Problem {
+    if n > 100 {
+        fail Problem.Bad(code: n)
+    }
+    n
+}
+
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["try-then-a-method", "fn total(n: Int) -> Int ! Problem {\n    (try parse(n)).abs()\n}\n\n", "    print(total(-4) catch _ => 0)", "4", "`try` in parentheses, then `abs`"],
+  ["try-then-arithmetic", "fn total(n: Int) -> Int ! Problem {\n    try parse(n) + 1\n}\n\n", "    print(total(4) catch _ => 0)", "5", "`try`, then `+`, as `try` binds tighter (1.8)"],
+  ["catch-then-a-method", "", "    print((parse(-4) catch _ => 0).abs())", "4", "a `catch` in parentheses, then `abs`"],
+  ["catch-then-a-conversion", "", "    print(String(parse(7) catch _ => 0).len())", "1", "a `catch` inside `String`, then `len`"],
+  ["catch-default-then-a-method", "", "    print((parse(1000) catch _ => 0).min(5))", "0", "a `catch` that gives the default, then `min`"],
+]

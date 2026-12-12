@@ -14,8 +14,8 @@ Conformance: [text-title-and-words-in-any-script](../../../conformance/14-standa
 | [nest-in-a-for-loop](nest-in-a-for-loop.kav) | nest | positive | words runs in the header of a for loop. |
 | [chain-map-lengths](chain-map-lengths.kav) | chain | positive | The length of each word is mapped from words. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [mix-counting.cases.toml](mix-counting.cases.toml) | mix | positive, 8 rows | in dict counts, a loop over lines, a match on the first word, max_by, a set in filter, a record with an example, sum, while and break |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-separator-argument](misuse-separator-argument.kav) | misuse | negative | words takes no separator; split takes one. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-word-count](recipes-word-count.kav) | recipes | positive | Count the words of a short essay, as an editor shows them. |

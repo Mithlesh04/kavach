@@ -2,8 +2,6 @@
 
 `s.sum(f)` reads the whole stream and adds up `f(item)`. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-add-up](basic-add-up.kav) | basic | positive | sum(f) adds up f of each item as the stream is read. |

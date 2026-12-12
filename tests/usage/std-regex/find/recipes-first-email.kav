@@ -10,7 +10,7 @@
 
 use std.regex
 
-fn first_email(message: String, email: Regex) -> String {
+fn first_email(message: String, email: regex.Regex) -> String {
     email.find(message) ?? "no email"
 }
 

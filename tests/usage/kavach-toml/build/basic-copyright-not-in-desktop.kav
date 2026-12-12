@@ -1,0 +1,28 @@
+// Item: kavach-toml.build.copyright
+// Category: basic
+// About: copyright goes to Windows' version information and a macOS bundle, and has no line in a Linux bundle's .desktop file.
+// Spec: 10.17, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: linux
+// Command: kavach build --bundle
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     display_name = "Notes"
+//     copyright = "Copyright 2026 Example Ltd"
+// Expect-file: .kavach/bundle/notes.desktop
+//     [Desktop Entry]
+//     Type=Application
+//     Name=Notes
+//     Exec=notes
+//     Terminal=true
+// expect exit: 0
+
+fn main() {
+    print("notes ready")
+}

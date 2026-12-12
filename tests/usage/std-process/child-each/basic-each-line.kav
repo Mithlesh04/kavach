@@ -1,0 +1,23 @@
+// Item: std.process.Child.each
+// Category: basic
+// About: each calls the function with the line git --version prints, while the function gives true.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, lambda, match
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    child.each(out => match out {
+        Output.Out(line) => {
+            print(line.starts_with("git version"))
+            true
+        },
+        Output.Err(_) => true,
+    })
+}

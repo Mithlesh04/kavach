@@ -15,6 +15,7 @@
 | [chain-then-pow](chain-then-pow.kav) | chain | positive | then `pow` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-in-a-for-loop](mix-in-a-for-loop.kav) | mix | positive | a rota read in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `mod`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | negative sides, each type's ends |
 | [conformance: mod-of-the-smallest-int-by-minus-one-is-zero](../../../conformance/14-standard-library/mod-of-the-smallest-int-by-minus-one-is-zero.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument |

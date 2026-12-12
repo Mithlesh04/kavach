@@ -1,0 +1,42 @@
+// Item: std.window.show_menu
+// Category: basic
+// About: A right button let go opens a menu where the pointer last was, and the pick comes later as a `MenuChosen` event, as `show_menu` doesn't wait.
+// Spec: 14.22.9, 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.events, while, match
+// expect test pass
+
+use std.window
+
+test "a right click opens the copy menu, then copy is picked" uses Window, Input with Window = fake(events: [Event.MouseMoved(x: 120.0, y: 40.0), Event.MouseButton(button: 1, down: false), Event.MenuChosen(id: "copy")]) {
+    const win = try window.open("Notes", 640, 480)
+    win.listen_input()
+    let x = 0.0
+    let y = 0.0
+    let opened = 0
+    let picked = ""
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.MouseMoved(x: at_x, y: at_y) => {
+                    x = at_x
+                    y = at_y
+                },
+                Event.MouseButton(button, down) => if button == 1 and not down {
+                    try win.show_menu([MenuItem.Item(id: "copy", label: "&Copy", shortcut: "Ctrl+KeyC")], x, y)
+                    opened += 1
+                },
+                Event.MenuChosen(id) => {
+                    picked = id
+                },
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    assert opened == 1
+    assert picked == "copy"
+}

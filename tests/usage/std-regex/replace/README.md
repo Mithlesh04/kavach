@@ -15,6 +15,7 @@ Conformance: [regex-replace-changes-only-the-first-match](../../../conformance/1
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on what replace gives. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `replace` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `replace` |
+| [mix-loops-matches-and-defaults.cases.toml](mix-loops-matches-and-defaults.cases.toml) | mix | positive, 6 rows | a template over lines, groups swapped in map, rules from a dict, a while loop, a default argument, match arms on text |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-missing-with](misuse-missing-with.kav) | misuse | negative | replace takes the text and what to put: one argument is not enough. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

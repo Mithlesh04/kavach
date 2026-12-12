@@ -1,0 +1,20 @@
+// Item: str-view.lines
+// Category: recipes
+// About: Pick the messages of a log's ERROR lines, reading the log as views and copying out only what is kept.
+// Spec: 2.18, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.contains, str-view.slice, str-view.to_string, list.push
+// expect output: ["disk full", "no network"]
+
+fn main() {
+    const log = `10:00 INFO start\n10:01 ERROR disk full\n10:02 ERROR no network\n10:03 INFO stop`
+    let errors: [String] = []
+    for line in log.view().lines() {
+        if line.contains(" ERROR ") {
+            errors.push(line[12:].to_string())
+        }
+    }
+    print(errors)
+}

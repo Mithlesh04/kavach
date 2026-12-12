@@ -1,0 +1,27 @@
+// Item: std.clipboard.write_html
+// Category: recipes
+// About: A price list is copied as an HTML table for a spreadsheet, with tab-separated lines for a text editor.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, list.join, std.clipboard.read_text, std.clipboard.read_html
+// expect test pass
+
+use std.clipboard
+
+fn copy_prices(prices: [(String, Int)]) ! ClipboardError uses Clipboard {
+    let rows: [String] = []
+    let lines: [String] = []
+    for (name, price) in prices {
+        rows.push(`<tr><td>{name}</td><td>{price}</td></tr>`)
+        lines.push(`{name}\t{price}`)
+    }
+    try clipboard.write_html(`<table>{rows.join("")}</table>`, lines.join(`\n`))
+}
+
+test "a table and its lines" uses Clipboard {
+    try copy_prices([("tea", 20), ("samosa", 15)])
+    assert (try clipboard.read_text()) == `tea\t20\nsamosa\t15`
+    assert (try clipboard.read_html()) == "<table><tr><td>tea</td><td>20</td></tr><tr><td>samosa</td><td>15</td></tr></table>"
+}

@@ -14,7 +14,7 @@ Conformance: [bytes-of-list-gives-a-lists-bytes](../../../conformance/02-types/b
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | The length of Bytes.of_list is worked out inside a template. |
 | [chain-then-as-list](chain-then-as-list.kav) | chain | positive | as_list reads back what Bytes.of_list gave. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-lines-and-records.cases.toml](mix-with-lines-and-records.cases.toml) | mix | positive, 6 rows | of_list of word lengths, numbers read from lines with catch, record fields through flat_map, dict values, read back through if let, and an empty list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-text-list](misuse-text-list.kav) | misuse | negative | Bytes.of_list takes a list of numbers, not text. |
 | n/a | fails | | It never fails: the list's type is checked while compiling |

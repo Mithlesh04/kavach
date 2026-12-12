@@ -1,0 +1,31 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`?.{method}` on a list's first item, with `??` giving a fallback for an empty list."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "list.first, operator.optional-chain, operator.default"
+template = '''
+fn first_shown(readings: [{in_type}]) -> {out_type} {
+    readings.first()?.{method} ?? {fallback}
+}
+
+fn main() {
+    print(first_shown([{a}, {b}]), first_shown([]))
+}
+'''
+expect_output = ["{first} {fallback}"]
+columns = ["case", "func", "in_type", "out_type", "method", "a", "b", "fallback", "first"]
+rows = [
+  ["abs", "float.abs", "Float", "Float", "abs()", "-2.75", "12.5", "0.0", "2.75"],
+  ["clamp", "float.clamp", "Float", "Float", "clamp(0.0, 10.0)", "-2.75", "12.5", "0.0", "0.0"],
+  ["fract", "float.fract", "Float", "Float", "fract()", "-2.75", "12.5", "0.0", "0.25"],
+  ["max", "float.max", "Float", "Float", "max(1.5)", "-2.75", "12.5", "0.0", "1.5"],
+  ["min", "float.min", "Float", "Float", "min(1.5)", "-2.75", "12.5", "0.0", "-2.75"],
+  ["near", "float.near", "Float", "Bool", "near(0.3)", "0.30000000000000004", "0.31", "false", "true"],
+  ["is-finite", "float.is_finite", "Float", "Bool", "is_finite()", "2.5", "infinity", "false", "true"],
+  ["is-infinite", "float.is_infinite", "Float", "Bool", "is_infinite()", "-infinity", "2.5", "false", "true"],
+  ["is-nan", "float.is_nan", "Float", "Bool", "is_nan()", "0.0 / 0.0", "2.5", "false", "true"],
+  ["bits", "float.bits", "Float", "UInt64", "bits()", "1.0", "-2.5", "0", "4607182418800017408"],
+]

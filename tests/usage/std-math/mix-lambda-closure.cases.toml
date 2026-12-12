@@ -1,0 +1,68 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda rounds {call} to the places held by a local when it was made, and map uses it on [{ins}]; changing the local later changes nothing."
+spec = "14.5, 3.3, 3.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, let, std.math.round"
+template = '''
+use std.math
+
+fn main() {
+    const readings = [{ins}]
+    let places = 3
+    const shown = (reading: Float) => math.round({call}, places)
+    places = 0
+    print(readings.map(shown))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "ins", "out"]
+rows = [
+  ["sqrt", "std.math.sqrt", "math.sqrt(reading)", "0.25, 2.0, 9.0", "[0.5, 1.414, 3.0]"],
+  ["floor", "std.math.floor", "math.floor(reading)", "2.25, 0.75, -1.5", "[2.0, 0.0, -2.0]"],
+  ["ceil", "std.math.ceil", "math.ceil(reading)", "2.25, 0.75, -1.5", "[3.0, 1.0, -1.0]"],
+  ["trunc", "std.math.trunc", "math.trunc(reading)", "2.75, -1.5, 0.5", "[2.0, -1.0, 0.0]"],
+  ["sign", "std.math.sign", "math.sign(reading)", "-2.5, 3.0, 0.5", "[-1.0, 1.0, 1.0]"],
+  ["copysign", "std.math.copysign", "math.copysign(2.0, reading)", "-0.5, 3.0, -4.0", "[-2.0, 2.0, -2.0]"],
+  ["fma", "std.math.fma", "math.fma(reading, 2.0, -1.0)", "0.25, 1.5, 0.75", "[-0.5, 2.0, 0.5]"],
+  ["abs", "std.math.abs", "math.abs(reading)", "-2.5, 0.75, 3.0", "[2.5, 0.75, 3.0]"],
+  ["min", "std.math.min", "math.min(reading, 1.0)", "0.5, 2.0, -1.5", "[0.5, 1.0, -1.5]"],
+  ["max", "std.math.max", "math.max(reading, 1.0)", "0.5, 2.0, -1.5", "[1.0, 2.0, 1.0]"],
+  ["clamp", "std.math.clamp", "math.clamp(reading, 0.0, 1.0)", "-0.5, 0.25, 3.0", "[0.0, 0.25, 1.0]"],
+  ["pi", "std.math.pi", "reading * math.pi", "0.5, 2.0, -1.0", "[1.571, 6.283, -3.142]"],
+  ["e", "std.math.e", "reading * math.e", "0.5, 2.0, -1.0", "[1.359, 5.437, -2.718]"],
+  ["tau", "std.math.tau", "reading * math.tau", "0.25, 2.0, -1.0", "[1.571, 12.566, -6.283]"],
+  ["to-radians", "std.math.to_radians", "math.to_radians(reading)", "90.0, 45.0, 180.0", "[1.571, 0.785, 3.142]"],
+  ["to-degrees", "std.math.to_degrees", "math.to_degrees(reading)", "0.5, 1.0, -1.0", "[28.648, 57.296, -57.296]"],
+  ["sin", "std.math.sin", "math.sin(reading)", "0.5, 2.0, -1.0", "[0.479, 0.909, -0.841]"],
+  ["cos", "std.math.cos", "math.cos(reading)", "0.5, 2.0, 3.0", "[0.878, -0.416, -0.99]"],
+  ["tan", "std.math.tan", "math.tan(reading)", "0.5, 1.0, -1.0", "[0.546, 1.557, -1.557]"],
+  ["asin", "std.math.asin", "math.asin(reading)", "0.5, -0.5, 0.25", "[0.524, -0.524, 0.253]"],
+  ["acos", "std.math.acos", "math.acos(reading)", "0.5, -0.5, 0.25", "[1.047, 2.094, 1.318]"],
+  ["atan", "std.math.atan", "math.atan(reading)", "0.5, 2.0, -1.0", "[0.464, 1.107, -0.785]"],
+  ["atan2", "std.math.atan2", "math.atan2(reading, 1.0)", "0.5, 2.0, -1.0", "[0.464, 1.107, -0.785]"],
+  ["exp", "std.math.exp", "math.exp(reading)", "0.5, -1.0, 2.0", "[1.649, 0.368, 7.389]"],
+  ["ln", "std.math.ln", "math.ln(reading)", "0.5, 2.0, 10.0", "[-0.693, 0.693, 2.303]"],
+  ["log10", "std.math.log10", "math.log10(reading)", "0.5, 2.0, 1000.0", "[-0.301, 0.301, 3.0]"],
+  ["log2", "std.math.log2", "math.log2(reading)", "0.5, 3.0, 8.0", "[-1.0, 1.585, 3.0]"],
+  ["log", "std.math.log", "math.log(reading, 3.0)", "9.0, 0.5, 30.0", "[2.0, -0.631, 3.096]"],
+  ["log1p", "std.math.log1p", "math.log1p(reading)", "0.5, 0.001, 2.0", "[0.405, 0.001, 1.099]"],
+  ["expm1", "std.math.expm1", "math.expm1(reading)", "0.5, 0.001, -1.0", "[0.649, 0.001, -0.632]"],
+  ["cbrt", "std.math.cbrt", "math.cbrt(reading)", "-8.0, 2.0, 27.0", "[-2.0, 1.26, 3.0]"],
+  ["hypot", "std.math.hypot", "math.hypot(reading, 4.0)", "3.0, 0.5, -2.0", "[5.0, 4.031, 4.472]"],
+  ["remainder", "std.math.remainder", "math.remainder(reading, 2.0)", "5.5, 1.5, 7.25", "[-0.5, -0.5, -0.75]"],
+  ["erf", "std.math.erf", "math.erf(reading)", "0.5, 1.0, -1.0", "[0.52, 0.843, -0.843]"],
+  ["erfc", "std.math.erfc", "math.erfc(reading)", "0.5, 1.0, -1.0", "[0.48, 0.157, 1.843]"],
+  ["gamma", "std.math.gamma", "math.gamma(reading)", "0.5, 3.0, 5.5", "[1.772, 2.0, 52.343]"],
+  ["lgamma", "std.math.lgamma", "math.lgamma(reading)", "0.5, 3.0, 10.0", "[0.572, 0.693, 12.802]"],
+  ["sinh", "std.math.sinh", "math.sinh(reading)", "0.5, 1.0, -2.0", "[0.521, 1.175, -3.627]"],
+  ["cosh", "std.math.cosh", "math.cosh(reading)", "0.5, 1.0, -2.0", "[1.128, 1.543, 3.762]"],
+  ["tanh", "std.math.tanh", "math.tanh(reading)", "0.5, 1.0, -2.0", "[0.462, 0.762, -0.964]"],
+  ["asinh", "std.math.asinh", "math.asinh(reading)", "0.5, 1.0, -2.0", "[0.481, 0.881, -1.444]"],
+  ["acosh", "std.math.acosh", "math.acosh(reading)", "1.5, 2.0, 10.0", "[0.962, 1.317, 2.993]"],
+  ["atanh", "std.math.atanh", "math.atanh(reading)", "0.5, -0.5, 0.25", "[0.549, -0.549, 0.255]"],
+  ["exp2", "std.math.exp2", "math.exp2(reading)", "0.5, 3.0, -1.0", "[1.414, 8.0, 0.5]"],
+  ["pow", "std.math.pow", "math.pow(reading, 1.5)", "0.5, 2.0, 9.0", "[0.354, 2.828, 27.0]"],
+]

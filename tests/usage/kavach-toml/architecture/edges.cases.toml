@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "edges"
+about = "[architecture] with {what} is accepted though not read yet, so the program runs as without it."
+spec = "12.4, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
+template = '''
+fn main() {
+    print("accepted")
+}
+'''
+expect_output = ["accepted"]
+columns = ["name", "toml", "what"]
+rows = [
+  ["empty-section",  "[architecture]",                                       "nothing in it" ],
+  ["no-layers",      "[architecture]\nlayers = []",                          "an empty list of layers" ],
+  ["one-layer",      "[architecture]\nlayers = [\"libs\"]",                  "one layer" ],
+  ["empty-modules",  "[architecture.modules]",                               "an empty modules table" ],
+  ["deep-module",    "[architecture.modules]\n\"libs/web/http/router\" = { may_use = [\"libs/web/http/codec\"] }", "a module four folders down" ],
+]

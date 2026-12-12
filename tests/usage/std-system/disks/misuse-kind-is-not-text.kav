@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const fast = system.disks().filter(d => d.kind == DiskKind.Ssd)
+//     const fast = system.disks().filter(d => d.kind == system.DiskKind.Ssd)
 // expect compile error
 
 use std.system

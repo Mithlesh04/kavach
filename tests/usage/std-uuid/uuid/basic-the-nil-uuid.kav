@@ -1,0 +1,15 @@
+// Item: std.uuid.Uuid
+// Category: basic
+// About: A Uuid is a record of two Ints, high and low; both 0 make the nil UUID.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 00000000-0000-0000-0000-000000000000
+
+use std.uuid
+
+fn main() {
+    const nil = uuid.Uuid(high: 0, low: 0)
+    print(nil)
+}

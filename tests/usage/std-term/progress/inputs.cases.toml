@@ -6,7 +6,7 @@ spec = "14.13"
 since = "1.0.0"
 source = "ai"
 uses = "std.term.Progress.step, std.term.Progress.done"
-template = """
+template = '''
 use std.term
 
 fn main() {
@@ -16,7 +16,7 @@ fn main() {
     bar.done()
     print(files.len())
 }
-"""
+'''
 expect_output = ["3"]
 columns = ["how", "total", "steps"]
 rows = [

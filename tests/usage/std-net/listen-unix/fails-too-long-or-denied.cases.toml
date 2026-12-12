@@ -1,0 +1,37 @@
+schema = 1
+item = "std.net.listen_unix"
+category = "fails"
+about = "net.listen_unix fails with {kind} {name}."
+spec = "14.10, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "match, catch"
+needs = "net, files"
+template = '''
+use std.net
+
+fn kind(e: NetError) -> String {
+    match e {
+        NetError.Refused(_) => "Refused"
+        NetError.TimedOut(_) => "TimedOut"
+        NetError.Failed(_, _) => "Failed"
+        NetError.Denied(_) => "Denied"
+    }
+}
+
+fn listen_at(path: String) -> String {capability} {
+    const listener = net.listen_unix(path) catch e => return kind(e)
+    listener.close()
+    "listening"
+}
+
+fn main() {
+    print(listen_at({path}))
+}
+'''
+expect_output = ["{kind}"]
+columns = ["name", "capability", "path", "kind"]
+rows = [
+  ["for-a-path-past-the-system-s-limit",   'uses Net',             '"q".repeat(200) + ".sock"', "Failed"],
+  ["under-uses-net-with-a-port",           'uses Net(port: 5432)', '"pg.sock"',                 "Denied"],
+]

@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.arithmetic"
+category = "mix"
+about = "Arithmetic together with {with}."
+spec = "1.8, 4.3, 4.4, 4.5, 5.3, 5.6, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, while, catch, operator.default, int.checked_add, list.map, list.sum, tuple-assignment"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "body", "out"]
+rows = [
+  ["a-for-loop-and-match", "", "let total = 0\n    for size in [1, 2, 3] {\n        total += match size {\n            1 => 10,\n            _ => size * 20,\n        }\n    }\n    print(total)", "110"],
+  ["a-while-loop", "", "let left = 100\n    let days = 0\n    while left > 0 {\n        left -= 30\n        days += 1\n    }\n    print(days)", "4"],
+  ["map-and-sum", "", "const prices = [120, 80]\n    print(prices.map(p => p * 2).sum(p => p))", "400"],
+  ["checked-add-and-a-default", "", "const big: Int8 = 120\n    print(big.checked_add(10) ?? -1)", "-1"],
+  ["a-tuple-swap", "", "let low = 9\n    let high = 2\n    (low, high) = (high, low)\n    print(high - low)", "7"],
+  ["a-function-that-can-fail", "type Problem = NoPeople | NoMoney\n\nfn share(total: Int, people: Int) -> Int ! Problem {\n    if people == 0 {\n        fail Problem.NoPeople\n    }\n    total / people\n}\n\n", "print(share(900, 3) catch 0)", "300"],
+]

@@ -1,0 +1,106 @@
+schema = 1
+item = "shared.update"
+category = "mix"
+about = "update {what}."
+spec = "6.2, 3.3, 3.7, 9.1, 4.1, 4.3, 4.4, 4.6, 2.2, 2.4, 2.6, 2.7, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "shared.get, for, if, continue, match, spawn, task.wait, catch, fail, record, union, dict, optional, operator.default, lambda"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["in-a-for-loop-that-skips-with-continue", '''
+type Order {
+    amount: Int
+    paid: Bool
+}
+
+''', '''
+    const revenue = Shared(0)
+    const orders = [Order(amount: 120, paid: true), Order(amount: 80, paid: false), Order(amount: 45, paid: true)]
+    for order in orders {
+        if not order.paid {
+            continue
+        }
+        revenue.update(r => r + order.amount)
+    }
+    print(revenue.get())''', "165", "in a for loop over records, where continue skips the unpaid ones"],
+  ["with-a-lambda-that-keeps-a-local", "", '''
+    const score = Shared(0)
+    const bonus = 5
+    for _ in 0..3 {
+        score.update(s => s + bonus)
+    }
+    print(score.get())''', "15", "with a lambda that keeps a copy of a local constant, three times in a for loop over a range"],
+  ["with-a-record-copied-by-with", '''
+type Stock {
+    name: String
+    count: Int
+}
+
+''', '''
+    const stock = Shared(Stock(name: "tea", count: 3))
+    stock.update(s => s with { count: s.count - 1 })
+    print(stock.get())''', "Stock(name: \"tea\", count: 2)", "with a lambda that copies the held record with with, and get prints it whole"],
+  ["of-a-dict-of-word-counts", "", '''
+    const counts: Shared<{String: Int}> = Shared({:})
+    for word in ["tea", "cake", "tea"] {
+        counts.update(c => {
+            let next = c
+            next[word] = (c[word] ?? 0) + 1
+            next
+        })
+    }
+    print(counts.get())''', "{\"tea\": 2, \"cake\": 1}", "of a dict, with a block lambda that sets one key from ?? and the old count, printed in insertion order"],
+  ["whose-new-value-an-if-tests", "", '''
+    const hits = Shared(0)
+    for _ in 0..4 {
+        const now = hits.update(n => n + 1)
+        if now > 2 {
+            print(`request {now} refused`)
+        }
+    }''', "request 3 refused\nrequest 4 refused", "whose new value is kept and tested by an if"],
+  ["with-a-match-on-a-union-inside-its-lambda", '''
+type Event = Deposit(amount: Int) | Withdraw(amount: Int)
+
+''', '''
+    const balance = Shared(100)
+    const events = [Event.Deposit(amount: 50), Event.Withdraw(amount: 30), Event.Withdraw(amount: 500)]
+    for event in events {
+        balance.update(b => match event {
+            Event.Deposit(amount) => b + amount,
+            Event.Withdraw(amount) if amount <= b => b - amount,
+            Event.Withdraw(_) => b,
+        })
+    }
+    print(balance.get())''', "120", "with a match on a union variant inside its lambda, where a guard refuses a withdrawal larger than the balance"],
+  ["of-an-optional-that-keeps-the-first", "", '''
+    const first_seen: Shared<String?> = Shared(none)
+    for name in ["asha", "ravi"] {
+        first_seen.update(seen => seen ?? name)
+    }
+    print(first_seen.get() ?? "nobody")''', "asha", "of an optional, with ?? keeping the first name it was given"],
+  ["in-tasks-of-a-function-that-can-fail", '''
+fn charge(total: Shared<Int>, amount: Int) -> Int ! Error {
+    if amount <= 0 {
+        fail Error(`bad amount {amount}`)
+    }
+    total.update(t => t + amount)
+}
+
+''', '''
+    const total = Shared(0)
+    const jobs = [spawn charge(total, 40), spawn charge(total, -5), spawn charge(total, 60)]
+    for job in jobs {
+        const _now = job.wait() catch e => {
+            print(e)
+            0
+        }
+    }
+    print(total.get())''', "bad amount -5\n100", "as the value of a function that can fail, run in tasks whose waits catch the one failure"],
+]

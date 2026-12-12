@@ -1,0 +1,56 @@
+schema = 1
+item = "limit"
+category = "types"
+about = "A limit rule on a {type} argument lets {first} through and refuses {second}."
+spec = "8.3, 2.1, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = """
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {
+    fn pay(amount: {type}) -> {type} ! PayError
+}
+
+type TestWallet: Wallet {
+    fn pay(self, amount: {type}) -> {type} ! PayError {
+        amount
+    }
+}
+
+agent Cashier {
+    can Wallet.pay
+
+    limit Wallet.pay {
+        {rule}
+    }
+
+    on pay(amount: {type}) -> {type} ! PayError {
+        try Wallet.pay(amount)
+    }
+}
+
+fn main() {
+    const cashier = Cashier.start(Wallet: TestWallet())
+    const amounts: [{type}] = [{first}, {second}]
+    for amount in amounts {
+        const paid = cashier.pay(amount) catch e => {
+            print(e)
+            continue
+        }
+        print(`paid {{paid}}`)
+    }
+}
+"""
+expect_output = ["paid {first}", "Denied(reason: \"limit broken: {rule}\")"]
+columns = ["name", "type", "rule", "first", "second"]
+rows = [
+  ["int", "Int", "amount <= 100", "100", "101"],
+  ["int8", "Int8", "amount <= 100", "100", "127"],
+  ["uint32", "UInt32", "amount <= 4_000_000_000", "4000000000", "4000000001"],
+  ["decimal", "Decimal", "amount <= 10.00", "9.99", "10.01"],
+  ["float", "Float", "amount <= 2.5", "2.5", "2.75"],
+  ["bigint", "BigInt", "amount <= 1_000", "999", "1001"],
+  ["decimal-sum", "Decimal", "sum(amount) <= 5.00 per day", "3.00", "2.01"],
+]

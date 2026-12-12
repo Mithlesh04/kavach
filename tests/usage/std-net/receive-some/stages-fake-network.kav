@@ -1,0 +1,22 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: stages
+// About: kavach run receives real datagrams; in a test given Net = fake nothing goes on the network, so bind fails first and a function that would wait for datagrams gives its fallback.
+// Spec: 11.8, 11.5, 14.10, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.net.bind, timeout, catch, return
+// Stages: test
+// expect test pass
+
+use std.net
+
+fn waiting() -> Int uses Net {
+    const sock = net.bind("127.0.0.1:0") catch _ => return 0
+    const got = sock.receive_some().timeout(100.ms) catch _ => []
+    got.len()
+}
+
+test "nothing is received on the fake network" uses Net with Net = fake {
+    assert waiting() == 0
+}

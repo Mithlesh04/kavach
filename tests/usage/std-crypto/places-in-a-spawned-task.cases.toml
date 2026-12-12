@@ -1,0 +1,23 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "places"
+about = "crypto.{func} may be the call a spawned task runs, and its result comes out of wait."
+spec = "14.19, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn"
+template = '''
+use std.crypto
+
+fn main() {
+    const task = spawn crypto.{func}()
+    print((task.wait() catch Bytes([])).len())
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "out"]
+rows = [
+  ["aes_key", "32"],
+  ["ed25519_secret", "83"],
+  ["p256_secret", "138"],
+]

@@ -1,0 +1,28 @@
+schema = 1
+item = "std.tasks.Priority"
+category = "edges"
+about = "Priority.parse gives none for {what}, as only a variant's exact name makes one."
+spec = "9.9, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union.parse"
+template = '''
+use std.tasks
+
+fn read_level(name: String) -> tasks.Priority? {
+    tasks.Priority.parse(name)
+}
+
+fn main() {
+    print(read_level("{text}"))
+}
+'''
+expect_output = ["none"]
+columns = ["case", "text", "what"]
+rows = [
+  ["lower-case",     "high",     "a name in lower case"],
+  ["empty",          "",         "empty text"],
+  ["leading-space",  " Low",     "a name with a space before it"],
+  ["not-a-variant",  "Urgent",   "a word that names no variant"],
+  ["a-nice-value",   "-10",      "a Linux nice value"],
+]

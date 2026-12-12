@@ -1,0 +1,21 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: edges
+// About: After 100 datagrams are sent to a socket, one receive_some gives at most 64 of them, whatever was lost.
+// Spec: 14.10, 5.3, 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send_all, std.net.UdpSocket.address, operator.range, list.map, lambda, timeout, catch
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const batch = (0..100).map(i => Datagram(data: `{i}`.bytes(), from: sock.address()))
+    try sock.send_all(batch)
+    const got = sock.receive_some().timeout(2.seconds) catch _ => []
+    print(got.len() <= 64)
+    sock.close()
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "env"
+category = "places"
+about = "env is read in {what}."
+spec = "10.13, 8.1, 8.7, 2.5, 4.1, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "try, reveal"
+template = '''
+{top}fn main() ! Error uses Env, Console {
+{body}
+}
+'''
+expect_output = ["8080"]
+env = { SHOP_PORT = "8080" }
+columns = ["case", "top", "body", "what"]
+rows = [
+  ["function", "fn port() -> String ! Error uses Env {\n    reveal(try env(\"SHOP_PORT\"))\n}\n\n", "    print(try port())", "a function that says `uses Env`"],
+  ["method", "type Settings {\n    name: String\n\n    fn port(self) -> String ! Error uses Env {\n        reveal(try env(\"SHOP_PORT\"))\n    }\n}\n\n", "    const settings = Settings(name: \"shop\")\n    print(try settings.port())", "a method that says `uses Env`"],
+  ["for-loop", "", "    for name in [\"SHOP_PORT\"] {\n        print(reveal(try env(name)))\n    }", "a for loop, the name from the list"],
+  ["if-branch", "", "    const wanted = true\n    if wanted {\n        print(reveal(try env(\"SHOP_PORT\")))\n    }", "an if's block"],
+  ["match-arm", "", "    const source = 1\n    match source {\n        1 => print(reveal(try env(\"SHOP_PORT\"))),\n        _ => print(\"none\"),\n    }", "a match arm"],
+  ["block-value", "", "    const port = {\n        const raw = try env(\"SHOP_PORT\")\n        reveal(raw)\n    }\n    print(port)", "a block that gives a const its value"],
+  ["template", "", "    print(`{reveal(try env(\"SHOP_PORT\"))}`)", "a template, once revealed"],
+]

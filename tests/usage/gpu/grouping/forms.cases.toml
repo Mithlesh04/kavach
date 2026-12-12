@@ -1,0 +1,30 @@
+schema = 1
+item = "gpu grouping"
+category = "forms"
+about = "`group_by(.sensor).map_values(g => {reduce})` is one of the reductions per key that run as one pass."
+spec = "15.5, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.group_by, dict.map_values, record"
+needs = "gpu"
+env = { KAVACH_GPU = "on" }
+template = '''
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 7, energy: 5), Hit(sensor: 3, energy: 20), Hit(sensor: 3, energy: 10)]
+    print(hits.group_by(.sensor).map_values(g => {reduce}))
+}
+'''
+expect_output = ["{output}"]
+columns = ["case", "reduce", "output"]
+rows = [
+  ["len",     "g.len()",                 "{7: 1, 3: 2}"],
+  ["sum",     "g.sum(.energy)",          "{7: 5, 3: 30}"],
+  ["count",   "g.count(h => h.energy > 6)", "{7: 0, 3: 2}"],
+  ["max-by",  "g.max_by(.energy)?.energy ?? 0", "{7: 5, 3: 20}"],
+  ["min-by",  "g.min_by(.energy)?.energy ?? 0", "{7: 5, 3: 10}"],
+]

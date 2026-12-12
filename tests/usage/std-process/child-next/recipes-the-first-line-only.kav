@@ -1,0 +1,29 @@
+// Item: std.process.Child.next
+// Category: recipes
+// About: Read only the first line a tool prints, a file's object id, and show its short form.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.fs.write_text, string.index
+// Needs: process, files
+// expect output: ce01362
+
+use std.fs
+use std.process
+
+fn short_id(path: String) -> String ! Error uses Process {
+    const child = try process.start("git", ["hash-object", path])
+    match child.next() {
+        Output.Out(line) => line[:7],
+        _ => "unknown",
+    }
+}
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-next-recipe"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/greeting.txt`, `hello\n`)
+    print(try short_id(`{dir}/greeting.txt`))
+    try fs.remove_all(dir)
+}

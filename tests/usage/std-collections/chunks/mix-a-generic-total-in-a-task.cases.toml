@@ -1,0 +1,40 @@
+schema = 1
+item = "std.collections.chunks"
+category = "mix"
+about = "A generic function with a Number bound chunks a list of {type} by a module constant and adds each chunk with a lambda; it runs in a spawned task ({id})."
+spec = "14.9, 2.9, 1.13, 3.3, 9.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, module-constant, lambda, spawn, task.wait, catch, for, list.map"
+template = '''
+use std.collections
+
+const batch_size = 2
+
+fn total<T: Number>(items: [T]) -> T {
+    let sum = T(0)
+    for item in items {
+        sum += item
+    }
+    sum
+}
+
+fn batch_totals<T: Number>(items: [T]) -> [T] {
+    collections.chunks(items, batch_size).map(batch => total(batch))
+}
+
+fn main() {
+    const items: [{type}] = {items}
+    const task = spawn batch_totals(items)
+    print(task.wait() catch [])
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "items", "shown"]
+rows = [
+  ["int-a-short-last-chunk", "Int", "[1, 2, 3, 4, 5]", "[3, 7, 5]"],
+  ["int8-sums-at-the-limits", "Int8", "[100, 27, -128, 1]", "[127, -127]"],
+  ["float-halves-and-quarters", "Float", "[0.5, 0.25, 1.5]", "[0.75, 1.5]"],
+  ["float32-whole-sums", "Float32", "[1.5, 2.5, 4.0]", "[4.0, 4.0]"],
+  ["int-empty", "Int", "[]", "[]"],
+]

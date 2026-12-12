@@ -1,0 +1,99 @@
+schema = 1
+item = "list.parallel_map"
+category = "mix"
+about = "parallel_map {what}."
+spec = "9.3, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["a-function-that-matches-a-union", "runs a named function that matches each union variant, at most two at a time", "4.3, 2.6, 3.4, 1.11", "match, union, function-values, named-arguments", '''type Job = Square(n: Int) | Greet(name: String)
+
+fn run(job: Job) -> String {
+    match job {
+        Job.Square(n) => `{n * n}`,
+        Job.Greet(name) => `hello {name}`,
+    }
+}''', '''print([Job.Square(n: 4), Job.Greet(name: "Asha"), Job.Square(n: 7)].parallel_map(run, max: 2))''', '["16", "hello Asha", "49"]'],
+  ["fails-with-the-first-error-under-try", "is given a function that can fail, passes its first error in the items' order on with try, and main catches it", "5.1, 5.2, 5.3, 4.3, 1.11", "fail, try, catch, error-type, match, list.sum, function-values", '''type PriceError = Unknown(item: String)
+
+fn price(item: String) -> Int ! PriceError {
+    match item {
+        "tea" => 20,
+        "rusk" => 35,
+        _ => fail PriceError.Unknown(item: item),
+    }
+}
+
+fn bill(items: [String]) -> String ! PriceError {
+    const prices = try items.parallel_map(price)
+    `total {prices.sum(p => p)}`
+}''', '''print(bill(["tea", "rusk", "tea"]) catch e => `error: {e}`)
+    print(bill(["tea", "cake", "rusk"]) catch e => `error: {e}`)''', "total 75\nerror: Unknown(item: \"cake\")"],
+  ["records-then-filter-and-sort-by", "turns records into tuples, then filter and sort_by order them", "2.4, 2.3, 14.2, 1.11", "record, tuple, list.filter, list.sort_by", '''type Parcel {
+    id: Int
+    grams: Int
+}
+
+fn cost(p: Parcel) -> (Int, Int) {
+    (p.id, p.grams / 100 * 5)
+}''', '''const parcels = [Parcel(id: 1, grams: 900), Parcel(id: 2, grams: 150), Parcel(id: 3, grams: 400)]
+    print(parcels.parallel_map(cost).filter(c => c.1 > 10).sort_by(c => c.1))''', "[(3, 20), (1, 45)]"],
+  ["optionals-read-with-if-let", "gives optionals from a dict read, and a for loop reads them with if let", "1.13, 2.2, 2.7, 4.2, 4.4", "module-constant, dict, optional, if let, for, list.enumerate", '''const stock = {"pen": 12, "ink": 0}''', '''const names = ["pen", "cap", "ink"]
+    const counts = names.parallel_map(n => stock[n])
+    for (i, count) in counts.enumerate() {
+        if let c = count {
+            print(`{names[i]}: {c}`)
+        } else {
+            print(`{names[i]}: not stocked`)
+        }
+    }''', "pen: 12\ncap: not stocked\nink: 0"],
+  ["in-a-generic-function", "runs in a generic function bounded by Number, given Ints and Floats", "2.9", "generics", '''fn doubled<T: Number>(items: [T]) -> [T] {
+    items.parallel_map(x => x * 2)
+}''', '''print(doubled([1, 5]), doubled([0.5, 2.5]))''', "[2, 10] [1.0, 5.0]"],
+  ["closure-and-a-default-argument", "runs a lambda that closes over a parameter, with max from a parameter with a default", "3.2", "named-arguments, lambda", '''fn scaled(values: [Int], factor: Int, workers: Int = 2) -> [Int] {
+    values.parallel_map(v => v * factor, max: workers)
+}''', '''print(scaled([1, 2, 3], 10), scaled([4], 3, workers: 1))''', "[10, 20, 30] [12]"],
+  ["inside-a-spawned-task", "runs inside a task that main spawns and waits for", "9.1, 5.3", "spawn, task.wait, catch, string.len", '''fn lengths(words: [String]) -> [Int] {
+    words.parallel_map(w => w.len())
+}''', '''const task = spawn lengths(["kavach", "is", "here"])
+    print(task.wait() catch [])''', "[6, 2, 4]"],
+  ["counts-into-a-shared-value", "updates a Shared counter from each item's task, read after the call", "9.5, 6.2, 3.10", "shared.update, shared.get, if, string.len", '''fn count_long(words: [String], seen: Shared<Int>) -> [Int] {
+    words.parallel_map(w => {
+        if w.len() > 3 {
+            seen.update(n => n + 1)
+        }
+        w.len()
+    })
+}''', '''const seen = Shared(0)
+    print(count_long(["tea", "chapati", "dal", "paratha"], seen), seen.get())''', "[3, 7, 3, 7] 2"],
+  ["in-a-for-loop-with-break", "runs on each batch of a module constant in a for loop that breaks", "1.13, 4.4, 4.6, 1.11", "module-constant, for, if, break, list.any", '''const batches = [[1, 2], [30, 40], [5]]''', '''for batch in batches {
+        const doubled = batch.parallel_map(n => n * 2)
+        if doubled.any(d => d > 50) {
+            print(`stop at {batch}`)
+            break
+        }
+        print(doubled)
+    }''', "[2, 4]\nstop at [30, 40]"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example, string.upper", '''fn shout(words: [String]) -> [String]
+    example shout(["hi", "ok"]) == ["HI", "OK"]
+{
+    words.parallel_map(w => w.upper())
+}''', '''print(shout(["namaste"]))''', '["NAMASTE"]'],
+  ["in-a-test-block", "is checked by a test block that its results keep the lines' order", "11.8", "test, assert, string.words, list.len", '''fn word_counts(lines: [String]) -> [Int] {
+    lines.parallel_map(l => l.words().len(), max: 1)
+}
+
+test "word_counts keeps the lines' order" {
+    assert word_counts(["a b", "c", "d e f"]) == [2, 1, 3]
+}''', '''print(word_counts(["one two"]))''', "[2]"],
+]

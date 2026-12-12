@@ -1,0 +1,24 @@
+// Item: std.time.sleep_ns
+// Category: mix
+// About: A for loop draws three frames, sleeping between them, and the whole takes at least the three sleeps.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.time.monotonic_ns
+// Needs: clock
+// expect output: frame 1
+// expect output: frame 2
+// expect output: frame 3
+// expect output: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ns()
+    for frame in 1..=3 {
+        print(`frame {frame}`)
+        time.sleep_ns(300_000)
+    }
+    print(time.monotonic_ns() - start >= 900_000)
+}

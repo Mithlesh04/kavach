@@ -22,5 +22,5 @@ rows = [
   ["for-loop", "", "for factor in [3] {\n        const times = n => n * factor\n        print(times(5))\n    }", "15"],
   ["task-call", "", "const job = spawn [1, 2, 3].map(n => n * n)\n    print(job.wait() catch [])", "[1, 4, 9]"],
   ["require-contract", "fn total(prices: [Int]) -> Int\n    require prices.all(p => p >= 0)\n{\n    prices.sum(p => p)\n}\n\n", "print(total([3, 4]))", "7"],
-  ["text-template", "", "const shout = word => word.upper()\n    print(`{{shout(\"hi\")}}!`)", "HI!"],
+  ["text-template", "", "const shout = word => word.upper()\n    print(`{shout(\"hi\")}!`)", "HI!"],
 ]

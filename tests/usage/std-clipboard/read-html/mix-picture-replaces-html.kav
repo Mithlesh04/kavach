@@ -1,0 +1,18 @@
+// Item: std.clipboard.read_html
+// Category: mix
+// About: A picture written after HTML takes its place, so `read_html` then gives `none`.
+// Spec: 14.17, 14.29, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_html, std.clipboard.write_image, std.image.new
+// expect test pass
+
+use std.clipboard
+use std.image
+
+test "a picture takes the HTML's place" uses Clipboard {
+    try clipboard.write_html("<b>logo</b>", "logo")
+    try clipboard.write_image(image.new(1, 1, [0, 0, 0, 255]))
+    assert (try clipboard.read_html()) == none
+}

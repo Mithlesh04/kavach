@@ -1,0 +1,33 @@
+schema = 1
+item = "argument-order"
+category = "inputs"
+about = "Two arguments, each {input}, are worked out left to right: what the first prints comes before what the second does."
+spec = "3.10, 2.19, 1.7, 4.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+{top}
+fn pair(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    {prep}const _ = pair({first}, {second})
+}
+'''
+expect_output = ["1", "2"]
+columns = ["input", "top", "prep", "first", "second"]
+rows = [
+  ["a-call", "", "", "say(1)", "say(2)"],
+  ["a-method-on-a-call", "", "", "say(1).abs()", "say(2).max(0)"],
+  ["a-field-of-a-call", "\ntype Box {\n    size: Int\n}\n\nfn boxed(n: Int) -> Box {\n    Box(size: say(n))\n}\n", "", "boxed(1).size", "boxed(2).size"],
+  ["an-item-with-a-called-key", "", "const sizes = [10, 20, 30]\n    ", "sizes[say(1) - 1]", "sizes[say(2) - 2]"],
+  ["arithmetic", "", "", "say(1) * 2", "say(2) + 0"],
+  ["an-if-with-a-called-condition", "", "", "if say(1) > 0 { 1 } else { 0 }", "if say(2) > 0 { 2 } else { 0 }"],
+  ["a-template-length", "", "", "`{say(1)}`.len()", "`{say(2)}`.len()"],
+  ["a-block", "", "", "{\n        const n = say(1)\n        n\n    }", "{\n        const n = say(2)\n        n\n    }"],
+]

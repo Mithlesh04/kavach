@@ -1,0 +1,26 @@
+// Item: std.net.parse_ip
+// Category: places
+// About: A helper that strips the port from a peer's address passes parse_ip's error on to its caller with try.
+// Spec: 14.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch
+// expect output: 203.0.113.7
+// expect output: not an address: shop.example
+
+use std.net
+
+fn host_of(peer: String) -> IpAddress ! NetError {
+    try net.parse_ip(peer.split(":")[0])
+}
+
+fn main() {
+    for peer in ["203.0.113.7:51234", "shop.example:443"] {
+        const ip = host_of(peer) catch _ => {
+            print(`not an address: {peer.split(":")[0]}`)
+            continue
+        }
+        print(ip)
+    }
+}

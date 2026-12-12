@@ -11,7 +11,7 @@
 | [nest-each-row](nest-each-row.kav) | nest | positive | max inside map, optionals printed |
 | [chain-longest-word](chain-longest-word.kav) | chain | positive | split, map, max |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | if let in `for`, a match on none with a guard, tuples, nested lists, a Comparable bound, an ensure in an error function, task results, dict values, a test block, a frozen list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | one, negatives, Int and UInt64 limits, Bools, accents, scripts, lists |
 | [misuse-key-argument](misuse-key-argument.kav) | misuse | negative | `max(key: …)` |
 | n/a | fails | | max never fails while running |
@@ -20,3 +20,4 @@
 | [conformance: list-min-max-of-text-chars-and-tuples](../../../conformance/14-standard-library/list-min-max-of-text-chars-and-tuples.kav) | types | positive | text, Chars, tuples, empty list |
 | [conformance: sort-puts-nan-last](../../../conformance/14-standard-library/sort-puts-nan-last.kav) | edges | positive | `NaN` is the largest |
 | [conformance: list-max-needs-items-with-an-order](../../../conformance/14-standard-library/list-max-needs-items-with-an-order.kav) | misuse | negative | a list of records |
+| [../sort/types.matrix.toml](../sort/types.matrix.toml) | types | positive, matrix | every built-in value type has an order: sort, sort_by, min, max, min_by and max_by agree on empty, one and many items |

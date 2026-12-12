@@ -21,7 +21,7 @@ fn main() ! Error {
 expect_output = ["Found(value: {shown})"]
 columns = ["case", "item", "type", "expr", "shown"]
 rows = [
-  ["new",            "std.regex.new",                  "Regex",              'digits',                                         'Regex("(?<n>\\d+)")'],
+  ["new",            "std.regex.new",                  "regex.Regex",        'digits',                                         'Regex("(?<n>\\d+)")'],
   ["advanced",       "std.regex.advanced",             "Bool",               'digits == (try regex.advanced("(?<n>\d+)"))',    "true"],
   ["is-match",       "std.regex.Regex.is_match",       "Bool",               'digits.is_match("a1")',                          "true"],
   ["find",           "std.regex.Regex.find",           "String?",            'digits.find("a12")',                             '"12"'],

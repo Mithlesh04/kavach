@@ -8,7 +8,7 @@ source = "ai"
 uses = "for, list.push"
 strength = "3-wise"
 check = ["same-every-core-count"]
-template = """
+template = '''
 fn main() {
     let out: [Int] = []
     for _ in 0..{size.n} {
@@ -25,7 +25,7 @@ fn main() {
     }
     print(`{{out.len()}} {{total}} {{check}}`)
 }
-"""
+'''
 expect_output = ["{size.n} {size.total} {size.check}"]
 
 [axes]

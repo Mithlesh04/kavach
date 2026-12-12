@@ -1,0 +1,27 @@
+// Item: str-view.find
+// Category: recipes
+// About: Read one header of an HTTP message by its name, in any case, splitting each line at its first colon.
+// Spec: 2.18, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.slice, str-view.trim, str-view.to_string, if-let
+// expect output: 42
+// expect output: missing
+
+fn header(headers: String, name: String) -> String? {
+    for line in headers.view().lines() {
+        if let at = line.find(":") {
+            if line[:at].to_string().lower() == name.lower() {
+                return line[at + 1:].trim().to_string()
+            }
+        }
+    }
+    none
+}
+
+fn main() {
+    const headers = `Content-Type: text/html\nContent-Length: 42`
+    print(header(headers, "content-length") ?? "missing")
+    print(header(headers, "Server") ?? "missing")
+}

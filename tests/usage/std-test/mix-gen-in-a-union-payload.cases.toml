@@ -1,0 +1,41 @@
+schema = 1
+item = "std.test.Gen.{func}"
+category = "mix"
+about = "gen.{func} fills a union variant's payload, chosen by an if on a row from gen.int up to a module constant; a function matches the variant and its ensure holds for every generated seat."
+spec = "14.7, 11.3, 2.6, 2.4, 1.13, 1.9, 4.1, 4.3, 7.2"
+since = "1.0.0"
+source = "ai"
+uses = "Sample, ensure, union, record, module-constant, if, match"
+template = '''
+const rows = 20
+
+type Slot = Free | Taken(by: {type})
+
+type Seat: Sample {
+    row: Int
+    slot: Slot
+
+    fn sample(gen: Gen) -> Seat {
+        const row = gen.int(1, rows)
+        const slot = if row % 2 == 0 { Slot.Free } else { Slot.Taken(by: {call}) }
+        Seat(row: row, slot: slot)
+    }
+}
+
+fn describe(seat: Seat) -> String
+    ensure result.starts_with("row ")
+{
+    match seat.slot {
+        Slot.Free => `row {{seat.row}}: free`,
+        Slot.Taken(by) => `row {{seat.row}}: {{by}}`,
+    }
+}
+'''
+expect_test = "pass"
+columns = ["func", "type", "call"]
+rows = [
+  ["int",  "Int",    "gen.int(1, 99)"],
+  ["bool", "Bool",   "gen.bool()"],
+  ["pick", "String", 'gen.pick(["Asha", "Ravi"])'],
+  ["word", "String", "gen.word()"],
+]

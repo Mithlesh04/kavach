@@ -1,0 +1,30 @@
+schema = 1
+item = "ensure"
+category = "nest"
+about = "An ensure whose condition holds {what} holds, and the function gives its value."
+spec = "7.2, 7.5, 4.1, 4.3, 2.7, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, operator.default, operator.optional-chain"
+template = '''
+{top}fn work({params}) -> {ret}
+    {req}ensure {cond}
+{
+    {body}
+}
+
+fn main() {
+    print(work({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "params", "ret", "cond", "body", "args", "out", "what", "req"]
+rows = [
+  ["an-if", "", "n: Int", "Int", "if n > 0 { result > n } else { result == 0 }", "if n > 0 { n + 1 } else { 0 }", "3", "4", "an if", "require 0 <= n <= 100\n    "],
+  ["a-match", "", "n: Int", "Int", "match n { 0 => result == 0, _ => result > 0 }", "n * n", "3", "9", "a match", "require 0 <= n <= 100\n    "],
+  ["and-or-not", "", "n: Int", "Int", "result > 0 and not (result > 100) or n == 0", "n + 1", "3", "4", "`and`, `or` and `not`", "require 0 <= n <= 99\n    "],
+  ["a-call-in-a-call", "", "n: Int", "Int", "result.min(n.max(1)) >= 1", "n + 1", "3", "4", "a call inside a call's argument", "require 0 <= n <= 100\n    "],
+  ["a-default", "", "n: Int", "Int?", "(result ?? 0) >= 0", "if n > 0 { n } else { none }", "3", "3", "`??` on an optional `result`", ""],
+  ["an-optional-chain", "", "n: Int", "String?", "result?.len() != 0", "if n > 0 { \"tea\" } else { none }", "3", "tea", "`?.` on an optional `result`", ""],
+  ["a-lambda-in-a-lambda", "", "n: Int", "[[Int]]", "result.any(row => row.all(x => x > 0))", "[[n], [1]]", "3", "[[3], [1]]", "a lambda inside a lambda", ""],
+]

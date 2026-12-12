@@ -1,0 +1,24 @@
+schema = 1
+item = "stream.map"
+category = "types"
+about = "map of a stream of {elem.type}, {fill.name}, gives a Bool for each item, in order."
+spec = "2.22"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, stream.to_list"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: Stream<{elem.type}> = {fill.code}
+    print(items.map(x => x == {elem.sample}).to_list())
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "[]" },
+  { name = "one", code = "[{elem.sample}]", out = "[true]" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "[false, true, false]" },
+]

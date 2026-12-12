@@ -1,0 +1,19 @@
+// Item: std.time.monotonic_ns
+// Category: edges
+// About: On a frozen clock, monotonic_ns is monotonic_ms times 1,000,000, and two reads with no sleep between are equal.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "a frozen clock" {
+    time.freeze(1_767_225_600_000)
+    const first = time.monotonic_ns()
+    assert first == time.monotonic_ms() * 1_000_000
+    assert time.monotonic_ns() == first
+}

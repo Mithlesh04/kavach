@@ -1,0 +1,29 @@
+schema = 1
+item = "ptr.read"
+category = "edges"
+about = "alloc sets memory to zero, so the last of four {type} values, never written, reads as {shown}."
+spec = "6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cells: Ptr<{type}> = alloc(4)
+        print(cells.read(3))
+        free(cells)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "shown"]
+rows = [
+  ["UInt8",   "0"],
+  ["Int32",   "0"],
+  ["UInt64",  "0"],
+  ["Float32", "0.0"],
+  ["Float",   "0.0"],
+  ["Bool",    "false"],
+]

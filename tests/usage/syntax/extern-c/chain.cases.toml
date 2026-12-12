@@ -1,0 +1,36 @@
+schema = 1
+item = "extern c"
+category = "chain"
+about = "A C function's result feeds the next step: {what}."
+spec = "10.7, 6.4, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, optional"
+only = "native"
+template = '''
+extern c "c" {
+    {decl}
+}
+
+fn main() {
+    unsafe {
+        print({expr})
+    }
+}
+'''
+expect_output = ["{out}"]
+files = { "kavach.toml" = '''
+[package]
+name = "cfuncs"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }
+env = { SHOP_MODE = "test" }
+columns = ["case", "decl", "expr", "out", "what"]
+rows = [
+  ["then-min", "fn llabs(n: Int) -> Int", "llabs(-42).min(10)", "10", "a method on a C function's result"],
+  ["then-convert", "fn strlen(s: String) -> UInt64", "Int(strlen(\"chai\")) * 2", "8", "a conversion of its `UInt64`, then arithmetic"],
+  ["text-then-default", "fn getenv(name: String) -> Ptr<UInt8>", "getenv(\"KAVACH_USAGE_NEVER_SET\").text() ?? \"unset\"", "unset", "`text()` on its pointer, then `??`"],
+  ["text-then-optional-chain", "fn getenv(name: String) -> Ptr<UInt8>", "getenv(\"SHOP_MODE\").text()?.upper()", "TEST", "`text()` on its pointer, then `?.upper()`"],
+]

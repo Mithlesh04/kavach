@@ -13,6 +13,7 @@
 | [chain-the-first-two](chain-the-first-two.kav) | chain | positive | then a slice |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | in a `test` block |
 | [mix-a-new-order-each-round](mix-a-new-order-each-round.kav) | mix | positive | a `for` loop with `fold` |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 8 combinations | records sorted back, a `for` loop, `first()` with `??`, errors, `match` with a guard, a task, `all` with a lambda, a dict's keys |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | one item, equal items |
 | [misuse-text-for-a-list](misuse-text-for-a-list.kav) | misuse | negative | text is refused |
 | n/a | fails | | the spec names no failure: every list can be shuffled |

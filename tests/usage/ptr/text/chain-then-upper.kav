@@ -1,0 +1,26 @@
+// Item: ptr.text
+// Category: chain
+// About: The text copied out goes on to a String method through ?.
+// Spec: 6.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, string.upper
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: HI
+
+fn main() {
+    unsafe {
+        const word: Ptr<UInt8> = alloc(4)
+        word.write(0, 104)
+        word.write(1, 105)
+        print(word.text()?.upper() ?? "?")
+        free(word)
+    }
+}

@@ -1,0 +1,26 @@
+// Item: std.net.connect_unix
+// Category: edges
+// About: Closing the listener removes its socket file, so a connect after it is Refused, as when nobody ever listened.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Listener.close, match
+// Needs: net, files
+// expect output: Refused
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen_unix("closing.sock")
+    listener.close()
+    const conn = net.connect_unix("closing.sock") catch e => {
+        match e {
+            NetError.Refused(_) => print("Refused"),
+            _ => print("another error"),
+        }
+        return
+    }
+    print("connected")
+    conn.close()
+}

@@ -1,0 +1,49 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda pairs a local label with `{call}` on a reading of type {in_type}; changing the label later doesn't change what the lambda kept."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 3.3, 2.3, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, tuple"
+template = '''
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    let label = "now"
+    const tag = (reading: {in_type}) => (label, {call})
+    label = "later"
+    print(readings.map(tag), label)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "int.abs", "UInt64", "reading.abs()", "7", "12", "[(\"now\", 7), (\"now\", 12)] later"],
+  ["neg", "int.neg", "Int<bits: 12>", "reading.neg()", "-7", "12", "[(\"now\", 7), (\"now\", -12)] later"],
+  ["bit-not", "int.bit_not", "UInt<bits: 12>", "reading.bit_not()", "7", "12", "[(\"now\", 4088), (\"now\", 4083)] later"],
+  ["count-ones", "int.count_ones", "Int", "reading.count_ones()", "-7", "12", "[(\"now\", 62), (\"now\", 2)] later"],
+  ["leading-zeros", "int.leading_zeros", "Int", "reading.leading_zeros()", "-7", "12", "[(\"now\", 0), (\"now\", 60)] later"],
+  ["trailing-zeros", "int.trailing_zeros", "Int", "reading.trailing_zeros()", "-7", "12", "[(\"now\", 0), (\"now\", 2)] later"],
+  ["add", "int.add", "Int8", "reading.add(5)", "-7", "12", "[(\"now\", -2), (\"now\", 17)] later"],
+  ["sub", "int.sub", "UInt8", "reading.sub(5)", "7", "12", "[(\"now\", 2), (\"now\", 7)] later"],
+  ["mul", "int.mul", "Int16", "reading.mul(3)", "-7", "12", "[(\"now\", -21), (\"now\", 36)] later"],
+  ["div", "int.div", "UInt16", "reading.div(4)", "7", "12", "[(\"now\", 1), (\"now\", 3)] later"],
+  ["rem", "int.rem", "Int32", "reading.rem(4)", "-7", "12", "[(\"now\", -3), (\"now\", 0)] later"],
+  ["mod", "int.mod", "UInt32", "reading.mod(4)", "7", "12", "[(\"now\", 3), (\"now\", 0)] later"],
+  ["div-floor", "int.div_floor", "UInt64", "reading.div_floor(4)", "7", "12", "[(\"now\", 1), (\"now\", 3)] later"],
+  ["min", "int.min", "Int<bits: 12>", "reading.min(10)", "-7", "12", "[(\"now\", -7), (\"now\", 10)] later"],
+  ["max", "int.max", "UInt<bits: 12>", "reading.max(10)", "7", "12", "[(\"now\", 10), (\"now\", 12)] later"],
+  ["clamp", "int.clamp", "Int<bits: 24>", "reading.clamp(0, 10)", "-7", "12", "[(\"now\", 0), (\"now\", 10)] later"],
+  ["bit-and", "int.bit_and", "Int", "reading.bit_and(6)", "-7", "12", "[(\"now\", 0), (\"now\", 4)] later"],
+  ["bit-or", "int.bit_or", "Int", "reading.bit_or(6)", "-7", "12", "[(\"now\", -1), (\"now\", 14)] later"],
+  ["wrapping-add", "int.wrapping_add", "Int8", "reading.wrapping_add(120)", "-7", "12", "[(\"now\", 113), (\"now\", -124)] later"],
+  ["pow", "int.pow", "UInt8", "reading.pow(2)", "7", "12", "[(\"now\", 49), (\"now\", 144)] later"],
+  ["compare", "int.compare", "Int16", "reading.compare(10) < 0", "-7", "12", "[(\"now\", true), (\"now\", false)] later"],
+  ["is-even", "int.is_even", "UInt16", "reading.is_even()", "7", "12", "[(\"now\", false), (\"now\", true)] later"],
+  ["is-odd", "int.is_odd", "Int32", "reading.is_odd()", "-7", "12", "[(\"now\", true), (\"now\", false)] later"],
+  ["checked-add", "int.checked_add", "UInt32", "reading.checked_add(120)", "7", "12", "[(\"now\", 127), (\"now\", 132)] later"],
+  ["checked-sub", "int.checked_sub", "UInt64", "reading.checked_sub(120)", "7", "12", "[(\"now\", none), (\"now\", none)] later"],
+  ["checked-mul", "int.checked_mul", "Int<bits: 12>", "reading.checked_mul(20)", "-7", "12", "[(\"now\", -140), (\"now\", 240)] later"],
+  ["checked-div", "int.checked_div", "UInt<bits: 12>", "reading.checked_div(4)", "7", "12", "[(\"now\", 1), (\"now\", 3)] later"],
+  ["checked-pow", "int.checked_pow", "Int", "reading.checked_pow(3)", "-7", "12", "[(\"now\", -343), (\"now\", 1728)] later"],
+]

@@ -1,0 +1,28 @@
+schema = 1
+item = "set.any"
+category = "types"
+about = "any value equal to the sample in a set of {elem.type}, {fill.name}: {fill.out}; the float `==` warns (1.8)."
+spec = "14.2, 1.8, 13.6"
+known_bug = "not built (spec 13.6)"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = '''
+fn main() {
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.any(x => x == {elem.sample}))    // warning: operators
+}
+'''
+expect_output = ["{fill.out}"]
+expect_warning = true
+
+[axes]
+# Floats only: `==` on a float worked out while running warns (1.8),
+# so they have this matrix of their own, apart from types.matrix.toml.
+elem = { from = "values", family = ["float"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "true" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "true" },
+  { name = "others", code = "Set.of({elem.other})", out = "false" },
+]

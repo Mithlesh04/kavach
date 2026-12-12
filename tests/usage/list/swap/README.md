@@ -8,12 +8,13 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | literals, length arithmetic, index_of result, item arithmetic, same position |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns); two items and one; an empty list is left out, as `swap(0, 0)` on a list known to be empty is a compile error (1.8) |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8); two items and one; an empty list is left out, as `swap(0, 0)` on a list known to be empty is a compile error (1.8) |
 | [nest-on-a-record-field](nest-on-a-record-field.kav) | nest | positive | `team.order.swap(0, 1)` |
 | n/a | chain | | swap gives nothing, so nothing can follow it |
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | reverse in place in a for loop |
-| n/a | mix | | the recipes use it with other features |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one item, two, Unicode, nested, fixed length, full limited |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | match arms with guards, a bubble sort in `while` and `for`, dict entries in a loop, an item of a record field, a generic function, an `inout` parameter, a task, a position from `if let`, a test block, a `max` limit kept, an example |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | one item, two, Unicode, nested, fixed length, full limited |
 | [misuse-python-swap](misuse-python-swap.kav) | misuse | negative | `a[0], a[1] = a[1], a[0]` is refused |
 | [misuse-wrong-index-type](misuse-wrong-index-type.kav) | misuse | negative | text positions are refused |
 | [recipes-move-a-song-up](recipes-move-a-song-up.kav) | recipes | positive | a song moved up a playlist |

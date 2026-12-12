@@ -1,0 +1,54 @@
+schema = 1
+item = "bytes.push_varint"
+category = "mix"
+about = "push_varint together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.1, 2.2, 2.14, 3.3, 4.4, 4.5, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, string.len, string.bytes, for, while, bytes.plus, bytes.len, bytes.read_varint, operator.default, dict, list.map, list.push, lambda"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["before-each-word-in-a-loop", "", '''    let out: Bytes = Bytes([])
+    for word in "hi there".words() {
+        out.push_varint(UInt64(word.len()))
+        out = out + word.bytes()
+    }
+    print(out)''', "Bytes(026869057468657265)"],
+  ["for-each-number-of-a-list", "", '''    const numbers: [UInt64] = [1, 127, 128, 300]
+    let out: Bytes = Bytes([])
+    for n in numbers {
+        out.push_varint(n)
+    }
+    print(out, out.len())''', "Bytes(017f8001ac02) 6"],
+  ["for-each-value-of-a-dict-keyed-by-text", "", '''    const tags = {"id": 1, "size": 150}
+    for (name, n) in tags {
+        let one: Bytes = Bytes([])
+        one.push_varint(UInt64(n))
+        print(`{name}: {one.len()} {one}`)
+    }''', "id: 1 Bytes(01)\nsize: 2 Bytes(9601)"],
+  ["read-back-in-a-while-loop", "", '''    const numbers: [UInt64] = [5, 1000, 70000]
+    let out: Bytes = Bytes([])
+    for n in numbers {
+        out.push_varint(n)
+    }
+    let at = 0
+    let back: [UInt64] = []
+    while at < out.len() {
+        const item = out.read_varint(at) ?? (value: 0, next: out.len())
+        back.push(item.value)
+        at = item.next
+    }
+    print(back)''', "[5, 1000, 70000]"],
+  ["in-a-lambda-with-a-block-body", "", '''    const sizes = [3, 300].map(n => {
+        let one: Bytes = Bytes([])
+        one.push_varint(UInt64(n))
+        one.len()
+    })
+    print(sizes)''', "[1, 2]"],
+]

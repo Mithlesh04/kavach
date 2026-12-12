@@ -17,4 +17,13 @@
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | the file, `[env.vars]` and the real environment together |
 | [recipes-port-from-env](recipes-port-from-env.kav) | recipes | positive | a server reads its port, hosts and debug switch, and converts them |
 | [fails-wrong-line](fails-wrong-line.kav) | fails | failure | a wrong line in `.env` ends the program at its first `env` call, exit code 2 |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | `[env] file` under a header, as a dotted key, an inline table, a literal string, a quoted key |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | `file` beside `kavach.toml`, with `./`, in folders, with no leading dot |
+| [inputs-texts-converted](inputs-texts-converted.kav) | inputs | positive | 10.13's example: `"8080"`, `"true"` and `"a,b,c"` converted to a number, a boolean and a list |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | `[env.vars]` as a table, an inline table, dotted keys, beside `[env] file` |
+| [places.cases.toml](places.cases.toml) | places | positive, 3 rows | `[env]` in a workspace root, a member, or both: each package's own |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 11 rows | an empty `.env`, only comments, empty values, a name twice, spaces, `#`, Unicode, a long value |
+| n/a | types | | every TOML type `[env.vars]` takes is [basic-vars-values](basic-vars-values.cases.toml), and a list or a table is [misuse-vars-list-or-table](misuse-vars-list-or-table.cases.toml); `file` takes text only (10.11) |
+| n/a | chain | | a setting gives no value that feeds a next call; which value wins is [mix-which-value-wins](mix-which-value-wins.cases.toml) |
+| n/a | layout | | TOML's own layout (spaces, comments, blank lines) is read by the TOML reader; the tool's layout variants rewrite Kavach code only |
 | n/a | stages | | run reads the file as the program starts, a built program the copy beside it, with the same winner ([mix-shell-wins](mix-shell-wins.cases.toml) runs at every stage); `KAVACH_ENV_FILE` is in [env/](../env/README.md) |

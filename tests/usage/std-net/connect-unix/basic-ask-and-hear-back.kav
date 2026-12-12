@@ -1,0 +1,33 @@
+// Item: std.net.connect_unix
+// Category: basic
+// About: A client connects to a Unix socket by its path, sends a question and reads the answer until the server closes.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write
+// Needs: net, files
+// expect output: pong
+
+use std.net
+
+fn answer(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const _question = try conn.read().timeout(5.seconds)
+    try conn.write("pong".bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("shop.sock")
+    const server = spawn answer(listener)
+    const conn = try net.connect_unix("shop.sock")
+    try conn.write("ping".bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print(reply.text() ?? "?")
+    try server.wait()
+    listener.close()
+}

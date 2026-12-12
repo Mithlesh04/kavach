@@ -1,0 +1,31 @@
+// Item: kavach-cli.audit
+// Category: mix
+// About: A dependency granted Console in its can uses it, and kavach audit lists that use and ends with exit code 0.
+// Spec: 10.5, 10.12, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, uses
+// Command: kavach audit
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     greeter = { path = "libs/greeter", can = ["Console"] }
+// File: libs/greeter/kavach.toml
+//     [package]
+//     name = "greeter"
+//     version = "0.1.0"
+// File: libs/greeter/src/lib.kav
+//     pub(out) fn welcome(name: String) uses Console {
+//         print(`welcome, {name}`)
+//     }
+// expect exit: 0
+
+use greeter
+
+fn main() {
+    greeter.welcome("asha")
+}

@@ -1,0 +1,23 @@
+schema = 1
+item = "dict"
+category = "limits"
+about = "{type} is refused: a limit is from 0 to 4,294,967,294."
+spec = "2.2, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn count(items: {type}) -> Int {       // error: literal
+    items.len()
+}
+
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["case", "type"]
+rows = [
+  ["brace-spelling-one-past","{String: Int}<max: 4_294_967_295>"],
+  ["dict-spelling-negative", "Dict<String, Int, max: -1>"],
+  ["dict-spelling-far-past", "Dict<String, Int, max: 5_000_000_000>"],
+]

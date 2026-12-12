@@ -1,0 +1,64 @@
+schema = 1
+item = "destructuring"
+category = "types"
+about = "{bind.name} takes {shape.what} of {elem.type} apart, and each name keeps the type."
+spec = "1.12, 2.3, 2.4, 2.2, 1.4"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+{shape.top}fn main() {
+{shape.make}    {bind.name} {shape.pattern} = {shape.value}
+    print({shape.read})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+bind = [{ name = "const" }, { name = "let" }]
+
+[[axes.shape]]
+name = "tuple"
+what = "a tuple"
+top = ""
+make = "    const pair: ({elem.type}, Int) = ({elem.sample}, 1)\n"
+pattern = "(value, _count)"
+value = "pair"
+read = "value"
+
+[[axes.shape]]
+name = "record"
+what = "a record"
+top = "type Holder {\n    value: {elem.type}\n}\n\n"
+make = "    const holder = Holder(value: {elem.sample})\n"
+pattern = "{{ value }}"
+value = "holder"
+read = "value"
+
+[[axes.shape]]
+name = "record-with-type-name"
+what = "a record, by its type's name,"
+top = "type Holder {\n    value: {elem.type}\n}\n\n"
+make = "    const holder = Holder(value: {elem.sample})\n"
+pattern = "Holder(value)"
+value = "holder"
+read = "value"
+
+[[axes.shape]]
+name = "list-with-default"
+what = "a list, with a default,"
+top = ""
+make = "    const items: [{elem.type}] = [{elem.sample}]\n"
+pattern = "[value = {elem.other}]"
+value = "items"
+read = "value"
+
+[[axes.shape]]
+name = "dict-with-default"
+what = "a dict, with a default,"
+top = ""
+make = "    const items: {String: {elem.type}} = {\"value\": {elem.sample}}\n"
+pattern = "{{value = {elem.other}}}"
+value = "items"
+read = "value"

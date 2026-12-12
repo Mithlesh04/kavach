@@ -8,7 +8,7 @@ source = "ai"
 uses = "task.wait"
 strength = "3-wise"
 check = ["same-every-core-count"]
-template = """
+template = '''
 type Cart {
     prices: [Int]
 
@@ -35,7 +35,7 @@ fn main() {
     print(job.wait() catch 0)
     print(pick("sub")(cart.total(), 2))
 }
-"""
+'''
 expect_output = ["42", "40"]
 
 [axes]

@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` is the guard of a match arm that flags a reading."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: Float) -> String {
+    match reading {
+        _ if {call} => `flagged {{reading}}`,
+        _ => `plain {{reading}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["compare", "float.compare", "reading.compare(1.5) < 0", "0.75", "2.5", "flagged 0.75", "plain 2.5"],
+  ["is-finite", "float.is_finite", "not reading.is_finite()", "2.5", "infinity", "plain 2.5", "flagged inf"],
+  ["is-infinite", "float.is_infinite", "reading.is_infinite()", "-infinity", "2.5", "flagged -inf", "plain 2.5"],
+  ["is-nan", "float.is_nan", "reading.is_nan()", "0.0 / 0.0", "2.5", "flagged NaN", "plain 2.5"],
+]

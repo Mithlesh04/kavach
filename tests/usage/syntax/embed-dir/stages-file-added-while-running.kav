@@ -21,7 +21,7 @@
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
-    try fs.write_text("migrations/003-late.sql", "create table late (id int);\n")
+    try fs.write_text("migrations/003-late.sql", `create table late (id int);\n`)
     print(embed_dir("migrations").keys())
     try fs.remove("migrations/003-late.sql")
 }

@@ -1,0 +1,22 @@
+schema = 1
+item = "list.filled"
+category = "types"
+about = "List<{elem.type}, len: {n}>.filled makes {n} items, each the sample."
+spec = "2.2, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "list.all"
+strength = "pairwise"
+template = """
+fn main() {
+    const items = List<{elem.type}, len: {n}>.filled({elem.sample})
+    print(items.len())
+    print(items.all(x => x == {elem.sample}))
+}
+"""
+expect_output = ["{n}", "true"]
+
+[axes]
+# No floats: `==` on a float worked out while running gives a warning (1.8).
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+n = ["0", "1", "3"]

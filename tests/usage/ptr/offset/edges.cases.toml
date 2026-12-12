@@ -1,0 +1,27 @@
+schema = 1
+item = "ptr.offset"
+category = "edges"
+about = "{says}"
+spec = "6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.address, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cells: Ptr<{type}> = alloc(4)
+        print({code} - cells.address())
+        free(cells)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "type", "code", "out", "says"]
+rows = [
+  ["zero",         "UInt8", "cells.offset(0).address()",               "0", "An offset of 0 is the same address."],
+  ["back",         "UInt8", "cells.offset(4).offset(-3).address()",    "1", "A negative offset goes back."],
+  ["bytes-of-int", "Int",   "cells.offset(1).address()",               "1", "On a Ptr<Int> an offset still counts bytes, where + counts whole values."],
+  ["plus-of-int",  "Int",   "(cells + 1).address()",                   "8", "+ 1 on a Ptr<Int> moves one whole value: 8 bytes."],
+]

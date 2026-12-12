@@ -1,0 +1,36 @@
+// Item: receiver.try_take
+// Category: recipes
+// About: A game loop takes every waiting message at the start of each frame, without ever waiting for one.
+// Spec: 9.4, 2.7, 4.4, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, while, if let, for, if, list.push, list.len
+// expect output: frame 1: 0 messages []
+// expect output: frame 2: 2 messages ["jump", "duck"]
+// expect output: frame 3: 0 messages []
+
+fn drain(inbox: Receiver<String>) -> [String] {
+    let messages: [String] = []
+    let more = true
+    while more {
+        if let message = inbox.try_take() {
+            messages.push(message)
+        } else {
+            more = false
+        }
+    }
+    messages
+}
+
+fn main() {
+    const (keys, inbox) = Channel<String>(capacity: 8)
+    for frame in 1..=3 {
+        if frame == 2 {
+            keys.put("jump")
+            keys.put("duck")
+        }
+        const messages = drain(inbox)
+        print(`frame {frame}: {messages.len()} messages {messages}`)
+    }
+}

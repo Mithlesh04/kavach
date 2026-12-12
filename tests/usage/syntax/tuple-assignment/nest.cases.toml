@@ -1,0 +1,21 @@
+schema = 1
+item = "tuple-assignment"
+category = "nest"
+about = "A tuple assignment with nested places or values: {nesting}."
+spec = "1.14, 2.2, 2.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "top", "body", "out"]
+rows = [
+  ["three-levels-of-tuples", "", "let a = 1\n    let b = 2\n    let c = 3\n    let d = 4\n    let e = 5\n    ((a, b), (c, (d, e))) = ((e, d), (c, (b, a)))\n    print(a, b, c, d, e)", "5 4 3 2 1"],
+  ["items-of-a-list-in-a-field", "type Order {\n    lines: [Int]\n}\n\n", "let order = Order(lines: [5, 8])\n    (order.lines[0], order.lines[1]) = (order.lines[1], order.lines[0])\n    print(order.lines)", "[8, 5]"],
+  ["fields-of-records-in-a-list", "type Seat {\n    row: Int\n}\n\n", "let seats = [Seat(row: 1), Seat(row: 9)]\n    (seats[0].row, seats[1].row) = (seats[1].row, seats[0].row)\n    print(seats[0].row, seats[1].row)", "9 1"],
+  ["items-of-a-list-of-lists", "", "let grid = [[1, 2], [3, 4]]\n    (grid[0][1], grid[1][0]) = (grid[1][0], grid[0][1])\n    print(grid)", "[[1, 3], [2, 4]]"],
+  ["a-tuple-assignment-in-an-if-in-a-for", "", "let low = 0\n    let high = 0\n    for pair in [(4, 1), (2, 6)] {\n        const (x, y) = pair\n        if x > y {\n            (low, high) = (y, x)\n        } else {\n            (low, high) = (x, y)\n        }\n        print(low, high)\n    }", "1 4\n2 6"],
+]

@@ -13,6 +13,7 @@
 | [chain-forward-then-back](chain-forward-then-back.kav) | chain | positive | forward then back gives the same date |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside a lambda given to `map` |
 | [mix-skip-the-weekend-in-a-while-loop](mix-skip-the-weekend-in-a-while-loop.kav) | mix | positive | in a `while` loop with `weekday` |
+| [mix-weekend-check-in-a-lambda-and-match.cases.toml](mix-weekend-check-in-a-lambda-and-match.cases.toml) | mix | positive, 4 rows | in a lambda that keeps the start, each result matched on its weekday in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | zero, year and month ends, leap days, before 1970 |
 | [misuse-a-duration-for-days](misuse-a-duration-for-days.kav) | misuse | negative | a `Duration` is refused |
 | n/a | fails | | the spec names no failure: every whole number of days gives a date (a result past year 9999 is not specified) |

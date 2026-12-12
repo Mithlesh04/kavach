@@ -1,0 +1,15 @@
+// Item: std.uuid.v4
+// Category: chain
+// About: A v4 UUID's text splits at its dashes into groups of 8, 4, 4, 4 and 12 digits.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.Uuid.display, string.split, list.map
+// expect output: [8, 4, 4, 4, 12]
+
+use std.uuid
+
+fn main() {
+    print(uuid.v4().display().split("-").map(part => part.len()))
+}

@@ -1,0 +1,16 @@
+// Item: std.tasks.set_priority
+// Category: basic
+// About: tasks.set_priority in main asks the system to run main's thread ahead of others; it gives nothing back and the program goes on.
+// Spec: 9.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// expect output: frame drawn
+
+use std.tasks
+
+fn main() {
+    tasks.set_priority(Priority.High)
+    print("frame drawn")
+}

@@ -1,0 +1,20 @@
+// Item: std.crypto.p256_verify
+// Category: misuse
+// About: crypto.p256_verify checks Bytes, so the signed text is turned into bytes first.
+// Spec: 14.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign, string.bytes
+// Fix:
+//     print(crypto.p256_verify(public, "order 7".bytes(), signature))
+// expect compile error
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.p256_secret()
+    const public = try crypto.p256_public(key)
+    const signature = try crypto.p256_sign(key, "order 7".bytes())
+    print(crypto.p256_verify(public, "order 7", signature))     // error: type-mismatch
+}

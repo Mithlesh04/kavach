@@ -20,4 +20,5 @@ rows = [
   ["item-holds-sep",   "an item that holds the separator",     "[String]",  '["a,b", "c"]',         '","',       "a,b,c"],
   ["chars",            "characters with no separator",         "[Char]",    "['c', 'h', 'a', 'i']", '""',        "chai"],
   ["one-char",         "one character",                        "[Char]",    "['क']",                '", "',      "क"],
+  ["two-with-dash",    "two letters with a dash",              "[String]",  '["a", "b"]',           '"-"',       "a-b"],
 ]

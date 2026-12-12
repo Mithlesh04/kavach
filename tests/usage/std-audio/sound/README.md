@@ -8,3 +8,4 @@
 |---|---|---|---|
 | [basic-frames-and-seconds](basic-frames-and-seconds.kav) | basic | positive | 8 samples in 2 channels at 1,000 frames a second |
 | [misuse-samples-are-float32](misuse-samples-are-float32.kav) | misuse | negative | a `[Float]` of samples |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

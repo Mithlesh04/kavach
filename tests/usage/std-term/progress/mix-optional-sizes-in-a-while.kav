@@ -1,0 +1,27 @@
+// Item: std.term.progress
+// Category: mix
+// About: A while loop steps the bar once per file and adds up only the sizes that if let finds; the bar prints nothing when output is not a terminal.
+// Spec: 14.13, 4.2, 4.5, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.Progress.step, std.term.Progress.done, while, if let, operator.compound-assignment
+// expect output: 10 MB in 4 files
+
+use std.term
+
+fn main() {
+    const sizes: [Int?] = [3, none, 5, 2]
+    let bar = term.progress(sizes.len())
+    let total = 0
+    let i = 0
+    while i < sizes.len() {
+        if let size = sizes[i] {
+            total += size
+        }
+        bar = bar.step(1)
+        i += 1
+    }
+    bar.done()
+    print(`{total} MB in {sizes.len()} files`)
+}

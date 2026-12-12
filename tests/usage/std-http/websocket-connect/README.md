@@ -13,3 +13,10 @@
 | [conformance: http-responses-past-the-fetch-limits-fail](../../../conformance/14-standard-library/http-responses-past-the-fetch-limits-fail.kav) | edges | positive | Covered by conformance: an answer without end |
 | n/a | inputs, nest, chain | | It takes only a URL (covered by `std.http.get`'s inputs), and the `WebSocket` it gives is used through its methods, statement by statement |
 | [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.websocket_connect` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-network-named-arguments.cases.toml](../forms-network-named-arguments.cases.toml), row `websocket_connect` | forms | positive, 1 row | every argument by name, the options too |
+| [forms-network-named-by-use.cases.toml](../forms-network-named-by-use.cases.toml), row `websocket_connect` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-helper-with-uses-net.cases.toml](../places-in-a-helper-with-uses-net.cases.toml), row `websocket_connect` | places | positive, 1 row | in a `pub fn` that says `uses Net` and passes its error on |
+| [places-in-a-spawned-task.cases.toml](../places-in-a-spawned-task.cases.toml), row `websocket_connect` | places | positive, 1 row | in a task of its own, its result from `wait` |
+| [types-the-socket-and-its-messages](types-the-socket-and-its-messages.kav) | types | positive | a `WebSocket`, a `WsMessage?`, its `String` and `Bytes` |
+| [mix-each-message-in-a-loop-with-match](mix-each-message-in-a-loop-with-match.kav) | mix | positive | a `for` loop over messages, a `match` choosing how each is sent |

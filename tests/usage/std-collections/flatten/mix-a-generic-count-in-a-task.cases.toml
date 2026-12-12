@@ -1,0 +1,31 @@
+schema = 1
+item = "std.collections.flatten"
+category = "mix"
+about = "A generic function with a Comparable bound flattens groups of {type} and counts the items above a module constant with a lambda; it runs in a spawned task ({id})."
+spec = "14.9, 2.9, 2.16, 1.8, 1.13, 3.3, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "generics, module-constant, lambda, spawn, task.wait, catch, operator.compare, list.count"
+template = '''
+use std.collections
+
+const limit: {type} = {limit}
+
+fn count_above<T: Comparable>(groups: [[T]], floor: T) -> Int {
+    collections.flatten(groups).count(item => item > floor)
+}
+
+fn main() {
+    const groups: [[{type}]] = {groups}
+    const task = spawn count_above(groups, limit)
+    print(task.wait() catch 0)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "groups", "limit", "shown"]
+rows = [
+  ["int-an-empty-group-between", "Int", "[[3, 9], [], [12, 5]]", "5", "2"],
+  ["string-by-text-order", "String", '[["kiwi", "apple"], ["pear"]]', '"banana"', "2"],
+  ["float-below-and-above", "Float", "[[0.5], [2.5, -1.0]]", "1.0", "1"],
+  ["int8-only-empty-groups", "Int8", "[[], []]", "0", "0"],
+]

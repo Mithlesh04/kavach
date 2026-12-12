@@ -1,0 +1,28 @@
+// Item: std.tasks.Priority
+// Category: mix
+// About: A match on a Priority, with a guard on one arm, picks how many frames of sound to keep ready.
+// Spec: 9.9, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for, union.all
+// expect output: Low: 8 frames
+// expect output: Normal: 4 frames
+// expect output: High: 1 frames
+
+use std.tasks
+
+fn frames_ahead(level: tasks.Priority, busy: Bool) -> Int {
+    match level {
+        tasks.Priority.High => 1,
+        tasks.Priority.Normal if busy => 6,
+        tasks.Priority.Normal => 4,
+        tasks.Priority.Low => 8,
+    }
+}
+
+fn main() {
+    for level in tasks.Priority.all() {
+        print(`{level}: {frames_ahead(level, false)} frames`)
+    }
+}

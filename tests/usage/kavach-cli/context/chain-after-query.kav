@@ -1,0 +1,31 @@
+// Item: kavach-cli.context
+// Category: chain
+// About: kavach query writes the project's index, and kavach context after it answers from that index, ending with exit code 0.
+// Spec: 13.9, 13.4, 13.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.query
+// Command: kavach query find total
+// Command: kavach context orders.total_paid
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         pub id: Int
+//         pub amount: Int
+//         pub paid: Bool
+//     }
+//
+//     pub fn total_paid(orders: [Order]) -> Int {
+//         orders.filter(o => o.paid).sum(o => o.amount)
+//     }
+// expect exit: 0
+
+use orders
+
+fn main() {
+    print(orders.total_paid([orders.Order(id: 1, amount: 100, paid: true)]))
+}

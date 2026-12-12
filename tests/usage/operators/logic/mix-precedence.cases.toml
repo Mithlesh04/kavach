@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.logic"
+category = "mix"
+about = "`{expr}` gives {out}: {why}."
+spec = "1.8, 2.7, 3.10, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "operator.compare, operator.arithmetic, operator.default, list.is_empty, fn, print"
+template = '''
+{top}fn main() {
+    {prep}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "prep", "expr", "out", "why"]
+rows = [
+  ["not-before-equal",            "", "const done = true",                                         "not done == false",                       "true",  "`not` binds tighter than `==`: `(not done) == false`"],
+  ["not-around-equal",            "", "const done = true",                                         "not (done == true)",                      "false", "the parentheses give `not` the whole comparison"],
+  ["method-before-not",           "", "const tags: [String] = []",                                 "not tags.is_empty()",                     "false", "`.` binds tightest: `not (tags.is_empty())`"],
+  ["and-before-or",               "", "const paid = true\n    const shipped = false\n    const lost = false", "paid or shipped and lost",          "true",  "`and` binds tighter: `paid or (shipped and lost)`"],
+  ["or-in-parentheses-first",     "", "const paid = true\n    const shipped = false\n    const lost = false", "(paid or shipped) and lost",        "false", "the parentheses join `or` first"],
+  ["comparison-chain-then-and",   "", "const i = 2\n    const ready = true",                       "0 <= i < 3 and ready",                    "true",  "the chain is worked out before `and`"],
+  ["arithmetic-then-compare",     "", "const items = 4\n    const price = 30",                     "items * price > 100 and not (items > 5)", "true",  "`*` before `>`, `>` before `and`"],
+  ["default-in-parentheses",      "", "const flag: Bool? = false\n    const ready = true",       "(flag ?? true) or ready",                 "true",  "the parentheses give `??` its Bool before `or`"],
+  ["optional-compared-with-or",   "", "const nick: String? = none",                                "nick == \"Ravi\" or nick == none",        "true",  "an optional compares with a plain value and with `none`"],
+  ["and-stops-at-false",          "fn check(name: String, answer: Bool) -> Bool {\n    print(`checked {name}`)\n    answer\n}\n\n", "const left = false", "check(\"left\", left) and check(\"right\", true)", "checked left\nfalse", "the left side is false, so the right one is never called"],
+  ["or-stops-at-true",            "fn check(name: String, answer: Bool) -> Bool {\n    print(`checked {name}`)\n    answer\n}\n\n", "const left = true", "check(\"left\", left) or check(\"right\", false)", "checked left\ntrue", "the left side is true, so the right one is never called"],
+  ["both-sides-left-to-right",    "fn check(name: String, answer: Bool) -> Bool {\n    print(`checked {name}`)\n    answer\n}\n\n", "const left = true", "check(\"left\", left) and check(\"right\", false)", "checked left\nchecked right\nfalse", "the left side doesn't decide, so the right one runs after it"],
+]

@@ -15,6 +15,7 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [chain-then-nfc](chain-then-nfc.kav) | chain | positive | nfd then nfc gives back the joined form. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `nfd` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `nfd` |
+| [mix-lengths-matches-and-lambdas.cases.toml](mix-lengths-matches-and-lambdas.cases.toml) | mix | positive, 5 rows | lengths in a template, match on the length gained, a key in brackets, count over chars, code points in map |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | nfd takes the text to change. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |

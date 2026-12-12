@@ -1,0 +1,21 @@
+// Item: std.process.Child.wait
+// Category: places
+// About: wait may be the call a spawned task makes, so the program waits for the tool there.
+// Spec: 14.23, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, spawn, match
+// Needs: process
+// expect output: 0
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const task = spawn child.wait()
+    match task.wait() {
+        ok(exit) => print(exit.code),
+        err(_) => print("failed"),
+    }
+}

@@ -1,0 +1,100 @@
+schema = 1
+item = "list.unique_by"
+category = "mix"
+about = "unique_by {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-record-method", "runs in a method of a record, with a .field key over another record's list", "2.4, 2.5", "record, list.map", '''type Sale {
+    region: String
+    amount: Int
+}
+
+type Report {
+    sales: [Sale]
+
+    fn regions(self) -> [String] {
+        self.sales.unique_by(.region).map(s => s.region)
+    }
+}''', '''const r = Report(sales: [Sale(region: "north", amount: 5), Sale(region: "south", amount: 3), Sale(region: "north", amount: 9)])
+    print(r.regions())''', '["north", "south"]'],
+  ["key-from-a-match-with-a-guard", "takes a named function whose match guard gives a union key", "2.6, 4.3, 3.4", "union, match, function-values", '''type Size = Small | Large
+
+fn size_of(weight: Int) -> Size {
+    match weight {
+        w if w >= 10 => Size.Large,
+        _ => Size.Small,
+    }
+}''', '''print([3, 12, 5, 20, 1].unique_by(size_of))''', "[3, 12]"],
+  ["optional-field-with-a-default", "takes a key that reads an optional field with ??", "2.4, 2.7", "record, optional, operator.default, list.map", '''type Contact {
+    name: String
+    city?: String
+}''', '''const people = [Contact(name: "Asha"), Contact(name: "Ravi", city: "Pune"), Contact(name: "Mei"), Contact(name: "Dev", city: "Pune")]
+    print(people.unique_by(p => p.city ?? "unknown").map(p => p.name))''', '["Asha", "Ravi"]'],
+  ["tuple-key-in-a-for-loop", "takes a tuple key over tuples, taken apart in a for loop with a module constant", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const currency = "Rs"''', '''const rows = [("tea", "S", 10), ("tea", "M", 15), ("tea", "S", 11), ("jam", "S", 40)]
+    for (item, size, price) in rows.unique_by(r => (r.0, r.1)) {
+        print(`{item} {size}: {currency} {price}`)
+    }''', "tea S: Rs 10\ntea M: Rs 15\njam S: Rs 40"],
+  ["in-an-error-function", "runs in a function that can fail, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 2.19", "fail, try, catch, error-type, if, list.is_empty, list.join, string.slice", '''type PickError = NothingGiven
+
+fn first_per_initial(names: [String]) -> [String] ! PickError {
+    if names.is_empty() {
+        fail PickError.NothingGiven
+    }
+    names.unique_by(n => n[:1])
+}
+
+fn initials(names: [String]) -> String ! PickError {
+    const firsts = try first_per_initial(names)
+    firsts.join(" ")
+}''', '''print(initials(["Asha", "Arun", "Bela", "Bina", "Chet"]) catch e => `error: {e}`)
+    print(initials([]) catch e => `error: {e}`)''', "Asha Bela Chet\nerror: NothingGiven"],
+  ["in-a-generic-function", "runs in a generic function that takes the key as a function value with a Comparable result", "2.9, 3.4", "generics, function-values, list.map, list.sort", '''fn keys_in_order<T, K: Comparable>(items: [T], key: fn(T) -> K) -> [K] {
+    items.unique_by(key).map(key).sort()
+}''', '''print(keys_in_order(["kiwi", "fig", "plum", "pea"], w => w.len()))''', "[3, 4]"],
+  ["fills-a-dict-in-a-for-loop", "gives the first record of each key, put into a dict in a for loop", "2.2, 2.4, 4.4", "record, dict, for", '''type Price {
+    item: String
+    rupees: Int
+}''', '''const prices = [Price(item: "tea", rupees: 20), Price(item: "jam", rupees: 90), Price(item: "tea", rupees: 25)]
+    let first_seen: {String: Int} = {:}
+    for p in prices.unique_by(.item) {
+        first_seen[p.item] = p.rupees
+    }
+    print(first_seen)''', '{"tea": 20, "jam": 90}'],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch, string.len", '''fn one_per_length(words: [String]) -> [String] {
+    words.unique_by(w => w.len())
+}''', '''const a = spawn one_per_length(["ab", "cd", "efg"])
+    const b = spawn one_per_length(["x", "y"])
+    print(a.wait() catch [], b.wait() catch [])''', '["ab", "efg"] ["x"]'],
+  ["closure-over-a-default-argument", "takes a lambda over a parameter with a default, passed by name or left out", "3.2, 14.2", "named-arguments, lambda, int.div_floor", '''fn per_bucket(values: [Int], size: Int = 10) -> [Int] {
+    values.unique_by(v => v.div_floor(size))
+}''', '''print(per_bucket([3, 7, 12, 25, 28]), per_bucket([3, 7, 12, 25, 28], size: 5))''', "[3, 12, 25] [3, 7, 12, 25]"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example", '''fn first_per_parity(xs: [Int]) -> [Int]
+    example first_per_parity([4, 6, 7, 9]) == [4, 7]
+{
+    xs.unique_by(x => x % 2 == 0)
+}''', '''print(first_per_parity([1, 3, 2]))''', "[1, 2]"],
+  ["union-payload-in-a-test-block", "takes a key read from union payloads by a match, checked by a test block too", "2.6, 4.3, 11.8, 1.11", "union, match, test, assert, list.len, function-values", '''type Event = Login(user: String) | Logout(user: String)
+
+fn user_of(e: Event) -> String {
+    match e {
+        Event.Login(user) => user,
+        Event.Logout(user) => user,
+    }
+}
+
+test "one event for each user" {
+    assert [Event.Login(user: "a"), Event.Logout(user: "a")].unique_by(user_of).len() == 1
+}''', '''print([Event.Login(user: "asha"), Event.Login(user: "ravi"), Event.Logout(user: "asha")].unique_by(user_of))''', '[Login(user: "asha"), Login(user: "ravi")]'],
+]

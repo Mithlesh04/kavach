@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.power"
+category = "chain"
+about = "The result of `{expr}` feeds the next call: {why}."
+spec = "1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "int.min, int.is_even, int.count_ones, float.fract, string.len"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["then-min", "(2 ** 10).min(1000)", "1000", "1024, at most 1000"],
+  ["then-is-even", "(3 ** 3).is_even()", "false", "27 is odd"],
+  ["then-count-ones", "(2 ** 5).count_ones()", "1", "a power of two has one bit set"],
+  ["then-text-length", "String(10 ** 6).len()", "7", "a million has seven digits"],
+  ["float-then-fract", "(1.5 ** 2.0).fract()", "0.25", "2.25 above 2"],
+]

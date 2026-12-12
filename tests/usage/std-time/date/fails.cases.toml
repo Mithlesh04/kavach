@@ -5,15 +5,16 @@ about = "A Date of {name} can't exist, so making one breaks its invariant."
 spec = "14.4, 7.3"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
+    const month = [{month}][0]
     const day = [{day}][0]
-    const d = time.Date(year: {year}, month: {month}, day: day)
+    const d = time.Date(year: {year}, month: month, day: day)
     print(d.iso())
 }
-"""
+'''
 expect_panic = ""
 columns = ["name", "year", "month", "day"]
 rows = [

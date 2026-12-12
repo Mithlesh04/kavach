@@ -1,0 +1,29 @@
+// Item: std.term.choose
+// Category: mix
+// About: The options are an enum's variant names from all() and name(), and a match on the chosen variant covers every one.
+// Spec: 14.13, 14.6, 2.6, 4.3, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.all, union.name, list.map, lambda, string.lower, operator.default, match
+// Stdin:
+//     3
+// expect output: Size?
+// expect output:   1. small
+// expect output:   2. medium
+// expect output:   3. large
+// expect output: Choose 1-3: a large cup
+
+use std.term
+
+type Size = Small | Medium | Large
+
+fn main() {
+    const sizes = Size.all()
+    const pick = term.choose("Size?", sizes.map(s => s.name().lower())) ?? 1
+    match sizes[pick] {
+        Size.Small => print("a small cup"),
+        Size.Medium => print("a medium cup"),
+        Size.Large => print("a large cup"),
+    }
+}

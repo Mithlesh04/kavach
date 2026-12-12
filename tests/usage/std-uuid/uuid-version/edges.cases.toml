@@ -1,0 +1,23 @@
+schema = 1
+item = "std.uuid.Uuid.version"
+category = "edges"
+about = "version reads {what}: {version}."
+spec = "14.36"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    print({id}.version())
+}
+'''
+expect_output = ["{version}"]
+columns = ["case", "id", "version", "what"]
+rows = [
+  ["nil",            "uuid.Uuid(high: 0, low: 0)",           "0",  "0 from the nil UUID"],
+  ["max",            "uuid.Uuid(high: -1, low: -1)",         "15", "15 from the max UUID"],
+  ["only-the-digit", "uuid.Uuid(high: 0x4000, low: 0)",      "4",  "only bits 12 to 15 of high, counted from the low end"],
+  ["low-ignored",    "uuid.Uuid(high: 0x8000, low: -1)",     "8",  "nothing from low"],
+  ["neighbours-set", "uuid.Uuid(high: 0x0fff, low: 0)",      "0",  "none of the bits beside it"],
+]

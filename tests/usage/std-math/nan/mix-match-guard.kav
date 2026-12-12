@@ -1,0 +1,33 @@
+// Item: std.math.nan
+// Category: mix
+// About: Text that isn't a number is caught as NaN, then a match guard with is_nan skips it while the others are counted.
+// Spec: 14.5, 2.1, 5.3, 4.3, 4.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: float, catch, list.map, for, match, float.is_nan, string
+// expect output: 21.5 degrees
+// expect output: missing
+// expect output: 19.0 degrees
+// expect output: 2 known
+
+use std.math
+
+fn reading_or_nan(text: String) -> Float {
+    Float(text) catch math.nan
+}
+
+fn main() {
+    const readings = ["21.5", "n/a", "19.0"].map(reading_or_nan)
+    let known = 0
+    for reading in readings {
+        match reading {
+            r if r.is_nan() => print("missing"),
+            r => {
+                known += 1
+                print(`{r} degrees`)
+            }
+        }
+    }
+    print(`{known} known`)
+}

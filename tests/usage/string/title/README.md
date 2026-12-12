@@ -14,8 +14,8 @@ Conformance: [text-title-and-words-in-any-script](../../../conformance/14-standa
 | [nest-in-a-map](nest-in-a-map.kav) | nest | positive | title is called inside map's lambda for a list of names. |
 | [chain-after-trim](chain-after-trim.kav) | chain | positive | title works on what trim gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [mix-names.cases.toml](mix-names.cases.toml) | mix | positive, 7 rows | in a loop over lines, a dict key, a match, a method with if let, sort_by, a union payload, an example line |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is title; title_case is not a method. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |
 | [recipes-clean-a-name](recipes-clean-a-name.kav) | recipes | positive | Clean up a name typed with extra spaces and odd capitals before saving it. |

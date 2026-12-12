@@ -1,7 +1,7 @@
 // Item: std.agents.call_key
 // Category: misuse
 // About: `call_key()` gives a `String?`, which can't be kept in a `String` without a default.
-// Spec: 14.16, 2.12
+// Spec: 14.16, 2.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

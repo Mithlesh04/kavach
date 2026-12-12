@@ -13,8 +13,9 @@
 //
 //     [log]
 //     level = "debug"
+// expect output: 1
 // expect output: DEBUG Skipped(id: 2)
-// expect output: 1 3
+// expect output: 3
 
 use std.log
 
@@ -26,8 +27,7 @@ fn main() {
     for id in 1..=3 {
         match id % 2 {
             0 => log.debug(Skipped(id: id)),
-            _ => print(id, end: " "),
+            _ => print(id),
         }
     }
-    print()
 }

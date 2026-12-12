@@ -1,0 +1,32 @@
+schema = 1
+item = "match"
+category = "types"
+about = "A match on an Int gives a {elem.type} from {arm.about}."
+spec = "4.3, 1.9, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn"
+strength = "pairwise"
+template = '''
+fn pick(code: Int) -> {elem.type} {
+    match code {
+        1 => {elem.sample},
+        2..=5 => {elem.sample},
+        big if big > 100 => {elem.sample},
+        _ => {elem.other},
+    }
+}
+
+fn main() {
+    print(pick({arm.code}))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+arm = [
+  { name = "literal", about = "a literal arm", code = "1" },
+  { name = "range", about = "a range arm", code = "4" },
+  { name = "guard", about = "an arm with a guard", code = "500" },
+]

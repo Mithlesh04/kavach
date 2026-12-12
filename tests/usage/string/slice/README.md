@@ -14,7 +14,7 @@ Conformance: [text-slices-count-characters-and-clamp](../../../conformance/02-ty
 | [nest-in-a-join](nest-in-a-join.kav) | nest | positive | A slice is joined with + to make initials. |
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on a slice of text. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-positions.cases.toml](mix-positions.cases.toml) | mix | positive, 8 rows | in a loop over words, a match on a Char, if let with index_of, a dict key, filter, a tuple, sort_by, a while loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | one row per case; each row says what it shows |
 | [misuse-float-end](misuse-float-end.kav) | misuse | negative | The parts of a slice are Ints, not floats. |
 | [fails-step-worked-out-zero](fails-step-worked-out-zero.kav) | fails | failure | A step worked out to 0 panics when the slice runs. |

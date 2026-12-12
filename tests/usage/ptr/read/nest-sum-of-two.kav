@@ -1,0 +1,26 @@
+// Item: ptr.read
+// Category: nest
+// About: Two reads go inside one sum.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, operator.arithmetic
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 200
+
+fn main() {
+    unsafe {
+        const prices: Ptr<Int> = alloc(2)
+        prices.write(0, 120)
+        prices.write(1, 80)
+        print(prices.read(0) + prices.read(1))
+        free(prices)
+    }
+}

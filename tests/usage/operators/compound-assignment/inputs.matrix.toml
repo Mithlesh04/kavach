@@ -1,0 +1,45 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "inputs"
+about = "`{op.sym}` with the place {target.about} and the value 2 from {value.about} makes 12 into {op.out}."
+spec = "1.8, 1.4, 1.14, 2.2, 2.4, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "let, list, dict, record, fn"
+strength = "pairwise"
+template = '''
+{target.top}{value.top}fn main() {
+    {target.prep}{value.prep}{target.place} {op.sym} {value.code}
+    print({target.place})
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "plus", sym = "+=", out = "14" },
+  { name = "minus", sym = "-=", out = "10" },
+  { name = "times", sym = "*=", out = "24" },
+  { name = "divide", sym = "/=", out = "6" },
+  { name = "remainder", sym = "%=", out = "0" },
+  { name = "power", sym = "**=", out = "144" },
+  { name = "or", sym = "|=", out = "14" },
+  { name = "shift-left", sym = "<<=", out = "48" },
+]
+target = [
+  { name = "let", about = "a let", top = "", prep = "let stock = 12\n    ", place = "stock" },
+  { name = "list-item", about = "a list item", top = "", prep = "let stock = [12, 7]\n    ", place = "stock[0]" },
+  { name = "dict-entry", about = "a dict entry", top = "", prep = "let stock = {\"tea\": 12}\n    ", place = "stock[\"tea\"]" },
+  { name = "field", about = "a field of a let record", top = "type Shelf {\n    count: Int\n}\n\n", prep = "let shelf = Shelf(count: 12)\n    ", place = "shelf.count" },
+  { name = "nested-field", about = "a field of a field", top = "type Shelf {\n    count: Int\n}\n\ntype Shop {\n    shelf: Shelf\n}\n\n", prep = "let shop = Shop(shelf: Shelf(count: 12))\n    ", place = "shop.shelf.count" },
+  { name = "item-of-a-field", about = "an item of a field", top = "type Shop {\n    counts: [Int]\n}\n\n", prep = "let shop = Shop(counts: [12])\n    ", place = "shop.counts[0]" },
+]
+value = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "2" },
+  { name = "const", about = "a const", top = "", prep = "const step = 2\n    ", code = "step" },
+  { name = "call", about = "a call's result", top = "fn step() -> Int {\n    2\n}\n\n", prep = "", code = "step()" },
+  { name = "item", about = "a list item", top = "", prep = "const steps = [2, 5]\n    ", code = "steps[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "1 + 1" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"ab\".len()" },
+  { name = "default", about = "an optional's default", top = "", prep = "const spare: Int? = none\n    ", code = "spare ?? 2" },
+]

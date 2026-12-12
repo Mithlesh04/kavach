@@ -1,7 +1,7 @@
 // Item: kavach-cli.test
 // Category: inputs
 // About: kavach test runs the test blocks in orders.test.kav, beside the module they test.
-// Spec: 11.8, 11.9
+// Spec: 11.8, 11.9, 10.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

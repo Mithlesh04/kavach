@@ -1,0 +1,25 @@
+// Item: std.time.every_ms
+// Category: places
+// About: every_ms is looped over in a helper function, which returns from inside the loop.
+// Spec: 14.4, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, return
+// Needs: clock
+// expect output: 2
+
+use std.time
+
+fn wait_rounds(n: Int) -> Int {
+    for tick in time.every_ms(3) {
+        if tick == n {
+            return tick
+        }
+    }
+    -1
+}
+
+fn main() {
+    print(wait_rounds(2))
+}

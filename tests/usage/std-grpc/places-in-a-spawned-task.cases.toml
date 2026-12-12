@@ -1,0 +1,37 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "places"
+about = "grpc.{func} runs in a spawned task, and what it gives comes out of wait."
+spec = "14.14, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "spawn, std.net.listen"
+template = '''
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn plus_one(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: c.n + 1))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {serve}
+    const target = `http://{{listener.address()}}`
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "serve", "body", "out"]
+rows = [
+  ["call_stream", "const _server = spawn grpc.serve(listener, plus_one)", "const task = spawn grpc.call_stream<Count, Count>(target, \"/game.Count/Up\", [Count(n: 2)])\n    print((try task.wait()).n)", "3"],
+  ["each", "const _server = spawn grpc.serve(listener, plus_one)", "const task = spawn grpc.each<Count, Count>(target, \"/game.Count/Up\", Count(n: 4), c => print(c.n))\n    try task.wait()", "5"],
+  ["each_stream", "const _server = spawn grpc.serve(listener, plus_one)", "const task = spawn grpc.each_stream<Count, Count>(target, \"/game.Count/Up\", [Count(n: 8)], c => print(c.n))\n    try task.wait()", "9"],
+  ["talk_with", "const _server = spawn grpc.serve_talks(listener, plus_one, [\"/game.Count/Up\"])", "const task = spawn grpc.talk_with<Count, Count>(target, \"/game.Count/Up\", [Count(n: 3)], c => {\n        print(c.n)\n        if c.n < 4 {\n            [Count(n: c.n + 1)]\n        } else {\n            none\n        }\n    })\n    try task.wait()", "4"],
+]

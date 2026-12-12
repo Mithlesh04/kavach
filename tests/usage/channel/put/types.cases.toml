@@ -1,0 +1,31 @@
+schema = 1
+item = "sender.put"
+category = "types"
+about = "A value of type {type} goes through a channel unchanged; {says}"
+spec = "9.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "receiver.take, sender.close, match, for"
+template = '''
+fn main() {
+    const (send, receive) = Channel<{type}>(capacity: 1)
+    send.put({value})
+    send.close()
+    for _round in 0..2 {
+        match receive.take() {
+            Taken.Item(value) => print(value)
+            Taken.Closed => print("closed")
+        }
+    }
+}
+'''
+expect_output = ["{shown}", "closed"]
+columns = ["case", "type", "value", "shown", "says"]
+rows = [
+  ["list",          "[Int]",          "[1, 2]",         "[1, 2]",        "a list is one value."],
+  ["dict",          "{String: Int}",  '{"tea": 2}',     '{"tea": 2}',    "a dict is one value."],
+  ["set",           "Set<Int>",       "Set.of(3, 1)",   "Set.of(3, 1)",  "a set keeps its order."],
+  ["tuple",         "(Int, String)",  '(7, "tea")',     '(7, "tea")',    "a tuple is one value."],
+  ["optional-none", "Int?",           "none",           "none",          "none taken is Item(value: none), not Closed."],
+  ["optional-some", "String?",        '"tea"',          "tea",           "an optional's value comes through."],
+]

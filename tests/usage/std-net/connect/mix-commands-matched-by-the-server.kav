@@ -1,0 +1,59 @@
+// Item: std.net.connect
+// Category: mix
+// About: A client sends several commands on one connection; the server matches each line in a match with a guard and a block arm that keeps a total, and the client prints the answers in a for loop until a break at bye.
+// Spec: 14.10, 4.3, 4.4, 4.5, 4.6, 1.9, 5.3, 9.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, block, spawn, task.wait, for, while, break, catch, timeout, std.net.listen, std.net.Listener.accept, std.net.Listener.address, std.net.Connection.read, std.net.Connection.write, string.lines, string.split, list.join
+// Needs: net
+// expect output: PONG
+// expect output: total 2
+// expect output: total 2
+// expect output: unknown: ADD
+// expect output: total 7
+
+use std.net
+
+fn counter(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    let asked = ""
+    while not asked.ends_with(`QUIT\n`) {
+        asked = asked + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    let total = 0
+    let replies: [String] = []
+    for line in asked.lines() {
+        const words = line.split(" ")
+        const reply = match words[0] {
+            "ADD" if words.len() == 2 => {
+                total += Int(words[1]) catch _ => 0
+                `total {total}`
+            }
+            "PING" => "PONG",
+            "QUIT" => "bye",
+            _ => `unknown: {line}`,
+        }
+        replies.push(reply)
+    }
+    try conn.write(replies.join(`\n`).bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn counter(listener)
+    const conn = try net.connect(listener.address())
+    try conn.write(`PING\nADD 2\nADD x\nADD\nADD 5\nQUIT\n`.bytes())
+    let text = ""
+    while true {
+        text = text + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    for line in text.lines() {
+        if line == "bye" {
+            break
+        }
+        print(line)
+    }
+    try server.wait()
+}

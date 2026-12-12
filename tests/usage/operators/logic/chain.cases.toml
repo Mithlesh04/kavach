@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.logic"
+category = "chain"
+about = "The Bool of `{expr}` feeds the next call: {why}."
+spec = "1.8, 2.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.len, string.upper, list.count, list.all"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["and-then-text-length", "String(true and false).len()", "5", "`false` has five letters"],
+  ["or-then-upper", "String(false or true).upper()", "TRUE", "the Bool as text, in capitals"],
+  ["not-then-compared", "(not true) == false", "true", "`not true` is `false`"],
+  ["list-of-results-then-count", "[true and true, true or false, not true].count(ok => ok)", "2", "two of the three hold"],
+  ["list-of-results-then-all", "[true or false, not false].all(ok => ok)", "true", "both hold"],
+]

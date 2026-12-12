@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.io.read_line, json.equals
+// Uses: std.io.read_line, operator.compare
 // Stdin:
 //     {"name": "Asha", "tags": ["a"]}
 // expect output: true

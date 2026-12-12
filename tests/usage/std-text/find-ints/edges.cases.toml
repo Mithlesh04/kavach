@@ -20,4 +20,5 @@ rows = [
   ["signs",        'text.find_ints("a-1 -2")',      "[1, -2]", "A minus after a letter is no sign; after a space it is."],
   ["dot",          'text.find_ints("1.5")',         "[1, 5]",  "A dot ends a number, so a fraction gives two."],
   ["other-digits", 'text.find_ints("٣ and 3")',     "[3]",     "Only 0 to 9 are digits."],
+  ["comma-and-words", 'text.find_ints("rooms 12, 14 and 15")', "[12, 14, 15]", "A comma and words between numbers only part them."],
 ]

@@ -1,0 +1,33 @@
+// Item: std.net.Connection.set_no_delay
+// Category: places
+// About: A connection a listener accepted takes the setting too; the client reads the server's answer whole.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, std.net.connect
+// Needs: net
+// expect output: ok ok ok
+
+use std.net
+
+fn answer(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.set_no_delay(false)
+    for word in ["ok", " ok", " ok"] {
+        try conn.write(word.bytes())
+    }
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn answer(listener)
+    const conn = try net.connect(listener.address())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    print(reply.text() ?? "?")
+    try server.wait()
+}

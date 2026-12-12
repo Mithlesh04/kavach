@@ -1,0 +1,47 @@
+schema = 1
+item = "capability"
+category = "inputs"
+about = "A capability method is called with its arguments as {input}."
+spec = "8.2, 8.8, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can"
+template = '''
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String, count: Int) -> Int ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String, count: Int) -> Int ! PriceError {
+        if item != "tea" {
+            fail PriceError.Unknown
+        }
+        count * 20
+    }
+}
+{top}
+agent Till {
+    can Prices
+
+    on price(item: String, count: Int) -> Int ! PriceError {
+        {prep}try Prices.quote({args})
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("tea", 3))
+}
+'''
+expect_output = ["60"]
+columns = ["input", "top", "prep", "args"]
+rows = [
+  ["parameters", "", "", "item, count"],
+  ["literals", "", "const _seen = (item, count)\n        ", "\"tea\", 3"],
+  ["expressions", "", "", "item.lower(), count * 1"],
+  ["named", "", "", "item: item, count: count"],
+  ["named-reversed", "", "", "count: count, item: item"],
+  ["a-const-and-a-call", "\nfn same(n: Int) -> Int {\n    n\n}\n", "const what = item\n        ", "what, same(count)"],
+]

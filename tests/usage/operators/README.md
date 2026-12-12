@@ -15,7 +15,7 @@ Usage cases for the operators of spec [1.8](../../../docs/spec/01-basics/08-oper
 | `operator.is` | [is/](is/README.md) | `x is T` | 2.15 |
 | `operator.compound-assignment` | [compound-assignment/](compound-assignment/README.md) | `+= -= *= /= %= **= &= \|= ^= <<= >>=` | 1.8, 2.16 |
 
-Not here yet:
+Kept with the types that have them:
 
-- **Indexing and slicing** (`x[i]`, `x[a:b:step]`, `x[#k]`): they belong with the types that have them (2.19).
-- **`@`, the matrix product**: it needs a matrix type (14.33).
+- **Indexing and slicing** (`x[i]`, `x[a:b:step]`, `x[#k]`): in each type's group, as `list/` and `string/` (2.19).
+- **`@`, the matrix product**, and `@=`: in [matrix/](../matrix/README.md) (2.17, 14.33).

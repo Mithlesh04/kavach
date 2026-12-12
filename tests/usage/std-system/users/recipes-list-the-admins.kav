@@ -11,15 +11,15 @@
 
 use std.system
 
-fn admins(accounts: [Account]) -> String {
+fn admins(accounts: [system.Account]) -> String {
     accounts.filter(a => a.admin).map(a => a.name).join(", ")
 }
 
 fn main() uses System.critical.read, Console {
     print(admins([
-        Account(name: "asha", full_name: "Asha Rao", admin: true),
-        Account(name: "guest", full_name: "", admin: false),
-        Account(name: "ops", full_name: "Operations", admin: true),
+        system.Account(name: "asha", full_name: "Asha Rao", admin: true),
+        system.Account(name: "guest", full_name: "", admin: false),
+        system.Account(name: "ops", full_name: "Operations", admin: true),
     ]))
     const _here = admins(system.users())
 }

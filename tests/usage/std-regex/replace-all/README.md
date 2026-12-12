@@ -15,6 +15,7 @@ Conformance: [regex-replace-changes-only-the-first-match](../../../conformance/1
 | [chain-then-trim](chain-then-trim.kav) | chain | positive | trim works on what replace_all gives. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `replace-all` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `replace-all` |
+| [mix-loops-records-and-matches.cases.toml](mix-loops-records-and-matches.cases.toml) | mix | positive, 5 rows | a template over lines, patterns from a dict's keys, named groups in map, a record method, match arms with a guard |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [edges-a-dollar-sign](edges-a-dollar-sign.kav) | edges | positive | `$$` puts one `$` |
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | Text has no replace_all: a String's replace already changes every match. |

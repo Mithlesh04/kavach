@@ -1,0 +1,36 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} writes the event a function gives as its block's last value, with a field chosen by an if expression."
+spec = "14.12, 4.1, 1.9, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, if, block, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Charged: LogEvent {
+    amount: Int
+    band: String
+}
+
+fn charged(amount: Int) -> Charged {
+    const band = if amount >= 100 { "large" } else { "small" }
+    Charged(amount: amount, band: band)
+}
+
+fn main() {
+    for amount in [120, 40] {
+        log.{func}(charged(amount))
+    }
+}
+'''
+expect_output = ["{upper} Charged(amount: 120, band: \"large\")", "{upper} Charged(amount: 40, band: \"small\")"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

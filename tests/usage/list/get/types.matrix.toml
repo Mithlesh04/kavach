@@ -1,0 +1,23 @@
+schema = 1
+item = "list.get"
+category = "types"
+about = "get(1) of a list of {elem.type}, {fill.name}, is {fill.out}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.get(1))
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "none" },
+  { name = "one", code = "[{elem.sample}]", out = "none" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "{elem.shown}" },
+]

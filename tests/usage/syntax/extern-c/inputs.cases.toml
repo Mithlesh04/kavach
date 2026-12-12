@@ -1,0 +1,39 @@
+schema = 1
+item = "extern c"
+category = "inputs"
+about = "A C function takes {what} as its argument."
+spec = "10.7, 6.4, 3.2"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+template = '''
+{top}extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn main() {
+{prep}    unsafe {
+        print(llabs({arg}))
+    }
+}
+'''
+expect_output = ["{out}"]
+files = { "kavach.toml" = '''
+[package]
+name = "cfuncs"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }
+columns = ["case", "top", "prep", "arg", "out", "what"]
+rows = [
+  ["a-literal", "", "", "-42", "42", "a negative literal"],
+  ["a-const", "", "    const debt = -42\n", "debt", "42", "a const"],
+  ["a-let", "", "    let debt = 0\n    debt -= 42\n", "debt", "42", "a let changed before the call"],
+  ["an-expression", "", "    const paid = 8\n", "paid - 50", "42", "an expression"],
+  ["a-call", "fn debt() -> Int {\n    -42\n}\n\n", "", "debt()", "42", "a Kavach function's result"],
+  ["a-module-constant", "const debt = -42\n\n", "", "debt", "42", "a module constant"],
+  ["a-field", "type Account {\n    balance: Int\n}\n\n", "    const account = Account(balance: -42)\n", "account.balance", "42", "a record's field"],
+  ["a-named-argument", "", "", "n: -42", "42", "the parameter's name"],
+]

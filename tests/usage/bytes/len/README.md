@@ -14,7 +14,7 @@ Conformance: [bytes-hold-raw-data](../../../conformance/02-types/bytes-hold-raw-
 | [nest-in-a-condition](nest-in-a-condition.kav) | nest | positive | len is compared inside an if to check a message's size. |
 | [chain-after-join](chain-after-join.kav) | chain | positive | len counts the bytes that + joined. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-text-and-control-flow.cases.toml](mix-with-text-and-control-flow.cases.toml) | mix | positive, 8 rows | len for each line and word, in a match guard, in lambdas, a record method, a function that fails, a named argument and a module constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-len-as-a-function](misuse-len-as-a-function.kav) | misuse | negative | len is a method: len(data), as Python writes it, isn't Kavach. |
 | n/a | fails | | It never fails |

@@ -1,0 +1,31 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: recipes
+// About: A relay takes every datagram that came in one receive_some and sends them all on to a server with send_all, each with its from set to the server's address; what the server gets came from the relay and is what the client sent, whatever was lost.
+// Spec: 14.10, 9.1, 9.6, 5.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send_all, std.net.UdpSocket.address, timeout, catch, spawn, task.wait, list.map, list.all, list.contains, lambda
+// Needs: net
+// expect output: from the relay: true
+// expect output: as sent: true
+
+use std.net
+
+fn relay_once(relay: UdpSocket, server: String) ! NetError uses Net {
+    const got = relay.receive_some().timeout(1.seconds) catch _ => []
+    try relay.send_all(got.map(d => Datagram(data: d.data, from: server)))
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const relay = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    const task = spawn relay_once(relay, server.address())
+    const to_relay = relay.address()
+    try client.send_all([Datagram(data: "a".bytes(), from: to_relay), Datagram(data: "b".bytes(), from: to_relay)])
+    try task.wait()
+    const got = server.receive_some().timeout(1.seconds) catch _ => []
+    print(`from the relay: {got.all(d => d.from == relay.address())}`)
+    print(`as sent: {got.all(d => ["a", "b"].contains(d.data.text() ?? ""))}`)
+}

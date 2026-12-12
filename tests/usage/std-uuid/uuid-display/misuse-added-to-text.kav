@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid.display
+// Category: misuse
+// About: A Uuid can't be added to text with +; a template writes its text.
+// Spec: 14.36, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(`order {id}`)
+// expect compile error
+
+use std.uuid
+
+fn main() {
+    const id = uuid.Uuid(high: 0, low: 7)
+    print("order " + id)      // error: type-mismatch
+}

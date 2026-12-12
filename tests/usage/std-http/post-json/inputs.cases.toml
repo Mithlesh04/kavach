@@ -14,7 +14,7 @@ use std.net
 
 fn add(r: Request) -> Response {
     const numbers = http.read_json<[Int]>(r) catch _ => return http.text(400, "not numbers")
-    http.json_response(200, json.of(numbers.sum()))
+    http.json_response(200, json.of(numbers.sum(n => n)))
 }
 
 fn main() ! Error {

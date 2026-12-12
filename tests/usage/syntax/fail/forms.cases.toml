@@ -6,7 +6,7 @@ spec = "5.1, 5.5, 1.11"
 since = "1.0.0"
 source = "ai"
 uses = "catch, error-type"
-template = """
+template = '''
 {declare}
 
 fn check(level: Int) -> Int ! {error_type} {
@@ -24,7 +24,7 @@ fn main() {
     }
     print(level)
 }
-"""
+'''
 expect_output = ["2", "{shown}", "-1"]
 columns = ["name", "what", "declare", "error_type", "value", "shown"]
 rows = [

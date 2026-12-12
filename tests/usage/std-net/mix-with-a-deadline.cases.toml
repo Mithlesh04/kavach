@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} with .timeout(d), inside a function with uses Net(port: 443), is Denied for {address} at once: nothing is sent, so the deadline never comes."
+spec = "14.10, 9.6, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "timeout, uses"
+needs = "net"
+template = '''
+use std.net
+
+fn reach() -> String uses Net(port: 443) {
+    const conn = {call}.timeout(2.seconds) catch e => return `{{e}}`
+    conn.close()
+    "connected"
+}
+
+fn main() {
+    print(reach())
+}
+'''
+expect_output = ["Denied(address: \"{address}\")"]
+columns = ["func", "address", "call"]
+rows = [
+  ["std.net.connect_tls",  "127.0.0.1:9",    'net.connect_tls("127.0.0.1:9")'],
+  ["std.net.connect_quic", "127.0.0.1:4433", 'net.connect_quic("127.0.0.1:4433", ["h3"])'],
+]

@@ -1,0 +1,35 @@
+// Item: std.tasks.set_priority
+// Category: mix
+// About: A raised thread's work may fail; its error comes out of wait, and catch with a handler prints it and gives a fallback.
+// Spec: 9.9, 9.1, 5.3, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: spawn, task.wait, catch, fail, for, list.sum, list.is_empty
+// expect output: 7
+// expect output: sound stopped: no samples to mix
+// expect output: 0
+
+use std.tasks
+
+fn loudness(samples: [Int]) -> Int ! Error {
+    if samples.is_empty() {
+        fail Error("no samples to mix")
+    }
+    samples.sum(s => s)
+}
+
+fn main() {
+    for samples in [[3, 4], []] {
+        const sound = spawn thread {
+            tasks.set_priority(Priority.High)
+            loudness(samples)
+        }
+        const total = sound.wait() catch e => {
+            print(`sound stopped: {e}`)
+            0
+        }
+        print(total)
+    }
+}

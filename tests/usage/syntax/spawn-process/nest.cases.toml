@@ -1,0 +1,26 @@
+schema = 1
+item = "spawn process"
+category = "nest"
+about = "spawn process nested with another task: {nesting}."
+spec = "9.8, 9.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait, spawn"
+needs = "process"
+template = '''
+fn square(n: Int) -> Int {
+    n * n
+}
+
+{top}fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "top", "body", "out"]
+rows = [
+  ["a-process-from-a-spawned-block", "", "const outer = spawn {\n        const job = spawn process square(4)\n        job.wait() catch 0\n    }\n    print(try outer.wait())", "16"],
+  ["a-process-whose-function-spawns-tasks", "fn sum_of_squares(a: Int, b: Int) -> Int {\n    const x = spawn square(a)\n    const y = spawn square(b)\n    (x.wait() catch 0) + (y.wait() catch 0)\n}\n\n", "const job = spawn process sum_of_squares(3, 4)\n    print(try job.wait())", "25"],
+  ["processes-kept-in-a-list-by-a-for", "", "let jobs: [Task<Int>] = []\n    for n in [1, 2, 3] {\n        jobs.push(spawn process square(n))\n    }\n    print(jobs.map(j => j.wait() catch 0))", "[1, 4, 9]"],
+  ["a-process-given-another-process-result", "", "const first = spawn process square(2)\n    const second = spawn process square(try first.wait())\n    print(try second.wait())", "16"],
+]

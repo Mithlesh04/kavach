@@ -1,0 +1,42 @@
+// Item: std.tasks.set_priority
+// Category: recipes
+// About: A game mixes its sound on a raised thread and backs up saves on a lowered one, while main draws; the output is the same whatever the system grants.
+// Spec: 9.9, 9.8, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: spawn, task.wait, catch, for, list.len
+// expect output: frame 1 drawn
+// expect output: frame 2 drawn
+// expect output: frame 3 drawn
+// expect output: sound samples mixed: 72
+// expect output: saves backed up: 2
+
+use std.tasks
+
+fn mix(samples: Int) -> Int {
+    let total = 0
+    for sample in 0..samples {
+        total += sample % 4
+    }
+    total
+}
+
+fn main() {
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)
+        mix(48)
+    }
+    const backup = spawn thread {
+        tasks.set_priority(Priority.Low)
+        ["slot-1.save", "slot-2.save"].len()
+    }
+    for frame in 1..=3 {
+        print(`frame {frame} drawn`)
+    }
+    const mixed = sound.wait() catch 0
+    const saved = backup.wait() catch 0
+    print(`sound samples mixed: {mixed}`)
+    print(`saves backed up: {saved}`)
+}

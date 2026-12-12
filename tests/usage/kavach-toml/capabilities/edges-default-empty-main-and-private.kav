@@ -1,0 +1,25 @@
+// Item: kavach-toml.capabilities.default
+// Category: edges
+// About: With default = [] main still prints, as it has every capability, and so does a private function, whose uses are inferred.
+// Spec: 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = []
+// expect output: opening
+// expect output: till counted
+
+fn count_till() {
+    print("till counted")
+}
+
+fn main() {
+    print("opening")
+    count_till()
+}

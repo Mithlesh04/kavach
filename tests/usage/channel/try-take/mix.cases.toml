@@ -1,0 +1,148 @@
+schema = 1
+item = "receiver.try_take"
+category = "mix"
+about = "try_take {what}."
+spec = "9.4, 9.1, 2.7, 2.4, 2.6, 2.9, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 1.11, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, match, if let, while, break, for, fail, try, catch, union, record, lambda, generics, dict, list.push, list.sum, spawn, task.wait, operator.default, module-constant"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "top", "body", "out"]
+rows = [
+  ["match-on-the-optional-with-a-guard", "is a match's subject, with a none arm and a guarded arm on the value inside", '''fn describe(inbox: Receiver<Int>) -> String {
+    match inbox.try_take() {
+        none => "nothing yet",
+        n if n > 100 => `large {n}`,
+        n => `small {n}`,
+    }
+}
+
+''', '''const (send, inbox) = Channel<Int>(capacity: 2)
+    send.put(250)
+    send.put(7)
+    print(describe(inbox))
+    print(describe(inbox))
+    print(describe(inbox))''', "large 250\nsmall 7\nnothing yet"],
+  ["fail-when-empty-and-try-it-on", "in a function that fails when the channel is empty, passed on with try and handled with catch", '''type InboxError = Empty
+
+fn next_order(inbox: Receiver<Int>) -> Int ! InboxError {
+    if let order = inbox.try_take() {
+        return order
+    }
+    fail InboxError.Empty
+}
+
+fn total_of_two(inbox: Receiver<Int>) -> Int ! InboxError {
+    const first = try next_order(inbox)
+    const second = try next_order(inbox)
+    first + second
+}
+
+''', '''const (send, inbox) = Channel<Int>(capacity: 3)
+    send.put(4)
+    send.put(5)
+    send.put(6)
+    print(total_of_two(inbox) catch _ => -1)
+    print(total_of_two(inbox) catch e => {
+        print(e)
+        0
+    })''', "9\nEmpty\n0"],
+  ["in-a-lambda-that-closes-over-the-receiver", "is called by a lambda that holds the receiver, its arguments worked out left to right", "", '''const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(1)
+    send.put(2)
+    const next = () => receive.try_take() ?? 0
+    print(next(), next(), next())''', "1 2 0"],
+  ["fills-an-optional-record-field", "fills a record's field that may be left out, which prints none once the channel is empty", '''type Frame {
+    number: Int
+    message?: String
+}
+
+''', '''const (keys, inbox) = Channel<String>(capacity: 1)
+    keys.put("jump")
+    for number in 1..=2 {
+        print(Frame(number: number, message: inbox.try_take()))
+    }''', "Frame(number: 1, message: \"jump\")\nFrame(number: 2, message: none)"],
+  ["for-over-a-dict-of-inboxes", "reads each receiver kept as a dict's value, in insertion order, into a template", "", '''const (to_asha, asha) = Channel<String>(capacity: 1)
+    const (to_ravi, ravi) = Channel<String>(capacity: 1)
+    to_asha.close()
+    to_ravi.put("lunch?")
+    const inboxes = {"asha": asha, "ravi": ravi}
+    for (name, inbox) in inboxes {
+        const message = inbox.try_take() ?? "nothing"
+        print(`{name}: {message}`)
+    }''', "asha: nothing\nravi: lunch?"],
+  ["in-a-generic-function", "is called in a generic function on a Receiver<T>, for text and for numbers", '''fn next_or<T>(inbox: Receiver<T>, fallback: T) -> T {
+    inbox.try_take() ?? fallback
+}
+
+''', '''const (send_word, words) = Channel<String>(capacity: 1)
+    const (send_count, counts) = Channel<Int>(capacity: 1)
+    send_word.put("tea")
+    send_count.put(3)
+    print(next_or(words, "-"), next_or(words, "-"), next_or(counts, 0))''', "tea - 3"],
+  ["while-true-with-break", "ends a while true loop with break at the first none, after the values go into a list", "", '''const (send, receive) = Channel<Int>(capacity: 4)
+    for n in [3, 1, 4] {
+        send.put(n)
+    }
+    let seen: [Int] = []
+    while true {
+        if let n = receive.try_take() {
+            seen.push(n * 10)
+        } else {
+            break
+        }
+    }
+    print(seen, seen.sum(n => n))''', "[30, 10, 40] 80"],
+  ["after-a-producer-task-ends", "takes, without waiting, what a spawned task put before wait() gave its result", '''fn produce(send: Sender<String>) -> Int {
+    for word in ["a", "b", "c"] {
+        send.put(word)
+    }
+    3
+}
+
+''', '''const (send, receive) = Channel<String>(capacity: 3)
+    const job = spawn produce(send)
+    const made = job.wait() catch 0
+    let joined = ""
+    while true {
+        if let word = receive.try_take() {
+            joined = joined + word
+        } else {
+            break
+        }
+    }
+    print(made, joined)''', "3 abc"],
+  ["union-variants-matched-beside-none", "is matched by the variants of a union and by none, in a for loop that keeps a position", '''type Command = Move(steps: Int) | Stop
+
+fn step(inbox: Receiver<Command>, at: Int) -> Int {
+    match inbox.try_take() {
+        Command.Move(steps) => at + steps,
+        Command.Stop => 0,
+        none => at,
+    }
+}
+
+''', '''const (send, inbox) = Channel<Command>(capacity: 3)
+    send.put(Command.Move(steps: 3))
+    send.put(Command.Move(steps: 4))
+    send.put(Command.Stop)
+    let at = 1
+    for _round in 0..4 {
+        at = step(inbox, at)
+        print(at)
+    }''', "4\n8\n0\n0"],
+  ["module-constant-as-the-fallback", "falls back to a module constant once the channel is empty", '''const idle = "idle"
+
+fn status(inbox: Receiver<String>) -> String {
+    inbox.try_take() ?? idle
+}
+
+''', '''const (send, inbox) = Channel<String>(capacity: 1)
+    send.put("busy")
+    print(status(inbox), status(inbox))''', "busy idle"],
+]

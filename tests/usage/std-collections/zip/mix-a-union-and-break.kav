@@ -1,0 +1,37 @@
+// Item: std.collections.zip
+// Category: mix
+// About: Expected and found column names are zipped into union variants by a lambda with if/else, and a for loop matches each one and breaks at the first mismatch.
+// Spec: 14.9, 2.3, 2.6, 3.3, 4.1, 4.3, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, lambda, if, match, for, break, tuple, list.map, list.len
+// expect output: ok id
+// expect output: expected name, found nick
+// expect output: 3 columns
+
+use std.collections
+
+type Check = Same(name: String) | Differs(expected: String, found: String)
+
+fn compare(expected: [String], found: [String]) -> [Check] {
+    collections.zip(expected, found).map(pair => if pair.0 == pair.1 {
+        Check.Same(name: pair.0)
+    } else {
+        Check.Differs(expected: pair.0, found: pair.1)
+    })
+}
+
+fn main() {
+    const checks = compare(["id", "name", "email"], ["id", "nick", "email"])
+    for check in checks {
+        match check {
+            Check.Same(name) => print(`ok {name}`)
+            Check.Differs(expected, found) => {
+                print(`expected {expected}, found {found}`)
+                break
+            }
+        }
+    }
+    print(`{checks.len()} columns`)
+}

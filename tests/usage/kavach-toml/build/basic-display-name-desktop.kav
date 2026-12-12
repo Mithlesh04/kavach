@@ -1,0 +1,27 @@
+// Item: kavach-toml.build.display_name
+// Category: basic
+// About: display_name is the Name of a Linux bundle's .desktop file; with no description, icon or category those lines are left out, and Terminal is true.
+// Spec: 10.17, 10.11, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: linux
+// Command: kavach build --bundle
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     display_name = "My Notes"
+// Expect-file: .kavach/bundle/notes.desktop
+//     [Desktop Entry]
+//     Type=Application
+//     Name=My Notes
+//     Exec=notes
+//     Terminal=true
+// expect exit: 0
+
+fn main() {
+    print("notes ready")
+}

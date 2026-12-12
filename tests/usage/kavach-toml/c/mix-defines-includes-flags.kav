@@ -1,0 +1,51 @@
+// Item: kavach-toml.c.flags
+// Category: mix
+// About: defines, includes and one file's flags together: the header from the include folder adds the define's and the flag's values.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, kavach-toml.c.includes, extern c, unsafe, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/price.c", "c/stock.c"]
+//     defines = ["TAX_PERCENT=18"]
+//     includes = ["include"]
+//     flags = { "c/stock.c" = ["-DSTART_STOCK=5"] }
+// File: include/shop.h
+//     #define WITH_TAX(cents) ((cents) + (cents) * TAX_PERCENT / 100)
+// File: c/price.c
+//     #include <shop.h>
+//
+//     int price(int cents) {
+//         return WITH_TAX(cents);
+//     }
+// File: c/stock.c
+//     int stock(void) {
+//         return START_STOCK;
+//     }
+// expect output: 1180
+// expect output: 2360
+// expect output: 5 in stock
+
+extern c "calc" {
+    fn price(cents: Int32) -> Int32
+    fn stock() -> Int32
+}
+
+fn main() {
+    for cents in [1000, 2000] {
+        unsafe {
+            print(price(Int32(cents)))
+        }
+    }
+    unsafe {
+        print(`{stock()} in stock`)
+    }
+}

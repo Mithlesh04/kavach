@@ -1,0 +1,21 @@
+// Item: std.app.crash_reports
+// Category: basic
+// About: `app.crash_reports` makes the folder its reports go to; a program that ends without a panic writes no report in it.
+// Spec: 14.30
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists, std.fs.list
+// Needs: files
+// expect output: true
+// expect output: 0
+
+use std.app
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const folder = "crashes"
+    try app.crash_reports(folder)
+    print(fs.exists(folder))
+    print((try fs.list(folder)).len())
+}

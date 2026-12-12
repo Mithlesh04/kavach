@@ -1,0 +1,86 @@
+schema = 1
+item = "error-type"
+category = "types"
+about = "`! Problem` after {shape.what} of {elem.type}: the call that succeeds gives its value."
+spec = "5.1, 5.3, 3.4, 2.7, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, function-values, generics"
+strength = "pairwise"
+template = '''
+type Problem = Missing | Bad(code: Int)
+
+{shape.top}
+fn main() {
+{shape.use}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.shape]]
+name = "result"
+what = "a result"
+use = "    print(pick(true) catch _ => {elem.other})"
+top = '''
+fn pick(ready: Bool) -> {elem.type} ! Problem {
+    if not ready {
+        fail Problem.Missing
+    }
+    {elem.sample}
+}
+'''
+
+[[axes.shape]]
+name = "optional-result"
+what = "an optional result"
+use = "    print(pick(true) catch _ => none)"
+top = '''
+fn pick(ready: Bool) -> {elem.type}? ! Problem {
+    if not ready {
+        fail Problem.Missing
+    }
+    {elem.sample}
+}
+'''
+
+[[axes.shape]]
+name = "no-result"
+what = "no result, the value printed inside"
+use = "    show(true) catch _ => print(\"missing\")"
+top = '''
+fn show(ready: Bool) ! Problem {
+    if not ready {
+        fail Problem.Missing
+    }
+    print({elem.sample})
+}
+'''
+
+[[axes.shape]]
+name = "function-value"
+what = "a function type's result"
+use = "    const chosen: fn(Bool) -> {elem.type} ! Problem = pick\n    print(chosen(true) catch _ => {elem.other})"
+top = '''
+fn pick(ready: Bool) -> {elem.type} ! Problem {
+    if not ready {
+        fail Problem.Missing
+    }
+    {elem.sample}
+}
+'''
+
+[[axes.shape]]
+name = "generic"
+what = "a generic function's result"
+use = "    print(pick<{elem.type}>({elem.sample}, true) catch _ => {elem.other})"
+top = '''
+fn pick<T>(value: T, ready: Bool) -> T ! Problem {
+    if not ready {
+        fail Problem.Missing
+    }
+    value
+}
+'''

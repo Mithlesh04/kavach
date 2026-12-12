@@ -1,0 +1,14 @@
+// Item: std.time.zone_offset
+// Category: nest
+// About: zone_offset is read inside a division, to give hours.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 9 hours ahead
+
+use std.time
+
+fn main() {
+    print(`{(time.zone_offset("Asia/Tokyo", 0) ?? 0) / 3600} hours ahead`)
+}

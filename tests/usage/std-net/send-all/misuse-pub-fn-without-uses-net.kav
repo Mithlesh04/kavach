@@ -1,0 +1,21 @@
+// Item: std.net.UdpSocket.send_all
+// Category: misuse
+// About: Using a UdpSocket needs Net, so a public function that calls send_all on a socket it is given must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn broadcast(sock: UdpSocket, batch: [Datagram]) ! NetError uses Net {
+//         try sock.send_all(batch)
+//     }
+// expect compile error
+
+use std.net
+
+pub fn broadcast(sock: UdpSocket, batch: [Datagram]) ! NetError {     // error: capability
+    try sock.send_all(batch)
+}
+
+fn main() {
+}

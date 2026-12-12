@@ -1,0 +1,168 @@
+schema = 1
+item = "break"
+category = "mix"
+about = "A break {what}."
+spec = "4.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["a-guarded-match-arm-over-optionals", "is the none arm of a match with a guard, in a for over a list of optionals", "4.3, 2.7, 4.4", "match, optional, for", "", '''
+    const readings: [Int?] = [4, 9, none, 2]
+    let total = 0
+    for reading in readings {
+        match reading {
+            none => break,
+            n if n > 5 => print(`high {n}`),
+            n => {
+                total += n
+            },
+        }
+    }
+    print(total)''', "high 9\n4"],
+  ["stops-before-a-try-would-fail", "leaves a loop in a function that can fail, before a try reaches the item that is no number", "5.2, 5.3, 5.5, 2.1", "try, catch, error-type, for", '''
+fn first_big(lines: [String], over: Int) -> Int ! Error {
+    let found = 0
+    for line in lines {
+        const n = try Int(line)
+        if n > over {
+            found = n
+            break
+        }
+    }
+    found
+}
+
+''', '''
+    print(first_big(["3", "12", "x"], 10) catch 0)
+    print(first_big(["3", "x", "12"], 10) catch 0)''', "12\n0"],
+  ["labeled-from-a-catch-handler", "names an outer loop from a catch handler inside an inner loop", "5.3, 2.1", "catch, for", "", '''
+    const grid = [["1", "2"], ["x", "4"], ["5"]]
+    let sum = 0
+    rows: for row in grid {
+        for cell in row {
+            const n = Int(cell) catch _ => {
+                break rows
+            }
+            sum += n
+        }
+    }
+    print(sum)''', "3"],
+  ["in-a-generic-function-with-a-number-bound", "leaves the loop of a generic function bounded by Number at the first item over a limit", "2.9, 2.7", "generics, optional, for", '''
+fn first_over<T: Number>(items: [T], limit: T) -> T? {
+    let found: T? = none
+    for item in items {
+        if item > limit {
+            found = item
+            break
+        }
+    }
+    found
+}
+
+''', '''
+    print(first_over([1, 7, 9], 5))
+    print(first_over([0.5, 2.5], 1.0))
+    print(first_over([1, 2], 5))''', "7\n2.5\nnone"],
+  ["in-a-method-over-a-field", "in a method of a record stops at a stop word, and the list taken prints whole", "2.4, 2.5, 1.11", "record, list.push, for", '''
+type Queue {
+    jobs: [String]
+
+    fn until_stop(self) -> [String] {
+        let taken: [String] = []
+        for job in self.jobs {
+            if job == "stop" {
+                break
+            }
+            taken.push(job)
+        }
+        taken
+    }
+}
+
+''', '''
+    print(Queue(jobs: ["a", "b", "stop", "c"]).until_stop())''', "[\"a\", \"b\"]"],
+  ["in-a-loop-inside-a-lambda", "leaves a loop written inside a lambda's own body", "3.3", "lambda, for", "", '''
+    const first_negative = (xs: [Int]) => {
+        let found = 0
+        for x in xs {
+            if x < 0 {
+                found = x
+                break
+            }
+        }
+        found
+    }
+    print(first_negative([3, -2, -8]), first_negative([1]))''', "-2 0"],
+  ["in-a-spawned-function", "leaves a loop in a function run as a task, whose count wait gives", "9.1, 5.3", "spawn, task.wait, catch, for", '''
+fn count_until_zero(xs: [Int]) -> Int {
+    let count = 0
+    for x in xs {
+        if x == 0 {
+            break
+        }
+        count += 1
+    }
+    count
+}
+
+''', '''
+    const task = spawn count_until_zero([5, 3, 0, 8])
+    print(task.wait() catch 0)''', "2"],
+  ["ends-a-while-true-walking-a-dict", "ends a while true that follows the steps of a dict with ??, and the path prints whole", "4.5, 2.2, 2.7, 1.11", "while, dict, operator.default, list.push", "", '''
+    const next_step = {"start": "pack", "pack": "ship", "ship": "done"}
+    let step = "start"
+    let path: [String] = []
+    while true {
+        path.push(step)
+        const after = next_step[step] ?? "done"
+        if after == "done" {
+            break
+        }
+        step = after
+    }
+    print(path)''', "[\"start\", \"pack\", \"ship\"]"],
+  ["in-the-else-of-an-if-let", "is the else of an if let, so the loop stops at the first missing name", "4.2, 2.7, 14.2", "if let, optional, string.upper, list.join, for", "", '''
+    const names: [String?] = ["asha", "ravi", none, "mei"]
+    let shown: [String] = []
+    for name in names {
+        if let n = name {
+            shown.push(n.upper())
+        } else {
+            break
+        }
+    }
+    print(shown.join(", "))''', "ASHA, RAVI"],
+  ["labeled-over-a-dict-of-lists", "names an outer loop over a dict's pairs from an inner loop over each list, after a template line", "2.2, 1.7, 4.4", "dict, for", "", '''
+    const shelves = {"top": [3, 0, 2], "middle": [4], "bottom": [0]}
+    let checked = 0
+    scan: for (shelf, boxes) in shelves {
+        for box in boxes {
+            if box == 0 {
+                print(`empty box on {shelf}`)
+                break scan
+            }
+            checked += 1
+        }
+    }
+    print(checked)''', "empty box on top\n1"],
+  ["ends-a-count-with-no-end-at-a-module-constant", "ends a for over 1..infinity when the total would pass a module constant", "4.4, 1.13", "module-constant, for", '''
+const budget = 50
+
+''', '''
+    let total = 0
+    for n in 1..infinity {
+        if total + n > budget {
+            break
+        }
+        total += n
+    }
+    print(total)''', "45"],
+]

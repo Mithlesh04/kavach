@@ -1,0 +1,15 @@
+// Item: std.uuid.parse
+// Category: basic
+// About: uuid.parse reads a UUID's text, and the UUID prints as that text.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0190163d-8694-739b-aea5-966c26f8ad91
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")
+    print(id)
+}

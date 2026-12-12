@@ -1,13 +1,12 @@
 // Item: std.system.free_port
 // Category: basic
-// About: system.free_port on a port nobody holds ends no program and gives an empty list.
+// About: system.free_port ends the programs listening on a port and gives their pids, under uses System.critical.write; the case is only checked, never run, as it would change the machine.
 // Spec: 14.25
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.net.free_port
-// Needs: net, machine
-// expect output: []
+// Stages: check
 
 use std.net
 use std.system

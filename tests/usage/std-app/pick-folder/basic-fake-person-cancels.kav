@@ -1,0 +1,16 @@
+// Item: std.app.pick_folder
+// Category: basic
+// About: Under `kavach test` with the fake window, the folder dialog shows nothing and the person cancels, so it gives `none`.
+// Spec: 14.30, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.app
+
+test "a cancelled folder dialog gives none" uses Window with Window = fake {
+    const folder = app.pick_folder("Choose where to keep your photos")
+    assert folder == none
+}

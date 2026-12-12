@@ -1,0 +1,57 @@
+schema = 1
+item = "char.is_alphanumeric"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["words-loop-with-if", "is_alphanumeric inside all keeps the words of a line that hold only letters and digits, in any script.", "14.2, 4.1, 4.4", "string.words, for, if, list.all, string.chars, lambda", "", '''    for name in "asha_k ravi42 zoë! 王伟".words() {
+        if name.chars().all(c => c.is_alphanumeric()) {
+            print(name)
+        }
+    }''', "ravi42\n王伟"],
+  ["match-guard-in-a-mapped-function", "A function whose match has an is_alphanumeric guard is given to map, to make a slug.", "14.2, 4.3, 3.4, 1.7", "match, list.map, list.join, string.chars, string.lower", '''fn slug_part(c: Char) -> String {
+    match c {
+        ' ' => "-",
+        _ if c.is_alphanumeric() => `{c}`.lower(),
+        _ => "",
+    }
+}
+
+''', '''    print("Tea & Cake 2".chars().map(slug_part).join(""))''', "tea--cake-2"],
+  ["match-on-an-optional-position", "find_index with not is_alphanumeric gives an Int?, matched with a none arm and a name arm.", "14.2, 4.3, 2.7, 2.19", "list.find_index, match, string.chars, string.index, lambda, operator.logic", "", '''    const password = "abc123$x"
+    match password.chars().find_index(c => not c.is_alphanumeric()) {
+        none => print("letters and digits only"),
+        at => print(`symbol at {at}: {password[at]}`),
+    }''', "symbol at 6: $"],
+  ["dict-of-bools-printed-whole", "is_alphanumeric fills a dict keyed by each id with whether it is clean, printed whole.", "14.2, 2.2, 4.4, 1.11", "dict, for, list.all, string.chars, lambda", "", '''    let valid: {String: Bool} = {:}
+    for id in ["A7", "b-2", "c 3"] {
+        valid[id] = id.chars().all(c => c.is_alphanumeric())
+    }
+    print(valid)''', '{"A7": true, "b-2": false, "c 3": false}'],
+  ["optional-record-field", "is_alphanumeric is read through ?. on a record's String? field, with ?? when it is none.", "14.2, 2.4, 2.7", "record, operator.optional-chain, operator.default, list.all, string.chars, lambda, for", '''type Account {
+    login: String
+    nick: String?
+}
+
+''', '''    const accounts = [Account(login: "asha", nick: "a_1"), Account(login: "ravi", nick: none)]
+    for a in accounts {
+        const clean = a.nick?.chars()?.all(c => c.is_alphanumeric()) ?? true
+        print(`{a.login}: {clean}`)
+    }''', "asha: false\nravi: true"],
+  ["spawned-task", "A spawned task counts the letters and digits of a text with is_alphanumeric, and wait gives the count.", "14.2, 9.1", "spawn, task.wait, catch, list.count, string.chars, lambda", '''fn clean_count(text: String) -> Int {
+    text.chars().count(c => c.is_alphanumeric())
+}
+
+''', '''    const task = spawn clean_count("ID: 4-2 ok")
+    print(task.wait() catch 0)''', "6"],
+]

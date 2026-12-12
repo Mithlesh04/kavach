@@ -13,6 +13,7 @@
 | [chain-clamp](chain-clamp.kav) | chain | positive | NaN, then clamp |
 | [places-module-constant](places-module-constant.kav) | places | positive | math.nan in a module constant |
 | [mix-sort](mix-sort.kav) | mix | positive | a list with NaN sorts it last |
+| [mix-match-guard](mix-match-guard.kav) | mix | positive | text that isn't a number caught as NaN, skipped by a match guard |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | arithmetic, comparisons and filters with NaN |
 | [misuse-decimal](misuse-decimal.kav) | misuse | negative | NaN given to a Decimal |
 | n/a | fails | | reading a constant can't fail |

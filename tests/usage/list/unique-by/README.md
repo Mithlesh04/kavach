@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | `.field`, Int, tuple and Bool keys |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one and many items |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one and many items |
 | [nest-per-row](nest-per-row.kav) | nest | positive | unique_by inside map |
 | [chain-first-per-city](chain-first-per-city.kav) | chain | positive | unique_by, map, join |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a record method, a key from a guarded `match`, an optional field with `??`, a tuple key in `for`, an error function with `try`, a generic key function, a dict filled in `for`, tasks, a closure over a default argument, an example, union payloads in a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, one key, own keys, Unicode, tuples |
 | [misuse-field-as-text](misuse-field-as-text.kav) | misuse | negative | a field's name given as text |
 | n/a | fails | | unique_by fails only where its key does |

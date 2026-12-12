@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-parameter](inputs-parameter.kav) | inputs | positive | a parameter, empty and not |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-condition](nest-in-condition.kav) | nest | positive | inside `not … and …` |
 | [chain-after-to-list](chain-after-to-list.kav) | chain | positive | to_list, filter, is_empty |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-fail-match-and-catch.cases.toml](mix-fail-match-and-catch.cases.toml) | mix | positive, 4 rows | in a function that can fail, matched and caught |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, none value, empty list value, max 0 |
 | [edges-after-removing-all](edges-after-removing-all.kav) | edges | positive | empty again after remove |
 | [misuse-bang](misuse-bang.kav) | misuse | negative | `!` instead of `not` |

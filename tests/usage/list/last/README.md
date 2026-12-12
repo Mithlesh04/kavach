@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | literal, variable, sort, slice, joined, range |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items |
 | [nest-in-compare](nest-in-compare.kav) | nest | positive | inside a comparison with first |
 | [chain-after-map](chain-after-map.kav) | chain | positive | `map(…).last()?.len()` |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | `if let` in a `for`, `match` on `none` with guards, `?.` into a field, a `match` arm that fails, a generic bound, a stack of Chars, tasks, a dict's lists, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, Unicode, nested, smallest Int8 |
 | [misuse-count-argument](misuse-count-argument.kav) | misuse | negative | `last(2)` is refused; a slice does it |
 | n/a | fails | | it never fails while running |

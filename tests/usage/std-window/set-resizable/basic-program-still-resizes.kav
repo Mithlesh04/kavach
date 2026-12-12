@@ -1,0 +1,19 @@
+// Item: std.window.set_resizable
+// Category: basic
+// About: `set_resizable(false)` stops a person resizing the window by its border; the program's own `set_size` still changes it.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_size, std.window.size
+// expect test pass
+
+use std.window
+
+test "a fixed window is resized by the program" uses Window with Window = fake {
+    const win = try window.open("Calculator", 320, 480)
+    win.set_resizable(false)
+    win.set_size(400, 600)
+    assert win.size() == (width: 400, height: 600)
+    win.set_resizable(true)
+}

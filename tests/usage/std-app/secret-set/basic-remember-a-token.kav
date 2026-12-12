@@ -1,0 +1,24 @@
+// Item: std.app.secret_set
+// Category: basic
+// About: A program keeps a person's sign-in token in the system's secret store through a `secret` parameter, and reads it back; under `kavach test` the store is a fake in memory.
+// Spec: 14.30, 8.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.app.secret_get, try, operator.default
+// expect test pass
+
+use std.app
+
+fn remember(secret token: String) ! AppError uses Keychain {
+    try app.secret_set("Skyfall", "alice@example.com", token)
+}
+
+fn saved_token() -> secret String? ! AppError uses Keychain {
+    try app.secret_get("Skyfall", "alice@example.com")
+}
+
+test "a token kept is read back" uses Keychain {
+    try remember("t0ken-of-alice")
+    assert (reveal(try saved_token()) ?? "") == "t0ken-of-alice"
+}

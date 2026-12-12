@@ -6,6 +6,10 @@ Functions and methods may call themselves, directly or through each other. Tail 
 |---|---|---|---|
 | [basic-factorial](basic-factorial.kav) | basic | positive | a factorial |
 | [forms-method-on-a-tree](forms-method-on-a-tree.kav) | forms | positive | a method added with `extend` calls itself on each item of a tree |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | the call given one less, half, the rest of a list or text, a named argument, a default left out, a field, two smaller values |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix, pairwise | a list of every type in values.toml, walked by a generic function, a typed one, one that counts an index down |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | a call in its own argument (one and two levels), two functions through each other, in a lambda, a `match` arm, a `for` loop inside it |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | the result then `sum`, `map` and `join`, a conversion and `len`; its own result chained inside it |
 | [places.cases.toml](places.cases.toml) | places | positive, 6 rows | a module constant, a task, a lambda, a loop, a `require`, a template |
 | [mix-binary-search](mix-binary-search.kav) | mix | positive | recursion that gives an optional |
 | [fails-method-never-stops](fails-method-never-stops.kav) | fails | failure | a method that never stops panics |

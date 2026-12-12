@@ -1,0 +1,87 @@
+schema = 1
+item = "std.http.text"
+category = "mix"
+about = "http.text {what}."
+spec = "14.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.http
+
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["record-method-with-optional-and-default-fields", "answers from a record's method, whose status has a default and whose note may be left out", "2.4, 2.5, 2.7", "record, operator.default, for", '''type Page {
+    title: String
+    status: Int = 200
+    note?: String
+
+    fn answer(self) -> Response {
+        http.text(self.status, self.note ?? self.title)
+    }
+}''', '''for page in [Page(title: "home"), Page(title: "gone", status: 410, note: "moved away")] {
+        const answer = page.answer()
+        print(`{answer.status} {answer.body.text() ?? ""}`)
+    }''', "200 home\n410 moved away"],
+  ["generic-function-with-a-bound", "answers in a generic function whose type parameter has an interface as its bound", "2.8, 2.9", "generics, interface", '''interface Describe {
+    fn describe(self) -> String
+}
+
+type Cup: Describe {
+    size: String
+
+    fn describe(self) -> String {
+        `a {self.size} cup`
+    }
+}
+
+fn page_of<T: Describe>(item: T) -> Response {
+    http.text(200, item.describe())
+}''', '''print(page_of(Cup(size: "large")).body.text() ?? "")''', "a large cup"],
+  ["union-payload-in-match-arms", "answers in each arm of a match on a union, and the statuses print as a list", "2.6, 4.3, 1.11", "union, match, list.map", '''type Outcome = Found(name: String) | Missing(path: String)
+
+fn answer(o: Outcome) -> Response {
+    match o {
+        Outcome.Found(name) => http.text(200, `found {name}`),
+        Outcome.Missing(path) => http.text(404, `no {path}`),
+    }
+}''', '''const pages = [answer(Outcome.Found(name: "tea")), answer(Outcome.Missing(path: "/cake"))]
+    print(pages.map(p => p.status))
+    print(pages.map(p => p.body.text() ?? ""))''', '''[200, 404]\n["found tea", "no /cake"]'''],
+  ["if-else-as-the-last-value", "is the value of an if or else at the end of a handler, after ?. reads a header that may be missing", "4.1, 2.7, 1.9", "if, operator.optional-chain, operator.default, for", '''fn greet(r: Request) -> Response {
+    const name = r.header("x-name")?.trim() ?? ""
+    if name.is_empty() {
+        http.text(401, "who are you?")
+    } else {
+        http.text(200, `hello, {name}`)
+    }
+}''', '''const asha = Request(method: "GET", path: "/", headers: [Header(name: "x-name", value: " Asha ")], body: Bytes([]))
+    const nobody = Request(method: "GET", path: "/", headers: [], body: Bytes([]))
+    for r in [asha, nobody] {
+        const page = greet(r)
+        print(`{page.status} {page.body.text() ?? ""}`)
+    }''', "200 hello, Asha\n401 who are you?"],
+  ["match-guards-on-the-status", "makes responses whose statuses a match sorts with guards", "4.3, 3.3", "match, lambda, list.map", '''fn kind(page: Response) -> String {
+    match page.status {
+        s if s >= 500 => "server error",
+        s if s >= 400 => "client error",
+        _ => "fine",
+    }
+}''', '''print([http.text(200, "ok"), http.text(404, "no"), http.text(503, "busy")].map(p => kind(p)))''', '''["fine", "client error", "server error"]'''],
+  ["handlers-in-tasks-waited-in-order", "answers in a handler run in a task for each request made by hand, the tasks waited for in order", "9.1, 4.4", "spawn, task.wait, list.push, for", '''fn shop(r: Request) -> Response {
+    http.text(200, `{r.method} {r.path}`)
+}''', '''let tasks: [Task<Response>] = []
+    for path in ["/a", "/b", "/c"] {
+        tasks.push(spawn shop(Request(method: "GET", path: path, headers: [], body: Bytes([]))))
+    }
+    for task in tasks {
+        print((try task.wait()).body.text() ?? "")
+    }''', "GET /a\nGET /b\nGET /c"],
+]

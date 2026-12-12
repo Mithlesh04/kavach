@@ -1,0 +1,20 @@
+// Item: debug
+// Category: fails
+// About: kavach run works out debug's argument, so an argument that panics stops the program there.
+// Spec: 1.10, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Only: interp
+// expect output: start
+// expect panic
+
+fn third(items: [String]) -> String {
+    items[2]
+}
+
+fn main() {
+    print("start")
+    debug(third(["pen", "ink"]))
+    print("never")
+}

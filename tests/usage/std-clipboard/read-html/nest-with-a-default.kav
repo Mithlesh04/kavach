@@ -1,0 +1,21 @@
+// Item: std.clipboard.read_html
+// Category: nest
+// About: The pasted HTML, or an empty paragraph when there is none, is passed straight to another function.
+// Spec: 14.17, 2.7, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, operator.default, std.clipboard.write_html
+// expect test pass
+
+use std.clipboard
+
+fn tag_count(html: String) -> Int {
+    html.split("<").len() - 1
+}
+
+test "the pasted HTML's tags are counted" uses Clipboard {
+    assert tag_count((try clipboard.read_html()) ?? "<p></p>") == 2
+    try clipboard.write_html("<ul><li>tea</li></ul>", "tea")
+    assert tag_count((try clipboard.read_html()) ?? "<p></p>") == 4
+}

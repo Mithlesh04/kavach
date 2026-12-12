@@ -1,0 +1,32 @@
+// Item: kavach-cli.audit
+// Category: forms
+// About: Without --fail-on-unsafe, kavach audit lists a dependency allowed unsafe as one that may do anything, and still ends with exit code 0.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.package.unsafe, kavach-toml.dependencies, use
+// Command: kavach audit
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geometry = { path = "libs/geometry", unsafe = true }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect exit: 0
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

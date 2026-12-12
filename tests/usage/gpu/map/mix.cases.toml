@@ -1,0 +1,31 @@
+schema = 1
+item = "list.map"
+category = "mix"
+about = "A GPU `map` together with {how}."
+spec = "15.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn, if, for, while, if let, list.filter, list.sum, list.first, list.max, operator.default, lambda"
+needs = "gpu"
+template = '''
+gpu fn grow(x: Int32) -> Int32 {
+    x * 3
+}
+
+fn main() {
+    const xs: [Int32] = [4, -1, 2]
+    {code}
+}
+'''
+expect_output = ["{output}"]
+columns = ["name", "how", "code", "output"]
+rows = [
+  ["if-else",         "an `if` choosing it as the value",          "print(if xs.len() > 2 { xs.map(grow) } else { xs })",                       "[12, -3, 6]"],
+  ["for-loop",        "a `for` loop over its result",              "for y in xs.map(grow) {\n        print(y)\n    }",                         "12\n-3\n6"],
+  ["filter-first",    "`filter` before it",                        "print(xs.filter(x => x > 0).map(grow))",                                    "[12, 6]"],
+  ["sum-after",       "`sum` of its result",                       "print(xs.map(grow).sum(y => y))",                                           "15"],
+  ["template",        "a string template reading its result",      "print(`first {xs.map(grow)[0]}, {xs.map(grow).len()} in all`)",             "first 12, 3 in all"],
+  ["optional-first",  "`first` and `??` on its result",             "print(xs.map(grow).first() ?? 0)",                                         "12"],
+  ["while-loop",      "a `while` loop mapping it again",           "let round = 0\n    let ys = xs\n    while round < 2 {\n        ys = ys.map(grow)\n        round += 1\n    }\n    print(ys)", "[36, -9, 18]"],
+  ["if-let-max",      "`if let` on the `max` of its result",       "if let top = xs.map(grow).max() {\n        print(top)\n    }",            "12"],
+]

@@ -1,0 +1,41 @@
+schema = 1
+item = "unknown.match"
+category = "mix"
+about = "An Unknown holding {name} meets type arms with guards on an Int and on a record's field, and an arm for two members."
+spec = "2.23, 4.3, 2.4, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record"
+template = '''
+type Order {
+    id: Int
+    amount: Int
+}
+
+fn label(u: Unknown) -> String {
+    match u {
+        n: Int if n < 0 => "negative number",
+        n: Int => `number {{n}}`,
+        o: Order if o.amount >= 100 => `big order {{o.id}}`,
+        o: Order => `order {{o.id}}`,
+        s: String | Char => `text {{s}}`,
+        _ => `other {{u}}`,
+    }
+}
+
+fn main() {
+    print(label({value}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "shown"]
+rows = [
+  ["a-negative-int",       "-4",                           "negative number"],
+  ["zero",                 "0",                            "number 0"],
+  ["an-order-at-the-limit", "Order(id: 2, amount: 100)",   "big order 2"],
+  ["an-order-below-it",    "Order(id: 3, amount: 99)",     "order 3"],
+  ["a-char",               "'k'",                          "text k"],
+  ["a-string",             '"hi"',                         "text hi"],
+  ["a-float",              "2.5",                          "other 2.5"],
+  ["a-list",               "[1, 2]",                       "other [1, 2]"],
+]

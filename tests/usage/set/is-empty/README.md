@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-filter-result](inputs-filter-result.kav) | inputs | positive | the result of filter |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-in-if](nest-in-if.kav) | nest | positive | inside an if expression |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-guard-in-a-match-on-an-optional.cases.toml](mix-guard-in-a-match-on-an-optional.cases.toml) | mix | positive, 4 rows | the guard of a `match` on the optional `dict.get` gives |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | none, an empty set, max 0, empty text |
 | [edges-after-removing-all](edges-after-removing-all.kav) | edges | positive | empty again after remove |
 | [misuse-compare-with-zero](misuse-compare-with-zero.kav) | misuse | negative | compared with 0 |

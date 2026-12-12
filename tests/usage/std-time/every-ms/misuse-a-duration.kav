@@ -1,0 +1,20 @@
+// Item: std.time.every_ms
+// Category: misuse
+// About: every_ms takes milliseconds as an Int; a Duration goes to time.every.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Fix:
+//     for tick in time.every(1.seconds) {
+// expect compile error
+
+use std.time
+
+fn main() {
+    for tick in time.every_ms(1.seconds) {       // error: type-mismatch
+        print(tick)
+        break
+    }
+}

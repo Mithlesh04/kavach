@@ -1,0 +1,22 @@
+schema = 1
+item = "bytes"
+category = "limits"
+about = "Bytes({list}) is {given} bytes, not the {n} of Bytes<len: {n}>, so giving it to one is a compile error."
+spec = "2.13, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const key: Bytes<len: {n}> = Bytes({list})       // error: type-mismatch
+    print(key)
+}
+'''
+expect_compile_error = true
+columns = ["case", "n", "list", "given"]
+rows = [
+  ["len-0-given-one",    "0",  "[7]",           "1"],
+  ["len-1-given-none",   "1",  "[]",            "0"],
+  ["len-1-given-two",    "1",  "[7, 8]",        "2"],
+  ["len-2-given-one",    "2",  "[255]",         "1"],
+  ["len-4-given-five",   "4",  "[1, 2, 3, 4, 5]", "5"],
+]

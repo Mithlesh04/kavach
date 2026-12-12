@@ -1,0 +1,26 @@
+schema = 1
+item = "const"
+category = "fails"
+about = "A const {how} panics while running."
+spec = "1.13, 5.6, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn pick(sizes: [Int], i: Int) -> Int {
+    sizes[i]
+}
+
+fn zero() -> Int {
+    0
+}
+{top}
+fn main() {
+    {body}
+}
+'''
+expect_panic = ""
+columns = ["name", "how", "top", "body"]
+rows = [
+  ["module-constant", "at the top of the file whose value divides by zero stops the program before main starts", "\nconst ratio = 10 / zero()\n", "print(\"main started\")\n    print(ratio)\n    print(pick([1], 0))"],
+  ["local", "in main whose value reads past the end of a list", "", "const size = pick([1, 2], 5)\n    print(size / (zero() + 1))"],
+]

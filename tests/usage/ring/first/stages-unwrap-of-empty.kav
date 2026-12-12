@@ -5,9 +5,10 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// expect warning
 // expect panic
 
 fn main() {
     const recent = Ring<Int, max: 2>()
-    print(recent.first().unwrap())
+    print(recent.first().unwrap())     // warning: unwrap
 }

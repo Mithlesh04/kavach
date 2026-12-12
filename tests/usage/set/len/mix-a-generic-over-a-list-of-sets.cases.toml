@@ -1,0 +1,36 @@
+schema = 1
+item = "set.len"
+category = "mix"
+about = "A generic function adds up len over a list of sets in a for loop, keeps the largest with an if, and gives a tuple, taken apart and put in a template ({id})."
+spec = "14.2, 2.9, 2.2, 2.3, 4.4, 4.1, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, for, if, tuple, destructuring, operator.compound-assignment, list"
+template = '''
+fn spread<T>(groups: [Set<T>]) -> (Int, Int) {
+    let total = 0
+    let largest = 0
+    for g in groups {
+        total += g.len()
+        if g.len() > largest {
+            largest = g.len()
+        }
+    }
+    (total, largest)
+}
+
+fn main() {
+    const (total, largest) = spread({groups})
+    print(`{{total}} values, largest set {{largest}}`)
+}
+'''
+expect_output = ["{total} values, largest set {largest}"]
+columns = ["id", "groups", "total", "largest"]
+rows = [
+  ["ints",           "[Set.of(1, 2), Set.of(3)]",                         "3", "2"],
+  ["text-held-once", '[Set.of("a", "a"), Set.of("b", "c", "d")]',         "4", "3"],
+  ["zeros-are-one",  "[Set.of(0.0, -0.0), Set.of(1.0)]",                  "2", "1"],
+  ["bools",          "[Set.of(true, false, true)]",                       "2", "2"],
+  ["equal-tuples",   '[Set.of((1, "a"), (1, "a"))]',                       "1", "1"],
+  ["dicts-inside",   '[Set.of({"a": 1, "b": 2}, {"b": 2, "a": 1}), Set.of({"c": 3})]', "2", "1"],
+]

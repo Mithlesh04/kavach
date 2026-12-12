@@ -12,7 +12,7 @@
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | starts_with is the test inside a filter. |
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | starts_with after lower checks a prefix whatever its case. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-routing.cases.toml](mix-routing.cases.toml) | mix | positive, 7 rows | as match guards, find over dict keys, all and count in a template, a record, ?. on the first line, a while loop, example lines |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-number-part](misuse-number-part.kav) | misuse | negative | starts_with takes text, not a number. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

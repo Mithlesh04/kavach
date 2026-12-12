@@ -1,0 +1,40 @@
+// Item: literal
+// Category: misuse
+// About: With `schema?` and the schema file there, the checker gets its text, and a column the file doesn't name is refused at its literal.
+// Spec: 10.15, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, string.split, string.trim, list.contains
+// File: kavach.toml
+//     [package]
+//     name = "orders"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: db/schema.sql
+//     id item owner
+// Fix:
+//     const newest = sql"select item from orders"
+// expect compile error
+
+type Query {
+    text: String
+}
+
+literal sql: Query check check_sql schema? "db/schema.sql" language "sql"
+
+fn check_sql(text: String, schema: String) -> [LiteralProblem] {
+    const words = text.split(" ")
+    if words.len() < 4 or words[0] != "select" {
+        return [LiteralProblem(at: 0, message: "write select <column> from <table>")]
+    }
+    if schema == "" or schema.trim().split(" ").contains(words[1]) {
+        return []
+    }
+    [LiteralProblem(at: 7, length: words[1].len(), message: `no column {words[1]} in the schema`)]
+}
+
+fn main() {
+    const newest = sql"select colour from orders"     // error: literal
+    print(newest.text)
+}

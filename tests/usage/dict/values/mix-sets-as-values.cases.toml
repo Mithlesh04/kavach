@@ -1,0 +1,28 @@
+schema = 1
+item = "dict.values"
+category = "mix"
+about = "A dict of sets is built in a for loop with add on each entry ({id}), printed whole, and its values' sizes read."
+spec = "2.2, 14.2, 4.4, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "set, set.add, set.len, dict.contains_key, list.map, lambda, for, if, destructuring"
+template = '''
+fn main() {{
+    let tags: {{String: Set<String>}} = {{:}}
+    for (post, tag) in {pairs} {{
+        if not tags.contains_key(post) {{
+            tags[post] = Set.of()
+        }}
+        tags[post].add(tag)
+    }}
+    print(tags)
+    print(tags.values().map(s => s.len()))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "pairs", "shown"]
+rows = [
+  ["two-posts",           '[("a", "kav"), ("b", "go"), ("a", "rust"), ("a", "kav")]',  '{"a": Set.of("kav", "rust"), "b": Set.of("go")}\n[2, 1]'],
+  ["one-tag-twice",       '[("x", "db"), ("x", "db")]',                                '{"x": Set.of("db")}\n[1]'],
+  ["first-seen-first",    '[("b", "z"), ("a", "y"), ("b", "x")]',                      '{"b": Set.of("z", "x"), "a": Set.of("y")}\n[2, 1]'],
+]

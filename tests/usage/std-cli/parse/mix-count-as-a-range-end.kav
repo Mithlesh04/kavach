@@ -1,0 +1,26 @@
+// Item: std.cli.parse
+// Category: mix
+// About: A number option, with its default, ends the range a for loop counts over.
+// Spec: 14.6, 4.4, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, record
+// args: --count 3 --name tea
+// expect output: 1. tea
+// expect output: 2. tea
+// expect output: 3. tea
+
+use std.cli
+
+type Options {
+    name: String = "guest"
+    count: Int = 1
+}
+
+fn main() ! CliError {
+    const options = try cli.parse<Options>()
+    for i in 1..=options.count {
+        print(`{i}. {options.name}`)
+    }
+}

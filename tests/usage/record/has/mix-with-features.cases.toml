@@ -1,0 +1,47 @@
+schema = 1
+item = "partial.has"
+category = "mix"
+about = "has says whether a field was given or cleared {what}."
+spec = "2.24, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "partial{uses}"
+template = '''
+type User {
+    name: String
+    email: String
+    nick?: String
+}
+
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-match-guard", "in the guard of a match arm", "4.3", ", match", '''fn next_step(changes: partial User) -> String {
+    match changes {
+        c if c.has(email) => "verify the email again",
+        _ => "saved",
+    }
+}''', '''print(next_step((email: "asha@new.in")))
+    print(next_step((nick: none)))''', "verify the email again\nsaved"],
+  ["joined-with-or-in-an-if", "for two fields joined with or, in an if with an else", "1.8, 4.1", ", if, operator.logic", '''fn note(changes: partial User) -> String {
+    if changes.has(name) or changes.has(nick) {
+        "the shown name changes"
+    } else {
+        "the shown name stays"
+    }
+}''', '''print(note((nick: none)))
+    print(note((email: "a@x.in")))''', "the shown name changes\nthe shown name stays"],
+  ["in-a-template", "inside a template, for a field given and one left out", "1.7", "", '''const given_name: partial User = (name: "Asha")''', '''print(`name: {given_name.has(name)}, email: {given_name.has(email)}`)''', "name: true, email: false"],
+  ["in-an-example-line", "in a function whose example lines kavach test checks", "7.6", ", example", '''fn changes_login(changes: partial User) -> Bool
+    example changes_login((email: "a@x.in"))
+    example not changes_login((nick: "ash"))
+{
+    changes.has(email)
+}''', '''print(changes_login((name: "Asha", email: "a@y.in")))''', "true"],
+]

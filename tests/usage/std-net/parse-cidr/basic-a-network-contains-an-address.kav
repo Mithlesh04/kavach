@@ -1,0 +1,16 @@
+// Item: std.net.parse_cidr
+// Category: basic
+// About: net.parse_cidr reads a network, and contains says whether an address is in it.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.parse_ip, std.net.Cidr.contains
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const office = try net.parse_cidr("192.168.10.0/24")
+    print(office.contains(try net.parse_ip("192.168.10.42")))
+}

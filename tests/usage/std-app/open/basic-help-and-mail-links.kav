@@ -1,0 +1,24 @@
+// Item: std.app.open
+// Category: basic
+// About: A help page and a mail to support are handed to the person's browser and mail program; under `kavach test` nothing opens and both succeed.
+// Spec: 14.30, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, try
+// expect test pass
+
+use std.app
+
+fn show_help(topic: String) ! AppError uses Process {
+    try app.open(`https://kavachlang.com/docs/{topic}`)
+}
+
+fn write_to_support() ! AppError uses Process {
+    try app.open("mailto:help@example.com")
+}
+
+test "links are handed on, and nothing opens under test" uses Process {
+    try show_help("app")
+    try write_to_support()
+}

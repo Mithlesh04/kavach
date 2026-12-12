@@ -1,0 +1,60 @@
+schema = 1
+item = "bytes.index_of"
+category = "mix"
+about = "index_of together with other features: {with}."
+spec = "2.13, 2.7, 2.19, 1.7, 1.11, 2.2, 3.3, 4.2, 4.3, 4.4, 4.5, 4.6, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.lines, for, if let, match, while, break, operator.default, operator.optional-chain, bytes.text, bytes.slice, dict, list.map, list.count, list.get, list.push, lambda"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["for-each-line-through-if-let", "", '''    for line in `key=value\nempty=\nnone`.lines() {
+        const data = line.bytes()
+        if let at = data.index_of("=".bytes()) {
+            print(`{data.text(0, at) ?? "?"} [{data.text(at + 1, data.len()) ?? "?"}]`)
+        } else {
+            print(`no = in {line}`)
+        }
+    }''', "key [value]\nempty []\nno = in none"],
+  ["matched-with-none-and-a-guard", '''fn describe(data: Bytes) -> String {
+    match data.index_of(Bytes([0])) {
+        none => "no end",
+        at if at == 0 => "empty name",
+        at => `name of {at} bytes`,
+    }
+}
+
+''', '''    const names: [Bytes] = [Bytes([65, 66, 0]), Bytes([0, 9]), Bytes([65])]
+    for data in names {
+        print(describe(data))
+    }''', "name of 2 bytes\nempty name\nno end"],
+  ["for-each-marker-in-a-dict-keyed-by-text", "", '''    const data = Bytes([137, 80, 78, 71, 13])
+    const markers = {"png": "PNG".bytes(), "gif": "GIF".bytes()}
+    for (name, magic) in markers {
+        print(`{name}: {data.index_of(magic) ?? -1}`)
+    }''', "png: 1\ngif: -1"],
+  ["in-a-lambda-given-to-count", "", '''    const packets = ["a;b", "ab", ";"].map(t => t.bytes())
+    const separator = ";".bytes()
+    print(packets.count(p => (p.index_of(separator) ?? -1) >= 0))''', "2"],
+  ["after-an-optional-chain", "", '''    const frames = ["ab;c"].map(t => t.bytes())
+    const separator = ";".bytes()
+    print(frames.get(0)?.index_of(separator) ?? -1, frames.get(5)?.index_of(separator) ?? -1)''', "2 -1"],
+  ["in-a-while-loop-that-splits", "", '''    let rest = "a,bb,c".bytes()
+    const comma = ",".bytes()
+    let parts: [String] = []
+    while true {
+        const at = rest.index_of(comma) ?? rest.len()
+        parts.push(rest.text(0, at) ?? "?")
+        if at == rest.len() {
+            break
+        }
+        rest = rest[at + 1:]
+    }
+    print(parts)''', '["a", "bb", "c"]'],
+]

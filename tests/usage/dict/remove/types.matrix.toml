@@ -1,0 +1,26 @@
+schema = 1
+item = "dict.remove"
+category = "types"
+about = "remove of the sample key from a dict keyed by {elem.type}, {fill.name}, leaves {fill.out} keys."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.contains_key"
+strength = "pairwise"
+template = '''
+fn main() {
+    let counts: Dict<{elem.type}, Int> = {fill.code}
+    counts.remove({elem.sample})
+    print(counts.len())
+    print(counts.contains_key({elem.sample}))
+}
+'''
+expect_output = ["{fill.out}", "false"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "{{:}}", out = "0" },
+  { name = "one", code = "{{[{elem.sample}]: 1}}", out = "0" },
+  { name = "many", code = "{{[{elem.other}]: 2, [{elem.sample}]: 1}}", out = "1" },
+]

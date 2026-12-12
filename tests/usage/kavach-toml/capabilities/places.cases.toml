@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.capabilities.default"
+category = "places"
+about = "[capabilities] in {where} is that package's own, so the root's pub function prints with its own defaults."
+spec = "8.1, 10.14, 12.2, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_caps}\n", "packages/money/kavach.toml" = "[package]\nname = \"money\"\n{member_caps}\n", "packages/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int {\n    amount * 100\n}\n" }
+template = '''
+pub fn announce(text: String) {
+    print(text)
+}
+
+fn main() {
+    announce("open")
+}
+'''
+expect_output = ["open"]
+columns = ["name", "where", "root_caps", "member_caps"]
+rows = [
+  ["root",          "the workspace root's kavach.toml",                  "\n[capabilities]\ndefault = [\"Console\", \"Env\"]", "" ],
+  ["member-empty",  "a member's kavach.toml, with default = []",         "",                                                 "\n[capabilities]\ndefault = []" ],
+  ["both",          "both kavach.toml files, each with its own list",    "\n[capabilities]\ndefault = [\"Console\"]",         "\n[capabilities]\ndefault = [\"Env\"]" ],
+]

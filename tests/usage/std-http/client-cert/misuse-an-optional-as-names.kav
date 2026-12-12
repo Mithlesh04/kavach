@@ -1,0 +1,21 @@
+// Item: std.http.Request.client_cert
+// Category: misuse
+// About: client_cert is a ClientCert?, none without mutual TLS, so it can't be used as a ClientCert directly.
+// Spec: 14.11, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return r.client_cert?.common_name ?? "anonymous"
+// expect compile error
+
+use std.http
+use std.net
+
+fn caller(r: Request) -> String {
+    const names: ClientCert = r.client_cert     // error: type-mismatch
+    return names.common_name
+}
+
+fn main() {
+}

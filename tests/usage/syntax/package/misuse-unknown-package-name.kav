@@ -34,5 +34,5 @@
 use geometri                    // error: unknown-name
 
 fn main() {
-    print(geometri.area(3, 4))
+    print(geometri.area(3, 4))  // error: unknown-name
 }

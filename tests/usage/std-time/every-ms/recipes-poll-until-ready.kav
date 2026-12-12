@@ -1,0 +1,25 @@
+// Item: std.time.every_ms
+// Category: recipes
+// About: A program checks for a job's result every few milliseconds and stops when it is ready.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break, if
+// Needs: clock
+// expect output: ready after 4 checks
+
+use std.time
+
+fn ready(round: Int) -> Bool {
+    round >= 3
+}
+
+fn main() {
+    for tick in time.every_ms(4) {
+        if ready(tick) {
+            print(`ready after {tick + 1} checks`)
+            break
+        }
+    }
+}

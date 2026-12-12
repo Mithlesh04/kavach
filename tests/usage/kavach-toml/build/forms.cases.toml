@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.build"
+category = "forms"
+about = "[build] settings written {form} are the same settings, and the program prints as without them."
+spec = "10.11, 10.4, 10.17"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"notes\"\nversion = \"1.2.0\"\n" }
+template = '''
+fn main() {
+    print("notes ready")
+}
+'''
+expect_output = ["notes ready"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under a [build] header",                "[build]\ndisplay_name = \"Notes\"\ncategories = [\"Office\"]" ],
+  ["dotted",          "as dotted keys at the top",             "build.display_name = \"Notes\"\nbuild.categories = [\"Office\"]" ],
+  ["inline",          "as an inline table",                    "build = { display_name = \"Notes\", categories = [\"Office\"] }" ],
+  ["literal-strings", "with literal strings",                  "[build]\ndisplay_name = 'Notes'\ncategories = ['Office', 'Utility']" ],
+  ["list-on-lines",   "with the list over lines, a comma last", "[build]\ncategories = [\n    \"Office\",\n    \"Utility\",\n]" ],
+  ["comments",        "with a comment after each setting",     "[build]\nconsole = true        # a terminal program\nversion_flag = false  # the program reads --version itself" ],
+]

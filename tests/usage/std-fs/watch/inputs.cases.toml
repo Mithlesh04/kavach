@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.Watcher.poll, std.fs.Watcher.close, std.fs.write_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -19,7 +19,7 @@ fn main() ! FsError uses Fs, Console {
     w.close()
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["0"]
 columns = ["name", "path"]
 rows = [

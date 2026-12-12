@@ -1,0 +1,27 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "{edge} {op} 1 on a {type}, worked out while running, leaves the range, so it panics, naming the range as {shown}."
+spec = "2.1, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn step(value: {type}) -> {type} {
+    value {op} 1
+}
+
+fn main() {
+    print(step({edge}))
+}
+'''
+expect_panic = "integer overflow: {edge} {op} 1 doesn't fit in {shown}"
+columns = ["case", "type", "shown", "edge", "op"]
+rows = [
+  ["one-value-up",          "Int<range: 7..=7>",       "Int<range: 7..=7>",       "7",    "+"],
+  ["one-value-down",        "Int<range: 7..=7>",       "Int<range: 7..=7>",       "7",    "-"],
+  ["left-out-end-up",       "Int<range: 0..10>",       "Int<range: 0..=9>",       "9",    "+"],
+  ["left-out-start-down",   "Int<range: 0..10>",       "Int<range: 0..=9>",       "0",    "-"],
+  ["all-negative-up",       "Int<range: -10..=-1>",    "Int<range: -10..=-1>",    "-1",   "+"],
+  ["all-negative-down",     "Int<range: -10..=-1>",    "Int<range: -10..=-1>",    "-10",  "-"],
+  ["across-zero-up",        "Int<range: -5..5>",       "Int<range: -5..=4>",      "4",    "+"],
+]

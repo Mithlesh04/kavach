@@ -12,12 +12,13 @@
 | [forms-declared-union-variants](forms-declared-union-variants.kav) | forms | positive | A variant left out of a declared union |
 | n/a | layout | | Made by the tool from the other cases |
 | n/a | inputs | | It takes field names, never values |
-| n/a | types | | Records, inline unions, declared unions and generic records are in the forms and places cases |
+| [types-narrowed-by-is-else](types-narrowed-by-is-else.kav) | types | positive | After `if e is DbError.NotFound`, `else` holds a `DbError without NotFound`; records, inline unions and generic records are in the forms and places cases |
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | Filled into a template |
 | [chain-then-read-a-field](chain-then-read-a-field.kav) | chain | positive | A field read, then a method |
 | [places-list-item-type](places-list-item-type.kav) | places | positive | A list's item type |
 | [places-generic-function](places-generic-function.kav) | places | positive | Inside a generic function |
 | [mix-frozen-gives-a-plain-value](mix-frozen-gives-a-plain-value.kav) | mix | positive | On a frozen value |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | After `map` in a `for`, a parameter in a match guard, an optional result, dict values, a task, an error function, then `with`, a module constant, compared in an `if`, a list a function gives |
 | [edges-keeps-one-field](edges-keeps-one-field.kav) | edges | positive | Every field but one left out |
 | [misuse-field-it-lacks](misuse-field-it-lacks.kav) | misuse | negative | A name that isn't a field |
 | [misuse-whole-record-given](misuse-whole-record-given.kav) | misuse | negative | A whole record where the smaller type goes |

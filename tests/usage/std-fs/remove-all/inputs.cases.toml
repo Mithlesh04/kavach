@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.create_dir, std.fs.write_text, std.fs.list"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn cache(folder: String) -> String {
@@ -16,7 +16,7 @@ fn cache(folder: String) -> String {
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-remove-all-inputs"
-    try fs.create_dir(dir + "/cache/img")
+    try fs.create_dir(cache(dir) + "/img")
     try fs.write_text(dir + "/cache/img/a.png", "x")
     try fs.write_text(dir + "/keep.txt", "kept")
     {setup}
@@ -24,7 +24,7 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.list(dir))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ['["keep.txt"]']
 columns = ["name", "setup", "path"]
 rows = [

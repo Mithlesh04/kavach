@@ -1,0 +1,27 @@
+// Item: std.tasks.Priority
+// Category: recipes
+// About: Settings lines name each worker's priority; a name that is no priority falls back to Normal, and the plan is printed in the order read.
+// Spec: 9.9, 2.6, 2.7, 2.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.parse, operator.default, string.lines, string.split, string.trim, for, list.len
+// expect output: {"sound": High, "backup": Low, "ui": Normal}
+
+use std.tasks
+
+fn plan(settings: String) -> {String: tasks.Priority} {
+    let levels: {String: tasks.Priority} = {:}
+    for line in settings.lines() {
+        const parts = line.split("=")
+        if parts.len() == 2 {
+            const level = tasks.Priority.parse(parts[1].trim()) ?? tasks.Priority.Normal
+            levels[parts[0].trim()] = level
+        }
+    }
+    levels
+}
+
+fn main() {
+    print(plan(`sound = High\nbackup = Low\nui = Fast`))
+}

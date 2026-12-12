@@ -17,3 +17,7 @@ The cases write memory from `alloc`, never a real device's address: that would c
 | n/a | nest, chain | | it gives nothing, so it can't be nested or chained |
 | n/a | fails | | a misaligned address is undefined behaviour, which no case may check |
 | n/a | layout | | made by the tool from other cases |
+| n/a | forms | | one way to write it: a method call |
+| [edges.cases.toml](edges.cases.toml) | types | positive, 5 rows | `UInt8`, `UInt64`, `Int` and `Bool` registers |
+| n/a | places | | it goes only inside `unsafe`; where an `unsafe` block may go (a safe function, a loop) is in [syntax/unsafe](../../syntax/unsafe/README.md), and the recipes case calls it from a safe function |
+| [mix-loops-unions-and-errors.cases.toml](mix-loops-unions-and-errors.cases.toml) | mix | positive, 4 rows | each byte of a text in a `for` loop, a `match` on a union, a named argument's default, a function that can fail |

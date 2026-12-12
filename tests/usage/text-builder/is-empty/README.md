@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-optionals-and-records.cases.toml](mix-loops-optionals-and-records.cases.toml) | mix | positive, 6 rows | is_empty in an if that is the last value, deciding an optional result, as a while condition, over a dict of builders, in a record method, in a lambda |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-builder-as-condition](misuse-builder-as-condition.kav) | misuse | negative | A builder is not a Bool: ask is_empty. |
 | n/a | fails | | It never fails (2.18) |

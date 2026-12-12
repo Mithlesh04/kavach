@@ -1,0 +1,14 @@
+// Item: std.vec.Mat3.scaling
+// Category: basic
+// About: Scaling by 2, 3 and 4 multiplies each part of a point by its own number.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec3(x: 2.0, y: 3.0, z: 4.0)
+
+use std.vec
+
+fn main() {
+    print(Mat3.scaling(Vec3(x: 2.0, y: 3.0, z: 4.0)) @ Vec3(x: 1.0, y: 1.0, z: 1.0))
+}

@@ -1,0 +1,63 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A test block given Net = fake calls {func} with an address from a record whose fields have a default and may be left out, and asserts only what every outcome of the fake network gives: {what}."
+spec = "11.8, 11.5, 14.10, 14.25, 2.4, 2.7, 5.3"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, assert, record, operator.default, catch"
+template = '''
+use std.net
+
+type Plan {
+    address: String = "127.0.0.1:0"
+    name?: String
+}
+
+{helper}
+
+test "{func} with a plan on the fake network" uses Net with Net = fake {
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["func", "what", "helper", "body"]
+rows = [
+  ["std.net.listen", "every listen fails, so the fallback text comes back", '''fn start(plan: Plan) -> String uses Net {
+    const listener = net.listen(plan.address) catch _ => return `{plan.name ?? "server"} offline`
+    listener.close()
+    `{plan.name ?? "server"} serving`
+}''', '''assert start(Plan()) == "server offline"
+    assert start(Plan(name: "shop")) == "shop offline"'''],
+  ["std.net.bind", "every bind fails, so the fallback text comes back", '''fn open(plan: Plan) -> String uses Net {
+    const sock = net.bind(plan.address) catch _ => return `{plan.name ?? "socket"} offline`
+    sock.close()
+    `{plan.name ?? "socket"} bound`
+}''', '''assert open(Plan()) == "socket offline"
+    assert open(Plan(name: "metrics")) == "metrics offline"'''],
+  ["std.net.free_port", "free_port fails, so the fallback text comes back", '''fn pick(plan: Plan) -> String uses Net {
+    const port = net.free_port() catch _ => return `{plan.name ?? "server"}: stays at {plan.address}`
+    `{plan.name ?? "server"}: port {port}`
+}''', '''assert pick(Plan(name: "shop")) == "shop: stays at 127.0.0.1:0"'''],
+  ["std.net.is_free", "is_free gives false for any port", '''fn usable(plan: Plan, port: Int) -> String uses Net {
+    if net.is_free(port) {
+        return `{plan.name ?? "server"} may take {port}`
+    }
+    `{plan.name ?? "server"} keeps {plan.address}`
+}''', '''assert usable(Plan(), 8080) == "server keeps 127.0.0.1:0"'''],
+  ["std.net.connect", "a connect is refused, times out or reaches the fake server, and never fails any other way", '''fn reach(plan: Plan) -> String uses Net {
+    const conn = net.connect(plan.address) catch e => match e {
+        NetError.Refused(_) => return "refused",
+        NetError.TimedOut(_) => return "timed out",
+        _ => return `{plan.name ?? "server"}: another error`,
+    }
+    conn.close()
+    "reached"
+}''', '''assert ["reached", "refused", "timed out"].contains(reach(Plan(address: "shop.example:80", name: "shop")))'''],
+  ["std.net.connect_quic", "every connect_quic fails, so the fallback text comes back", '''fn reach(plan: Plan) -> String uses Net {
+    const conn = net.connect_quic(plan.address, ["h3"]) catch _ => return `{plan.name ?? "server"} unreachable`
+    conn.close()
+    `{plan.name ?? "server"} reached`
+}''', '''assert reach(Plan(address: "shop.example:443")) == "server unreachable"'''],
+]

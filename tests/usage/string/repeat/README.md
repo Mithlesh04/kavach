@@ -14,8 +14,8 @@ Conformance: [negative-counts-count-as-zero](../../../conformance/14-standard-li
 | [nest-in-a-join](nest-in-a-join.kav) | nest | positive | repeat is used on both sides of a heading joined with +. |
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on what repeat gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [mix-drawing.cases.toml](mix-drawing.cases.toml) | mix | positive, 7 rows | in a for loop over a range, tuples in a template, match arms, map and sum, dict get with ??, a record's method, a spawned task |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-text-count](misuse-text-count.kav) | misuse | negative | repeat takes an Int count, not text. |
 | n/a | fails | | Text past 1 GB is a `MemoryError`; not written, as the case would need that much memory |
 | [recipes-bar-chart](recipes-bar-chart.kav) | recipes | positive | Draw a bar chart of sales, one # for each sale. |

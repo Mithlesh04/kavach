@@ -1,0 +1,22 @@
+// Item: std.json.stringify
+// Category: types
+// About: A Date is written as ISO 8601 text, and a DateTime read with an offset is written back in UTC with a Z.
+// Spec: 2.12, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.time.Date
+// expect output: {"day":"2024-01-02","made":"2023-12-31T20:30:00Z"}
+
+use std.json
+use std.time.{Date, DateTime}
+
+type Booking {
+    day: Date
+    made: DateTime
+}
+
+fn main() ! JsonError {
+    const b = try json.decode<Booking>(`\{"day": "2024-01-02", "made": "2024-01-01T02:00:00+05:30"}`)
+    print(json.stringify(b))
+}

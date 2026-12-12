@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.bits"
+category = "layout"
+about = "A bit operator written {layout} means what it means on one line."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-and", "const mask = 12 &\n        10\n    print(mask)", "8"],
+  ["broken-after-or", "const mask = 12 |\n        3\n    print(mask)", "15"],
+  ["broken-after-xor", "const mask = 12 ^\n        10\n    print(mask)", "6"],
+  ["broken-after-shift-left", "const mask = 3 <<\n        2\n    print(mask)", "12"],
+  ["shift-right-broken-inside-parentheses", "const mask = (12 >>\n        2)\n    print(mask)", "3"],
+  ["broken-before-or-inside-parentheses", "const mask = (12\n        | 3)\n    print(mask)", "15"],
+  ["no-spaces", "print(12&10|1)", "9"],
+  ["a-block-comment-between", "print(12 & /* low bits */ 10)", "8"],
+]

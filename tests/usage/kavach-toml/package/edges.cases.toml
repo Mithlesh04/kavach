@@ -1,0 +1,26 @@
+schema = 1
+item = "kavach-toml.package"
+category = "edges"
+about = "[package] {key} = {value}, {what}, is valid, and the program runs as without it."
+spec = "10.4, 10.11, 10.17"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\n{key} = {value}\n" }
+template = '''
+fn main() {
+    print("runs")
+}
+'''
+expect_output = ["runs"]
+columns = ["name", "key", "value", "what"]
+rows = [
+  ["name-empty",             "name",        "\"\"",                                "the default written out" ],
+  ["name-one-letter",        "name",        "\"a\"",                               "a name of one letter" ],
+  ["version-empty",          "version",     "\"\"",                                "the default written out" ],
+  ["version-zeros",          "version",     "\"0.0.0\"",                           "the smallest version" ],
+  ["version-largest",        "version",     "\"65535.65535.65535\"",               "each number at the largest Windows keeps" ],
+  ["description-empty",      "description", "\"\"",                                "the default written out" ],
+  ["description-unicode",    "description", "\"दुकान के ऑर्डर और दाम\"",              "Unicode text" ],
+  ["description-quotes",     "description", "\"The \\\"best\\\" shop: 100% fresh\"", "text with quotes and symbols" ],
+  ["edition-empty",          "edition",     "\"\"",                                "the default written out" ],
+]

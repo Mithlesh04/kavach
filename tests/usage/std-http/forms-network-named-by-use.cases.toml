@@ -1,0 +1,80 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} is named alone after use brings it in by name, against a server the program starts on 127.0.0.1."
+spec = "14.11, 14.1, 10.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {serve}
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "handler", "serve", "body", "out"]
+rows = [
+  ["get", "use std.http\nuse std.http.{get}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const base = `http://{listener.address()}`
+    print((try get(`{base}/menu`)).body.text() ?? "")''', "GET /menu"],
+  ["post", "use std.http\nuse std.http.{post}\nuse std.net", '''http.text(200, `{r.method} {r.body.text() ?? ""}`)''', "const _server = spawn http.serve(listener, shop)", '''const base = `http://{listener.address()}`
+    print((try post(`{base}/orders`, "tea".bytes())).body.text() ?? "")''', "POST tea"],
+  ["request", "use std.http\nuse std.http.{request}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const base = `http://{listener.address()}`
+    print((try request("DELETE", `{base}/orders/7`)).body.text() ?? "")''', "DELETE /orders/7"],
+  ["open", "use std.http\nuse std.http.{open}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const session = try open(`http://{listener.address()}`)
+    print((try session.get("/menu")).body.text() ?? "")
+    session.close()''', "GET /menu"],
+  ["get_json", "use std.http\nuse std.http.{get_json}\nuse std.json\nuse std.net", '''http.json_response(200, json.of(3))''', "const _server = spawn http.serve(listener, shop)", '''const base = `http://{listener.address()}`
+    print(try get_json<Int>(`{base}/stock`))''', "3"],
+  ["post_json", "use std.http\nuse std.http.{post_json}\nuse std.json\nuse std.net", '''const n = http.read_json<Int>(r) catch _ => return http.text(400, "not a number")
+    http.json_response(200, json.of(n * 2))''', "const _server = spawn http.serve(listener, shop)", '''const base = `http://{listener.address()}`
+    print(try post_json<Int>(`{base}/double`, json.of(21)))''', "42"],
+  ["new_client", "use std.http\nuse std.http.{new_client}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const web = new_client()
+    print((try web.get(`http://{listener.address()}/menu`)).body.text() ?? "")''', "GET /menu"],
+  ["serve", "use std.http\nuse std.http.{serve}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn serve(listener, shop)", '''print((try http.get(`http://{listener.address()}/menu`)).body.text() ?? "")''', "GET /menu"],
+  ["websocket", "use std.http\nuse std.http.{websocket}\nuse std.net", '''websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text.upper()),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })''', "const _server = spawn http.serve(listener, shop)", '''const ws = try http.websocket_connect(`ws://{listener.address()}/shout`)
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "TEA"],
+  ["websocket_connect", "use std.http\nuse std.http.{websocket_connect}\nuse std.net", '''http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })''', "const _server = spawn http.serve(listener, shop)", '''const ws = try websocket_connect(`ws://{listener.address()}/echo`)
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "tea"],
+  ["h2.request", "use std.http\nuse std.http.h2.{request}\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const reply = try request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ], Bytes([]))
+    print(reply.body.text() ?? "?")''', "GET /menu"],
+]

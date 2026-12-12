@@ -1,0 +1,24 @@
+// Item: str-view.find
+// Category: mix
+// About: find gives an Int?, so if let takes the position only when the text is there.
+// Spec: 2.18, 2.7, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, if-let, str-view.slice, str-view.trim, str-view.to_string
+// expect output: 8080
+// expect output: true
+
+fn value_of(line: String) -> String {
+    const v = line.view()
+    if let at = v.find("=") {
+        v[at + 1:].trim().to_string()
+    } else {
+        ""
+    }
+}
+
+fn main() {
+    print(value_of("port = 8080"))
+    print(value_of("no setting").is_empty())
+}

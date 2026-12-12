@@ -1,0 +1,20 @@
+// Item: std.net.set_keepalive
+// Category: forms
+// About: The three settings of set_keepalive can be passed by name, which says which duration is which.
+// Spec: 14.10, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: keepalive on
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, idle: 30.seconds, interval: 10.seconds, count: 3)
+    print("keepalive on")
+    conn.close()
+}

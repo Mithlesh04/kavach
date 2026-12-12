@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | parameter, expressions, first entries, below 0 |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, pairwise | every item type of values.toml, sized ones too, at a capacity below 0, of 0, 1, just full and with room left |
 | [nest-as-argument](nest-as-argument.kav) | nest | positive | given straight to a function |
 | [chain-keys](chain-keys.kav) | chain | positive | capacity with first entries, then keys |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-default-argument-and-module-constant.cases.toml](mix-default-argument-and-module-constant.cases.toml) | mix | positive, 5 rows | made in a function with a default argument, filled from a module constant |
 | [edges-copy-keeps-limit](edges-copy-keeps-limit.kav) | edges | positive | a copy is full too |
 | [misuse-first-not-a-dict](misuse-first-not-a-dict.kav) | misuse | negative | a list as the first entries |
 | [fails-too-many-first](fails-too-many-first.kav) | fails | failure | three first entries for two |

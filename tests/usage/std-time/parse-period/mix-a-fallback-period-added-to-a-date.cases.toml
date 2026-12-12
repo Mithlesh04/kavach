@@ -1,0 +1,35 @@
+schema = 1
+item = "std.time.parse_period"
+category = "mix"
+about = "A plan's period is read with parse_period, a day by default through catch, a match with a guard sorts it by its months, and it is added to January 31 in a template: {name}."
+spec = "14.4, 5.3, 4.3, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "catch, match, operator.arithmetic, std.time.Period, std.time.Date.iso"
+template = '''
+use std.time
+
+fn main() {
+    const start = time.Date(year: 2026, month: 1, day: 31)
+    const text = "{text}"
+    const period = time.parse_period(text) catch _ => time.Period(days: 1)
+    const kind = match period.months {
+        0 => "days",
+        m if m % 12 == 0 => "years",
+        _ => "months",
+    }
+    print(`{{text}}: {{period.iso()}} in {{kind}}, due {{(start + period).iso()}}`)
+}
+'''
+expect_output = ["{text}: {iso} in {kind}, due {due}"]
+columns = ["name", "text", "iso", "kind", "due"]
+rows = [
+  ["a-month-from-a-31st",      "P1M",    "P1M",     "months", "2026-02-28"],
+  ["weeks-become-days",        "P2W",    "P14D",    "days",   "2026-02-14"],
+  ["turned-around",            "-P1M1D", "P-1M-1D", "months", "2025-12-30"],
+  ["a-year-and-a-month",       "P1Y1M",  "P1Y1M",   "months", "2027-02-28"],
+  ["twelve-months-are-a-year", "P12M",   "P1Y",     "years",  "2027-01-31"],
+  ["a-fraction-of-a-day",      "P1.5D",  "P1D",     "days",   "2026-02-01"],
+  ["lower-case",               "p1m",    "P1D",     "days",   "2026-02-01"],
+  ["units-out-of-order",       "P1D2M",  "P1D",     "days",   "2026-02-01"],
+]

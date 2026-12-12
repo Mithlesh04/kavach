@@ -1,0 +1,42 @@
+// Item: ask
+// Category: recipes
+// About: Reviews are tagged by a model when one can be reached; with no key set, each falls back to a tag worked out from its stars, and the count of fallbacks is reported.
+// Spec: 8.4, 5.3, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, for, if, let
+// expect output: 5 stars: happy
+// expect output: 1 stars: unhappy
+// expect output: 2 of 2 tagged without the model
+
+type Review {
+    stars: Int
+    text: String
+}
+
+type Tag {
+    /// happy, unhappy or mixed
+    mood: String
+}
+
+fn reviewer() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn by_stars(review: Review) -> Tag {
+    if review.stars >= 4 { Tag(mood: "happy") } else { Tag(mood: "unhappy") }
+}
+
+fn main() {
+    const reviews = [Review(stars: 5, text: "lovely chai"), Review(stars: 1, text: "cold and late")]
+    let fallbacks = 0
+    for review in reviews {
+        const tag = ask<Tag>(`Tag this review: {review.text}`, model: reviewer()) catch _ => {
+            fallbacks += 1
+            by_stars(review)
+        }
+        print(`{review.stars} stars: {tag.mood}`)
+    }
+    print(`{fallbacks} of {reviews.len()} tagged without the model`)
+}

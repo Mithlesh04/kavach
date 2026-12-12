@@ -1,0 +1,15 @@
+// Item: env.KAVACH_AI_URL
+// Category: basic
+// About: kavach test calls no model, so with KAVACH_AI_URL set to a local address an ask gets generated answers and nothing is sent there.
+// Spec: 8.4, 11.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ask, catch
+// Stages: check, test
+// Env: KAVACH_AI_URL=http://127.0.0.1:9
+// expect test pass
+
+fn is_polite(message: String) -> Bool uses Ai {
+    ask<Bool>(`Is this message polite? {message}`) catch false
+}

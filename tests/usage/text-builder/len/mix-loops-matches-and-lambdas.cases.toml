@@ -1,0 +1,51 @@
+schema = 1
+item = "text-builder.len"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["words-loop-wraps-lines", "len decides in a words loop when the next word would make a line longer than 10 characters, and the line is printed and cleared.", "2.18, 14.2, 4.1, 4.4, 1.8", "module-constant, string.words, for, if, operator.logic, string.len, text-builder.is_empty, text-builder.clear, text-builder.push", '''const width = 10
+
+''', '''    let line = TextBuilder()
+    for word in "tea and milk with sugar".words() {
+        if line.len() + 1 + word.len() > width and not line.is_empty() {
+            print(line)
+            line.clear()
+        }
+        if not line.is_empty() {
+            line.push(" ")
+        }
+        line.push(word)
+    }
+    print(line)''', "tea and\nmilk with\nsugar"],
+  ["characters-in-a-template", "len counts characters, not bytes, before and after push_char adds é, shown in a template.", "2.18, 1.7", "text-builder.push_char", "", '''    let order = TextBuilder("chai ☕")
+    print(`{order.len()} characters`)
+    order.push_char('é')
+    print(`{order.len()} characters`)''', "6 characters\n7 characters"],
+  ["match-arm-with-a-range", "len is matched against a number arm and a range arm, in a function given to map.", "2.18, 4.3, 1.11, 3.4", "match, operator.range, list.map", '''fn size(b: TextBuilder) -> String {
+    match b.len() {
+        0 => "empty",
+        1..=5 => "short",
+        _ => "long",
+    }
+}
+
+''', '''    print([TextBuilder(), TextBuilder("tea"), TextBuilder("masala chai")].map(size))''', '["empty", "short", "long"]'],
+  ["sum-with-a-lambda", "len is what a lambda gives to sum over a list of builders.", "2.18, 2.2, 3.3", "list.sum, lambda", "", '''    const parts = [TextBuilder("tea"), TextBuilder("milk"), TextBuilder()]
+    print(parts.sum(b => b.len()))''', "7"],
+  ["while-condition-pads", "len in a while condition pads a code with zeros at its start until it is 5 characters long.", "2.18, 4.5", "while, text-builder.insert", "", '''    let code = TextBuilder("42")
+    while code.len() < 5 {
+        code.insert(0, "0")
+    }
+    print(code)''', "00042"],
+]

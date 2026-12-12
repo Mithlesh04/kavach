@@ -1,0 +1,32 @@
+// Item: kavach-toml.limits
+// Category: recipes
+// About: A team keeps files short and functions shorter, and lets one large data table through as a written exception.
+// Spec: 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub, dict
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [limits]
+//     file_lines = 60
+//     fn_lines = 20
+//
+//     [limits.files]
+//     "src/rates.kav" = 3_000     # a large table, kept in one place
+// File: src/rates.kav
+//     pub const tax_rates: {String: Int} = {"food": 5, "books": 0, "tools": 18}
+// expect output: 18
+
+use rates
+
+fn tax_rate(kind: String) -> Int {
+    rates.tax_rates[kind] ?? 0
+}
+
+fn main() {
+    print(tax_rate("tools"))
+}

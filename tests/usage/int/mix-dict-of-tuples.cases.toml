@@ -1,0 +1,50 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop over a dict of {in_type} keeps each reading beside `{call}` in a tuple, and the dict prints whole."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 2.2, 2.3, 2.7, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, tuple, for"
+template = '''
+fn main() {
+    const readings: {String: {in_type}} = {"north": {a}, "south": {b}}
+    let shown: {String: ({in_type}, {out_type})} = {:}
+    for (name, reading) in readings {
+        shown[name] = (reading, {call})
+    }
+    print(shown)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "int.abs", "Int8", "Int8", "reading.abs()", "-7", "12", "{\"north\": (-7, 7), \"south\": (12, 12)}"],
+  ["neg", "int.neg", "Int16", "Int16", "reading.neg()", "-7", "12", "{\"north\": (-7, 7), \"south\": (12, -12)}"],
+  ["bit-not", "int.bit_not", "Int16", "Int16", "reading.bit_not()", "-7", "12", "{\"north\": (-7, 6), \"south\": (12, -13)}"],
+  ["count-ones", "int.count_ones", "UInt16", "Int", "reading.count_ones()", "7", "12", "{\"north\": (7, 3), \"south\": (12, 2)}"],
+  ["leading-zeros", "int.leading_zeros", "Int32", "Int", "reading.leading_zeros()", "-7", "12", "{\"north\": (-7, 0), \"south\": (12, 28)}"],
+  ["trailing-zeros", "int.trailing_zeros", "UInt32", "Int", "reading.trailing_zeros()", "7", "12", "{\"north\": (7, 0), \"south\": (12, 2)}"],
+  ["add", "int.add", "UInt64", "UInt64", "reading.add(5)", "7", "12", "{\"north\": (7, 12), \"south\": (12, 17)}"],
+  ["sub", "int.sub", "Int<bits: 12>", "Int<bits: 12>", "reading.sub(5)", "-7", "12", "{\"north\": (-7, -12), \"south\": (12, 7)}"],
+  ["mul", "int.mul", "UInt<bits: 12>", "UInt<bits: 12>", "reading.mul(3)", "7", "12", "{\"north\": (7, 21), \"south\": (12, 36)}"],
+  ["div", "int.div", "Int<bits: 24>", "Int<bits: 24>", "reading.div(4)", "-7", "12", "{\"north\": (-7, -1), \"south\": (12, 3)}"],
+  ["rem", "int.rem", "Int", "Int", "reading.rem(4)", "-7", "12", "{\"north\": (-7, -3), \"south\": (12, 0)}"],
+  ["mod", "int.mod", "Int", "Int", "reading.mod(4)", "-7", "12", "{\"north\": (-7, 1), \"south\": (12, 0)}"],
+  ["div-floor", "int.div_floor", "Int8", "Int8", "reading.div_floor(4)", "-7", "12", "{\"north\": (-7, -2), \"south\": (12, 3)}"],
+  ["min", "int.min", "UInt8", "UInt8", "reading.min(10)", "7", "12", "{\"north\": (7, 7), \"south\": (12, 10)}"],
+  ["max", "int.max", "Int16", "Int16", "reading.max(10)", "-7", "12", "{\"north\": (-7, 10), \"south\": (12, 12)}"],
+  ["clamp", "int.clamp", "UInt16", "UInt16", "reading.clamp(0, 10)", "7", "12", "{\"north\": (7, 7), \"south\": (12, 10)}"],
+  ["bit-and", "int.bit_and", "Int32", "Int32", "reading.bit_and(6)", "-7", "12", "{\"north\": (-7, 0), \"south\": (12, 4)}"],
+  ["bit-or", "int.bit_or", "UInt32", "UInt32", "reading.bit_or(6)", "7", "12", "{\"north\": (7, 7), \"south\": (12, 14)}"],
+  ["wrapping-add", "int.wrapping_add", "UInt64", "UInt64", "reading.wrapping_add(120)", "7", "12", "{\"north\": (7, 127), \"south\": (12, 132)}"],
+  ["pow", "int.pow", "Int", "Int", "reading.pow(2)", "-7", "12", "{\"north\": (-7, 49), \"south\": (12, 144)}"],
+  ["compare", "int.compare", "UInt<bits: 12>", "Bool", "reading.compare(10) < 0", "7", "12", "{\"north\": (7, true), \"south\": (12, false)}"],
+  ["is-even", "int.is_even", "Int", "Bool", "reading.is_even()", "-7", "12", "{\"north\": (-7, false), \"south\": (12, true)}"],
+  ["is-odd", "int.is_odd", "Int", "Bool", "reading.is_odd()", "-7", "12", "{\"north\": (-7, true), \"south\": (12, false)}"],
+  ["checked-add", "int.checked_add", "Int", "Int?", "reading.checked_add(120)", "-7", "12", "{\"north\": (-7, 113), \"south\": (12, 132)}"],
+  ["checked-sub", "int.checked_sub", "Int8", "Int8?", "reading.checked_sub(120)", "-7", "12", "{\"north\": (-7, -127), \"south\": (12, -108)}"],
+  ["checked-mul", "int.checked_mul", "UInt8", "UInt8?", "reading.checked_mul(20)", "7", "12", "{\"north\": (7, 140), \"south\": (12, 240)}"],
+  ["checked-div", "int.checked_div", "Int16", "Int16?", "reading.checked_div(4)", "-7", "12", "{\"north\": (-7, -1), \"south\": (12, 3)}"],
+  ["checked-pow", "int.checked_pow", "UInt16", "UInt16?", "reading.checked_pow(3)", "7", "12", "{\"north\": (7, 343), \"south\": (12, 1728)}"],
+]

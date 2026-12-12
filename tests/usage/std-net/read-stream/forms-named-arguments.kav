@@ -1,0 +1,34 @@
+// Item: std.net.Connection.read_stream
+// Category: forms
+// About: read_stream takes its arguments by name; on a TCP connection it fails as it does by position.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, match
+// Needs: net
+// expect output: failed
+
+use std.net
+
+fn drain(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    while true {
+        const _piece = (try conn.read()) ?? break
+    }
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn drain(listener)
+    const conn = try net.connect(listener.address())
+    const result = match conn.read_stream(stream: 0) {
+        ok(_) => "done",
+        err(_) => "failed",
+    }
+    print(result)
+    conn.close()
+    try server.wait()
+    listener.close()
+}

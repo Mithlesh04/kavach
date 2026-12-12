@@ -5,13 +5,13 @@ about = "A duration {name} has {ms} ms."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(({code}).ms)
 }
-"""
+'''
 expect_output = ["{ms}"]
 columns = ["name", "code", "ms"]
 rows = [

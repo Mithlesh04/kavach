@@ -18,6 +18,20 @@ Unless a case gives a `kavach.toml`, it runs with the default settings: the lowe
 | [gauge](gauge/README.md) | `std.log.gauge` | latest values |
 | [histogram](histogram/README.md) | `std.log.histogram` | how values spread |
 | [sample](sample/README.md) | `std.log.sample` | one event in every `n` |
+| [mix-in-a-match-arm-with-a-guard.cases.toml](mix-in-a-match-arm-with-a-guard.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a `match` arm with a guard |
+| [mix-before-a-fail.cases.toml](mix-before-a-fail.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: before a `fail`, with `try` and `catch` |
+| [mix-in-two-spawned-tasks.cases.toml](mix-in-two-spawned-tasks.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in two spawned tasks, in turn order |
+| [mix-in-a-shared-update.cases.toml](mix-in-a-shared-update.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: inside a `Shared` value's `update` |
+| [mix-on-both-ends-of-a-channel.cases.toml](mix-on-both-ends-of-a-channel.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: on both ends of a channel |
+| [mix-a-module-constant-event.cases.toml](mix-a-module-constant-event.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: an event in a module constant |
+| [mix-a-generic-helper-and-a-closure.cases.toml](mix-a-generic-helper-and-a-closure.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a generic function, events from a closure |
+| [mix-a-method-with-a-default.cases.toml](mix-a-method-with-a-default.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a method with a default argument |
+| [mix-a-dict-of-optionals.cases.toml](mix-a-dict-of-optionals.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a loop over a dict of optionals |
+| [mix-an-optional-field-read-through.cases.toml](mix-an-optional-field-read-through.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: an optional field filled with `?.` |
+| [mix-a-while-loop-with-break-and-continue.cases.toml](mix-a-while-loop-with-break-and-continue.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a `while` loop with `continue` and `break` |
+| [mix-an-event-from-an-if-expression.cases.toml](mix-an-event-from-an-if-expression.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: an event from a function's `if` |
+| [mix-in-a-tested-function.cases.toml](mix-in-a-tested-function.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 4 rows: in a function a `test` block checks |
+| [mix-a-field-of-each-shape.cases.toml](mix-a-field-of-each-shape.cases.toml) | `std.log.debug`, `info`, `warn`, `error` | mix, 8 rows: a field of each collection shape |
 
 `[log]` settings appear where a case needs them, given with `File: kavach.toml`; the settings themselves are covered in [kavach-toml/log](../kavach-toml/log/README.md).
 

@@ -1,0 +1,36 @@
+schema = 1
+item = "kavach-toml.log.levels"
+category = "inputs"
+about = "[log] {settings_about}: of Sold at info and TillShort at warn, the program writes {written}."
+spec = "14.12, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.log"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\n{log}\n\n[log.levels]\n{levels}\n" }
+template = '''
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+type TillShort: LogEvent {
+    amount: Int
+}
+
+fn main() {
+    log.info(Sold(item: "tea"))
+    log.warn(TillShort(amount: 40))
+    print("closed")
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "log", "levels", "settings_about", "written", "out"]
+rows = [
+  ["debug-for-all",   "level = \"debug\"",  "",                         "level = \"debug\"",                       "both",          "INFO Sold(item: \"tea\")\nWARN TillShort(amount: 40)\nclosed" ],
+  ["error-for-all",   "level = \"error\"",  "",                         "level = \"error\"",                       "neither",       "closed" ],
+  ["type-error",      "",                   "TillShort = \"error\"",    "TillShort = \"error\"",                   "only Sold",     "INFO Sold(item: \"tea\")\nclosed" ],
+  ["type-debug",      "level = \"error\"",  "Sold = \"debug\"",         "level = \"error\" and Sold = \"debug\"",   "only Sold",     "INFO Sold(item: \"tea\")\nclosed" ],
+  ["type-info",       "level = \"warn\"",   "Sold = \"info\"",          "level = \"warn\" and Sold = \"info\"",     "both",          "INFO Sold(item: \"tea\")\nWARN TillShort(amount: 40)\nclosed" ],
+  ["two-types",       "level = \"debug\"",  "Sold = \"warn\"\nTillShort = \"warn\"", "level = \"debug\", both types at warn", "only TillShort", "WARN TillShort(amount: 40)\nclosed" ],
+]

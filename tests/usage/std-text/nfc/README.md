@@ -15,6 +15,7 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | upper works on what nfc gives. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `nfc` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `nfc` |
+| [mix-keys-matches-and-lambdas.cases.toml](mix-keys-matches-and-lambdas.cases.toml) | mix | positive, 5 rows | keys of a dict, a guard in a match arm, map over words, count over lines, a record method |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-as-a-method](misuse-as-a-method.kav) | misuse | negative | nfc is a function of std.text, not a method of String. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |

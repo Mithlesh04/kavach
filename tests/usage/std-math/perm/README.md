@@ -13,6 +13,12 @@
 | [chain-or-default](chain-or-default.kav) | chain | positive | perm, ??, then min |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | perm inside a lambda |
 | [mix-while-none](mix-while-none.kav) | mix | positive | perm compared with none in a while loop |
+| [mix-int-optional.cases.toml](../mix-int-optional.cases.toml) | mix | positive, 1 row | the row `perm`: its `Int?` matched with a `none` arm, and read through `?.` and `??` |
+| [mix-int-fail-catch.cases.toml](../mix-int-fail-catch.cases.toml) | mix | positive, 1 row | the row `perm`: in a `! Error` function that fails before a contract would break, caught with a fallback |
+| [mix-int-spawn-wait.cases.toml](../mix-int-spawn-wait.cases.toml) | mix | positive, 1 row | the row `perm`: in two spawned tasks, waited for in order |
+| [mix-int-module-constant-example.cases.toml](../mix-int-module-constant-example.cases.toml) | mix | positive, 1 row | the row `perm`: in a function with `require` and an `example` that reads a module constant |
+| [mix-int-lambda-closure.cases.toml](../mix-int-lambda-closure.cases.toml) | mix | positive, 1 row | the row `perm`: in a lambda that keeps a copy of a local, given to `map` |
+| [mix-int-record-dict.cases.toml](../mix-int-record-dict.cases.toml) | mix | positive, 1 row | the row `perm`: in a record's method, its results stored in a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | 1, 0 of 0, k past n, all of 10, past Int |
 | [misuse-float-arguments](misuse-float-arguments.kav) | misuse | negative | Float arguments |
 | [fails-negative.cases.toml](fails-negative.cases.toml) | fails | failure, 2 rows | a negative n or k |

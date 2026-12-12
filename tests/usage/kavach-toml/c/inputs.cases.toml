@@ -1,0 +1,33 @@
+schema = 1
+item = "kavach-toml.c"
+category = "inputs"
+about = "[c] sources = {sources} with defines = {defines} compiles the listed C files with those -D values, so answer() gives {shown}."
+spec = "10.7, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "extern c, unsafe"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\nsources = {sources}\ndefines = {defines}\n", "{path}" = "#ifndef ANSWER\n#ifdef ANSWER_IS_42\n#define ANSWER 42\n#else\n#define ANSWER 0\n#endif\n#endif\n\nint answer(void) {\n    return ANSWER;\n}\n", "c/helper.c" = "int helper(void) {\n    return 1;\n}\n" }
+template = '''
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "path", "sources", "defines", "shown"]
+rows = [
+  ["name-and-value",     "c/answer.c",        "[\"c/answer.c\"]",                  "[\"ANSWER=7\"]",                     "7" ],
+  ["name-only",          "c/answer.c",        "[\"c/answer.c\"]",                  "[\"ANSWER_IS_42\"]",                 "42" ],
+  ["no-defines",         "c/answer.c",        "[\"c/answer.c\"]",                  "[]",                                 "0" ],
+  ["several-defines",    "c/answer.c",        "[\"c/answer.c\"]",                  "[\"CALC_FAST\", \"ANSWER=12\"]",     "12" ],
+  ["name-with-digits",   "c/answer.c",        "[\"c/answer.c\"]",                  "[\"ANSWER=3\", \"CALC_V2\"]",        "3" ],
+  ["two-sources",        "c/answer.c",        "[\"c/answer.c\", \"c/helper.c\"]",  "[\"ANSWER=5\"]",                     "5" ],
+  ["beside-toml",        "answer.c",          "[\"answer.c\"]",                    "[\"ANSWER=9\"]",                     "9" ],
+  ["deeper-folder",      "native/c/answer.c", "[\"native/c/answer.c\"]",           "[\"ANSWER=11\"]",                    "11" ],
+]

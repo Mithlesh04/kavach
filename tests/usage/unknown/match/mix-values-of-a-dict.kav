@@ -1,0 +1,26 @@
+// Item: unknown.match
+// Category: mix
+// About: A dict of Unknown settings is printed whole, then each value's type is matched in a for loop over the dict.
+// Spec: 2.23, 4.3, 4.4, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, print
+// expect output: {"name": "shop", "port": 8080, "tags": ["a", "b"]}
+// expect output: name is text
+// expect output: port is number
+// expect output: tags is 2 words
+
+fn main() {
+    const settings: {String: Unknown} = {"name": "shop", "port": 8080, "tags": ["a", "b"]}
+    print(settings)
+    for (key, value) in settings {
+        const kind = match value {
+            _: String => "text",
+            _: Int => "number",
+            words: [String] => `{words.len()} words`,
+            _ => "other",
+        }
+        print(`{key} is {kind}`)
+    }
+}

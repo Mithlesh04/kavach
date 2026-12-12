@@ -1,0 +1,36 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "mix"
+about = "A pure money package ({money}) beside a receipts package granted Console ({receipts}), with the project's default capabilities {caps}, prints the total."
+spec = "10.12, 8.1, 10.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "use, pub(out), uses, kavach-toml.capabilities.default"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\n{caps.line}\n\n[dependencies]\n{money.line}\n{receipts.line}\n", "libs/money/kavach.toml" = "[package]\nname = \"money\"\nversion = \"0.1.0\"\n", "libs/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int {\n    amount * 100\n}\n", "libs/receipts/kavach.toml" = "[package]\nname = \"receipts\"\nversion = \"0.1.0\"\n", "libs/receipts/src/lib.kav" = "pub(out) fn show(cents: Int) uses Console {\n    print(`total {{cents}} cents`)\n}\n" }
+template = '''
+use money
+use receipts
+
+fn main() {
+    receipts.show(money.cents(12))
+}
+'''
+expect_output = ["total 1200 cents"]
+
+[axes]
+money = [
+  { name = "inline",     line = "money = { path = \"libs/money\" }" },
+  { name = "can-empty",  line = "money = { path = \"libs/money\", can = [] }" },
+  { name = "dotted",     line = "money.path = \"libs/money\"" },
+]
+receipts = [
+  { name = "console",       line = "receipts = { path = \"libs/receipts\", can = [\"Console\"] }" },
+  { name = "console-env",   line = "receipts = { path = \"libs/receipts\", can = [\"Console\", \"Env\"] }" },
+  { name = "unsafe-false",  line = "receipts = { path = \"libs/receipts\", can = [\"Console\"], unsafe = false }" },
+]
+caps = [
+  { name = "left-out",  line = "" },
+  { name = "empty",     line = "default = []" },
+  { name = "console",   line = "default = [\"Console\"]" },
+]

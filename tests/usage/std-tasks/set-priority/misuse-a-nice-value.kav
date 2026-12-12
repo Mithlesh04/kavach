@@ -1,0 +1,22 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: A Linux nice value is not a priority: an Int given to set_priority is refused, as it takes only a Priority.
+// Spec: 9.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.tasks
+//
+//     fn main() {
+//         tasks.set_priority(Priority.High)
+//         print("raised")
+//     }
+// expect compile error
+
+use std.tasks
+
+fn main() {
+    tasks.set_priority(-10)    // error: type-mismatch
+    print("raised")
+}

@@ -1,0 +1,17 @@
+// Item: std.time.parse_period
+// Category: misuse
+// About: parse_period reads text; a Duration made in code is put in a Period with its duration field.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const grace = time.Period(duration: 3.hours)
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const grace = try time.parse_period(3.hours)     // error: type-mismatch
+    print(grace.iso())
+}

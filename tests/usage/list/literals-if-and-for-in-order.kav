@@ -1,0 +1,19 @@
+// Item: list
+// Category: literals
+// About: Plain, `if` and `for` items mix in one list literal, and the items come in the order written.
+// Spec: 2.2, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, for
+// expect output: ["Home", "Profile", "a!", "b!", "Help"]
+// expect output: ["Home", "Help"]
+
+fn menu(signed_in: Bool, pages: [String]) -> [String] {
+    ["Home", if signed_in { "Profile" }, for p in pages { p + "!" }, "Help"]
+}
+
+fn main() {
+    print(menu(true, ["a", "b"]))
+    print(menu(false, []))
+}

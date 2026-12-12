@@ -1,0 +1,257 @@
+schema = 1
+item = "std.term.{func}"
+category = "mix"
+about = "term.{func} is used {with.how}; output is not a terminal, so the text prints unchanged."
+spec = "14.13, 1.9, 1.10, 1.11, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.20, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.5, 9.4"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, for, continue, while, break, operator.compound-assignment, fail, try, catch, operator.default, operator.optional-chain, if let, lambda, list.map, list.join, interface, generics, record, union, freeze, named-arguments, tuple, dict, set.of, channel, sender.put, sender.close"
+strength = "pairwise"
+template = '''
+use std.term
+
+{with.decl}fn main() {
+{with.code}
+}
+'''
+expect_output = ["{with.out}"]
+
+[axes]
+func = [
+  { name = "black",     open = "term.black(",     close = ")" },
+  { name = "red",       open = "term.red(",       close = ")" },
+  { name = "green",     open = "term.green(",     close = ")" },
+  { name = "yellow",    open = "term.yellow(",    close = ")" },
+  { name = "blue",      open = "term.blue(",      close = ")" },
+  { name = "magenta",   open = "term.magenta(",   close = ")" },
+  { name = "cyan",      open = "term.cyan(",      close = ")" },
+  { name = "white",     open = "term.white(",     close = ")" },
+  { name = "gray",      open = "term.gray(",      close = ")" },
+  { name = "bold",      open = "term.bold(",      close = ")" },
+  { name = "dim",       open = "term.dim(",       close = ")" },
+  { name = "italic",    open = "term.italic(",    close = ")" },
+  { name = "underline", open = "term.underline(", close = ")" },
+  { name = "style",     open = "term.style(",     close = ", fg: Color.Black, bg: Color.Yellow)" },
+]
+
+[[axes.with]]
+name = "if-else"
+how = "in each branch of an if that gives a value"
+decl = ""
+out = "disk low"
+code = '''
+    const free_gb = 3
+    const label = if free_gb < 5 { {func.open}"low"{func.close} } else { {func.open}"ok"{func.close} }
+    print(`disk {{label}}`)'''
+
+[[axes.with]]
+name = "match-guard"
+how = "in a match arm with a guard, in a for loop"
+decl = ""
+out = "12 left\nalmost out"
+code = '''
+    for left in [12, 2] {
+        const note = match left {
+            n if n < 5 => {func.open}"almost out"{func.close},
+            n => `{{n}} left`,
+        }
+        print(note)
+    }'''
+
+[[axes.with]]
+name = "for-continue"
+how = "in a for loop that skips empty names with continue"
+decl = ""
+out = "lint passed\ntests passed"
+code = '''
+    for name in ["lint", "", "tests"] {
+        if name == "" {
+            continue
+        }
+        print({func.open}name{func.close} + " passed")
+    }'''
+
+[[axes.with]]
+name = "while-break"
+how = "in a while loop left with break"
+decl = ""
+out = "gave up after 3 tries"
+code = '''
+    let tries = 0
+    while true {
+        tries += 1
+        if tries == 3 {
+            print({func.open}`gave up after {{tries}} tries`{func.close})
+            break
+        }
+    }'''
+
+[[axes.with]]
+name = "errors"
+how = "as the last value of a function that can fail, passed on with try and handled with catch"
+out = "code 1, code 2\nfailed: bad code -4"
+decl = '''
+fn label(code: Int) -> String ! Error {
+    if code < 0 {
+        fail Error(`bad code {{code}}`)
+    }
+    {func.open}`code {{code}}`{func.close}
+}
+
+fn report(codes: [Int]) -> String ! Error {
+    let parts: [String] = []
+    for code in codes {
+        parts.push(try label(code))
+    }
+    parts.join(", ")
+}
+
+'''
+code = '''
+    print(report([1, 2]) catch "?")
+    print(report([3, -4]) catch e => `failed: {{e}}`)'''
+
+[[axes.with]]
+name = "optionals"
+how = "on what ?? and ?. give, and inside if let"
+decl = ""
+out = "guest\nASHA\nasha is here"
+code = '''
+    const nick: String? = none
+    const name: String? = "asha"
+    print({func.open}nick ?? "guest"{func.close})
+    print({func.open}name?.upper() ?? "nobody"{func.close})
+    if let found = name {
+        print({func.open}found{func.close} + " is here")
+    }'''
+
+[[axes.with]]
+name = "lambdas"
+how = "in a lambda given to map, in a closure over a local, and in a template"
+decl = ""
+out = "lint, tests\nbuild ok\n[done]"
+code = '''
+    print(["lint", "tests"].map(n => {func.open}n{func.close}).join(", "))
+    const mark = "ok"
+    const tag = (n: String) => {func.open}`{{n}} {{mark}}`{func.close}
+    print(tag("build"))
+    const done = {func.open}"done"{func.close}
+    print(`[{{done}}]`)'''
+
+[[axes.with]]
+name = "generic-bound"
+how = "in a generic function whose type parameter must implement an interface"
+out = "build\ndeploy"
+decl = '''
+interface Named {
+    fn name(self) -> String
+}
+
+type Job: Named {
+    title: String
+
+    fn name(self) -> String {
+        self.title
+    }
+}
+
+fn badge<T: Named>(item: T) -> String {
+    {func.open}item.name(){func.close}
+}
+
+'''
+code = '''
+    for job in [Job(title: "build"), Job(title: "deploy")] {
+        print(badge(job))
+    }'''
+
+[[axes.with]]
+name = "method"
+how = "in a method of a record"
+out = "lint ok\ntests"
+decl = '''
+type Check {
+    name: String
+    passed: Bool
+
+    fn line(self) -> String {
+        if self.passed {
+            self.name + " ok"
+        } else {
+            {func.open}self.name{func.close}
+        }
+    }
+}
+
+'''
+code = '''
+    print(Check(name: "lint", passed: true).line())
+    print(Check(name: "tests", passed: false).line())'''
+
+[[axes.with]]
+name = "named-defaults"
+how = "in a function called with and without a named argument that has a default"
+out = "* ready\n! ready"
+decl = '''
+fn banner(text: String, mark: String = "*") -> String {
+    {func.open}mark + " " + text{func.close}
+}
+
+'''
+code = '''
+    print(banner("ready"))
+    print(banner("ready", mark: "!"))'''
+
+[[axes.with]]
+name = "collections"
+how = "inside a list, a dict, a tuple and a set that are printed whole"
+decl = ""
+out = '''
+["tea", "milk"]
+{"drink": "tea"}
+("tea", 2)
+Set.of("tea")'''
+code = '''
+    const word = {func.open}"tea"{func.close}
+    print([word, "milk"])
+    print({"drink": word})
+    print((word, 2))
+    print(Set.of(word))'''
+
+[[axes.with]]
+name = "record-union-frozen"
+how = "as a record's field, a union variant's payload and an item of a frozen list, printed whole"
+out = '''
+Line(level: "warn", text: "disk full")
+Info(text: "saved")
+Warn(text: "disk full")
+["tea"]'''
+decl = '''
+type Note = Info(text: String) | Warn(text: String)
+
+type Line {
+    level: String
+    text: String
+}
+
+'''
+code = '''
+    print(Line(level: "warn", text: {func.open}"disk full"{func.close}))
+    print(Note.Info(text: "saved"))
+    print(Note.Warn(text: {func.open}"disk full"{func.close}))
+    const kept = [{func.open}"tea"{func.close}].freeze()
+    print(kept)'''
+
+[[axes.with]]
+name = "channel"
+how = "as values put into a channel and taken out in a for loop"
+decl = ""
+out = "first\nsecond"
+code = '''
+    const (send, receive) = Channel<String>(capacity: 2)
+    send.put({func.open}"first"{func.close})
+    send.put({func.open}"second"{func.close})
+    send.close()
+    for text in receive {
+        print(text)
+    }'''

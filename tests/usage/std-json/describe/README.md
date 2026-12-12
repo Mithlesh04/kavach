@@ -10,9 +10,11 @@
 | n/a | inputs | | a named function or a function value, both in forms and stages |
 | [conformance: json-describe-describes-a-function](../../../conformance/02-types/json-describe-describes-a-function.kav) | types | conformance | parameter, result and error schemas |
 | [nest-count-the-parameters](nest-count-the-parameters.kav) | nest | positive | its parameters counted inside a template |
+| [nest-examples-as-written](nest-examples-as-written.kav) | nest | positive | its `examples`, each clause as written |
 | [chain-parameter-names](chain-parameter-names.kav) | chain | positive | its parameters' names joined |
 | [places-module-constant](places-module-constant.kav) | places | positive | a module constant |
 | [conformance: json-describe-describes-a-function](../../../conformance/02-types/json-describe-describes-a-function.kav) | mix | conformance | with `uses`, `example` and an error type |
+| [mix-a-list-of-handlers.cases.toml](mix-a-list-of-handlers.cases.toml) | mix | positive, 3 rows | a list of function values and a closure, with `if let` and `example` |
 | [edges-no-doc-and-no-parameters](edges-no-doc-and-no-parameters.kav) | edges | positive | no doc, parameters, capabilities or examples |
 | [edges-doc-over-two-lines](edges-doc-over-two-lines.kav) | edges | positive | a doc comment of two lines |
 | [misuse-value-gives-an-optional](misuse-value-gives-an-optional.kav) | misuse | negative | a function value's description is optional |

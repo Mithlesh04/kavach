@@ -1,0 +1,24 @@
+// Item: std.audio.opus_encoder
+// Category: basic
+// About: An Opus encoder for speech at 16,000 frames a second, in mono, turns 20 ms of samples (320) into one packet, which decodes at 48,000 frames a second to 960 frames.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.opus_decoder, for, try
+// expect output: 16000 1
+// expect output: 48000 1 960
+
+use std.audio
+
+fn main() ! AudioError {
+    const enc = audio.opus_encoder(16_000, 1)
+    print(`{enc.rate} {enc.channels}`)
+    let frame: [Float32] = []
+    for _ in 0..320 {
+        frame.push(Float32(0.0))
+    }
+    const packet = enc.encode(frame)
+    const heard = try audio.opus_decoder().decode(packet)
+    print(`{heard.rate} {heard.channels} {heard.frames}`)
+}

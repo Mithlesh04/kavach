@@ -1,0 +1,31 @@
+schema = 1
+item = "decimal"
+category = "convert"
+about = "A Decimal<digits: 10, places: 2> holding 19.99 converts into {to} as {shown}."
+spec = "2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn convert(price: Decimal<digits: 10, places: 2>) -> {to} {
+    {to}(price)
+}
+
+fn main() {
+    print(convert(19.99))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "to", "shown"]
+rows = [
+  ["Decimal",         "Decimal",                         "19.99"],
+  ["other-places",    "Decimal<digits: 6, places: 3>",   "19.99"],
+  ["one-place",       "Decimal<digits: 6, places: 1>",   "20.0"],
+  ["Int",             "Int",                             "19"],
+  ["Int8",            "Int8",                            "19"],
+  ["UInt-bits-5",     "UInt<bits: 5>",                   "19"],
+  ["range",           "Int<range: 0..=20>",              "19"],
+  ["BigInt",          "BigInt",                          "19"],
+  ["Float",           "Float",                           "19.99"],
+  ["Float32",         "Float32",                         "19.99"],
+  ["String",          "String",                          "19.99"],
+]

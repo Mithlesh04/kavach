@@ -18,7 +18,7 @@
 // File: libs/catalog/src/lib.kav
 //     use std.fs
 //
-//     pub fn load(path: String) -> String ! FsError uses Fs {
+//     pub(out) fn load(path: String) -> String ! FsError uses Fs {
 //         try fs.read_text(path)
 //     }
 // expect exit: 0

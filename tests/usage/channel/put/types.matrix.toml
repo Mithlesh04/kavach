@@ -1,0 +1,27 @@
+schema = 1
+item = "sender.put"
+category = "types"
+about = "A {elem.type} put into a channel of capacity {cap} comes out of take as it went in, and the closed channel then gives Closed."
+spec = "9.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "receiver.take, sender.close, match, for"
+strength = "pairwise"
+template = '''
+fn main() {
+    const (send, receive) = Channel<{elem.type}>(capacity: {cap})
+    send.put({elem.sample})
+    send.close()
+    for _round in 0..2 {
+        match receive.take() {
+            Taken.Item(value) => print(value)
+            Taken.Closed => print("closed")
+        }
+    }
+}
+'''
+expect_output = ["{elem.shown}", "closed"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+cap = ["1", "4"]

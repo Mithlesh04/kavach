@@ -1,0 +1,65 @@
+schema = 1
+item = "std.term.prompt_int"
+category = "mix"
+about = "term.prompt_int's answer is used {how}; each question and a space are printed before the answer is read."
+spec = "14.13, 14.6, 1.10, 1.11, 2.2, 2.7, 3.3, 4.2, 4.3, 4.5, 4.6, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "match, if let, operator.range, list.map, list.sum, lambda, while, break, operator.default, spawn, task.wait, catch"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["match-guard-adult", "in a match on the optional, an arm with a guard and one without", "42", '''
+    match term.prompt_int("Age?") {
+        none => print("no age"),
+        age if age < 18 => print(`child of {age}`),
+        age => print(`adult of {age}`),
+    }''', "Age? adult of 42"],
+  ["match-guard-child", "in a match on the optional, the arm whose guard holds", "7", '''
+    match term.prompt_int("Age?") {
+        none => print("no age"),
+        age if age < 18 => print(`child of {age}`),
+        age => print(`adult of {age}`),
+    }''', "Age? child of 7"],
+  ["match-guard-none", "in a match on the optional, at the end of input", "", '''
+    match term.prompt_int("Age?") {
+        none => print("no age"),
+        age if age < 18 => print(`child of {age}`),
+        age => print(`adult of {age}`),
+    }''', "Age? no age"],
+  ["if-let-range", "in if let, as the end of a range that is added up", "5", '''
+    if let n = term.prompt_int("How many?") {
+        print((1..=n).sum(i => i))
+    }''', "How many? 15"],
+  ["map-questions", "in a lambda map calls for each question, then added up", '''
+2
+3''', '''
+    const counts = ["Adults?", "Children?"].map(q => term.prompt_int(q) ?? 0)
+    print(counts, counts.sum(c => c))''', "Adults? Children? [2, 3] 5"],
+  ["while-break", "in a while loop that a 0 leaves with break", '''
+7
+12
+9
+0''', '''
+    let best = 0
+    while true {
+        const score = term.prompt_int("Score?") ?? 0
+        if score == 0 {
+            break
+        }
+        best = best.max(score)
+    }
+    print(`best {best}`)''', "Score? Score? Score? Score? best 12"],
+  ["spawned-task", "in a spawned task that main waits for", "9000", '''
+    const task = spawn term.prompt_int("Port?")
+    const port = task.wait() catch none
+    print(port ?? 8080)''', "Port? 9000"],
+]

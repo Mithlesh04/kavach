@@ -1,0 +1,25 @@
+// Item: std.fs.write_bytes
+// Category: fails
+// About: Inside a function with uses Fs("folder"), writing bytes outside that folder fails with Denied and writes nothing.
+// Spec: 14.3, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// expect output: Denied(path: "usage-fs-write-bytes-fails/score.bin")
+// expect output: false
+
+use std.fs
+
+fn save(path: String) ! FsError uses Fs("./usage-fs-write-bytes-fails/saves") {
+    try fs.write_bytes(path, Bytes([0, 0, 1, 44]))
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-bytes-fails"
+    try fs.create_dir(`{dir}/saves`)
+    save(`{dir}/score.bin`) catch e => print(e)
+    print(fs.exists(`{dir}/score.bin`))
+    try fs.remove_all(dir)
+}

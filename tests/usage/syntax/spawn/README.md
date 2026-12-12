@@ -7,15 +7,21 @@
 | [basic-call-then-wait](basic-call-then-wait.kav) | basic | positive | spawn a call, wait for its value |
 | [forms.matrix.toml](forms.matrix.toml) | forms | positive, matrix | plain, `thread` and `cores` × call, block, method call, worked-out function × const or typed; run on 1, 2 and all cores |
 | n/a | layout | | made by the tool |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | literals, a `let` changed after the spawn, calls as arguments worked out at the spawn, a method call, a block, an expression that is no call, a function value, a function worked out from a call, a block reading one field |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a task giving every type from values.toml, its `Task<T>` written or inferred |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | tasks kept in a list by a `for`, spawned blocks that spawn, three deep, an argument that waits for another task, one task from each branch of an `if` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | `(spawn f()).wait()`, then list methods, two waits giving the same, `try` on the wait then arithmetic |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | each arm spawns its own task |
 | [places-inside-another-task](places-inside-another-task.kav) | places | positive | a task spawns and waits for tasks of its own |
 | [mix-with-catch-fallback](mix-with-catch-fallback.kav) | mix | failure | a task's error caught at the wait |
+| [mix-a-panic-in-the-task-releases-first](mix-a-panic-in-the-task-releases-first.kav) | mix | positive; failure under test | a task that panics runs its `Drop` cleanup before `.wait()` gives the error (interpreter only: Cranelift code runs no `drop` on a panic, 5.6) |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, matrix | 0, 1, 2 and 1000 tasks of each kind, repeated |
 | [misuse-arithmetic-on-the-task](misuse-arithmetic-on-the-task.kav) | misuse | negative | `spawn f(x) * 10` multiplies a task |
 | [misuse-task-used-as-its-value](misuse-task-used-as-its-value.kav) | misuse | negative | a `Task` is not its value |
 | [fails-error-passed-on-with-try](fails-error-passed-on-with-try.kav) | fails | failure | `try` on a failed wait ends `main` with exit code 1 |
+| [fails-an-argument-panics-in-the-spawning-code](fails-an-argument-panics-in-the-spawning-code.kav) | fails | failure | an argument worked out at the spawn panics in the spawning function, after the first task's value printed |
 | [recipes-load-a-dashboard](recipes-load-a-dashboard.kav) | recipes | positive | two parts worked out at once |
 | [stages-same-at-every-core-count.matrix.toml](stages-same-at-every-core-count.matrix.toml) | stages | positive, matrix | plain, `thread` and `cores` tasks summing squares print the same in run and build, on 1, 2 and all cores |
 | [stages-thread-prints-in-its-turn](stages-thread-prints-in-its-turn.kav) | stages | positive | a `spawn thread` task a build lets compute ahead still prints in its turn |
 
-Already in the conformance tests, not repeated here ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `spawn-and-wait`, `spawn-takes-its-arguments-when-it-starts`, `a-spawned-function-is-worked-out-at-the-spawn`, `a-spawned-call-through-optional-runs-in-the-task`, `a-spawn-alone-is-waited-for-by-nobody`, `each-spawn-in-a-loop-copies-that-rounds-values`, `each-spawn-chooses-how-it-runs`, `a-panic-stops-only-its-task`, `functions-wait-for-their-tasks`, `tasks-take-turns`.
+Already in the conformance tests, not repeated here ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `spawn-and-wait`, `spawn-takes-its-arguments-when-it-starts`, `a-spawned-function-is-worked-out-at-the-spawn`, `a-spawned-call-through-optional-runs-in-the-task`, `a-spawn-alone-is-waited-for-by-nobody`, `each-spawn-in-a-loop-copies-that-rounds-values`, `each-spawn-chooses-how-it-runs`, `a-panic-stops-only-its-task`, `functions-wait-for-their-tasks`, `tasks-take-turns`, `a-waiting-cores-task-gives-its-worker-to-others` (a tree of `spawn cores` tasks that wait, 9.8).

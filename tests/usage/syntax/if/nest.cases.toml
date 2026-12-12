@@ -1,0 +1,30 @@
+schema = 1
+item = "if"
+category = "nest"
+about = "An if is nested {place}."
+spec = "4.1, 1.9, 1.7, 4.3, 4.4, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "match, for, while, let, list"
+template = """
+fn main() {
+    const age = 30
+    const member = true
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "code", "out"]
+rows = [
+  ["in-an-if-branch", "if age >= 18 {\n        if member {\n            print(\"adult member\")\n        } else {\n            print(\"adult\")\n        }\n    }", "adult member"],
+  ["in-an-else-branch", "if age < 18 {\n        print(\"child\")\n    } else {\n        if member {\n            print(\"member\")\n        } else {\n            print(\"guest\")\n        }\n    }", "member"],
+  ["in-an-if-condition", "if (if member { age > 10 } else { false }) {\n        print(\"yes\")\n    }", "yes"],
+  ["in-both-branches-of-an-if-value", "const label = if member { if age > 60 { \"senior\" } else { \"member\" } } else { if age > 60 { \"old guest\" } else { \"guest\" } }\n    print(label)", "member"],
+  ["in-a-match-arm", "match age {\n        30 => if member { print(\"thirty, member\") } else { print(\"thirty\") },\n        _ => print(\"other\"),\n    }", "thirty, member"],
+  ["in-a-for-body", "for n in [age, age + 1, age + 2] {\n        if member and n % 2 != 0 {\n            print(n)\n        }\n    }", "31"],
+  ["in-a-while-body", "let n = age\n    while n < age + 3 {\n        if member and n == age + 1 {\n            print(n)\n        }\n        n += 1\n    }", "31"],
+  ["in-a-template", "print(`{if member { \"member\" } else { \"guest\" } } of {age}`)", "member of 30"],
+  ["in-a-list-literal", "const sizes = [if member { 2 } else { 1 }, age]\n    print(sizes)", "[2, 30]"],
+  ["in-arithmetic", "const price = 100 + (if member { 10 } else { 0 }) + age\n    print(price)", "140"],
+  ["in-a-lambda-in-an-if", "if member {\n        const label = n => if n > 18 { \"adult\" } else { \"child\" }\n        print(label(age))\n    }", "adult"],
+]

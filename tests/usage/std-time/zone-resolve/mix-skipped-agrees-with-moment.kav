@@ -1,0 +1,20 @@
+// Item: std.time.Zone.resolve
+// Category: mix
+// About: For a skipped time, the later moment resolve gives is the one moment gives.
+// Spec: 14.4, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.time.Zone.moment
+// expect output: true
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const dt = try time.parse_datetime("2026-03-08T02:30:00")
+    match new_york.resolve(dt) {
+        time.Local.Skipped(_, later) => print(later == new_york.moment(dt)),
+        _ => print("not skipped"),
+    }
+}

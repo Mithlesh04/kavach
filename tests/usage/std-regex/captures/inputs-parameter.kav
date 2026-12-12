@@ -10,7 +10,7 @@
 
 use std.regex
 
-fn port_of(line: String, rule: Regex) -> String? {
+fn port_of(line: String, rule: regex.Regex) -> String? {
     const groups = rule.captures(line) ?? []
     groups.get(1)
 }

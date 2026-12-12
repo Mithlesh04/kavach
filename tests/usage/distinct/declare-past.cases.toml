@@ -24,5 +24,6 @@ rows = [
   ["an-optional", "Int?"],
   ["a-tuple",    "(Int, Int)"],
   ["bytes",      "Bytes"],
+  ["fixed-bytes", "Bytes<len: 2>"],
   ["a-record",   "Point"],
 ]

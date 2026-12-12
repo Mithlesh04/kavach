@@ -1,0 +1,38 @@
+// Item: std.net.parse_cidr
+// Category: recipes
+// About: Firewall rules are read from text, and each client gets the action of the first rule whose network holds it.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, std.net.parse_ip, std.net.Cidr.contains
+// expect output: 10.1.1.5: deny
+// expect output: 10.2.0.1: allow
+// expect output: 192.0.2.1: deny
+
+use std.net
+
+type Rule {
+    network: Cidr
+    action: String
+}
+
+fn action_for(rules: [Rule], client: IpAddress) -> String {
+    for rule in rules {
+        if rule.network.contains(client) {
+            return rule.action
+        }
+    }
+    "deny"
+}
+
+fn main() ! Error {
+    let rules: [Rule] = []
+    for line in ["10.1.0.0/16 deny", "10.0.0.0/8 allow"] {
+        const parts = line.split(" ")
+        rules.push(Rule(network: try net.parse_cidr(parts[0]), action: parts[1]))
+    }
+    for text in ["10.1.1.5", "10.2.0.1", "192.0.2.1"] {
+        print(`{text}: {action_for(rules, try net.parse_ip(text))}`)
+    }
+}

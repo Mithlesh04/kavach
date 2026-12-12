@@ -1,0 +1,249 @@
+schema = 1
+item = "sender.put"
+category = "mix"
+about = "Three amounts are put {producer.name}, and after close a consumer {consumer.name}: a result that doesn't hang on the order they came in."
+spec = "9.4, 9.1, 9.6, 9.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 2.2, 2.4, 2.6, 2.7, 5.2, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "sender.close, receiver.take, for, if, while, break, match, if let, record, union, dict.values, spawn, task.wait, within, timeout, try, catch, list.push, list.sort, std.time.Duration"
+strength = "pairwise"
+template = '''
+{producer.top}{consumer.top}fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4)
+{producer.code}
+    send.close()
+{consumer.code}
+}
+'''
+expect_output = ["{consumer.out}"]
+
+[[axes.producer]]
+name = "in a for loop"
+top = ""
+code = '''
+    for amount in [40, 90, 20] {
+        send.put(amount)
+    }'''
+
+[[axes.producer]]
+name = "in an if that skips what is not above zero"
+top = ""
+code = '''
+    for amount in [40, 0, 90, -5, 20] {
+        if amount > 0 {
+            send.put(amount)
+        }
+    }'''
+
+[[axes.producer]]
+name = "in a while loop that breaks at the first zero"
+top = ""
+code = '''
+    const amounts = [40, 90, 20, 0, 70]
+    let i = 0
+    while i < amounts.len() {
+        if amounts[i] == 0 {
+            break
+        }
+        send.put(amounts[i])
+        i += 1
+    }'''
+
+[[axes.producer]]
+name = "from a match arm with a guard on a union"
+top = '''
+type Line = Sale(amount: Int) | Refund(amount: Int)
+
+'''
+code = '''
+    const lines = [Line.Sale(amount: 40), Line.Refund(amount: 15), Line.Sale(amount: 0), Line.Sale(amount: 90), Line.Sale(amount: 20)]
+    for line in lines {
+        match line {
+            Line.Sale(amount) if amount > 0 => send.put(amount),
+            Line.Sale(_) => {},
+            Line.Refund(_) => {},
+        }
+    }'''
+
+[[axes.producer]]
+name = "from the field of each paid record"
+top = '''
+type Sale {
+    amount: Int
+    paid: Bool
+}
+
+'''
+code = '''
+    const sales = [Sale(amount: 40, paid: true), Sale(amount: 75, paid: false), Sale(amount: 90, paid: true), Sale(amount: 20, paid: true)]
+    for sale in sales {
+        if sale.paid {
+            send.put(sale.amount)
+        }
+    }'''
+
+[[axes.producer]]
+name = "from the optionals that hold a value"
+top = ""
+code = '''
+    const found: [Int?] = [40, none, 90, 20, none]
+    for item in found {
+        if let amount = item {
+            send.put(amount)
+        }
+    }'''
+
+[[axes.producer]]
+name = "from the values of a dict"
+top = ""
+code = '''
+    const tabs = {"asha": 40, "ravi": 90, "mina": 20}
+    for amount in tabs.values() {
+        send.put(amount)
+    }'''
+
+[[axes.producer]]
+name = "by one spawned task"
+top = '''
+fn feed(send: Sender<Int>, amounts: [Int]) -> Int {
+    for amount in amounts {
+        send.put(amount)
+    }
+    amounts.len()
+}
+
+'''
+code = '''
+    const feeder = spawn feed(send, [40, 90, 20])
+    const _fed = feeder.wait() catch 0'''
+
+[[axes.producer]]
+name = "by three spawned tasks one amount each"
+top = '''
+fn feed(send: Sender<Int>, amounts: [Int]) -> Int {
+    for amount in amounts {
+        send.put(amount)
+    }
+    amounts.len()
+}
+
+'''
+code = '''
+    let feeders: [Task<Int>] = []
+    for part in [[40], [90], [20]] {
+        feeders.push(spawn feed(send, part))
+    }
+    for feeder in feeders {
+        const _fed = feeder.wait() catch 0
+    }'''
+
+[[axes.producer]]
+name = "by a task with a time limit it keeps"
+top = '''
+fn feed(send: Sender<Int>, amounts: [Int]) -> Int {
+    for amount in amounts {
+        send.put(amount)
+    }
+    amounts.len()
+}
+
+'''
+code = '''
+    const feeder = spawn feed(send, [40, 90, 20]) within 1.seconds
+    const _fed = feeder.wait() catch 0'''
+
+[[axes.producer]]
+name = "with try and a timeout in a function that can fail"
+top = '''
+fn feed_in_time(send: Sender<Int>, amounts: [Int]) -> Int ! Error {
+    for amount in amounts {
+        try send.put(amount).timeout(1.seconds)
+    }
+    amounts.len()
+}
+
+'''
+code = '''
+    const _fed = feed_in_time(send, [40, 90, 20]) catch 0'''
+
+[[axes.consumer]]
+name = "adds them up in a for loop"
+top = ""
+out = "150"
+code = '''
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(total)'''
+
+[[axes.consumer]]
+name = "counts those of 50 or more with an if"
+top = ""
+out = "1"
+code = '''
+    let big = 0
+    for amount in receive {
+        if amount >= 50 {
+            big += 1
+        }
+    }
+    print(big)'''
+
+[[axes.consumer]]
+name = "takes in a while loop until a match arm breaks"
+top = ""
+out = "150"
+code = '''
+    let total = 0
+    while true {
+        const amount = match receive.take() {
+            Taken.Item(value) => value,
+            Taken.Closed => break,
+        }
+        total += amount
+    }
+    print(total)'''
+
+[[axes.consumer]]
+name = "scores each take with a guarded arm"
+top = ""
+out = "4"
+code = '''
+    let points = 0
+    while true {
+        points += match receive.take() {
+            Taken.Item(value) if value >= 50 => 2,
+            Taken.Item(_) => 1,
+            Taken.Closed => break,
+        }
+    }
+    print(points)'''
+
+[[axes.consumer]]
+name = "collects them and prints them sorted"
+top = ""
+out = "[20, 40, 90]"
+code = '''
+    let got: [Int] = []
+    for amount in receive {
+        got.push(amount)
+    }
+    print(got.sort())'''
+
+[[axes.consumer]]
+name = "hands the receiver to a task that adds them up"
+top = '''
+fn add_up(receive: Receiver<Int>) -> Int {
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    total
+}
+
+'''
+out = "150"
+code = '''
+    const adder = spawn add_up(receive)
+    print(adder.wait() catch -1)'''

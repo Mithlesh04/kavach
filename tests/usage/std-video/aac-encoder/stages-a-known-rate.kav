@@ -1,0 +1,17 @@
+// Item: std.video.aac_encoder
+// Category: stages
+// About: A rate of 32,000 written in the code breaks `aac_encoder`'s `require` with values known while compiling, so it is a compile error, not the panic a rate worked out while running gives.
+// Spec: 14.38, 7.7, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Known-bug: not built (spec 14.38)
+// expect compile error
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const enc = try video.aac_encoder(32_000, 2)       // error: always-fails
+    print(enc.rate)
+}

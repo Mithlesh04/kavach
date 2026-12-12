@@ -1,0 +1,22 @@
+// Item: std.json.encode_texts
+// Category: types
+// About: A record read by decode_texts is written back field by field: a Float32 as print writes it, and a field left to its default.
+// Spec: 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode_texts
+// expect output: ["a7", "0.1", "true"]
+
+use std.json
+
+type Reading {
+    sensor: String
+    value: Float32
+    ok: Bool = true
+}
+
+fn main() ! JsonError {
+    const r = try json.decode_texts<Reading>(["sensor", "value"], ["a7", "0.1"])
+    print(json.encode_texts(r))
+}

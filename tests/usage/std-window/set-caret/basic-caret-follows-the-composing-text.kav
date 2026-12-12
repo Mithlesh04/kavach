@@ -1,0 +1,33 @@
+// Item: std.window.set_caret
+// Category: basic
+// About: While an input method composes, the program says where the caret is, worked out from the place `Composing` gives, so the input method's list shows beside it.
+// Spec: 14.22.2, 14.22, 14.22.8, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.set_text_input, std.window.events, for, match
+// expect test pass
+
+use std.window
+
+/// Where the caret is across the text box: 8 pixels a character, from 20.
+fn caret_x(characters: Int) -> Float {
+    20.0 + Float(characters) * 8.0
+}
+
+test "the caret is told where the composed text ends" uses Window, Input with Window = fake(events: [Event.Composing(text: "にほん", from: 3, to: 3)]) {
+    const win = try window.open("Notes", 640, 480)
+    win.listen_input()
+    win.set_text_input(true)
+    let told: [Int] = []
+    for e in win.events() {
+        match e {
+            Event.Composing(_, at, _) => {
+                win.set_caret(caret_x(at), 40.0, 2.0, 18.0)
+                told.push(at)
+            },
+            _ => {}
+        }
+    }
+    assert told == [3]
+}

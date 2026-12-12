@@ -8,3 +8,4 @@
 | [chain-pixels-made-in-a-loop](chain-pixels-made-in-a-loop.kav) | chain | positive | a gradient at the window's size |
 | [misuse-pixels-are-uint8](misuse-pixels-are-uint8.kav) | misuse | negative | a `[Int]` of pixels |
 | n/a | inputs, nest, edges | | wrong sizes and mixing with a GPU screen: in the conformance tests |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

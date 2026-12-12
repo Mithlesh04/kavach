@@ -1,0 +1,24 @@
+// Item: std.uuid.Uuid.compare
+// Category: mix
+// About: Records are sorted by their uuid.Uuid field with sort_by.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort_by, list.map, record
+// expect output: ["first", "second"]
+
+use std.uuid
+
+type Event {
+    id: uuid.Uuid
+    name: String
+}
+
+fn main() {
+    const events = [
+        Event(id: uuid.Uuid(high: 9, low: 0), name: "second"),
+        Event(id: uuid.Uuid(high: 3, low: 0), name: "first"),
+    ]
+    print(events.sort_by(.id).map(e => e.name))
+}

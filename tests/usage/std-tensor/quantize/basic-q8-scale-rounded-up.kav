@@ -1,0 +1,19 @@
+// Item: std.tensor.Tensor.quantize
+// Category: basic
+// About: Q8's scale is the smallest Float16 at or above 1.0 / 127, 0x2009, so 1.0 is 127 steps and -0.5 is -63.
+// Spec: 14.35, 1.11, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of, std.tensor.Quantized.dequantize, std.tensor.Quant
+// expect output: Bytes(09207fc1)
+// expect output: -0.49651337
+
+use std.tensor
+
+fn main() {
+    const w = tensor.of([1.0] + (0..31).map(_ => -0.5))
+    const q = w.quantize(Quant.Q8)
+    print(q.blocks[0:4])
+    print(q.dequantize()[1])
+}

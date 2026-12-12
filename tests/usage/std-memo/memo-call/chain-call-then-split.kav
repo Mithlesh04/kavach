@@ -1,0 +1,16 @@
+// Item: std.memo.Memo.call
+// Category: chain
+// About: The kept result feeds the next call in a chain.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, string.split, list.len
+// expect output: 3
+
+use std.memo
+
+fn main() {
+    const line = memo.new((names: [String]) => names.join(","))
+    print(line.call(["a", "b", "c"]).split(",").len())
+}

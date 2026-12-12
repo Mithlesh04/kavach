@@ -6,7 +6,7 @@ spec = "14.14"
 since = "1.0.0"
 source = "ai"
 uses = "bytes.to_list"
-template = """
+template = '''
 use std.grpc
 
 type Pair {
@@ -17,7 +17,7 @@ type Pair {
 fn main() {
     print(grpc.encode(Pair(first: {first}, second: 1)).to_list())
 }
-"""
+'''
 expect_output = ["{bytes}"]
 columns = ["case", "first_type", "first", "bytes"]
 rows = [

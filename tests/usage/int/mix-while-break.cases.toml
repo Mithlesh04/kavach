@@ -1,0 +1,50 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A while loop raises a reading of type {in_type} by 3 each round and breaks once `{call}` passes {limit}."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 4.5, 4.6, 4.1, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "while, break, if"
+template = '''
+fn rounds(start: {in_type}) -> Int {
+    let reading = start
+    let count = 0
+    while count < 6 {
+        if {call} > {limit} {
+            break
+        }
+        reading += 3
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    print(rounds({a}), rounds({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "in_type", "call", "limit", "a", "b", "first", "second"]
+rows = [
+  ["abs", "int.abs", "Int16", "reading.abs()", "20", "-7", "12", "6", "3"],
+  ["neg", "int.neg", "Int32", "reading.neg()", "5", "-7", "12", "0", "6"],
+  ["bit-not", "int.bit_not", "Int32", "reading.bit_not()", "5", "-7", "12", "0", "6"],
+  ["count-ones", "int.count_ones", "UInt32", "reading.count_ones()", "2", "7", "12", "0", "1"],
+  ["leading-zeros", "int.leading_zeros", "UInt64", "reading.leading_zeros()", "60", "7", "12", "0", "6"],
+  ["trailing-zeros", "int.trailing_zeros", "Int", "reading.trailing_zeros()", "2", "-7", "12", "5", "4"],
+  ["add", "int.add", "UInt<bits: 12>", "reading.add(5)", "20", "7", "12", "3", "2"],
+  ["sub", "int.sub", "Int<bits: 24>", "reading.sub(5)", "20", "-7", "12", "6", "5"],
+  ["mul", "int.mul", "Int", "reading.mul(3)", "20", "-7", "12", "5", "0"],
+  ["div", "int.div", "Int", "reading.div(4)", "5", "-7", "12", "6", "4"],
+  ["rem", "int.rem", "Int8", "reading.rem(4)", "2", "-7", "12", "6", "1"],
+  ["mod", "int.mod", "UInt8", "reading.mod(4)", "2", "7", "12", "0", "1"],
+  ["div-floor", "int.div_floor", "Int16", "reading.div_floor(4)", "5", "-7", "12", "6", "4"],
+  ["min", "int.min", "Int32", "reading.min(10)", "5", "-7", "12", "5", "0"],
+  ["max", "int.max", "Int32", "reading.max(10)", "20", "-7", "12", "6", "3"],
+  ["clamp", "int.clamp", "Int<bits: 12>", "reading.clamp(0, 10)", "5", "-7", "12", "5", "0"],
+  ["bit-and", "int.bit_and", "UInt64", "reading.bit_and(6)", "5", "7", "12", "0", "1"],
+  ["bit-or", "int.bit_or", "Int<bits: 12>", "reading.bit_or(6)", "20", "-7", "12", "6", "2"],
+  ["wrapping-add", "int.wrapping_add", "Int8", "reading.wrapping_add(120)", "20", "-7", "12", "0", "6"],
+  ["pow", "int.pow", "Int", "reading.pow(2)", "60", "-7", "12", "5", "0"],
+]

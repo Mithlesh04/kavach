@@ -1,0 +1,38 @@
+// Item: kavach-toml.limits.file_lines
+// Category: places
+// About: The project's [limits] never count a dependency's files, so a dependency file longer than file_lines compiles.
+// Spec: 12.1, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "libs/money" }
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 60
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         const cents_per_unit = 100
+//         const total = amount * cents_per_unit
+//         total
+//     }
+// expect output: 300
+
+use money
+
+fn main() {
+    print(money.cents(3))
+}

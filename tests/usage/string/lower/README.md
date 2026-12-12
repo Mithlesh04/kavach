@@ -12,7 +12,7 @@
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | lower is called inside a template. |
 | [chain-then-contains](chain-then-contains.kav) | chain | positive | contains after lower finds a word whatever its case. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-match-dicts-and-lambdas.cases.toml](mix-match-dicts-and-lambdas.cases.toml) | mix | positive, 7 rows | lower in match arms, as a dict key in a loop over words, in find and sort_by lambdas, with unique, in a record's method, and against a module constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | lower takes no argument. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

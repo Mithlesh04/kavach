@@ -1,0 +1,17 @@
+// Item: str-view.trim_start
+// Category: recipes
+// About: Measure how far each line of a YAML-like text is indented, from the spaces trim_start takes off.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.len, list.map
+// expect output: [0, 2, 2]
+
+fn indents(text: String) -> [Int] {
+    text.view().lines().map(line => line.len() - line.trim_start().len())
+}
+
+fn main() {
+    print(indents(`shop:\n  name: chai\n  price: 20`))
+}

@@ -1,0 +1,28 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop over a dict keeps each reading beside `{call}` in a tuple, and the dict prints whole."
+spec = "14.2, 2.1, 1.11, 2.2, 2.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, tuple, for"
+template = '''
+fn main() {
+    const readings: {String: {in_type}} = {"north": {a}, "south": {b}}
+    let shown: {String: ({in_type}, {out_type})} = {:}
+    for (name, reading) in readings {
+        shown[name] = (reading, {call})
+    }
+    print(shown)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "Decimal", "reading.abs()", "-2.345", "19.995", "{\"north\": (-2.345, 2.345), \"south\": (19.995, 19.995)}"],
+  ["clamp", "decimal.clamp", "Decimal", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "{\"north\": (-2.345, 0.00), \"south\": (19.995, 10.00)}"],
+  ["max", "decimal.max", "Decimal", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "{\"north\": (-2.345, 1.50), \"south\": (19.995, 19.995)}"],
+  ["min", "decimal.min", "Decimal", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "{\"north\": (-2.345, -2.345), \"south\": (19.995, 1.50)}"],
+  ["round", "decimal.round", "Decimal", "Decimal", "reading.round(2)", "-2.345", "19.995", "{\"north\": (-2.345, -2.35), \"south\": (19.995, 20.00)}"],
+  ["round-even", "decimal.round_even", "Decimal", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "{\"north\": (-2.345, -2.34), \"south\": (19.995, 20.00)}"],
+]

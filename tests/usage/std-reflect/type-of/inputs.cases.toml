@@ -5,14 +5,14 @@ about = "The type of {code} is {type_name}, of kind {kind}."
 spec = "14.32"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.reflect
 
 fn main() {
     const t = reflect.type_of({code})
     print(`{{t.name}} {{t.kind}}`)
 }
-"""
+'''
 expect_output = ["{type_name} {kind}"]
 columns = ["name", "code", "type_name", "kind"]
 rows = [

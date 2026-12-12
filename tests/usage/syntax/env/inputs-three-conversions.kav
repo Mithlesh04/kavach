@@ -1,0 +1,17 @@
+// Item: env
+// Category: inputs
+// About: Every variable is text: a port read as Int, a flag as Bool with a default when unset, and a list split from commas.
+// Spec: 10.13, 2.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: reveal, int.convert, bool.convert, string.split, try, catch
+// Env: PORT=8080 DEBUG=true HOSTS=a,b,c
+// expect output: 8080 true ["a", "b", "c"]
+
+fn main() ! Error uses Env, Console {
+    const port = try Int(reveal(try env("PORT")))
+    const debug = try Bool(reveal(env("DEBUG") catch "false"))
+    const hosts = reveal(try env("HOSTS")).split(",")
+    print(port, debug, hosts)
+}

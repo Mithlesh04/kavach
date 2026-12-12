@@ -1,0 +1,21 @@
+// Item: std.font.fallback
+// Category: basic
+// About: A font installed on the machine with every letter of a word is found, read from its file and shaped; a machine with no fonts, as a container, finds none.
+// Spec: 14.31.1, 14.31
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, std.font.InstalledFont.load, std.font.shape
+// Needs: machine
+// expect output: true
+
+use std.font
+
+fn main() ! FontError uses System, Console {
+    if let f = font.fallback("Hello") {
+        const sans = try f.load()
+        print(sans.shape("Hello", 16.0).width > 0.0)
+    } else {
+        print(true)         // no installed font has these letters
+    }
+}

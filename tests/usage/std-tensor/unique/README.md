@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-with-repeats](basic-with-repeats.kav) | basic | positive | each number once |
+| [basic-floats-sorted](basic-floats-sorted.kav) | basic | positive | floats, each once, sorted |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

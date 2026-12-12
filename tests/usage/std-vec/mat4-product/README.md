@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-scale-then-move](basic-scale-then-move.kav) | basic | positive | one matrix after another |
+| [basic-same-as-one-after-another](basic-same-as-one-after-another.kav) | basic | positive | `a.product(b) @ v` is `a @ (b @ v)` |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.vec` is experimental (spec 12.8): basic cases only until it is stable |

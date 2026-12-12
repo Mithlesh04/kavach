@@ -13,6 +13,7 @@
 | [chain-count-an-array](chain-count-an-array.kav) | chain | positive | `list()` then `count` with `bool()` |
 | [places-module-constant](places-module-constant.kav) | places | positive | A flag in a Json module constant |
 | [mix-logic](mix-logic.kav) | mix | positive | Two flags joined with `and` and `not` |
+| [mix-a-defaulted-field.cases.toml](mix-a-defaulted-field.cases.toml) | mix | positive, 5 rows | `if let` picks a field's default, a `match` on each flag, a lambda counts |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | `true`, `false`, the text `"true"`, `1`, null |
 | [misuse-optional-condition](misuse-optional-condition.kav) | misuse | negative | A `Bool?` as an `if` condition |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |

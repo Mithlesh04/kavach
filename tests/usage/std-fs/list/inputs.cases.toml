@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn inbox(folder: String) -> String {
@@ -16,13 +16,13 @@ fn inbox(folder: String) -> String {
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-list-inputs"
-    try fs.create_dir(dir + "/inbox")
+    try fs.create_dir(inbox(dir))
     try fs.write_text(dir + "/inbox/mail.eml", "hi")
     {setup}
     print(try fs.list({folder}))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ['["mail.eml"]']
 columns = ["name", "setup", "folder"]
 rows = [

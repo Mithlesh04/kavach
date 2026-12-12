@@ -1,0 +1,15 @@
+// Item: std.time.zone_offset
+// Category: places
+// About: zone_offset is called inside a lambda that map runs on each name.
+// Spec: 14.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [0, 19800, 3600]
+
+use std.time
+
+fn main() {
+    print(["UTC", "Asia/Kolkata", "Europe/Berlin"].map(name => time.zone_offset(name, 0) ?? 0))
+}

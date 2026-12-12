@@ -1,0 +1,20 @@
+// Item: std.uuid.v7
+// Category: mix
+// About: v7 sorts by the clock, not by the order ids were made: after the clock is set back, the newer id sorts first.
+// Spec: 14.36, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.freeze, std.uuid.Uuid.compare
+// expect test pass
+
+use std.time
+use std.uuid
+
+test "the clock decides the order" {
+    time.freeze(1_767_225_600_000)
+    const made_first = uuid.v7()
+    time.freeze(1_767_225_000_000)
+    const made_second = uuid.v7()
+    assert made_second < made_first
+}

@@ -1,0 +1,21 @@
+// Item: std.time.every_ms
+// Category: forms
+// About: every_ms takes its milliseconds by name, ms:.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break
+// Needs: clock
+// expect output: two rounds
+
+use std.time
+
+fn main() {
+    for tick in time.every_ms(ms: 5) {
+        if tick == 1 {
+            print("two rounds")
+            break
+        }
+    }
+}

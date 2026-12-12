@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.c.sources"
+category = "inputs"
+about = "A .{ext} file in [c] sources is compiled as C++17 and the C++ runtime is linked, so its extern \"C\" function, which makes a std::string, is called like a C one."
+spec = "10.7, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "extern c, unsafe"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\nsources = [\"c/answer.{ext}\"]\n", "c/answer.{ext}" = "#include <string>\n\nextern \"C\" int answer(void) {\n    return static_cast<int>(std::string(\"forty-two\").size());\n}\n" }
+template = '''
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}
+'''
+expect_output = ["9"]
+columns = ["ext"]
+rows = [
+  ["cpp"],
+  ["cc"],
+]

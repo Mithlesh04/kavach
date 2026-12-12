@@ -1,0 +1,78 @@
+schema = 1
+item = "list.sort"
+category = "mix"
+about = "sort {what}."
+spec = "14.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["tuples-taken-apart-in-a-for-loop", "orders tuples a map turned round, score first, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, tuple, list.map, for", '''const scores = [("ravi", 72), ("asha", 91), ("meera", 72)]''', '''for (score, name) in scores.map(s => (s.1, s.0)).sort() {
+        print(`{score} {name}`)
+    }''', "72 meera\n72 ravi\n91 asha"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, given Ints, Strings and a Float", "2.9, 2.16, 2.7", "generics, list.get, list.len", '''fn middle<T: Comparable>(items: [T]) -> T? {
+    items.sort().get(items.len() / 2)
+}''', '''print(middle([9, 1, 5]), middle(["pear", "fig"]), middle([3.5]))''', "5 pear 3.5"],
+  ["in-a-match-with-a-guard", "orders times that a match on their count shows, with a guard and a slice", "4.3, 2.19, 1.11", "match, list.len, list", '''fn podium(times: [Int]) -> String {
+    const order = times.sort()
+    match order.len() {
+        0 => "no runners",
+        n if n < 3 => `only {n}: best {order[0]}`,
+        _ => `top three {order[:3]}`,
+    }
+}''', '''print(podium([]))
+    print(podium([58, 52]))
+    print(podium([61, 49, 55, 50]))''', "no runners\nonly 2: best 52\ntop three [49, 50, 55]"],
+  ["after-try-in-an-error-function", "orders numbers read with try in a function that can fail, and main catches the error", "5.2, 5.3, 5.5, 2.1", "try, catch, for, list.push, string.split, string.trim, int", '''fn sorted_numbers(text: String) -> [Int] ! Error {
+    let numbers: [Int] = []
+    for part in text.split(",") {
+        numbers.push(try Int(part.trim()))
+    }
+    numbers.sort()
+}''', '''print(sorted_numbers("12, 3, 7") catch [])
+    print(sorted_numbers("4, four") catch [-1])''', "[3, 7, 12]\n[-1]"],
+  ["present-optional-fields", "orders the values of an optional field that filter and ?? pick out", "2.4, 2.7", "record, optional, list.filter, list.map, list.first, operator.default", '''type Runner {
+    name: String
+    time?: Int
+}''', '''const runners = [Runner(name: "Asha", time: 52), Runner(name: "Ravi"), Runner(name: "Meera", time: 49)]
+    const times = runners.filter(r => r.time != none).map(r => r.time ?? 0).sort()
+    print(times, times.first() ?? 0)''', "[49, 52] 49"],
+  ["dict-values-in-a-for-loop", "orders each list a dict holds, in a for loop over the dict, joined in a template", "1.13, 2.2, 4.4", "module-constant, dict, for, list.join", '''const shelves = {"top": ["tea", "jam"], "low": ["rice", "dal", "atta"]}''', '''for (shelf, items) in shelves {
+        print(`{shelf}: {items.sort().join(", ")}`)
+    }''', "top: jam, tea\nlow: atta, dal, rice"],
+  ["inside-spawned-tasks", "runs in two tasks, text by code point, printed after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn sorted_copy(xs: [String]) -> [String] {
+    xs.sort()
+}''', '''const a = spawn sorted_copy(["b", "a"])
+    const b = spawn sorted_copy(["Éva", "amit", "Zoe"])
+    print(a.wait() catch [], b.wait() catch [])''', '["a", "b"] ["Zoe", "amit", "Éva"]'],
+  ["in-a-record-method-with-a-default", "runs in a record's method whose count has a default, the order turned round with a slice", "2.4, 2.5, 3.2, 2.19", "record, named-arguments, list", '''type Board {
+    scores: [Int]
+
+    fn top(self, count: Int = 2) -> [Int] {
+        self.scores.sort()[::-1][:count]
+    }
+}''', '''const board = Board(scores: [40, 90, 70, 10])
+    print(board.top(), board.top(count: 3))''', "[90, 70] [90, 70, 40]"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example", '''fn ranked(words: [String]) -> [String]
+    example ranked(["b", "a", "b"]) == ["a", "b", "b"]
+{
+    words.sort()
+}''', '''print(ranked(["kiwi", "apple"]))''', '["apple", "kiwi"]'],
+  ["lists-of-lists-in-a-test-block", "orders each inner list in a map, then the lists, checked by a test block", "11.8, 1.8", "test, assert, list.map", '''fn sort_rows(rows: [[Int]]) -> [[Int]] {
+    rows.map(r => r.sort()).sort()
+}
+
+test "rows are sorted inside, then by their items" {
+    assert sort_rows([[3, 1], [2], [1, 5]]) == [[1, 3], [1, 5], [2]]
+}''', '''print(sort_rows([[2, 1], [0]]))''', "[[0], [1, 2]]"],
+  ["a-frozen-module-constant", "gives a sorted copy of a frozen module constant, which keeps its order", "2.20, 1.13", "freeze, module-constant", '''const sizes = [3, 1, 2].freeze()''', '''print(sizes.sort(), sizes)''', "[1, 2, 3] [3, 1, 2]"],
+]

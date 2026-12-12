@@ -1,0 +1,26 @@
+schema = 1
+item = "example"
+category = "nest"
+about = "An example holds its call inside {what}, and kavach test checks it."
+spec = "7.6, 4.1, 4.3, 1.7, 11.1"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, lambda"
+template = '''
+{top}fn work({params}) -> {ret}
+    example {ex}
+{
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "top", "params", "ret", "ex", "body", "what"]
+rows = [
+  ["a-call-in-the-call", "", "text: String", "String", "work(work(\"tea\")) == \"TEA\"", "text.upper()", "the call inside its own argument"],
+  ["and", "", "text: String", "String", "work(\"a\") == \"A\" and work(\"b\") == \"B\"", "text.upper()", "two calls joined with `and`"],
+  ["an-if", "", "text: String", "String", "if work(\"a\") == \"A\" { true } else { false }", "text.upper()", "an if"],
+  ["a-match", "", "text: String", "String", "match work(\"a\") { \"A\" => true, _ => false }", "text.upper()", "a match"],
+  ["a-template", "", "text: String", "String", "work(`{1 + 1}x`) == \"2X\"", "text.upper()", "a template with a value in it"],
+  ["a-lambda", "", "text: String", "String", "[\"a\", \"b\"].map(s => work(s)) == [\"A\", \"B\"]", "text.upper()", "a lambda given to map"],
+  ["a-list", "", "text: String", "String", "[work(\"a\"), work(\"b\")] == [\"A\", \"B\"]", "text.upper()", "a list of calls"],
+]

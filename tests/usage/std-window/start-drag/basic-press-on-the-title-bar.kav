@@ -1,0 +1,29 @@
+// Item: std.window.start_drag
+// Category: basic
+// About: When the left button goes down on a title bar the program draws itself, `start_drag()` hands the move to the system; moving doesn't change the window's size.
+// Spec: 14.22.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.events, match
+// expect test pass
+
+use std.window
+
+test "a press on the title bar starts a move" uses Window, Input with Window = fake(events: [Event.MouseMoved(x: 200.0, y: 12.0), Event.MouseButton(button: 0, down: true)]) {
+    const win = try window.open("Notes", 800, 600, decorated: false)
+    win.listen_input()
+    let y = 0.0
+    for _ in 0..2 {
+        for e in win.events() {
+            match e {
+                Event.MouseMoved(_, pointer_y, _) => {
+                    y = pointer_y
+                },
+                Event.MouseButton(0, true, _, _) => if y < 32.0 { win.start_drag() },
+                _ => {}
+            }
+        }
+    }
+    assert win.size() == (width: 800, height: 600)
+}

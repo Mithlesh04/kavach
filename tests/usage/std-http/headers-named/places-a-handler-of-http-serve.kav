@@ -1,0 +1,27 @@
+// Item: std.http.Request.headers_named
+// Category: places
+// About: In a handler, headers_named reads the repeated headers a client sent with http.request, kept apart and in order.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.request, std.http.text, std.net.listen
+// Needs: net
+// expect output: tags: new,sale
+
+use std.http
+use std.net
+
+fn tags(r: Request) -> Response {
+    http.text(200, `tags: {r.headers_named("x-tag").join(",")}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, tags)
+    const reply = try http.request("GET", "http://" + listener.address() + "/", headers: [
+        Header(name: "x-tag", value: "new"),
+        Header(name: "x-tag", value: "sale"),
+    ])
+    print(reply.body.text() ?? "?")
+}

@@ -1,0 +1,21 @@
+// Item: list.slice
+// Category: stages
+// About: A written step of 0 is refused while compiling, on a GPU list as on any; a step worked out to 0 panics while running instead.
+// Spec: 15.4, 2.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map
+// Fix:
+//     print(xs[::1])
+// expect compile error
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3]
+    xs = xs.map(step)
+    print(xs[::0])      // error: always-fails
+}

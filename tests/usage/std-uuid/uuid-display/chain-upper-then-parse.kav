@@ -1,0 +1,19 @@
+// Item: std.uuid.Uuid.display
+// Category: chain
+// About: display's text in upper case is read back by parse as the same UUID.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper, std.uuid.parse
+// expect output: 01234567-89AB-CDEF-0FED-CBA987654321
+// expect output: true
+
+use std.uuid
+
+fn main() ! Error {
+    const id = uuid.Uuid(high: 0x0123456789abcdef, low: 0x0fedcba987654321)
+    const shouted = id.display().upper()
+    print(shouted)
+    print((try uuid.parse(shouted)) == id)
+}

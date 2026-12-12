@@ -1,0 +1,28 @@
+schema = 1
+item = "require"
+category = "types"
+about = "A require compares two {elem.type} parameters with `{op.code}`, holds, and the function gives its value."
+spec = "7.1, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn keep(value: {elem.type}, floor: {elem.type}) -> {elem.type}
+    require value {op.code} floor
+{
+    value
+}
+
+fn main() {
+    print(keep({elem.sample}, {elem.sample}))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# Types with an order (1.8); `>=` and `<=` hold for equal values.
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+op = [
+  { name = "at-least", code = ">=" },
+  { name = "at-most", code = "<=" },
+]

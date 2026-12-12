@@ -1,0 +1,153 @@
+schema = 1
+item = "const"
+category = "mix"
+about = "A const {what}."
+spec = "1.4, 1.9, 1.11, 1.12, 1.13, 2.2, 2.4, 2.5, 2.6, 2.7, 2.9, 2.20, 3.2, 3.3, 4.2, 4.3, 4.4, 4.5, 5.3, 7.1, 7.6, 9.1, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, fail, generics, list.get, operator.default, record.methods, list.sum, if, record, match, for, dict, optional, module-constant, lambda, list.map, while, int.min, if let, tuple, destructuring, freeze, require, example, test, assert, union, named-arguments, set.of, set.len, set.contains"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["in-a-spawned-block", "", '''
+    const base = 40
+    const task = spawn {
+        const tax = base / 10
+        base + tax
+    }
+    print(task.wait() catch 0)''', "44", "inside a spawned block reads an outer const, and the task gives the sum"],
+  ["in-a-catch-handler", '''
+type SeatError = Full(booked: Int)
+
+fn seats_left(booked: Int) -> Int ! SeatError {
+    if booked > 100 {
+        fail SeatError.Full(booked: booked)
+    }
+    100 - booked
+}
+
+''', '''
+    const left = seats_left(120) catch e => {
+        const fallback = 0
+        print(`{e}: {fallback} left`)
+        fallback
+    }
+    print(left)''', "Full(booked: 120): 0 left\n0", "inside a catch handler names the fallback the handler gives"],
+  ["in-a-generic-function", '''
+fn first_or<T>(items: [T], fallback: T) -> T {
+    const found = items.get(0)
+    found ?? fallback
+}
+
+''', '''
+    const empty: [Int] = []
+    print(first_or(["tea", "chai"], "water"), first_or(empty, 5))''', "tea 5", "inside a generic function holds an optional of the type parameter"],
+  ["in-a-method", '''
+type Cart {
+    prices: [Int]
+
+    fn total(self) -> Int {
+        const subtotal = self.prices.sum(p => p)
+        const delivery = if subtotal >= 500 { 0 } else { 40 }
+        subtotal + delivery
+    }
+}
+
+''', '''
+    print(Cart(prices: [200, 350]).total(), Cart(prices: [99]).total())''', "550 139", "inside a record's method, set from a field and from an if"],
+  ["record-in-a-template", '''
+type Order {
+    id: Int
+    items: [String]
+}
+
+''', '''
+    const order = Order(id: 7, items: ["tea", "cake"])
+    print(`order {order.id}: {order.items.len()} items, first {order.items[0]}`)''', "order 7: 2 items, first tea", "holding a record, read field by field in a text template"],
+  ["dict-of-optionals-in-a-for-and-a-match", "", '''
+    const stock: {String: Int?} = {"tea": 4, "cake": none, "bun": 0}
+    for (name, left) in stock {
+        const label = match left {
+            none => "unknown",
+            n if n == 0 => "sold out",
+            n if n < 5 => `only {n}`,
+            _ => "plenty",
+        }
+        print(`{name}: {label}`)
+    }''', "tea: only 4\ncake: unknown\nbun: sold out", "inside a for over a dict whose values are optionals, set from a match with guards"],
+  ["module-constant-read-by-a-lambda", '''
+const vat_percent = 18
+
+''', '''
+    const with_vat = (price: Int) => price + price * vat_percent / 100
+    print([100, 250].map(with_vat))''', "[118, 295]", "at the top of the file, read by a lambda kept in a local const"],
+  ["in-a-while-loop", "", '''
+    let left = 10
+    while left > 0 {
+        const take = left.min(4)
+        print(take)
+        left -= take
+    }''', "4\n4\n2", "made anew in each round of a while loop"],
+  ["tuple-taken-apart-in-an-if-let", '''
+fn find(id: Int) -> (String, Int)? {
+    if id == 7 { ("Asha", 31) } else { none }
+}
+
+''', '''
+    if let person = find(7) {
+        const (name, age) = person
+        print(`{name} is {age}`)
+    }
+    print(find(8) ?? ("nobody", 0))''', "Asha is 31\n(\"nobody\", 0)", "taking apart a tuple an if let found"],
+  ["holding-a-frozen-dict", "", '''
+    const limits = {"cpu": 2, "memory": 512}.freeze()
+    const cpu = limits["cpu"] ?? 1
+    print(cpu, limits)''', "2 {\"cpu\": 2, \"memory\": 512}", "holding a frozen dict, read with a key and printed whole"],
+  ["in-a-function-with-an-example-and-a-test", '''
+fn discount(price: Int) -> Int
+    require 0 <= price <= 1_000_000
+    example discount(200) == 180
+{
+    const off = price / 10
+    price - off
+}
+
+test "discount takes a tenth off" {
+    const price = 1000
+    assert discount(price) == 900
+}
+
+''', '''
+    print(discount(50))''', "45", "inside a function with a require and an example, and inside a test block"],
+  ["in-a-match-arm-on-a-variant-payload", '''
+type Payment = Cash(amount: Int) | Card(amount: Int, fee_percent: Int)
+
+''', '''
+    for payment in [Payment.Cash(amount: 100), Payment.Card(amount: 200, fee_percent: 2)] {
+        const paid = match payment {
+            Payment.Cash(amount) => amount,
+            Payment.Card(amount, fee_percent) => {
+                const fee = amount * fee_percent / 100
+                amount + fee
+            },
+        }
+        print(paid)
+    }''', "100\n204", "inside a match arm's block, from a variant's fields"],
+  ["module-constant-as-a-default-argument", '''
+const default_tip = 10
+
+fn bill(amount: Int, tip_percent: Int = default_tip) -> Int {
+    amount + amount * tip_percent / 100
+}
+
+''', '''
+    print(bill(200), bill(200, tip_percent: 5))''', "220 210", "at the top of the file, as a parameter's default, and a named argument in its place"],
+  ["holding-a-set", "", '''
+    const seen = Set.of("tea", "cake", "tea")
+    print(seen.len(), seen.contains("cake"), seen)''', "2 true Set.of(\"tea\", \"cake\")", "holding a set whose equal values count once"],
+]

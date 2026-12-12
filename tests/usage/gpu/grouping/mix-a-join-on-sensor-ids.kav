@@ -1,0 +1,27 @@
+// Item: gpu grouping
+// Category: mix
+// About: inner_join with UInt32 keys matches on the GPU, and the rows come in the CPU's order: that of the items, then of the other list.
+// Spec: 15.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.inner_join, record, tuple
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [(20, 1), (5, 2), (10, 1)]
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+type Sensor {
+    id: UInt32
+    floor: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 3, energy: 20), Hit(sensor: 7, energy: 5), Hit(sensor: 3, energy: 10), Hit(sensor: 9, energy: 1)]
+    const sensors = [Sensor(id: 3, floor: 1), Sensor(id: 7, floor: 2)]
+    print(hits.inner_join(sensors, .sensor, .id, (h, s) => (h.energy, s.floor)))
+}

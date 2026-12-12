@@ -1,0 +1,40 @@
+// Item: gpu fn
+// Category: mix
+// About: The levels a `gpu fn` maps go into records and a dict, one is matched with a guard, and a missing key falls back with `??`.
+// Spec: 15.1, 15.2, 2.4, 2.2, 4.3, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, record, for, match, operator.default
+// Needs: gpu
+// expect output: {"north": -100, "south": 100}
+// expect output: centred
+// expect output: 0
+
+type Reading {
+    sensor: String
+    level: Int32
+}
+
+gpu fn level_of(raw: Int32) -> Int32 {
+    (raw - 512).clamp(-100, 100)
+}
+
+fn main() {
+    const raws: [Int32] = [400, 512, 700]
+    const levels = raws.map(level_of)
+    const readings = [Reading(sensor: "north", level: levels[0]), Reading(sensor: "south", level: levels[2])]
+    let by_sensor: {String: Int32} = {:}
+    for r in readings {
+        by_sensor[r.sensor] = r.level
+    }
+    print(by_sensor)
+    const middle = level_of(raws[1])
+    const word = match middle {
+        0 => "centred",
+        _ if middle > 0 => "high",
+        _ => "low",
+    }
+    print(word)
+    print(by_sensor["east"] ?? 0)
+}

@@ -5,7 +5,7 @@ about = "grpc.decode of a message that is {how} fails with BadMessage."
 spec = "14.14"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.grpc
 
 type Note {
@@ -21,7 +21,7 @@ fn main() {
         },
     }
 }
-"""
+'''
 expect_output = ["BadMessage"]
 columns = ["how", "bytes"]
 rows = [

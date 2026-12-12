@@ -5,7 +5,7 @@ about = "parse_time fails with Invalid for {text}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
@@ -15,7 +15,7 @@ fn main() {
     }
     print(t.iso())
 }
-"""
+'''
 expect_output = ["Invalid(text: \"{text}\")"]
 columns = ["name", "text"]
 rows = [

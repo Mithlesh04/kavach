@@ -1,0 +1,46 @@
+// Item: kavach-cli.rename
+// Category: basic
+// About: kavach rename Order.amount total renames the field where it is declared and at every use: where an Order is made and where the field is read.
+// Spec: 13.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 13.5)
+// Command: kavach rename Order.amount total
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//     }
+//
+//     pub fn first_order() -> Order {
+//         Order(id: 1, amount: 5)
+//     }
+//
+//     pub fn doubled(order: Order) -> Int {
+//         order.amount * 2
+//     }
+// Expect-file: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         total: Int
+//     }
+//
+//     pub fn first_order() -> Order {
+//         Order(id: 1, total: 5)
+//     }
+//
+//     pub fn doubled(order: Order) -> Int {
+//         order.total * 2
+//     }
+// expect exit: 0
+
+use orders
+
+fn main() {
+    print(orders.doubled(orders.first_order()))
+}

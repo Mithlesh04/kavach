@@ -1,0 +1,41 @@
+// Item: std.window.set_menu
+// Category: basic
+// About: A program builds its menu bar from its own state, `Save` enabled only with changes and a check mark for word wrap, and sets it again after a pick, as the menu doesn't change itself.
+// Spec: 14.22.9, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, for, match
+// expect test pass
+
+use std.window
+
+/// The editor's menu bar for its state now.
+fn menu(changed: Bool, wrapping: Bool) -> [MenuItem] {
+    [
+        MenuItem.Submenu(label: "&File", items: [
+            MenuItem.Item(id: "save", label: "&Save", shortcut: "Ctrl+KeyS", enabled: changed),
+            MenuItem.Separator,
+            MenuItem.Item(id: "quit", label: "E&xit"),
+        ]),
+        MenuItem.Submenu(label: "&View", items: [
+            MenuItem.Item(id: "wrap", label: "&Word wrap", checked: wrapping),
+        ]),
+    ]
+}
+
+test "a pick of word wrap turns it on, and the menu is set again" uses Window with Window = fake(events: [Event.MenuChosen(id: "wrap")]) {
+    const win = try window.open("Editor", 800, 600)
+    let wrapping = false
+    try win.set_menu(menu(false, wrapping))
+    for e in win.events() {
+        match e {
+            Event.MenuChosen(id) => if id == "wrap" {
+                wrapping = not wrapping
+            },
+            _ => {}
+        }
+    }
+    try win.set_menu(menu(false, wrapping))
+    assert wrapping
+}

@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-matches-and-records.cases.toml](mix-loops-matches-and-records.cases.toml) | mix | positive, 6 rows | push_char in a chars loop with else if, of what a match gives, with if let in a words loop, in a while loop, from a record field, from a code point |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-text-argument](misuse-text-argument.kav) | misuse | negative | push_char takes a Char; text in quotes is a String, which push adds. |
 | n/a | fails | | It never fails (2.18) |

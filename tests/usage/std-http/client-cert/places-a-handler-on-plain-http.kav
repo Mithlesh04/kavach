@@ -1,0 +1,23 @@
+// Item: std.http.Request.client_cert
+// Category: places
+// About: In a handler served on a plain listener there is no mutual TLS, so client_cert is none.
+// Spec: 14.11, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.net.listen
+// Needs: net
+// expect output: caller: anonymous
+
+use std.http
+use std.net
+
+fn who(r: Request) -> Response {
+    http.text(200, `caller: {r.client_cert?.common_name ?? "anonymous"}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, who)
+    print((try http.get("http://" + listener.address() + "/")).body.text() ?? "?")
+}

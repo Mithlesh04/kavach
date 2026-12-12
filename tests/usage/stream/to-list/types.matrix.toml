@@ -1,0 +1,23 @@
+schema = 1
+item = "stream.to_list"
+category = "types"
+about = "to_list of a stream of {elem.type}, {fill.name}, gives the list it was made from."
+spec = "2.22"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: Stream<{elem.type}> = {fill.code}
+    print(items.to_list() == {fill.code})
+}
+'''
+expect_output = ["true"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]" },
+  { name = "one", code = "[{elem.sample}]" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]" },
+]

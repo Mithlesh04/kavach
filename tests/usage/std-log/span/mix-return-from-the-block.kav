@@ -1,0 +1,28 @@
+// Item: std.log.span
+// Category: mix
+// About: A return inside a span's block leaves the function, and the span's value is the function's when the block ends normally.
+// Spec: 14.12, 4.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: return, for, if
+// expect output: found 5
+// expect output: not found
+
+use std.log
+
+fn find(ids: [Int], wanted: Int) -> String {
+    log.span("find") {
+        for id in ids {
+            if id == wanted {
+                return `found {id}`
+            }
+        }
+        "not found"
+    }
+}
+
+fn main() {
+    print(find([3, 5, 8], 5))
+    print(find([3], 9))
+}

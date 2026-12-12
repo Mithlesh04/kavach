@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.power"
+category = "mix"
+about = "`**` together with {with}."
+spec = "1.8, 4.4, 5.6, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.map, list.sum, int.checked_pow, operator.default, operator.range"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["a-for-loop-over-a-range", "let total = 0\n    for n in 1..=3 {\n        total += n ** 2\n    }\n    print(total)", "14"],
+  ["map-and-sum", "const sides = [1, 2, 3]\n    print(sides.map(s => s ** 3).sum(c => c))", "36"],
+  ["checked-pow-and-a-default", "const base: Int8 = 2\n    print(base.checked_pow(9) ?? -1)", "-1"],
+  ["bits-of-a-power", "print(2 ** 4 | 1)", "17"],
+]

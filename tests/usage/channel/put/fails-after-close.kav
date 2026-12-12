@@ -1,0 +1,16 @@
+// Item: sender.put
+// Category: fails
+// About: Putting into a channel that was closed panics.
+// Spec: 9.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.close, receiver.take
+// expect panic
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.close()
+    send.put(1)
+    print(receive.take())
+}

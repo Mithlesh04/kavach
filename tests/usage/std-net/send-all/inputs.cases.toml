@@ -1,0 +1,28 @@
+schema = 1
+item = "std.net.UdpSocket.send_all"
+category = "inputs"
+about = "sock.send_all takes its datagrams as {name}."
+spec = "14.10, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.address, list.map, lambda, operator.arithmetic"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    const to = server.address()
+    const words = ["tea", "milk"]
+    try client.send_all({datagrams})
+    print(`sent to the server: {words.len()} words`)
+}
+'''
+expect_output = ["sent to the server: 2 words"]
+columns = ["name", "datagrams"]
+rows = [
+  ["a-list-literal", '[Datagram(data: words[0].bytes(), from: to), Datagram(data: words[1].bytes(), from: to)]'],
+  ["a-call-result", 'words.map(w => Datagram(data: w.bytes(), from: to))'],
+  ["an-expression", '[Datagram(data: words[0].bytes(), from: to)] + [Datagram(data: words[1].bytes(), from: to)]'],
+]

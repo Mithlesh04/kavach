@@ -2,7 +2,7 @@
 
 `s.join(sep)` reads a stream of `String` or `Char` and gives the items with `sep` between them. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
+Spec 2.22 says `join` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

@@ -1,0 +1,42 @@
+schema = 1
+item = "for"
+category = "forms"
+about = "A `for` inside a list literal gives one item each round: {what}."
+spec = "2.2, 4.4, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "list, if, tuple, destructuring"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["among-plain-items-and-an-if", '''
+fn menu(signed_in: Bool, pages: [String]) -> [String] {
+    ["Home", if signed_in { "Profile" }, for p in pages { p + "!" }, "Help"]
+}
+
+''', '''
+    print(menu(true, ["a", "b"]))
+    print(menu(false, []))''', "[\"Home\", \"Profile\", \"a!\", \"b!\", \"Help\"]\n[\"Home\", \"Help\"]", "among plain items and an `if`, in the order written"],
+  ["over-a-range", "", '''
+    const squares = [for n in 1..=4 { n * n }]
+    print(squares)''', "[1, 4, 9, 16]", "over a range, each round's value its item"],
+  ["body-with-a-const", "", '''
+    const prices = [120, 80]
+    const with_tax = [for price in prices {
+        const tax = price / 10
+        price + tax
+    }]
+    print(with_tax)''', "[132, 88]", "whose body makes a const of its own, its last line the item"],
+  ["a-for-and-an-if-inside", "", '''
+    const rows = [[1, 2], [3, 4]]
+    const evens = [for row in rows { for n in row { if n % 2 == 0 { n } } }]
+    print(evens)''', "[2, 4]", "whose body ends in another `for` and an `if`, which give their items in its place"],
+  ["taking-apart-tuples", "", '''
+    const order = [("tea", 2), ("bun", 0)]
+    print([for (name, qty) in order { `{name} x{qty}` }])''', "[\"tea x2\", \"bun x0\"]", "taking each tuple apart into names, as a plain `for` does"],
+]

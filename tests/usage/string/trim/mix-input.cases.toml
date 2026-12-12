@@ -1,0 +1,89 @@
+schema = 1
+item = "string.trim"
+category = "mix"
+about = "trim {with}."
+spec = "14.2, 1.7, 1.11, 2.2, 2.4, 2.7, 3.3, 4.3, 4.4, 4.6, 5.1, 5.2, 5.3, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, for, continue, string.is_empty, match, string.lower, list.map, dict.get, operator.default, record, error-type, fail, try, catch, example, list.all, lambda, operator.logic, list.get, operator.optional-chain, operator.range"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-skipping-blank-ones", "cleans each line of a loop over lines, and continue skips the lines it leaves empty", "", '''
+    const text = `  tea  \n   \n milk`
+    for line in text.lines() {
+        const item = line.trim()
+        if item.is_empty() {
+            continue
+        }
+        print(`[{item}]`)
+    }''', "[tea]\n[milk]"],
+  ["match-on-the-answer", "cleans the text a match compares, and the arms give a Bool or none", '''
+fn answer(reply: String) -> Bool? {
+    match reply.trim().lower() {
+        "yes" => true,
+        "no" => false,
+        _ => none,
+    }
+}
+
+''', '''
+    print([" yes", "NO ", "maybe"].map(answer))''', "[true, false, none]"],
+  ["dict-get", "cleans the key given to get on a dict keyed by text", "", '''
+    const prices = {"tea": 30, "milk": 45}
+    for typed in [" tea", "milk  ", "jam "] {
+        print(prices.get(typed.trim()) ?? 0)
+    }''', "30\n45\n0"],
+  ["record-fields", "cleans each field of a record made from another", '''
+type Signup {
+    name: String
+    email: String
+}
+
+fn clean(form: Signup) -> Signup {
+    Signup(name: form.name.trim(), email: form.email.trim().lower())
+}
+
+''', '''
+    print(clean(Signup(name: "  Asha ", email: " ASHA@Mail.in ")))''', 'Signup(name: "Asha", email: "asha@mail.in")'],
+  ["fail-try-catch", "runs in a function that fails on blank text, passed on with try and handled with catch", '''
+type FormError = Blank(field: String)
+
+fn required(field: String, value: String) -> String ! FormError {
+    const kept = value.trim()
+    if kept.is_empty() {
+        fail FormError.Blank(field: field)
+    }
+    kept
+}
+
+fn signup(name: String, city: String) -> String ! FormError {
+    const who = try required("name", name)
+    const place = try required("city", city)
+    `{who} from {place}`
+}
+
+''', '''
+    print(signup(" Asha ", "Pune") catch e => `error: {e}`)
+    print(signup("Ravi", "  ") catch e => `error: {e}`)''', "Asha from Pune\nerror: Blank(field: \"city\")"],
+  ["all-with-examples", "runs in a lambda given to all, in a function with example lines", '''
+fn all_filled(fields: [String]) -> Bool
+    example all_filled(["a", " b "])
+    example not all_filled(["a", " "])
+{
+    fields.all(f => not f.trim().is_empty())
+}
+
+''', '''
+    print(all_filled(["Asha", `\t`]))''', "false"],
+  ["optional-chain-on-get", "is called through ?. on an item get may not find, inside a template", "", '''
+    const answers = [" 42 ", "  "]
+    for i in 0..3 {
+        print(`[{answers.get(i)?.trim() ?? "missing"}]`)
+    }''', "[42]\n[]\n[missing]"],
+]

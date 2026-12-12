@@ -2,7 +2,7 @@
 
 `s.index_of(x)` gives the position of the first item equal to `x`, or `none`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
+Spec 2.22 says `index_of` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`. The misuse case with `indexOf` says `Known-bug: not built (spec 13.6)`: 13.6 doesn't build `not-kavach` for other languages' method names yet.
 
 | Case | Category | Check | About |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: 
 | n/a | forms | | One form: the method called on a stream (2.22) |
 | n/a | layout | | Made by the tool from the other cases; a line break changes nothing here |
 | n/a | inputs | | The sources (a list, a range, a variable, a field) are checked once in ../declare.cases.toml; the argument works as for the list method (14.2) |
-| n/a | types | | Any item type works, as for the list method of the same name (14.2) |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | a stream of every built-in value type, from an empty list, one item and many, and none equal |
 | n/a | nest | | The basic case already uses the result inside `print` |
 | [chain-stops-when-found](chain-stops-when-found.kav) | chain | positive | index_of stops reading once it finds the value. |
 | n/a | places | | A stream lives only in a variable, a parameter, a result or a field (2.22): see ../declare.cases.toml, and ../declare-past.cases.toml for the places refused |

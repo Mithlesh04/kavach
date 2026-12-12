@@ -1,0 +1,24 @@
+schema = 1
+item = "set.for_each"
+category = "mix"
+about = "for_each on each set of a dict, inside a for loop over the dict, with a lambda that closes over the loop's key in a template ({id})."
+spec = "14.2, 2.2, 4.4, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, destructuring, dict, lambda"
+template = '''
+fn main() {
+    const rooms: {String: Set<String>} = {rooms}
+    for (room, guests) in rooms {
+        guests.for_each(g => print(`{{room}}: {{g}}`))
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "rooms", "out"]
+rows = [
+  ["two-rooms",      '{"a": Set.of("asha", "ravi"), "b": Set.of("mina")}', 'a: asha\na: ravi\nb: mina'],
+  ["an-empty-room",  '{"a": Set.of(), "b": Set.of("zara")}',               "b: zara"],
+  ["a-name-twice",   '{"hall": Set.of("ravi", "asha", "ravi")}',           'hall: ravi\nhall: asha'],
+  ["keys-in-order",  '{"z": Set.of("one"), "a": Set.of("two")}',           'z: one\na: two'],
+]

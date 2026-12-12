@@ -1,0 +1,52 @@
+schema = 1
+item = "bytes.write"
+category = "mix"
+about = "write together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.1, 2.2, 2.3, 2.6, 4.3, 4.4, 7.1, 11.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.bytes, for, bytes.of, bytes.plus, bytes.slice, bytes.len, bytes.crc32c, dict, operator.default, union, match, tuple, require"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["filling-in-a-length-after-a-loop-over-lines", "", '''    let message: Bytes = Bytes.of<UInt16>(0)
+    for line in `ab\ncd`.lines() {
+        message = message + line.bytes()
+    }
+    message.write<UInt16>(0, UInt16(message.len() - 2), big_endian: true)
+    print(message)''', "Bytes(000461626364)"],
+  ["filling-in-a-checksum", "", '''    let frame: Bytes = Bytes.of<UInt32>(0) + "hi".bytes()
+    frame.write<UInt32>(0, UInt32(frame[4:].crc32c()))
+    print(frame)''', "Bytes(c2d99df56869)"],
+  ["at-places-from-a-dict-keyed-by-text", "", '''    let regs: Bytes = Bytes([0, 0, 0, 0])
+    const values = {"mode": 3, "speed": 200, "id": 9}
+    const places = {"mode": 0, "speed": 1, "id": 3}
+    for (name, v) in values {
+        regs.write<UInt8>(places[name] ?? 0, UInt8(v))
+    }
+    print(regs)''', "Bytes(03c80009)"],
+  ["chosen-by-a-match-on-a-union-in-a-loop-over-tuples", '''type Field = Byte(v: UInt8) | Word(v: UInt16)
+
+''', '''    let out: Bytes = Bytes.of<UInt32>(0)
+    for (at, f) in [(0, Field.Word(v: 258)), (2, Field.Byte(v: 7))] {
+        match f {
+            Field.Word(v) => out.write<UInt16>(at, v),
+            Field.Byte(v) => out.write<UInt8>(at, v),
+        }
+    }
+    print(out)''', "Bytes(02010700)"],
+  ["in-a-function-whose-require-keeps-it-in-range", '''fn put(data: Bytes, at: Int, n: UInt16) -> Bytes
+    require at >= 0 and at <= data.len() - 2
+{
+    let out = data
+    out.write<UInt16>(at, n)
+    out
+}
+
+''', '''    print(put(Bytes([0, 0, 0]), 1, 513))''', "Bytes(000102)"],
+]

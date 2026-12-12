@@ -13,6 +13,6 @@ use std.system
 
 fn main() uses System {
     const gpus = system.gpus()
-    const discrete = gpus.filter(g => g.kind == GpuKind.Discrete)
+    const discrete = gpus.filter(g => g.kind == system.GpuKind.Discrete)
     print(discrete.len() <= gpus.len())
 }

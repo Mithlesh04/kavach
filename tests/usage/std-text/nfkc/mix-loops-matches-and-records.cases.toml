@@ -1,0 +1,43 @@
+schema = 1
+item = "std.text.nfkc"
+category = "mix"
+about = "nfkc together with {with}."
+spec = "14.9, 1.7, 2.2, 2.5, 4.3, 4.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, record, record.methods, operator.default, std.text.find_int, list.map, list.unique, lambda, string.lines, string.words, string.lower"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["find-int-in-a-loop-over-lines", "", '''    for line in `qty \u{FF11}\u{FF12}\nqty 7`.lines() {
+        print(text.find_int(text.nfkc(line)) ?? 0)
+    }''', "12\n7"],
+  ["match-arms-on-text", "", '''    for word in [`\u{FB01}le`, "file", "fly"] {
+        const kind = match text.nfkc(word) {
+            "file" => "a file",
+            w => `other: {w}`,
+        }
+        print(kind)
+    }''', "a file\na file\nother: fly"],
+  ["a-lambda-in-map-then-unique", "", '''    const typed = [`\u{FF21}\u{FF22}`, "AB", `\u{2460}`]
+    print(typed.map(t => text.nfkc(t)).unique())''', '["AB", "1"]'],
+  ["a-record-method-in-a-template", '''type Unit {
+    name: String
+
+    fn plain(self) -> String {
+        text.nfkc(self.name)
+    }
+}
+
+''', '''    const area = Unit(name: `m\u{B2}`)
+    print(`area in {area.plain()}`)''', "area in m2"],
+  ["a-lambda-in-map-over-words", "", '''    const title = `\u{FF34}\u{FF45}\u{FF41} time`
+    print(text.nfkc(title).words().map(w => w.lower()))''', '["tea", "time"]'],
+]

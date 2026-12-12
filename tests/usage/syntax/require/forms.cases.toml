@@ -5,17 +5,17 @@ about = "A require written as {what} holds for a good call."
 spec = "7.1, 7.5"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn pick(items: [Int], at: Int) -> Int
 {contract}
 {
-    items[at]
+    items.get(at) ?? 0
 }
 
 fn main() {
     print(pick([4, 5, 6], 1))
 }
-"""
+'''
 expect_output = ["5"]
 columns = ["name", "what", "contract"]
 rows = [

@@ -1,0 +1,18 @@
+// Item: std.net.Connection.set_no_delay
+// Category: misuse
+// About: set_no_delay takes a Bool, not words such as "off".
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     conn.set_no_delay(false)
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("127.0.0.1:9000")
+    conn.set_no_delay("off")     // error: type-mismatch
+    conn.close()
+}

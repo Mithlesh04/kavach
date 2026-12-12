@@ -1,0 +1,55 @@
+// Item: kavach-toml.workspace.members
+// Category: recipes
+// About: A shop's repository holds its app at the root, shared libraries and a command-line tool, built together as one workspace.
+// Spec: 10.14, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "1.0.0"
+//
+//     [workspace]
+//     members = ["libs/*", "tools/stock"]
+//
+//     [dependencies]
+//     pricing = { path = "libs/pricing" }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// File: libs/pricing/kavach.toml
+//     [package]
+//     name = "pricing"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "../money" }
+// File: libs/pricing/src/lib.kav
+//     use money
+//
+//     pub(out) fn with_tax(amount: Int) -> Int {
+//         const cents = money.cents(amount)
+//         cents + cents * 18 / 100
+//     }
+// File: tools/stock/kavach.toml
+//     [package]
+//     name = "stock"
+//     version = "0.1.0"
+// File: tools/stock/src/main.kav
+//     fn main() {
+//         print("stock counted")
+//     }
+// expect output: 1180
+
+use pricing
+
+fn main() {
+    print(pricing.with_tax(10))
+}

@@ -1,0 +1,54 @@
+schema = 1
+item = "std.regex.Regex.named_captures"
+category = "mix"
+about = "named_captures' {{String: String}}? together with {with}."
+spec = "14.8, 2.7, 2.2, 4.3, 4.4, 2.4, 2.5, 2.1, 5.3, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, operator.optional-chain, dict.get, dict.contains_key, operator.default, match, for, string.lines, string.split, record, record.methods, list.map, list.filter, lambda, catch, module-constant"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["optional-chain-in-a-loop-over-lines", "", '''    const login = try regex.new("user=(?<user>\w+)")
+    for line in `GET / user=asha\nGET /health\nPOST /cart user=ravi`.lines() {
+        print(login.named_captures(line)?.get("user") ?? "anonymous")
+    }''', "asha\nanonymous\nravi"],
+  ["match-arms-with-a-guard-on-a-key", "", '''    const weight = try regex.new("(?<value>\d+)(?<unit>kg|g)?")
+    for note in ["5kg", "250g", "12", "none"] {
+        const line = match weight.named_captures(note) {
+            none => "no weight",
+            parts if parts.contains_key("unit") => `{parts["value"] ?? ""} {parts["unit"] ?? ""}`,
+            parts => `{parts["value"] ?? ""} (no unit)`,
+        }
+        print(line)
+    }''', "5 kg\n250 g\n12 (no unit)\nno weight"],
+  ["a-record-made-from-the-groups", '''type Money {
+    amount: Int
+    currency: String
+
+    fn show(self) -> String {
+        `{self.amount} {self.currency}`
+    }
+}
+
+''', '''    const price = try regex.new("(?<currency>[A-Z]{3}) ?(?<amount>\d+)")
+    const found = price.named_captures("total: INR 450") ?? {:}
+    const money = Money(amount: Int(found["amount"] ?? "0") catch 0, currency: found["currency"] ?? "???")
+    print(money.show())''', "450 INR"],
+  ["lambdas-in-map-and-filter", "", '''    const pair = try regex.new("(?<key>\w+)=(?<value>\w*)")
+    const settings = "mode=fast; level=; user=asha".split("; ")
+    const found = settings.map(s => pair.named_captures(s) ?? {:})
+    print(found.filter(d => (d["value"] ?? "") != "").map(d => d["key"] ?? ""))''', '["mode", "user"]'],
+  ["a-module-constant-pattern-and-a-template", '''const date_rule = "(?<day>\d{2})/(?<month>\d{2})/(?<year>\d{4})"
+
+''', '''    const date = try regex.new(date_rule)
+    const parts = date.named_captures("born 07/03/1994") ?? {:}
+    print(`{parts["year"] ?? ""}-{parts["month"] ?? ""}-{parts["day"] ?? ""}`)''', "1994-03-07"],
+]

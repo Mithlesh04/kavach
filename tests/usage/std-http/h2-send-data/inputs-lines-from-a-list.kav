@@ -1,0 +1,43 @@
+// Item: std.http.h2.send_data
+// Category: inputs
+// About: Each piece of data is worked out in a loop from a list, and end is true only for the last one.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.request, std.net.listen, std.net.connect
+// Needs: net
+// expect output: 1. tea 2. coffee 3. juice
+
+use std.http
+use std.http.h2
+use std.net
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    const menu = ["tea", "coffee", "juice"]
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try h2.send_headers(link, m.stream, [Header(name: ":status", value: "200")])
+        for i in 0..menu.len() {
+            const last = i == menu.len() - 1
+            const piece = if last { `{i + 1}. {menu[i]}` } else { `{i + 1}. {menu[i]} ` }
+            link = try h2.send_data(link, m.stream, piece.bytes(), last)
+        }
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ], Bytes([]))
+    print(reply.body.text() ?? "?")
+}

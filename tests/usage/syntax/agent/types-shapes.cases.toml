@@ -1,0 +1,33 @@
+schema = 1
+item = "agent"
+category = "types"
+about = "A handler takes {shape}, a {name}, and the send gives {out}."
+spec = "8.3, 8.8, 2.2, 2.3, 2.4, 2.6, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}agent Shop {
+    on look(value: {shape}) -> {result} {
+        {body}
+    }
+}
+
+fn main() ! Error {
+    const shop = Shop.start()
+    print(try shop.look({arg}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "top", "shape", "result", "body", "arg", "out"]
+rows = [
+  ["record", "type Line {\n    item: String\n    count: Int\n}\n\n", "Line", "Int", "value.count", "Line(item: \"pen\", count: 3)", "3"],
+  ["union", "type Size = Small | Large\n\n", "Size", "Bool", "value == Size.Large", "Size.Large", "true"],
+  ["list", "", "[Int]", "Int", "value.sum(n => n)", "[1, 2, 3]", "6"],
+  ["dict", "", "{String: Int}", "Int", "value[\"pen\"] ?? 0", "{\"pen\": 4}", "4"],
+  ["set", "", "Set<String>", "Int", "value.len()", "Set.of(\"a\", \"b\", \"a\")", "2"],
+  ["tuple", "", "(String, Int)", "String", "const (item, count) = value\n        `{item} x{count}`", "(\"pen\", 2)", "pen x2"],
+  ["optional-none", "", "Int?", "Int", "value ?? 9", "none", "9"],
+  ["optional-some", "", "Int?", "Int", "value ?? 9", "5", "5"],
+  ["list-of-records", "type Line {\n    item: String\n    count: Int\n}\n\n", "[Line]", "Int", "value.sum(.count)", "[Line(item: \"pen\", count: 3), Line(item: \"ink\", count: 1)]", "4"],
+  ["gives-a-record", "type Line {\n    item: String\n    count: Int\n}\n\n", "String", "Line", "Line(item: value, count: 1)", "\"pen\"", "Line(item: \"pen\", count: 1)"],
+]

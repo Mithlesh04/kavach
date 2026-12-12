@@ -1,0 +1,46 @@
+// Item: std.http.events
+// Category: mix
+// About: A feed walks a list of orders in a for loop and names each event by a match on the order's state.
+// Spec: 14.11, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, match, std.http.serve, std.http.EventStream.send, std.net.listen, std.net.connect
+// Needs: net
+// expect output: event: packed
+// expect output: data: 7
+// expect output: event: waiting
+// expect output: data: 8
+
+use std.http
+use std.net
+
+fn orders(r: Request) -> Response {
+    http.events(r, out => {
+        for (id, ready) in [(7, true), (8, false)] {
+            const name = match ready {
+                true => "packed",
+                false => "waiting",
+            }
+            try out.send(`{id}`, event: name)
+        }
+    })
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, orders)
+    const crlf = `\u{D}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /orders HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{crlf}{crlf}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }
+}

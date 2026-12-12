@@ -1,0 +1,15 @@
+// Item: std.time.parse_period
+// Category: nest
+// About: A period read from text equals one made in code when its months, days and duration do, so P2W is 14 days.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Period
+// expect output: true
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_period("P2W")) == time.Period(days: 14))
+}

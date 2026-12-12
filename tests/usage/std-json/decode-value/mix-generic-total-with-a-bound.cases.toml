@@ -1,0 +1,35 @@
+schema = 1
+item = "std.json.decode_value"
+category = "mix"
+about = "A generic function with a Number bound decodes one field of each row as its T, with catch giving T(0), and adds them as Int, Decimal and Float: {name}."
+spec = "2.12, 2.9, 2.1, 5.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, generics, for, catch, json.list, json.index, let"
+template = '''
+use std.json
+
+fn total<T: Number>(rows: [Json], key: String) -> T {
+    let sum = T(0)
+    for row in rows {
+        const value = json.decode_value<T>(row[key]) catch _ => T(0)
+        sum += value
+    }
+    sum
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    const rows = doc.list() ?? []
+    print(total<Int>(rows, "qty"), total<Decimal>(rows, "price"), total<Float>(rows, "weight"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["two-rows",               '`[\{"qty": 2, "price": 2.50, "weight": 0.5}, \{"qty": 3, "price": "1.25", "weight": 1}]`', '5 3.75 1.5'],
+  ["each-of-the-wrong-kind", '`[\{"qty": 2.0, "price": 1, "weight": "1"}]`',                                           '0 1 0.0'],
+  ["the-largest-int",        '`[\{"qty": 9223372036854775807}, \{"qty": 0, "weight": 0.0}]`',                           '9223372036854775807 0 0.0'],
+  ["below-zero",             '`[\{"qty": -1, "price": -0.10, "weight": -0.25}]`',                                      '-1 -0.10 -0.25'],
+  ["no-rows",                '"[]"',                                                                                    '0 0 0.0'],
+]

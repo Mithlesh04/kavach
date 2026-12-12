@@ -12,7 +12,7 @@
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | trim is compared with == to accept input typed with spaces. |
 | [chain-then-lower](chain-then-lower.kav) | chain | positive | lower after trim cleans and folds text in one chain. |
 | [places-module-constant](places-module-constant.kav) | places | positive | trim is used in a module constant. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-input.cases.toml](mix-input.cases.toml) | mix | positive, 7 rows | in a loop over lines, a match giving a Bool?, dict get, record fields, fail, try and catch, all with examples, ?. on get |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-characters-to-trim](misuse-characters-to-trim.kav) | misuse | negative | trim takes no characters to remove, as Python's strip does; remove_prefix and remove_suffix take text off. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

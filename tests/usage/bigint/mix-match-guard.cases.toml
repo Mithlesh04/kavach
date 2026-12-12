@@ -1,0 +1,30 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` matched by arms whose guards test the result against zero and an upper limit."
+spec = "14.2, 14.5, 2.1, 1.11, 4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: BigInt) -> String {
+    match {call} {
+        result if result < 0 => `below zero: {{result}}`,
+        result if result > 10000000000000000000 => `above ten to the 19: {{result}}`,
+        result => `in range: {{result}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "bigint.abs", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "above ten to the 19: 1180591620717411303424", "above ten to the 19: 100000000000000000000"],
+  ["clamp", "bigint.clamp", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "in range: 0", "in range: 10000000000000000000"],
+  ["max", "bigint.max", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "above ten to the 19: 18446744073709551616", "above ten to the 19: 100000000000000000000"],
+  ["min", "bigint.min", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "below zero: -1180591620717411303424", "above ten to the 19: 18446744073709551616"],
+]

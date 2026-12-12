@@ -1,0 +1,16 @@
+// Item: std.time.sleep_ns
+// Category: forms
+// About: sleep_ns takes its nanoseconds by name, ns:.
+// Spec: 14.4, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect output: awake
+
+use std.time
+
+fn main() {
+    time.sleep_ns(ns: 500_000)
+    print("awake")
+}

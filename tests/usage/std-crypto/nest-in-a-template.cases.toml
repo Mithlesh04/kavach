@@ -1,0 +1,21 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "nest"
+about = "crypto.{func} is called inside a template string."
+spec = "14.19, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.crypto
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "expr", "out"]
+rows = [
+  ["aes_key", "`a {crypto.aes_key().len()}-byte key`", "a 32-byte key"],
+  ["ed25519_secret", "`a {crypto.ed25519_secret().len()}-byte key`", "a 83-byte key"],
+  ["p256_secret", "`a {crypto.p256_secret().len()}-byte key`", "a 138-byte key"],
+]

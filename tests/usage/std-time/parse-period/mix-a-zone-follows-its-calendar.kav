@@ -1,0 +1,20 @@
+// Item: std.time.parse_period
+// Category: mix
+// About: A day read as P1D, added in a zone, keeps the time of day across the night the clocks jump; PT24H is 24 hours of time that passes.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Zone.add, std.time.Zone.iso, std.time.parse_datetime
+// expect output: P1D: 2026-03-29T12:00:00+02:00
+// expect output: PT24H: 2026-03-29T13:00:00+02:00
+
+use std.time
+
+fn main() ! Error {
+    const berlin = try time.zone("Europe/Berlin")
+    const noon = berlin.moment(try time.parse_datetime("2026-03-28T12:00"))
+    for text in ["P1D", "PT24H"] {
+        print(`{text}: {berlin.iso(berlin.add(noon, try time.parse_period(text)))}`)
+    }
+}

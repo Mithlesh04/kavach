@@ -11,9 +11,9 @@
 
 use std.system
 
-fn is_ssd(kind: DiskKind) -> Bool {
+fn is_ssd(kind: system.DiskKind) -> Bool {
     match kind {
-        DiskKind.Ssd => true,
+        system.DiskKind.Ssd => true,
         _ => false,
     }
 }

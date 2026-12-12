@@ -15,6 +15,7 @@ Conformance: [advanced-regex-gives-up](../../../conformance/14-standard-library/
 | [chain-then-find-all](chain-then-find-all.kav) | chain | positive | find_all with a lookbehind takes the amounts after each dollar sign. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `advanced` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `advanced` |
+| [mix-lookarounds-in-loops-and-unions.cases.toml](mix-lookarounds-in-loops-and-unions.cases.toml) | mix | positive, 5 rows | a lookahead in a filter, a backreference over lines, a catch falling back to regex.new, rules in a dict, a union payload checked with all |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | regex.advanced can fail, so its error is handled with try, catch or match. |
 | [fails-bad-pattern](fails-bad-pattern.kav) | fails | failure | An advanced pattern that isn't valid fails with a RegexError. |

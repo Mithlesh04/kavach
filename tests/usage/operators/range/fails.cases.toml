@@ -1,0 +1,18 @@
+schema = 1
+item = "operator.range"
+category = "fails"
+about = "{what} panics while running."
+spec = "1.8, 4.4, 5.6, 2.19"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_panic = ""
+columns = ["case", "what", "top", "body"]
+rows = [
+  ["counting-past-the-largest-int", "A for over a range that never ends, counting past Int's largest value,", "fn start() -> Int {\n    9223372036854775806\n}\n\n", "for n in start()..infinity {\n        if n < 0 {\n            print(n)\n        }\n    }"],
+  ["a-slice-step-worked-out-as-zero", "A slice of a range that never ends with a step worked out as 0", "fn step() -> Int {\n    0\n}\n\n", "print((1..infinity)[0:5:step()])"],
+]

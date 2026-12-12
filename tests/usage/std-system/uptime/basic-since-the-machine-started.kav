@@ -1,6 +1,6 @@
 // Item: std.system.uptime
 // Category: basic
-// About: system.uptime() gives how long since the machine started, as a Duration longer than nothing.
+// About: system.uptime() gives how long since the machine started, as a Duration, 0 where the system doesn't say.
 // Spec: 14.25, 14.4
 // Since: 1.0.0
 // Source: ai
@@ -11,5 +11,5 @@
 use std.system
 
 fn main() uses System {
-    print(system.uptime() > 0.ms)
+    print(system.uptime() >= 0.ms)
 }

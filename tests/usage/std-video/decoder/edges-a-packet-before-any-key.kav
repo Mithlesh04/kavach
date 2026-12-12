@@ -1,0 +1,31 @@
+// Item: std.video.decoder
+// Category: edges
+// About: A decoder given a packet that isn't a key packet before any key packet gives no pictures for it.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.video.encoder, std.gpu.canvas, for, list.filter, lambda
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 0
+
+use std.gpu
+use std.video
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const enc = try video.encoder(64, 64, 30)
+    let packets: [Packet] = []
+    for i in 0..3 {
+        const frame = try canvas.frame()
+        frame.clear(0.0, 0.0, Float32(i) / 3.0)
+        frame.show()
+        packets += try enc.encode(canvas)
+    }
+    packets += try enc.finish()
+    const later = packets.filter(p => not p.key)
+    const dec = try video.decoder(VideoCodec.H264)
+    print((try dec.decode(later[0])).len())
+}

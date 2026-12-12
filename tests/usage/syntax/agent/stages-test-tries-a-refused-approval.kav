@@ -1,0 +1,39 @@
+// Item: agent
+// Category: stages
+// About: kavach run gets the refund at once, but kavach test tries each approval as refused too, and the handler that panics then fails the run.
+// Spec: 11.6, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: approve, capability, can, catch, panic
+// Known-bug: not built (spec 11.6)
+// expect output: refunded 40
+// expect test fail
+
+type RefundError = Declined | Denied(reason: String)
+
+capability Refunds {
+    fn refund(order_id: Int, amount: Int) -> Int ! RefundError
+}
+
+type TestRefunds: Refunds {
+    fn refund(self, order_id: Int, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent Desk {
+    can Refunds.refund
+
+    approve Refunds.refund when amount > 50 by "finance"
+
+    on refund(order_id: Int, amount: Int) -> Int {
+        Refunds.refund(order_id, amount) catch _ => panic("finance never says no")
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Refunds: TestRefunds())
+    const paid = try desk.refund(7, 40)
+    print(`refunded {paid}`)
+}

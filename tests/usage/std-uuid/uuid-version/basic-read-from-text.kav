@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.version
+// Category: basic
+// About: version gives the 4 bits RFC 9562 keeps for it: 7 for this UUID.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: 7
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")
+    print(id.version())
+}

@@ -1,7 +1,7 @@
 // Item: json.index
 // Category: stages
-// About: A Json known while compiling reads as null past its end, as a parsed one does; it is no compile error, as a list literal's index would be.
-// Spec: 2.12, 1.8
+// About: A Json known while compiling reads as null past its end, as a parsed one does.
+// Spec: 2.12
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

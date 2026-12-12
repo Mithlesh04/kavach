@@ -1,0 +1,26 @@
+// Item: std.fs.symlink
+// Category: mix
+// About: A for loop makes a link to each of two files, and reads each through its link.
+// Spec: 14.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.fs.write_text, std.fs.read_text
+// Needs: files
+// Only: linux, macos
+// expect output: tea
+// expect output: milk
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-symlink-mix"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "tea")
+    try fs.write_text(`{dir}/b.txt`, "milk")
+    for name in ["a", "b"] {
+        try fs.symlink(`{name}.txt`, `{dir}/{name}-link.txt`)
+        print(try fs.read_text(`{dir}/{name}-link.txt`))
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "unsafe"
+category = "types"
+about = "A Ptr<{type}> from alloc starts at zero, then holds the value written."
+spec = "6.4, 10.7, 1.11"
+since = "1.0.0"
+source = "ai"
+only = "native"
+template = '''
+fn main() {
+    unsafe {
+        const cells: Ptr<{type}> = alloc(2)
+        cells.write(1, {sample})
+        print(cells.read(0), cells.read(1))
+        free(cells)
+    }
+}
+'''
+expect_output = ["{zero} {shown}"]
+columns = ["type", "sample", "zero", "shown"]
+rows = [
+  ["Int8", "-12", "0", "-12"],
+  ["Int16", "1200", "0", "1200"],
+  ["Int32", "-70000", "0", "-70000"],
+  ["Int", "42", "0", "42"],
+  ["UInt8", "200", "0", "200"],
+  ["UInt16", "60000", "0", "60000"],
+  ["UInt32", "4000000000", "0", "4000000000"],
+  ["UInt64", "18000000000000000000", "0", "18000000000000000000"],
+  ["Float", "2.5", "0.0", "2.5"],
+  ["Float32", "-0.75", "0.0", "-0.75"],
+  ["Bool", "true", "false", "true"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "cells"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

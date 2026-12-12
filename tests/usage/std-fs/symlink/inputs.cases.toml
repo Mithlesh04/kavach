@@ -8,7 +8,7 @@ source = "ai"
 uses = "std.fs.create_dir, std.fs.write_text, std.fs.read_text"
 needs = "files"
 only = "linux, macos"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -20,7 +20,7 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.read_text(dir + "/data/link.toml"))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["debug = true"]
 columns = ["name", "setup", "args"]
 rows = [

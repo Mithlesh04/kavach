@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.keys"
+category = "types"
+about = "keys of a dict keyed by {elem.type}, {fill.name}, come in insertion order."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const counts: Dict<{elem.type}, Int> = {fill.code}
+    print(counts.keys().len())
+    print(counts.keys() == {fill.list})
+}
+'''
+expect_output = ["{fill.len}", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "{{:}}", len = "0", list = "[]" },
+  { name = "one", code = "{{[{elem.sample}]: 1}}", len = "1", list = "[{elem.sample}]" },
+  { name = "many", code = "{{[{elem.other}]: 2, [{elem.sample}]: 1}}", len = "2", list = "[{elem.other}, {elem.sample}]" },
+]

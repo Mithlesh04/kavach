@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.test"
+category = "places"
+about = "[test] written in {where} is read for that package, and kavach test at the workspace root passes the root and its member."
+spec = "10.14, 12.2, 11.9, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "example, kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_test}\n", "packages/money/kavach.toml" = "[package]\nname = \"money\"\n{member_test}\n", "packages/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int\n    require amount >= 0 and amount <= 1_000_000\n    example cents(3) == 300\n{\n    amount * 100\n}\n" }
+template = '''
+fn discount(price: Int) -> Int
+    example discount(200) == 180
+{
+    price - price / 10
+}
+
+fn main() {
+    print(discount(500))
+}
+'''
+expect_test = "pass"
+columns = ["name", "where", "root_test", "member_test"]
+rows = [
+  ["root",   "the root's kavach.toml",    "\n[test]\ncases = 20\ntime_budget = \"2s\"", "" ],
+  ["member", "a member's kavach.toml",    "",                                           "\n[test]\ncases = 20\ntime_budget = \"2s\"" ],
+  ["both",   "the root's and a member's", "\n[test]\ncases = 50",                       "\n[test]\ncases = 10" ],
+]

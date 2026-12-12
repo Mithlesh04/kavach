@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(counter.wrapping_add(1))
+//     print(counter.wrapping_add(UInt8(step)))
 // expect compile error
 
 fn main() {

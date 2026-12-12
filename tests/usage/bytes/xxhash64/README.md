@@ -14,7 +14,7 @@ Conformance: [bytes-xxhash64-hashes](../../../conformance/02-types/bytes-xxhash6
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | xxhash64 is filled into a template. |
 | [chain-pick-a-bucket](chain-pick-a-bucket.kav) | chain | positive | % works on the UInt64 xxhash64 gives, to pick one of 1000 buckets. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-words-and-records.cases.toml](mix-with-words-and-records.cases.toml) | mix | positive, 5 rows | xxhash64 as a dict key, compared, in a lambda, bucketed by a match, and in a record field |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | one row per case; each row says what it shows |
 | [misuse-stored-as-int](misuse-stored-as-int.kav) | misuse | negative | xxhash64 gives a UInt64, which is not an Int. |
 | n/a | fails | | It never fails: every `Bytes` has a hash |

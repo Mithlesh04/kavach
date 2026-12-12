@@ -1,0 +1,27 @@
+// Item: std.net.set_keepalive
+// Category: inputs
+// About: The idle time, the interval and the count come from a settings record, with durations worked out from numbers.
+// Spec: 14.10, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: type, std.net.listen, std.net.connect
+// Needs: net
+// expect output: set: idle 45 s, every 5 s, 6 probes
+
+use std.net
+
+type Keepalive {
+    idle_seconds: Int
+    interval_seconds: Int
+    probes: Int
+}
+
+fn main() ! Error {
+    const settings = Keepalive(idle_seconds: 45, interval_seconds: 5, probes: 6)
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, settings.idle_seconds.seconds, settings.interval_seconds.seconds, settings.probes)
+    print(`set: idle {settings.idle_seconds} s, every {settings.interval_seconds} s, {settings.probes} probes`)
+    conn.close()
+}

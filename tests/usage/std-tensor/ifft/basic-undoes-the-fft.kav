@@ -1,0 +1,16 @@
+// Item: std.tensor.Spectrum.ifft
+// Category: basic
+// About: ifft of a signal's fft gives the signal back, as fft doesn't scale and ifft divides by the length.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of, std.tensor.Tensor.fft
+// expect output: [1.0, 0.0, -1.0, 0.0]
+
+use std.tensor
+
+fn main() {
+    const s = tensor.of([1.0, 0.0, -1.0, 0.0]).fft()
+    print(s.ifft().re.items)
+}

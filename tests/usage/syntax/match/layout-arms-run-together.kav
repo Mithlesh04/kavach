@@ -1,0 +1,24 @@
+// Item: match
+// Category: layout
+// About: Two arms on one line with no comma between them are not separated, so the code is not read.
+// Spec: 4.3, 1.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn word(n: Int) -> String {
+//         match n { 0 => "none", _ => "some" }
+//     }
+//
+//     fn main() {
+//         print(word(0))
+//     }
+// expect compile error
+
+fn word(n: Int) -> String {
+    match n { 0 => "none" _ => "some" }    // error: syntax
+}
+
+fn main() {
+    print(word(0))
+}

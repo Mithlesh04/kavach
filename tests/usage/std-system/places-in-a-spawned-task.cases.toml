@@ -1,0 +1,54 @@
+schema = 1
+item = "std.system.{func}"
+category = "places"
+about = "system.{func} is read in a helper function that a spawned task runs, and what it says comes out of wait."
+spec = "14.25, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "machine"
+uses = "spawn, match"
+expect_output = ["true"]
+template = '''
+use std.system
+
+fn looks_right() -> Bool{uses} {
+    {check}
+}
+
+fn main() {
+    const task = spawn looks_right()
+    match task.wait() {
+        ok(fine) => print(fine),
+        err(_) => print("failed"),
+    }
+}
+'''
+columns = ["func", "uses", "check"]
+rows = [
+  ["os", "", "system.os().name.len() > 0"],
+  ["arch", "", "system.arch().len() > 0"],
+  ["cores", "", "system.cores().physical <= system.cores().logical"],
+  ["memory", " uses System", "system.memory().available <= system.memory().total"],
+  ["cpu", " uses System", "system.cpu().mhz >= 0"],
+  ["gpus", " uses System", "system.gpus().all(g => g.backend.len() >= 0)"],
+  ["hostname", " uses System", "system.hostname().len() >= 0"],
+  ["uptime", " uses System", "system.uptime() >= 0.seconds"],
+  ["board", " uses System", "system.board().maker.len() >= 0"],
+  ["bios", " uses System", "system.bios().version.len() >= 0"],
+  ["model", " uses System", "system.model().product.len() >= 0"],
+  ["memory_modules", " uses System", "system.memory_modules().all(m => m.size >= 0)"],
+  ["disks", " uses System", "system.disks().all(d => d.size >= 0)"],
+  ["volumes", " uses System", "system.volumes().all(v => v.total >= 0)"],
+  ["network", " uses System", "system.network().all(a => a.mbps >= 0)"],
+  ["displays", " uses System", "system.displays().all(d => d.width >= 0)"],
+  ["battery", " uses System", "(system.battery()?.percent ?? 0) >= 0"],
+  ["sensors", " uses System", "system.sensors().all(x => x.name.len() >= 0)"],
+  ["devices", " uses System", "system.devices().all(d => d.kind.len() > 0)"],
+  ["drivers", " uses System", "system.drivers().all(d => d.name.len() >= 0)"],
+  ["apps", " uses System.critical.read", "system.apps().all(a => a.name.len() >= 0)"],
+  ["ids", " uses System.critical.read", "system.ids().macs.len() >= 0"],
+  ["running", " uses System.critical.read", "system.running().all(r => r.memory >= 0)"],
+  ["ports", " uses System.critical.read", "system.ports().all(p => p.port >= 0)"],
+  ["user", " uses System", "system.user().name.len() >= 0"],
+  ["users", " uses System.critical.read", "system.users().all(u => u.name.len() >= 0)"],
+]

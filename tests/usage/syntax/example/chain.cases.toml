@@ -1,0 +1,23 @@
+schema = 1
+item = "example"
+category = "chain"
+about = "An example chains {what} after its call, and kavach test checks it."
+spec = "7.6, 14.2, 11.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn work({params}) -> {ret}
+    example {ex}
+{
+    {body}
+}
+'''
+expect_test = "pass"
+columns = ["case", "top", "params", "ret", "ex", "body", "what"]
+rows = [
+  ["then-len", "", "text: String", "String", "work(\"tea\").len() == 3", "text.upper()", "`len`"],
+  ["then-split", "", "text: String", "String", "work(\"a b\").split(\" \") == [\"A\", \"B\"]", "text.upper()", "`split`"],
+  ["then-trim-then-lower", "", "text: String", "String", "work(\" tea \").trim().lower() == \"tea\"", "text.upper()", "`trim`, then `lower`"],
+  ["then-chars-then-first", "", "text: String", "String", "work(\"tea\").chars().first() == 'T'", "text.upper()", "`chars`, then `first`"],
+  ["then-repeat-then-len", "", "text: String", "String", "work(\"ab\").repeat(3).len() == 6", "text.upper()", "`repeat`, then `len`"],
+]

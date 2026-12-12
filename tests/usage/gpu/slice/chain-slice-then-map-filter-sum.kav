@@ -1,0 +1,27 @@
+// Item: list.slice
+// Category: chain
+// About: A map reads a slice of a GPU list in place, and filter and sum follow a slice there.
+// Spec: 15.4, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map, list.filter, list.sum
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: 18
+// expect output: 11
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+gpu fn double(x: Int32) -> Int32 {
+    x * 2
+}
+
+fn main() {
+    let xs: [Int32] = [0, 1, 2, 3, 4, 5]
+    xs = xs.map(step)
+    print(xs[0:6:2].map(double).sum(x => x))
+    print(xs[2:].filter(x => x > 4).sum(x => x))
+}

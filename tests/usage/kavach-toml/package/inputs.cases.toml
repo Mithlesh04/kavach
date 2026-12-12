@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.package"
+category = "inputs"
+about = "[package] {key} = {value} is a value the key takes, and the program runs as without it."
+spec = "10.4, 10.11, 10.8, 10.17"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\n{key} = {value}\n" }
+template = '''
+fn main() {
+    const prices = [120, 80, 45]
+    print(prices.sum(p => p))
+}
+'''
+expect_output = ["245"]
+columns = ["name", "key", "value"]
+rows = [
+  ["name-with-a-hyphen",       "name",        "\"corner-shop\"" ],
+  ["name-with-an-underscore",  "name",        "\"corner_shop\"" ],
+  ["name-with-digits",         "name",        "\"shop2026\"" ],
+  ["version-three-numbers",    "version",     "\"2.10.3\"" ],
+  ["version-pre-release",      "version",     "\"1.0.0-rc.1\"" ],
+  ["version-build-text",       "version",     "\"1.0.0+build.7\"" ],
+  ["version-one-number",       "version",     "\"3\"" ],
+  ["description-sentence",     "description", "\"Keeps the shop's orders, prices and stock.\"" ],
+  ["edition-2026",             "edition",     "\"2026\"" ],
+  ["unsafe-true",              "unsafe",      "true" ],
+]

@@ -1,0 +1,22 @@
+// Item: kavach-cli.audit-verify
+// Category: edges
+// About: Removing records from the end of a log breaks no chain: a log cut back to its first record still holds, with exit code 0.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/RefundBot/audit.log
+//     2026-11-02T10:14:07Z RefundBot request#1 Payments.refund(order_id: 1042, amount: 40)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_1")
+//       prev: 0000000000000000000000000000000000000000000000000000000000000000
+// expect exit: 0
+
+fn main() {
+    print("refunds are open")
+}

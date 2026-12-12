@@ -1,0 +1,22 @@
+// Item: tuple-assignment
+// Category: fails
+// About: Each place is worked out when it is set, so an item named by a let set just before is read with the new value, and past the end it panics.
+// Spec: 1.14, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list
+// expect output: start
+// expect panic: index 5 is out of range: the list has 3 items
+
+fn place(at: Int) {
+    let slots = [1, 2, 3]
+    let n = 0
+    (n, slots[n]) = (at, 0)
+    print(slots)
+}
+
+fn main() {
+    print("start")
+    place(5)
+}

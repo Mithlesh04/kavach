@@ -14,6 +14,12 @@
 | [chain-or-default](chain-or-default.kav) | chain | positive | lcm, ??, then is_even |
 | [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
 | [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [mix-int-optional.cases.toml](../mix-int-optional.cases.toml) | mix | positive, 1 row | the row `lcm`: its `Int?` matched with a `none` arm, and read through `?.` and `??` |
+| [mix-int-fail-catch.cases.toml](../mix-int-fail-catch.cases.toml) | mix | positive, 1 row | the row `lcm`: in a `! Error` function that fails before a contract would break, caught with a fallback |
+| [mix-int-spawn-wait.cases.toml](../mix-int-spawn-wait.cases.toml) | mix | positive, 1 row | the row `lcm`: in two spawned tasks, waited for in order |
+| [mix-int-module-constant-example.cases.toml](../mix-int-module-constant-example.cases.toml) | mix | positive, 1 row | the row `lcm`: in a function with `require` and an `example` that reads a module constant |
+| [mix-int-lambda-closure.cases.toml](../mix-int-lambda-closure.cases.toml) | mix | positive, 1 row | the row `lcm`: in a lambda that keeps a copy of a local, given to `map` |
+| [mix-int-record-dict.cases.toml](../mix-int-record-dict.cases.toml) | mix | positive, 1 row | the row `lcm`: in a record's method, its results stored in a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | ones, equal, a divisor, just fits, past Int, zero |
 | [misuse-optional-as-int](misuse-optional-as-int.kav) | misuse | negative | the optional used as an Int |
 | n/a | fails |  | a result past `Int` is `none`, in edges.cases.toml, not a failure |

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.tasks.Priority"
+category = "inputs"
+about = "Priority.parse makes the variant named {name} from text a function was given."
+spec = "9.9, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union.parse"
+template = '''
+use std.tasks
+
+fn read_level(name: String) -> tasks.Priority? {
+    tasks.Priority.parse(name)
+}
+
+fn main() {
+    print(read_level("{name}"))
+}
+'''
+expect_output = ["{name}"]
+columns = ["name"]
+rows = [
+  ["Low"],
+  ["Normal"],
+  ["High"],
+]

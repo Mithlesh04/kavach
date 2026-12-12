@@ -1,0 +1,26 @@
+// Item: union.all
+// Category: mix
+// About: all() is filtered by a lambda that keeps a local limit and calls a function with a match.
+// Spec: 2.6, 3.3, 4.3, 2.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, lambda, match
+// expect output: [Small, Medium]
+
+type Size = Small | Medium | Large | Huge
+
+fn weight(s: Size) -> Int {
+    match s {
+        Size.Small => 1,
+        Size.Medium => 3,
+        Size.Large => 8,
+        Size.Huge => 20,
+    }
+}
+
+fn main() {
+    const limit = 5
+    const fits = Size.all().filter(s => weight(s) <= limit)
+    print(fits)
+}

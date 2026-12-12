@@ -1,0 +1,58 @@
+schema = 1
+item = "std.collections.chunks"
+category = "mix"
+about = "A function with a require fails for no ids or too many batches, a second one passes its error on with try and counts the ids in a while loop, and main uses catch with a fallback and match on each error ({id})."
+spec = "14.9, 5.1, 5.2, 5.3, 5.4, 7.1, 4.3, 4.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, try, catch, match, while, require, if, list.len, list.is_empty"
+template = '''
+use std.collections
+
+type BatchError = Empty | TooMany(count: Int)
+
+fn batches(ids: [Int], size: Int) -> [[Int]] ! BatchError
+    require size > 0
+{
+    if ids.is_empty() {
+        fail BatchError.Empty
+    }
+    const pages = collections.chunks(ids, size)
+    if pages.len() > 3 {
+        fail BatchError.TooMany(count: pages.len())
+    }
+    pages
+}
+
+fn sent(ids: [Int], size: Int) -> Int ! BatchError
+    require size > 0
+{
+    const pages = try batches(ids, size)
+    let count = 0
+    let i = 0
+    while i < pages.len() {
+        count += pages[i].len()
+        i += 1
+    }
+    count
+}
+
+fn main() {
+    const ids: [Int] = {ids}
+    print(sent(ids, {size}) catch -1)
+    match batches(ids, {size}) {
+        ok(pages) => print(pages)
+        err(BatchError.Empty) => print("nothing to send")
+        err(BatchError.TooMany(count)) => print(`{{count}} batches is too many`)
+    }
+}
+'''
+expect_output = ["{shown}"]
+expect_test = "pass"
+columns = ["id", "ids", "size", "shown"]
+rows = [
+  ["three-pages", "[1, 2, 3, 4, 5]", "2", '5\n[[1, 2], [3, 4], [5]]'],
+  ["four-pages-are-too-many", "[1, 2, 3, 4, 5, 6, 7]", "2", '-1\n4 batches is too many'],
+  ["no-ids", "[]", "3", '-1\nnothing to send'],
+  ["one-page", "[9, 8]", "10", '2\n[[9, 8]]'],
+]

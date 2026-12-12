@@ -1,0 +1,101 @@
+schema = 1
+item = "std.term.prompt"
+category = "mix"
+about = "term.prompt's answer is used {how}; each question and a space are printed before the answer is read."
+spec = "14.13, 14.6, 1.10, 1.11, 2.7, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, while, break, for, continue, operator.range, if let, operator.optional-chain, operator.default, lambda, list.map, list.join, dict, tuple, spawn, task.wait, catch"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["if-else", "in an if and its else", "admin", '''
+    const role = term.prompt("Role?") ?? "guest"
+    if role == "admin" {
+        print("full access")
+    } else {
+        print("read only")
+    }''', "Role? full access"],
+  ["match-guard-long", "in a match on the optional with a guard, long answer", "hello world", '''
+    match term.prompt("Say something:") {
+        none => print("nothing said"),
+        text if text.len() > 5 => print(`long: {text}`),
+        text => print(`short: {text}`),
+    }''', "Say something: long: hello world"],
+  ["match-guard-none", "in a match on the optional with a guard, no answer", "", '''
+    match term.prompt("Say something:") {
+        none => print("nothing said"),
+        text if text.len() > 5 => print(`long: {text}`),
+        text => print(`short: {text}`),
+    }''', "Say something: nothing said"],
+  ["while-break", "in a while loop left with break, the answers kept in a list", '''
+tea
+milk
+done
+sugar''', '''
+    let items: [String] = []
+    while true {
+        const item = term.prompt("Item?") ?? "done"
+        if item == "done" {
+            break
+        }
+        items.push(item)
+    }
+    print(items)''', 'Item? Item? Item? ["tea", "milk"]'],
+  ["for-continue", "in a for loop over a range that skips an answer with continue", '''
+Asha
+-
+Ravi''', '''
+    for seat in 1..=3 {
+        const name = term.prompt(`Seat {seat}?`) ?? "-"
+        if name == "-" {
+            continue
+        }
+        print(`{seat}: {name}`)
+    }''', '''
+Seat 1? 1: Asha
+Seat 2? Seat 3? 3: Ravi'''],
+  ["if-let-answer", "in if let, with an answer", "Pune", '''
+    if let city = term.prompt("City?") {
+        print(`shipping to {city}`)
+    } else {
+        print("no city given")
+    }''', "City? shipping to Pune"],
+  ["if-let-none", "in if let, at the end of input", "", '''
+    if let city = term.prompt("City?") {
+        print(`shipping to {city}`)
+    } else {
+        print("no city given")
+    }''', "City? no city given"],
+  ["optional-chain", "through ?. and ??", "asha", '''
+    const name = term.prompt("Name?")
+    print(name?.capitalize() ?? "Friend")
+    print(name?.len() ?? 0)''', '''
+Name? Asha
+4'''],
+  ["closure-in-map", "in a closure that map calls", "Namaste", '''
+    const greeting = term.prompt("Greeting?") ?? "Hello"
+    const greet = (who: String) => `{greeting}, {who}!`
+    print(["Asha", "Ravi"].map(greet).join(" "))''', "Greeting? Namaste, Asha! Namaste, Ravi!"],
+  ["dict-and-tuple", "in a dict and a tuple printed whole", '''
+Asha
+Pune''', '''
+    const name = term.prompt("Name?") ?? ""
+    const city = term.prompt("City?") ?? ""
+    print({"name": name, "city": city})
+    print((name, city))''', '''
+Name? City? {"name": "Asha", "city": "Pune"}
+("Asha", "Pune")'''],
+  ["spawned-task", "in a spawned task that main waits for", "Asha", '''
+    const task = spawn term.prompt("Name?")
+    const name = task.wait() catch none
+    print(`hello {name ?? "friend"}`)''', "Name? hello Asha"],
+]

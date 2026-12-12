@@ -7,3 +7,4 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-region-by-month](basic-region-by-month.kav) | basic | positive | cells by two keys |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.table` is experimental (spec 12.8): basic cases only until it is stable |

@@ -1,0 +1,26 @@
+// Item: list.slice
+// Category: mix
+// About: A slice with a step takes every other record of a list a GPU map moved.
+// Spec: 15.4, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map, record
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [Ball(y: 2.0, vy: 1.5), Ball(y: 20.0, vy: -0.5)]
+
+type Ball {
+    y: Float32
+    vy: Float32
+}
+
+gpu fn fall(b: Ball) -> Ball {
+    Ball(y: b.y + b.vy, vy: b.vy - 0.5)
+}
+
+fn main() {
+    let balls = [Ball(y: 0.0, vy: 2.0), Ball(y: 10.0, vy: 1.0), Ball(y: 20.0, vy: 0.0)]
+    balls = balls.map(fall)
+    print(balls[::2])
+}

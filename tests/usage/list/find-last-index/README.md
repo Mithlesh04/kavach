@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | tests on a list from a call, no match |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one, twice, and none equal |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one, twice, and none equal |
 | [nest-last-error-line](nest-last-error-line.kav) | nest | positive | the position as an index |
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then find_last_index |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | `match` with a guard, an error function with `try`, a generic bound, `if let` over a dict, tasks, an optional field and a closure, examples, a slice, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, only the first, all pass, Unicode, lists |
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value instead of a test |
 | n/a | fails | | find_last_index fails only where its test does |

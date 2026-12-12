@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.logic"
+category = "forms"
+about = "Written as {form}, the logic gives {out}."
+spec = "1.8, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "if, operator.compare"
+template = '''
+fn main() {
+    const paid = true
+    const shipped = false
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "body", "out"]
+rows = [
+  ["and-in-words", "print(paid and shipped)", "false"],
+  ["and-as-an-if", "print(if paid { shipped } else { false })", "false"],
+  ["or-in-words", "print(paid or shipped)", "true"],
+  ["or-as-an-if", "print(if paid { true } else { shipped })", "true"],
+  ["not-in-words", "print(not shipped, not paid)", "true false"],
+  ["not-as-a-comparison", "print(shipped == false, paid == false)", "true false"],
+  ["not-of-or", "print(not (paid or shipped))", "false"],
+  ["not-of-each-joined-by-and", "print(not paid and not shipped)", "false"],
+  ["not-of-and", "print(not (paid and shipped))", "true"],
+  ["not-of-each-joined-by-or", "print(not paid or not shipped)", "true"],
+  ["either-but-not-both-as-not-equal", "print(paid != shipped)", "true"],
+]

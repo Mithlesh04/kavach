@@ -1,0 +1,25 @@
+// Item: std.clipboard.write_html
+// Category: places
+// About: A record's method that lists `Clipboard` copies the record as HTML and text.
+// Spec: 14.17, 2.5, 8.1, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, record, std.clipboard.read_html
+// expect test pass
+
+use std.clipboard
+
+type Invoice {
+    number: Int
+    amount: Int
+
+    fn copy(self) ! ClipboardError uses Clipboard {
+        try clipboard.write_html(`<p>Invoice <b>{self.number}</b>: {self.amount}</p>`, `Invoice {self.number}: {self.amount}`)
+    }
+}
+
+test "a method copies the invoice" uses Clipboard {
+    try Invoice(number: 31, amount: 900).copy()
+    assert (try clipboard.read_html()) == "<p>Invoice <b>31</b>: 900</p>"
+}

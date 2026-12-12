@@ -1,0 +1,27 @@
+// Item: kavach-toml.build
+// Category: recipes
+// About: A notes app's settings for shipping it: its name people see, maker, copyright, menu places and bundle identifier.
+// Spec: 10.17, 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//     description = "Write and find notes"
+//
+//     [build]
+//     version_flag = true
+//     display_name = "Notes"
+//     company = "Example Ltd"
+//     copyright = "Copyright 2026 Example Ltd"
+//     categories = ["Office", "Utility"]
+//     identifier = "com.example.notes"
+// expect output: ["bread", "milk", "tea"]
+
+fn main() {
+    const notes = ["tea", "bread", "milk"]
+    print(notes.sort())
+}

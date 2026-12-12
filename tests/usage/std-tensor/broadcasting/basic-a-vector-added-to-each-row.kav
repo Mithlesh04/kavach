@@ -1,0 +1,16 @@
+// Item: std.tensor.broadcasting
+// Category: basic
+// About: A vector of three is added to each row of a 2 by 3 matrix.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.of, std.tensor.Tensor.to_rows
+// expect output: [[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    print((m + tensor.of([10.0, 20.0, 30.0])).to_rows())
+}

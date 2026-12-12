@@ -1,0 +1,35 @@
+schema = 1
+item = "if"
+category = "misuse"
+about = "An if refuses {wrong} as its condition: there is no truthiness."
+spec = "4.1, 13.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    const count = 4
+    const name = "asha"
+    const items = [1]
+    if {cond} {    // error: {code}
+        print(count, name, items)
+    }
+}
+"""
+fix = """
+fn main() {
+    const count = 4
+    const name = "asha"
+    const items = [1]
+    if {fixed} {
+        print(count, name, items)
+    }
+}
+"""
+expect_compile_error = true
+columns = ["wrong", "cond", "code", "fixed"]
+rows = [
+  ["an-int", "count", "type-mismatch", "count != 0"],
+  ["a-string", "name", "type-mismatch", "not name.is_empty()"],
+  ["a-list", "items", "type-mismatch", "not items.is_empty()"],
+  ["an-assignment", "count = 4", "not-kavach", "count == 4"],
+]

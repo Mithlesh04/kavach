@@ -5,14 +5,14 @@ about = "Level {level}, worked out while running, is not one of {format}'s level
 spec = "14.21, 7.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.compress
 
 fn main() {
     const level = [{level}][0]
     print(compress.encode("abc".bytes(), Format.{format}, level: level).len())
 }
-"""
+'''
 expect_panic = "contract failed: require level_fits(format, level)"
 columns = ["name", "format", "level"]
 rows = [

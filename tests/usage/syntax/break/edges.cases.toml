@@ -1,0 +1,24 @@
+schema = 1
+item = "break"
+category = "edges"
+about = "A break {how}."
+spec = "4.6, 4.4, 4.5, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, if"
+template = '''
+fn main() {
+    {body}
+    print("after")
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "body", "out"]
+rows = [
+  ["first-round", "in the first round runs no other round", "for n in [1, 2, 3] {\n        print(n)\n        break\n    }", "1\nafter"],
+  ["last-round", "in the last round changes nothing after it", "for n in [1, 2, 3] {\n        print(n)\n        if n == 3 {\n            break\n        }\n    }", "1\n2\n3\nafter"],
+  ["empty-list", "in a loop over an empty list is never reached", "const empty: [Int] = []\n    for n in empty {\n        print(n)\n        break\n    }", "after"],
+  ["range-with-no-end", "leaves a loop over a range that never ends", "for i in 0..infinity {\n        if i * i > 50 {\n            print(i)\n            break\n        }\n    }", "8\nafter"],
+  ["while-true", "leaves an endless while at once", "while true {\n        break\n    }", "after"],
+  ["range-holding-nothing", "in a loop over a range that holds nothing is never reached", "for i in 3..1 {\n        print(i)\n        break\n    }", "after"],
+]

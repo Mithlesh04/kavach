@@ -1,0 +1,27 @@
+// Item: std.fs.copy
+// Category: mix
+// About: A name found in fs.list is opened with if let and that file is copied; a name that isn't found gives none, which ?. and ?? turn into a fallback.
+// Spec: 14.3, 4.2, 2.7, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, list.find, string.ends_with, operator.optional-chain, operator.default, std.fs.list, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: ["notes.txt", "shop.db", "shop.db.bak"]
+// expect output: no zip
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-copy-mix-if-let"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/shop.db`, "orders")
+    try fs.write_text(`{dir}/notes.txt`, "back up the shop")
+    const names = try fs.list(dir)
+    if let db = names.find(name => name.ends_with(".db")) {
+        try fs.copy(`{dir}/{db}`, `{dir}/{db}.bak`)
+    }
+    print(try fs.list(dir))
+    print(names.find(name => name.ends_with(".zip"))?.upper() ?? "no zip")
+    try fs.remove_all(dir)
+}

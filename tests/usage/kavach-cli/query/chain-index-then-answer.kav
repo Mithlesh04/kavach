@@ -1,0 +1,30 @@
+// Item: kavach-cli.query
+// Category: chain
+// About: The first query checks the project once and writes its index; the next one answers from it, and ends with exit code 0.
+// Spec: 13.9, 13.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach query find total
+// Command: kavach query callers orders.total_paid
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         pub id: Int
+//         pub amount: Int
+//         pub paid: Bool
+//     }
+//
+//     pub fn total_paid(orders: [Order]) -> Int {
+//         orders.filter(o => o.paid).sum(o => o.amount)
+//     }
+// expect exit: 0
+
+use orders
+
+fn main() {
+    print(orders.total_paid([orders.Order(id: 1, amount: 100, paid: true)]))
+}

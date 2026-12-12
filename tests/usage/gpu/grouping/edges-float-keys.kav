@@ -1,0 +1,18 @@
+// Item: gpu grouping
+// Category: edges
+// About: Float32 keys follow the rules of 2.2 on the GPU too: 0.0 and -0.0 are one key, and NaN is one key.
+// Spec: 15.5, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: {0.0: 2, NaN: 2, 1.5: 1}
+
+fn main() {
+    const zero: Float32 = 0.0
+    const nan = zero / zero
+    const readings: [Float32] = [0.0, -0.0, nan, 1.5, nan]
+    print(readings.count_by(x => x))
+}

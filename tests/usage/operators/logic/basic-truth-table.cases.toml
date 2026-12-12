@@ -5,7 +5,7 @@ about = "`{a} {op} {b}` is {out}."
 spec = "1.8"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn check(left: Bool, right: Bool) -> Bool {
     left {op} right
 }
@@ -13,7 +13,7 @@ fn check(left: Bool, right: Bool) -> Bool {
 fn main() {
     print(check({a}, {b}))
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "a", "op", "b", "out"]
 rows = [

@@ -1,0 +1,23 @@
+schema = 1
+item = "list.unique"
+category = "types"
+about = "unique of a list of {elem.type}, {fill.name}, keeps {fill.out} items."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.unique().len())
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "0" },
+  { name = "one", code = "[{elem.sample}]", out = "1" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "2" },
+]

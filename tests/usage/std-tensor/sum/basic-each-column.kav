@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.sum
+// Category: basic
+// About: sum along axis 0 gives the sum of each column.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows
+// expect output: [5.0, 8.0, 8.0]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 5.0, 2.0], [4.0, 3.0, 6.0]])
+    print(m.sum(axis: 0).items)
+}

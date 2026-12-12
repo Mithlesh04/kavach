@@ -1,0 +1,24 @@
+// Item: kavach-cli.audit-verify
+// Category: misuse
+// About: kavach audit verify takes a log and --key; an option it doesn't take, --strict, prints its usage with exit code 2.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log --strict
+// Fix:
+//     kavach audit verify agents/RefundBot/audit.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/RefundBot/audit.log
+//     2026-11-02T10:14:07Z RefundBot request#1 Payments.refund(order_id: 1042, amount: 40)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_1")
+//       prev: 0000000000000000000000000000000000000000000000000000000000000000
+// expect exit: 2
+
+fn main() {
+    print("refunds are open")
+}

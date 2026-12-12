@@ -1,0 +1,32 @@
+schema = 1
+item = "agent"
+category = "nest"
+about = "A send to a running agent {where}."
+spec = "8.3, 8.8, 5.2, 5.3, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch"
+template = '''
+agent Counter {
+    on add(a: Int, b: Int) -> Int {
+        a + b
+    }
+}
+
+fn main() ! Error {
+    const bot = Counter.start()
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "body", "out"]
+rows = [
+  ["inside-another-sends-argument", "print(try bot.add(try bot.add(1, 2), 3))", "6"],
+  ["inside-a-template", "print(`total {try bot.add(2, 3)}`)", "total 5"],
+  ["inside-arithmetic", "print((try bot.add(2, 3)) * 2)", "10"],
+  ["inside-a-lambda", "const sums = [1, 2].map(n => bot.add(n, n) catch 0)\n    print(sums)", "[2, 4]"],
+  ["inside-an-if-condition", "if (try bot.add(2, 2)) == 4 {\n        print(\"four\")\n    }", "four"],
+  ["inside-a-match-subject", "const word = match try bot.add(1, 1) {\n        2 => \"two\",\n        _ => \"other\",\n    }\n    print(word)", "two"],
+  ["inside-a-loop", "let total = 0\n    for n in [1, 2, 3] {\n        total = try bot.add(total, n)\n    }\n    print(total)", "6"],
+  ["inside-a-catch-handler", "const n = bot.add(1, 2) catch _ => {\n        bot.add(0, 0) catch 0\n    }\n    print(n)", "3"],
+]

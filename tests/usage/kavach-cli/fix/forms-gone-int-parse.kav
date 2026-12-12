@@ -8,13 +8,21 @@
 // Uses: int
 // Stages: check, fix
 // Fix:
+//     fn doubled(text: String) -> Int ! Error {
+//         const qty = try Int(text)
+//         qty * 2
+//     }
+//
 //     fn main() ! Error {
-//         const qty = try Int("12")
-//         print(qty * 2)
+//         print(try doubled("12"))
 //     }
 // expect compile error
 
+fn doubled(text: String) -> Int ! Error {
+    const qty = try Int.parse(text)    // error: not-kavach
+    qty * 2
+}
+
 fn main() ! Error {
-    const qty = try Int.parse("12")    // error: not-kavach
-    print(qty * 2)
+    print(try doubled("12"))
 }

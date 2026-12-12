@@ -1,0 +1,12 @@
+// Item: std.ai.Anthropic.check
+// Category: basic
+// About: Anthropic's check finds nothing to refuse in a model with only a name.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn main() {
+    print(Anthropic().check(Model(name: "claude-haiku-5-5")).len())
+}

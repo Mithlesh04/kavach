@@ -1,0 +1,34 @@
+// Item: std.net.connect_unix
+// Category: chain
+// About: What a local service sends is read whole, turned into text and split into lines.
+// Spec: 14.10, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Connection.read, string.lines
+// Needs: net, files
+// expect output: ["disk ok", "queue ok"]
+
+use std.net
+
+fn report(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`disk ok\nqueue ok\n`.bytes())
+    conn.close()
+}
+
+fn read_all(conn: Connection) -> Bytes ! NetError uses Net {
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    all
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("health.sock")
+    const server = spawn report(listener)
+    print(((try read_all(try net.connect_unix("health.sock"))).text() ?? "").lines())
+    try server.wait()
+    listener.close()
+}

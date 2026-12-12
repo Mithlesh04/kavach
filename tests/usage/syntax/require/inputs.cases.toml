@@ -1,0 +1,36 @@
+schema = 1
+item = "require"
+category = "inputs"
+about = "A require reads {input}, and holds for a good call."
+spec = "7.1, 7.5, 1.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Account {
+    owner: String
+    balance: Int
+}
+{top}
+fn charge(account: Account, amount: Int) -> Int
+    require {contract}
+{
+    account.balance.checked_sub(amount) ?? 0
+}
+
+fn main() {
+    print(charge(Account(owner: "Asha", balance: 100), 30))
+}
+'''
+expect_output = ["70"]
+columns = ["input", "top", "contract"]
+rows = [
+  ["one-parameter", "", "amount > 0"],
+  ["two-parameters", "", "amount <= account.balance"],
+  ["a-field-of-a-parameter", "", "account.balance >= 0"],
+  ["a-method-of-a-field", "", "account.owner.len() > 0"],
+  ["a-module-constant", "\nconst largest_charge = 500\n", "amount <= largest_charge"],
+  ["a-pure-function", "\nfn is_small(n: Int) -> Bool {\n    n < 1000\n}\n", "is_small(amount)"],
+  ["arithmetic-of-parameters", "", "account.balance - amount >= 0"],
+  ["a-chained-comparison", "", "0 < amount <= account.balance"],
+  ["a-text-compared", "", "account.owner != \"\""],
+]

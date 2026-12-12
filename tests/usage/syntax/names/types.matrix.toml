@@ -1,0 +1,26 @@
+schema = 1
+item = "names"
+category = "types"
+about = "A value of {elem.type} named in snake_case, {shape.say}, is declared with {bind} and printed."
+spec = "1.5, 1.4, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let"
+strength = "pairwise"
+template = '''
+fn main() {
+    {bind} {shape.code}: {elem.type} = {elem.sample}
+    print({shape.code})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+bind = ["const", "let"]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+shape = [
+  { name = "words", say = "words joined by `_`", code = "unit_price" },
+  { name = "digits", say = "with digits after a letter", code = "price_2" },
+  { name = "devanagari", say = "in Devanagari", code = "कीमत" },
+  { name = "accents", say = "in Latin letters with marks", code = "größe" },
+]

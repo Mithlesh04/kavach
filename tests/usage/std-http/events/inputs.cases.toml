@@ -1,0 +1,58 @@
+schema = 1
+item = "std.http.events"
+category = "inputs"
+about = "The feed of http.events sends data given as {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.http.EventStream.send, std.net.listen, std.net.connect"
+template = '''
+use std.http
+use std.net
+
+fn news(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, news)
+    const crlf = `\u{{D}}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /news HTTP/1.1{{crlf}}host: x{{crlf}}{{crlf}}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{{crlf}}{{crlf}}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "handler", "out"]
+rows = [
+  ["a-variable", '''const word = "ready"
+    http.events(r, out => {
+        try out.send(word, event: "status")
+    })''', "event: status\ndata: ready"],
+  ["a-template-of-the-request", '''http.events(r, out => {
+        try out.send(`path {r.path}`, event: "status")
+    })''', "event: status\ndata: path /news"],
+  ["each-item-of-a-list", '''http.events(r, out => {
+        for step in ["packed", "sent"] {
+            try out.send(step, event: "step")
+        }
+    })''', "event: step\ndata: packed\nevent: step\ndata: sent"],
+  ["a-call-result", '''http.events(r, out => {
+        try out.send(`{[1, 2, 3].sum(n => n)}`, event: "total")
+    })''', "event: total\ndata: 6"],
+  ["the-event-name-from-a-variable", '''const kind = "price"
+    http.events(r, out => {
+        try out.send("20", event: kind)
+    })''', "event: price\ndata: 20"],
+]

@@ -14,7 +14,7 @@ Conformance: [bytes-read-varints](../../../conformance/02-types/bytes-read-varin
 | [nest-in-arithmetic](nest-in-arithmetic.kav) | nest | positive | The value read_varint gives is widened and doubled. |
 | [chain-after-slice](chain-after-slice.kav) | chain | positive | read_varint reads a slice that starts at the number. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-loops-and-matches.cases.toml](mix-with-loops-and-matches.cases.toml) | mix | positive, 5 rows | read_varint of lengths in a while loop, in a match with a guard, through `?.` in lambdas, of zigzag numbers, and in a template |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-text-place](misuse-text-place.kav) | misuse | negative | read_varint takes the place as an Int. |
 | n/a | fails | | It never fails: a number past the end or past 64 bits gives `none` |

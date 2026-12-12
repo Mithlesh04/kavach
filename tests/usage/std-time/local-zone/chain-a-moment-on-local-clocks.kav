@@ -1,0 +1,16 @@
+// Item: std.time.local_zone
+// Category: chain
+// About: A moment is written as the machine's clocks show it, with the zone's offset, by chaining iso on local_zone.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Zone.iso
+// Env: TZ=Asia/Kolkata
+// expect output: 2026-11-04T14:35:30+05:30
+
+use std.time
+
+fn main() {
+    print(time.local_zone().iso(1_793_783_130_000))
+}

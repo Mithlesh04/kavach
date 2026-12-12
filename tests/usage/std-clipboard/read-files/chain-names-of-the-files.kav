@@ -1,0 +1,19 @@
+// Item: std.clipboard.read_files
+// Category: chain
+// About: The paths copied feed `map` to keep each file's name, then `join`; with none copied the line is empty.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, operator.default, list.map, list.join, string.split
+// expect test pass
+
+use std.clipboard
+
+fn copied_names() -> String ! ClipboardError uses Clipboard {
+    ((try clipboard.read_files()) ?? []).map(path => path.split("/").last() ?? path).join(", ")
+}
+
+test "no names when no files were copied" uses Clipboard {
+    assert (try copied_names()) == ""
+}

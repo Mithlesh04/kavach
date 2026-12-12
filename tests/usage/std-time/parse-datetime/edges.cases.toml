@@ -1,0 +1,24 @@
+schema = 1
+item = "std.time.parse_datetime"
+category = "edges"
+about = "parse_datetime reads {what}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_datetime("{text}")).iso())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "text", "out"]
+rows = [
+  ["no-seconds",       "a time without seconds, which are 0",        "2026-11-04T09:05",              "2026-11-04T09:05:00"],
+  ["milliseconds",     "milliseconds",                               "2026-11-04T09:05:30.250",       "2026-11-04T09:05:30.250"],
+  ["nine-digits",      "nine digits of a second, past the third dropped", "2026-11-04T09:05:30.123999999", "2026-11-04T09:05:30.123"],
+  ["midnight",         "midnight",                                   "2026-01-01T00:00:00",           "2026-01-01T00:00:00"],
+  ["last-second",      "the last second of a year",                  "2026-12-31T23:59:59",           "2026-12-31T23:59:59"],
+  ["leap-day",         "29 February of a leap year",                 "2028-02-29T12:00:00",           "2028-02-29T12:00:00"],
+]

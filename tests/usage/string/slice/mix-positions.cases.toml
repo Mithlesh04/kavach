@@ -1,0 +1,69 @@
+schema = 1
+item = "string.slice"
+category = "mix"
+about = "A slice of text {with}."
+spec = "2.19, 14.2, 1.7, 1.8, 1.11, 1.12, 2.2, 2.3, 2.7, 3.3, 4.2, 4.3, 4.4, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, for, match, string.index, list.map, if let, string.index_of, dict, operator.default, list.filter, lambda, operator.compare, tuple, destructuring, list.sort_by, while, list.push, list.join, string.len, operator.compound-assignment"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["words-in-a-template", "taken from the start and the end of each word, with #, fills a template in a loop over words", "", '''
+    for word in "kavach language".words() {
+        print(`{word[:3]}-{word[#2:]}`)
+    }''', "kav-ch\nlan-ge"],
+  ["match-on-the-first-char", "drops the sign a match arm found at position 0", '''
+fn sign(amount: String) -> String {
+    match amount[0] {
+        '-' => `minus {amount[1:]}`,
+        '+' => `plus {amount[1:]}`,
+        _ => amount,
+    }
+}
+
+''', '''
+    print(["-40", "+5", "7"].map(sign))''', '["minus 40", "plus 5", "7"]'],
+  ["if-let-index-of", "cuts at the position index_of found, read with if let, in a for loop", "", '''
+    for setting in ["port=80", "debug"] {
+        if let at = setting.index_of("=") {
+            print(`{setting[:at]} is {setting[at + 1:]}`)
+        } else {
+            print(`{setting} has no value`)
+        }
+    }''', "port is 80\ndebug has no value"],
+  ["dict-key", "is the key looked up in a dict keyed by text, with ?? for a missing one", "", '''
+    const areas = {"080": "Bengaluru", "022": "Mumbai"}
+    for phone in ["0801234", "0225678", "0111111"] {
+        print(areas[phone[:3]] ?? "other")
+    }''', "Bengaluru\nMumbai\nother"],
+  ["reversed-in-a-filter", "with a step of -1 is compared with == in a lambda given to filter", "", '''
+    const words = ["level", "kavach", "noon"]
+    print(words.filter(w => w == w[::-1]))''', '["level", "noon"]'],
+  ["tuple-result", "is each part of a tuple a function gives, taken apart with const, and clamped past the end", '''
+fn split_at(text: String, at: Int) -> (String, String) {
+    (text[:at], text[at:])
+}
+
+''', '''
+    const (head, tail) = split_at("kavach", 2)
+    print(head, tail)
+    print(split_at("ab", 9))''', "ka vach\n(\"ab\", \"\")"],
+  ["key-of-sort-by", "with a step of 2 is the key of sort_by", "", '''
+    const codes = ["b2x9", "a1y8"]
+    print(codes.sort_by(c => c[1::2]))''', '["a1y8", "b2x9"]'],
+  ["while-loop", "takes three characters each round of a while loop, the last slice clamped", "", '''
+    const digits = "1234567"
+    let start = 0
+    let groups: [String] = []
+    while start < digits.len() {
+        groups.push(digits[start:start + 3])
+        start += 3
+    }
+    print(groups.join(" "))''', "123 456 7"],
+]

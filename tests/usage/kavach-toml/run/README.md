@@ -17,5 +17,14 @@
 | [misuse-unknown-key.cases.toml](misuse-unknown-key.cases.toml) | misuse | negative, 5 rows | keys `[run]` doesn't have, `tasks` among them |
 | [mix.matrix.toml](mix.matrix.toml) | mix | positive | every key together, at 1, 2 and all cores |
 | [recipes-lab-mean](recipes-lab-mean.kav) | recipes | positive | a lab keeps the NaN watch on, and its mean guards the empty list |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 8 rows | `cores = 1` under a header, as a dotted key, an inline table, and as hex, octal, binary and `+1` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 10 rows | each kind of value of `cores`, `threads`, `watch_nan` and `gpu` gives the one-core results |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | `threads = 1` with nested loops, and very large `cores` and `threads` |
+| [places-workspace-root](places-workspace-root.kav) | places | positive | `[run]` in a workspace root that is a package applies to its program |
+| [places-member-keeps-its-run](places-member-keeps-its-run.kav) | places | positive | a member's `watch_nan` doesn't reach the root's program |
+| n/a | types | | each key takes one TOML type (10.11): a whole number for `cores` and `threads`, text for `gpu`, a boolean for `watch_nan`, all in [inputs](inputs.cases.toml); a value of another type isn't covered (group README) |
+| n/a | nest | | `[run]` has no sub-section (10.11) |
+| n/a | chain | | a setting gives no value that feeds a next call |
+| n/a | layout | | TOML's own layout (spaces, comments, blank lines) is read by the TOML reader; the tool's layout variants rewrite Kavach code only |
 | n/a | misuse | | `cores = 0`, `threads = 0`, a `gpu` value that is no name, number or kind: the spec doesn't say what happens |
 | n/a | stages | | every `[run]` key is read when compiling (10.11), so run and build give the same, as every case here shows at both stages; [mix-watch-nan-under-test](mix-watch-nan-under-test.kav) shows `kavach test` doesn't watch |

@@ -1,0 +1,94 @@
+schema = 1
+item = "list.get"
+category = "mix"
+about = "get {what}."
+spec = "2.2, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["match-with-a-guard", "gives an optional that a match takes apart, with none, a guard and a name", "4.3", "match", '''fn label(levels: [Int], i: Int) -> String {
+    match levels.get(i) {
+        none => "no level",
+        n if n >= 80 => "high",
+        n => `level {n}`,
+    }
+}''', '''const levels = [90, 40]
+    print(label(levels, 0), "|", label(levels, 1), "|", label(levels, 5))''', "high | level 40 | no level"],
+  ["while-until-none", "is compared with none in a while loop's condition, walking a module constant", "1.13, 4.5, 1.8", "module-constant, while, operator.default", '''const route = ["gate", "hall", "lab"]''', '''let i = 0
+    while route.get(i) != none {
+        print(`{i}: {route.get(i) ?? ""}`)
+        i += 1
+    }''', "0: gate\n1: hall\n2: lab"],
+  ["optional-field-through-a-chain", "on records with an optional field, read with ?. and ?? in a for loop over a range past the end", "2.4, 4.4, 1.8", "record, for, operator.optional-chain, operator.default, operator.range", '''type Seat {
+    row: Int
+    holder?: String
+}''', '''const seats = [Seat(row: 1, holder: "Asha"), Seat(row: 2)]
+    for i in 0..3 {
+        print(seats.get(i)?.holder ?? "free")
+    }''', "Asha\nfree\nfree"],
+  ["in-an-error-function", "reads arguments in a function that fails when one is missing, passed on with try and caught in main", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type", '''type ArgError = Missing(index: Int)
+
+fn arg(args: [String], index: Int) -> String ! ArgError {
+    if let a = args.get(index) {
+        return a
+    }
+    fail ArgError.Missing(index: index)
+}
+
+fn copy_command(args: [String]) -> String ! ArgError {
+    const from = try arg(args, 0)
+    const to = try arg(args, 1)
+    `copy {from} to {to}`
+}''', '''print(copy_command(["a.txt", "b.txt"]) catch e => `error: {e}`)
+    print(copy_command(["a.txt"]) catch e => `error: {e}`)''', "copy a.txt to b.txt\nerror: Missing(index: 1)"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, with ?? and an if as its last value", "2.9, 2.16, 1.8, 4.1", "generics, operator.default, if", '''fn at_least<T: Comparable>(items: [T], i: Int, floor: T) -> T {
+    const item = items.get(i) ?? floor
+    if item > floor { item } else { floor }
+}''', '''print(at_least([3, 9], 1, 5), at_least([3, 9], 0, 5), at_least(["kiwi"], 4, "fig"))''', "9 5 fig"],
+  ["dict-of-lists-in-a-for-loop", "of each list of a dict, in a for loop, with ?? and a module constant in a template", "1.13, 2.2, 4.4", "module-constant, dict, for, operator.default", '''const unknown = "?"''', '''const parts = {"date": ["2026", "12", "08"], "time": ["09"]}
+    for (name, pieces) in parts {
+        print(`{name}: {pieces.get(1) ?? unknown}`)
+    }''', "date: 12\ntime: ?"],
+  ["in-spawned-tasks", "runs in two spawned tasks, one with a negative index, whose results print after both waits", "9.1, 5.3, 2.19", "spawn, task.wait, catch, operator.default", '''fn pick(names: [String], i: Int) -> String {
+    names.get(i) ?? "nobody"
+}''', '''const names = ["Asha", "Ravi"]
+    const a = spawn pick(names, 1)
+    const b = spawn pick(names, -1)
+    print(a.wait() catch "?", b.wait() catch "?")''', "Ravi nobody"],
+  ["in-a-method-with-a-default", "runs in a record's method whose parameter has a default, called with and without it", "2.4, 2.5, 3.2, 1.11", "record, named-arguments", '''type Deck {
+    cards: [String]
+
+    fn draw(self, at: Int = 0) -> String? {
+        self.cards.get(at)
+    }
+}''', '''const deck = Deck(cards: ["ace", "king"])
+    print(deck.draw(), deck.draw(at: 1), deck.draw(at: 2))''', "ace king none"],
+  ["in-an-example", "of the middle position is checked by example lines, with a value and with none", "7.6, 1.8", "example, list.len", '''fn middle(xs: [Int]) -> Int?
+    example middle([1, 2, 3]) == 2
+    example middle([]) == none
+{
+    xs.get(xs.len() / 2)
+}''', '''print(middle([4, 5, 6, 7]))''', "6"],
+  ["tuple-of-optionals-in-a-test-block", "gives a tuple of two optionals, taken apart by const and checked by a test block, with a require that keeps the arithmetic in range", "2.3, 1.12, 7.1, 11.8", "tuple, destructuring, require, test, assert, operator.default", '''fn neighbours(xs: [Int], i: Int) -> (Int?, Int?)
+    require i > -1000000 and i < 1000000
+{
+    (xs.get(i - 1), xs.get(i + 1))
+}
+
+test "the first item has nothing before it" {
+    const (before, after) = neighbours([1, 2], 0)
+    assert before == none
+    assert after == 2
+}''', '''const (before, after) = neighbours([10, 20, 30], 1)
+    print(before ?? 0, after ?? 0)''', "10 30"],
+]

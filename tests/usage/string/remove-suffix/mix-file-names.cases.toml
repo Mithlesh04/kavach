@@ -1,0 +1,86 @@
+schema = 1
+item = "string.remove_suffix"
+category = "mix"
+about = "remove_suffix {with}."
+spec = "14.2, 1.7, 1.11, 2.1, 2.2, 2.4, 2.5, 2.6, 2.19, 3.2, 3.3, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4"
+since = "1.0.0"
+source = "ai"
+uses = "list.filter, list.map, list.sort, string.ends_with, lambda, match, catch, dict, for, if let, string.index_of, string.slice, record, record.methods, named-arguments, string.replace, while, error-type, fail, try, operator.logic, operator.compound-assignment"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lambdas-filter-map-sort", "runs in a lambda given to map, after filter keeps the names with the suffix", "", '''
+    const files = ["b.txt", "a.txt", "c.md"]
+    const names = files.filter(f => f.ends_with(".txt")).map(f => f.remove_suffix(".txt"))
+    print(names.sort())''', '["a", "b"]'],
+  ["match-guards", "takes off the unit a match arm's guard found, before the number is read", '''
+fn pixels(size: String) -> Int {
+    match size {
+        _ if size.ends_with("px") => Int(size.remove_suffix("px")) catch 0,
+        _ if size.ends_with("em") => (Int(size.remove_suffix("em")) catch 0) * 16,
+        _ => 0,
+    }
+}
+
+''', '''
+    print(["12px", "2em", "auto"].map(pixels))''', "[12, 32, 0]"],
+  ["dict-loop", "runs on the keys of a dict keyed by text, in a for loop over the dict, inside a template", "", '''
+    const sizes = {"report.pdf": 120, "notes.txt": 4}
+    for (name, kb) in sizes {
+        print(`{name.remove_suffix(".pdf").remove_suffix(".txt")}: {kb} KB`)
+    }''', "report: 120 KB\nnotes: 4 KB"],
+  ["if-let-index-of", "takes off a slice that starts where index_of, read with if let, found a dot", "", '''
+    const file = "archive.tar.gz"
+    if let dot = file.index_of(".") {
+        print(file[dot:])
+        print(file.remove_suffix(file[dot:]))
+    }''', ".tar.gz\narchive"],
+  ["method-with-a-default", "runs in a record's method, whose suffix has a default and is passed by name", '''
+type Page {
+    file: String
+
+    fn title(self, ext: String = ".md") -> String {
+        self.file.remove_suffix(ext).replace("-", " ")
+    }
+}
+
+''', '''
+    print(Page(file: "getting-started.md").title())
+    print(Page(file: "faq.html").title(ext: ".html"))''', "getting started\nfaq"],
+  ["while-loop", "takes off one Char each round of a while loop, until none is left at the end", "", '''
+    let path = "logs///"
+    while path.ends_with('/') {
+        path = path.remove_suffix('/')
+    }
+    print(path)''', "logs"],
+  ["fail-try-match", "runs in a function that fails, passed on with try and handled with catch and match", '''
+type SizeError = NoUnit(text: String) | NotANumber(text: String)
+
+fn kilobytes(text: String) -> Int ! SizeError {
+    if not text.ends_with("kb") {
+        fail SizeError.NoUnit(text: text)
+    }
+    const digits = text.remove_suffix("kb")
+    Int(digits) catch _ => fail SizeError.NotANumber(text: digits)
+}
+
+fn total(sizes: [String]) -> Int ! SizeError {
+    let kb_total = 0
+    for size in sizes {
+        kb_total += try kilobytes(size)
+    }
+    kb_total
+}
+
+''', '''
+    print(total(["12kb", "30kb"]) catch -1)
+    match total(["12kb", "3mb", "xkb"]) {
+        ok(kb) => print(kb),
+        err(e) => print(`bad size: {e}`),
+    }''', "42\nbad size: NoUnit(text: \"3mb\")"],
+]

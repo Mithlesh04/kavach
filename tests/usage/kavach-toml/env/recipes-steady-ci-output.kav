@@ -1,0 +1,31 @@
+// Item: env.KAVACH_SERIAL
+// Category: recipes
+// About: A CI job runs the program on one core with no colors, so its log and its results read the same on every machine.
+// Spec: 4.9, 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env.NO_COLOR, on, std.log, std.system.cores
+// Env: KAVACH_SERIAL=1 NO_COLOR=1
+// expect output: WARN LowStock(item: "tea", left: 2)
+// expect output: cores 1
+// expect output: [240, 160, 90]
+
+use std.log
+use std.system
+
+type LowStock: LogEvent {
+    item: String
+    left: Int
+}
+
+fn main() {
+    log.warn(LowStock(item: "tea", left: 2))
+    const prices = [120, 80, 45]
+    let doubled = [0, 0, 0]
+    on cores for i in 0..3 {
+        doubled[i] = prices[i] * 2
+    }
+    print(`cores {system.cores().logical}`)
+    print(doubled)
+}

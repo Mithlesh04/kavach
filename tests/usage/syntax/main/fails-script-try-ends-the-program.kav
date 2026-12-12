@@ -8,7 +8,7 @@
 // Uses: try, fail, let
 // expect output: checking
 // expect stderr: error: age can't be negative: -4
-// expect stderr:   at fails-script-try-ends-the-program.kav:23
+// expect stderr:   at fails-script-try-ends-the-program.kav:22
 // expect exit: 1
 
 fn checked(age: Int) -> Int ! Error {

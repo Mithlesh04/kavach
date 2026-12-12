@@ -1,0 +1,17 @@
+// Item: std.video.encoder
+// Category: nest
+// About: An encoder made inside a string template gives its rate there.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 60 pictures a second
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    print(`{(try video.encoder(640, 360, 60)).fps} pictures a second`)
+}

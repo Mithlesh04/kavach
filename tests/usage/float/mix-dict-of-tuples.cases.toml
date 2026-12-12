@@ -1,0 +1,34 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop over a dict keeps each reading beside `{call}` in a tuple, and the dict prints whole."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 2.2, 2.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, tuple, for"
+template = '''
+fn main() {
+    const readings: {String: {in_type}} = {"north": {a}, "south": {b}}
+    let shown: {String: ({in_type}, {out_type})} = {:}
+    for (name, reading) in readings {
+        shown[name] = (reading, {call})
+    }
+    print(shown)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "float.abs", "Float", "Float", "reading.abs()", "-2.75", "12.5", "{\"north\": (-2.75, 2.75), \"south\": (12.5, 12.5)}"],
+  ["clamp", "float.clamp", "Float", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "{\"north\": (-2.75, 0.0), \"south\": (12.5, 10.0)}"],
+  ["fract", "float.fract", "Float", "Float", "reading.fract()", "-2.75", "12.5", "{\"north\": (-2.75, 0.25), \"south\": (12.5, 0.5)}"],
+  ["max", "float.max", "Float", "Float", "reading.max(1.5)", "-2.75", "12.5", "{\"north\": (-2.75, 1.5), \"south\": (12.5, 12.5)}"],
+  ["min", "float.min", "Float", "Float", "reading.min(1.5)", "-2.75", "12.5", "{\"north\": (-2.75, -2.75), \"south\": (12.5, 1.5)}"],
+  ["compare", "float.compare", "Float", "Bool", "reading.compare(1.5) < 0", "0.75", "2.5", "{\"north\": (0.75, true), \"south\": (2.5, false)}"],
+  ["near", "float.near", "Float", "Bool", "reading.near(0.3)", "0.30000000000000004", "0.31", "{\"north\": (0.30000000000000004, true), \"south\": (0.31, false)}"],
+  ["is-finite", "float.is_finite", "Float", "Bool", "reading.is_finite()", "2.5", "infinity", "{\"north\": (2.5, true), \"south\": (inf, false)}"],
+  ["is-infinite", "float.is_infinite", "Float", "Bool", "reading.is_infinite()", "-infinity", "2.5", "{\"north\": (-inf, true), \"south\": (2.5, false)}"],
+  ["is-nan", "float.is_nan", "Float", "Bool", "reading.is_nan()", "0.0 / 0.0", "2.5", "{\"north\": (NaN, true), \"south\": (2.5, false)}"],
+  ["bits", "float.bits", "Float", "UInt64", "reading.bits()", "1.0", "-2.5", "{\"north\": (1.0, 4607182418800017408), \"south\": (-2.5, 13836183955189006336)}"],
+  ["from-bits", "float.from_bits", "UInt64", "Float", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "{\"north\": (4611686018427387904, 2.0), \"south\": (13826050856027422720, -0.5)}"],
+]

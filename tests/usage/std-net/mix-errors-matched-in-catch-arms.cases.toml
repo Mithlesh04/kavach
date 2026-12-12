@@ -1,0 +1,41 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} fails {why}, and a match in its catch arms tells the NetError's variant, one Failed arm with a guard on the reason."
+spec = "14.10, 8.1, 5.3, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch, match, return"
+needs = "net"
+template = '''
+use std.net
+
+fn attempt() -> String uses Net{limit} {
+    {setup}
+    {call} catch e => match e {
+        NetError.Refused(_) => return "Refused",
+        NetError.Denied(_) => return "Denied",
+        NetError.Failed(address, reason) if reason == "not a multicast group" => return `{{address}} is no group`,
+        NetError.Failed(_, _) => return "Failed",
+        _ => return "another error",
+    }
+    "no error"
+}
+
+fn main() {
+    print(attempt())
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "why", "limit", "setup", "call", "out"]
+rows = [
+  ["std.net.connect_tls", "with Denied inside uses Net(host: \"localhost\") for a 127.0.0.1 address", '(host: "localhost")', 'const upstream = "127.0.0.1:0"', 'const _conn = net.connect_tls(upstream, protocols: ["h2"])', "Denied"],
+  ["std.net.connect_quic", "with Denied inside uses Net(host: \"localhost\") for a 127.0.0.1 address", '(host: "localhost")', 'const upstream = "127.0.0.1:0"', 'const _conn = net.connect_quic(upstream, ["h3"])', "Denied"],
+  ["std.net.listen_tls", "with Denied inside uses Net(host: \"localhost\") for a 127.0.0.1 address", '(host: "localhost")', 'const local = "127.0.0.1:0"', 'const _listener = net.listen_tls(local, "cert", "key")', "Denied"],
+  ["std.net.listen_quic", "with Denied inside uses Net(host: \"localhost\") for a 127.0.0.1 address", '(host: "localhost")', 'const local = "127.0.0.1:0"', 'const _listener = net.listen_quic(local, "cert", "key", protocols: ["h3"])', "Denied"],
+  ["std.net.set_keepalive", "with Failed for a count of 0 probes, given through a variable", "", '''const listener = net.listen("127.0.0.1:0") catch _ => return "no listener"
+    const conn = net.connect(listener.address()) catch _ => return "no connection"
+    const probes = 0''', "net.set_keepalive(conn, 30.seconds, 10.seconds, probes)", "Failed"],
+  ["std.net.UdpSocket.join_multicast", "with Failed, reason \"not a multicast group\", for a private address", "", '''const sock = net.bind("127.0.0.1:0") catch _ => return "no socket"''', 'sock.join_multicast("10.0.0.1")', "10.0.0.1 is no group"],
+  ["std.net.UdpSocket.leave_multicast", "with Failed, reason \"not a multicast group\", for the loopback address", "", '''const sock = net.bind("127.0.0.1:0") catch _ => return "no socket"''', 'sock.leave_multicast("127.0.0.1")', "127.0.0.1 is no group"],
+]

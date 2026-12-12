@@ -1,0 +1,21 @@
+// Item: std.net.Connection.accept_stream
+// Category: misuse
+// About: accept_stream can fail, so its error must be handled.
+// Spec: 14.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn next_stream(client: Connection) -> Int? ! NetError uses Net {
+//         try client.accept_stream()
+//     }
+// expect compile error
+
+use std.net
+
+fn next_stream(client: Connection) -> Int? uses Net {
+    client.accept_stream()     // error: can-fail
+}
+
+fn main() {
+}

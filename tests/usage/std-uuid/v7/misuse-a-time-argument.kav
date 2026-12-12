@@ -1,0 +1,18 @@
+// Item: std.uuid.v7
+// Category: misuse
+// About: v7 reads the clock itself, so it takes no time argument.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = uuid.v7()
+// expect compile error
+
+use std.time
+use std.uuid
+
+fn main() {
+    const id = uuid.v7(time.now_ms())     // error: arguments
+    print(id.version())
+}

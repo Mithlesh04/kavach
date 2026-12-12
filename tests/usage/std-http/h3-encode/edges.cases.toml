@@ -1,0 +1,28 @@
+schema = 1
+item = "std.http.h3.encode"
+category = "edges"
+about = "h3.encode of {how} reads back unchanged with h3.decode."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.h3.decode"
+template = '''
+use std.http.h3
+
+fn main() ! H3Error {
+    const sent: [Header] = {headers}
+    const back = try h3.decode(h3.encode(sent))
+    print(back.len())
+    print(back == sent)
+}
+'''
+expect_output = ["{count}", "true"]
+columns = ["how", "headers", "count"]
+rows = [
+  ["no-headers", "[]", "0"],
+  ["an-empty-value", '[Header(name: "x-note", value: "")]', "1"],
+  ["a-value-past-ascii", '[Header(name: "x-shop", value: "चाय की दुकान")]', "1"],
+  ["a-long-value", '[Header(name: "x-trace", value: "ab".repeat(2_000))]', "1"],
+  ["a-static-name-with-another-value", '[Header(name: ":path", value: "/menu/tea?size=large")]', "1"],
+  ["one-name-twice", '[Header(name: "set-cookie", value: "a=1"), Header(name: "set-cookie", value: "b=2")]', "2"],
+]

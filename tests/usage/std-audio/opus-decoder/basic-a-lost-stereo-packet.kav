@@ -1,0 +1,30 @@
+// Item: std.audio.opus_decoder
+// Category: basic
+// About: A listener decodes a stereo packet of 20 ms, then, for the next packet that never came, an empty one: its guess is as long as the packet before, with its two channels.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.opus_encoder, operator.default, optional, for, try
+// expect output: 48000 2 960
+// expect output: 48000 2 960
+
+use std.audio
+
+/// The listening side: `none` when the packet never came.
+fn heard(dec: OpusDecoder, packet: Bytes?) -> Sound ! AudioError {
+    try dec.decode(packet ?? Bytes([]))
+}
+
+fn main() ! AudioError {
+    const enc = audio.opus_encoder(48_000, 2)
+    const dec = audio.opus_decoder()
+    let frame: [Float32] = []
+    for _ in 0..1_920 {
+        frame.push(Float32(0.0))
+    }
+    for packet in [enc.encode(frame), none] {
+        const sound = try heard(dec, packet)
+        print(`{sound.rate} {sound.channels} {sound.frames}`)
+    }
+}

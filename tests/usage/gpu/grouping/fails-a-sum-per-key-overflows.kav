@@ -1,0 +1,21 @@
+// Item: gpu grouping
+// Category: fails
+// About: A whole-number sum per key is checked as on the CPU: an Int32 sum that leaves its type panics.
+// Spec: 15.5, 15.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.group_by, dict.map_values, list.sum, record
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect panic
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 3, energy: 2_000_000_000), Hit(sensor: 3, energy: 2_000_000_000)]
+    print(hits.group_by(.sensor).map_values(g => g.sum(.energy)))
+}

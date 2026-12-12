@@ -1,0 +1,24 @@
+schema = 1
+item = "std.tasks.Priority"
+category = "types"
+about = "A Priority held in {what} prints as its variant's name inside it."
+spec = "9.9, 2.6, 1.11, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tasks
+
+fn main() {
+    const held: {type} = {value}
+    print(held)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["shape", "type", "value", "shown", "what"]
+rows = [
+  ["list",           '[tasks.Priority]',                 '[tasks.Priority.High, tasks.Priority.Low]',                          '[High, Low]',                      "a list"],
+  ["optional-some",  'tasks.Priority?',                  'tasks.Priority.Normal',                                              'Normal',                           "an optional with a value"],
+  ["optional-none",  'tasks.Priority?',                  'none',                                                               'none',                             "an optional with none"],
+  ["tuple",          '(String, tasks.Priority)',         '("sound", tasks.Priority.High)',                                     '("sound", High)',                  "a tuple"],
+  ["dict-values",    '{String: tasks.Priority}',         '{"sound": tasks.Priority.High, "backup": tasks.Priority.Low}',       '{"sound": High, "backup": Low}',   "a dict's values"],
+]

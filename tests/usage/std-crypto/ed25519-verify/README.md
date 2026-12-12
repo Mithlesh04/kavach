@@ -14,7 +14,8 @@
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | in a `test` block |
 | [mix-filter-signed-records](mix-filter-signed-records.kav) | mix | positive | records filtered by it |
 | [edges-bad-signatures-are-false](edges-bad-signatures-are-false.kav) | edges | positive | empty, short, long |
-| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | negative | `try` on a `Bool` |
+| [misuse-try-where-nothing-fails](misuse-try-where-nothing-fails.kav) | misuse | warning | `try` on a `Bool`: a warning |
+| [misuse-text-for-the-data](misuse-text-for-the-data.kav) | misuse | negative | text where `Bytes` are asked for |
 | n/a | fails | | never fails: a bad signature or key gives `false` |
 | [recipes-check-a-signed-update](recipes-check-a-signed-update.kav) | recipes | positive | an updater checks its patches |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |

@@ -1,0 +1,49 @@
+// Item: std.net.set_keepalive
+// Category: mix
+// About: Settings records whose fields have defaults or may be left out are tried in a for loop; one rounded up to a second is set, and those past the limits fail with Failed, matched in a catch arm that continues the loop.
+// Spec: 14.10, 2.4, 2.7, 5.3, 4.3, 4.4, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, for, continue, catch, match, std.net.listen, std.net.connect, std.net.Listener.address
+// Needs: net
+// expect output: defaults: set
+// expect output: half a second: set
+// expect output: no probes: refused
+// expect output: past nine hours: refused
+
+use std.net
+
+type Keepalive {
+    idle: Duration = 30.seconds
+    interval: Duration = 10.seconds
+    count: Int = 3
+    label?: String
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    const settings = [
+        Keepalive(),
+        Keepalive(interval: 500.ms, label: "half a second"),
+        Keepalive(count: 0, label: "no probes"),
+        Keepalive(idle: 40_000.seconds, label: "past nine hours"),
+    ]
+    for setting in settings {
+        const name = setting.label ?? "defaults"
+        net.set_keepalive(conn, setting.idle, setting.interval, setting.count) catch e => match e {
+            NetError.Failed(_, _) => {
+                print(`{name}: refused`)
+                continue
+            }
+            _ => {
+                print(`{name}: another error`)
+                continue
+            }
+        }
+        print(`{name}: set`)
+    }
+    conn.close()
+    listener.close()
+}

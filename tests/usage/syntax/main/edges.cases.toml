@@ -1,0 +1,19 @@
+schema = 1
+item = "main"
+category = "edges"
+about = "A program at an edge: {edge}."
+spec = "1.3, 1.13, 1.4"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn"
+template = '''
+{code}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["main-as-the-first-declaration", "fn main() {\n    print(later())\n}\n\nfn later() -> String {\n    \"declared after main\"\n}", "declared after main"],
+  ["main-reads-a-constant-written-after-it", "fn main() {\n    print(limit)\n}\n\nconst limit = 3", "3"],
+  ["a-script-of-one-line", "print(\"one line\")", "one line"],
+  ["a-script-whose-functions-come-last", "print(twice(4))\n\nfn twice(n: Int) -> Int {\n    n * 2\n}", "8"],
+]

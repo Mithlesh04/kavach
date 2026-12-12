@@ -1,0 +1,52 @@
+schema = 1
+item = "std.test.{func}"
+category = "mix"
+about = "test.{func} is called with a tolerance from a module constant in a generic function bound to Floating, whose catch gives false; a for loop matches each record's optional target with a guard and counts the close ones."
+spec = "14.7, 2.9, 2.4, 2.7, 1.13, 4.3, 4.4, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, catch, record, optional, module-constant, for, match, if, let"
+template = '''
+use std.test
+
+type Reading {
+    name: String
+    got: Float
+    want: Float?
+}
+
+const loose = 1e-6
+
+fn agrees<T: Floating>(got: T, want: T) -> Bool {
+    {check}
+    true
+}
+
+fn main() {
+    const readings = [
+        Reading(name: "sum", got: 0.1 + 0.2, want: 0.3),
+        Reading(name: "drift", got: 1.0, want: 1.001),
+        Reading(name: "unset", got: 2.0, want: none),
+        Reading(name: "tiny", got: 1e-13, want: 0.0),
+    ]
+    let close = 0
+    for r in readings {
+        const verdict = match r.want {
+            none => "no target",
+            want if agrees(r.got, want) => "close",
+            _ => "not close",
+        }
+        if verdict == "close" {
+            close += 1
+        }
+        print(`{{r.name}}: {{verdict}}`)
+    }
+    print(`{{close}} close`)
+}
+'''
+expect_output = ["sum: close", "drift: not close", "unset: no target", "tiny: close", "2 close"]
+columns = ["func", "check"]
+rows = [
+  ["assert_close",     "test.assert_close(got, want, rel: loose) catch _ => return false"],
+  ["assert_all_close", "test.assert_all_close([got], [want], rel: loose) catch _ => return false"],
+]

@@ -1,0 +1,29 @@
+// Item: std.fs.create_writer
+// Category: mix
+// About: A writer gets one line for each odd number of a range, with continue skipping the even ones, and finish gives the bytes written.
+// Spec: 14.3, 4.4, 4.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, if, operator.range, string.lines, std.fs.read_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: 21
+// expect output: ["line 1", "line 3", "line 5"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-create-writer-mix-range"
+    const path = `{dir}/odd.txt`
+    try fs.create_dir(dir)
+    const writer = try fs.create_writer(path)
+    for i in 1..=5 {
+        if i % 2 == 0 {
+            continue
+        }
+        try writer.write_text(`line {i}\n`)
+    }
+    print(try writer.finish())
+    print((try fs.read_text(path)).lines())
+    try fs.remove_all(dir)
+}

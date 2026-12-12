@@ -1,0 +1,33 @@
+schema = 1
+item = "set.map"
+category = "mix"
+about = "map with a lambda calling a function whose match guards give a union variant; equal variants are kept once, and the set of variants prints whole ({id})."
+spec = "14.2, 2.6, 4.3, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, match, lambda"
+template = '''
+type Band = Cold | Mild | Hot
+
+fn band(celsius: Int) -> Band {
+    match celsius {
+        c if c < 10 => Band.Cold,
+        c if c < 25 => Band.Mild,
+        _ => Band.Hot,
+    }
+}
+
+fn main() {
+    const readings: Set<Int> = {readings}
+    print(readings.map(c => band(c)))
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "readings", "out"]
+rows = [
+  ["every-band",       "Set.of(5, 30, 7, 18)", "Set.of(Cold, Hot, Mild)"],
+  ["one-band",         "Set.of(20, 21)",       "Set.of(Mild)"],
+  ["ten-is-mild",      "Set.of(10)",           "Set.of(Mild)"],
+  ["twenty-five-hot",  "Set.of(-3, 25)",       "Set.of(Cold, Hot)"],
+  ["empty",            "Set.of()",             "Set.of()"],
+]

@@ -1,0 +1,30 @@
+// Item: kavach-cli.add
+// Category: chain
+// About: A dependency added with --unsafe may do anything, so kavach audit --fail-on-unsafe lists it and ends with exit code 1, though it has no unsafe block.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.audit, kavach-toml.package.unsafe, use
+// Command: kavach add geometry --path libs/geometry --unsafe
+// Command: kavach audit --fail-on-unsafe
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect exit: 1
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.logic"
+category = "mix"
+about = "`and`, `or` and `not` together with {with}."
+spec = "1.8, 1.11, 1.12, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.20, 3.10, 4.1, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 6.2, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch, error-type, for, while, break, if, match, record, record.methods, lambda, list.filter, list.map, list.all, list.any, destructuring, tuple, union, set.of, set.contains, string.starts_with, string.is_empty, string.len, freeze, shared, shared.update, shared.get, spawn, task.wait, operator.compare, operator.compound-assignment"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "body", "out"]
+rows = [
+  ["try-on-the-right-of-and", "type FormError = Empty\n\nfn valid(text: String) -> Bool ! FormError {\n    if text.is_empty() {\n        fail FormError.Empty\n    }\n    text.len() <= 8\n}\n\nfn accept(ready: Bool, text: String) -> Bool ! FormError {\n    ready and try valid(text)\n}\n\n", "print(accept(false, \"\") catch true, accept(true, \"\") catch true, accept(true, \"a very long name\") catch true)", "false true false"],
+  ["catch-is-looser-than-and", "type FormError = Empty\n\nfn valid(text: String) -> Bool ! FormError {\n    if text.is_empty() {\n        fail FormError.Empty\n    }\n    text.len() <= 8\n}\n\n", "for text in [\"asha\", \"\", \"admin\"] {\n        print(valid(text) and text != \"admin\" catch false)\n    }", "true\nfalse\nfalse"],
+  ["match-guards-over-a-dict", "", "const doors: {String: Bool} = {\"front\": true, \"back\": false}\n    const night = true\n    for (door, locked) in doors {\n        match door {\n            _ if night and not locked => print(`{door}: lock it`),\n            _ => print(`{door}: fine`),\n        }\n    }", "front: fine\nback: lock it"],
+  ["a-record-method-and-an-optional-field", "type Order {\n    paid: Bool\n    note: String?\n\n    fn ready(self) -> Bool {\n        self.paid and self.note == none\n    }\n}\n\n", "const orders = [Order(paid: true, note: none), Order(paid: true, note: \"gift\"), Order(paid: false, note: none)]\n    print(orders.map(o => o.ready()))", "[true, false, false]"],
+  ["a-while-loop-with-break", "", "let tries = 0\n    const done = false\n    while not done and tries < 10 {\n        tries += 1\n        if tries == 3 or tries == 7 {\n            break\n        }\n    }\n    print(tries)", "3"],
+  ["a-closure-over-a-local", "", "const limit = 50\n    const prices = [20, 80, 45]\n    print(prices.filter(p => not (p > limit) and p % 2 == 0))", "[20]"],
+  ["a-tuple-taken-apart", "", "const (inside, open) = (true, false)\n    print(inside and not open, inside or open)", "true true"],
+  ["a-variant-payload", "type Light = Off | On(dimmed: Bool)\n\nfn bright(light: Light) -> Bool {\n    match light {\n        Light.On(dimmed) => not dimmed,\n        Light.Off => false,\n    }\n}\n\n", "print(bright(Light.On(dimmed: false)) and not bright(Light.Off), bright(Light.On(dimmed: true)) or bright(Light.Off))", "true false"],
+  ["a-set", "", "const admins = Set.of(\"asha\", \"mei\")\n    const name = \"ravi\"\n    print(admins.contains(name) or name.starts_with(\"r\"))", "true"],
+  ["a-frozen-list", "", "const checks = [true, true, false].freeze()\n    print(checks.all(c => c) or checks.any(c => not c))", "true"],
+  ["a-shared-value", "", "const seen = Shared(false)\n    for n in [3, 8, 5] {\n        seen.update(s => s or n > 7)\n    }\n    print(seen.get())", "true"],
+  ["tasks-and-wait", "fn is_open(hour: Int) -> Bool {\n    hour >= 9 and hour < 18\n}\n\n", "const morning = spawn is_open(8)\n    const noon = spawn is_open(12)\n    print((morning.wait() catch false) or (noon.wait() catch false))", "true"],
+  ["an-if-as-a-value", "", "const paid = true\n    const shipped = false\n    const state = if paid and shipped { \"done\" } else if paid and not shipped { \"paid\" } else { \"open\" }\n    print(state)", "paid"],
+]

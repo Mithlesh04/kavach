@@ -1,0 +1,25 @@
+schema = 1
+item = "set.is_empty"
+category = "types"
+about = "Once the sample is removed, a set of {elem.type}, {fill.name}, is empty: {fill.out}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "set.remove"
+strength = "pairwise"
+template = '''
+fn main() {
+    let values: Set<{elem.type}> = {fill.code}
+    values.remove({elem.sample})
+    print(values.is_empty())
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "true" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "false" },
+  { name = "others", code = "Set.of({elem.other})", out = "false" },
+]

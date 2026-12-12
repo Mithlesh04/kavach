@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.power"
+category = "layout"
+about = "A line that starts with `**` doesn't continue the line before it (1.1), and `**` can't start a statement."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const area = 3
+        ** 2    // error: syntax
+    print(area)
+}
+'''
+fix = '''
+fn main() {
+    const area = 3 **
+        2
+    print(area)
+}
+'''
+expect_compile_error = true
+columns = ["case"]
+rows = [
+  ["power-at-the-start-of-a-line"],
+]

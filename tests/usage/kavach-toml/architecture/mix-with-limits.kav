@@ -1,0 +1,27 @@
+// Item: kavach-toml.architecture
+// Category: mix
+// About: [architecture], accepted but not read yet, sits beside [limits], which is read: the file's own limit lets it compile.
+// Spec: 12.4, 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.limits.files
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [architecture]
+//     layers = ["apps", "libs"]
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 60
+// expect output: 2 layers
+
+fn main() {
+    const layers = ["apps", "libs"]
+    print(`{layers.len()} layers`)
+}

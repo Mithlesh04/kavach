@@ -1,0 +1,23 @@
+// Item: std.tasks.set_priority
+// Category: places
+// About: Inside a match arm in main's loop, set_priority is still in main, so it asks for main's thread.
+// Spec: 9.9, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: match, for
+// expect output: render asked
+// expect output: index asked
+
+use std.tasks
+
+fn main() {
+    for work in ["render", "index"] {
+        match work {
+            "render" => tasks.set_priority(Priority.High),
+            _ => tasks.set_priority(Priority.Low),
+        }
+        print(`{work} asked`)
+    }
+}

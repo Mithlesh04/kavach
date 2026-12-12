@@ -1,0 +1,15 @@
+// Item: std.uuid.v4
+// Category: basic
+// About: uuid.v4 makes a random UUID, and its version is 4.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 4
+
+use std.uuid
+
+fn main() {
+    const id = uuid.v4()
+    print(id.version())
+}

@@ -1,0 +1,19 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: misuse
+// About: leave_multicast can fail, so its error must be handled.
+// Spec: 14.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try sock.leave_multicast("239.1.2.3")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast("239.1.2.3")
+    sock.leave_multicast("239.1.2.3")     // error: can-fail
+    sock.close()
+}

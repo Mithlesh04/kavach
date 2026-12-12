@@ -1,0 +1,15 @@
+// Item: std.tasks.Priority
+// Category: nest
+// About: A variant's name, made lower case, sits inside a string template.
+// Spec: 9.9, 2.6, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.name, string.lower
+// expect output: sound thread: high priority
+
+use std.tasks
+
+fn main() {
+    print(`sound thread: {tasks.Priority.High.name().lower()} priority`)
+}

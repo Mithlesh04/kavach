@@ -13,6 +13,7 @@
 | [chain-after-split](chain-after-split.kav) | chain | positive | `split`, then `uniform` |
 | [places-a-public-function-without-random](places-a-public-function-without-random.kav) | places | positive | a `pub fn` with no `uses` |
 | [mix-in-an-if-expression](mix-in-an-if-expression.kav) | mix | positive | in an `if` condition |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 11 combinations | `if`, `match` with guards, `for` with `continue`, `while` with `break`, collections, a record and a union, errors, optionals, a closure, a `Shared` total, a task |
 | [edges-a-thousand-keys](edges-a-thousand-keys.kav) | edges | positive | never 1.0 |
 | [misuse-a-whole-number-type](misuse-a-whole-number-type.kav) | misuse | negative | `uniform<Int>` |
 | n/a | fails | | the spec names no failure: every key gives a number |

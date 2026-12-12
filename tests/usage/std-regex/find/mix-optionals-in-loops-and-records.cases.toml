@@ -1,0 +1,70 @@
+schema = 1
+item = "std.regex.Regex.find"
+category = "mix"
+about = "find's String? together with {with}."
+spec = "14.8, 2.7, 4.2, 4.3, 4.4, 2.2, 2.4, 2.5, 5.1, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, if let, match, for, dict, record, record.methods, operator.default, list.map, string.lines, string.words, try, catch, fail, return"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["if-let-in-a-loop-over-lines", "", '''    const digits = try regex.new("\d+")
+    for line in `id 7 ok\nno id\nid 42 late`.lines() {
+        if let id = digits.find(line) {
+            print(`line has {id}`)
+        } else {
+            print("line has no id")
+        }
+    }''', "line has 7\nline has no id\nline has 42"],
+  ["match-arms-with-a-guard-over-words", "", '''    const code = try regex.new("[A-Z]{3}")
+    for word in "5 USD or GBP".words() {
+        const label = match code.find(word) {
+            none => "-",
+            c if c == "USD" => "dollars",
+            c => c,
+        }
+        print(label)
+    }''', "-\ndollars\n-\nGBP"],
+  ["a-key-for-a-dict-keyed-by-text", "", '''    const item = try regex.new("[a-z]+")
+    const stock = {"tea": 3, "milk": 0}
+    for order in ["2 tea", "1 milk", "3 #9"] {
+        const name = item.find(order) ?? "?"
+        print(`{name}: {stock[name] ?? -1}`)
+    }''', "tea: 3\nmilk: 0\n?: -1"],
+  ["a-lambda-in-map", "", '''    const year = try regex.new("\d{4}")
+    const notes = ["due 2026", "no date", "from 1999 to 2001"]
+    print(notes.map(n => year.find(n)))
+    print(notes.map(n => year.find(n) ?? "none"))''', "[\"2026\", none, \"1999\"]\n[\"2026\", \"none\", \"1999\"]"],
+  ["an-optional-record-field-read-by-a-method", '''type Ticket {
+    title: String
+    code: String?
+
+    fn label(self) -> String {
+        `{self.title} ({self.code ?? "no code"})`
+    }
+}
+
+''', '''    const code = try regex.new("[A-Z]+-\d+")
+    const tickets = ["Fix KV-12 login", "tidy docs"].map(t => Ticket(title: t, code: code.find(t)))
+    for ticket in tickets {
+        print(ticket.label())
+    }''', "Fix KV-12 login (KV-12)\ntidy docs (no code)"],
+  ["a-function-that-fails-without-a-match", '''fn order_id(ids: regex.Regex, line: String) -> String ! Error {
+    if let id = ids.find(line) {
+        return id
+    }
+    fail Error(`no order id in "{line}"`)
+}
+
+''', '''    const ids = try regex.new("#\d+")
+    print(try order_id(ids, "paid #881"))
+    print(order_id(ids, "paid cash") catch e => `skipped: {e}`)''', "#881\nskipped: no order id in \"paid cash\""],
+]

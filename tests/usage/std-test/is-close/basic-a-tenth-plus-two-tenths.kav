@@ -1,7 +1,7 @@
 // Item: std.test.is_close
 // Category: basic
-// About: 0.1 + 0.2 is not exactly 0.3, but test.is_close says the two are close.
-// Spec: 14.7
+// About: 0.1 + 0.2 worked out while running is not exactly 0.3, but test.is_close says the two are close.
+// Spec: 14.7, 2.1
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
@@ -9,6 +9,10 @@
 
 use std.test
 
+fn add(a: Float, b: Float) -> Float {
+    a + b
+}
+
 fn main() {
-    print(test.is_close(0.1 + 0.2, 0.3))
+    print(test.is_close(add(0.1, 0.2), 0.3))
 }

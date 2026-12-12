@@ -1,0 +1,20 @@
+// Item: std.time.sleep_ns
+// Category: stages
+// About: Run for real, sleep_ns waits; under kavach test on a frozen clock it waits for nothing and moves the clock on by whole milliseconds, rounded up.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, std.time.monotonic_ms
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+test "two and a half milliseconds" {
+    time.freeze(0)
+    const start = time.monotonic_ms()
+    time.sleep_ns(2_500_000)
+    assert time.monotonic_ms() - start == 3
+}

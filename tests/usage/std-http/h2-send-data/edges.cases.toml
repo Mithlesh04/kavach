@@ -1,0 +1,47 @@
+schema = 1
+item = "std.http.h2.send_data"
+category = "edges"
+about = "The body sent as {name} reaches the client whole: {shown} bytes."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.request, std.net.listen, std.net.connect"
+needs = "net"
+template = '''
+use std.http
+use std.http.h2
+use std.net
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try h2.send_headers(link, m.stream, [Header(name: ":status", value: "200")])
+        link = try h2.send_data(link, m.stream, {first}, false)
+        link = try h2.send_data(link, m.stream, {last}, true)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([]))
+    print(reply.body.len())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "first", "last", "shown"]
+rows = [
+  ["an-empty-last-piece",             '"all here".bytes()',            'Bytes([])',                     "8"],
+  ["an-empty-first-piece",            'Bytes([])',                     '"all here".bytes()',            "8"],
+  ["a-piece-past-the-first-window",   '"x".repeat(100_000).bytes()',   '"y".bytes()',                   "100001"],
+  ["two-unicode-pieces",              '"चाय".bytes()',                 '" ☕".bytes()',                  "13"],
+]

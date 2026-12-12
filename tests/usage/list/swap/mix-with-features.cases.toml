@@ -1,0 +1,121 @@
+schema = 1
+item = "list.swap"
+category = "mix"
+about = "swap {what}."
+spec = "2.2, 14.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-match-arms-with-guards", "runs in match arms whose guards keep both positions in the list", "4.3, 2.6", "match, union, let, list.len", '''type Move = Up(at: Int) | Down(at: Int) | Stay
+
+fn apply(order: [String], m: Move) -> [String] {
+    let out = order
+    match m {
+        Move.Up(at) if at > 0 => { out.swap(at - 1, at) }
+        Move.Down(at) if at < out.len() - 1 => { out.swap(at, at + 1) }
+        _ => {}
+    }
+    out
+}''', '''const songs = ["intro", "verse", "outro"]
+    print(apply(songs, Move.Up(at: 2)))
+    print(apply(songs, Move.Down(at: 0)))
+    print(apply(songs, Move.Stay))''', "[\"intro\", \"outro\", \"verse\"]\n[\"verse\", \"intro\", \"outro\"]\n[\"intro\", \"verse\", \"outro\"]"],
+  ["bubble-sort-in-while-and-for", "sorts in a while loop that runs a for loop until no pair is out of order", "4.4, 4.5, 4.1", "while, for, if, let, list.len", '''fn bubble(xs: [Int]) -> [Int] {
+    let out = xs
+    let changed = true
+    while changed {
+        changed = false
+        for i in 0..out.len() - 1 {
+            if out[i] > out[i + 1] {
+                out.swap(i, i + 1)
+                changed = true
+            }
+        }
+    }
+    out
+}''', '''print(bubble([4, 2, 5, 1]))''', "[1, 2, 4, 5]"],
+  ["on-dict-entries-in-a-loop", "changes a dict entry in place, for each key whose list has two items", "4.4, 2.7", "dict, dict.keys, for, if, operator.default, list.len", '''fn flip_pairs(teams: {String: [String]}) -> {String: [String]} {
+    let out = teams
+    for name in teams.keys() {
+        if (teams[name] ?? []).len() >= 2 {
+            out[name].swap(0, 1)
+        }
+    }
+    out
+}''', '''print(flip_pairs({"red": ["Asha", "Ravi"], "blue": ["Mei"]}))''', '{"red": ["Ravi", "Asha"], "blue": ["Mei"]}'],
+  ["on-an-item-of-a-record-field", "changes one row of a record's list of lists, in place", "2.4, 1.11", "record, char", '''type Board {
+    rows: [[Char]]
+}''', '''let board = Board(rows: [['x', 'o', '.'], ['.', 'x', 'o']])
+    board.rows[1].swap(0, 2)
+    print(board.rows)''', "[['x', 'o', '.'], ['o', 'x', '.']]"],
+  ["in-a-generic-function", "runs in a generic function, given Ints and Strings, behind a chained comparison", "2.9, 1.8", "generics, if, operator.compare, list.len", '''fn to_front<T>(items: [T], at: Int) -> [T] {
+    let out = items
+    if 0 < at < out.len() {
+        out.swap(0, at)
+    }
+    out
+}''', '''print(to_front([1, 2, 3], 2), to_front(["a", "b"], 5))''', '[3, 2, 1] ["a", "b"]'],
+  ["on-an-inout-parameter", "changes an inout parameter, so the caller's list changes", "3.9, 4.4", "inout, for, let, list.len", '''fn rotate_left(inout xs: [Int]) {
+    for i in 0..xs.len() - 1 {
+        xs.swap(i, i + 1)
+    }
+}''', '''let queue = [1, 2, 3, 4]
+    rotate_left(queue)
+    print(queue)''', "[2, 3, 4, 1]"],
+  ["in-a-spawned-task", "runs in a spawned task, whose result prints after the wait", "9.1, 5.3, 4.4", "spawn, task.wait, catch, for, list.len", '''fn reversed(xs: [String]) -> [String] {
+    let out = xs
+    for i in 0..out.len() / 2 {
+        out.swap(i, out.len() - 1 - i)
+    }
+    out
+}''', '''const t = spawn reversed(["a", "b", "c"])
+    print(t.wait() catch [])''', '["c", "b", "a"]'],
+  ["position-from-if-let", "takes a position from find_index through if let, with a lambda over a parameter", "2.7, 4.2, 3.3", "if let, list.find_index, lambda, string.starts_with", '''fn promote(names: [String], who: String) -> [String] {
+    let out = names
+    if let at = out.find_index(n => n.starts_with(who)) {
+        out.swap(0, at)
+    }
+    out
+}''', '''print(promote(["Ravi", "Asha", "Mei"], "As"))
+    print(promote(["Ravi"], "Zo"))''', "[\"Asha\", \"Ravi\", \"Mei\"]\n[\"Ravi\"]"],
+  ["in-a-test-block", "is checked by a test block, with one item and three", "11.8", "test, assert, if, list.len", '''fn swap_ends(xs: [Int]) -> [Int] {
+    let out = xs
+    if out.len() > 1 {
+        out.swap(0, out.len() - 1)
+    }
+    out
+}
+
+test "swap_ends swaps the first and the last" {
+    assert swap_ends([1, 2, 3]) == [3, 2, 1]
+    assert swap_ends([7]) == [7]
+}''', '''print(swap_ends([5, 6]))''', "[6, 5]"],
+  ["keeps-a-limit", "keeps a list's max limit, so the swapped list is still full", "2.2", "list.is_full, list.len, if", '''fn swapped(xs: [Int]<max: 3>) -> [Int]<max: 3> {
+    let out = xs
+    if out.len() == 3 {
+        out.swap(0, 2)
+    }
+    out
+}''', '''const full: [Int]<max: 3> = [1, 2, 3]
+    print(swapped(full), swapped(full).is_full())''', "[3, 2, 1] true"],
+  ["in-an-example-then-a-template", "is checked by an example line, and the result is read in a template", "7.6, 1.8", "example, if, operator.logic, list.len", '''fn order_pair(pair: [Int]) -> [Int]
+    example order_pair([9, 2]) == [2, 9]
+{
+    let out = pair
+    if out.len() == 2 and out[0] > out[1] {
+        out.swap(0, 1)
+    }
+    out
+}''', '''const p = order_pair([8, 3])
+    print(`low {p[0]}, high {p[1]}`)''', "low 3, high 8"],
+]

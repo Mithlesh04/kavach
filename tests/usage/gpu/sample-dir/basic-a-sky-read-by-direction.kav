@@ -1,0 +1,42 @@
+// Item: std.gpu.Texture.sample_dir
+// Category: basic
+// About: A cube map of six one-pixel faces is read on the CPU by direction: the face of the direction's largest part, whatever the direction's length, and `(0, 0, 0)` reads as `(1, 0, 0)`.
+// Spec: 15.3, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.texture, for, if, tuple
+// Needs: gpu
+// expect output: yellow blue green red
+
+use std.gpu
+
+/// The name of a colour whose parts are each 0 or 1.
+fn colour(c: (Float32, Float32, Float32, Float32)) -> String {
+    const (r, g, b, _) = c
+    if r > 0.5 and g > 0.5 and b > 0.5 {
+        "white"
+    } else if r > 0.5 and g > 0.5 {
+        "yellow"
+    } else if r > 0.5 {
+        "red"
+    } else if g > 0.5 {
+        "green"
+    } else if b > 0.5 {
+        "blue"
+    } else {
+        "black"
+    }
+}
+
+fn main() ! GpuError uses Window, Console {
+    // The faces +x, -x, +y, -y, +z and -z, one pixel each.
+    const faces: [UInt8] = [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 255, 255, 0, 255]
+    const sky = try gpu.texture(1, 1, faces, layers: 6)
+    const looks: [(Float32, Float32, Float32)] = [(0.0, 0.0, -5.0), (0.0, 2.0, 0.1), (-1.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
+    let seen: [String] = []
+    for (x, y, z) in looks {
+        seen.push(colour(sky.sample_dir(x, y, z)))
+    }
+    print(seen.join(" "))
+}

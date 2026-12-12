@@ -5,13 +5,13 @@ about = "A default or a named argument written in this form: {form}."
 spec = "3.2, 2.5, 2.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 {decl}
 
 fn main() {
     print({call})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["form", "decl", "call", "out"]
 rows = [

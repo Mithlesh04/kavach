@@ -13,7 +13,7 @@
 | [nest-for-each-in-for-each](nest-for-each-in-for-each.kav) | nest | positive | every cell of a grid |
 | [chain-after-filter-and-sort](chain-after-filter-and-sort.kav) | chain | positive | filter, sort, for_each |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `match` in the lambda, a `Shared` update, optionals with `if let`, a named function on dict pairs, a channel in a task, `try` in the lambda, a generic bound, a method, a test block, a range |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one item of each kind: text, Char, tuple, list, none, Float |
 | [misuse-camel-case](misuse-camel-case.kav) | misuse | negative | `forEach` |
 | [misuse-result-used](misuse-result-used.kav) | misuse | negative | keeping for_each's result |

@@ -1,0 +1,46 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "types"
+about = "grpc.{func} sends an Order and decodes a Placed, two record types given as its type arguments."
+spec = "14.14, 2.9"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.net.listen"
+template = '''
+use std.grpc
+use std.net
+
+pub type Order {
+    id: Int
+    item: String
+    qty: Int = 1
+}
+
+pub type Placed {
+    id: Int
+    total: Float
+}
+
+fn place(call: GrpcCall) -> GrpcReply {
+    const order = grpc.read<Order>(call) catch _ => Order(id: 0, item: "")
+    grpc.reply(Placed(id: order.id, total: 2.5 * Float(order.qty)))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {serve}
+    const target = `http://{{listener.address()}}`
+    const pen = Order(id: 7, item: "pen", qty: 2)
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "serve", "body", "out"]
+rows = [
+  ["call", "const _server = spawn grpc.serve(listener, place)", "print((try grpc.call<Order, Placed>(target, \"/shop.Orders/Place\", pen)).total)", "5.0"],
+  ["call_stream", "const _server = spawn grpc.serve(listener, place)", "print((try grpc.call_stream<Order, Placed>(target, \"/shop.Orders/Place\", [pen, Order(id: 8, item: \"ink\")])).total)", "5.0"],
+  ["each", "const _server = spawn grpc.serve(listener, place)", "try grpc.each<Order, Placed>(target, \"/shop.Orders/Place\", pen, p => print(p.id))", "7"],
+  ["each_stream", "const _server = spawn grpc.serve(listener, place)", "try grpc.each_stream<Order, Placed>(target, \"/shop.Orders/Place\", [pen], p => print(p.total))", "5.0"],
+  ["talk_with", "const _server = spawn grpc.serve_talks(listener, place, [\"/shop.Orders/Place\"])", "try grpc.talk_with<Order, Placed>(target, \"/shop.Orders/Place\", [pen], p => {\n        print(p.total)\n        none\n    })", "5.0"],
+]

@@ -1,0 +1,93 @@
+schema = 1
+item = "tuple"
+category = "mix"
+about = "A tuple {what}."
+spec = "2.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["returned-and-taken-apart", "returned from a function is taken apart by a const pattern and shown in a template", "1.12, 2.7, 14.2", "fn, destructuring, list.min, list.max, operator.default", '''fn min_max(xs: [Int]) -> (Int, Int) {
+    (xs.min() ?? 0, xs.max() ?? 0)
+}''', '''const (low, high) = min_max([7, 2, 9, 4])
+    print(`{low} to {high}`)''', "2 to 9"],
+  ["dict-values-in-a-for-loop", "as a dict's value is taken apart inside the for loop's own pattern", "1.12, 1.13, 2.2, 4.4", "dict, for, destructuring, module-constant", '''const prices: {String: (Int, String)} = {"tea": (40, "cup"), "rice": (60, "kg")}''', '''for (item, (price, unit)) in prices {
+        print(`{item}: {price} per {unit}`)
+    }''', "tea: 40 per cup\nrice: 60 per kg"],
+  ["dict-key-from-a-call", "made by a function is a dict key, read with ?? for a key that is missing", "2.2, 2.7", "dict, fn, operator.default", '''fn at(row: Int, col: Int) -> (Int, Int) {
+    (row, col)
+}''', '''const grid = {(0, 0): "start", (1, 2): "end"}
+    print(grid[at(1, 2)] ?? "empty", grid[at(2, 2)] ?? "empty")''', "end empty"],
+  ["match-arms-with-a-guard", "is matched by literal items, a guard and names, in a for loop", "4.3, 4.4", "match, for", '''fn describe(point: (Int, Int)) -> String {
+    match point {
+        (0, 0) => "origin",
+        (0, y) => `on the y axis at {y}`,
+        (x, y) if x == y => `on the diagonal at {x}`,
+        (x, y) => `at {x}, {y}`,
+    }
+}''', '''for p in [(0, 0), (0, 3), (2, 2), (4, 1)] {
+        print(describe(p))
+    }''', "origin\non the y axis at 3\non the diagonal at 2\nat 4, 1"],
+  ["assignment-in-a-while-loop", "assignment moves two variables on at once in a while loop", "1.14, 1.12, 1.13, 4.5", "tuple-assignment, destructuring, while, let, module-constant", '''const steps = 6''', '''let (a, b) = (0, 1)
+    let count = 0
+    while count < steps {
+        (a, b) = (b, a + b)
+        count += 1
+    }
+    print(a, b)''', "8 13"],
+  ["from-a-function-that-can-fail", "given by a function that can fail is taken apart after try, and main catches the error", "5.1, 5.2, 5.3, 1.12, 1.11, 14.2", "fail, try, catch, error-type, destructuring, if, string.split, string.trim, list.len", '''type ParseError = NoColon(line: String)
+
+fn split_pair(line: String) -> (String, String) ! ParseError {
+    const parts = line.split(":")
+    if parts.len() != 2 {
+        fail ParseError.NoColon(line: line)
+    }
+    (parts[0].trim(), parts[1].trim())
+}
+
+fn header_name(line: String) -> String ! ParseError {
+    const (name, _) = try split_pair(line)
+    name
+}''', '''print(header_name("Host: example.com") catch e => `bad: {e}`)
+    print(header_name("no colon here") catch e => `bad: {e}`)''', "Host\nbad: NoColon(line: \"no colon here\")"],
+  ["given-by-spawned-tasks", "given by two spawned tasks is taken apart after each wait, with a tuple as the fallback", "9.1, 5.3, 1.12, 14.2", "spawn, task.wait, catch, destructuring, list.len, list.sum", '''fn stats(xs: [Int]) -> (Int, Int) {
+    (xs.len(), xs.sum(x => x))
+}''', '''const first = spawn stats([1, 2, 3])
+    const second = spawn stats([10, 20])
+    const (n1, s1) = first.wait() catch (0, 0)
+    const (n2, s2) = second.wait() catch (0, 0)
+    print(`{n1 + n2} items, total {s1 + s2}`)''', "5 items, total 36"],
+  ["sorted-then-enumerated", "list is sorted by its second item, numbered with enumerate, and taken apart in a nested for pattern", "1.12, 1.13, 4.4, 14.2", "list.sort_by, list.enumerate, for, destructuring, module-constant", '''const runners = [("Ravi", 52), ("Asha", 48), ("Meera", 50)]''', '''for (place, (name, seconds)) in runners.sort_by(r => r.1).enumerate() {
+        print(`{place + 1}. {name} in {seconds} s`)
+    }''', "1. Asha in 48 s\n2. Meera in 50 s\n3. Ravi in 52 s"],
+  ["optional-with-if-let-and-default", "found by find is an optional, read with if let, and a tuple is the default of ??", "2.7, 4.2, 1.11, 14.2", "list.find, if let, operator.default, optional", '''fn find_price(items: [(String, Int)], name: String) -> (String, Int)? {
+    items.find(i => i.0 == name)
+}''', '''const menu = [("tea", 20), ("coffee", 35)]
+    if let found = find_price(menu, "coffee") {
+        print(`{found.0} costs {found.1}`)
+    }
+    print(find_price(menu, "juice") ?? ("none", 0))''', "coffee costs 35\n(\"none\", 0)"],
+  ["record-field-with-with", "as a record's field is changed through with, and the record prints with it", "2.4, 1.11", "record, with", '''type Route {
+    name: String
+    span: (Int, Int)
+}''', '''const morning = Route(name: "school", span: (8, 9))
+    const later = morning with { span: (morning.span.0 + 1, morning.span.1 + 1) }
+    print(later)''', "Route(name: \"school\", span: (9, 10))"],
+  ["in-an-example", "is given to and returned from a function whose example line compares tuples", "7.6, 1.8", "example", '''fn swap_pair(p: (Int, String)) -> (String, Int)
+    example swap_pair((1, "a")) == ("a", 1)
+{
+    (p.1, p.0)
+}''', '''print(swap_pair((7, "seven")))''', "(\"seven\", 7)"],
+  ["from-a-generic-function", "is made by a generic function bounded by Comparable, for Ints and Strings", "2.9, 2.16, 1.8, 1.10", "generics, if", '''fn larger_first<T: Comparable>(a: T, b: T) -> (T, T) {
+    if a >= b { (a, b) } else { (b, a) }
+}''', '''print(larger_first(3, 8), larger_first("fig", "apple"))''', "(8, 3) (\"fig\", \"apple\")"],
+]

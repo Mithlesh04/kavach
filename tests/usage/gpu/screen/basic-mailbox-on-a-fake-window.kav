@@ -1,0 +1,20 @@
+// Item: std.gpu.screen
+// Category: basic
+// About: A game asks for `Present.Mailbox`, so `frame()` never waits for the screen; under `kavach test` the fake window's screen takes the mode and draws nowhere.
+// Spec: 14.24.2, 14.24, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.gpu.Present, std.gpu.Frame.clear, std.gpu.Frame.show
+// expect test pass
+
+use std.gpu
+use std.window
+
+test "a mailbox screen draws a frame" uses Window with Window = fake {
+    const win = try window.open("Game", 640, 480)
+    const screen = try gpu.screen(win, present: Present.Mailbox)
+    const frame = try screen.frame()
+    frame.clear(0.1, 0.2, 0.3)
+    frame.show()
+}

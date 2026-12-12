@@ -1,0 +1,32 @@
+// Item: operator.compare
+// Category: misuse
+// About: Writing a generic type that compares its T, with a T that holds a function, is a compile error, in a parameter and where the value is made.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, record, function-values
+// Fix:
+//     fn first_seen(seen: Seen<String>) -> Bool {
+// expect compile error
+
+type Seen<T> {
+    items: [T]
+
+    fn has(self, item: T) -> Bool {
+        self.items.any(x => x == item)
+    }
+}
+
+type Handler {
+    path: String
+    run: fn(String) -> String
+}
+
+fn first_seen(seen: Seen<Handler>) -> Bool {      // error: operators
+    seen.items.len() == 1
+}
+
+fn main() {
+    print(first_seen(Seen(items: [])))      // error: operators
+}

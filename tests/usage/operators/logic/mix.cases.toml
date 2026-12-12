@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.logic"
+category = "mix"
+about = "`and`, `or` and `not` together with {with}."
+spec = "1.8, 2.15, 4.2, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.filter, list.any, for, if let, operator.is"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "body", "out"]
+rows = [
+  ["filter", "", "const ages = [12, 30, 70, 45]\n    print(ages.filter(a => a >= 18 and a < 65))", "[30, 45]"],
+  ["any", "", "const stock = [0, 0, 3]\n    print(stock.any(n => n > 0) or false)", "true"],
+  ["a-for-loop-counting", "", "let open = 0\n    for (day, closed) in [(\"mon\", false), (\"sun\", true)] {\n        if not closed and day != \"\" {\n            open += 1\n        }\n    }\n    print(open)", "1"],
+  ["is-narrowing-through-and", "fn grow(cell: Int | String) -> Int {\n    if cell is Int and cell > 10 {\n        cell + 1\n    } else {\n        0\n    }\n}\n\n", "print(grow(41), grow(\"x\"))", "42 0"],
+  ["short-circuit-guards-an-index", "", "const xs = [4]\n    print(xs.len() > 1 and xs[1] == 0)", "false"],
+]

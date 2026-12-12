@@ -19,3 +19,6 @@
 | n/a | edges | | an empty `src/main.kav`: the spec doesn't say whether an entry file with nothing in it is a program |
 | [fails-errors-exit-code](fails-errors-exit-code.kav) | fails | failure | kavach check that finds an error in the code ends with exit code 1. |
 | [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach check given a file that doesn't exist says so and ends with exit code 1. |
+| [chain-after-fix](chain-after-fix.kav) | chain | positive | kavach fix writes var as let, so kavach check after it finds no error and ends with exit code 0. |
+| [mix-dependency-warning-not-shown](mix-dependency-warning-not-shown.kav) | mix | positive | Warnings in a dependency's code are its authors' to fix, so kavach check shows none for an unused constant there, and the program runs. |
+| n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

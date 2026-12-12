@@ -6,11 +6,16 @@
 |---|---|---|---|
 | [basic-stops-the-program](basic-stops-the-program.kav) | basic | failure | nothing after a panic runs, and the exit code is 101 |
 | [forms-in-a-match-arm-that-gives-a-value](forms-in-a-match-arm-that-gives-a-value.kav) | forms | failure | panic where a value is expected |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | failure, 9 rows | the message from a literal, a template, a `const`, a `let`, a call, joined text, a method, an `if`, a field |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix, pairwise | panic where a value of every type in values.toml is expected: an `else` branch, a `match` arm, its own line before the value |
+| [nest.cases.toml](nest.cases.toml) | nest | failure, 6 rows | in an `if` in an `if`, a `match` arm in a loop, a `catch` handler, a `provide` block, three calls deep, a lambda in a lambda |
+| n/a | chain | | panic gives no value and never returns (5.6), so nothing can follow it |
 | [places-in-a-module-constant](places-in-a-module-constant.kav) | places | failure | a panic before `main` starts |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | failure | a panic inside a lambda |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | failure | a panic fails its test |
 | [misuse-catch-does-not-stop-a-panic](misuse-catch-does-not-stop-a-panic.kav) | misuse | warning | catch around a call that panics |
 | [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | failure | a message in Devanagari |
+| n/a | fails | | every case above but types is a panic while running, checked for its message and code 101; the panic a task contains is the conformance test linked under mix |
 | [recipes-one-panel-fails-alone](recipes-one-panel-fails-alone.kav) | recipes | positive | each panel drawn in its own task, so one panic stops only that panel |
 | [explicit-panic](../../../conformance/05-errors/explicit-panic.kav) | basic | conformance | panic with a message |
 | [panic-exits-with-101](../../../conformance/05-errors/panic-exits-with-101.kav) | basic | conformance | the exit code |

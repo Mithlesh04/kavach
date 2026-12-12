@@ -13,6 +13,7 @@
 | [chain-a-week-of-names](chain-a-week-of-names.kav) | chain | positive | seven days mapped to weekdays |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside the lambda of `count` |
 | [mix-match-on-the-day](mix-match-on-the-day.kav) | mix | positive | a `match` on the `Weekday` |
+| [mix-a-set-of-days-and-a-filter.cases.toml](mix-a-set-of-days-and-a-filter.cases.toml) | mix | positive, 3 rows | gathered in a set and printed whole, a lambda counts weekends through a `match` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | year 1, 2000, a leap day, year 9999, 1969 |
 | [misuse-compare-with-text](misuse-compare-with-text.kav) | misuse | negative | compared with text |
 | n/a | fails | | every date has a weekday |

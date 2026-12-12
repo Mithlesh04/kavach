@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.power"
+category = "places"
+about = "`2 ** 5` gives 32 {place}."
+spec = "1.8, 1.13, 2.5, 3.2, 3.3, 4.3, 4.4, 7.1, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, if, require, named-arguments"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["32"]
+columns = ["place", "top", "body"]
+rows = [
+  ["module-constant", "const worked = 2 ** 5\n\n", "print(worked)"],
+  ["function-result", "fn power(base: Int, times: Int) -> Int {\n    base ** times\n}\n\n", "print(power(2, 5))"],
+  ["method", "type Grid {\n    bits: Int\n\n    fn cells(self) -> Int {\n        2 ** self.bits\n    }\n}\n\n", "print(Grid(bits: 5).cells())"],
+  ["lambda", "", "const power = (base: Int, times: Int) => base ** times\n    print(power(2, 5))"],
+  ["task", "fn power(base: Int, times: Int) -> Int {\n    base ** times\n}\n\n", "const task = spawn power(2, 5)\n    print(task.wait() catch 0)"],
+  ["loop-body", "", "for times in [5] {\n        print(2 ** times)\n    }"],
+  ["match-arm", "", "const times = 5\n    match times {\n        5 => print(2 ** times),\n        _ => print(0),\n    }"],
+  ["if-branch", "", "const ready = true\n    if ready {\n        print(2 ** 5)\n    }"],
+  ["template", "", "print(`{2 ** 5}`)"],
+  ["parameter-default", "fn padded(worked: Int = 2 ** 5) -> Int {\n    worked\n}\n\n", "print(padded())"],
+  ["require", "fn power(base: Int, times: Int) -> Int\n    require base ** times > 0\n{\n    base ** times\n}\n\n", "print(power(2, 5))"],
+]

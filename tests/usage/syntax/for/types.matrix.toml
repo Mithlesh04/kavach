@@ -1,0 +1,57 @@
+schema = 1
+item = "for"
+category = "types"
+about = "for walks {walk.what} holding {elem.type} values, and each item keeps its type."
+spec = "4.4, 2.2, 1.11, 1.12"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+{walk.code}
+}
+'''
+expect_output = ["{walk.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.walk]]
+name = "list"
+what = "a list"
+out = "{elem.shown}\n{elem.shown}"
+code = '''
+    const items: [{elem.type}] = [{elem.sample}, {elem.sample}]
+    for item in items {
+        print(item)
+    }'''
+
+[[axes.walk]]
+name = "enumerate"
+what = "a list's items with their positions"
+out = "0 {elem.shown}\n1 {elem.shown}"
+code = '''
+    const items: [{elem.type}] = [{elem.sample}, {elem.sample}]
+    for (index, item) in items.enumerate() {
+        print(index, item)
+    }'''
+
+[[axes.walk]]
+name = "dict"
+what = "a dict's keys and values"
+out = "first {elem.shown}\nsecond {elem.shown}"
+code = '''
+    const items: {String: {elem.type}} = {"first": {elem.sample}, "second": {elem.sample}}
+    for (key, item) in items {
+        print(key, item)
+    }'''
+
+[[axes.walk]]
+name = "tuples"
+what = "a list of tuples, taken apart"
+out = "1 {elem.shown}\n2 {elem.shown}"
+code = '''
+    const items: [(Int, {elem.type})] = [(1, {elem.sample}), (2, {elem.sample})]
+    for (number, item) in items {
+        print(number, item)
+    }'''

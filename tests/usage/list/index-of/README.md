@@ -11,7 +11,7 @@
 | [nest-letter-positions](nest-letter-positions.kav) | nest | positive | index_of inside map |
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then index_of |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `if let` in a `for`, `match` on `none`, values and a range, `?.` on a dict, `fail` and `try`, a generic bound, tuples in `while`, tasks, a default argument, records, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | empty, repeats, Chars, Bools, smallest Int, Unicode, case, NaN |
 | [misuse-camel-case](misuse-camel-case.kav) | misuse | negative | `indexOf` |
 | [misuse-test-not-value](misuse-test-not-value.kav) | misuse | negative | a test instead of a value |
@@ -20,3 +20,4 @@
 | n/a | stages | | it has no `require` on a number and never fails itself, so values known while compiling give nothing different from values worked out while running (1.8, 7.7) |
 | [conformance: list-index-of-compares-by-value](../../../conformance/14-standard-library/list-index-of-compares-by-value.kav) | types | positive | records, tuples, text and lists by value |
 | [conformance: find-and-index-of-give-none-when-missing](../../../conformance/14-standard-library/find-and-index-of-give-none-when-missing.kav) | edges | positive | missing value, first of several, empty list |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items, and none equal |

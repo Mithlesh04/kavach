@@ -1,0 +1,26 @@
+// Item: std.time.sleep_ns
+// Category: recipes
+// About: A game loop sleeps out what is left of each frame's time, so frames come at an even pace.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, std.time.monotonic_ns
+// Needs: clock
+// expect output: 3 frames
+
+use std.time
+
+fn main() {
+    const frame_ns = 1_000_000
+    let drawn = 0
+    for _frame in 0..3 {
+        const start = time.monotonic_ns()
+        drawn += 1
+        const left = frame_ns - (time.monotonic_ns() - start)
+        if left > 0 {
+            time.sleep_ns(left)
+        }
+    }
+    print(`{drawn} frames`)
+}

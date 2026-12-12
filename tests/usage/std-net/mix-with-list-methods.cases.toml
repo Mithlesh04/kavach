@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} is called in a lambda given to {method}, next to a port this program listens on: {what}."
+spec = "14.25, 14.2, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.all, list.filter, lambda, std.net.listen, std.net.Listener.address"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const held = try Int(listener.address().split(":")[1])
+    {body}
+    listener.close()
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "method", "what", "body", "out"]
+rows = [
+  ["std.net.free_port", "all", "no port it gives is the held one", "const ports = [try net.free_port(), try net.free_port()]\n    print(ports.all(port => port != held))", "true"],
+  ["std.net.is_free", "filter", "the held port is filtered out as not free", "const free = [held].filter(port => net.is_free(port))\n    print(free.len())", "0"],
+]

@@ -1,0 +1,26 @@
+// Item: unknown.is
+// Category: mix
+// About: A test block asserts with is which type a function's Unknown result holds.
+// Spec: 2.23, 2.15, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// expect output: ok
+// expect test pass
+
+fn wrap(text: String) -> Unknown {
+    if text.is_empty() {
+        return 0
+    }
+    text
+}
+
+test "empty text comes back as a number" {
+    assert wrap("") is Int
+    assert wrap("a") is String
+}
+
+fn main() {
+    print(wrap("ok"))
+}

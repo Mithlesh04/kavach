@@ -1,0 +1,39 @@
+// Item: kavach-toml.build.url_schemes
+// Category: mix
+// About: An app that opens notes: links and .note files tells them apart in a loop over its arguments, a file given as a file: URL too.
+// Spec: 10.17, 14.6, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.build.file_types, kavach-toml.build.identifier, std.cli.args, for, if, string.starts_with, string.ends_with
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     identifier = "com.example.notes"
+//     url_schemes = ["notes"]
+//     file_types = [{ name = "Notes document", extensions = ["note"] }]
+// args: notes://open/42 /home/asha/plan.note file:///home/asha/todo.note
+// expect output: link notes://open/42
+// expect output: file /home/asha/plan.note
+// expect output: file file:///home/asha/todo.note
+
+use std.cli
+
+fn kind_of(arg: String) -> String {
+    if arg.starts_with("notes:") {
+        "link"
+    } else if arg.ends_with(".note") {
+        "file"
+    } else {
+        "other"
+    }
+}
+
+fn main() uses Env, Console {
+    for arg in cli.args() {
+        print(`{kind_of(arg)} {arg}`)
+    }
+}

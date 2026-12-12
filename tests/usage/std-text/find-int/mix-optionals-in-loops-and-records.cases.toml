@@ -1,0 +1,62 @@
+schema = 1
+item = "std.text.find_int"
+category = "mix"
+about = "find_int's Int? together with {with}."
+spec = "14.9, 2.7, 4.1, 4.2, 4.3, 4.4, 2.2, 2.5, 7.6, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "if let, if, match, for, dict, record, record.methods, example, operator.default, operator.compound-assignment, list.filter, list.find, lambda, string.lines, string.words"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["if-let-in-a-loop-over-lines", "", '''    let total = 0
+    for line in `tea 3\nmilk\ncake 12 slices`.lines() {
+        if let n = text.find_int(line) {
+            total += n
+        } else {
+            print(`no number: {line}`)
+        }
+    }
+    print(total)''', "no number: milk\n15"],
+  ["match-arms-with-a-guard-over-words", "", '''    for word in "item-3 -5 x".words() {
+        const kind = match text.find_int(word) {
+            none => "none",
+            n if n < 0 => `below zero: {n}`,
+            n => `{n}`,
+        }
+        print(kind)
+    }''', "3\nbelow zero: -5\nnone"],
+  ["values-of-a-dict-keyed-by-text-in-a-template", "", '''    const stock = {"tea": "3 boxes", "milk": "none left"}
+    for (name, note) in stock {
+        print(`{name}: {text.find_int(note) ?? 0}`)
+    }''', "tea: 3\nmilk: 0"],
+  ["lambdas-in-filter-and-find", "", '''    const files = ["page10", "page2", "intro"]
+    print(files.filter(f => text.find_int(f) != none))
+    print(files.find(f => (text.find_int(f) ?? 0) > 5) ?? "none")''', "[\"page10\", \"page2\"]\npage10"],
+  ["example-lines-on-a-function", '''fn page_number(name: String) -> Int
+    example page_number("page12") == 12
+    example page_number("cover") == 0
+{
+    text.find_int(name) ?? 0
+}
+
+''', '''    print(page_number("ch-7"))''', "7"],
+  ["an-if-in-a-record-method", '''type Room {
+    label: String
+
+    fn floor(self) -> Int? {
+        if let n = text.find_int(self.label) { n / 100 } else { none }
+    }
+}
+
+''', '''    for room in [Room(label: "room 304"), Room(label: "lobby")] {
+        print(room.floor())
+    }''', "3\nnone"],
+]

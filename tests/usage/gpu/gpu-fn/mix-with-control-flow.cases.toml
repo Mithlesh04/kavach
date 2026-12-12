@@ -1,0 +1,29 @@
+schema = 1
+item = "gpu fn"
+category = "mix"
+about = "A `gpu fn` whose body uses {how} maps a list on the GPU, with the CPU's results."
+spec = "15.1, 15.2"
+since = "1.0.0"
+source = "ai"
+uses = "if, while, let, for, operator.range, return, tuple, list.map"
+needs = "gpu"
+template = '''
+gpu fn shade(n: Int32) -> Int32 {
+    {body}
+}
+
+fn main() {
+    const ns: [Int32] = [-3, 0, 5]
+    print(ns.map(shade))
+}
+'''
+expect_output = ["{output}"]
+columns = ["name", "how", "body", "output"]
+rows = [
+  ["if-else",      "`if` and `else` as its last value",  "if n < 0 {\n        0\n    } else {\n        n * 2\n    }", "[0, 0, 10]"],
+  ["while",        "a `while` loop over a `let`",        "let left = n\n    let steps = 0\n    while left > 0 {\n        left -= 2\n        steps += 1\n    }\n    steps", "[0, 0, 3]"],
+  ["for-range",    "a `for` loop over a range",          "let sum = 0\n    for i in 0..3 {\n        sum += n + i\n    }\n    sum", "[-6, 3, 18]"],
+  ["early-return", "a `return` before its last value",   "if n == 0 {\n        return 100\n    }\n    n.abs()", "[3, 100, 5]"],
+  ["clamp",        "`clamp` on an `Int32`",              "n.clamp(-1, 1) * 7", "[-7, 0, 7]"],
+  ["tuple",        "a tuple it makes and reads",         "const t = (n * 2, n + 1)\n    t.0 - t.1", "[-4, -1, 4]"],
+]

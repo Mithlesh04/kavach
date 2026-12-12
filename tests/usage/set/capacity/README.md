@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 7 rows | parameter, expressions, first values, a range, below 0 |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, pairwise | every item type of values.toml, sized ones too, at a capacity below 0, of 0, 1, just full and with room left |
 | [nest-in-dict](nest-in-dict.kav) | nest | positive | two sets with their own limits in a dict |
 | [chain-to-list](chain-to-list.kav) | chain | positive | capacity with first values, then to_list |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-seat-with-a-default-and-break.cases.toml](mix-seat-with-a-default-and-break.cases.toml) | mix | positive, 6 rows | a default size, named arguments, a loop that breaks when full |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty first values, -0.0, Unicode, equal lists, Int8 limits |
 | [misuse-first-not-a-list](misuse-first-not-a-list.kav) | misuse | negative | a set as the first values |
 | [fails-too-many-first](fails-too-many-first.kav) | fails | failure | three first values for two |

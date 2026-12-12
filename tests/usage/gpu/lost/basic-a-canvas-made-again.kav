@@ -1,0 +1,35 @@
+// Item: std.gpu.GpuError.Lost
+// Category: basic
+// About: `KAVACH_FAKE_GPU_LOSS=2` loses the GPU at the second frame asked for: that frame is `Lost`, the program makes its canvas again, and the next frame draws as before.
+// Spec: 14.24.6, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.Canvas.pixels, for, match, fail
+// Needs: gpu
+// Env: KAVACH_FAKE_GPU_LOSS=2
+// expect output: drawn
+// expect output: lost: the canvas made again
+// expect output: drawn
+// expect output: [0, 255, 0, 255]
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    let canvas = try gpu.canvas(2, 2)
+    for _ in 0..3 {
+        match canvas.frame() {
+            ok(frame) => {
+                frame.clear(0.0, 1.0, 0.0)
+                frame.show()
+                print("drawn")
+            },
+            err(GpuError.Lost(_)) => {
+                canvas = try gpu.canvas(2, 2)
+                print("lost: the canvas made again")
+            },
+            err(e) => fail e,
+        }
+    }
+    print(canvas.pixels()[0:4])
+}

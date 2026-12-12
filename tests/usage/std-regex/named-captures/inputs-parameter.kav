@@ -10,7 +10,7 @@
 
 use std.regex
 
-fn year_of(line: String, rule: Regex) -> String {
+fn year_of(line: String, rule: regex.Regex) -> String {
     const parts = rule.named_captures(line) ?? {:}
     parts["year"] ?? "unknown"
 }

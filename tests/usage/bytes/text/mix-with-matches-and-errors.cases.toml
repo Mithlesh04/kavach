@@ -1,0 +1,73 @@
+schema = 1
+item = "bytes.text"
+category = "mix"
+about = "text together with other features: {with}."
+spec = "2.13, 2.7, 1.7, 1.11, 2.2, 2.3, 2.4, 2.5, 2.19, 3.3, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.5, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, operator.default, if let, match, string.starts_with, string.slice, string.words, string.upper, list.map, list.join, lambda, dict, tuple, record, record.methods, fail, try, catch"
+template = '''
+{decls}fn main(){ret} {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "ret", "body", "out"]
+rows = [
+  ["for-each-packet-with-a-default", "", "", '''    const packets: [Bytes] = [Bytes([104, 105]), Bytes([255]), "€".bytes()]
+    for p in packets {
+        print(p.text() ?? "(not UTF-8)")
+    }''', "hi\n(not UTF-8)\n€"],
+  ["through-if-let-then-a-match-on-the-text", '''fn command(raw: Bytes) -> String {
+    if let text = raw.text() {
+        match text {
+            "ping" => "pong",
+            t if t.starts_with("say ") => t[4:],
+            t => `unknown {t}`,
+        }
+    } else {
+        "bad bytes"
+    }
+}
+
+''', "", '''    const inputs: [Bytes] = ["ping".bytes(), "say hi".bytes(), "jump".bytes(), Bytes([192])]
+    for raw in inputs {
+        print(command(raw))
+    }''', "pong\nhi\nunknown jump\nbad bytes"],
+  ["in-a-function-that-fails-with-try-and-catch", '''type DecodeError = NotText(size: Int)
+
+fn decode(raw: Bytes) -> String ! DecodeError {
+    if let text = raw.text() {
+        return text
+    }
+    fail DecodeError.NotText(size: raw.len())
+}
+
+''', " ! Error", '''    print(try decode("ok".bytes()))
+    print(decode(Bytes([255, 254])) catch e => `failed: {e}`)''', "ok\nfailed: NotText(size: 2)"],
+  ["of-ranges-kept-in-a-dict-keyed-by-text", "", "", '''    const raw = "AshaPune".bytes()
+    const fields = {"name": (0, 4), "city": (4, 8)}
+    for (field, span) in fields {
+        print(`{field}: {raw.text(span.0, span.1) ?? "?"}`)
+    }''', "name: Asha\ncity: Pune"],
+  ["in-lambdas-given-to-map-then-joined", "", "", '''    const words = "tea café".words().map(w => w.bytes())
+    print(words.map(b => b.text() ?? "?").map(t => t.upper()).join("+"))''', "TEA+CAFÉ"],
+  ["of-a-range-that-cuts-a-character", "", "", '''    const name = "née".bytes()
+    print(name.text(0, 2) ?? "cut", name.text(0, 3) ?? "cut")''', "cut né"],
+  ["in-a-record-method-over-a-list", '''type Upload {
+    name: String
+    body: Bytes
+
+    fn preview(self) -> String {
+        self.body.text(0, 5) ?? "(binary)"
+    }
+}
+
+''', "", '''    const uploads = [
+        Upload(name: "a.txt", body: "hello world".bytes()),
+        Upload(name: "b.bin", body: Bytes([0, 159, 146])),
+    ]
+    for u in uploads {
+        print(`{u.name}: {u.preview()}`)
+    }''', "a.txt: hello\nb.bin: (binary)"],
+]

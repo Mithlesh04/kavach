@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.agents.folder"
+category = "edges"
+about = "[agents] folder = \"{folder}\", {what}, is a folder's path, so it is valid, and a program with no agent runs as without it."
+spec = "8.5, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents]\nfolder = \"{folder}\"\n" }
+template = '''
+fn main() {
+    print("no agents yet")
+}
+'''
+expect_output = ["no agents yet"]
+columns = ["name", "folder", "what"]
+rows = [
+  ["space",           "agent state",                        "a name with a space" ],
+  ["unicode",         "एजेंट/स्थिति",                          "Unicode names" ],
+  ["trailing-slash",  "state/agents/",                      "a `/` at the end" ],
+  ["deep",            "a/b/c/d/e/f/g/agents",               "a folder eight levels down" ],
+  ["one-letter",      "a",                                  "a name of one letter" ],
+]

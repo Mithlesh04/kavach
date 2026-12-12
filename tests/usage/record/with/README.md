@@ -15,8 +15,10 @@
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | A new copy on each turn of a loop |
 | [places-in-a-return](places-in-a-return.kav) | places | positive | A function's last line |
 | [mix-with-in-match-arms](mix-with-in-match-arms.kav) | mix | positive | A different copy in each `match` arm |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 13 rows | A `for` with `continue`, `if let`, an example, match guards, a dict value, a closure, an error function in a loop, tasks, a `Shared` update, a module constant, a union payload, a test block, named arguments with defaults |
 | [edges-same-value-gives-an-equal-record](edges-same-value-gives-an-equal-record.kav) | edges | positive | A field set to the value it has |
 | [misuse-value-of-the-wrong-type](misuse-value-of-the-wrong-type.kav) | misuse | negative | A value of another type for a field |
+| [misuse-on-an-optional-record](misuse-on-an-optional-record.kav) | misuse | negative | `with` on the optional `find` gives, before `if let` takes the record out |
 | [fails-breaks-an-invariant](fails-breaks-an-invariant.kav) | fails | failure | A copy that breaks the type's invariant panics |
 | [recipes-apply-a-discount](recipes-apply-a-discount.kav) | recipes | positive | Discounted copies of a list of products |
 | [stages-literal-too-big-for-a-field](stages-literal-too-big-for-a-field.kav) | stages | negative | A literal that doesn't fit an `Int8` field, given by `with`: a compile error |

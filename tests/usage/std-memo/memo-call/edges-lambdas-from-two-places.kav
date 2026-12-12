@@ -1,0 +1,26 @@
+// Item: std.memo.Memo.call
+// Category: edges
+// About: A lambda keeping no values is the same only when made again from the same place; the same lambda written in two places is two functions.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, lambda
+// expect output: ran
+// expect output: ran
+
+use std.memo
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn main() {
+    const button = memo.new((b: Button) => {
+        print("ran")
+        b.label
+    })
+    const _ = button.call(Button(label: "Open", on_click: () => 1))
+    const _ = button.call(Button(label: "Open", on_click: () => 1))
+}

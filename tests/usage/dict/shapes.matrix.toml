@@ -19,8 +19,8 @@ expect_output = ["{fill.len}", "{fill.has}", "{fill.len}"]
 
 [axes]
 bind = ["let", "const"]
-key = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
-value = { from = "values", family = ["float", "decimal", "bool", "char", "text"] }
+key = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+value = { from = "values", family = ["float", "decimal", "bool", "char", "text", "bytes", "sized"] }
 limit = [
   { name = "none",    code = "" },
   { name = "max-2",   code = ", max: 2" },

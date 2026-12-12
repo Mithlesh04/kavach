@@ -1,0 +1,52 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` in a function whose {in_type} parameter and label have defaults, called with and without named arguments."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 3.2, 1.7, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, string"
+template = '''
+fn report(reading: {in_type} = {default}, label: String = "reading") -> String {
+    const shown = {call}
+    `{{label}}: {{shown}}`
+}
+
+fn main() {
+    print(report({a}))
+    print(report(label: "default"))
+    print(report({b}, label: "second"))
+}
+'''
+expect_output = ["{first}", "{middle}", "{last}"]
+columns = ["case", "func", "in_type", "default", "call", "a", "b", "first", "middle", "last"]
+rows = [
+  ["abs", "int.abs", "Int<bits: 24>", "3", "reading.abs()", "-7", "12", "reading: 7", "default: 3", "second: 12"],
+  ["neg", "int.neg", "Int", "3", "reading.neg()", "-7", "12", "reading: 7", "default: -3", "second: -12"],
+  ["bit-not", "int.bit_not", "Int", "3", "reading.bit_not()", "-7", "12", "reading: 6", "default: -4", "second: -13"],
+  ["count-ones", "int.count_ones", "Int8", "3", "reading.count_ones()", "-7", "12", "reading: 6", "default: 2", "second: 2"],
+  ["leading-zeros", "int.leading_zeros", "UInt8", "3", "reading.leading_zeros()", "7", "12", "reading: 5", "default: 6", "second: 4"],
+  ["trailing-zeros", "int.trailing_zeros", "Int16", "3", "reading.trailing_zeros()", "-7", "12", "reading: 0", "default: 0", "second: 2"],
+  ["add", "int.add", "UInt16", "3", "reading.add(5)", "7", "12", "reading: 12", "default: 8", "second: 17"],
+  ["sub", "int.sub", "Int32", "3", "reading.sub(5)", "-7", "12", "reading: -12", "default: -2", "second: 7"],
+  ["mul", "int.mul", "UInt32", "3", "reading.mul(3)", "7", "12", "reading: 21", "default: 9", "second: 36"],
+  ["div", "int.div", "UInt64", "3", "reading.div(4)", "7", "12", "reading: 1", "default: 0", "second: 3"],
+  ["rem", "int.rem", "Int<bits: 12>", "3", "reading.rem(4)", "-7", "12", "reading: -3", "default: 3", "second: 0"],
+  ["mod", "int.mod", "UInt<bits: 12>", "3", "reading.mod(4)", "7", "12", "reading: 3", "default: 3", "second: 0"],
+  ["div-floor", "int.div_floor", "Int<bits: 24>", "3", "reading.div_floor(4)", "-7", "12", "reading: -2", "default: 0", "second: 3"],
+  ["min", "int.min", "Int<range: -20..=20>", "3", "reading.min(10)", "-7", "12", "reading: -7", "default: 3", "second: 10"],
+  ["max", "int.max", "Int", "3", "reading.max(10)", "-7", "12", "reading: 10", "default: 10", "second: 12"],
+  ["clamp", "int.clamp", "Int8", "3", "reading.clamp(0, 10)", "-7", "12", "reading: 0", "default: 3", "second: 10"],
+  ["bit-and", "int.bit_and", "UInt8", "3", "reading.bit_and(6)", "7", "12", "reading: 6", "default: 2", "second: 4"],
+  ["bit-or", "int.bit_or", "Int16", "3", "reading.bit_or(6)", "-7", "12", "reading: -1", "default: 7", "second: 14"],
+  ["wrapping-add", "int.wrapping_add", "UInt16", "3", "reading.wrapping_add(120)", "7", "12", "reading: 127", "default: 123", "second: 132"],
+  ["pow", "int.pow", "Int32", "3", "reading.pow(2)", "-7", "12", "reading: 49", "default: 9", "second: 144"],
+  ["compare", "int.compare", "UInt32", "3", "reading.compare(10) < 0", "7", "12", "reading: true", "default: true", "second: false"],
+  ["is-even", "int.is_even", "UInt64", "3", "reading.is_even()", "7", "12", "reading: false", "default: false", "second: true"],
+  ["is-odd", "int.is_odd", "Int", "3", "reading.is_odd()", "-7", "12", "reading: true", "default: true", "second: false"],
+  ["checked-add", "int.checked_add", "UInt<bits: 12>", "3", "reading.checked_add(120)", "7", "12", "reading: 127", "default: 123", "second: 132"],
+  ["checked-sub", "int.checked_sub", "Int<bits: 24>", "3", "reading.checked_sub(120)", "-7", "12", "reading: -127", "default: -117", "second: -108"],
+  ["checked-mul", "int.checked_mul", "Int", "3", "reading.checked_mul(20)", "-7", "12", "reading: -140", "default: 60", "second: 240"],
+  ["checked-div", "int.checked_div", "Int", "3", "reading.checked_div(4)", "-7", "12", "reading: -1", "default: 0", "second: 3"],
+  ["checked-pow", "int.checked_pow", "Int8", "3", "reading.checked_pow(3)", "-7", "12", "reading: none", "default: 27", "second: none"],
+]

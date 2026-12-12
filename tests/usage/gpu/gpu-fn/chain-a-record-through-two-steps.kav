@@ -1,0 +1,27 @@
+// Item: gpu fn
+// Category: chain
+// About: A `gpu fn` that gives a record feeds itself again, and a field of the last result is read; two `map`s of it chain the same way.
+// Spec: 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.map, lambda
+// Needs: gpu
+// expect output: 70
+// expect output: [70, 60]
+
+type Ball {
+    y: Int32
+    vy: Int32
+}
+
+gpu fn fall(b: Ball) -> Ball {
+    const vy = b.vy - 10
+    Ball(y: b.y + vy, vy: vy)
+}
+
+fn main() {
+    print(fall(fall(Ball(y: 100, vy: 0))).y)
+    const balls = [Ball(y: 100, vy: 0), Ball(y: 50, vy: 20)]
+    print(balls.map(fall).map(fall).map(b => b.y))
+}

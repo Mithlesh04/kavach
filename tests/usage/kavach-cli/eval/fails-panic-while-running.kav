@@ -1,0 +1,14 @@
+// Item: kavach-cli.eval
+// Category: fails
+// About: kavach eval ends as its program does: a division by zero worked out while running panics.
+// Spec: 10.9, 1.8, 3.3, 5.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda, operator.arithmetic
+// Command: kavach eval "[1, 2, 3].map(n => 6 / (n - 2))"
+// expect panic
+
+fn main() {
+    print("not this one")
+}

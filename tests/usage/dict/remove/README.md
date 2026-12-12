@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-loop-variable](inputs-loop-variable.kav) | inputs | positive | keys from a `for` loop |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-on-dict-entry](nest-on-dict-entry.kav) | nest | positive | on a dict inside a dict |
 | n/a | chain | | the spec gives remove no result to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-tuple-keys-in-a-match.cases.toml](mix-tuple-keys-in-a-match.cases.toml) | mix | positive, 4 rows | tuple keys removed by a `match` guard in a `for` |
+| [mix-test-block](mix-test-block.kav) | mix | positive | keys a set names removed, checked by a `test` block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | the only key, -0.0, tuple and Unicode keys, a full dict |
 | [edges-room-again](edges-room-again.kav) | edges | positive | room made in a full dict |
 | [misuse-on-const](misuse-on-const.kav) | misuse | negative | on a `const` |

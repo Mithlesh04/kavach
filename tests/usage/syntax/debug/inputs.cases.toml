@@ -1,0 +1,30 @@
+schema = 1
+item = "debug"
+category = "inputs"
+about = "debug takes {what}, and standard output is left as it is."
+spec = "1.10, 1.11, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+{prep}    debug({arg})
+    print("done")
+}
+'''
+expect_output = ["done"]
+columns = ["case", "top", "prep", "arg", "what"]
+rows = [
+  ["a-literal", "", "", "42", "a literal"],
+  ["text", "", "", "\"checkout\"", "text"],
+  ["a-const", "", "    const total = 1250\n", "total", "a const"],
+  ["a-let", "", "    let total = 0\n    total += 1250\n", "total", "a let changed before"],
+  ["an-expression", "", "    const price = 500\n", "price * 2 + 250", "an expression"],
+  ["a-call", "fn total() -> Int {\n    1250\n}\n\n", "", "total()", "a function's result"],
+  ["a-template", "", "    const total = 1250\n", "`total {total}`", "a template"],
+  ["several-values", "", "    const total = 1250\n", "\"total\", total, true", "several values"],
+  ["sep-and-end", "", "    const total = 1250\n", "\"total\", total, sep: \"=\", end: \";\"", "`sep:` and `end:`"],
+  ["a-record", "type Order {\n    id: Int\n}\n\n", "", "Order(id: 7)", "a record"],
+  ["a-list", "", "", "[1, 2, 3]", "a list"],
+  ["none", "", "    const found: Int? = none\n", "found", "an optional that is `none`"],
+  ["no-values", "", "", "", "no values"],
+]

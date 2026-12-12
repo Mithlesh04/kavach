@@ -1,0 +1,40 @@
+// Item: std.http.websocket
+// Category: mix
+// About: Each WebSocket session counts its message in a Shared value, so two clients that connect one after another in a for loop get 1 and 2.
+// Spec: 14.11, 6.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Shared, for, std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.net.listen
+// Needs: net
+// expect output: asha is visitor 1
+// expect output: ravi is visitor 2
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const visitors = Shared(0)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(name) => {
+                    const n = visitors.update(count => count + 1)
+                    try ws.send_text(`{name} is visitor {n}`)
+                },
+                WsMessage.Binary(_) => {},
+            }
+        }
+    }))
+    for name in ["asha", "ravi"] {
+        const ws = try http.websocket_connect(`ws://{listener.address()}/visit`)
+        try ws.send_text(name)
+        match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+            WsMessage.Text(text) => print(text),
+            WsMessage.Binary(_) => print("binary"),
+        }
+        ws.close()
+    }
+}

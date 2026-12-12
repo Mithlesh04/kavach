@@ -1,0 +1,30 @@
+schema = 1
+item = "lambda"
+category = "inputs"
+about = "A lambda is called with {input}."
+spec = "3.3, 3.4, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "function-values, record, list"
+template = """
+{top}fn main() {
+    const shout = (word: String) => word.upper() + "!"
+    {prep}print(shout({arg}))
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "arg", "out"]
+rows = [
+  ["a-literal", "", "", "\"hi\"", "HI!"],
+  ["a-const", "", "const word = \"tea\"\n    ", "word", "TEA!"],
+  ["a-changed-let", "", "let word = \"a\"\n    word += \"b\"\n    ", "word", "AB!"],
+  ["an-expression", "", "const first = \"ra\"\n    ", "first + \"vi\"", "RAVI!"],
+  ["a-call", "fn name() -> String {\n    \"asha\"\n}\n\n", "", "name()", "ASHA!"],
+  ["a-method-result", "", "const line = \"  go  \"\n    ", "line.trim()", "GO!"],
+  ["a-field", "type User {\n    name: String\n}\n\n", "const user = User(name: \"ravi\")\n    ", "user.name", "RAVI!"],
+  ["a-list-item", "", "const words = [\"one\", \"two\"]\n    ", "words[1]", "TWO!"],
+  ["a-template", "", "const n = 3\n    ", "`n{n}`", "N3!"],
+  ["another-lambda-call", "", "const twice = (w: String) => w + w\n    ", "twice(\"ha\")", "HAHA!"],
+  ["its-own-result", "", "", "shout(\"x\")", "X!!"],
+  ["an-if", "", "const loud = true\n    ", "if loud { \"yes\" } else { \"no\" }", "YES!"],
+]

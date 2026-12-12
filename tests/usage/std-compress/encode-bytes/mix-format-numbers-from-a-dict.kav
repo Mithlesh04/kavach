@@ -1,0 +1,23 @@
+// Item: std.compress.encode_bytes
+// Category: mix
+// About: A dict maps a file's format name to its number, and a for loop encodes the same data in each.
+// Spec: 14.21, 2.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, std.compress.decode_bytes
+// expect output: gzip true
+// expect output: zstd true
+// expect output: lz4 true
+
+use std.compress
+
+fn main() ! CompressError {
+    const numbers = {"gzip": 0, "zstd": 2, "lz4": 4}
+    const levels = {"gzip": 6, "zstd": 3, "lz4": 0}
+    const data = `log line\n`.repeat(25).bytes()
+    for (name, number) in numbers {
+        const packed = compress.encode_bytes(data, number, levels[name] ?? 0)
+        print(`{name} {(try compress.decode_bytes(packed, number, 1_000)) == data}`)
+    }
+}

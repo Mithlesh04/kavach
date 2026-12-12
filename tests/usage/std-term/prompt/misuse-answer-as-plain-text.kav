@@ -1,7 +1,7 @@
 // Item: std.term.prompt
 // Category: misuse
 // About: term.prompt gives String?, as the input may end, so a String needs a default for none.
-// Spec: 14.13, 2.5
+// Spec: 14.13, 2.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

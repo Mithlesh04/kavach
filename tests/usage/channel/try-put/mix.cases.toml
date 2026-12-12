@@ -1,0 +1,150 @@
+schema = 1
+item = "sender.try_put"
+category = "mix"
+about = "try_put {what}."
+spec = "9.4, 9.1, 9.5, 6.2, 4.1, 4.3, 4.4, 4.5, 2.2, 2.4, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.close, receiver.take, for, while, if, match, spawn, task.wait, catch, shared.update, shared.get, record, dict, lambda, list.map, list.push"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["as-a-while-condition-until-full", "", '''
+    const (send, receive) = Channel<Int>(capacity: 3)
+    let sent = 0
+    while send.try_put(sent * 10) {
+        sent += 1
+    }
+    send.close()
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(`{sent} fit, total {total}`)''', "3 fit, total 30", "as the condition of a while loop, which ends at the first value that doesn't fit"],
+  ["in-a-lambda-given-to-map", "", '''
+    const (log, lines) = Channel<String>(capacity: 2)
+    const offered = ["start", "load", "save"].map(line => log.try_put(line))
+    log.close()
+    let kept = 0
+    for _ in lines {
+        kept += 1
+    }
+    print(offered)
+    print(`{kept} kept`)''', "[true, true, false]\n2 kept", "in a lambda given to map, whose list of Bools shows which values fit"],
+  ["in-a-spawned-task-that-counts-what-it-drops", '''
+fn offer_all(send: Sender<String>, lines: [String]) -> Int {
+    let dropped = 0
+    for line in lines {
+        if not send.try_put(line) {
+            dropped += 1
+        }
+    }
+    dropped
+}
+
+''', '''
+    const (send, receive) = Channel<String>(capacity: 2)
+    const job = spawn offer_all(send, ["a", "b", "c", "d", "e"])
+    const dropped = job.wait() catch -1
+    send.close()
+    let kept = 0
+    for _ in receive {
+        kept += 1
+    }
+    print(`{dropped} dropped, {kept} kept`)''', "3 dropped, 2 kept", "in a spawned task with an if in a for loop, which counts the values that don't fit while nobody takes"],
+  ["to-every-inbox-of-a-dict", "", '''
+    const (asha, asha_in) = Channel<String>(capacity: 1)
+    const (ravi, ravi_in) = Channel<String>(capacity: 2)
+    const inboxes = {"asha": asha, "ravi": ravi}
+    for message in ["hi", "lunch?"] {
+        for (name, inbox) in inboxes {
+            if not inbox.try_put(message) {
+                print(`{name} missed {message}`)
+            }
+        }
+    }
+    asha.close()
+    ravi.close()
+    let asha_got = 0
+    for _ in asha_in {
+        asha_got += 1
+    }
+    let ravi_got = 0
+    for _ in ravi_in {
+        ravi_got += 1
+    }
+    print(`asha has {asha_got}, ravi has {ravi_got}`)''', "asha missed lunch?\nasha has 1, ravi has 2", "to each sender kept as a dict's value, visited in insertion order, where the smaller inbox misses the second message"],
+  ["with-record-with-updates-in-an-if", '''
+type Stats {
+    sent: Int
+    dropped: Int
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    let stats = Stats(sent: 0, dropped: 0)
+    for reading in [7, 3, 9, 4] {
+        stats = if send.try_put(reading) {
+            stats with { sent: stats.sent + 1 }
+        } else {
+            stats with { dropped: stats.dropped + 1 }
+        }
+    }
+    send.close()
+    let total = 0
+    for reading in receive {
+        total += reading
+    }
+    print(stats)
+    print(total)''', "Stats(sent: 2, dropped: 2)\n10", "as an if's condition whose branches copy a record with with, counting what fit and what didn't"],
+  ["in-a-match-before-and-after-close", '''
+fn offer(send: Sender<Int>, value: Int) -> String {
+    match send.try_put(value) {
+        true => "queued",
+        _ => "refused",
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 4)
+    print(offer(send, 1))
+    send.close()
+    print(offer(send, 2))
+    let total = 0
+    for value in receive {
+        total += value
+    }
+    print(total)''', "queued\nrefused\n1", "as a match's subject in a function, which gives true before close and false after it"],
+  ["from-many-tasks-with-a-shared-count-of-drops", '''
+fn offer_all(send: Sender<Int>, dropped: Shared<Int>, values: [Int]) -> Int {
+    for value in values {
+        if not send.try_put(value) {
+            dropped.update(n => n + 1)
+        }
+    }
+    values.len()
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    const dropped = Shared(0)
+    let jobs: [Task<Int>] = []
+    for values in [[1, 2], [3, 4], [5, 6]] {
+        jobs.push(spawn thread offer_all(send, dropped, values))
+    }
+    let offered = 0
+    for job in jobs {
+        offered += job.wait() catch 0
+    }
+    send.close()
+    let kept = 0
+    for _ in receive {
+        kept += 1
+    }
+    print(`{offered} offered, {dropped.get()} dropped, {kept} kept`)''', "6 offered, 4 dropped, 2 kept", "from three thread tasks that count their drops in one Shared, so the counts are the same whichever task's values fit"],
+]

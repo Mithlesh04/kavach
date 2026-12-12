@@ -8,7 +8,7 @@ source = "ai"
 uses = "gpu fn"
 needs = "gpu"
 strength = "full"
-template = """
+template = '''
 gpu fn same(x: {elem.type}) -> {elem.type} {{
     x
 }}
@@ -17,7 +17,7 @@ fn main() {{
     const xs: [{elem.type}] = {fill.code}
     print(xs.map(same))
 }}
-"""
+'''
 expect_output = ["{fill.code}"]
 
 [axes]

@@ -1,0 +1,18 @@
+// Item: std.uuid.parse
+// Category: inputs
+// About: The text may be a variable or a template that puts the groups together.
+// Spec: 14.36, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.uuid
+
+fn main() ! Error {
+    const text = "0190163d-8694-739b-aea5-966c26f8ad91"
+    const first = "0190163d"
+    const a = try uuid.parse(text)
+    const b = try uuid.parse(`{first}-8694-739b-aea5-966c26f8ad91`)
+    print(a == b)
+}

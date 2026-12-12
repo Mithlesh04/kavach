@@ -14,7 +14,7 @@ Conformance: [bytes-get-and-slice-at-the-edges](../../../conformance/02-types/by
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | A slice is compared with == to check a file's magic number. |
 | [chain-then-to-list](chain-then-to-list.kav) | chain | positive | to_list works on a slice. |
 | n/a | places | | A slice works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-lines-and-records.cases.toml](mix-with-lines-and-records.cases.toml) | mix | positive, 7 rows | slices of each line, chunks a lambda picks, compared in an if chain, in a record method, in a dict keyed by text, reversed, and cut at a named argument |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-byte-as-end](misuse-byte-as-end.kav) | misuse | negative | The parts of a slice are Ints: a byte read from the data is widened first. |
 | [fails-step-worked-out-zero](fails-step-worked-out-zero.kav) | fails | failure | A step worked out to 0 panics when the slice runs. |

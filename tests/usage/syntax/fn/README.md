@@ -9,15 +9,18 @@
 | [forms-declare-inout.matrix.toml](forms-declare-inout.matrix.toml) | forms | positive, negative; matrix, pairwise | an `inout` parameter of each type, in a fn, a function in a type and a generic fn, given a `let`, a list item or a field; bad: a function value, a `const` |
 | [forms-no-parameters](forms-no-parameters.kav) | forms | positive | no parameters: called directly, through a lambda, through a function value |
 | [inputs-calls.matrix.toml](inputs-calls.matrix.toml) | inputs | positive, negative; matrix, pairwise | how a call is written (positional, named, reversed, defaults) × how each argument is made × where the call stands; bad: a name that is no parameter, a wrong type |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml × plain, optional result, default, generic, list, tuple result taken apart, record, function value, early `return` |
 | [places.cases.toml](places.cases.toml) | places | positive, 11 rows | called from a module constant, `if`, `for`, `match`, a lambda, a task, a template, an argument, a `require`, a default, a method |
 | [places-in-a-test](places-in-a-test.kav) | places | positive | called in a `test` block |
 | [mix-match-in-a-loop](mix-match-in-a-loop.kav) | mix | positive | a function whose body is a `match`, called in a `for` loop |
 | [mix-fail-and-catch](mix-fail-and-catch.kav) | mix | positive | `fail` leaves early, the caller's `catch` gives a default |
 | [edges-underscore-parameters](edges-underscore-parameters.kav) | edges | positive | parameters `_seed` and `_`, never read |
+| [edges-nine-parameters](edges-nine-parameters.kav) | edges | positive | nine parameters, no limit on how many (3.13) |
 | [misuse-two-functions-one-name](misuse-two-functions-one-name.kav) | misuse | negative | no overloading |
 | [misuse-name-not-snake-case](misuse-name-not-snake-case.kav) | misuse | negative | a camelCase function name |
 | [recipes-invoice-lines](recipes-invoice-lines.kav) | recipes | positive | invoice lines with defaults for count and discount |
 | [stages-test-finds-an-overflow](stages-test-finds-an-overflow.kav) | stages | positive; failure under test | runs for main's price; `kavach test` finds the largest `Int`, which overflows |
+| n/a | fails | | a function adds no failure of its own while running (3.1): what fails is its body, or a recursion too deep, which is [recursion's](../recursion/README.md) fails case (3.8) |
 | n/a | layout | | made by the tool from the cases above |
 | n/a | chain, nest | | covered by [inputs-calls.matrix.toml](inputs-calls.matrix.toml) (`at` axis) and [function-values](../function-values/README.md) |
 

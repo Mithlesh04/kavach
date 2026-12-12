@@ -1,0 +1,32 @@
+schema = 1
+item = "json.is_null"
+category = "mix"
+about = "In a for loop over an object's fields, is_null() is the guard of a match's first arm, which keeps the null keys in a list: {name}."
+spec = "2.12, 4.3, 4.4, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, for, destructuring, match, list.push, json.object, let"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    let nulls: [String] = []
+    for (key, value) in doc.object() ?? {:} {
+        match value {
+            v if v.is_null() => nulls.push(key),
+            Json.Text(text) => print(`{{key}}={{text}}`),
+            _ => print(`{{key}}={{value}}`),
+        }
+    }
+    print(nulls)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["one-null-field",       '`\{"name": "Asha", "phone": null, "age": 31}`', "name=Asha\nage=31\n[\"phone\"]"],
+  ["every-field-null",     '`\{"a": null, "b": null}`',                     "[\"a\", \"b\"]"],
+  ["null-inside-and-text", '`\{"tags": ["x", null], "note": "null"}`',      "tags=[\"x\",null]\nnote=null\n[]"],
+  ["a-null-document",      '"null"',                                        "[]"],
+]

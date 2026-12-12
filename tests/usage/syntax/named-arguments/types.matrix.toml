@@ -1,0 +1,28 @@
+schema = 1
+item = "named-arguments"
+category = "types"
+about = "Parameters of {elem.type}, one with a default and one optional, are given {call.say}."
+spec = "3.2, 2.7, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "optional, operator.default"
+strength = "pairwise"
+template = '''
+fn pick(fallback: {elem.type} = {elem.other}, chosen: {elem.type}? = none) -> {elem.type} {
+    chosen ?? fallback
+}
+
+fn main() {
+    print({call.code})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+call = [
+  { name = "chosen-only", say = "only the optional one, by name", code = "pick(chosen: {elem.sample})" },
+  { name = "both-reversed", say = "both, by name, in the other order", code = "pick(chosen: {elem.sample}, fallback: {elem.other})" },
+  { name = "fallback-only", say = "only the one with a default, by name", code = "pick(fallback: {elem.sample})" },
+  { name = "positional-then-named", say = "the first by place and the second by name", code = "pick({elem.other}, chosen: {elem.sample})" },
+]

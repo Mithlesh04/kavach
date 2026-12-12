@@ -3,6 +3,7 @@
 // About: A dict pattern is written in braces, as a dict is: one in brackets is refused with the braces form.
 // Spec: 1.12, 2.2
 // Since: 1.0.0
+// Changed: 1.0.0 - a dict pattern in brackets is not a pattern the parser reads, so its code is syntax (13.6)
 // Source: ai
 // Schema: 1
 // Fix:

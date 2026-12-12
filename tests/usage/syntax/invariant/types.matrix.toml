@@ -1,0 +1,34 @@
+schema = 1
+item = "invariant"
+category = "types"
+about = "A generic type with an invariant, {form.about}, made with {elem.type}."
+spec = "7.3, 2.9, 1.8, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, generics"
+strength = "pairwise"
+template = """
+{form.top}
+fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+# A generic type's invariant is checked for each type the value is made
+# with (7.3). An invariant that orders two `T`s is in
+# types-ordered.matrix.toml, for the types that meet `Comparable` (2.16).
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "on-another-field"
+about = "on a field that isn't the T"
+top = "type Tagged<T> {\n    value: T\n    label: String\n\n    invariant not label.is_empty()\n}\n"
+body = "const tagged: Tagged<{elem.type}> = Tagged(value: {elem.sample}, label: \"a\")\n    print(tagged.value)"
+
+[[axes.form]]
+name = "a-list-of-t"
+about = "on the length of a list of T"
+top = "type Few<T> {\n    items: [T]\n\n    invariant items.len() <= 2\n}\n"
+body = "let few: Few<{elem.type}> = Few(items: [])\n    few.items.push({elem.sample})\n    print(few.items[0])"

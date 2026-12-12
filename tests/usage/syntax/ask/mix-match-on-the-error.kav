@@ -1,0 +1,22 @@
+// Item: ask
+// Category: mix
+// About: A catch handler matches the AiError of an ask, and the NoKey arm reads which variable was missing.
+// Spec: 8.4, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match
+// expect output: set KAVACH_USAGE_NO_SUCH_KEY first
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() {
+    const word = ask<String>("One word for: great tea", model: offline()) catch e => match e {
+        AiError.NoKey(variable) => `set {variable} first`,
+        AiError.RateLimited(_) => "busy, try later",
+        _ => "no answer",
+    }
+    print(word)
+}

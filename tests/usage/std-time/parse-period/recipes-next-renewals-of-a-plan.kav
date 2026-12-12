@@ -1,0 +1,22 @@
+// Item: std.time.parse_period
+// Category: recipes
+// About: A subscription's period comes from its settings as text, and each renewal is the last one plus the period, a short month giving its last day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, std.time.Date.iso, for
+// expect output: 2026-02-28
+// expect output: 2026-03-28
+// expect output: 2026-04-28
+
+use std.time
+
+fn main() ! Error {
+    const every = try time.parse_period("P1M")
+    let renewal = time.Date(year: 2026, month: 1, day: 31)
+    for _ in 0..3 {
+        renewal = renewal + every
+        print(renewal.iso())
+    }
+}

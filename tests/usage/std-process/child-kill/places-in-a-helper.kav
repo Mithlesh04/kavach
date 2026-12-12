@@ -1,0 +1,23 @@
+// Item: std.process.Child.kill
+// Category: places
+// About: kill is called in a helper function given the running program; the copy main keeps is the same program.
+// Spec: 14.23, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait
+// Needs: process
+// Only: linux, macos
+// expect output: 137
+
+use std.process
+
+fn stop(child: Child) {
+    child.kill()
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("sleep", ["30"])
+    stop(child)
+    print(child.wait().code)
+}

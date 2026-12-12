@@ -1,0 +1,83 @@
+schema = 1
+item = "string.is_blank"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.1, 4.3, 4.4, 2.2, 2.4, 2.6, 2.7, 3.3, 5.1, 5.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.trim, for, if, operator.compound-assignment, match, dict, dict.get, operator.default, operator.optional-chain, list.filter, lambda, error-type, fail, catch, record"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-counted-in-a-loop", "A for loop over lines counts the blank ones, a line of spaces and a line of one tab among them.", "", '''
+    const text = `one\n   \ntwo\n\t\nthree`
+    let blank = 0
+    for line in text.lines() {
+        if line.is_blank() {
+            blank += 1
+        }
+    }
+    print(blank)''', "2"],
+  ["match-guard-on-text", "A match on text has an arm for empty text, a guard for blank text, and an arm for the rest.", '''
+fn describe(answer: String) -> String {
+    match answer {
+        "" => "empty",
+        a if a.is_blank() => "only spaces",
+        a => `said {a.trim()}`,
+    }
+}
+
+''', '''
+    for answer in ["", "  ", " yes "] {
+        print(describe(answer))
+    }''', '''
+empty
+only spaces
+said yes'''],
+  ["dict-get-with-a-default", "?? turns a missing dict key into empty text, which is blank too.", "", '''
+    const form = {"name": "  ", "city": "Pune"}
+    for key in ["name", "city", "phone"] {
+        const value = form.get(key) ?? ""
+        const shown = if value.is_blank() { "missing" } else { value }
+        print(`{key}: {shown}`)
+    }''', '''
+name: missing
+city: Pune
+phone: missing'''],
+  ["lambda-in-filter", "A lambda given to filter keeps the texts that aren't blank, and the list prints whole.", "", '''
+    print(["a", " ", "", "b"].filter(s => not s.is_blank()))''', '["a", "b"]'],
+  ["fail-and-catch", "A function fails on a blank value, and catch shows the error with the field's name.", '''
+type FormError = Blank(field: String)
+
+fn need(field: String, value: String) -> String ! FormError {
+    if value.is_blank() {
+        fail FormError.Blank(field: field)
+    }
+    value
+}
+
+''', '''
+    print(need("name", "Asha") catch _ => "?")
+    print(need("city", ` \t `) catch e => `{e}`)''', '''
+Asha
+Blank(field: "city")'''],
+  ["optional-record-field", "is_blank runs through ?. on a record's String? field, and ?? counts a missing one as blank.", '''
+type Profile {
+    name: String
+    bio: String?
+}
+
+''', '''
+    const people = [Profile(name: "asha", bio: "  "), Profile(name: "ravi", bio: none), Profile(name: "meera", bio: "Writes code")]
+    for p in people {
+        print(`{p.name}: {p.bio?.is_blank() ?? true}`)
+    }''', '''
+asha: true
+ravi: true
+meera: false'''],
+]

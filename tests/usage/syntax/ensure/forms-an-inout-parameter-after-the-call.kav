@@ -5,10 +5,12 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: inout
+// Uses: inout, require
 // expect output: 110
 
 fn add_tax(inout total: Int, percent: Int)
+    require total >= 100 and total < 1_000_000
+    require percent > 0 and percent <= 100
     ensure total > 100
 {
     total = total + total * percent / 100

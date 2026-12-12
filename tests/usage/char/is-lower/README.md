@@ -14,7 +14,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [nest-in-an-any](nest-in-an-any.kav) | nest | positive | is_lower is the test inside an any. |
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_lower is called on the last character of a text. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-text-records-and-frozen.cases.toml](mix-text-records-and-frozen.cases.toml) | mix | positive, 6 rows | is_lower in a words loop, match guards mapped, any inside find with ??, a record method, a dict keyed by text, a frozen list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_lower is a Char method: text is checked through its chars. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

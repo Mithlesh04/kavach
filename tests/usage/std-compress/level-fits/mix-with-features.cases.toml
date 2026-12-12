@@ -1,0 +1,71 @@
+schema = 1
+item = "std.compress.level_fits"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.compress
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["nested-for-with-break", "An inner for loop over levels breaks at the first level past each format's top, so each format's highest level prints.", "14.21, 4.4, 4.1, 4.6, 1.7", "for, if, break, operator.range, operator.logic, std.compress.Format.name", "", '''    for format in [Format.Gzip, Format.Zstd, Format.Brotli, Format.Lz4] {
+        for level in 0..30 {
+            if not compress.level_fits(format, level + 1) {
+                print(`{format.name()} tops out at {level}`)
+                break
+            }
+        }
+    }''', "gzip tops out at 9\nzstd tops out at 22\nbr tops out at 11\nlz4 tops out at 0"],
+  ["count-a-range-into-a-dict", "A lambda that closes over the loop's format counts the levels from 0 to 25 that fit it, into a dict that prints whole.", "14.21, 2.2, 3.3, 4.4, 1.11", "dict, for, list.count, lambda, operator.range, std.compress.Format.name", "", '''    let counts: {String: Int} = {:}
+    for format in [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4] {
+        counts[format.name()] = (0..=25).count(level => compress.level_fits(format, level))
+    }
+    print(counts)''', '{"gzip": 10, "deflate": 10, "zstd": 22, "br": 12, "lz4": 1}'],
+  ["match-on-an-optional-level-with-a-guard", "A match on an optional level gives none its own arm, and a guard calls level_fits on the level inside.", "14.21, 4.3, 2.7, 1.7", "match, optional, std.compress.Format.name", '''fn advice(format: Format, level: Int?) -> String {
+    match level {
+        none => "the usual level",
+        l if compress.level_fits(format, l) => `level {l} fits {format.name()}`,
+        l => `level {l} is not one of {format.name()}'s`,
+    }
+}
+
+''', '''    print(advice(Format.Zstd, none))
+    print(advice(Format.Zstd, 22))
+    print(advice(Format.Lz4, 1))''', "the usual level\nlevel 22 fits zstd\nlevel 1 is not one of lz4's"],
+  ["a-record-method-over-an-optional-field", "A record's method passes its optional level field to level_fits, and filter keeps the settings that fit; the list prints whole.", "14.21, 2.4, 2.5, 2.7, 1.11", "record, record.methods, optional, list.filter, lambda", '''type Setting {
+    format: Format
+    level: Int?
+
+    fn fits(self) -> Bool {
+        compress.level_fits(self.format, self.level)
+    }
+}
+
+''', '''    const settings = [
+        Setting(format: Format.Zstd, level: 19),
+        Setting(format: Format.Gzip, level: 10),
+        Setting(format: Format.Lz4, level: none),
+        Setting(format: Format.Brotli, level: 12),
+    ]
+    print(settings.filter(s => s.fits()))''', "[Setting(format: Zstd, level: 19), Setting(format: Lz4, level: none)]"],
+  ["a-frozen-plan-of-tuples", "all and filter read a frozen list of format and level tuples through level_fits; the tuple that doesn't fit prints.", "14.21, 2.20, 2.3, 3.3, 1.11", "freeze, tuple, list.all, list.filter, lambda, operator.logic", "", '''    const plan = [(Format.Gzip, 9), (Format.Zstd, 23), (Format.Brotli, 0)].freeze()
+    print(plan.all(p => compress.level_fits(p.0, p.1)))
+    print(plan.filter(p => not compress.level_fits(p.0, p.1)))''', "false\n[(Zstd, 23)]"],
+  ["a-module-constant-and-find", "find gives the first of a module constant's levels that fits each format, and ?? gives -1 when none would.", "14.21, 1.13, 2.7, 3.3, 4.4, 1.7", "module-constant, list.find, lambda, operator.default, for, std.compress.Format.name", '''const fast_levels = [0, 1, 2]
+
+fn fastest(format: Format) -> Int? {
+    fast_levels.find(l => compress.level_fits(format, l))
+}
+
+''', '''    for format in [Format.Gzip, Format.Zstd, Format.Lz4] {
+        print(`{format.name()}: {fastest(format) ?? -1}`)
+    }''', "gzip: 0\nzstd: 1\nlz4: 0"],
+]

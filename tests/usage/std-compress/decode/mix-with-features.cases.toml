@@ -1,0 +1,101 @@
+schema = 1
+item = "std.compress.decode"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.compress
+
+{decls}fn main(){ret} {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "ret", "body", "out"]
+rows = [
+  ["for-over-formats-with-continue", "A for loop tries gzip data as three formats; catch prints why and continues with the next one.", "14.21, 4.4, 4.6, 5.3, 1.7", "for, catch, continue, std.compress.encode, std.compress.Format.name, string.repeat, string.bytes, bytes.len", "", "", '''    const packed = compress.encode("hello ".repeat(20).bytes(), Format.Gzip)
+    for format in [Format.Gzip, Format.Zstd, Format.Lz4] {
+        const back = compress.decode(packed, format) catch _ => {
+            print(`{format.name()}: not this format`)
+            continue
+        }
+        print(`{format.name()}: {back.len()} bytes`)
+    }''', "gzip: 120 bytes\nzstd: not this format\nlz4: not this format"],
+  ["raise-most-until-it-fits", "A loop with no end raises most ten times over while decode fails with TooLarge, and breaks once the 120 bytes fit.", "14.21, 4.4, 4.3, 4.6, 5.3, 5.4, 1.7", "for, match, catch, break, continue, let, std.compress.encode, string.repeat, string.bytes, bytes.len", "", "", '''    const packed = compress.encode("hello ".repeat(20).bytes(), Format.Zstd)
+    let most = 1
+    for attempt in 1..infinity {
+        const back = compress.decode(packed, Format.Zstd, most: most) catch e => match e {
+            CompressError.TooLarge(_) => {
+                most = most * 10
+                continue
+            },
+            CompressError.Corrupt(_) => break,
+        }
+        print(`{back.len()} bytes with most {most}, attempt {attempt}`)
+        break
+    }''', "120 bytes with most 1000, attempt 4"],
+  ["try-in-a-function-with-require", "A function with a require passes decode's error on with try; its caller prints the text, then the TooLarge error a smaller most gives.", "14.21, 7.1, 5.1, 5.2, 5.3, 1.11, 2.7", "require, try, catch, operator.default, bytes.text, std.compress.encode, string.bytes", '''fn unpack(body: Bytes, most: Int) -> String ! CompressError
+    require most >= 0
+{
+    const raw = try compress.decode(body, Format.Brotli, most: most)
+    raw.text() ?? "(not text)"
+}
+
+''', " ! CompressError", '''    const body = compress.encode("hello, brotli".bytes(), Format.Brotli)
+    print(try unpack(body, 100))
+    print(unpack(body, 5) catch e => `refused: {e}`)''', "hello, brotli\nrefused: TooLarge(most: 5)"],
+  ["format-from-a-header-with-if-let", "if let decodes a body only when its header names a format, and ?. upper-cases the decoded text when it is UTF-8.", "14.21, 4.2, 2.7, 5.2, 14.2", "if let, operator.optional-chain, operator.default, try, return, bytes.text, string.upper, std.compress.from_name, std.compress.encode, string.bytes", '''fn body_text(body: Bytes, encoding: String) -> String ! CompressError {
+    if let format = compress.from_name(encoding) {
+        return (try compress.decode(body, format)).text()?.upper() ?? "?"
+    }
+    body.text() ?? "?"
+}
+
+''', " ! CompressError", '''    const page = "<p>hi</p>".bytes()
+    print(try body_text(compress.encode(page, Format.Gzip), "GZIP"))
+    print(try body_text(page, "identity"))''', "<P>HI</P>\n<p>hi</p>"],
+  ["catch-in-a-lambda-closing-over-a-limit", "A map lambda decodes each packet with a most it reads from a local, and catch gives empty bytes for one too large or not lz4.", "14.21, 3.3, 5.3, 2.2, 1.11", "list.map, lambda, catch, std.compress.encode, string.repeat, string.bytes, bytes.len", "", "", '''    const limit = 50
+    const packets = [
+        compress.encode("a".repeat(40).bytes(), Format.Lz4),
+        compress.encode("b".repeat(60).bytes(), Format.Lz4),
+        "plain".bytes(),
+    ]
+    print(packets.map(p => (compress.decode(p, Format.Lz4, most: limit) catch _ => Bytes([])).len()))''', "[40, 0, 0]"],
+  ["tuples-into-a-dict", "A for loop takes tuples of a name, a format and a body apart, and fills a dict with the texts, ? for a body not in its format; the dict prints whole.", "14.21, 2.3, 2.2, 4.4, 1.12, 5.3, 1.11", "tuple, dict, for, destructuring, catch, operator.default, bytes.text, std.compress.encode, string.bytes", "", "", '''    const files = [
+        ("a.gz", Format.Gzip, compress.encode("alpha".bytes(), Format.Gzip)),
+        ("b.zst", Format.Zstd, compress.encode("beta".bytes(), Format.Zstd)),
+        ("c.lz4", Format.Lz4, compress.encode("gamma".bytes(), Format.Gzip)),
+    ]
+    let texts: {String: String} = {:}
+    for (name, format, body) in files {
+        const raw = compress.decode(body, format) catch _ => "?".bytes()
+        texts[name] = raw.text() ?? "?"
+    }
+    print(texts)''', '{"a.gz": "alpha", "b.zst": "beta", "c.lz4": "?"}'],
+  ["a-union-payload", "A union's variant carries a format and packed bytes; a match decodes those and passes plain bytes through.", "14.21, 2.6, 4.3, 5.2, 4.4", "union, match, try, for, bytes.text, operator.default, std.compress.encode, string.bytes", '''type Body = Plain(data: Bytes) | Packed(format: Format, data: Bytes)
+
+fn body_bytes(body: Body) -> Bytes ! CompressError {
+    match body {
+        Body.Plain(data) => data,
+        Body.Packed(format, data) => try compress.decode(data, format),
+    }
+}
+
+''', " ! CompressError", '''    const bodies = [
+        Body.Plain(data: "as is".bytes()),
+        Body.Packed(format: Format.Deflate, data: compress.encode("packed".bytes(), Format.Deflate)),
+    ]
+    for body in bodies {
+        print((try body_bytes(body)).text() ?? "?")
+    }''', "as is\npacked"],
+  ["an-example-clause", "A function that decodes gzip text carries an example that encodes and decodes inside it, and main calls it with try.", "14.21, 7.6, 5.2", "example, try, bytes.text, operator.default, std.compress.encode, string.bytes", '''fn gunzip_text(body: Bytes) -> String ! CompressError
+    example gunzip_text(compress.encode("hi".bytes(), Format.Gzip)) == "hi"
+{
+    (try compress.decode(body, Format.Gzip)).text() ?? ""
+}
+
+''', " ! CompressError", '''    print(try gunzip_text(compress.encode("logs of today".bytes(), Format.Gzip)))''', "logs of today"],
+]

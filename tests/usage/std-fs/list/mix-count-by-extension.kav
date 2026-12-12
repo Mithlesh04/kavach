@@ -1,0 +1,29 @@
+// Item: std.fs.list
+// Category: mix
+// About: The sorted names from fs.list are counted by their extension into a dict, which prints whole and is then walked with an if in a for loop.
+// Spec: 14.3, 14.2, 2.2, 1.11, 4.4, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.count_by, string.split, list.last, operator.default, dict, for, if, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: {"csv": 2, "txt": 1, "md": 1}
+// expect output: 2 csv files
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-mix-count-by"
+    try fs.create_dir(dir)
+    for name in ["d.md", "c.csv", "b.txt", "a.csv"] {
+        try fs.write_text(`{dir}/{name}`, name)
+    }
+    const counts = (try fs.list(dir)).count_by(name => name.split(".").last() ?? "")
+    print(counts)
+    for (kind, n) in counts {
+        if n > 1 {
+            print(`{n} {kind} files`)
+        }
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "places"
+about = "`total += 5` adds to a let {place}."
+spec = "1.8, 3.1, 3.3, 4.1, 4.3, 4.4, 4.5, 9.1, 2.5, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "fn, lambda, spawn, for, while, match, if, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["function-body", "fn with_tip(bill: Int) -> Int {\n    let total = bill\n    total += 5\n    total\n}\n\n", "print(with_tip(10))", "15"],
+  ["method-body", "type Bill {\n    amount: Int\n\n    fn with_tip(self) -> Int {\n        let total = self.amount\n        total += 5\n        total\n    }\n}\n\n", "print(Bill(amount: 10).with_tip())", "15"],
+  ["lambda-body", "", "const with_tip = (bill: Int) => {\n        let total = bill\n        total += 5\n        total\n    }\n    print(with_tip(10))", "15"],
+  ["task", "fn with_tip(bill: Int) -> Int {\n    let total = bill\n    total += 5\n    total\n}\n\n", "const task = spawn with_tip(10)\n    print(task.wait() catch 0)", "15"],
+  ["for-loop-body", "", "let total = 0\n    for _ in 0..3 {\n        total += 5\n    }\n    print(total)", "15"],
+  ["while-loop-body", "", "let total = 0\n    while total < 15 {\n        total += 5\n    }\n    print(total)", "15"],
+  ["match-arm-block", "", "let total = 10\n    const size = 2\n    match size {\n        2 => {\n            total += 5\n        }\n        _ => {\n            total += 1\n        }\n    }\n    print(total)", "15"],
+  ["if-branch", "", "let total = 10\n    const tipped = true\n    if tipped {\n        total += 5\n    }\n    print(total)", "15"],
+]

@@ -1,0 +1,32 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} writes an event whose field is {what}, in its printed form."
+spec = "14.12, 1.11, 2.2, 2.3, 2.7, 2.20"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, tuple, dict, set, freeze, optional, char, float"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Seen: LogEvent {
+    value: {type}
+}
+
+fn main() {
+    log.{func}(Seen(value: {value}))
+}
+'''
+expect_output = ["{upper} Seen(value: {shown})"]
+columns = ["name", "func", "upper", "what", "type", "value", "shown"]
+rows = [
+  ["a-tuple",             "debug", "DEBUG", "a tuple",                   "(Int, String)",  "(200, \"OK\")",            "(200, \"OK\")"],
+  ["a-dict",              "info",  "INFO",  "a dict",                    "{String: Int}",  "{\"tea\": 2, \"jam\": 0}", "{\"tea\": 2, \"jam\": 0}"],
+  ["an-empty-dict",       "warn",  "WARN",  "an empty dict",             "{String: Int}",  "{:}",                      "{:}"],
+  ["a-set",               "error", "ERROR", "a set",                     "Set<Int>",       "Set.of(3, 1)",             "Set.of(3, 1)"],
+  ["a-frozen-list",       "info",  "INFO",  "a frozen list",             "Frozen<[Int]>",  "[1, 2].freeze()",          "[1, 2]"],
+  ["a-list-of-optionals", "debug", "DEBUG", "a list of optionals",       "[Int?]",         "[1, none]",                "[1, none]"],
+  ["a-char",              "warn",  "WARN",  "a Char",                    "Char",           "'k'",                      "'k'"],
+  ["a-tiny-float",        "error", "ERROR", "a float below 10^-5",       "Float",          "0.000001",                 "1e-6"],
+]

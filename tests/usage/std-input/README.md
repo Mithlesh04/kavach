@@ -7,3 +7,4 @@ Usage tests for `std.input` ([spec 14.26](../../../docs/spec/14-standard-library
 | [buttons](buttons/README.md) | `input.buttons` | 3 |
 | [pads](pads/README.md) | `input.pads` | 3 |
 | [is-down](is-down/README.md) | `pad.is_down`, `Pad` | 4 |
+| [rumble](rumble/README.md) | `pad.rumble` | 1 |

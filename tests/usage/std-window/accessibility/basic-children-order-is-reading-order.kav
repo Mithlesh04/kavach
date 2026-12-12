@@ -1,0 +1,23 @@
+// Item: std.window.accessibility
+// Category: basic
+// About: The kept tree comes back each node before its children, in the order its parent's `children` give, not the order the nodes were listed in.
+// Spec: 14.22.8, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_accessibility, list.map, lambda
+// expect test pass
+
+use std.window
+
+test "the message group is read before the Send button" uses Window with Window = fake {
+    const win = try window.open("Mail", 800, 600)
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Window, name: "Mail", children: [3, 2]),
+        AccessNode(id: 2, role: AccessRole.Button, name: "Send"),
+        AccessNode(id: 3, role: AccessRole.Group, name: "Message", children: [4, 5]),
+        AccessNode(id: 4, role: AccessRole.TextInput, name: "To"),
+        AccessNode(id: 5, role: AccessRole.TextArea, name: "Body"),
+    ])
+    assert win.accessibility().map(n => n.id) == [1, 3, 4, 5, 2]
+}

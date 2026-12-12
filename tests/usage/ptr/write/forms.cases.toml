@@ -1,0 +1,27 @@
+schema = 1
+item = "ptr.write"
+category = "forms"
+about = "{says}"
+spec = "6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.read, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cells: Ptr<Int> = alloc(2)
+        {code}
+        print(cells.read(1))
+        free(cells)
+    }
+}
+'''
+expect_output = ["42"]
+columns = ["case", "code", "says"]
+rows = [
+  ["method",       "cells.write(1, 42)",  "p.write(i, v) sets the ith value."],
+  ["index",        "cells[1] = 42",       "p[i] = v is C's form of p.write(i, v)."],
+  ["star-of-plus", "*(cells + 1) = 42",   "*(p + i) = v sets the value i further on, as p.write(i, v) does."],
+]

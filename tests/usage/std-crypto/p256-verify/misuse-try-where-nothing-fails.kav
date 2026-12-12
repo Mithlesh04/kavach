@@ -1,14 +1,15 @@
 // Item: std.crypto.p256_verify
 // Category: misuse
-// About: crypto.p256_verify gives a Bool and never fails, so try on it is refused.
-// Spec: 14.19, 13.6
+// About: crypto.p256_verify gives a Bool and never fails, so try on it handles an error that can't happen: a warning, and the try does nothing.
+// Spec: 14.19, 5.2, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.p256_secret, std.crypto.p256_public, std.crypto.p256_sign
 // Fix:
 //     print(crypto.p256_verify(public, data, signature))
-// expect compile error
+// expect warning
+// expect output: true
 
 use std.crypto
 
@@ -17,5 +18,5 @@ fn main() ! CryptoError {
     const public = try crypto.p256_public(key)
     const data = "order 7".bytes()
     const signature = try crypto.p256_sign(key, data)
-    print(try crypto.p256_verify(public, data, signature))     // error: can-fail
+    print(try crypto.p256_verify(public, data, signature))     // warning: can-fail
 }

@@ -1,0 +1,34 @@
+schema = 1
+item = "operator.bits"
+category = "forms"
+about = "Written as {form}, the bits give {out}."
+spec = "1.8, 2.16"
+since = "1.0.0"
+source = "ai"
+uses = "int.bit_and, int.bit_or, int.bit_not, operator.compound-assignment, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["and-operator", "", "print(12 & 10)", "8"],
+  ["and-method", "", "print(12.bit_and(10))", "8"],
+  ["and-assign", "", "let mask = 12\n    mask &= 10\n    print(mask)", "8"],
+  ["or-operator", "", "print(12 | 3)", "15"],
+  ["or-method", "", "print(12.bit_or(3))", "15"],
+  ["or-assign", "", "let mask = 12\n    mask |= 3\n    print(mask)", "15"],
+  ["not-operator", "", "const mask: UInt8 = 15\n    print(~mask)", "240"],
+  ["not-method", "", "const mask: UInt8 = 15\n    print(mask.bit_not())", "240"],
+  ["xor-operator", "", "print(12 ^ 10)", "6"],
+  ["xor-assign", "", "let mask = 12\n    mask ^= 10\n    print(mask)", "6"],
+  ["shift-left-operator", "", "print(3 << 2)", "12"],
+  ["shift-left-assign", "", "let mask = 3\n    mask <<= 2\n    print(mask)", "12"],
+  ["shift-right-operator", "", "print(12 >> 2)", "3"],
+  ["shift-right-assign", "", "let mask = 12\n    mask >>= 2\n    print(mask)", "3"],
+  ["own-type-xor-operator", "type Bits: BitXor {\n    v: Int\n\n    fn bit_xor(self, other: Bits) -> Bits {\n        Bits(v: self.v ^ other.v)\n    }\n}\n\n", "print((Bits(v: 5) ^ Bits(v: 3)).v)", "6"],
+  ["own-type-xor-method", "type Bits: BitXor {\n    v: Int\n\n    fn bit_xor(self, other: Bits) -> Bits {\n        Bits(v: self.v ^ other.v)\n    }\n}\n\n", "print(Bits(v: 5).bit_xor(Bits(v: 3)).v)", "6"],
+  ["own-type-shift-assign", "type Bits: Shl<Int> {\n    v: Int\n\n    fn shl(self, other: Int) -> Bits {\n        Bits(v: self.v << other)\n    }\n}\n\n", "let b = Bits(v: 6)\n    b <<= 2\n    print(b.v)", "24"],
+]

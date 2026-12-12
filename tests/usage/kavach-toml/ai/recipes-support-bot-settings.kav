@@ -1,0 +1,26 @@
+// Item: kavach-toml.ai.provider
+// Category: recipes
+// About: A support project names its AI provider and its agents' folder, and keeps its key out of kavach.toml, in .env.
+// Spec: 8.4, 8.5, 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.agents.folder, kavach-toml.env.file
+// File: kavach.toml
+//     [package]
+//     name = "support"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [agents]
+//     folder = "var/agents"
+// File: .env
+//     ANTHROPIC_API_KEY=sk-test-not-a-real-key
+// expect output: 3 replies ready
+
+fn main() {
+    const replies = ["Thanks for writing.", "Your refund is on its way.", "We are sorry for the wait."]
+    print(`{replies.len()} replies ready`)
+}

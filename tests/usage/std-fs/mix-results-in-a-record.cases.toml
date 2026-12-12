@@ -1,0 +1,38 @@
+schema = 1
+item = "std.fs.{func}"
+category = "mix"
+about = "What fs.{func} gives is kept in a record's {type} field, inside a list; the list prints its records whole, and a string template shows the field alone."
+spec = "14.3, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "record, try, std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+
+type Reading {
+    file: String
+    value: {type}
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-mix-record-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/tea.txt`, "green")
+    const readings = [Reading(file: "tea.txt", value: {expr})]
+    print(readings)
+    print(`{{readings[0].file}} gave {{readings[0].value}}`)
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{whole}", "tea.txt gave {alone}"]
+columns = ["func", "type", "expr", "whole", "alone"]
+rows = [
+  ["read_text", "String", "try fs.read_text(`{dir}/tea.txt`)", "[Reading(file: \"tea.txt\", value: \"green\")]", "green"],
+  ["read_bytes", "Bytes", "try fs.read_bytes(`{dir}/tea.txt`)", "[Reading(file: \"tea.txt\", value: Bytes(677265656e))]", "Bytes(677265656e)"],
+  ["map", "String?", "(try fs.map(`{dir}/tea.txt`, at: 1, len: 3)).text()", "[Reading(file: \"tea.txt\", value: \"ree\")]", "ree"],
+  ["open", "Bytes", "try (try fs.open(`{dir}/tea.txt`)).read_at(0, 2)", "[Reading(file: \"tea.txt\", value: Bytes(6772))]", "Bytes(6772)"],
+  ["exists", "Bool", "fs.exists(`{dir}/tea.txt`)", "[Reading(file: \"tea.txt\", value: true)]", "true"],
+  ["list", "[String]", "try fs.list(dir)", "[Reading(file: \"tea.txt\", value: [\"tea.txt\"])]", "[\"tea.txt\"]"],
+  ["info", "Int", "(try fs.info(`{dir}/tea.txt`)).size", "[Reading(file: \"tea.txt\", value: 5)]", "5"],
+]

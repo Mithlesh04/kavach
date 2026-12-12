@@ -1,0 +1,39 @@
+// Item: argument-order
+// Category: forms
+// About: A method's value comes before its argument, a call's arguments go left to right, an operator's left before its right, and a record's fields in the order written, not declared.
+// Spec: 3.10, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.wrapping_add, record, operator.arithmetic
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: 4
+// expect output: 5
+// expect output: 6
+// expect output: 7
+// expect output: 8
+// expect output: 3 7 11 Point(x: 8, y: 7)
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() {
+    const a = say(1).wrapping_add(say(2))
+    const b = add(say(3), say(4))
+    const c = say(5) + say(6)
+    const p = Point(y: say(7), x: say(8))
+    print(a, b, c, p)
+}

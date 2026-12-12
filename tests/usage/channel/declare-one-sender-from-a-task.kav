@@ -1,0 +1,29 @@
+// Item: channel
+// Category: declare
+// About: A channel made with one_sender: true is fed by one task on several cores and taken in the order it was put.
+// Spec: 9.4, 9.1, 9.8, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, sender.put, sender.close, for
+// expect output: frame 0
+// expect output: frame 10
+// expect output: frame 20
+// expect output: frame 30
+
+fn simulate(tick: Int) -> Int {
+    tick * 10
+}
+
+fn main() {
+    const (frames, next_frame) = Channel<Int>(capacity: 3, one_sender: true)
+    spawn cores {
+        for tick in 0..4 {
+            frames.put(simulate(tick))
+        }
+        frames.close()
+    }
+    for frame in next_frame {
+        print(`frame {frame}`)
+    }
+}

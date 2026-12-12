@@ -1,0 +1,24 @@
+// Item: std.term.choose
+// Category: places
+// About: choose is called inside a helper function, which gives the name of the option chosen.
+// Spec: 14.13, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     1
+// expect output: Deliver or collect?
+// expect output:   1. deliver
+// expect output:   2. collect
+// expect output: Choose 1-2: deliver
+
+use std.term
+
+fn pick_shipping() -> String {
+    const ways = ["deliver", "collect"]
+    ways[term.choose("Deliver or collect?", ways) ?? 1]
+}
+
+fn main() {
+    print(pick_shipping())
+}

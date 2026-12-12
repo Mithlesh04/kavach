@@ -1,0 +1,30 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "forms"
+about = "grpc.{func} takes its argument by name, with its type written out."
+spec = "14.14, 3.2, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.grpc
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn main() ! GrpcError {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "body", "out"]
+rows = [
+  ["encode", "const order = Order(id: 7, item: \"pen\")\n    print(grpc.encode<Order>(value: order) == grpc.encode(order))", "true"],
+  ["decode", "const order = Order(id: 7, item: \"pen\")\n    print((try grpc.decode<Order>(data: grpc.encode(order))).item)", "pen"],
+  ["read", "const order = Order(id: 7, item: \"pen\")\n    const data = grpc.encode(order)\n    const call = GrpcCall(method: \"/shop.Orders/Place\", message: data, messages: [data, data])\n    print((try grpc.read<Order>(call: call)).item)", "pen"],
+  ["read_all", "const order = Order(id: 7, item: \"pen\")\n    const data = grpc.encode(order)\n    const call = GrpcCall(method: \"/shop.Orders/Place\", message: data, messages: [data, data])\n    print((try grpc.read_all<Order>(call: call)).len())", "2"],
+  ["reply", "const order = Order(id: 7, item: \"pen\")\n    match grpc.reply<Order>(value: order) {\n        GrpcReply.Message(data) => print((try grpc.decode<Order>(data)).item),\n        _ => print(\"another reply\"),\n    }", "pen"],
+  ["reply_stream", "const order = Order(id: 7, item: \"pen\")\n    match grpc.reply_stream<Order>(values: [order, order]) {\n        GrpcReply.Stream(messages) => print(messages.len()),\n        _ => print(\"another reply\"),\n    }", "2"],
+  ["failed", "match grpc.failed(code: 5, message: \"no such order\") {\n        GrpcReply.Failed(code, message) => print(`{code} {message}`),\n        _ => print(\"another reply\"),\n    }", "5 no such order"],
+]

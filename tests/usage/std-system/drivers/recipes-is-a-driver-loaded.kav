@@ -12,7 +12,7 @@
 
 use std.system
 
-fn driver_state(drivers: [Driver], name: String) -> String {
+fn driver_state(drivers: [system.Driver], name: String) -> String {
     if let d = drivers.find(d => d.name == name) {
         return `{name} {d.version}`
     }
@@ -20,7 +20,7 @@ fn driver_state(drivers: [Driver], name: String) -> String {
 }
 
 fn main() {
-    const loaded = [Driver(name: "nvidia", version: "550.54"), Driver(name: "usbhid", version: "")]
+    const loaded = [system.Driver(name: "nvidia", version: "550.54"), system.Driver(name: "usbhid", version: "")]
     print(driver_state(loaded, "nvidia"))
     print(driver_state(loaded, "amdgpu"))
     const _here = driver_state(system.drivers(), "nvidia")

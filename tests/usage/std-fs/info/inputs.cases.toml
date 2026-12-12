@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn photo(folder: String) -> String {
@@ -17,12 +17,12 @@ fn photo(folder: String) -> String {
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-info-inputs"
     try fs.create_dir(dir)
-    try fs.write_text(dir + "/photo.jpg", "12345678")
+    try fs.write_text(photo(dir), "12345678")
     {setup}
     print((try fs.info({path})).size)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["8"]
 columns = ["name", "setup", "path"]
 rows = [

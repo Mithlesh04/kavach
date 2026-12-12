@@ -1,0 +1,36 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{call} is matched against 0 and 1, then by a guard that asks is_even: {a} gives {o1}, {b} gives {o2}."
+spec = "14.5, 4.3, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "match, int.is_even, string"
+template = '''
+use std.math
+
+fn describe(count: Int) -> String {
+    match {call} {
+        0 => "none",
+        1 => "one",
+        result if result.is_even() => `even {{result}}`,
+        result => `odd {{result}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{o1}", "{o2}"]
+columns = ["case", "func", "call", "a", "b", "o1", "o2"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "6", "13", "even 6", "one"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "6", "13", "even 720", "even 6227020800"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "6", "13", "even 2", "odd 3"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "6", "13", "even 4", "odd 3"],
+  ["min", "std.math.min", "math.min(count, 5)", "6", "13", "odd 5", "odd 5"],
+  ["max", "std.math.max", "math.max(count, 5)", "6", "13", "even 6", "odd 13"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "6", "13", "even 6", "even 6"],
+]

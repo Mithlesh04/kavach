@@ -97,7 +97,7 @@ The kind is worked out from the `expect` lines; it is never written.
 | failure | Correct code that fails while running, as the spec says | `expect panic`, `expect exit: N` with N not 0, an error value printed, `expect test fail` |
 | warning | Compiles with a warning, then runs | `expect warning` |
 
-Every item needs at least one positive case and one negative or failure case.
+Every item needs at least one positive case and one negative or failure case. An experimental item (spec [12.8](../../docs/spec/12-maintainability.md#128-stable-and-experimental-features)) has `basic` cases only: its README marks the other categories `n/a` with that reason, and then needs no negative or failure case.
 
 ## A hand-written case: `.kav`
 
@@ -140,7 +140,7 @@ The `expect` lines are the conformance tests' ([tests/conformance/README.md](../
 | `Needs:` | no | What the case touches besides the screen: `net`, `files`, `clock`, `gpu`, `audio`, `process`, `machine` (reads facts about the machine it runs on). It runs only against fakes or in a throwaway container, never on the host. |
 | `Only:` | no | The systems or engines where the result holds: `linux`, `windows`, `macos`, `interp`, `native`. Without it, the result holds everywhere. |
 | `File: <path>` | no | Another file of the case's project, on the comment lines after it, indented by four spaces: `File: kavach.toml`, `File: src/prices.kav`. The runner makes a project folder with these files, and the case itself as `src/main.kav`. Repeat it for each file. |
-| `Stdin:` | no | The text the program reads from standard input, on the comment lines after it, indented by four spaces. Table key: `stdin`. |
+| `Stdin:` | no | The text the program reads from standard input, on the comment lines after it, indented by four spaces. With `Command:`, the command reads it instead (`kavach edit replace … < new_fn.kav`). Table key: `stdin`. |
 | `Command:` | no | A `kavach` command the case runs instead of the stages, with its arguments: `Command: kavach fmt --check src/main.kav`. The `expect` lines check its output and exit code. Several `Command:` lines run in order, in the project folder; the `expect` lines check the last. For cases about the command line itself (`kavach-cli/`). Table key: `command`. |
 | `Expect-file: <path>` | no | The text a file must hold after the case's commands, on the comment lines after it, indented by four spaces: what `kavach fmt`, `kavach fix` or `kavach new` wrote. Repeat it for each file. |
 | `Stages:` | no | The stages the case runs in, separated by commas: `check`, `run`, `build`, `release`, `fmt`, `fix`, `test`. Default: all. Table key: `stages`. |
@@ -286,7 +286,7 @@ fill = [
   | `3-wise` | three values from three axes | concurrency, where bugs need three things to meet |
   | `full` | combination | edge values only: they are few, and bugs gather there |
 
-- **A bad value** carries its result: `{ name = "past-limit", code = "...", expect_panic = "" }`. A combination holds at most one bad value, so the failure always has one cause. The bad value's `expect_` keys replace the matrix's for that combination. A bad value the code doesn't refuse yet carries `known_bug = "not built (spec N.N)"` too, which marks every combination that holds it.
+- **A bad value** carries its result: `{ name = "past-limit", code = "...", expect_panic = "" }`. A combination holds at most one bad value, so the failure always has one cause. The bad value's `expect_` keys replace the matrix's for that combination. A bad value the code doesn't refuse yet carries `known_bug = "not built (spec N.N)"` too, which marks every combination that holds it. A matrix whose every combination the code doesn't handle yet carries `known_bug = "not built (spec N.N)"` at its top, as a text.
 - **Run axes** change how a case runs, not its code, under `[run]`: `cores = [1, 2, "all"]` sets `KAVACH_CORES` (spec 4.9), `engines = ["interp", "native"]`, `repeat = 20` runs each combination 20 times to catch races.
 - **`check`**, for results no line of text can hold, takes names from this list:
 

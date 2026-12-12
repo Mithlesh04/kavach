@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: for, catch, if, duration, std.time.sleep_ms
+// Uses: for, catch, if, std.time.Duration, std.time.sleep_ms
 // Needs: clock
 // expect output: usd: 83
 // expect output: eur: no rate in time, try later

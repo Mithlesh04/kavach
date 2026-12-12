@@ -6,6 +6,10 @@
 |---|---|---|---|
 | [basic-holds](basic-holds.kav) | basic | positive | a require that holds |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | one line, two lines, `and`, `not`, `all` and `any` with a lambda |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | a require reads one parameter, two, a field, a method of a field, a module constant, a pure function, arithmetic, a chained comparison, text |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix, pairwise | two parameters of every type in values.toml compared with `>=` and `<=` |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | a function with a require calls another, a require calls a function with its own, methods, a lambda given to `map`, recursion |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | `trim` then `len` or `upper`, `filter` then `len`, `map` then `sum`, two chains joined with `and` |
 | [places-on-a-method](places-on-a-method.kav) | places | failure | a method's require reads `self` and panics when false |
 | [places-in-an-extend-block](places-in-an-extend-block.kav) | places | positive | a require on a method added by `extend` |
 | [places-on-a-generic-function](places-on-a-generic-function.kav) | places | positive | a generic function called with two types |

@@ -1,0 +1,29 @@
+// Item: std.cli.parse
+// Category: mix
+// About: The record cli.parse fills has a method with a default argument, called once with the default and once by name.
+// Spec: 14.6, 2.5, 3.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record.methods, named-arguments, operator.default, string.repeat, string.len
+// args: --title Sales --width 12
+// expect output: Sales ======
+// expect output: Sales ------
+
+use std.cli
+
+type Options {
+    width: Int = 10
+    title: String?
+
+    fn banner(self, fill: String = "=") -> String {
+        const text = self.title ?? "untitled"
+        `{text} {fill.repeat(self.width - text.len() - 1)}`
+    }
+}
+
+fn main() ! CliError {
+    const options = try cli.parse<Options>()
+    print(options.banner())
+    print(options.banner(fill: "-"))
+}

@@ -1,0 +1,43 @@
+schema = 1
+item = "pub(read)"
+category = "types"
+about = "A pub(read) field of {elem.type} is read from another module {read.say}, after its own module set it."
+spec = "10.1, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub, with"
+strength = "pairwise"
+template = '''
+use store
+
+fn main() {
+    {read.code}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+read = [
+  { name = "printed", say = "and printed", code = "print(store.filled().value)" },
+  { name = "into-a-const", say = "into a `const`", code = "const kept = store.filled().value\n    print(kept)" },
+  { name = "in-a-lambda", say = "inside a lambda", code = "const read = (slot: store.Slot) => slot.value\n    print(read(store.filled()))" },
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/store.kav" = '''
+pub type Slot {
+    pub(read) value: {elem.type}
+}
+
+pub fn filled() -> Slot {
+    const empty = Slot(value: {elem.other})
+    empty with { value: {elem.sample} }
+}
+'''

@@ -12,6 +12,12 @@ A `Task<T>` is what `spawn` gives (spec [9.1](../../../docs/spec/09-concurrency/
 | n/a | convert | | the spec defines no conversion to or from a task |
 | n/a | ops | | the spec defines no operator on a task |
 
+## Combinations
+
+| File | Category | Check | About |
+|---|---|---|---|
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | tasks in a list, a dict, a record, an optional, a block, with a channel, in a generic function, and the order 9.7 gives their prints |
+
 ## Items
 
 | Item | Folder |

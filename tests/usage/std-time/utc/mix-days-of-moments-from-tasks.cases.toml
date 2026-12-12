@@ -1,0 +1,40 @@
+schema = 1
+item = "std.time.utc"
+category = "mix"
+about = "Spawned tasks each turn a moment into its UTC date, main waits for them in order with a catch, counts the dates in a dict and names the last moment's weekday with if let: {name}."
+spec = "14.4, 9.1, 5.3, 2.2, 2.7, 4.2, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, for, list.push, dict, operator.default, if let, list.last, std.time.Date.iso, std.time.Date.weekday"
+template = '''
+use std.time
+
+fn day_of(ms: Int) -> String {
+    time.utc(ms).date.iso()
+}
+
+fn main() {
+    const moments: [Int] = [{moments}]
+    let tasks: [Task<String>] = []
+    for ms in moments {
+        tasks.push(spawn day_of(ms))
+    }
+    let per_day: {String: Int} = {:}
+    for task in tasks {
+        const day = task.wait() catch _ => "failed"
+        per_day[day] = (per_day[day] ?? 0) + 1
+    }
+    print(per_day)
+    if let last = moments.last() {
+        print(time.utc(last).date.weekday())
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "moments", "out"]
+rows = [
+  ["two-days-in-november",  "1_793_783_130_000, 1_793_800_000_000, 1_793_869_530_000", "{\"2026-11-04\": 2, \"2026-11-05\": 1}\nThursday"],
+  ["the-last-ms-of-a-day",  "0, 86_399_999, 86_400_000",                                "{\"1970-01-01\": 2, \"1970-01-02\": 1}\nFriday"],
+  ["before-1970",           "-1",                                                       "{\"1969-12-31\": 1}\nWednesday"],
+  ["no-moments",            "",                                                         "{:}"],
+]

@@ -8,7 +8,7 @@ source = "ai"
 uses = "for, list.push, task.wait"
 strength = "full"
 check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
-template = """
+template = '''
 fn square(n: Int) -> Int {
     n * n
 }
@@ -25,7 +25,7 @@ fn main() {
     }
     print(`{{jobs.len()}} {{total}}`)
 }
-"""
+'''
 expect_output = ["{count.n} {count.total}"]
 
 [axes]

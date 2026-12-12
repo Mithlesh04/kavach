@@ -1,0 +1,26 @@
+// Item: ptr.offset
+// Category: recipes
+// About: A message holds a one-byte kind and, four bytes on, a UInt32 length: offset and cast reach each where it lies.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.cast, ptr.write, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "packets"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 2 1500
+
+fn main() {
+    unsafe {
+        const message: Ptr<UInt8> = alloc(8)
+        message.write(0, 2)
+        message.offset(4).cast<UInt32>().write(0, 1500)
+        print(message.read(0), message.offset(4).cast<UInt32>().read(0))
+        free(message)
+    }
+}

@@ -1,0 +1,26 @@
+// Item: std.time.every_ms
+// Category: stages
+// About: Run for real, a round every minute takes minutes; under kavach test on a frozen clock the rounds come at once and only the clock moves.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, for
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+test "three minutes at once" {
+    time.freeze(0)
+    let rounds = 0
+    for tick in time.every_ms(60_000) {
+        rounds += 1
+        if tick == 2 {
+            break
+        }
+    }
+    assert rounds == 3
+    assert time.now_ms() == 180_000
+}

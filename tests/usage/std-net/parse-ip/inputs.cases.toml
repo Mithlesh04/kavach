@@ -1,0 +1,22 @@
+schema = 1
+item = "std.net.parse_ip"
+category = "inputs"
+about = "net.parse_ip takes its text as {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.net
+
+fn main() ! Error {
+    {setup}
+    print(try net.parse_ip({text}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "setup", "text", "shown"]
+rows = [
+  ["a-variable",        'const text = "192.0.2.7"',          'text',                '192.0.2.7'],
+  ["the-host-of-a-peer", 'const peer = "203.0.113.7:51234"', 'peer.split(":")[0]',  '203.0.113.7'],
+  ["a-template",        'const block = 100',                 '`198.51.{block}.4`',  '198.51.100.4'],
+]

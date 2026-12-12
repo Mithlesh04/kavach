@@ -1,0 +1,36 @@
+// Item: std.grpc.serve_talks
+// Category: places
+// About: grpc.serve_talks is called in a helper function, which a spawned task runs.
+// Spec: 14.14, 3.1, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.net.listen
+// Needs: net
+// expect output: 4
+
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn plus_one(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: c.n + 1))
+}
+
+fn run_server(listener: Listener) ! NetError {
+    try grpc.serve_talks(listener, plus_one, ["/game.Count/Up"])
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn run_server(listener)
+    const target = `http://{listener.address()}`
+    try grpc.talk_with<Count, Count>(target, "/game.Count/Up", [Count(n: 3)], c => {
+        print(c.n)
+        none
+    })
+}

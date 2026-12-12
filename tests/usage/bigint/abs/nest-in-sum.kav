@@ -1,6 +1,6 @@
 // Item: bigint.abs
 // Category: nest
-// About: abs of a difference is used inside a sum.
+// About: abs of Int's smallest value, held as a BigInt, goes past Int inside a sum.
 // Spec: 14.2, 2.1
 // Since: 1.0.0
 // Source: ai

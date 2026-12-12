@@ -12,7 +12,7 @@
 | [nest-in-for-each](nest-in-for-each.kav) | nest | positive | for_each inside for_each |
 | n/a | chain | | it gives nothing to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-nested-in-a-dict-loop.cases.toml](mix-nested-in-a-dict-loop.cases.toml) | mix | positive, 4 rows | each set of a dict, in a `for` loop, a lambda over the key |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one, equal values, Unicode, none |
 | [edges-empty](edges-empty.kav) | edges | positive | an empty set calls nothing |
 | [misuse-for-each-camel](misuse-for-each-camel.kav) | misuse | negative | `forEach` names `for_each` |

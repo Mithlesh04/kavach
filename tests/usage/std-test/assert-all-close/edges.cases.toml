@@ -5,7 +5,7 @@ about = "test.assert_all_close finds {edge} close."
 spec = "14.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.test
 
 fn main() ! Error {
@@ -14,7 +14,7 @@ fn main() ! Error {
     try test.assert_all_close(got, want)
     print("all close")
 }
-"""
+'''
 expect_output = ["all close"]
 columns = ["edge", "type", "got", "want"]
 rows = [

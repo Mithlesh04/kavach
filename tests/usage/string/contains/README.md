@@ -14,7 +14,7 @@ Conformance: [text-contains-needs-text-or-a-char](../../../conformance/14-standa
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | contains is the test inside a filter. |
 | [chain-after-split](chain-after-split.kav) | chain | positive | contains is mapped over the parts of a split. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-lines-match-and-optionals.cases.toml](mix-lines-match-and-optionals.cases.toml) | mix | positive, 6 rows | contains in a loop over lines with continue, in match guards, in all and filter lambdas, through ?. on a dict's get, in find on records, and picking a union variant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-list-part](misuse-list-part.kav) | misuse | negative | contains looks for one part, not a list of them. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

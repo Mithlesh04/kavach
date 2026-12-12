@@ -1,0 +1,129 @@
+schema = 1
+item = "std.random.Key.shuffle"
+category = "mix"
+about = "key.shuffle is used {with.how}; it gives the same items, in an order the key alone chooses."
+spec = "14.15, 1.10, 1.11, 2.2, 2.4, 2.7, 2.19, 3.3, 4.3, 4.4, 5.1, 5.2, 5.3, 5.5, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key, record, list.sort_by, list.map, for, operator.compound-assignment, list.first, operator.default, fail, try, catch, list.len, match, spawn, task.wait, list.all, list.contains, dict.keys, list.sort"
+strength = "each"
+template = '''
+use std.random
+
+{with.decl}fn main() {
+{with.code}
+}
+'''
+expect_output = ["{with.out}"]
+
+[[axes.with]]
+name = "records"
+how = "on a list of records, sorted back by a field afterwards"
+out = '["Asha", "Ben", "Chen"]'
+decl = '''
+type Player {
+    name: String
+    rank: Int
+}
+
+'''
+code = '''
+    const players = [Player(name: "Asha", rank: 1), Player(name: "Ben", rank: 2), Player(name: "Chen", rank: 3)]
+    const order = random.key(4).shuffle(players)
+    print(order.sort_by(p => p.rank).map(p => p.name))'''
+
+[[axes.with]]
+name = "for-loop"
+how = "in a for loop that adds up the shuffled numbers"
+decl = ""
+out = "10"
+code = '''
+    let total = 0
+    for n in random.key(2).shuffle([1, 2, 3, 4]) {
+        total += n
+    }
+    print(total)'''
+
+[[axes.with]]
+name = "optionals"
+how = "with first() and ??, on an empty list and on a list of one"
+decl = ""
+out = "nobody\nsolo"
+code = '''
+    const k = random.key(6)
+    const empty: [String] = []
+    print(k.shuffle(empty).first() ?? "nobody")
+    print(k.shuffle(["solo"]).first() ?? "nobody")'''
+
+[[axes.with]]
+name = "errors"
+how = "in a function that fails when there are fewer cards than hands, passed on with try and handled with catch"
+out = "2 cards dealt\nfailed: 3 hands but 2 cards"
+decl = '''
+fn deal(key: random.Key, cards: [String], hands: Int) -> [String] ! Error {
+    if cards.len() < hands {
+        fail Error(`{{hands}} hands but {{cards.len()}} cards`)
+    }
+    key.shuffle(cards)[:hands]
+}
+
+fn describe(cards: [String], hands: Int) -> String ! Error {
+    const dealt = try deal(random.key(1), cards, hands)
+    `{{dealt.len()}} cards dealt`
+}
+
+'''
+code = '''
+    print(describe(["ace", "king", "queen"], 2) catch "?")
+    print(describe(["ace", "king"], 3) catch e => `failed: {{e}}`)'''
+
+[[axes.with]]
+name = "match-guard"
+how = "its length matched in arms with a guard"
+decl = ""
+out = "empty\nfew\nmany"
+code = '''
+    const k = random.key(3)
+    for items in [[], [1, 2], [1, 2, 3, 4]] {
+        const size = match k.shuffle(items).len() {
+            0 => "empty",
+            n if n < 3 => "few",
+            _ => "many",
+        }
+        print(size)
+    }'''
+
+[[axes.with]]
+name = "task"
+how = "in a spawned task, whose order is the one main gets from the same key"
+out = "true"
+decl = '''
+fn deck_order(key: random.Key) -> [Int] {
+    key.shuffle([1, 2, 3, 4, 5])
+}
+
+'''
+code = '''
+    const k = random.key(8)
+    const job = spawn deck_order(k)
+    const in_task = job.wait() catch []
+    print(in_task == deck_order(k))'''
+
+[[axes.with]]
+name = "lambda"
+how = "checked with all and a lambda that looks each item up in the shuffled copy"
+decl = ""
+out = "true"
+code = '''
+    const items = ["tea", "milk", "sugar"]
+    const mixed = random.key(5).shuffle(items)
+    print(items.all(item => mixed.contains(item)))'''
+
+[[axes.with]]
+name = "dict-keys"
+how = "on a dict's keys, sorted back afterwards"
+decl = ""
+out = '["a", "b", "c"]'
+code = '''
+    const stock = {"b": 2, "a": 1, "c": 3}
+    print(random.key(7).shuffle(stock.keys()).sort())'''

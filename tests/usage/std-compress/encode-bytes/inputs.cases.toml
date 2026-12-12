@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.encode_bytes"
+category = "inputs"
+about = "compress.encode_bytes takes {way}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = "brotli ".repeat(40).bytes()
+    const packed = compress.encode_bytes({args})
+    print(try compress.decode(packed, Format.Brotli) == data)
+}
+'''
+expect_output = ["true"]
+columns = ["case", "way", "args"]
+rows = [
+  ["literals",           "the format and level as literals",              "data, 3, 5"],
+  ["expressions",        "the format and level worked out",               "data, 1 + 2, 10 / 2"],
+  ["method-call-results", "every argument from a method call",            '"brotli ".repeat(40).bytes(), "abc".len(), "level".len()'],
+]

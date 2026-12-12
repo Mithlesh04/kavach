@@ -1,0 +1,27 @@
+schema = 1
+item = "std.io.{func}"
+category = "mix"
+about = "What io.{func} gives is matched against a pattern, with a default arm."
+spec = "14.6, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+stdin = "{input}"
+template = '''
+use std.io
+
+fn main() {
+    match {value} {
+        {pattern} => print("matched"),
+        _ => print("other"),
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "input", "value", "pattern", "out"]
+rows = [
+  ["read_line",   "yes",         'io.read_line() ?? ""',    '"yes"',         "matched"],
+  ["read_hidden", "open sesame", 'io.read_hidden() ?? ""',  '"open sesame"', "matched"],
+  ["is_terminal", "",            "io.is_terminal()",        "true",          "other"],
+  ["colors",      "",            "io.colors()",             "true",          "other"],
+]

@@ -1,11 +1,11 @@
 // Item: record
 // Category: declare
-// About: A record may have no fields: it is made with empty brackets and prints with them.
+// About: A record may have no fields: it is made with empty brackets and prints as its name alone.
 // Spec: 2.4, 1.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// expect output: Ping()
+// expect output: Ping
 // expect output: true
 
 type Ping {

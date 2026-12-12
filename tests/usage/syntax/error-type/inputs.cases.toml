@@ -1,0 +1,37 @@
+schema = 1
+item = "error-type"
+category = "inputs"
+about = "`! E` names {what}, and the caller's catch gets the error."
+spec = "5.1, 5.2, 5.5, 1.11, 2.6"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch"
+template = '''
+{top}fn check(n: Int) -> Int ! {error} {
+    if n < 0 {
+        fail {value}
+    }
+    n
+}
+
+fn main() {
+    print(check(4) catch _ => -1)
+    const got = check(-1) catch e => {
+        print(e)
+        -1
+    }
+    print(got)
+}
+'''
+expect_output = ["4", "{shown}", "-1"]
+columns = ["case", "top", "error", "value", "shown", "what"]
+rows = [
+  ["a-union", "type Problem = Missing | Bad(code: Int)\n\n", "Problem", "Problem.Bad(code: n)", "Bad(code: -1)", "a union declared for it"],
+  ["a-record", "type Problem {\n    code: Int\n}\n\n", "Problem", "Problem(code: n)", "Problem(code: -1)", "a record type"],
+  ["error-catch-all", "", "Error", "Error(\"negative\")", "negative", "`Error`, made from a message"],
+  ["error-from-a-template", "", "Error", "Error(`{n} is negative`)", "-1 is negative", "`Error`, made from a template"],
+  ["error-holding-a-union", "type Problem = Missing | Bad(code: Int)\n\n", "Error", "Problem.Missing", "Missing", "`Error`, holding a union's variant"],
+  ["an-int", "", "Int", "404", "404", "a built-in `Int`"],
+  ["a-string", "", "String", "\"negative\"", "negative", "a built-in `String`"],
+  ["a-union-of-error-types", "type Missing = Gone\ntype Bad = Wrong(code: Int)\ntype Problem = Missing | Bad\n\n", "Problem", "Bad.Wrong(code: n)", "Wrong(code: -1)", "a union of two error types, given one of them"],
+]

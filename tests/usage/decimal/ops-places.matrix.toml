@@ -1,0 +1,37 @@
+schema = 1
+item = "decimal"
+category = "ops"
+about = "6 {op.code} 4 on two {type.type} values gives {op.shown}, the result in the same type."
+spec = "2.1, 1.8"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn apply(left: {type.type}, right: {type.type}) {
+    print(left {op.code} right)
+}
+
+fn main() {
+    apply(6, 4)
+}
+'''
+expect_output = ["{op.shown}"]
+
+[axes]
+type = [
+  { name = "three-digits-no-places",  type = "Decimal<digits: 3, places: 0>",    half = "2" },
+  { name = "five-digits-two-places",  type = "Decimal<digits: 5, places: 2>",    half = "1.5" },
+  { name = "ten-digits-two-places",   type = "Decimal<digits: 10, places: 2>",   half = "1.5" },
+  { name = "twelve-digits-six-places", type = "Decimal<digits: 12, places: 6>",  half = "1.5" },
+  { name = "forty-digits-two-places", type = "Decimal<digits: 40, places: 2>",   half = "1.5" },
+]
+op = [
+  { name = "add",           code = "+",   shown = "10" },
+  { name = "subtract",      code = "-",   shown = "2" },
+  { name = "multiply",      code = "*",   shown = "24" },
+  { name = "divide",        code = "/",   shown = "{type.half}" },
+  { name = "equal",         code = "==",  shown = "false" },
+  { name = "not-equal",     code = "!=",  shown = "true" },
+  { name = "less",          code = "<",   shown = "false" },
+  { name = "at-least",      code = ">=",  shown = "true" },
+]

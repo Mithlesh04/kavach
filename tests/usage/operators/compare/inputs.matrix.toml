@@ -1,0 +1,46 @@
+schema = 1
+item = "operator.compare"
+category = "inputs"
+about = "`{op.sym}` with 12 on the left from {left.about} and 4 on the right from {right.about} gives {op.out}."
+spec = "1.8, 1.4, 2.4, 2.7, 3.1, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, optional, if"
+strength = "pairwise"
+template = '''
+{left.top}{right.top}fn main() {
+    {left.prep}{right.prep}print({left.code} {op.sym} {right.code})
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "equal", sym = "==", out = "false" },
+  { name = "not-equal", sym = "!=", out = "true" },
+  { name = "less", sym = "<", out = "false" },
+  { name = "at-most", sym = "<=", out = "false" },
+  { name = "greater", sym = ">", out = "true" },
+  { name = "at-least", sym = ">=", out = "true" },
+]
+left = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "12" },
+  { name = "const", about = "a const", top = "", prep = "const price = 12\n    ", code = "price" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let price = 0\n    price = 12\n    ", code = "price" },
+  { name = "call", about = "a call's result", top = "fn price() -> Int {\n    12\n}\n\n", prep = "", code = "price()" },
+  { name = "field", about = "a record's field", top = "type Line {\n    price: Int\n}\n\n", prep = "const line = Line(price: 12)\n    ", code = "line.price" },
+  { name = "item", about = "a list item", top = "", prep = "const prices = [12, 30]\n    ", code = "prices[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "6 * 2" },
+  { name = "default", about = "an optional's default", top = "", prep = "const saved: Int? = 12\n    ", code = "(saved ?? 0)" },
+  { name = "if", about = "an if expression", top = "", prep = "const member = true\n    ", code = "(if member { 12 } else { 15 })" },
+]
+right = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "4" },
+  { name = "const", about = "a const", top = "", prep = "const limit = 4\n    ", code = "limit" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let limit = 1\n    limit = 4\n    ", code = "limit" },
+  { name = "call", about = "a call's result", top = "fn limit() -> Int {\n    4\n}\n\n", prep = "", code = "limit()" },
+  { name = "field", about = "a record's field", top = "type Rule {\n    limit: Int\n}\n\n", prep = "const rule = Rule(limit: 4)\n    ", code = "rule.limit" },
+  { name = "item", about = "a list item", top = "", prep = "const limits = [4, 9]\n    ", code = "limits[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "2 + 2" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"four\".len()" },
+]

@@ -1,0 +1,51 @@
+schema = 1
+item = "std.fs.{func}"
+category = "mix"
+about = "fs.{func} is called for each of two files, named in a for loop."
+spec = "14.3, 4.4"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "for"
+template = '''
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-mix-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/a.txt`, "tea")
+    try fs.write_text(`{{dir}}/b.txt`, "milk")
+    for name in ["a", "b"] {
+        {body}
+    }
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "body", "out"]
+rows = [
+  ["read_text", "print(try fs.read_text(`{dir}/{name}.txt`))", "tea\nmilk"],
+  ["write_text", "try fs.write_text(`{dir}/{name}.txt`, name.upper())\n        print(try fs.read_text(`{dir}/{name}.txt`))", "A\nB"],
+  ["append_text", "try fs.append_text(`{dir}/{name}.txt`, \"!\")\n        print(try fs.read_text(`{dir}/{name}.txt`))", "tea!\nmilk!"],
+  ["read_bytes", "print((try fs.read_bytes(`{dir}/{name}.txt`)).len())", "3\n4"],
+  ["map", "print((try fs.map(`{dir}/{name}.txt`, at: 1)).text() ?? \"\")", "ea\nilk"],
+  ["open", "const reader = try fs.open(`{dir}/{name}.txt`)\n        print((try reader.read_at(0, 1)).text() ?? \"\")", "t\nm"],
+  ["write_bytes", "try fs.write_bytes(`{dir}/{name}.txt`, name.repeat(2).bytes())\n        print(try fs.read_text(`{dir}/{name}.txt`))", "aa\nbb"],
+  ["write_durable", "try fs.write_durable(`{dir}/{name}.txt`, name.repeat(3).bytes())\n        print(try fs.read_text(`{dir}/{name}.txt`))", "aaa\nbbb"],
+  ["lines", "for line in try fs.lines(`{dir}/{name}.txt`) {\n            print(`{name}: {line}`)\n        }", "a: tea\nb: milk"],
+  ["chunks", "for piece in try fs.chunks(`{dir}/{name}.txt`, 3) {\n            print(`{name} {piece.len()}`)\n        }", "a 3\nb 3\nb 1"],
+  ["exists", "print(fs.exists(`{dir}/{name}.csv`))", "false\nfalse"],
+  ["list", "print((try fs.list(dir)).index_of(`{name}.txt`) != none)", "true\ntrue"],
+  ["remove", "try fs.remove(`{dir}/{name}.txt`)\n        print(fs.exists(`{dir}/{name}.txt`))", "false\nfalse"],
+  ["create_dir", "try fs.create_dir(`{dir}/{name}-folder`)\n        print(fs.exists(`{dir}/{name}-folder`))", "true\ntrue"],
+  ["info", "print((try fs.info(`{dir}/{name}.txt`)).size)", "3\n4"],
+  ["set_read_only", "try fs.set_read_only(`{dir}/{name}.txt`, name == \"a\")\n        print((try fs.info(`{dir}/{name}.txt`)).read_only)\n        try fs.set_read_only(`{dir}/{name}.txt`, false)", "true\nfalse"],
+  ["set_permissions", "try fs.set_permissions(`{dir}/{name}.txt`, 0o644)\n        print((try fs.info(`{dir}/{name}.txt`)).read_only)", "false\nfalse"],
+  ["set_owner", "try fs.set_owner(`{dir}/{name}.txt`)\n        print(try fs.read_text(`{dir}/{name}.txt`))", "tea\nmilk"],
+  ["rename", "try fs.rename(`{dir}/{name}.txt`, `{dir}/{name}.md`)\n        print(try fs.read_text(`{dir}/{name}.md`))", "tea\nmilk"],
+  ["copy", "try fs.copy(`{dir}/{name}.txt`, `{dir}/{name}-copy.txt`)\n        print(try fs.read_text(`{dir}/{name}-copy.txt`))", "tea\nmilk"],
+  ["copy_all", "try fs.copy_all(`{dir}/{name}.txt`, `{dir}/{name}.bak`)\n        print(try fs.read_text(`{dir}/{name}.bak`))", "tea\nmilk"],
+  ["remove_all", "try fs.remove_all(`{dir}/{name}.txt`)\n        print(fs.exists(`{dir}/{name}.txt`))", "false\nfalse"],
+  ["create_writer", "const w = try fs.create_writer(`{dir}/{name}.log`)\n        try w.write_text(name)\n        print(try w.finish())", "1\n1"],
+  ["watch", "const w = try fs.watch(`{dir}/{name}.txt`)\n        print(w.poll().len())\n        w.close()", "0\n0"],
+]

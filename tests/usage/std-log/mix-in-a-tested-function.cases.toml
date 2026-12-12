@@ -1,0 +1,38 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a function that a test block checks and main calls; logging needs no capability, in the test too."
+spec = "14.12, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, test, assert"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Refunded: LogEvent {
+    order_id: Int
+}
+
+fn refund(order_id: Int) -> Int {
+    log.{func}(Refunded(order_id: order_id))
+    order_id
+}
+
+test "refund gives back the order's id" {
+    assert refund(7) == 7
+}
+
+fn main() {
+    print(refund(3))
+}
+'''
+expect_output = ["{upper} Refunded(order_id: 3)", "3"]
+expect_test = "pass"
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

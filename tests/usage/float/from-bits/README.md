@@ -13,6 +13,15 @@
 | [chain-then-fract](chain-then-fract.kav) | chain | positive | from_bits, then fract |
 | [places-lambda](places-lambda.kav) | places | positive | inside a lambda |
 | [mix-flip-sign](mix-flip-sign.kav) | mix | positive | flipping the sign bit with ^ and reading the bits back gives the negative |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `from-bits`: inside a record's method |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `from-bits`: in tuples kept in a dict, printed whole |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `from-bits`: in a lambda that closes over a local |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `from-bits`: in two spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](../mix-if-let.cases.toml) | mix | positive, 1 row | the row `from-bits`: under an `if let` with an `else` |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `from-bits`: on a union variant's payload in a `match` |
+| [mix-named-default.cases.toml](../mix-named-default.cases.toml) | mix | positive, 1 row | the row `from-bits`: with default and named arguments |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `from-bits`: a module constant in an `example` |
+| [mix-frozen-list.cases.toml](../mix-frozen-list.cases.toml) | mix | positive, 1 row | the row `from-bits`: mapped over a frozen list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zero, the smallest and largest values, the sign bit alone |
 | [misuse-text-argument](misuse-text-argument.kav) | misuse | negative | text is not a `UInt64` |
 | n/a | fails | | every `UInt64` is some `Float`, so it never panics |

@@ -1,0 +1,30 @@
+schema = 1
+item = "timeout"
+category = "inputs"
+about = ".timeout is given its limit as {input}, and a call that ends in time gives its value."
+spec = "9.6, 14.4, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "try, std.time.Duration"
+template = '''
+{top}fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() ! Error {
+    {setup}
+    print(try add(3, 4).timeout({limit}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "setup", "limit", "out"]
+rows = [
+  ["seconds-written-out", "", "print(\"start\")", "2.seconds", "start\n7"],
+  ["milliseconds-written-out", "", "print(\"start\")", "800.ms", "start\n7"],
+  ["a-const", "", "const limit = 1.seconds", "limit", "7"],
+  ["a-let-changed-before", "", "let limit = 100.ms\n    limit = 1.seconds", "limit", "7"],
+  ["a-whole-number-expression-with-a-unit", "", "const tries = 3", "(tries * 500).ms", "7"],
+  ["a-call-that-gives-a-duration", "fn limit_for(tries: Int) -> Duration {\n    tries.seconds\n}\n\n", "const tries = 2", "limit_for(tries)", "7"],
+  ["a-difference-of-durations", "", "const budget = 3.seconds\n    const spent = 500.ms", "budget - spent", "7"],
+  ["a-duration-scaled-by-a-number", "", "const step = 250.ms", "step * 4", "7"],
+]

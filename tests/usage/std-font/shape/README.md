@@ -11,3 +11,4 @@ With the sample font (1,000 units to the em, `A` and `B` 700 wide, a space 300),
 | [fails-size-past-1000](fails-size-past-1000.kav) | fails | failure | size 1001 panics |
 | [misuse-size-is-a-float](misuse-size-is-a-float.kav) | misuse | negative | an `Int` size |
 | n/a | basic, inputs, nest | | glyph numbers, places, clusters and advances, sizes 1 and 1,000: in the conformance tests |
+| n/a | forms, layout, types, places, mix, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

@@ -6,15 +6,18 @@ Raw data: the `Bytes` type, its fixed-length form `Bytes<len: n>`, its methods a
 
 | File | Dimension | Check |
 |---|---|---|
-| [convert-fails.cases.toml](convert-fails.cases.toml) | convert | positive, 3 rows |
-| [convert.cases.toml](convert.cases.toml) | convert | positive, 5 rows |
-| [declare-fixed.cases.toml](declare-fixed.cases.toml) | declare | positive, 2 rows |
+| [convert-fails.cases.toml](convert-fails.cases.toml) | convert | positive, 4 rows |
+| [convert-fixed.matrix.toml](convert-fixed.matrix.toml) | convert | positive, full |
+| [convert.cases.toml](convert.cases.toml) | convert | positive, 6 rows |
+| [declare-fixed.cases.toml](declare-fixed.cases.toml) | declare | positive, 6 rows |
 | [declare-refused.cases.toml](declare-refused.cases.toml) | declare | negative, 3 rows |
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |
 | [limits.cases.toml](limits.cases.toml) | limits | positive, 5 rows |
+| [limits-fixed-past.cases.toml](limits-fixed-past.cases.toml) | limits | negative, 5 rows |
+| [limits-fixed-index-past.cases.toml](limits-fixed-index-past.cases.toml) | limits | negative, 4 rows |
 | [literals.cases.toml](literals.cases.toml) | literals | positive, 7 rows |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 3 rows |
-| [ops.cases.toml](ops.cases.toml) | ops | positive, 7 rows |
+| [ops.cases.toml](ops.cases.toml) | ops | positive, 9 rows |
 
 ## Items
 

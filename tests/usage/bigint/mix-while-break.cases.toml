@@ -1,0 +1,34 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A while loop raises a reading step by step and breaks once `{call}` passes a limit."
+spec = "14.2, 14.5, 2.1, 1.11, 4.5, 4.6, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "while, break, if"
+template = '''
+fn rounds(start: BigInt) -> Int {
+    let reading = start
+    let count = 0
+    while count < 6 {
+        if {call} > 200000000000000000000 {
+            break
+        }
+        reading += 500000000000000000000
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    print(rounds({a}), rounds({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "bigint.abs", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "0", "1"],
+  ["clamp", "bigint.clamp", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "6", "6"],
+  ["max", "bigint.max", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "3", "1"],
+  ["min", "bigint.min", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "6", "6"],
+]

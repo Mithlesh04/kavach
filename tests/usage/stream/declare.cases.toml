@@ -23,4 +23,3 @@ rows = [
   ["a-typed-constant",      "const s: Stream<Int> = [2, 3]\n    print(total(s))",          "5"],
   ["a-range-up-to-its-end", "print(total(0..4))",                                         "6"],
 ]
-known_bug = { "a-list-literal" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)", "a-list-variable" = "not built (spec 2.22)", "a-typed-constant" = "not built (spec 2.22)", "a-range-up-to-its-end" = "not built (spec 2.22)" }

@@ -1,0 +1,27 @@
+// Item: kavach-cli.check
+// Category: chain
+// About: kavach fix writes var as let, so kavach check after it finds no error and ends with exit code 0.
+// Spec: 10.5, 12.7, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.fix, let
+// Command: kavach fix
+// Command: kavach check
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// Expect-file: src/main.kav
+//     fn main() {
+//         let count = 0
+//         count += 1
+//         print(count)
+//     }
+// expect exit: 0
+
+fn main() {
+    var count = 0
+    count += 1
+    print(count)
+}

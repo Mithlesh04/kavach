@@ -1,0 +1,21 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "chain"
+about = "The bytes crypto.{func} gives go on to to_list, and the list to {next}."
+spec = "14.19, 2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.crypto
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "next", "expr", "out"]
+rows = [
+  ["aes_key", "len", "crypto.aes_key().to_list().len()", "32"],
+  ["ed25519_secret", "len", "crypto.ed25519_secret().to_list().len()", "83"],
+  ["p256_secret", "len", "crypto.p256_secret().to_list().len()", "138"],
+]

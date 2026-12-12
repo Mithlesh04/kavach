@@ -15,6 +15,7 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [chain-after-trim](chain-after-trim.kav) | chain | positive | is_match checks what trim gives. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `is-match` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `is-match` |
+| [mix-guards-loops-and-dicts.cases.toml](mix-guards-loops-and-dicts.cases.toml) | mix | positive, 5 rows | guards in match arms, count and any over lines, a while condition, a dict's values, optionals in a template |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-number-text](misuse-number-text.kav) | misuse | negative | is_match takes text, not a number. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

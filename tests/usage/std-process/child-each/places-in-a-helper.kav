@@ -1,0 +1,26 @@
+// Item: std.process.Child.each
+// Category: places
+// About: each is called in a helper function given the running program.
+// Spec: 14.23, 3.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn print_all(child: Child) {
+    child.each(out => match out {
+        Output.Out(line) => {
+            print(line.len() > 0)
+            true
+        },
+        Output.Err(_) => true,
+    })
+}
+
+fn main() ! ProcessError uses Process, Console {
+    print_all(try process.start("git", ["--version"]))
+}

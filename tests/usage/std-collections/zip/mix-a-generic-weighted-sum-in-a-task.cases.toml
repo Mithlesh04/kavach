@@ -1,0 +1,36 @@
+schema = 1
+item = "std.collections.zip"
+category = "mix"
+about = "A generic function with a Number bound zips values of {type} with a module constant's weights, converts each weight with T(x), and runs in a spawned task ({id})."
+spec = "14.9, 2.9, 1.13, 4.4, 1.12, 9.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, module-constant, for, destructuring, spawn, task.wait, catch"
+template = '''
+use std.collections
+
+const weights = [3, 2, 1]
+
+fn weighted<T: Number>(values: [T]) -> T {
+    let sum = T(0)
+    for (value, weight) in collections.zip(values, weights) {
+        sum += value * T(weight)
+    }
+    sum
+}
+
+fn main() {
+    const values: [{type}] = {values}
+    const task = spawn weighted(values)
+    print(task.wait() catch {zero})
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "type", "values", "zero", "shown"]
+rows = [
+  ["int-three-values", "Int", "[10, 20, 30]", "0", "100"],
+  ["int8-a-value-past-the-weights", "Int8", "[10, 20, 30, 40]", "0", "100"],
+  ["float-fewer-values", "Float", "[0.5, 1.5]", "0.0", "4.5"],
+  ["float32-one-value", "Float32", "[2.0]", "0.0", "6.0"],
+  ["int-no-values", "Int", "[]", "0", "0"],
+]

@@ -13,6 +13,7 @@
 | [chain-after-add-days](chain-after-add-days.kav) | chain | positive | `add_days` then `days_until` |
 | [places-in-a-require](places-in-a-require.kav) | places | positive | in a function's `require` |
 | [mix-overdue-in-an-if-expression](mix-overdue-in-an-if-expression.kav) | mix | positive | its sign picks the branch of an `if` |
+| [mix-countdown-from-a-module-constant.cases.toml](mix-countdown-from-a-module-constant.cases.toml) | mix | positive, 3 rows | from a module constant, matched with guards, for each entry of a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | the same day, back, leap and common years, 1970, a century |
 | [misuse-text-for-a-date](misuse-text-for-a-date.kav) | misuse | negative | text is refused |
 | n/a | fails | | every two dates give a number of days |

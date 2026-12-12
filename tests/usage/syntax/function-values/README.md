@@ -13,6 +13,13 @@ Functions are values: a named function or a lambda can be kept in a variable, a 
 | [recipes-price-pipeline](recipes-price-pipeline.kav) | recipes | positive | a list of steps run in order |
 | n/a | layout | | made by the tool from the cases above |
 | [stages-known-function-value-checked-while-running](stages-known-function-value-checked-while-running.kav) | stages | failure | a call through a known function value is checked only while running (7.7): it panics |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 11 rows | a function parameter given a named function, a lambda, dot shorthand, a `const`, a generic function, a type's function, a field, an item, a call's result, an opened optional, a parameter passed on |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | `fn(T) -> T`, `fn(T) -> T?`, `fn(T) -> T ! E` and `fn(Bool, T) -> T` over every type of values.toml |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | a function given to one that gives one, given back in, lists and dicts of them, an anonymous record, an optional in a list |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | called from a call then a method, in `map`, mapped then called, one result into the next, in a template |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | no parameters, no result, printed, `none`, an optional result, six parameters, an empty list, Unicode text, the same function twice |
+| [fails-a-call-through-a-value-fails](fails-a-call-through-a-value-fails.kav) | fails | failure | the error of a call through a value ends `main` |
+| [fails-a-panic-through-a-value](fails-a-panic-through-a-value.kav) | fails | failure | a division by zero inside a function called through a value |
 
 Each built-in type through a function value is in [fn/forms-declare.matrix.toml](../fn/forms-declare.matrix.toml) (form `function value`).
 

@@ -13,7 +13,10 @@
 | [nest-in-arithmetic](nest-in-arithmetic.kav) | nest | positive | In arithmetic |
 | [chain-text-value](chain-text-value.kav) | chain | positive | Then a text method |
 | n/a | places | | A method call; where calls may go is covered by `all` and `match` |
-| n/a | mix | | Covered by the recipe, with a function and a template |
+| [mix-sum-in-a-record-method](mix-sum-in-a-record-method.kav) | mix | positive | In `sum`'s lambda, in a record's method |
+| [mix-tasks-add-their-values](mix-tasks-add-their-values.kav) | mix | positive | In spawned tasks, their results added after `wait()` |
+| [mix-dict-keyed-by-the-value](mix-dict-keyed-by-the-value.kav) | mix | positive | The key of a dict filled from `all()`, read with `if let` |
+| [mix-example-and-require](mix-example-and-require.kav) | mix | positive | In a function with `require` and `example` lines |
 | [edges-empty-text-value](edges-empty-text-value.kav) | edges | positive | Empty text |
 | [conformance: variant-text-is-any-text](../../../conformance/02-types/variant-text-is-any-text.kav) | edges | conformance | Spaces, any script, a quote |
 | [misuse-number-as-text](misuse-number-as-text.kav) | misuse | negative | An `Int` value where a `String` goes |

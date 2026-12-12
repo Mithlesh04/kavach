@@ -1,0 +1,17 @@
+// Item: std.tasks.set_priority
+// Category: inputs
+// About: The priority asked for may come from a constant holding a Priority, which prints as its variant's name.
+// Spec: 9.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// expect output: asked for Low
+
+use std.tasks
+
+fn main() {
+    const level = Priority.Low
+    tasks.set_priority(level)
+    print(`asked for {level}`)
+}

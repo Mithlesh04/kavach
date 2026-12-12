@@ -1,0 +1,21 @@
+schema = 1
+item = "std.tasks.Priority"
+category = "forms"
+about = "A Priority is written {how}."
+spec = "9.9, 14.1, 2.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.tasks
+
+fn main() {
+    const level: {type} = {value}
+    print(`{{level}} {{tasks.Priority.all().len()}}`)
+}
+'''
+expect_output = ["Low 3"]
+columns = ["form", "type", "value", "how"]
+rows = [
+  ["through-its-module",  'tasks.Priority',  'tasks.Priority.Low',  "through its module, `tasks.Priority.Low`, as 14.1 names a module's types"],
+  ["as-spec-9-9-writes",  'Priority',        'Priority.Low',        "by the type's name alone, `Priority.Low`, as spec 9.9 writes it"],
+]

@@ -10,7 +10,7 @@
 
 fn main() {
     const prices = [500, 750]
-    const total = prices.sum()
+    const total = prices.sum(p => p)
     debug(total)
     print(`total {total}`)
 }

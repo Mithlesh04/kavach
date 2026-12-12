@@ -1,0 +1,22 @@
+// Item: std.system.events
+// Category: places
+// About: system.events is called in a helper function, which a spawned task runs.
+// Spec: 14.25, 3.1, 9.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, channel, test
+// expect test pass
+
+use std.system
+
+fn listen(send: Sender<SystemEvent>) ! SystemError uses System {
+    try system.events(send)
+}
+
+test "events from a helper" uses System with System = fake(events: [SystemEvent.PluggedIn]) {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const _listening = spawn listen(send)
+    assert events.take() == Taken.Item(value: SystemEvent.PluggedIn)
+    assert events.take() == Taken.Closed
+}

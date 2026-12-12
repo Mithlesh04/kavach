@@ -1,0 +1,37 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{call} gives an Int?, matched with a none arm and a guard, and read through ?. and ??: {b} gives none."
+spec = "14.5, 2.7, 4.3, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "match, operator.optional-chain, operator.default, int.is_even, string"
+template = '''
+use std.math
+
+fn describe(count: Int) -> String {
+    match {call} {
+        none => "too many to count",
+        ways if ways > 1000 => `many: {{ways}}`,
+        ways => `{{ways}} exactly`,
+    }
+}
+
+fn is_even_count(count: Int) -> Bool? {
+    {call}?.is_even()
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+    print(describe({c}))
+    print(is_even_count({a}) ?? false, is_even_count({c}) ?? false, is_even_count({b}) ?? false)
+}
+'''
+expect_output = ["{o1}", "{o2}", "{o3}", "{evens}"]
+columns = ["case", "func", "call", "a", "b", "c", "o1", "o2", "o3", "evens"]
+rows = [
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "6", "9_223_372_036_854_775_807", "1_001", "12 exactly", "too many to count", "many: 4004", "true true false"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "6", "5_000_000_000", "100", "15 exactly", "too many to count", "many: 4950", "false true false"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "6", "3_037_000_501", "100", "30 exactly", "too many to count", "many: 9900", "true true false"],
+]

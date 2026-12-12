@@ -1,0 +1,22 @@
+// Item: std.video.encoder
+// Category: types
+// About: A `Packet` is a record of its bytes, its picture's number and whether it is a key packet, so a program reads it as data: packet 45 at 30 a second shows at 1.5 seconds.
+// Spec: 14.38, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, bytes
+// Known-bug: not built (spec 14.38)
+// expect output: shows at 1500 ms, key: true, 5 bytes
+
+use std.video
+
+/// When a packet's picture shows, in milliseconds, at `fps` pictures a second.
+fn shows_at_ms(p: Packet, fps: Int) -> Int {
+    p.at * 1000 / fps
+}
+
+fn main() {
+    const p = Packet(data: Bytes([0, 0, 0, 1, 101]), at: 45, key: true)
+    print(`shows at {shows_at_ms(p, 30)} ms, key: {p.key}, {p.data.len()} bytes`)
+}

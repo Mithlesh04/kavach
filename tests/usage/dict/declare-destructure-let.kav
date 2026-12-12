@@ -9,7 +9,7 @@
 
 fn main() {
     const stock = {"tea": 4, "milk": 0}
-    let [tea = 0, sugar = 0] = stock
+    let {tea = 0, sugar = 0} = stock
     tea -= 1
     sugar += 10
     print(`{tea} {sugar} {stock}`)

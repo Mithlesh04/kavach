@@ -1,0 +1,54 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: recipes
+// About: A pool hands out its client while it is good, and makes a new one once going_away says the old one is done.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.connect, std.http.h2.H2Client.request, std.http.serve, std.http.text, std.net.listen, std.net.connect, catch
+// Needs: net
+// expect output: reused
+// expect output: replaced
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hi from {r.path}`)
+}
+
+fn hang_up(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    const link = try h2.accept(conn, Bytes([]))
+    const _first = try h2.next(link)
+    conn.close()
+}
+
+fn check(c: H2Client) -> String {
+    if c.going_away() { "replaced" } else { "reused" }
+}
+
+fn ask(c: H2Client) -> String uses Net {
+    const reply = c.request([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([])) catch _ => return "failed"
+    reply.headers.get(":status") ?? "?"
+}
+
+fn main() ! Error {
+    const good = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(good, hello)
+    const live = try h2.connect(try net.connect(good.address()))
+    const _answered = ask(live)
+    print(check(live))
+    const bad = try net.listen("127.0.0.1:0")
+    const _breaker = spawn hang_up(bad)
+    const broken = try h2.connect(try net.connect(bad.address()))
+    const _failed = ask(broken)
+    print(check(broken))
+    live.close()
+}

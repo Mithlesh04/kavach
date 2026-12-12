@@ -1,0 +1,24 @@
+schema = 1
+item = "ring.len"
+category = "types"
+about = "len of a Ring of {elem.type} at most 2, {fill.name}, is {fill.out}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    let recent: Ring<{elem.type}, max: 2> = {fill.code}
+    print(recent.len())
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "Ring()", out = "0" },
+  { name = "one", code = "Ring<{elem.type}, max: 2>([{elem.sample}])", out = "1" },
+  { name = "full", code = "Ring<{elem.type}, max: 2>([{elem.sample}, {elem.other}])", out = "2" },
+  { name = "over", code = "Ring<{elem.type}, max: 2>([{elem.other}, {elem.sample}, {elem.other}])", out = "2" },
+]

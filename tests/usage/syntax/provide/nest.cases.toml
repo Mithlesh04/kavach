@@ -1,0 +1,38 @@
+schema = 1
+item = "provide"
+category = "nest"
+about = "provide nested {where}."
+spec = "3.12, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "for, spawn"
+template = '''
+type Depth {
+    level: Int
+}
+
+type Owner {
+    name: String
+}
+
+fn depth() -> Int {
+    (Depth.current() ?? Depth(level: 0)).level
+}
+
+fn owner() -> String {
+    (Owner.current() ?? Owner(name: "nobody")).name
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "body", "out"]
+rows = [
+  ["two-types-inside-each-other", "provide Depth = Depth(level: 1) {\n        provide Owner = Owner(name: \"asha\") {\n            print(depth(), owner())\n        }\n        print(depth(), owner())\n    }", "1 asha\n1 nobody"],
+  ["the-same-type-three-deep", "provide Depth = Depth(level: 1) {\n        provide Depth = Depth(level: 2) {\n            provide Depth = Depth(level: 3) {\n                print(depth())\n            }\n            print(depth())\n        }\n        print(depth())\n    }\n    print(depth(), owner())", "3\n2\n1\n0 nobody"],
+  ["a-value-read-from-the-outer-one", "provide Depth = Depth(level: 1) {\n        provide Depth = Depth(level: depth() + 1) {\n            print(depth(), owner())\n        }\n    }", "2 nobody"],
+  ["in-a-for-loop-inside-provide", "provide Owner = Owner(name: \"ravi\") {\n        for level in 1..=2 {\n            provide Depth = Depth(level: level) {\n                print(owner(), depth())\n            }\n        }\n    }", "ravi 1\nravi 2"],
+  ["a-task-spawned-in-the-inner-one", "provide Owner = Owner(name: \"meera\") {\n        const job = provide Depth = Depth(level: 4) {\n            spawn depth()\n        }\n        print(job.wait() catch -1, owner(), depth())\n    }", "4 meera 0"],
+]

@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.compare
+// Category: nest
+// About: max finds the largest UUID by their order, inside a print with a default.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max, optional
+// expect output: 80000000-0000-0000-0000-000000000000
+
+use std.uuid
+
+fn main() {
+    const ids = [uuid.Uuid(high: 1, low: 0), uuid.Uuid(high: -9_223_372_036_854_775_807 - 1, low: 0), uuid.Uuid(high: 2, low: 0)]
+    print(ids.max()?.display() ?? "none")
+}

@@ -1,0 +1,18 @@
+// Item: std.video.encoder
+// Category: misuse
+// About: An encoder's width and height are whole pixels, so a `Float` width is refused.
+// Spec: 14.38, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.38)
+// Fix:
+//     const enc = try video.encoder(1080, 1920, 30)
+// expect compile error
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const enc = try video.encoder(1080.0, 1920, 30)       // error: type-mismatch
+    print(enc.width)
+}

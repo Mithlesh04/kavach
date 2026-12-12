@@ -18,4 +18,10 @@ rows = [
   ["negative-too-many-before",   "Decimal<digits: 10, places: 2>",  "-100000000"],
   ["places-past-zero",           "Decimal<digits: 3, places: 0>",   "1.5"],
   ["whole-part-past-none",       "Decimal<digits: 2, places: 2>",   "1.0"],
+  ["one-digit-above",            "Decimal<digits: 1, places: 0>",   "10"],
+  ["one-digit-below",            "Decimal<digits: 1, places: 0>",   "-10"],
+  ["all-places-one-more-place",  "Decimal<digits: 5, places: 5>",   "0.999999"],
+  ["all-places-whole-part",      "Decimal<digits: 5, places: 5>",   "-1.0"],
+  ["fast-form-one-more-digit",   "Decimal<digits: 38, places: 0>",  "100000000000000000000000000000000000000"],
+  ["wide-one-more-place",        "Decimal<digits: 40, places: 20>", "0.000000000000000000001"],
 ]

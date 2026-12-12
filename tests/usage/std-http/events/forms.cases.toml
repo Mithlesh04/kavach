@@ -1,0 +1,49 @@
+schema = 1
+item = "std.http.events"
+category = "forms"
+about = "http.events written with {way} sends the same event."
+spec = "14.11, 3.2, 3.4, 10.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.http.EventStream.send, std.net.listen, std.net.connect"
+template = '''
+{imports}
+
+{before}fn news(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, news)
+    const crlf = `\u{{D}}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /news HTTP/1.1{{crlf}}host: x{{crlf}}{{crlf}}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{{crlf}}{{crlf}}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }
+}
+'''
+expect_output = ["event: status", "data: ready"]
+columns = ["way", "imports", "before", "handler"]
+rows = [
+  ["every-argument-by-name", "use std.http\nuse std.net", "", '''http.events(r: r, feed: out => {
+        try out.send(data: "ready", event: "status")
+    })'''],
+  ["the-function-named-by-use", "use std.http\nuse std.http.{events}\nuse std.net", "", '''events(r, out => {
+        try out.send("ready", event: "status")
+    })'''],
+  ["a-named-feed-function", "use std.http\nuse std.net", '''fn feed(out: EventStream) ! NetError {
+    try out.send("ready", event: "status")
+}
+
+''', '''http.events(r, feed)'''],
+]

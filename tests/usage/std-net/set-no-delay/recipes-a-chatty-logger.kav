@@ -1,0 +1,33 @@
+// Item: std.net.Connection.set_no_delay
+// Category: recipes
+// About: A logger that sends a byte per event turns the delay on to send fewer packets; every event still reaches the collector.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: collector got 100 events
+
+use std.net
+
+fn collect(listener: Listener) -> Int ! NetError uses Net {
+    const conn = try listener.accept()
+    let events = 0
+    while true {
+        events += ((try conn.read().timeout(5.seconds)) ?? break).len()
+    }
+    events
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const collector = spawn collect(listener)
+    const conn = try net.connect(listener.address())
+    conn.set_no_delay(false)
+    for _ in 0..100 {
+        try conn.write(".".bytes())
+    }
+    conn.close()
+    print(`collector got {try collector.wait()} events`)
+}

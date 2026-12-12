@@ -1,0 +1,33 @@
+// Item: std.clipboard.read_text
+// Category: mix
+// About: Each text pasted in a for loop is read as a quantity with catch fallbacks, and a match with a guard adds only a positive one to a dict entry, kept with ??.
+// Spec: 14.17, 11.5, 11.8, 2.1, 2.2, 2.7, 4.3, 4.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, dict, for, match, catch, let, operator.default, int, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+fn add_pasted(cart: {String: Int}, sku: String) -> {String: Int} uses Clipboard {
+    const text = clipboard.read_text() catch _ => return cart
+    const qty = Int(text) catch _ => 0
+    let next = cart
+    match qty {
+        n if n > 0 => {
+            next[sku] = (cart[sku] ?? 0) + n
+        },
+        _ => {},
+    }
+    next
+}
+
+test "only positive pasted quantities are added" uses Clipboard {
+    let cart = add_pasted({"pen": 1}, "pen")
+    for text in ["2", "zero", "-4", " 3 "] {
+        try clipboard.write_text(text)
+        cart = add_pasted(cart, "ink")
+    }
+    assert cart == {"pen": 1, "ink": 5}
+}

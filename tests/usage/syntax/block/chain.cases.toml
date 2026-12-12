@@ -1,0 +1,20 @@
+schema = 1
+item = "block"
+category = "chain"
+about = "A block's value, {how}, feeds the next call."
+spec = "1.9, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "expr", "out"]
+rows = [
+  ["list-len", "a list, then len", "({\n        const n = 3\n        [n, n]\n    }).len()", "2"],
+  ["text-upper", "text, then upper", "({\n        const word = \"tea\"\n        word\n    }).upper()", "TEA"],
+  ["list-map-sum", "a list, then map and sum", "({\n        const base = 1\n        [base, base + 1]\n    }).map(n => n * 10).sum(n => n)", "30"],
+  ["number-abs", "a number, then abs", "({\n        const debt = 5\n        0 - debt\n    }).abs()", "5"],
+]

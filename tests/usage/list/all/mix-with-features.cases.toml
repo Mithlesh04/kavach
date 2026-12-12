@@ -1,0 +1,95 @@
+schema = 1
+item = "list.all"
+category = "mix"
+about = "all {what}."
+spec = "2.2, 14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-match-guard", "is a match arm's guard on a variant's list, true for an empty list too", "4.3, 2.6, 3.4", "match, union, list.map, function-values", '''type Batch = Empty | Marks(values: [Int])
+
+fn verdict(b: Batch) -> String {
+    match b {
+        Batch.Marks(values) if values.all(v => v >= 35) => "all passed",
+        Batch.Marks(_) => "some failed",
+        Batch.Empty => "no marks",
+    }
+}''', '''print([Batch.Marks(values: [40, 90]), Batch.Marks(values: [20, 70]), Batch.Marks(values: []), Batch.Empty].map(verdict))''', '["all passed", "some failed", "all passed", "no marks"]'],
+  ["optional-fields-and-a-default", "tests a record's optional field, against none and through ??", "2.4, 2.7", "record, optional, operator.default, string.len", '''type Ticket {
+    title: String
+    owner?: String
+}''', '''const tickets = [Ticket(title: "login", owner: "Asha"), Ticket(title: "logout")]
+    print(tickets.all(t => t.owner != none), tickets.all(t => (t.owner ?? "nobody").len() > 3))''', "false true"],
+  ["after-try-in-an-error-function", "runs in a function that fails on an empty list, called with try and caught in main", "5.2, 5.3, 5.5", "fail, try, catch, if, list.is_empty", '''fn all_positive(xs: [Int]) -> Bool ! Error {
+    if xs.is_empty() {
+        fail Error("no numbers")
+    }
+    xs.all(x => x > 0)
+}
+
+fn summary(xs: [Int]) -> String ! Error {
+    const ok = try all_positive(xs)
+    if ok { "all positive" } else { "has a zero or less" }
+}''', '''print(summary([3, 1]) catch e => `error: {e}`)
+    print(summary([]) catch e => `error: {e}`)
+    print(summary([2, -1]) catch e => `error: {e}`)''', "all positive\nerror: no numbers\nhas a zero or less"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, given Ints and Strings", "2.9, 2.16, 1.8", "generics", '''fn all_at_least<T: Comparable>(items: [T], low: T) -> Bool {
+    items.all(x => x >= low)
+}''', '''print(all_at_least([5, 8, 6], 5), all_at_least(["pear", "fig"], "grape"))''', "true false"],
+  ["in-a-while-loop-with-break", "tests longer and longer slices in a while loop, which break leaves", "1.13, 4.5, 4.6, 2.19", "module-constant, while, if, break, list, list.len", '''const readings = [3, 5, 7, 12, 4]''', '''let size = 1
+    while size <= readings.len() {
+        if not readings[:size].all(r => r % 2 != 0) {
+            break
+        }
+        size += 1
+    }
+    print(`the first {size - 1} readings are odd`)''', "the first 3 readings are odd"],
+  ["dict-values-in-a-for-loop", "tests each dict value in a for loop, against a module constant, choosing with if", "1.13, 4.1, 4.4", "module-constant, dict, for, if", '''const pass_mark = 50''', '''const scores = {"Asha": [80, 92], "Ravi": [55, 30]}
+    for (name, marks) in scores {
+        if marks.all(m => m >= pass_mark) {
+            print(`{name}: distinction`)
+        } else {
+            print(`{name}: keep going`)
+        }
+    }''', "Asha: distinction\nRavi: keep going"],
+  ["in-spawned-tasks", "runs in tasks kept in a list, waited for in order", "9.1, 5.3", "spawn, task.wait, catch, list.map", '''fn all_even(xs: [Int]) -> Bool {
+    xs.all(x => x % 2 == 0)
+}''', '''const tasks = [spawn all_even([2, 4]), spawn all_even([6, 7])]
+    print(tasks.map(t => t.wait() catch false))''', "[true, false]"],
+  ["in-examples", "is checked by two example lines of the function that uses it", "7.6", "example, string.len", '''fn all_short(words: [String], most: Int) -> Bool
+    example all_short(["chai", "dal"], 4) == true
+    example all_short(["samosa"], 4) == false
+{
+    words.all(w => w.len() <= most)
+}''', '''print(all_short(["roti", "naan"], 4))''', "true"],
+  ["in-a-record-method-on-tuples", "runs in a method over a field of tuples, and on a copy made with with", "2.4, 2.5, 2.3, 2.19", "record, record.methods, tuple, with, list", '''type Route {
+    stops: [(String, Int)]
+
+    fn all_timed(self) -> Bool {
+        self.stops.all(s => s.1 > 0)
+    }
+}''', '''const route = Route(stops: [("Pune", 0), ("Lonavala", 65)])
+    print(route.all_timed(), (route with { stops: route.stops[1:] }).all_timed())''', "false true"],
+  ["in-a-test-block", "is checked by a test block, the empty list included", "11.8", "test, assert, string.is_blank", '''fn all_named(names: [String]) -> Bool {
+    names.all(n => not n.is_blank())
+}
+
+test "a blank name fails the check" {
+    assert not all_named(["Asha", "  "])
+    assert all_named([])
+}''', '''print(all_named(["Ravi"]))''', "true"],
+  ["nested-lists-and-if-let", "tests one row read with if let, and every row of a nested list", "1.13, 4.2, 2.7", "module-constant, if let, list.get, char", '''const grid = [['#', '.'], ['#', '#']]''', '''if let row = grid.get(1) {
+        print(`row 1 full: {row.all(c => c == '#')}`)
+    }
+    print(grid.all(r => r.all(c => c == '#')))''', "row 1 full: true\nfalse"],
+]

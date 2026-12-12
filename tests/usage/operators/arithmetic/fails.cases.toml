@@ -5,7 +5,7 @@ about = "On {type}, `{a} {op} {b}` worked out while running panics."
 spec = "1.8, 2.1, 5.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn apply(left: {type}, right: {type}) -> {type} {
     left {op} right
 }
@@ -13,7 +13,7 @@ fn apply(left: {type}, right: {type}) -> {type} {
 fn main() {
     print(apply({a}, {b}))
 }
-"""
+'''
 expect_panic = "{msg}"
 columns = ["case", "type", "a", "op", "b", "msg"]
 rows = [

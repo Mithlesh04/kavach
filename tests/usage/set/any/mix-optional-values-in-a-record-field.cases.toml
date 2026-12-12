@@ -1,0 +1,33 @@
+schema = 1
+item = "set.any"
+category = "mix"
+about = "any over a record's field of optional scores, with ?? in a lambda that closes over a local mark, picks the branch of an if; the record prints whole ({id})."
+spec = "14.2, 2.7, 3.3, 2.4, 4.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, optional, operator.default, lambda, if, set.of"
+template = '''
+type Team {
+    name: String
+    scores: Set<Int?>
+}
+
+fn main() {
+    const mark = 90
+    const team = Team(name: "red", scores: {scores})
+    if team.scores.any(s => (s ?? 0) >= mark) {
+        print(team, "has a top score")
+    } else {
+        print(team, "has none")
+    }
+}
+'''
+expect_output = ["Team(name: \"red\", scores: {scores}) {out}"]
+columns = ["id", "scores", "out"]
+rows = [
+  ["top-and-missing", "Set.of(95, none)",   "has a top score"],
+  ["missing-and-low", "Set.of(none, 40)",   "has none"],
+  ["exactly-the-mark", "Set.of(90)",        "has a top score"],
+  ["only-missing",    "Set.of(none)",       "has none"],
+  ["empty",           "Set.of()",           "has none"],
+]

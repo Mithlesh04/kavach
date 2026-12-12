@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.is"
+category = "inputs"
+about = "`is Int` checks a value from {input}."
+spec = "2.15, 2.6, 1.4, 2.2, 2.4, 3.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "fn, record, list, for, lambda"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["true false"]
+columns = ["input", "top", "body"]
+rows = [
+  ["a-parameter", "fn check(cell: Int | String) -> Bool {\n    cell is Int\n}\n\n", "print(check(4), check(\"x\"))"],
+  ["a-call-result", "fn cell(number: Bool) -> Int | String {\n    if number { 4 } else { \"x\" }\n}\n\n", "print(cell(true) is Int, cell(false) is Int)"],
+  ["list-items", "", "const cells: [Int | String] = [4, \"x\"]\n    print(cells[0] is Int, cells[1] is Int)"],
+  ["record-fields", "type Row {\n    first: Int | String\n    second: Int | String\n}\n\n", "const row = Row(first: 4, second: \"x\")\n    print(row.first is Int, row.second is Int)"],
+  ["a-for-loop-name", "", "const cells: [Int | String] = [4, \"x\"]\n    let seen: [Bool] = []\n    for cell in cells {\n        seen.push(cell is Int)\n    }\n    print(seen[0], seen[1])"],
+  ["a-lambda-parameter", "", "const cells: [Int | String] = [4, \"x\"]\n    const checks = cells.map(c => c is Int)\n    print(checks[0], checks[1])"],
+]

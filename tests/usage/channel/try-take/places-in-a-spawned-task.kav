@@ -1,0 +1,33 @@
+// Item: receiver.try_take
+// Category: places
+// About: A spawned task given the receiver takes, with try_take, every value put before it started, then stops at none.
+// Spec: 9.4, 9.1, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, spawn, task.wait, catch, while, if let
+// expect output: 3 values, total 60
+
+fn drain_total(receive: Receiver<Int>) -> String {
+    let count = 0
+    let total = 0
+    let more = true
+    while more {
+        if let amount = receive.try_take() {
+            count += 1
+            total += amount
+        } else {
+            more = false
+        }
+    }
+    `{count} values, total {total}`
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4)
+    send.put(10)
+    send.put(20)
+    send.put(30)
+    const job = spawn drain_total(receive)
+    print(job.wait() catch "failed")
+}

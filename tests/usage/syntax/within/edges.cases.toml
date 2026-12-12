@@ -1,0 +1,21 @@
+schema = 1
+item = "within"
+category = "edges"
+about = "within at an edge: {edge}."
+spec = "9.6, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, std.time.Duration"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "top", "body", "out"]
+rows = [
+  ["a-day-long-limit-on-a-quick-task", "fn seven() -> Int {\n    7\n}\n\n", "const job = spawn seven() within 24.hours\n    print(job.wait() catch 0)", "7"],
+  ["a-limit-in-seconds-reported-in-ms", "fn spin() -> Int {\n    let n = 0\n    while true {\n        n = n % 1000 + 1\n    }\n    n\n}\n\n", "const job = spawn spin() within 1.seconds\n    print(job.wait() catch e => {\n        print(e)\n        0\n    })", "timed out after 1000 ms\n0"],
+  ["cancelled-before-its-limit", "fn spin() -> Int {\n    let n = 0\n    while true {\n        n = n % 1000 + 1\n    }\n    n\n}\n\n", "const job = spawn spin() within 24.hours\n    job.cancel()\n    print(job.wait() catch e => {\n        print(e)\n        0\n    })", "the task was cancelled\n0"],
+  ["its-own-error-before-the-limit", "type Problem = Empty\n\nfn first(xs: [Int]) -> Int ! Problem {\n    if xs.is_empty() {\n        fail Problem.Empty\n    }\n    xs[0]\n}\n\n", "const job = spawn first([]) within 1.seconds\n    print(job.wait() catch e => {\n        print(e)\n        0\n    })", "Empty\n0"],
+]

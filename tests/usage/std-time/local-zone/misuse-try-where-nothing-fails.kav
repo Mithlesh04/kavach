@@ -1,0 +1,19 @@
+// Item: std.time.local_zone
+// Category: misuse
+// About: local_zone never fails, as UTC stands in when nothing names a zone, so try on it handles an error that can't happen: a warning, and the try does nothing.
+// Spec: 14.4, 5.2, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const here = time.local_zone()
+// Env: TZ=Asia/Kolkata
+// expect warning
+// expect output: Asia/Kolkata
+
+use std.time
+
+fn main() ! Error {
+    const here = try time.local_zone()     // warning: can-fail
+    print(here.name)
+}

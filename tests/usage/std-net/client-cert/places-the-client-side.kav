@@ -1,0 +1,19 @@
+// Item: std.net.Connection.client_cert
+// Category: places
+// About: client_cert is about the client's certificate as a server saw it, so on the client's own connection it is none.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    print(conn.client_cert() == none)
+    conn.close()
+}

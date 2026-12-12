@@ -1,0 +1,37 @@
+// Item: std.term.prompt
+// Category: mix
+// About: A function that can fail asks for a sign-up, keeps a missing answer in an optional record field, and fails when the name is missing.
+// Spec: 14.13, 14.6, 2.4, 2.7, 4.4, 5.1, 5.3, 5.5, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, fail, catch, return, for, operator.range
+// Stdin:
+//     Asha
+// expect output: Name? City? Signup(name: "Asha", city: none)
+// expect output: Name? stopped: a name is needed
+
+use std.term
+
+type Signup {
+    name: String
+    city: String?
+}
+
+fn read_signup() -> Signup ! Error {
+    const name = term.prompt("Name?") ?? ""
+    if name == "" {
+        fail Error("a name is needed")
+    }
+    Signup(name: name, city: term.prompt("City?"))
+}
+
+fn main() {
+    for _round in 1..=2 {
+        const signup = read_signup() catch e => {
+            print(`stopped: {e}`)
+            return
+        }
+        print(signup)
+    }
+}

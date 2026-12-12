@@ -1,0 +1,20 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: chain
+// About: The list receive_some gives feeds map, which reads each datagram's text, and all, which checks it; a datagram may be lost, so the check holds whether it came or not.
+// Spec: 14.10, 14.2, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send, std.net.UdpSocket.address, timeout, catch, list.map, list.all, bytes.text, lambda
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.send("ping".bytes(), sock.address())
+    const got = sock.receive_some().timeout(2.seconds) catch _ => []
+    print(got.map(d => d.data.text() ?? "").all(text => text == "ping"))
+    sock.close()
+}

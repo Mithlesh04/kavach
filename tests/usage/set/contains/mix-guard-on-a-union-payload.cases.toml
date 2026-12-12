@@ -1,0 +1,34 @@
+schema = 1
+item = "set.contains"
+category = "mix"
+about = "A frozen module constant set is read with contains in a match guard on a union variant's payload, for each event of a for loop ({id})."
+spec = "14.2, 1.13, 2.20, 2.6, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, freeze, union, match, for"
+template = '''
+type Event = Login(user: String) | Logout(user: String) | Ping
+
+const banned = Set.of("eve", "mallory").freeze()
+
+fn main() {
+    const events: [Event] = {events}
+    for event in events {
+        const line = match event {
+            Event.Login(user) if banned.contains(user) => `refused {{user}}`,
+            Event.Login(user) => `welcome {{user}}`,
+            Event.Logout(user) => `bye {{user}}`,
+            Event.Ping => "ping",
+        }
+        print(line)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "events", "out"]
+rows = [
+  ["every-arm",       '[Event.Login(user: "asha"), Event.Login(user: "eve"), Event.Ping, Event.Logout(user: "asha")]', 'welcome asha\nrefused eve\nping\nbye asha'],
+  ["case-matters",    '[Event.Login(user: "Eve")]',                                                                    "welcome Eve"],
+  ["banned-leaving",  '[Event.Logout(user: "mallory")]',                                                               "bye mallory"],
+  ["both-banned",     '[Event.Login(user: "mallory"), Event.Login(user: "eve")]',                                      'refused mallory\nrefused eve'],
+]

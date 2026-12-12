@@ -1,10 +1,11 @@
 // Item: std.random.Key.fold
 // Category: chain
 // About: Folding twice, for a layer and then an item, gives the same key each time.
-// Spec: 14.15
+// Spec: 14.15, 14.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Uses: std.random.Key.uniform, float.bits
 // expect output: true
 // expect output: true
 
@@ -13,5 +14,7 @@ use std.random
 fn main() {
     const k = random.key(0)
     print(k.fold(3).fold(7) == k.fold(3).fold(7))
-    print(k.fold(3).fold(7).uniform<Float>() == k.fold(3).fold(7).uniform<Float>())
+    const first = k.fold(3).fold(7).uniform<Float>()
+    const again = k.fold(3).fold(7).uniform<Float>()
+    print(first.bits() == again.bits())
 }

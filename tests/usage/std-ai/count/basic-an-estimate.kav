@@ -1,0 +1,33 @@
+// Item: std.ai.count
+// Category: basic
+// About: A provider with no counting call but an estimate counts without the network, marked as an estimate.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: about 4 tokens (estimate: about 4 characters a token)
+
+use std.ai
+
+/// Anthropic on a server on this machine, which has no counting call and needs no key.
+type Local: Provider {
+    base: Anthropic
+
+    fn check(self, model: Model) -> [String] { self.base.check(model) }
+    fn key_variable(self) -> String { "LOCAL_AI_KEY" }
+    fn auth(self, model: Model) -> Auth { Auth.NoKey }
+    fn request(self, call: AskCall) -> HttpCall { self.base.request(call) }
+    fn read(self, call: AskCall, reply: HttpReply) -> Reply { self.base.read(call, reply) }
+    fn price(self, model: String) -> Price? { none }
+    fn count_request(self, call: AskCall) -> HttpCall? { none }
+    fn read_count(self, call: AskCall, reply: HttpReply) -> Int? { none }
+    fn estimate(self, call: AskCall) -> Estimate? { self.base.estimate(call) }
+}
+
+fn local() -> Model {
+    Model(name: "claude-haiku-5-5", provider: Local(base: Anthropic()), api_url: "http://127.0.0.1:8080")
+}
+
+fn main() ! AiError {
+    print(try ai.count("Refund order 7?", model: local()))
+}

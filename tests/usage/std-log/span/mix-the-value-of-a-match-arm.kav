@@ -1,0 +1,31 @@
+// Item: std.log.span
+// Category: mix
+// About: A span is the value of match arms, one of them behind a guard.
+// Spec: 14.12, 4.8, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// expect output: refunded 30
+// expect output: skipped
+// expect output: charged 45
+
+use std.log
+
+fn handle(kind: String, amount: Int) -> String {
+    match kind {
+        "refund" => log.span("refund") {
+            `refunded {amount}`
+        },
+        "charge" if amount > 0 => log.span("charge") {
+            `charged {amount}`
+        },
+        _ => "skipped",
+    }
+}
+
+fn main() {
+    print(handle("refund", 30))
+    print(handle("charge", 0))
+    print(handle("charge", 45))
+}

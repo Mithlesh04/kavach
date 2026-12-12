@@ -1,0 +1,22 @@
+// Item: std.process.Child.each
+// Category: misuse
+// About: each's function must give a Bool, true to go on; one that only prints gives nothing.
+// Spec: 14.23, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// Fix:
+//     child.each(out => {
+//         print(out)
+//         true
+//     })
+// expect compile error
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    child.each(out => print(out))      // error: type-mismatch
+}

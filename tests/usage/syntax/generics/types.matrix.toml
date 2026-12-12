@@ -1,0 +1,53 @@
+schema = 1
+item = "generics"
+category = "types"
+about = "{form.about} made for {elem.type}."
+spec = "2.9, 2.4, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, record, list, optional"
+strength = "pairwise"
+template = """
+{form.top}fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{form.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "function-taking-a-T"
+about = "A generic function that gives its T back,"
+top = "fn same<T>(item: T) -> T {\n    item\n}\n\n"
+body = "const value: {elem.type} = {elem.sample}\n    print(same(value))"
+out = "{elem.shown}"
+
+[[axes.form]]
+name = "function-with-the-type-written"
+about = "A generic function called with its type written,"
+top = "fn same<T>(item: T) -> T {\n    item\n}\n\n"
+body = "print(same<{elem.type}>({elem.sample}))"
+out = "{elem.shown}"
+
+[[axes.form]]
+name = "function-over-a-list"
+about = "A generic function over a list of T,"
+top = "fn last<T>(items: [T]) -> T? {\n    items.get(items.len() - 1)\n}\n\n"
+body = "const values: [{elem.type}] = [{elem.other}, {elem.sample}]\n    print(last(values))"
+out = "{elem.shown}"
+
+[[axes.form]]
+name = "generic-record"
+about = "A generic record holding a T,"
+top = "type Box<T> {\n    item: T\n\n    fn get(self) -> T {\n        self.item\n    }\n}\n\n"
+body = "const box: Box<{elem.type}> = Box(item: {elem.sample})\n    print(box.get())"
+out = "{elem.shown}"
+
+[[axes.form]]
+name = "two-type-parameters"
+about = "A generic pair of a T and a String,"
+top = "fn pair<A, B>(left: A, right: B) -> (A, B) {\n    (left, right)\n}\n\n"
+body = "const value: {elem.type} = {elem.sample}\n    const both = pair(value, \"tag\")\n    print(both.0, both.1)"
+out = "{elem.shown} tag"

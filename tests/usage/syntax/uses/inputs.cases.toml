@@ -1,0 +1,40 @@
+schema = 1
+item = "uses"
+category = "inputs"
+about = "A function lists the built-in capability {cap} with uses, and main, which has every built-in capability, calls it."
+spec = "8.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn label(count: Int) -> String uses {cap} {
+    `count {{count}}`
+}
+
+fn main() {
+    print(label(2))
+}
+'''
+expect_output = ["count 2"]
+columns = ["cap"]
+rows = [
+  ["Console"],
+  ["Fs"],
+  ["Net"],
+  ["Env"],
+  ["Clock"],
+  ["Random"],
+  ["Ai"],
+  ["Clipboard"],
+  ["Serial"],
+  ["Window"],
+  ["Gpu"],
+  ["Input"],
+  ["Process"],
+  ["Audio"],
+  ["Microphone"],
+  ["Keychain"],
+  ["System"],
+  ["System.critical.read"],
+  ["Approvals"],
+  ["Foreign"],
+]

@@ -1,0 +1,19 @@
+schema = 1
+item = "decimal"
+category = "convert"
+about = "A {type} holding {sample} converts into Decimal<digits: 40, places: 2>, which holds it with no rounding, as {shown}."
+spec = "2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn fit(value: {type}) -> Decimal<digits: 40, places: 2> {
+    Decimal<digits: 40, places: 2>(value)
+}
+
+fn main() {
+    print(fit({sample}))
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"
+where = { family = ["int", "float", "decimal", "bigint"] }

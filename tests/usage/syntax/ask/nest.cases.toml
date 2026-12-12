@@ -1,0 +1,28 @@
+schema = 1
+item = "ask"
+category = "nest"
+about = "An ask {where}; with no key set it fails with NoKey, and its catch gives the default."
+spec = "8.4, 5.3, 1.7, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "catch, if"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+{top}
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "top", "body", "out"]
+rows = [
+  ["inside-a-template", "", "print(`mood: {ask<String>(\"One word for: great tea\", model: offline()) catch \"unknown\"}`)", "mood: unknown"],
+  ["as-an-argument", "\nfn shout(text: String) -> String {\n    text.upper()\n}\n", "print(shout(ask<String>(\"One word\", model: offline()) catch \"quiet\"))", "QUIET"],
+  ["in-a-list-literal", "", "const words = [ask<String>(\"One word\", model: offline()) catch \"a\", \"b\"]\n    print(words.len())", "2"],
+  ["in-another-asks-handler", "", "const word = ask<String>(\"First\", model: offline()) catch _ => {\n        ask<String>(\"Second\", model: offline()) catch \"none\"\n    }\n    print(word)", "none"],
+  ["in-an-if-branch", "", "const careful = true\n    const word = if careful { ask<String>(\"One word\", model: offline()) catch \"skip\" } else { \"fast\" }\n    print(word)", "skip"],
+  ["in-a-match-arm", "", "const kind = 2\n    const word = match kind {\n        1 => \"one\",\n        _ => ask<String>(\"One word\", model: offline()) catch \"other\",\n    }\n    print(word)", "other"],
+  ["in-a-loop-body", "", "let missed = 0\n    for topic in [\"tea\", \"cake\"] {\n        const _word = ask<String>(`One word for {topic}`, model: offline()) catch _ => {\n            missed += 1\n            \"\"\n        }\n    }\n    print(missed)", "2"],
+]

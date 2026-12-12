@@ -1,0 +1,26 @@
+// Item: std.log.trace_id
+// Category: mix
+// About: Trace ids from spans that continue two headers, and one read outside any span, go into a dict of optionals that prints whole.
+// Spec: 14.12, 2.2, 2.7, 1.11, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, optional, for, list.enumerate, std.log.span
+// expect output: {0: "4bf92f3577b34da6a3ce929d0e0e4736", 1: "0af7651916cd43dd8448eb211c80319c", 2: none}
+
+use std.log
+
+fn main() {
+    const headers = [
+        "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+        "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+    ]
+    let traces: {Int: String?} = {:}
+    for (index, header) in headers.enumerate() {
+        traces[index] = log.span("job", from: header) {
+            log.trace_id()
+        }
+    }
+    traces[2] = log.trace_id()
+    print(traces)
+}

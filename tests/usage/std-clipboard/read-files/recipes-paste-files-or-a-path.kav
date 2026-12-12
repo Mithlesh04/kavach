@@ -1,0 +1,28 @@
+// Item: std.clipboard.read_files
+// Category: recipes
+// About: A file manager pastes the files copied, or, when none were, a path copied as text, or nothing.
+// Spec: 14.17, 2.7, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, if let, catch, std.clipboard.read_text, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+fn to_paste() -> [String] uses Clipboard {
+    const files = clipboard.read_files() catch _ => return []
+    if let paths = files {
+        return paths
+    }
+    const text = clipboard.read_text() catch _ => return []
+    if text.starts_with("/") { [text] } else { [] }
+}
+
+test "files, else a path, else nothing" uses Clipboard {
+    assert to_paste() == []
+    try clipboard.write_text("/srv/reports/may.csv")
+    assert to_paste() == ["/srv/reports/may.csv"]
+    try clipboard.write_text("hello")
+    assert to_paste() == []
+}

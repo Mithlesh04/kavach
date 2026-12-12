@@ -1,0 +1,40 @@
+schema = 1
+item = "pub use"
+category = "types"
+about = "A {elem.type} is reached through a re-exported {form.say}."
+spec = "10.2, 10.1, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub"
+strength = "pairwise"
+template = '''
+use shop
+
+fn main() {
+    print({form.read})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+form = [
+  { name = "constant", say = "module constant", decl = "pub const stock: {elem.type} = {elem.sample}", names = "{{stock}}", read = "shop.stock" },
+  { name = "function", say = "function", decl = "pub fn stock() -> {elem.type} {\n    {elem.sample}\n}", names = "{{stock}}", read = "shop.stock()" },
+  { name = "record", say = "record type", decl = "pub type Shelf {\n    pub stock: {elem.type}\n}", names = "{{Shelf}}", read = "shop.Shelf(stock: {elem.sample}).stock" },
+  { name = "type-in-an-annotation", say = "record type, written as a type", decl = "pub type Shelf {\n    pub stock: {elem.type}\n}", names = "{{Shelf}}", read = "[shop.Shelf(stock: {elem.sample})].map((s: shop.Shelf) => s.stock)[0]" },
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/stock.kav" = '''
+{form.decl}
+'''
+"src/shop.kav" = '''
+pub use stock.{form.names}
+'''

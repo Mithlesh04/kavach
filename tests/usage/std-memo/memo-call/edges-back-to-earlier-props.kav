@@ -1,0 +1,23 @@
+// Item: std.memo.Memo.call
+// Category: edges
+// About: Only the last result is kept: going back to the props before the last runs the function again.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: ran home
+// expect output: ran cart
+// expect output: ran home
+
+use std.memo
+
+fn main() {
+    const page = memo.new((name: String) => {
+        print(`ran {name}`)
+        name.len()
+    })
+    for name in ["home", "cart", "home"] {
+        const _ = page.call(name)
+    }
+}

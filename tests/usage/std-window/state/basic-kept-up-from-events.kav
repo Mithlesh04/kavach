@@ -1,0 +1,33 @@
+// Item: std.window.state
+// Category: basic
+// About: A program keeps its maximize button up to date from `StateChanged` events, here a person maximizing the window and restoring it.
+// Spec: 14.22.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, match, while
+// expect test pass
+
+use std.window
+
+/// Whether the window was maximized, after each change of its state.
+fn maximized_seen(win: AppWindow) -> [Bool] uses Window {
+    let seen: [Bool] = []
+    let got = win.events()
+    while not got.is_empty() {
+        for e in got {
+            match e {
+                Event.StateChanged(state) => seen.push(state == WindowState.Maximized),
+                _ => {}
+            }
+        }
+        got = win.events()
+    }
+    seen
+}
+
+test "the button follows the state" uses Window with Window = fake(events: [Event.StateChanged(state: WindowState.Maximized), Event.StateChanged(state: WindowState.Normal)]) {
+    const win = try window.open("Editor", 800, 600)
+    assert maximized_seen(win) == [true, false]
+    assert win.state() == WindowState.Normal
+}

@@ -13,6 +13,7 @@ A length of time: a record with one field, `ms`. A whole number followed by `ms`
 | [chain-scale-then-add](chain-scale-then-add.kav) | chain | positive | scale, add, then read `ms` |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant read by two functions |
 | [mix-total-in-a-for-loop](mix-total-in-a-for-loop.kav) | mix | positive | `+=` in a `for` loop |
+| [mix-slowest-step-in-a-record.cases.toml](mix-slowest-step-in-a-record.cases.toml) | mix | positive, 5 rows | a record's field, a generic `Comparable` function, `+=` in a `for` loop, a `match` with guards |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | zero, one, below zero, scaled by 0 and a negative |
 | [misuse-fraction-before-a-unit](misuse-fraction-before-a-unit.kav) | misuse | negative | `1.5.seconds` is refused |
 | [conformance: durations-stay-within-their-range](../../../conformance/14-standard-library/durations-stay-within-their-range.kav), [a-unit-too-large-overflows](../../../conformance/14-standard-library/a-unit-too-large-overflows.kav) | fails | conformance | past ±10^15 ms and past `Int` |

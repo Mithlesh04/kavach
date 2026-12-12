@@ -1,0 +1,30 @@
+schema = 1
+item = "set.sum"
+category = "mix"
+about = "A generic function with a Number bound, a require and an example line sums a set with a lambda: each value once, a float sum exact and rounded once ({id})."
+spec = "14.2, 2.9, 7.1, 7.6, 11.2, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, require, example, lambda, set.of"
+template = '''
+fn total<T: Number>(values: Set<T>) -> T
+    require values.all(v => v >= T(-100) and v <= T(100))
+    example total(Set.of(2, 2, 3)) == 5
+{
+    values.sum(v => v)
+}
+
+fn main() {
+    const prices: {type} = {prices}
+    print(total(prices))
+}
+'''
+expect_output = ["{out}"]
+expect_test = "pass"
+columns = ["id", "type", "prices", "out"]
+rows = [
+  ["ints-held-once",       "Set<Int>",   "Set.of(10, 20, 10)",        "30"],
+  ["empty",                "Set<Int>",   "Set.of()",                  "0"],
+  ["small-whole-type",     "Set<Int8>",  "Set.of(100, 27)",           "127"],
+  ["floats-exact",         "Set<Float>", "Set.of(0.1, 0.2, 0.3)",     "0.6"],
+]

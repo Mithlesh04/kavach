@@ -1,0 +1,27 @@
+// Item: std.video.encoder
+// Category: fails
+// About: The stream ends at `finish`, so handing the encoder another picture after it breaks a contract and panics.
+// Spec: 14.38, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect panic: contract failed
+
+use std.gpu
+use std.video
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(0.0, 0.0, 1.0)
+    frame.show()
+    const enc = try video.encoder(64, 64, 30)
+    const first = (try enc.encode(canvas)) + (try enc.finish())
+    print(first.len())
+    const late = try enc.encode(canvas)
+    print(late.len())
+}

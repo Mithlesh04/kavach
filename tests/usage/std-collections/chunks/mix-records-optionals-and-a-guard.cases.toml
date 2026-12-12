@@ -1,0 +1,40 @@
+schema = 1
+item = "std.collections.chunks"
+category = "mix"
+about = "Orders, records with an optional coupon, are sent in batches of {size}; a for loop numbers each batch, a match guard names it full or short, and ?. with ?? reads the first coupon ({id})."
+spec = "14.9, 2.4, 2.7, 4.3, 4.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, optional, operator.optional-chain, operator.default, match, for, destructuring, list.enumerate, list.first, list.sum, list.len"
+template = '''
+use std.collections
+
+type Order {
+    amount: Int
+    coupon: String?
+}
+
+fn main() {
+    const size = {size}
+    const orders: [Order] = {orders}
+    const batches = collections.chunks(orders, size)
+    for (number, batch) in batches.enumerate() {
+        const label = match batch.len() {
+            n if n == size => "full"
+            n => `short by {{size - n}}`
+        }
+        const total = batch.sum(o => o.amount)
+        const coupon = batch.first()?.coupon ?? "no coupon"
+        print(`batch {{number + 1}} ({{label}}): {{total}}, {{coupon}}`)
+    }
+    print(`batches: {{batches.len()}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "size", "orders", "shown"]
+rows = [
+  ["two-full-batches", "2", '[Order(amount: 120, coupon: "SAVE10"), Order(amount: 80, coupon: none), Order(amount: 45, coupon: none), Order(amount: 5, coupon: "FREE")]', 'batch 1 (full): 200, SAVE10\nbatch 2 (full): 50, no coupon\nbatches: 2'],
+  ["a-short-last-batch", "3", '[Order(amount: 10, coupon: none), Order(amount: 20, coupon: "TEN"), Order(amount: 30, coupon: none), Order(amount: 40, coupon: "WELCOME")]', 'batch 1 (full): 60, no coupon\nbatch 2 (short by 2): 40, WELCOME\nbatches: 2'],
+  ["a-size-past-the-length", "5", '[Order(amount: 7, coupon: none)]', 'batch 1 (short by 4): 7, no coupon\nbatches: 1'],
+  ["no-orders", "2", '[]', 'batches: 0'],
+]

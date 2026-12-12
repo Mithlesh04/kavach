@@ -1,0 +1,57 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "mix"
+about = "grpc.{func} in a handler for a record with an optional field and a limit from a module constant; main encodes each line, matches the reply with a guard, decodes it with a catch fallback, and counts the failures."
+spec = "14.14, 2.4, 2.7, 1.13, 4.3, 4.4, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, catch, let, record, optional, operator.default, module-constant, std.grpc.encode, std.grpc.decode"
+template = '''
+use std.grpc
+
+type Line {
+    name: String
+    qty: Int
+    note: String?
+}
+
+const max_qty = 10
+
+fn handle(call: GrpcCall) -> GrpcReply {
+    {handler}
+}
+
+fn main() {
+    let failures = 0
+    for line in [Line(name: "pen", qty: 2, note: "blue"), Line(name: "ink", qty: 12, note: none)] {
+        const data = grpc.encode(line)
+        match handle(GrpcCall(method: "/shop.Lines/Add", message: data, messages: [data, data])) {
+            GrpcReply.Message(answer) => {
+                const back = grpc.decode<Line>(answer) catch _ => Line(name: "?", qty: 0, note: none)
+                print(`{{back.name}} x{{back.qty}}: {{back.note ?? "no note"}}`)
+            },
+            GrpcReply.Stream(messages) => print(`{{messages.len()}} in a stream`),
+            GrpcReply.Failed(code, message) if code == 3 => {
+                failures += 1
+                print(`refused: {{message}}`)
+            },
+            GrpcReply.Failed(code, _) => {
+                failures += 1
+                print(`failed with {{code}}`)
+            },
+        }
+    }
+    print(`{{failures}} failed`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "handler", "out"]
+rows = [
+  ["read", "const line = grpc.read<Line>(call) catch _ => return grpc.failed(3, \"not a line\")\n    if line.qty > max_qty {\n        return grpc.failed(3, `{line.name}: at most {max_qty}`)\n    }\n    grpc.reply(line)", "pen x2: blue\nrefused: ink: at most 10\n1 failed"],
+  ["read_all", "const lines = grpc.read_all<Line>(call) catch _ => return grpc.failed(3, \"not lines\")\n    if lines.any(l => l.qty > max_qty) {\n        return grpc.failed(5, `{lines.len()} lines, one too large`)\n    }\n    grpc.reply_stream(lines)", "2 in a stream\nfailed with 5\n1 failed"],
+  ["reply", "const line = grpc.read<Line>(call) catch _ => Line(name: \"\", qty: 0, note: none)\n    if line.qty > max_qty {\n        return grpc.reply(Line(name: line.name, qty: max_qty, note: line.note ?? \"cut to the most\"))\n    }\n    grpc.reply(line)", "pen x2: blue\nink x10: cut to the most\n0 failed"],
+  ["reply_stream", "const line = grpc.read<Line>(call) catch _ => return grpc.failed(3, \"not a line\")\n    if line.qty > max_qty {\n        return grpc.reply_stream([line with { qty: max_qty }, line with { qty: line.qty - max_qty }])\n    }\n    grpc.reply_stream([line])", "1 in a stream\n2 in a stream\n0 failed"],
+  ["failed", "const line = grpc.read<Line>(call) catch _ => return grpc.failed(3, \"not a line\")\n    if let note = line.note {\n        return grpc.reply(line with { name: `{line.name} ({note})` })\n    }\n    grpc.failed(5, `{line.name}: no note, {line.qty} of {max_qty}`)", "pen (blue) x2: blue\nfailed with 5\n1 failed"],
+  ["encode", "const line = grpc.read<Line>(call) catch _ => return grpc.failed(3, \"not a line\")\n    const size = grpc.encode(line).len()\n    if line.qty > max_qty {\n        return grpc.failed(3, `{size} bytes, {line.qty} items`)\n    }\n    grpc.reply(line)", "pen x2: blue\nrefused: 7 bytes, 12 items\n1 failed"],
+  ["decode", "const line = grpc.decode<Line>(call.messages[1]) catch _ => return grpc.failed(3, \"not a line\")\n    match line.note {\n        none => grpc.failed(5, `{line.name} has no note`),\n        note if line.qty <= max_qty => grpc.reply(line with { note: note.upper() }),\n        _ => grpc.reply(line),\n    }", "pen x2: BLUE\nfailed with 5\n1 failed"],
+]

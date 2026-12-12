@@ -1,0 +1,95 @@
+schema = 1
+item = "return"
+category = "types"
+about = "return leaves {form.say} early with a {elem.type}."
+spec = "3.1, 3.3, 2.5, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, generics, record"
+strength = "pairwise"
+template = '''
+{form.top}fn main() {
+    {form.prep}print({form.call})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "function"
+say = "a function"
+top = '''
+fn pick(early: Bool) -> {elem.type} {
+    if early {
+        return {elem.sample}
+    }
+    {elem.other}
+}
+
+'''
+prep = ""
+call = "pick(true)"
+
+[[axes.form]]
+name = "method"
+say = "a method"
+top = '''
+type Picker {
+    first: {elem.type}
+
+    fn pick(self, early: Bool) -> {elem.type} {
+        if early {
+            return self.first
+        }
+        {elem.other}
+    }
+}
+
+'''
+prep = ""
+call = "Picker(first: {elem.sample}).pick(true)"
+
+[[axes.form]]
+name = "generic"
+say = "a generic function"
+top = '''
+fn pick<T>(early: Bool, first: T, second: T) -> T {
+    if early {
+        return first
+    }
+    second
+}
+
+'''
+prep = ""
+call = "pick<{elem.type}>(true, {elem.sample}, {elem.other})"
+
+[[axes.form]]
+name = "lambda"
+say = "a lambda"
+top = ""
+prep = '''const pick: fn(Bool) -> {elem.type} = early => {
+        if early {
+            return {elem.sample}
+        }
+        {elem.other}
+    }
+    '''
+call = "pick(true)"
+
+[[axes.form]]
+name = "optional"
+say = "a function giving an optional"
+top = '''
+fn pick(early: Bool) -> {elem.type}? {
+    if early {
+        return {elem.sample}
+    }
+    none
+}
+
+'''
+prep = ""
+call = "pick(true)"

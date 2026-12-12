@@ -1,0 +1,48 @@
+// Item: workspace
+// Category: misuse
+// About: A member's own [limits] apply to it when the workspace is checked from the root, so its file past file_lines is a compile error.
+// Spec: 12.2, 12.1, 10.14, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, pub(out), kavach-toml.limits.file_lines
+// Fix: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [limits]
+//     file_lines = 10
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [limits]
+//     file_lines = 3
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         const cents_per_unit = 100
+//         const total = amount * cents_per_unit
+//         total                   // error: too-long
+//     }
+// expect compile error
+
+use money
+
+fn main() {
+    print(money.cents(3))
+}

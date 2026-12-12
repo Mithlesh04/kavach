@@ -1,0 +1,37 @@
+schema = 1
+item = "bytes"
+category = "convert"
+about = "Plain Bytes of {given.name} {len} bytes, made while running, become a Bytes<len: {len}> under try only when the length is exactly {len}."
+spec = "2.13, 2.9, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "for, bytes.len, catch"
+strength = "full"
+template = '''
+fn sized(count: Int) -> Bytes {
+    let made = Bytes([])
+    for _ in 0..count {
+        made = made + Bytes([7])
+    }
+    made
+}
+
+fn fit(data: Bytes) -> Int ! SizeError {
+    const fixed = try Bytes<len: {len}>(data)
+    fixed.len()
+}
+
+fn main() {
+    const got = fit(sized({len}{given.delta})) catch 0
+    print(got)
+}
+'''
+expect_output = ["{given.out}"]
+
+[axes]
+len = ["1", "2", "32", "64"]
+given = [
+  { name = "exactly",        delta = "",      out = "{len}" },
+  { name = "one less than",  delta = " - 1",  out = "0" },
+  { name = "one more than",  delta = " + 1",  out = "0" },
+]

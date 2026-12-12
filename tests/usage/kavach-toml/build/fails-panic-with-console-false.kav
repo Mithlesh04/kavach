@@ -1,0 +1,30 @@
+// Item: kavach-toml.build.console
+// Category: fails
+// About: With console = false a panic still ends the program, with a panic's exit code 101, though on Windows its message goes nowhere.
+// Spec: 10.5, 5.8, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: panic, std.cli.args
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     console = false
+// expect exit: 101
+
+use std.cli
+
+fn load(count: Int) -> Int {
+    if count < 0 {
+        panic("a note count can't be negative")
+    }
+    count
+}
+
+fn main() {
+    const count = cli.args().len() - 1
+    print(load(count))
+}

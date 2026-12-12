@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-call-result](inputs-call-result.kav) | inputs | positive | a function's result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-for](nest-in-for.kav) | nest | positive | pairs taken apart by a `for` |
 | [chain-map-join](chain-map-join.kav) | chain | positive | to_list, map, join |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-a-task-for-each-pair.cases.toml](mix-a-task-for-each-pair.cases.toml) | mix | positive, 3 rows | a spawned task for each pair, waited for in order |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, tuple keys, none values, dict values, Unicode |
 | [misuse-pairs-as-names](misuse-pairs-as-names.kav) | misuse | negative | the pairs stored as text |
 | n/a | fails | | it never fails while running |

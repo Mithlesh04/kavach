@@ -1,0 +1,29 @@
+// Item: std.video.aac_encoder
+// Category: basic
+// About: 1,500 frames of stereo sound give one AAC packet of 1,024 frames at once; `finish` gives the last, filled out with silence, and every packet is a key packet.
+// Spec: 14.38, 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.sound, for, list.map, list.all, lambda
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: at once: 1
+// expect output: [0, 1024]
+// expect output: all keys: true
+
+use std.audio
+use std.video
+
+fn main() ! VideoError uses Console {
+    let samples: [Float32] = []
+    for _ in 0..3_000 {
+        samples.push(Float32(0.0))
+    }
+    const enc = try video.aac_encoder(48_000, 2)
+    let packets = try enc.encode(audio.sound(samples, 48_000, 2))
+    print(`at once: {packets.len()}`)
+    packets += try enc.finish()
+    print(packets.map(p => p.at))
+    print(`all keys: {packets.all(p => p.key)}`)
+}

@@ -1,0 +1,27 @@
+schema = 1
+item = "let"
+category = "edges"
+about = "A let at an edge: {edge}."
+spec = "1.4, 2.1, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "list.push, operator.compound-assignment"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["edge", "code", "out"]
+rows = [
+  ["from-the-largest-to-the-smallest", "let n: Int8 = 127\n    n = -128\n    print(n)", "-128"],
+  ["up-to-the-largest-exactly", "let level: UInt8 = 250\n    level += 5\n    print(level)", "255"],
+  ["an-empty-list-then-items", "let names: [String] = []\n    names.push(\"asha\")\n    names.push(\"ravi\")\n    print(names.len())", "2"],
+  ["a-value-then-none", "let found: Int? = 7\n    found = none\n    print(found ?? -1)", "-1"],
+  ["empty-text-grows", "let text = \"\"\n    for word in [\"a\", \"b\"] {\n        text += word\n    }\n    print(text)", "ab"],
+  ["unicode-text", "let greeting = \"नमस्ते\"\n    greeting += \"!\"\n    print(greeting)", "नमस्ते!"],
+  ["a-unicode-char-changed", "let letter = 'é'\n    letter = 'ß'\n    print(letter)", "ß"],
+  ["set-to-itself", "let total = 5\n    total = total\n    print(total)", "5"],
+  ["changed-a-thousand-times", "let count = 0\n    for _ in 0..1000 {\n        count += 1\n    }\n    print(count)", "1000"],
+  ["an-underscore-name-never-read", "let _draft = 1\n    _draft = 2\n    print(\"done\")", "done"],
+]

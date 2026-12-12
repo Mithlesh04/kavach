@@ -13,7 +13,13 @@
 | [edges-compile-error](edges-compile-error.kav) | edges | negative | kavach build refuses a program with a type error and writes no executable. |
 | [edges-empty-main](edges-empty-main.kav) | edges | positive | A project whose main does nothing still builds, with exit code 0. |
 | [misuse-run-option](misuse-run-option.kav) | misuse | failure | --dry-run belongs to kavach run; kavach build doesn't take it and ends with exit code 2. |
+| [misuse-hot-is-for-run](misuse-hot-is-for-run.kav) | misuse | failure | --hot swaps in changed functions while kavach run runs the program; kavach build doesn't take it and ends with exit code 2. |
 | [recipes-ship-with-settings](recipes-ship-with-settings.kav) | recipes | positive | A service is built packed, with its log level set for production on the command line over [env.vars]. |
 | [recipes-workspace](recipes-workspace.kav) | recipes | positive | kavach build at a workspace's root builds every member, and ends with exit code 0 when all of them build. |
 | n/a | stages | | what `build` checks that `run` doesn't (`[build] icon`, the app settings) is in [kavach-toml/build/](../../kavach-toml/build/README.md) |
 | n/a | misuse | | a file that doesn't exist: the spec gives no exit code |
+| n/a | edges | | the symbol file written beside every program (`game.debug`, `game.pdb`, 10.5): it is binary, and `Expect-file:` holds text |
+| [chain-then-version](chain-then-version.kav) | chain | positive | The program kavach build writes carries what built it, so kavach version reads it and ends with exit code 0. |
+| [mix-path-dependency](mix-path-dependency.kav) | mix | positive | kavach build compiles the project's path dependency into the program, and ends with exit code 0. |
+| n/a | fails | | a build of correct code fails only when the machine fails it (no linker, a full disk), which a case can't cause; code it refuses is under `edges` and `misuse` |
+| n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

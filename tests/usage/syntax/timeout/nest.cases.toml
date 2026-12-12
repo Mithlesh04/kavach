@@ -1,0 +1,27 @@
+schema = 1
+item = "timeout"
+category = "nest"
+about = ".timeout nested with itself or another construct: {nesting}."
+spec = "9.6, 9.1, 3.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, std.time.Duration"
+template = '''
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+{top}fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "top", "body", "out"]
+rows = [
+  ["a-timeout-inside-a-call-given-a-timeout", "fn outer(n: Int) -> Int ! Error {\n    (try double(n).timeout(1.seconds)) + 1\n}\n\n", "print(try outer(4).timeout(2.seconds))", "9"],
+  ["a-timeout-in-an-argument-of-a-timeout", "", "print(try double(try double(2).timeout(1.seconds)).timeout(1.seconds))", "8"],
+  ["a-timeout-in-each-lambda-call-of-map", "", "const doubled = [1, 2, 3].map(n => double(n).timeout(1.seconds) catch 0)\n    print(doubled)", "[2, 4, 6]"],
+  ["a-timeout-inside-a-spawned-block", "", "const task = spawn {\n        double(5).timeout(1.seconds) catch 0\n    }\n    print(try task.wait())", "10"],
+  ["a-timeout-on-the-wait-of-a-task-given-within", "", "const task = spawn double(6) within 2.seconds\n    print(try task.wait().timeout(1.seconds))", "12"],
+  ["a-timeout-in-a-match-arm", "", "const mode = \"fast\"\n    const got = match mode {\n        \"fast\" => try double(7).timeout(1.seconds),\n        _ => 0,\n    }\n    print(got)", "14"],
+]

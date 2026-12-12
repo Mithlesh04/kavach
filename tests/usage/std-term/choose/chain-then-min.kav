@@ -1,0 +1,22 @@
+// Item: std.term.choose
+// Category: chain
+// About: A method is called on the index through ?., so a choice past the second is taken as the second.
+// Spec: 14.13, 2.7, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// Stdin:
+//     3
+// expect output: Size?
+// expect output:   1. S
+// expect output:   2. M
+// expect output:   3. XL
+// expect output: Choose 1-3: M
+
+use std.term
+
+fn main() {
+    const sizes = ["S", "M", "XL"]
+    print(sizes[term.choose("Size?", sizes)?.min(1) ?? 0])
+}

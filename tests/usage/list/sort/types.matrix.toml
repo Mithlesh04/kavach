@@ -1,0 +1,28 @@
+schema = 1
+item = "list.sort"
+category = "types"
+about = "On a list of {elem.type}, {fill.name}, sort, sort_by, min, max, min_by and max_by agree on one order."
+spec = "14.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "list.sort_by, list.min, list.max, list.min_by, list.max_by"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    const sorted = items.sort()
+    print(sorted.first() == items.min(), sorted.last() == items.max())
+    print(items.sort_by(x => x) == sorted, items.min_by(x => x) == items.min(), items.max_by(x => x) == items.max())
+    print(sorted.len())
+}
+"""
+expect_output = ["true true", "true true true", "{fill.len}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", len = "0" },
+  { name = "one", code = "[{elem.sample}]", len = "1" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", len = "3" },
+  { name = "both-ways", code = "[{elem.sample}, {elem.other}, {elem.other}, {elem.sample}]", len = "4" },
+]

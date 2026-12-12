@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if-let, dict.get
+// Uses: if let, dict.get
 // expect output: asha: ok
 // expect output: ravi: no token
 

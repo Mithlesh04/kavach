@@ -1,0 +1,23 @@
+schema = 1
+item = "std.uuid.Uuid.display"
+category = "forms"
+about = "A Uuid's text comes from {how}."
+spec = "14.36, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    const id = uuid.Uuid(high: 1, low: 2)
+    {code}
+}
+'''
+expect_output = ["00000000-0000-0001-0000-000000000002"]
+columns = ["form", "code", "how"]
+rows = [
+  ["print",       'print(id)',                "`print`"],
+  ["template",    'print(`{id}`)',            "a template"],
+  ["method",      'print(id.display())',      "`display()`"],
+  ["conversion",  'print(String(id))',        "`String(id)`"],
+]

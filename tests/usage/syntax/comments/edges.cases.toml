@@ -1,0 +1,23 @@
+schema = 1
+item = "comments"
+category = "edges"
+about = "A comment {how} is left out, and the program runs."
+spec = "1.2, 1.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}print("ran")
+}
+'''
+expect_output = ["ran"]
+columns = ["name", "how", "top", "body"]
+rows = [
+  ["empty-line-comment", "with nothing after `//`", "", "//\n    "],
+  ["empty-block-comment", "with nothing between `/*` and `*/`", "", "/**/\n    "],
+  ["unicode", "in another script", "", "// नमस्ते, दुनिया\n    "],
+  ["quotes-and-backticks", "holding quotes, a backtick and braces", "", "// \"text\" `a {template}` 'c'\n    "],
+  ["only-stars", "of stars", "", "/*****/\n    "],
+  ["before-everything", "before the first declaration of the file", "// The program starts here.\n/* A block before main. */\n\n", ""],
+  ["long", "of five hundred letters", "", "// aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    "],
+]

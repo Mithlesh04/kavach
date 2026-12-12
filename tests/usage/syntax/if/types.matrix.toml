@@ -1,0 +1,44 @@
+schema = 1
+item = "if"
+category = "types"
+about = "An if {form.about} gives a {elem.type}: the branch taken holds {elem.sample}."
+spec = "4.1, 1.9, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, const"
+strength = "pairwise"
+template = """
+{form.top}fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+# The type is always written, as an unwritten type makes a whole number an
+# `Int` (2.1), which a `UInt64` or a sized sample doesn't fit.
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "function-result"
+about = "as a function's last expression"
+top = "fn pick(first: Bool) -> {elem.type} {\n    if first { {elem.sample} } else { {elem.other} }\n}\n\n"
+body = "print(pick(true))"
+
+[[axes.form]]
+name = "typed-const"
+about = "set to a typed const"
+top = ""
+body = "const first = true\n    const picked: {elem.type} = if first { {elem.sample} } else { {elem.other} }\n    print(picked)"
+
+[[axes.form]]
+name = "else-if-branch"
+about = "taking its else if branch"
+top = "fn pick(rank: Int) -> {elem.type} {\n    if rank == 1 {\n        {elem.other}\n    } else if rank == 2 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }\n}\n\n"
+body = "print(pick(2))"
+
+[[axes.form]]
+name = "else-branch"
+about = "taking its else branch, as an argument"
+top = "fn show(value: {elem.type}) {\n    print(value)\n}\n\n"
+body = "const first = false\n    show(if first { {elem.other} } else { {elem.sample} })"

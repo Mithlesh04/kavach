@@ -1,0 +1,32 @@
+// Item: std.font.installed
+// Category: basic
+// About: The installed fonts come by family, then style, so each family's styles come together in the list.
+// Spec: 14.31.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.contains, std.font.InstalledFont
+// Needs: machine
+// expect output: true
+
+use std.font
+
+/// Whether no family comes back after another family came between.
+fn families_together(fonts: [InstalledFont]) -> Bool {
+    let done: [String] = []
+    let current = ""
+    for f in fonts {
+        if f.family != current {
+            if done.contains(f.family) {
+                return false
+            }
+            done.push(current)
+            current = f.family
+        }
+    }
+    true
+}
+
+fn main() uses System, Console {
+    print(families_together(font.installed()))
+}

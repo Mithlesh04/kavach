@@ -1,0 +1,17 @@
+// Item: std.net.parse_ip
+// Category: misuse
+// About: net.parse_ip takes the address as text, not as a number.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const router = try net.parse_ip("192.168.0.1")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const router = try net.parse_ip(3232235521)     // error: type-mismatch
+    print(router)
+}

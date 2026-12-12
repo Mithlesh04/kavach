@@ -1,0 +1,27 @@
+schema = 1
+item = "recursion"
+category = "inputs"
+about = "The recursive call is given {input}, so each call is closer to the end."
+spec = "3.8, 3.2, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "if, list.slice"
+template = '''
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "decl", "call", "out"]
+rows = [
+  ["one-less", "fn sum_to(n: Int) -> Int {\n    if n == 0 { 0 } else { n + sum_to(n - 1) }\n}", "sum_to(4)", "10"],
+  ["half", "fn halvings(n: Int) -> Int {\n    if n <= 1 { 0 } else { 1 + halvings(n / 2) }\n}", "halvings(32)", "5"],
+  ["the-rest-of-a-list", "fn total(items: [Int]) -> Int {\n    if items.len() == 0 { 0 } else { items[0] + total(items[1:]) }\n}", "total([3, 4, 5])", "12"],
+  ["the-rest-of-a-text", "fn backwards(text: String) -> String {\n    if text.len() == 0 { \"\" } else { backwards(text[1:]) + text[0:1] }\n}", "backwards(\"chai\")", "iahc"],
+  ["a-named-argument", "fn count_down(from: Int, step: Int = 1) -> Int {\n    if from <= 0 { 0 } else { 1 + count_down(from: from - step, step: step) }\n}", "count_down(10, step: 3)", "4"],
+  ["a-default-left-out", "fn depth(n: Int, seen: Int = 0) -> Int {\n    if n == 0 { seen } else { depth(n - 1, seen: seen + 1) }\n}", "depth(6)", "6"],
+  ["a-field", "type Node {\n    value: Int\n    next: Node?\n}\n\nfn length(node: Node?) -> Int {\n    match node {\n        none => 0,\n        n => 1 + length(n.next),\n    }\n}", "length(Node(value: 1, next: Node(value: 2, next: none)))", "2"],
+  ["two-smaller-values", "fn paths(right: Int, down: Int) -> Int {\n    if right == 0 or down == 0 { 1 } else { paths(right - 1, down) + paths(right, down - 1) }\n}", "paths(2, 2)", "6"],
+]

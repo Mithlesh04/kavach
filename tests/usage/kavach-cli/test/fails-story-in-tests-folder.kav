@@ -1,0 +1,38 @@
+// Item: kavach-cli.test
+// Category: fails
+// About: A test block in tests/ that fails fails the run, with exit code 1, so the folder is tested as the code beside it is.
+// Spec: 10.6, 11.8, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, use
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     pub fn total_paid(list: [Order]) -> Int {
+//         list.sum(order => order.amount)
+//     }
+// File: tests/checkout.kav
+//     use orders.{Order, total_paid}
+//
+//     test "an unpaid order doesn't count" {
+//         const list = [Order(id: 1, amount: 100, paid: true), Order(id: 2, amount: 50, paid: false)]
+//         assert total_paid(list) == 100
+//     }
+// expect test fail
+// expect exit: 1
+
+use orders
+
+fn main() {
+    print(orders.total_paid([]))
+}

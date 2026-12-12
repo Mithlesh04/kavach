@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | literal, variable, joined lists, filter result, slice, range |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items |
 | [nest-in-condition](nest-in-condition.kav) | nest | positive | inside `not` in an `if` |
 | [chain-after-pop](chain-after-pop.kav) | chain | positive | after filter and map, and after pop |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | a `while` with `pop` and `if let`, `match` guards, `?.` on a dict, an error function with `try`, a generic bound, tasks, a default argument, `require` and `ensure`, a module constant in a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | items that look empty are still items |
 | [misuse-not-on-a-list](misuse-not-on-a-list.kav) | misuse | negative | `not queue` on a list is refused |
 | n/a | fails | | it never fails while running |

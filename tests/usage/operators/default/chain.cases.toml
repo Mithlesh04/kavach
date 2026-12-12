@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.default"
+category = "chain"
+about = "The value `??` gives feeds the next call: {why}."
+spec = "2.7, 1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, string.len, list.len, int.abs"
+template = '''
+fn main() {
+    {prep}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "prep", "expr", "out", "why"]
+rows = [
+  ["then-upper", "const nick: String? = none", "(nick ?? \"guest\").upper()", "GUEST", "the default, in capitals"],
+  ["then-len-of-a-list", "const found: [Int]? = none", "(found ?? []).len()", "0", "an empty list stands in"],
+  ["then-abs", "const change: Int? = -12", "(change ?? 0).abs()", "12", "the value held, made positive"],
+  ["then-compared", "const age: Int? = none", "(age ?? 0) >= 18", "false", "the default is compared"],
+  ["after-a-method-through-optional-chain", "const word: String? = \"tea\"", "word?.upper() ?? \"none\"", "TEA", "`?.` calls the method, `??` ends the chain"],
+]

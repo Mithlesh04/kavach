@@ -1,0 +1,23 @@
+// Item: std.http.get3
+// Category: basic
+// About: http.get3 sends GET over HTTP/3; in a test given Net = fake nothing leaves the machine and QUIC can't connect, so it fails with a Network error.
+// Spec: 14.11, 11.8, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match
+// Stages: test
+// expect test pass
+
+use std.http
+
+test "get3 on the fake network" uses Net with Net = fake {
+    const network_error = match http.get3("https://shop.example/menu") {
+        ok(_) => false,
+        err(e) => match e {
+            HttpError.Network(_) => true,
+            _ => false,
+        },
+    }
+    assert network_error
+}

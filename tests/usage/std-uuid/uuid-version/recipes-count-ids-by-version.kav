@@ -1,0 +1,21 @@
+// Item: std.uuid.Uuid.version
+// Category: recipes
+// About: A log's ids are counted by version, to see how many came from the old random scheme.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse, list.map, list.count_by
+// expect output: {7: 2, 4: 1}
+
+use std.uuid
+
+fn main() {
+    const lines = [
+        "0190163d-8694-739b-aea5-966c26f8ad91",
+        "919108f7-52d1-4320-9bac-f847db4148a8",
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+    ]
+    const ids = lines.map(t => uuid.parse(t) catch _ => uuid.Uuid(high: 0, low: 0))
+    print(ids.count_by(id => id.version()))
+}

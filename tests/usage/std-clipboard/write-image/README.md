@@ -7,6 +7,7 @@
 | [basic-picture-read-back](basic-picture-read-back.kav) | basic | positive | the same picture comes back |
 | [forms-named-argument](forms-named-argument.kav) | forms | positive | the picture passed as `img:` |
 | [mix-text-replaces-picture](mix-text-replaces-picture.kav) | mix | positive | `none` after text is written |
+| [mix-a-swatch-picked-from-a-dict](mix-a-swatch-picked-from-a-dict.kav) | mix | positive | a swatch from a dict copied in a `for` loop with `if let`, its width read with `?.` and `??` |
 | [edges-one-pixel](edges-one-pixel.kav) | edges | positive | the smallest picture, one pixel |
 | [misuse-takes-an-image](misuse-takes-an-image.kav) | misuse | negative | a `[UInt8]` instead of an `Image` |
 | [recipes-copy-a-colour-swatch](recipes-copy-a-colour-swatch.kav) | recipes | positive | a square of one colour made and copied |

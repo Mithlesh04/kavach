@@ -5,13 +5,13 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: spawn, task.wait, catch, while, duration
+// Uses: spawn, task.wait, catch, while, std.time.Duration, operator.logic
 // expect output: 300
 // expect output: 250
 
 fn live_price(item: String) -> Int {
     let n = 0
-    while item == "slow" {
+    while item == "slow" and n >= 0 {
         n = n % 1000 + 1
     }
     item.len() * 100 + n

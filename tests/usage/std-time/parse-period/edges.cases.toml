@@ -1,0 +1,27 @@
+schema = 1
+item = "std.time.parse_period"
+category = "edges"
+about = "time.parse_period reads {text} ({name}), and iso writes it as {shown}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_period("{text}")).iso())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["a-period-of-nothing-in-days",       "P0D",              "PT0S"],
+  ["seconds-into-minutes",              "PT60S",            "PT1M"],
+  ["seconds-into-an-hour",              "PT3600S",          "PT1H"],
+  ["minutes-and-seconds",               "PT90S",            "PT1M30S"],
+  ["a-negative-hour-and-a-half",        "PT-90M",           "PT-1H-30M"],
+  ["end-zeros-of-a-fraction-dropped",   "PT1.000S",         "PT1S"],
+  ["a-fraction-kept-short",             "PT0.250S",         "PT0.25S"],
+  ["nine-digits-of-a-fraction",         "PT0.123456789S",   "PT0.123S"],
+  ["months-are-never-days",             "P45D",             "P45D"],
+]

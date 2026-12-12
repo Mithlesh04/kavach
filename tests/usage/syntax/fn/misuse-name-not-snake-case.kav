@@ -9,6 +9,10 @@
 //     fn total_price(price: Int, count: Int) -> Int {
 //         price * count
 //     }
+//
+//     fn main() {
+//         print(total_price(40, 3))
+//     }
 // expect compile error
 
 fn totalPrice(price: Int, count: Int) -> Int {     // error: style

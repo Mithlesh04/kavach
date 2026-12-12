@@ -1,0 +1,37 @@
+schema = 1
+item = "operator.default"
+category = "inputs"
+about = "`??` with an optional from {left.about} that {state.name}, and the default 4 from {right.about}, gives {state.out}."
+spec = "2.7, 1.4, 2.2, 2.4, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, dict, operator.optional-chain"
+strength = "pairwise"
+template = '''
+{left.top}{right.top}fn main() {
+    {left.prep}{right.prep}print({left.code} ?? {right.code})
+}
+'''
+expect_output = ["{state.out}"]
+
+[axes]
+state = [
+  { name = "is none", value = "none", out = "4" },
+  { name = "holds 12", value = "12", out = "12" },
+]
+left = [
+  { name = "const", about = "a const", top = "", prep = "const saved: Int? = {state.value}\n    ", code = "saved" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let saved: Int? = 0\n    saved = {state.value}\n    ", code = "saved" },
+  { name = "call", about = "a call's result", top = "fn saved() -> Int? {\n    {state.value}\n}\n\n", prep = "", code = "saved()" },
+  { name = "field", about = "a record's optional field", top = "type Setting {\n    saved: Int?\n}\n\n", prep = "const setting = Setting(saved: {state.value})\n    ", code = "setting.saved" },
+  { name = "list-item", about = "an item of a list of optionals", top = "", prep = "const saved: [Int?] = [{state.value}, 7]\n    ", code = "saved[0]" },
+  { name = "optional-chain", about = "a `?.` read", top = "type Setting {\n    saved: Int?\n}\n\n", prep = "const setting: Setting? = Setting(saved: {state.value})\n    ", code = "setting?.saved" },
+]
+right = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "4" },
+  { name = "const", about = "a const", top = "", prep = "const fallback = 4\n    ", code = "fallback" },
+  { name = "call", about = "a call's result", top = "fn fallback() -> Int {\n    4\n}\n\n", prep = "", code = "fallback()" },
+  { name = "item", about = "a list item", top = "", prep = "const fallbacks = [4, 9]\n    ", code = "fallbacks[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "2 + 2" },
+  { name = "another-default", about = "another `??`", top = "", prep = "const spare: Int? = none\n    ", code = "spare ?? 4" },
+]

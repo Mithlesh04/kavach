@@ -1,0 +1,58 @@
+// Item: std.http.h2.respond
+// Category: recipes
+// About: A small HTTP/2 server answers each request on one connection by its path, with 404 for the rest.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, match, type
+// Needs: net
+// expect output: /menu: 200 tea, coffee
+// expect output: /admin: 404 no such page
+
+use std.http
+use std.http.h2
+use std.net
+
+type Answer {
+    status: String
+    text: String
+}
+
+fn route(path: String) -> Answer {
+    match path {
+        "/menu" => Answer(status: "200", text: "tea, coffee"),
+        _ => Answer(status: "404", text: "no such page"),
+    }
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        const answer = route(m.headers.get(":path") ?? "/")
+        link = try h2.respond(link, m.stream, [Header(name: ":status", value: answer.status)], answer.text.bytes())
+    }
+}
+
+fn get(c: H2Client, path: String) -> String ! H2Error uses Net {
+    const reply = try c.request([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: path),
+    ], Bytes([]))
+    `{path}: {reply.headers.get(":status") ?? "?"} {reply.body.text() ?? "?"}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    print(try get(c, "/menu"))
+    print(try get(c, "/admin"))
+    c.close()
+}

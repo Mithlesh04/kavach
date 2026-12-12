@@ -1,0 +1,25 @@
+// Item: provide
+// Category: fails
+// About: The value is worked out once before the block starts, so a value that breaks its type's invariant panics and the block never runs.
+// Spec: 3.12, 7.3, 7.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: invariant
+// expect output: before
+// expect panic: contract failed: invariant seats >= 0
+// expect exit: 101
+
+type Table {
+    seats: Int
+
+    invariant seats >= 0
+}
+
+fn main() {
+    print("before")
+    const booked = "".len() - 1
+    provide Table = Table(seats: booked) {
+        print("inside")
+    }
+}

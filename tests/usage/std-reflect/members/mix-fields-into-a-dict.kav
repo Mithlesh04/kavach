@@ -1,0 +1,37 @@
+// Item: std.reflect.members
+// Category: mix
+// About: A lambda that closes over a local MemberKind filters a record's members to its fields, a for loop puts each field's type in a dict that prints whole, and if let finds the method.
+// Spec: 14.32, 2.2, 2.6, 2.7, 3.3, 4.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, record.methods, optional, lambda, list.filter, list.find, list.map, list.join, for, dict, let, if let
+// expect output: {"id": "Int", "note": "String?", "total": "Float"}
+// expect output: with_tax(rate: Float) -> Float
+// expect output: 150.0
+
+use std.reflect.{MemberKind}
+
+type Order {
+    id: Int
+    note: String?
+    total: Float
+
+    fn with_tax(self, rate: Float) -> Float {
+        self.total * (1.0 + rate)
+    }
+}
+
+fn main() {
+    const wanted = MemberKind.Field
+    let types: {String: String} = {:}
+    for m in Order.members().filter(f => f.kind == wanted) {
+        types[m.name] = m.result
+    }
+    print(types)
+    if let method = Order.members().find(f => f.kind == MemberKind.Method) {
+        const params = method.params.map(p => `{p.name}: {p.type_name}`).join(", ")
+        print(`{method.name}({params}) -> {method.result}`)
+    }
+    print(Order(id: 1, note: none, total: 100.0).with_tax(0.5))
+}

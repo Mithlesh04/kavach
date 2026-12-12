@@ -5,13 +5,13 @@ about = "random.int({from}, {until}) holds one value, so it always gives {from}:
 spec = "14.15"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.random
 
 fn main() {
     print(random.int({from}, {until}))
 }
-"""
+'''
 expect_output = ["{from}"]
 columns = ["name", "from", "until"]
 rows = [

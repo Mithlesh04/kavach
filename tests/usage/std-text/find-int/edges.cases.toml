@@ -21,4 +21,5 @@ rows = [
   ["unicode-minus", 'text.find_int("−5") ?? 0',         "5",    "Only - is a sign: the minus sign U+2212 is another mark."],
   ["other-digits",  'text.find_int("٣")',               "none", "Only 0 to 9 are digits."],
   ["empty",         'text.find_int("")',                "none", "Empty text holds no number."],
+  ["after-a-label", 'text.find_int("Total: 42 items") ?? 0', "42",  "The number after a label and a colon is found."],
 ]

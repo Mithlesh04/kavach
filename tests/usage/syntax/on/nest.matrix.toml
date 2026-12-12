@@ -1,0 +1,41 @@
+schema = 1
+item = "on"
+category = "nest"
+about = "An outer loop written `{outer.code}` holds an inner one written `{inner.code}`; each level gives the one-core result."
+spec = "4.9, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for"
+strength = "pairwise"
+check = ["same-every-core-count"]
+template = '''
+fn main() {
+    let out = [0, 0]
+    {outer.code}for row in 0..2 {
+        let sum = 0
+        {inner.code}for col in 0..3 {
+            sum += row + col
+        }
+        out[row] = sum
+    }
+    print(out)
+}
+'''
+expect_output = ["[3, 6]"]
+
+[axes]
+outer = [
+  { name = "one-core", code = "" },
+  { name = "cores", code = "on cores " },
+  { name = "cores-2", code = "on cores(2) " },
+  { name = "threads-2", code = "on threads(2) " },
+]
+inner = [
+  { name = "one-core", code = "" },
+  { name = "cores", code = "on cores " },
+  { name = "cores-2", code = "on cores(2) " },
+  { name = "threads-2", code = "on threads(2) " },
+]
+
+[run]
+cores = [1, 2, "all"]

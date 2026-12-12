@@ -1,0 +1,33 @@
+// Item: interface.implements
+// Category: mix
+// About: A generic function bound by an interface filters with a lambda that keeps a budget and gives an optional, read with ?. and ??.
+// Spec: 2.8, 2.9, 3.3, 2.7, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, list.filter, list.first, lambda, operator.optional-chain, operator.default
+// expect output: Poems
+// expect output: nothing
+
+interface Priced {
+    fn price(self) -> Int
+}
+
+type Book: Priced {
+    title: String
+    pages: Int
+
+    fn price(self) -> Int {
+        self.pages / 10
+    }
+}
+
+fn first_within<T: Priced>(items: [T], budget: Int) -> T? {
+    items.filter(i => i.price() <= budget).first()
+}
+
+fn main() {
+    const books = [Book(title: "Atlas", pages: 900), Book(title: "Poems", pages: 120), Book(title: "Maps", pages: 80)]
+    print(first_within(books, 20)?.title ?? "nothing")
+    print(first_within(books, 5)?.title ?? "nothing")
+}

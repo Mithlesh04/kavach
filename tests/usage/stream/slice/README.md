@@ -2,7 +2,7 @@
 
 `s[a:b:step]` gives a new stream of some items. Its parts count from the start and its step is above 0; the end of the slice stops reading. `#k` and a negative step are compile errors. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
+Spec 2.22 says slices of a stream are not built yet: every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
 
 | Case | Category | Check | About |
 |---|---|---|---|

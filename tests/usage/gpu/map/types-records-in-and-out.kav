@@ -1,0 +1,27 @@
+// Item: list.map
+// Category: types
+// About: A list of records maps on the GPU through a `gpu fn` that takes and gives the record, whole items at a time.
+// Spec: 15.1, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, record, lambda
+// Needs: gpu
+// expect output: [3, 7]
+// expect output: [1, 2]
+
+type Particle {
+    x: Int32
+    v: Int32
+}
+
+gpu fn step(p: Particle) -> Particle {
+    Particle(x: p.x + p.v, v: p.v)
+}
+
+fn main() {
+    const particles = [Particle(x: 2, v: 1), Particle(x: 5, v: 2)]
+    const moved = particles.map(step)
+    print(moved.map(p => p.x))
+    print(moved.map(p => p.v))
+}

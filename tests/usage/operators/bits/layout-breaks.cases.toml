@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.bits"
+category = "layout"
+about = "{why}, so the statement ends where the line does (1.1)."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {code}
+    print(mask)
+}
+'''
+fix = '''
+fn main() {
+    {fixed}
+    print(mask)
+}
+'''
+expect_compile_error = true
+columns = ["case", "code", "fixed", "why"]
+rows = [
+  ["and-starts-a-line", "const mask = 12\n        & 2    // error: syntax", "const mask = 12 &\n        2", "A line that starts with `&` doesn't continue the line before it"],
+  ["or-starts-a-line", "const mask = 12\n        | 2    // error: syntax", "const mask = 12 |\n        2", "A line that starts with `|` doesn't continue the line before it"],
+  ["xor-starts-a-line", "const mask = 12\n        ^ 2    // error: syntax", "const mask = 12 ^\n        2", "A line that starts with `^` doesn't continue the line before it"],
+  ["shift-left-starts-a-line", "const mask = 12\n        << 2    // error: syntax", "const mask = 12 <<\n        2", "A line that starts with `<<` doesn't continue the line before it"],
+  ["shift-right-ends-a-line", "const mask = 12 >>    // error: syntax","const mask = 12 >> 2", "A line that ends with `>>` doesn't continue, as `>>` also closes types"],
+]

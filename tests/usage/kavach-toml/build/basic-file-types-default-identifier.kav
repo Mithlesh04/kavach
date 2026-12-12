@@ -1,0 +1,30 @@
+// Item: kavach-toml.build.file_types
+// Category: basic
+// About: A file type's new type takes the default identifier, local.notes, when identifier is left out, and notes.xml names it with the type's comment and glob.
+// Spec: 10.17, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.build.identifier
+// Only: linux
+// Command: kavach build --bundle
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     file_types = [{ name = "Plan", extensions = ["plan"] }]
+// Expect-file: .kavach/bundle/notes.xml
+//     <?xml version="1.0" encoding="UTF-8"?>
+//     <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+//       <mime-type type="application/x-local.notes-plan">
+//         <comment>Plan</comment>
+//         <glob pattern="*.plan"/>
+//       </mime-type>
+//     </mime-info>
+// expect exit: 0
+
+fn main() {
+    print("notes ready")
+}

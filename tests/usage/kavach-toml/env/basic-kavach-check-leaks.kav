@@ -1,0 +1,22 @@
+// Item: env.KAVACH_CHECK_LEAKS
+// Category: basic
+// About: KAVACH_CHECK_LEAKS=1 reports only Shared values a cycle keeps alive; a program whose back link is a Weak has none, and prints as without it.
+// Spec: 6.1, 6.2, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Shared, Weak
+// Env: KAVACH_CHECK_LEAKS=1
+// expect output: hall
+
+type Room {
+    name: String
+}
+
+fn main() {
+    const hall = Shared(Room(name: "hall"))
+    const back = hall.weak()
+    if let room = back.shared() {
+        print(room.get().name)
+    }
+}

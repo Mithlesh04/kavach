@@ -2,7 +2,7 @@
 
 `s.for_each(f)` calls `f` on every item, in order, and gives nothing. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
+The misuse case with `forEach` says `Known-bug: not built (spec 13.6)`: 13.6 doesn't build `not-kavach` for other languages' method names yet.
 
 | Case | Category | Check | About |
 |---|---|---|---|

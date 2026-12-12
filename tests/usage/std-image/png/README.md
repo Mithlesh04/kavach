@@ -8,3 +8,4 @@
 | [edges-transparent-pixel-kept](edges-transparent-pixel-kept.kav) | edges | positive | opacity 0 and 128 kept |
 | [misuse-gives-bytes](misuse-gives-bytes.kav) | misuse | negative | kept in a `String` |
 | n/a | inputs, nest, chain | | it takes one `Image`; chained in [decode](../decode/chain-png-round-trip.kav) |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

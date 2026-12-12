@@ -1,0 +1,18 @@
+// Item: std.time.parse_period
+// Category: types
+// About: A Period read from text has three fields: months and days, whole numbers, and duration, a Duration.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 14 3 14405500
+
+use std.time
+
+fn main() ! Error {
+    const p = try time.parse_period("P1Y2M3DT4H5.5S")
+    const months: Int = p.months
+    const days: Int = p.days
+    const rest: Duration = p.duration
+    print(`{months} {days} {rest.ms}`)
+}

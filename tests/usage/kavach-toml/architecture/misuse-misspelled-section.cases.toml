@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "misuse"
+about = "[{section}] is not [architecture]: a section kavach.toml doesn't have is an error, so the rules can't be lost to a typo."
+spec = "10.11, 12.4, 13.6"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n[{section}]  # error: settings\n{line}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"company\"\n\n[architecture]\nlayers = [\"apps\", \"libs\"]\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["name", "section", "line"]
+rows = [
+  ["architectures",  "architectures",   "layers = [\"apps\", \"libs\"]" ],
+  ["architecure",    "architecure",     "layers = [\"apps\", \"libs\"]" ],
+  ["arch",           "arch",            "layers = [\"apps\", \"libs\"]" ],
+  ["layers",         "layers",          "apps = [\"libs\"]" ],
+]

@@ -1,12 +1,27 @@
 # ask
 
-`ask<T>(prompt, model: m)` sends a prompt to an AI model and gives a checked value of `T`, or fails with an `AiError`. It needs `Ai`. These cases never reach a real model: they are compile errors. Spec [8.4](../../../../docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md).
+`ask<T>(prompt, model: m)` sends a prompt to an AI model and gives a checked value of `T`, or fails with an `AiError`. It needs `Ai`. These cases never reach a real model: each running case names, with `api_key_env`, a key variable that is never set, so the call fails with `AiError.NoKey` before anything is sent (8.4), and the code handles that. Spec [8.4](../../../../docs/spec/08-capabilities-and-agents/04-typed-ai-calls.md).
 
 | Case | Category | Check | About |
 |---|---|---|---|
+| [basic-key-not-set](basic-key-not-set.kav) | basic | positive | with no key set, the ask fails with `NoKey` and `catch` gives a default |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 6 rows | the model from a function, written in the call, a module constant, a list, the agent's `model`; `ai.ask_full` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 7 rows | the prompt as a literal, a template, a `const`, a `let`, a call, joined text, text over lines |
+| [types.cases.toml](types.cases.toml) | types | positive, values.toml rows | `ask<T>` for each built-in type with a schema (not `Bytes`, which has none: 8.4) |
+| [types-shapes.cases.toml](types-shapes.cases.toml) | types | positive, 7 rows | a record, a union, a list, a dict, a tuple, an optional, a list of records |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 7 rows | in a template, an argument, a list literal, another ask's handler, an `if` branch, a `match` arm, a loop body |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the value with its `catch` feeds `upper`, `len`, `min`, `map` and `sum`, `split` |
+| [places.cases.toml](places.cases.toml) | places | positive, 9 rows | `main`, a function with `uses Ai`, a `pub` one, one that passes the error on, a lambda, a method, a task, an agent handler, a loop |
+| [places-in-a-script](places-in-a-script.kav) | places | positive | a script's top level, with no `main` |
+| [mix-match-on-the-error](mix-match-on-the-error.kav) | mix | positive | `catch` with a `match` on the `AiError` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | a list of one model, the same model twice, two models: `NoKey` never moves on |
 | [misuse-needs-ai](misuse-needs-ai.kav) | misuse | negative | a function without `Ai` |
 | [misuse-missing-try](misuse-missing-try.kav) | misuse | negative | the result taken without `try` |
 | [misuse-secret-in-prompt](misuse-secret-in-prompt.kav) | misuse | negative | a secret in the prompt |
-| n/a | basic | | a positive case must get an answer without a real model. The spec doesn't say whether a `test` block given `uses Ai` gets the generated answers of 11.5 or reaches the provider (8.4 moves its calls with `KAVACH_AI_URL`, so it seems to reach it): an open question |
+| [misuse-type-that-holds-itself](misuse-type-that-holds-itself.kav) | misuse | negative | a record that holds itself has no schema |
+| [fails-key-not-set-ends-main](fails-key-not-set-ends-main.kav) | fails | failure | `NoKey` passed on with `try` ends `main` with exit code 1 |
+| [recipes-tag-reviews-offline](recipes-tag-reviews-offline.kav) | recipes | positive | reviews tagged by the model, or from their stars when it can't be reached |
+| [stages-test-block-gets-generated-answers](stages-test-block-gets-generated-answers.kav) | stages | positive | under `kavach test`, a `test` block's ask gets a generated answer of its type (11.8) |
+| n/a | layout | | made by the tool from the cases above; no line break changes an ask's meaning (1.1) |
 
-Already in the conformance tests: `AiError`'s variants, a `Model` with `temperature`, model lists, prices and counts, dicts and tuples on the wire ([tests/conformance/08-capabilities](../../../conformance/08-capabilities/README.md)). Not written: fallbacks, retries and costs, which need a fake provider server; the format has no way to start one.
+Already in the conformance tests: `AiError`'s variants, a `Model` with `temperature`, model lists, prices and counts, dicts and tuples on the wire ([tests/conformance/08-capabilities](../../../conformance/08-capabilities/README.md)). Not written: answers, fallbacks that move on, retries and costs, which need a fake provider server; the format has no way to start one.

@@ -11,12 +11,12 @@
 
 use std.system
 
-fn start_check(me: User) -> String {
+fn start_check(me: system.User) -> String {
     if me.admin { "refused: run this as a normal user" } else { "starting" }
 }
 
 fn main() {
-    print(start_check(User(name: "root", home: "/root", admin: true)))
-    print(start_check(User(name: "asha", home: "/home/asha", admin: false)))
+    print(start_check(system.User(name: "root", home: "/root", admin: true)))
+    print(start_check(system.User(name: "asha", home: "/home/asha", admin: false)))
     const _now = start_check(system.user())
 }

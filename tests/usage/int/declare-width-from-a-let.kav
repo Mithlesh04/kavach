@@ -1,0 +1,18 @@
+// Item: int
+// Category: declare
+// About: A width must be known while compiling, so a let, which can change, can't give one.
+// Spec: 2.1, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const width = 12
+//     const value: UInt<bits: width> = 7
+//     print(value)
+// expect compile error
+
+fn main() {
+    let width = 12
+    const value: UInt<bits: width> = 7       // error: check
+    print(value)
+}

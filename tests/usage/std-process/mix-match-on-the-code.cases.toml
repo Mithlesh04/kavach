@@ -1,0 +1,27 @@
+schema = 1
+item = "std.process.{func}"
+category = "mix"
+about = "A for loop calls process.{func} with a good option and a bad one, and a match on each code says which went well."
+spec = "14.23, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+uses = "for, match"
+template = '''
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    for flag in ["--version", "--no-such-option-for-usage"] {
+        match {code} {
+            0 => print("ok"),
+            _ => print("failed"),
+        }
+    }
+}
+'''
+expect_output = ["ok", "failed"]
+columns = ["func", "code"]
+rows = [
+  ["run",   '(try process.run("git", [flag])).code'],
+  ["start", '(try process.start("git", [flag])).wait().code'],
+]

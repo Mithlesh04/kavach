@@ -13,6 +13,7 @@
 | [chain-then-count-ones](chain-then-count-ones.kav) | chain | positive | then `count_ones` |
 | [places-in-lambda](places-in-lambda.kav) | places | positive | inside a filter's lambda |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | in a `for` loop with `if` |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `bit-and`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | with 0, with -1, all bits set |
 | [misuse-float](misuse-float.kav) | misuse | negative | on a `Float` |
 | n/a | fails | | bit_and never fails |

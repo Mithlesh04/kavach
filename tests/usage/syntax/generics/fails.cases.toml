@@ -1,0 +1,33 @@
+schema = 1
+item = "generics"
+category = "fails"
+about = "Whole-number arithmetic in generic code made for {type} panics as elsewhere: {why}."
+spec = "2.9, 5.6, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "fn, list, for, operator.compound-assignment"
+template = """
+fn total<T: Number>(items: [T]) -> T {
+    let sum = T(0)
+    for x in items {
+        sum += x
+    }
+    sum
+}
+
+fn share<T: Number>(amount: T, people: T) -> T {
+    amount / people
+}
+
+fn main() {
+    const parts: [{type}] = [{a}, {b}]
+    print(share(total(parts), parts[1]))
+}
+"""
+expect_panic = ""
+columns = ["case", "type", "a", "b", "why"]
+rows = [
+  ["int8-overflow", "Int8", "100", "28", "100 + 28 doesn't fit in Int8"],
+  ["uint8-overflow", "UInt8", "250", "6", "250 + 6 doesn't fit in UInt8"],
+  ["int-division-by-zero", "Int", "5", "0", "a division by zero"],
+]

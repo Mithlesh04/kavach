@@ -1,0 +1,15 @@
+// Item: kavach-cli.new
+// Category: chain
+// About: The src/main.kav that kavach new writes prints a greeting, so kavach run on it ends with exit code 0.
+// Spec: 10.5, 10.3, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.run
+// Command: kavach new notes
+// Command: kavach run notes/src/main.kav
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

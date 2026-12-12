@@ -1,0 +1,27 @@
+schema = 1
+item = "ask"
+category = "forms"
+about = "An ask whose model is {how} fails with NoKey when the key's variable isn't set."
+spec = "8.4, 8.3, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "catch, agent"
+template = '''
+type Verdict {
+    risky: Bool
+}
+{top}
+fn main() {
+    {body}
+}
+'''
+expect_output = ["NoKey(variable: \"KAVACH_USAGE_NO_SUCH_KEY\")"]
+columns = ["name", "how", "top", "body"]
+rows = [
+  ["function", "a call of a function with no parameters", "\nfn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n", "const v = ask<Verdict>(\"Risky?\", model: offline()) catch e => {\n        print(e)\n        Verdict(risky: true)\n    }\n    assert v.risky"],
+  ["written-in-the-call", "a `Model` written in the call", "", "const v = ask<Verdict>(\"Risky?\", model: Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")) catch e => {\n        print(e)\n        Verdict(risky: true)\n    }\n    assert v.risky"],
+  ["module-constant", "a module constant set to a `Model`", "\nconst offline = Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n", "const v = ask<Verdict>(\"Risky?\", model: offline) catch e => {\n        print(e)\n        Verdict(risky: true)\n    }\n    assert v.risky"],
+  ["list-of-models", "a list of models, where NoKey doesn't move on to the next", "\nfn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\nfn backup() -> Model {\n    Model(name: \"claude-opus-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY_2\")\n}\n", "const v = ask<Verdict>(\"Risky?\", model: [offline(), backup()]) catch e => {\n        print(e)\n        Verdict(risky: true)\n    }\n    assert v.risky"],
+  ["agent-model", "the agent's `model`, which its handler's ask uses", "\nfn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n\nagent Reviewer {\n    model offline()\n    can Ai, Console\n\n    on check(text: String) -> String {\n        const v = ask<Verdict>(text) catch e => {\n            print(e)\n            Verdict(risky: true)\n        }\n        `{v.risky}`\n    }\n}\n", "const bot = Reviewer.start()\n    const _answer = bot.check(\"Risky?\") catch \"\""],
+  ["ask-full", "given to `ai.ask_full`, which fails as `ask` does", "\nuse std.ai\n\nfn offline() -> Model {\n    Model(name: \"claude-haiku-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY\")\n}\n", "const asked = ai.ask_full<Verdict>(\"Risky?\", model: offline()) catch e => {\n        print(e)\n        return\n    }\n    print(asked.value.risky)"],
+]

@@ -1,0 +1,26 @@
+schema = 1
+item = "module-constant"
+category = "fails"
+about = "A module constant whose call panics with {failure} stops the program before main starts, so main prints nothing."
+spec = "1.13, 5.6, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "fn"
+template = '''
+fn {func}
+
+const value = {call}
+
+fn main() {
+    print("started")
+    print(value)
+}
+'''
+expect_panic = ""
+columns = ["failure", "func", "call"]
+rows = [
+  ["an-index-past-the-end", "pick(items: [Int], at: Int) -> Int {\n    items[at]\n}", "pick([1, 2], 2)"],
+  ["a-division-by-zero", "share(total: Int, people: Int) -> Int {\n    total / people\n}", "share(10, 0)"],
+  ["an-overflow", "grow(level: Int8) -> Int8 {\n    level + 1\n}", "grow(127)"],
+  ["a-panic-with-a-message", "check(port: Int) -> Int {\n    if port == 0 {\n        panic(\"no port\")\n    }\n    port\n}", "check(0)"],
+]

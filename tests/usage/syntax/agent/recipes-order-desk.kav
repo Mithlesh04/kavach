@@ -1,0 +1,44 @@
+// Item: agent
+// Category: recipes
+// About: An order desk agent prices each line of an order and refuses lines with a count of zero; the caller adds up what was priced and lists what was refused.
+// Spec: 8.3, 8.8, 5.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, for, let, dict
+// expect output: refused: cake (EmptyLine(item: "cake"))
+// expect output: total: 110
+
+type OrderError = EmptyLine(item: String) | Unknown(item: String)
+
+type Line {
+    item: String
+    count: Int
+}
+
+agent Desk {
+    on price(line: Line) -> Int ! OrderError {
+        const each = {"chai": 20, "samosa": 15, "cake": 60}
+        const unit = each[line.item] ?? 0
+        if unit == 0 {
+            fail OrderError.Unknown(item: line.item)
+        }
+        if line.count == 0 {
+            fail OrderError.EmptyLine(item: line.item)
+        }
+        unit * line.count
+    }
+}
+
+fn main() {
+    const desk = Desk.start()
+    const order = [Line(item: "chai", count: 4), Line(item: "cake", count: 0), Line(item: "samosa", count: 2)]
+    let total = 0
+    for line in order {
+        total += desk.price(line) catch e => {
+            print(`refused: {line.item} ({e})`)
+            0
+        }
+    }
+    print(`total: {total}`)
+}

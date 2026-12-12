@@ -1,0 +1,18 @@
+// Item: std.memo.Memo.call
+// Category: fails
+// About: The function can't fail with an error, but it can panic, as dividing by zero does, and call panics with it.
+// Spec: 14.37, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: 50
+// expect panic
+
+use std.memo
+
+fn main() {
+    const share = memo.new((people: Int) => 100 / people)
+    print(share.call(2))
+    print(share.call(0))
+}

@@ -1,0 +1,102 @@
+schema = 1
+item = "list"
+category = "mix"
+about = "A list {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["rest-pattern-then-if-let", "is taken apart with a rest pattern, and if let reads its optional head", "1.12, 2.7, 4.2", "destructuring, if let, list.len", '''fn describe(names: [String]) -> String {
+    const [head, ...rest] = names
+    if let h = head {
+        `{h} and {rest.len()} more`
+    } else {
+        "nobody"
+    }
+}''', '''print(describe(["Asha", "Ravi", "Mei"]))
+    print(describe([]))''', "Asha and 2 more\nnobody"],
+  ["grows-with-plus-equals-in-a-loop", "grows with += in a for loop that skips with continue, then + joins one more", "1.13, 4.4, 4.6, 1.8", "module-constant, for, continue, if, list.filter, list.contains, list.is_empty, operator.compound-assignment", '''const blocked = ["spam"]''', '''let inbox: [String] = []
+    for batch in [["hi", "spam"], ["news"], ["spam"]] {
+        const kept = batch.filter(m => not blocked.contains(m))
+        if kept.is_empty() {
+            continue
+        }
+        inbox += kept
+    }
+    print(inbox + ["end"])''', '["hi", "news", "end"]'],
+  ["union-payload-in-a-guarded-arm", "is a union variant's payload, read from the end with #1 in a guarded match arm", "2.6, 4.3, 2.19", "union, match, list.is_empty", '''type Reply = Empty | Lines(items: [String])
+
+fn last_line(r: Reply) -> String {
+    match r {
+        Reply.Lines(items) if not items.is_empty() => items[#1],
+        _ => "-",
+    }
+}''', '''print(last_line(Reply.Lines(items: ["a", "b"])), last_line(Reply.Lines(items: [])), last_line(Reply.Empty))''', "b - -"],
+  ["get-then-optional-chain", "of records is read with get, ?. into an optional field, and ??", "2.7, 2.4", "list.get, record, operator.optional-chain, operator.default", '''type User {
+    name: String
+    nick?: String
+}''', '''const users = [User(name: "Asha", nick: "ash"), User(name: "Ravi")]
+    print(users.get(0)?.nick ?? "-", users.get(1)?.nick ?? "no nick", users.get(5)?.name ?? "no user")''', "ash no nick no user"],
+  ["slices-as-dict-values", "of a module constant is cut into slices with a step and from the end, kept in a dict and joined in a for loop", "1.13, 2.19, 4.4", "module-constant, dict, for, list.join", '''const week = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]''', '''const parts = {"odd days": week[::2], "weekend": week[#2:]}
+    for (name, days) in parts {
+        print(`{name}: {days.join(" ")}`)
+    }''', "odd days: mon wed fri sun\nweekend: sat sun"],
+  ["limited-filled-in-a-while", "with a max limit is filled in a while loop until is_full", "2.2, 4.5", "while, list.is_full, list.push", '''fn fill(start: Int) -> [Int]<max: 3> {
+    let xs: [Int]<max: 3> = []
+    let n = start
+    while not xs.is_full() {
+        xs.push(n)
+        n += 1
+    }
+    xs
+}''', '''print(fill(7))''', "[7, 8, 9]"],
+  ["checked-index-in-an-error-function", "is indexed only after a check that fails otherwise, and try builds a tuple of two items", "5.1, 5.2, 5.3, 2.3, 1.11", "fail, try, catch, error-type, if, operator.logic, tuple, list.len", '''type PickError = OutOfRange(at: Int, len: Int)
+
+fn pick(xs: [String], at: Int) -> String ! PickError {
+    if at < 0 or at >= xs.len() {
+        fail PickError.OutOfRange(at: at, len: xs.len())
+    }
+    xs[at]
+}
+
+fn pick_pair(xs: [String], a: Int, b: Int) -> (String, String) ! PickError {
+    (try pick(xs, a), try pick(xs, b))
+}''', '''const names = ["Asha", "Ravi"]
+    print(pick_pair(names, 1, 0) catch _ => ("?", "?"))
+    print(pick_pair(names, 0, 2) catch e => (`{e}`, "?"))''', "(\"Ravi\", \"Asha\")\n(\"OutOfRange(at: 2, len: 2)\", \"?\")"],
+  ["of-tasks-waited-in-order", "of tasks is filled in one for loop and waited for in another, giving results in the list's order", "9.1, 9.7, 4.4, 5.3", "spawn, task.wait, task, catch, for, list.push, list.sum", '''fn total(xs: [Int]) -> Int {
+    xs.sum(x => x)
+}''', '''const parts = [[1, 2], [3], [4, 5, 6]]
+    let tasks: [Task<Int>] = []
+    for p in parts {
+        tasks.push(spawn total(p))
+    }
+    let sums: [Int] = []
+    for t in tasks {
+        sums.push(t.wait() catch 0)
+    }
+    print(sums)''', "[3, 3, 15]"],
+  ["items-of-a-record-field-swapped", "of lists in a record field has two items set at once by tuple assignment", "1.14, 2.4", "tuple-assignment, record", '''type Grid {
+    cells: [[Int]]
+}''', '''let g = Grid(cells: [[1, 2], [3, 4]])
+    (g.cells[0][1], g.cells[1][0]) = (g.cells[1][0], g.cells[0][1])
+    print(g)''', "Grid(cells: [[1, 3], [2, 4]])"],
+  ["compared-in-a-generic-function", "of a generic type has its slices compared with ==, given Ints and Strings", "2.9, 1.8, 2.19", "generics, operator.compare", '''fn same_start<T>(a: [T], b: [T]) -> Bool {
+    a[:1] == b[:1]
+}''', '''print(same_start([1, 2], [1, 9]), same_start(["x"], ["y"]), same_start([1], []))''', "true false false"],
+  ["slices-joined-in-an-example", "is turned round with two slices and +, checked by an example line", "2.19, 1.8, 7.6", "example, operator.arithmetic", '''fn rotate(xs: [Int], k: Int) -> [Int]
+    example rotate([1, 2, 3, 4], 1) == [2, 3, 4, 1]
+{
+    xs[k:] + xs[:k]
+}''', '''print(rotate([1, 2, 3], 2))''', "[3, 1, 2]"],
+]

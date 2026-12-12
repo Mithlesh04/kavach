@@ -5,11 +5,11 @@ about = "print takes {input}."
 spec = "1.10, 1.11"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     {code}
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["input", "code", "out"]
 rows = [

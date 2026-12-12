@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.is"
+category = "layout"
+about = "`is` written {layout} means what it means on one line."
+spec = "1.1, 1.2, 2.15"
+since = "1.0.0"
+source = "ai"
+uses = "comments"
+template = '''
+fn is_number(cell: Int | String) -> Bool {
+    {body}
+}
+
+fn main() {
+    print(is_number(41), is_number("x"))
+}
+'''
+expect_output = ["true false"]
+columns = ["layout", "body"]
+rows = [
+  ["broken-before-it-inside-parentheses", "(cell\n        is Int)"],
+  ["the-type-on-the-next-line-inside-parentheses", "(cell is\n        Int)"],
+  ["a-block-comment-between", "cell is /* a number */ Int"],
+  ["no-extra-spaces-inside-parentheses", "(cell is Int)"],
+]

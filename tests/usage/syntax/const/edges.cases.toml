@@ -1,0 +1,25 @@
+schema = 1
+item = "const"
+category = "edges"
+about = "A const {how}."
+spec = "1.4, 1.13, 2.1, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "top", "body", "out"]
+rows = [
+  ["empty-list", "holding an empty list with its type written", "", "const items: [Int] = []\n    print(items.len())", "0"],
+  ["empty-text", "holding empty text", "", "const name = \"\"\n    print(name.len())", "0"],
+  ["largest-int", "holding the largest Int", "", "const top = 9223372036854775807\n    print(top)", "9223372036854775807"],
+  ["smallest-int8", "holding the smallest Int8", "", "const low: Int8 = -128\n    print(low)", "-128"],
+  ["none", "holding none", "", "const found: Int? = none\n    print(found)", "none"],
+  ["unicode-text", "holding text in another script", "", "const greeting = \"नमस्ते\"\n    print(greeting.len())", "6"],
+  ["underscore-name", "named with a leading underscore, never read", "", "const _draft = 5\n    print(\"kept\")", "kept"],
+  ["module-constant-read-above-it", "at the top of the file, read by a function written above it", "fn show() -> Int {\n    limit * 2\n}\n\nconst limit = 21\n\n", "print(show())", "42"],
+  ["module-constant-from-another", "at the top of the file, made from another one", "const base = 20\nconst limit = base + 1\n\n", "print(limit)", "21"],
+]

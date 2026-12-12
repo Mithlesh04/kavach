@@ -1,0 +1,20 @@
+// Item: std.time.local_zone
+// Category: places
+// About: Like time.zone, local_zone needs no capability, so a public function that calls it lists no uses.
+// Spec: 14.4, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Zone.format
+// Env: TZ=Asia/Kolkata
+// expect output: 4 Nov 14:35
+
+use std.time
+
+pub fn shown_here(ms: Int) -> String {
+    time.local_zone().format(ms, "D MMM HH:mm")
+}
+
+fn main() {
+    print(shown_here(1_793_783_130_000))
+}

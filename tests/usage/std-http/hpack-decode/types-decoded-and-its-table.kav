@@ -1,0 +1,25 @@
+// Item: std.http.hpack.decode
+// Category: types
+// About: hpack.decode takes Bytes and a HeaderTable and gives a Decoded, whose headers are a [Header] and whose table is the HeaderTable for the next block.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.hpack.new_table
+// expect output: x-shop: tea
+// expect output: x-shop: tea
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const empty: HeaderTable = hpack.new_table(4096)
+    // A literal with indexing, a new name: x-shop: tea, kept in the table.
+    const block: Bytes = Bytes([64, 6, 120, 45, 115, 104, 111, 112, 3, 116, 101, 97])
+    const first: Decoded = try hpack.decode(block, empty)
+    const headers: [Header] = first.headers
+    const next: HeaderTable = first.table
+    print(`{headers[0].name}: {headers[0].value}`)
+    // Index 62, the first entry of the table the first block filled.
+    const second: Decoded = try hpack.decode(Bytes([190]), next)
+    print(`{second.headers[0].name}: {second.headers[0].value}`)
+}

@@ -5,13 +5,13 @@ about = "From 10, `value {stmt}` leaves {out}: {why}."
 spec = "1.8"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     let value = 10
     value {stmt}
     print(value)
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "stmt", "out", "why"]
 rows = [

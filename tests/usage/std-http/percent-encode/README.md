@@ -14,3 +14,11 @@
 | [conformance: http-percent-encode-keeps-only-unreserved-characters](../../../conformance/14-standard-library/http-percent-encode-keeps-only-unreserved-characters.kav) | edges | positive | Covered by conformance: every unreserved character |
 | n/a | fails | | `percent_encode` can't fail: every text has an encoding |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml), row `percent_encode` | forms | positive, 1 row | every argument by name |
+| [forms-named-by-use.cases.toml](../forms-named-by-use.cases.toml), row `percent_encode` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-module-constant.cases.toml](../places-in-a-module-constant.cases.toml), row `percent_encode` | places | positive, 1 row | working out a module constant before `main` |
+| [places-in-a-test-block.cases.toml](../places-in-a-test-block.cases.toml), row `percent_encode` | places | positive, 1 row | in a `test` block, checked with `assert` |
+| [mix-pure-in-a-loop-with-match.cases.toml](../mix-pure-in-a-loop-with-match.cases.toml), row `percent_encode` | mix | positive, 1 row | in a loop over a few inputs, with a `match` on the result |
+| [mix-with-other-features.cases.toml](mix-with-other-features.cases.toml) | mix | positive, 8 rows | a record's method, a lambda over a local, `if let`, a `match` guard, a module constant's dict, a frozen list, tasks waited in order, a union's payload |
+| n/a | types | | it takes a `String` and gives a `String`; no other type goes in or out, and it has no type parameter |

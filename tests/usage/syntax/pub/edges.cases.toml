@@ -1,0 +1,36 @@
+schema = 1
+item = "pub"
+category = "edges"
+about = "A pub name at an edge: {edge}."
+spec = "10.1, 10.2, 1.5"
+since = "1.0.0"
+source = "ai"
+uses = "use, module"
+template = '''
+{bring}
+
+fn main() {
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "path", "module", "bring", "read", "out"]
+rows = [
+  ["in-a-module-two-folders-deep", "billing/tax/india", "pub fn rate() -> Int {\n    18\n}", "use billing.tax.india", "india.rate()", "18"],
+  ["a-name-in-devanagari", "shop", "pub fn दर() -> Int {\n    5\n}", "use shop", "shop.दर()", "5"],
+  ["a-function-brought-in-by-name", "shop", "pub fn rate() -> Int {\n    5\n}", "use shop.{rate}", "rate()", "5"],
+  ["a-constant-brought-in-by-name", "shop", "pub const limit = 5", "use shop.{limit}", "limit", "5"],
+  ["beside-a-private-function-it-calls", "shop", "pub fn total(price: Int) -> Int {\n    price + markup()\n}\n\nfn markup() -> Int {\n    5\n}", "use shop", "shop.total(10)", "15"],
+  ["a-pub-type-with-no-pub-field-made-by-a-pub-function", "shop", "pub type Ticket {\n    code: Int\n\n    pub fn shown(self) -> String {\n        `T-{self.code}`\n    }\n}\n\npub fn ticket() -> Ticket {\n    Ticket(code: 9)\n}", "use shop", "shop.ticket().shown()", "T-9"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/{path}.kav" = '''
+{module}
+'''

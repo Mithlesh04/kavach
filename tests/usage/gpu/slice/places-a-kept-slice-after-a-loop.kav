@@ -1,0 +1,28 @@
+// Item: list.slice
+// Category: places
+// About: After a loop of maps, a slice kept in a variable stays in GPU memory, and the map after it reads it in place.
+// Spec: 15.4, 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map, for
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [16, 18, 20]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+gpu fn double(x: Int32) -> Int32 {
+    x * 2
+}
+
+fn main() {
+    let xs: [Int32] = [0, 1, 2, 3, 4, 5, 6, 7]
+    for _ in 0..3 {
+        xs = xs.map(step)
+    }
+    const last_three = xs[#3:]
+    print(last_three.map(double))
+}

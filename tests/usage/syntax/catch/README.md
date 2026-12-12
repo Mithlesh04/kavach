@@ -7,6 +7,12 @@
 | [basic-text-default](basic-text-default.kav) | basic | positive | a default value when the call fails |
 | [forms-handler-matches-each-variant](forms-handler-matches-each-variant.kav) | forms | positive | a handler that matches on the error |
 | [forms-fallback-inside-a-handler](forms-fallback-inside-a-handler.kav) | forms | positive | a chain of fallbacks |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | the default as a literal, a negative literal, a `const`, a `let`, arithmetic, a call, a list item, the error's field, `_`, a handler block, a caught call, an `if` |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every built-in type (values.toml) × the call succeeds or fails × a value, `_ =>`, a handler block, a `match` on the error |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 10 rows | in a template, a list, parentheses, around arithmetic, an `if` condition, a `match` subject, another catch's value and handler, an argument, a loop |
+| [nest-try-in-the-argument-leaves-the-function](nest-try-in-the-argument-leaves-the-function.kav) | nest | positive | a call's `catch` handles its own error, not a failed `try` in its argument |
+| [nest-catch-covers-the-whole-sum](nest-catch-covers-the-whole-sum.kav) | nest | positive | `count(p) + 1 catch 0` is `(count(p) + 1) catch 0` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the caught value feeds `len`, `map` and `join`, an item and `upper`; a `map` that passes a lambda's error on |
 | [places-module-constant](places-module-constant.kav) | places | positive | catch gives a module constant its value |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | catch inside a lambda given to `map` |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | catch inside a test block |

@@ -7,12 +7,8 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, std.fs.read_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
-
-fn tail() -> String {
-    " world"
-}
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-append-text-inputs"
@@ -23,12 +19,12 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.read_text(dir + "/a.txt"))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["hello world"]
 columns = ["name", "setup", "text"]
 rows = [
   ["a literal",           '// the text is written out', '" world"'],
   ["a variable",          'const more = " world"', 'more'],
   ["an expression",       '// the text is joined in place', '" " + "world"'],
-  ["a function's result", '// the text comes from a call', 'tail()'],
+  ["a function's result", 'const tail = () => " world"', 'tail()'],
 ]

@@ -1,0 +1,56 @@
+schema = 1
+item = "std.regex.Regex.replace"
+category = "mix"
+about = "replace together with {with}."
+spec = "14.8, 4.3, 4.4, 4.5, 2.2, 3.2, 1.7, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, std.regex.Regex.is_match, for, while, match, dict, named-arguments, list.map, lambda, string.lines, string.words, operator.compound-assignment"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-template-in-a-loop-over-lines", "", '''    const first_digit = try regex.new("\d")
+    for line in `a1b2\nnone\n9`.lines() {
+        print(`{line} -> {first_digit.replace(line, "#")}`)
+    }''', "a1b2 -> a#b2\nnone -> none\n9 -> #"],
+  ["groups-swapped-in-a-lambda-over-words", "", '''    const parts = try regex.new("(\w)(\w*)")
+    print("tea milk".words().map(w => parts.replace(w, "$2$1")))''', '["eat", "ilkm"]'],
+  ["rules-from-a-dict-keyed-by-text", "", '''    const rules = {"\d+": "N", "[aeiou]": "*"}
+    let line = "room 42 at 9"
+    for (pattern, put) in rules {
+        const rule = try regex.new(pattern)
+        line = rule.replace(line, put)
+    }
+    print(line)''', "r*om N at 9"],
+  ["a-while-loop-one-match-at-a-time", "", '''    const double_space = try regex.new("  ")
+    let line = "a    b"
+    let rounds = 0
+    while double_space.is_match(line) {
+        line = double_space.replace(line, " ")
+        rounds += 1
+    }
+    print(`{rounds}: {line}`)''', "3: a b"],
+  ["a-named-argument-with-a-default", '''fn mask(line: String, rule: regex.Regex, keep: String = "${head}***@") -> String {
+    rule.replace(line, keep)
+}
+
+''', '''    const user = try regex.new("(?<head>\w)\w*@")
+    print(mask("asha@example.com", user))
+    print(mask("ravi@example.com", user, keep: "?@"))''', "a***@example.com\n?@example.com"],
+  ["match-arms-on-text", "", '''    const digits = try regex.new("\d+")
+    for kind in ["phone", "pin", "name"] {
+        const shown = match kind {
+            "phone" => digits.replace("call 98765 or 12345", "*****"),
+            "pin" => digits.replace("pin 4321", "####"),
+            _ => "nothing to hide",
+        }
+        print(shown)
+    }''', "call ***** or 12345\npin ####\nnothing to hide"],
+]

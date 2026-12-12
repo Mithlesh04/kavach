@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.filter, stream.to_list
-// Known-bug: not built (spec 2.22)
+// Only: interp
 // expect output: [2, 4]
 
 fn evens(numbers: Stream<Int>) -> Stream<Int> {

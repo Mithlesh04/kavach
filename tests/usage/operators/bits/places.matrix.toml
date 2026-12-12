@@ -1,0 +1,38 @@
+schema = 1
+item = "operator.bits"
+category = "places"
+about = "`12 {op.sym} 2` gives {op.out} {place.about}."
+spec = "1.8, 1.13, 2.5, 3.1, 3.2, 3.3, 4.1, 4.3, 4.4, 7.1, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, if, require, named-arguments, list"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "and", sym = "&", out = "0" },
+  { name = "or", sym = "|", out = "14" },
+  { name = "xor", sym = "^", out = "14" },
+  { name = "shift-left", sym = "<<", out = "48" },
+  { name = "shift-right", sym = ">>", out = "3" },
+]
+place = [
+  { name = "module-constant", about = "in a module constant", top = "const worked = 12 {op.sym} 2\n\n", body = "print(worked)" },
+  { name = "function-result", about = "as a function's last expression", top = "fn work(flags: Int, step: Int) -> Int {\n    flags {op.sym} step\n}\n\n", body = "print(work(12, 2))" },
+  { name = "method", about = "in a method", top = "type Pair {\n    flags: Int\n    step: Int\n\n    fn work(self) -> Int {\n        self.flags {op.sym} self.step\n    }\n}\n\n", body = "print(Pair(flags: 12, step: 2).work())" },
+  { name = "lambda", about = "as a lambda's body", top = "", body = "const work = (flags: Int, step: Int) => flags {op.sym} step\n    print(work(12, 2))" },
+  { name = "task", about = "in a function run as a task", top = "fn work(flags: Int, step: Int) -> Int {\n    flags {op.sym} step\n}\n\n", body = "const task = spawn work(12, 2)\n    print(task.wait() catch 0)" },
+  { name = "loop-body", about = "in a loop's body", top = "", body = "for flags in [12] {\n        print(flags {op.sym} 2)\n    }" },
+  { name = "match-arm", about = "in a match arm", top = "", body = "const flags = 12\n    match flags {\n        12 => print(flags {op.sym} 2),\n        _ => print(0),\n    }" },
+  { name = "if-branch", about = "in an if branch", top = "", body = "const ready = true\n    if ready {\n        print(12 {op.sym} 2)\n    }" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{12 {op.sym} 2}}`)" },
+  { name = "list-item", about = "as a list item", top = "", body = "const worked = [12 {op.sym} 2]\n    print(worked[0])" },
+  { name = "parameter-default", about = "as a parameter's default", top = "fn padded(worked: Int = 12 {op.sym} 2) -> Int {\n    worked\n}\n\n", body = "print(padded())" },
+  { name = "require", about = "in a require and the body after it", top = "fn checked(flags: Int, step: Int) -> Int\n    require flags {op.sym} step >= 0\n{\n    flags {op.sym} step\n}\n\n", body = "print(checked(12, 2))" },
+]

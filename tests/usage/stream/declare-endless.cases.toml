@@ -6,12 +6,12 @@ spec = "2.22, 1.8, 13.6"
 since = "1.0.0"
 source = "ai"
 template = '''
-fn first_three(s: Stream<Int>) -> [Int] {
-    s[:3].to_list()
+fn first_big(s: Stream<Int>) -> Int? {
+    s.find(n => n > 2)
 }
 
 fn main() {
-    print(first_three({range}))      // error: type-mismatch
+    print(first_big({range}))      // error: type-mismatch
 }
 '''
 expect_compile_error = true

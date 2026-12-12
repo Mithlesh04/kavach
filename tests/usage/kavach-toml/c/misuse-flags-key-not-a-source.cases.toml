@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.c.flags"
+category = "misuse"
+about = "A [c] flags key must be a file of sources as written there, so {key} is an error."
+spec = "10.7, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\nsources = [\"c/answer.c\"]\nflags = { \"{key}\" = [\"-DANSWER=7\"] }  # error: settings\n", "c/answer.c" = "int answer(void) {\n    return ANSWER;\n}\n" }
+fix = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\nsources = [\"c/answer.c\"]\nflags = { \"c/answer.c\" = [\"-DANSWER=7\"] }\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["name", "key"]
+rows = [
+  ["another-file",     "c/other.c" ],
+  ["written-with-dot", "./c/answer.c" ],
+  ["file-name-only",   "answer.c" ],
+]

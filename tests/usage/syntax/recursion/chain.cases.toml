@@ -1,0 +1,23 @@
+schema = 1
+item = "recursion"
+category = "chain"
+about = "A recursive function's result feeds {next}."
+spec = "3.8, 14.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "list.sum, list.join, list.map, string.len"
+template = '''
+{decl}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "decl", "expr", "out"]
+rows = [
+  ["a-list-sum", "fn digits(n: Int) -> [Int] {\n    if n < 10 { [n] } else { digits(n / 10) + [n % 10] }\n}", "digits(1234).sum(d => d)", "10"],
+  ["map-then-join", "fn countdown(n: Int) -> [Int] {\n    if n == 0 { [] } else { [n] + countdown(n - 1) }\n}", "countdown(3).map(n => String(n)).join(\",\")", "3,2,1"],
+  ["a-conversion-then-len", "fn fact(n: Int) -> Int {\n    if n <= 1 { 1 } else { n * fact(n - 1) }\n}", "String(fact(5)).len()", "3"],
+  ["its-result-in-a-chain-inside-it", "fn joined(words: [String]) -> String {\n    if words.len() == 1 { words[0] } else { words[0] + \"-\" + joined(words[1:]).upper() }\n}", "joined([\"a\", \"b\", \"c\"])", "a-B-C"],
+]

@@ -1,0 +1,25 @@
+schema = 1
+item = "recursion"
+category = "nest"
+about = "Recursion nested {where}."
+spec = "3.8, 4.3, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "match, lambda, list.map, list.sum"
+template = '''
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "decl", "call", "out"]
+rows = [
+  ["in-its-own-argument", "fn ninety_one(n: Int) -> Int {\n    if n > 100 { n - 10 } else { ninety_one(ninety_one(n + 11)) }\n}", "ninety_one(87)", "91"],
+  ["in-its-own-argument-two-levels", "fn ack(m: Int, n: Int) -> Int {\n    if m == 0 {\n        n + 1\n    } else if n == 0 {\n        ack(m - 1, 1)\n    } else {\n        ack(m - 1, ack(m, n - 1))\n    }\n}", "ack(2, 3)", "9"],
+  ["through-each-other", "fn is_even(n: Int) -> Bool {\n    if n == 0 { true } else { is_odd(n - 1) }\n}\n\nfn is_odd(n: Int) -> Bool {\n    if n == 0 { false } else { is_even(n - 1) }\n}", "is_even(10)", "true"],
+  ["in-a-lambda-inside-it", "type Folder {\n    size: Int\n    inside: [Folder]\n}\n\nfn total(f: Folder) -> Int {\n    f.size + f.inside.map(child => total(child)).sum(n => n)\n}", "total(Folder(size: 1, inside: [Folder(size: 2, inside: []), Folder(size: 3, inside: [Folder(size: 4, inside: [])])]))", "10"],
+  ["in-a-match-arm", "fn digits(n: Int) -> Int {\n    match n {\n        0..=9 => 1,\n        _ => 1 + digits(n / 10),\n    }\n}", "digits(12345)", "5"],
+  ["in-a-for-loop-inside-it", "fn count_all(levels: Int) -> Int {\n    if levels == 0 {\n        return 1\n    }\n    let total = 1\n    for _ in 0..2 {\n        total += count_all(levels - 1)\n    }\n    total\n}", "count_all(3)", "15"],
+]

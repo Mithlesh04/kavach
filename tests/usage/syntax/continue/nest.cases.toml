@@ -1,0 +1,101 @@
+schema = 1
+item = "continue"
+category = "nest"
+about = "continue inside {where} skips the rest of the round it is in."
+spec = "4.6, 4.1, 4.2, 4.3, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "for, if, if let, match, catch, while"
+template = '''
+fn main() {
+    for {head} in {source} {
+{body}
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "head", "source", "body", "out", "where"]
+rows = [
+  ["an-if", "n", "1..=5", '''
+        if n % 2 == 0 {
+            continue
+        }
+        print(n)''', "1\n3\n5", "an if"],
+  ["an-else", "n", "1..=4", '''
+        if n < 3 {
+            print(n)
+        } else {
+            continue
+        }
+        print("after")''', "1\nafter\n2\nafter", "an else"],
+  ["an-else-if", "n", "1..=4", '''
+        if n == 1 {
+            print("first")
+        } else if n == 3 {
+            continue
+        }
+        print(n)''', "first\n1\n2\n4", "an else if"],
+  ["an-if-inside-an-if", "n", "1..=6", '''
+        if n > 2 {
+            if n % 2 == 0 {
+                continue
+            }
+        }
+        print(n)''', "1\n2\n3\n5", "an if inside an if"],
+  ["a-match-arm", "n", "1..=4", '''
+        const label = match n % 2 {
+            0 => continue,
+            _ => "odd",
+        }
+        print(`{n} {label}`)''', "1 odd\n3 odd", "a match arm"],
+  ["a-match-arm-block", "n", "1..=3", '''
+        match n {
+            2 => {
+                print("skip two")
+                continue
+            }
+            _ => print(n),
+        }
+        print("end of round")''', "1\nend of round\nskip two\n3\nend of round", "a match arm's block"],
+  ["an-if-let", "text", '["4", "", "7"]', '''
+        const first: Char? = text.chars().first()
+        if let _c = first {
+            print(text)
+            continue
+        }
+        print("blank")''', "4\nblank\n7", "an if let"],
+  ["a-catch-handler", "text", '["4", "x", "7"]', '''
+        const count = Int(text) catch continue
+        print(count * 2)''', "8\n14", "a catch handler"],
+  ["a-catch-handler-with-a-name", "text", '["4", "x"]', '''
+        const count = Int(text) catch _e => {
+            print("not a number")
+            continue
+        }
+        print(count)''', "4\nnot a number", "a catch handler that names the error"],
+  ["an-inner-for", "row", '[[1, -2, 3], [-4, 5]]', '''
+        for cell in row {
+            if cell < 0 {
+                continue
+            }
+            print(cell)
+        }
+        print("row done")''', "1\n3\nrow done\n5\nrow done", "an inner for"],
+  ["an-inner-while", "limit", '[2, 3]', '''
+        let n = 0
+        while n < limit {
+            n += 1
+            if n == 2 {
+                continue
+            }
+            print(n)
+        }''', "1\n1\n3", "an inner while"],
+  ["a-block", "n", "1..=3", '''
+        const half = {
+            if n == 2 {
+                continue
+            }
+            n * 10
+        }
+        print(half)''', "10\n30", "a block that gives a value"],
+]

@@ -1,0 +1,41 @@
+schema = 1
+item = "std.json.items"
+category = "mix"
+about = "A for loop reads the items as they arrive, ?? names a missing optional user, a defaulted count is matched with a guard, and a counter says how many came: {name}."
+spec = "2.12, 2.22, 2.4, 2.7, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, for, match, operator.default, string.bytes, let"
+known_bug = { "two-pieces-split-in-a-word" = "not built (spec 2.12)", "a-null-user" = "not built (spec 2.12)", "an-empty-array" = "not built (spec 2.12)" }
+template = '''
+use std.json
+
+type Event {
+    kind: String
+    user?: String
+    count: Int = 1
+}
+
+fn main() ! JsonError {
+    const pieces = [{first}.bytes(), {second}.bytes()]
+    const events = try json.items<Event>(pieces)
+    let seen = 0
+    for e in events {
+        seen += 1
+        const who = e.user ?? "anonymous"
+        match e.kind {
+            "view" if e.count > 1 => print(`{{who}} viewed {{e.count}} times`),
+            "view" => print(`{{who}} viewed once`),
+            other => print(`{{who}}: {{other}}`),
+        }
+    }
+    print(seen, "events")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "first", "second", "shown"]
+rows = [
+  ["two-pieces-split-in-a-word", '`[\{"kind": "view", "user": "asha", "count": 3}, \{"kind": "vi`', '`ew"}]`',                                        "asha viewed 3 times\nanonymous viewed once\n2 events"],
+  ["a-null-user",                '`[\{"kind": "buy", "user": null},`',                             '` \{"kind": "view", "count": 1, "user": "ravi"}]`', "anonymous: buy\nravi viewed once\n2 events"],
+  ["an-empty-array",             '"["',                                                            '"]"',                                              "0 events"],
+]

@@ -1,0 +1,53 @@
+schema = 1
+item = "std.text.find_float"
+category = "mix"
+about = "find_float's Float? together with {with}."
+spec = "14.9, 2.7, 4.1, 4.2, 4.3, 4.4, 2.2, 2.4, 3.2, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "if let, if, match, for, dict, record, named-arguments, operator.default, list.map, list.max_by, lambda, string.lines, string.words"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["if-let-and-if-in-a-loop-over-lines", "", '''    for line in `temp 21.5 C\nno reading\n-3 C`.lines() {
+        if let t = text.find_float(line) {
+            print(if t < 0.0 { `freezing {t}` } else { `{t}` })
+        } else {
+            print("skip")
+        }
+    }''', "21.5\nskip\nfreezing -3.0"],
+  ["match-arms-with-a-guard", "", '''    for price in ["Rs 49.99", "free", "1,299.50"] {
+        const label = match text.find_float(price) {
+            none => "no price",
+            p if p > 100.0 => "expensive",
+            p => `{p}`,
+        }
+        print(label)
+    }''', "49.99\nno price\n1.0"],
+  ["a-lambda-in-max-by", "", '''    const receipt = ["tea 1.50", "cake 2.25", "tip"]
+    print(receipt.max_by(r => text.find_float(r) ?? 0.0) ?? "")''', "cake 2.25"],
+  ["an-optional-record-field-printed-in-a-list", '''type Reading {
+    name: String
+    value: Float?
+}
+
+''', '''    const readings = ["pH 6.8", "salt ?"].map(s => Reading(name: s.words()[0], value: text.find_float(s)))
+    print(readings)''', '[Reading(name: "pH", value: 6.8), Reading(name: "salt", value: none)]'],
+  ["values-of-a-dict-keyed-by-text-in-a-template", "", '''    const prices = {"tea": "12.5 rupees", "milk": "unknown"}
+    for (item, note) in prices {
+        const price = text.find_float(note) ?? 0.0
+        print(`{item}: {price * 2.0}`)
+    }''', "tea: 25.0\nmilk: 0.0"],
+  ["a-named-argument-with-a-default", '''fn read_price(note: String, fallback: Float = 0.0) -> Float {
+    text.find_float(note) ?? fallback
+}
+
+''', '''    print(read_price("about 3.5"), read_price("n/a"), read_price("n/a", fallback: 9.99))''', "3.5 0.0 9.99"],
+]

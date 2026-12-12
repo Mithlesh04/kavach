@@ -1,0 +1,38 @@
+schema = 1
+item = "dict.len"
+category = "mix"
+about = "Words are counted in a while loop that skips empty words and stops when the dict holds the module constant's number of words ({id})."
+spec = "2.2, 1.13, 4.5, 4.6, 2.7, 1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, while, continue, break, if, list.len, dict.contains_key, operator.default"
+template = '''
+const most = {most}
+
+fn main() {{
+    const words = {words}
+    let counts: {{String: Int}} = {{:}}
+    let i = 0
+    while i < words.len() {{
+        const word = words[i]
+        i += 1
+        if word == "" {{
+            continue
+        }}
+        if counts.len() == most and not counts.contains_key(word) {{
+            break
+        }}
+        counts[word] = (counts[word] ?? 0) + 1
+    }}
+    print(counts.len(), counts)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "most", "words", "shown"]
+rows = [
+  ["stops-at-two",      "2", '["tea", "jam", "tea", "rusk", "jam"]',  '2 {"tea": 2, "jam": 1}'],
+  ["room-for-three",    "3", '["tea", "jam", "tea", "rusk", "jam"]',  '3 {"tea": 2, "jam": 2, "rusk": 1}'],
+  ["empty-words-skip",  "2", '["", "tea", "", "tea"]',                '1 {"tea": 2}'],
+  ["room-for-none",     "0", '["tea"]',                               '0 {:}'],
+  ["case-differs",      "5", '["jam", "Jam", "jam"]',                 '2 {"jam": 2, "Jam": 1}'],
+]

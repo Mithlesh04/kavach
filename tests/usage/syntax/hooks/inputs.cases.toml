@@ -1,0 +1,30 @@
+schema = 1
+item = "hooks"
+category = "inputs"
+about = "A hook is given {input}; its one call place has the id 1."
+spec = "3.11, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "site_id, record, if, match"
+template = """
+hook fn use_label(name: String) -> String {
+    `{{name}}#{{site_id()}}`
+}
+
+{top}fn main() {
+    {prep}print(use_label({arg}))
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "arg", "out"]
+rows = [
+  ["a-literal", "", "", "\"title\"", "title#1"],
+  ["a-const", "", "const name = \"menu\"\n    ", "name", "menu#1"],
+  ["a-changed-let", "", "let name = \"a\"\n    name += \"b\"\n    ", "name", "ab#1"],
+  ["a-call", "fn pick() -> String {\n    \"footer\"\n}\n\n", "", "pick()", "footer#1"],
+  ["a-field", "type Row {\n    name: String\n}\n\n", "const row = Row(name: \"cart\")\n    ", "row.name", "cart#1"],
+  ["an-if", "", "const big = true\n    ", "if big { \"large\" } else { \"small\" }", "large#1"],
+  ["a-match", "", "const size = 2\n    ", "match size { 2 => \"pair\", _ => \"many\" }", "pair#1"],
+  ["a-template", "", "const n = 7\n    ", "`row{n}`", "row7#1"],
+  ["a-named-argument", "", "", "name: \"side\"", "side#1"],
+]

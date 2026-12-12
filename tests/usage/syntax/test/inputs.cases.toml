@@ -1,0 +1,24 @@
+schema = 1
+item = "test"
+category = "inputs"
+about = "A test block is named by quoted text: {input}."
+spec = "11.8, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "assert"
+template = '''
+test {name} {
+    const prices = [10, 20, 5]
+    assert prices.sum(p => p) == 35
+}
+'''
+expect_test = "pass"
+columns = ["input", "name"]
+rows = [
+  ["words-with-spaces", "\"total adds every price\""],
+  ["one-letter", "\"t\""],
+  ["digits-and-punctuation", "\"case #2 (edge): 100% of 3, again!\""],
+  ["devanagari", "\"कुल जोड़\""],
+  ["an-emoji", "\"adds up 🧾\""],
+  ["a-backslash-kept-as-written", "\"C:\\temp is only text\""],
+]

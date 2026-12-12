@@ -1,0 +1,15 @@
+// Item: std.vec.Mat4.inverse
+// Category: basic
+// About: A scaling by 0 on one axis has determinant 0, so it has no inverse and gives none.
+// Spec: 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: none
+
+use std.vec
+
+fn main() {
+    const flatten = Mat4.scaling(Vec3(x: 1.0, y: 0.0, z: 1.0))
+    print(flatten.inverse())
+}

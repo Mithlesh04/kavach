@@ -7,7 +7,7 @@
 // Schema: 1
 // Uses: catch, match
 // expect output: 2026-01-01
-// expect output: not a date: 2026-13-01
+// expect output: not a date: Invalid(text: "2026-13-01")
 
 use std.time
 
@@ -17,6 +17,6 @@ fn main() {
     print(first.iso())
     match time.parse_date("2026-13-01") {
         ok(d) => print(d.iso()),
-        err(DateError.Invalid(text)) => print(`not a date: {text}`),
+        err(e) => print(`not a date: {e}`),
     }
 }

@@ -1,0 +1,133 @@
+schema = 1
+item = "fn"
+category = "types"
+about = "A function takes and gives {elem.type} through {shape.what}, and the value comes back unchanged."
+spec = "3.1, 3.2, 3.4, 2.3, 2.4, 2.7, 2.9, 1.11, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "generics, function-values, destructuring"
+strength = "pairwise"
+template = '''
+{shape.top}fn main() {
+    print({shape.call})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.shape]]
+name = "plain"
+what = "a plain parameter and result"
+call = "keep({elem.sample})"
+top = '''
+fn keep(value: {elem.type}) -> {elem.type} {
+    value
+}
+
+'''
+
+[[axes.shape]]
+name = "optional-result"
+what = "an optional result that holds the value"
+call = "maybe({elem.sample})"
+top = '''
+fn maybe(value: {elem.type}) -> {elem.type}? {
+    value
+}
+
+'''
+
+[[axes.shape]]
+name = "default"
+what = "a parameter's default value"
+call = "keep()"
+top = '''
+fn keep(value: {elem.type} = {elem.sample}) -> {elem.type} {
+    value
+}
+
+'''
+
+[[axes.shape]]
+name = "generic"
+what = "a generic function given the type"
+call = "keep<{elem.type}>({elem.sample})"
+top = '''
+fn keep<T>(value: T) -> T {
+    value
+}
+
+'''
+
+[[axes.shape]]
+name = "list"
+what = "a list parameter, giving its first item"
+call = "first_of([{elem.sample}, {elem.other}])"
+top = '''
+fn first_of(items: [{elem.type}]) -> {elem.type} {
+    items[0]
+}
+
+'''
+
+[[axes.shape]]
+name = "tuple"
+what = "a tuple result, taken apart"
+call = "left_of({elem.sample})"
+top = '''
+fn pair(value: {elem.type}) -> ({elem.type}, Int) {
+    (value, 1)
+}
+
+fn left_of(value: {elem.type}) -> {elem.type} {
+    const (left, _count) = pair(value)
+    left
+}
+
+'''
+
+[[axes.shape]]
+name = "record"
+what = "a record parameter, giving its field"
+call = "inside(Holder(value: {elem.sample}))"
+top = '''
+type Holder {
+    value: {elem.type}
+}
+
+fn inside(holder: Holder) -> {elem.type} {
+    holder.value
+}
+
+'''
+
+[[axes.shape]]
+name = "function-value"
+what = "a function value given as a parameter"
+call = "apply(keep, {elem.sample})"
+top = '''
+fn keep(value: {elem.type}) -> {elem.type} {
+    value
+}
+
+fn apply(f: fn({elem.type}) -> {elem.type}, value: {elem.type}) -> {elem.type} {
+    f(value)
+}
+
+'''
+
+[[axes.shape]]
+name = "early-return"
+what = "a `return` before the last line"
+call = "first_or({elem.sample}, true)"
+top = '''
+fn first_or(value: {elem.type}, early: Bool) -> {elem.type} {
+    if early {
+        return value
+    }
+    value
+}
+
+'''

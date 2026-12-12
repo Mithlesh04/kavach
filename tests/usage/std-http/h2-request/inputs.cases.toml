@@ -1,0 +1,56 @@
+schema = 1
+item = "std.http.h2.request"
+category = "inputs"
+about = "h2.request takes {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.http.text, std.net.listen, std.net.connect"
+template = '''
+use std.http
+use std.http.h2
+use std.net
+
+fn shop(r: Request) -> Response {
+    http.text(200, `{{r.method}} {{r.path}} {{r.body.len()}}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const conn = try net.connect(listener.address())
+    {body}
+    print(reply.body.text() ?? "?")
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "body", "out"]
+rows = [
+  ["its-headers-from-a-variable", '''const headers = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ]
+    const reply = try h2.request(conn, headers, Bytes([]))''', "GET /menu 0"],
+  ["its-headers-built-from-a-dict-in-a-loop", '''const fields = {":method": "GET", ":scheme": "http", ":authority": "localhost", ":path": "/stock"}
+    let headers: [Header] = []
+    for (name, value) in fields {
+        headers.push(Header(name: name, value: value))
+    }
+    const reply = try h2.request(conn, headers, Bytes([]))''', "GET /stock 0"],
+  ["a-path-from-a-template", '''const item = "tea"
+    const reply = try h2.request(conn, [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: `/menu/{item}`),
+    ], Bytes([]))''', "GET /menu/tea 0"],
+  ["a-body-from-a-call", '''const reply = try h2.request(conn, [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/orders"),
+    ], "tea".repeat(3).bytes())''', "POST /orders 9"],
+]

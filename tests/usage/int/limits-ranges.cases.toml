@@ -1,0 +1,28 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "A {type} parameter takes its smallest value, {min}, and its largest, {max}."
+spec = "2.1, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn keep(value: {type}) -> {type} {
+    value
+}
+
+fn main() {
+    print(keep({min}), keep({max}))
+}
+'''
+expect_output = ["{min} {max}"]
+columns = ["case", "type", "min", "max"]
+rows = [
+  ["one-value",          "Int<range: 7..=7>",                                          "7",                     "7"],
+  ["one-value-left-out", "Int<range: 0..1>",                                           "0",                     "0"],
+  ["zero-only",          "Int<range: 0..=0>",                                          "0",                     "0"],
+  ["all-negative",       "Int<range: -10..=-1>",                                       "-10",                   "-1"],
+  ["across-zero",        "Int<range: -5..5>",                                          "-5",                    "4"],
+  ["port",               "Int<range: 1..=65535>",                                      "1",                     "65535"],
+  ["past-32-bits",       "Int<range: 0..=4294967296>",                                 "0",                     "4294967296"],
+  ["all-of-Int",         "Int<range: -9223372036854775808..=9223372036854775807>",     "-9223372036854775808",  "9223372036854775807"],
+]

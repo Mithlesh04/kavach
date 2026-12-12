@@ -1,0 +1,52 @@
+schema = 1
+item = "package"
+category = "nest"
+about = "A dependency's call is nested {where}."
+spec = "10.12, 10.2, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), lambda, template"
+template = '''
+use calc
+{top}
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "top", "expr", "out"]
+rows = [
+  ["in-another-call-of-it", "", "calc.label(calc.double(4))", "#8"],
+  ["three-deep", "", "calc.double(calc.double(calc.double(1)))", "8"],
+  ["in-a-lambda", "", "[1, 2].map(n => calc.double(n))", "[2, 4]"],
+  ["in-a-template", "", "`got {calc.double(5)}`", "got 10"],
+  ["in-a-module-constant", "\nconst eight = calc.double(4)\n", "eight", "8"],
+  ["in-the-programs-own-function", "\nfn quadruple(n: Int) -> Int {\n    calc.double(calc.double(n))\n}\n", "quadruple(3)", "12"],
+  ["in-a-list", "", "[calc.double(1), calc.double(2)]", "[2, 4]"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+calc = { path = "calc" }
+'''
+"calc/kavach.toml" = '''
+[package]
+name = "calc"
+version = "0.1.0"
+edition = "2026"
+'''
+"calc/src/lib.kav" = '''
+pub(out) fn double(n: Int) -> Int {
+    n * 2
+}
+
+pub(out) fn label(n: Int) -> String {
+    `#{{n}}`
+}
+'''

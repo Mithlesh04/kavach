@@ -6,5 +6,8 @@
 |---|---|---|---|
 | [basic-fake-monitor](basic-fake-monitor.kav) | basic | positive | the two fake monitors, field by field |
 | [chain-centre-a-window](chain-centre-a-window.kav) | chain | positive | the main monitor places a window |
+| [basic-centre-in-the-work-area](basic-centre-in-the-work-area.kav) | basic | positive | a window centred in the main monitor's work area |
+| [basic-fastest-refresh-rate](basic-fastest-refresh-rate.kav) | basic | positive | the monitor of the highest `refresh_hz` |
 | [misuse-needs-window](misuse-needs-window.kav) | misuse | negative | a `pub` function without `uses Window` |
 | n/a | inputs, nest, edges | | it takes no arguments; real monitors depend on the machine |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

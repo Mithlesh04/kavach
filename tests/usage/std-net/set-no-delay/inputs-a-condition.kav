@@ -1,0 +1,34 @@
+// Item: std.net.Connection.set_no_delay
+// Category: inputs
+// About: The setting can be worked out from the program's own data: many tiny pieces turn the delay back on.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: 12 pieces, 12 bytes
+
+use std.net
+
+fn count(listener: Listener) -> Int ! NetError uses Net {
+    const conn = try listener.accept()
+    let total = 0
+    while true {
+        total += ((try conn.read().timeout(5.seconds)) ?? break).len()
+    }
+    total
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn count(listener)
+    const conn = try net.connect(listener.address())
+    const pieces = "temperature!".chars()
+    conn.set_no_delay(pieces.len() < 10)
+    for c in pieces {
+        try conn.write(String(c).bytes())
+    }
+    conn.close()
+    print(`{pieces.len()} pieces, {try server.wait()} bytes`)
+}

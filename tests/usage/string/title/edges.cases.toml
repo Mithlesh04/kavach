@@ -18,4 +18,5 @@ rows = [
   ["apostrophe", "\"o'neil\".title()",      "O'neil",       "Words are split only at white space."],
   ["hyphen",     '"x-ray vision".title()',  "X-ray Vision", "A hyphen doesn't start a word."],
   ["accent",     '"élan vital".title()',    "Élan Vital",   "Accented letters get their capitals."],
+  ["mixed-case", '"the tALE of two".title()', "The Tale Of Two", "Each word gets a capital first letter, and its other letters go small."],
 ]

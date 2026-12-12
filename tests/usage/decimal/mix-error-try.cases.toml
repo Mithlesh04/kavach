@@ -1,0 +1,48 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function that fails for a result of `{call}` out of range is called with try in a loop, and main catches the error."
+spec = "14.2, 2.1, 1.11, 5.1, 5.2, 5.3, 2.6, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, try, catch, for, string"
+template = '''
+type ReadingError = OutOfRange(value: Decimal)
+
+fn checked(reading: Decimal) -> Decimal ! ReadingError {
+    const result = {call}
+    if result < 0 or result > 10 {
+        fail ReadingError.OutOfRange(value: result)
+    }
+    result
+}
+
+fn total(readings: [Decimal]) -> Decimal ! ReadingError {
+    let sum: Decimal = 0
+    for reading in readings {
+        sum += try checked(reading)
+    }
+    sum
+}
+
+fn main() {
+    const lasts: [Decimal] = [{a}, {b}]
+    for last in lasts {
+        const sum = total([1.25, last]) catch e => {
+            print(`stopped at {{e}}`)
+            -1
+        }
+        print(sum)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "reading.abs()", "-2.345", "19.995", "3.595", "stopped at OutOfRange(value: 19.995)\n-1"],
+  ["clamp", "decimal.clamp", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "1.25", "11.25"],
+  ["max", "decimal.max", "reading.max(1.50)", "-2.345", "19.995", "3.00", "stopped at OutOfRange(value: 19.995)\n-1"],
+  ["min", "decimal.min", "reading.min(1.50)", "-2.345", "19.995", "stopped at OutOfRange(value: -2.345)\n-1", "2.75"],
+  ["round", "decimal.round", "reading.round(2)", "-2.345", "19.995", "stopped at OutOfRange(value: -2.35)\n-1", "stopped at OutOfRange(value: 20.00)\n-1"],
+  ["round-even", "decimal.round_even", "reading.round_even(2)", "-2.345", "19.995", "stopped at OutOfRange(value: -2.34)\n-1", "stopped at OutOfRange(value: 20.00)\n-1"],
+]

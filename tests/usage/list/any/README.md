@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | named function, lambdas |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one and many items, and none equal |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one and many items, and none equal |
 | [nest-in-if](nest-in-if.kav) | nest | positive | any in an if condition |
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then any |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a match guard on an optional, a chain over records, `try` with `continue`, a `Number` bound, a default argument, an `if` expression over a dict, a channel, `require` and examples, `?.` on an optional field, a test block, inside filter |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one item each way, last passes, Unicode, nested, optionals |
 | [misuse-some](misuse-some.kav) | misuse | negative | `some` names any |
 | n/a | fails | | it fails only where its lambda does |

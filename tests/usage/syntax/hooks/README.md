@@ -11,6 +11,17 @@
 | [misuse-hook-mark-on-a-method](misuse-hook-mark-on-a-method.kav) | misuse | negative | `hook` written on a method |
 | [misuse-main-marked-hook](misuse-main-marked-hook.kav) | misuse | negative | `hook fn main` |
 | [recipes-one-slot-per-row](recipes-one-slot-per-row.kav) | recipes | positive | one keyed slot per row name |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | a hook given a literal, a `const`, a changed `let`, a call, a field, an `if`, a `match`, a template, a named argument |
+| [inputs-keys.cases.toml](inputs-keys.cases.toml) | inputs | positive, 5 rows | keys from an `Int`, a `String`, each worked out, a field: the same key keeps its id at one place |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a hook written for every type of values.toml, and a generic one, giving the value and its id |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | a hook in a hook (`outer * 1_000_003 + n`), an unmarked function and a method that become hooks, a hook in an `if` condition, a `match` value, a `for` list |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | a hook's result then `upper`, `split` and `len`, `ends_with`, `map` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | places numbered in written order, one place run by two callers, one key twice in a loop, the id kept in a `const` for a lambda |
+| n/a | fails | | a hook's rules are checked when compiling (3.11), and its ids come from the program's text, so a hook adds no failure while running; its refused places are the `places` and `misuse` cases |
+| [mix-keys-and-places.cases.toml](mix-keys-and-places.cases.toml) | mix | positive, 13 rows | keyed calls in an `if` in a `for`, `match` arms with a guard, a `catch` handler, after an early `return`, right of `??`, a `while`, an `if let`, a labeled loop; a generic hook with a bound, a default, a dict literal, a record field, a block |
+| [mix-called-in-a-test-block](mix-called-in-a-test-block.kav) | mix | positive | a test block calls a hook in its straight-line code, numbered after `main`'s call |
+| [misuse-a-key-does-not-help.cases.toml](misuse-a-key-does-not-help.cases.toml) | misuse | negative, 4 rows | without a key after an early `fail`; with a key in a `require`, an `example`, a parameter's default |
+| [misuse-in-a-list-literal.cases.toml](misuse-in-a-list-literal.cases.toml) | misuse | negative, 2 rows | without a key in a list literal's `if` item and `for` item |
 | n/a | layout | | made by the tool from the cases above |
 | n/a | stages | | where a hook may be called is checked when compiling, and its ids come from the program's text, the same at every stage and in both engines (3.11) |
 

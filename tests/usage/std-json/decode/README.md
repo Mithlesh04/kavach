@@ -15,6 +15,7 @@
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | in the arms of a match |
 | [mix-count-bad-lines](mix-count-bad-lines.kav) | mix | positive | in a for loop with a match on the result |
 | [conformance: json-decode-into-records](../../../conformance/02-types/json-decode-into-records.kav) | mix | conformance | defaults, optionals and unions together |
+| [mix-defaults-optional-and-stringify.cases.toml](mix-defaults-optional-and-stringify.cases.toml) | mix | positive, 7 rows | a default, an optional and a union with values, labelled with `match` and `if let`, written back with `stringify` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | defaults, empty list, `null`, Unicode, the largest and smallest `Int`, key order, white space |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error must be handled |
 | [conformance: json-decode-of-a-function-is-a-compile-error](../../../conformance/02-types/json-decode-of-a-function-is-a-compile-error.kav) | misuse | conformance | a type holding a function can't be decoded |

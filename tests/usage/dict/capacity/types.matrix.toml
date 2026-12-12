@@ -1,0 +1,36 @@
+schema = 1
+item = "dict.capacity"
+category = "types"
+about = "Dict.capacity({size.n}) makes a dict of {elem.type} keys of at most {size.n}, fills it while it has room, and len and is_full say {size.shown}."
+spec = "2.2, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "dict.is_full, for, if"
+strength = "pairwise"
+template = '''
+fn fill(size: Int) {{
+    let counts: {{{elem.type}: Int}} = Dict.capacity(size)
+    const given: [{elem.type}] = [{elem.sample}, {elem.other}]
+    for key in given {{
+        if not counts.is_full() {{
+            counts[key] = 1
+        }}
+    }}
+    print(counts.len(), counts.is_full())
+}}
+
+fn main() {{
+    fill({size.n})
+}}
+'''
+expect_output = ["{size.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+size = [
+  { name = "below-zero",  n = "-1", shown = "0 true" },
+  { name = "zero",        n = "0",  shown = "0 true" },
+  { name = "one",         n = "1",  shown = "1 true" },
+  { name = "two-full",    n = "2",  shown = "2 true" },
+  { name = "room-left",   n = "3",  shown = "2 false" },
+]

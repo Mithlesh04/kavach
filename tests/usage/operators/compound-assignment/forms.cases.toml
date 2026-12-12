@@ -1,0 +1,31 @@
+schema = 1
+item = "operator.compound-assignment"
+category = "forms"
+about = "`count {op}= 2` and `count = count {op} 2` both make 12 into {out}."
+spec = "1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    let short = 12
+    short {op}= 2
+    let long = 12
+    long = long {op} 2
+    print(short, long)
+}
+'''
+expect_output = ["{out} {out}"]
+columns = ["op", "out"]
+rows = [
+  ["+", "14"],
+  ["-", "10"],
+  ["*", "24"],
+  ["/", "6"],
+  ["%", "0"],
+  ["**", "144"],
+  ["&", "0"],
+  ["|", "14"],
+  ["^", "14"],
+  ["<<", "48"],
+  [">>", "3"],
+]

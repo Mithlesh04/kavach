@@ -1,0 +1,42 @@
+schema = 1
+item = "operator.range"
+category = "inputs"
+about = "`{op.sym}` with the start 2 from {start.about} and the end 5 from {end.about} gives {op.out}."
+spec = "1.8, 2.2, 1.4, 2.4, 2.7, 3.1, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, optional, if"
+strength = "pairwise"
+template = '''
+{start.top}{end.top}fn main() {
+    {start.prep}{end.prep}print(({start.code}{op.sym}{end.code}).to_list())
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "end-left-out", sym = "..", out = "[2, 3, 4]" },
+  { name = "end-taken-in", sym = "..=", out = "[2, 3, 4, 5]" },
+]
+start = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "2" },
+  { name = "const", about = "a const", top = "", prep = "const first = 2\n    ", code = "first" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let first = 0\n    first = 2\n    ", code = "first" },
+  { name = "call", about = "a call's result", top = "fn first() -> Int {\n    2\n}\n\n", prep = "", code = "first()" },
+  { name = "field", about = "a record's field", top = "type Page {\n    first: Int\n}\n\n", prep = "const page = Page(first: 2)\n    ", code = "page.first" },
+  { name = "item", about = "a list item", top = "", prep = "const starts = [2, 8]\n    ", code = "starts[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "1 + 1" },
+  { name = "default", about = "an optional's default", top = "", prep = "const saved: Int? = none\n    ", code = "(saved ?? 2)" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"ab\".len()" },
+]
+end = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "5" },
+  { name = "const", about = "a const", top = "", prep = "const last = 5\n    ", code = "last" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let last = 0\n    last = 5\n    ", code = "last" },
+  { name = "call", about = "a call's result", top = "fn last() -> Int {\n    5\n}\n\n", prep = "", code = "last()" },
+  { name = "item", about = "a list item", top = "", prep = "const ends = [5, 9]\n    ", code = "ends[0]" },
+  { name = "arithmetic", about = "arithmetic", top = "", prep = "", code = "10 / 2" },
+  { name = "if", about = "an if expression", top = "", prep = "const short = true\n    ", code = "(if short { 5 } else { 9 })" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"pages\".len()" },
+]

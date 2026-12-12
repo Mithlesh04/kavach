@@ -1,0 +1,36 @@
+schema = 1
+item = "std.time.Date.weekday"
+category = "mix"
+about = "The weekdays of some dates are gathered in a set in a for loop and printed whole, and a lambda counts the weekend dates through a function that matches on the weekday: {name}."
+spec = "14.4, 2.2, 14.2, 4.3, 4.4, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "set, set.of, set.add, for, match, lambda, list.filter, list.len"
+template = '''
+use std.time
+
+fn is_weekend(day: time.Weekday) -> Bool {
+    match day {
+        time.Weekday.Saturday => true,
+        time.Weekday.Sunday => true,
+        _ => false,
+    }
+}
+
+fn main() {
+    const dates = [{dates}]
+    let seen = Set.of(dates[0].weekday())
+    for d in dates {
+        seen.add(d.weekday())
+    }
+    print(seen)
+    print(dates.filter(d => is_weekend(d.weekday())).len())
+}
+'''
+expect_output = ["{days}", "{weekend}"]
+columns = ["name", "dates", "days", "weekend"]
+rows = [
+  ["a-weekend-and-after", "time.Date(year: 2026, month: 11, day: 7), time.Date(year: 2026, month: 11, day: 8), time.Date(year: 2026, month: 11, day: 9), time.Date(year: 2026, month: 11, day: 14)", "Set.of(Saturday, Sunday, Monday)", "3"],
+  ["far-apart-years",     "time.Date(year: 2024, month: 2, day: 29), time.Date(year: 2000, month: 1, day: 1), time.Date(year: 1970, month: 1, day: 1)", "Set.of(Thursday, Saturday)", "1"],
+  ["three-mondays",       "time.Date(year: 2026, month: 1, day: 5), time.Date(year: 2026, month: 1, day: 12), time.Date(year: 2026, month: 1, day: 19)", "Set.of(Monday)", "0"],
+]

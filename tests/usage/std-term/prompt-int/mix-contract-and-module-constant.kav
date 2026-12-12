@@ -1,0 +1,31 @@
+// Item: std.term.prompt_int
+// Category: mix
+// About: The answer, or a module constant at the end of input, is passed to a function with require, ensure and an example.
+// Spec: 14.13, 14.6, 1.13, 7.1, 7.2, 7.6, 2.7, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, require, ensure, example, operator.default, for, operator.range
+// Stdin:
+//     4
+// expect output: People? 8 cups
+// expect output: People? 4 cups
+
+use std.term
+
+const default_people = 2
+
+fn cups_for(people: Int) -> Int
+    require people >= 0 and people <= 1000
+    ensure result == people * 2
+    example cups_for(3) == 6
+{
+    people * 2
+}
+
+fn main() {
+    for _round in 1..=2 {
+        const people = term.prompt_int("People?") ?? default_people
+        print(`{cups_for(people)} cups`)
+    }
+}

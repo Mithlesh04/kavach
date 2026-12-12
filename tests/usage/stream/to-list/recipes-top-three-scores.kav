@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: list.sort, list.slice
-// Known-bug: not built (spec 2.22)
 // expect output: [70, 80, 90]
 
 fn top_three(scores: Stream<Int>) -> [Int] {

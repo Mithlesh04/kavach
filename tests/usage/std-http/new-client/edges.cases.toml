@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.new_client"
+category = "edges"
+about = "A client made with {how} gets the answer: {why}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.http.Client.get, std.net.listen"
+template = '''
+use std.http
+use std.net
+
+fn bakery(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, bakery)
+    const web = {client}
+    const page = try web.get(`http://{{listener.address()}}/`)
+    print(`{{page.status}} {{page.body.len()}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "client", "handler", "why", "out"]
+rows = [
+  ["a-body-limit-the-body-just-fits", "http.new_client(limits: FetchLimits(max_body_bytes: 5))", '''http.text(200, "bread")''', "only a body past the limit fails", "200 5"],
+  ["a-body-limit-of-zero", "http.new_client(limits: FetchLimits(max_body_bytes: 0))", '''http.text(200, "")''', "an empty body is not past a limit of 0", "200 0"],
+  ["default-limits-and-a-204", "http.new_client()", '''Response(status: 204, headers: [], body: Bytes([]))''', "a 204 has no body", "204 0"],
+]

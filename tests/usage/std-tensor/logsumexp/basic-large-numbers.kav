@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.logsumexp
+// Category: basic
+// About: logsumexp of numbers near 1000 takes the largest out before exp, so it doesn't overflow.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: 1000.8619948040582
+
+use std.tensor
+
+fn main() {
+    const x = tensor.of([1000.0, 1000.0, 999.0])
+    print(x.logsumexp())
+}

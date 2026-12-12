@@ -5,14 +5,14 @@ about = "test.assert_close finds {a} and {b} close, at the edge {edge}."
 spec = "14.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.test
 
 fn main() ! Error {
     try test.assert_close({a}, {b})
     print("close")
 }
-"""
+'''
 expect_output = ["close"]
 columns = ["edge", "a", "b"]
 rows = [

@@ -1,0 +1,15 @@
+// Item: std.vec.Mat3.product
+// Category: basic
+// About: Scaling by 2, then by 3, scales by 6.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: Vec3(x: 6.0, y: 6.0, z: 6.0)
+
+use std.vec
+
+fn main() {
+    const both = Mat3.scaling(Vec3(x: 3.0, y: 3.0, z: 3.0)).product(Mat3.scaling(Vec3(x: 2.0, y: 2.0, z: 2.0)))
+    print(both @ Vec3(x: 1.0, y: 1.0, z: 1.0))
+}

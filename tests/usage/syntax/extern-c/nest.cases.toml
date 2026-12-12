@@ -1,0 +1,36 @@
+schema = 1
+item = "extern c"
+category = "nest"
+about = "A C call {what}."
+spec = "10.7, 6.4, 1.8, 4.1, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+template = '''
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+files = { "kavach.toml" = '''
+[package]
+name = "cfuncs"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["a-c-call-in-its-argument", "", "    unsafe {\n        print(llabs(llabs(-5) - 50))\n    }", "45", "inside another C call's argument"],
+  ["arithmetic", "", "    unsafe {\n        print(llabs(-5) * 2 + llabs(-1))\n    }", "11", "inside arithmetic"],
+  ["a-template", "", "    unsafe {\n        print(`owed {llabs(-5)}`)\n    }", "owed 5", "inside a template"],
+  ["an-if-condition", "", "    unsafe {\n        if llabs(-5) > 3 {\n            print(\"large\")\n        }\n    }", "large", "inside an if's condition"],
+  ["a-safe-function", "fn distance(a: Int, b: Int) -> Int {\n    unsafe { llabs(a - b) }\n}\n\n", "    print(distance(3, 10))", "7", "inside a safe function's `unsafe` block, called from safe code"],
+  ["a-for-loop", "", "    unsafe {\n        for n in [-1, 2, -3] {\n            print(llabs(n))\n        }\n    }", "1\n2\n3", "inside a for loop in `unsafe`"],
+  ["a-match-arm", "", "    const sign = -1\n    unsafe {\n        match sign {\n            -1 => print(llabs(-9)),\n            _ => print(0),\n        }\n    }", "9", "inside a match arm"],
+]

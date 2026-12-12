@@ -1,0 +1,36 @@
+schema = 1
+item = "capability"
+category = "types"
+about = "A capability method takes and gives a {type}, and the implementation's value comes back through the agent."
+spec = "8.2, 8.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can"
+template = '''
+type StoreError = Full | Denied(reason: String)
+
+capability Store {
+    fn keep(value: {type}) -> {type} ! StoreError
+}
+
+type Shelf: Store {
+    fn keep(self, value: {type}) -> {type} ! StoreError {
+        value
+    }
+}
+
+agent Keeper {
+    can Store
+
+    on keep(value: {type}) -> {type} ! StoreError {
+        try Store.keep(value)
+    }
+}
+
+fn main() ! Error {
+    const keeper = Keeper.start(Store: Shelf())
+    print(try keeper.keep({sample}))
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

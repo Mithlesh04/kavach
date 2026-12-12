@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.hpack.decode"
+category = "inputs"
+about = "hpack.decode takes {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.hpack.new_table"
+template = '''
+use std.http.hpack
+
+fn main() ! HpackError {
+    {body}
+    for h in decoded.headers {
+        print(`{{h.name}}: {{h.value}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "body", "out"]
+rows = [
+  ["a-block-in-a-variable", '''const block = Bytes([130, 132])
+    const decoded = try hpack.decode(block, hpack.new_table(4096))''', ":method: GET\n:path: /"],
+  ["a-block-hpack-encode-made", '''const decoded = try hpack.decode(hpack.encode([Header(name: "content-type", value: "text/plain")]), hpack.new_table(4096))''', "content-type: text/plain"],
+  ["a-table-in-a-variable", '''const table = hpack.new_table(4096)
+    const decoded = try hpack.decode(Bytes([136]), table)''', ":status: 200"],
+  ["a-table-of-no-bytes", '''const decoded = try hpack.decode(Bytes([136]), hpack.new_table(0))''', ":status: 200"],
+  ["the-table-the-block-before-left", '''const first = try hpack.decode(Bytes([64, 6, 120, 45, 115, 104, 111, 112, 3, 116, 101, 97]), hpack.new_table(4096))
+    const decoded = try hpack.decode(Bytes([190]), first.table)''', "x-shop: tea"],
+]

@@ -13,6 +13,7 @@
 | [chain-shift-by-an-hour](chain-shift-by-an-hour.kav) | chain | positive | read, add, write |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | in the lambda of `map`, with `catch` |
 | [mix-compare-with-a-duration](mix-compare-with-a-duration.kav) | mix | positive | a gap compared with a `Duration` |
+| [mix-clock-in-and-out-as-union-variants.cases.toml](mix-clock-in-and-out-as-union-variants.cases.toml) | mix | positive, 4 rows | moments as union payloads, matched in a `for` loop to add a `Duration` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | 0 with offsets, before 1970, an offset with seconds |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | hour 24, no time, `+0530`, no date |

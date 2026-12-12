@@ -1,0 +1,31 @@
+schema = 1
+item = "kavach-toml.capabilities.default"
+category = "mix"
+about = "default {default} with a function written {style} prints the shop's greeting from [env.vars]."
+spec = "8.1, 10.11, 10.13"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+uses = "env, reveal, kavach-toml.env.vars"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\n{default.line}\n\n[env.vars]\nSHOP_GREETING = \"{greeting}\"\n" }
+template = '''
+{style.code}
+
+fn main() {
+    show()
+}
+'''
+expect_output = ["{greeting}"]
+
+[axes]
+default = [
+  { name = "left-out",     line = "" },
+  { name = "console",      line = "default = [\"Console\"]" },
+  { name = "console-env",  line = "default = [\"Console\", \"Env\"]" },
+  { name = "empty",        line = "default = []" },
+]
+style = [
+  { name = "pub-with-uses",   code = "pub fn show() uses Env, Console {\n    print(reveal(env(\"SHOP_GREETING\") catch \"unset\"))\n}" },
+  { name = "private-no-uses", code = "fn show() {\n    print(reveal(env(\"SHOP_GREETING\") catch \"unset\"))\n}" },
+]
+greeting = ["namaste", "vanakkam"]

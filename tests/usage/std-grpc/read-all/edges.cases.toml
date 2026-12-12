@@ -6,7 +6,7 @@ spec = "14.14"
 since = "1.0.0"
 source = "ai"
 uses = "std.grpc.encode"
-template = """
+template = '''
 use std.grpc
 
 type Item {
@@ -18,7 +18,7 @@ fn main() ! GrpcError {
     const call = GrpcCall(method: "/shop.Cart/AddUp", message: Bytes([]), messages: all)
     print((try grpc.read_all<Item>(call)).len())
 }
-"""
+'''
 expect_output = ["{count}"]
 columns = ["how", "messages", "count"]
 rows = [

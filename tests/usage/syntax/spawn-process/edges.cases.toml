@@ -1,0 +1,23 @@
+schema = 1
+item = "spawn process"
+category = "edges"
+about = "spawn process at an edge: {edge}."
+spec = "9.8, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+needs = "process"
+template = '''
+{top}fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "top", "body", "out"]
+rows = [
+  ["empty-text", "fn shout(text: String) -> String {\n    `{text}!`\n}\n\n", "print(try (spawn process shout(\"\")).wait())", "!"],
+  ["an-empty-list", "fn count(xs: [Int]) -> Int {\n    xs.len()\n}\n\n", "print(try (spawn process count([])).wait())", "0"],
+  ["ten-thousand-items-each-way", "fn doubled(xs: [Int]) -> [Int] {\n    xs.map(x => x * 2)\n}\n\n", "const back = try (spawn process doubled((0..10_000).to_list())).wait()\n    print(back.len(), back[9_999])", "10000 19998"],
+  ["devanagari-and-an-emoji", "fn shout(text: String) -> String {\n    `{text}!`\n}\n\n", "print(try (spawn process shout(\"नमस्ते 🙏\")).wait())", "नमस्ते 🙏!"],
+  ["a-function-that-gives-nothing-and-prints", "fn note(text: String) {\n    print(text)\n}\n\n", "const job = spawn process note(\"from the process\")\n    try job.wait()\n    print(\"after\")", "from the process\nafter"],
+]

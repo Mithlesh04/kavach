@@ -1,0 +1,36 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in two spawned tasks; their lines come in the order the tasks take turns, after main's own line."
+spec = "14.12, 9.1, 9.7"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, spawn, task.wait, try"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Shipped: LogEvent {
+    order_id: Int
+}
+
+fn ship(order_id: Int) -> Int {
+    log.{func}(Shipped(order_id: order_id))
+    order_id
+}
+
+fn main() ! Error {
+    const first = spawn ship(7)
+    const second = spawn ship(8)
+    print("both started")
+    print(try first.wait(), try second.wait())
+}
+'''
+expect_output = ["both started", "{upper} Shipped(order_id: 7)", "{upper} Shipped(order_id: 8)", "7 8"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

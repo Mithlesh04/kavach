@@ -1,0 +1,27 @@
+// Item: ptr.call
+// Category: basic
+// About: p.call(a) calls the C function at p, with the types p's function type gives.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.from_int, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 42
+
+extern c "c" {
+    const llabs: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+        print(absolute.call(-42))
+    }
+}

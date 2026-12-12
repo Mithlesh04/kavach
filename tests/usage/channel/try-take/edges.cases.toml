@@ -1,0 +1,41 @@
+schema = 1
+item = "receiver.try_take"
+category = "edges"
+about = "try_take {how}."
+spec = "9.4, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, sender.try_put, operator.optional-chain, operator.default, string.len"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "body", "out"]
+rows = [
+  ["closed-and-empty", "gives none at once on a closed channel that holds nothing", '''const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    print(receive.try_take())''', "none"],
+  ["closed-with-values-left", "still gives the values put before close, in order, then none", '''const (send, receive) = Channel<Int>(capacity: 3)
+    send.put(1)
+    send.put(2)
+    send.close()
+    print(receive.try_take(), receive.try_take(), receive.try_take())''', "1 2 none"],
+  ["a-none-that-was-put", "gives none for a none put into a Channel<Int?>, as optionals don't nest, and the value after it", '''const (send, receive) = Channel<Int?>(capacity: 2)
+    send.put(none)
+    send.put(3)
+    print(receive.try_take())
+    print(receive.try_take())''', "none\n3"],
+  ["full-channel-gets-room", "on a full channel takes the oldest value, which makes room for try_put again", '''const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(1)
+    send.put(2)
+    print(send.try_put(3))
+    print(receive.try_take())
+    print(send.try_put(3))''', "false\n1\ntrue"],
+  ["empty-and-unicode-text", "gives empty text and Devanagari text unchanged", '''const (send, receive) = Channel<String>(capacity: 2)
+    send.put("")
+    send.put("नमस्ते")
+    print(receive.try_take()?.len() ?? -1)
+    print(receive.try_take() ?? "-")''', "0\nनमस्ते"],
+]

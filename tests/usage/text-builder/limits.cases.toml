@@ -1,0 +1,30 @@
+schema = 1
+item = "text-builder"
+category = "limits"
+about = "A TextBuilder with room for {cap} bytes, given {parts}, grows as it needs: it holds {len} characters."
+spec = "2.18, 2.25"
+since = "1.0.0"
+source = "ai"
+uses = "text-builder.capacity, text-builder.push, text-builder.len, text-builder.is_empty, for"
+template = '''
+fn main() {
+    let b = TextBuilder.capacity({cap})
+    const parts: [String] = {parts}
+    for part in parts {
+        b.push(part)
+    }
+    print(b.len(), b.is_empty())
+    print(`[{{b}}]`)
+}
+'''
+expect_output = ["{len} {empty}", "[{text}]"]
+columns = ["case", "cap", "parts", "len", "empty", "text"]
+rows = [
+  ["zero-nothing",          "0",        "[]",                       "0",  "true",   ""],
+  ["zero-then-text",        "0",        '["chai"]',                 "4",  "false",  "chai"],
+  ["one-byte-exactly",      "1",        '["a"]',                    "1",  "false",  "a"],
+  ["one-byte-past",         "1",        '["ab"]',                   "2",  "false",  "ab"],
+  ["bytes-not-characters",  "4",        '["café"]',                 "4",  "false",  "café"],
+  ["many-small-pushes",     "2",        '["a", "b", "c", "d"]',     "4",  "false",  "abcd"],
+  ["large-room",            "1000000",  '["a", "b"]',               "2",  "false",  "ab"],
+]

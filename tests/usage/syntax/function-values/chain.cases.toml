@@ -1,0 +1,26 @@
+schema = 1
+item = "function-values"
+category = "chain"
+about = "A function value in a chain: {chain}."
+spec = "3.4, 3.10, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, int.abs"
+template = """
+fn pick(name: String) -> fn(Int) -> Int {
+    if name == "neg" { n => -n } else { n => n * 2 }
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["called-from-a-call-then-a-method", "print(pick(\"neg\")(7).abs())", "7"],
+  ["called-in-a-map", "print([\"neg\", \"dbl\"].map(name => pick(name)(3)))", "[-3, 6]"],
+  ["functions-mapped-then-called", "const ops = [\"dbl\", \"dbl\"].map(pick)\n    print(ops.map(f => f(1)))", "[2, 2]"],
+  ["one-result-into-the-next", "const first = pick(\"dbl\")\n    const second = pick(\"neg\")\n    print(second(first(4)))", "-8"],
+  ["a-result-in-a-template", "print(`{pick(\"dbl\")(21)}`)", "42"],
+]

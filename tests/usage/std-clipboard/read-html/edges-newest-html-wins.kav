@@ -1,0 +1,17 @@
+// Item: std.clipboard.read_html
+// Category: edges
+// About: HTML written twice: only the newest is read back.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_html
+// expect test pass
+
+use std.clipboard
+
+test "the newest HTML replaces the last" uses Clipboard {
+    try clipboard.write_html("<p>first</p>", "first")
+    try clipboard.write_html("<p>second</p>", "second")
+    assert (try clipboard.read_html()) == "<p>second</p>"
+}

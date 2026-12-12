@@ -1,7 +1,7 @@
 // Item: habits.cpp
 // Category: misuse
 // About: A C++ habit: a function changes its parameter as if it were `int&`; a Kavach parameter is a copy, so the change is refused, and `inout` is the way to change the caller's variable.
-// Spec: 3.9, 6.1, 13.6
+// Spec: 3.1, 3.9, 6.1, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

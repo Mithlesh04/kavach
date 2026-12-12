@@ -13,6 +13,20 @@
 | n/a | chain | | it gives nothing, so nothing follows it |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda given to `for_each` |
 | [mix-an-event-type-set-lower](mix-an-event-type-set-lower.kav) | mix | positive | `[log.levels]` writes one type below `level` |
+| [mix-in-a-match-arm-with-a-guard.cases.toml](../mix-in-a-match-arm-with-a-guard.cases.toml) | mix | positive, 1 row | in a `match` arm with a guard, in a `for` loop over records: row `info` |
+| [mix-before-a-fail.cases.toml](../mix-before-a-fail.cases.toml) | mix | positive, 1 row | before a `fail`, passed on with `try`, caught with a fallback: row `info` |
+| [mix-in-two-spawned-tasks.cases.toml](../mix-in-two-spawned-tasks.cases.toml) | mix | positive, 1 row | in two spawned tasks, in the order they take turns (9.7): row `info` |
+| [mix-in-a-shared-update.cases.toml](../mix-in-a-shared-update.cases.toml) | mix | positive, 1 row | inside a `Shared` value's `update`: row `info` |
+| [mix-on-both-ends-of-a-channel.cases.toml](../mix-on-both-ends-of-a-channel.cases.toml) | mix | positive, 1 row | in a producer task and in the `for` loop that takes from its channel: row `info` |
+| [mix-a-module-constant-event.cases.toml](../mix-a-module-constant-event.cases.toml) | mix | positive, 1 row | an event held in a module constant: row `info` |
+| [mix-a-generic-helper-and-a-closure.cases.toml](../mix-a-generic-helper-and-a-closure.cases.toml) | mix | positive, 1 row | in a generic function bound by `LogEvent`, events made by a closure: row `info` |
+| [mix-a-method-with-a-default.cases.toml](../mix-a-method-with-a-default.cases.toml) | mix | positive, 1 row | in a record's method with a default argument, called by name: row `info` |
+| [mix-a-dict-of-optionals.cases.toml](../mix-a-dict-of-optionals.cases.toml) | mix | positive, 1 row | in the `none` arm, in a loop over a dict of optionals: row `info` |
+| [mix-an-optional-field-read-through.cases.toml](../mix-an-optional-field-read-through.cases.toml) | mix | positive, 1 row | an optional field filled with `?.`: row `info` |
+| [mix-a-while-loop-with-break-and-continue.cases.toml](../mix-a-while-loop-with-break-and-continue.cases.toml) | mix | positive, 1 row | in a `while` loop with `continue` and `break`: row `info` |
+| [mix-an-event-from-an-if-expression.cases.toml](../mix-an-event-from-an-if-expression.cases.toml) | mix | positive, 1 row | an event a function gives, a field chosen by `if`: row `info` |
+| [mix-in-a-tested-function.cases.toml](../mix-in-a-tested-function.cases.toml) | mix | positive, 1 row | in a function a `test` block checks: row `info` |
+| [mix-a-field-of-each-shape.cases.toml](../mix-a-field-of-each-shape.cases.toml) | mix | positive, 2 rows | a tuple, dict, set, frozen list, list of optionals, `Char` or tiny float as a field: rows `a-dict`, `a-frozen-list` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty text, Devanagari, a list, `none`, `0.00` |
 | [misuse-a-list-of-events](misuse-a-list-of-events.kav) | misuse | negative | a list of events |
 | n/a | fails | | logging never fails: no error and no `require` |

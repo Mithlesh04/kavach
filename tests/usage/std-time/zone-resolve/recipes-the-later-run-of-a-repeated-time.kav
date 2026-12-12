@@ -1,0 +1,25 @@
+// Item: std.time.Zone.resolve
+// Category: recipes
+// About: A nightly job set for 01:30 runs once, at the later of two times when the clocks go back.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.time.Zone.iso
+// expect output: 2026-11-01T01:30:00-05:00
+
+use std.time
+
+fn run_at(zone: time.Zone, text: String) -> Int ! Error {
+    match zone.resolve(try time.parse_datetime(text)) {
+        time.Local.Exact(ms) => ms,
+        time.Local.Skipped(_, later) => later,
+        time.Local.Repeated(_, later) => later,
+    }
+}
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const at = try run_at(new_york, "2026-11-01T01:30:00")
+    print(new_york.iso(at))
+}

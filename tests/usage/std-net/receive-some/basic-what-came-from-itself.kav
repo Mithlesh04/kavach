@@ -1,0 +1,20 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: basic
+// About: A socket sends a datagram to its own address, and receive_some gives what came as a list, each datagram with its sender; a datagram may be lost (14.10), so the list may be empty, and every one in it is the one sent.
+// Spec: 14.10, 5.3, 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.send, std.net.UdpSocket.address, timeout, catch, list.all, lambda
+// Needs: net
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.send("ping".bytes(), sock.address())
+    const got = sock.receive_some().timeout(2.seconds) catch _ => []
+    print(got.all(d => (d.data.text() ?? "") == "ping" and d.from == sock.address()))
+    sock.close()
+}

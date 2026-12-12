@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: unsafe
+// Only: native
 // File: kavach.toml
 //     [package]
 //     name = "shop"

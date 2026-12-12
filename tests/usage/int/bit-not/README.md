@@ -13,6 +13,7 @@
 | [chain-twice](chain-twice.kav) | chain | positive | twice gives the value back |
 | [places-in-lambda](places-in-lambda.kav) | places | positive | inside a lambda |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | with `&` in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `bit-not`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | 0, -1, each width's largest |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | bit_not never fails |

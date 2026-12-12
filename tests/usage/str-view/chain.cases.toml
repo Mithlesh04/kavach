@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "chain"
+about = "{says}"
+spec = "2.18, 2.19, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn main() {
+    const v = {text}.view()
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "text", "code", "out", "says"]
+rows = [
+  ["index",      "str-view.index",      '"Masala"',      "v[0].is_upper()",                                  "true",       "The Char a view's index gives goes on to a Char method."],
+  ["slice",      "str-view.slice",      '"tea   time"',  "v[0:6].trim_end().len()",                          "3",          "A slice of a view is trimmed, then measured."],
+  ["trim",       "str-view.trim",       '" a,b "',       'v.trim().split(",").len()',                        "2",          "A trimmed view is split into views."],
+  ["trim-start", "str-view.trim_start", '"  chai"',      'v.trim_start().starts_with("chai")',               "true",       "A view trimmed at its start is tested with starts_with."],
+  ["trim-end",   "str-view.trim_end",   '"chai  "',      'v.trim_end().ends_with("chai")',                   "true",       "A view trimmed at its end is tested with ends_with."],
+  ["split",      "str-view.split",      '"a , b"',       'v.split(",").map(p => p.trim().to_string())',      '["a", "b"]', "Each part of a split is trimmed and copied out."],
+  ["lines",      "str-view.lines",      '`ab\nc`',       "v.lines().map(l => l.len())",                      "[2, 1]",     "The lines of a view go on to map."],
+  ["to-string",  "str-view.to_string",  '" chai "',      "v.trim().to_string().upper()",                     "CHAI",       "The copied-out String goes on to a String method."],
+]

@@ -1,0 +1,21 @@
+schema = 1
+item = "if let"
+category = "chain"
+about = "The value of an if let, in parentheses, feeds the next call: {chain}."
+spec = "4.2, 2.7, 1.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "optional, string.upper, int.abs, list.sort, list.len"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["then-upper", "const nick: String? = \"ash\"\n    print((if let n = nick { n } else { \"guest\" }).upper())", "ASH"],
+  ["then-abs", "const change: Int? = -40\n    print((if let c = change { c } else { 0 }).abs())", "40"],
+  ["else-then-len", "const saved: [Int]? = none\n    print((if let s = saved { s } else { [1, 2, 3] }).len())", "3"],
+  ["then-sort-then-a-default", "const scores: [Int]? = [9, 4, 7]\n    print((if let s = scores { s.sort() } else { [] }).first() ?? 0)", "4"],
+]

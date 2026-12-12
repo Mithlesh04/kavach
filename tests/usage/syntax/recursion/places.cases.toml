@@ -2,12 +2,14 @@ schema = 1
 item = "recursion"
 category = "places"
 about = "A recursive function is called in this place: {place}."
-spec = "3.8, 1.13, 7.5, 9.1"
+spec = "3.8, 1.13, 7.1, 7.5, 9.1, 11.2"
 since = "1.0.0"
 source = "ai"
 uses = "const, spawn, lambda, for, require"
-template = """
-fn fib(n: Int) -> Int {
+template = '''
+fn fib(n: Int) -> Int
+    require n <= 20
+{
     if n < 2 {
         return n
     }
@@ -17,7 +19,7 @@ fn fib(n: Int) -> Int {
 fn main() {
     {body}
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["place", "top", "body", "out"]
 rows = [
@@ -25,6 +27,6 @@ rows = [
   ["task", "", "const job = spawn fib(10)\n    print(job.wait() catch 0)", "55"],
   ["lambda", "", "print([9, 10].map(n => fib(n)))", "[34, 55]"],
   ["for-loop", "", "for n in [10] {\n        print(fib(n))\n    }", "55"],
-  ["require-contract", "\nfn checked(n: Int) -> Int\n    require fib(n) >= 0\n{\n    n\n}\n", "print(checked(10))", "10"],
-  ["text-template", "", "print(`fib(10) = {{fib(10)}}`)", "fib(10) = 55"],
+  ["require-contract", "\nfn checked(n: Int) -> Int\n    require n <= 20 and fib(n) >= 0\n{\n    n\n}\n", "print(checked(10))", "10"],
+  ["text-template", "", "print(`fib(10) = {fib(10)}`)", "fib(10) = 55"],
 ]

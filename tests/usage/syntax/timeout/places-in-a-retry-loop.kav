@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: for, catch, duration, std.time.sleep_ms
+// Uses: for, catch, std.time.Duration, std.time.sleep_ms
 // Needs: clock
 // expect output: timed out after 10 ms
 // expect output: limit 10: -1

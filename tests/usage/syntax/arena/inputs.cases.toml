@@ -1,0 +1,30 @@
+schema = 1
+item = "arena"
+category = "inputs"
+about = "An arena reads {input} from outside it, which is unrestricted, and gives a number out."
+spec = "6.3, 1.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn count_words({param}) -> Int {
+    {prep}arena {
+        const words = {text}.split(" ")
+        words.len()
+    }
+}
+
+fn main() {
+    print(count_words({arg}))
+}
+'''
+expect_output = ["3"]
+columns = ["input", "top", "param", "prep", "text", "arg"]
+rows = [
+  ["a-parameter", "", "text: String", "", "text", "\"tea milk sugar\""],
+  ["a-const", "", "", "const text = \"tea milk sugar\"\n    ", "text", ""],
+  ["a-let", "", "", "let text = \"tea milk\"\n    text += \" sugar\"\n    ", "text", ""],
+  ["a-module-constant", "const menu = \"tea milk sugar\"\n\n", "", "", "menu", ""],
+  ["a-field", "type Note {\n    text: String\n}\n\n", "note: Note", "", "note.text", "Note(text: \"tea milk sugar\")"],
+  ["a-list-item", "", "lines: [String]", "", "lines[1]", "[\"x\", \"tea milk sugar\"]"],
+  ["a-call-result", "fn menu() -> String {\n    \"tea milk sugar\"\n}\n\n", "", "", "menu()", ""],
+]

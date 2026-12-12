@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.env.file"
+category = "inputs"
+about = "[env] file = \"{path}\", {what}, relative to kavach.toml, is the file read instead of .env."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[env]\nfile = \"{path}\"\n", ".env" = "SHOP_PORT=8080\n", "{place}" = "SHOP_PORT=9000\n" }
+template = '''
+fn main() {
+    print(reveal(env("SHOP_PORT") catch "unset"))
+}
+'''
+expect_output = ["9000"]
+columns = ["name", "path", "place", "what"]
+rows = [
+  ["beside",          ".env.test",            ".env.test",           "a file beside it" ],
+  ["dot-slash",       "./.env.test",          ".env.test",           "a path starting with ./" ],
+  ["in-a-folder",     "config/app.env",       "config/app.env",      "a file in a folder" ],
+  ["no-dot",          "settings.env",         "settings.env",        "a name with no leading dot" ],
+  ["deep",            "deploy/local/dev.env", "deploy/local/dev.env", "a file three folders down" ],
+]

@@ -1,0 +1,30 @@
+schema = 1
+item = "agent"
+category = "types"
+about = "A handler that {how}: the send {gives}."
+spec = "8.3, 8.8, 5.1, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, fail"
+template = '''
+{top}agent Desk {
+    can Console
+
+    on take(count: Int){sig} {
+        {body}
+    }
+}
+
+fn main() {
+    const desk = Desk.start()
+    {use}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "gives", "top", "sig", "body", "use", "out"]
+rows = [
+  ["gives-nothing", "gives nothing", "gives nothing, and can still fail", "", "", "print(count)", "desk.take(4) catch _ => print(\"lost\")", "4"],
+  ["can-fail-and-succeeds", "can fail with its own error and doesn't", "gives its value", "type Problem = Empty | TooMany(count: Int)\n\n", " -> Int ! Problem", "if count == 0 {\n            fail Problem.Empty\n        }\n        count * 2", "print(desk.take(4) catch -1)", "8"],
+  ["can-fail-and-fails", "fails with its own error", "fails with that error", "type Problem = Empty | TooMany(count: Int)\n\n", " -> Int ! Problem", "if count > 3 {\n            fail Problem.TooMany(count: count)\n        }\n        count", "print(desk.take(5) catch e => `{e}`)", "TooMany(count: 5)"],
+  ["error-catch-all", "fails with an Error made from a message", "fails with that message", "", " -> Int ! Error", "if count > 3 {\n            fail Error(`too many: {count}`)\n        }\n        count", "print(desk.take(5) catch e => `{e}`)", "too many: 5"],
+]

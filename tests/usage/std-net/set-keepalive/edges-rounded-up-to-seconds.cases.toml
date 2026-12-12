@@ -1,0 +1,28 @@
+schema = 1
+item = "std.net.set_keepalive"
+category = "edges"
+about = "set_keepalive takes {name}: times count in whole seconds, rounded up, from 1 to 32,767, and the count from 1 to 127."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.listen, std.net.connect"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    try net.set_keepalive(conn, {idle}, {interval}, {count})
+    print("set")
+    conn.close()
+}
+'''
+expect_output = ["set"]
+columns = ["name", "idle", "interval", "count"]
+rows = [
+  ["one-ms-as-one-second",           "1.ms",              "1.ms",       "1"],
+  ["a-time-that-rounds-up-to-32767", "32_766_001.ms",     "10.seconds", "3"],
+  ["the-largest-count",              "30.seconds",        "10.seconds", "127"],
+  ["an-interval-as-long-as-idle",    "30.seconds",        "30.seconds", "3"],
+]

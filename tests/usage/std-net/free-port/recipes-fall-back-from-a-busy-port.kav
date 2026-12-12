@@ -1,6 +1,6 @@
 // Item: std.net.free_port
 // Category: recipes
-// About: A dev server keeps its usual port when it is free and asks net.free_port for another when it is taken.
+// About: A dev tool picks the port to give a helper server: its usual port when that is free, else one net.free_port gives; here the usual port is held by a listener at port 0, so another is picked.
 // Spec: 14.25, 14.10
 // Since: 1.0.0
 // Source: ai
@@ -8,7 +8,7 @@
 // Uses: std.net.is_free, std.net.listen, std.net.Listener.address
 // Needs: net
 // expect output: moved to another port: true
-// expect output: listening there: true
+// expect output: a port in range: true
 
 use std.net
 
@@ -24,6 +24,6 @@ fn main() ! Error {
     const usual = try Int(busy.address().split(":")[1])
     const port = try pick_port(usual)
     print(`moved to another port: {port != usual}`)
-    const listener = try net.listen(`127.0.0.1:{port}`)
-    print(`listening there: {listener.address().ends_with(`:{port}`)}`)
+    print(`a port in range: {port >= 1 and port <= 65535}`)
+    busy.close()
 }

@@ -1,0 +1,30 @@
+// Item: std.collections.chunks
+// Category: mix
+// About: A function with a require lays seats out in rows with chunks and join, a test block checks the short last row, and main prints each row in a for loop.
+// Spec: 14.9, 7.1, 11.8, 14.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, test, assert, list.map, list.join, for, lambda
+// expect output: A1 A2 A3
+// expect output: B1 B2
+// expect test pass
+
+use std.collections
+
+fn seat_rows(seats: [String], width: Int) -> [String]
+    require width > 0
+{
+    collections.chunks(seats, width).map(row => row.join(" "))
+}
+
+test "the last row keeps the seats left over" {
+    assert seat_rows(["A1", "A2", "A3"], 2) == ["A1 A2", "A3"]
+    assert seat_rows([], 4) == []
+}
+
+fn main() {
+    for row in seat_rows(["A1", "A2", "A3", "B1", "B2"], 3) {
+        print(row)
+    }
+}

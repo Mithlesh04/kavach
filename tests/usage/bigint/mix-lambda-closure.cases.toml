@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda pairs a local label with `{call}`; changing the label later doesn't change what the lambda kept."
+spec = "14.2, 14.5, 2.1, 1.11, 3.3, 2.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, tuple"
+template = '''
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    let label = "now"
+    const tag = (reading: {in_type}) => (label, {call})
+    label = "later"
+    print(readings.map(tag), label)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "bigint.abs", "BigInt", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "[(\"now\", 1180591620717411303424), (\"now\", 100000000000000000000)] later"],
+  ["clamp", "bigint.clamp", "BigInt", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "[(\"now\", 0), (\"now\", 10000000000000000000)] later"],
+  ["max", "bigint.max", "BigInt", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "[(\"now\", 18446744073709551616), (\"now\", 100000000000000000000)] later"],
+  ["min", "bigint.min", "BigInt", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "[(\"now\", -1180591620717411303424), (\"now\", 18446744073709551616)] later"],
+]

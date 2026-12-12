@@ -1,0 +1,32 @@
+schema = 1
+item = "function-values"
+category = "inputs"
+about = "A function parameter is given {input}."
+spec = "3.4, 3.3, 2.5, 2.7, 2.9, 4.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, record, generics, if let, optional"
+template = """
+fn apply(f: fn(Int) -> Int, n: Int) -> Int {
+    f(n)
+}
+
+{top}fn main() {
+    {prep}print(apply({arg}, 10))
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "arg", "out"]
+rows = [
+  ["a-named-function", "fn half(n: Int) -> Int {\n    n / 2\n}\n\n", "", "half", "5"],
+  ["a-lambda-written-there", "", "", "n => n + 1", "11"],
+  ["dot-shorthand", "", "", ".abs()", "10"],
+  ["a-const-holding-a-lambda", "", "const triple = (n: Int) => n * 3\n    ", "triple", "30"],
+  ["a-generic-function", "fn same<T>(item: T) -> T {\n    item\n}\n\n", "", "same", "10"],
+  ["a-static-function-of-a-type", "type Money {\n    cents: Int\n\n    fn double(n: Int) -> Int {\n        n * 2\n    }\n}\n\n", "", "Money.double", "20"],
+  ["a-record-field", "type Rule {\n    run: fn(Int) -> Int\n}\n\n", "const rule = Rule(run: n => n - 3)\n    ", "rule.run", "7"],
+  ["a-list-item", "", "const steps: [fn(Int) -> Int] = [n => n * 4, n => n]\n    ", "steps[0]", "40"],
+  ["a-function-from-a-call", "fn adder(k: Int) -> fn(Int) -> Int {\n    n => n + k\n}\n\n", "", "adder(5)", "15"],
+  ["an-optional-function-opened", "", "const maybe: (fn(Int) -> Int)? = n => n * 10\n    const chosen = if let g = maybe { g } else { (n: Int) => n }\n    ", "chosen", "100"],
+  ["a-parameter-passed-on", "fn twice(f: fn(Int) -> Int, n: Int) -> Int {\n    apply(f, apply(f, n))\n}\n\n", "const f = (n: Int) => n + 2\n    print(twice(f, 0))\n    ", "f", "4\n12"],
+]

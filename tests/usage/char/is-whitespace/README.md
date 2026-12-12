@@ -14,7 +14,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [nest-in-a-count](nest-in-a-count.kav) | nest | positive | is_whitespace is the test inside a count. |
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_whitespace is called on a character read by index. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-text-loops-and-contracts.cases.toml](mix-text-loops-and-contracts.cases.toml) | mix | positive, 6 rows | is_whitespace in a chars loop with break, char arms and a guard, find_index with ??, a dict keyed by text, a require, a list of Chars printed |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_whitespace; is_space is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

@@ -1,0 +1,27 @@
+// Item: std.net.Connection.client_cert
+// Category: forms
+// About: ?. reads a field of the names when there are some, and ?? gives a default when there are none.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept
+// Needs: net
+// expect output: guest
+
+use std.net
+
+fn caller(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const name = conn.client_cert()?.common_name ?? "guest"
+    conn.close()
+    name
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn caller(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

@@ -1,0 +1,63 @@
+schema = 1
+item = "char.is_upper"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["lines-loop-with-else", "is_upper on a line's first character, with no small letter in it, marks the headings of a menu in a lines loop.", "14.2, 4.1, 4.4, 1.7, 1.8", "string.lines, for, if, operator.logic, char.is_lower, list.any, string.chars, string.index, lambda", "", '''    for line in `MENU\ntea 10\nSNACKS\nsamosa 15`.lines() {
+        if line[0].is_upper() and not line.chars().any(c => c.is_lower()) {
+            print(`== {line} ==`)
+        } else {
+            print(line)
+        }
+    }''', "== MENU ==\ntea 10\n== SNACKS ==\nsamosa 15"],
+  ["match-on-text-with-a-guard", "A match on a word has a text arm first, then a name arm whose guard asks is_upper of its first character.", "14.2, 4.3, 1.11", "match, string.words, list.map, string.index", '''fn kind(word: String) -> String {
+    match word {
+        "I" => "pronoun",
+        w if w[0].is_upper() => "name",
+        _ => "word",
+    }
+}
+
+''', '''    print("I met Asha today".words().map(kind))''', '["pronoun", "word", "name", "word"]'],
+  ["optional-chain-from-a-dict", "is_upper is called through a chain of ?. from a dict's get, and ?? gives false for a missing key.", "14.2, 2.2, 2.7, 1.7", "dict.get, operator.optional-chain, string.chars, list.first, operator.default, for", "", '''    const owners = {"pune": "Asha", "goa": "ravi"}
+    for city in ["pune", "goa", "agra"] {
+        const capital = owners.get(city)?.chars()?.first()?.is_upper()
+        print(`{city}: {capital ?? false}`)
+    }''', "pune: true\ngoa: false\nagra: false"],
+  ["tuple-taken-apart", "A function gives the counts of is_upper and is_lower as a tuple, taken apart with const and printed whole.", "14.2, 2.3, 1.12, 1.11", "tuple, destructuring, char.is_lower, list.count, string.chars, lambda", '''fn cases(text: String) -> (Int, Int) {
+    (text.chars().count(c => c.is_upper()), text.chars().count(c => c.is_lower()))
+}
+
+''', '''    const (upper, lower) = cases("Hello World 2")
+    print(`{upper} upper, {lower} lower`)
+    print(cases("Ab"))''', "2 upper, 8 lower\n(1, 1)"],
+  ["union-variant-chosen-by-if", "is_upper chooses which variant of a union holds each word, and the list of variants prints whole.", "14.2, 2.6, 4.1, 1.11", "union, if, list.map, string.words, string.index", '''type Token = Name(text: String) | Word(text: String)
+
+fn token(word: String) -> Token {
+    if word[0].is_upper() {
+        Token.Name(text: word)
+    } else {
+        Token.Word(text: word)
+    }
+}
+
+''', '''    print("Ravi likes Goa".words().map(token))''', '[Name(text: "Ravi"), Word(text: "likes"), Name(text: "Goa")]'],
+  ["find-index-with-if-let", "is_upper inside find_index finds the first capital of a camelCase name, and a slice keeps what comes before it.", "14.2, 4.2, 2.19", "list.find_index, if let, string.chars, string.slice, lambda", "", '''    for name in ["getHTTPCode", "total"] {
+        if let at = name.chars().find_index(c => c.is_upper()) {
+            print(name[:at])
+        } else {
+            print(`{name} has no capital`)
+        }
+    }''', "get\ntotal has no capital"],
+]

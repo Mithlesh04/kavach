@@ -1,0 +1,121 @@
+schema = 1
+item = "task.cancel"
+category = "mix"
+about = "cancel {what}."
+spec = "9.6, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, {uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-match-arm", "is the arm a match on a union takes, and wait then fails with the cancel's error", "4.3, 2.6, 5.3", "match, union, catch, for", '''type Plan = Finish | Stop
+
+fn count_to(n: Int) -> Int {
+    let total = 0
+    for i in 1..=n {
+        total += i
+    }
+    total
+}''', '''const job = spawn count_to(4)
+    const plan = Plan.Stop
+    match plan {
+        Plan.Finish => print("letting it finish"),
+        Plan.Stop => job.cancel(),
+    }
+    const n = job.wait() catch e => {
+        print(`stopped: {e}`)
+        0
+    }
+    print(n)''', "stopped: the task was cancelled\n0"],
+  ["a-task-waiting-on-a-channel", "stops a task that would wait for a channel's value, before it takes one", "9.4, 5.3", "channel, receiver.take, sender.close, match, catch", '''fn wait_for_order(receive: Receiver<String>) -> String {
+    match receive.take() {
+        Taken.Item(order) => order,
+        Taken.Closed => "closed",
+    }
+}''', '''const (send, receive) = Channel<String>(capacity: 1)
+    const waiter = spawn wait_for_order(receive)
+    waiter.cancel()
+    print(waiter.wait() catch _ => "no order")
+    send.close()''', "no order"],
+  ["before-shared-updates", "stops a task before its first call, so a Shared counter it would update stays as it was", "6.2, 4.4", "shared.update, shared.get, for, catch", '''fn bump(hits: Shared<Int>, times: Int) {
+    for _ in 0..times {
+        hits.update(n => n + 1)
+    }
+}''', '''const hits = Shared(0)
+    const job = spawn bump(hits, 5)
+    job.cancel()
+    job.wait() catch _ => {}
+    print(hits.get())''', "0"],
+  ["a-producer-after-two-values", "stops a producer that counts with no end, once main has taken two values in a while loop", "9.4, 4.4, 4.5, 4.3", "channel, sender.put, receiver.take, while, match, break, list.push, list.len", '''fn numbers(send: Sender<Int>) {
+    for i in 1..infinity {
+        send.put(i)
+    }
+}''', '''const (send, receive) = Channel<Int>(capacity: 1)
+    const producer = spawn numbers(send)
+    let got: [Int] = []
+    while got.len() < 2 {
+        match receive.take() {
+            Taken.Item(n) => { got.push(n) }
+            Taken.Closed => break,
+        }
+    }
+    producer.cancel()
+    print(got)''', "[1, 2]"],
+  ["from-a-generic-function", "is called on every task of a list by a generic function, and each wait then fails", "2.9, 4.4, 5.3", "generics, for, catch, while", '''fn spin(start: Int) -> Int {
+    let n = start
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn stop_all<T>(jobs: [Task<T>]) {
+    for job in jobs {
+        job.cancel()
+    }
+}''', '''const jobs = [spawn spin(1), spawn spin(2)]
+    stop_all(jobs)
+    let stopped = 0
+    for job in jobs {
+        const _n = job.wait() catch _ => {
+            stopped += 1
+            0
+        }
+    }
+    print(`{stopped} stopped`)''', "2 stopped"],
+  ["before-its-time-limit", "comes before a task's time limit, so wait fails with the cancel's error, not the time limit's", "5.3, 14.4", "within, std.time.Duration, catch, while", '''fn spin(start: Int) -> Int {
+    let n = start
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}''', '''const job = spawn spin(0) within 10.seconds
+    job.cancel()
+    const _n = job.wait() catch e => {
+        print(e)
+        0
+    }''', "the task was cancelled"],
+  ["of-a-record-field", "stops the task a record's field holds", "2.4, 5.3", "record, catch, while", '''type Job {
+    name: String
+    task: Task<Int>
+}
+
+fn spin(start: Int) -> Int {
+    let n = start
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}''', '''const j = Job(name: "index", task: spawn spin(0))
+    j.task.cancel()
+    const n = j.task.wait() catch _ => -1
+    print(`{j.name}: {n}`)''', "index: -1"],
+]

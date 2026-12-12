@@ -1,0 +1,29 @@
+// Item: std.gpu.limits
+// Category: basic
+// About: A game chooses its shadow map's size from what the GPU that draws can do, 512 on a software GPU, and a canvas of that size is made; `gpu.devices()[l.device]` is that GPU.
+// Spec: 14.24.5, 14.24.3, 15.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.devices, if, return
+// Needs: gpu
+// expect output: a canvas of the size chosen: true
+// expect output: the GPU that draws is listed: true
+
+use std.gpu
+
+fn shadow_size() -> Int ! GpuError uses Window {
+    const l = try gpu.limits()
+    if l.software {
+        return 512        // a software GPU draws on the processor
+    }
+    l.texture_size.min(4096)
+}
+
+fn main() ! GpuError uses Window, Gpu, Console {
+    const size = try shadow_size()
+    const map = try gpu.canvas(size, size)
+    print(`a canvas of the size chosen: {map.width == size and map.height == size}`)
+    const l = try gpu.limits()
+    print(`the GPU that draws is listed: {gpu.devices()[l.device].index == l.device}`)
+}

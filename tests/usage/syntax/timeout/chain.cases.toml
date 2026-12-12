@@ -1,0 +1,25 @@
+schema = 1
+item = "timeout"
+category = "chain"
+about = "A call with a time limit in a chain: {chain}."
+spec = "9.6, 9.1, 5.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "try, std.time.Duration"
+template = '''
+fn names() -> [String] {
+    ["asha", "ravi", "meera"]
+}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "body", "out"]
+rows = [
+  ["the-value-then-a-method", "print((try names().timeout(1.seconds)).len())", "3"],
+  ["the-value-then-two-methods", "print((try names().timeout(1.seconds)).map(n => n.upper()).join(\",\"))", "ASHA,RAVI,MEERA"],
+  ["the-last-call-of-a-chain-given-the-limit", "print(try names().map(n => n.len()).sum(n => n).timeout(1.seconds))", "13"],
+  ["a-default-then-a-method", "print((names().timeout(1.seconds) catch []).filter(n => n.len() == 4))", "[\"asha\", \"ravi\"]"],
+]

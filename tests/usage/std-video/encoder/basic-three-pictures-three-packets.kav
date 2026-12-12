@@ -1,0 +1,39 @@
+// Item: std.video.encoder
+// Category: basic
+// About: Three pictures drawn into a canvas and handed to an H.264 encoder come back as three packets, numbered 0 to 2 in the order they went in, the first a key packet.
+// Spec: 14.38, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, for, list.map, lambda
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 3 packets
+// expect output: [0, 1, 2]
+// expect output: first is a key: true
+
+use std.gpu
+use std.video
+
+/// Draws picture `i`: a grey that grows with `i`.
+fn draw(canvas: Canvas, i: Int) ! GpuError uses Window {
+    const frame = try canvas.frame()
+    const grey = Float32(i) / 10.0
+    frame.clear(grey, grey, grey)
+    frame.show()
+}
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const enc = try video.encoder(64, 64, 30)
+    let packets: [Packet] = []
+    for i in 0..3 {
+        try draw(canvas, i)
+        packets += try enc.encode(canvas)
+    }
+    packets += try enc.finish()
+    print(`{packets.len()} packets`)
+    print(packets.map(p => p.at))
+    print(`first is a key: {packets[0].key}`)
+}

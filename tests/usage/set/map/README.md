@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | named function, lambdas to numbers and tuples |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
 | [nest-in-list-map](nest-in-list-map.kav) | nest | positive | inside a list's map |
 | [chain-filter-len](chain-filter-len.kav) | chain | positive | map, filter, len |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-a-union-from-a-match-with-guards.cases.toml](mix-a-union-from-a-match-with-guards.cases.toml) | mix | positive, 5 rows | to a union through `match` guards, equal variants kept once |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, all to one value, Unicode, lists, optionals |
 | [misuse-result-is-a-set](misuse-result-is-a-set.kav) | misuse | negative | the result stored as a list |
 | n/a | fails | | it fails only where its lambda does |

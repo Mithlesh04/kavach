@@ -1,0 +1,24 @@
+schema = 1
+item = "assert"
+category = "types"
+about = "An assert that compares {what} with `<` holds, as {why}."
+spec = "11.8, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    assert {smaller} < {larger}
+    print("in order")
+}
+'''
+expect_output = ["in order"]
+columns = ["what", "why", "smaller", "larger"]
+rows = [
+  ["text", "text compares by code point", "\"Apple\"", "\"apple\""],
+  ["bools", "false comes before true", "false", "true"],
+  ["chars", "chars compare by code point", "'a'", "'b'"],
+  ["tuples", "the first pair that differs decides", "(30, \"Asha\")", "(30, \"Ravi\")"],
+  ["lists", "the first item that differs decides", "[1, 5]", "[2, 3]"],
+  ["a-shorter-list", "the shorter list runs out first", "[1, 2]", "[1, 2, 3]"],
+  ["floats", "floats compare by value", "1.5", "2.0"],
+]

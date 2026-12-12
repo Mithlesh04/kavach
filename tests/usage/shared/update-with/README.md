@@ -12,5 +12,12 @@
 | [misuse-gives-not-a-pair](misuse-gives-not-a-pair.kav) | misuse | negative | the function gives one value, not a pair |
 | [recipes-hand-out-tickets](recipes-hand-out-tickets.kav) | recipes | positive | tasks take ticket numbers in turn |
 | n/a | stages | | update's [mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) runs `update_with` at every stage on 1, 2 and all cores |
+| n/a | forms | | one way to write it: a method call |
+| n/a | layout | | made by the tool from the other cases |
+| n/a | types | | the pair's two types are its own: the cases give back a `Bool`, a `String` and an optional; the held value of each type is in get's [types.matrix.toml](../get/types.matrix.toml) |
+| n/a | places | | a method call goes wherever its `Shared` does; update's [mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) runs it in tasks of every spawn kind |
+| [../update/mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) | mix | positive, matrix | `update` or `update_with` from tasks of every spawn kind |
+| [mix.cases.toml](mix.cases.toml) | mix | positive, 6 rows | a queue drained by two tasks with `if let` and `break`, a `Bool` in an `if`, a tuple taken apart, ids for `cores` tasks sorted, before `fail`, a `match` on a union |
+| n/a | fails | | 6.2 names the panic of an `update` inside its own `update`; it doesn't say the same of `update_with`, so no case guesses it |
 
 Already in the conformance tests ([tests/conformance/06-memory](../../../conformance/06-memory/README.md)): `shared-update-gives-a-result`, `update-results-come-back-from-tasks`.

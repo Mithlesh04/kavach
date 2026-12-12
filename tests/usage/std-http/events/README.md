@@ -10,5 +10,11 @@
 | [conformance: http-websockets-and-events](../../../conformance/14-standard-library/http-websockets-and-events.kav) | edges | positive | Covered by conformance: data of two lines |
 | [conformance: http2-websockets-and-events-get-501](../../../conformance/14-standard-library/http2-websockets-and-events-get-501.kav) | fails | failure | Covered by conformance: 501 over HTTP/2 |
 | n/a | nest, chain | | The `Response` it gives is only returned from a handler |
-| not written | inputs | | The `id:` line's form, an event sent without a name, and an empty `data` are not given by the spec |
+| not written | edges | | The `id:` line's form, an event sent without a name, and an empty `data` are not given by the spec |
 | n/a | stages | | it works on a connection or request already open, which only code with `Net` has; the stage rules are those of the call that opened it |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [places-in-a-handler-match-arm.cases.toml](../places-in-a-handler-match-arm.cases.toml), row `events` | places | positive, 1 row | in a `match` arm of a handler |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 3 rows | every argument by name, named by `use`, a named feed function |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | data from a variable, a template, each item of a list, a call; the event name from a variable |
+| [types-the-feed-function-type](types-the-feed-function-type.kav) | types | positive | the feed kept in a constant of type `fn(EventStream) ! NetError` |
+| [mix-an-event-per-order-by-match](mix-an-event-per-order-by-match.kav) | mix | positive | a `for` loop over orders, each event named by a `match` |

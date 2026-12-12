@@ -1,0 +1,31 @@
+schema = 1
+item = "std.time.Zone.resolve"
+category = "edges"
+about = "{dt} in {zone} is {out}: {why}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "match, std.time.zone, std.time.parse_datetime"
+template = '''
+use std.time
+
+fn main() ! Error {
+    const z = try time.zone("{zone}")
+    match z.resolve(try time.parse_datetime("{dt}")) {
+        time.Local.Exact(_) => print("exact"),
+        time.Local.Skipped(_, _) => print("skipped"),
+        time.Local.Repeated(_, _) => print("repeated"),
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "zone", "dt", "out", "why"]
+rows = [
+  ["last-minute-before-the-jump", "America/New_York", "2026-03-08T01:59:00", "exact",    "the minute before the clocks jump"],
+  ["start-of-the-gap",            "America/New_York", "2026-03-08T02:00:00", "skipped",  "the clocks go from 01:59:59 to 03:00"],
+  ["end-of-the-gap",              "America/New_York", "2026-03-08T03:00:00", "exact",    "the first time after the jump"],
+  ["start-of-the-repeat",         "America/New_York", "2026-11-01T01:00:00", "repeated", "the clocks show 01:00 to 01:59 twice"],
+  ["after-the-repeat",            "America/New_York", "2026-11-01T02:00:00", "exact",    "the clocks went back from 02:00 to 01:00"],
+  ["fixed-offset",                "+05:30",           "2026-03-08T02:30:00", "exact",    "a fixed offset never changes"],
+  ["utc",                         "UTC",              "2026-11-01T01:30:00", "exact",    "UTC never changes"],
+]

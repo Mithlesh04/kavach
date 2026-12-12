@@ -1,0 +1,21 @@
+// Item: gpu grouping
+// Category: nest
+// About: max_by compares on the GPU and picks the CPU's item, read inside a print with a default.
+// Spec: 15.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.max_by, optional, record
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: 3
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 7, energy: 5), Hit(sensor: 3, energy: 20), Hit(sensor: 9, energy: 20)]
+    print(hits.max_by(.energy)?.sensor ?? 0)
+}

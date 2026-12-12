@@ -1,0 +1,26 @@
+// Item: std.tasks.set_priority
+// Category: mix
+// About: A module constant holds the priority each kind of thread asks for, read inside main and inside a spawn thread block.
+// Spec: 9.9, 1.13, 9.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: module-constant, spawn, task.wait, catch
+// expect output: main at Normal, sound at High
+// expect output: sound ready
+
+use std.tasks
+
+const main_level = Priority.Normal
+const sound_level = Priority.High
+
+fn main() {
+    tasks.set_priority(main_level)
+    const sound = spawn thread {
+        tasks.set_priority(sound_level)
+        "sound ready"
+    }
+    print(`main at {main_level}, sound at {sound_level}`)
+    print(sound.wait() catch "no sound")
+}

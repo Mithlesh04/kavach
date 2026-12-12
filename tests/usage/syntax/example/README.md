@@ -6,6 +6,10 @@
 |---|---|---|---|
 | [basic-equal-value](basic-equal-value.kav) | basic | positive | one call and its value |
 | [forms-any-bool-expression](forms-any-bool-expression.kav) | forms | positive | a method call and `!=` instead of `==` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | literals, text, a method result, a record, a list, a named argument, a default left out, a lambda, a tuple, `none`, a dict |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml × a function, one giving a list, a generic function, a method |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 7 rows | the call in its own argument, `and`, an if, a match, a template, a lambda, a list |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | `len`, `split`, `trim` then `lower`, `chars` then `first`, `repeat` then `len` after the call |
 | [places-on-a-method-and-in-extend](places-on-a-method-and-in-extend.kav) | places | positive | on a method in a type and in `extend` |
 | [places-on-a-generic-function](places-on-a-generic-function.kav) | places | positive | a generic function called with two types |
 | [mix-with-require-and-ensure](mix-with-require-and-ensure.kav) | mix | positive | after require and ensure, a field of a call that can fail, and `fails` |

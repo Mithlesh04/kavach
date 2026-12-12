@@ -1,0 +1,64 @@
+schema = 1
+item = "string.chars"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.3, 4.4, 2.2, 2.3, 2.7, 3.3, 9.1, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.contains, char.is_digit, char.is_letter, char.is_upper, for, match, dict, operator.default, list.first, list.count, list.filter, list.unique, lambda, tuple, spawn, task.wait, try"
+template = '''
+{decls}fn main(){ret} {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "ret", "body", "out"]
+rows = [
+  ["match-arms-into-a-dict", "Each Char from chars goes through a match with a guard, and a dict keyed by text counts the kinds.", '''
+fn kind(c: Char) -> String {
+    match c {
+        ' ' => "space",
+        _ if c.is_digit() => "digit",
+        _ => "other",
+    }
+}
+
+''', "", '''
+    let counts: {String: Int} = {:}
+    for c in "a1 b2".chars() {
+        const k = kind(c)
+        counts[k] = (counts[k] ?? 0) + 1
+    }
+    print(counts)''', '{"other": 2, "digit": 2, "space": 1}'],
+  ["lambda-in-count", "A lambda given to count tests each Char of the text.", "", "", '''
+    print("Hello World".chars().count(c => c.is_upper()))''', "2"],
+  ["first-of-each-line", "first gives each line's first Char as an optional, and ?? stands in for an empty line.", "", "", '''
+    for line in `apple\n\nbanana`.lines() {
+        print(line.chars().first() ?? '-')
+    }''', '''
+a
+-
+b'''],
+  ["tuple-result", "A function filters the Chars and gives a tuple of two counts.", '''
+fn vowels_and_others(word: String) -> (Int, Int) {
+    const letters = word.chars().filter(c => c.is_letter())
+    const vowels = letters.count(c => "aeiou".contains(c))
+    (vowels, letters.len() - vowels)
+}
+
+''', "", '''
+    print(vowels_and_others("kavach 2"))''', "(2, 4)"],
+  ["whole-list-in-a-template", "The list of Chars is shown inside a template, each Char quoted, as print shows a collection.", "", "", '''
+    const letters = "ok".chars()
+    print(`{letters.len()} chars: {letters}`)''', "2 chars: ['o', 'k']"],
+  ["unique-then-print", "unique keeps each Char once, in the order first seen, and the list prints with quotes.", "", "", '''
+    print("banana".chars().unique())''', "['b', 'a', 'n']"],
+  ["in-a-spawned-task", "A spawned task counts the letters among the Chars, and wait gives the count.", '''
+fn letters(text: String) -> Int {
+    text.chars().count(c => c.is_letter())
+}
+
+''', " ! Error", '''
+    const task = spawn letters("Gaurav 7")
+    print(try task.wait())''', "6"],
+]

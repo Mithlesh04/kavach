@@ -1,0 +1,25 @@
+// Item: union.value
+// Category: mix
+// About: A function multiplies a variant's number value, with require bounds and example lines that kavach test checks.
+// Spec: 2.6, 7.1, 7.6, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, example
+// expect output: 27
+// expect test pass
+
+type Priority = Low = 1 | High = 5 | Urgent = 9
+
+fn weight(p: Priority, hours: Int) -> Int
+    require hours >= 0
+    require hours <= 1000
+    example weight(Priority.High, 2) == 10
+    example weight(Priority.Low, 0) == 0
+{
+    p.value() * hours
+}
+
+fn main() {
+    print(weight(Priority.Urgent, 3))
+}

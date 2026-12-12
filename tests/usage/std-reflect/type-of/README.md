@@ -8,11 +8,12 @@
 | n/a | forms | | one way to write it: `reflect.type_of(x)` |
 | n/a | layout | | made by the tool from other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 9 rows | each kind of literal and value |
-| n/a | types | | generic code and inline unions: conformance below |
+| [types-a-list-in-generic-code](types-a-list-in-generic-code.kav) | types | positive | a list in a generic function is `[Int]`; more generic code and inline unions: conformance below |
 | [nest-in-a-match](nest-in-a-match.kav) | nest | positive | matched on its kind |
 | [chain-name-then-upper](chain-name-then-upper.kav) | chain | positive | `name`, then `upper` |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda, over interface values |
 | [mix-compare-with-a-type-name](mix-compare-with-a-type-name.kav) | mix | positive | `==` and `!=` with a type's name |
+| [mix-a-generic-function-counts-into-a-dict](mix-a-generic-function-counts-into-a-dict.kav) | mix | positive | in a generic function bound to `Number`, its names counted into a dict in a `for` loop |
 | [edges-optionals-and-wide-numbers](edges-optionals-and-wide-numbers.kav) | edges | positive | `none`, an empty list, `Int<bits: 128>` |
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | no `use std.reflect` |
 | n/a | fails | | it never fails |

@@ -5,13 +5,13 @@ about = "categorical({weights}) always gives {index}: {name}."
 spec = "14.15"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.random
 
 fn main() {
     print(random.key(4).categorical({weights}))
 }
-"""
+'''
 expect_output = ["{index}"]
 columns = ["name", "weights", "index"]
 rows = [

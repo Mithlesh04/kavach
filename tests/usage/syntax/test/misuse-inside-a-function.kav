@@ -1,0 +1,24 @@
+// Item: test
+// Category: misuse
+// About: `test` starts a test block only at the start of a line at a file's top level; inside a function it is an ordinary name, so the block can't be read.
+// Spec: 1.6, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: assert
+// Fix:
+//     test "prices add up" {
+//         assert [10, 20].sum(p => p) == 30
+//     }
+//
+//     fn main() {
+//         print("ready")
+//     }
+// expect compile error
+
+fn main() {
+    test "prices add up" {          // error: syntax
+        assert [10, 20].sum(p => p) == 30
+    }
+    print("ready")
+}

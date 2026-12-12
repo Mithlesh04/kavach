@@ -1,0 +1,26 @@
+schema = 1
+item = "{item}"
+category = "stages"
+about = "{says}"
+spec = "2.18, 2.19, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn main() {
+    const v = "chai".view()
+    {wrong}
+}
+'''
+fix = '''
+fn main() {
+    const v = "chai".view()
+    {right}
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "wrong", "right", "says"]
+rows = [
+  ["index-written-negative", "str-view.index", 'print(v[-1])                    // error: not-kavach',   'print(v[#1])',  "A negative index written in the code is refused while compiling and names #1; worked out while running, it panics (fails.cases.toml)."],
+  ["slice-written-step-zero", "str-view.slice", 'print(v[::0])                  // error: always-fails', 'print(v[::1])', "A slice step of 0 written in the code is refused while compiling; worked out while running, it panics (fails.cases.toml)."],
+]

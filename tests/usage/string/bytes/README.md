@@ -14,7 +14,7 @@ Conformance: [bytes-hold-raw-data](../../../conformance/02-types/bytes-hold-raw-
 | [nest-in-a-join](nest-in-a-join.kav) | nest | positive | The bytes of two texts are joined with +. |
 | [chain-then-to-list](chain-then-to-list.kav) | chain | positive | to_list after bytes gives the UTF-8 bytes of an accented letter. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-records-and-errors.cases.toml](mix-loops-records-and-errors.cases.toml) | mix | positive, 5 rows | bytes in a loop over lines, a match guard on words, a dict keyed by text, a lambda in sum, and an error that carries the size |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-text-as-bytes](misuse-text-as-bytes.kav) | misuse | negative | Text is not Bytes: bytes() turns it into them. |
 | n/a | fails | | It never fails: all text is UTF-8 (2.13) |

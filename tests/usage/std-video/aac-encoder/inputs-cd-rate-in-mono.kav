@@ -1,0 +1,17 @@
+// Item: std.video.aac_encoder
+// Category: inputs
+// About: An AAC encoder takes CD audio's rate, 44,100, and one channel, and keeps them.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 44100 1
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const enc = try video.aac_encoder(44_100, 1)
+    print(`{enc.rate} {enc.channels}`)
+}

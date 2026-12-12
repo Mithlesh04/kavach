@@ -1,0 +1,16 @@
+// Item: std.time.parse_datetime
+// Category: inputs
+// About: parse_datetime takes text made with a template from variables.
+// Spec: 14.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026-11-04T18:30:00
+
+use std.time
+
+fn main() ! Error {
+    const day = "2026-11-04"
+    const at = "18:30"
+    print((try time.parse_datetime(`{day}T{at}`)).iso())
+}

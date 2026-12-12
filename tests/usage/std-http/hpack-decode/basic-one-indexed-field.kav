@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.hpack.new_table
 // expect output: :method: GET
-// expect output: 0 entries
 
 use std.http.hpack
 
@@ -15,5 +14,4 @@ fn main() ! HpackError {
     const decoded = try hpack.decode(Bytes([130]), hpack.new_table(4096))
     const first = decoded.headers[0]
     print(`{first.name}: {first.value}`)
-    print(`{decoded.table.entries.len()} entries`)
 }

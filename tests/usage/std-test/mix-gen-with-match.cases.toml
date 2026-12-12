@@ -1,0 +1,34 @@
+schema = 1
+item = "std.test.Gen.{func}"
+category = "mix"
+about = "A match on what gen.{func} gives picks a field's value inside sample."
+spec = "14.7, 4.3, 11.3"
+since = "1.0.0"
+source = "ai"
+uses = "Sample, ensure, match"
+template = '''
+type Parcel: Sample {
+    label: String
+
+    fn sample(gen: Gen) -> Parcel {
+        Parcel(label: match {call} {
+            {pattern} => "first",
+            _ => "other",
+        })
+    }
+}
+
+fn label_of(p: Parcel) -> String
+    ensure result == "first" or result == "other"
+{
+    p.label
+}
+'''
+expect_test = "pass"
+columns = ["func", "call", "pattern"]
+rows = [
+  ["int",  "gen.int(1, 3)",                "1"],
+  ["bool", "gen.bool()",                   "true"],
+  ["pick", 'gen.pick(["air", "sea"])',     '"air"'],
+  ["word", "gen.word()",                   '"a"'],
+]

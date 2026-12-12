@@ -1,0 +1,30 @@
+// Item: std.http.Request.query
+// Category: chain
+// About: A handler splits the query into its pairs and decodes each value, as sent percent-encoded.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.http.percent_decode, std.net.listen, string.split
+// Needs: net
+// expect output: city=São Paulo; size=2
+
+use std.http
+use std.net
+
+fn pairs(r: Request) -> Response {
+    let shown: [String] = []
+    for pair in r.query.split("&") {
+        const parts = pair.split("=")
+        const value = http.percent_decode(parts[1]) catch _ => return http.text(400, "bad query")
+        shown.push(`{parts[0]}={value}`)
+    }
+    http.text(200, shown.join("; "))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, pairs)
+    const url = "http://" + listener.address() + "/stores?city=S%C3%A3o%20Paulo&size=2"
+    print((try http.get(url)).body.text() ?? "")
+}

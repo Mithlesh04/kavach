@@ -1,0 +1,49 @@
+// Item: std.http.h2.send_trailers
+// Category: recipes
+// About: A gRPC-style server sends its content-type, then the message, and the call's status last, as a trailer.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_headers, std.http.h2.send_data, std.http.h2.request, std.net.listen, std.net.connect
+// Needs: net
+// expect output: application/grpc
+// expect output: 5 bytes of message
+
+use std.http
+use std.http.h2
+use std.net
+
+fn answer(link: Link, stream: Int, message: Bytes) -> Link ! H2Error uses Net {
+    let next = try h2.send_headers(link, stream, [
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: "application/grpc"),
+    ])
+    next = try h2.send_data(next, stream, message, false)
+    try h2.send_trailers(next, stream, [Header(name: "grpc-status", value: "0")])
+}
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try answer(link, m.stream, Bytes([0, 0, 0, 0, 0]))
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/shop.Orders/Get"),
+        Header(name: "content-type", value: "application/grpc"),
+    ], Bytes([0, 0, 0, 0, 0]))
+    print(reply.headers.get("content-type") ?? "?")
+    print(`{reply.body.len()} bytes of message`)
+}

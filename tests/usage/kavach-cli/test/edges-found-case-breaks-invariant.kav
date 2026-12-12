@@ -1,0 +1,36 @@
+// Item: kavach-cli.test
+// Category: edges
+// About: A found case whose value breaks an invariant added after it was saved is taken out of its file; the other found case stays.
+// Spec: 11.4, 7.3, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: invariant
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/boxes.kav
+//     pub type Box {
+//         items: Int
+//
+//         invariant items >= 0
+//     }
+//
+//     pub fn label(box: Box) -> String {
+//         `{box.items} items`
+//     }
+// File: tests/found/boxes.kavf
+//     label(Box(items: -3))
+//     label(Box(items: 2))
+// Expect-file: tests/found/boxes.kavf
+//     label(Box(items: 2))
+// expect test pass
+// expect exit: 0
+
+use boxes
+
+fn main() {
+    print(boxes.label(boxes.Box(items: 4)))
+}

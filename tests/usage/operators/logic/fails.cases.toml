@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.logic"
+category = "fails"
+about = "When the left side of `{word}` doesn't decide, the right side is worked out, and its index past the end panics."
+spec = "1.8, 2.19, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn check(items: [Int]) -> Bool {
+    {left} {word} items[0] > 10
+}
+
+fn main() {
+    print(check([]))
+}
+'''
+expect_panic = "index 0 is out of range: the list has 0 items"
+columns = ["word", "left"]
+rows = [
+  ["and", "items.len() >= 0"],
+  ["or", "items.len() > 5"],
+]

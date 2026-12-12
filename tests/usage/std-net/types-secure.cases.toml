@@ -1,0 +1,40 @@
+schema = 1
+item = "{func}"
+category = "types"
+about = "{func} takes {what}; it gives a NetError, here {outcome}."
+spec = "14.10, 8.1, 5.4"
+since = "1.0.0"
+source = "ai"
+uses = "match"
+needs = "net"
+template = '''
+use std.net
+
+fn attempt() -> String uses {net} {
+    {setup}
+    match {call} {
+        ok(_) => "opened",
+        err(e) => shown(e),
+    }
+}
+
+fn shown(e: NetError) -> String {
+    match e {
+        NetError.Denied(address) => `denied at {{address}}`,
+        _ => "failed",
+    }
+}
+
+fn main() {
+    print(attempt())
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "func", "what", "outcome", "net", "setup", "call", "out"]
+rows = [
+  ["connect-tls-protocols", "std.net.connect_tls", "its protocols as a [String]", "Denied outside uses Net(port: 443), whose address field is a String", "Net(port: 443)", 'const protocols: [String] = ["h2", "http/1.1"]', 'net.connect_tls("127.0.0.1:9", protocols: protocols)', "denied at 127.0.0.1:9"],
+  ["connect-tls-roots", "std.net.connect_tls", "its roots as a String", "Denied outside uses Net(port: 443), whose address field is a String", "Net(port: 443)", 'const roots: String = ""', 'net.connect_tls("127.0.0.1:9", roots: roots)', "denied at 127.0.0.1:9"],
+  ["connect-quic-protocols", "std.net.connect_quic", "its protocols as a [String]", "Denied outside uses Net(port: 443), whose address field is a String", "Net(port: 443)", 'const protocols: [String] = ["h3"]', 'net.connect_quic("127.0.0.1:4433", protocols)', "denied at 127.0.0.1:4433"],
+  ["listen-tls-cert-and-key", "std.net.listen_tls", "its certificate and key as String values", "a failure, as they aren't PEM", "Net", "const cert: String = \"not a certificate\"\n    const key: String = \"not a key\"", 'net.listen_tls("127.0.0.1:0", cert, key)', "failed"],
+  ["listen-quic-protocols", "std.net.listen_quic", "its protocols as a [String]", "a failure, as its certificate and key aren't PEM", "Net", 'const protocols: [String] = ["h3"]', 'net.listen_quic("127.0.0.1:0", "not a certificate", "not a key", protocols: protocols)', "failed"],
+]

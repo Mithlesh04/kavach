@@ -13,6 +13,6 @@ use std.system
 
 fn main() uses System {
     const sensors = system.sensors()
-    const heat = sensors.filter(s => s.kind == SensorKind.Temperature)
+    const heat = sensors.filter(s => s.kind == system.SensorKind.Temperature)
     print(heat.len() <= sensors.len())
 }

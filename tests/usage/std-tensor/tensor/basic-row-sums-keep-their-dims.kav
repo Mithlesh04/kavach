@@ -1,0 +1,21 @@
+// Item: std.tensor.Tensor
+// Category: basic
+// About: A function from Tensor<Float, dims: 2> to Tensor<Float, dims: 1> sums each row of a matrix.
+// Spec: 14.33, 2.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.Tensor.sum
+// Known-bug: not built (spec 14.33)
+// expect output: [3.0, 7.0]
+
+use std.tensor
+
+fn row_sums(m: Tensor<Float, dims: 2>) -> Tensor<Float, dims: 1> {
+    m.sum(axis: 1)
+}
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    print(row_sums(m).items)
+}

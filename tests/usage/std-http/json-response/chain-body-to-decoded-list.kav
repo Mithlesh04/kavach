@@ -13,5 +13,5 @@ use std.json
 
 fn main() ! Error {
     const answer = http.json_response(200, json.of([10, 20, 30]))
-    print((try json.decode<[Int]>(answer.body.text() ?? "")).sum())
+    print((try json.decode<[Int]>(answer.body.text() ?? "")).sum(n => n))
 }

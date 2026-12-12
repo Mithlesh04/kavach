@@ -1,0 +1,62 @@
+schema = 1
+item = "std.regex.Regex.find_all"
+category = "mix"
+about = "find_all's list together with {with}."
+spec = "14.8, 2.9, 2.16, 9.1, 4.3, 4.4, 2.2, 2.3, 1.12, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, generics, list.max, operator.default, spawn, task.wait, try, for, match, dict, string.lines, string.words, list.flat_map, list.sum, list.len, list.get, tuple, destructuring"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-generic-function-with-a-comparable-bound", '''fn largest<T: Comparable>(items: [T]) -> T? {
+    items.max()
+}
+
+''', '''    const date = try regex.new("\d{4}-\d{2}-\d{2}")
+    const note = "paid 2026-01-05, due 2026-03-02, sent 2025-12-31"
+    print(largest(date.find_all(note)) ?? "no date")''', "2026-03-02"],
+  ["spawned-tasks-waited-for-in-order", '''fn ids_in(finder: regex.Regex, line: String) -> [String] {
+    finder.find_all(line)
+}
+
+''', '''    const ids = try regex.new("#\d+")
+    const first = spawn ids_in(ids, "#1 and #22")
+    const second = spawn ids_in(ids, "none")
+    print(try first.wait(), try second.wait())''', '["#1", "#22"] []'],
+  ["a-dict-keyed-by-the-first-word-of-each-line", "", '''    const tag = try regex.new("#\w+")
+    let tags: {String: [String]} = {:}
+    for line in `fix #ui #bug\nnotes\nship #ui`.lines() {
+        tags[line.words()[0]] = tag.find_all(line)
+    }
+    print(tags)''', '{"fix": ["#ui", "#bug"], "notes": [], "ship": ["#ui"]}'],
+  ["match-on-the-count-with-a-guard", "", '''    const word = try regex.new("[a-z]+")
+    for line in ["", "hi", "one two three"] {
+        const found = word.find_all(line)
+        const size = match found.len() {
+            0 => "empty",
+            n if n < 3 => "short",
+            _ => "long",
+        }
+        print(`{size}: {found}`)
+    }''', "empty: []\nshort: [\"hi\"]\nlong: [\"one\", \"two\", \"three\"]"],
+  ["lambdas-in-flat-map-and-sum", "", '''    const number = try regex.new("\d+")
+    const rows = ["3 pens, 2 inks", "10 pads"]
+    print(rows.flat_map(r => number.find_all(r)))
+    print(rows.sum(r => number.find_all(r).len()))''', "[\"3\", \"2\", \"10\"]\n3"],
+  ["a-tuple-taken-apart", '''fn name_parts(line: String, word: regex.Regex) -> (String, Int) {
+    const parts = word.find_all(line)
+    (parts.get(0) ?? "", parts.len())
+}
+
+''', '''    const word = try regex.new("\w+")
+    const (first, count) = name_parts("Asha  K. Rao", word)
+    print(`{first} has {count} parts`)''', "Asha has 3 parts"],
+]

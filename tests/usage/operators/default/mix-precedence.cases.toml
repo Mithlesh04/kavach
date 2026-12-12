@@ -1,0 +1,33 @@
+schema = 1
+item = "operator.default"
+category = "mix"
+about = "`{expr}` is {out}: {why}."
+spec = "2.7, 1.8, 1.11, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "operator.arithmetic, operator.power, operator.logic, operator.compare, operator.optional-chain, operator.range, string.len"
+template = '''
+fn main() {
+    {prep}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "prep", "expr", "out", "why"]
+rows = [
+  ["times-is-the-default-none",     "const saved: Int? = none",                              "saved ?? 2 * 3",              "6",         "`*` binds tighter, so the default is `2 * 3`"],
+  ["times-is-the-default-held",     "const saved: Int? = 5",                                 "saved ?? 2 * 3",              "5",         "the value held wins, and nothing is multiplied"],
+  ["parentheses-then-times",        "const saved: Int? = 5",                                 "(saved ?? 2) * 3",            "15",        "the parentheses give the value first"],
+  ["power-is-the-default",          "const saved: Int? = none",                              "saved ?? 2 ** 3",             "8",         "`**` binds tighter, so the default is `2 ** 3`"],
+  ["minus-of-the-whole",            "const saved: Int? = none",                              "-(saved ?? 4)",               "-4",        "the minus takes the value the parentheses give"],
+  ["or-is-the-default",             "const flag: Bool? = false",                             "flag ?? true or true",        "false",     "`or` binds tighter, so `flag ?? (true or true)` keeps the false held"],
+  ["and-is-the-default",            "const flag: Bool? = none",                              "flag ?? true and false",      "false",     "`and` binds tighter, so the default is `true and false`"],
+  ["compared-in-a-chain",           "const saved: Int? = none",                              "0 < (saved ?? 5) <= 10",      "true",      "the parentheses give 5, then both links hold"],
+  ["equal-after-parentheses",       "const saved: Int? = none",                              "(saved ?? 0) == 0",           "true",      "the default is compared"],
+  ["optional-chain-first-held",     "const word: String? = \"tea\"",                         "word?.len() ?? 0 + 1",        "3",         "`?.` binds tightest and gives 3, so the default `0 + 1` is not used"],
+  ["optional-chain-first-none",     "const word: String? = none",                            "word?.len() ?? 0 + 1",        "1",         "`?.` gives none, so the default `0 + 1` is used"],
+  ["text-join-is-the-default",      "const name: String? = \"Asha\"",                        "name ?? \"guest\" + \"!\"",   "Asha",      "`+` binds tighter, so only the default gets the `!`"],
+  ["text-join-after-parentheses",   "const name: String? = none",                            "(name ?? \"guest\") + \"!\"", "guest!",    "the parentheses give the text, then `+` joins"],
+  ["three-with-a-sum-at-the-end",   "const saved: Int? = none\n    const spare: Int? = 7",   "saved ?? spare ?? 0 + 1",     "7",         "right to left, the first value present wins, before the default `0 + 1`"],
+  ["range-end-in-parentheses",      "const saved: Int? = none",                              "(1..(saved ?? 4)).to_list()", "[1, 2, 3]", "the parentheses give the range its end, 4, left out"],
+]

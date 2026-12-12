@@ -1,0 +1,26 @@
+schema = 1
+item = "std.test.{func}"
+category = "mix"
+about = "test.{func} checks each pair in a for loop, and a count says how many were close."
+spec = "14.7, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, let"
+template = '''
+use std.test
+
+fn main() {
+    let close = 0
+    for (got, want) in [(0.1 + 0.2, 0.3), (1.0, 1.1), (2.0, 2.0)] {
+        {body}
+    }
+    print(close)
+}
+'''
+expect_output = ["2"]
+columns = ["func", "body"]
+rows = [
+  ["is_close",         "if test.is_close(got, want) {\n            close += 1\n        }"],
+  ["assert_close",     "match test.assert_close(got, want) {\n            ok(_) => {\n                close += 1\n            },\n            err(_) => {},\n        }"],
+  ["assert_all_close", "match test.assert_all_close([got], [want]) {\n            ok(_) => {\n                close += 1\n            },\n            err(_) => {},\n        }"],
+]

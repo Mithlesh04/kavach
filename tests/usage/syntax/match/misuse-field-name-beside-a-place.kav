@@ -3,6 +3,7 @@
 // About: A variant pattern takes its fields by name or by place, not both: a field's name beside an item taken by place is refused.
 // Spec: 4.3, 1.12
 // Since: 1.0.0
+// Changed: 1.0.0 - fields taken both by name and by place are not as the variant takes them, so the code is arguments (13.6)
 // Source: ai
 // Schema: 1
 // Fix:

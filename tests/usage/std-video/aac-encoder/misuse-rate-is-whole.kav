@@ -1,0 +1,18 @@
+// Item: std.video.aac_encoder
+// Category: misuse
+// About: An AAC encoder's rate is a whole number of frames a second, so a `Float` rate is refused.
+// Spec: 14.38, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.38)
+// Fix:
+//     const enc = try video.aac_encoder(48_000, 2)
+// expect compile error
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const enc = try video.aac_encoder(48_000.0, 2)       // error: type-mismatch
+    print(enc.rate)
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "list"
+category = "shapes"
+about = "A list{limit.code} of {inner.type}, {fill.name}, bound with {bind}: each item keeps its own limit."
+spec = "2.2, 2.9, 2.13, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {{
+    {bind} outer: [{inner.type}]{limit.code} = {fill.code}
+    print(outer.len())
+    print((outer.first() ?? {inner.other}).len())
+}}
+'''
+expect_output = ["{fill.len}", "{fill.first}"]
+
+[axes]
+bind = ["let", "const"]
+inner = [
+  { name = "list-max-2", type = "[Int]<max: 2>", sample = '[1, 2]', other = '[]', slen = "2", olen = "0", past = '[1, 2, 3]' },
+  { name = "list-len-3", type = "[Float]<len: 3>", sample = '[0.5, 1.5, 2.5]', other = '[0.0, 0.0, 0.0]', slen = "3", olen = "3", past = '[0.5]' },
+  { name = "dict-max-1", type = "{{String: Int}}<max: 1>", sample = '{{"tea": 1}}', other = '{{:}}', slen = "1", olen = "0", past = '{{"tea": 1, "milk": 2}}' },
+  { name = "set-max-2", type = "Set<Int, max: 2>", sample = 'Set.of(4, 4)', other = 'Set.of()', slen = "1", olen = "0", past = 'Set.of(1, 2, 3)' },
+  { name = "ring-max-2", type = "Ring<Int, max: 2>", sample = 'Ring<Int, max: 2>([1, 2, 3])', other = 'Ring<Int, max: 2>()', slen = "2", olen = "0", past = '[1, 2]' },
+  { name = "bytes-len-2", type = "Bytes<len: 2>", sample = 'Bytes([1, 2])', other = 'Bytes([0, 0])', slen = "2", olen = "2", past = 'Bytes([1, 2, 3])' },
+  { name = "lists-in-a-list", type = "[[Int]<max: 1>]<max: 2>", sample = '[[1], []]', other = '[]', slen = "2", olen = "0", past = '[[1, 2]]' },
+  { name = "places-in-a-dict", type = "{{String: Decimal<digits: 5, places: 2>}}<max: 2>", sample = '{{"tea": 19.99}}', other = '{{:}}', slen = "1", olen = "0", past = '{{"tea": 1.234}}' },
+]
+limit = [
+  { name = "none",    code = "" },
+  { name = "max-2",   code = "<max: 2>" },
+  { name = "max-100", code = "<max: 100>" },
+]
+fill = [
+  { name = "empty", code = "[]",                                len = "0", first = "{inner.olen}" },
+  { name = "one",   code = "[{inner.sample}]",                  len = "1", first = "{inner.slen}" },
+  { name = "two",   code = "[{inner.sample}, {inner.other}]",   len = "2", first = "{inner.slen}" },
+  { name = "item-past-its-limit", code = "[{inner.past}]     // error: type-mismatch", expect_compile_error = true },
+]

@@ -1,0 +1,39 @@
+// Item: std.http.h2.respond
+// Category: inputs
+// About: The answer's body is worked out from the request: its path and the size of its body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.request, std.net.listen, std.net.connect
+// Needs: net
+// expect output: /orders got 9 bytes
+
+use std.http
+use std.http.h2
+use std.net
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        const path = m.headers.get(":path") ?? "?"
+        const body = `{path} got {m.body.len()} bytes`.bytes()
+        link = try h2.respond(link, m.stream, [Header(name: ":status", value: "200")], body)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "POST"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/orders"),
+    ], "2 pens, 1".bytes())
+    print(reply.body.text() ?? "?")
+}

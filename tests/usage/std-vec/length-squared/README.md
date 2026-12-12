@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-whole-numbers](basic-whole-numbers.kav) | basic | positive | the length squared |
+| [basic-a-grid-cell](basic-a-grid-cell.kav) | basic | positive | a `Vec2<Int>` grid cell: 25 |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.vec` is experimental (spec 12.8): basic cases only until it is stable |

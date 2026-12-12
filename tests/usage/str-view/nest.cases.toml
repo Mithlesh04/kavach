@@ -1,0 +1,32 @@
+schema = 1
+item = "{item}"
+category = "nest"
+about = "{says}"
+spec = "2.18, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn main() {
+    const v = {text}.view()
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "text", "code", "out", "says"]
+rows = [
+  ["len",         "str-view.len",         '"  chai  "',     "v.len() - v.trim().len()",                         "4",               "Two len calls inside a subtraction count the spaces trim took off."],
+  ["is-empty",    "str-view.is_empty",    '"chai"',         "[v.is_empty(), v[4:].is_empty()]",                 "[false, true]",   "is_empty is called inside a list literal."],
+  ["index",       "str-view.index",       '"chai"',         "[v[0], v[#1]]",                                    "['c', 'i']",      "Two characters of a view go in a list, which quotes them."],
+  ["slice",       "str-view.slice",       '"masala chai"',  'v[7:11] == "chai"',                                "true",            "A slice of a view is compared with a String inside print."],
+  ["trim",        "str-view.trim",        '"  41 "',        "(Int(v.trim()) catch 0) + 1",                      "42",              "A trimmed view is read as a number inside arithmetic."],
+  ["trim-start",  "str-view.trim_start",  '"   chai "',     "v.len() - v.trim_start().len()",                   "3",               "trim_start's length inside a subtraction counts the spaces at the start."],
+  ["trim-end",    "str-view.trim_end",    '"   chai "',     "v.len() - v.trim_end().len()",                     "1",               "trim_end's length inside a subtraction counts the spaces at the end."],
+  ["split",       "str-view.split",       '"masala chai"',  'v.split(" ")[1].len()',                            "4",               "One part of a split is read by index inside a len call."],
+  ["lines",       "str-view.lines",       '`a\nbb\nccc`',   "v.lines()[#1].len()",                              "3",               "The last line is read with #1 inside a len call."],
+  ["find",        "str-view.find",        '"masala chai"',  'v[(v.find("chai") ?? 0):]',                        "chai",            "find's position, with a default, is the start of a slice."],
+  ["starts-with", "str-view.starts_with", '"masala chai"',  'v.split(" ").filter(p => p.starts_with("c")).len()', "1",             "starts_with is the test of a filter over the view's parts."],
+  ["ends-with",   "str-view.ends_with",   '"masala chai"',  'if v.ends_with("chai") { "tea" } else { "other" }', "tea",            "ends_with is the condition of an if inside print."],
+  ["contains",    "str-view.contains",    '"masala chai"',  'v.split(" ").filter(p => p.contains("ai")).len()',  "1",             "contains is the test of a filter over the view's parts."],
+  ["to-string",   "str-view.to_string",   '"masala chai"',  "[v[0:3].to_string(), v[7:].to_string()]",          '["mas", "chai"]', "Two copied-out slices go in a list of Strings."],
+]

@@ -1,0 +1,28 @@
+// Item: std.audio.use_output
+// Category: basic
+// About: A program moves its sound to the output its settings saved when that output is there, and keeps the default when it isn't; ALSA's `null` device, named in the fake list, takes the sound and plays nothing aloud.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, return
+// Needs: audio
+// Only: linux
+// Env: KAVACH_FAKE_SOUND_DEVICES=output:2:null
+// expect output: playing on null
+// expect output: Headphones isn't there today: the default plays on
+
+use std.audio
+
+fn choose_output(saved: String) uses Audio, Console {
+    audio.use_output(saved) catch _ => {
+        print(`{saved} isn't there today: the default plays on`)
+        return
+    }
+    print(`playing on {saved}`)
+}
+
+fn main() uses Audio, Console {
+    choose_output("null")
+    choose_output("Headphones")
+}

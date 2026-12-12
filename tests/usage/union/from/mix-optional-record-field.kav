@@ -1,0 +1,26 @@
+// Item: union.from
+// Category: mix
+// About: What from() gives goes into a record's optional field, filled from a dict in a for loop, and the record is printed.
+// Spec: 2.6, 2.4, 2.7, 2.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, dict, for
+// expect output: tea: Price(amount: 10, currency: Rupee)
+// expect output: book: Price(amount: 10, currency: Dollar)
+// expect output: pen: Price(amount: 10, currency: none)
+
+type Currency = Rupee = "INR" | Dollar = "USD"
+
+type Price {
+    amount: Int
+    currency: Currency?
+}
+
+fn main() {
+    const codes: {String: String} = {"tea": "INR", "book": "USD", "pen": "YEN"}
+    for (item, code) in codes {
+        const price = Price(amount: 10, currency: Currency.from(code))
+        print(`{item}: {price}`)
+    }
+}

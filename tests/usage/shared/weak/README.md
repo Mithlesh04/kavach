@@ -12,5 +12,11 @@
 | [misuse-weak-has-no-get](misuse-weak-has-no-get.kav) | misuse | negative | a `Weak` has no `get` |
 | [recipes-sessions-that-ended](recipes-sessions-that-ended.kav) | recipes | positive | links to a live session and to one that ended |
 | [stages-lives-to-the-end-of-its-block](stages-lives-to-the-end-of-its-block.kav) | stages | positive | the `Shared` lives to its block's end, not its last use, in native code too |
+| n/a | forms | | one way to write it: a method call |
+| n/a | layout | | made by the tool from the other cases |
+| n/a | types | | a `Weak<T>` points at a `Shared<T>` of any `T`; the cases use records and `Int` |
+| n/a | places | | a method call goes wherever its `Shared` does; update's [mix-from-many-tasks.matrix.toml](../update/mix-from-many-tasks.matrix.toml) runs it in tasks of every spawn kind |
+| [mix.cases.toml](mix.cases.toml) | mix | positive, 5 rows | through `?.` and `??`, in a record's optional field, in a `filter` lambda, passed to a task with `within`, in a union payload in a dict |
+| n/a | fails | | it never fails: `shared()` gives `none` once the `Shared` is freed (6.2) |
 
 Already in the conformance tests ([tests/conformance/06-memory](../../../conformance/06-memory/README.md)): `a-weak-gives-back-the-same-shared`, `weak-does-not-keep-its-shared`, `a-weak-back-link-leaks-nothing`, `leaked-shared-cycles-are-reported`.

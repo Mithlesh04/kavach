@@ -1,0 +1,37 @@
+schema = 1
+item = "receiver.try_take"
+category = "types"
+about = "try_take on a Channel<{type}> gives the value put, {says}, then none."
+spec = "9.4, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put"
+template = '''
+{top}fn main() {
+    const (send, receive) = Channel<{type}>(capacity: 1)
+    send.put({value})
+    print(receive.try_take())
+    print(receive.try_take())
+}
+'''
+expect_output = ["{shown}", "none"]
+columns = ["case", "type", "top", "value", "shown", "says"]
+rows = [
+  ["text",      "String",         "", '"chai"',                        "chai",                         "printed as the text itself"],
+  ["char",      "Char",           "", "'k'",                           "k",                            "printed as the character"],
+  ["bool",      "Bool",           "", "false",                         "false",                        "false being a value, not none"],
+  ["sized",     "UInt8",          "", "255",                           "255",                          "its largest value"],
+  ["list",      "[Int]",          "", "[1, 2]",                        "[1, 2]",                       "a list being one value"],
+  ["dict",      "{String: Int}",  "", '{"tea": 2}',                    '{"tea": 2}',                   "a dict being one value"],
+  ["set",       "Set<Int>",       "", "Set.of(3, 1)",                  "Set.of(3, 1)",                 "a set keeping its order"],
+  ["tuple",     "(Int, String)",  "", '(200, "OK")',                   '(200, "OK")',                  "a tuple being one value"],
+  ["record",    "Order", '''type Order {
+    id: Int
+    item: String
+}
+
+''', 'Order(id: 7, item: "tea")', 'Order(id: 7, item: "tea")', "a record printed with its fields"],
+  ["union",     "Command", '''type Command = Move(steps: Int) | Stop
+
+''', "Command.Move(steps: 3)", "Move(steps: 3)", "a union variant printed by its name and fields"],
+]

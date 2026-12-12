@@ -1,0 +1,24 @@
+// Item: std.tasks.set_priority
+// Category: places
+// About: A function may hold a spawn thread block that calls set_priority: the block has a thread of its own, wherever it is written.
+// Spec: 9.9, 9.8, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: fn, spawn, task.wait, catch
+// expect output: 960
+
+use std.tasks
+
+fn mix_sound(frames: Int) -> Int {
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)
+        frames * 2
+    }
+    sound.wait() catch 0
+}
+
+fn main() {
+    print(mix_sound(480))
+}

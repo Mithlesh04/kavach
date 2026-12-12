@@ -1,0 +1,34 @@
+schema = 1
+item = "operator.optional-chain"
+category = "inputs"
+about = "`?.name` on an optional Customer from {holder.about} that {state.name} gives {state.out}."
+spec = "2.7, 1.4, 2.2, 2.4, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, dict"
+strength = "pairwise"
+template = '''
+type Customer {
+    name: String
+}
+
+{holder.top}fn main() {
+    {holder.prep}print({holder.code}?.name)
+}
+'''
+expect_output = ["{state.out}"]
+
+[axes]
+state = [
+  { name = "is none", value = "none", out = "none" },
+  { name = "holds asha", value = "Customer(name: \"asha\")", out = "asha" },
+]
+holder = [
+  { name = "const", about = "a const", top = "", prep = "const found: Customer? = {state.value}\n    ", code = "found" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let found: Customer? = Customer(name: \"x\")\n    found = {state.value}\n    ", code = "found" },
+  { name = "call", about = "a call's result", top = "fn found() -> Customer? {\n    {state.value}\n}\n\n", prep = "", code = "found()" },
+  { name = "field", about = "a record's optional field", top = "type Order {\n    buyer: Customer?\n}\n\n", prep = "const order = Order(buyer: {state.value})\n    ", code = "order.buyer" },
+  { name = "list-item", about = "an item of a list of optionals", top = "", prep = "const buyers: [Customer?] = [{state.value}]\n    ", code = "buyers[0]" },
+  { name = "dict-read", about = "a dict read", top = "", prep = "const buyers: {String: Customer?} = {\"a\": {state.value}}\n    ", code = "buyers.get(\"a\")" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "const found: Customer? = {state.value}\n    ", code = "(found)" },
+]

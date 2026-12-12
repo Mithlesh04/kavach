@@ -1,0 +1,24 @@
+schema = 1
+item = "block"
+category = "nest"
+about = "A block {where} has the value of its last expression."
+spec = "1.9, 1.4, 3.3, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "body", "out"]
+rows = [
+  ["inside-a-block", "const total = {\n        const inner = {\n            const a = 2\n            a * 3\n        }\n        inner + 1\n    }\n    print(total)", "7"],
+  ["four-deep", "const n = {\n        {\n            {\n                {\n                    4\n                }\n            }\n        }\n    }\n    print(n)", "4"],
+  ["inside-a-loop", "let total = 0\n    for n in [1, 2] {\n        total += {\n            const doubled = n * 2\n            doubled\n        }\n    }\n    print(total)", "6"],
+  ["inside-a-lambda", "const sizes = [\"ab\", \"c\"].map(w => {\n        const n = w.len()\n        n * 10\n    })\n    print(sizes)", "[20, 10]"],
+  ["inside-a-list-literal", "const parts = [{\n        const a = 1\n        a\n    }, 2]\n    print(parts)", "[1, 2]"],
+  ["inside-arithmetic", "const n = 1 + {\n        const b = 2\n        b * 2\n    }\n    print(n)", "5"],
+  ["inner-name-reuses-an-outer-one", "const width = 10\n    const area = {\n        const width = 4\n        width * 3\n    }\n    print(width, area)", "10 12"],
+  ["holds-an-if", "const label = {\n        const stock = 0\n        if stock == 0 { \"sold out\" } else { \"in stock\" }\n    }\n    print(label)", "sold out"],
+]

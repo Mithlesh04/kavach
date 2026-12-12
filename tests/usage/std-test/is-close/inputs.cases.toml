@@ -1,19 +1,23 @@
 schema = 1
 item = "std.test.is_close"
 category = "inputs"
-about = "test.is_close of 0.1 + 0.2 and 0.3, kept in variables, {how}, is {shown}."
-spec = "14.7"
+about = "test.is_close of 0.1 + 0.2 worked out while running and 0.3, kept in variables, {how}, is {shown}."
+spec = "14.7, 2.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.test
 
+fn add(a: Float, b: Float) -> Float {
+    a + b
+}
+
 fn main() {
-    const total = 0.1 + 0.2
+    const total = add(0.1, 0.2)
     const expected = 0.3
     print(test.is_close(total, expected{tolerances}))
 }
-"""
+'''
 expect_output = ["{shown}"]
 columns = ["how", "tolerances", "shown"]
 rows = [

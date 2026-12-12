@@ -14,6 +14,7 @@
 | [chain-then-abs](chain-then-abs.kav) | chain | positive | then `abs` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `filter`'s lambda |
 | [mix-with-if](mix-with-if.kav) | mix | positive | an `if` on it in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `rem`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | negative sides, the smallest by -1 |
 | [misuse-too-many-arguments](misuse-too-many-arguments.kav) | misuse | negative | two arguments |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | by zero |

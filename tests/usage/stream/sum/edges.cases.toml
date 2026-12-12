@@ -22,4 +22,3 @@ rows = [
   ["a-long-range", "1..=100",     "5050"],
   ["negatives",    "[-3, 1]",     "-2"],
 ]
-known_bug = { "empty" = "not built (spec 2.22)", "one-item" = "not built (spec 2.22)", "a-long-range" = "not built (spec 2.22)", "negatives" = "not built (spec 2.22)" }

@@ -1,0 +1,25 @@
+// Item: gpu fn
+// Category: edges
+// About: A `for` over `0..0` in a `gpu fn` runs no rounds, so the value comes back as it was.
+// Spec: 15.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, operator.range, list.map, lambda
+// Needs: gpu
+// expect output: [7, -7]
+// expect output: [10, -4]
+
+gpu fn add_ones(x: Int32, times: Int32) -> Int32 {
+    let total = x
+    for _ in 0..times {
+        total += 1
+    }
+    total
+}
+
+fn main() {
+    const xs: [Int32] = [7, -7]
+    print(xs.map(x => add_ones(x, 0)))
+    print(xs.map(x => add_ones(x, 3)))
+}

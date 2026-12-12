@@ -1,0 +1,27 @@
+schema = 1
+item = "std.net.UdpSocket.join_multicast"
+category = "edges"
+about = "{group}, just {side} the IPv4 multicast range 224.0.0.0 to 239.255.255.255, is no group: join_multicast fails with Failed before the system is asked."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, match, catch"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    sock.join_multicast("{group}") catch e => match e {
+        NetError.Failed(address, reason) => print(`{{address}}: {{reason}}`),
+        _ => print("another error"),
+    }
+    sock.close()
+}
+'''
+expect_output = ["{group}: not a multicast group"]
+columns = ["name", "group", "side"]
+rows = [
+  ["just-below", "223.255.255.255", "below"],
+  ["just-above", "240.0.0.0",       "above"],
+]

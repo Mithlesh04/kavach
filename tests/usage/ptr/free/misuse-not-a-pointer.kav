@@ -1,0 +1,30 @@
+// Item: ptr.free
+// Category: misuse
+// About: free takes a pointer, not a number.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const cells: Ptr<Int> = alloc(2)
+//             free(cells)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const cells: Ptr<Int> = alloc(2)
+        free(cells.address())               // error: type-mismatch
+    }
+}

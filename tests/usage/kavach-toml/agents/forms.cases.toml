@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.agents.folder"
+category = "forms"
+about = "[agents] folder written {form} is the same valid setting, and a program with no agent runs as without it."
+spec = "8.5, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"helpdesk\"\n" }
+template = '''
+fn main() {
+    print("no agents yet")
+}
+'''
+expect_output = ["no agents yet"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under an [agents] header",     "[agents]\nfolder = \"state/agents\"" ],
+  ["dotted",          "as a dotted key at the top",   "agents.folder = \"state/agents\"" ],
+  ["inline",          "as an inline table",           "agents = { folder = \"state/agents\" }" ],
+  ["literal-string",  "as a literal string",          "[agents]\nfolder = 'state/agents'" ],
+  ["quoted-key",      "with its key in quotes",       "[agents]\n\"folder\" = \"state/agents\"" ],
+]

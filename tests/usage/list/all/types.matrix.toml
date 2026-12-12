@@ -1,0 +1,25 @@
+schema = 1
+item = "list.all"
+category = "types"
+about = "all items equal to the sample in a list of {elem.type}, {fill.name}: {fill.out}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.all(x => x == {elem.sample}))
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+# No floats: `==` on a float worked out while running gives a warning (1.8).
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "true" },
+  { name = "one", code = "[{elem.sample}]", out = "true" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "false" },
+]

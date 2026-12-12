@@ -1,0 +1,43 @@
+// Item: std.window.restore
+// Category: basic
+// About: A title bar the program draws itself has the system's buttons: maximize, then restore, then minimize, then close, each by where the left button went down.
+// Spec: 14.22.6, 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.maximize, std.window.minimize, std.window.close, std.window.start_drag, std.window.state, if
+// expect test pass
+
+use std.window
+
+/// The title bar is the top 32 pixels; its right end has three
+/// buttons, 40 pixels each: minimize, maximize or restore, and close.
+fn title_bar_pressed(win: AppWindow, x: Float, y: Float) uses Window {
+    if y >= 32.0 {
+        return
+    }
+    const from_right = Float(win.size().width) - x
+    if from_right < 40.0 {
+        win.close()
+    } else if from_right < 80.0 {
+        if win.state() == WindowState.Maximized { win.restore() } else { win.maximize() }
+    } else if from_right < 120.0 {
+        win.minimize()
+    } else {
+        win.start_drag()
+    }
+}
+
+test "the title bar's buttons" uses Window with Window = fake {
+    const win = try window.open("Notes", 800, 600, decorated: false)
+    title_bar_pressed(win, 740.0, 10.0)
+    assert win.state() == WindowState.Maximized
+    title_bar_pressed(win, 740.0, 100.0)            // below the title bar
+    assert win.state() == WindowState.Maximized
+    title_bar_pressed(win, 740.0, 10.0)
+    assert win.state() == WindowState.Normal
+    title_bar_pressed(win, 700.0, 10.0)
+    assert win.state() == WindowState.Minimized
+    title_bar_pressed(win, 790.0, 10.0)
+    assert win.size() == (width: 0, height: 0)
+}

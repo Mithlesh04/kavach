@@ -1,0 +1,33 @@
+schema = 1
+item = "ring.push"
+category = "misuse"
+about = "{says}: refused, as ring.push takes the collection's own item type."
+spec = "2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = """
+fn main() {
+    let recent: Ring<{type}, max: 3> = Ring()
+    recent.push({wrong})                // error: type-mismatch
+    print(recent.len())
+}
+"""
+fix = """
+fn main() {
+    let recent: Ring<{type}, max: 3> = Ring()
+    recent.push({right})
+    print(recent.len())
+}
+"""
+expect_compile_error = true
+known_bug = { "Float" = "not built (spec 13.6)" }
+columns = ["type", "wrong", "right", "says"]
+rows = [
+  ["Int",     '"5"',   "5",            "text where an Int goes"],
+  ["Int8",    "2.5",   "2",            "a float where an Int8 goes"],
+  ["Float",   "2",     "2.0",          "a whole-number literal where a Float goes: write 2.0"],
+  ["Char",    '"k"',   "'k'",          "text where a Char goes"],
+  ["String",  "'k'",   '"k"',          "a Char where a String goes"],
+  ["Bool",    "1",     "true",         "a number where a Bool goes"],
+  ["Bytes",   '"hi"',  '"hi".bytes()', "text where Bytes go: bytes() makes them"],
+]

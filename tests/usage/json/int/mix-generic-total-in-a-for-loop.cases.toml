@@ -1,0 +1,40 @@
+schema = 1
+item = "json.int"
+category = "mix"
+about = "A for loop keeps what int() reads with if let, counts the rest, and a generic function with a Number bound adds them: {name}."
+spec = "2.12, 2.9, 4.2, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "generics, for, if let, list.push, json.list, json.index, let"
+template = '''
+fn total<T: Number>(items: [T]) -> T {
+    let sum = T(0)
+    for x in items {
+        sum += x
+    }
+    sum
+}
+
+fn main() {
+    const doc: Json = {doc}
+    let counts: [Int] = []
+    let skipped = 0
+    for item in doc["counts"].list() ?? [] {
+        if let n = item.int() {
+            counts.push(n)
+        } else {
+            skipped += 1
+        }
+    }
+    print(total(counts), skipped)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "doc", "shown"]
+rows = [
+  ["all-whole",            '{"counts": [1, 2, 3]}',                                        '6 0'],
+  ["a-fraction-and-text",  '{"counts": [1, 2.5, "3", 4]}',                                 '5 2'],
+  ["a-point-and-a-bool",   '{"counts": [1.0, 10, true]}',                                  '10 2'],
+  ["the-largest-and-back", '{"counts": [9223372036854775807, -9223372036854775807]}',      '0 0'],
+  ["not-an-array",         '{"counts": 5}',                                                '0 0'],
+]

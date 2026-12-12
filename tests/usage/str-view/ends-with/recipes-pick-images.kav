@@ -1,0 +1,18 @@
+// Item: str-view.ends_with
+// Category: recipes
+// About: Pick the image files from a list of names typed with stray spaces.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, list.filter
+// expect output: ["cat.png", "logo.jpg "]
+
+fn is_image(name: String) -> Bool {
+    const clean = name.view().trim()
+    clean.ends_with(".png") or clean.ends_with(".jpg")
+}
+
+fn main() {
+    print(["cat.png", " menu.pdf", "logo.jpg "].filter(is_image))
+}

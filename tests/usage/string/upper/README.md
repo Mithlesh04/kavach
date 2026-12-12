@@ -14,7 +14,7 @@ Conformance: [text-upper-is-not-a-number-method](../../../conformance/14-standar
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | upper is compared with == to match text without caring about case. |
 | [chain-split-map-join](chain-split-map-join.kav) | chain | positive | upper is applied to each word of a split, and the words are joined again. |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | upper is used in a match arm to make a label. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-labels.cases.toml](mix-labels.cases.toml) | mix | positive, 8 rows | in a loop over words and over chars, a dict key, a match, frozen records, ?. in map, sort_by, an example line |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | one row per case; each row says what it shows |
 | [misuse-on-a-char](misuse-on-a-char.kav) | misuse | negative | upper is a method of text, not of Char: a character is turned into text first. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

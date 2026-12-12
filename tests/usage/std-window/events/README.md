@@ -10,5 +10,6 @@
 | [misuse-key-needs-down](misuse-key-needs-down.kav) | misuse | negative | `Event.Key` without `down` |
 | n/a | inputs | | it takes no arguments |
 | n/a | edges | | `std.window` is experimental (spec 12.8): `basic` cases only; a key scripted before `listen_input()` is lost, in the conformance tests |
+| n/a | forms, layout, types, nest, places, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
 
 Already in the conformance tests: typed text from a script, kinds of events, events as values, clicks counted, dropped files ([tests/conformance/11-testing](../../../conformance/11-testing/README.md), [14-standard-library](../../../conformance/14-standard-library/README.md)).

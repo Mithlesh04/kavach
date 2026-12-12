@@ -1,0 +1,24 @@
+schema = 1
+item = "kavach-toml.env"
+category = "places"
+about = "[env] in {where} is that package's own, so the root's program sees SHOP_MODE as {shown}."
+spec = "10.14, 10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal, kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[workspace]\nmembers = [\"packages/*\"]\n\n[dependencies]\nmoney = {{ path = \"packages/money\" }}\n{root_env}\n", "packages/money/kavach.toml" = "[package]\nname = \"money\"\n{member_env}\n", "packages/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int {\n    amount * 100\n}\n" }
+template = '''
+use money
+
+fn main() {
+    print(money.cents(2))
+    print(reveal(env("SHOP_MODE") catch "unset"))
+}
+'''
+expect_output = ["200", "{shown}"]
+columns = ["name", "where", "root_env", "member_env", "shown"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",    "\n[env.vars]\nSHOP_MODE = \"live\"", "",                                     "live" ],
+  ["member",  "a member's kavach.toml",              "",                                   "\n[env.vars]\nSHOP_MODE = \"test\"",  "unset" ],
+  ["both",    "both, each with its own value",       "\n[env.vars]\nSHOP_MODE = \"live\"", "\n[env.vars]\nSHOP_MODE = \"test\"",  "live" ],
+]

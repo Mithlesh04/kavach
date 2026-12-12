@@ -1,0 +1,34 @@
+// Item: std.http.Request.query
+// Category: recipes
+// About: A search handler finds the q parameter in the query, decodes it, and answers 400 when it is missing.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.get, std.http.text, std.http.percent_decode, std.http.percent_encode, std.net.listen
+// Needs: net
+// expect output: 200 results for "green tea"
+// expect output: 400 say what to search for
+
+use std.http
+use std.net
+
+fn search(r: Request) -> Response {
+    for pair in r.query.split("&") {
+        if pair.starts_with("q=") {
+            const words = http.percent_decode(pair.split("=")[1]) catch _ => return http.text(400, "bad query")
+            return http.text(200, `results for "{words}"`)
+        }
+    }
+    http.text(400, "say what to search for")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, search)
+    const base = "http://" + listener.address() + "/search"
+    for url in [base + "?page=1&q=" + http.percent_encode("green tea"), base] {
+        const reply = try http.get(url)
+        print(`{reply.status} {reply.body.text() ?? ""}`)
+    }
+}

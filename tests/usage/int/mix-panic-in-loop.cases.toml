@@ -1,0 +1,35 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop prints `{method}` of each {in_type} reading, and the third, {c}, worked out while running, makes it panic after two lines."
+spec = "14.2, 2.16, 5.6, 2.1, 1.8, 1.11, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, list"
+template = '''
+fn step(reading: {in_type}) -> {in_type} {
+    reading.{method}
+}
+
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}, {c}]
+    for reading in readings {
+        print(step(reading))
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+expect_panic = ""
+columns = ["case", "func", "in_type", "method", "a", "b", "c", "first", "second"]
+rows = [
+  ["abs-Int8", "int.abs", "Int8", "abs()", "-100", "127", "-128", "100", "127"],
+  ["neg-Int16", "int.neg", "Int16", "neg()", "5", "-32767", "-32768", "-5", "32767"],
+  ["add-UInt8", "int.add", "UInt8", "add(5)", "0", "250", "251", "5", "255"],
+  ["sub-UInt-bits-12", "int.sub", "UInt<bits: 12>", "sub(5)", "4095", "5", "4", "4090", "0"],
+  ["mul-Int32", "int.mul", "Int32", "mul(3)", "-7", "715827882", "715827883", "-21", "2147483646"],
+  ["pow-Int16", "int.pow", "Int16", "pow(2)", "-181", "181", "182", "32761", "32761"],
+  ["add-Int-range-20-20", "int.add", "Int<range: -20..=20>", "add(5)", "10", "15", "16", "15", "20"],
+  ["abs-Int-bits-24", "int.abs", "Int<bits: 24>", "abs()", "8388607", "-8388607", "-8388608", "8388607", "8388607"],
+  ["pow-UInt64", "int.pow", "UInt64", "pow(2)", "3", "4294967295", "4294967296", "9", "18446744065119617025"],
+  ["mul-Int", "int.mul", "Int", "mul(3)", "-3074457345618258602", "3074457345618258602", "3074457345618258603", "-9223372036854775806", "9223372036854775806"],
+]

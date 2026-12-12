@@ -1,0 +1,26 @@
+schema = 1
+item = "list"
+category = "limits"
+about = "{type} is refused: a limit is from 0 to 4,294,967,294."
+spec = "2.2, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn count(items: {type}) -> Int {       // error: literal
+    items.len()
+}
+
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["case", "type"]
+rows = [
+  ["list-spelling-max-one-past","List<Int, max: 4294967295>"],
+  ["max-negative",              "[Int]<max: -1>"],
+  ["max-far-past",              "[Int]<max: 5_000_000_000>"],
+  ["len-one-past",              "[Float]<len: 4_294_967_295>"],
+  ["len-negative",              "List<Float, len: -1>"],
+  ["inner-max-one-past",        "[[Int]<max: 4_294_967_295>]"],
+]

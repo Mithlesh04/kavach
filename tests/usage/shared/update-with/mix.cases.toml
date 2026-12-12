@@ -1,0 +1,107 @@
+schema = 1
+item = "shared.update_with"
+category = "mix"
+about = "update_with {what}."
+spec = "6.2, 9.1, 9.8, 1.12, 2.2, 2.3, 2.6, 2.7, 2.19, 4.1, 4.2, 4.3, 4.5, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "shared.get, spawn, task.wait, catch, fail, while, break, if, if let, for, match, union, tuple, destructuring, optional, list.push, list.sort"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["drains-a-queue-from-two-tasks", '''
+fn take_first(queue: Shared<[String]>) -> String? {
+    queue.update_with(q => if q.len() == 0 { (q, none) } else { (q[1:], q[0]) })
+}
+
+fn drain(queue: Shared<[String]>) -> Int {
+    let done = 0
+    while true {
+        if let _job = take_first(queue) {
+            done += 1
+        } else {
+            break
+        }
+    }
+    done
+}
+
+''', '''
+    const queue = Shared(["a", "b", "c", "d", "e"])
+    const first = spawn thread drain(queue)
+    const second = spawn thread drain(queue)
+    const done = (first.wait() catch 0) + (second.wait() catch 0)
+    print(`{done} done, {queue.get().len()} left`)''', "5 done, 0 left", "in a while loop with if let and break, run by two thread tasks that drain one queue: every job is taken once, whichever task takes it"],
+  ["gives-a-bool-an-if-tests", "", '''
+    const tokens = Shared(3)
+    let served = 0
+    let refused = 0
+    for _ in 0..5 {
+        const ok = tokens.update_with(t => if t > 0 { (t - 1, true) } else { (t, false) })
+        if ok {
+            served += 1
+        } else {
+            refused += 1
+        }
+    }
+    print(`{served} served, {refused} refused, {tokens.get()} left`)''', "3 served, 2 refused, 0 left", "giving a Bool that an if tests, in a for loop that asks for a token five times"],
+  ["gives-a-tuple-taken-apart", "", '''
+    const counter = Shared(21)
+    const (before, after) = counter.update_with(n => (n * 2, (n, n * 2)))
+    print(`{before} became {after}`)
+    print(counter.get())''', "21 became 42\n42", "giving a tuple that const takes apart"],
+  ["hands-out-ids-to-cores-tasks", '''
+fn take_id(next: Shared<Int>) -> Int {
+    next.update_with(n => (n + 1, n))
+}
+
+''', '''
+    const next = Shared(1)
+    let jobs: [Task<Int>] = []
+    for _ in 0..4 {
+        jobs.push(spawn cores take_id(next))
+    }
+    let ids: [Int] = []
+    for job in jobs {
+        ids.push(job.wait() catch 0)
+    }
+    print(ids.sort())
+    print(next.get())''', "[1, 2, 3, 4]\n5", "in four cores tasks that each take an id: sorted, the ids are 1 to 4, whichever task took which"],
+  ["before-a-fail-in-a-function-that-can-fail", '''
+fn reserve(stock: Shared<Int>, wanted: Int) -> Int ! Error {
+    const ok = stock.update_with(s => if s >= wanted { (s - wanted, true) } else { (s, false) })
+    if not ok {
+        fail Error(`only {stock.get()} left`)
+    }
+    wanted
+}
+
+''', '''
+    const stock = Shared(5)
+    for wanted in [3, 4, 2] {
+        const got = reserve(stock, wanted) catch e => {
+            print(e)
+            0
+        }
+        print(`got {got}`)
+    }''', "got 3\nonly 2 left\ngot 0\ngot 2", "in a function that can fail, which fails when the Bool it gives is false, and catch gives 0 instead"],
+  ["with-a-match-on-a-command-inside-its-lambda", '''
+type Command = Push(value: Int) | Pop
+
+''', '''
+    const stack = Shared([1])
+    const commands = [Command.Push(value: 2), Command.Pop, Command.Pop, Command.Pop]
+    for command in commands {
+        const popped: Int? = stack.update_with(s => match command {
+            Command.Push(value) => (s + [value], none),
+            Command.Pop if s.len() == 0 => (s, none),
+            Command.Pop => (s[:s.len() - 1], s[s.len() - 1]),
+        })
+        print(popped)
+    }''', "none\n2\n1\nnone", "with a match on a union inside its lambda, where a guard leaves an empty stack as it is"],
+]

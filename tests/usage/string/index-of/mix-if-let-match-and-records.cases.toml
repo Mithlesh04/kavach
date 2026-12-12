@@ -1,0 +1,81 @@
+schema = 1
+item = "string.index_of"
+category = "mix"
+about = "{about}"
+spec = "14.2, 2.19, 4.1, 4.2, 4.3, 4.4, 2.2, 2.4, 2.5, 2.7, 3.3, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "if let, for, match, string.slice, string.lines, operator.default, dict, dict.get, operator.optional-chain, list.sort_by, lambda, record, record.methods, if"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["if-let-in-a-loop", "if let takes the position index_of finds, and the text is cut there; the else branch handles none.", "", '''
+    for email in ["asha@mail.in", "ravi"] {
+        if let at = email.index_of("@") {
+            print(`{email[:at]} at {email[at + 1:]}`)
+        } else {
+            print(`{email}: no domain`)
+        }
+    }''', '''
+asha at mail.in
+ravi: no domain'''],
+  ["match-on-the-optional", "A match on index_of's optional has a none arm, a name arm with a guard, and a name arm.", '''
+fn key_of(line: String) -> String {
+    match line.index_of("=") {
+        none => "no key",
+        at if at == 0 => "empty key",
+        at => line[:at],
+    }
+}
+
+''', '''
+    for line in ["port=80", "=x", "debug"] {
+        print(key_of(line))
+    }''', '''
+port
+empty key
+no key'''],
+  ["lines-with-a-default", "?? gives -1 for each line where index_of finds no colon.", "", '''
+    const text = `title: Notes\nbody\nauthor: Asha`
+    for line in text.lines() {
+        print(line.index_of(":") ?? -1)
+    }''', '''
+5
+-1
+6'''],
+  ["dict-get-optional-chain", "index_of runs through ?. on a dict's get; optionals don't nest, so a missing key prints none.", "", '''
+    const files = {"a": "report.pdf"}
+    print(files.get("a")?.index_of(".") ?? -1)
+    print(files.get("b")?.index_of("."))''', '''
+6
+none'''],
+  ["lambda-sort-key", "A lambda given to sort_by orders names by where their first a is, with ?? for a name without one.", "", '''
+    print(["ravi", "asha", "meera"].sort_by(n => n.index_of("a") ?? 99))''', '["asha", "ravi", "meera"]'],
+  ["characters-in-a-template", "index_of counts characters, so an accented letter before the part counts once; the position shows in a template.", "", '''
+    const drink = "café au lait"
+    const pos = drink.index_of("au") ?? -1
+    print(`found at {pos}`)''', "found at 5"],
+  ["record-method-optional", "A record's method gives a String? from an if let, and ?? reads it with a default.", '''
+type Url {
+    text: String
+
+    fn scheme(self) -> String? {
+        if let at = self.text.index_of("://") {
+            self.text[:at]
+        } else {
+            none
+        }
+    }
+}
+
+''', '''
+    print(Url(text: "https://a.in").scheme())
+    print(Url(text: "a.in").scheme() ?? "none given")''', '''
+https
+none given'''],
+]

@@ -1,0 +1,35 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A block's last value doubles `{call}`, and an if with else if grades it."
+spec = "14.2, 14.5, 2.1, 1.11, 1.9, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "block, if"
+template = '''
+fn grade(reading: BigInt) -> String {
+    const doubled = {
+        const result = {call}
+        result * 2
+    }
+    if doubled > 10000000000000000000 {
+        "high"
+    } else if doubled < 0 {
+        "low"
+    } else {
+        "middle"
+    }
+}
+
+fn main() {
+    print(grade({a}), grade({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "bigint.abs", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "high", "high"],
+  ["clamp", "bigint.clamp", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "middle", "high"],
+  ["max", "bigint.max", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "high", "high"],
+  ["min", "bigint.min", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "low", "high"],
+]

@@ -1,0 +1,33 @@
+schema = 1
+item = "let"
+category = "inputs"
+about = "A let takes its first value from {input}, then changes."
+spec = "1.4, 1.9, 3.3, 2.4, 2.7, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, block, lambda, record, operator.default, string.upper"
+template = """
+{top}fn main() {
+    {prep}let value = {value}
+    value = {change}
+    print(value)
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "value", "change", "out"]
+rows = [
+  ["a-literal", "", "", "10", "value + 1", "11"],
+  ["an-expression", "", "const price = 40\n    ", "price * 2 + 1", "value - 1", "80"],
+  ["a-call", "fn start() -> Int {\n    5\n}\n\n", "", "start()", "value * 3", "15"],
+  ["a-const", "", "const base = \"tea\"\n    ", "base", "value + \"s\"", "teas"],
+  ["another-let", "", "let first = 2\n    first += 1\n    ", "first", "value * first", "9"],
+  ["an-if", "", "const member = true\n    ", "if member { 10 } else { 0 }", "value + 5", "15"],
+  ["a-match", "", "const size = 2\n    ", "match size { 1 => \"one\", _ => \"many\" }", "value.upper()", "MANY"],
+  ["a-block", "", "", "{\n        const base = 7\n        base * 2\n    }", "value + 1", "15"],
+  ["a-list-literal", "", "", "[3, 1]", "value + [2]", "[3, 1, 2]"],
+  ["a-record", "type Point {\n    x: Int\n    y: Int\n}\n\n", "", "Point(x: 1, y: 2)", "value with { y: 5 }", "Point(x: 1, y: 5)"],
+  ["a-default", "", "const saved: Int? = none\n    ", "saved ?? 4", "value * 10", "40"],
+  ["a-method-result", "", "const word = \"chai\"\n    ", "word.len()", "value + 1", "5"],
+  ["a-template", "", "const name = \"Asha\"\n    ", "`Hi {name}`", "value + \"!\"", "Hi Asha!"],
+  ["a-lambda-call", "", "const twice = (n: Int) => n * 2\n    ", "twice(21)", "value / 2", "21"],
+]

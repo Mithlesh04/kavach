@@ -1,0 +1,29 @@
+schema = 1
+item = "set.to_list"
+category = "mix"
+about = "to_list's list is numbered with enumerate in a for loop that breaks at the podium size, then get and ?? read the next finisher ({id})."
+spec = "14.2, 2.2, 4.4, 4.6, 4.1, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.enumerate, destructuring, if, break, list.get, operator.default"
+template = '''
+fn main() {
+    const finishers: Set<String> = {finishers}
+    for (place, name) in finishers.to_list().enumerate() {
+        if place >= {podium} {
+            break
+        }
+        print(`{{place + 1}}. {{name}}`)
+    }
+    print(finishers.to_list().get({podium}) ?? "no one else")
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "finishers", "podium", "out"]
+rows = [
+  ["a-name-twice",  'Set.of("asha", "ravi", "asha", "mina", "zara")', "3", '1. asha\n2. ravi\n3. mina\nzara'],
+  ["one-finisher",  'Set.of("ravi")',                                 "3", '1. ravi\nno one else'],
+  ["nobody",        "Set.of()",                                       "2", "no one else"],
+  ["podium-of-one", 'Set.of("b", "a")',                               "1", '1. b\na'],
+  ["podium-of-none", 'Set.of("x")',                                   "0", "x"],
+]

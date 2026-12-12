@@ -1,0 +1,36 @@
+schema = 1
+item = "json.len"
+category = "mix"
+about = "len() bounds a while loop over the users, continue skips a null name, and the names kept are printed with their count: {name}."
+spec = "2.12, 4.5, 4.6, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, while, continue, if, json.index, json.is_null, json.text, list.push, list.len, let"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    const users = doc["users"]
+    let i = 0
+    let names: [String] = []
+    while i < users.len() {
+        const user = users[i]
+        i += 1
+        if user["name"].is_null() {
+            continue
+        }
+        names.push(user["name"].text() ?? `#{{i}}`)
+    }
+    print(names, names.len(), "of", users.len())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["one-without-a-name",  '`\{"users": [\{"name": "Asha"}, \{"id": 2}, \{"name": "Ravi"}]}`', '["Asha", "Ravi"] 2 of 3'],
+  ["a-name-not-text",     '`\{"users": [\{"name": 7}]}`',                                     '["#1"] 1 of 1'],
+  ["null-and-empty",      '`\{"users": [\{"name": null}, \{"name": ""}]}`',                   '[""] 1 of 2'],
+  ["users-an-object",     '`\{"users": \{"a": \{"name": "x"}, "b": 1}}`',                     '[] 0 of 2'],
+  ["users-a-text",        '`\{"users": "Asha"}`',                                             '[] 0 of 0'],
+]

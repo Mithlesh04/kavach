@@ -1,0 +1,36 @@
+schema = 1
+item = "std.time.parse_period"
+category = "fails"
+about = "time.parse_period fails with Invalid(text) for {text}: {name}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = '''
+use std.time
+
+fn main() {
+    const p = time.parse_period("{text}") catch e => {
+        print(`{{e}}`)
+        return
+    }
+    print(`read {{p.iso()}}`)
+}
+'''
+expect_output = ['Invalid(text: "{text}")']
+columns = ["name", "text"]
+rows = [
+  ["months-before-years",                "P1M1Y"],
+  ["days-before-weeks",                  "P1D1W"],
+  ["weeks-twice",                        "P1W1W"],
+  ["a-fraction-of-weeks",                "P1.5W"],
+  ["a-fraction-of-hours",                "PT1.5H"],
+  ["two-t-s",                            "P1DT1HT1M"],
+  ["a-plus-before-the-p",                "+P1D"],
+  ["a-number-of-13-digits",              "P1234567890123D"],
+  ["ten-digits-of-a-fraction",           "PT0.1234567890S"],
+  ["one-day-past-the-limit",             "P365000001D"],
+  ["one-month-past-the-limit",           "P12000001M"],
+  ["no-p",                               "T1H"],
+  ["empty-text",                         ""],
+]

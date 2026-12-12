@@ -13,6 +13,7 @@
 | [chain-after-without](chain-after-without.kav) | chain | positive | After `without`, states kept |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda given to `count` |
 | [mix-matches-what-with-changes](mix-matches-what-with-changes.kav) | mix | positive | `with` changes what `has` says |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 4 rows | In a match guard, joined with `or` in an `if`, in a template, in example lines |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | Given, cleared, left out |
 | [misuse-on-a-plain-record](misuse-on-a-plain-record.kav) | misuse | negative | On a record that isn't `partial` |
 | [misuse-field-it-lacks](misuse-field-it-lacks.kav) | misuse | negative | A name that isn't a field |

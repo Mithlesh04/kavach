@@ -1,0 +1,49 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{cond}` on a reading of type {in_type} is the guard of a match arm that flags a reading."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 4.3, 1.7, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: {in_type}) -> String {
+    match reading {
+        _ if {cond} => `flagged {{reading}}`,
+        _ => `plain {{reading}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "in_type", "cond", "a", "b", "first", "second"]
+rows = [
+  ["abs", "int.abs", "Int<bits: 12>", "reading.abs() > 7", "-7", "12", "plain -7", "flagged 12"],
+  ["neg", "int.neg", "Int<bits: 24>", "reading.neg() > -12", "-7", "12", "flagged -7", "plain 12"],
+  ["bit-not", "int.bit_not", "Int<bits: 24>", "reading.bit_not() > -13", "-7", "12", "flagged -7", "plain 12"],
+  ["count-ones", "int.count_ones", "Int", "reading.count_ones() > 2", "-7", "12", "flagged -7", "plain 12"],
+  ["leading-zeros", "int.leading_zeros", "Int", "reading.leading_zeros() > 0", "-7", "12", "plain -7", "flagged 12"],
+  ["trailing-zeros", "int.trailing_zeros", "Int8", "reading.trailing_zeros() > 0", "-7", "12", "plain -7", "flagged 12"],
+  ["add", "int.add", "UInt8", "reading.add(5) > 12", "7", "12", "plain 7", "flagged 12"],
+  ["sub", "int.sub", "Int16", "reading.sub(5) > -12", "-7", "12", "plain -7", "flagged 12"],
+  ["mul", "int.mul", "UInt16", "reading.mul(3) > 21", "7", "12", "plain 7", "flagged 12"],
+  ["div", "int.div", "Int32", "reading.div(4) > -1", "-7", "12", "plain -7", "flagged 12"],
+  ["rem", "int.rem", "UInt32", "reading.rem(4) > 0", "7", "12", "flagged 7", "plain 12"],
+  ["mod", "int.mod", "UInt64", "reading.mod(4) > 0", "7", "12", "flagged 7", "plain 12"],
+  ["div-floor", "int.div_floor", "Int<bits: 12>", "reading.div_floor(4) > -2", "-7", "12", "plain -7", "flagged 12"],
+  ["min", "int.min", "UInt<bits: 12>", "reading.min(10) > 7", "7", "12", "plain 7", "flagged 12"],
+  ["max", "int.max", "Int<bits: 24>", "reading.max(10) > 10", "-7", "12", "plain -7", "flagged 12"],
+  ["clamp", "int.clamp", "Int<range: -20..=20>", "reading.clamp(0, 10) > 0", "-7", "12", "plain -7", "flagged 12"],
+  ["bit-and", "int.bit_and", "Int", "reading.bit_and(6) > 0", "-7", "12", "plain -7", "flagged 12"],
+  ["bit-or", "int.bit_or", "Int8", "reading.bit_or(6) > -1", "-7", "12", "plain -7", "flagged 12"],
+  ["wrapping-add", "int.wrapping_add", "UInt8", "reading.wrapping_add(120) > 127", "7", "12", "plain 7", "flagged 12"],
+  ["pow", "int.pow", "Int16", "reading.pow(2) > 49", "-7", "12", "plain -7", "flagged 12"],
+  ["compare", "int.compare", "UInt16", "reading.compare(10) < 0", "7", "12", "flagged 7", "plain 12"],
+  ["is-even", "int.is_even", "Int32", "reading.is_even()", "-7", "12", "plain -7", "flagged 12"],
+  ["is-odd", "int.is_odd", "UInt32", "reading.is_odd()", "7", "12", "flagged 7", "plain 12"],
+  ["checked-add", "int.checked_add", "Int8", "reading.checked_add(120) == none", "-7", "12", "plain -7", "flagged 12"],
+]

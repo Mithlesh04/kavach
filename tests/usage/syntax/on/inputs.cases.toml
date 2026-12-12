@@ -1,0 +1,33 @@
+schema = 1
+item = "on"
+category = "inputs"
+about = "An `{where}` loop over {over} gives the one-core total, {input}."
+spec = "4.9, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.enumerate"
+template = '''
+fn main() {
+    const prices = [3, 5, 7]
+    {prep}let total = 0
+    {where} for {loop} {
+        total += {add}
+    }
+    print(total)
+}
+'''
+expect_output = ["15"]
+columns = ["input", "prep", "where", "over", "loop", "add"]
+rows = [
+  ["count-written", "", "on cores(2)", "the items", "price in prices", "price"],
+  ["count-from-a-const", "const workers = 2\n    ", "on cores(workers)", "the items", "price in prices", "price"],
+  ["count-from-a-let", "let workers = 1\n    workers += 1\n    ", "on cores(workers)", "the items", "price in prices", "price"],
+  ["count-from-a-call", "", "on cores(prices.len())", "the items", "price in prices", "price"],
+  ["count-from-an-expression", "", "on cores(prices.len() - 1)", "the items", "price in prices", "price"],
+  ["all-cores", "", "on cores", "the items", "price in prices", "price"],
+  ["threads-written", "", "on threads(2)", "the items", "price in prices", "price"],
+  ["threads-from-a-call", "", "on threads(prices.len())", "the items", "price in prices", "price"],
+  ["over-a-range", "", "on cores", "a range of indexes", "i in 0..prices.len()", "prices[i]"],
+  ["over-enumerate", "", "on cores(2)", "enumerate, the index thrown away", "(_, price) in prices.enumerate()", "price"],
+  ["over-a-range-on-threads", "", "on threads(3)", "a range of indexes", "i in 0..prices.len()", "prices[i]"],
+]

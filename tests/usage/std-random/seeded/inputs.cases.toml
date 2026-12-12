@@ -5,7 +5,7 @@ about = "A seed given as {name} makes the block's numbers repeat."
 spec = "14.15"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.random
 
 fn level() -> Int {
@@ -23,7 +23,7 @@ fn main() {
     print(world({seed}) == world({seed}))
     print(base + level())
 }
-"""
+'''
 expect_output = ["true", "1009"]
 columns = ["name", "seed"]
 rows = [

@@ -5,12 +5,12 @@ about = "A const can be written as {form}: `{decl}`."
 spec = "1.4, 1.7, 1.9, 1.12, 2.1, 2.3, 2.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     {decl}
     print({show})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["form", "decl", "show", "out"]
 rows = [

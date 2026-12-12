@@ -1,0 +1,26 @@
+schema = 1
+item = "recursion"
+category = "types"
+about = "A {form.say} that calls itself on the rest of a list of {elem.type} gives its last item."
+spec = "3.8, 2.9, 2.19"
+since = "1.0.0"
+source = "ai"
+uses = "generics, list.slice"
+strength = "pairwise"
+template = '''
+{form.decl}
+
+fn main() {
+    const items: [{elem.type}] = [{elem.other}, {elem.other}, {elem.sample}]
+    print({form.call})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+form = [
+  { name = "generic", say = "generic function", call = "last(items)", decl = "fn last<T>(items: [T]) -> T {\n    if items.len() == 1 { items[0] } else { last(items[1:]) }\n}" },
+  { name = "typed", say = "function of that type", call = "last(items)", decl = "fn last(items: [{elem.type}]) -> {elem.type} {\n    if items.len() == 1 { items[0] } else { last(items[1:]) }\n}" },
+  { name = "counting-down", say = "function that counts an index down", call = "pick(items, items.len() - 1)", decl = "fn pick<T>(items: [T], at: Int) -> T {\n    if at == 0 { items[items.len() - 1] } else { pick(items, at - 1) }\n}" },
+]

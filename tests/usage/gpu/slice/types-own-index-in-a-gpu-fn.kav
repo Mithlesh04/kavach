@@ -1,0 +1,31 @@
+// Item: list.slice
+// Category: types
+// About: A program's own Index method that fits a gpu fn may be called in one, as v[i].
+// Spec: 15.4, 2.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map, interface
+// Known-bug: not built (spec 15.4)
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [0.5, 1.0]
+
+type Rgb: Index<Int32, Float32> {
+    r: Float32
+    g: Float32
+    b: Float32
+
+    fn index(self, key: Int32) -> Float32 {
+        if key == 0 { self.r } else if key == 1 { self.g } else { self.b }
+    }
+}
+
+gpu fn green(c: Rgb) -> Float32 {
+    c[1]
+}
+
+fn main() {
+    const colors = [Rgb(r: 1.0, g: 0.5, b: 0.0), Rgb(r: 0.0, g: 1.0, b: 0.25)]
+    print(colors.map(green))
+}

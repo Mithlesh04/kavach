@@ -1,0 +1,28 @@
+// Item: kavach-toml.c.libraries
+// Category: fails
+// About: kavach build stops when [c] libraries has no library for the system it builds on, naming it and the systems the package has, with exit code 1.
+// Spec: 10.7, 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe
+// Command: kavach build
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     libraries = { "riscv64-linux" = "lib/libcalc.a" }
+// expect exit: 1
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

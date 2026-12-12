@@ -5,7 +5,7 @@ about = "`{value} {op} {by}` worked out while running panics: {why}."
 spec = "1.8, 5.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn shift(value: Int, by: Int) -> Int {
     value {op} by
 }
@@ -13,7 +13,7 @@ fn shift(value: Int, by: Int) -> Int {
 fn main() {
     print(shift({value}, {by}))
 }
-"""
+'''
 expect_panic = ""
 columns = ["case", "value", "op", "by", "why"]
 rows = [

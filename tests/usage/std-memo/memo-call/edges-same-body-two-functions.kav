@@ -1,0 +1,30 @@
+// Item: std.memo.Memo.call
+// Category: edges
+// About: Two named functions with the same body are two function values, so swapping one for the other changes the props.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, function values
+// expect output: ran
+// expect output: ran
+
+use std.memo
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn save() -> Int { 1 }
+
+fn store() -> Int { 1 }
+
+fn main() {
+    const button = memo.new((b: Button) => {
+        print("ran")
+        b.label
+    })
+    const _ = button.call(Button(label: "Save", on_click: save))
+    const _ = button.call(Button(label: "Save", on_click: store))
+}

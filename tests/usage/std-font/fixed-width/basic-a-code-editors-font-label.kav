@@ -1,0 +1,21 @@
+// Item: std.font.fixed_width
+// Category: basic
+// About: A code editor's settings name its font from the system's fixed-width one; under a fake `System` that is Noto Sans Mono at 10 points.
+// Spec: 14.31.2, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.font
+
+/// The label a code editor's settings show for its font.
+fn code_font_label() -> String uses System {
+    const code = font.fixed_width()
+    `{code.family} at {code.size} points`
+}
+
+test "the editor's font is the fixed-width one" uses System with System = fake {
+    assert code_font_label() == "Noto Sans Mono at 10.0 points"
+}

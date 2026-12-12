@@ -1,0 +1,42 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "mix"
+about = "In a handler, grpc.{func} is picked by an if or a match, and main matches each reply in a for loop."
+spec = "14.14, 4.1, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, for"
+template = '''
+use std.grpc
+
+type Order {
+    id: Int
+    item: String
+}
+
+fn handle(call: GrpcCall) -> GrpcReply {
+    {handler}
+}
+
+fn main() ! GrpcError {
+    for order in [Order(id: 7, item: "pen"), Order(id: 0, item: "")] {
+        const data = grpc.encode(order)
+        match handle(GrpcCall(method: "/shop.Orders/Place", message: data, messages: [data])) {
+            GrpcReply.Message(_) => print("one answer"),
+            GrpcReply.Stream(messages) => print(`{{messages.len()}} in a stream`),
+            GrpcReply.Failed(code, _) => print(`failed with {{code}}`),
+        }
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "handler", "out"]
+rows = [
+  ["read", "const order = grpc.read<Order>(call) catch _ => return grpc.failed(3, \"not an order\")\n    if order.id == 0 {\n        return grpc.failed(3, \"no id\")\n    }\n    grpc.reply(order)", "one answer\nfailed with 3"],
+  ["read_all", "const orders = grpc.read_all<Order>(call) catch _ => return grpc.failed(3, \"not orders\")\n    match orders.count(o => o.id == 0) {\n        0 => grpc.reply_stream(orders),\n        _ => grpc.failed(3, \"an order has no id\"),\n    }", "1 in a stream\nfailed with 3"],
+  ["reply", "const order = grpc.read<Order>(call) catch _ => Order(id: 0, item: \"\")\n    match order.id {\n        0 => grpc.failed(3, \"no id\"),\n        _ => grpc.reply(order),\n    }", "one answer\nfailed with 3"],
+  ["reply_stream", "const order = grpc.read<Order>(call) catch _ => Order(id: 0, item: \"\")\n    if order.id == 0 {\n        return grpc.failed(3, \"no id\")\n    }\n    grpc.reply_stream([order, order])", "2 in a stream\nfailed with 3"],
+  ["failed", "const order = grpc.read<Order>(call) catch _ => Order(id: 0, item: \"\")\n    if order.item.is_empty() {\n        return grpc.failed(3, \"no item\")\n    }\n    grpc.reply(order)", "one answer\nfailed with 3"],
+  ["encode", "const order = grpc.read<Order>(call) catch _ => Order(id: 0, item: \"\")\n    match grpc.encode(order).len() {\n        0 => grpc.failed(3, \"an empty order\"),\n        _ => grpc.reply(order),\n    }", "one answer\nfailed with 3"],
+  ["decode", "const order = grpc.decode<Order>(call.message) catch _ => Order(id: 0, item: \"\")\n    if order.id == 0 {\n        return grpc.failed(3, \"no id\")\n    }\n    grpc.reply(order)", "one answer\nfailed with 3"],
+]

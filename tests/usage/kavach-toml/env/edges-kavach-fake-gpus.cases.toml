@@ -1,0 +1,29 @@
+schema = 1
+item = "env.KAVACH_FAKE_GPUS"
+category = "edges"
+about = "KAVACH_FAKE_GPUS with {what} makes system.gpus() list {shown}, as an entry that doesn't read as one is left out."
+spec = "14.25, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.gpus, list.map"
+env = { KAVACH_FAKE_GPUS = "{value}" }
+template = '''
+use std.system
+
+fn gpu_names() -> [String] uses System {
+    system.gpus().map(g => g.name)
+}
+
+fn main() {
+    print(gpu_names())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "value", "what", "shown"]
+rows = [
+  ["only-bad-entries",   "not-a-gpu;also:wrong",                                  "no entry that reads as a GPU",      "[]" ],
+  ["trailing-semicolon", "RTX 4090:0x10de:discrete:vulkan;",                      "a `;` at the end",                  "[\"RTX 4090\"]" ],
+  ["too-few-parts",      "RTX 4090:0x10de:discrete;Iris:0x8086:integrated:dx12",  "an entry missing its backend",      "[\"Iris\"]" ],
+  ["unicode-name",       "ग्राफ़िक्स कार्ड:0x10de:discrete:vulkan",                    "a Unicode name",                    "[\"ग्राफ़िक्स कार्ड\"]" ],
+  ["same-name-twice",    "Iris:0x8086:integrated:dx12;Iris:0x8086:integrated:dx12", "the same GPU twice",               "[\"Iris\", \"Iris\"]" ],
+]

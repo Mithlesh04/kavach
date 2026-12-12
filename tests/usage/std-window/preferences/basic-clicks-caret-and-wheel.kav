@@ -1,0 +1,43 @@
+// Item: std.window.preferences
+// Category: basic
+// About: A text box counts a double click, blinks its caret and scrolls by the person's settings; under the fake window they are the defaults, 500 ms and 4 pixels, 530 ms, 3 lines.
+// Spec: 14.22.4, 14.22.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, require
+// expect test pass
+
+use std.window
+
+/// Whether a second press `ms` milliseconds and `dx`, `dy` pixels after the first makes a double click.
+fn is_double(p: Preferences, ms: Int, dx: Int, dy: Int) -> Bool
+    require dx > -1_000_000 and dy > -1_000_000
+{
+    ms <= p.double_click_ms and dx.abs() <= p.double_click_distance and dy.abs() <= p.double_click_distance
+}
+
+/// Whether the caret shows `ms` milliseconds after it was put down.
+fn caret_shown(p: Preferences, ms: Int) -> Bool
+    require p.caret_blink_ms >= 0
+{
+    p.caret_blink_ms == 0 or ms / p.caret_blink_ms % 2 == 0
+}
+
+/// How many lines `notches` of the wheel scroll.
+fn lines_scrolled(p: Preferences, notches: Int) -> Int
+    require p.wheel_lines >= 0 and p.wheel_lines <= 100 and notches >= -1_000 and notches <= 1_000
+{
+    p.wheel_lines * notches
+}
+
+test "clicks, the caret and the wheel follow the settings" uses Window with Window = fake {
+    const p = window.preferences()
+    assert is_double(p, 300, 3, -2)
+    assert not is_double(p, 600, 0, 0)
+    assert not is_double(p, 100, 5, 0)
+    assert caret_shown(p, 100)
+    assert not caret_shown(p, 600)
+    assert caret_shown(p, 1100)
+    assert lines_scrolled(p, 2) == 6
+}

@@ -26,5 +26,5 @@
 use invoice                     // error: unknown-name
 
 fn main() {
-    print(invoice.number())
+    print(invoice.number())     // error: unknown-name
 }

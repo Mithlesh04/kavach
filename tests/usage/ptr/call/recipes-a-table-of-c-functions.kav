@@ -1,0 +1,32 @@
+// Item: ptr.call
+// Category: recipes
+// About: A table of C functions, kept as pointers, is called in turn on one number.
+// Spec: 10.7, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.from_int, ptr.address, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shapes"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 4.0
+
+extern c "m" {
+    const sqrt: Ptr<UInt8>
+    const fabs: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const steps: [Ptr<fn(Float) -> Float>] = [Ptr.from_int(fabs.address()), Ptr.from_int(sqrt.address())]
+        let value = -16.0
+        for step in steps {
+            value = step.call(value)
+        }
+        print(value)
+    }
+}

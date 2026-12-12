@@ -6,7 +6,7 @@ A habit gets a case only where the spec, or a conformance test, says how Kavach 
 
 | Item or file | Category or dimension | Cases | About |
 |---|---|---|---|
-| [python](python/README.md) | misuse, recipes | 12 (7 table rows) | `None`, `True`, truthiness, `append`, f-strings, `*args`, references that are copies |
+| [python](python/README.md) | misuse, recipes | 26 (19 table rows) | `None`, `True`, truthiness, `append`, f-strings, `*args`, references that are copies, NumPy's names on a tensor |
 | [javascript](javascript/README.md) | misuse, recipes | 14 (11 table rows) | `var`, `null`, `undefined`, `.length`, `console.log`, `\|\|`, `"text" + n`, `slice`, `;`, changes inside `forEach` |
 | [typescript](typescript/README.md) | misuse, recipes | 7 (5 table rows) | `number`, `string`, `boolean`, `T \| null`, string-literal unions, generics |
 | [rust](rust/README.md) | misuse, recipes | 8 (6 table rows) | `let mut`, `i32`, `None`, `.iter()`, `skip`, `Option`, `?` |
@@ -31,6 +31,7 @@ The habits and their codes are listed once, in spec 13.6's tables "Which code a 
 | Another language's print: `console.log`, `System.out.println`, `Console.WriteLine`, `println!`, `fmt.Println`, `printf`, `println` | `not-kavach` | 1.10, 13.6 |
 | A function for a method or a conversion: `len(xs)`, `str(x)`, `sorted(xs)`, `append(xs, x)` | `not-kavach` | 13.6 |
 | Another language's name for a method Kavach has: `.length`, `.Count`, `.size()`, `append`, `push_back`, `strip`, `ToUpper()`, `isEmpty`, `equals` | `not-kavach` | 13.6, 14.2 |
+| NumPy's names on a tensor: `ndim`, `rank()`, `size`, `clip`, `astype`, `T`, `dot`, `tolist`, `concat` | `not-kavach` | 13.6, 14.33 |
 | A method Kavach has nothing like: `.iter()` | `no-method` | 13.6, 14.2 |
 | A name Kavach doesn't have: `True`, `number`, `int`, `i32`, `Double`, `Long`, `listOf`, `strconv` | `unknown-name` | 1.4 |
 | A condition that isn't a `Bool`; `"text" + number` | `type-mismatch` | 4.1, 13.6 |

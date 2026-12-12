@@ -1,0 +1,24 @@
+// Item: std.net.listen_unix
+// Category: edges
+// About: A listener a function opens and doesn't return is closed when the function ends, and its socket file is removed with it.
+// Spec: 14.10, 6.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: net, files
+// expect output: inside: true
+// expect output: after: false
+
+use std.fs
+use std.net
+
+fn briefly(path: String) ! NetError uses Net, Fs, Console {
+    const _listener = try net.listen_unix(path)
+    print(`inside: {fs.exists(path)}`)
+}
+
+fn main() ! Error {
+    try briefly("brief.sock")
+    print(`after: {fs.exists("brief.sock")}`)
+}

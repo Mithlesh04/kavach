@@ -13,6 +13,7 @@
 | [chain-then-mul](chain-then-mul.kav) | chain | positive | then `mul` |
 | [places-in-lambda](places-in-lambda.kav) | places | positive | inside a lambda |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | a running total in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `add`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | sums that reach each type's ends |
 | [misuse-literal-too-big](misuse-literal-too-big.kav) | misuse | negative | 300 for an `Int8` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | sums past each type's ends panic |

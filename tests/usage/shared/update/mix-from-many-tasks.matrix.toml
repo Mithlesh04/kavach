@@ -8,7 +8,7 @@ source = "ai"
 uses = "spawn, task.wait, shared.update_with, shared.get, for"
 strength = "3-wise"
 check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
-template = """
+template = '''
 fn count(hits: Shared<Int>, rounds: Int) -> Int {
     for _ in 0..rounds {
         {via.code}
@@ -27,7 +27,7 @@ fn main() {
     }
     print(hits.get())
 }
-"""
+'''
 expect_output = ["{load.total}"]
 
 [axes]

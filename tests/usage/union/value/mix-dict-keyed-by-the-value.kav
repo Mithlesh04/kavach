@@ -1,0 +1,26 @@
+// Item: union.value
+// Category: mix
+// About: A dict from each variant's text value to the variant is filled from all(), then read with if let and else.
+// Spec: 2.6, 2.2, 2.7, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.all, dict, dict.get, if let, for
+// expect output: POST is Post
+// expect output: PATCH is not allowed
+
+type Method = Get = "GET" | Post = "POST" | Delete = "DELETE"
+
+fn main() {
+    let by_wire: {String: Method} = {:}
+    for m in Method.all() {
+        by_wire[m.value()] = m
+    }
+    for wire in ["POST", "PATCH"] {
+        if let m = by_wire.get(wire) {
+            print(`{wire} is {m}`)
+        } else {
+            print(`{wire} is not allowed`)
+        }
+    }
+}

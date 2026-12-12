@@ -9,11 +9,12 @@
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | tests on numbers, text, two tests, no match |
 | [inputs-named-function](inputs-named-function.kav) | inputs | positive | a named function in the test, a list from a call |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one and many items, and none equal |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one and many items, and none equal |
 | [nest-look-up-names](nest-look-up-names.kav) | nest | positive | find inside map |
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then find |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `match` with `none`, an optional field with `?.` and `??`, `if let` over a dict, `fail` in a match arm with `ok`/`err`, a generic bound, a closure in `while`, tasks, a method with a default, examples, union variants |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, last, first, Bools, lists, largest Int, Unicode |
 | [misuse-value-not-test](misuse-value-not-test.kav) | misuse | negative | a value instead of a test |
 | n/a | fails | | find fails only where its test does |

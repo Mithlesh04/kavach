@@ -1,0 +1,38 @@
+schema = 1
+item = "std.json.of"
+category = "mix"
+about = "A lambda maps records with a union field and an optional tip to Json, and a for loop matches how each payment was written: {name}."
+spec = "2.12, 2.4, 2.6, 2.7, 3.3, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, lambda, list.map, for, match, json.index, dict.keys"
+template = '''
+use std.json
+
+type Pay = Card(last4: String) | Cash
+
+type Sale {
+    id: Int
+    pay: Pay
+    tip?: Int
+}
+
+fn main() {
+    const sales = {sales}
+    for doc in sales.map(s => json.of(s)) {
+        const how = match doc["pay"] {
+            Json.Text(name) => name,
+            Json.Object(fields) => `{{fields.keys()}}`,
+            _ => "?",
+        }
+        print(doc, how)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "sales", "shown"]
+rows = [
+  ["cash-without-a-tip", '[Sale(id: 1, pay: Pay.Cash)]',                                                 '{"id":1,"pay":"Cash","tip":null} Cash'],
+  ["card-with-a-tip",    '[Sale(id: 2, pay: Pay.Card(last4: "4242"), tip: 5)]',                          '{"id":2,"pay":{"Card":{"last4":"4242"}},"tip":5} ["Card"]'],
+  ["two-sales",          '[Sale(id: 3, pay: Pay.Cash, tip: 0), Sale(id: 4, pay: Pay.Card(last4: "0001"))]', "{\"id\":3,\"pay\":\"Cash\",\"tip\":0} Cash\n{\"id\":4,\"pay\":{\"Card\":{\"last4\":\"0001\"}},\"tip\":null} [\"Card\"]"],
+]

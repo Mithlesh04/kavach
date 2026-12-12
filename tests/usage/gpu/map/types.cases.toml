@@ -1,0 +1,28 @@
+schema = 1
+item = "list.map"
+category = "types"
+about = "A GPU `map` turns a list of `{from}` into a list of `{to}` through a `gpu fn`."
+spec = "15.1, 15.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "gpu fn"
+needs = "gpu"
+template = '''
+gpu fn convert(x: {from}) -> {to} {
+    {body}
+}
+
+fn main() {
+    const xs: [{from}] = {input}
+    print(xs.map(convert))
+}
+'''
+expect_output = ["{output}"]
+columns = ["name", "from", "to", "body", "input", "output"]
+rows = [
+  ["int32-to-float32", "Int32",   "Float32",         "Float32(x) * 0.5",         "[1, 2, 3]",          "[0.5, 1.0, 1.5]"],
+  ["uint32-to-int32",  "UInt32",  "Int32",           "Int32(x) - 10",            "[0, 10, 25]",        "[-10, 0, 15]"],
+  ["int32-to-bool",    "Int32",   "Bool",            "x > 0",                    "[-1, 0, 1]",         "[false, false, true]"],
+  ["bool-to-uint32",   "Bool",    "UInt32",          "if x { 1 } else { 0 }",    "[true, false, true]", "[1, 0, 1]"],
+  ["float32-to-tuple", "Float32", "(Float32, Bool)", "(x * 2.0, x < 0.0)",       "[-1.5, 2.0]",        "[(-3.0, true), (4.0, false)]"],
+]

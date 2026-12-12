@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.FileWriter.write, std.fs.FileWriter.write_text, std.fs.FileWriter.finish, std.fs.read_bytes"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -20,7 +20,7 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.read_bytes(path))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["{count}", "Bytes({hex})"]
 columns = ["name", "writes", "count", "hex"]
 rows = [

@@ -1,0 +1,32 @@
+schema = 1
+item = "std.cli.parse"
+category = "types"
+about = "cli.parse reads an option into a field of type {type}."
+spec = "14.6"
+since = "1.0.0"
+source = "ai"
+args = "{argv}"
+template = '''
+use std.cli
+
+type Args {
+    value: {type}
+}
+
+fn main() ! CliError {
+    const args = try cli.parse<Args>()
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["type", "argv", "show", "out"]
+rows = [
+  ["String",  "--value milk",  "args.value",              "milk"],
+  ["Int",     "--value 42",    "args.value",              "42"],
+  ["Float",   "--value 2.5",   "args.value",              "2.5"],
+  ["Bool",    "--value",       "args.value",              "true"],
+  ["Int8",    "--value 127",   "args.value",              "127"],
+  ["UInt16",  "--value 65535", "args.value",              "65535"],
+  ["String?", "--value milk",  'args.value ?? "none"',    "milk"],
+  ["Int?",    "--value=5",     "args.value ?? 0",         "5"],
+]

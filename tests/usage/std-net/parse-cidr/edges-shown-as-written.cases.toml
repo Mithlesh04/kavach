@@ -1,0 +1,22 @@
+schema = 1
+item = "std.net.parse_cidr"
+category = "edges"
+about = "The network {text} is written back as {shown}: its address as written, in short form, and the prefix, /32 or /128 for an address alone."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.net
+
+fn main() ! Error {
+    print(try net.parse_cidr("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["ipv6-in-capitals",      "2001:DB8::/32",  "2001:db8::/32"],
+  ["an-ipv6-address-alone", "::1",            "::1/128"],
+  ["prefix-0-keeps-bits",   "10.0.0.0/0",     "10.0.0.0/0"],
+  ["host-bits-kept",        "10.9.8.7/8",     "10.9.8.7/8"],
+]

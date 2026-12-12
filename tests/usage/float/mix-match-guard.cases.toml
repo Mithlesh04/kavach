@@ -1,0 +1,31 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` matched by arms whose guards test the result against zero and an upper limit."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: Float) -> String {
+    match {call} {
+        result if result < 0.0 => `below zero: {{result}}`,
+        result if result > 10.0 => `above ten: {{result}}`,
+        result => `in range: {{result}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "float.abs", "reading.abs()", "-2.75", "12.5", "in range: 2.75", "above ten: 12.5"],
+  ["clamp", "float.clamp", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "in range: 0.0", "in range: 10.0"],
+  ["fract", "float.fract", "reading.fract()", "-2.75", "12.5", "in range: 0.25", "in range: 0.5"],
+  ["max", "float.max", "reading.max(1.5)", "-2.75", "12.5", "in range: 1.5", "above ten: 12.5"],
+  ["min", "float.min", "reading.min(1.5)", "-2.75", "12.5", "below zero: -2.75", "in range: 1.5"],
+]

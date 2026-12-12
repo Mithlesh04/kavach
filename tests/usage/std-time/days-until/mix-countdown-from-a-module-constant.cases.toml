@@ -1,0 +1,36 @@
+schema = 1
+item = "std.time.Date.days_until"
+category = "mix"
+about = "days_until from a module constant's date is matched with guards in a helper, for each entry of a dict in a for loop: {name}."
+spec = "14.4, 1.13, 2.2, 4.3, 4.4, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, dict, for, destructuring, match"
+template = '''
+use std.time
+
+const reference = time.Date(year: 2026, month: 11, day: 4)
+
+fn countdown(day: time.Date) -> String {
+    match reference.days_until(day) {
+        0 => "today",
+        1 => "tomorrow",
+        n if n < 0 => `{{-n}} days ago`,
+        n => `in {{n}} days`,
+    }
+}
+
+fn main() {
+    const events = {{{entries}}}
+    for (name, day) in events {
+        print(`{{name}}: {{countdown(day)}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "entries", "out"]
+rows = [
+  ["today-tomorrow-and-later", '"launch": time.Date(year: 2026, month: 11, day: 4), "review": time.Date(year: 2026, month: 11, day: 5), "holiday": time.Date(year: 2026, month: 12, day: 25)', "launch: today\nreview: tomorrow\nholiday: in 51 days"],
+  ["past-dates",               '"kickoff": time.Date(year: 2026, month: 10, day: 2), "leap day": time.Date(year: 2024, month: 2, day: 29), "standup": time.Date(year: 2026, month: 11, day: 1)', "kickoff: 33 days ago\nleap day: 979 days ago\nstandup: 3 days ago"],
+  ["over-the-year-end",        '"new year": time.Date(year: 2027, month: 1, day: 1)', "new year: in 58 days"],
+]

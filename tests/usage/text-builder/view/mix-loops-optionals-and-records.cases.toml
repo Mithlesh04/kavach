@@ -1,0 +1,55 @@
+schema = 1
+item = "text-builder.view"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["lines-loop-with-if", "view gives the builder's lines as views to a for loop, and starts_with picks the error lines.", "2.18, 4.1, 4.4, 1.7", "str-view.lines, str-view.starts_with, for, if, text-builder.push", "", '''    let log = TextBuilder()
+    log.push(`ok start\n`)
+    log.push(`error disk\n`)
+    log.push(`error net\n`)
+    log.push("ok end")
+    for line in log.view().lines() {
+        if line.starts_with("error") {
+            print(line)
+        }
+    }''', "error disk\nerror net"],
+  ["compared-with-a-string", "A view compares with == to a String by its text, before and after the builder changes.", "2.18, 1.8", "text-builder.push", "", '''    let b = TextBuilder("tea")
+    print(b.view() == "tea")
+    b.push("s")
+    print(b.view() == "tea")''', "true\nfalse"],
+  ["find-with-a-default", "A view's find gives an Int?, and ?? gives -1 when the text isn't there.", "2.18, 2.7", "str-view.find, operator.default, text-builder.push", "", '''    let path = TextBuilder("/home/asha")
+    path.push("/notes.txt")
+    print(path.view().find(".") ?? -1)
+    print(path.view().find(".pdf") ?? -1)''', "16\n-1"],
+  ["split-into-a-dict-keyed-by-text", "view's split parts are split again and read into a dict keyed by text, the number read from a view with catch.", "2.18, 2.2, 2.1, 5.3, 4.4, 1.11", "str-view.split, str-view.to_string, dict, for, catch, int, text-builder.push", "", '''    let raw = TextBuilder("tea=10")
+    raw.push(";milk=25")
+    let prices: {String: Int} = {:}
+    for pair in raw.view().split(";") {
+        const parts = pair.split("=")
+        prices[parts[0].to_string()] = Int(parts[1]) catch 0
+    }
+    print(prices)''', '{"tea": 10, "milk": 25}'],
+  ["kept-in-a-record-field", "A view kept in a record's field keeps the text it had when the builder is changed after.", "2.18, 2.4, 6.1, 1.7", "record, text-builder.replace", '''type Snapshot {
+    version: Int
+    text: StrView
+}
+
+''', '''    let b = TextBuilder("v1 draft")
+    const first = Snapshot(version: 1, text: b.view())
+    b.replace(0, 2, "v2")
+    print(`{first.version}: {first.text}`)
+    print(b)''', "1: v1 draft\nv2 draft"],
+  ["slices-in-a-template", "Slices of view are views, shown as text inside a template.", "2.18, 2.19, 1.7", "str-view.slice", "", '''    const b = TextBuilder("2026-12-08")
+    print(`year {b.view()[:4]}, day {b.view()[8:]}`)''', "year 2026, day 08"],
+]

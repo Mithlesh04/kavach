@@ -5,7 +5,7 @@ about = "A function may be declared with the clause `{clause}`, and runs when no
 spec = "8.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn report(total: Int) -> String {clause} {{
     `total {{total}}`
 }}
@@ -13,7 +13,7 @@ fn report(total: Int) -> String {clause} {{
 fn main() {{
     print(report(3))
 }}
-"""
+'''
 expect_output = ["total 3"]
 columns = ["name", "clause"]
 rows = [

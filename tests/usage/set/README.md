@@ -19,23 +19,25 @@ The dimension files are at the top; each method has a folder.
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 8 rows | `==` in any order, of lists, sets, tuples and zeros |
 | [ops-nan](ops-nan.kav) | ops | positive | NaN held once |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 3 rows | no order, a change to a `const`, a value of another type |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | value types × limits × fill × nesting × let/const, pairwise |
-| [add/](add/README.md) | method | 13 cases | `set.add` |
-| [all/](all/README.md) | method | 11 cases | `set.all` |
-| [any/](any/README.md) | method | 13 cases | `set.any` |
-| [capacity/](capacity/README.md) | method | 20 cases | `Set.capacity(n)` |
-| [contains/](contains/README.md) | method | 12 cases | `set.contains` |
-| [count/](count/README.md) | method | 13 cases | `set.count` |
-| [filter/](filter/README.md) | method | 12 cases | `set.filter` |
-| [find/](find/README.md) | method | 12 cases | `set.find` |
-| [for-each/](for-each/README.md) | method | 10 cases | `set.for_each` |
-| [is-empty/](is-empty/README.md) | method | 10 cases | `set.is_empty` |
-| [is-full/](is-full/README.md) | method | 10 cases | `set.is_full` |
-| [len/](len/README.md) | method | 11 cases | `set.len` |
-| [map/](map/README.md) | method | 13 cases | `set.map` |
-| [of/](of/README.md) | method | 20 cases | `Set.of(…)` |
-| [remove/](remove/README.md) | method | 11 cases | `set.remove` |
-| [sum/](sum/README.md) | method | 15 cases | `set.sum` |
-| [to-list/](to-list/README.md) | method | 13 cases | `set.to_list` |
+| [limits-bound-past.cases.toml](limits-bound-past.cases.toml) | limits | negative, 3 rows | a limit in the type past 4,294,967,294, or below 0 |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | value types (with `Bytes` and the sized types of values.toml) × limits × fill × nesting × let/const, pairwise |
+| [shapes-nested.matrix.toml](shapes-nested.matrix.toml) | shapes | positive, matrix | values that carry their own numbers (a list of at most 2 or exactly 3, a dict, a set, `Bytes<len: 2>`, fixed places) × the limit × fill × let/const, pairwise, with a value past its own limit as the bad value |
+| [add/](add/README.md) | method | 17 cases | `set.add` |
+| [all/](all/README.md) | method | 17 cases | `set.all` |
+| [any/](any/README.md) | method | 18 cases | `set.any` |
+| [capacity/](capacity/README.md) | method | 26 cases | `Set.capacity(n)` |
+| [contains/](contains/README.md) | method | 16 cases | `set.contains` |
+| [count/](count/README.md) | method | 18 cases | `set.count` |
+| [filter/](filter/README.md) | method | 16 cases | `set.filter` |
+| [find/](find/README.md) | method | 18 cases | `set.find` |
+| [for-each/](for-each/README.md) | method | 14 cases | `set.for_each` |
+| [is-empty/](is-empty/README.md) | method | 14 cases | `set.is_empty` |
+| [is-full/](is-full/README.md) | method | 15 cases | `set.is_full` |
+| [len/](len/README.md) | method | 17 cases | `set.len` |
+| [map/](map/README.md) | method | 18 cases | `set.map` |
+| [of/](of/README.md) | method | 24 cases | `Set.of(…)` |
+| [remove/](remove/README.md) | method | 15 cases | `set.remove` |
+| [sum/](sum/README.md) | method | 21 cases | `set.sum` |
+| [to-list/](to-list/README.md) | method | 18 cases | `set.to_list` |
 
 Conformance tests this group doesn't copy: [sets-hold-each-value-once](../../conformance/14-standard-library/sets-hold-each-value-once.kav), [sets-hold-equal-values-once](../../conformance/14-standard-library/sets-hold-equal-values-once.kav), [set-readded-value-goes-last](../../conformance/14-standard-library/set-readded-value-goes-last.kav), [copies-of-maps-and-sets-keep-their-items](../../conformance/02-types/copies-of-maps-and-sets-keep-their-items.kav), [a-float-key-has-one-place](../../conformance/02-types/a-float-key-has-one-place.kav), [sets-and-maps-have-no-order](../../conformance/01-basics/sets-and-maps-have-no-order.kav), [equality-compares-contents](../../conformance/01-basics/equality-compares-contents.kav), [a-limit-may-leave-out-item-types](../../conformance/02-types/a-limit-may-leave-out-item-types.kav).

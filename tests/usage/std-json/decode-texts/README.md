@@ -13,6 +13,7 @@
 | [chain-and-write-back](chain-and-write-back.kav) | chain | positive | written back with `encode_texts`, giving the same cells |
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | in a for loop, one line at a time |
 | [mix-default-and-invariant](mix-default-and-invariant.kav) | mix | positive | a default for a field not named, and an invariant checked |
+| [mix-sizes-counted-in-a-dict.cases.toml](mix-sizes-counted-in-a-dict.cases.toml) | mix | positive, 4 rows | split lines, a closure, `continue` from `catch`, a guarded `match` counting in a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an empty text, another order, `NaN`, `-0.0`, Unicode |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error must be handled |
 | [fails-text-that-is-not-a-number](fails-text-that-is-not-a-number.kav) | fails | failure | `1,50` is not a number |

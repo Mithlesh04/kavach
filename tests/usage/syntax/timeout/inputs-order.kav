@@ -1,0 +1,30 @@
+// Item: timeout
+// Category: inputs
+// About: The limit of .timeout is worked out first, then the call's arguments, left to right, then the call runs.
+// Spec: 9.6, 9.1, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, std.time.Duration
+// expect output: limit
+// expect output: 1
+// expect output: 2
+// expect output: 3
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn limit() -> Duration {
+    print("limit")
+    1.seconds
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() ! Error {
+    print(try add(say(1), say(2)).timeout(limit()))
+}

@@ -1,0 +1,32 @@
+schema = 1
+item = "argument-order"
+category = "nest"
+about = "Calls nested {how} are worked out once each, left to right as written."
+spec = "3.10, 2.2, 2.4, 3.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+{top}
+fn main() {
+    const _ = {code}
+}
+'''
+expect_output = ["1", "2", "3", "4"]
+columns = ["how", "top", "code"]
+rows = [
+  ["three-calls-deep", "", "add(add(say(1), add(say(2), say(3))), say(4))"],
+  ["in-a-list-in-a-call", "", "add([say(1), say(2), say(3)].len(), say(4))"],
+  ["in-a-record-in-a-call", "\ntype Pair {\n    left: Int\n    right: [Int]\n}\n", "add(Pair(left: say(1), right: [say(2), say(3)]).left, say(4))"],
+  ["in-a-record-with-fields-reversed", "\ntype Pair {\n    left: Int\n    right: [Int]\n}\n", "add(Pair(right: [say(1), say(2)], left: say(3)).left, say(4))"],
+  ["in-method-arguments", "", "say(1).max(add(say(2), say(3))).min(say(4))"],
+  ["in-a-dict-in-a-list", "", "add([{[say(1)]: say(2)}, {[say(3)]: say(4)}].len(), 0)"],
+  ["in-a-tuple-of-calls", "", "(add(say(1), say(2)), add(say(3), say(4))).0"],
+]

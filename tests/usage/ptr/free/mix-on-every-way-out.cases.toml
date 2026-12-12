@@ -1,0 +1,99 @@
+schema = 1
+item = "ptr.free"
+category = "mix"
+about = "free(p) together with another feature: {how}."
+spec = "6.4, 2.4, 2.5, 2.7, 3.1, 4.1, 4.4, 4.6, 5.1, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.read, fn, return, optional, operator.default, if, for, break, record, record.methods, fail, catch, error-type"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["before-the-blocks-value", "a function that gives none for an empty list frees its memory before the block gives the largest value", '''fn largest(values: [Int]) -> Int? {
+    if values.is_empty() {
+        return none
+    }
+    unsafe {
+        const buffer: Ptr<Int> = alloc(values.len())
+        for i in 0..values.len() {
+            buffer[i] = values[i]
+        }
+        let best = buffer[0]
+        for i in 1..values.len() {
+            if buffer[i] > best {
+                best = buffer[i]
+            }
+        }
+        free(buffer)
+        best
+    }
+}
+
+''', '''print(largest([4, 9, 2]) ?? 0, largest([]) ?? 0)''', "9 0"],
+  ["before-a-break", "each round frees its block before an if may break out of the loop", "", '''let made = 0
+    for size in [1, 2, 3, 4] {
+        const last = unsafe {
+            const block: Ptr<Int> = alloc(size)
+            block[size - 1] = size * 10
+            const value = block[size - 1]
+            free(block)
+            value
+        }
+        if last > 20 {
+            break
+        }
+        made += 1
+    }
+    print(made)''', "2"],
+  ["in-a-records-method", "a record's method frees the memory the record holds", '''type Buffer {
+    cells: Ptr<Int>
+
+    fn release(self) {
+        unsafe { free(self.cells) }
+    }
+}
+
+''', '''const cells: Ptr<Int> = unsafe { alloc(2) }
+    unsafe { cells.write(0, 6) }
+    const buffer = Buffer(cells: cells)
+    print(unsafe { buffer.cells.read(0) })
+    buffer.release()''', "6"],
+  ["before-a-fail", "a function that can fail frees its memory before it checks the total, and catch handles the error", '''fn checked_sum(values: [Int]) -> Int ! Error {
+    const total = unsafe {
+        const buffer: Ptr<Int> = alloc(values.len())
+        for i in 0..values.len() {
+            buffer[i] = values[i]
+        }
+        let sum = 0
+        for i in 0..values.len() {
+            sum += buffer[i]
+        }
+        free(buffer)
+        sum
+    }
+    if total < 0 {
+        fail Error("the total is negative")
+    }
+    total
+}
+
+''', '''const good = checked_sum([3, 4]) catch 0
+    const bad = checked_sum([1, -5]) catch e => {
+        print(e)
+        0
+    }
+    print(good, bad)''', "the total is negative\n7 0"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "buffers"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

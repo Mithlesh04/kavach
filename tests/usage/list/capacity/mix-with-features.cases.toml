@@ -1,0 +1,119 @@
+schema = 1
+item = "list.capacity"
+category = "mix"
+about = "List.capacity {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["filled-in-a-loop-until-full", "makes a list that a for loop fills, leaving with break once it is full", "4.4, 4.6", "for, if, break, list.is_full, list.push", '''fn first_fits(names: [String], room: Int) -> [String] {
+    let picked: [String] = List.capacity(room)
+    for name in names {
+        if picked.is_full() {
+            break
+        }
+        picked.push(name)
+    }
+    picked
+}''', '''print(first_fits(["Asha", "Ravi", "Meera"], 2))''', '["Asha", "Ravi"]'],
+  ["as-a-record-field", "makes a record's field, which keeps its limit after a push through a let", "2.4", "record, list.push, list.is_full", '''type Queue {
+    name: String
+    items: [Int]
+}
+
+fn new_queue(name: String, size: Int) -> Queue {
+    Queue(name: name, items: List.capacity(size))
+}''', '''let q = new_queue("print", 1)
+    q.items.push(7)
+    print(q, q.items.is_full())''', 'Queue(name: "print", items: [7]) true'],
+  ["in-an-error-function", "runs with first items in a function that fails for a size below 1, caught in a for loop that goes on with continue", "5.1, 5.3, 5.5, 4.6", "fail, catch, continue, for, if", '''fn slots(n: Int) -> [Int] ! Error {
+    if n < 1 {
+        fail Error(`no room for {n} slots`)
+    }
+    List.capacity(n, [0])
+}''', '''for size in [3, 0] {
+        const s = slots(size) catch e => {
+            print(e)
+            continue
+        }
+        print(`{s} of at most {size}`)
+    }''', "[0] of at most 3\nno room for 0 slots"],
+  ["in-a-generic-function", "runs in a generic function, its size worked out from the first items' length", "2.9", "generics, list.len, list.push, list.is_full", '''fn bounded<T>(first: [T], extra: Int) -> [T] {
+    List.capacity(first.len() + extra, first)
+}''', '''let words = bounded(["a"], 1)
+    words.push("b")
+    print(words, words.is_full())''', '["a", "b"] true'],
+  ["dict-values-filled-in-a-loop", "makes each new dict value in a for loop, read through ?. and ?? before each push", "2.7, 4.1, 4.4", "dict, dict.contains_key, for, if, operator.optional-chain, operator.default, list.is_full, list.push, string.len", '''fn make_teams(names: [String], size: Int) -> {String: [String]} {
+    let teams: {String: [String]} = {:}
+    for name in names {
+        const key = if name.len() % 2 == 0 { "even" } else { "odd" }
+        if not teams.contains_key(key) {
+            teams[key] = List.capacity(size)
+        }
+        if not (teams[key]?.is_full() ?? true) {
+            teams[key].push(name)
+        }
+    }
+    teams
+}''', '''print(make_teams(["Asha", "Ravi", "Dev", "Meera", "Isha"], 2))''', '{"even": ["Asha", "Ravi"], "odd": ["Dev", "Meera"]}'],
+  ["filled-in-a-task", "makes a list in a spawned task, whose result keeps its limit after wait", "9.1, 4.4, 5.3", "spawn, task.wait, catch, for, list.push, list.is_full", '''fn fill(n: Int) -> [Int] {
+    let xs: [Int] = List.capacity(n)
+    for i in 0..n {
+        xs.push(i * i)
+    }
+    xs
+}''', '''const job = spawn fill(3)
+    const squares = job.wait() catch []
+    print(squares, squares.is_full())''', "[0, 1, 4] true"],
+  ["with-contracts-and-an-example", "runs in a function with a require, an ensure and an example", "7.1, 7.2, 7.6", "require, ensure, example, list.is_empty, list.len, list.push, list.is_full", '''fn room(n: Int) -> [String]
+    require n >= 0 and n <= 100
+    ensure result.is_empty()
+    example room(3).len() == 0
+{
+    List.capacity(n)
+}''', '''let seats = room(2)
+    seats.push("Asha")
+    print(seats, seats.is_full())''', '["Asha"] false'],
+  ["size-from-a-default-argument", "takes its size from a parameter with a default, passed by name or left out", "3.2", "named-arguments, list.push, list.is_full, list.len", '''fn buffer(size: Int = 4) -> [Float] {
+    List.capacity(size)
+}''', '''let small = buffer(size: 1)
+    small.push(0.5)
+    print(small.is_full(), buffer().len())''', "true 0"],
+  ["in-a-test-block", "is checked by a test block, its size bounded by a require", "7.1, 11.8", "require, test, assert, list.push, list.is_full", '''fn batch(n: Int) -> [Int]
+    require n >= 0 and n <= 1000
+{
+    List.capacity(n)
+}
+
+test "a batch of one is full after one push" {
+    let b = batch(1)
+    b.push(9)
+    assert b.is_full()
+}''', '''print(batch(5).is_full())''', "false"],
+  ["frozen", "makes a list with its first items that is then frozen, and still says it is full", "2.20", "freeze, list.is_full", '''fn seats(n: Int) -> [String] {
+    List.capacity(n, ["Asha"])
+}''', '''const fixed = seats(1).freeze()
+    print(fixed, fixed.is_full())''', '["Asha"] true'],
+  ["in-a-match-arm", "is the value of one match arm on a union's payload, and a plain list the other's", "4.3, 2.6", "match, union, list.push, list.is_full", '''type Plan = Fixed(n: Int) | Open
+
+fn make(plan: Plan) -> [Int] {
+    match plan {
+        Plan.Fixed(n) => List.capacity(n),
+        Plan.Open => [],
+    }
+}''', '''let a = make(Plan.Fixed(n: 1))
+    let b = make(Plan.Open)
+    a.push(1)
+    b.push(1)
+    print(`{a.is_full()} {b.is_full()}`)''', "true false"],
+]

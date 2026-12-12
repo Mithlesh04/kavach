@@ -1,0 +1,23 @@
+schema = 1
+item = "lambda"
+category = "chain"
+about = "Lambdas in a chain: {chain}."
+spec = "3.3, 14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, list.filter, list.sort_by, list.join, string.upper, int.abs"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["map-then-filter-then-sum", "print([1, 2, 3, 4].map(n => n * n).filter(n => n > 4).sum(n => n))", "25"],
+  ["filter-then-map-then-join", "print([\"tea\", \"\", \"chai\"].filter(w => not w.is_empty()).map(w => w.upper()).join(\",\"))", "TEA,CHAI"],
+  ["sort-by-then-map", "print([(\"ravi\", 30), (\"asha\", 25)].sort_by(p => p.1).map(p => p.0))", "[\"asha\", \"ravi\"]"],
+  ["a-lambda-result-then-a-method", "const change = (a: Int, b: Int) => a - b\n    print(change(3, 10).abs())", "7"],
+  ["a-lambda-from-a-call-then-called", "const make = (n: Int) => (m: Int) => n * m\n    print(make(3)(4))", "12"],
+  ["dot-shorthand-chain", "print([\" a \", \"b \"].map(.trim()).map(.upper()))", "[\"A\", \"B\"]"],
+]

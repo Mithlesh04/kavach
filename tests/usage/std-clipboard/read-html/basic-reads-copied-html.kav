@@ -1,0 +1,17 @@
+// Item: std.clipboard.read_html
+// Category: basic
+// About: `read_html` gives the HTML on the clipboard, here the HTML the test copied first.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_html, operator.default
+// expect test pass
+
+use std.clipboard
+
+test "the copied HTML is pasted" uses Clipboard {
+    try clipboard.write_html("<em>table 4</em>", "table 4")
+    const html = (try clipboard.read_html()) ?? "no HTML"
+    assert html == "<em>table 4</em>"
+}

@@ -1,0 +1,22 @@
+// Item: bytes.read_svarint
+// Category: chain
+// About: Bytes made with push_varint then push_svarint read back as records that print their value, then where the next number starts.
+// Spec: 2.13, 2.14, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.push_varint, bytes.push_svarint, bytes.read_varint
+// expect output: Bytes(9601bf7f)
+// expect output: (value: 150, next: 2)
+// expect output: (value: -65, next: 4)
+// expect output: (value: -1, next: 1)
+
+fn main() {
+    let out = Bytes([])
+    out.push_varint(150)
+    out.push_svarint(-65)
+    print(out)
+    print(out.read_varint(0))
+    print(out.read_svarint(2))
+    print(Bytes([127]).read_svarint(0))
+}

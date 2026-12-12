@@ -19,8 +19,7 @@ expect_compile_error = true
 columns = ["name", "code", "err"]
 rows = [
   ["given-where-a-list-goes", "print(shortest(names))",                    "type-mismatch"],
-  ["put-in-a-list",           "const all = [names]",                       "check"],
-  ["put-in-a-tuple",          "const pair = (names, 1)",                   "check"],
-  ["used-by-a-lambda",        "const f = () => names.count(n => true)",    "check"],
+  ["put-in-a-list",           "const all = [names]",                       "wrong-place"],
+  ["put-in-a-tuple",          "const pair = (names, 1)",                   "wrong-place"],
+  ["used-by-a-lambda",        "const f = () => names.count(n => true)",    "wrong-place"],
 ]
-known_bug = { "given-where-a-list-goes" = "not built (spec 2.22)", "put-in-a-list" = "not built (spec 2.22)", "put-in-a-tuple" = "not built (spec 2.22)", "used-by-a-lambda" = "not built (spec 2.22)" }

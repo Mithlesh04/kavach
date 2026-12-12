@@ -6,12 +6,12 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const b: Battery? = system.battery()
+//     const b: system.Battery? = system.battery()
 // expect compile error
 
 use std.system
 
 fn main() uses System {
-    const b: Battery = system.battery()         // error: type-mismatch
+    const b: system.Battery = system.battery()         // error: type-mismatch
     print(b.percent)
 }

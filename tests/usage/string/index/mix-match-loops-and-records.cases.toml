@@ -1,0 +1,61 @@
+schema = 1
+item = "string.index"
+category = "mix"
+about = "{about}"
+spec = "2.19, 14.2, 4.3, 4.4, 4.5, 4.6, 2.2, 2.4, 2.7, 3.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, string.lines, string.len, for, while, operator.logic, operator.compound-assignment, continue, match, char.is_letter, char.is_digit, list.map, lambda, dict, operator.default, list, record"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["last-char-in-a-match", "A match on each word's last character, read with #1, tells a plural from one.", "", '''
+    for word in "cats dog mice".words() {
+        const count = match word[#1] {
+            's' => "plural",
+            _ => "one",
+        }
+        print(`{word}: {count}`)
+    }''', '''
+cats: plural
+dog: one
+mice: one'''],
+  ["first-char-guard-and-continue", "A match on each line's first character skips comments with continue and prints lines that start with a letter.", "", '''
+    for line in `# note\nport=80\n#x`.lines() {
+        match line[0] {
+            '#' => continue,
+            c if c.is_letter() => print(line),
+            _ => print("?"),
+        }
+    }''', "port=80"],
+  ["lambda-in-map", "A lambda given to map takes each name's first character, and the list of Chars prints quoted.", "", '''
+    print(["asha", "ravi"].map(n => n[0]))''', "['a', 'r']"],
+  ["dict-keyed-by-first-letter", "Names are grouped in a dict keyed by the text of their first character.", "", '''
+    let groups: {String: [String]} = {:}
+    for name in ["asha", "ravi", "amit"] {
+        const key = `{name[0]}`
+        groups[key] = (groups[key] ?? []) + [name]
+    }
+    print(groups)''', '{"a": ["asha", "amit"], "r": ["ravi"]}'],
+  ["while-loop-scan", "A while loop reads characters by index until it reaches a digit.", "", '''
+    const code = "ab12"
+    let i = 0
+    while i < code.len() and not code[i].is_digit() {
+        i += 1
+    }
+    print(i)''', "2"],
+  ["record-char-field", "A record's Char field is set from an index, and prints quoted inside the record.", '''
+type Grade {
+    name: String
+    letter: Char
+}
+
+''', '''
+    const marks = "A+"
+    print(Grade(name: "asha", letter: marks[0]))''', '''Grade(name: "asha", letter: 'A')'''],
+]

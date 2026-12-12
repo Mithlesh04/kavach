@@ -1,0 +1,48 @@
+// Item: kavach-toml
+// Category: nest
+// About: Sub-sections of several sections, [log.levels], [limits.files], [env.vars] and [build.release], sit in one file, each read for its own section.
+// Spec: 10.11, 14.12, 12.1, 10.13, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log, env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [log]
+//     level = "warn"
+//
+//     [log.levels]
+//     Sold = "info"
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 60
+//
+//     [env.vars]
+//     SHOP_CURRENCY = "INR"
+//
+//     [build.release]
+//     contracts = "public"
+// expect output: INFO Sold(item: "tea")
+// expect output: INR
+
+use std.log
+
+type Sold: LogEvent {
+    item: String
+}
+
+type Restocked: LogEvent {
+    item: String
+}
+
+fn main() {
+    log.info(Restocked(item: "rice"))
+    log.info(Sold(item: "tea"))
+    print(reveal(env("SHOP_CURRENCY") catch "unset"))
+}

@@ -1,0 +1,25 @@
+// Item: std.cli.parse
+// Category: mix
+// About: An optional option is read with if let, so a program does one thing when it is given and another when not.
+// Spec: 14.6, 4.2, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let
+// args: --limit 4
+// expect output: first 8 lines
+
+use std.cli
+
+type Args {
+    limit: Int?
+}
+
+fn main() ! CliError {
+    const args = try cli.parse<Args>()
+    if let n = args.limit {
+        print(`first {n * 2} lines`)
+    } else {
+        print("every line")
+    }
+}

@@ -12,3 +12,12 @@
 | [conformance: http2-answers-past-the-fetch-limits-stop](../../../conformance/14-standard-library/http2-answers-past-the-fetch-limits-stop.kav) | fails | failure | Covered by conformance: an answer past the limits |
 | [conformance: http2-connections-take-many-requests](../../../conformance/14-standard-library/http2-connections-take-many-requests.kav) | mix | positive | Covered by conformance: `h2.connect`, many requests on one connection |
 | n/a | stages | | it works on a connection or request already open, which only code with `Net` has; the stage rules are those of the call that opened it |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-network-named-arguments.cases.toml](../forms-network-named-arguments.cases.toml), row `h2.request` | forms | positive, 1 row | every argument by name, the options too |
+| [forms-network-named-by-use.cases.toml](../forms-network-named-by-use.cases.toml), row `h2.request` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-helper-with-uses-net.cases.toml](../places-in-a-helper-with-uses-net.cases.toml), row `h2.request` | places | positive, 1 row | in a `pub fn` that says `uses Net` and passes its error on |
+| [places-in-a-spawned-task.cases.toml](../places-in-a-spawned-task.cases.toml), row `h2.request` | places | positive, 1 row | in a task of its own, its result from `wait` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | headers from a variable and from a dict in a loop, a path from a template, a body from a call |
+| [types-the-message-it-gives](types-the-message-it-gives.kav) | types | positive | a `Connection`, `[Header]` and `Bytes` in, an `H2Message` out |
+| [nest-status-in-a-condition](nest-status-in-a-condition.kav) | nest | positive | the status read inside an `if` |
+| [chain-body-to-a-sum](chain-body-to-a-sum.kav) | chain | positive | the body to text, split, summed |

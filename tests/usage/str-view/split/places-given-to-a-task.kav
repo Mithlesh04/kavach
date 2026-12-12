@@ -1,0 +1,19 @@
+// Item: str-view.split
+// Category: places
+// About: A view is a value, so it can be given to a spawned task, which splits it there.
+// Spec: 2.18, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, spawn, task.wait
+// expect output: 4
+
+fn count_words(line: StrView) -> Int {
+    line.split(" ").len()
+}
+
+fn main() {
+    const text = "masala chai with ginger"
+    const counting = spawn count_words(text.view())
+    print(counting.wait() catch 0)
+}

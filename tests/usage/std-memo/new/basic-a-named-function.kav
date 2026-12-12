@@ -1,0 +1,20 @@
+// Item: std.memo.new
+// Category: basic
+// About: memo.new makes a memo of a function; the first call runs it.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call
+// expect output: Inbox (3)
+
+use std.memo
+
+fn title(count: Int) -> String {
+    `Inbox ({count})`
+}
+
+fn main() {
+    const header = memo.new(title)
+    print(header.call(3))
+}

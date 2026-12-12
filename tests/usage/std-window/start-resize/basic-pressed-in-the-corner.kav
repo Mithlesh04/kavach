@@ -1,0 +1,29 @@
+// Item: std.window.start_resize
+// Category: basic
+// About: A borderless window resizes from its bottom-right corner and moves from its top 32 pixels, each handed to the system where the left button went down.
+// Spec: 14.22.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.start_drag, std.window.Edge, if
+// expect test pass
+
+use std.window
+
+/// The left button went down at `x`, `y`: in the bottom-right corner
+/// it resizes, in the top 32 pixels it moves the window.
+fn pressed(win: AppWindow, x: Float, y: Float) uses Window {
+    const s = win.size()
+    if x > Float(s.width) - 8.0 and y > Float(s.height) - 8.0 {
+        win.start_resize(Edge.SouthEast)
+    } else if y < 32.0 {
+        win.start_drag()
+    }
+}
+
+test "the corner resizes and the top moves" uses Window with Window = fake {
+    const win = try window.open("Widget", 300, 200, decorated: false)
+    pressed(win, 296.0, 196.0)
+    pressed(win, 150.0, 10.0)
+    pressed(win, 150.0, 100.0)          // the middle: nothing
+}

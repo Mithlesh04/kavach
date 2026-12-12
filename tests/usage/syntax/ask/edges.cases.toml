@@ -1,0 +1,25 @@
+schema = 1
+item = "ask"
+category = "edges"
+about = "An ask whose model list is {how} fails with the NoKey of {which}, as NoKey doesn't move on to the next model."
+spec = "8.4"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = '''
+fn first() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY_A")
+}
+{top}
+fn main() {
+    const word = ask<String>("One word", model: {models}) catch e => `{{e}}`
+    print(word)
+}
+'''
+expect_output = ["NoKey(variable: \"KAVACH_USAGE_NO_SUCH_KEY_A\")"]
+columns = ["name", "how", "which", "top", "models"]
+rows = [
+  ["one-model", "a list of one model", "that model", "", "[first()]"],
+  ["same-model-twice", "the same model twice", "the first", "", "[first(), first()]"],
+  ["two-unset-keys", "two models with two keys that aren't set", "the first, never the second", "\nfn second() -> Model {\n    Model(name: \"claude-opus-5-5\", api_key_env: \"KAVACH_USAGE_NO_SUCH_KEY_B\")\n}\n", "[first(), second()]"],
+]

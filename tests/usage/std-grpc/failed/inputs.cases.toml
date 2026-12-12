@@ -5,13 +5,13 @@ about = "grpc.failed takes its code and message as {how}."
 spec = "14.14"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.grpc
 
 fn main() {
 {before}    print(grpc.failed({code}, {message}))
 }
-"""
+'''
 expect_output = ["Failed(code: {shown_code}, message: \"{shown_message}\")"]
 columns = ["how", "before", "code", "message", "shown_code", "shown_message"]
 rows = [

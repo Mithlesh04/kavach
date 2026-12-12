@@ -1,0 +1,26 @@
+schema = 1
+item = "std.net.parse_ip"
+category = "edges"
+about = "net.parse_ip reads {text} and writes it back as {shown}: four numbers for IPv4, RFC 5952's short form for IPv6."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.net
+
+fn main() ! Error {
+    print(try net.parse_ip("{text}"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["ipv4-all-zero",             "0.0.0.0",                 "0.0.0.0"],
+  ["ipv4-all-ones",             "255.255.255.255",         "255.255.255.255"],
+  ["ipv6-all-zero-short",       "::",                      "::"],
+  ["ipv6-all-zero-long",        "0:0:0:0:0:0:0:0",         "::"],
+  ["one-zero-group-stays",      "2001:db8:0:1:1:1:1:1",    "2001:db8:0:1:1:1:1:1"],
+  ["first-of-two-equal-runs",   "2001:db8:0:0:1:0:0:1",    "2001:db8::1:0:0:1"],
+  ["the-longest-run",           "2001:0:0:1:0:0:0:1",      "2001:0:0:1::1"],
+  ["capitals-to-lower-case",    "FE80::ABCD",              "fe80::abcd"],
+]

@@ -14,3 +14,11 @@
 | [recipes-check-an-order-before-taking-it](recipes-check-an-order-before-taking-it.kav) | recipes | positive | An order read, checked and taken or refused |
 | [conformance: http-json-shares-types](../../../conformance/14-standard-library/http-json-shares-types.kav) | basic | positive | Covered by conformance: in a served handler |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml), row `read_json` | forms | positive, 1 row | every argument by name |
+| [forms-named-by-use.cases.toml](../forms-named-by-use.cases.toml), row `read_json` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-test-block.cases.toml](../places-in-a-test-block.cases.toml), row `read_json` | places | positive, 1 row | in a `test` block, checked with `assert` |
+| [places-in-a-handler-match-arm.cases.toml](../places-in-a-handler-match-arm.cases.toml), row `read_json` | places | positive, 1 row | in a `match` arm of a handler |
+| [mix-pure-in-a-loop-with-match.cases.toml](../mix-pure-in-a-loop-with-match.cases.toml), row `read_json` | mix | positive, 1 row | in a loop over a few inputs, with a `match` on the result |
+| [mix-with-other-features.cases.toml](mix-with-other-features.cases.toml) | mix | positive, 7 rows | a record with defaults, `Invalid` matched in `catch`, `ok` with a guard, `if let` and `?.`, a dict with `continue`, a generic fallback, tasks waited in order |
+| [types.cases.toml](types.cases.toml) | types | positive, 9 rows | the body decoded into optional fields, nested records, lists, dicts, variants, base64 bytes, a float, `Int?` |

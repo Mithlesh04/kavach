@@ -1,0 +1,61 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function fails when `{call}` on a reading of type {in_type} passes {limit}; a loop adds the results with try, and main catches the error."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 5.1, 5.2, 5.3, 2.6, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, try, catch, for, string"
+template = '''
+type ReadingError = TooLarge(value: {out_type})
+
+fn checked(reading: {in_type}) -> {out_type} ! ReadingError {
+    const result = {call}
+    if result > {limit} {
+        fail ReadingError.TooLarge(value: result)
+    }
+    result
+}
+
+fn total(readings: [{in_type}]) -> {out_type} ! ReadingError {
+    let sum: {out_type} = 0
+    for reading in readings {
+        sum += try checked(reading)
+    }
+    sum
+}
+
+fn main() {
+    const lasts: [{in_type}] = [{a}, {b}]
+    for last in lasts {
+        const sum = total([9, last]) catch e => {
+            print(`stopped at {{e}}`)
+            0
+        }
+        print(sum)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "in_type", "out_type", "call", "limit", "a", "b", "first", "second"]
+rows = [
+  ["abs", "int.abs", "Int16", "Int16", "reading.abs()", "9", "-7", "12", "16", "stopped at TooLarge(value: 12)\n0"],
+  ["neg", "int.neg", "Int32", "Int32", "reading.neg()", "-9", "-7", "12", "stopped at TooLarge(value: 7)\n0", "-21"],
+  ["bit-not", "int.bit_not", "Int32", "Int32", "reading.bit_not()", "-10", "-7", "12", "stopped at TooLarge(value: 6)\n0", "-23"],
+  ["count-ones", "int.count_ones", "UInt32", "Int", "reading.count_ones()", "2", "7", "12", "stopped at TooLarge(value: 3)\n0", "4"],
+  ["leading-zeros", "int.leading_zeros", "UInt64", "Int", "reading.leading_zeros()", "60", "7", "12", "stopped at TooLarge(value: 61)\n0", "120"],
+  ["trailing-zeros", "int.trailing_zeros", "Int", "Int", "reading.trailing_zeros()", "0", "-7", "12", "0", "stopped at TooLarge(value: 2)\n0"],
+  ["add", "int.add", "UInt<bits: 12>", "UInt<bits: 12>", "reading.add(5)", "14", "7", "12", "26", "stopped at TooLarge(value: 17)\n0"],
+  ["sub", "int.sub", "Int<bits: 24>", "Int<bits: 24>", "reading.sub(5)", "4", "-7", "12", "-8", "stopped at TooLarge(value: 7)\n0"],
+  ["mul", "int.mul", "Int", "Int", "reading.mul(3)", "27", "-7", "12", "6", "stopped at TooLarge(value: 36)\n0"],
+  ["div", "int.div", "Int", "Int", "reading.div(4)", "2", "-7", "12", "1", "stopped at TooLarge(value: 3)\n0"],
+  ["rem", "int.rem", "UInt8", "UInt8", "reading.rem(4)", "1", "7", "12", "stopped at TooLarge(value: 3)\n0", "1"],
+  ["mod", "int.mod", "UInt8", "UInt8", "reading.mod(4)", "1", "7", "12", "stopped at TooLarge(value: 3)\n0", "1"],
+  ["div-floor", "int.div_floor", "Int16", "Int16", "reading.div_floor(4)", "2", "-7", "12", "0", "stopped at TooLarge(value: 3)\n0"],
+  ["min", "int.min", "UInt16", "UInt16", "reading.min(10)", "9", "7", "12", "16", "stopped at TooLarge(value: 10)\n0"],
+  ["max", "int.max", "Int32", "Int32", "reading.max(10)", "10", "-7", "12", "20", "stopped at TooLarge(value: 12)\n0"],
+  ["clamp", "int.clamp", "UInt32", "UInt32", "reading.clamp(0, 10)", "9", "7", "12", "16", "stopped at TooLarge(value: 10)\n0"],
+  ["bit-and", "int.bit_and", "UInt64", "UInt64", "reading.bit_and(6)", "4", "7", "12", "stopped at TooLarge(value: 6)\n0", "4"],
+  ["wrapping-add", "int.wrapping_add", "UInt<bits: 12>", "UInt<bits: 12>", "reading.wrapping_add(120)", "129", "7", "12", "256", "stopped at TooLarge(value: 132)\n0"],
+  ["pow", "int.pow", "Int", "Int", "reading.pow(2)", "81", "-7", "12", "130", "stopped at TooLarge(value: 144)\n0"],
+]

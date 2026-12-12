@@ -1,0 +1,24 @@
+// Item: str-view.starts_with
+// Category: recipes
+// About: Keep the setting lines of a config file, without blank lines and comments, trimmed.
+// Spec: 2.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.trim, str-view.is_empty, str-view.to_string, list.push
+// expect output: ["name = chai", "price = 20"]
+
+fn settings(text: String) -> [String] {
+    let kept: [String] = []
+    for line in text.view().lines() {
+        const clean = line.trim()
+        if not clean.is_empty() and not clean.starts_with("#") {
+            kept.push(clean.to_string())
+        }
+    }
+    kept
+}
+
+fn main() {
+    print(settings(`# shop\n  name = chai  \n\n# price\nprice = 20`))
+}

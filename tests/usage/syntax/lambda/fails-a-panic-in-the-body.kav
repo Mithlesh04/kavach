@@ -1,0 +1,18 @@
+// Item: lambda
+// Category: fails
+// About: A panic in a lambda's body stops the program while map runs, so the line after it never prints.
+// Spec: 3.3, 5.6, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.index
+// expect output: start
+// expect panic
+
+fn main() {
+    const prices = [10, 20]
+    const picks = [0, 1, 4]
+    print("start")
+    const chosen = picks.map(at => prices[at])
+    print(chosen)
+}

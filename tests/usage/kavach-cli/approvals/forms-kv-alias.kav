@@ -1,0 +1,17 @@
+// Item: kavach-cli.approvals
+// Category: forms
+// About: kv is a short alias for kavach, so kv approvals lists the requests waiting the same way and ends with exit code 0.
+// Spec: 10.5, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kv approvals
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

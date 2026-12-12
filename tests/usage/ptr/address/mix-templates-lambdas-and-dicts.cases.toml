@@ -1,0 +1,46 @@
+schema = 1
+item = "ptr.address"
+category = "mix"
+about = "p.address() together with another feature: {how}."
+spec = "6.5, 6.4, 1.7, 4.1, 3.3, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.free, ptr.offset, string, if, lambda, operator.range, list.map, dict, dict.get, operator.default"
+only = "native"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "body", "out"]
+rows = [
+  ["difference-in-a-template", "the distance between two addresses is filled into a string template", '''unsafe {
+        const totals: Ptr<Int> = alloc(3)
+        print(`the third Int is {(totals + 2).address() - totals.address()} bytes on`)
+        free(totals)
+    }''', "the third Int is 16 bytes on"],
+  ["compared-in-an-if", "an if compares the addresses of a value and the one after it", '''unsafe {
+        const cells: Ptr<UInt16> = alloc(2)
+        const way = if (cells + 1).address() > cells.address() { "up" } else { "down" }
+        print(way)
+        free(cells)
+    }''', "up"],
+  ["steps-in-a-lambda", "a lambda with its own unsafe block gives each value's distance from the first, in a map over a range", '''const cells: Ptr<UInt16> = unsafe { alloc(4) }
+    const base = unsafe { cells.address() }
+    print((0..4).map(i => unsafe { (cells + i).address() - base }))
+    unsafe { free(cells) }''', "[0, 2, 4, 6]"],
+  ["keys-of-a-dict", "addresses are a dict's computed keys, and the one 4 bytes on is found by offset", '''unsafe {
+        const cells: Ptr<Int32> = alloc(2)
+        const names = {[cells.address()]: "first", [(cells + 1).address()]: "second"}
+        print(names.get(cells.offset(4).address()) ?? "none")
+        free(cells)
+    }''', "second"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "device"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

@@ -1,0 +1,32 @@
+schema = 1
+item = "hooks"
+category = "types"
+about = "A hook {form.about} gives back a {elem.type} with the id of its place."
+spec = "3.11, 2.9, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "site_id, generics, tuple"
+strength = "pairwise"
+template = """
+{form.top}
+fn main() {
+    const (value, id) = {form.call}
+    print(value, id)
+}
+"""
+expect_output = ["{elem.shown} 1"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "of-the-type"
+about = "written for the type"
+top = "hook fn use_value(first: {elem.type}) -> ({elem.type}, Int) {\n    (first, site_id())\n}\n"
+call = "use_value({elem.sample})"
+
+[[axes.form]]
+name = "generic"
+about = "with a type parameter"
+top = "hook fn use_value<T>(first: T) -> (T, Int) {\n    (first, site_id())\n}\n"
+call = "use_value<{elem.type}>({elem.sample})"

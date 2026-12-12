@@ -1,0 +1,34 @@
+// Item: std.app.tray
+// Category: basic
+// About: A mail program's tray icon hears a click, then a double click, scripted on the fake window, and answers each in order.
+// Spec: 14.30, 11.8, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.image.new, channel, spawn, for, match, catch
+// expect test pass
+
+use std.app
+use std.image
+
+/// What the program does at a click on its tray icon.
+fn action(click: TrayEvent) -> String {
+    match click {
+        TrayEvent.Clicked => "show the window",
+        TrayEvent.DoubleClicked => "open the inbox",
+        TrayEvent.RightClicked => "show the menu",
+    }
+}
+
+test "a double click on the tray icon opens the inbox" uses Window with Window = fake(tray: [TrayEvent.Clicked, TrayEvent.DoubleClicked]) {
+    const blue: [UInt8] = [0, 120, 215, 255]
+    const icon = image.new(2, 2, blue + blue + blue + blue)
+    const tray = app.tray(icon, "Mail: 3 new") catch e => panic(`{e}`)
+    const (send, clicks) = Channel<TrayEvent>(capacity: 4)
+    spawn tray.events(send)
+    let done: [String] = []
+    for click in clicks {
+        done.push(action(click))
+    }
+    assert done == ["show the window", "open the inbox"]
+}

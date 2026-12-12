@@ -1,0 +1,22 @@
+// Item: std.process.Child.next
+// Category: basic
+// About: next gives the one line git --version prints, as Output.Out, then none once the program has ended.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, match
+// Needs: process
+// expect output: true
+// expect output: none
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    match child.next() {
+        Output.Out(line) => print(line.starts_with("git version")),
+        _ => print("something else"),
+    }
+    print(child.next())
+}

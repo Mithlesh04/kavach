@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.build"
+category = "edges"
+about = "[build] {key} = {value}, {what}, keeps to 10.17's rules, so every command accepts it and the program prints as without it."
+spec = "10.17, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{key} = {value}\n" }
+template = '''
+fn main() {
+    print("notes ready")
+}
+'''
+expect_output = ["notes ready"]
+columns = ["name", "key", "value", "what"]
+rows = [
+  ["categories-empty",        "categories",   "[]",                              "the default written out" ],
+  ["category-one-letter",     "categories",   "[\"X\"]",                         "a category of one letter" ],
+  ["company-empty",           "company",      "\"\"",                            "the default written out" ],
+  ["copyright-empty",         "copyright",    "\"\"",                            "the default written out" ],
+  ["display-name-unicode",    "display_name", "\"नोट्स\"",                         "Unicode text" ],
+  ["display-name-one-letter", "display_name", "\"N\"",                           "a name of one letter" ],
+  ["identifier-one-part",     "identifier",   "\"notes\"",                       "one part, with no `.`" ],
+  ["identifier-digits",       "identifier",   "\"com.example2.notes3\"",         "digits in its parts" ],
+  ["identifier-hyphen-ends",  "identifier",   "\"-notes-\"",                     "a `-` at each end, which only `.` may not be" ],
+  ["company-long",            "company",      "\"Example Ltd, makers of notes, lists, plans and reminders for shops\"", "long text" ],
+]

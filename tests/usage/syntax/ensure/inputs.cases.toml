@@ -1,0 +1,32 @@
+schema = 1
+item = "ensure"
+category = "inputs"
+about = "An ensure that reads {what} holds, and the function gives its value."
+spec = "7.2, 7.5, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn work({params}) -> {ret}
+    {req}ensure {cond}
+{
+    {body}
+}
+
+fn main() {
+    print(work({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "params", "ret", "cond", "body", "args", "out", "what", "req"]
+rows = [
+  ["result-alone", "", "n: Int", "Bool", "result", "n > 0", "3", "true", "`result` alone, a Bool", "require 1 <= n <= 100\n    "],
+  ["result-and-a-parameter", "", "n: Int", "Int", "result >= n", "n * 2", "3", "6", "`result` and a parameter", "require 0 <= n <= 100\n    "],
+  ["a-field-of-result", "type Box {\n    size: Int\n}\n\n", "n: Int", "Box", "result.size == n", "Box(size: n)", "3", "Box(size: 3)", "a field of `result`", ""],
+  ["a-method-of-result", "", "n: Int", "String", "result.len() == n", "\"a\".repeat(n)", "3", "aaa", "a method called on `result`", "require 0 <= n <= 100\n    "],
+  ["a-module-constant", "const limit = 10\n\n", "n: Int", "Int", "result <= limit", "n.min(limit)", "30", "10", "a module constant", ""],
+  ["a-pure-function", "fn is_even(n: Int) -> Bool {\n    n % 2 == 0\n}\n\n", "n: Int", "Int", "is_even(result)", "n * 2", "3", "6", "a function of the program's own that uses nothing", "require 0 <= n <= 100\n    "],
+  ["a-tuple-field", "", "n: Int", "(Int, Int)", "result.0 + result.1 == n", "(n - 1, 1)", "3", "(2, 1)", "the fields of a tuple `result`", "require 0 <= n <= 100\n    "],
+  ["a-list-parameter", "", "items: [Int]", "Int", "result == items.len()", "items.len()", "[4, 5]", "2", "a list parameter", ""],
+  ["two-parameters", "", "low: Int, high: Int", "Int", "low <= result <= high", "(low + high) / 2", "2, 8", "5", "two parameters, in a chained comparison", "require 0 <= low <= high <= 100\n    "],
+  ["a-literal", "", "n: Int", "Int", "result != 0", "n + 1", "3", "4", "a literal", "require 0 <= n <= 100\n    "],
+]

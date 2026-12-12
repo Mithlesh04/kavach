@@ -1,0 +1,23 @@
+// Item: std.term.choose
+// Category: inputs
+// About: The question comes from a template and the options from split, both worked out while running.
+// Spec: 14.13, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split
+// Stdin:
+//     3
+// expect output: Size for order 7?
+// expect output:   1. S
+// expect output:   2. M
+// expect output:   3. L
+// expect output: Choose 1-3: 2
+
+use std.term
+
+fn main() {
+    const order = 7
+    const sizes = "S,M,L".split(",")
+    print(term.choose(`Size for order {order}?`, sizes) ?? -1)
+}

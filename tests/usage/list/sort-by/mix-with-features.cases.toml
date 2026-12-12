@@ -1,0 +1,85 @@
+schema = 1
+item = "list.sort_by"
+category = "mix"
+about = "sort_by {what}."
+spec = "14.2, 1.8, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["dict-pairs-in-a-for-loop", "orders a dict's pairs, largest value first, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, dict.to_list, tuple, for", '''const stock = {"tea": 4, "rice": 12, "jam": 0}''', '''for (name, count) in stock.to_list().sort_by(p => -p.1) {
+        print(`{name}: {count}`)
+    }''', "rice: 12\ntea: 4\njam: 0"],
+  ["an-optional-field-with-a-default", "takes a key that ?? gives for an optional field, as an optional has no order", "2.4, 2.7", "record, optional, operator.default, list.map", '''type Runner {
+    name: String
+    time?: Int
+}''', '''const runners = [Runner(name: "Asha", time: 52), Runner(name: "Ravi"), Runner(name: "Meera", time: 49)]
+    print(runners.sort_by(r => r.time ?? 999).map(r => r.name))''', '["Meera", "Asha", "Ravi"]'],
+  ["a-key-a-match-works-out", "takes a key that a function works out with a match on union variants, one with a guard", "4.3, 2.6, 2.3", "match, union, tuple, list.map", '''type Priority = Low | High | Urgent(minutes: Int)
+
+fn rank(p: Priority) -> Int {
+    match p {
+        Priority.Urgent(minutes) if minutes < 10 => 0,
+        Priority.Urgent(_) => 1,
+        Priority.High => 2,
+        Priority.Low => 3,
+    }
+}''', '''const tickets = [("printer", Priority.Low), ("login", Priority.Urgent(minutes: 30)), ("server", Priority.Urgent(minutes: 5)), ("mail", Priority.High)]
+    print(tickets.sort_by(t => rank(t.1)).map(t => t.0))''', '["server", "login", "mail", "printer"]'],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, whose key is the bounded item, given Ints and Strings", "2.9, 2.16, 2.3", "generics, tuple, list.map", '''fn ordered<T: Comparable>(pairs: [(String, T)]) -> [String] {
+    pairs.sort_by(p => p.1).map(p => p.0)
+}''', '''print(ordered([("b", 3), ("a", 1)]), ordered([("x", "z"), ("y", "c")]))''', '["a", "b"] ["y", "x"]'],
+  ["after-try-in-an-error-function", "orders pairs read with try in a function that can fail, and main catches the error", "5.2, 5.3, 5.5, 2.1, 2.19", "try, catch, for, list.push, list.map, string.split, int, tuple", '''fn by_price(lines: [String]) -> [String] ! Error {
+    let items: [(String, Int)] = []
+    for line in lines {
+        const parts = line.split("=")
+        items.push((parts[0], try Int(parts[#1])))
+    }
+    items.sort_by(i => i.1).map(i => i.0)
+}''', '''print(by_price(["tea=20", "jam=15"]) catch [])
+    print(by_price(["tea=cheap"]) catch ["?"])''', "[\"jam\", \"tea\"]\n[\"?\"]"],
+  ["inside-a-spawned-task", "runs in a task with a tuple key of length and text, read after the wait", "9.1, 5.3, 2.3", "spawn, task.wait, catch, tuple, string.len", '''fn shortest_first(words: [String]) -> [String] {
+    words.sort_by(w => (w.len(), w))
+}''', '''const task = spawn shortest_first(["mango", "fig", "kiwi", "date"])
+    print(task.wait() catch [])''', '["fig", "date", "kiwi", "mango"]'],
+  ["in-a-record-method-with-a-default", "runs in a record's method whose order a parameter with a default and an if choose", "2.4, 2.5, 3.2, 4.1, 1.9", "record, named-arguments, if, tuple, list.map", '''type Team {
+    players: [(String, Int)]
+
+    fn ranked(self, best_first: Bool = true) -> [String] {
+        const sign = if best_first { -1 } else { 1 }
+        self.players.sort_by(p => p.1 * sign).map(p => p.0)
+    }
+}''', '''const team = Team(players: [("Asha", 12), ("Ravi", 30), ("Dev", 7)])
+    print(team.ranked(), team.ranked(best_first: false))''', '["Ravi", "Asha", "Dev"] ["Dev", "Asha", "Ravi"]'],
+  ["cheapest-first-until-a-break", "orders prices for a for loop that buys until a module constant's budget, then breaks", "1.13, 4.4, 4.6, 2.3", "module-constant, for, if, break, tuple", '''const budget = 50''', '''const prices = [("rice", 40), ("tea", 20), ("jam", 25), ("salt", 5)]
+    let spent = 0
+    for (name, price) in prices.sort_by(p => p.1) {
+        if spent + price > budget {
+            break
+        }
+        spent += price
+        print(`buy {name}`)
+    }
+    print(spent)''', "buy salt\nbuy tea\nbuy jam\n50"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example, string.len", '''fn by_length(words: [String]) -> [String]
+    example by_length(["ccc", "a", "bb"]) == ["a", "bb", "ccc"]
+{
+    words.sort_by(w => w.len())
+}''', '''print(by_length(["Gita", "Om"]))''', '["Om", "Gita"]'],
+  ["equal-keys-in-a-test-block", "keeps equal keys in their order, checked by a test block", "11.8, 2.19", "test, assert, string.slice", '''fn by_first_letter(names: [String]) -> [String] {
+    names.sort_by(n => n[:1])
+}
+
+test "equal keys keep their order" {
+    assert by_first_letter(["bob", "amy", "bea", "al"]) == ["amy", "al", "bob", "bea"]
+}''', '''print(by_first_letter(["ravi", "asha"]))''', '["asha", "ravi"]'],
+]

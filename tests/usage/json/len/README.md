@@ -13,6 +13,7 @@
 | [chain-after-key-reads](chain-after-key-reads.kav) | chain | positive | At the end of key reads, a missing one too |
 | [places-match-subject](places-match-subject.kav) | places | positive | The value a `match` compares |
 | [mix-if-expression](mix-if-expression.kav) | mix | positive | Decides an `if` expression |
+| [mix-while-with-continue.cases.toml](mix-while-with-continue.cases.toml) | mix | positive, 5 rows | Bounds a `while` loop that `continue`s past null names |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Empty, nested, null |
 | [misuse-python-len](misuse-python-len.kav) | misuse | negative | Python's `len(doc)` |
 | n/a | fails | | Reading a `Json` never fails (2.12): other variants give 0 |

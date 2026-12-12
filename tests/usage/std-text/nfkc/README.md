@@ -15,6 +15,7 @@ Conformance: [text-normal-forms](../../../conformance/14-standard-library/text-n
 | [chain-then-lower](chain-then-lower.kav) | chain | positive | lower works on what nfkc gives for full-width capitals. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `nfkc` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `nfkc` |
+| [mix-loops-matches-and-records.cases.toml](mix-loops-matches-and-records.cases.toml) | mix | positive, 5 rows | find_int over lines, match arms on text, map then unique, a record method in a template, map over words |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-two-texts](misuse-two-texts.kav) | misuse | negative | nfkc takes one text. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |

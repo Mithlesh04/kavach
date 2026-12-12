@@ -13,6 +13,7 @@
 | [chain-then-min](chain-then-min.kav) | chain | positive | abs, then min |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | in a `for` loop, adding distances |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `abs`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | zero, one above the smallest, the largest unsigned, a range |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | abs takes no argument |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | abs of the smallest signed value panics |
@@ -23,3 +24,4 @@
 | [conformance: abs-of-the-smallest-int-panics](../../../conformance/14-standard-library/abs-of-the-smallest-int-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [conformance: number-abs-of-the-smallest-int8-panics](../../../conformance/14-standard-library/number-abs-of-the-smallest-int8-panics.kav) | fails | conformance | already a conformance test, linked, not copied |
 | [conformance: abs-of-a-wide-number-is-checked-at-its-width](../../../conformance/02-types/abs-of-a-wide-number-is-checked-at-its-width.kav) | basic | conformance | already a conformance test, linked, not copied |
+| [conformance: a-minus-before-a-literal-belongs-to-it](../../../conformance/01-basics/a-minus-before-a-literal-belongs-to-it.kav) | nest | conformance | already a conformance test, linked, not copied: `-n.abs()` is `-(n.abs())` |

@@ -7,16 +7,23 @@
 // Schema: 1
 // Uses: catch, int
 // Fix:
+//     fn show_qty(typed: String) {
+//         print(Int(typed) catch 0)
+//     }
+//
 //     fn main() {
-//         const qty = Int("3x") catch 0
-//         print(qty)
+//         show_qty("3x")
 //     }
 // expect compile error
 
-fn main() {
+fn show_qty(typed: String) {
     try {      // error: not-kavach
-        print(Int("3x"))
+        print(Int(typed))
     } catch (e) {
         print(0)
     }
+}
+
+fn main() {
+    show_qty("3x")
 }

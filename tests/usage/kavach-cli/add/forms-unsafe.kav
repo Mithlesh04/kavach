@@ -1,0 +1,30 @@
+// Item: kavach-cli.add
+// Category: forms
+// About: kavach add --unsafe allows a package that sets unsafe = true, so kavach run then builds the program with it.
+// Spec: 10.5, 10.12, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.run, kavach-toml.package.unsafe, use
+// Command: kavach add geometry --path libs/geometry --unsafe
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect output: 6
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

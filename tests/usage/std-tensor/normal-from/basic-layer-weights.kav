@@ -1,0 +1,17 @@
+// Item: std.tensor.normal_from
+// Category: basic
+// About: normal_from makes a layer's weights from a folded key, with a named std, in the shape asked for.
+// Spec: 14.33, 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.key, std.random.Key.fold
+// expect output: [256, 256]
+
+use std.random
+use std.tensor
+
+fn main() {
+    const w = tensor.normal_from<Float32>(random.key(0).fold(3), [256, 256], std: 0.02)
+    print(w.shape)
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: try, duration, list.sum
+// Uses: try, std.time.Duration, list.sum
 // expect output: 12
 
 fn total_of(prices: [Int]) -> Int {

@@ -1,0 +1,57 @@
+schema = 1
+item = "pub"
+category = "nest"
+about = "pub names nested in each other across modules: {what}."
+spec = "10.1, 2.4, 2.5, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "use, record"
+template = '''
+use shop
+
+fn main() {
+    print({read})
+    print(shop.Order(line: shop.empty_line).first_line().count, shop.double(shop.sample().line).count)
+}
+'''
+expect_output = ["{out}", "0 6"]
+columns = ["what", "read", "out"]
+rows = [
+  ["a-pub-field-of-a-pub-field", "shop.Order(line: shop.Line(count: 2)).line.count", "2"],
+  ["a-pub-function-giving-a-pub-type", "shop.sample().line.count", "3"],
+  ["a-pub-method-giving-another-pub-type", "shop.sample().first_line().count", "3"],
+  ["a-pub-constant-holding-a-pub-type", "shop.empty_line.count", "0"],
+  ["a-pub-function-taking-a-pub-type", "shop.double(shop.Line(count: 4)).count", "8"],
+  ["the-same-pub-function-twice", "shop.double(shop.double(shop.Line(count: 1))).count", "4"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/shop.kav" = '''
+pub type Line {
+    pub count: Int
+}
+
+pub type Order {
+    pub line: Line
+
+    pub fn first_line(self) -> Line {
+        self.line
+    }
+}
+
+pub const empty_line = Line(count: 0)
+
+pub fn sample() -> Order {
+    Order(line: Line(count: 3))
+}
+
+pub fn double(line: Line) -> Line {
+    Line(count: line.count * 2)
+}
+'''

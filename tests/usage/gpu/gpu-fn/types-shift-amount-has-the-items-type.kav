@@ -1,0 +1,19 @@
+// Item: gpu fn
+// Category: types
+// About: A `gpu fn` has no `Int`, so a shift's amount there has the type of what it shifts: a `UInt32` shifted by a `UInt32`.
+// Spec: 1.8, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.bits, list.map, lambda
+// Needs: gpu
+// expect output: [261, 517, 773]
+
+gpu fn pack(high: UInt32, low: UInt32, bits: UInt32) -> UInt32 {
+    (high << bits) | low
+}
+
+fn main() {
+    const highs: [UInt32] = [1, 2, 3]
+    print(highs.map(h => pack(h, 5, 8)))
+}

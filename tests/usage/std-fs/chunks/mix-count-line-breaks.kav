@@ -1,0 +1,27 @@
+// Item: std.fs.chunks
+// Category: mix
+// About: Line breaks are counted across the pieces of fs.chunks, each piece's bytes counted by a lambda, so a line break at a piece's edge is still counted once.
+// Spec: 14.3, 2.13, 14.2, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, lambda, bytes.to_list, list.count, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: 3 pieces, 3 line breaks
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-chunks-mix-breaks"
+    const path = `{dir}/stock.txt`
+    try fs.create_dir(dir)
+    try fs.write_text(path, `a\nbb\nccc\n`)
+    let pieces = 0
+    let breaks = 0
+    for piece in try fs.chunks(path, 4) {
+        pieces += 1
+        breaks += piece.to_list().count(b => b == 10)
+    }
+    print(`{pieces} pieces, {breaks} line breaks`)
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.range"
+category = "layout"
+about = "A range written {layout} means what it means on one line."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments, for"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-the-dots", "const span = 2..\n        5\n    print(span.to_list())", "[2, 3, 4]"],
+  ["broken-after-the-dots-and-equals", "const span = 2..=\n        4\n    print(span.to_list())", "[2, 3, 4]"],
+  ["broken-before-the-dots-inside-parentheses", "const span = (2\n        ..5)\n    print(span.to_list())", "[2, 3, 4]"],
+  ["no-spaces-around-worked-out-ends", "print((1+1..2*2).to_list())", "[2, 3]"],
+  ["a-block-comment-between", "print((2.. /* to */ 5).to_list())", "[2, 3, 4]"],
+]

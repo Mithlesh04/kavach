@@ -7,5 +7,6 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-fake-person-cancels](basic-fake-person-cancels.kav) | basic | positive | `none`, with a filter |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |
 
 Already in the conformance tests: dialogs need `Window`, a dialog may give `none`, filters ([tests/conformance/14-standard-library](../../../conformance/14-standard-library/README.md)).

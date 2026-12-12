@@ -1,0 +1,31 @@
+// Item: std.net.listen_unix
+// Category: basic
+// About: A server listens at a path, accepts a connection and reads what the client sent until it closes.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect_unix, std.net.Listener.accept, std.net.Connection.read
+// Needs: net, files
+// expect output: hello
+
+use std.net
+
+fn read_all(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    let got = Bytes([])
+    while true {
+        got = got + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    got.text() ?? "?"
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("app.sock")
+    const server = spawn read_all(listener)
+    const conn = try net.connect_unix("app.sock")
+    try conn.write("hello".bytes())
+    conn.close()
+    print(try server.wait())
+    listener.close()
+}

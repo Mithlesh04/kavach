@@ -1,0 +1,24 @@
+schema = 1
+item = "argument-order"
+category = "chain"
+about = "In a chain of calls, {how}."
+spec = "3.10, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn main() {
+    const _ = {code}
+}
+'''
+expect_output = ["1", "2", "3"]
+columns = ["name", "how", "code"]
+rows = [
+  ["number-methods", "each value comes before its method's argument", "say(1).max(say(2)).max(say(3))"],
+  ["list-methods", "the list's items come before the method's argument", "[say(1), say(2)].contains(say(3))"],
+  ["text-methods", "the text comes before each method's argument", "`{say(1)}`.repeat(say(2)).len().max(say(3))"],
+]

@@ -14,7 +14,7 @@ Conformance: [builder-push-takes-only-text](../../../conformance/02-types/builde
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | [places-in-a-for-loop](places-in-a-for-loop.kav) | places | positive | push runs in a for loop, adding a comma before every item but the first. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-matches-and-optionals.cases.toml](mix-loops-matches-and-optionals.cases.toml) | mix | positive, 6 rows | push in a lines loop, of what a match gives, from a dict into a template, with if let on a record field, through inout, of split views |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-append](misuse-append.kav) | misuse | negative | A builder adds text with push; append is not a method. |
 | [misuse-char](misuse-char.kav) | misuse | negative | push adds text, not a Char: a Char goes in with push_char |

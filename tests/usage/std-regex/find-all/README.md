@@ -15,6 +15,7 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [chain-map-sum](chain-map-sum.kav) | chain | positive | The matches find_all gives are read as numbers and added. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `find-all` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `find-all` |
+| [mix-lists-tasks-and-generics.cases.toml](mix-lists-tasks-and-generics.cases.toml) | mix | positive, 6 rows | a generic largest, spawned tasks, a dict per line, match on the count, flat_map and sum, a tuple taken apart |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-no-text](misuse-no-text.kav) | misuse | negative | find_all needs the text to search. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

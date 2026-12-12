@@ -5,13 +5,13 @@ about = "Month {month} of {year} has {days} days: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(time.days_in_month({year}, {month}))
 }
-"""
+'''
 expect_output = ["{days}"]
 columns = ["name", "year", "month", "days"]
 rows = [

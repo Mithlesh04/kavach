@@ -1,0 +1,27 @@
+// Item: uses
+// Category: fails
+// About: Under uses Net(host: "localhost"), connecting to 127.0.0.1 fails with Denied before anything is sent: hosts are compared as text, never looked up.
+// Spec: 8.1, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect
+// Needs: net
+// expect output: denied
+
+use std.net
+
+fn reach() -> String uses Net(host: "localhost") {
+    const conn = net.connect("127.0.0.1:0") catch e => {
+        return match e {
+            NetError.Denied(_) => "denied",
+            _ => "other",
+        }
+    }
+    conn.close()
+    "connected"
+}
+
+fn main() {
+    print(reach())
+}

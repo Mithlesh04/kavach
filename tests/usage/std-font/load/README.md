@@ -11,3 +11,4 @@ The cases build the font from a small TrueType file written in the program as ba
 | [misuse-takes-bytes](misuse-takes-bytes.kav) | misuse | negative | a path instead of bytes |
 | n/a | inputs, chain, edges | | cut files and bytes that aren't a font: in the conformance tests |
 | [conformance: font-metrics-are-in-ems](../../../conformance/14-standard-library/README.md) | nest | conformance | the line spacing from its metrics: already a conformance test, linked, not copied |
+| n/a | forms, layout, types, places, mix, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

@@ -1,0 +1,34 @@
+// Item: std.fs.write_durable
+// Category: mix
+// About: A function with a require saves a score durably as 8 bytes, and a for loop saves two scores and reads each back.
+// Spec: 14.3, 7.1, 2.13, 4.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, for, bytes.of, bytes.read, operator.default, std.fs.read_bytes, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: 120
+// expect output: 1200
+
+use std.fs
+
+fn save(path: String, score: Int) ! FsError uses Fs.write
+    require score >= 0
+{
+    try fs.write_durable(path, Bytes.of<Int>(score))
+}
+
+fn load(path: String) -> Int ! FsError uses Fs.read {
+    (try fs.read_bytes(path)).read<Int>(0) ?? 0
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-durable-mix-require"
+    const path = `{dir}/best.score`
+    try fs.create_dir(dir)
+    for score in [120, 1200] {
+        try save(path, score)
+        print(try load(path))
+    }
+    try fs.remove_all(dir)
+}

@@ -19,7 +19,7 @@
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
-    try fs.write_text("assets/header.bin", "a much longer file\n")
+    try fs.write_text("assets/header.bin", `a much longer file\n`)
     print(embed("assets/header.bin").len())
-    try fs.write_text("assets/header.bin", "GIF89a\n")
+    try fs.write_text("assets/header.bin", `GIF89a\n`)
 }

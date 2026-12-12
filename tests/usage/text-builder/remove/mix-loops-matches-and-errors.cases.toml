@@ -1,0 +1,73 @@
+schema = 1
+item = "text-builder.remove"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["while-loop-from-the-end", "remove takes out each white space character in a while loop that counts down, so the positions not yet read stay right.", "2.18, 4.5, 14.2, 2.19", "while, if, string.len, string.index, char.is_whitespace, operator.compound-assignment", "", '''    const phone = "98 450 12 345"
+    let out = TextBuilder(phone)
+    let i = phone.len()
+    while i > 0 {
+        i -= 1
+        if phone[i].is_whitespace() {
+            out.remove(i, i + 1)
+        }
+    }
+    print(out)''', "9845012345"],
+  ["match-on-an-optional-gives-the-end", "remove takes an end that a match on index_of's Int? gives: 0 for none, past the label for a value.", "2.18, 4.3, 2.7, 14.2", "match, string.index_of, text-builder.to_string, for", '''fn strip_label(line: String) -> String {
+    let out = TextBuilder(line)
+    const end = match line.index_of(": ") {
+        none => 0,
+        at => at + 2,
+    }
+    out.remove(0, end)
+    out.to_string()
+}
+
+''', '''    for line in ["name: Asha", "Asha"] {
+        print(strip_label(line))
+    }''', "Asha\nAsha"],
+  ["while-true-with-if-let", "remove takes out each tag in a while true loop that reads the builder's text again each round, and break leaves when no tag is left.", "2.18, 4.5, 4.6, 4.2, 2.7, 14.2", "while, break, if let, string.index_of, operator.default, text-builder.to_string", "", '''    let out = TextBuilder("<b>Tea</b> time")
+    while true {
+        const text = out.to_string()
+        if let open = text.index_of("<") {
+            const close = text.index_of(">") ?? (text.len() - 1)
+            out.remove(open, close + 1)
+        } else {
+            break
+        }
+    }
+    print(out)''', "Tea time"],
+  ["tuples-from-the-end", "remove takes each start and end from a list of tuples, given from the end of the text so earlier ranges stay right.", "2.18, 2.3, 4.4", "tuple, for, destructuring", "", '''    let line = TextBuilder("tea, milk, sugar, jam")
+    for (start, end) in [(16, 21), (4, 10)] {
+        line.remove(start, end)
+    }
+    print(line)''', "tea, sugar"],
+  ["fail-and-catch", "A function fails with its own error before remove when the range is backwards or past the text, and catch shows each error.", "2.18, 5.1, 5.3, 1.11, 2.6", "fail, catch, union, if, string.len, text-builder.to_string", '''type CutError = PastEnd(at: Int) | Backwards(start: Int)
+
+fn cut(text: String, start: Int, end: Int) -> String ! CutError {
+    if start > end {
+        fail CutError.Backwards(start: start)
+    }
+    if end > text.len() {
+        fail CutError.PastEnd(at: end)
+    }
+    let out = TextBuilder(text)
+    out.remove(start, end)
+    out.to_string()
+}
+
+''', '''    print(cut("tea time", 3, 8) catch e => `{e}`)
+    print(cut("tea", 0, 9) catch e => `{e}`)
+    print(cut("tea", 2, 1) catch e => `{e}`)''', "tea\nPastEnd(at: 9)\nBackwards(start: 2)"],
+]

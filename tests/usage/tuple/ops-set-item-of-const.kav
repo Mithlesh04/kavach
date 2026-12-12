@@ -1,6 +1,6 @@
 // Item: tuple
 // Category: ops
-// About: An item of a const tuple can't be set; a let tuple's can.
+// About: An item of a const tuple can't be set: only a let tuple's can.
 // Spec: 1.4, 1.14, 2.3
 // Since: 1.0.0
 // Source: ai

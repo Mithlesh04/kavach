@@ -1,0 +1,33 @@
+// Item: std.fs.exists
+// Category: mix
+// About: Two fs.exists checks go in a tuple, and a match on tuple patterns tells a running program, a stale lock and a stopped one apart.
+// Spec: 14.3, 4.3, 2.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, tuple, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: stopped
+// expect output: stale lock
+// expect output: running
+
+use std.fs
+
+fn state(dir: String) -> String uses Fs.read {
+    match (fs.exists(`{dir}/app.lock`), fs.exists(`{dir}/app.pid`)) {
+        (true, true) => "running",
+        (true, false) => "stale lock",
+        (false, _) => "stopped",
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-exists-mix-tuple"
+    try fs.create_dir(dir)
+    print(state(dir))
+    try fs.write_text(`{dir}/app.lock`, "")
+    print(state(dir))
+    try fs.write_text(`{dir}/app.pid`, "4120")
+    print(state(dir))
+    try fs.remove_all(dir)
+}

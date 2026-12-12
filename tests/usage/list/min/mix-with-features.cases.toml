@@ -1,0 +1,88 @@
+schema = 1
+item = "list.min"
+category = "mix"
+about = "min {what}."
+spec = "14.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-over-dict-values", "of each dict value is read with if let in a for loop, an empty list taking the else branch", "1.13, 4.2, 4.4", "module-constant, dict, for, if let", '''const fares: {String: [Int]} = {"bus": [450, 380], "boat": []}''', '''for (mode, prices) in fares {
+        if let low = prices.min() {
+            print(`{mode} from {low}`)
+        } else {
+            print(`{mode}: sold out`)
+        }
+    }''', "bus from 380\nboat: sold out"],
+  ["matched-with-a-literal-and-a-guard", "is matched on none, a literal and a guard", "4.3, 2.7, 3.4, 1.11", "match, optional, list.map, function-values", '''fn stock_alert(levels: [Int]) -> String {
+    match levels.min() {
+        none => "no shelves",
+        0 => "a shelf is empty",
+        low if low < 5 => `low: {low}`,
+        _ => "fine",
+    }
+}''', '''print([[3, 0, 9], [7, 4], [12], []].map(stock_alert))''', '["a shelf is empty", "low: 4", "fine", "no shelves"]'],
+  ["of-words-and-chars", "of the words of a text and of its characters, by code point", "14.2, 2.7", "string.words, string.chars, operator.default", '''fn first_word(text: String) -> String {
+    text.words().min() ?? ""
+}''', '''print(first_word("pear apple Fig"), "kavach".chars().min() ?? ' ')''', "Fig a"],
+  ["in-a-generic-function-with-ensure", "runs in a function bounded by Comparable, whose ensure says where the result comes from", "2.9, 2.16, 7.2, 2.7", "generics, ensure, list.contains, operator.default", '''fn lowest<T: Comparable>(items: [T], fallback: T) -> T
+    ensure result == fallback or items.contains(result)
+{
+    items.min() ?? fallback
+}''', '''print(lowest([8, 3, 5], 0), lowest(["ravi", "asha"], "-"))''', "3 asha"],
+  ["matched-in-an-error-function", "is matched in a function that fails in two arms, caught in a for loop", "5.1, 5.3, 4.3, 4.6, 1.11", "error-type, match, fail, catch, for, continue", '''type BidError = NoBids | BelowReserve(best: Int)
+
+fn lowest_bid(bids: [Int], reserve: Int) -> Int ! BidError {
+    match bids.min() {
+        none => fail BidError.NoBids,
+        low if low < reserve => fail BidError.BelowReserve(best: low),
+        low => low,
+    }
+}''', '''for bids in [[300, 250], [], [90, 400]] {
+        const low = lowest_bid(bids, 100) catch e => {
+            print(`refused: {e}`)
+            continue
+        }
+        print(`accepted {low}`)
+    }''', "accepted 250\nrefused: NoBids\nrefused: BelowReserve(best: 90)"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, operator.default", '''fn coldest(temps: [Int]) -> Int {
+    temps.min() ?? 0
+}''', '''const delhi = spawn coldest([4, -2, 6])
+    const pune = spawn coldest([11, 9])
+    const low_delhi = delhi.wait() catch 0
+    const low_pune = pune.wait() catch 0
+    print(`Delhi {low_delhi}, Pune {low_pune}`)''', "Delhi -2, Pune 9"],
+  ["through-an-optional-field-in-a-method", "is called through ?. on a list field that may be left out, in a record's method", "2.4, 2.5, 2.7, 4.4", "record, operator.optional-chain, operator.default, for", '''type Route {
+    name: String
+    waits?: [Int]
+
+    fn shortest_wait(self) -> Int? {
+        self.waits?.min()
+    }
+}''', '''const routes = [Route(name: "A", waits: [7, 3]), Route(name: "B")]
+    for r in routes {
+        print(`{r.name}: {r.shortest_wait() ?? -1}`)
+    }''', "A: 3\nB: -1"],
+  ["in-a-test-block", "is checked by a test block that compares the optional with none and a value", "11.8, 2.7, 1.8, 1.11", "test, assert, optional", '''fn cheapest(prices: [Int]) -> Int? {
+    prices.min()
+}
+
+test "cheapest of an empty list is none" {
+    assert cheapest([]) == none
+    assert cheapest([9, 4]) == 4
+}''', '''print(cheapest([20, 15]), cheapest([]))''', "15 none"],
+  ["of-tuples-as-a-default-argument", "of tuples, given by a default argument that is a module constant", "1.13, 3.2, 2.3, 1.11", "module-constant, named-arguments, tuple", '''const deliveries = [(3, "Asha"), (1, "Ravi"), (1, "Dev")]
+
+fn next_stop(stops: [(Int, String)] = deliveries) -> (Int, String)? {
+    stops.min()
+}''', '''print(next_stop(), next_stop(stops: []))''', '(1, "Dev") none'],
+]

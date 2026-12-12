@@ -1,0 +1,27 @@
+// Item: kavach-toml.c.libraries
+// Category: misuse
+// About: A package with [c] libraries needs unsafe = true, as a prebuilt library is unchecked C, so leaving it out is an error.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//
+//     [c]
+//     libraries = { "x86_64-windows" = "lib/calc.lib", "x86_64-linux" = "lib/libcalc.a" }  # error: settings
+// Fix: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     libraries = { "x86_64-windows" = "lib/calc.lib", "x86_64-linux" = "lib/libcalc.a" }
+// expect compile error
+
+fn main() {
+    print("never runs")
+}

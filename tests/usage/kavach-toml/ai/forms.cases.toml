@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.ai.provider"
+category = "forms"
+about = "[ai] provider = \"anthropic\" written {form} is the same valid setting, and a program that asks nothing runs as without it."
+spec = "8.4, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"helpdesk\"\n" }
+template = '''
+fn main() {
+    print("no questions today")
+}
+'''
+expect_output = ["no questions today"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under an [ai] header",         "[ai]\nprovider = \"anthropic\"" ],
+  ["dotted",          "as a dotted key at the top",   "ai.provider = \"anthropic\"" ],
+  ["inline",          "as an inline table",           "ai = { provider = \"anthropic\" }" ],
+  ["literal-string",  "as a literal string",          "[ai]\nprovider = 'anthropic'" ],
+  ["quoted-key",      "with its key in quotes",       "[ai]\n\"provider\" = \"anthropic\"" ],
+  ["empty-section",   "as an empty [ai], the default", "[ai]" ],
+]

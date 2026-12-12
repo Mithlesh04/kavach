@@ -14,7 +14,7 @@ Conformance: [text-counts-characters-in-any-script](../../../conformance/14-stan
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | is_empty is used inside a filter's lambda to drop empty text. |
 | [chain-after-trim](chain-after-trim.kav) | chain | positive | is_empty after trim tells text of only spaces. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-match-and-defaults.cases.toml](mix-loops-match-and-defaults.cases.toml) | mix | positive, 6 rows | is_empty in a loop over lines with continue, in a match guard, through ?. on a dict's get, with a named default, in any and all lambdas, and in a while loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-stored-as-int](misuse-stored-as-int.kav) | misuse | negative | is_empty gives a Bool, which can't be stored as an Int. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

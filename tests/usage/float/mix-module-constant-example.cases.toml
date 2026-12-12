@@ -1,0 +1,38 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A module constant is the reading of an `example` line for a function giving `{call}`, and main prints it too."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 1.13, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, example"
+template = '''
+const start: {in_type} = {a}
+
+fn shown(reading: {in_type}) -> {out_type}
+    example shown(start) == {expected}
+{
+    {call}
+}
+
+fn main() {
+    print(shown(start), shown({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+expect_test = "pass"
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "expected", "first", "second"]
+rows = [
+  ["abs", "float.abs", "Float", "Float", "reading.abs()", "-2.75", "12.5", "2.75", "2.75", "12.5"],
+  ["clamp", "float.clamp", "Float", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "0.0", "0.0", "10.0"],
+  ["fract", "float.fract", "Float", "Float", "reading.fract()", "-2.75", "12.5", "0.25", "0.25", "0.5"],
+  ["max", "float.max", "Float", "Float", "reading.max(1.5)", "-2.75", "12.5", "1.5", "1.5", "12.5"],
+  ["min", "float.min", "Float", "Float", "reading.min(1.5)", "-2.75", "12.5", "-2.75", "-2.75", "1.5"],
+  ["compare", "float.compare", "Float", "Bool", "reading.compare(1.5) < 0", "0.75", "2.5", "true", "true", "false"],
+  ["near", "float.near", "Float", "Bool", "reading.near(0.3)", "0.30000000000000004", "0.31", "true", "true", "false"],
+  ["is-finite", "float.is_finite", "Float", "Bool", "reading.is_finite()", "2.5", "infinity", "true", "true", "false"],
+  ["is-infinite", "float.is_infinite", "Float", "Bool", "reading.is_infinite()", "-infinity", "2.5", "true", "true", "false"],
+  ["is-nan", "float.is_nan", "Float", "Bool", "reading.is_nan()", "2.5", "0.0 / 0.0", "false", "false", "true"],
+  ["bits", "float.bits", "Float", "UInt64", "reading.bits()", "1.0", "-2.5", "4607182418800017408", "4607182418800017408", "13836183955189006336"],
+  ["from-bits", "float.from_bits", "UInt64", "Float", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "2.0", "2.0", "-0.5"],
+]

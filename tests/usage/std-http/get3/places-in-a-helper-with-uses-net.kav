@@ -1,0 +1,23 @@
+// Item: std.http.get3
+// Category: places
+// About: http.get3 is called in a helper function that says uses Net and gives back what it can; the test that calls it runs on the fake network.
+// Spec: 14.11, 8.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match
+// Stages: test
+// expect test pass
+
+use std.http
+
+fn status_over_http3(url: String) -> Int uses Net {
+    match http.get3(url) {
+        ok(page) => page.status,
+        err(_) => 0,
+    }
+}
+
+test "a helper asks over HTTP/3" uses Net with Net = fake {
+    assert status_over_http3("https://shop.example/menu") == 0
+}

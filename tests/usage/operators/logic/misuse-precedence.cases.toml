@@ -1,0 +1,29 @@
+schema = 1
+item = "operator.logic"
+category = "misuse"
+about = "`{expr}` is refused: {why}; write `{fixed}`."
+spec = "1.8, 2.7, 2.15, 4.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "operator.is, operator.optional-chain, operator.default, string.is_empty"
+template = '''
+fn main() {
+    {prep}
+    print({expr})    // error: type-mismatch
+}
+'''
+fix = '''
+fn main() {
+    {prep}
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "prep", "expr", "why", "fixed"]
+rows = [
+  ["not-before-is",             "const id: String | Int = 7",                        "not id is Int",              "`not` binds tighter than `is`, so it is given the union",               "not (id is Int)"],
+  ["not-before-optional-chain", "const word: String? = \"tea\"",                     "not word?.is_empty()",       "`?.` gives a `Bool?`, and `not` takes only a Bool",                    "not (word?.is_empty() ?? true)"],
+  ["not-before-default",        "const flag: Bool? = none",                          "not flag ?? true",           "`not` binds tighter than `??`, so it is given the optional",           "not (flag ?? true)"],
+  ["an-int-for-and",            "const count = 3\n    const ready = true",          "count and ready",            "`and` takes only Bools",                                                "count > 0 and ready"],
+  ["an-optional-for-or",        "const flag: Bool? = none\n    const ready = true",  "flag or ready",              "`or` takes only Bools, not an optional",                                "(flag ?? false) or ready"],
+]

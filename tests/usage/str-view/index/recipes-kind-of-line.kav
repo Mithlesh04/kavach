@@ -1,0 +1,30 @@
+// Item: str-view.index
+// Category: recipes
+// About: Sort the lines of a config file by their first character, read from a view with match.
+// Spec: 2.18, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines, str-view.is_empty, match
+// expect output: comment
+// expect output: section
+// expect output: blank
+// expect output: setting
+
+fn kind(line: StrView) -> String {
+    if line.is_empty() {
+        return "blank"
+    }
+    match line[0] {
+        '#' => "comment"
+        '[' => "section"
+        _ => "setting"
+    }
+}
+
+fn main() {
+    const config = `# shop\n[prices]\n\nchai = 20`
+    for line in config.view().lines() {
+        print(kind(line))
+    }
+}

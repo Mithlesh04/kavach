@@ -14,7 +14,7 @@ Conformance: [text-count-on-empty-text-and-runs](../../../conformance/14-standar
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | count is added to inside a template to give how many fields a line has. |
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | count works on what lower gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-match-and-records.cases.toml](mix-loops-match-and-records.cases.toml) | mix | positive, 7 rows | count on lines with enumerate, in a sum lambda, on words into a dict, in a match with a guard, in a record's method, with an example line, and through ?. |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-test-instead-of-part](misuse-test-instead-of-part.kav) | misuse | negative | Text's count takes a part, not a test as a list's count does. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

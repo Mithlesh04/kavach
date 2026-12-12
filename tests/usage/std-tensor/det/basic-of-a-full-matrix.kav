@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.det
+// Category: basic
+// About: det of [[2.0, 1.0], [1.0, 3.0]] is 2 times 3 less 1 times 1.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows
+// expect output: 5.0
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows([[2.0, 1.0], [1.0, 3.0]])
+    print(a.det())
+}

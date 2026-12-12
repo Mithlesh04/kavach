@@ -1,0 +1,23 @@
+// Item: context
+// Category: fails
+// About: An error with context that main passes on ends the program with exit code 1, and the message printed holds the context.
+// Spec: 5.7, 5.5, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail
+// expect exit: 1
+// expect stderr: error: starting: no file x.toml
+// expect stderr:   at fails-ends-main-with-the-context.kav:21
+
+fn read_settings(path: String) -> String ! Error {
+    if path != "app.toml" {
+        fail Error(`no file {path}`)
+    }
+    "port = 80"
+}
+
+fn main() ! Error {
+    const text = try read_settings("x.toml") context "starting"
+    print(text)
+}

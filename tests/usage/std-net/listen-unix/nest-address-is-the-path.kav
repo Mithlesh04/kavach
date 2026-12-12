@@ -1,0 +1,16 @@
+// Item: std.net.listen_unix
+// Category: nest
+// About: A Unix listener's address is its path, not a host and a port.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.Listener.address
+// Needs: net, files
+// expect output: true
+
+use std.net
+
+fn main() ! Error {
+    print((try net.listen_unix("queue.sock")).address() == "queue.sock")
+}

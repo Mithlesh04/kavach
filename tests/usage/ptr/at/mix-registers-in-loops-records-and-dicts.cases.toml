@@ -1,0 +1,88 @@
+schema = 1
+item = "ptr.at"
+category = "mix"
+about = "Ptr.at(address), on memory from alloc standing in for a device's registers, together with another feature: {how}."
+spec = "6.5, 6.4, 4.1, 4.5, 4.6, 2.2, 2.4, 2.5, 2.7, 3.2, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.free, ptr.address, ptr.read_volatile, ptr.write_volatile, while, break, if, operator.bits, operator.compound-assignment, record, record.methods, dict, dict.get, for, operator.default, fn, named-arguments"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["polled-in-a-while", "a while loop polls a status register until its ready bit is set, then the data register next to it is written", "", '''unsafe {
+        const block: Ptr<UInt32> = alloc(2)
+        const status: Ptr<UInt32> = Ptr.at(block.address())
+        const data: Ptr<UInt32> = Ptr.at(block.address() + 4)
+        let rounds = 0
+        while true {
+            rounds += 1
+            if rounds == 3 {
+                status.write_volatile(0x80)
+            }
+            if (status.read_volatile() & 0x80) != 0 {
+                break
+            }
+        }
+        data.write_volatile(65)
+        print(rounds, data.read_volatile())
+        free(block)
+    }''', "3 65"],
+  ["fields-of-a-record-with-a-method", "a record keeps two registers made with Ptr.at, and its safe method writes them", '''type Uart {
+    status: Ptr<UInt32>
+    data: Ptr<UInt32>
+
+    fn send(self, byte: UInt32) {
+        unsafe {
+            self.data.write_volatile(byte)
+            self.status.write_volatile(1)
+        }
+    }
+}
+
+''', '''const block: Ptr<UInt32> = unsafe { alloc(2) }
+    const base = unsafe { block.address() }
+    const uart = unsafe { Uart(status: Ptr.at(base), data: Ptr.at(base + 4)) }
+    uart.send(72)
+    unsafe {
+        print(uart.status.read_volatile(), uart.data.read_volatile())
+        free(block)
+    }''', "1 72"],
+  ["values-of-a-dict", "registers kept in a dict by name are set from a second dict, and read back in insertion order", "", '''unsafe {
+        const timer: Ptr<UInt32> = alloc(2)
+        const base = timer.address()
+        const registers: {String: Ptr<UInt32>} = {"control": Ptr.at(base), "period": Ptr.at(base + 4)}
+        const values: {String: UInt32} = {"control": 1, "period": 1000}
+        for (name, register) in registers {
+            register.write_volatile(values.get(name) ?? 0)
+        }
+        for (name, register) in registers {
+            print(name, register.read_volatile())
+        }
+        free(timer)
+    }''', "control 1\nperiod 1000"],
+  ["offset-with-a-default", "a safe function's offset has a default of 0, and a call names it to reach the next register", '''fn register(base: Int, offset: Int = 0) -> Ptr<UInt32> {
+    unsafe { Ptr.at(base + offset) }
+}
+
+''', '''const block: Ptr<UInt32> = unsafe { alloc(2) }
+    const base = unsafe { block.address() }
+    unsafe {
+        register(base).write_volatile(5)
+        register(base, offset: 4).write_volatile(9)
+        print(block.read_volatile(), (block + 1).read_volatile())
+        free(block)
+    }''', "5 9"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "device"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

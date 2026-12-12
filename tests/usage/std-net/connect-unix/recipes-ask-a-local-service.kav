@@ -1,0 +1,39 @@
+// Item: std.net.connect_unix
+// Category: recipes
+// About: A command-line tool asks the local service behind a Unix socket for its status, as tools talk to a daemon's control socket.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Connection.read, std.net.Connection.write, string.trim
+// Needs: net, files
+// expect output: service: running, 3 jobs
+
+use std.net
+
+fn daemon(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    const asked = ((try conn.read().timeout(5.seconds)) ?? Bytes([])).text() ?? ""
+    const answer = if asked.trim() == "status" { "running, 3 jobs" } else { "unknown command" }
+    try conn.write(`{answer}\n`.bytes())
+    conn.close()
+}
+
+fn status(path: String) -> String ! NetError uses Net {
+    const conn = try net.connect_unix(path)
+    try conn.write(`status\n`.bytes())
+    let reply = ""
+    while not reply.contains(`\n`) {
+        reply = reply + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    conn.close()
+    reply.trim()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("control.sock")
+    const server = spawn daemon(listener)
+    print(`service: {try status("control.sock")}`)
+    try server.wait()
+    listener.close()
+}

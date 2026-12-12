@@ -1,0 +1,17 @@
+// Item: std.net.listen_unix
+// Category: misuse
+// About: reuse_port is a setting of net.listen for TCP; listen_unix takes only the path.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const listener = try net.listen_unix("app.sock")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen_unix("app.sock", reuse_port: true)     // error: arguments
+    listener.close()
+}

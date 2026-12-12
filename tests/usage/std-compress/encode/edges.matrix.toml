@@ -6,7 +6,7 @@ spec = "14.21"
 since = "1.0.0"
 source = "ai"
 strength = "full"
-template = """
+template = '''
 use std.compress
 
 fn main() ! Error {
@@ -14,7 +14,7 @@ fn main() ! Error {
     const packed = compress.encode(data, Format.{format})
     print(try compress.decode(packed, Format.{format}) == data)
 }
-"""
+'''
 expect_output = ["true"]
 
 [axes]

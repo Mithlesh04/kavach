@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-call-result](inputs-call-result.kav) | inputs | positive | a function's result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-in-condition](nest-in-condition.kav) | nest | positive | compared with a list's len |
 | [chain-is-odd](chain-is-odd.kav) | chain | positive | len, then is_odd |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-a-generic-over-a-list-of-sets.cases.toml](mix-a-generic-over-a-list-of-sets.cases.toml) | mix | positive, 6 rows | a generic function over a list of sets, a tuple taken apart |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, zeros, nested, tuples, full |
 | [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(tags)` is refused |
 | n/a | fails | | it never fails while running |

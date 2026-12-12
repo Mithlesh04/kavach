@@ -1,0 +1,127 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} {what}."
+spec = "14.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{imports}
+
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "func", "what", "spec", "uses", "imports", "top", "body", "shown"]
+rows = [
+  ["encode-in-a-record-method", "hpack.encode", "makes a block in a record's method, whose status takes a default", "2.4, 2.5, 2.13", "record, named-arguments", "use std.http.hpack", '''type Head {
+    status: Int = 200
+
+    fn block(self) -> Bytes {
+        hpack.encode([Header(name: ":status", value: `{self.status}`)])
+    }
+}''', '''print(Head().block())
+    print(Head(status: 204).block())''', "Bytes(88)\nBytes(89)"],
+  ["encode-in-a-module-constant", "hpack.encode", "makes a module constant's block, equal to one made from a name in capitals", "1.13, 2.13", "module-constant", "use std.http.hpack", '''const gzip = hpack.encode([Header(name: "accept-encoding", value: "gzip, deflate")])''', '''print(gzip)
+    print(hpack.encode([Header(name: "Accept-Encoding", value: "gzip, deflate")]) == gzip)''', "Bytes(90)\ntrue"],
+  ["encode-from-a-dict-in-a-for-loop", "hpack.encode", "encodes headers a for loop takes from a dict, in insertion order", "2.2, 4.4, 2.13", "dict, for, list.push", "use std.http.hpack", '''const head = {":method": "GET", ":path": "/", ":scheme": "http"}''', '''let headers: [Header] = []
+    for (name, value) in head {
+        headers.push(Header(name: name, value: value))
+    }
+    print(hpack.encode(headers))''', "Bytes(828486)"],
+  ["encode-in-tasks-waited-in-order", "hpack.encode", "runs in a task for each method, and the tasks are waited for in the order spawned", "9.1, 2.13", "spawn, task.wait, list.push, for", "use std.http.hpack", '''const methods = ["GET", "POST"]''', '''let tasks: [Task<Bytes>] = []
+    for method in methods {
+        tasks.push(spawn hpack.encode([Header(name: ":method", value: method)]))
+    }
+    for task in tasks {
+        print(try task.wait())
+    }''', "Bytes(82)\nBytes(83)"],
+  ["decode-with-the-table-carried-in-a-loop", "hpack.decode", "decodes each block with try in a for loop, the table it gives carried to the next block", "5.2, 4.4, 1.11", "try, for, list.push, std.http.hpack.new_table", "use std.http.hpack", '''fn fields(blocks: [Bytes]) -> [String] ! HpackError {
+    let table = hpack.new_table(4096)
+    let found: [String] = []
+    for block in blocks {
+        const decoded = try hpack.decode(block, table)
+        table = decoded.table
+        for h in decoded.headers {
+            found.push(`{h.name}={h.value}`)
+        }
+    }
+    found
+}''', '''print(try fields([Bytes([130, 132]), Bytes([136])]))''', '''[":method=GET", ":path=/", ":status=200"]'''],
+  ["decode-caught-with-return", "hpack.decode", "is caught with a return for a broken block, and ?. reads the first header of the others", "5.3, 2.7", "catch, return, list.first, operator.optional-chain, operator.default, std.http.hpack.new_table", "use std.http.hpack", '''fn first_value(block: Bytes) -> String {
+    const decoded = hpack.decode(block, hpack.new_table(4096)) catch _ => return "broken"
+    decoded.headers.first()?.value ?? "empty"
+}''', '''print(first_value(Bytes([136])))
+    print(first_value(Bytes([128])))
+    print(first_value(Bytes([])))''', "200\nbroken\nempty"],
+  ["decode-into-a-dict-printed-whole", "hpack.decode", "gives headers a for loop puts in a dict, which prints whole", "2.2, 4.4, 1.11", "dict, for, std.http.hpack.new_table", "use std.http.hpack", '''fn head(block: Bytes) -> {String: String} ! HpackError {
+    let found: {String: String} = {:}
+    for h in (try hpack.decode(block, hpack.new_table(4096))).headers {
+        found[h.name] = h.value
+    }
+    found
+}''', '''print(try head(Bytes([130, 135, 132])))''', '''{":method": "GET", ":scheme": "https", ":path": "/"}'''],
+  ["huffman-in-tasks-waited-in-order", "hpack.huffman", "runs in a task for each code, and the tasks are waited for in order, a broken code caught", "9.1, 5.3", "spawn, task.wait, catch, list.push, for, bytes.text", "use std.http.hpack", '''const codes = [Bytes([100, 2]), Bytes([255, 255, 255, 255]), Bytes([73, 71])]''', '''let tasks: [Task<Bytes>] = []
+    for code in codes {
+        tasks.push(spawn hpack.huffman(code))
+    }
+    for task in tasks {
+        const text = task.wait() catch _ => {
+            print("(broken)")
+            continue
+        }
+        print(text.text() ?? "")
+    }''', "302\n(broken)\ntea"],
+  ["huffman-on-a-union-payload", "hpack.huffman", "decodes the bytes one union variant carries, with try in a function that matches the variants", "2.6, 4.3, 5.2", "union, match, try, bytes.text", "use std.http.hpack", '''type Value = Plain(text: String) | Coded(data: Bytes)
+
+fn read_value(v: Value) -> String ! HpackError {
+    match v {
+        Value.Plain(text) => text,
+        Value.Coded(data) => (try hpack.huffman(data)).text() ?? "",
+    }
+}''', '''print(try read_value(Value.Plain(text: "gzip")))
+    print(try read_value(Value.Coded(data: Bytes([16, 1]))))''', "gzip\n200"],
+  ["h3-decode-into-optional-and-default-fields", "h3.decode", "fills a record whose method has a default and whose path may be left out, printed whole", "2.4, 2.7, 4.1, 1.11", "record, for, if", "use std.http.h3", '''type Head {
+    method: String = "GET"
+    path?: String
+}
+
+fn head_of(block: Bytes) -> Head ! H3Error {
+    let head = Head()
+    for h in try h3.decode(block) {
+        if h.name == ":method" {
+            head.method = h.value
+        } else if h.name == ":path" {
+            head.path = h.value
+        }
+    }
+    head
+}''', '''print(try head_of(Bytes([0, 0, 212, 193])))
+    print(try head_of(Bytes([0, 0])))''', '''Head(method: "POST", path: "/")\nHead(method: "GET", path: none)'''],
+  ["h3-decode-in-tasks-waited-in-order", "h3.decode", "runs in a task for each block, and the tasks are waited for in the order spawned", "9.1, 4.4", "spawn, task.wait, list.push, list.map, for", "use std.http.h3", '''const blocks = [Bytes([0, 0, 209]), Bytes([0, 0, 217, 193])]''', '''let tasks: [Task<[Header]>] = []
+    for block in blocks {
+        tasks.push(spawn h3.decode(block))
+    }
+    for task in tasks {
+        print((try task.wait()).map(h => h.value))
+    }''', '''["GET"]\n["200", "/"]'''],
+  ["h3-encode-from-a-record-method", "h3.encode", "packs the headers a record's method gives, its optional field added only when if let finds it, and h3.decode reads them back", "2.4, 2.5, 4.2, 5.2", "record, if let, return, list.map, std.http.h3.decode", "use std.http.h3", '''type Reply {
+    status: Int = 200
+    kind?: String
+
+    fn headers(self) -> [Header] {
+        const status = Header(name: ":status", value: `{self.status}`)
+        if let kind = self.kind {
+            return [status, Header(name: "content-type", value: kind)]
+        }
+        [status]
+    }
+}''', '''for reply in [Reply(), Reply(status: 404, kind: "text/plain")] {
+        const back = try h3.decode(h3.encode(reply.headers()))
+        print(back.map(h => `{h.name}: {h.value}`))
+    }''', '''[":status: 200"]\n[":status: 404", "content-type: text/plain"]'''],
+]

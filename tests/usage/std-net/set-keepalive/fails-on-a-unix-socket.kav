@@ -1,0 +1,29 @@
+// Item: std.net.set_keepalive
+// Category: fails
+// About: A Unix socket has no TCP under it, so set_keepalive on one fails with Failed.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.connect_unix, match, catch
+// Needs: net, files
+// expect output: Failed
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen_unix("local.sock")
+    const conn = try net.connect_unix("local.sock")
+    net.set_keepalive(conn, 30.seconds, 10.seconds, 3) catch e => {
+        match e {
+            NetError.Failed(_, _) => print("Failed"),
+            _ => print("another error"),
+        }
+        conn.close()
+        listener.close()
+        return
+    }
+    print("set")
+    conn.close()
+    listener.close()
+}

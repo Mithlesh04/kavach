@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, std.fs.read_bytes, bytes.len"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -18,7 +18,7 @@ fn main() ! FsError uses Fs, Console {
     print((try fs.read_bytes(dir + "/edge.bin")).len())
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["{count}"]
 columns = ["name", "items", "count"]
 rows = [

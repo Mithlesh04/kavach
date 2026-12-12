@@ -1,0 +1,20 @@
+// Item: std.net.Connection.client_cert
+// Category: misuse
+// About: client_cert gives a ClientCert?, none without mutual TLS, so it can't be used as a ClientCert directly.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const names = conn.client_cert() ?? ClientCert(common_name: "", dns: [], uris: [])
+// expect compile error
+
+use std.net
+
+fn caller(conn: Connection) -> String {
+    const names: ClientCert = conn.client_cert()     // error: type-mismatch
+    names.common_name
+}
+
+fn main() {
+}

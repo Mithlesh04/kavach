@@ -1,0 +1,49 @@
+schema = 1
+item = "int"
+category = "ops"
+about = "{pair.left} {op.code} {pair.right}: two number types with no implicit conversion between them, a compile error."
+spec = "1.8, 2.1, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn combine(first: {pair.left}, second: {pair.right}) {
+    print(first {op.code} second)       // error: type-mismatch
+}
+
+fn main() {
+    combine({pair.args})
+}
+'''
+expect_compile_error = true
+
+[axes]
+pair = [
+  { name = "Int8-Int16",              left = "Int8",                            right = "Int16",              args = "1, 1" },
+  { name = "Int16-UInt16",            left = "Int16",                           right = "UInt16",             args = "1, 1" },
+  { name = "Int32-UInt32",            left = "Int32",                           right = "UInt32",             args = "1, 1" },
+  { name = "Int-Int8",                left = "Int",                             right = "Int8",               args = "1, 1" },
+  { name = "UInt64-UInt32",           left = "UInt64",                          right = "UInt32",             args = "1, 1" },
+  { name = "UInt8-signed-bits-8",     left = "UInt8",                           right = "Int<bits: 8>",       args = "1, 1" },
+  { name = "bits-1-signed-unsigned",  left = "Int<bits: 1>",                    right = "UInt<bits: 1>",      args = "0, 0" },
+  { name = "bits-12-bits-13",         left = "UInt<bits: 12>",                  right = "UInt<bits: 13>",     args = "1, 1" },
+  { name = "bits-128-Int",            left = "Int<bits: 128>",                  right = "Int",                args = "1, 1" },
+  { name = "bits-256-bits-128",       left = "UInt<bits: 256>",                 right = "UInt<bits: 128>",    args = "1, 1" },
+  { name = "range-Int",               left = "Int<range: 1..=6>",               right = "Int",                args = "1, 1" },
+  { name = "range-UInt8",             left = "Int<range: 0..=255>",             right = "UInt8",              args = "1, 1" },
+  { name = "Int-Float",               left = "Int",                             right = "Float",              args = "1, 1.0" },
+  { name = "Int8-Float32",            left = "Int8",                            right = "Float32",            args = "1, 1.0" },
+  { name = "UInt32-Decimal-places",   left = "UInt32",                          right = "Decimal<digits: 10, places: 2>", args = "1, 1" },
+  { name = "bits-24-BigInt",          left = "Int<bits: 24>",                   right = "BigInt",             args = "1, 1" },
+]
+op = [
+  { name = "add",           code = "+" },
+  { name = "subtract",      code = "-" },
+  { name = "multiply",      code = "*" },
+  { name = "divide",        code = "/" },
+  { name = "remainder",     code = "%" },
+  { name = "equal",         code = "==" },
+  { name = "not-equal",     code = "!=" },
+  { name = "less",          code = "<" },
+  { name = "at-least",      code = ">=" },
+]

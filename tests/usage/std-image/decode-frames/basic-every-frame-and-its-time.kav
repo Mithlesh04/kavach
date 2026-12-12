@@ -1,0 +1,26 @@
+// Item: std.image.decode_frames
+// Category: basic
+// About: An animated GIF gives every frame in order, each the whole picture, with the time it shows.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, std.image.ImageFrame
+// expect output: 2 × 1 for 100 ms
+// expect output: 2 × 1 for 200 ms
+// expect output: 2 × 1 for 50 ms
+
+use std.image
+
+fn main() ! ImageError {
+    // A 2×1 GIF of three frames, shown for 10, 20 and 5 hundredths of a second.
+    const spinner = Bytes([
+        71, 73, 70, 56, 57, 97, 2, 0, 1, 0, 129, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0,
+        0, 33, 249, 4, 4, 10, 0, 0, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 4, 83, 0,
+        33, 249, 4, 9, 20, 0, 3, 0, 44, 1, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 84, 1, 0, 33,
+        249, 4, 5, 5, 0, 3, 0, 44, 0, 0, 0, 0, 2, 0, 1, 0, 0, 2, 2, 28, 87, 0, 59])
+    const frames = try image.decode_frames(spinner)
+    for f in frames {
+        print(`{f.image.width} × {f.image.height} for {f.duration_ms} ms`)
+    }
+}

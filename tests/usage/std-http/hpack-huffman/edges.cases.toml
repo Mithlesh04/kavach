@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.hpack.huffman"
+category = "edges"
+about = "hpack.huffman decodes {how}, a code from RFC 7541's table, into {text}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http.hpack
+
+fn main() ! HpackError {
+    const decoded = try hpack.huffman(Bytes([{bytes}]))
+    print(`{{decoded.len()}} [{{decoded.text() ?? "?"}}]`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "bytes", "text", "out"]
+rows = [
+  ["no-bytes", "", "no text", "0 []"],
+  ["one-character-and-its-padding", "31", "a", "1 [a]"],
+  ["three-digits", "100, 2", "302", "3 [302]"],
+  ["a-word", "174, 195, 119, 26, 75", "private", "7 [private]"],
+  ["a-word-with-a-dash", "37, 168, 73, 233, 91, 169, 125, 127", "custom-key", "10 [custom-key]"],
+  ["a-url", "157, 41, 173, 23, 24, 99, 199, 143, 11, 151, 200, 233, 174, 130, 174, 67, 211", "https://www.example.com", "23 [https://www.example.com]"],
+]

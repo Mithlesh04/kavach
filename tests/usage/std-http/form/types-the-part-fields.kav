@@ -1,0 +1,31 @@
+// Item: std.http.form
+// Category: types
+// About: http.form gives a Form whose parts hold a String name, a String? file name and a String content type, and give their data as Bytes?.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.Form.next, std.http.FormPart.read
+// expect output: note note.txt text/csv 8
+
+use std.http
+
+fn main() ! Error {
+    const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="note"; filename="note.txt"{crlf}` +
+        `content-type: text/csv{crlf}{crlf}tea,2,40{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const form: Form = try http.form(Request(method: "POST", path: "/upload", headers: [kind], body: body.bytes()))
+    while true {
+        const part: FormPart = (try form.next()) ?? break
+        const name: String = part.name
+        const filename: String? = part.filename
+        const content_type: String = part.content_type
+        let size = 0
+        while true {
+            const piece: Bytes? = try part.read()
+            size += (piece ?? break).len()
+        }
+        print(`{name} {filename ?? "none"} {content_type} {size}`)
+    }
+}

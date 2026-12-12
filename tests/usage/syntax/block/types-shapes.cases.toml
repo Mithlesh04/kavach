@@ -1,0 +1,27 @@
+schema = 1
+item = "block"
+category = "types"
+about = "A block whose last expression is {what} has that value."
+spec = "1.9, 2.2, 2.3, 2.4, 2.6, 2.7, 3.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    const value = {
+        {body}
+    }
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "top", "body", "read", "out"]
+rows = [
+  ["list", "a list", "", "const base = 2\n        [base, base * 2]", "value", "[2, 4]"],
+  ["tuple", "a tuple", "", "const code = 200\n        (code, \"OK\")", "value", "(200, \"OK\")"],
+  ["record", "a record", "type Point {\n    x: Int\n    y: Int\n}\n\n", "const x = 3\n        Point(x: x, y: x + 1)", "value", "Point(x: 3, y: 4)"],
+  ["union", "a union variant", "type Size = Small | Large(by: Int)\n\n", "const by = 3\n        Size.Large(by: by)", "value", "Large(by: 3)"],
+  ["optional", "an optional", "", "const names = [\"asha\"]\n        names.first()", "value ?? \"none\"", "asha"],
+  ["lambda", "a lambda", "", "const step = 5\n        (n: Int) => n + step", "value(1)", "6"],
+  ["if", "an if expression", "", "const paid = true\n        if paid { \"paid\" } else { \"due\" }", "value", "paid"],
+  ["match", "a match expression", "", "const code = 404\n        match code { 200 => \"ok\", _ => \"missing\" }", "value", "missing"],
+]

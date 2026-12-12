@@ -1,0 +1,28 @@
+// Item: ptr.free
+// Category: recipes
+// About: C's strdup gives memory from malloc; Kavach reads the copy and frees it with the same C library.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.text
+// Only: native, linux, macos
+// File: kavach.toml
+//     [package]
+//     name = "texts"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: masala chai
+
+extern c "c" {
+    fn strdup(text: String) -> Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const copy = strdup("masala chai")
+        print(copy.text() ?? "?")
+        free(copy)
+    }
+}

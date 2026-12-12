@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.split
+// Category: basic
+// About: split(3) of the numbers 0 to 5 gives three parts of two; the second is [2, 3].
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.arange
+// expect output: [2, 3]
+
+use std.tensor
+
+fn main() {
+    print(tensor.arange(0, 6, 1).split(3)[1].items)
+}

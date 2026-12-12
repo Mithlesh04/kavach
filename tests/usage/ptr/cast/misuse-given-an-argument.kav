@@ -1,0 +1,32 @@
+// Item: ptr.cast
+// Category: misuse
+// About: cast takes only the type: to move on as well, offset first.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const words: Ptr<UInt32> = alloc(2)
+//             print(words.offset(4).cast<UInt8>().read(0))
+//             free(words)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        print(words.cast<UInt8>(4).read(0))     // error: arguments
+        free(words)
+    }
+}

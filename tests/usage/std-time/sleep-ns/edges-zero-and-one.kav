@@ -1,0 +1,21 @@
+// Item: std.time.sleep_ns
+// Category: edges
+// About: On a frozen clock, sleeping 0 nanoseconds moves nothing, and 1 nanosecond moves the clock a whole millisecond.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, std.time.monotonic_ms
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "rounded up to milliseconds" {
+    time.freeze(0)
+    const start = time.monotonic_ms()
+    time.sleep_ns(0)
+    assert time.monotonic_ms() == start
+    time.sleep_ns(1)
+    assert time.monotonic_ms() == start + 1
+}

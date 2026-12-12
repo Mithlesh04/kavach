@@ -1,0 +1,25 @@
+// Item: ptr.text
+// Category: fails
+// About: Bytes that aren't UTF-8 make text() panic, where bytes(n).text() gives none.
+// Spec: 6.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect panic
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(2)
+        data.write(0, 255)
+        print(data.text())
+        free(data)
+    }
+}

@@ -1,0 +1,28 @@
+// Item: std.uuid.v7
+// Category: recipes
+// About: Rows given v7 ids a millisecond apart sort by id into the order they were added, as a database index keeps them.
+// Spec: 14.36, 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.freeze, std.time.sleep, list.sort_by, list.map
+// expect test pass
+
+use std.time
+use std.uuid
+
+type Row {
+    id: uuid.Uuid
+    note: String
+}
+
+test "rows come back in the order they were added" {
+    time.freeze(1_767_225_600_000)
+    let rows: [Row] = []
+    for note in ["first", "second", "third"] {
+        rows.push(Row(id: uuid.v7(), note: note))
+        time.sleep(1.ms)
+    }
+    const shuffled = [rows[2], rows[0], rows[1]]
+    assert shuffled.sort_by(.id).map(r => r.note) == ["first", "second", "third"]
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "kavach-toml.limits.files"
+category = "forms"
+about = "file_lines = 3 with src/main.kav's own limit of 10 written {form} is the same setting, so the 5-line file compiles and runs."
+spec = "12.1, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n" }
+template = '''
+fn main() {
+    const prices = [120, 80]
+    const total = prices.sum(p => p)
+    print(total)
+}
+'''
+expect_output = ["200"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",           "under a [limits.files] header",         "[limits]\nfile_lines = 3\n\n[limits.files]\n\"src/main.kav\" = 10" ],
+  ["literal-key",      "with the path as a literal-string key", "[limits]\nfile_lines = 3\n\n[limits.files]\n'src/main.kav' = 10" ],
+  ["inline-in-limits", "as an inline table inside [limits]",    "[limits]\nfile_lines = 3\nfiles = { \"src/main.kav\" = 10 }" ],
+  ["dotted-in-limits", "as a dotted key inside [limits]",       "[limits]\nfile_lines = 3\nfiles.\"src/main.kav\" = 10" ],
+  ["dotted-top",       "as dotted keys at the top",             "limits.file_lines = 3\nlimits.files.\"src/main.kav\" = 10" ],
+  ["inline-top",       "as one inline table at the top",        "limits = { file_lines = 3, files = { \"src/main.kav\" = 10 } }" ],
+  ["hex-and-underscore", "with the numbers as 0x3 and 1_0",     "[limits]\nfile_lines = 0x3\n\n[limits.files]\n\"src/main.kav\" = 1_0" ],
+]

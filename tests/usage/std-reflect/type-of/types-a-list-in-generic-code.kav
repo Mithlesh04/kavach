@@ -1,0 +1,18 @@
+// Item: std.reflect.type_of
+// Category: types
+// About: Inside a generic function, type_of gives the type the call gave it: a list of Int is [Int].
+// Spec: 14.32, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: [Int]
+
+use std.reflect
+
+fn show<T>(x: T) -> String {
+    `{reflect.type_of(x)}`
+}
+
+fn main() {
+    print(show([5]))
+}

@@ -1,0 +1,62 @@
+schema = 1
+item = "bytes.read"
+category = "mix"
+about = "read together with other features: {with}."
+spec = "2.13, 2.7, 1.7, 1.11, 1.13, 2.1, 2.2, 2.4, 2.5, 3.2, 3.3, 4.2, 4.3, 4.4, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "dict, for, while, if let, break, match, operator.default, bytes.of, bytes.of_list, bytes.plus, record, record.methods, list.map, lambda, module-constant, named-arguments"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["at-places-kept-in-a-dict-keyed-by-text", "", '''    const header = Bytes([0, 6, 0, 2, 0, 0, 0, 1])
+    const fields = {"kind": 0, "count": 2, "missing": 7}
+    for (name, at) in fields {
+        print(`{name}: {header.read<UInt16>(at, big_endian: true) ?? 0}`)
+    }''', "kind: 6\ncount: 2\nmissing: 0"],
+  ["in-a-while-loop-until-none", "", '''    const data = Bytes.of_list<UInt16>([5, 10, 15]) + Bytes([1])
+    let at = 0
+    let total = 0
+    while true {
+        if let value = data.read<UInt16>(at) {
+            total += Int(value)
+            at += 2
+        } else {
+            break
+        }
+    }
+    print(total, at)''', "30 6"],
+  ["matched-with-none-and-a-guard", '''fn describe(data: Bytes, at: Int) -> String {
+    match data.read<Int32>(at) {
+        none => "short",
+        n if n < 0 => "negative",
+        n => `value {n}`,
+    }
+}
+
+''', '''    const data = Bytes.of<Int32>(-5) + Bytes.of<Int32>(9)
+    for at in [0, 4, 6, -1] {
+        print(describe(data, at))
+    }''', "negative\nvalue 9\nshort\nshort"],
+  ["in-a-record-method-given-to-map", '''type Entry {
+    raw: Bytes
+
+    fn id(self) -> UInt32 {
+        self.raw.read<UInt32>(0) ?? 0
+    }
+}
+
+''', '''    const entries = [Entry(raw: Bytes.of<UInt32>(7)), Entry(raw: Bytes([1]))]
+    print(entries.map(e => e.id()))''', "[7, 0]"],
+  ["with-a-module-constant-as-the-named-argument", '''const network = true
+
+''', '''    const data = Bytes([1, 2])
+    print(data.read<UInt16>(0, big_endian: network) ?? 0, data.read<UInt16>(0) ?? 0)''', "258 513"],
+  ["of-floats-in-lambdas", "", '''    const raws = [0.5, 2.5].map(f => Bytes.of<Float>(f))
+    print(raws.map(b => b.read<Float>(0) ?? 0.0))''', "[0.5, 2.5]"],
+]

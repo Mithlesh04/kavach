@@ -1,0 +1,22 @@
+schema = 1
+item = "print"
+category = "mix"
+about = "print together with {with}."
+spec = "1.10, 1.11, 4.4, 4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, template, list.enumerate"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["a-loop-and-end-to-build-one-line", "for n in [1, 2, 3] {\n        print(n, end: \",\")\n    }\n    print()", "1,2,3,"],
+  ["a-match-giving-the-text", "for code in [200, 404] {\n        print(code, match code { 200 => \"ok\", _ => \"missing\" }, sep: \": \")\n    }", "200: ok\n404: missing"],
+  ["a-template-and-sep", "const name = \"Asha\"\n    print(`name={name}`, `age={30}`, sep: \"&\")", "name=Asha&age=30"],
+  ["enumerate-and-sep", "for (i, item) in [\"tea\", \"milk\"].enumerate() {\n        print(i + 1, item, sep: \". \")\n    }", "1. tea\n2. milk"],
+  ["an-optional-and-a-default", "const found: Int? = none\n    print(found, found ?? 0)", "none 0"],
+]

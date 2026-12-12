@@ -22,8 +22,8 @@ expect_output = ["{shown}"]
 columns = ["id", "what", "f", "shown"]
 rows = [
   ["named-function",   "a named function",                     "shout",                           '["TEA!", "CHAI!", "KAVA!"]'],
-  ["lambda",           "a lambda",                             "w => w.len()",                    "[3, 4, 4]"],
+  ["lambda",           "a lambda",                             "w => shout(w).len()",             "[4, 5, 5]"],
   ["lambda-and-max",   "a lambda and `max: 2`",                "w => shout(w)[:2], max: 2",       '["TE", "CH", "KA"]'],
-  ["max-from-a-call",  "`max` worked out by a call",           "w => w, max: words().len()",      '["tea", "chai", "kava"]'],
-  ["max-zero",         "`max: 0`, every task at once",         "w => w.len() * 2, max: 0",        "[6, 8, 8]"],
+  ["max-from-a-call",  "`max` worked out by a call",           "shout, max: words().len()",       '["TEA!", "CHAI!", "KAVA!"]'],
+  ["max-zero",         "`max: 0`, every task at once",         "w => shout(w).len() * 2, max: 0", "[8, 10, 10]"],
 ]

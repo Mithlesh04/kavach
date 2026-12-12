@@ -1,0 +1,29 @@
+// Item: operator.default
+// Category: mix
+// About: `??` inside require lines, example lines and a test block, beside the body that uses it too.
+// Spec: 2.7, 1.8, 7.1, 7.2, 7.6, 11.1, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require, ensure, example, test, assert, operator.arithmetic
+// expect output: 40 55
+// expect test pass
+
+fn shipping(weight: Int?) -> Int
+    require (weight ?? 0) >= 0
+    require (weight ?? 0) <= 1000
+    ensure result >= 40
+    example shipping(none) == 40
+    example shipping(3) == 55
+{
+    40 + (weight ?? 0) * 5
+}
+
+test "a missing weight costs what no weight costs" {
+    const missing: Int? = none
+    assert shipping(missing) == shipping(0)
+}
+
+fn main() {
+    print(shipping(none), shipping(3))
+}

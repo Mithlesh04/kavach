@@ -1,0 +1,19 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: edges
+// About: 239.255.255.255, the last address of the IPv4 multicast range, is a group.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind
+// Needs: net
+// expect output: joined
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast("239.255.255.255")
+    print("joined")
+    sock.close()
+}

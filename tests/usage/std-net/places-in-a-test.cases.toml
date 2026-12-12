@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "places"
+about = "{func} is called in a test block given uses Net, which reaches the real network at 127.0.0.1 and works there as it does in main."
+spec = "11.8, 14.10, 14.25"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, assert, std.net.Listener.address"
+needs = "net"
+template = '''
+use std.net
+
+test "{func} in a test" uses Net {
+    const listener = try net.listen("127.0.0.1:0")
+    const address = listener.address()
+    assert {expr}
+    listener.close()
+}
+'''
+expect_test = "pass"
+columns = ["func", "expr"]
+rows = [
+  ["std.net.listen",    '(try net.listen("127.0.0.1:0")).address() != address'],
+  ["std.net.connect",   '(try net.connect(address)).peer() == address'],
+  ["std.net.bind",      '(try net.bind("127.0.0.1:0")).address().starts_with(address.split(":")[0] + ":")'],
+  ["std.net.free_port", '(try net.free_port()) != (try Int(address.split(":")[1]))'],
+  ["std.net.is_free",   'not net.is_free(try Int(address.split(":")[1]))'],
+]

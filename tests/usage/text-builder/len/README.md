@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-matches-and-lambdas.cases.toml](mix-loops-matches-and-lambdas.cases.toml) | mix | positive, 5 rows | len in a words loop that wraps lines, counting characters in a template, in a match with a range arm, in sum, as a while condition |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-length](misuse-length.kav) | misuse | negative | The method is len; length is not a method. |
 | n/a | fails | | It never fails (2.18) |

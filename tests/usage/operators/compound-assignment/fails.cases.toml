@@ -5,7 +5,7 @@ about = "A {type} let of {start}, then `{op}= {step}` while running, panics."
 spec = "1.8, 2.1, 5.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn bump(start: {type}, step: {type}) -> {type} {
     let value = start
     value {op}= step
@@ -15,7 +15,7 @@ fn bump(start: {type}, step: {type}) -> {type} {
 fn main() {
     print(bump({start}, {step}))
 }
-"""
+'''
 expect_panic = "{msg}"
 columns = ["case", "type", "start", "op", "step", "msg"]
 rows = [

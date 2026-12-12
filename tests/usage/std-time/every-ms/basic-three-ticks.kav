@@ -1,0 +1,23 @@
+// Item: std.time.every_ms
+// Category: basic
+// About: A for loop over every_ms counts its rounds from 0 until break.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break
+// Needs: clock
+// expect output: tick 0
+// expect output: tick 1
+// expect output: tick 2
+
+use std.time
+
+fn main() {
+    for tick in time.every_ms(5) {
+        print(`tick {tick}`)
+        if tick == 2 {
+            break
+        }
+    }
+}

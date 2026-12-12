@@ -1,0 +1,37 @@
+// Item: kavach-toml.c.includes
+// Category: basic
+// About: [c] includes names a folder where each C file's #include also looks, so <calc/answer.h> is found in include/calc/.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, extern c, unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+//     includes = ["include"]
+// File: include/calc/answer.h
+//     #define ANSWER 42
+// File: c/answer.c
+//     #include <calc/answer.h>
+//
+//     int answer(void) {
+//         return ANSWER;
+//     }
+// expect output: 42
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

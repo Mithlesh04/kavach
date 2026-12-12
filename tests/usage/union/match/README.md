@@ -19,6 +19,11 @@
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda |
 | [conformance: a-match-arm-may-leave](../../../conformance/04-control-flow/a-match-arm-may-leave.kav) | places | conformance | An arm that returns, breaks or continues |
 | [mix-count-in-a-loop](mix-count-in-a-loop.kav) | mix | positive | In a `for` loop with `+=` |
+| [mix-optional-from-a-dict-with-guards.cases.toml](mix-optional-from-a-dict-with-guards.cases.toml) | mix | positive, 5 rows | An optional from a dict lookup, with guards and a `none` arm |
+| [mix-arm-fails-and-caller-catches](mix-arm-fails-and-caller-catches.kav) | mix | positive | An arm that `fail`s, caught in a `for` loop |
+| [mix-record-field-in-a-method](mix-record-field-in-a-method.kav) | mix | positive | On a record's field, in its method, mapped by a lambda |
+| [mix-example-and-module-constant](mix-example-and-module-constant.kav) | mix | positive | A function with `example` lines, counting a module constant |
+| [mix-while-until-back-to-start](mix-while-until-back-to-start.kav) | mix | positive | In a `while` loop that `break`s |
 | [conformance: match-arm-that-never-matches-warns](../../../conformance/04-control-flow/match-arm-that-never-matches-warns.kav) | edges | conformance | An arm after `_` warns |
 | [misuse-guard-does-not-cover](misuse-guard-does-not-cover.kav) | misuse | negative | A guarded arm alone doesn't cover its variant |
 | [conformance: match-must-cover-every-case](../../../conformance/04-control-flow/match-must-cover-every-case.kav) | misuse | conformance | A variant left out |

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: spawn, task.wait, duration
+// Uses: spawn, task.wait, std.time.Duration
 // expect output: 5
 
 fn add(a: Int, b: Int) -> Int {

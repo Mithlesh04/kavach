@@ -1,0 +1,45 @@
+schema = 1
+item = "std.json.describe"
+category = "mix"
+about = "A for loop over a list of function values describes each with if let, a closure over a local gives none, and each is called with the step: {name}."
+spec = "2.12, 3.3, 3.4, 4.2, 4.4, 7.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.enumerate, destructuring, if let, lambda, function-values, example, require"
+template = '''
+use std.json
+
+/// Adds one.
+fn next(n: Int) -> Int
+    require n >= -1_000 and n <= 1_000
+{
+    n + 1
+}
+
+/// Doubles a number.
+fn double(n: Int) -> Int
+    require n >= -1_000 and n <= 1_000
+    example double(4) == 8
+{
+    n * 2
+}
+
+fn main() {
+    const step = {step}
+    const handlers: [fn(Int) -> Int] = [next, double, n => n + step]
+    for (i, f) in handlers.enumerate() {
+        if let d = json.describe(f) {
+            print(i, d.name, d.doc, d.examples, f(step))
+        } else {
+            print(i, "a lambda", f(step))
+        }
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "step", "shown"]
+rows = [
+  ["step-three", "3",  "0 next Adds one. [] 4\n1 double Doubles a number. [\"double(4) == 8\"] 6\n2 a lambda 6"],
+  ["step-zero",  "0",  "0 next Adds one. [] 1\n1 double Doubles a number. [\"double(4) == 8\"] 0\n2 a lambda 0"],
+  ["step-below", "-2", "0 next Adds one. [] -1\n1 double Doubles a number. [\"double(4) == 8\"] -4\n2 a lambda -4"],
+]

@@ -1,0 +1,171 @@
+schema = 1
+item = "with"
+category = "mix"
+about = "with makes a changed copy {what}."
+spec = "2.4, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-for-loop-with-continue", "for each record a for loop doesn't skip with continue, pushed onto a list", "4.4, 4.6, 1.11", "for, continue, if, list.push", '''type Chore {
+    title: String
+    done: Bool
+}''', '''const chores = [Chore(title: "tea", done: false), Chore(title: "mail", done: true), Chore(title: "gym", done: false)]
+    let finished: [Chore] = []
+    for c in chores {
+        if c.done {
+            continue
+        }
+        finished.push(c with { done: true })
+    }
+    print(finished)''', '[Chore(title: "tea", done: true), Chore(title: "gym", done: true)]'],
+  ["only-when-an-optional-holds-a-value", "only when an optional argument holds a value, read with if let", "4.2, 2.7, 1.11", "if let, optional", '''type User {
+    name: String
+    nick?: String
+}
+
+fn rename(u: User, wanted: String?) -> User {
+    if let n = wanted {
+        u with { nick: n }
+    } else {
+        u
+    }
+}''', '''const asha = User(name: "Asha")
+    print(rename(asha, "ash"))
+    print(rename(asha, none))''', "User(name: \"Asha\", nick: \"ash\")\nUser(name: \"Asha\", nick: none)"],
+  ["in-a-method-checked-by-an-example", "in a method whose example line kavach test checks", "2.5, 7.6, 1.11", "record.methods, example", '''type Counter {
+    count: Int
+
+    fn reset(self) -> Counter
+        example Counter(count: 5).reset() == Counter(count: 0)
+    {
+        self with { count: 0 }
+    }
+}''', '''print(Counter(count: 9).reset())''', "Counter(count: 0)"],
+  ["in-match-arms-with-a-guard", "in match arms, the first with a guard on the matched value", "4.3", "match", '''type Order {
+    id: Int
+    total: Int
+    note: String
+}
+
+fn label(o: Order) -> Order {
+    match o.total {
+        t if t >= 1000 => o with { note: "free delivery" },
+        _ => o with { note: "standard" },
+    }
+}''', '''print(label(Order(id: 1, total: 1500, note: "")).note)
+    print(label(Order(id: 2, total: 40, note: "")).note)''', "free delivery\nstandard"],
+  ["of-a-dict-value", "of a record a dict holds, read with ?? and set back by its key", "2.2, 2.7, 1.11", "dict, operator.default", '''type Seat {
+    row: Int
+    taken: Bool
+}''', '''let seats = {"A1": Seat(row: 1, taken: false), "B2": Seat(row: 2, taken: false)}
+    seats["B2"] = (seats["B2"] ?? Seat(row: 0, taken: false)) with { taken: true }
+    print(seats)''', '{"A1": Seat(row: 1, taken: false), "B2": Seat(row: 2, taken: true)}'],
+  ["in-a-closure", "in a lambda given to map, closing over a local", "3.3, 14.2, 1.11", "lambda, list.map", '''type Staff {
+    name: String
+    pay: Int
+}''', '''const staff = [Staff(name: "Asha", pay: 100), Staff(name: "Ravi", pay: 80)]
+    const raise = 5
+    print(staff.map(s => s with { pay: s.pay + raise }))''', '[Staff(name: "Asha", pay: 105), Staff(name: "Ravi", pay: 85)]'],
+  ["in-an-error-function-in-a-loop", "in a function that fails, called with try in a for loop, the result matched with ok and err", "5.1, 5.2, 5.3, 5.4, 4.4, 1.11", "fail, try, catch, match, for, error-type", '''type Account {
+    owner: String
+    balance: Int
+}
+
+type BankError = Bad(amount: Int)
+
+fn deposit(a: Account, amount: Int) -> Account ! BankError {
+    if amount <= 0 {
+        fail BankError.Bad(amount: amount)
+    }
+    a with { balance: a.balance + amount }
+}
+
+fn deposit_all(a: Account, amounts: [Int]) -> Account ! BankError {
+    let now = a
+    for amount in amounts {
+        now = try deposit(now, amount)
+    }
+    now
+}''', '''const asha = Account(owner: "Asha", balance: 10)
+    print(deposit_all(asha, [5, 20]) catch asha)
+    match deposit_all(asha, [5, -3]) {
+        ok(a) => print(a.balance),
+        err(e) => print(`refused: {e}`),
+    }''', "Account(owner: \"Asha\", balance: 35)\nrefused: Bad(amount: -3)"],
+  ["in-spawned-tasks", "in two spawned tasks, waited for in order", "9.1, 5.3, 1.11", "spawn, task.wait, catch", '''type Report {
+    name: String
+    pages: Int
+}
+
+fn bind(r: Report) -> Report {
+    r with { pages: r.pages + 2 }
+}''', '''const first = spawn bind(Report(name: "q1", pages: 10))
+    const second = spawn bind(Report(name: "q2", pages: 4))
+    print(first.wait() catch Report(name: "-", pages: 0))
+    print(second.wait() catch Report(name: "-", pages: 0))''', "Report(name: \"q1\", pages: 12)\nReport(name: \"q2\", pages: 6)"],
+  ["inside-a-shared-update", "inside the function a Shared value's update runs", "6.2, 1.11", "shared, shared.update, shared.get, if", '''type Tally {
+    yes: Int
+    no: Int
+}
+
+fn vote(t: Shared<Tally>, agree: Bool) {
+    t.update(v => if agree { v with { yes: v.yes + 1 } } else { v with { no: v.no + 1 } })
+}''', '''const tally = Shared(Tally(yes: 0, no: 0))
+    vote(tally, true)
+    vote(tally, true)
+    vote(tally, false)
+    print(tally.get())''', "Tally(yes: 2, no: 1)"],
+  ["of-a-module-constant", "of a module constant, which keeps its own value", "1.13, 1.11", "module-constant", '''type Settings {
+    theme: String
+    size: Int
+}
+
+const defaults = Settings(theme: "light", size: 12)''', '''print(defaults with { size: 14 })
+    print(defaults.size)''', "Settings(theme: \"light\", size: 14)\n12"],
+  ["of-a-union-payload", "of a record a union variant carries, put in a new variant in a match arm", "2.6, 4.3, 1.11", "union, match", '''type Point {
+    x: Int
+    y: Int
+}
+
+type Event = Moved(to: Point) | Stopped
+
+fn step(e: Event) -> Event {
+    match e {
+        Event.Moved(to) => Event.Moved(to: to with { x: to.x + 1 }),
+        Event.Stopped => e,
+    }
+}''', '''print(step(Event.Moved(to: Point(x: 1, y: 2))))
+    print(step(Event.Stopped))''', "Moved(to: Point(x: 2, y: 2))\nStopped"],
+  ["in-a-function-checked-by-a-test-block", "in a function a test block checks", "11.8, 1.11", "test, assert, operator.logic", '''type Cart {
+    items: Int
+    paid: Bool
+}
+
+fn pay(c: Cart) -> Cart {
+    c with { paid: true }
+}
+
+test "pay keeps the items" {
+    const c = pay(Cart(items: 3, paid: false))
+    assert c.items == 3 and c.paid
+}''', '''print(pay(Cart(items: 1, paid: false)).paid)''', "true"],
+  ["with-named-arguments-and-defaults", "in a function whose arguments have defaults, passed by name or left out", "3.2, 1.11", "named-arguments", '''type Point {
+    x: Int
+    y: Int
+}
+
+fn move_by(p: Point, dx: Int = 1, dy: Int = 0) -> Point {
+    p with { x: p.x + dx, y: p.y + dy }
+}''', '''const origin = Point(x: 0, y: 0)
+    print(move_by(origin), move_by(origin, dy: 5))''', "Point(x: 1, y: 0) Point(x: 1, y: 5)"],
+]

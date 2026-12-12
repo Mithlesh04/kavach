@@ -1,0 +1,102 @@
+schema = 1
+item = "list.find"
+category = "mix"
+about = "find {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["matched-with-none", "gives an optional that a match takes apart, with a none arm and a name arm", "2.4, 4.3, 2.7", "record, match, optional", '''type Chore {
+    title: String
+    done: Bool
+}
+
+fn next_up(chores: [Chore]) -> String {
+    match chores.find(c => not c.done) {
+        none => "all done",
+        c => `next: {c.title}`,
+    }
+}''', '''const chores = [Chore(title: "wash", done: true), Chore(title: "cook", done: false)]
+    print(next_up(chores))
+    print(next_up([]))''', "next: cook\nall done"],
+  ["optional-field-and-chain", "tests a record's optional field, and its result is read with ?. and ??", "2.4, 2.7", "record, optional, operator.optional-chain, operator.default", '''type Room {
+    number: Int
+    guest?: String
+}''', '''const rooms = [Room(number: 101, guest: "Asha"), Room(number: 102), Room(number: 103)]
+    const free = rooms.find(r => r.guest == none)
+    print(free?.number ?? 0, rooms.find(r => r.number > 200)?.number ?? 0)''', "102 0"],
+  ["if-let-in-a-for-loop-over-a-dict", "runs on each list of a dict in a for loop, read with if let", "1.13, 2.2, 4.2, 4.4", "module-constant, dict, for, if let, string.starts_with", '''const letter = "s"''', '''const shelves = {"top": ["jam", "salt"], "low": ["rice"]}
+    for (shelf, items) in shelves {
+        if let item = items.find(i => i.starts_with(letter)) {
+            print(`{shelf}: {item}`)
+        } else {
+            print(`{shelf}: no {letter}`)
+        }
+    }''', "top: salt\nlow: no s"],
+  ["fail-in-a-match-arm", "on tuples, in a match whose none arm fails, passed on with try and matched with ok and err", "2.3, 4.3, 5.1, 5.2, 5.4, 1.11", "tuple, match, fail, try, error-type, for", '''type LookupError = NoPrice(item: String)
+
+fn price_of(item: String, prices: [(String, Int)]) -> Int ! LookupError {
+    match prices.find(p => p.0 == item) {
+        none => fail LookupError.NoPrice(item: item),
+        p => p.1,
+    }
+}
+
+fn bill(items: [String], prices: [(String, Int)]) -> Int ! LookupError {
+    let total = 0
+    for item in items {
+        total += try price_of(item, prices)
+    }
+    total
+}''', '''const prices = [("tea", 20), ("bun", 15)]
+    for order in [["tea", "bun", "tea"], ["tea", "jam"]] {
+        match bill(order, prices) {
+            ok(total) => print(`total {total}`),
+            err(e) => print(`error: {e}`),
+        }
+    }''', "total 55\nerror: NoPrice(item: \"jam\")"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, given Ints and Strings", "2.9, 2.16, 1.8, 2.7", "generics, operator.default", '''fn first_over<T: Comparable>(items: [T], floor: T) -> T? {
+    items.find(x => x > floor)
+}''', '''print(first_over([3, 8, 12], 5) ?? 0)
+    print(first_over(["ant", "bee"], "zebra") ?? "none found")''', "8\nnone found"],
+  ["closure-in-a-while-condition", "takes a lambda that closes over a let, in a while loop's condition compared with none", "1.13, 4.5, 1.8", "module-constant, while, lambda", '''const readings = [12, 18, 25, 31]''', '''let limit = 10
+    while readings.find(r => r > limit) != none {
+        limit += 10
+    }
+    print(limit)''', "40"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, operator.default, string.len", '''fn first_long(words: [String]) -> String {
+    words.find(w => w.len() > 4) ?? "-"
+}''', '''const a = spawn first_long(["sun", "planet", "galaxy"])
+    const b = spawn first_long(["sky"])
+    print(a.wait() catch "?", b.wait() catch "?")''', "planet -"],
+  ["in-a-method-with-a-default", "runs in a record's method whose parameter has a default, called with and without it", "2.4, 2.5, 3.2, 1.11", "record, named-arguments, string.starts_with", '''type Menu {
+    dishes: [String]
+
+    fn pick(self, start: String = "p") -> String? {
+        self.dishes.find(d => d.starts_with(start))
+    }
+}''', '''const menu = Menu(dishes: ["dal", "paneer", "poha"])
+    print(menu.pick(), menu.pick(start: "d"), menu.pick(start: "x"))''', "paneer dal none"],
+  ["in-an-example", "is checked by example lines that compare its optional with a value and with none", "7.6, 1.8", "example", '''fn first_negative(xs: [Int]) -> Int?
+    example first_negative([4, -2, -7]) == -2
+    example first_negative([1]) == none
+{
+    xs.find(x => x < 0)
+}''', '''print(first_negative([5, -1]))''', "-1"],
+  ["union-items-tested-by-a-match", "on union variants, with a match in the test and ?? for a default variant", "2.6, 4.3, 2.7, 1.11", "union, match, operator.default", '''type Event = Click(x: Int) | Key(name: String)''', '''const events = [Event.Key(name: "a"), Event.Click(x: 40), Event.Click(x: 7)]
+    const click = events.find(e => match e {
+        Event.Click(x) => x < 10,
+        _ => false,
+    })
+    print(click ?? Event.Key(name: "none"))''', "Click(x: 7)"],
+]

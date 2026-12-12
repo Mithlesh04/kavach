@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid
+// Category: mix
+// About: In JSON a Uuid is its text, so a list of them is written as a list of strings.
+// Spec: 14.36, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.stringify, list
+// expect output: ["00000000-0000-0000-0000-000000000007","ffffffff-ffff-ffff-ffff-ffffffffffff"]
+
+use std.json
+use std.uuid
+
+fn main() {
+    const ids = [uuid.Uuid(high: 0, low: 7), uuid.Uuid(high: -1, low: -1)]
+    print(json.stringify(ids))
+}

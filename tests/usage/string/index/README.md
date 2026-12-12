@@ -14,7 +14,7 @@ Conformance: [text-is-indexed-by-characters](../../../conformance/02-types/text-
 | [nest-in-a-conversion](nest-in-a-conversion.kav) | nest | positive | The Char that an index gives is turned into its code point. |
 | [chain-after-upper](chain-after-upper.kav) | chain | positive | An index reads the first character of what upper gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-match-loops-and-records.cases.toml](mix-match-loops-and-records.cases.toml) | mix | positive, 6 rows | s[i] and s[#k] in match arms on chars, with a guard and continue, in a map lambda, as a dict key, in a while loop, and as a record's Char field |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-compare-with-text](misuse-compare-with-text.kav) | misuse | negative | An index gives a Char, so it is compared with a Char, not text. |
 | [fails-negative-worked-out](fails-negative-worked-out.kav) | fails | failure | A negative index worked out at run time panics: a plain number counts from the start. |

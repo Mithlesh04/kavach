@@ -1,0 +1,58 @@
+schema = 1
+item = "std.compress.Format.name"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.compress
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["a-record-method-with-optional-chain", "A record's method reads its optional format's name through ?., with identity when there is none, and a for loop prints each reply's header.", "14.21, 2.4, 2.5, 2.7, 4.4, 1.7", "record, record.methods, operator.optional-chain, operator.default, for", '''type Reply {
+    body: String
+    format: Format?
+
+    fn encoding(self) -> String {
+        self.format?.name() ?? "identity"
+    }
+}
+
+''', '''    for reply in [Reply(body: "a", format: Format.Brotli), Reply(body: "b", format: none)] {
+        print(`{reply.body}: Content-Encoding: {reply.encoding()}`)
+    }''', "a: Content-Encoding: br\nb: Content-Encoding: identity"],
+  ["match-guards-on-the-name", "A match on the name has a guard for short names, a literal arm and a name arm for the rest.", "14.21, 4.3, 14.2, 4.4, 1.7", "match, string.len, for", '''fn kind(format: Format) -> String {
+    match format.name() {
+        n if n.len() <= 2 => `{n}: short`,
+        "gzip" => "gzip: the classic",
+        n => `{n}: other`,
+    }
+}
+
+''', '''    for format in [Format.Brotli, Format.Gzip, Format.Zstd] {
+        print(kind(format))
+    }''', "br: short\ngzip: the classic\nzstd: other"],
+  ["a-module-constant-list", "sum and filter read the names of a module constant's formats: 4, 7, 4, 2 and 3 letters.", "14.21, 1.13, 2.2, 3.3, 1.11", "module-constant, list.sum, list.map, list.filter, lambda, string.len", '''const formats = [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4]
+
+''', '''    print(formats.sum(f => f.name().len()))
+    print(formats.map(f => f.name()).filter(n => n.len() == 4))''', '20\n["gzip", "zstd"]'],
+  ["computed-dict-keys", "Names given by name() are dict keys in brackets, and the dict is read back with ??.", "14.21, 2.2, 2.7, 1.11", "dict, operator.default", "", '''    const levels = {[Format.Zstd.name()]: 19, [Format.Brotli.name()]: 11}
+    print(levels)
+    print(levels["br"] ?? 0)''', '{"zstd": 19, "br": 11}\n11'],
+  ["while-builds-a-header", "A while loop joins every format's name into an Accept-Encoding header, with an if-else block value for the first.", "14.21, 4.5, 1.9, 4.1, 1.7", "while, if, let, operator.compound-assignment, string.is_empty", "", '''    const formats = [Format.Gzip, Format.Deflate, Format.Zstd, Format.Brotli, Format.Lz4]
+    let header = ""
+    let i = 0
+    while i < formats.len() {
+        const name = formats[i].name()
+        header = if header.is_empty() { name } else { `{header}, {name}` }
+        i += 1
+    }
+    print(`Accept-Encoding: {header}`)''', "Accept-Encoding: gzip, deflate, zstd, br, lz4"],
+]

@@ -5,12 +5,12 @@ about = "A minus before a {type} of {value} gives {out}."
 spec = "1.8, 2.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const amount: {type} = {value}
     print(-amount)
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["type", "value", "out"]
 rows = [

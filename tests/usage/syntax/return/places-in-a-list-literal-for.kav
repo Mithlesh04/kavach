@@ -1,0 +1,26 @@
+// Item: return
+// Category: places
+// About: return inside a list literal's for leaves the whole function, so the list being made is dropped and the returned value is given instead.
+// Spec: 3.1, 2.2, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list, for, if, require, list.all
+// expect output: [2, 4, 6]
+// expect output: []
+
+fn doubled(prices: [Int]) -> [Int]
+    require prices.all(p => p > -1_000_000 and p < 1_000_000)
+{
+    [for p in prices {
+        if p < 0 {
+            return []
+        }
+        p * 2
+    }]
+}
+
+fn main() {
+    print(doubled([1, 2, 3]))
+    print(doubled([5, -1, 7]))
+}

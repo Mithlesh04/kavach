@@ -15,7 +15,7 @@
 //     name = "prices"
 //     version = "0.1.0"
 // File: packages/prices/src/lib.kav
-//     pub fn with_tax(amount: Int) -> Int
+//     pub(out) fn with_tax(amount: Int) -> Int
 //         require amount >= 0
 //         require amount <= 1_000_000_000
 //         example with_tax(100) == 118
@@ -27,7 +27,7 @@
 //     name = "stock"
 //     version = "0.1.0"
 // File: packages/stock/src/lib.kav
-//     pub fn left(have: Int, sold: Int) -> Int
+//     pub(out) fn left(have: Int, sold: Int) -> Int
 //         require sold >= 0
 //         require sold <= have
 //         example left(10, 4) == 6

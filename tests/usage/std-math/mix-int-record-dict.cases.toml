@@ -1,0 +1,45 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A record's method gives {call} of its count field, and a for loop stores each result in a dict, printed whole."
+spec = "14.5, 2.2, 2.4, 2.5, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, record.methods, dict, for"
+template = '''
+use std.math
+
+type Shelf {
+    name: String
+    count: Int
+
+    fn worked(self) -> {type} {
+        const count = self.count
+        {call}
+    }
+}
+
+fn main() {
+    const shelves = [Shelf(name: "tea", count: 6), Shelf(name: "rice", count: 13)]
+    let results: {String: {type}} = {:}
+    for shelf in shelves {
+        results[shelf.name] = shelf.worked()
+    }
+    print(results)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "type", "out"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "Int", "{\"tea\": 6, \"rice\": 1}"],
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "Int?", "{\"tea\": 12, \"rice\": 52}"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count)", "Bool", "{\"tea\": false, \"rice\": true}"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "Int", "{\"tea\": 720, \"rice\": 6227020800}"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "Int", "{\"tea\": 2, \"rice\": 3}"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "Int?", "{\"tea\": 15, \"rice\": 78}"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "Int?", "{\"tea\": 30, \"rice\": 156}"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "Int", "{\"tea\": 4, \"rice\": 3}"],
+  ["min", "std.math.min", "math.min(count, 5)", "Int", "{\"tea\": 5, \"rice\": 5}"],
+  ["max", "std.math.max", "math.max(count, 5)", "Int", "{\"tea\": 6, \"rice\": 13}"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "Int", "{\"tea\": 6, \"rice\": 6}"],
+]

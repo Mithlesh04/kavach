@@ -37,5 +37,5 @@
 use mony                        // error: unknown-name
 
 fn main() {
-    print(mony.cents(7))
+    print(mony.cents(7))        // error: unknown-name
 }

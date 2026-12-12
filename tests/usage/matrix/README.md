@@ -12,13 +12,14 @@ A matrix is a tensor of two dimensions, `Tensor<T, dims: 2>`, from `std.tensor` 
 | [literals-refused.cases.toml](literals-refused.cases.toml) | literals | negative, 3 rows | text items, `zeros<String>`, `eye<Bool>` |
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 6 rows | `let` and `const`, with and without `Tensor<Int>` |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 14 rows | `Tensor<U>(m)`, `items`, `shape`, `reshape`, `map`, `get`, `item` |
-| [ops.cases.toml](ops.cases.toml) | ops | positive, 24 rows | `@`, item by item, numbers, indexing, slices, sums by axis, masks |
+| [ops.cases.toml](ops.cases.toml) | ops | positive, 27 rows | `@`, item by item, numbers, indexing, slices, sums by axis, masks |
 | [ops-change.cases.toml](ops-change.cases.toml) | ops | positive, 9 rows | setting numbers, rows, columns, `+=`, `@=`, masks |
 | [ops-panics.cases.toml](ops-panics.cases.toml) | ops | failure, 5 rows | sizes that don't fit, indexes out of range, `det` of a non-square matrix |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 4 rows | Int and Float matrices mixed, `mean` and `det` of Ints |
 | [ops-number-on-the-left](ops-number-on-the-left.kav) | ops | negative | `2.0 * m` |
 | [ops-set-on-const](ops-set-on-const.kav) | ops | negative | setting a number of a `const` matrix |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | number types × shape × nesting × let/const, pairwise, with ragged rows as the bad value |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | number types × shape × nesting × let/const, pairwise; ragged rows are in literals-past |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 13 rows | returned and shown in a template, rows summed in `for`, its shape in `match` with a guard, a generic `Number` bound, a record field and method, `@` in `while`, `solve` with `try` and `catch`, tasks, dict values, a mask in `if`, an example, a `require` and a test block, printed inside a record |
 | [conformance: the-matrix-type-is-gone](../../conformance/02-types/the-matrix-type-is-gone.kav) | declare | negative | `Matrix<T>` names `Tensor` |
 | [conformance: std-matrix-is-gone](../../conformance/02-types/std-matrix-is-gone.kav) | declare | negative | `use std.matrix` names `std.tensor` |
 | [conformance: tensor-index-set-changes-one-number](../../conformance/14-standard-library/tensor-index-set-changes-one-number.kav) | ops | positive | `m[i, j] = v` |

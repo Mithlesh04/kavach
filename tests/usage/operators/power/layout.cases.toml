@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.power"
+category = "layout"
+about = "`**` written {layout} means what it means on one line."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-the-operator", "const area = 3 **\n        2\n    print(area)", "9"],
+  ["broken-inside-parentheses", "const area = (3\n        ** 2)\n    print(area)", "9"],
+  ["right-to-left-over-lines", "const big = 2 **\n        3 **\n        2\n    print(big)", "512"],
+  ["no-spaces", "print(3**2)", "9"],
+  ["a-block-comment-between", "print(3 ** /* squared */ 2)", "9"],
+]

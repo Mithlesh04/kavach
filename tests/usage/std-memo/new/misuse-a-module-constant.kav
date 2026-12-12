@@ -1,0 +1,25 @@
+// Item: std.memo.new
+// Category: misuse
+// About: A memo holds a Shared, so a module constant can't hold one; it is made in main.
+// Spec: 14.37, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() {
+//         const header = memo.new(title)
+//         print(header.call("inbox"))
+//     }
+// expect compile error
+
+use std.memo
+
+fn title(name: String) -> String {
+    name.upper()
+}
+
+const header = memo.new(title)      // error: wrong-place
+
+fn main() {
+    print(header.call("inbox"))
+}

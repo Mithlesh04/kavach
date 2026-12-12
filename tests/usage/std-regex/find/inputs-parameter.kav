@@ -10,7 +10,7 @@
 
 use std.regex
 
-fn level(line: String, levels: Regex) -> String {
+fn level(line: String, levels: regex.Regex) -> String {
     levels.find(line) ?? "-"
 }
 

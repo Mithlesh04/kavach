@@ -12,7 +12,7 @@
 | [nest-in-while](nest-in-while.kav) | nest | positive | the test of a `while` |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-a-while-loop-over-a-module-constant.cases.toml](mix-a-while-loop-over-a-module-constant.cases.toml) | mix | positive, 5 rows | a `while` loop over a module constant list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | max 0, equal values, inferred type, 0.0 and -0.0 |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | it never fails while running |

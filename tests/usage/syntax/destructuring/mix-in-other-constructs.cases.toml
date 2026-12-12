@@ -1,0 +1,160 @@
+schema = 1
+item = "destructuring"
+category = "mix"
+about = "Destructuring {what}."
+spec = "1.12, 1.11, 1.13, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.9, 3.2, 3.3, 3.8, 4.2, 4.3, 4.4, 4.5, 5.1, 5.3, 7.1, 7.6, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, dict, optional, match, record, lambda, list.map, catch, fail, spawn, task.wait, list.min, list.max, operator.default, tuple, if let, recursion, named-arguments, generics, record.methods, string.split, while, list.is_empty, module-constant, union, require, example"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["for-over-a-dict-of-optionals", "", '''
+    const ages: {String: Int?} = {"asha": 31, "ravi": none}
+    for (name, age) in ages {
+        const shown = match age {
+            none => "unknown",
+            years if years >= 18 => `adult, {years}`,
+            years => `child, {years}`,
+        }
+        print(`{name}: {shown}`)
+    }''', "asha: adult, 31\nravi: unknown", "of a dict's pairs in a for loop, whose optional values a match with a guard reads"],
+  ["record-in-a-lambda-body", '''
+type Point {
+    x: Int
+    y: Int
+}
+
+''', '''
+    const points = [Point(x: 1, y: 2), Point(x: 3, y: 4)]
+    print(points.map(p => {
+        const Point(x, y) = p
+        x * y
+    }))''', "[2, 12]", "of a record by its type's name, inside a lambda given to map"],
+  ["record-error-in-a-catch-handler", '''
+type ParseError {
+    line: Int
+    reason: String
+}
+
+fn parse(text: String, line: Int) -> Int ! ParseError {
+    Int(text) catch _ => fail ParseError(line: line, reason: `not a number: {text}`)
+}
+
+''', '''
+    const n = parse("x1", 4) catch e => {
+        const { line, reason } = e
+        print(`line {line}: {reason}`)
+        0
+    }
+    print(n)''', "line 4: not a number: x1\n0", "of a record error inside the catch handler that got it"],
+  ["tuple-from-a-task", '''
+fn min_max(xs: [Int]) -> (Int, Int) {
+    (xs.min() ?? 0, xs.max() ?? 0)
+}
+
+''', '''
+    const task = spawn min_max([4, 9, 1])
+    const (low, high) = task.wait() catch (0, 0)
+    print(low, high)''', "1 9", "of the tuple a spawned task gives, with a tuple as the catch default"],
+  ["list-rest-in-a-recursive-function", '''
+fn total(items: [Int]) -> Int {
+    const [first, ...rest] = items
+    if let n = first {
+        n + total(rest)
+    } else {
+        0
+    }
+}
+
+''', '''
+    print(total([5, 10, 20]))''', "35", "of a list into its first item and the rest, in a function that calls itself on the rest"],
+  ["dict-defaults-then-named-arguments", '''
+fn open(port: Int, timeout: Int = 10) -> String {
+    `{port}/{timeout}`
+}
+
+''', '''
+    const settings: {String: Int} = {"port": 8443}
+    const {port = 80, timeout = 30} = settings
+    print(open(port, timeout: timeout))''', "8443/30", "of a dict with defaults, whose names are passed on, one as a named argument"],
+  ["record-in-a-generic-function", '''
+type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn swap_pair<A, B>(pair: Pair<A, B>) -> Pair<B, A> {
+    const Pair(left, right) = pair
+    Pair(left: right, right: left)
+}
+
+''', '''
+    print(swap_pair(Pair(left: 1, right: "one")))''', "Pair(left: \"one\", right: 1)", "of a generic record inside a generic function"],
+  ["tuple-fields-in-a-method", '''
+type Line {
+    start: (Int, Int)
+    end: (Int, Int)
+
+    fn length_squared(self) -> Int {
+        const (x1, y1) = self.start
+        const (x2, y2) = self.end
+        (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)
+    }
+}
+
+''', '''
+    print(Line(start: (0, 0), end: (3, 4)).length_squared())''', "25", "of tuple fields inside a record's method"],
+  ["list-default-and-if-let-in-a-template", "", '''
+    const parts = "Asha Rao".split(" ")
+    const [given, family = "?"] = parts
+    if let first_name = given {
+        print(`{family}, {first_name}`)
+    }''', "Rao, Asha", "of a split's parts with a default, one name read by if let, both in a template"],
+  ["tuple-items-in-a-while", "", '''
+    let queue = [("tea", 2), ("cake", 1)]
+    let served = 0
+    while not queue.is_empty() {
+        const (item, count) = queue[0]
+        queue = queue[1:]
+        served += count
+        print(`{item} x{count}`)
+    }
+    print(served)''', "tea x2\ncake x1\n3", "of each tuple taken off the front of a list in a while loop"],
+  ["module-constant-tuple", '''
+const limits = (10, 99)
+
+''', '''
+    const (low, high) = limits
+    print(`{low} to {high}`)''', "10 to 99", "of a tuple held by a module constant"],
+  ["tuple-payload-in-a-match-arm", '''
+type Shape = Square(side: Int) | Rect(size: (Int, Int))
+
+''', '''
+    for shape in [Shape.Square(side: 3), Shape.Rect(size: (2, 5))] {
+        const area = match shape {
+            Shape.Square(side) => side * side,
+            Shape.Rect(size) => {
+                const (width, height) = size
+                width * height
+            },
+        }
+        print(area)
+    }''', "9\n10", "of a union variant's tuple payload inside a match arm"],
+  ["in-a-function-with-an-example", '''
+fn spread(pair: (Int, Int)) -> Int
+    require -1000 <= pair.0 <= pair.1 <= 1000
+    example spread((2, 9)) == 7
+{
+    const (low, high) = pair
+    high - low
+}
+
+''', '''
+    print(spread((-4, 6)))''', "10", "of a tuple parameter inside a function with a require and an example"],
+]

@@ -1,0 +1,29 @@
+schema = 1
+item = "std.http.get3"
+category = "forms"
+about = "http.get3 written with {way} is the same call: in a test given Net = fake, QUIC can't connect and it fails with a Network error."
+spec = "14.11, 3.2, 10.2, 11.8"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, match"
+template = '''
+{imports}
+
+test "get3 written with {way}" uses Net with Net = fake {
+    const network_error = match {call} {
+        ok(_) => false,
+        err(e) => match e {
+            HttpError.Network(_) => true,
+            _ => false,
+        },
+    }
+    assert network_error
+}
+'''
+expect_test = "pass"
+columns = ["way", "imports", "call"]
+rows = [
+  ["every-argument-by-name", "use std.http", '''http.get3(url: "https://shop.example/menu", roots: "system")'''],
+  ["the-function-named-by-use", "use std.http.{get3, HttpError}", '''get3("https://shop.example/menu")'''],
+]

@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-six-and-eight](basic-six-and-eight.kav) | basic | positive | how long a vector is |
+| [basic-a-point-in-space](basic-a-point-in-space.kav) | basic | positive | a `Vec3`: (3, 4, 0) is 5 long |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | `std.vec` is experimental (spec 12.8): basic cases only until it is stable |

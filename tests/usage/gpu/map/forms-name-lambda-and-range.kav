@@ -1,0 +1,26 @@
+// Item: list.map
+// Category: forms
+// About: A GPU `map` is written with a `gpu fn` by name or through a lambda, over a list or over a range of `Int32`s, and every form gives the same list.
+// Spec: 15.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, lambda, operator.range
+// Needs: gpu
+// expect output: [-1, 0, 3, 8]
+// expect output: [-1, 0, 3, 8]
+// expect output: [-1, 0, 3, 8]
+// expect output: [-1, 0, 3, 8]
+
+gpu fn wave(i: Int32) -> Int32 {
+    i * i - 1
+}
+
+fn main() {
+    const n: Int32 = 4
+    const steps: [Int32] = [0, 1, 2, 3]
+    print(steps.map(wave))
+    print(steps.map(i => wave(i)))
+    print((0..n).map(wave))
+    print((0..n).map(i => wave(i)))
+}

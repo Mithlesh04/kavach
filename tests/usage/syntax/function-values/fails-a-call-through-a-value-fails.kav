@@ -1,0 +1,25 @@
+// Item: function-values
+// Category: fails
+// About: A call through a function value that can fail is a call that can fail: main passes its error on with try, and the program ends with it.
+// Spec: 3.4, 5.2, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, fail, error-type
+// expect output: 5
+// expect exit: 1
+
+type Problem = Zero
+
+fn safe_half(n: Int) -> Int ! Problem {
+    if n == 0 {
+        fail Problem.Zero
+    }
+    n / 2
+}
+
+fn main() ! Problem {
+    const op: fn(Int) -> Int ! Problem = safe_half
+    print(try op(10))
+    print(try op(0))
+}

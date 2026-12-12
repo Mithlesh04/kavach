@@ -16,6 +16,7 @@
 | n/a | chain | | `changes.without(…)` then `has` is [has/chain-after-without](../has/chain-after-without.kav) |
 | [places-list-applied-in-a-loop](places-list-applied-in-a-loop.kav) | places | positive | A list of changes applied in a loop |
 | [mix-json-merge-patch](mix-json-merge-patch.kav) | mix | positive | Decoded from JSON and written back |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 6 rows | A union payload in a match, checked in a function that fails, read with `if let`, in a task, applied to a frozen record, a test block |
 | [edges-cleared-is-not-left-out](edges-cleared-is-not-left-out.kav) | edges | positive | `==` compares the states |
 | [misuse-clear-a-required-field](misuse-clear-a-required-field.kav) | misuse | negative | `none` for a field that can't be cleared |
 | [misuse-whole-record-given](misuse-whole-record-given.kav) | misuse | negative | A record where a `partial` goes |

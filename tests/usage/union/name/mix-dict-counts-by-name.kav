@@ -1,0 +1,20 @@
+// Item: union.name
+// Category: mix
+// About: name() of variants with fields is the key of a dict that a for loop counts events into.
+// Spec: 2.6, 2.2, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, operator.default
+// expect output: {"Click": 2, "Key": 1, "Scroll": 1}
+
+type Event = Click(x: Int, y: Int) | Key(code: String) | Scroll(by: Int)
+
+fn main() {
+    const events = [Event.Click(x: 1, y: 2), Event.Key(code: "a"), Event.Click(x: 5, y: 5), Event.Scroll(by: 3)]
+    let counts: {String: Int} = {:}
+    for e in events {
+        counts[e.name()] = (counts[e.name()] ?? 0) + 1
+    }
+    print(counts)
+}

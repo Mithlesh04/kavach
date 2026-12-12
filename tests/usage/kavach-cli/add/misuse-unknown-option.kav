@@ -17,7 +17,7 @@
 //     name = "geometry"
 //     version = "0.1.0"
 // File: libs/geometry/src/lib.kav
-//     pub fn area(width: Float, height: Float) -> Float {
+//     pub(out) fn area(width: Float, height: Float) -> Float {
 //         width * height
 //     }
 // expect exit: 2

@@ -1,0 +1,21 @@
+// Item: function-values
+// Category: fails
+// About: A function value whose function divides by zero panics when it is called through the value.
+// Spec: 3.4, 5.6, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map
+// expect output: [5, 2]
+// expect panic
+
+fn share(people: Int) -> Int {
+    10 / people
+}
+
+fn main() {
+    const op: fn(Int) -> Int = share
+    const counts = [2, 5, 0]
+    print(counts[0:2].map(op))
+    print(counts.map(op))
+}

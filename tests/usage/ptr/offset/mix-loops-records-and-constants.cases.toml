@@ -1,0 +1,76 @@
+schema = 1
+item = "ptr.offset"
+category = "mix"
+about = "p.offset(n) together with another feature: {how}."
+spec = "6.4, 4.3, 4.4, 2.4, 1.13, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free, ptr.cast, for, record, match, module-constant, operator.arithmetic"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["byte-steps-in-a-for-loop", "a for loop writes each UInt32 at 4 times its index in bytes", "", '''unsafe {
+        const words: Ptr<UInt32> = alloc(3)
+        for i in 0..3 {
+            words.offset(4 * i).write(0, UInt32(i + 1))
+        }
+        print(words[0], words[1], words[2])
+        free(words)
+    }''', "1 2 3"],
+  ["fields-described-by-records", "records give each field's place and size, and a match on the size reads it as the right type", '''type Field {
+    name: String
+    at: Int
+    size: Int
+}
+
+''', '''const fields = [Field(name: "kind", at: 0, size: 1), Field(name: "length", at: 4, size: 4)]
+    unsafe {
+        const message: Ptr<UInt8> = alloc(8)
+        message.write(0, 2)
+        message.offset(4).cast<UInt32>().write(0, 1500)
+        for field in fields {
+            const value = match field.size {
+                1 => Int(message.offset(field.at).read(0)),
+                4 => Int(message.offset(field.at).cast<UInt32>().read(0)),
+                _ => 0,
+            }
+            print(field.name, value)
+        }
+        free(message)
+    }''', "kind 2\nlength 1500"],
+  ["place-from-a-module-constant", "a module constant gives the place of a UInt16, whose two bytes add up to 2 in any byte order", '''const length_at = 4
+
+''', '''unsafe {
+        const header: Ptr<UInt8> = alloc(8)
+        header.offset(length_at).cast<UInt16>().write(0, 512)
+        print(header[length_at] + header[length_at + 1])
+        free(header)
+    }''', "2"],
+  ["back-in-a-for-loop", "a negative offset in each round reads the bytes from the last back to the first", "", '''unsafe {
+        const digits: Ptr<UInt8> = alloc(4)
+        digits[0] = 1
+        digits[1] = 2
+        digits[2] = 3
+        digits[3] = 4
+        const last = digits.offset(3)
+        let number = 0
+        for step in 0..4 {
+            number = number * 10 + Int(last.offset(-step).read(0))
+        }
+        print(number)
+        free(digits)
+    }''', "4321"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "packets"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

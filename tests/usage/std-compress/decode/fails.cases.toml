@@ -5,7 +5,7 @@ about = "Data encoded as {from} isn't in {to}, so decoding it as {to} fails with
 spec = "14.21"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.compress
 
 fn main() {
@@ -22,7 +22,7 @@ fn main() {
     }
     print(back.len())
 }
-"""
+'''
 expect_output = ["corrupt"]
 columns = ["name", "from", "to"]
 rows = [

@@ -13,6 +13,7 @@
 | [chain-one-month-twice](chain-one-month-twice.kav) | chain | positive | one month twice is not two months |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | the value of a `match` arm |
 | [mix-from-the-start-in-a-for-loop](mix-from-the-start-in-a-for-loop.kav) | mix | positive | counted from the start in a `for` loop |
+| [mix-renewals-of-a-record-with-an-optional-end.cases.toml](mix-renewals-of-a-record-with-an-optional-end.cases.toml) | mix | positive, 4 rows | a record's optional end, a `while` loop with `if let` and `break` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | zero, a shorter month, year ends, a leap day, negative |
 | [misuse-the-singular-name](misuse-the-singular-name.kav) | misuse | negative | `add_month` is no method |
 | n/a | fails | | the spec names no failure |

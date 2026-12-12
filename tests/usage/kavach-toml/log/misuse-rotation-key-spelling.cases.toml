@@ -1,0 +1,23 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "[log] has {right}, not {wrong}, so the misspelled key is an error that names the keys the section has."
+spec = "10.11, 14.12"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\n{wrong} = {value}  # error: settings\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[log]\nfile = \"logs/app.log\"\n{right} = {value}\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["wrong", "item", "right", "value"]
+rows = [
+  ["max_byte",  "kavach-toml.log.max_bytes", "max_bytes", "1_000_000" ],
+  ["maxbytes",  "kavach-toml.log.max_bytes", "max_bytes", "1_000_000" ],
+  ["max-bytes", "kavach-toml.log.max_bytes", "max_bytes", "1_000_000" ],
+  ["keeps",     "kavach-toml.log.keep",      "keep",      "2" ],
+  ["kept",      "kavach-toml.log.keep",      "keep",      "2" ],
+]

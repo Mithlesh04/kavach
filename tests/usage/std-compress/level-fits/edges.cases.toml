@@ -5,13 +5,13 @@ about = "Level {level} {answer} {format}: {name}."
 spec = "14.21"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.compress
 
 fn main() {
     print(compress.level_fits(Format.{format}, {level}))
 }
-"""
+'''
 expect_output = ["{fits}"]
 columns = ["name", "format", "level", "fits", "answer"]
 rows = [

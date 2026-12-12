@@ -6,6 +6,7 @@ Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../doc
 
 | Folder | Item | About |
 |---|---|---|
+| [tensor](tensor/README.md) | `std.tensor.Tensor` | the type, with a number of dimensions or a shape |
 | [of](of/README.md) | `std.tensor.of` | a tensor of one dimension |
 | [of-rows](of-rows/README.md) | `std.tensor.of_rows` | a matrix from its rows |
 | [full](full/README.md) | `std.tensor.full` | every number the same |
@@ -17,6 +18,8 @@ Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../doc
 | [random](random/README.md) | `std.tensor.random` | numbers from 0 below 1 |
 | [normal](normal/README.md) | `std.tensor.normal` | numbers from the normal distribution |
 | [random-int](random-int/README.md) | `std.tensor.random_int` | whole numbers in a range |
+| [random-from](random-from/README.md) | `std.tensor.random_from` | numbers from 0 below 1, from a key |
+| [normal-from](normal-from/README.md) | `std.tensor.normal_from` | numbers from the normal distribution, from a key |
 | [from-bytes](from-bytes/README.md) | `std.tensor.from_bytes` | numbers stored as bytes |
 | [len](len/README.md) | `std.tensor.Tensor.len` | how many numbers |
 | [dims](dims/README.md) | `std.tensor.Tensor.dims` | how many dimensions |
@@ -72,10 +75,17 @@ Usage cases for `std.tensor`, Kavach's one array type. Spec [14.33](../../../doc
 | [logsumexp](logsumexp/README.md) | `std.tensor.Tensor.logsumexp` | the log of the sum of exps |
 | [sample](sample/README.md) | `std.tensor.Tensor.sample` | drawing an index from logits |
 | [assert-close](assert-close/README.md) | `std.tensor.assert_close` | tensors close enough |
+| [quant](quant/README.md) | `std.tensor.Quant` | the two quantized layouts, 14.35 |
+| [quantize](quantize/README.md) | `std.tensor.Tensor.quantize` | numbers in blocks of 8 or 4 bits |
+| [quantized](quantized/README.md) | `std.tensor.Quantized` | a quantized tensor from its bytes |
+| [quantized-dequantize](quantized-dequantize/README.md) | `std.tensor.Quantized.dequantize` | its numbers as `Float32`s |
+| [quantized-matmul](quantized-matmul/README.md) | `std.tensor.Quantized.matmul` | a quantized matrix times a vector |
+
+NumPy's names (`ndim`, `astype`, `tolist` and the rest of 14.33's table) are not methods: they are compile errors that name Kavach's, so they are habits, in [habits/python](../habits/python/README.md).
 
 ## Not covered yet
 
-- `random_from` and `normal_from`: not built yet (14.33).
 - The `dims:` and `shape:` in the type: not built yet.
 - Setting a slice or a mask (`t[0:2, :] = u`, `t[mask] = x`): only through conformance tests.
+- Tensors on the GPU, and slicing them there (14.33, 15.4): not built yet, and their results are the CPU's, so no output would show it.
 - `fft`'s exact real and imaginary parts: a zero part may be `-0.0` (14.33), so the basic case prints sizes.

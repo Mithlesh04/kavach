@@ -1,0 +1,36 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} inside a function with uses Net(host: \"127.0.0.1\") fails with Denied, matched in a catch arm, as a Unix socket has no host; main, outside the limit, {outside_what}."
+spec = "14.10, 8.1, 5.3, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "uses, catch, match, std.net.listen_unix, std.net.Listener.close"
+needs = "net, files"
+template = '''
+use std.net
+
+fn local_only(path: String) -> String uses Net(host: "127.0.0.1") {
+    const opened = {inside} catch e => match e {
+        NetError.Denied(_) => return "inside the limit: Denied",
+        _ => return "inside the limit: another error",
+    }
+    opened.close()
+    "inside the limit: opened"
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("shop.sock")
+    print(local_only("{path}"))
+    const outside = try {outside}
+    print("outside the limit: opened")
+    outside.close()
+    listener.close()
+}
+'''
+expect_output = ["inside the limit: Denied", "outside the limit: opened"]
+columns = ["func", "outside_what", "path", "inside", "outside"]
+rows = [
+  ["std.net.listen_unix", "listens at another path", "second.sock", "net.listen_unix(path)", 'net.listen_unix("third.sock")'],
+  ["std.net.connect_unix", "connects to the same path", "shop.sock", "net.connect_unix(path)", 'net.connect_unix("shop.sock")'],
+]

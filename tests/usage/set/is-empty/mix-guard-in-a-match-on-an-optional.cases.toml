@@ -1,0 +1,32 @@
+schema = 1
+item = "set.is_empty"
+category = "mix"
+about = "is_empty is the guard of a name arm in a match on the optional dict.get gives, for each group name of a for loop ({id})."
+spec = "14.2, 2.2, 2.7, 4.3, 4.4, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "match, optional, dict, dict.get, for, set.len"
+template = '''
+fn status(groups: {String: Set<String>}, name: String) -> String {
+    match groups.get(name) {
+        none => "no such group",
+        members if members.is_empty() => "empty",
+        members => `size {{members.len()}}`,
+    }
+}
+
+fn main() {
+    const groups: {String: Set<String>} = {groups}
+    for name in ["admins", "guests", "staff"] {
+        print(name, status(groups, name))
+    }
+}
+'''
+expect_output = ["admins {admins}", "guests {guests}", "staff {staff}"]
+columns = ["id", "groups", "admins", "guests", "staff"]
+rows = [
+  ["one-of-each",  '{"admins": Set.of("asha"), "guests": Set.of()}',                 "size 1",        "empty",         "no such group"],
+  ["no-groups",    "{:}",                                                            "no such group", "no such group", "no such group"],
+  ["held-once",    '{"staff": Set.of("asha", "ravi", "asha")}',                      "no such group", "no such group", "size 2"],
+  ["all-empty",    '{"admins": Set.of(), "guests": Set.of(), "staff": Set.of()}',    "empty",         "empty",         "empty"],
+]

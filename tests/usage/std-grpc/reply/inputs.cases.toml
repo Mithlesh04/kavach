@@ -6,7 +6,7 @@ spec = "14.14"
 since = "1.0.0"
 source = "ai"
 uses = "std.grpc.decode"
-template = """
+template = '''
 use std.grpc
 
 type Total {
@@ -20,11 +20,11 @@ fn main() ! GrpcError {
         _ => print("not one message"),
     }
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["how", "before", "arg"]
 rows = [
   ["a-record-literal",   "",                                                    "Total(sum: 30, count: 2)"],
   ["a-variable",         "    const made = Total(sum: 30, count: 2)\n",         "made"],
-  ["a-computed-record",  "    const prices = [10, 20]\n",                       "Total(sum: prices.sum(), count: prices.len())"],
+  ["a-computed-record",  "    const prices = [10, 20]\n",                       "Total(sum: prices.sum(p => p), count: prices.len())"],
 ]

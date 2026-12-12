@@ -1,0 +1,54 @@
+schema = 1
+item = "bytes.crc32c"
+category = "mix"
+about = "crc32c together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.2, 2.4, 3.3, 4.1, 4.4, 5.1, 5.3, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.bytes, for, if, dict, dict.get, operator.default, fail, catch, bytes.text, list.map, list.all, lambda, record"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["of-each-line-in-a-template", "", '''    for line in `tea\ncafé\n日本`.lines() {
+        print(`{line} {line.bytes().crc32c()}`)
+    }''', "tea 3860909547\ncafé 2636418872\n日本 1201194057"],
+  ["checked-against-a-dict-keyed-by-text", "", '''    const expected = {"a.txt": 2591144780, "b.txt": 2591144780}
+    const files = {"a.txt": "hello", "b.txt": "hellO"}
+    for (name, body) in files {
+        const same = (expected.get(name) ?? -1) == body.bytes().crc32c()
+        const label = if same { "ok" } else { "changed" }
+        print(`{name} {label}`)
+    }''', "a.txt ok\nb.txt changed"],
+  ["in-a-function-that-fails", '''type CheckError = Corrupt(expected: Int, got: Int)
+
+fn verify(body: Bytes, sum: Int) -> Bytes ! CheckError {
+    const got = body.crc32c()
+    if got != sum {
+        fail CheckError.Corrupt(expected: sum, got: got)
+    }
+    body
+}
+
+''', '''    const body = "hi".bytes()
+    const good = verify(body, 4120762818) catch _ => Bytes([])
+    print(good.text() ?? "?")
+    const bad = verify(body, 0) catch e => {
+        print(`failed: {e}`)
+        Bytes([])
+    }
+    print(bad.len())''', "hi\nfailed: Corrupt(expected: 0, got: 4120762818)\n0"],
+  ["in-lambdas-given-to-map-and-all", "", '''    const chunks = ["ab", "cd", ""].map(t => t.bytes())
+    const sums = chunks.map(c => c.crc32c())
+    print(sums, sums.all(s => s >= 0 and s < 4294967296))''', "[3802278198, 3813080624, 0] true"],
+  ["kept-in-a-record-field", '''type Stored {
+    name: String
+    sum: Int
+}
+
+''', '''    print(Stored(name: "check", sum: "123456789".bytes().crc32c()))''', 'Stored(name: "check", sum: 3808858755)'],
+]

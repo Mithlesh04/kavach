@@ -1,0 +1,30 @@
+schema = 1
+item = "unsafe"
+category = "nest"
+about = "unsafe nested with another construct: {nesting}."
+spec = "6.4, 1.9, 4.1, 4.3, 3.3, 10.7"
+since = "1.0.0"
+source = "ai"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "top", "body", "out"]
+rows = [
+  ["an-unsafe-block-in-an-if-branch", "", "const ready = true\n    if ready {\n        unsafe {\n            const p: Ptr<Int> = alloc(1)\n            *p = 5\n            print(*p)\n            free(p)\n        }\n    }", "5"],
+  ["an-unsafe-block-as-a-match-arm", "", "const size = 2\n    const total = match size {\n        0 => 0,\n        _ => unsafe {\n            const p: Ptr<Int> = alloc(size)\n            p[0] = 4\n            p[1] = 6\n            const sum = p[0] + p[1]\n            free(p)\n            sum\n        },\n    }\n    print(total)", "10"],
+  ["an-unsafe-block-in-a-lambda", "", "const third = (n: Int) => unsafe {\n        const p: Ptr<Int> = alloc(3)\n        p[2] = n\n        const got = p[2]\n        free(p)\n        got\n    }\n    print(third(8))", "8"],
+  ["a-pointer-to-pointers", "", "unsafe {\n        const inner: Ptr<Int32> = alloc(1)\n        *inner = 7\n        const outer: Ptr<Ptr<Int32>> = alloc(1)\n        *outer = inner\n        print((*outer).read(0))\n        free(outer)\n        free(inner)\n    }", "7"],
+  ["a-record-holding-a-record", "type Point {\n    x: Int32\n    y: Int32\n}\n\ntype Line {\n    from: Point\n    to: Point\n}\n\n", "unsafe {\n        const lines: Ptr<Line> = alloc(1)\n        lines.write(0, Line(from: Point(x: 1, y: 2), to: Point(x: 3, y: 4)))\n        print(lines.read(0).to.x)\n        free(lines)\n    }", "3"],
+  ["a-loop-inside-an-unsafe-block", "", "unsafe {\n        const p: Ptr<Int> = alloc(4)\n        for i in 0..4 {\n            p[i] = i * i\n        }\n        print(p[3])\n        free(p)\n    }", "9"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "nesting"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

@@ -1,0 +1,32 @@
+// Item: std.http.serve
+// Category: types
+// About: http.serve takes a Listener, a handler of type fn(Request) -> Response and a ServeLimits, and the handler's Request holds a String method and path, a [Header] list and Bytes.
+// Spec: 14.11, 3.4, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.text, std.http.request, std.net.listen, list.find
+// Needs: net
+// expect output: POST /orders 3 x-shop true
+
+use std.http
+use std.net
+
+fn orders(r: Request) -> Response {
+    const method: String = r.method
+    const path: String = r.path
+    const headers: [Header] = r.headers
+    const body: Bytes = r.body
+    const peer: String = r.peer
+    const shop = headers.find(h => h.name == "x-shop")?.name ?? "none"
+    http.text(200, `{method} {path} {body.len()} {shop} {peer != ""}`)
+}
+
+fn main() ! Error {
+    const listener: Listener = try net.listen("127.0.0.1:0")
+    const handler: fn(Request) -> Response = orders
+    const limits: ServeLimits = ServeLimits(max_body_bytes: 1_000)
+    const _server = spawn http.serve(listener, handler, limits: limits)
+    const page = try http.request("POST", `http://{listener.address()}/orders`, headers: [Header(name: "x-shop", value: "7")], body: "tea".bytes())
+    print(page.body.text() ?? "")
+}

@@ -12,12 +12,12 @@
 
 use std.system
 
-fn board_line(b: Board) -> String {
+fn board_line(b: system.Board) -> String {
     const parts = [b.maker, b.product, b.version].filter(p => p != "")
     "board: " + parts.join(" ")
 }
 
 fn main() {
-    print(board_line(Board(maker: "ASUSTeK", product: "PRIME B660M", version: "")))
+    print(board_line(system.Board(maker: "ASUSTeK", product: "PRIME B660M", version: "")))
     print(board_line(system.board()).starts_with("board: "))
 }

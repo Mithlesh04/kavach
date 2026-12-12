@@ -1,0 +1,74 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called in one arm of a match on the path, inside a handler that http.serve runs."
+spec = "14.11, 4.3"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "match, std.http.serve, std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    match r.path {
+        "{path}" => {arm},
+        _ => http.text(404, "no such page"),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    {client}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "path", "arm", "client", "out"]
+rows = [
+  ["text", "use std.http\nuse std.net", "/menu", '''http.text(200, "tea")''', '''print((try http.get(`http://{listener.address()}/menu`)).body.text() ?? "")''', "tea"],
+  ["json_response", "use std.http\nuse std.json\nuse std.net", "/stock", '''http.json_response(200, json.of(3))''', '''print(try http.get_json<Int>(`http://{listener.address()}/stock`))''', "3"],
+  ["read_json", "use std.http\nuse std.net", "/order", '''{
+            const cups = http.read_json<Int>(r) catch _ => return http.text(400, "not a number")
+            http.text(200, `{cups} cups`)
+        }''', '''print((try http.post(`http://{listener.address()}/order`, "2".bytes())).body.text() ?? "")''', "2 cups"],
+  ["form", "use std.http\nuse std.net", "/upload", '''{
+            const form = http.form(r) catch _ => return http.text(400, "not a form")
+            const part = form.next() catch _ => return http.text(400, "cut off")
+            http.text(200, part?.name ?? "no field")
+        }''', '''const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="item"{crlf}{crlf}tea{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const page = try http.request("POST", `http://{listener.address()}/upload`, headers: [kind], body: body.bytes())
+    print(page.body.text() ?? "")''', "item"],
+  ["websocket", "use std.http\nuse std.net", "/shout", '''http.websocket(r, ws => {
+            while true {
+                const message = (try ws.receive()) ?? break
+                match message {
+                    WsMessage.Text(text) => try ws.send_text(text.upper()),
+                    WsMessage.Binary(data) => try ws.send_bytes(data),
+                }
+            }
+        })''', '''const ws = try http.websocket_connect(`ws://{listener.address()}/shout`)
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "TEA"],
+  ["events", "use std.http\nuse std.net", "/news", '''http.events(r, out => {
+            try out.send("ready", event: "status")
+        })''', '''const crlf = `\u{D}\n`
+    const conn = try net.connect(listener.address())
+    try conn.write(`GET /news HTTP/1.1{crlf}host: x{crlf}{crlf}`.bytes())
+    let all = Bytes([])
+    while true {
+        all = all + ((try conn.read()) ?? break)
+    }
+    const text = all.text() ?? ""
+    for line in text[text.index_of(`{crlf}{crlf}`) ?? 0:].split(`\n`) {
+        if line.starts_with("event") or line.starts_with("data") {
+            print(line)
+        }
+    }''', "event: status\ndata: ready"],
+]

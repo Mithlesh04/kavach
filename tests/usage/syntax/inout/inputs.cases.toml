@@ -1,0 +1,30 @@
+schema = 1
+item = "inout"
+category = "inputs"
+about = "An inout argument is {input}, and the change reaches it."
+spec = "3.9, 3.10, 2.4, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "let, record, list, operator.compound-assignment"
+template = """
+fn bump(inout n: Int) {
+    n += 1
+}
+
+{top}fn main() {
+    {prep}
+    bump({arg})
+    print({show})
+}
+"""
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "arg", "show", "out"]
+rows = [
+  ["a-let", "", "let count = 4", "count", "count", "5"],
+  ["a-field-of-a-let", "type User {\n    age: Int\n}\n\n", "let user = User(age: 30)", "user.age", "user.age", "31"],
+  ["a-list-item", "", "let scores = [7, 8]", "scores[1]", "scores", "[7, 9]"],
+  ["a-field-of-a-list-item", "type Line {\n    qty: Int\n}\n\n", "let lines = [Line(qty: 1), Line(qty: 2)]", "lines[0].qty", "lines[0].qty", "2"],
+  ["an-item-of-a-nested-list", "", "let grid = [[1, 2], [3, 4]]", "grid[1][0]", "grid", "[[1, 2], [4, 4]]"],
+  ["an-item-at-a-worked-out-index", "fn pick() -> Int {\n    print(\"picked\")\n    1\n}\n\n", "let sizes = [10, 20]", "sizes[pick()]", "sizes", "picked\n[10, 21]"],
+  ["an-inout-parameter-passed-on", "fn bump_twice(inout total: Int) {\n    bump(total)\n    bump(total)\n}\n\n", "let total = 0\n    bump_twice(total)", "total", "total", "3"],
+]

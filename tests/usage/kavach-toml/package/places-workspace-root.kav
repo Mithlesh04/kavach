@@ -1,0 +1,35 @@
+// Item: kavach-toml.package.unsafe
+// Category: places
+// About: A workspace root may be a package too, and its own [package] unsafe = true lets its program use an unsafe block.
+// Spec: 10.14, 6.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, kavach-toml.workspace.members
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [workspace]
+//     members = ["packages/*"]
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// expect output: 7
+
+fn main() {
+    unsafe {
+        const cells: Ptr<UInt8> = alloc(2)
+        cells.write(0, 7)
+        print(cells.read(0))
+        free(cells)
+    }
+}

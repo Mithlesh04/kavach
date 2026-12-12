@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if-let, operator.default, dict
+// Uses: if let, operator.default, dict
 // expect output: Asha is 31
 // expect output: 0
 

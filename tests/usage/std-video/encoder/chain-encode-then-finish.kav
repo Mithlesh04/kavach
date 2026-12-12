@@ -1,0 +1,25 @@
+// Item: std.video.encoder
+// Category: chain
+// About: The packets `encode` gives for one picture, joined with what `finish` gives, are that picture's one packet, a key packet.
+// Spec: 14.38, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, list.len
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 1 packet, key: true
+
+use std.gpu
+use std.video
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(1.0, 0.5, 0.0)
+    frame.show()
+    const enc = try video.encoder(64, 64, 30)
+    const packets = (try enc.encode(canvas)) + (try enc.finish())
+    print(`{packets.len()} packet, key: {packets[0].key}`)
+}

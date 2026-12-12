@@ -1,0 +1,30 @@
+schema = 1
+item = "std.time.local_zone"
+category = "mix"
+about = "A lambda keeps the machine's zone, which TZ={tz} names, and writes moments with it; a for loop numbers them, and an if expression names the zone: {name}."
+spec = "14.4, 3.3, 2.2, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, list.enumerate, for, if, std.time.Zone.format"
+env = { TZ = "{tz}" }
+template = '''
+use std.time
+
+fn main() {
+    const here = time.local_zone()
+    const times = [1_793_783_130_000, 1_782_907_200_000].map(ms => here.format(ms, "D MMM HH:mm Z"))
+    for (i, t) in times.enumerate() {
+        print(`{{i + 1}}. {{t}}`)
+    }
+    const label = if here.name == "UTC" { "on UTC" } else { here.name }
+    print(label)
+}
+'''
+expect_output = ["1. {first}", "2. {second}", "{label}"]
+columns = ["name", "tz", "first", "second", "label"]
+rows = [
+  ["india",                "Asia/Kolkata",     "4 Nov 14:35 +05:30", "1 Jul 17:30 +05:30", "Asia/Kolkata"],
+  ["berlin-after-a-colon", ":Europe/Berlin",   "4 Nov 10:05 +01:00", "1 Jul 14:00 +02:00", "Europe/Berlin"],
+  ["new-york",             "America/New_York", "4 Nov 04:05 -05:00", "1 Jul 08:00 -04:00", "America/New_York"],
+  ["utc",                  "UTC",              "4 Nov 09:05 +00:00", "1 Jul 12:00 +00:00", "on UTC"],
+]

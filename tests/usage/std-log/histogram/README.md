@@ -13,6 +13,7 @@
 | n/a | chain | | it gives nothing |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda given to `for_each` |
 | [mix-inside-a-span](mix-inside-a-span.kav) | mix | positive | inside a span, with both named arguments |
+| [mix-bounds-from-a-module-constant](mix-bounds-from-a-module-constant.kav) | mix | positive | bounds from a module constant, attributes from records |
 | [edges-one-bound-and-zero](edges-one-bound-and-zero.kav) | edges | positive | one bound, `0.0`, a value past the last bound |
 | [misuse-one-bound-not-a-list](misuse-one-bound-not-a-list.kav) | misuse | negative | one bound not in a list |
 | [fails-bounds-out-of-order](fails-bounds-out-of-order.kav) | fails | failure | a bound smaller than the one before |

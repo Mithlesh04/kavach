@@ -1,0 +1,20 @@
+// Item: std.net.UdpSocket.send_all
+// Category: misuse
+// About: send_all gives no value, not a count of what it sent: the count is the length of the list given.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address
+// Fix:
+//     try sock.send_all(batch)
+//     print(batch.len())
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const batch = [Datagram(data: "a".bytes(), from: sock.address())]
+    print(try sock.send_all(batch))       // error: no-value
+}

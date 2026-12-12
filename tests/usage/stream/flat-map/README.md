@@ -2,7 +2,7 @@
 
 `s.flat_map(f)` gives a new stream of the items of each list `f(item)` gives, in order. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Streams are not built yet (spec 2.22 says so): every case here says `Known-bug: not built (spec 2.22)`, and every table row has a `known_bug` entry.
+Spec 2.22 says `flat_map` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

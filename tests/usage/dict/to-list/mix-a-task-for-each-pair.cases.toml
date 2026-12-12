@@ -1,0 +1,31 @@
+schema = 1
+item = "dict.to_list"
+category = "mix"
+about = "A task is spawned for each pair of to_list ({id}), and the results are waited for in the list's order."
+spec = "14.2, 2.2, 9.1, 5.3, 4.4, 1.12"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch, for, list.push, destructuring"
+template = '''
+fn line_total(item: String, count: Int, price: Int) -> String {{
+    `{{item}}: {{count * price}}`
+}}
+
+fn main() {{
+    const order: {{String: Int}} = {order}
+    let tasks: [Task<String>] = []
+    for (item, count) in order.to_list() {{
+        tasks.push(spawn line_total(item, count, 10))
+    }}
+    for task in tasks {{
+        print(task.wait() catch "failed")
+    }}
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "order", "shown"]
+rows = [
+  ["two-pairs",     '{"tea": 2, "jam": 1}',                 "tea: 20\njam: 10"],
+  ["a-key-twice",   '{"rusk": 3, "tea": 1, "rusk": 4}',     "rusk: 40\ntea: 10"],
+  ["one-pair",      '{"salt": 0}',                          "salt: 0"],
+]

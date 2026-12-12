@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.random.Key.uniform
+// Uses: std.random.Key.uniform, float.bits
 // expect output: true
 
 use std.random
@@ -15,5 +15,5 @@ pub fn noise(seed: Int) -> Float {
 }
 
 fn main() {
-    print(noise(3) == noise(3))
+    print(noise(3).bits() == noise(3).bits())
 }

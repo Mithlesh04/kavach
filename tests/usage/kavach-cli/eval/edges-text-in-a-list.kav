@@ -1,0 +1,14 @@
+// Item: kavach-cli.eval
+// Category: edges
+// About: kavach eval prints its value as print does, so text inside a list is shown in quotes.
+// Spec: 10.9, 1.11, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string, list
+// Command: kavach eval "[String(4), String(2)]"
+// expect output: ["4", "2"]
+
+fn main() {
+    print("not this one")
+}

@@ -1,0 +1,23 @@
+// Item: std.log.gauge
+// Category: mix
+// About: A function that sets a gauge has an example line, which kavach test runs; it uses no capability, so the example may call it.
+// Spec: 14.12, 7.6, 7.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example
+// expect output: 3
+// expect test pass
+
+use std.log
+
+fn backlog(jobs: [Int]) -> Int
+    example backlog([4, 9]) == 2
+{
+    log.gauge("backlog", Float(jobs.len()))
+    jobs.len()
+}
+
+fn main() {
+    print(backlog([1, 2, 3]))
+}

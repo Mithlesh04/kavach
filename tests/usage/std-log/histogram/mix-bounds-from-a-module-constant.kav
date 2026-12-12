@@ -1,0 +1,26 @@
+// Item: std.log.histogram
+// Category: mix
+// About: Bounds come from a module constant and attributes from each record's field, in a for loop.
+// Spec: 14.12, 1.13, 4.4, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, record, for
+// expect output: 2
+
+use std.log
+
+const bounds = [0.1, 0.5, 1.0]
+
+type Request {
+    route: String
+    seconds: Float
+}
+
+fn main() {
+    const requests = [Request(route: "/cart", seconds: 0.2), Request(route: "/pay", seconds: 0.9)]
+    for request in requests {
+        log.histogram("request_seconds", request.seconds, attributes: {"route": request.route}, bounds: bounds)
+    }
+    print(requests.len())
+}

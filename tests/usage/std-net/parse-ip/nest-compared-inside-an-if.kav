@@ -1,0 +1,19 @@
+// Item: std.net.parse_ip
+// Category: nest
+// About: Two addresses parsed inside an if condition are equal when their fields are, however the text wrote them.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// expect output: same address
+
+use std.net
+
+fn main() ! Error {
+    if (try net.parse_ip("0:0:0:0:0:0:0:1")) == (try net.parse_ip("::1")) {
+        print("same address")
+    } else {
+        print("different addresses")
+    }
+}

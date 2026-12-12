@@ -1,0 +1,26 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop over a dict keeps each reading beside `{call}` in a tuple, and the dict prints whole."
+spec = "14.2, 14.5, 2.1, 1.11, 2.2, 2.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, tuple, for"
+template = '''
+fn main() {
+    const readings: {String: {in_type}} = {"north": {a}, "south": {b}}
+    let shown: {String: ({in_type}, {out_type})} = {:}
+    for (name, reading) in readings {
+        shown[name] = (reading, {call})
+    }
+    print(shown)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "bigint.abs", "BigInt", "BigInt", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "{\"north\": (-1180591620717411303424, 1180591620717411303424), \"south\": (100000000000000000000, 100000000000000000000)}"],
+  ["clamp", "bigint.clamp", "BigInt", "BigInt", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "{\"north\": (-1180591620717411303424, 0), \"south\": (100000000000000000000, 10000000000000000000)}"],
+  ["max", "bigint.max", "BigInt", "BigInt", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "{\"north\": (-1180591620717411303424, 18446744073709551616), \"south\": (100000000000000000000, 100000000000000000000)}"],
+  ["min", "bigint.min", "BigInt", "BigInt", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "{\"north\": (-1180591620717411303424, -1180591620717411303424), \"south\": (100000000000000000000, 18446744073709551616)}"],
+]

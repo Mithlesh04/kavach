@@ -1,0 +1,25 @@
+schema = 1
+item = "std.uuid.Uuid"
+category = "edges"
+about = "{text} holds high {high} and low {low}."
+spec = "14.36"
+since = "1.0.0"
+source = "ai"
+uses = "std.uuid.parse"
+template = '''
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("{text}")
+    print(id.high, id.low)
+}
+'''
+expect_output = ["{high} {low}"]
+columns = ["case", "text", "high", "low"]
+rows = [
+  ["nil",            "00000000-0000-0000-0000-000000000000", "0",                    "0"],
+  ["max",            "ffffffff-ffff-ffff-ffff-ffffffffffff", "-1",                   "-1"],
+  ["top-bit-only",   "80000000-0000-0000-8000-000000000000", "-9223372036854775808", "-9223372036854775808"],
+  ["below-top-bit",  "7fffffff-ffff-ffff-7fff-ffffffffffff", "9223372036854775807",  "9223372036854775807"],
+  ["one-and-one",    "00000000-0000-0001-0000-000000000001", "1",                    "1"],
+]

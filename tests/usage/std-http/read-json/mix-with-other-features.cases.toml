@@ -1,0 +1,96 @@
+schema = 1
+item = "std.http.read_json"
+category = "mix"
+about = "http.read_json {what}, from requests made by hand."
+spec = "14.11, 2.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{imports}
+
+{top}
+
+fn post(body: String) -> Request {
+    Request(method: "POST", path: "/orders", headers: [], body: body.bytes())
+}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "imports", "top", "body", "shown"]
+rows = [
+  ["optional-and-default-fields-printed-whole", "decodes a record whose fields may be left out or take a default, printed whole", "2.4, 2.7, 1.11", "record", "use std.http", '''pub type Line {
+    item: String
+    qty: Int = 1
+    note?: String
+}''', '''print(try http.read_json<Line>(post(`\{"item": "tea"}`)))
+    print(try http.read_json<Line>(post(`\{"item": "cake", "qty": 2, "note": "warm"}`)))''', '''Line(item: "tea", qty: 1, note: none)\nLine(item: "cake", qty: 2, note: "warm")'''],
+  ["catch-matches-invalid-by-variant", "fails on null for a field with a default and on a field the record lacks, and a catch matches Invalid to list the paths", "5.3, 4.3, 4.4", "catch, match, return, list.map, for", "use std.http\nuse std.json", '''pub type Line {
+    item: String
+    qty: Int = 1
+}
+
+fn problems(body: String) -> [String] {
+    const line = http.read_json<Line>(post(body)) catch e => match e {
+        JsonError.Invalid(problems: found) => return found.map(p => p.path),
+        _ => return ["not JSON"],
+    }
+    [`ok: {line.item}`]
+}''', '''for body in [`\{"item": "tea", "qty": null}`, `\{"item": "tea", "size": "L"}`, "tea", `\{"item": "tea"}`] {
+        print(problems(body))
+    }''', '''["qty"]\n["size"]\n["not JSON"]\n["ok: tea"]'''],
+  ["match-on-ok-with-a-guard", "is matched with ok and err, a guard telling a large order from a small one", "4.3, 5.4, 2.4", "match, record", "use std.http", '''pub type Line {
+    item: String
+    qty: Int = 1
+}
+
+fn size_of(r: Request) -> String {
+    match http.read_json<Line>(r) {
+        ok(line) if line.qty > 5 => `bulk {line.item}`,
+        ok(line) => line.item,
+        err(_) => "bad order",
+    }
+}''', '''print(size_of(post(`\{"item": "tea", "qty": 6}`)))
+    print(size_of(post(`\{"item": "cake"}`)))
+    print(size_of(post("[1]")))''', "bulk tea\ncake\nbad order"],
+  ["optional-field-with-if-let-and-optional-chain", "decodes a field that may be left out, read with if let and with ?.", "2.4, 2.7, 4.2", "if let, operator.optional-chain, operator.default", "use std.http", '''pub type Note {
+    text?: String
+}''', '''for body in [`\{"text": "warm"}`, `\{}`] {
+        const note = try http.read_json<Note>(post(body))
+        if let text = note.text {
+            print(text.upper())
+        } else {
+            print("no note")
+        }
+        print(note.text?.len() ?? 0)
+    }''', "WARM\n4\nno note\n0"],
+  ["a-dict-in-a-for-loop-with-continue", "decodes a dict, whose entries a for loop visits in the body's order, skipping zeros", "2.2, 4.4, 4.6, 1.13", "dict, for, continue, module-constant", "use std.http", '''const order = `\{"tea": 3, "milk": 0, "cake": 1}`''', '''const counts = try http.read_json<{String: Int}>(post(order))
+    for (item, n) in counts {
+        if n == 0 {
+            continue
+        }
+        print(`{item}: {n}`)
+    }''', "tea: 3\ncake: 1"],
+  ["generic-function-with-a-fallback", "runs in a generic function that gives a fallback of the type asked when the body isn't one", "2.9, 5.3", "generics, catch", "use std.http", '''fn read_or<T>(r: Request, fallback: T) -> T {
+    http.read_json<T>(r) catch _ => fallback
+}''', '''print(read_or(post("5"), 0))
+    print(read_or(post("five"), 0))
+    print(read_or<[String]>(post(`["a", "b"]`), []))''', '''5\n0\n["a", "b"]'''],
+  ["tasks-waited-in-order", "runs in a task for each request, and the tasks are waited for in order, a bad body caught", "9.1, 5.3, 4.6", "spawn, task.wait, catch, continue, list.push", "use std.http", '''pub type Line {
+    item: String
+    qty: Int = 1
+}''', '''let tasks: [Task<Line>] = []
+    for body in [`\{"item": "tea"}`, "{", `\{"item": "cake", "qty": 2}`] {
+        tasks.push(spawn http.read_json<Line>(post(body)))
+    }
+    for task in tasks {
+        const line = task.wait() catch _ => {
+            print("bad body")
+            continue
+        }
+        print(`{line.qty} {line.item}`)
+    }''', "1 tea\nbad body\n2 cake"],
+]

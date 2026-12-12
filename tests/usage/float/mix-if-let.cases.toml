@@ -1,0 +1,39 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` on the first reading, inside an if let that has an else for an empty list."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 4.2, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "if let, list.first, string"
+template = '''
+fn describe(readings: [{in_type}]) -> String {
+    if let reading = readings.first() {
+        const shown = {call}
+        `first: {{shown}}`
+    } else {
+        "no readings"
+    }
+}
+
+fn main() {
+    print(describe([{a}, {b}]))
+    print(describe([]))
+}
+'''
+expect_output = ["first: {first}", "no readings"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first"]
+rows = [
+  ["abs", "float.abs", "Float", "reading.abs()", "-2.75", "12.5", "2.75"],
+  ["clamp", "float.clamp", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "0.0"],
+  ["fract", "float.fract", "Float", "reading.fract()", "-2.75", "12.5", "0.25"],
+  ["max", "float.max", "Float", "reading.max(1.5)", "-2.75", "12.5", "1.5"],
+  ["min", "float.min", "Float", "reading.min(1.5)", "-2.75", "12.5", "-2.75"],
+  ["compare", "float.compare", "Float", "reading.compare(1.5) < 0", "0.75", "2.5", "true"],
+  ["near", "float.near", "Float", "reading.near(0.3)", "0.30000000000000004", "0.31", "true"],
+  ["is-finite", "float.is_finite", "Float", "reading.is_finite()", "2.5", "infinity", "true"],
+  ["is-infinite", "float.is_infinite", "Float", "reading.is_infinite()", "-infinity", "2.5", "true"],
+  ["is-nan", "float.is_nan", "Float", "reading.is_nan()", "0.0 / 0.0", "2.5", "true"],
+  ["bits", "float.bits", "Float", "reading.bits()", "1.0", "-2.5", "4607182418800017408"],
+  ["from-bits", "float.from_bits", "UInt64", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "2.0"],
+]

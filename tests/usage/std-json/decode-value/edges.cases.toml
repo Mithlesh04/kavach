@@ -18,7 +18,7 @@ columns = ["name", "type", "text", "shown"]
 rows = [
   ['null-for-an-optional',  'Int?',           '"null"',          'none'],
   ['an-empty-array',        '[Int]',          '"[]"',            '[]'],
-  ['an-empty-object',       '{String: Int}',  '"{}"',            '{}'],
+  ['an-empty-object',       '{String: Int}',  '"{}"',            '{:}'],
   ['json-stays-json',       'Json',           '`[1, "a"]`',      '[1,"a"]'],
   ['unicode-text',          'String',         '`"नमस्ते"`',      'नमस्ते'],
   ['an-exponent-as-float',  'Float',          '"1e2"',           '100.0'],

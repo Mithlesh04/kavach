@@ -1,0 +1,26 @@
+schema = 1
+item = "panic"
+category = "inputs"
+about = "panic takes its message from {input}, stops the program with it and exits with code 101."
+spec = "5.6, 5.8, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {prep}panic({message})
+}
+'''
+expect_panic = "{shown}"
+expect_exit = 101
+columns = ["input", "top", "prep", "message", "shown"]
+rows = [
+  ["a-literal", "", "", "\"stock is gone\"", "stock is gone"],
+  ["a-template", "", "const left = -2\n    ", "`stock is {left}`", "stock is -2"],
+  ["a-const", "", "const reason = \"stock is gone\"\n    ", "reason", "stock is gone"],
+  ["a-let", "", "let reason = \"stock\"\n    reason += \" is gone\"\n    ", "reason", "stock is gone"],
+  ["a-call", "fn reason() -> String {\n    \"stock is gone\"\n}\n\n", "", "reason()", "stock is gone"],
+  ["joined-text", "", "const item = \"tea\"\n    ", "\"no \" + item", "no tea"],
+  ["a-method-result", "", "const item = \"tea\"\n    ", "item.upper()", "TEA"],
+  ["an-if", "", "const left = 0\n    ", "if left == 0 { \"empty\" } else { \"low\" }", "empty"],
+  ["a-field", "type Problem {\n    text: String\n}\n\n", "const problem = Problem(text: \"stock is gone\")\n    ", "problem.text", "stock is gone"],
+]

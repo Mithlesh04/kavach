@@ -1,0 +1,28 @@
+// Item: kavach-toml.env
+// Category: inputs
+// About: Every value from .env is text, so the program converts each: "8080" to 8080, "true" to true, "a,b,c" to a list of three.
+// Spec: 10.13, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, try, catch, string.split
+// File: kavach.toml
+//     [package]
+//     name = "shop-api"
+//     version = "0.3.0"
+// File: .env
+//     PORT=8080
+//     DEBUG=true
+//     HOSTS=a,b,c
+// expect output: 8080
+// expect output: true
+// expect output: ["a", "b", "c"]
+
+fn main() ! Error {
+    const port = try Int(reveal(try env("PORT")))
+    const debug = try Bool(reveal(env("DEBUG") catch "false"))
+    const hosts = reveal(try env("HOSTS")).split(",")
+    print(port)
+    print(debug)
+    print(hosts)
+}

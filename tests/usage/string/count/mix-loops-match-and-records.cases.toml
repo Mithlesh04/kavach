@@ -1,0 +1,78 @@
+schema = 1
+item = "string.count"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.3, 4.4, 2.2, 2.4, 2.5, 2.7, 3.3, 7.6, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.words, for, list.enumerate, match, list.sum, lambda, dict, dict.get, operator.optional-chain, operator.default, record, record.methods, example"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-with-enumerate", "count runs on each line of a CSV text, numbered by enumerate, inside a template.", "", '''
+    const csv = `name,age\nasha,31,pune\nravi`
+    for (i, line) in csv.lines().enumerate() {
+        print(`line {i} fields={line.count(",") + 1}`)
+    }''', '''
+line 0 fields=2
+line 1 fields=3
+line 2 fields=1'''],
+  ["lambda-in-sum", "A lambda given to sum adds up how many dashes each text holds.", "", '''
+    print(["a-b", "c", "d-e-f"].sum(s => s.count("-")))''', "3"],
+  ["words-into-a-dict", "A for loop over words fills a dict keyed by text with how often each word is in the whole text.", "", '''
+    const text = "the cat and the hat"
+    let seen: {String: Int} = {:}
+    for word in text.words() {
+        seen[word] = text.count(word)
+    }
+    print(seen)''', '{"the": 2, "cat": 1, "and": 1, "hat": 1}'],
+  ["match-with-a-guard", "A match on count's result has arms for exact numbers, a guard and a default.", '''
+fn mood(text: String) -> String {
+    match text.count("!") {
+        0 => "calm",
+        1 => "excited",
+        n if n > 3 => "shouting",
+        _ => "loud",
+    }
+}
+
+''', '''
+    for text in ["hi", "hi!", "hi!!", "hi!!!!"] {
+        print(mood(text))
+    }''', '''
+calm
+excited
+loud
+shouting'''],
+  ["record-method-with-sum", "A record's method sums count over a list of vowels with a lambda.", '''
+type Sentence {
+    text: String
+
+    fn vowels(self) -> Int {
+        ["a", "e", "i", "o", "u"].sum(v => self.text.count(v))
+    }
+}
+
+''', '''
+    print(Sentence(text: "banana bread").vowels())''', "5"],
+  ["example-line", "A function that counts commas has an example line, and main calls it.", '''
+fn commas(line: String) -> Int
+    example commas("a,b,c") == 2
+{
+    line.count(",")
+}
+
+''', '''
+    print(commas("x,y"))''', "1"],
+  ["dict-get-optional-chain", "count runs through ?. on a dict's get: a missing key gives none, or the ?? default.", "", '''
+    const reviews = {"tea": "good good fine"}
+    print(reviews.get("tea")?.count("good") ?? 0)
+    print(reviews.get("coffee")?.count("good"))''', '''
+2
+none'''],
+]

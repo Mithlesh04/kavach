@@ -1,0 +1,27 @@
+// Item: kavach-toml.c.libraries
+// Category: stages
+// About: kavach check needs no prebuilt library, so a program that calls one checks clean though the package has none for any system the case runs on.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe
+// Stages: check
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     libraries = { "riscv64-linux" = "lib/libcalc.a" }
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

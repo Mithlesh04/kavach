@@ -1,0 +1,24 @@
+schema = 1
+item = "std.tasks.set_priority"
+category = "forms"
+about = "tasks.set_priority is called with {how}; each form asks for the same priority."
+spec = "9.9, 3.2, 14.1, 2.6"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+uses = "named-arguments"
+template = '''
+use std.tasks
+
+fn main() {
+    tasks.set_priority({call})
+    print("asked")
+}
+'''
+expect_output = ["asked"]
+columns = ["form", "call", "how"]
+rows = [
+  ["positional",      'Priority.High',          "the variant as it is written in spec 9.9"],
+  ["named-argument",  'p: Priority.High',       "its parameter named, `p:`"],
+  ["module-type",     'tasks.Priority.High',    "the type named through its module, `tasks.Priority`"],
+]

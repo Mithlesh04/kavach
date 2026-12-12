@@ -13,6 +13,7 @@
 | n/a | chain | | A `match` is not a call; its value is used as any value is |
 | [places-recursive-function](places-recursive-function.kav) | places | positive | In a function that calls itself on nested values |
 | [mix-count-in-a-loop](mix-count-in-a-loop.kav) | mix | positive | In a `for` loop over an array |
+| [mix-guards-and-fail.cases.toml](mix-guards-and-fail.cases.toml) | mix | positive, 4 rows | Guards on digits and text, `fail` for the rest, caught in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | `Json.Number` gives its digits as written |
 | [misuse-bare-variant](misuse-bare-variant.kav) | misuse | negative | A variant without `Json.` |
 | n/a | fails | | A `match` covers every variant, so it can't fail while running |

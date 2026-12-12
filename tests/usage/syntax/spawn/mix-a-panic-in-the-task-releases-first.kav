@@ -1,0 +1,32 @@
+// Item: spawn
+// Category: mix
+// About: A panic in a task runs the cleanup of what the task holds before .wait() gives the error, and the program goes on.
+// Spec: 9.1, 5.6, 6.1, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, catch, interface
+// Only: interp
+// expect output: released work
+// expect output: 0
+// expect test fail
+
+type Guard: Drop {
+    name: String
+
+    fn drop(self) {
+        print(`released {self.name}`)
+    }
+}
+
+fn work(at: Int) -> Int {
+    const g = Guard(name: "work")
+    const xs = [1]
+    xs[at] + g.name.len()
+}
+
+fn main() {
+    const t = spawn work(3)
+    const n = t.wait() catch _ => 0
+    print(n)
+}

@@ -1,0 +1,35 @@
+schema = 1
+item = "provide"
+category = "inputs"
+about = "The value provided comes from {input}, worked out once before the block starts."
+spec = "3.12, 3.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Locale {
+    code: String
+}
+
+fn greet() -> String {
+    const locale = Locale.current() ?? Locale(code: "en")
+    if locale.code == "hi" { "namaste" } else { "hello" }
+}
+{top}
+fn main() {
+    {prep}provide Locale = {value} {
+        print(greet())
+    }
+}
+'''
+expect_output = ["namaste"]
+columns = ["input", "top", "prep", "value"]
+rows = [
+  ["a-record-written-out", "", "", "Locale(code: \"hi\")"],
+  ["a-const", "", "const hindi = Locale(code: \"hi\")\n    ", "hindi"],
+  ["a-let", "", "let chosen = Locale(code: \"en\")\n    chosen = Locale(code: \"hi\")\n    ", "chosen"],
+  ["a-call", "\nfn hindi() -> Locale {\n    Locale(code: \"hi\")\n}\n", "", "hindi()"],
+  ["an-if", "", "const in_india = true\n    ", "if in_india { Locale(code: \"hi\") } else { Locale(code: \"en\") }"],
+  ["a-with-copy", "", "const base = Locale(code: \"en\")\n    ", "base with { code: \"hi\" }"],
+  ["a-list-item", "", "const locales = [Locale(code: \"en\"), Locale(code: \"hi\")]\n    ", "locales[1]"],
+  ["a-field-made-from-text", "", "const code = \"HI\"\n    ", "Locale(code: code.lower())"],
+]

@@ -1,0 +1,17 @@
+// Item: std.devices.serial_ports
+// Category: misuse
+// About: serial_ports gives a list and never fails, so try on it handles an error that can't happen.
+// Spec: 14.18, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const paths = devices.serial_ports()
+// expect compile error
+
+use std.devices
+
+fn main() ! Error uses Serial, Console {
+    const paths = try devices.serial_ports()     // error: can-fail
+    print(paths.len())
+}

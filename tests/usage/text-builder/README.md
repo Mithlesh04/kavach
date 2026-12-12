@@ -8,7 +8,7 @@ Text being made, changed in place: the `TextBuilder` type ([2.18](../../../docs/
 |---|---|---|
 | [declare-refused.cases.toml](declare-refused.cases.toml) | declare | negative, 2 rows |
 | [declare.matrix.toml](declare.matrix.toml) | declare | positive, matrix |
-| n/a | limits | No limit but memory (2.25); the `len` and `push` edges tables cover empty text |
+| [limits.cases.toml](limits.cases.toml) | limits | positive, 7 rows |
 | n/a | literals | A builder has no literal: it is made by `TextBuilder(…)` |
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 4 rows |
 | n/a | ops | 2.18 gives a builder no operators: compare or join its `to_string()` |

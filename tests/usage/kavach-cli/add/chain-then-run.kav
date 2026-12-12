@@ -1,0 +1,29 @@
+// Item: kavach-cli.add
+// Category: chain
+// About: After kavach add, kavach run builds the program with the new dependency, which it uses with use.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.run, use
+// Command: kavach add geometry --path libs/geometry
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect output: 6
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

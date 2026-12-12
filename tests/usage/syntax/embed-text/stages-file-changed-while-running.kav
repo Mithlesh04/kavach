@@ -19,7 +19,7 @@
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
-    try fs.write_text("assets/help.txt", "Changed while running.\n")
+    try fs.write_text("assets/help.txt", `Changed while running.\n`)
     print(embed_text("assets/help.txt").trim())
-    try fs.write_text("assets/help.txt", "Press F1 for help.\n")
+    try fs.write_text("assets/help.txt", `Press F1 for help.\n`)
 }

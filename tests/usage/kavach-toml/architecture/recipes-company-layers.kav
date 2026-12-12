@@ -1,0 +1,53 @@
+// Item: kavach-toml.architecture
+// Category: recipes
+// About: A company writes its layers and which library may use which in the workspace root, before the compiler reads them.
+// Spec: 12.4, 12.2, 10.14, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.workspace.members, kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "company"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["libs/*"]
+//
+//     [dependencies]
+//     orders = { path = "libs/orders" }
+//
+//     [architecture]
+//     layers = ["apps", "agents", "libs"]
+//
+//     [architecture.modules]
+//     "libs/orders" = { may_use = ["libs/payments"] }
+//     "libs/payments" = { may_use = [] }
+// File: libs/orders/kavach.toml
+//     [package]
+//     name = "orders"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     payments = { path = "../payments" }
+// File: libs/orders/src/lib.kav
+//     use payments
+//
+//     pub(out) fn place(cents: Int) -> Int {
+//         payments.charge(cents)
+//     }
+// File: libs/payments/kavach.toml
+//     [package]
+//     name = "payments"
+//     version = "0.1.0"
+// File: libs/payments/src/lib.kav
+//     pub(out) fn charge(cents: Int) -> Int {
+//         cents + 30
+//     }
+// expect output: 1030
+
+use orders
+
+fn main() {
+    print(orders.place(1_000))
+}

@@ -1,0 +1,76 @@
+schema = 1
+item = "string.ends_with"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.1, 4.3, 4.4, 2.2, 2.6, 2.7, 3.3, 5.1, 5.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.words, string.lower, for, if, match, operator.logic, dict, dict.get, operator.optional-chain, operator.default, list.count, lambda, error-type, fail, catch"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-in-a-loop", "A for loop over lines prints only the names that end with an extension.", "", '''
+    for name in `main.kav\nnotes.txt\nlib.kav`.lines() {
+        if name.ends_with(".kav") {
+            print(name)
+        }
+    }''', '''
+main.kav
+lib.kav'''],
+  ["match-guards-on-text", "A match on a file name uses ends_with in its guards, with or, and with a Char part.", '''
+fn kind(file: String) -> String {
+    match file {
+        f if f.ends_with(".png") or f.ends_with(".jpg") => "image",
+        f if f.ends_with('/') => "folder",
+        _ => "file",
+    }
+}
+
+''', '''
+    for file in ["photo.jpg", "docs/", "a.txt"] {
+        print(`{file} {kind(file)}`)
+    }''', '''
+photo.jpg image
+docs/ folder
+a.txt file'''],
+  ["dict-get-optional-chain", "ends_with runs through ?. on a dict's get; ?? gives false for a missing key.", "", '''
+    const paths = {"home": "/users/asha/"}
+    print(paths.get("home")?.ends_with('/') ?? false)
+    print(paths.get("work")?.ends_with('/') ?? false)''', '''
+true
+false'''],
+  ["lambda-in-count", "Lambdas given to count test endings as written and after lower.", "", '''
+    const files = ["a.kav", "b.KAV", "c.kav"]
+    print(files.count(f => f.ends_with(".kav")))
+    print(files.count(f => f.lower().ends_with(".kav")))''', '''
+2
+3'''],
+  ["words-in-an-if-expression", "An if expression picks a word by how each word ends.", "", '''
+    for word in "Done. Ready? Go!".words() {
+        const mark = if word.ends_with('?') { "question" } else if word.ends_with('.') { "stop" } else { "other" }
+        print(`{word} {mark}`)
+    }''', '''
+Done. stop
+Ready? question
+Go! other'''],
+  ["fail-and-catch", "A function fails when a name doesn't end with .csv, and catch shows the error in a template.", '''
+type NameError = NoExtension(name: String)
+
+fn check(name: String) -> String ! NameError {
+    if not name.ends_with(".csv") {
+        fail NameError.NoExtension(name: name)
+    }
+    name
+}
+
+''', '''
+    print(check("sales.csv") catch _ => "?")
+    print(check("sales.txt") catch e => `refused: {e}`)''', '''
+sales.csv
+refused: NoExtension(name: "sales.txt")'''],
+]

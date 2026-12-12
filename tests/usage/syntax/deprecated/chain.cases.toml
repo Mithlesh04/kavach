@@ -1,0 +1,30 @@
+schema = 1
+item = "deprecated"
+category = "chain"
+about = "A call to a deprecated function, then {what}, warns, and the function runs."
+spec = "12.6, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{line}
+fn paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+fn to_paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+{top}fn main() {
+{prep}    print({call})        // warning: deprecated
+}
+'''
+expect_output = ["{out}"]
+expect_warning = true
+columns = ["case", "line", "top", "prep", "call", "out", "what"]
+rows = [
+  ["then-max", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(12).max(5000)", "5000", "`max`"],
+  ["then-abs", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(-3).abs()", "300", "`abs`"],
+  ["converted-then-len", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "String(paise(12)).len()", "4", "`String`, then `len`"],
+  ["in-a-list-then-map", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "[paise(12)].map(p => p / 100)", "[12]", "`map` on a list holding it"],
+]

@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-call-result](inputs-call-result.kav) | inputs | positive | values of a function's result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-map](nest-in-map.kav) | nest | positive | inside a list's map lambda |
 | [chain-sum](chain-sum.kav) | chain | positive | values, then sum |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-sets-as-values.cases.toml](mix-sets-as-values.cases.toml) | mix | positive, 3 rows | a dict of sets built in a loop, its values' sizes |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, equal values, none, lists, Unicode |
 | [edges-no-limit](edges-no-limit.kav) | edges | positive | the values of a full dict can grow |
 | [misuse-values-as-a-number](misuse-values-as-a-number.kav) | misuse | negative | stored as an `Int` |

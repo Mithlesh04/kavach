@@ -1,0 +1,35 @@
+schema = 1
+item = "set.remove"
+category = "mix"
+about = "A record's method takes a copy of its set field, removes names in a for loop, and gives the record back with with; the record prints whole ({id})."
+spec = "14.2, 2.4, 2.5, 4.4, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, record.methods, with, for, set.of"
+template = '''
+type Mailing {
+    name: String
+    members: Set<String>
+
+    fn without(self, gone: [String]) -> Mailing {
+        let kept = self.members
+        for who in gone {
+            kept.remove(who)
+        }
+        self with { members: kept }
+    }
+}
+
+fn main() {
+    const news = Mailing(name: "news", members: Set.of("asha", "ravi", "mina"))
+    print(news.without({gone}))
+}
+'''
+expect_output = ["Mailing(name: \"news\", members: {left})"]
+columns = ["id", "gone", "left"]
+rows = [
+  ["one-name",       '["ravi"]',                  'Set.of("asha", "mina")'],
+  ["two-names",      '["mina", "asha"]',          'Set.of("ravi")'],
+  ["every-name",     '["asha", "ravi", "mina"]',  "Set.of()"],
+  ["nobody",         "[]",                        'Set.of("asha", "ravi", "mina")'],
+]

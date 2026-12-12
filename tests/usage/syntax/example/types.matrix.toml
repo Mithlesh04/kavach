@@ -1,0 +1,61 @@
+schema = 1
+item = "example"
+category = "types"
+about = "An example of a {shape.what} gives back {elem.type}, and kavach test checks it."
+spec = "7.6, 1.8, 2.9, 11.1"
+since = "1.0.0"
+source = "ai"
+uses = "generics"
+strength = "pairwise"
+template = '''
+{shape.code}
+'''
+expect_test = "pass"
+
+# Floats are in: `==` in an example line gets no warning about rounding (1.8).
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.shape]]
+name = "plain"
+what = "function"
+code = '''
+fn keep(value: {elem.type}) -> {elem.type}
+    example keep({elem.sample}) == {elem.sample}
+{
+    value
+}'''
+
+[[axes.shape]]
+name = "list"
+what = "function giving a list"
+code = '''
+fn twice(value: {elem.type}) -> [{elem.type}]
+    example twice({elem.sample}) == [{elem.sample}, {elem.sample}]
+{
+    [value, value]
+}'''
+
+[[axes.shape]]
+name = "generic"
+what = "generic function"
+code = '''
+fn keep<T>(value: T) -> T
+    example keep<{elem.type}>({elem.sample}) == {elem.sample}
+{
+    value
+}'''
+
+[[axes.shape]]
+name = "method"
+what = "method"
+code = '''
+type Holder {
+    value: {elem.type}
+
+    fn get(self) -> {elem.type}
+        example Holder(value: {elem.sample}).get() == {elem.sample}
+    {
+        self.value
+    }
+}'''

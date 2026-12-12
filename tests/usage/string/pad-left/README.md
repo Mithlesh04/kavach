@@ -14,8 +14,8 @@ Conformance: [text-already-wide-enough-is-not-padded](../../../conformance/14-st
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | pad_left lines up prices inside a template. |
 | [chain-after-upper](chain-after-upper.kav) | chain | positive | pad_left works on what upper gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
+| [mix-loops-records-and-lambdas.cases.toml](mix-loops-records-and-lambdas.cases.toml) | mix | positive, 6 rows | pad_left in a loop over a dict in a template, after a match guard, in a map lambda with a named fill, to the widest line, through ?., and in a record's method |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-text-width](misuse-text-width.kav) | misuse | negative | pad_left's width is an Int, not text. |
 | n/a | fails | | A width over 1,000,000 panics: already a conformance test, linked above |
 | [recipes-bill-with-prices](recipes-bill-with-prices.kav) | recipes | positive | Print a bill with the names lined up on the left and the prices on the right. |

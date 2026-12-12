@@ -1,0 +1,19 @@
+// Item: std.uuid.Uuid.display
+// Category: recipes
+// About: An upload is saved under its id's text, which is safe in a file name as it holds only digits, a to f and dashes.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: uploads/0190163d-8694-739b-aea5-966c26f8ad91.png
+
+use std.uuid
+
+fn upload_path(id: uuid.Uuid) -> String {
+    `uploads/{id}.png`
+}
+
+fn main() ! Error {
+    print(upload_path(try uuid.parse("0190163D-8694-739B-AEA5-966C26F8AD91")))
+}

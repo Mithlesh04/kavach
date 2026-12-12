@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, std.fs.FileReader.read_at, bytes.text"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -20,7 +20,7 @@ fn main() ! FsError uses Fs, Console {
     print("[" + (part.text() ?? "?") + "]")
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["[{shown}]"]
 columns = ["name", "setup", "args", "shown"]
 rows = [

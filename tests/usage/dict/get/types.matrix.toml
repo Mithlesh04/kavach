@@ -1,0 +1,23 @@
+schema = 1
+item = "dict.get"
+category = "types"
+about = "get of the sample key in a dict keyed by {elem.type}, {fill.name}, is {fill.out}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const counts: Dict<{elem.type}, Int> = {fill.code}
+    print(counts.get({elem.sample}))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "{{:}}", out = "none" },
+  { name = "one", code = "{{[{elem.sample}]: 1}}", out = "1" },
+  { name = "many", code = "{{[{elem.other}]: 2, [{elem.sample}]: 1}}", out = "1" },
+]

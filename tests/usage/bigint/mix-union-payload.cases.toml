@@ -1,0 +1,30 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A match takes a reading out of a union variant's payload and shows `{call}` as text."
+spec = "14.2, 14.5, 2.1, 1.11, 2.6, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "union, match"
+template = '''
+type Reading = Taken(value: {in_type}) | Lost
+
+fn shown(sample: Reading) -> String {
+    match sample {
+        Reading.Taken(value: reading) => String({call}),
+        Reading.Lost => "lost",
+    }
+}
+
+fn main() {
+    print(shown(Reading.Taken(value: {a})), shown(Reading.Lost))
+}
+'''
+expect_output = ["{first} lost"]
+columns = ["case", "func", "in_type", "call", "a", "first"]
+rows = [
+  ["abs", "bigint.abs", "BigInt", "reading.abs()", "-1180591620717411303424", "1180591620717411303424"],
+  ["clamp", "bigint.clamp", "BigInt", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "0"],
+  ["max", "bigint.max", "BigInt", "reading.max(18446744073709551616)", "-1180591620717411303424", "18446744073709551616"],
+  ["min", "bigint.min", "BigInt", "reading.min(18446744073709551616)", "-1180591620717411303424", "-1180591620717411303424"],
+]

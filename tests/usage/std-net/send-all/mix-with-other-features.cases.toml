@@ -1,0 +1,43 @@
+schema = 1
+item = "std.net.UdpSocket.send_all"
+category = "mix"
+about = "sock.send_all {what}."
+spec = "14.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.address, {uses}"
+needs = "net"
+template = '''
+use std.net
+
+{top}fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["inside-a-host-limit", "is called inside a function with uses Net(host: \"127.0.0.1\"), which allows every address of the batch", "8.1, 14.2", "uses, list.map, lambda", '''fn send_words(sock: UdpSocket, to: String, words: [String]) -> String uses Net(host: "127.0.0.1") {
+    sock.send_all(words.map(w => Datagram(data: w.bytes(), from: to))) catch e => return `{e}`
+    `sent {words.len()}`
+}
+
+''', '''print(send_words(client, server.address(), ["tea", "milk"]))''', "sent 2"],
+  ["built-in-a-for-loop-with-continue", "sends a batch a for loop builds from a dict of orders, an order of none skipped with continue", "2.2, 2.7, 4.4, 4.6", "dict, for, continue, list.push", "", '''const orders: {String: Int?} = {"tea": 2, "cake": none, "milk": 1}
+    let batch: [Datagram] = []
+    for (item, qty) in orders {
+        if qty == none {
+            continue
+        }
+        batch.push(Datagram(data: `{item} x {qty ?? 0}`.bytes(), from: server.address()))
+    }
+    try client.send_all(batch)
+    print(`sent {batch.len()} orders`)''', "sent 2 orders"],
+  ["answers-what-came-by-changing-only-data", "answers the datagrams one receive_some gave, each keeping its from and given new data, so every one that came is answered, whatever was lost", "5.3, 9.6, 14.2", "std.net.UdpSocket.receive_some, timeout, catch, list.map, lambda", "", '''try client.send_all([Datagram(data: "ping".bytes(), from: server.address())])
+    const got = server.receive_some().timeout(1.seconds) catch _ => []
+    const replies = got.map(d => Datagram(data: "pong".bytes(), from: d.from))
+    try server.send_all(replies)
+    print(`answered every one: {replies.len() == got.len()}`)''', "answered every one: true"],
+]

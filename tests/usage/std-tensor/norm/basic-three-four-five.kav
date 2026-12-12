@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.norm
+// Category: basic
+// About: The norm of [3.0, 4.0] is the square root of 9 + 16.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: 5.0
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([3.0, 4.0]).norm())
+}

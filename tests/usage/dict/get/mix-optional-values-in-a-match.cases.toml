@@ -1,0 +1,30 @@
+schema = 1
+item = "dict.get"
+category = "mix"
+about = "get on a dict of optional values ({id}) is matched in a for loop, with a guard for zero, and the dict is printed whole."
+spec = "2.2, 2.7, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, optional"
+template = '''
+fn main() {{
+    const stock: {{String: Int?}} = {stock}
+    for name in ["tea", "jam", "rusk"] {{
+        const line = match stock.get(name) {{
+            none => "unknown"
+            count if count == 0 => "sold out"
+            count => `{{count}} left`
+        }}
+        print(`{{name}}: {{line}}`)
+    }}
+    print(stock)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "stock", "shown"]
+rows = [
+  ["every-key",      '{"tea": 3, "jam": 0, "rusk": 12}',      'tea: 3 left\njam: sold out\nrusk: 12 left\n{"tea": 3, "jam": 0, "rusk": 12}'],
+  ["a-none-value",   '{"tea": 3, "jam": none}',               'tea: 3 left\njam: unknown\nrusk: unknown\n{"tea": 3, "jam": none}'],
+  ["empty",          '{:}',                                   'tea: unknown\njam: unknown\nrusk: unknown\n{:}'],
+  ["a-key-twice",    '{"rusk": 5, "tea": 0, "rusk": none}',   'tea: sold out\njam: unknown\nrusk: unknown\n{"rusk": none, "tea": 0}'],
+]

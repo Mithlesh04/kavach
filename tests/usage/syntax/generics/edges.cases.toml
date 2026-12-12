@@ -1,0 +1,25 @@
+schema = 1
+item = "generics"
+category = "edges"
+about = "Generics at an edge: {edge}."
+spec = "2.9, 2.7, 3.4, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, list, optional, function-values"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["edge", "top", "code", "out"]
+rows = [
+  ["nothing-says-t-so-it-is-written", "fn zero<T>() -> T? {\n    none\n}\n\n", "print(zero<Int>())", "none"],
+  ["an-empty-list", "fn first<T>(items: [T]) -> T? {\n    items.get(0)\n}\n\n", "const empty: [String] = []\n    print(first(empty) ?? \"nothing\")", "nothing"],
+  ["t-is-a-function-type", "fn same<T>(item: T) -> T {\n    item\n}\n\n", "const inc = same((n: Int) => n + 1)\n    print(inc(1))", "2"],
+  ["t-is-an-optional", "fn same<T>(item: T) -> T {\n    item\n}\n\n", "const nick: String? = none\n    print(same(nick) ?? \"guest\")", "guest"],
+  ["the-same-parameters-swapped-in-a-call-to-itself", "fn swap<A, B>(a: A, b: B, n: Int) -> Int {\n    if n == 0 {\n        return 0\n    }\n    1 + swap(b, a, n - 1)\n}\n\n", "print(swap(1, \"a\", 3))", "3"],
+  ["a-number-bound-at-the-largest", "fn total<T: Number>(items: [T]) -> T {\n    let sum = T(0)\n    for x in items {\n        sum += x\n    }\n    sum\n}\n\n", "const parts: [Int8] = [100, 27]\n    print(total(parts))", "127"],
+  ["a-number-bound-with-no-items", "fn total<T: Number>(items: [T]) -> T {\n    let sum = T(0)\n    for x in items {\n        sum += x\n    }\n    sum\n}\n\n", "const none_yet: [Float] = []\n    print(total(none_yet))", "0.0"],
+  ["an-unbounded-t-in-a-template", "fn show<T>(item: T) -> String {\n    `<{item}>`\n}\n\n", "print(show('é'), show([1]), show(\"\"))", "<é> <[1]> <>"],
+]

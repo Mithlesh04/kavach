@@ -1,0 +1,23 @@
+// Item: std.collections.flatten
+// Category: mix
+// About: Example lines check a function that flattens teams into one sorted roster, each name once, and main prints one.
+// Spec: 14.9, 7.6, 11.1, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, list.unique, list.sort
+// expect output: ["asha", "ravi"]
+// expect test pass
+
+use std.collections
+
+fn roster(teams: [[String]]) -> [String]
+    example roster([["ravi", "asha"], ["asha", "chen"]]) == ["asha", "chen", "ravi"]
+    example roster([[], []]) == []
+{
+    collections.flatten(teams).unique().sort()
+}
+
+fn main() {
+    print(roster([["ravi"], ["asha", "ravi"], []]))
+}

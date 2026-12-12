@@ -1,0 +1,18 @@
+// Item: std.tensor.Quantized.matmul
+// Category: basic
+// About: q @ x multiplies a quantized matrix by a vector of Float32s: each row's sum of its numbers times x's.
+// Spec: 14.35, 14.33
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.quantize, std.tensor.full
+// expect output: [4064.0, -4064.0]
+
+use std.tensor
+
+fn main() {
+    const w = tensor.of_rows([(0..32).map(_ => Float32(127.0)), (0..32).map(_ => Float32(-127.0))])
+    const q = w.quantize(Quant.Q8)
+    const x = tensor.full([32], Float32(1.0))
+    print((q @ x).items)
+}

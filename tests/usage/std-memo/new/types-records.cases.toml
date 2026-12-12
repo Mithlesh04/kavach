@@ -1,0 +1,27 @@
+schema = 1
+item = "std.memo.new"
+category = "types"
+about = "A memo of a function from {ptype} to {rtype}, where a record is one of them."
+spec = "14.37"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.Memo.call, record"
+template = '''
+use std.memo
+
+type Tag {
+    name: String
+    count: Int
+}
+
+fn main() {
+    const m = memo.new((p: {ptype}) => {body})
+    print(m.call({props}))
+}
+'''
+expect_output = ["{output}"]
+columns = ["case", "ptype", "rtype", "body", "props", "output"]
+rows = [
+  ["record-to-text",    "Tag",             "String",    "p.name",               'Tag(name: "new", count: 2)',  "new"],
+  ["text-to-record",    "String",          "Tag",       "Tag(name: p, count: 0)", '"old"',                     'Tag(name: "old", count: 0)'],
+]

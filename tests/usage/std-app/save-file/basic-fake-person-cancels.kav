@@ -1,0 +1,17 @@
+// Item: std.app.save_file
+// Category: basic
+// About: Under `kavach test` with the fake window, the save dialog shows nothing and the person cancels, so it gives `none`, with a file name and a filter.
+// Spec: 14.30, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.app.Filter
+// expect test pass
+
+use std.app
+
+test "a cancelled save dialog gives none" uses Window with Window = fake {
+    const texts = Filter(name: "Text", extensions: ["txt", "md"])
+    const target = app.save_file("Save the notes", "notes.txt", filters: [texts]) ?? "not saved"
+    assert target == "not saved"
+}

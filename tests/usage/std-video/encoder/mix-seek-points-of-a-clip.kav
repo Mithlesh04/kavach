@@ -1,0 +1,25 @@
+// Item: std.video.encoder
+// Category: mix
+// About: A player can start from a key packet only, so it finds a clip's seek points, in seconds, with `filter` and `map` over the packets.
+// Spec: 14.38, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, list.filter, list.map, lambda, for
+// Known-bug: not built (spec 14.38)
+// expect output: [0, 2, 4]
+
+use std.video
+
+/// A clip's packets at 15 a second: a key packet every 2 seconds.
+fn clip() -> [Packet] {
+    let packets: [Packet] = []
+    for at in 0..75 {
+        packets.push(Packet(data: Bytes([0]), at: at, key: at % 30 == 0))
+    }
+    packets
+}
+
+fn main() {
+    print(clip().filter(p => p.key).map(p => p.at / 15))
+}

@@ -14,3 +14,9 @@
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 3 rows |
 | [ops-short-circuit.cases.toml](ops-short-circuit.cases.toml) | ops | positive, 2 rows |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 9 rows |
+
+## Combinations
+
+| File | Category | Check | About |
+|---|---|---|---|
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 12 rows | `and` guarding an index, record fields with `count`, `all` and `any`, dict values in `for` with `if`, a tuple in `match`, a flag in `while`, a generic `BitAnd` bound, tasks, an error function, an optional field with `??`, examples, a test block, a lambda's copy |

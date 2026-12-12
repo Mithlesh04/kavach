@@ -1,0 +1,19 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: basic
+// About: A UDP socket bound to an IPv4 address joins an IPv4 multicast group, given without a port.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind
+// Needs: net
+// expect output: listening to 239.1.2.3
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast("239.1.2.3")
+    print("listening to 239.1.2.3")
+    sock.close()
+}

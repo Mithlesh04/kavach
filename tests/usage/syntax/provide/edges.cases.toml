@@ -1,0 +1,31 @@
+schema = 1
+item = "provide"
+category = "edges"
+about = "A provided value at an edge: {edge}."
+spec = "3.12, 4.8, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "return, break, for"
+template = '''
+type Tag {
+    text: String
+}
+
+fn tag() -> String {
+    (Tag.current() ?? Tag(text: "none")).text
+}
+{top}
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "top", "body", "out"]
+rows = [
+  ["the-block-ends-with-a-return", "\nfn first_tag() -> String {\n    provide Tag = Tag(text: \"in\") {\n        return tag()\n    }\n}\n", "print(first_tag())\n    print(tag())", "in\nnone"],
+  ["the-block-ends-with-a-break", "", "for round in 1..=3 {\n        provide Tag = Tag(text: `round {round}`) {\n            print(tag())\n            if round == 2 {\n                break\n            }\n        }\n    }\n    print(tag())", "round 1\nround 2\nnone"],
+  ["an-empty-text-provided", "", "provide Tag = Tag(text: \"\") {\n        print(tag().len())\n    }", "0"],
+  ["unicode-text-provided", "", "provide Tag = Tag(text: \"नमस्ते\") {\n        print(tag())\n    }", "नमस्ते"],
+  ["provided-again-with-the-same-value", "", "provide Tag = Tag(text: \"a\") {\n        provide Tag = Tag(text: tag()) {\n            print(tag())\n        }\n    }", "a"],
+  ["nothing-reads-it", "", "provide Tag = Tag(text: \"unused\") {\n        print(\"inside\")\n    }\n    print(tag())", "inside\nnone"],
+]

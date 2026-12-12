@@ -5,11 +5,11 @@ about = "A comment written {form} is skipped, and the code around it runs."
 spec = "1.2"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     {line}
 }
-"""
+'''
 expect_output = ["5"]
 columns = ["form", "line"]
 rows = [

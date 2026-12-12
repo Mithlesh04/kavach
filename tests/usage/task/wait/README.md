@@ -13,5 +13,11 @@
 | [recipes-cheapest-of-several-shops](recipes-cheapest-of-several-shops.kav) | recipes | positive | prices looked up at once, a failed one skipped |
 | n/a | stages | | the same result in run and build at every core count is spawn's [stages matrix](../../syntax/spawn/stages-same-at-every-core-count.matrix.toml) |
 | [fails-after-cancel](fails-after-cancel.kav) | fails | positive | wait on a task that cancel stopped fails with the error "the task was cancelled" |
+| n/a | forms | | one way to write it: `task.wait()`; a time limit on it, `.wait().timeout(d)`, is in [syntax/timeout](../../syntax/timeout/README.md) |
+| n/a | layout | | made by the tool from the other cases |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | each built-in value type from tasks of three spawn kinds |
+| n/a | places | | a method call goes wherever its task does; the inputs case waits on tasks taken from a list |
+| [mix-after-shared-updates](mix-after-shared-updates.kav) | mix | positive | waits that let `Shared` updates from two tasks be read |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | `ok`/`err` arms after `within`, a time limit then a second wait on a channel, `continue` in a `for`, a generic function, an optional record, a record method, a closed channel, an example |
 
 Already in the conformance tests ([tests/conformance/09-concurrency](../../../conformance/09-concurrency/README.md)): `spawn-and-wait`, `wait-gives-the-task-error`, `waiting-again-gives-the-same-value`, `waiters-on-other-cores-each-get-the-value`, `waiting-for-a-cancelled-task-fails`, `a-panic-stops-only-its-task`, `timeouts-end-a-wait`.

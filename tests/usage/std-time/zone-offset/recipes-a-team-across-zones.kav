@@ -1,0 +1,22 @@
+// Item: std.time.zone_offset
+// Category: recipes
+// About: Show how many minutes each teammate's zone is ahead of UTC on a given day.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: asha: UTC+330 minutes
+// expect output: ben: UTC+0 minutes
+// expect output: chen: UTC+480 minutes
+
+use std.time
+
+fn main() {
+    const day = 1_767_225_600_000
+    const team = [("asha", "Asia/Kolkata"), ("ben", "Europe/London"), ("chen", "Asia/Shanghai")]
+    for (person, zone) in team {
+        const seconds = time.zone_offset(zone, day) ?? 0
+        print(`{person}: UTC{if seconds >= 0 { "+" } else { "" }}{seconds / 60} minutes`)
+    }
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "destructuring"
+category = "nest"
+about = "Patterns nest: {what}."
+spec = "1.12, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["list-in-a-list", "", "    const pairs = [[1, 2], [3, 4]]\n    const [_, [x = 0, y = 0]] = pairs\n    print(x + y)", "7", "a list pattern inside a list pattern"],
+  ["tuple-in-a-tuple", "", "    const (name, (low, high)) = (\"shop\", (9, 18))\n    print(name, high - low)", "shop 9", "a tuple pattern inside a tuple pattern"],
+  ["record-in-a-record", "type Address {\n    city: String\n}\n\ntype User {\n    name: String\n    home: Address\n}\n\n", "    const user = User(name: \"asha\", home: Address(city: \"Pune\"))\n    const { name, home: { city } } = user\n    print(name, city)", "asha Pune", "a record pattern inside a record pattern"],
+  ["dict-in-a-dict", "", "    const settings = {\"server\": {\"port\": 8080}}\n    const {server: {port = 80}} = settings\n    print(port)", "8080", "a dict pattern inside a dict pattern"],
+  ["list-in-a-record", "type Team {\n    name: String\n    members: [String]\n}\n\n", "    const team = Team(name: \"core\", members: [\"asha\", \"ravi\"])\n    const { members: [lead = \"\", ...others] } = team\n    print(lead, others.len())", "asha 1", "a list pattern inside a record pattern"],
+  ["record-type-in-a-tuple", "type Point {\n    x: Int\n    y: Int\n}\n\n", "    const (label, Point(x, y)) = (\"corner\", Point(x: 2, y: 5))\n    print(label, x + y)", "corner 7", "a record pattern with its type's name inside a tuple pattern"],
+  ["tuple-in-a-for", "type Point {\n    x: Int\n    y: Int\n}\n\n", "    for (i, Point(x: a, y: b)) in [Point(x: 1, y: 2)].enumerate() {\n        print(i, a + b)\n    }", "0 3", "a record pattern inside a tuple pattern of a for"],
+  ["missing-part-gives-none", "", "    const pairs = [[1, 2]]\n    const [_, [x, y]] = pairs\n    print(x, y)", "none none", "a nested list pattern whose part is missing: each name inside is none"],
+]

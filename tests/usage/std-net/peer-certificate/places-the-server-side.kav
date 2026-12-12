@@ -1,0 +1,27 @@
+// Item: std.net.Connection.peer_certificate
+// Category: places
+// About: On a connection a plain listener accepted, in the server's task, there is no client certificate either.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, spawn
+// Needs: net
+// expect output: server: no client certificate
+
+use std.net
+
+fn check(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const seen = if conn.peer_certificate() == none { "no client certificate" } else { "a client certificate" }
+    conn.close()
+    seen
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn check(listener)
+    const conn = try net.connect(listener.address())
+    print(`server: {try server.wait()}`)
+    conn.close()
+}

@@ -1,0 +1,37 @@
+schema = 1
+item = "never-runs"
+category = "inputs"
+about = "An else if whose condition {input} is never true, so it warns."
+spec = "4.7, 4.1, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "if"
+template = '''
+fn band({param}) -> String {
+    {prep}if {first} {
+        "first"
+    } else if {second} {    // warning: never-runs
+        "second"
+    } else {
+        "last"
+    }
+}
+
+fn main() {
+    print(band({arg}))
+}
+'''
+expect_warning = true
+expect_output = ["{out}"]
+columns = ["input", "param", "prep", "first", "second", "arg", "out"]
+rows = [
+  ["below-a-lower-bound", "n: Int", "", "n < 10", "n < 5", "7", "first"],
+  ["above-a-higher-bound", "n: Int", "", "n > 10", "n > 20", "30", "first"],
+  ["at-least-a-higher-bound", "n: Int", "", "n >= 10", "n >= 50", "3", "last"],
+  ["equal-twice", "n: Int", "", "n == 3", "n == 3", "4", "last"],
+  ["a-bool-twice", "open: Bool", "", "open", "open", "false", "last"],
+  ["a-float-bound", "n: Float", "", "n > 1.5", "n > 2.5", "0.5", "last"],
+  ["a-let-read-twice", "n: Int", "let level = n * 2\n    ", "level > 10", "level > 100", "1", "last"],
+  ["a-const-read-twice", "n: Int", "const level = n + 1\n    ", "level < 0", "level < -5", "-2", "first"],
+  ["a-condition-with-and-twice", "n: Int", "", "n > 0 and n < 9", "n > 0 and n < 9", "20", "last"],
+]

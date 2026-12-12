@@ -8,19 +8,25 @@
 // Uses: let, int, list.slice
 // Stages: check, fix
 // Fix:
-//     fn main() ! Error {
-//         const prices = [120, 80, 45, 300]
-//         const extra = try Int("1")
+//     fn first_prices(prices: [Int], extra_text: String) -> [Int] ! Error {
+//         const extra = try Int(extra_text)
 //         let shown = 2
 //         shown += extra
-//         print(prices[:shown])
+//         prices[:shown]
+//     }
+//
+//     fn main() ! Error {
+//         print(try first_prices([120, 80, 45, 300], "1"))
 //     }
 // expect compile error
 
-fn main() ! Error {
-    const prices = [120, 80, 45, 300]
-    const extra = try Int.parse("1")   // error: not-kavach
+fn first_prices(prices: [Int], extra_text: String) -> [Int] ! Error {
+    const extra = try Int.parse(extra_text)    // error: not-kavach
     const shown = 2
-    shown += extra                     // error: cannot-change
-    print(prices.take(shown))          // error: not-kavach
+    shown += extra                             // error: cannot-change
+    prices.take(shown)                         // error: not-kavach
+}
+
+fn main() ! Error {
+    print(try first_prices([120, 80, 45, 300], "1"))
 }

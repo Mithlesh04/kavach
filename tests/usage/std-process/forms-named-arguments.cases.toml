@@ -1,0 +1,21 @@
+schema = 1
+item = "std.process.{func}"
+category = "forms"
+about = "process.{func} takes every argument by name: program:, args:, folder: and env:."
+spec = "14.23, 3.2"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+template = '''
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    print({code})
+}
+'''
+expect_output = ["0"]
+columns = ["func", "code"]
+rows = [
+  ["run",   '(try process.run(program: "git", args: ["--version"], folder: "", env: {:})).code'],
+  ["start", '(try process.start(program: "git", args: ["--version"], folder: "", env: {:})).wait().code'],
+]

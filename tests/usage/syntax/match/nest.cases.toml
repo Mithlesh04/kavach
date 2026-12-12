@@ -1,0 +1,28 @@
+schema = 1
+item = "match"
+category = "nest"
+about = "A match is nested {place}."
+spec = "4.3, 1.9, 4.1, 4.4, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "if, for, tuple, list"
+template = '''
+fn main() {
+    const size = 2
+    const color = "red"
+    {code}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "code", "out"]
+rows = [
+  ["in-an-arm-of-a-match", "const text = match size {\n        2 => match color {\n            \"red\" => \"two red\",\n            _ => \"two other\",\n        },\n        _ => \"other\",\n    }\n    print(text)", "two red"],
+  ["as-the-value-of-a-match", "const text = match (match color { \"red\" => 1, _ => 0 }) {\n        1 => `red of size {size}`,\n        _ => \"plain\",\n    }\n    print(text)", "red of size 2"],
+  ["in-a-guard", "const text = match size {\n        n if (match color { \"red\" => true, _ => false }) => `red {n}`,\n        _ => \"other\",\n    }\n    print(text)", "red 2"],
+  ["in-an-if-branch", "if size > 1 {\n        print(match color { \"red\" => \"warm\", _ => \"cool\" })\n    }", "warm"],
+  ["in-an-if-condition", "if (match color { \"red\" => size > 1, _ => false }) {\n        print(\"big red\")\n    }", "big red"],
+  ["in-a-for-body", "for n in [1, size, 3] {\n        match n {\n            2 => print(color),\n            _ => {},\n        }\n    }", "red"],
+  ["in-a-template", "print(`{match size { 2 => \"pair\", _ => \"other\" } } of {color}`)", "pair of red"],
+  ["in-a-list-literal", "const words = [match size { 2 => \"two\", _ => \"?\" }, color]\n    print(words)", "[\"two\", \"red\"]"],
+  ["in-arithmetic", "const price = 100 + (match color { \"red\" => 20, _ => 0 }) * size\n    print(price)", "140"],
+]

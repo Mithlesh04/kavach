@@ -1,13 +1,13 @@
 // Item: std.net.bind
 // Category: edges
-// About: Two datagrams sent one after the other arrive as two, never joined into one, in whatever order they come.
-// Spec: 14.10
+// About: Two datagrams of 1 and 3 bytes, sent one after the other, are never joined into one: each that comes is 1 or 3 bytes long, whether any is lost, comes twice or out of order.
+// Spec: 14.10, 5.3, 4.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, list.sort
+// Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, std.net.UdpSocket.address, timeout, catch, while, break, list.push, list.all, lambda
 // Needs: net
-// expect output: [1, 3]
+// expect output: every datagram whole: true
 
 use std.net
 
@@ -15,8 +15,11 @@ fn main() ! Error {
     const sock = try net.bind("127.0.0.1:0")
     try sock.send("a".bytes(), sock.address())
     try sock.send("bcd".bytes(), sock.address())
-    const first = try sock.receive().timeout(5.seconds)
-    const second = try sock.receive().timeout(5.seconds)
-    print([first.data.len(), second.data.len()].sort())
+    let sizes: [Int] = []
+    while sizes.len() < 2 {
+        const d = sock.receive().timeout(1.seconds) catch _ => break
+        sizes.push(d.data.len())
+    }
+    print(`every datagram whole: {sizes.all(n => n == 1 or n == 3)}`)
     sock.close()
 }

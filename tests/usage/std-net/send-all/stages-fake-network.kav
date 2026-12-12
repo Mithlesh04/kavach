@@ -1,0 +1,22 @@
+// Item: std.net.UdpSocket.send_all
+// Category: stages
+// About: kavach run sends real datagrams; in a test given Net = fake nothing goes on the network, so bind fails first and a function that would send a batch gives false.
+// Spec: 11.8, 11.5, 14.10, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, std.net.bind, catch, return
+// Stages: test
+// expect test pass
+
+use std.net
+
+fn announce(to: String) -> Bool uses Net {
+    const sock = net.bind("127.0.0.1:0") catch _ => return false
+    sock.send_all([Datagram(data: "hello".bytes(), from: to)]) catch _ => return false
+    true
+}
+
+test "nothing is sent on the fake network" uses Net with Net = fake {
+    assert not announce("127.0.0.1:9")
+}

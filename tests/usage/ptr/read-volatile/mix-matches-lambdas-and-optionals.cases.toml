@@ -1,0 +1,72 @@
+schema = 1
+item = "ptr.read_volatile"
+category = "mix"
+about = "p.read_volatile(), on memory from alloc standing in for a device's registers, together with another feature: {how}."
+spec = "6.5, 6.4, 4.3, 4.4, 3.3, 2.2, 2.7, 2.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, ptr.write_volatile, for, match, operator.bits, lambda, operator.range, list.sum, fn, if, return, optional, record, string"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["named-by-a-match-in-a-loop", "a for loop sets a status word, and a match on its bits names the state", "", '''unsafe {
+        const status: Ptr<UInt32> = alloc(1)
+        const words: [UInt32] = [0, 128, 129]
+        for word in words {
+            status.write_volatile(word)
+            const bits = status.read_volatile() & 0x81
+            const state = match bits {
+                0x81 => "error",
+                0x80 => "ready",
+                _ => "busy",
+            }
+            print(state)
+        }
+        free(status)
+    }''', "busy\nready\nerror"],
+  ["added-up-in-a-lambda", "a lambda with its own unsafe block reads each counter in a sum over a range", "", '''const counters: Ptr<UInt32> = unsafe { alloc(3) }
+    unsafe {
+        counters[0] = 5
+        counters[1] = 6
+        counters[2] = 7
+    }
+    print((0..3).sum(i => unsafe { (counters + i).read_volatile() }))
+    unsafe { free(counters) }''', "18"],
+  ["optional-from-a-function", "a safe function gives none while the register reads 0, and its value once it is set", '''fn pending(status: Ptr<UInt32>) -> UInt32? {
+    const bits = unsafe { status.read_volatile() }
+    if bits == 0 {
+        return none
+    }
+    bits
+}
+
+''', '''const status: Ptr<UInt32> = unsafe { alloc(1) }
+    print(pending(status))
+    unsafe { status.write_volatile(3) }
+    print(pending(status))
+    unsafe { free(status) }''', "none\n3"],
+  ["record-in-a-template", "a record read field by field is filled into a string template", '''type Reading {
+    celsius: Int16
+    ok: Bool
+}
+
+''', '''unsafe {
+        const sensor: Ptr<Reading> = alloc(1)
+        sensor.write_volatile(Reading(celsius: -40, ok: true))
+        print(`sensor: {sensor.read_volatile()}`)
+        free(sensor)
+    }''', "sensor: Reading(celsius: -40, ok: true)"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "device"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

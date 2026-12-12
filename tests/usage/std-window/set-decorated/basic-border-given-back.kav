@@ -1,0 +1,17 @@
+// Item: std.window.set_decorated
+// Category: basic
+// About: A window opened without the system's title bar and border gets them back with `set_decorated(true)`; its inside keeps its size.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.size
+// expect test pass
+
+use std.window
+
+test "a borderless window gets its border back" uses Window with Window = fake {
+    const win = try window.open("Player", 640, 360, decorated: false)
+    win.set_decorated(true)
+    assert win.size() == (width: 640, height: 360)
+}

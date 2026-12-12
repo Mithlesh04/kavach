@@ -11,8 +11,8 @@
 | [nest-each-row](nest-each-row.kav) | nest | positive | min inside map |
 | [chain-cheapest-price](chain-cheapest-price.kav) | chain | positive | map, then min |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | one, equal, Int and Int8 limits, UInt8, Bools, text case, lists |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | if let over dict values, a match with a literal and a guard, words and chars, a Comparable bound with ensure, a match in an error function, tasks, `?.` in a method, a test block, a default argument of tuples |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | one, equal, Int and Int8 limits, UInt8, Bools, text case, lists |
 | [misuse-optional-as-value](misuse-optional-as-value.kav) | misuse | negative | the optional kept as an `Int` |
 | n/a | fails | | min never fails while running |
 | [recipes-cheapest-fare](recipes-cheapest-fare.kav) | recipes | positive | the cheapest fare |
@@ -21,3 +21,4 @@
 | [conformance: sort-puts-nan-last](../../../conformance/14-standard-library/sort-puts-nan-last.kav) | edges | positive | `NaN` is not the smallest |
 | [conformance: list-methods](../../../conformance/14-standard-library/list-methods.kav) | edges | positive | min of an empty list |
 | [conformance: list-max-needs-items-with-an-order](../../../conformance/14-standard-library/list-max-needs-items-with-an-order.kav) | misuse | negative | a list of records |
+| [../sort/types.matrix.toml](../sort/types.matrix.toml) | types | positive, matrix | every built-in value type has an order: sort, sort_by, min, max, min_by and max_by agree on empty, one and many items |

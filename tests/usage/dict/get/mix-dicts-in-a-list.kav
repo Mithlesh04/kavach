@@ -1,0 +1,18 @@
+// Item: dict.get
+// Category: mix
+// About: Dicts in a list are read with get through ?. and ??, so a missing row or key gives the default.
+// Spec: 2.2, 2.7, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.get, lambda, operator.optional-chain, operator.default
+// expect output: [2, 0, 5]
+// expect output: 0 10
+// expect output: [{"qty": 2}, {"price": 45}, {"qty": 5, "price": 10}]
+
+fn main() {
+    const rows = [{"qty": 2}, {"price": 45}, {"qty": 5, "price": 10}]
+    print(rows.map(row => row.get("qty") ?? 0))
+    print(rows.get(7)?.get("qty") ?? 0, rows.get(2)?.get("price") ?? 0)
+    print(rows)
+}

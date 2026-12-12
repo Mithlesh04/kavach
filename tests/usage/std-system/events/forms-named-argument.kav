@@ -1,0 +1,18 @@
+// Item: std.system.events
+// Category: forms
+// About: system.events takes its sender by name, send:.
+// Spec: 14.25, 3.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, channel, test
+// expect test pass
+
+use std.system
+
+test "the sender given by name" uses System with System = fake(events: [SystemEvent.Woke]) {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const _listening = spawn system.events(send: send)
+    assert events.take() == Taken.Item(value: SystemEvent.Woke)
+    assert events.take() == Taken.Closed
+}

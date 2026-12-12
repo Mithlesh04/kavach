@@ -1,0 +1,181 @@
+schema = 1
+item = "let"
+category = "mix"
+about = "A let {what}."
+spec = "1.4, 1.11, 1.12, 1.13, 1.14, 2.1, 2.2, 2.4, 2.5, 2.6, 2.7, 2.9, 2.20, 3.9, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.3, 9.1, 11.8"
+since = "1.0.0"
+source = "ai"
+uses = "catch, fail, for, inout, if let, optional, operator.default, record, operator.compound-assignment, dict, list.push, tuple, destructuring, tuple-assignment, record.methods, if, generics, while, match, union, break, spawn, task.wait, module-constant, test, assert, list.map, string.chars, list.contains, freeze"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["counts-in-a-catch-handler", '''
+type QtyError = Bad(text: String)
+
+fn qty(text: String) -> Int ! QtyError {
+    Int(text) catch _ => fail QtyError.Bad(text: text)
+}
+
+''', '''
+    let total = 0
+    let bad = 0
+    for text in ["3", "x", "4"] {
+        const n = qty(text) catch _ => {
+            bad += 1
+            0
+        }
+        total += n
+    }
+    print(total, bad)''', "7 1", "counts the failures inside a catch handler in a for loop"],
+  ["changed-through-an-inout-call", '''
+fn add_points(inout score: Int, hits: Int) {
+    score += hits * 10
+}
+
+''', '''
+    let score = 0
+    for hits in [1, 3] {
+        add_points(score, hits)
+    }
+    print(score)''', "40", "is given to an inout parameter in each round of a loop"],
+  ["optional-set-after-an-if-let", "", '''
+    let best: String? = none
+    for name in ["Ravi", "Asha", "Meera"] {
+        if let current = best {
+            if name.len() > current.len() {
+                best = name
+            }
+        } else {
+            best = name
+        }
+    }
+    print(best ?? "nobody")''', "Meera", "of an optional type is read with if let and set in its branches"],
+  ["record-field-changed-in-a-loop", '''
+type Account {
+    owner: String
+    balance: Int
+}
+
+''', '''
+    let account = Account(owner: "Asha", balance: 100)
+    for amount in [50, -30] {
+        account.balance += amount
+    }
+    print(account)''', "Account(owner: \"Asha\", balance: 120)", "holding a record has a field changed in a loop"],
+  ["dict-of-lists-changed-in-place", "", '''
+    let groups: {String: [String]} = {"tea": [], "coffee": []}
+    for (drink, name) in [("tea", "Asha"), ("coffee", "Ravi"), ("tea", "Meera")] {
+        groups[drink].push(name)
+    }
+    print(groups)''', "{\"tea\": [\"Asha\", \"Meera\"], \"coffee\": [\"Ravi\"]}", "holding a dict of lists has each list pushed to in place, from a for over tuples"],
+  ["taken-apart-then-swapped", "", '''
+    let (a, b) = (0, 1)
+    for _ in 0..6 {
+        (a, b) = (b, a + b)
+    }
+    print(a)''', "8", "takes a tuple apart, and a tuple assignment changes both names each round"],
+  ["in-a-method", '''
+type Basket {
+    prices: [Int]
+
+    fn cheap_count(self, limit: Int) -> Int {
+        let count = 0
+        for price in self.prices {
+            if price <= limit {
+                count += 1
+            }
+        }
+        count
+    }
+}
+
+''', '''
+    print(Basket(prices: [20, 80, 15]).cheap_count(50))''', "2", "inside a record's method counts the fields' items under a limit"],
+  ["in-a-generic-function", '''
+fn last_of<T>(items: [T]) -> T? {
+    let found: T? = none
+    for item in items {
+        found = item
+    }
+    found
+}
+
+''', '''
+    print(last_of([3, 9, 4]), last_of(["a"]))''', "4 a", "of the type parameter's optional inside a generic function"],
+  ["text-grown-in-a-while", "", '''
+    let line = ""
+    let n = 3
+    while n > 0 {
+        line += `{n} `
+        n -= 1
+    }
+    print(`[{line}go]`)''', "[3 2 1 go]", "holding text grows in a while loop and is put in a template"],
+  ["changed-in-match-arms", '''
+type Move = Step(size: Int) | Jump(size: Int) | Stop
+
+''', '''
+    let position = 0
+    for move in [Move.Step(size: 2), Move.Jump(size: 10), Move.Jump(size: 1), Move.Stop] {
+        match move {
+            Move.Step(size) => {
+                position += size
+            },
+            Move.Jump(size) if size > 5 => {
+                position += size * 2
+            },
+            Move.Jump(size) => {
+                position += size
+            },
+            Move.Stop => break,
+        }
+    }
+    print(position)''', "23", "is changed in match arms, one with a guard, and an arm leaves the loop"],
+  ["in-a-spawned-block", "", '''
+    const prices = [30, 45, 25]
+    const task = spawn {
+        let total = 0
+        for price in prices {
+            total += price
+        }
+        total
+    }
+    print(task.wait() catch 0)''', "100", "inside a spawned block adds up a copy of an outer list"],
+  ["starts-from-a-module-constant", '''
+const opening_stock = 12
+
+''', '''
+    let stock = opening_stock
+    for sold in [5, 4] {
+        stock -= sold
+    }
+    print(`{stock} of {opening_stock} left`)''', "3 of 12 left", "starts from a module constant, which stays as it was"],
+  ["in-a-function-and-a-test-block", '''
+fn count_vowels(word: String) -> Int {
+    let count = 0
+    for letter in word.chars() {
+        if "aeiou".chars().contains(letter) {
+            count += 1
+        }
+    }
+    count
+}
+
+test "count_vowels counts each vowel" {
+    let words = ["tea", "sky"]
+    words.push("idea")
+    assert words.map(count_vowels) == [2, 0, 3]
+}
+
+''', '''
+    print(count_vowels("banana"))''', "3", "counts inside a function, and a test block pushes to its own let"],
+  ["holding-a-frozen-list", "", '''
+    let menu = ["tea"].freeze()
+    print(menu)
+    menu = ["tea", "cake"].freeze()
+    print(menu.len())''', "[\"tea\"]\n2", "holding a frozen list is given another frozen list"],
+]

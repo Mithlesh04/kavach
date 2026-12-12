@@ -1,0 +1,21 @@
+schema = 1
+item = "timeout"
+category = "edges"
+about = ".timeout at an edge: {edge}."
+spec = "9.6, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.Duration"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "top", "body", "out"]
+rows = [
+  ["a-day-long-limit-on-a-quick-call", "fn seven() -> Int {\n    7\n}\n\n", "print(seven().timeout(24.hours) catch 0)", "7"],
+  ["a-call-that-gives-nothing", "fn note(text: String) {\n    print(text)\n}\n\n", "note(\"saved\").timeout(1.seconds) catch e => print(e)\n    print(\"after\")", "saved\nafter"],
+  ["a-limit-in-seconds-reported-in-ms", "fn spin() -> Int {\n    let n = 0\n    while true {\n        n = n % 1000 + 1\n    }\n    n\n}\n\n", "const n = spin().timeout(1.seconds) catch e => {\n        print(e)\n        0\n    }\n    print(n)", "timed out after 1000 ms\n0"],
+  ["a-type-with-its-own-timeout-method-keeps-it", "type Lock {\n    held: Bool\n\n    fn timeout(self, limit: Duration) -> String {\n        `own {self.held} {limit.ms}`\n    }\n}\n\nfn lock() -> Lock {\n    Lock(held: true)\n}\n\n", "print(lock().timeout(3.ms))", "own true 3"],
+]

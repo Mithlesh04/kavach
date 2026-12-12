@@ -13,6 +13,18 @@
 | [chain-is-infinite](chain-is-infinite.kav) | chain | positive | ln, then is_infinite |
 | [places-module-constant](places-module-constant.kav) | places | positive | ln in a module constant |
 | [mix-optional](mix-optional.kav) | mix | positive | ln behind an optional |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `ln`: matched by arms with guards on the result |
+| [mix-while-break.cases.toml](../mix-while-break.cases.toml) | mix | positive, 1 row | the row `ln`: in a `while` loop that ends with `break` |
+| [mix-fail-try-catch.cases.toml](../mix-fail-try-catch.cases.toml) | mix | positive, 1 row | the row `ln`: a NaN or infinite result fails a `! E` function; `try` passes it on and `catch` gives a fallback |
+| [mix-optional-field.cases.toml](../mix-optional-field.cases.toml) | mix | positive, 1 row | the row `ln`: on a record's `Float?` field, with `if let` and `??` |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `ln`: in a lambda that keeps a copy of a local, given to `map` |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `ln`: in a record's method, over a frozen list of records |
+| [mix-named-defaults.cases.toml](../mix-named-defaults.cases.toml) | mix | positive, 1 row | the row `ln`: in a function with defaults, called with named arguments |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `ln`: stored as a tuple in a dict, printed whole |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `ln`: on a union variant's field, in a `match` arm |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `ln`: in two spawned tasks, waited for in order |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `ln`: in a function with an `example` that reads a module constant |
+| [mix-for-continue-block.cases.toml](../mix-for-continue-block.cases.toml) | mix | positive, 1 row | the row `ln`: in a `for` loop with `continue`, inside a block whose last value is kept |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | zero, negative, e squared, Float32 |
 | [misuse-log-for-ln](misuse-log-for-ln.kav) | misuse | negative | log with one number |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |

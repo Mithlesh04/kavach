@@ -1,0 +1,37 @@
+schema = 1
+item = "std.fs.{func}"
+category = "mix"
+about = "In a test block with Fs = fake, a for loop writes three files to the disk in memory, then fs.{func} {what}."
+spec = "11.8, 11.5, 14.3, 4.4"
+since = "1.0.0"
+source = "ai"
+stages = "test"
+uses = "test, for, try, catch, match, lambda, list.sum, list.filter, string.repeat, operator.default, std.fs.write_text, std.fs.list"
+template = '''
+use std.fs
+
+test "{func} after a loop of writes" uses Fs with Fs = fake {
+    for name in ["a", "b", "c"] {
+        try fs.write_text(`shelf/{{name}}.txt`, name.repeat(2))
+    }
+    {act}
+    assert {check}
+}
+'''
+expect_test = "pass"
+columns = ["case", "func", "what", "act", "check"]
+rows = [
+  ["list", "list", "gives their names, sorted", "const names = try fs.list(\"shelf\")", "names == [\"a.txt\", \"b.txt\", \"c.txt\"]"],
+  ["read-text-each", "read_text", "reads each one, in a second loop over fs.list", "let joined = \"\"\n    for name in try fs.list(\"shelf\") {\n        joined += try fs.read_text(`shelf/{name}`)\n    }", "joined == \"aabbcc\""],
+  ["read-text-missing", "read_text", "of a file never written is NotFound, caught in a match arm", "const text = fs.read_text(\"shelf/d.txt\") catch e => match e {\n        fs.NotFound(_) => \"not written yet\",\n        _ => \"something else\",\n    }", "text == \"not written yet\""],
+  ["info-sum", "info", "gives sizes that a lambda with try adds up", "const total = try (try fs.list(\"shelf\")).sum(name => (try fs.info(`shelf/{name}`)).size)", "total == 6"],
+  ["read-bytes-sum", "read_bytes", "gives bytes that a lambda with try counts", "const total = try (try fs.list(\"shelf\")).sum(name => (try fs.read_bytes(`shelf/{name}`)).len())", "total == 6"],
+  ["exists-filter", "exists", "keeps only the names that are there, in a filter", "const found = [\"a\", \"z\", \"c\"].filter(name => fs.exists(`shelf/{name}.txt`))", "found == [\"a\", \"c\"]"],
+  ["append-text-each", "append_text", "adds to each one in a second loop", "for name in try fs.list(\"shelf\") {\n        try fs.append_text(`shelf/{name}`, \"!\")\n    }", "(try fs.read_text(\"shelf/c.txt\")) == \"cc!\""],
+  ["rename-each", "rename", "renames each one in a second loop", "for name in [\"a\", \"b\", \"c\"] {\n        try fs.rename(`shelf/{name}.txt`, `shelf/{name}.md`)\n    }", "(try fs.list(\"shelf\")) == [\"a.md\", \"b.md\", \"c.md\"]"],
+  ["remove-one", "remove", "takes out one, and the others stay", "try fs.remove(\"shelf/b.txt\")", "(try fs.list(\"shelf\")) == [\"a.txt\", \"c.txt\"]"],
+  ["copy-all", "copy_all", "copies the folder with all three", "try fs.copy_all(\"shelf\", \"backup/shelf\")", "(try fs.list(\"backup/shelf\")) == [\"a.txt\", \"b.txt\", \"c.txt\"]"],
+  ["set-read-only-each", "set_read_only", "marks each one, which info reads back", "for name in try fs.list(\"shelf\") {\n        try fs.set_read_only(`shelf/{name}`, true)\n    }", "(try fs.info(\"shelf/b.txt\")).read_only"],
+  ["lines-count", "lines", "reads a file of three lines in a loop", "try fs.write_text(\"shelf/all.txt\", `a\\nbb\\nccc`)\n    let count = 0\n    for line in try fs.lines(\"shelf/all.txt\") {\n        count += line.len()\n    }", "count == 6"],
+  ["open-each", "open", "reads the first byte of each through a reader", "let firsts = \"\"\n    for name in try fs.list(\"shelf\") {\n        const reader = try fs.open(`shelf/{name}`)\n        firsts += (try reader.read_at(0, 1)).text() ?? \"?\"\n    }", "firsts == \"abc\""],
+]

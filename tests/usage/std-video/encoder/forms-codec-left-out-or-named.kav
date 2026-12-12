@@ -1,0 +1,21 @@
+// Item: std.video.encoder
+// Category: forms
+// About: An encoder made without `codec:` is an H.264 one, the same as one made with `codec: VideoCodec.H264`, and each keeps its size and rate.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: H264 1080 1920 30
+// expect output: H264 1080 1920 30
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const plain = try video.encoder(1080, 1920, 30)
+    const named = try video.encoder(1080, 1920, 30, codec: VideoCodec.H264)
+    for enc in [plain, named] {
+        print(`{enc.codec} {enc.width} {enc.height} {enc.fps}`)
+    }
+}

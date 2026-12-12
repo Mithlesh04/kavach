@@ -1,0 +1,25 @@
+schema = 1
+item = "{item}"
+category = "fails"
+about = "{says}"
+spec = "2.18, 2.19, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn show(word: String, n: Int) {
+    const v = word.view()
+    print({code})
+}
+
+fn main() {
+    show("chai", {n})
+}
+'''
+expect_panic = ""
+columns = ["case", "item", "code", "n", "says"]
+rows = [
+  ["index-past-the-end",  "str-view.index", "v[n]",    "4",  "An index worked out past a view's end panics, as for a String."],
+  ["index-negative",      "str-view.index", "v[n]",    "-1", "A negative index worked out while running panics: a plain number counts from the start."],
+  ["slice-step-zero",     "str-view.slice", "v[::n]",  "0",  "A slice step worked out to 0 panics."],
+]

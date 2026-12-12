@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_text, bytes.len, list.push, for"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -22,7 +22,7 @@ fn main() ! FsError uses Fs, Console {
     print(sizes)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["{pieces}"]
 columns = ["size", "pieces"]
 rows = [

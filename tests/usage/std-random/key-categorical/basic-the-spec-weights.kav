@@ -1,0 +1,18 @@
+// Item: std.random.Key.categorical
+// Category: basic
+// About: With the weights 0.1, 0.0 and 0.9, categorical gives 0 or 2, never the index whose weight is 0; key 5's Float uniform, about 0.634, falls in the last weight's part.
+// Spec: 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.key
+// expect output: 2
+// expect output: true
+
+use std.random
+
+fn main() {
+    const i = random.key(5).categorical([0.1, 0.0, 0.9])
+    print(i)
+    print(i == 0 or i == 2)
+}

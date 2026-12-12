@@ -23,5 +23,5 @@ fn main() {
     const columns = ["sku", "qty"]
     const rows: [[Json]] = [["p-1", 2], ["p-2", 3], ["p-3", 4]]
     const lines = read_lines(columns, rows)
-    print(`{lines.len()} lines, {lines.map(l => l.qty).sum()} items`)
+    print(`{lines.len()} lines, {lines.map(l => l.qty).sum(qty => qty)} items`)
 }

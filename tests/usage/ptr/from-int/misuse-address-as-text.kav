@@ -1,0 +1,30 @@
+// Item: ptr.from_int
+// Category: misuse
+// About: Ptr.from_int takes the address as an Int, not as text.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const nothing: Ptr<UInt8> = Ptr.from_int(0)
+//             print(nothing.text())
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const nothing: Ptr<UInt8> = Ptr.from_int("0")       // error: type-mismatch
+        print(nothing.text())
+    }
+}

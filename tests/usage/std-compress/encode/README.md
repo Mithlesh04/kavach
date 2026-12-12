@@ -13,6 +13,7 @@
 | [chain-encode-decode-text](chain-encode-decode-text.kav) | chain | positive | encode, decode, `text` |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant |
 | [mix-a-level-from-a-match](mix-a-level-from-a-match.kav) | mix | positive | the level from a `match` on the format |
+| [mix-round-trips.matrix.toml](mix-round-trips.matrix.toml) | mix | positive, matrix | 5 formats × 6 ways back (base64 text, URL-safe base64, a header in front, a record field, a dict, a spawned task), pairwise |
 | [edges.matrix.toml](edges.matrix.toml) | edges | positive, full | every format × no bytes, one byte, every byte value |
 | [misuse-the-format-as-text](misuse-the-format-as-text.kav) | misuse | negative | a format's name as text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | levels outside each range, worked out while running |

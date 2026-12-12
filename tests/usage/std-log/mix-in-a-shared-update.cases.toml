@@ -1,0 +1,39 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs inside the function given to a Shared value's update, which may not wait, and logging is no wait."
+spec = "14.12, 6.2, 3.3, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, shared, shared.update, shared.get, lambda, if, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type SoldOut: LogEvent {
+    item: String
+}
+
+fn main() {
+    const stock = Shared(3)
+    for _ in 0..4 {
+        stock.update(left => {
+            if left == 0 {
+                log.{func}(SoldOut(item: "tea"))
+                0
+            } else {
+                left - 1
+            }
+        })
+    }
+    print(stock.get())
+}
+'''
+expect_output = ["{upper} SoldOut(item: \"tea\")", "0"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

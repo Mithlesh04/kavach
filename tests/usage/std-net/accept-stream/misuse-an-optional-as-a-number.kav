@@ -1,0 +1,20 @@
+// Item: std.net.Connection.accept_stream
+// Category: misuse
+// About: accept_stream gives an Int?, none once the connection has ended, so the stream number must be unwrapped first.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const stream = (try client.accept_stream()) ?? return
+// expect compile error
+
+use std.net
+
+fn serve_one(client: Connection) ! NetError uses Net {
+    const stream: Int = try client.accept_stream()     // error: type-mismatch
+    const _request = try client.read_stream(stream)
+}
+
+fn main() {
+}

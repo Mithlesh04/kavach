@@ -1,0 +1,25 @@
+// Item: std.log.name_span
+// Category: mix
+// About: A helper with a default method names its span from an if that turns an order's path into the route's pattern.
+// Spec: 14.12, 3.2, 4.1, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments, if, string.starts_with, std.log.span
+// expect output: GET /orders/:id
+// expect output: POST /cart
+
+use std.log
+
+fn serve(path: String, method: String = "GET") -> String {
+    log.span(method) {
+        const route = if path.starts_with("/orders/") { "/orders/:id" } else { path }
+        log.name_span(`{method} {route}`)
+        `{method} {route}`
+    }
+}
+
+fn main() {
+    print(serve("/orders/7"))
+    print(serve("/cart", method: "POST"))
+}

@@ -1,0 +1,77 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{call} of a union variant's field, taken in a match arm, over a list of variants given to map."
+spec = "14.5, 2.6, 4.3, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, match, list.map, string, std.math.round"
+template = '''
+use std.math
+
+type Reading = Measured(value: Float) | Missing
+
+fn shown(entry: Reading) -> String {
+    match entry {
+        Reading.Measured(value: reading) => {
+            const result = math.round({call}, 4)
+            `measured {{result}}`
+        }
+        Reading.Missing => "missing"
+    }
+}
+
+fn main() {
+    const entries = [Reading.Measured(value: {a}), Reading.Missing, Reading.Measured(value: {b})]
+    print(entries.map(shown))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "a", "b", "out"]
+rows = [
+  ["sqrt", "std.math.sqrt", "math.sqrt(reading)", "0.25", "2.0", "[\"measured 0.5\", \"missing\", \"measured 1.4142\"]"],
+  ["floor", "std.math.floor", "math.floor(reading)", "2.25", "0.75", "[\"measured 2.0\", \"missing\", \"measured 0.0\"]"],
+  ["ceil", "std.math.ceil", "math.ceil(reading)", "2.25", "0.75", "[\"measured 3.0\", \"missing\", \"measured 1.0\"]"],
+  ["trunc", "std.math.trunc", "math.trunc(reading)", "2.75", "-1.5", "[\"measured 2.0\", \"missing\", \"measured -1.0\"]"],
+  ["sign", "std.math.sign", "math.sign(reading)", "-2.5", "3.0", "[\"measured -1.0\", \"missing\", \"measured 1.0\"]"],
+  ["copysign", "std.math.copysign", "math.copysign(2.0, reading)", "-0.5", "3.0", "[\"measured -2.0\", \"missing\", \"measured 2.0\"]"],
+  ["fma", "std.math.fma", "math.fma(reading, 2.0, -1.0)", "0.25", "1.5", "[\"measured -0.5\", \"missing\", \"measured 2.0\"]"],
+  ["abs", "std.math.abs", "math.abs(reading)", "-2.5", "0.75", "[\"measured 2.5\", \"missing\", \"measured 0.75\"]"],
+  ["min", "std.math.min", "math.min(reading, 1.0)", "0.5", "2.0", "[\"measured 0.5\", \"missing\", \"measured 1.0\"]"],
+  ["max", "std.math.max", "math.max(reading, 1.0)", "0.5", "2.0", "[\"measured 1.0\", \"missing\", \"measured 2.0\"]"],
+  ["clamp", "std.math.clamp", "math.clamp(reading, 0.0, 1.0)", "-0.5", "0.25", "[\"measured 0.0\", \"missing\", \"measured 0.25\"]"],
+  ["pi", "std.math.pi", "reading * math.pi", "0.5", "2.0", "[\"measured 1.5708\", \"missing\", \"measured 6.2832\"]"],
+  ["e", "std.math.e", "reading * math.e", "0.5", "2.0", "[\"measured 1.3591\", \"missing\", \"measured 5.4366\"]"],
+  ["tau", "std.math.tau", "reading * math.tau", "0.25", "2.0", "[\"measured 1.5708\", \"missing\", \"measured 12.5664\"]"],
+  ["to-radians", "std.math.to_radians", "math.to_radians(reading)", "90.0", "45.0", "[\"measured 1.5708\", \"missing\", \"measured 0.7854\"]"],
+  ["to-degrees", "std.math.to_degrees", "math.to_degrees(reading)", "0.5", "1.0", "[\"measured 28.6479\", \"missing\", \"measured 57.2958\"]"],
+  ["sin", "std.math.sin", "math.sin(reading)", "0.5", "2.0", "[\"measured 0.4794\", \"missing\", \"measured 0.9093\"]"],
+  ["cos", "std.math.cos", "math.cos(reading)", "0.5", "2.0", "[\"measured 0.8776\", \"missing\", \"measured -0.4161\"]"],
+  ["tan", "std.math.tan", "math.tan(reading)", "0.5", "1.0", "[\"measured 0.5463\", \"missing\", \"measured 1.5574\"]"],
+  ["asin", "std.math.asin", "math.asin(reading)", "0.5", "-0.5", "[\"measured 0.5236\", \"missing\", \"measured -0.5236\"]"],
+  ["acos", "std.math.acos", "math.acos(reading)", "0.5", "-0.5", "[\"measured 1.0472\", \"missing\", \"measured 2.0944\"]"],
+  ["atan", "std.math.atan", "math.atan(reading)", "0.5", "2.0", "[\"measured 0.4636\", \"missing\", \"measured 1.1071\"]"],
+  ["atan2", "std.math.atan2", "math.atan2(reading, 1.0)", "0.5", "2.0", "[\"measured 0.4636\", \"missing\", \"measured 1.1071\"]"],
+  ["exp", "std.math.exp", "math.exp(reading)", "0.5", "-1.0", "[\"measured 1.6487\", \"missing\", \"measured 0.3679\"]"],
+  ["ln", "std.math.ln", "math.ln(reading)", "0.5", "2.0", "[\"measured -0.6931\", \"missing\", \"measured 0.6931\"]"],
+  ["log10", "std.math.log10", "math.log10(reading)", "0.5", "2.0", "[\"measured -0.301\", \"missing\", \"measured 0.301\"]"],
+  ["log2", "std.math.log2", "math.log2(reading)", "0.5", "3.0", "[\"measured -1.0\", \"missing\", \"measured 1.585\"]"],
+  ["log", "std.math.log", "math.log(reading, 3.0)", "9.0", "0.5", "[\"measured 2.0\", \"missing\", \"measured -0.6309\"]"],
+  ["log1p", "std.math.log1p", "math.log1p(reading)", "0.5", "0.001", "[\"measured 0.4055\", \"missing\", \"measured 0.001\"]"],
+  ["expm1", "std.math.expm1", "math.expm1(reading)", "0.5", "0.001", "[\"measured 0.6487\", \"missing\", \"measured 0.001\"]"],
+  ["cbrt", "std.math.cbrt", "math.cbrt(reading)", "-8.0", "2.0", "[\"measured -2.0\", \"missing\", \"measured 1.2599\"]"],
+  ["hypot", "std.math.hypot", "math.hypot(reading, 4.0)", "3.0", "0.5", "[\"measured 5.0\", \"missing\", \"measured 4.0311\"]"],
+  ["remainder", "std.math.remainder", "math.remainder(reading, 2.0)", "5.5", "1.5", "[\"measured -0.5\", \"missing\", \"measured -0.5\"]"],
+  ["erf", "std.math.erf", "math.erf(reading)", "0.5", "1.0", "[\"measured 0.5205\", \"missing\", \"measured 0.8427\"]"],
+  ["erfc", "std.math.erfc", "math.erfc(reading)", "0.5", "1.0", "[\"measured 0.4795\", \"missing\", \"measured 0.1573\"]"],
+  ["gamma", "std.math.gamma", "math.gamma(reading)", "0.5", "3.0", "[\"measured 1.7725\", \"missing\", \"measured 2.0\"]"],
+  ["lgamma", "std.math.lgamma", "math.lgamma(reading)", "0.5", "3.0", "[\"measured 0.5724\", \"missing\", \"measured 0.6931\"]"],
+  ["sinh", "std.math.sinh", "math.sinh(reading)", "0.5", "1.0", "[\"measured 0.5211\", \"missing\", \"measured 1.1752\"]"],
+  ["cosh", "std.math.cosh", "math.cosh(reading)", "0.5", "1.0", "[\"measured 1.1276\", \"missing\", \"measured 1.5431\"]"],
+  ["tanh", "std.math.tanh", "math.tanh(reading)", "0.5", "1.0", "[\"measured 0.4621\", \"missing\", \"measured 0.7616\"]"],
+  ["asinh", "std.math.asinh", "math.asinh(reading)", "0.5", "1.0", "[\"measured 0.4812\", \"missing\", \"measured 0.8814\"]"],
+  ["acosh", "std.math.acosh", "math.acosh(reading)", "1.5", "2.0", "[\"measured 0.9624\", \"missing\", \"measured 1.317\"]"],
+  ["atanh", "std.math.atanh", "math.atanh(reading)", "0.5", "-0.5", "[\"measured 0.5493\", \"missing\", \"measured -0.5493\"]"],
+  ["exp2", "std.math.exp2", "math.exp2(reading)", "0.5", "3.0", "[\"measured 1.4142\", \"missing\", \"measured 8.0\"]"],
+  ["pow", "std.math.pow", "math.pow(reading, 1.5)", "0.5", "2.0", "[\"measured 0.3536\", \"missing\", \"measured 2.8284\"]"],
+]

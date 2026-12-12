@@ -15,6 +15,7 @@
 | [chain-map-makes-a-plain-list](chain-map-makes-a-plain-list.kav) | chain | positive | `map` after it makes a plain list |
 | [places-a-record-field](places-a-record-field.kav) | places | positive | A record field of type `Frozen<T>` |
 | [mix-loop-over-frozen-orders](mix-loop-over-frozen-orders.kav) | mix | positive | A `for` loop over frozen records |
+| [mix-control-flow-and-data.cases.toml](mix-control-flow-and-data.cases.toml) | mix | positive, 18 rows | In `if`/`else`, `match` with a guard, `while` with `break`, `for` with `continue`, `fail`/`catch`/`try`, `?.` and `??`, `if let`, a lambda, a generic bound, a record method, a named argument, `with`, a dict, a tuple, a union payload, a template and a set, a module constant, a task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Empty, a number, empty and Unicode text, deep nesting |
 | [misuse-change-a-loop-item](misuse-change-a-loop-item.kav) | misuse | negative | A loop's item stays frozen |
 | [misuse-method-result-stays-frozen](misuse-method-result-stays-frozen.kav) | misuse | negative | What `get` hands out stays frozen |

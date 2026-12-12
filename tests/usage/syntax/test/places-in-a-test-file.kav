@@ -15,6 +15,7 @@
 //         assert show_price(250) == "2.50"
 //         assert show_price(7) == "0.07"
 //     }
+// expect output: 2.50
 // expect test pass
 
 fn show_price(cents: Int) -> String

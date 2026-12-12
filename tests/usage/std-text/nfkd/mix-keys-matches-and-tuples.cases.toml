@@ -1,0 +1,42 @@
+schema = 1
+item = "std.text.nfkd"
+category = "mix"
+about = "nfkd together with {with}."
+spec = "14.9, 1.7, 2.2, 2.3, 4.3, 4.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, dict, dict.keys, dict.len, operator.default, list.all, lambda, tuple, std.text.nfkc, string.words, string.len"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["lengths-in-a-loop-over-words", "", '''    for word in `\u{FB01} \u{BD} \u{E9}`.words() {
+        print(text.nfkd(word).len())
+    }''', "2\n3\n2"],
+  ["a-guard-in-a-match-arm", "", '''    for word in [`\u{2474}`, "x"] {
+        const kind = match text.nfkd(word) {
+            w if w.len() > word.len() => `grew to {w}`,
+            _ => "same",
+        }
+        print(kind)
+    }''', "grew to (1)\nsame"],
+  ["keys-of-a-dict-keyed-by-text", "", '''    let index: {String: [String]} = {:}
+    for title in [`\u{FB01}sh`, "fish", "cod"] {
+        const key = text.nfkd(title)
+        index[key] = (index[key] ?? []) + [title]
+    }
+    print(index.keys(), index.len())''', '["fish", "cod"] 2'],
+  ["a-lambda-in-all", "", '''    const numerals = [`\u{2167}`, "VIII"]
+    print(numerals.all(n => text.nfkd(n) == "VIII"))''', "true"],
+  ["a-tuple-of-two-forms", '''fn both_lengths(s: String) -> (Int, Int) {
+    (text.nfkc(s).len(), text.nfkd(s).len())
+}
+
+''', '''    print(both_lengths(`\u{E9}`))''', "(1, 2)"],
+]

@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-optionals-and-lambdas.cases.toml](mix-loops-optionals-and-lambdas.cases.toml) | mix | positive, 6 rows | insert in a while loop from the end, of what a match on an optional gives, after index_of with if let, inside a lambda, from tuples, counting characters |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-arguments-swapped](misuse-arguments-swapped.kav) | misuse | negative | insert takes the position first, then the text. |
 | n/a | fails | | It never fails: a position past the end is clamped (2.18) |

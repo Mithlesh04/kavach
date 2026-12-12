@@ -19,7 +19,7 @@ expect_output = ["true", "true"]
 
 [axes]
 bind = ["let", "const"]
-elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
 second = [
   { name = "text",       type = "String", code = "\"chai\"" },
   { name = "list",       type = "[Int]",  code = "[1, 2]" },

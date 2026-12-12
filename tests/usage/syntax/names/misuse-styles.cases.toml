@@ -1,0 +1,31 @@
+schema = 1
+item = "names"
+category = "misuse"
+about = "A {kind} named `{wrong}` is in the wrong style; the fix renames it to `{right}`."
+spec = "1.5, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl_wrong}
+
+fn main() {
+    print({use_wrong})
+}
+'''
+fix = '''
+{decl_right}
+
+fn main() {
+    print({use_right})
+}
+'''
+expect_compile_error = true
+columns = ["kind", "wrong", "right", "decl_wrong", "use_wrong", "decl_right", "use_right"]
+rows = [
+  ["function-in-pascal-case", "TotalPrice", "total_price", "fn TotalPrice() -> Int {    // error: style\n    5\n}", "TotalPrice()", "fn total_price() -> Int {\n    5\n}", "total_price()"],
+  ["record-in-snake-case", "order_line", "OrderLine", "type order_line {    // error: style\n    count: Int\n}", "order_line(count: 2).count", "type OrderLine {\n    count: Int\n}", "OrderLine(count: 2).count"],
+  ["variant-in-snake-case", "sold_out", "SoldOut", "type Stock = InStock | sold_out    // error: style", "Stock.sold_out", "type Stock = InStock | SoldOut", "Stock.SoldOut"],
+  ["interface-in-snake-case", "describe_it", "DescribeIt", "interface describe_it {    // error: style\n    fn describe(self) -> String\n}\n\ntype Cup: describe_it {\n    size: Int\n\n    fn describe(self) -> String {\n        `cup {self.size}`\n    }\n}", "Cup(size: 1).describe()", "interface DescribeIt {\n    fn describe(self) -> String\n}\n\ntype Cup: DescribeIt {\n    size: Int\n\n    fn describe(self) -> String {\n        `cup {self.size}`\n    }\n}", "Cup(size: 1).describe()"],
+  ["module-constant-in-capitals", "MAX_ITEMS", "max_items", "const MAX_ITEMS = 5    // error: style", "MAX_ITEMS", "const max_items = 5", "max_items"],
+  ["parameter-in-camel-case", "unitPrice", "unit_price", "fn twice(unitPrice: Int) -> Int {    // error: style\n    unitPrice * 2\n}", "twice(4)", "fn twice(unit_price: Int) -> Int {\n    unit_price * 2\n}", "twice(4)"],
+]

@@ -1,0 +1,25 @@
+// Item: std.log.count
+// Category: mix
+// About: A function that counts is checked by a test block, which needs no capability for it, and called from main.
+// Spec: 14.12, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert
+// expect output: 1
+// expect test pass
+
+use std.log
+
+fn ship(boxes: [Int]) -> Int {
+    log.count("boxes_shipped", boxes.len())
+    boxes.len()
+}
+
+test "ship counts every box" {
+    assert ship([3, 4]) == 2
+}
+
+fn main() {
+    print(ship([9]))
+}

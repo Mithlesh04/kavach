@@ -1,0 +1,21 @@
+// Item: std.time.Zone.resolve
+// Category: basic
+// About: In a zone without daylight saving time, every time of day happens once: Exact.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.parse_datetime, match
+// expect output: exact
+
+use std.time
+
+fn main() ! Error {
+    const india = try time.zone("Asia/Kolkata")
+    const meeting = try time.parse_datetime("2026-11-04T09:05:00")
+    match india.resolve(meeting) {
+        time.Local.Exact(_) => print("exact"),
+        time.Local.Skipped(_, _) => print("skipped"),
+        time.Local.Repeated(_, _) => print("repeated"),
+    }
+}

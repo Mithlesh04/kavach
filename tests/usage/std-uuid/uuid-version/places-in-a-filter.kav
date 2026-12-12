@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.version
+// Category: places
+// About: version is read inside filter's lambda, to keep the ids ordered by time.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, std.uuid.v4, std.uuid.v7
+// expect output: 2
+
+use std.uuid
+
+fn main() {
+    const ids = [uuid.v7(), uuid.v4(), uuid.v7()]
+    print(ids.filter(id => id.version() == 7).len())
+}

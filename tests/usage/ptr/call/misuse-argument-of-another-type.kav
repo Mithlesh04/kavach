@@ -1,0 +1,38 @@
+// Item: ptr.call
+// Category: misuse
+// About: call takes the arguments of the pointer's function type.
+// Spec: 10.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, extern c, ptr.from_int, ptr.address
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     extern c "c" {
+//         const llabs: Ptr<UInt8>
+//     }
+//
+//     fn main() {
+//         unsafe {
+//             const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+//             print(absolute.call(-42))
+//         }
+//     }
+// expect compile error
+
+extern c "c" {
+    const llabs: Ptr<UInt8>
+}
+
+fn main() {
+    unsafe {
+        const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+        print(absolute.call("-42"))         // error: type-mismatch
+    }
+}

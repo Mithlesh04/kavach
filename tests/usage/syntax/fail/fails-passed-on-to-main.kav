@@ -1,0 +1,26 @@
+// Item: fail
+// Category: fails
+// About: An error that fail gives, passed on to main with try, ends the program with exit code 1 before the next line runs.
+// Spec: 5.1, 5.2, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, error-type
+// expect output: first
+// expect exit: 1
+
+type Problem = Missing | Bad(code: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n > 2 {
+        fail Problem.Bad(code: n)
+    }
+    n
+}
+
+fn main() ! Problem {
+    const first = try check(1)
+    print("first")
+    const second = try check(first + 2)
+    print(second)
+}

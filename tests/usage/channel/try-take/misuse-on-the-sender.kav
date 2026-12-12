@@ -1,0 +1,17 @@
+// Item: receiver.try_take
+// Category: misuse
+// About: try_take belongs to the Receiver end; the Sender has no such method.
+// Spec: 9.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put
+// Fix:
+//     print(receive.try_take())
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    print(send.try_take())          // error: no-method
+}

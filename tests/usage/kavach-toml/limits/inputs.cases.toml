@@ -1,0 +1,31 @@
+schema = 1
+item = "kavach-toml.limits"
+category = "inputs"
+about = "[limits] {settings_about}: the 9-line file and its 3-line function bodies are within the limits, so it compiles with no message."
+spec = "12.1, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "require"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[limits]\n{settings}\n" }
+template = '''
+fn half(n: Int) -> Int
+    require n >= 0
+{
+    n / 2
+}
+
+fn main() {
+    print(half(8))
+}
+'''
+expect_output = ["4"]
+columns = ["name", "settings", "settings_about"]
+rows = [
+  ["file-lines-at-length",   "file_lines = 9",                    "file_lines = 9, the file's own length" ],
+  ["file-lines-roomy",       "file_lines = 10",                   "file_lines = 10" ],
+  ["fn-lines-at-body",       "fn_lines = 3",                      "fn_lines = 3, the length of each body" ],
+  ["fn-lines-roomy",         "fn_lines = 1_000",                  "fn_lines = 1_000" ],
+  ["both-tight",             "file_lines = 9\nfn_lines = 3",      "file_lines = 9 and fn_lines = 3 together" ],
+  ["level-warn-within",      "file_lines = 9\nlevel = \"warn\"", "level = \"warn\" with the file within its limit" ],
+  ["level-off-tiny",         "file_lines = 1\nfn_lines = 1\nlevel = \"off\"", "level = \"off\" with limits of 1, which nothing checks" ],
+]

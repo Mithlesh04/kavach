@@ -1,0 +1,16 @@
+// Item: std.devices.serial_ports
+// Category: chain
+// About: The list serial_ports gives goes on to filter and len: no port is listed with an empty path, and no port is opened.
+// Spec: 14.18, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.len
+// Needs: machine
+// expect output: 0
+
+use std.devices
+
+fn main() uses Serial, Console {
+    print(devices.serial_ports().filter(p => p.is_empty()).len())
+}

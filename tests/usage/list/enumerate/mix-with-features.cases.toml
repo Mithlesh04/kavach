@@ -1,0 +1,101 @@
+schema = 1
+item = "list.enumerate"
+category = "mix"
+about = "enumerate {what}."
+spec = "2.2, 4.4, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["for-with-match-and-continue", "numbers union values in a for loop, where one match arm goes on with continue", "4.3, 4.6, 2.6, 1.12", "for, match, union, continue, destructuring", '''type Step = Note(text: String) | Skip''', '''const steps = [Step.Note(text: "boil water"), Step.Skip, Step.Note(text: "add tea")]
+    for (i, step) in steps.enumerate() {
+        match step {
+            Step.Note(text) => print(`{i + 1}. {text}`),
+            Step.Skip => continue,
+        }
+    }''', "1. boil water\n3. add tea"],
+  ["after-sort-by-on-records", "follows sort_by on records, each pair taken apart by a named function given to map", "2.4, 2.3, 1.12, 3.4", "record, list.sort_by, list.map, tuple, destructuring, function-values", '''type Player {
+    name: String
+    score: Int
+}
+
+fn line(entry: (Int, Player)) -> String {
+    const (place, p) = entry
+    `{place + 1}. {p.name}`
+}''', '''const players = [Player(name: "Asha", score: 30), Player(name: "Ravi", score: 50), Player(name: "Meera", score: 40)]
+    print(players.sort_by(p => -p.score).enumerate().map(line))''', '["1. Ravi", "2. Meera", "3. Asha"]'],
+  ["returns-an-optional-tuple", "is walked by a for loop that returns the first match as an optional tuple, read with if let", "4.4, 2.7, 4.2, 2.3, 3.1", "for, if, return, if let, optional, tuple", '''fn first_over(xs: [Int], limit: Int) -> (Int, Int)? {
+    for (i, x) in xs.enumerate() {
+        if x > limit {
+            return (i, x)
+        }
+    }
+    none
+}''', '''if let found = first_over([3, 8, 12], 5) {
+        print(`item {found.0} is {found.1}`)
+    }
+    print(first_over([1], 5))''', "item 1 is 8\nnone"],
+  ["line-numbers-in-an-error", "puts the line number in the error of a function that fails, skipped with continue", "2.1, 5.1, 5.2, 5.3, 5.5, 4.6", "for, try, catch, fail, continue, int, list.push, list.sum", '''fn parse_lines(lines: [String]) -> [Int] ! Error {
+    let out: [Int] = []
+    for (i, line) in lines.enumerate() {
+        const n = Int(line) catch _ => fail Error(`line {i + 1} is not a number`)
+        out.push(n)
+    }
+    out
+}
+
+fn total(lines: [String]) -> Int ! Error {
+    const ns = try parse_lines(lines)
+    ns.sum(n => n)
+}''', '''for batch in [["4", "5"], ["4", "x"]] {
+        const sum = total(batch) catch e => {
+            print(e)
+            continue
+        }
+        print(sum)
+    }''', "9\nline 2 is not a number"],
+  ["in-a-generic-function", "runs in a generic function with no bound, then filter and map on the pairs", "2.9, 1.8", "generics, list.filter, list.map", '''fn positions<T>(items: [T], wanted: T) -> [Int] {
+    items.enumerate().filter(e => e.1 == wanted).map(e => e.0)
+}''', '''print(positions(["a", "b", "a"], "a"), positions([1, 2], 3))''', "[0, 2] []"],
+  ["builds-a-dict-in-a-loop", "fills a dict from a module constant list in a for loop, read back with ??", "1.13, 2.2, 1.11", "module-constant, dict, for, operator.default", '''const names = ["Asha", "Ravi"]''', '''let index: {String: Int} = {:}
+    for (i, name) in names.enumerate() {
+        index[name] = i
+    }
+    print(index, index["Ravi"] ?? -1)''', '{"Asha": 0, "Ravi": 1} 1'],
+  ["pairs-given-to-tasks", "gives each pair to a spawned task, the tasks kept in a list and waited for in order", "9.1, 5.3, 2.3, 1.12", "for, spawn, task.wait, catch, list.push, list.map, string.upper, tuple, destructuring", '''fn shout(pair: (Int, String)) -> String {
+    const (i, word) = pair
+    `{i}:{word.upper()}`
+}''', '''let jobs: [Task<String>] = []
+    for pair in ["tea", "jam"].enumerate() {
+        jobs.push(spawn shout(pair))
+    }
+    print(jobs.map(j => j.wait() catch ""))''', '["0:TEA", "1:JAM"]'],
+  ["in-an-example", "numbers items from 1 in a template, checked by an example line", "7.6, 1.7", "example, list.map", '''fn numbered(items: [String]) -> [String]
+    example numbered(["a", "b"]) == ["1 a", "2 b"]
+{
+    items.enumerate().map(e => `{e.0 + 1} {e.1}`)
+}''', '''print(numbered(["tea"]))''', '["1 tea"]'],
+  ["nested-lists-with-a-test", "reads each inner list at its own position with get and ??, checked by a test block", "11.8, 2.7", "test, assert, list.get, list.map, operator.default", '''fn diagonal(grid: [[Int]]) -> [Int] {
+    grid.enumerate().map(e => e.1.get(e.0) ?? 0)
+}
+
+test "the diagonal of a square" {
+    assert diagonal([[1, 2], [3, 4]]) == [1, 4]
+}''', '''print(diagonal([[5], [6, 7, 8], []]))''', "[5, 7, 0]"],
+  ["frozen-with-break", "walks a frozen list in a for loop that break leaves at the first match", "2.20, 1.13, 4.6", "freeze, module-constant, for, if, break", '''const stops = ["Pune", "Lonavala", "Karjat", "Mumbai"]''', '''const route = stops.freeze()
+    for (i, stop) in route.enumerate() {
+        if stop == "Karjat" {
+            print(`Karjat is stop {i}`)
+            break
+        }
+    }''', "Karjat is stop 2"],
+]

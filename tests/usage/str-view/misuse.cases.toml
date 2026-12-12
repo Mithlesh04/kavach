@@ -1,0 +1,38 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{says}"
+spec = "2.18, 2.19, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn main() {
+    const v = "  masala chai  ".view()
+    {wrong}
+}
+'''
+fix = '''
+fn main() {
+    const v = "  masala chai  ".view()
+    {right}
+}
+'''
+expect_compile_error = true
+columns = ["case", "item", "wrong", "right", "says"]
+rows = [
+  ["len",         "str-view.len",         'print(v.len(" "))               // error: arguments',     'print(v.len())',                       "len takes no argument."],
+  ["is-empty",    "str-view.is_empty",    'print(not v)                    // error: type-mismatch', 'print(not v.is_empty())',              "A view is not a Bool: ask is_empty."],
+  ["index",       "str-view.index",       'print(v[2.0])                   // error: type-mismatch', 'print(v[2])',                          "An index is an Int, not a float."],
+  ["slice",       "str-view.slice",       'print(v.view(2, 8))             // error: not-kavach',    'print(v[2:8])',                        "view(start, end) is gone: a view is sliced with brackets."],
+  ["trim",        "str-view.trim",        'print(v.trim(" "))              // error: arguments',     'print(v.trim())',                      "trim takes no characters to trim: it takes off spaces."],
+  ["trim-start",  "str-view.trim_start",  'print(v.trim_start(2))          // error: arguments',     'print(v.trim_start())',                "trim_start takes no count."],
+  ["trim-end",    "str-view.trim_end",    'print(v.trim_end(2))            // error: arguments',     'print(v.trim_end())',                  "trim_end takes no count."],
+  ["split",       "str-view.split",       'print(v.split().len())          // error: arguments',     'print(v.split(" ").len())',            "split needs a separator."],
+  ["lines",       "str-view.lines",       'print(v.lines(",").len())       // error: arguments',     'print(v.lines().len())',               "lines takes no separator: split does."],
+  ["find",        "str-view.find",        'print(v.find(7))                // error: type-mismatch', 'print(v.find("chai"))',                "find looks for text, not a number."],
+  ["starts-with", "str-view.starts_with", 'print(v.starts_with(["ma"]))    // error: type-mismatch', 'print(v.starts_with("ma"))',           "starts_with takes text, not a list of it."],
+  ["ends-with",   "str-view.ends_with",   'print(v.ends_with(5))           // error: type-mismatch', 'print(v.ends_with("chai"))',           "ends_with takes text, not a number."],
+  ["contains",    "str-view.contains",    'print(v.contains(["chai"]))     // error: type-mismatch', 'print(v.contains("chai"))',            "contains takes text, not a list of it."],
+  ["to-string",   "str-view.to_string",   'print(v.upper())                // error: no-method',     'print(v.to_string().upper())',         "A view has no upper: to_string copies it out as a String, which has."],
+]

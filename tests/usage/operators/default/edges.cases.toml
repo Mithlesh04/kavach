@@ -5,12 +5,12 @@ about = "A {type}? holding {present} is a value, so `??` keeps it and doesn't ta
 spec = "2.7, 4.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const value: {type}? = {present}
     print(value ?? {fallback})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "type", "present", "fallback", "out"]
 rows = [

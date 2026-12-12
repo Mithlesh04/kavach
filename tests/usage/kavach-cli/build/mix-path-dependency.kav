@@ -1,0 +1,31 @@
+// Item: kavach-cli.build
+// Category: mix
+// About: kavach build compiles the project's path dependency into the program, and ends with exit code 0.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, use
+// Command: kavach build
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geometry = { path = "libs/geometry" }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect exit: 0
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

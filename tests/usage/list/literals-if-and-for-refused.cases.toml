@@ -1,0 +1,25 @@
+schema = 1
+item = "list"
+category = "literals"
+about = "A list literal with {what} is refused."
+spec = "2.2, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn items(scores: [Int]) -> [{type}] {{
+    {literal}     // error: {code}
+}}
+
+fn main() {{
+    print(items([1, 2, 3]))
+}}
+'''
+expect_compile_error = true
+columns = ["id", "what", "type", "literal", "code"]
+rows = [
+  ["break", "`break` in its `for`: each round gives an item", "Int", "[for s in scores { if s > 2 { break } else { s } }]", "wrong-place"],
+  ["continue", "`continue` in its `for`: each round gives an item", "Int", "[for s in scores { if s > 2 { continue } else { s } }]", "wrong-place"],
+  ["for-item-of-another-type", "a `for` item of another type than the list's", "String", "[for s in scores { s }]", "type-mismatch"],
+  ["if-item-of-another-type", "an `if` item of another type than the others", "Int", '[0, if scores.is_empty() { "none" }]', "type-mismatch"],
+  ["else-of-another-type", "an `else` branch whose item has another type", "Int", '[if scores.is_empty() { 0 } else { "some" }]', "type-mismatch"],
+]

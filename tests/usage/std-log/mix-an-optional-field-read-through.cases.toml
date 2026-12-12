@@ -1,0 +1,37 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} writes an event whose optional field is filled with ?. from another record's optional field."
+spec = "14.12, 2.7, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, optional, record, string.lower, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Order {
+    id: Int
+    coupon: String?
+}
+
+type Placed: LogEvent {
+    order_id: Int
+    coupon: String?
+}
+
+fn main() {
+    const orders = [Order(id: 1, coupon: "DIWALI"), Order(id: 2, coupon: none)]
+    for order in orders {
+        log.{func}(Placed(order_id: order.id, coupon: order.coupon?.lower()))
+    }
+}
+'''
+expect_output = ["{upper} Placed(order_id: 1, coupon: \"diwali\")", "{upper} Placed(order_id: 2, coupon: none)"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

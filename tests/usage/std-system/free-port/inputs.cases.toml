@@ -1,13 +1,13 @@
 schema = 1
 item = "std.system.free_port"
 category = "inputs"
-about = "system.free_port with force {force} on a port nobody holds gives an empty list."
+about = "system.free_port with force {force} compiles; the case is only checked, never run, as it would change the machine."
 spec = "14.25"
 since = "1.0.0"
 source = "ai"
 uses = "std.net.free_port"
-needs = "net, machine"
-template = """
+stages = "check"
+template = '''
 use std.net
 use std.system
 
@@ -15,8 +15,7 @@ fn main() ! Error uses Net, System.critical.write, Console {
     const port = try net.free_port()
     print(try system.free_port({call}))
 }
-"""
-expect_output = ["[]"]
+'''
 columns = ["force", "call"]
 rows = [
   ["left out",  "port"],

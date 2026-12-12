@@ -1,0 +1,27 @@
+schema = 1
+item = "arena"
+category = "types"
+about = "{what}, made inside an arena, leaves it {how}."
+spec = "6.3, 2.2, 2.3, 2.4, 2.6, 2.7, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "return, fail, catch"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "what", "how", "top", "body", "out"]
+rows = [
+  ["built-text", "Text built while running", "as the arena's value", "", "const shout = arena {\n        \"up\" + \"date\"\n    }\n    print(shout)", "update"],
+  ["list", "A list", "as the arena's value", "", "const doubled = arena {\n        [1, 2, 3].map(n => n * 2)\n    }\n    print(doubled)", "[2, 4, 6]"],
+  ["dict", "A dict", "as the arena's value", "", "const counts = arena {\n        let seen: {String: Int} = {:}\n        for w in \"a b a\".split(\" \") {\n            seen[w] = (seen[w] ?? 0) + 1\n        }\n        seen\n    }\n    print(counts[\"a\"] ?? 0)", "2"],
+  ["record", "A record", "as the arena's value", "type Line {\n    item: String\n    count: Int\n}\n\n", "const line = arena {\n        Line(item: \"tea\" + \"s\", count: 2)\n    }\n    print(line.item)", "teas"],
+  ["union-variant", "A union variant with a field", "as the arena's value", "type Size = Small | Large(by: Int)\n\n", "const size = arena {\n        Size.Large(by: 3)\n    }\n    print(size)", "Large(by: 3)"],
+  ["tuple", "A tuple", "as the arena's value", "", "const pair = arena {\n        (\"x\".repeat(2), 2)\n    }\n    print(pair)", "(\"xx\", 2)"],
+  ["optional", "An optional", "as the arena's value", "", "const found: String? = arena {\n        [\"a\", \"b\"].first()\n    }\n    print(found ?? \"none\")", "a"],
+  ["lambda", "A lambda", "as the arena's value", "", "const add_two = arena {\n        const step = 2\n        (n: Int) => n + step\n    }\n    print(add_two(5))", "7"],
+  ["returned-list", "A list", "by `return`", "fn evens(limit: Int) -> [Int] {\n    arena {\n        const all = (0..limit).to_list()\n        return all.filter(n => n % 2 == 0)\n    }\n}\n\n", "print(evens(7))", "[0, 2, 4, 6]"],
+  ["failed-record", "An error with text", "by `fail`", "type Problem = Empty(text: String)\n\nfn first_word(text: String) -> String ! Problem {\n    arena {\n        const words = text.split(\" \").filter(w => not w.is_empty())\n        if words.is_empty() {\n            fail Problem.Empty(text: `no words in {text.len()} characters`)\n        }\n        words[0]\n    }\n}\n\n", "print(first_word(\"   \") catch e => `{e}`)", "Empty(text: \"no words in 3 characters\")"],
+]

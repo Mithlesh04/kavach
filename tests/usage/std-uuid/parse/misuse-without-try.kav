@@ -1,0 +1,17 @@
+// Item: std.uuid.parse
+// Category: misuse
+// About: parse can fail, so its error must be handled with try, catch or match.
+// Spec: 14.36, 5, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91") catch _ => uuid.Uuid(high: 0, low: 0)
+// expect compile error
+
+use std.uuid
+
+fn main() {
+    const id = uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")     // error: can-fail
+    print(id.version())
+}

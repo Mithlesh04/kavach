@@ -1,0 +1,35 @@
+schema = 1
+item = "operator.is"
+category = "mix"
+about = "In an if, `{expr}` for 7, \"tea\" and false gives {out}: {why}."
+spec = "2.15, 2.6, 1.8, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "if, operator.logic, operator.compare, operator.arithmetic, string.len"
+template = '''
+fn check(cell: Int | String | Bool) {
+    if {expr} {
+        print("yes")
+    } else {
+        print("no")
+    }
+}
+
+fn main() {
+    check(7)
+    check("tea")
+    check(false)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["or-between-two-checks",      "cell is Int or cell is Bool",                    "yes\nno\nyes", "`is` binds tighter than `or`"],
+  ["several-members-at-once",    "cell is Int | Bool",                             "yes\nno\nyes", "one check may take two members"],
+  ["plus-before-the-comparison", "cell is Int and cell + 1 > 7",                   "yes\nno\nno",  "`and` narrows the rest to an Int, and `+` binds tighter than `>`"],
+  ["a-method-after-narrowing",   "cell is String and cell.len() == 3",             "no\nyes\nno",  "`and` narrows the rest to a String"],
+  ["not-on-the-narrowed-bool",   "cell is Bool and not cell",                      "no\nno\nyes",  "`not` binds tighter than `and`, and reads the narrowed Bool"],
+  ["three-joined-by-and",        "cell is Int and cell > 5 and cell < 10",         "yes\nno\nno",  "the narrowing holds through every `and` after it"],
+  ["two-checks-compared",        "(cell is Int) == (cell is Bool)",                "no\nyes\nno",  "in parentheses, two checks are two Bools to compare"],
+  ["not-of-each-check",          "not (cell is String) and not (cell is Bool)",    "yes\nno\nno",  "`not` takes the check in parentheses"],
+]

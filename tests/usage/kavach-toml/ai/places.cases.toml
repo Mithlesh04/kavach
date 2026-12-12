@@ -1,0 +1,20 @@
+schema = 1
+item = "kavach-toml.ai.provider"
+category = "places"
+about = "[ai] provider in {where} is accepted, and the root's program runs as without it."
+spec = "8.4, 10.14, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_ai}\n", "packages/replies/kavach.toml" = "[package]\nname = \"replies\"\n{member_ai}\n", "packages/replies/src/lib.kav" = "pub(out) fn templates() -> Int {\n    5\n}\n" }
+template = '''
+fn main() {
+    print("no questions today")
+}
+'''
+expect_output = ["no questions today"]
+columns = ["name", "where", "root_ai", "member_ai"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",  "\n[ai]\nprovider = \"anthropic\"", "" ],
+  ["member",  "a member's kavach.toml",            "",                              "\n[ai]\nprovider = \"anthropic\"" ],
+]

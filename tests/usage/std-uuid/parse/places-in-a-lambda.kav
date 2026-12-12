@@ -1,0 +1,16 @@
+// Item: std.uuid.parse
+// Category: places
+// About: parse runs inside map's lambda, a failure turned into the nil UUID by catch.
+// Spec: 14.36, 3.3, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda, catch
+// expect output: [7, 0, 4]
+
+use std.uuid
+
+fn main() {
+    const texts = ["0190163d-8694-739b-aea5-966c26f8ad91", "nope", "919108f7-52d1-4320-9bac-f847db4148a8"]
+    print(texts.map(t => (uuid.parse(t) catch _ => uuid.Uuid(high: 0, low: 0)).version()))
+}

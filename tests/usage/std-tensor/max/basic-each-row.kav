@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.max
+// Category: basic
+// About: max along axis 1 gives the largest number of each row.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows
+// expect output: [5.0, 6.0]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 5.0, 2.0], [4.0, 3.0, 6.0]])
+    print(m.max(axis: 1).items)
+}

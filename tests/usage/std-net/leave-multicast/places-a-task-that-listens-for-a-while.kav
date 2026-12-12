@@ -1,0 +1,25 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: places
+// About: A task joins a group, and leaves it before it ends; the socket's copies in other tasks share it.
+// Spec: 14.10, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast, spawn
+// Needs: net
+// expect output: the task joined and left
+
+use std.net
+
+fn visit(sock: UdpSocket, group: String) ! NetError uses Net {
+    try sock.join_multicast(group)
+    try sock.leave_multicast(group)
+}
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const task = spawn visit(sock, "239.20.0.2")
+    try task.wait()
+    print("the task joined and left")
+    sock.close()
+}

@@ -15,6 +15,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_letter is called on the first character of a text. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
 | [mix-guards-in-a-match](mix-guards-in-a-match.kav) | mix | positive | is_letter and is_digit are guards in a match on a Char. |
+| [mix-text-records-and-dicts.cases.toml](mix-text-records-and-dicts.cases.toml) | mix | positive, 6 rows | is_letter in a lines loop with continue, a match on text with a guard, find in a template, a record method, a dict keyed by text, a spawned task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_letter; is_alpha is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

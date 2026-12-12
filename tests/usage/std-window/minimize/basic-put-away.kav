@@ -1,0 +1,18 @@
+// Item: std.window.minimize
+// Category: basic
+// About: On the fake window, `minimize()` puts the window away at once: its state is `Minimized`, and a `StateChanged` event says so.
+// Spec: 14.22.6, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.state, std.window.events
+// expect test pass
+
+use std.window
+
+test "minimize gives Minimized" uses Window with Window = fake {
+    const win = try window.open("Music", 400, 300)
+    win.minimize()
+    assert win.state() == WindowState.Minimized
+    assert win.events() == [Event.StateChanged(state: WindowState.Minimized)]
+}

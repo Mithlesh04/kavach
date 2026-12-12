@@ -1,0 +1,31 @@
+// Item: kavach-toml.capabilities.default
+// Category: recipes
+// About: A pricing package sets default = [], so its pub functions are pure, and only main prints.
+// Spec: 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// File: kavach.toml
+//     [package]
+//     name = "pricing"
+//     version = "0.1.0"
+//
+//     [capabilities]
+//     default = []
+// expect output: subtotal 320
+// expect output: with tax 377
+
+pub fn subtotal(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+pub fn with_tax(cents: Int) -> Int {
+    cents + cents * 18 / 100
+}
+
+fn main() {
+    const total = subtotal([120, 120, 80])
+    print(`subtotal {total}`)
+    print(`with tax {with_tax(total)}`)
+}

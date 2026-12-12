@@ -1,0 +1,24 @@
+// Item: kavach-cli.rename
+// Category: misuse
+// About: kavach rename takes a name and its new name; an option it doesn't take, --everywhere, prints its usage with exit code 2.
+// Spec: 13.5, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach rename Order.amount total --everywhere
+// Fix:
+//     kavach rename Order.amount total
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//     }
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

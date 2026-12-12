@@ -1,0 +1,18 @@
+// Item: std.json.of
+// Category: types
+// About: Whole-number dict keys are written as their text, and decode reads them back as the dict's key type.
+// Spec: 2.12, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode
+// expect output: {"1":"x","2":"y"}
+// expect output: x
+
+use std.json
+
+fn main() ! JsonError {
+    print(json.of({1: "x", 2: "y"}))
+    const back = try json.decode<{Int: String}>(`\{"1": "x"}`)
+    print(back[1])
+}

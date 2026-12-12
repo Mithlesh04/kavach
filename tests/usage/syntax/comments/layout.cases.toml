@@ -1,0 +1,22 @@
+schema = 1
+item = "comments"
+category = "layout"
+about = "A comment {how}, and the program means the same as without it."
+spec = "1.2, 1.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "top", "body", "out"]
+rows = [
+  ["block-over-lines-after-equals", "over two lines after `=` doesn't end the statement", "", "const total = /* the price,\n       then the tax */ 5\n    print(total)", "5"],
+  ["block-over-lines-between-operands", "over two lines between `+` and its right side doesn't end the statement", "", "const total = 2 + /* the tax,\n       added last */ 3\n    print(total)", "5"],
+  ["block-over-lines-in-arguments", "over lines inside the parentheses of a call", "", "print(\n        2, /* the first,\n        then */ 3\n    )", "2 3"],
+  ["doc-comment-over-lines", "of several `///` lines describes the function below it", "/// The total of two prices.\n/// Both are in rupees.\nfn add(a: Int, b: Int) -> Int {\n    a + b\n}\n\n", "print(add(2, 3))", "5"],
+  ["on-the-closing-brace-line", "after a closing brace", "fn five() -> Int {\n    5\n}   // five, always\n\n", "print(five())", "5"],
+  ["lines-of-only-comments", "on lines of their own between statements", "", "const a = 2\n    // the tax comes next\n\n    /* and then\n       the total */\n    const b = 3\n    print(a + b)", "5"],
+]

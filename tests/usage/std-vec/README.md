@@ -23,6 +23,7 @@ Usage cases for `std.vec`: vectors, matrices and quaternions over any number typ
 | [mat4-look-at](mat4-look-at/README.md) | `std.vec.Mat4.look_at` | a view from a point |
 | [mat4-product](mat4-product/README.md) | `std.vec.Mat4.product` | one matrix after another |
 | [mat4-mat3](mat4-mat3/README.md) | `std.vec.Mat4.mat3` | the turning and scaling part |
+| [mat4-inverse](mat4-inverse/README.md) | `std.vec.Mat4.inverse` | the matrix that undoes, or none |
 | [transposed](transposed/README.md) | `std.vec.Mat3.transposed` | rows and columns swapped |
 | [mat3-determinant](mat3-determinant/README.md) | `std.vec.Mat3.determinant` | how much volume scales |
 | [mat3-inverse](mat3-inverse/README.md) | `std.vec.Mat3.inverse` | the matrix that undoes |
@@ -31,9 +32,16 @@ Usage cases for `std.vec`: vectors, matrices and quaternions over any number typ
 | [quat-rotate](quat-rotate/README.md) | `std.vec.Quat.rotate` | a vector turned |
 | [quat-normalized](quat-normalized/README.md) | `std.vec.Quat.normalized` | length one again |
 | [quat-matrix](quat-matrix/README.md) | `std.vec.Quat.matrix` | the rotation as a matrix |
+| [mat4-perspective](mat4-perspective/README.md) | `std.vec.Mat4.perspective` | a perspective projection |
+| [mat3-identity](mat3-identity/README.md) | `std.vec.Mat3.identity` | the matrix that changes nothing |
+| [mat3-scaling](mat3-scaling/README.md) | `std.vec.Mat3.scaling` | scaling each axis |
+| [mat3-rotation-x](mat3-rotation-x/README.md) | `std.vec.Mat3.rotation_x` | turning around x |
+| [mat3-rotation-y](mat3-rotation-y/README.md) | `std.vec.Mat3.rotation_y` | turning around y |
+| [mat3-rotation-z](mat3-rotation-z/README.md) | `std.vec.Mat3.rotation_z` | turning around z |
+| [mat3-product](mat3-product/README.md) | `std.vec.Mat3.product` | one matrix after another |
 
 ## Not covered yet
 
-- `Mat4.perspective`: the spec gives depth from 0 to 1 but not which way the view looks, so no point's result is fixed.
-- `Mat3.identity`, `Mat3.scaling`, `Mat3.rotation_x`, `rotation_y`, `rotation_z` and `Mat3`'s `@` as items of their own: used in other cases.
+- `Mat4.perspective`: the spec gives depth from 0 to 1 but not which way the view looks, so its basic case checks only how x and y are scaled.
+- `Mat3`'s `@` as an item of its own: used in other cases.
 - The operators `+`, `-`, `*`, `/` and `-a`: in conformance tests ([vec-operators-work-part-by-part](../../conformance/14-standard-library/vec-operators-work-part-by-part.kav)). `Quat`'s `a * b` too ([quat-product-applies-the-right-one-first](../../conformance/14-standard-library/quat-product-applies-the-right-one-first.kav)).

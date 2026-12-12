@@ -13,6 +13,7 @@
 | [chain-back-to-json](chain-back-to-json.kav) | chain | positive | its record written back with `json.stringify` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | in a lambda given to map, one row at a time |
 | [conformance: json-decode-fields-reads-each-value-as-decode-value-does](../../../conformance/02-types/json-decode-fields-reads-each-value-as-decode-value-does.kav) | mix | conformance | with defaults, problems and `unknown: JsonUnknown.Ignore` |
+| [mix-rows-into-a-dict.cases.toml](mix-rows-into-a-dict.cases.toml) | mix | positive, 5 rows | rows in a `for` loop, a `match` keeps records in a dict by id |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | no fields, another order, `null`, Unicode, the largest `Int` |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error must be handled |
 | [conformance: json-decode-fields-of-lists-of-different-lengths-panics](../../../conformance/02-types/json-decode-fields-of-lists-of-different-lengths-panics.kav) | fails | conformance | lists of different lengths panic |

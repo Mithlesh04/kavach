@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.workspace.members"
+category = "inputs"
+about = "members = {members}, {what}, lists the member the root package uses, so it runs."
+spec = "10.14, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), kavach-toml.dependencies"
+files = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\nmembers = {members}\n\n[dependencies]\nrouter = {{ path = \"libs/web/router\" }}\n", "libs/web/router/kavach.toml" = "[package]\nname = \"router\"\nversion = \"0.1.0\"\n", "libs/web/router/src/lib.kav" = "pub(out) fn routes() -> Int {\n    3\n}\n", "tools/cli/kavach.toml" = "[package]\nname = \"cli\"\nversion = \"0.1.0\"\n", "tools/cli/src/main.kav" = "fn main() {\n    print(\"cli\")\n}\n" }
+template = '''
+use router
+
+fn main() {
+    print(router.routes())
+}
+'''
+expect_output = ["3"]
+columns = ["name", "members", "what"]
+rows = [
+  ["one-folder",      "[\"libs/web/router\"]",                    "one folder named in full" ],
+  ["star-last",       "[\"libs/web/*\"]",                         "a `*` for the last folder name" ],
+  ["star-middle",     "[\"libs/*/router\"]",                      "a `*` for a folder in the middle" ],
+  ["two-entries",     "[\"libs/web/*\", \"tools/cli\"]",           "a pattern and a folder" ],
+  ["each-named",      "[\"tools/cli\", \"libs/web/router\"]",      "each member named, in another order" ],
+]

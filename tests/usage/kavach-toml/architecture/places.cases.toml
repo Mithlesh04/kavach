@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "places"
+about = "[architecture] in {where} is accepted, as each package's own, so the root's program runs as without it."
+spec = "12.2, 12.4, 10.14, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n[workspace]\nmembers = [\"libs/*\"]\n{root_rules}\n", "libs/orders/kavach.toml" = "[package]\nname = \"orders\"\n{member_rules}\n", "libs/orders/src/lib.kav" = "pub(out) fn count() -> Int {\n    2\n}\n" }
+template = '''
+fn main() {
+    print("rules written down")
+}
+'''
+expect_output = ["rules written down"]
+columns = ["name", "where", "root_rules", "member_rules"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",  "\n[architecture]\nlayers = [\"apps\", \"libs\"]", "" ],
+  ["member",  "a member's kavach.toml",            "",                                            "\n[architecture]\nlayers = [\"api\", \"core\"]" ],
+  ["both",    "both kavach.toml files",            "\n[architecture]\nlayers = [\"apps\", \"libs\"]", "\n[architecture]\nlayers = [\"api\", \"core\"]" ],
+]

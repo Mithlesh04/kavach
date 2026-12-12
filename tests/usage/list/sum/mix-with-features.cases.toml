@@ -1,0 +1,93 @@
+schema = 1
+item = "list.sum"
+category = "mix"
+about = "sum {what}."
+spec = "2.2, 14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["per-key-in-a-for-loop", "per shop, through group_by and map_values, is walked by a for loop", "2.4, 4.4", "record, list.group_by, dict.map_values, for", '''type Line {
+    shop: String
+    amount: Int
+}''', '''const lines = [Line(shop: "tea", amount: 20), Line(shop: "jam", amount: 45), Line(shop: "tea", amount: 15)]
+    for (shop, total) in lines.group_by(.shop).map_values(g => g.sum(.amount)) {
+        print(`{shop}: {total}`)
+    }''', "tea: 35\njam: 45"],
+  ["of-optional-fields-with-a-default", "adds an optional field, with ?? for the records that leave it out", "2.4, 2.7", "record, optional, operator.default", '''type Item {
+    name: String
+    discount?: Int
+}''', '''const items = [Item(name: "pen", discount: 5), Item(name: "ink"), Item(name: "cap", discount: 2)]
+    print(items.sum(i => i.discount ?? 0))''', "7"],
+  ["a-lambda-that-matches", "takes a lambda that matches each union variant", "4.3, 2.6, 1.11", "match, union, lambda", '''type Coin = Paisa(count: Int) | Rupee(count: Int)''', '''const purse = [Coin.Rupee(count: 2), Coin.Paisa(count: 50), Coin.Rupee(count: 1)]
+    const paise = purse.sum(c => match c {
+        Coin.Paisa(count) => count,
+        Coin.Rupee(count) => count * 100,
+    })
+    print(`{paise / 100} rupees {paise % 100} paise`)''', "3 rupees 50 paise"],
+  ["a-function-that-can-fail-under-try", "is given a function that can fail, passes its error on with try, and main catches it", "5.2, 5.3, 5.5, 4.3", "try, catch, fail, match, function-values", '''fn price(item: String) -> Int ! Error {
+    match item {
+        "tea" => 20,
+        "jam" => 45,
+        _ => fail Error(`no price for {item}`),
+    }
+}
+
+fn bill(items: [String]) -> Int ! Error {
+    try items.sum(price)
+}''', '''print(bill(["tea", "jam", "tea"]) catch 0)
+    const missing = bill(["tea", "cake"]) catch e => {
+        print(`error: {e}`)
+        0
+    }
+    print(missing)''', "85\nerror: no price for cake\n0"],
+  ["nested-in-a-generic-function", "runs twice, nested, in a generic function bounded by Number, given Ints and Floats", "2.9", "generics", '''fn total<T: Number>(rows: [[T]]) -> T {
+    rows.sum(r => r.sum(x => x))
+}''', '''print(total([[1, 2], [3]]), total([[0.5], [0.25, 0.25]]))''', "6 1.0"],
+  ["of-a-range-in-a-while-loop", "of a range decides, in a while loop with continue, which counts are kept", "1.13, 1.8, 4.5, 4.6", "module-constant, while, if, continue, operator.range, list.push, list.len", '''const wanted = 3''', '''let n = 0
+    let found: [Int] = []
+    while found.len() < wanted {
+        n += 1
+        if (1..=n).sum(i => i) % 2 != 0 {
+            continue
+        }
+        found.push(n)
+    }
+    print(found, found.sum(x => x))''', "[3, 4, 7] 14"],
+  ["of-slices-in-spawned-tasks", "of two slices, each in its own task, added after both waits", "9.1, 5.3, 2.19", "spawn, task.wait, catch, list", '''fn chunk_total(xs: [Int]) -> Int {
+    xs.sum(x => x)
+}''', '''const numbers = [4, 8, 15, 16, 23, 42]
+    const left = spawn chunk_total(numbers[:3])
+    const right = spawn chunk_total(numbers[3:])
+    print((left.wait() catch 0) + (right.wait() catch 0))''', "108"],
+  ["in-a-record-method-with-a-default", "runs in a record's method with a default argument, left out or given by name", "2.4, 2.5, 3.2", "record, named-arguments", '''type Order {
+    prices: [Int]
+
+    fn total(self, delivery: Int = 30) -> Int {
+        self.prices.sum(p => p) + delivery
+    }
+}''', '''const order = Order(prices: [120, 80])
+    print(order.total(), order.total(delivery: 0))''', "230 200"],
+  ["in-an-example", "of text lengths is checked by an example line of the function that uses it", "7.6", "example, string.len", '''fn letters(words: [String]) -> Int
+    example letters(["ab", "cde"]) == 5
+{
+    words.sum(w => w.len())
+}''', '''print(letters(["namaste", ""]))''', "7"],
+  ["floats-in-a-test-block", "of floats is exact and rounded once, printed and checked by a test block with near", "11.8, 14.2", "test, assert, float.near", '''fn total_cost(prices: [Float]) -> Float {
+    prices.sum(p => p)
+}
+
+test "total_cost adds halves and quarters" {
+    assert total_cost([1.5, 2.5, 0.25]).near(4.25)
+}''', '''print(total_cost([0.1, 0.2, 0.3]))''', "0.6"],
+  ["of-a-frozen-module-constant", "reads a frozen module constant, which prints as its list", "2.20, 1.13", "freeze, module-constant", '''const fees = [100, 250].freeze()''', '''print(fees.sum(f => f), fees)''', "350 [100, 250]"],
+]

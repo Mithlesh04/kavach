@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Uses: string.pad_right
 // expect output: tea    |   20
 // expect output: samosa |  150
 

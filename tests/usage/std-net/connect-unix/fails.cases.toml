@@ -1,0 +1,36 @@
+schema = 1
+item = "std.net.connect_unix"
+category = "fails"
+about = "net.connect_unix fails with {kind} when {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "match, catch"
+needs = "net, files"
+template = '''
+use std.net
+
+fn kind(e: NetError) -> String {
+    match e {
+        NetError.Refused(_) => "Refused"
+        NetError.TimedOut(_) => "TimedOut"
+        NetError.Failed(_, _) => "Failed"
+        NetError.Denied(_) => "Denied"
+    }
+}
+
+fn main() {
+    const conn = net.connect_unix({path}) catch e => {
+        print(kind(e))
+        return
+    }
+    print("connected")
+    conn.close()
+}
+'''
+expect_output = ["{kind}"]
+columns = ["name", "path", "kind"]
+rows = [
+  ["nobody-listens-and-no-file-is-there", '"nobody.sock"',                "Refused"],
+  ["the-path-is-past-the-system-s-limit", '"x".repeat(300) + ".sock"',    "Failed"],
+]

@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-other-set](inputs-other-set.kav) | inputs | positive | values from walking another set |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-on-dict-entry](nest-on-dict-entry.kav) | nest | positive | on the set under a dict key |
 | n/a | chain | | the spec gives remove no result to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-in-a-record-method.cases.toml](mix-in-a-record-method.cases.toml) | mix | positive, 4 rows | in a record's method, with `with` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | the only value, -0.0, dicts and lists, Unicode |
 | [edges-room-again](edges-room-again.kav) | edges | positive | room made in a full set |
 | [misuse-wrong-type](misuse-wrong-type.kav) | misuse | negative | a value of another type |

@@ -13,6 +13,7 @@
 | [chain-then-bit-and](chain-then-bit-and.kav) | chain | positive | then `bit_and` |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `bit-or`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zeros, -1, the top bit, two halves |
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | a `UInt8` and a `UInt16` |
 | n/a | fails | | bit_or never fails |

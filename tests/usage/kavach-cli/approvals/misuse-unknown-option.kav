@@ -1,0 +1,19 @@
+// Item: kavach-cli.approvals
+// Category: misuse
+// About: kavach approvals takes no options; --all is an argument it doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5, 8.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach approvals --all
+// Fix:
+//     kavach approvals
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

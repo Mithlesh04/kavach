@@ -1,0 +1,32 @@
+// Item: ptr.offset
+// Category: misuse
+// About: An offset counts whole bytes, so it is an Int.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const data: Ptr<UInt8> = alloc(4)
+//             print(data.offset(1).read(0))
+//             free(data)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(4)
+        print(data.offset(1.5).read(0))     // error: type-mismatch
+        free(data)
+    }
+}

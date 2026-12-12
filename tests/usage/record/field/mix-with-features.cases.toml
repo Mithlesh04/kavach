@@ -1,0 +1,146 @@
+schema = 1
+item = "record.field"
+category = "mix"
+about = "A field is read {what}."
+spec = "2.4, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-match-guard", "in a match arm's guard and body, after a record pattern takes another field", "4.3, 1.7", "match", '''type Parcel {
+    weight: Int
+    city: String
+}
+
+fn rate(p: Parcel) -> String {
+    match p {
+        Parcel(weight) if weight > 10 => `heavy to {p.city}`,
+        Parcel(city) => `light to {city}`,
+    }
+}''', '''print(rate(Parcel(weight: 12, city: "Pune")))
+    print(rate(Parcel(weight: 3, city: "Goa")))''', "heavy to Pune\nlight to Goa"],
+  ["optional-field-in-a-for", "from a field that may be left out, with ?? giving a fallback, in a for loop", "2.7, 4.4, 1.7", "optional, operator.default, for", '''type Contact {
+    name: String
+    phone?: String
+}''', '''const people = [Contact(name: "Asha", phone: "98200"), Contact(name: "Ravi")]
+    for c in people {
+        const phone = c.phone ?? "no phone"
+        print(`{c.name}: {phone}`)
+    }''', "Asha: 98200\nRavi: no phone"],
+  ["in-an-error-function", "in a function that fails, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 1.11", "fail, try, catch, error-type, with", '''type Account {
+    owner: String
+    balance: Int
+}
+
+type BankError = Short(needed: Int)
+
+fn withdraw(a: Account, amount: Int) -> Account ! BankError {
+    if a.balance < amount {
+        fail BankError.Short(needed: amount - a.balance)
+    }
+    a with { balance: a.balance - amount }
+}
+
+fn pay_twice(a: Account, amount: Int) -> Int ! BankError {
+    const once = try withdraw(a, amount)
+    const twice = try withdraw(once, amount)
+    twice.balance
+}''', '''const asha = Account(owner: "Asha", balance: 100)
+    print(pay_twice(asha, 30) catch 0)
+    const left = pay_twice(asha, 60) catch e => {
+        print(`error: {e}`)
+        0
+    }
+    print(left)''', "40\nerror: Short(needed: 20)\n0"],
+  ["in-require-and-ensure", "in a function's require and ensure, which kavach test checks with generated records", "7.1, 7.2, 11.2", "require, ensure, with", '''type Stock {
+    item: String
+    count: Int
+}
+
+fn take(s: Stock, n: Int) -> Stock
+    require n >= 0 and n <= s.count
+    ensure result.count == s.count - n
+{
+    s with { count: s.count - n }
+}''', '''print(take(Stock(item: "tea", count: 5), 2).count)''', "3"],
+  ["in-a-closure", "in a lambda that closes over a local, given to filter, then map", "3.3, 14.2", "lambda, list.filter, list.map", '''type Book {
+    title: String
+    pages: Int
+}''', '''const books = [Book(title: "Gita", pages: 700), Book(title: "Kural", pages: 120)]
+    const limit = 200
+    print(books.filter(b => b.pages > limit).map(b => b.title))''', '["Gita"]'],
+  ["generic-record-with-a-bound", "from a generic record in a function bounded by Comparable, given Ints and Strings", "2.9, 1.8", "generics, if", '''type Pair<A, B> {
+    left: A
+    right: B
+}
+
+fn bigger<T: Comparable>(p: Pair<T, T>) -> T {
+    if p.left > p.right { p.left } else { p.right }
+}''', '''print(bigger(Pair(left: 3, right: 9)), bigger(Pair(left: "fig", right: "apple")))''', "9 fig"],
+  ["records-in-a-dict", "from each record a dict holds, in a for loop over its pairs in insertion order", "2.2, 4.4, 1.7", "dict, for, tuple", '''type Price {
+    amount: Int
+    currency: String
+}''', '''const prices = {"tea": Price(amount: 20, currency: "INR"), "cake": Price(amount: 3, currency: "USD")}
+    for (item, p) in prices {
+        print(`{item}: {p.amount} {p.currency}`)
+    }''', "tea: 20 INR\ncake: 3 USD"],
+  ["inside-a-union-payload", "from records a union variant carries, taken out in a match arm", "2.6, 4.3", "union, match, int.abs", '''type Point {
+    x: Int
+    y: Int
+}
+
+type Shape = Dot(at: Point) | Line(from: Point, to: Point)
+
+fn width(s: Shape) -> Int {
+    match s {
+        Shape.Dot(_) => 0,
+        Shape.Line(from, to) => (to.x - from.x).abs(),
+    }
+}''', '''const line = Shape.Line(from: Point(x: 5, y: 0), to: Point(x: 2, y: 4))
+    print(width(line), width(Shape.Dot(at: Point(x: 1, y: 1))))''', "3 0"],
+  ["in-spawned-tasks", "inside two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''type Job {
+    name: String
+    size: Int
+}
+
+fn cost(j: Job) -> Int {
+    j.size * 3
+}''', '''const small = spawn cost(Job(name: "logo", size: 2))
+    const big = spawn cost(Job(name: "site", size: 10))
+    print(small.wait() catch 0, big.wait() catch 0)''', "6 30"],
+  ["of-a-module-constant", "from a module constant, in a function's condition with and", "1.13, 1.8", "module-constant, operator.logic, operator.compare", '''type Limits {
+    max_items: Int
+    max_weight: Int
+}
+
+const cart_limits = Limits(max_items: 3, max_weight: 10)
+
+fn fits(items: Int, weight: Int) -> Bool {
+    items <= cart_limits.max_items and weight <= cart_limits.max_weight
+}''', '''print(fits(2, 8), fits(4, 8), fits(1, 11))''', "true false false"],
+  ["and-set-in-a-while-loop", "and set with += through a let, in a while loop that a break leaves", "4.5, 4.6, 1.8", "while, break, if, operator.compound-assignment", '''type Tank {
+    level: Int
+    cap: Int
+}''', '''let tank = Tank(level: 0, cap: 10)
+    while true {
+        if tank.level + 4 > tank.cap {
+            break
+        }
+        tank.level += 4
+    }
+    print(tank.level)''', "8"],
+  ["of-a-frozen-record", "from a frozen record, which reads as the record does", "2.20", "freeze", '''type Plan {
+    name: String
+    seats: Int
+}''', '''const team = Plan(name: "team", seats: 5).freeze()
+    print(team.name, team.seats * 2)''', "team 10"],
+]

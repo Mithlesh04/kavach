@@ -1,0 +1,32 @@
+// Item: shared.update
+// Category: mix
+// About: A test block adds taxed prices to a Shared total with update in a for loop, and assert checks the total main prints too.
+// Spec: 6.2, 11.2, 11.8, 7.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, require, shared.get, for
+// expect output: 165
+// expect test pass
+
+fn add_tax(price: Int) -> Int
+    require price >= 0 and price < 1_000_000
+{
+    price + price / 10
+}
+
+test "a shared total adds taxed prices" {
+    const total = Shared(0)
+    for price in [100, 50] {
+        total.update(t => t + add_tax(price))
+    }
+    assert total.get() == 165
+}
+
+fn main() {
+    const total = Shared(0)
+    for price in [100, 50] {
+        total.update(t => t + add_tax(price))
+    }
+    print(total.get())
+}

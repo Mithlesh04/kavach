@@ -1,0 +1,20 @@
+// Item: std.memo.new
+// Category: nest
+// About: A memo made inside a record's constructor is kept in its field, typed Memo<P, R>.
+// Spec: 14.37, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, record
+// expect output: 3 unread
+
+use std.memo
+
+type Screen {
+    badge: memo.Memo<Int, String>
+}
+
+fn main() {
+    const screen = Screen(badge: memo.new((n: Int) => `{n} unread`))
+    print(screen.badge.call(3))
+}

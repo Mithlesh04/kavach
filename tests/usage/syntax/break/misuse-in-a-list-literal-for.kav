@@ -1,0 +1,22 @@
+// Item: break
+// Category: misuse
+// About: `break` can't leave a list literal's `for`, since each round gives an item: put an `if` around the item instead.
+// Spec: 2.2, 4.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list
+// Fix:
+//     const shown = [for price in prices { if price >= 0 { price } }]
+// expect compile error
+
+fn main() {
+    const prices = [40, -1, 60]
+    const shown = [for price in prices {
+        if price < 0 {
+            break       // error: wrong-place
+        }
+        price
+    }]
+    print(shown)
+}

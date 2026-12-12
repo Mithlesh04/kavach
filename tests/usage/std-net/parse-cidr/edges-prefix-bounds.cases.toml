@@ -1,0 +1,29 @@
+schema = 1
+item = "std.net.parse_cidr"
+category = "edges"
+about = "The network {network} {verdict} {ip}: contains compares only the first prefix bits, and never an address of the other family."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.parse_ip, std.net.Cidr.contains"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const network = try net.parse_cidr("{network}")
+    print(network.contains(try net.parse_ip("{ip}")))
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "network", "ip", "verdict", "result"]
+rows = [
+  ["prefix-0-holds-every-ipv4",      "0.0.0.0/0",       "203.0.113.9",     "contains",          "true"],
+  ["prefix-32-holds-itself",         "203.0.113.9/32",  "203.0.113.9",     "contains",          "true"],
+  ["prefix-32-not-the-next",         "203.0.113.9/32",  "203.0.113.10",    "doesn't contain",   "false"],
+  ["the-last-address-of-a-slash-8",  "10.0.0.0/8",      "10.255.255.255",  "contains",          "true"],
+  ["one-past-a-slash-8",             "10.0.0.0/8",      "11.0.0.0",        "doesn't contain",   "false"],
+  ["prefix-0-holds-every-ipv6",      "::/0",            "2001:db8::1",     "contains",          "true"],
+  ["prefix-128-holds-itself",        "2001:db8::1/128", "2001:db8::1",     "contains",          "true"],
+  ["an-address-kept-as-written",     "192.0.2.7/24",    "192.0.2.200",     "contains",          "true"],
+  ["ipv4-mapped-is-another-family",  "0.0.0.0/0",       "::ffff:10.0.0.1", "doesn't contain",   "false"],
+]

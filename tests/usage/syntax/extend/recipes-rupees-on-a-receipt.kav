@@ -1,0 +1,38 @@
+// Item: extend
+// Category: recipes
+// About: A shop adds a rupees method to whole numbers of paise and a total method to its lines, and prints a receipt with them.
+// Spec: 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.sum
+// expect output: tea ₹20.00
+// expect output: samosa ₹15.50
+// expect output: total ₹35.50
+
+type Line {
+    name: String
+    paise: Int
+}
+
+extend Int {
+    fn rupees(self) -> String {
+        const rest = self % 100
+        const pad = if rest < 10 { "0" } else { "" }
+        `₹{self / 100}.{pad}{rest}`
+    }
+}
+
+extend<T> [T] {
+    fn total_by(self, cost: fn(T) -> Int) -> Int {
+        self.sum(item => cost(item))
+    }
+}
+
+fn main() {
+    const lines = [Line(name: "tea", paise: 2000), Line(name: "samosa", paise: 1550)]
+    for line in lines {
+        print(line.name, line.paise.rupees())
+    }
+    print("total", lines.total_by(l => l.paise).rupees())
+}

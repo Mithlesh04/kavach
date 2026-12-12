@@ -1,0 +1,26 @@
+// Item: std.fs.symlink
+// Category: places
+// About: symlink is called in a helper function that passes its error on with try.
+// Spec: 14.3, 3.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.write_text, std.fs.read_text
+// Needs: files
+// Only: linux, macos
+// expect output: tea
+
+use std.fs
+
+fn link_latest(dir: String) ! FsError uses Fs {
+    try fs.symlink("a.txt", `{dir}/latest.txt`)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-symlink-places"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "tea")
+    try link_latest(dir)
+    print(try fs.read_text(`{dir}/latest.txt`))
+    try fs.remove_all(dir)
+}

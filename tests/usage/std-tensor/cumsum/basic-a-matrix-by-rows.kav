@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.cumsum
+// Category: basic
+// About: cumsum with no axis runs along the last one, so each row of a matrix gets its own running sums.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.Tensor.to_rows
+// expect output: [[1.0, 6.0, 8.0], [4.0, 7.0, 13.0]]
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 5.0, 2.0], [4.0, 3.0, 6.0]])
+    print(m.cumsum().to_rows())
+}

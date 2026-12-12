@@ -1,0 +1,36 @@
+schema = 1
+item = "std.json.encode_texts"
+category = "mix"
+about = "In a for loop, encode_texts writes a record with a defaulted category and an optional note, decode_texts reads the texts back with try, and the two records are equal: {name}."
+spec = "2.12, 2.4, 2.6, 4.4, 5.2, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, for, try, std.json.decode_texts, lambda, list.map, list.join, operator.default"
+template = '''
+use std.json
+
+type Size = Small | Large
+
+type Line {
+    sku: String
+    qty: Int
+    size: Size = Size.Small
+    note?: String
+}
+
+fn main() ! JsonError {
+    const names = ["sku", "qty", "size", "note"]
+    for line in {lines} {
+        const texts = json.encode_texts(line)
+        const back = try json.decode_texts<Line>(names, texts)
+        print(texts.map(t => t ?? "-").join(";"), back == line)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "lines", "shown"]
+rows = [
+  ["default-and-every-field",  '[Line(sku: "p-1", qty: 2), Line(sku: "p-2", qty: 5, size: Size.Large, note: "gift")]', "p-1;2;Small;- true\np-2;5;Large;gift true"],
+  ["below-zero-and-unicode",   '[Line(sku: "क", qty: -3, size: Size.Large)]',                                          "क;-3;Large;- true"],
+  ["the-largest-int",          '[Line(sku: "big", qty: 9223372036854775807, note: "x y")]',                           "big;9223372036854775807;Small;x y true"],
+]

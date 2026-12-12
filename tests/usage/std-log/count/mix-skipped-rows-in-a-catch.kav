@@ -1,0 +1,32 @@
+// Item: std.log.count
+// Category: mix
+// About: A catch handler counts a skipped row, then goes on with the next one with continue.
+// Spec: 14.12, 5.1, 5.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, continue, fail, union, for, list.enumerate
+// expect output: row 1: 3
+// expect output: row 3: 4
+
+use std.log
+
+type ImportError = BadRow(line: Int)
+
+fn import_row(line: Int, text: String) -> Int ! ImportError {
+    if text.is_empty() {
+        fail ImportError.BadRow(line: line)
+    }
+    text.len()
+}
+
+fn main() {
+    const rows = ["tea", "", "rice"]
+    for (index, text) in rows.enumerate() {
+        const size = import_row(index + 1, text) catch _ => {
+            log.count("rows_skipped", 1, attributes: {"reason": "empty"})
+            continue
+        }
+        print(`row {index + 1}: {size}`)
+    }
+}

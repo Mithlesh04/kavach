@@ -1,0 +1,103 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} takes every argument by name, its options too, against a server the program starts on 127.0.0.1."
+spec = "14.11, 3.2"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {serve}
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "handler", "serve", "body", "out"]
+rows = [
+  ["get", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const page = try http.get(url: `http://{listener.address()}/menu`)
+    print(page.body.text() ?? "")''', "GET /menu"],
+  ["post", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.body.text() ?? ""}`)''', "const _server = spawn http.serve(listener, shop)", '''const page = try http.post(url: `http://{listener.address()}/orders`, body: "tea".bytes())
+    print(page.body.text() ?? "")''', "POST tea"],
+  ["request", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.header("x-shop") ?? ""} {r.body.text() ?? ""}`)''', "const _server = spawn http.serve(listener, shop)", '''const page = try http.request(
+        method: "PUT",
+        url: `http://{listener.address()}/orders/7`,
+        headers: [Header(name: "x-shop", value: "7")],
+        body: "tea".bytes(),
+        limits: FetchLimits(max_body_bytes: 1_000),
+        roots: "",
+    )
+    print(page.body.text() ?? "")''', "PUT 7 tea"],
+  ["open", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const session = try http.open(url: `http://{listener.address()}`, limits: FetchLimits(max_body_bytes: 1_000))
+    print((try session.get(path: "/menu")).body.text() ?? "")
+    print((try session.post(path: "/orders", body: "tea".bytes())).body.text() ?? "")
+    print((try session.request(method: "PUT", path: "/orders/7", headers: [], body: Bytes([]))).body.text() ?? "")
+    session.close()''', "GET /menu\nPOST /orders\nPUT /orders/7"],
+  ["get_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of(3))''', "const _server = spawn http.serve(listener, shop)", '''print(try http.get_json<Int>(url: `http://{listener.address()}/stock`))''', "3"],
+  ["post_json", "use std.http\nuse std.json\nuse std.net", '''const n = http.read_json<Int>(r) catch _ => return http.text(400, "not a number")
+    http.json_response(200, json.of(n * 2))''', "const _server = spawn http.serve(listener, shop)", '''print(try http.post_json<Int>(url: `http://{listener.address()}/double`, body: json.of(21)))''', "42"],
+  ["new_client", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const web = http.new_client(limits: FetchLimits(max_body_bytes: 1_000), roots: "")
+    const base = `http://{listener.address()}`
+    print((try web.get(url: `{base}/menu`)).body.text() ?? "")
+    print((try web.post(url: `{base}/orders`, body: "tea".bytes())).body.text() ?? "")
+    print((try web.request(method: "PUT", url: `{base}/orders/7`, headers: [], body: Bytes([]))).body.text() ?? "")''', "GET /menu\nPOST /orders\nPUT /orders/7"],
+  ["serve", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const _server = spawn http.serve(
+        listener: listener,
+        handler: shop,
+        limits: ServeLimits(max_body_bytes: 1_000),
+        cert: "",
+        key: "",
+        http3: false,
+        clients: "",
+    )''', '''print((try http.get(`http://{listener.address()}/menu`)).body.text() ?? "")''', "GET /menu"],
+  ["websocket", "use std.http\nuse std.net", '''http.websocket(r: r, session: ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text.upper()),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })''', "const _server = spawn http.serve(listener, shop)", '''const ws = try http.websocket_connect(`ws://{listener.address()}/shout`)
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "TEA"],
+  ["websocket_connect", "use std.http\nuse std.net", '''http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })''', "const _server = spawn http.serve(listener, shop)", '''const ws = try http.websocket_connect(url: `ws://{listener.address()}/echo`)
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "tea"],
+  ["h2.request", "use std.http\nuse std.http.h2\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', "const _server = spawn http.serve(listener, shop)", '''const reply = try h2.request(
+        conn: try net.connect(listener.address()),
+        headers: [
+            Header(name: ":method", value: "GET"),
+            Header(name: ":scheme", value: "http"),
+            Header(name: ":authority", value: "localhost"),
+            Header(name: ":path", value: "/menu"),
+        ],
+        body: Bytes([]),
+    )
+    print(reply.headers.get(":status") ?? "?")
+    print(reply.body.text() ?? "?")''', "200\nGET /menu"],
+]

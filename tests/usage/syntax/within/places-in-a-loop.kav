@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: spawn, for, task.wait, catch, duration
+// Uses: spawn, for, task.wait, catch, std.time.Duration
 // expect output: timed out after 10 ms
 // expect output: timed out after 20 ms
 

@@ -23,7 +23,7 @@ pub type Bill {
 
 fn bill(call: GrpcCall) -> GrpcReply {
     const prices = grpc.read_all<Price>(call) catch _ => []
-    grpc.reply(Bill(count: prices.len(), total: prices.map(p => p.rupees).sum()))
+    grpc.reply(Bill(count: prices.len(), total: prices.map(p => p.rupees).sum(rupees => rupees)))
 }
 
 fn main() ! Error {

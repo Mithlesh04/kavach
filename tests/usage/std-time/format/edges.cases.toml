@@ -5,13 +5,13 @@ about = "The moment {ms} written with \"{pattern}\" is {text}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(time.utc({ms}).format("{pattern}"))
 }
-"""
+'''
 expect_output = ["{text}"]
 columns = ["name", "ms", "pattern", "text"]
 rows = [

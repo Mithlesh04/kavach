@@ -1,0 +1,39 @@
+schema = 1
+item = "extend"
+category = "types"
+about = "extend {type} adds a method that gives back the value it is called on."
+spec = "2.5, 2.1, 2.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+extend {type} {
+    fn kept(self) -> {type} {
+        self
+    }
+}
+
+fn main() {
+    const value: {type} = {sample}
+    print(value.kept())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "sample", "shown"]
+rows = [
+  ["Int8", "12", "12"],
+  ["Int16", "1200", "1200"],
+  ["Int32", "120000", "120000"],
+  ["Int", "42", "42"],
+  ["UInt8", "200", "200"],
+  ["UInt16", "60000", "60000"],
+  ["UInt32", "4000000000", "4000000000"],
+  ["UInt64", "18000000000000000000", "18000000000000000000"],
+  ["Float", "2.5", "2.5"],
+  ["Float32", "2.5", "2.5"],
+  ["Decimal", "19.99", "19.99"],
+  ["BigInt", "123456789012345678901234567890", "123456789012345678901234567890"],
+  ["Bool", "true", "true"],
+  ["Char", "'k'", "k"],
+  ["String", "\"chai\"", "chai"],
+  ["Bytes", "Bytes([104, 105])", "Bytes(6869)"],
+]

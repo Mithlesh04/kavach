@@ -1,0 +1,18 @@
+// Item: str-view.trim_end
+// Category: recipes
+// About: Show each line of a text without the spaces left at its end.
+// Spec: 2.18, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.lines
+// expect output: [chai]
+// expect output: [  milk]
+// expect output: [sugar]
+
+fn main() {
+    const text = `chai   \n  milk \nsugar`
+    for line in text.view().lines() {
+        print(`[{line.trim_end()}]`)
+    }
+}

@@ -1,0 +1,14 @@
+// Item: kavach-cli.eval
+// Category: recipes
+// About: A shop owner checks the total of three prices in cents from the shell with kavach eval, without writing a program.
+// Spec: 10.9, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum, lambda
+// Command: kavach eval "[1999, 2499, 999].sum(price => price)"
+// expect output: 5497
+
+fn main() {
+    print("not this one")
+}

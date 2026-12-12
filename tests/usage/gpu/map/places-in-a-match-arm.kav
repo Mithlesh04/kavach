@@ -1,0 +1,32 @@
+// Item: list.map
+// Category: places
+// About: A GPU `map` is the value of a `match` arm, inside a function that chooses which `gpu fn` to map with.
+// Spec: 15.2, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, match
+// Needs: gpu
+// expect output: [20, 100, 2]
+// expect output: [5, 30, 0]
+
+gpu fn louder(level: Int32) -> Int32 {
+    (level * 2).min(100)
+}
+
+gpu fn quieter(level: Int32) -> Int32 {
+    level / 2
+}
+
+fn adjust(levels: [Int32], way: String) -> [Int32] {
+    match way {
+        "up" => levels.map(louder),
+        _ => levels.map(quieter),
+    }
+}
+
+fn main() {
+    const levels: [Int32] = [10, 60, 1]
+    print(adjust(levels, "up"))
+    print(adjust(levels, "down"))
+}

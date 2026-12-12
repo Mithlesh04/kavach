@@ -1,0 +1,103 @@
+schema = 1
+item = "ptr.text"
+category = "mix"
+about = "p.text() together with another feature: {how}."
+spec = "6.4, 10.7, 2.7, 4.3, 4.4, 1.7, 1.11, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, ptr.from_int, for, if let, string.upper, match, operator.default, string, fn, list.push, operator.optional-chain, string.len"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["if-let-then-a-method", "if let takes the text out of the optional, and the else branch runs for the null pointer", "", '''unsafe {
+        const name: Ptr<UInt8> = alloc(4)
+        const letters: [UInt8] = [116, 101, 97]
+        for i in 0..letters.len() {
+            name[i] = letters[i]
+        }
+        const pointers: [Ptr<UInt8>] = [name, Ptr.from_int(0)]
+        for pointer in pointers {
+            if let text = pointer.text() {
+                print(text.upper())
+            } else {
+                print("no text")
+            }
+        }
+        free(name)
+    }''', "TEA\nno text"],
+  ["match-on-the-text", "?? turns none into empty text, and a match names each reply", "", '''unsafe {
+        const answer: Ptr<UInt8> = alloc(3)
+        answer[0] = 111
+        answer[1] = 107
+        const replies: [Ptr<UInt8>] = [answer, Ptr.from_int(0)]
+        for reply in replies {
+            const shown = reply.text() ?? ""
+            const word = match shown {
+                "ok" => "fine",
+                "" => "missing",
+                _ => "other",
+            }
+            print(word)
+        }
+        free(answer)
+    }''', "fine\nmissing"],
+  ["in-a-template", "the text, with a fallback, is filled into a string template", "", '''unsafe {
+        const name: Ptr<UInt8> = alloc(5)
+        const letters: [UInt8] = [65, 115, 104, 97]
+        for i in 0..letters.len() {
+            name[i] = letters[i]
+        }
+        print(`hello, {name.text() ?? "?"}`)
+        free(name)
+    }''', "hello, Asha"],
+  ["utf16-from-a-list-of-units", "a for loop writes UTF-16 units from a list, and an accented letter is one unit", "", '''unsafe {
+        const word: Ptr<UInt16> = alloc(5)
+        const units: [UInt16] = [99, 97, 102, 233]
+        for i in 0..units.len() {
+            word[i] = units[i]
+        }
+        print(word.text() ?? "?")
+        free(word)
+    }''', "café"],
+  ["texts-collected-in-a-list", "a safe function copies each C text out, and the list of texts prints with quotes", '''fn c_text(codes: [UInt8]) -> String {
+    unsafe {
+        const p: Ptr<UInt8> = alloc(codes.len() + 1)
+        for i in 0..codes.len() {
+            p[i] = codes[i]
+        }
+        const copy = p.text() ?? ""
+        free(p)
+        copy
+    }
+}
+
+''', '''const words: [[UInt8]] = [[116, 101, 97], [109, 105, 108, 107]]
+    let texts: [String] = []
+    for codes in words {
+        texts.push(c_text(codes))
+    }
+    print(texts)''', '["tea", "milk"]'],
+  ["optional-chain-to-a-length", "?. takes the length of the text, or gives none for the null pointer", "", '''unsafe {
+        const full: Ptr<UInt8> = alloc(5)
+        const letters: [UInt8] = [109, 105, 108, 107]
+        for i in 0..letters.len() {
+            full[i] = letters[i]
+        }
+        const empty: Ptr<UInt8> = Ptr.from_int(0)
+        print(full.text()?.len(), empty.text()?.len())
+        free(full)
+    }''', "4 none"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "texts"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

@@ -21,4 +21,4 @@ rows = [
   ["one-item",  "[7]",      "[(0, 7)]"],
   ["a-range",   "5..=6",    "[(0, 5), (1, 6)]"],
 ]
-known_bug = { "empty" = "not built (spec 2.22)", "one-item" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)" }
+only = "interp"

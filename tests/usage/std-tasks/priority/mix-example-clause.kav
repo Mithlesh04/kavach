@@ -1,0 +1,30 @@
+// Item: std.tasks.Priority
+// Category: mix
+// About: Example clauses check a function that picks a Priority from how late a frame is, and main prints its picks.
+// Spec: 9.9, 7.6, 11.1, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, if, list.map
+// expect output: [Low, Normal, High]
+// expect test pass
+
+use std.tasks
+
+fn level_for(late_ms: Int) -> tasks.Priority
+    example level_for(0) == tasks.Priority.Low
+    example level_for(5) == tasks.Priority.Normal
+    example level_for(40) == tasks.Priority.High
+{
+    if late_ms > 16 {
+        tasks.Priority.High
+    } else if late_ms > 0 {
+        tasks.Priority.Normal
+    } else {
+        tasks.Priority.Low
+    }
+}
+
+fn main() {
+    print([0, 8, 33].map(ms => level_for(ms)))
+}

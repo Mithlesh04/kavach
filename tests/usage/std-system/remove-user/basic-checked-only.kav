@@ -1,0 +1,18 @@
+// Item: std.system.remove_user
+// Category: basic
+// About: system.remove_user deletes a user account under uses System.critical.write; the case is only checked, never run, as it would change the machine.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check
+
+use std.system
+
+fn change(name: String) ! SystemError uses System.critical.write {
+    try system.remove_user(name)
+}
+
+fn main() ! SystemError {
+    try change("web-01")
+}

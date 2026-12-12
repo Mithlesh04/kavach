@@ -1,0 +1,46 @@
+// Item: kavach-toml
+// Category: places
+// About: A workspace root, its member and the member's own dependency each have a kavach.toml, and each is read for its own package and dependencies.
+// Spec: 10.14, 10.12, 10.3, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.workspace.members, kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     rounding = { path = "../../libs/rounding" }
+// File: packages/money/src/lib.kav
+//     use rounding
+//
+//     pub(out) fn price(cents: Int) -> Int {
+//         rounding.to_tens(cents)
+//     }
+// File: libs/rounding/kavach.toml
+//     [package]
+//     name = "rounding"
+//     version = "0.1.0"
+// File: libs/rounding/src/lib.kav
+//     pub(out) fn to_tens(cents: Int) -> Int {
+//         cents / 10 * 10
+//     }
+// expect output: 120
+
+use money
+
+fn main() {
+    print(money.price(127))
+}

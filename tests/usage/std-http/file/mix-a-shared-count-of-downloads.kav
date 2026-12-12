@@ -1,0 +1,33 @@
+// Item: std.http.file
+// Category: mix
+// About: A handler counts each download in a Shared value and answers with http.file, so the count holds across requests.
+// Spec: 14.11, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Shared, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.serve, std.http.get, std.net.listen
+// Needs: files, net
+// expect output: tea and toast
+// expect output: tea and toast
+// expect output: 2 downloads
+
+use std.fs
+use std.http
+use std.net
+
+fn main() ! Error {
+    const dir = "usage-http-file-mix"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/menu.txt`, "tea and toast")
+    const downloads = Shared(0)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        downloads.update(n => n + 1)
+        http.file("usage-http-file-mix/menu.txt") catch _ => http.text(404, "no such file")
+    })
+    for _ in 0..2 {
+        print((try http.get(`http://{listener.address()}/menu.txt`)).body.text() ?? "")
+    }
+    print(`{downloads.get()} downloads`)
+    try fs.remove_all(dir)
+}

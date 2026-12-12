@@ -1,0 +1,31 @@
+// Item: within
+// Category: inputs
+// About: At the spawn the call's arguments are worked out first, then the limit after within, and the task runs the call.
+// Spec: 9.1, 9.6, 3.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, std.time.Duration
+// expect output: 1
+// expect output: 2
+// expect output: limit
+// expect output: 3
+
+fn say(n: Int) -> Int {
+    print(n)
+    n
+}
+
+fn limit() -> Duration {
+    print("limit")
+    1.seconds
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() ! Error {
+    const job = spawn add(say(1), say(2)) within limit()
+    print(try job.wait())
+}

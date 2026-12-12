@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-toml.build.release"
+category = "nest"
+about = "[build.release] written {form} is accepted though not read yet, and kavach run checks every contract as always."
+spec = "10.11, 7.4, 12.7"
+since = "1.0.0"
+source = "ai"
+uses = "require"
+files = { "kavach.toml" = "[package]\nname = \"bank\"\n\n{toml}\n" }
+template = '''
+fn withdraw(balance: Int, amount: Int) -> Int
+    require amount > 0
+{
+    balance - amount
+}
+
+fn main() {
+    print(withdraw(100, 30))
+}
+'''
+expect_output = ["70"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header-all",        "as a [build.release] header with contracts = \"all\"",  "[build.release]\ncontracts = \"all\"" ],
+  ["header-none",       "as a [build.release] header with contracts = \"none\"", "[build.release]\ncontracts = \"none\"" ],
+  ["warnings-allow",    "with warnings = \"allow\"",                             "[build.release]\nwarnings = \"allow\"" ],
+  ["inline-in-build",   "as an inline table inside [build]",                    "[build]\nconsole = true\nrelease = { contracts = \"public\" }" ],
+  ["dotted-in-build",   "as a dotted key inside [build]",                       "[build]\nrelease.contracts = \"public\"" ],
+  ["after-build",       "after [build]'s own keys",                             "[build]\ndisplay_name = \"Bank\"\n\n[build.release]\ncontracts = \"public\"\nwarnings = \"allow\"" ],
+]

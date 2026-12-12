@@ -1,0 +1,35 @@
+// Item: std.http.h2.request
+// Category: types
+// About: h2.request takes a Connection, a [Header] and Bytes, and gives an H2Message whose headers are a {String: String} and whose body is Bytes.
+// Spec: 14.11, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.net.connect
+// Needs: net
+// expect output: 200 tea
+
+use std.http
+use std.http.h2
+use std.net
+
+fn shop(r: Request) -> Response {
+    http.text(200, "tea")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const conn: Connection = try net.connect(listener.address())
+    const headers: [Header] = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ]
+    const body: Bytes = Bytes([])
+    const reply: H2Message = try h2.request(conn, headers, body)
+    const answer_headers: {String: String} = reply.headers
+    const answer_body: Bytes = reply.body
+    print(`{answer_headers.get(":status") ?? "?"} {answer_body.text() ?? "?"}`)
+}

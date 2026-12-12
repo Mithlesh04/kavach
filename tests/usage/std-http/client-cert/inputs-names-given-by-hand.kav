@@ -1,0 +1,19 @@
+// Item: std.http.Request.client_cert
+// Category: inputs
+// About: A test of a handler gives the request the names a client certificate would carry, with its DNS and URI names.
+// Spec: 14.11, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.ClientCert
+// expect output: orders.shop.internal spiffe://shop/orders
+
+use std.http
+use std.net
+
+fn main() {
+    const names = ClientCert(common_name: "orders", dns: ["orders.shop.internal"], uris: ["spiffe://shop/orders"])
+    const r = Request(method: "POST", path: "/pay", headers: [], body: Bytes([]), client_cert: names)
+    const seen = r.client_cert ?? ClientCert(common_name: "", dns: [], uris: [])
+    print(`{seen.dns[0]} {seen.uris[0]}`)
+}

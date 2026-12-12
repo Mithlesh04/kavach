@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.display
+// Category: places
+// About: display runs inside map's lambda, and the texts are joined into one line.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.join
+// expect output: 00000000-0000-0000-0000-000000000001,00000000-0000-0000-0000-000000000002
+
+use std.uuid
+
+fn main() {
+    const ids = [uuid.Uuid(high: 0, low: 1), uuid.Uuid(high: 0, low: 2)]
+    print(ids.map(id => id.display()).join(","))
+}

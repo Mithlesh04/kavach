@@ -1,0 +1,22 @@
+// Item: agent
+// Category: fails
+// About: An agent whose audit log is signed with the key in a variable that is not set stops the program when it starts, so no record goes unsigned.
+// Spec: 8.6, 8.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.ai.AgentSettings, std.ai.Audit
+// expect panic: the audit log's signing key DESK_AUDIT_KEY is not set (spec 8.6)
+
+agent Desk {
+    settings AgentSettings(audit: Audit(signing_key_env: "DESK_AUDIT_KEY"))
+
+    on greet(name: String) -> String {
+        `hello {name}`
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start()
+    print(try desk.greet("Asha"))
+}

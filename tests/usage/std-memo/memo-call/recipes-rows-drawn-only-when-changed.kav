@@ -1,0 +1,36 @@
+// Item: std.memo.Memo.call
+// Category: recipes
+// About: A mail list keeps one memo for each row and redraws, in the second frame, only the row whose count changed.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, for
+// expect output: drawing Inbox
+// expect output: drawing Sent
+// expect output: drawing Inbox
+
+use std.memo
+
+type Row {
+    label: String
+    count: Int
+}
+
+fn draw(row: Row) -> String {
+    print(`drawing {row.label}`)
+    `{row.label} ({row.count})`
+}
+
+fn main() {
+    const memos = [memo.new(draw), memo.new(draw)]
+    const frames = [
+        [Row(label: "Inbox", count: 3), Row(label: "Sent", count: 9)],
+        [Row(label: "Inbox", count: 4), Row(label: "Sent", count: 9)],
+    ]
+    for rows in frames {
+        for i in 0..rows.len() {
+            const _ = memos[i].call(rows[i])
+        }
+    }
+}

@@ -15,6 +15,7 @@ Conformance: [regex-captures-mark-groups-that-did-not-take-part](../../../confor
 | [chain-then-len](chain-then-len.kav) | chain | positive | The dict named_captures gives is counted. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `named-captures` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `named-captures` |
+| [mix-dict-reads-in-loops-and-records.cases.toml](mix-dict-reads-in-loops-and-records.cases.toml) | mix | positive, 5 rows | ?. over lines, match arms with a guard on a key, a record made from the groups, map and filter, a module constant pattern |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 2 rows | one row per case; each row says what it shows |
 | [misuse-key-without-default](misuse-key-without-default.kav) | misuse | negative | Reading a key from the dict gives a String?, so it needs a default. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

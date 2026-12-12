@@ -6,10 +6,15 @@ Any parameter can be passed by name, after the positional arguments. A parameter
 |---|---|---|---|
 | [basic-count-by-name](basic-count-by-name.kav) | basic | positive | a default left out, then given by name |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 11 rows | literal, earlier-parameter, method-call and optional defaults; all left out; a later one named; a required one after a default; on a method |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | a named argument from a literal, a `const`, a `let`, an expression, a call, a method, a field, a list item, an `if`, a `match`, `??` and a call with its own default |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix, pairwise | a defaulted and an optional parameter of every type in values.toml, given by name in four ways |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 8 rows | a named call inside a named argument of itself, three deep, in a list, arithmetic, a template, a lambda; an `if` as the value |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the result of a named call, then `upper`, `len`, `repeat`, or another named call |
 | [places-task-and-lambda](places-task-and-lambda.kav) | places | positive | named arguments in a `spawn` call and inside a lambda |
 | [mix-with-inout](mix-with-inout.kav) | mix | positive | an `inout` parameter beside a default |
 | [edges-empty-list-default](edges-empty-list-default.kav) | edges | positive | `[]` as a default |
 | [misuse-default-reads-a-later-parameter](misuse-default-reads-a-later-parameter.kav) | misuse | negative | a default reads a parameter after it |
+| [fails-default-worked-out-when-left-out](fails-default-worked-out-when-left-out.kav) | fails | failure | given by name, the default isn't worked out; left out, it reads past the end of an empty list and panics |
 | [recipes-build-a-link](recipes-build-a-link.kav) | recipes | positive | a link with a default host and scheme |
 | [stages-literal-by-name-breaks-a-require](stages-literal-by-name-breaks-a-require.kav) | stages | negative | `people: 0` given by name is a known argument, so the broken require is found when compiling |
 | n/a | layout | | made by the tool from the cases above |

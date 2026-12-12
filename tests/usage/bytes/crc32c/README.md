@@ -14,7 +14,7 @@ Conformance: [bytes-crc32c-checksums](../../../conformance/02-types/bytes-crc32c
 | [nest-in-a-range-check](nest-in-a-range-check.kav) | nest | positive | crc32c is compared with the largest 32-bit number: it always fits. |
 | [chain-lowest-byte](chain-lowest-byte.kav) | chain | positive | % works on the Int crc32c gives, keeping its lowest byte. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-lines-and-errors.cases.toml](mix-with-lines-and-errors.cases.toml) | mix | positive, 5 rows | crc32c of each line in a template, checked against a dict keyed by text, in a function that fails, in lambdas, and in a record field |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | crc32c is a method of Bytes, not of text: turn text into bytes first. |
 | n/a | fails | | It never fails: every `Bytes` has a checksum |

@@ -1,0 +1,23 @@
+// Item: kavach-cli.query
+// Category: inputs
+// About: kavach query takes a file outside any project, which has no index and is checked on every call.
+// Spec: 13.2, 13.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach query find total orders.kav
+// File: orders.kav
+//     type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     fn total_paid(orders: [Order]) -> Int {
+//         orders.filter(o => o.paid).sum(o => o.amount)
+//     }
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

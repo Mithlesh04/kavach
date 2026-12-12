@@ -1,0 +1,20 @@
+// Item: kavach-cli.audit-verify
+// Category: forms
+// About: A log written as JSON lines chains each line to the one before with its last field, prev, and kavach audit verify checks it the same way.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/RefundBot/audit.log
+//     {"time":"2026-11-02T10:14:07Z","agent":"RefundBot","request":1,"call":"Payments.refund","shown":"Payments.refund(order_id: 1042, amount: 40)","verdict":"allowed","result":"ok Receipt(id: \"re_1\")","prev":"0000000000000000000000000000000000000000000000000000000000000000"}
+//     {"time":"2026-11-02T10:15:30Z","agent":"RefundBot","request":2,"call":"Payments.refund","shown":"Payments.refund(order_id: 1043, amount: 25)","verdict":"allowed","result":"ok Receipt(id: \"re_2\")","prev":"6d4b7c008ef6ae1defa2d17929466f73487cfa752869aa115a322b772098cd19"}
+// expect exit: 0
+
+fn main() {
+    print("refunds are open")
+}

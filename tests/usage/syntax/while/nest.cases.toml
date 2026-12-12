@@ -1,0 +1,27 @@
+schema = 1
+item = "while"
+category = "nest"
+about = "A while nested with another loop or branch: {nesting}."
+spec = "4.5, 4.4, 4.1, 4.3, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "for, if, match, break, continue"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "body", "out"]
+rows = [
+  ["while-in-while", "let row = 0\n    let cells = 0\n    while row < 3 {\n        let col = 0\n        while col < 2 {\n            cells += 1\n            col += 1\n        }\n        row += 1\n    }\n    print(cells)", "6"],
+  ["while-in-for", "let total = 0\n    for limit in [1, 2, 3] {\n        let n = 0\n        while n < limit {\n            total += 1\n            n += 1\n        }\n    }\n    print(total)", "6"],
+  ["for-in-while", "let rounds = 0\n    let total = 0\n    while rounds < 2 {\n        for price in [10, 20] {\n            total += price\n        }\n        rounds += 1\n    }\n    print(total)", "60"],
+  ["while-in-if-branch", "const busy = true\n    let waited = 0\n    if busy {\n        while waited < 4 {\n            waited += 1\n        }\n    }\n    print(waited)", "4"],
+  ["if-in-while", "let n = 0\n    let evens = 0\n    while n < 6 {\n        if n % 2 == 0 {\n            evens += 1\n        }\n        n += 1\n    }\n    print(evens)", "3"],
+  ["match-in-while", "let n = 0\n    let words = \"\"\n    while n < 3 {\n        words += match n {\n            0 => \"zero \",\n            1 => \"one \",\n            _ => \"many\",\n        }\n        n += 1\n    }\n    print(words)", "zero one many"],
+  ["while-in-match-arm", "const mode = \"count\"\n    let n = 0\n    match mode {\n        \"count\" => {\n            while n < 5 {\n                n += 1\n            }\n        }\n        _ => print(\"other\"),\n    }\n    print(n)", "5"],
+  ["while-in-a-block-value", "const steps = {\n        let n = 1\n        let count = 0\n        while n < 100 {\n            n *= 10\n            count += 1\n        }\n        count\n    }\n    print(steps)", "2"],
+  ["labeled-break-from-inner-while", "let found = 0\n    let a = 1\n    outer: while a < 10 {\n        let b = 1\n        while b < 10 {\n            if a * b == 12 {\n                found = a * 10 + b\n                break outer\n            }\n            b += 1\n        }\n        a += 1\n    }\n    print(found)", "26"],
+  ["labeled-continue-from-inner-while", "let kept = 0\n    let row = 0\n    rows: while row < 3 {\n        row += 1\n        let col = 0\n        while col < 3 {\n            col += 1\n            if col == 2 {\n                continue rows\n            }\n            kept += 1\n        }\n    }\n    print(kept)", "3"],
+]

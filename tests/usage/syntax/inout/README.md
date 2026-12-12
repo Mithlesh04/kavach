@@ -13,6 +13,11 @@
 | [recipes-restock](recipes-restock.kav) | recipes | positive | the whole dict as `inout`, since an entry can't be |
 | [stages-an-inout-call-hides-the-value](stages-an-inout-call-hides-the-value.kav) | stages | failure | after an `inout` call the compiler no longer knows the value, so the overflow is a panic while running |
 | n/a | layout | | made by the tool from the cases above |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 7 rows | the place is a `let`, a field, a list item, a field of an item, an item of a nested list, an item at a worked-out index (worked out once), an `inout` parameter passed on |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml set in a function, in a generic function, as a list item, and swapped |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | passed on in recursion, changed in a loop inside, called in a loop and `if`, two functions deep on a field, an item of an `inout` list |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 3 rows | the function's result then `abs`, `??` and `upper`, and added to another `let` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | a failed call keeps the old value, up to `UInt8`'s largest, an empty list grows, never changed, Unicode text |
 
 Every built-in type as an `inout` parameter, in each form and each kind of place, is the matrix [fn/forms-declare-inout.matrix.toml](../fn/forms-declare-inout.matrix.toml). With a default: [named-arguments/mix-with-inout](../named-arguments/mix-with-inout.kav).
 

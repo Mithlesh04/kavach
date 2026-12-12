@@ -1,0 +1,31 @@
+schema = 1
+item = "extend"
+category = "misuse"
+about = "extend is refused when {mistake}."
+spec = "2.5, 13.6"
+since = "1.0.0"
+source = "ai"
+expect_compile_error = true
+template = '''
+{top}fn main() {
+    print("never")
+}
+'''
+fix = '''
+extend<T> Set<T> {
+    fn size_twice(self) -> Int {
+        self.len() * 2
+    }
+}
+
+fn main() {
+    print(Set.of(1).size_twice())
+}
+'''
+columns = ["mistake", "top"]
+rows = [
+  ["a-set-names-its-item-type", "extend Set<Int> {          // error: check\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
+  ["a-dict-names-its-key-and-value-types", "extend {String: Int} {          // error: check\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
+  ["a-list-method-takes-a-built-in-name", "extend<T> [T] {\n    fn push(self, item: T) -> Int {          // error: duplicate\n        self.len()\n    }\n}\n\n"],
+  ["a-set-method-takes-a-built-in-name", "extend<T> Set<T> {\n    fn contains(self, item: T) -> Bool {          // error: duplicate\n        false\n    }\n}\n\n"],
+]

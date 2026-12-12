@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-toml.agents.folder"
+category = "inputs"
+about = "[agents] folder = \"{folder}\", {what}, relative to kavach.toml, is valid, and a program with no agent runs as without it."
+spec = "8.5, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[agents]\nfolder = \"{folder}\"\n" }
+template = '''
+fn main() {
+    print("no agents yet")
+}
+'''
+expect_output = ["no agents yet"]
+columns = ["name", "folder", "what"]
+rows = [
+  ["default",      "agents",            "the default written out" ],
+  ["one-folder",   "bots",              "one folder" ],
+  ["nested",       "var/lib/agents",    "a folder three levels down" ],
+  ["dot-slash",    "./state",           "a path starting with ./" ],
+  ["dot",          ".",                 "the folder of kavach.toml itself" ],
+  ["hidden",       ".agents",           "a folder whose name starts with a dot" ],
+]

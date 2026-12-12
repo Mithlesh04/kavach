@@ -14,7 +14,7 @@ Conformance: [bytes-write-numbers-in-place](../../../conformance/02-types/bytes-
 | n/a | nest | | It gives nothing, so it can't be used inside an expression |
 | n/a | chain | | It gives nothing, so nothing can follow it |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-loops-and-unions.cases.toml](mix-with-loops-and-unions.cases.toml) | mix | positive, 5 rows | write filling in a length and a checksum, at places from a dict keyed by text, chosen by a match on a union, and in a function with a require |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-text-value](misuse-text-value.kav) | misuse | negative | write's value is a number of the type it names, not text. |
 | [fails-past-the-end](fails-past-the-end.kav) | fails | failure | A write whose bytes don't all fit panics: it never makes the Bytes longer. |

@@ -1,0 +1,23 @@
+// Item: std.gpu.compressed_texture
+// Category: basic
+// About: Bytes that aren't a KTX2 file are `BadTexture`, which a program matches to fall back to plain pixels.
+// Spec: 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.gpu.texture
+// Needs: gpu
+// expect output: not a KTX2 file: 1 x 1 instead
+
+use std.gpu
+
+fn main() uses Window, Console {
+    match gpu.compressed_texture("grass.ktx2".bytes()) {
+        ok(tex) => print(`{tex.width} x {tex.height}`),
+        err(GpuError.BadTexture(_)) => {
+            const plain = gpu.texture(1, 1, [0, 128, 0, 255]) catch _ => return
+            print(`not a KTX2 file: {plain.width} x {plain.height} instead`)
+        }
+        err(GpuError.Unavailable(reason)) => print(`no GPU: {reason}`),
+    }
+}

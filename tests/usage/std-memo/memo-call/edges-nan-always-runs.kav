@@ -1,0 +1,23 @@
+// Item: std.memo.Memo.call
+// Category: edges
+// About: NaN never equals itself, so props holding one run the function every time.
+// Spec: 14.37, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: ran
+// expect output: ran
+
+use std.memo
+
+fn main() {
+    const zero = 0.0
+    const not_a_number = zero / zero
+    const m = memo.new((x: Float) => {
+        print("ran")
+        x
+    })
+    const _ = m.call(not_a_number)
+    const _ = m.call(not_a_number)
+}

@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.compare
+// Category: chain
+// About: sort puts UUIDs in their order, which is also the order of their text.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sort, list.map, std.uuid.Uuid.display
+// expect output: ["00000000-0000-0000-0000-000000000009", "00000000-0000-0001-0000-000000000000", "ffffffff-ffff-ffff-0000-000000000000"]
+
+use std.uuid
+
+fn main() {
+    const ids = [uuid.Uuid(high: -1, low: 0), uuid.Uuid(high: 0, low: 9), uuid.Uuid(high: 1, low: 0)]
+    print(ids.sort().map(id => id.display()))
+}

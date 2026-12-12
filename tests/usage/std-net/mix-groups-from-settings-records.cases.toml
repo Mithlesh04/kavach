@@ -1,0 +1,44 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} is called in a for loop over settings records whose fields have a default or may be left out: a feed turned off is skipped with continue, and each text that is no multicast group fails with Failed, its reason printed from a catch arm."
+spec = "14.10, 2.4, 2.7, 5.3, 4.3, 4.4, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "record, operator.default, for, continue, catch, match, std.net.bind, std.net.UdpSocket.close"
+needs = "net"
+template = '''
+use std.net
+
+type Feed {
+    group: String
+    label?: String
+    enabled: Bool = true
+}
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const feeds = [
+        Feed(group: "10.0.0.1", label: "prices"),
+        Feed(group: "239.1.2.3", enabled: false),
+        Feed(group: "2001:db8::1"),
+    ]
+    for feed in feeds {
+        if not feed.enabled {
+            print(`{{feed.group}}: off`)
+            continue
+        }
+        sock.{method}(feed.group) catch e => match e {
+            NetError.Failed(_, reason) => print(`{{feed.label ?? feed.group}}: {{reason}}`),
+            _ => print(`{{feed.label ?? feed.group}}: another error`),
+        }
+    }
+    sock.close()
+}
+'''
+expect_output = ["prices: not a multicast group", "239.1.2.3: off", "2001:db8::1: not a multicast group"]
+columns = ["func", "method"]
+rows = [
+  ["std.net.UdpSocket.join_multicast", "join_multicast"],
+  ["std.net.UdpSocket.leave_multicast", "leave_multicast"],
+]

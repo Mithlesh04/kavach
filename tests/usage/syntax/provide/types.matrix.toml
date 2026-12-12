@@ -1,0 +1,48 @@
+schema = 1
+item = "provide"
+category = "types"
+about = "A distinct type over {elem.type} is provided, read inside {read.say}, and missing outside the block."
+spec = "3.12, 2.21, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "distinct, operator.default"
+strength = "pairwise"
+template = '''
+type Slot = distinct {elem.type}
+
+{read.top}fn main() {
+    provide Slot = Slot({elem.sample}) {
+        {read.call}
+    }
+    print(Slot.current() == none)
+}
+'''
+expect_output = ["{elem.shown}", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "sized"] }
+
+[[axes.read]]
+name = "function"
+say = "a function"
+top = '''
+fn show() {
+    const slot = Slot.current() ?? Slot({elem.other})
+    print(slot.value)
+}
+
+'''
+call = "show()"
+
+[[axes.read]]
+name = "block"
+say = "the block itself"
+top = ""
+call = "print((Slot.current() ?? Slot({elem.other})).value)"
+
+[[axes.read]]
+name = "lambda"
+say = "a lambda called in the block"
+top = ""
+call = '''const show = () => print((Slot.current() ?? Slot({elem.other})).value)
+        show()'''

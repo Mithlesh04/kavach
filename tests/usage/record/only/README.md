@@ -11,10 +11,12 @@
 | n/a | layout | | Made by the tool from the other cases |
 | n/a | inputs | | It takes field names, never values |
 | [types-declared-union-variant](types-declared-union-variant.kav) | types | positive | One variant kept is still a `DbError` |
+| [types-narrowed-by-is](types-narrowed-by-is.kav) | types | positive | Inside `if e is DbError.NotFound`, `e` is a `DbError only NotFound` |
 | n/a | nest | | Inside `==` and `print` in mix-compares-with-a-literal |
 | [chain-then-with](chain-then-with.kav) | chain | positive | The result copied with `with` |
 | [places-in-a-map](places-in-a-map.kav) | places | positive | In a lambda given to `map` |
 | [mix-compares-with-a-literal](mix-compares-with-a-literal.kav) | mix | positive | `==` with a written-out anonymous record |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | Taken apart, dict values, a kept optional field with `??`, a function that fails, a task, a generic record with a bound, a match guard, a test block, a template in a loop |
 | [edges-kept-field-may-be-left-out](edges-kept-field-may-be-left-out.kav) | edges | positive | A kept `nick?` field left out of a literal |
 | [misuse-name-written-twice](misuse-name-written-twice.kav) | misuse | negative | A name written twice |
 | [misuse-a-type-parameter](misuse-a-type-parameter.kav) | misuse | negative | `T only name` on a type parameter |

@@ -1,0 +1,100 @@
+schema = 1
+item = "list.count_by"
+category = "mix"
+about = "count_by {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["read-in-a-match-with-a-guard", "gives a dict whose read, an optional, a match takes apart with none, a guard and _", "4.3, 2.7, 2.2", "match, optional, dict, list.len", '''fn verdict(votes: [String]) -> String {
+    const counts = votes.count_by(v => v)
+    match counts["yes"] {
+        none => "nobody said yes",
+        n if n * 2 > votes.len() => "passed",
+        _ => "failed",
+    }
+}''', '''print(verdict(["yes", "no", "yes"]), verdict(["no"]), verdict(["yes", "no"]))''', "passed nobody said yes failed"],
+  ["chain-over-records", "follows filter on records with .field lambdas, then to_list and sort_by, most first", "2.4, 3.3, 2.3", "record, list.filter, dict.to_list, list.sort_by, tuple", '''type Sale {
+    city: String
+    paid: Bool
+}''', '''const sales = [
+        Sale(city: "Pune", paid: true),
+        Sale(city: "Goa", paid: true),
+        Sale(city: "Pune", paid: false),
+        Sale(city: "Goa", paid: true),
+        Sale(city: "Delhi", paid: true),
+    ]
+    print(sales.filter(.paid).count_by(.city).to_list().sort_by(p => -p.1))''', '[("Goa", 2), ("Pune", 1), ("Delhi", 1)]'],
+  ["most-common-through-if-let", "counts lengths, and the most common one comes back as an optional read with if let and ??", "2.7, 4.2", "if let, dict.to_list, list.max_by, operator.optional-chain, operator.default, string.len", '''fn most_common_len(words: [String]) -> Int? {
+    const counts = words.count_by(w => w.len())
+    counts.to_list().max_by(p => p.1)?.0
+}''', '''if let n = most_common_len(["tea", "jam", "rice"]) {
+        print(`length {n} is the most common`)
+    }
+    print(most_common_len([]) ?? 0)''', "length 3 is the most common\n0"],
+  ["in-an-error-function", "runs in a function that fails on a blank line, called with try and caught with a dict or a number", "5.2, 5.3, 5.5", "fail, try, catch, for, if, string.is_blank, string.trim, dict.len", '''fn tally(lines: [String]) -> {String: Int} ! Error {
+    for line in lines {
+        if line.is_blank() {
+            fail Error("a blank line")
+        }
+    }
+    lines.count_by(l => l.trim())
+}
+
+fn distinct(lines: [String]) -> Int ! Error {
+    const counts = try tally(lines)
+    counts.len()
+}''', '''print(tally(["a", " a", "b"]) catch {:})
+    print(distinct(["x", "y", "x "]) catch -1, distinct(["x", " "]) catch -1)''', "{\"a\": 2, \"b\": 1}\n2 -1"],
+  ["in-a-generic-function", "runs in a generic function with no bound, given Bools and Chars", "2.9, 1.11", "generics, bool, char", '''fn tally_of<T>(items: [T]) -> {T: Int} {
+    items.count_by(x => x)
+}''', '''print(tally_of([true, false, true]), tally_of(['a', 'b', 'a']))''', "{true: 2, false: 1} {'a': 2, 'b': 1}"],
+  ["merged-from-tasks", "runs in two spawned tasks, and main adds their dicts in a for loop", "9.1, 5.3, 2.2, 4.4", "spawn, task.wait, catch, for, dict, operator.default", '''fn shard(words: [String]) -> {String: Int} {
+    words.count_by(w => w)
+}''', '''const a = spawn shard(["tea", "jam", "tea"])
+    const b = spawn shard(["jam"])
+    const left = a.wait() catch {:}
+    const right = b.wait() catch {:}
+    let total = left
+    for (word, n) in right {
+        total[word] = (total[word] ?? 0) + n
+    }
+    print(total)''', '{"tea": 2, "jam": 2}'],
+  ["in-an-example", "is checked by an example that compares with a dict of Char keys, in any order", "7.6, 1.8", "example, string.chars, char", '''fn letter_counts(word: String) -> {Char: Int}
+    example letter_counts("aba") == {'b': 1, 'a': 2}
+{
+    word.chars().count_by(c => c)
+}''', '''print(letter_counts("kavach"))''', "{'k': 1, 'a': 2, 'v': 1, 'c': 1, 'h': 1}"],
+  ["read-in-a-for-over-a-range", "counts a module constant's lengths, read for each number of a range with ??", "1.13, 4.4, 1.8", "module-constant, for, operator.range, operator.default, string.len", '''const words = ["one", "two", "three", "four", "five"]''', '''const by_len = words.count_by(w => w.len())
+    for n in 3..=5 {
+        print(`{n} letters: {by_len[n] ?? 0}`)
+    }''', "3 letters: 2\n4 letters: 2\n5 letters: 1"],
+  ["in-a-record-method-with-a-test", "runs in a record's method, checked by a test block on a tie", "2.4, 2.5, 11.8, 2.7", "record, record.methods, test, assert, dict.to_list, list.max_by, operator.optional-chain, operator.default", '''type Poll {
+    answers: [String]
+
+    fn winner(self) -> String {
+        self.answers.count_by(a => a).to_list().max_by(p => p.1)?.0 ?? "none yet"
+    }
+}
+
+test "the first answer wins a tie" {
+    assert Poll(answers: ["no", "yes"]).winner() == "no"
+}''', '''print(Poll(answers: ["yes", "no", "yes"]).winner(), Poll(answers: []).winner())''', "yes none yet"],
+  ["tuple-keys-taken-apart", "counts by a tuple of two fields, and a for loop takes each key apart in its pattern", "2.3, 2.4, 1.12, 4.4", "record, tuple, for, destructuring", '''type Visit {
+    day: String
+    mobile: Bool
+}''', '''const visits = [Visit(day: "mon", mobile: true), Visit(day: "mon", mobile: false), Visit(day: "mon", mobile: true)]
+    for ((day, mobile), n) in visits.count_by(v => (v.day, v.mobile)) {
+        print(`{day} mobile={mobile}: {n}`)
+    }''', "mon mobile=true: 2\nmon mobile=false: 1"],
+]

@@ -1,0 +1,130 @@
+schema = 1
+item = "std.random.Key.categorical"
+category = "mix"
+about = "key.categorical is used {with.how}; the index is the first whose running sum of weights is above the key's Float uniform times their total, the same on every run."
+spec = "14.15, 1.10, 1.11, 2.2, 2.4, 2.6, 2.7, 3.3, 4.3, 4.4, 5.1, 5.2, 5.3, 5.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key, std.random.Key.fold, std.random.Key.split, match, for, list.map, list.count, record.methods, list.all, fail, try, catch, operator.default, lambda, spawn, task.wait, union.all"
+strength = "each"
+template = '''
+use std.random
+
+{with.decl}fn main() {
+{with.code}
+}
+'''
+expect_output = ["{with.out}"]
+
+[[axes.with]]
+name = "match-guard"
+how = "its index matched in arms, one with a guard, in a for loop"
+decl = ""
+out = "common\nrare\nuncommon"
+code = '''
+    for seed in [1, 3, 5] {
+        const label = match random.key(seed).categorical([0.5, 0.3, 0.2]) {
+            0 => "common",
+            n if n == 1 => "uncommon",
+            _ => "rare",
+        }
+        print(label)
+    }'''
+
+[[axes.with]]
+name = "rounds"
+how = "once for each round, with the key folded by the round, and the rounds that chose 1 counted"
+decl = ""
+out = "[1, 1, 2, 1, 2, 1]\n4"
+code = '''
+    const base = random.key(20)
+    const picks = [0, 1, 2, 3, 4, 5].map(round => base.fold(round).categorical([0.2, 0.5, 0.3]))
+    print(picks)
+    print(picks.count(i => i == 1))'''
+
+[[axes.with]]
+name = "method"
+how = "in a method of a record that holds the items and their weights"
+out = "rice\ndal"
+decl = '''
+type Menu {
+    dishes: [String]
+    weights: [Float]
+
+    fn choose(self, key: random.Key) -> String {
+        self.dishes[key.categorical(self.weights)]
+    }
+}
+
+'''
+code = '''
+    const menu = Menu(dishes: ["dal", "rice"], weights: [1.0, 1.0])
+    print(menu.choose(random.key(7)))
+    print(menu.choose(random.key(2)))'''
+
+[[axes.with]]
+name = "errors"
+how = "in a function that fails before the call when every weight is 0, passed on with try and handled with catch"
+out = "1\nfailed: every weight is 0"
+decl = '''
+fn choose(key: random.Key, weights: [Float]) -> Int ! Error {
+    if weights.all(w => w == 0.0) {
+        fail Error("every weight is 0")
+    }
+    key.categorical(weights)
+}
+
+fn describe(weights: [Float]) -> String ! Error {
+    const index = try choose(random.key(9), weights)
+    `{{index}}`
+}
+
+'''
+code = '''
+    print(describe([0.5, 0.3, 0.2]) catch "?")
+    print(describe([0.0, 0.0]) catch e => `failed: {{e}}`)'''
+
+[[axes.with]]
+name = "optionals"
+how = "with its weights from ?? when none were saved"
+decl = ""
+out = "0"
+code = '''
+    const saved: [Float]? = none
+    print(random.key(4).categorical(saved ?? [1.0, 1.0]))'''
+
+[[axes.with]]
+name = "lambda"
+how = "in a lambda given to map over keys from split"
+decl = ""
+out = "[1, 1, 0, 1]"
+code = '''
+    const coin = [0.5, 0.5]
+    print(random.key(3).split(4).map(k => k.categorical(coin)))'''
+
+[[axes.with]]
+name = "task"
+how = "in a spawned task, read with wait"
+out = "2"
+decl = '''
+fn pick_index(key: random.Key) -> Int {
+    key.categorical([0.5, 0.3, 0.2])
+}
+
+'''
+code = '''
+    const job = spawn pick_index(random.key(8))
+    print(job.wait() catch -1)'''
+
+[[axes.with]]
+name = "union"
+how = "as an index into a union's variants, the variant printed"
+out = "Sun\nSnow"
+decl = '''
+type Weather = Sun | Rain | Snow
+
+'''
+code = '''
+    for seed in [1, 3] {
+        print(Weather.all()[random.key(seed).categorical([0.5, 0.3, 0.2])])
+    }'''

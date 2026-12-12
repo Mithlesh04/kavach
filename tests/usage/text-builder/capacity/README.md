@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-records-and-defaults.cases.toml](mix-loops-records-and-defaults.cases.toml) | mix | positive, 5 rows | capacity filled in a loop, from a named argument default, inside a lambda, in a record method, from a dict get with ?? |
 | [edges-zero](edges-zero.kav) | edges | positive | A capacity of 0 is an empty builder that still takes text. |
 | [misuse-number-to-the-constructor](misuse-number-to-the-constructor.kav) | misuse | negative | TextBuilder(text) takes the text to start with; room is given with TextBuilder.capacity(n). |
 | n/a | fails | | It never fails (2.18) |

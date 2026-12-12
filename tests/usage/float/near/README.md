@@ -13,6 +13,18 @@
 | n/a | chain | | it gives a `Bool`, which `if`, `not` and lambdas use rather than chain; see nest |
 | [places-lambda](places-lambda.kav) | places | positive | inside a lambda |
 | [mix-match-guard](mix-match-guard.kav) | mix | positive | near is the guard of a match arm |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `near`: inside a record's method |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `near`: in tuples kept in a dict, printed whole |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `near`: in a lambda that closes over a local |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `near`: in two spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](../mix-if-let.cases.toml) | mix | positive, 1 row | the row `near`: under an `if let` with an `else` |
+| [mix-optional-chain.cases.toml](../mix-optional-chain.cases.toml) | mix | positive, 1 row | the row `near`: called through `?.`, with `??` for none |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `near`: on a union variant's payload in a `match` |
+| [mix-named-default.cases.toml](../mix-named-default.cases.toml) | mix | positive, 1 row | the row `near`: with default and named arguments |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `near`: a module constant in an `example` |
+| [mix-frozen-list.cases.toml](../mix-frozen-list.cases.toml) | mix | positive, 1 row | the row `near`: mapped over a frozen list |
+| [mix-for-continue.cases.toml](../mix-for-continue.cases.toml) | mix | positive, 1 row | the row `near`: in a `for` loop that goes on with `continue` |
+| [mix-error-catch-continue.cases.toml](../mix-error-catch-continue.cases.toml) | mix | positive, 1 row | the row `near`: the reason a function fails, with `catch` and `continue` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | each side of each tolerance, both zeros |
 | [misuse-tolerance-argument](misuse-tolerance-argument.kav) | misuse | negative | no tolerance argument |
 | n/a | fails | | near never panics |

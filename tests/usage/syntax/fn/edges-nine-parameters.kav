@@ -1,0 +1,17 @@
+// Item: fn
+// Category: edges
+// About: A function may have any number of parameters; nine arrive in their places and add up.
+// Spec: 3.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.arithmetic
+// expect output: 45
+
+fn sum_nine(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int, i: Int) -> Int {
+    a + b + c + d + e + f + g + h + i
+}
+
+fn main() {
+    print(sum_nine(1, 2, 3, 4, 5, 6, 7, 8, 9))
+}

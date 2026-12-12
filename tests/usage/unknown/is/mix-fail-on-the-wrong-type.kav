@@ -1,0 +1,40 @@
+// Item: unknown.is
+// Category: mix
+// About: A function checks a setting with is and fails with its own error when the type is wrong; try passes it on and catch gives a fallback.
+// Spec: 2.23, 2.15, 4.2, 5.1, 5.2, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, if let, fail, try, catch
+// expect output: 8
+// expect output: config: WrongType(key: "workers")
+// expect output: 1
+
+type ConfigError = Missing(key: String) | WrongType(key: String)
+
+fn read_int(settings: {String: Unknown}, key: String) -> Int ! ConfigError {
+    if let value = settings.get(key) {
+        if value is Int {
+            return value
+        }
+        fail ConfigError.WrongType(key: key)
+    }
+    fail ConfigError.Missing(key: key)
+}
+
+fn total_workers(settings: {String: Unknown}) -> Int ! ConfigError {
+    const per_core = try read_int(settings, "workers")
+    const cores = try read_int(settings, "cores")
+    per_core * cores
+}
+
+fn main() {
+    const good: {String: Unknown} = {"workers": 2, "cores": 4}
+    const bad: {String: Unknown} = {"workers": "two", "cores": 4}
+    print(total_workers(good) catch 1)
+    const fallback = total_workers(bad) catch e => {
+        print(`config: {e}`)
+        1
+    }
+    print(fallback)
+}

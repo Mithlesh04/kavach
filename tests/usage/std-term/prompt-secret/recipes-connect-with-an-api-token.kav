@@ -1,0 +1,26 @@
+// Item: std.term.prompt_secret
+// Category: recipes
+// About: The spec's example: an API token is asked for, and its text goes to connect's secret parameter, which tells only whether it looks like a key.
+// Spec: 14.13, 14.6, 8.7, 2.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: secret, reveal, operator.default, return, string.starts_with, if
+// Stdin:
+//     sk-12345678
+// expect output: API token? connected
+
+use std.term
+
+fn connect(secret token: String) {
+    if reveal(token.starts_with("sk-")) {
+        print("connected")
+    } else {
+        print("not an API key")
+    }
+}
+
+fn main() {
+    const token = term.prompt_secret("API token?") ?? return
+    connect(token.text)
+}

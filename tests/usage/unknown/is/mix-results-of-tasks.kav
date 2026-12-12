@@ -1,0 +1,28 @@
+// Item: unknown.is
+// Category: mix
+// About: Spawned tasks give Unknown values, and main adds only those that is finds to be Int, so the order the tasks end in doesn't matter.
+// Spec: 2.23, 2.15, 9.1, 5.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, for, if
+// expect output: 70
+
+fn load(n: Int) -> Unknown {
+    if n > 0 {
+        return n * 10
+    }
+    "none left"
+}
+
+fn main() {
+    const tasks = [spawn load(2), spawn load(0), spawn load(5)]
+    let sum = 0
+    for t in tasks {
+        const got: Unknown = t.wait() catch 0
+        if got is Int {
+            sum += got
+        }
+    }
+    print(sum)
+}

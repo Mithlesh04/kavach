@@ -5,7 +5,7 @@ about = "`{change}` changes the list under a key in place, giving {shown}."
 spec = "2.2"
 since = "1.0.0"
 source = "ai"
-uses = "list.push, list.swap"
+uses = "list.swap"
 template = '''
 fn main() {{
     let groups = {{"small": [1, 2], "large": [9]}}

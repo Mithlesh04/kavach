@@ -1,0 +1,33 @@
+// Item: std.audio.Voice.seek
+// Category: basic
+// About: The spec's `skip_ahead` moves a song 30 seconds on; past the end of a sound that isn't looped, the voice ends, so it is at 0 and plays no more.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.play, std.audio.sound, std.audio.Voice.position_ms, std.audio.Voice.is_playing
+// Needs: audio
+// expect output: 0
+// expect output: false
+
+use std.audio
+
+/// A quiet hum of `seconds` seconds, made in the program.
+fn hum(seconds: Int) -> Sound {
+    let samples: [Float32] = []
+    for _ in 0..seconds * 1_000 {
+        samples.push(Float32(0.1))
+    }
+    audio.sound(samples, 1_000, 1)
+}
+
+fn skip_ahead(song: Voice, seconds: Int) uses Audio {
+    song.seek(song.position_ms() + seconds * 1000)   // past the end: it ends
+}
+
+fn main() ! AudioError uses Audio, Console {
+    const song = try audio.play(hum(2))
+    skip_ahead(song, 30)
+    print(song.position_ms())
+    print(song.is_playing())
+}

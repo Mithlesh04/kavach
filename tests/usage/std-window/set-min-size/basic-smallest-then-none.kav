@@ -1,0 +1,21 @@
+// Item: std.window.set_min_size
+// Category: basic
+// About: `set_min_size` keeps the window at least that big; `set_min_size(0, 0)` removes the limit again.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_size, std.window.size
+// expect test pass
+
+use std.window
+
+test "the smallest size, then none" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.set_min_size(640, 480)
+    win.set_size(320, 200)
+    assert win.size() == (width: 640, height: 480)
+    win.set_min_size(0, 0)
+    win.set_size(320, 200)
+    assert win.size() == (width: 320, height: 200)
+}

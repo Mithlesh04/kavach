@@ -8,7 +8,7 @@ source = "ai"
 uses = "std.fs.write_text"
 needs = "files"
 only = "linux, macos"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -18,7 +18,7 @@ fn main() ! FsError uses Fs, Console {
     fs.set_owner(dir + "/a.txt", {ids}) catch e => print(e)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ['Failed(path: "usage-fs-set-owner-fails/a.txt", reason: "owner and group ids are 0 to 4294967295")']
 columns = ["name", "ids"]
 rows = [

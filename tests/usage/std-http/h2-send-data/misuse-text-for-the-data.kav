@@ -1,0 +1,19 @@
+// Item: std.http.h2.send_data
+// Category: misuse
+// About: send_data sends Bytes, so text is turned into bytes first.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return try h2.send_data(link, stream, "done".bytes(), true)
+// expect compile error
+
+use std.http.h2
+
+fn finish(link: Link, stream: Int) -> Link ! H2Error uses Net {
+    return try h2.send_data(link, stream, "done", true)     // error: type-mismatch
+}
+
+fn main() {
+}

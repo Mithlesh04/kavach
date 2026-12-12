@@ -12,6 +12,17 @@
 //         if items.is_empty() {
 //             fail StatsError.NoItems
 //         }
+//         let total = 0
+//         for x in items {
+//             total += x
+//         }
+//         total / items.len()
+//     }
+//
+//     fn main() {
+//         const scores: [Int] = []
+//         print(average(scores) catch 0)
+//     }
 // expect warning
 // expect panic: average of no items
 

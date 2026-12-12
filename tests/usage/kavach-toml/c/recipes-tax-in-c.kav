@@ -1,0 +1,40 @@
+// Item: kavach-toml.c
+// Category: recipes
+// About: A shop keeps a small C tax routine in its package, with the rate set by a define, and wraps it in a Kavach function.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe, list.map
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "till"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/tax.c"]
+//     defines = ["TAX_PERCENT=18", "TILL_ROUND_DOWN"]
+// File: c/tax.c
+//     #ifndef TILL_ROUND_DOWN
+//     #error "TILL_ROUND_DOWN must be defined"
+//     #endif
+//
+//     int with_tax(int cents) {
+//         return cents + cents * TAX_PERCENT / 100;
+//     }
+// expect output: [118, 1180, 59]
+
+extern c "till" {
+    fn with_tax(cents: Int32) -> Int32
+}
+
+fn taxed(cents: Int32) -> Int32 {
+    unsafe { with_tax(cents) }
+}
+
+fn main() {
+    const prices: [Int32] = [100, 1_000, 50]
+    print(prices.map(taxed))
+}

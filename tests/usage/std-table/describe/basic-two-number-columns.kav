@@ -1,0 +1,28 @@
+// Item: std.table.Table.describe
+// Category: basic
+// About: describe gives a summary of each number column, and none of the text column.
+// Spec: 14.34, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2
+// expect output: 100.0
+
+use std.table
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = table.of([
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ])
+    const summaries = sales.describe()
+    print(summaries.len())
+    print(summaries["amount"]?.median ?? 0.0)
+}

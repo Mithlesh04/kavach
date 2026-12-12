@@ -21,5 +21,5 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, bills)
     const url = `http://{listener.address()}/bills`
-    print((try http.get_json<[Int]>(url)).filter(n => n >= 10).sum())
+    print((try http.get_json<[Int]>(url)).filter(n => n >= 10).sum(n => n))
 }

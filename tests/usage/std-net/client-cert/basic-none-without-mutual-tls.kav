@@ -1,0 +1,27 @@
+// Item: std.net.Connection.client_cert
+// Category: basic
+// About: A server's connection from a plain listener has no client certificate, so client_cert is none.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept
+// Needs: net
+// expect output: anonymous client
+
+use std.net
+
+fn who(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const names = conn.client_cert()
+    conn.close()
+    if names == none { "anonymous client" } else { "a named client" }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn who(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

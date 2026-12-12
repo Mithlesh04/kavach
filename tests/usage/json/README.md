@@ -15,17 +15,17 @@
 | [ops-past.cases.toml](ops-past.cases.toml) | ops | 2 | No arithmetic, no order: refused |
 | [ops-equal-to-a-literal](ops-equal-to-a-literal.kav) | ops | positive | A literal compared with a Json becomes a Json, so a field can be compared with a number or text as written |
 | [limits.cases.toml](limits.cases.toml) | limits | 6 | A `Number` keeps the digits it was written with |
-| [index/](index/README.md) | `json.index`: `j["key"]`, `j[i]` | 20 | Read a field or an item, `Null` when there is none |
-| [text/](text/README.md) | `json.text` | 15 | The text of a `Text`, as a `String?` |
-| [int/](int/README.md) | `json.int` | 14 | A whole `Number` that fits `Int`, as an `Int?` |
-| [bigint/](bigint/README.md) | `json.bigint` | 14 | A whole `Number` of any size, or text holding one, as a `BigInt?` |
-| [float/](float/README.md) | `json.float` | 14 | A `Number` as the nearest `Float`, as a `Float?` |
-| [decimal/](decimal/README.md) | `json.decimal` | 14 | A `Number` exactly, or text holding one, as a `Decimal?` |
-| [bool/](bool/README.md) | `json.bool` | 13 | The value of a `Boolean`, as a `Bool?` |
-| [list/](list/README.md) | `json.list` | 13 | The items of an `Array`, as a `[Json]?` |
-| [object/](object/README.md) | `json.object` | 12 | The fields of an `Object`, as a `{String: Json}?` |
-| [is-null/](is-null/README.md) | `json.is_null` | 13 | Whether a value is `Null` |
-| [len/](len/README.md) | `json.len` | 13 | The items or fields, 0 for other variants |
-| [match/](match/README.md) | `match` on a `Json` | 11 | Arms for `Json`'s variants |
+| [index/](index/README.md) | `json.index`: `j["key"]`, `j[i]` | 25 | Read a field or an item, `Null` when there is none |
+| [text/](text/README.md) | `json.text` | 19 | The text of a `Text`, as a `String?` |
+| [int/](int/README.md) | `json.int` | 19 | A whole `Number` that fits `Int`, as an `Int?` |
+| [bigint/](bigint/README.md) | `json.bigint` | 18 | A whole `Number` of any size, or text holding one, as a `BigInt?` |
+| [float/](float/README.md) | `json.float` | 19 | A `Number` as the nearest `Float`, as a `Float?` |
+| [decimal/](decimal/README.md) | `json.decimal` | 20 | A `Number` exactly, or text holding one, as a `Decimal?` |
+| [bool/](bool/README.md) | `json.bool` | 18 | The value of a `Boolean`, as a `Bool?` |
+| [list/](list/README.md) | `json.list` | 18 | The items of an `Array`, as a `[Json]?` |
+| [object/](object/README.md) | `json.object` | 17 | The fields of an `Object`, as a `{String: Json}?` |
+| [is-null/](is-null/README.md) | `json.is_null` | 17 | Whether a value is `Null` |
+| [len/](len/README.md) | `json.len` | 18 | The items or fields, 0 for other variants |
+| [match/](match/README.md) | `match` on a `Json` | 15 | Arms for `Json`'s variants |
 
 Covered by conformance, not repeated: [json-literals-build-values](../../conformance/02-types/json-literals-build-values.kav), [json-literals-encode-typed-values-inside](../../conformance/02-types/json-literals-encode-typed-values-inside.kav) (records and unions inside a literal), [json-objects-are-equal-whatever-the-key-order](../../conformance/02-types/json-objects-are-equal-whatever-the-key-order.kav), [json-numbers-keep-their-digits](../../conformance/02-types/json-numbers-keep-their-digits.kav).

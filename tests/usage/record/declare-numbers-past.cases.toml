@@ -1,0 +1,26 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record type that takes numbers refuses {what}."
+spec = "2.9, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Grid<T, width: Int, height: Int> {
+    rows: [[T]<len: width>]<len: height>
+}
+
+fn main() {
+    const g = Grid<Int, width: 2, height: 1>(rows: [[1, 2]])
+    {line}       // error: type-mismatch
+    print(g.rows)
+}
+'''
+expect_compile_error = true
+columns = ["case", "what", "line"]
+rows = [
+  ["numbers-swapped",     "the same type with its numbers swapped: another type",   "const h: Grid<Int, width: 1, height: 2> = g"],
+  ["other-width",         "the same type with another width: another type",         "const h: Grid<Int, width: 3, height: 1> = g"],
+  ["row-too-short",       "a row literal shorter than its width",                   "const h = Grid<Int, width: 2, height: 1>(rows: [[1]])"],
+  ["too-many-rows",       "more row literals than its height",                      "const h = Grid<Int, width: 2, height: 1>(rows: [[1, 2], [3, 4]])"],
+]

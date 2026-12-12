@@ -12,12 +12,12 @@
 
 use std.system
 
-fn installed(apps: [App], name: String) -> Bool {
+fn installed(apps: [system.App], name: String) -> Bool {
     apps.any(a => a.name == name)
 }
 
 fn main() uses System.critical.read, Console {
-    const apps = [App(name: "git", version: "2.45.1", maker: "The Git Project")]
+    const apps = [system.App(name: "git", version: "2.45.1", maker: "The Git Project")]
     print(installed(apps, "git"))
     print(installed(apps, "docker"))
     const _here = installed(system.apps(), "git")

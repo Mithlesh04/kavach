@@ -8,7 +8,7 @@ source = "ai"
 uses = "return, if"
 strength = "each"
 check = ["same-every-core-count", "same-every-repeat"]
-template = """
+template = '''
 fn first_over(limit: Int, prices: [Int]) -> Int {
     {mode.code} for i in 0..prices.len() {
         if prices[i] > limit {
@@ -23,7 +23,7 @@ fn main() {
     print(first_over(50, prices))
     print(first_over(100, prices))
 }
-"""
+'''
 expect_output = ["1", "-1"]
 
 [axes]

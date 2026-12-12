@@ -1,0 +1,32 @@
+// Item: without
+// Category: types
+// About: After `if e is DbError.NotFound`, the else branch holds a DbError without NotFound, so a function that takes that form accepts it.
+// Spec: 2.24, 2.15, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.is, if, match
+// expect output: conflict on a7
+// expect output: missing
+
+type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: String)
+
+fn fatal(e: DbError without NotFound) -> String {
+    match e {
+        DbError.Conflict(key) => `conflict on {key}`,
+        DbError.Down(reason) => `down: {reason}`,
+    }
+}
+
+fn describe(e: DbError) -> String {
+    if e is DbError.NotFound {
+        "missing"
+    } else {
+        fatal(e)
+    }
+}
+
+fn main() {
+    print(describe(DbError.Conflict(key: "a7")))
+    print(describe(DbError.NotFound(key: "b2")))
+}

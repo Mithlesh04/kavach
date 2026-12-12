@@ -1,0 +1,27 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "mix"
+about = "crypto.{func} is called for each note in a for loop: {about}."
+spec = "14.19, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for"
+template = '''
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = {key}
+    for note in ["order 7", "order 8"] {
+        print({expr})
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "about", "key", "expr", "out"]
+rows = [
+  ["ed25519_public", "the same public key each time",              "crypto.ed25519_secret()", '`{note}: {(try crypto.ed25519_public(key)).len()}`',                                                   "order 7: 32\norder 8: 32"],
+  ["p256_public",    "the same public key each time, 0x04 first",  "crypto.p256_secret()",    '`{note}: {(try crypto.p256_public(key)).to_list()[0]}`',                                            "order 7: 4\norder 8: 4"],
+  ["p256_sign",      "each note signed and checked",              "crypto.p256_secret()",    'crypto.p256_verify(try crypto.p256_public(key), note.bytes(), try crypto.p256_sign(key, note.bytes()))',   "true\ntrue"],
+  ["p256_verify",    "a signature of another note never fits",    "crypto.p256_secret()",    'crypto.p256_verify(try crypto.p256_public(key), note.bytes(), try crypto.p256_sign(key, "order 9".bytes()))', "false\nfalse"],
+  ["rsa_verify",     "pss chosen by the note",                    "Bytes([1, 0, 1])",        'crypto.rsa_verify(Bytes([]), key, note.bytes(), Bytes([]), pss: note == "order 8")',               "false\nfalse"],
+]

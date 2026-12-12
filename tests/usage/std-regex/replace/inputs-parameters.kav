@@ -9,7 +9,7 @@
 
 use std.regex
 
-fn last_first(name: String, rule: Regex, layout: String) -> String {
+fn last_first(name: String, rule: regex.Regex, layout: String) -> String {
     rule.replace(name, layout)
 }
 

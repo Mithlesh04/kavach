@@ -1,0 +1,30 @@
+// Item: operator.compare
+// Category: types
+// About: A generic type whose method compares its T with == works for any T that holds no function.
+// Spec: 1.8, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, record
+// expect output: true false
+// expect output: true
+
+type Seen<T> {
+    items: [T]
+
+    fn has(self, item: T) -> Bool {
+        self.items.any(x => x == item)
+    }
+}
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    const words = Seen(items: ["tea", "chai"])
+    print(words.has("chai"), words.has("coffee"))
+    const points = Seen(items: [Point(x: 1, y: 2)])
+    print(points.has(Point(x: 1, y: 2)))
+}

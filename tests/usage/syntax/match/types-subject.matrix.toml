@@ -1,0 +1,32 @@
+schema = 1
+item = "match"
+category = "types"
+about = "A match on a {elem.type} finds {elem.sample} by a literal pattern, {form.about}."
+spec = "4.3, 2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "fn"
+strength = "pairwise"
+template = '''
+{form.top}fn main() {
+    {form.body}
+}
+'''
+expect_output = ["sample", "other"]
+
+# Literal patterns are written for whole numbers, text, characters and
+# `Bool` (4.3); the sized whole numbers take the same literals (2.1).
+[axes]
+elem = { from = "values", family = ["int", "text", "char", "bool"] }
+
+[[axes.form]]
+name = "in-a-function"
+about = "in a function"
+top = "fn which(value: {elem.type}) -> String {\n    match value {\n        {elem.sample} => \"sample\",\n        _ => \"other\",\n    }\n}\n\n"
+body = "print(which({elem.sample}))\n    print(which({elem.other}))"
+
+[[axes.form]]
+name = "in-a-loop"
+about = "for each item of a list"
+top = ""
+body = "const values: [{elem.type}] = [{elem.sample}, {elem.other}]\n    for value in values {\n        const word = match value {\n            {elem.sample} => \"sample\",\n            _ => \"other\",\n        }\n        print(word)\n    }"

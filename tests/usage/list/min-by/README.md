@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | `.field`, Int with a tie, tuple and text keys |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [../sort/types.matrix.toml](../sort/types.matrix.toml) | types | positive, matrix | every built-in value type has an order: sort, sort_by, min, max, min_by and max_by agree on empty, one and many items |
 | [nest-per-class](nest-per-class.kav) | nest | positive | min_by inside map |
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then min_by |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | `?.` on a tie, a match with a guard, a tuple key in `for`, a Comparable key bound, an error function with `try`, dict pairs in a task, a method's closure, an example, a while loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, tie, Int8, Unicode, Bool and negated keys |
 | [misuse-optional-result](misuse-optional-result.kav) | misuse | negative | the optional result used as a plain value |
 | n/a | fails | | min_by fails only where its key does |

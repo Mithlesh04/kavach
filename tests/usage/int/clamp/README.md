@@ -13,6 +13,7 @@
 | [chain-then-pow](chain-then-pow.kav) | chain | positive | clamp, then pow |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-for-loop](mix-for-loop.kav) | mix | positive | in a `for` loop, capping hours |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `clamp`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | at each end, equal ends, each type's ends, a range |
 | [misuse-one-end](misuse-one-end.kav) | misuse | negative | only one end given |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | lo above hi panics |

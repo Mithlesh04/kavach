@@ -1,0 +1,30 @@
+schema = 1
+item = "{item}"
+category = "misuse"
+about = "{about_text}: every command that reads the project refuses it with an error that names the setting, on every system."
+spec = "10.17, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\nidentifier = \"com.example.notes\"\n{line}  # error: settings\n" }
+fix = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\nidentifier = \"com.example.notes\"\n{fixed}\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["name", "item", "line", "fixed", "about_text"]
+rows = [
+  ["scheme-capital",          "kavach-toml.build.url_schemes", 'url_schemes = ["Notes"]',     'url_schemes = ["notes"]',     "A URL scheme with a capital letter, as schemes are written in lowercase" ],
+  ["scheme-starts-with-digit","kavach-toml.build.url_schemes", 'url_schemes = ["2notes"]',    'url_schemes = ["notes2"]',    "A URL scheme that starts with a digit, not a letter" ],
+  ["scheme-underscore",       "kavach-toml.build.url_schemes", 'url_schemes = ["my_notes"]',  'url_schemes = ["my-notes"]',  "A URL scheme with `_`, which a scheme can't hold" ],
+  ["scheme-with-colon",       "kavach-toml.build.url_schemes", 'url_schemes = ["notes:"]',    'url_schemes = ["notes"]',     "A URL scheme written with its `:`" ],
+  ["scheme-empty",            "kavach-toml.build.url_schemes", 'url_schemes = [""]',          'url_schemes = ["notes"]',     "An empty URL scheme, with no first letter" ],
+  ["type-empty-name",         "kavach-toml.build.file_types",  'file_types = [{ name = "", extensions = ["note"] }]',                 'file_types = [{ name = "Notes document", extensions = ["note"] }]', "A file type with an empty name" ],
+  ["type-name-control",       "kavach-toml.build.file_types",  'file_types = [{ name = "Notes\tdocument", extensions = ["note"] }]',  'file_types = [{ name = "Notes document", extensions = ["note"] }]', "A file type whose name holds a tab, a control character" ],
+  ["type-no-extension",       "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = [] }]',         'file_types = [{ name = "Notes document", extensions = ["note"] }]', "A file type with no extension" ],
+  ["extension-leading-dot",   "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = [".note"] }]',  'file_types = [{ name = "Notes document", extensions = ["note"] }]', "An extension written with its leading `.`" ],
+  ["extension-trailing-dot",  "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = ["note."] }]',  'file_types = [{ name = "Notes document", extensions = ["note"] }]', "An extension that ends with `.`" ],
+  ["extension-with-space",    "kavach-toml.build.file_types",  'file_types = [{ name = "Notes document", extensions = ["my note"] }]','file_types = [{ name = "Notes document", extensions = ["mynote"] }]', "An extension with a space" ],
+  ["extension-in-two-types",  "kavach-toml.build.file_types",  'file_types = [{ name = "Note", extensions = ["note"] }, { name = "Old note", extensions = ["note"] }]', 'file_types = [{ name = "Note", extensions = ["note"] }, { name = "Old note", extensions = ["oldnote"] }]', "One extension in two file types" ],
+]

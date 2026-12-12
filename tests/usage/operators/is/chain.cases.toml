@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.is"
+category = "chain"
+about = "The Bool of an `is` check feeds the next call: {why}."
+spec = "2.15, 1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, list.count, list.filter, list.len"
+template = '''
+fn main() {
+    const cells: [Int | String] = [4, "x", 9]
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["then-upper", "String(cells[1] is Int).upper()", "FALSE", "the Bool as text, in capitals"],
+  ["count-of-checks", "cells.map(c => c is Int).count(b => b)", "2", "two cells are numbers"],
+  ["filter-then-len", "cells.filter(c => c is String).len()", "1", "one cell is text"],
+  ["then-compared", "(cells[0] is Int) == (cells[2] is Int)", "true", "both are numbers"],
+]

@@ -1,0 +1,16 @@
+// Item: std.tensor.stack
+// Category: basic
+// About: Stacking two vectors of two gives a new first axis: shape [2, 2].
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: [2, 2]
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of([1, 2])
+    print(tensor.stack([a, a]).shape)
+}

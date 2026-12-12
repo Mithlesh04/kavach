@@ -17,6 +17,7 @@ These cases are `test` blocks and examples, run with `kavach test` (`expect test
 | [mix-a-function-under-test-reads-today](mix-a-function-under-test-reads-today.kav) | mix | positive | a function under test reads `today` |
 | [mix-every-moves-the-clock](mix-every-moves-the-clock.kav) | mix | positive | each round of `every` moves the frozen clock on |
 | [mix-after-moves-the-clock](mix-after-moves-the-clock.kav) | mix | positive | the wait of `after` moves the frozen clock on |
+| [mix-two-freezes-and-a-default-argument.cases.toml](mix-two-freezes-and-a-default-argument.cases.toml) | mix | positive, 4 rows | frozen twice in a test, a function with a `require` and a default argument reads `today` |
 | [edges-the-moment-zero-and-before](edges-the-moment-zero-and-before.kav) | edges | positive | the moment 0 and -1 |
 | [misuse-a-duration-for-a-moment](misuse-a-duration-for-a-moment.kav) | misuse | negative | a `Duration` is refused |
 | n/a | fails | | the spec names no failure: any `Int` is a moment |

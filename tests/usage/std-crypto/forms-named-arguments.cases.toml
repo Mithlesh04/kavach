@@ -1,0 +1,24 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "forms"
+about = "crypto.{func} gives the same result with its arguments by name as by position."
+spec = "14.19, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = {key}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "key", "expr", "out"]
+rows = [
+  ["ed25519_public", "crypto.ed25519_secret()", "(try crypto.ed25519_public(key)) == (try crypto.ed25519_public(key: key))", "true"],
+  ["p256_public", "crypto.p256_secret()", "(try crypto.p256_public(key)) == (try crypto.p256_public(key: key))", "true"],
+  ["p256_sign", "crypto.p256_secret()", 'crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), try crypto.p256_sign(key: key, data: "order 7".bytes()))', "true"],
+  ["p256_verify", "crypto.p256_secret()", 'crypto.p256_verify(public: try crypto.p256_public(key), data: "order 7".bytes(), signature: try crypto.p256_sign(key, "order 7".bytes()))', "true"],
+  ["rsa_verify", "Bytes([1, 0, 1])", 'crypto.rsa_verify(n: Bytes([]), e: key, data: "order 7".bytes(), signature: Bytes([]), pss: true) == crypto.rsa_verify(Bytes([]), key, "order 7".bytes(), Bytes([]), pss: true)', "true"],
+]

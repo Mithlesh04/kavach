@@ -1,0 +1,38 @@
+schema = 1
+item = "operator.power"
+category = "inputs"
+about = "`**` with 3 as the base from {base.about} and 4 as the power from {power.about} gives 81."
+spec = "1.8, 1.4, 2.4, 2.7, 3.1, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, optional, if"
+strength = "pairwise"
+template = '''
+{base.top}{power.top}fn main() {
+    {base.prep}{power.prep}print({base.code} ** {power.code})
+}
+'''
+expect_output = ["81"]
+
+[axes]
+base = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "3" },
+  { name = "const", about = "a const", top = "", prep = "const side = 3\n    ", code = "side" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let side = 1\n    side = 3\n    ", code = "side" },
+  { name = "call", about = "a call's result", top = "fn side() -> Int {\n    3\n}\n\n", prep = "", code = "side()" },
+  { name = "field", about = "a record's field", top = "type Tile {\n    side: Int\n}\n\n", prep = "const tile = Tile(side: 3)\n    ", code = "tile.side" },
+  { name = "item", about = "a list item", top = "", prep = "const sides = [3, 5]\n    ", code = "sides[0]" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "", code = "(1 + 2)" },
+  { name = "default", about = "an optional's default", top = "", prep = "const saved: Int? = none\n    ", code = "(saved ?? 3)" },
+  { name = "if", about = "an if expression", top = "", prep = "const small = true\n    ", code = "(if small { 3 } else { 5 })" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"abc\".len()" },
+]
+power = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "4" },
+  { name = "const", about = "a const", top = "", prep = "const times = 4\n    ", code = "times" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let times = 0\n    times = 4\n    ", code = "times" },
+  { name = "call", about = "a call's result", top = "fn times() -> Int {\n    4\n}\n\n", prep = "", code = "times()" },
+  { name = "item", about = "a list item", top = "", prep = "const powers = [4, 2]\n    ", code = "powers[0]" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "", code = "(2 + 2)" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"four\".len()" },
+]

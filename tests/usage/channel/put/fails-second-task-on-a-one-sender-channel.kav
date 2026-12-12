@@ -1,0 +1,24 @@
+// Item: sender.put
+// Category: fails
+// About: On a channel made with one_sender: true, a put from a second task panics, after a first task became its sender.
+// Spec: 9.4, 9.1, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, receiver.take
+// expect output: 1 sent
+// expect panic: from a second task into a channel made with `one_sender: true`
+
+fn first_frame(frames: Sender<Int>) -> Int {
+    frames.put(1)
+    1
+}
+
+fn main() {
+    const (frames, next_frame) = Channel<Int>(capacity: 3, one_sender: true)
+    const job = spawn first_frame(frames)
+    const sent = job.wait() catch 0
+    print(`{sent} sent`)
+    frames.put(2)
+    print(next_frame.take())
+}

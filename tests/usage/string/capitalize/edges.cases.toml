@@ -18,4 +18,5 @@ rows = [
   ["digit",   '"1st".capitalize()',     "1st",    "A digit first has no capital: the text stays."],
   ["no-case", '"नमस्ते".capitalize()',  "नमस्ते", "A script with no case stays."],
   ["rest",    '"aSHA".capitalize()',    "ASHA",   "The rest is kept as it was, capitals too."],
+  ["small-name", '"asha".capitalize()', "Asha", "A name in small letters gets its first letter's capital."],
 ]

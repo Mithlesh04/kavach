@@ -1,0 +1,22 @@
+schema = 1
+item = "tuple-assignment"
+category = "edges"
+about = "A tuple assignment at an edge: {edge}."
+spec = "1.14, 2.1, 2.2, 2.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "body", "out"]
+rows = [
+  ["six-places-rotated", "let a = 1\n    let b = 2\n    let c = 3\n    let d = 4\n    let e = 5\n    let f = 6\n    (a, b, c, d, e, f) = (b, c, d, e, f, a)\n    print(a, b, c, d, e, f)", "2 3 4 5 6 1"],
+  ["equal-values-swapped", "let left = 7\n    let right = 7\n    (left, right) = (right, left)\n    print(left, right)", "7 7"],
+  ["the-smallest-and-largest-int8", "let low: Int8 = 127\n    let high: Int8 = -128\n    (low, high) = (high, low)\n    print(low, high)", "-128 127"],
+  ["an-empty-list-and-a-full-one", "let done: [Int] = []\n    let todo = [1, 2]\n    (done, todo) = (todo, done)\n    print(done, todo)", "[1, 2] []"],
+  ["unicode-text", "let hello = \"नमस्ते\"\n    let tea = \"चाय\"\n    (hello, tea) = (tea, hello)\n    print(hello, tea)", "चाय नमस्ते"],
+  ["places-of-three-types", "let count = 1\n    let name = \"asha\"\n    let paid = false\n    (count, name, paid) = (2, \"ravi\", true)\n    print(count, name, paid)", "2 ravi true"],
+]

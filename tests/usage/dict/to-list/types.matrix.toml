@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.to_list"
+category = "types"
+about = "to_list of a dict keyed by {elem.type}, {fill.name}, gives its pairs in insertion order."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.map"
+strength = "pairwise"
+template = '''
+fn main() {
+    const counts: Dict<{elem.type}, Int> = {fill.code}
+    print(counts.to_list().map(p => p.1))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "{{:}}", out = "[]" },
+  { name = "one", code = "{{[{elem.sample}]: 1}}", out = "[1]" },
+  { name = "many", code = "{{[{elem.other}]: 2, [{elem.sample}]: 1}}", out = "[2, 1]" },
+]

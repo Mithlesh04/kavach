@@ -1,0 +1,28 @@
+// Item: std.log.span
+// Category: mix
+// About: continue and break inside a span's block act on the loop around it, as they would with no span.
+// Spec: 14.12, 4.8, 4.6, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, break, if
+// expect output: order 1
+// expect output: order 3
+// expect output: done
+
+use std.log
+
+fn main() {
+    for order_id in 1..=5 {
+        log.span("order") {
+            if order_id == 2 {
+                continue
+            }
+            if order_id == 4 {
+                break
+            }
+            print(`order {order_id}`)
+        }
+    }
+    print("done")
+}

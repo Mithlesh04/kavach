@@ -12,7 +12,7 @@
 | [nest-last-index](nest-last-index.kav) | nest | positive | `names[names.len() - 1]` |
 | [chain-is-odd](chain-is-odd.kav) | chain | positive | filter, then len, then is_odd |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | a match with a guard, while with pop, `?.` on an optional field, require and ensure, an error function with `try`, a Number bound, tasks in a list, a default argument, dict values in `if`, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, empty text, Unicode, nested, optionals, limited |
 | [misuse-len-function](misuse-len-function.kav) | misuse | negative | `len(xs)` is refused |
 | n/a | fails | | it never fails while running |

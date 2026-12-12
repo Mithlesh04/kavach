@@ -1,0 +1,24 @@
+// Item: std.process.Child.each
+// Category: inputs
+// About: each takes a lambda kept in a variable first.
+// Spec: 14.23, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, lambda
+// Needs: process
+// expect output: a line of output
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const report = (out: Output) => {
+        print(match out {
+            Output.Out(_) => "a line of output",
+            Output.Err(_) => "a line of errors",
+        })
+        true
+    }
+    child.each(report)
+}

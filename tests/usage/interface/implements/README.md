@@ -17,6 +17,11 @@ A type promises an interface's methods with `type T: I { … }` or `extend T: I 
 | [places-values-of-a-dict](places-values-of-a-dict.kav) | places | positive | A dict of interface values in a `for` loop |
 | [conformance: interface-values-dispatch-at-run-time](../../../conformance/02-types/interface-values-dispatch-at-run-time.kav) | places | conformance | A parameter and a list: already a conformance test, linked, not copied |
 | [mix-display-inside-a-list](mix-display-inside-a-list.kav) | mix | positive | `Display` inside a list and a template |
+| [mix-generic-bound-gives-an-optional](mix-generic-bound-gives-an-optional.kav) | mix | positive | A generic bound, a lambda, and `?.` with `??` on the optional it gives |
+| [mix-record-field-matched-by-type](mix-record-field-matched-by-type.kav) | mix | positive | An interface value as a record's field, matched by type with a guard |
+| [mix-failing-method-through-try](mix-failing-method-through-try.kav) | mix | positive | A method that can fail, with `try` through interface values and `catch` |
+| [mix-module-constant-and-example](mix-module-constant-and-example.kav) | mix | positive | Interface values in a module constant, with an `example` line |
+| [mix-display-bound-with-a-named-default](mix-display-bound-with-a-named-default.kav) | mix | positive | A `Display` bound, with a named argument's default |
 | [edges-empty-and-zero](edges-empty-and-zero.kav) | edges | positive | An empty list, and a value whose method gives 0 |
 | [misuse-promise-not-kept](misuse-promise-not-kept.kav) | misuse | negative | A method left out |
 | [misuse-bound-not-met](misuse-bound-not-met.kav) | misuse | negative | A bound not met |

@@ -1,0 +1,20 @@
+// Item: std.log.gauge
+// Category: mix
+// About: In a while loop, each round sets the gauge to the queue's length before it shrinks.
+// Spec: 14.12, 4.5, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, let
+// expect output: left 0
+
+use std.log
+
+fn main() {
+    let waiting = 3
+    while waiting > 0 {
+        log.gauge("queue_length", Float(waiting), attributes: {"queue": "email"})
+        waiting -= 1
+    }
+    print(`left {waiting}`)
+}

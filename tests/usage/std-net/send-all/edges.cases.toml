@@ -1,0 +1,27 @@
+schema = 1
+item = "std.net.UdpSocket.send_all"
+category = "edges"
+about = "sock.send_all sends {name}, and gives once every datagram is handed to the system."
+spec = "14.10, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.address, list.map, lambda, operator.range"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const servers = [try net.bind("127.0.0.1:0"), try net.bind("127.0.0.1:0"), try net.bind("127.0.0.1:0")]
+    const client = try net.bind("127.0.0.1:0")
+    const batch = {batch}
+    try client.send_all(batch)
+    print(`sent {{batch.len()}} to {{servers.len()}} sockets`)
+}
+'''
+expect_output = ["sent {count} to 3 sockets"]
+columns = ["name", "batch", "count"]
+rows = [
+  ["one-datagram", '[Datagram(data: "a".bytes(), from: servers[0].address())]', "1"],
+  ["one-to-each-of-many-addresses", 'servers.map(s => Datagram(data: "a".bytes(), from: s.address()))', "3"],
+  ["a-hundred-in-one-call", '(0..100).map(i => Datagram(data: `{i}`.bytes(), from: servers[i % 3].address()))', "100"],
+]

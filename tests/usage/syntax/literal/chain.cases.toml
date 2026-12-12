@@ -1,0 +1,38 @@
+schema = 1
+item = "literal"
+category = "chain"
+about = "A tagged literal's value feeds the next call: {chain}."
+spec = "10.15, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "type, string.split, string.upper, list.len, list.map, list.join"
+template = """
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    []
+}
+
+literal words: [String] check read_words
+
+fn read_words(text: String) -> [String] ! [LiteralProblem] {
+    text.split(" ")
+}
+
+fn main() {
+    print({code})
+    print(words"a b".len(), route"/a".text)
+}
+"""
+expect_output = ["{out}", "2 /a"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["text-then-split-then-len", "route\"/shop/orders\".text.split(\"/\").len()", "3"],
+  ["text-then-upper", "route\"/home\".text.upper()", "/HOME"],
+  ["a-list-value-then-map", "words\"tea chai\".map(.upper())", "[\"TEA\", \"CHAI\"]"],
+  ["a-list-value-then-join", "words\"x y z\".join(\"-\")", "x-y-z"],
+]

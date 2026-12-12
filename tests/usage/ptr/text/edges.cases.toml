@@ -1,0 +1,32 @@
+schema = 1
+item = "ptr.text"
+category = "edges"
+about = "{says}"
+spec = "6.4, 10.7"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, for"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const p: Ptr<{type}> = alloc(8)
+        const units: [{type}] = {units}
+        for i in 0..units.len() {
+            p.write(i, units[i])
+        }
+        print({show})
+        free(p)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "type", "units", "show", "out", "says"]
+rows = [
+  ["empty",            "UInt8",  "[]",                '(p.text() ?? "?").len()', "0",  "A zero byte first is empty text."],
+  ["stops-at-zero",    "UInt8",  "[97, 98, 0, 99]",   'p.text() ?? "?"',         "ab", "The text ends at the first zero byte; what follows is not read."],
+  ["devanagari-utf8",  "UInt8",  "[224, 164, 149]",   'p.text() ?? "?"',         "क",  "Three UTF-8 bytes are one character."],
+  ["utf16",            "UInt16", "[104, 105]",        'p.text() ?? "?"',         "hi", "A Ptr<UInt16> reads UTF-16 text, up to the first zero unit, as Windows keeps it."],
+  ["utf16-devanagari", "UInt16", "[2325]",            'p.text() ?? "?"',         "क",  "One UTF-16 unit is one character of Devanagari."],
+]

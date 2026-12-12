@@ -13,6 +13,9 @@
 | [chain-names-joined](chain-names-joined.kav) | chain | positive | Mapped to names and joined |
 | [places-module-constant](places-module-constant.kav) | places | positive | In a module constant |
 | [conformance: enums-list-name-and-parse](../../../conformance/02-types/enums-list-name-and-parse.kav) | mix | conformance | A `for` over `all()` |
+| [mix-dict-of-counts](mix-dict-of-counts.kav) | mix | positive | A dict keyed by the variants, filled in a `for` loop with `??` |
+| [mix-filter-with-a-match](mix-filter-with-a-match.kav) | mix | positive | `filter` with a lambda that keeps a local and calls a `match` |
+| [mix-generic-bound](mix-generic-bound.kav) | mix | positive | Passed to a generic function bound by an interface the enum implements with `extend` |
 | [edges-values-keep-written-order](edges-values-keep-written-order.kav) | edges | positive | Written order, not value order |
 | [conformance: a-types-own-enum-helper-is-used](../../../conformance/02-types/a-types-own-enum-helper-is-used.kav) | edges | conformance | A type's own `all` is used instead |
 | [misuse-argument-given](misuse-argument-given.kav) | misuse | negative | An argument given |

@@ -1,0 +1,21 @@
+// Item: std.time.Zone.resolve
+// Category: inputs
+// About: resolve takes a DateTime made from a Date and a Time.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, match
+// expect output: skipped
+
+use std.time
+
+fn main() ! Error {
+    const new_york = try time.zone("America/New_York")
+    const dt = time.DateTime(date: time.Date(year: 2026, month: 3, day: 8), time: time.Time(hour: 2, minute: 30, second: 0, ms: 0))
+    match new_york.resolve(dt) {
+        time.Local.Exact(_) => print("exact"),
+        time.Local.Skipped(_, _) => print("skipped"),
+        time.Local.Repeated(_, _) => print("repeated"),
+    }
+}

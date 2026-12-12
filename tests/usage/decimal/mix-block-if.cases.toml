@@ -1,0 +1,37 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A block's last value doubles `{call}`, and an if with else if grades it."
+spec = "14.2, 2.1, 1.11, 1.9, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "block, if"
+template = '''
+fn grade(reading: Decimal) -> String {
+    const doubled = {
+        const result = {call}
+        result * 2
+    }
+    if doubled > 10 {
+        "high"
+    } else if doubled < 0 {
+        "low"
+    } else {
+        "middle"
+    }
+}
+
+fn main() {
+    print(grade({a}), grade({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "reading.abs()", "-2.345", "19.995", "middle", "high"],
+  ["clamp", "decimal.clamp", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "middle", "high"],
+  ["max", "decimal.max", "reading.max(1.50)", "-2.345", "19.995", "middle", "high"],
+  ["min", "decimal.min", "reading.min(1.50)", "-2.345", "19.995", "low", "middle"],
+  ["round", "decimal.round", "reading.round(2)", "-2.345", "19.995", "low", "high"],
+  ["round-even", "decimal.round_even", "reading.round_even(2)", "-2.345", "19.995", "low", "high"],
+]

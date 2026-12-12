@@ -1,0 +1,29 @@
+// Item: kavach-cli.query
+// Category: forms
+// About: kv is a short alias for kavach, so kv query find answers the same and ends with exit code 0.
+// Spec: 13.2, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kv query find total
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         pub id: Int
+//         pub amount: Int
+//         pub paid: Bool
+//     }
+//
+//     pub fn total_paid(orders: [Order]) -> Int {
+//         orders.filter(o => o.paid).sum(o => o.amount)
+//     }
+// expect exit: 0
+
+use orders
+
+fn main() {
+    print(orders.total_paid([orders.Order(id: 1, amount: 100, paid: true)]))
+}

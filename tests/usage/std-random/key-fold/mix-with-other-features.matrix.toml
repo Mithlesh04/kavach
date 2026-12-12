@@ -1,0 +1,157 @@
+schema = 1
+item = "std.random.Key.fold"
+category = "mix"
+about = "key.fold is used {with.how}; the key for i is Threefry of the key and the counter (0x8000_0001, i), the same on every run."
+spec = "14.15, 1.10, 1.11, 2.3, 2.4, 2.7, 2.9, 3.3, 4.2, 4.3, 4.4, 4.6, 5.1, 5.2, 5.3, 5.5, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key, std.random.Key.uniform, for, continue, int.is_odd, generics, record.methods, operator.default, if let, match, string.starts_with, fail, try, catch, spawn, task.wait, list.map, tuple"
+strength = "each"
+template = '''
+use std.random
+
+{with.decl}fn main() {
+{with.code}
+}
+'''
+expect_output = ["{with.out}"]
+
+[[axes.with]]
+name = "for-range"
+how = "for each step of a for loop over a range, its draw in a template"
+decl = ""
+out = "step 0: 0.61051726\nstep 1: 0.727423\nstep 2: 0.5850879"
+code = '''
+    const k = random.key(42)
+    for step in 0..3 {
+        const rate = k.fold(step).uniform<Float32>()
+        print(`step {{step}}: {{rate}}`)
+    }'''
+
+[[axes.with]]
+name = "for-continue"
+how = "in a for loop that skips the odd steps with continue"
+decl = ""
+out = "0 4252225334\n2 1645311944\n4 375082449"
+code = '''
+    const k = random.key(42)
+    for step in 0..5 {
+        if step.is_odd() {
+            continue
+        }
+        print(step, k.fold(step).low)
+    }'''
+
+[[axes.with]]
+name = "generic-bound"
+how = "in a generic function whose number type has the Number bound, with a UInt8 and an Int"
+out = "Key(high: 2692785457, low: 1069567544)\ntrue"
+decl = '''
+fn layer_key<N: Number>(base: random.Key, layer: N) -> random.Key {
+    base.fold(layer)
+}
+
+'''
+code = '''
+    const base = random.key(7)
+    print(layer_key(base, UInt8(2)))
+    print(layer_key(base, 2) == base.fold(UInt32(2)))'''
+
+[[axes.with]]
+name = "method"
+how = "in a method of a record that folds by the record's index"
+out = "embed Key(high: 4238425355, low: 2701364768)\nout Key(high: 811351463, low: 4219722618)"
+decl = '''
+type Layer {
+    name: String
+    index: Int
+
+    fn key(self, base: random.Key) -> random.Key {
+        base.fold(self.index)
+    }
+}
+
+'''
+code = '''
+    const base = random.key(0)
+    for layer in [Layer(name: "embed", index: 0), Layer(name: "out", index: 4)] {
+        print(layer.name, layer.key(base))
+    }'''
+
+[[axes.with]]
+name = "optionals"
+how = "with a step from ?? and a step inside if let"
+decl = ""
+out = "4252225334\n1529311194"
+code = '''
+    const k = random.key(42)
+    const resumed: Int? = none
+    print(k.fold(resumed ?? 0).low)
+    const last: Int? = 3
+    if let step = last {
+        print(k.fold(step).low)
+    }'''
+
+[[axes.with]]
+name = "match-guard"
+how = "in the arms of a match on a phase's name, one with a guard"
+out = "train 1523096518\ntest-a 1069567544\nother 7"
+decl = '''
+fn phase_key(base: random.Key, phase: String) -> random.Key {
+    match phase {
+        "train" => base.fold(0),
+        "eval" => base.fold(1),
+        p if p.starts_with("test") => base.fold(2),
+        _ => base,
+    }
+}
+
+'''
+code = '''
+    for phase in ["train", "test-a", "other"] {
+        print(phase, phase_key(random.key(7), phase).low)
+    }'''
+
+[[axes.with]]
+name = "errors"
+how = "in a function that fails for a step past the last, passed on with try and handled with catch"
+out = "3892641714\nfailed: step 5 is past the last of 3"
+decl = '''
+fn step_key(base: random.Key, step: Int, steps: Int) -> random.Key ! Error {
+    if step >= steps {
+        fail Error(`step {{step}} is past the last of {{steps}}`)
+    }
+    base.fold(step)
+}
+
+fn step_low(step: Int) -> String ! Error {
+    const k = try step_key(random.key(42), step, 3)
+    `{{k.low}}`
+}
+
+'''
+code = '''
+    print(step_low(1) catch "?")
+    print(step_low(5) catch e => `failed: {{e}}`)'''
+
+[[axes.with]]
+name = "tasks"
+how = "in spawned tasks, one item each, read with wait in the order they were listed"
+out = "[0.1532669, 0.6259192, 0.24652916]"
+decl = '''
+fn draw(base: random.Key, item: Int) -> Float32 {
+    base.fold(item).uniform<Float32>()
+}
+
+'''
+code = '''
+    const jobs = [0, 1, 2].map(i => spawn draw(random.key(3), i))
+    print(jobs.map(j => j.wait() catch Float32(0.0)))'''
+
+[[axes.with]]
+name = "tuple"
+how = "inside a tuple with its step, printed whole"
+decl = ""
+out = "(1, Key(high: 2341428014, low: 3892641714))"
+code = '''
+    print((1, random.key(42).fold(1)))'''

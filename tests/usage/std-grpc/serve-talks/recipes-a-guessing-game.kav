@@ -28,11 +28,11 @@ pub type Hint {
     text: String
 }
 
-const secret = 37
+const hidden = 37
 
 fn judge(call: GrpcCall) -> GrpcReply {
     const g = grpc.read<Guess>(call) catch _ => return grpc.failed(3, "not a guess")
-    const text = if g.n < secret { "higher" } else if g.n > secret { "lower" } else { "right" }
+    const text = if g.n < hidden { "higher" } else if g.n > hidden { "lower" } else { "right" }
     grpc.reply(Hint(guess: g.n, text: text))
 }
 

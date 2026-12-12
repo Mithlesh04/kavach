@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.env.vars"
+category = "nest"
+about = "[env.vars] written {form} gives SHOP_MODE and overrides the file's SHOP_PORT, while the file still gives SHOP_NAME."
+spec = "10.13, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n",".env" = "SHOP_NAME=chai-corner\nSHOP_PORT=8080\n" }
+template = '''
+fn main() {
+    print(reveal(env("SHOP_NAME") catch "unset"))
+    print(reveal(env("SHOP_PORT") catch "unset"))
+    print(reveal(env("SHOP_MODE") catch "unset"))
+}
+'''
+expect_output = ["chai-corner", "9000", "test"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["sub-table",            "as an [env.vars] table",                  "[env.vars]\nSHOP_PORT = \"9000\"\nSHOP_MODE = \"test\"" ],
+  ["sub-table-after-file", "as an [env.vars] table after [env] file", "[env]\nfile = \".env\"\n\n[env.vars]\nSHOP_PORT = 9000\nSHOP_MODE = \"test\"" ],
+  ["inline-in-env",        "as an inline table inside [env]",         "[env]\nvars = { SHOP_PORT = \"9000\", SHOP_MODE = \"test\" }" ],
+  ["dotted-in-env",        "as dotted keys inside [env]",             "[env]\nvars.SHOP_PORT = \"9000\"\nvars.SHOP_MODE = \"test\"" ],
+  ["dotted-top",           "as dotted keys at the top",               "env.vars.SHOP_PORT = \"9000\"\nenv.vars.SHOP_MODE = \"test\"" ],
+]

@@ -15,6 +15,7 @@
 | [chain-then-abs](chain-then-abs.kav) | chain | positive | then `abs` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-in-a-for-loop](mix-in-a-for-loop.kav) | mix | positive | in a `for` loop over readings |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `div-floor`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | negative sides, each type's smallest, exact quotients |
 | [misuse-mixed-types](misuse-mixed-types.kav) | misuse | negative | an `Int` divisor for an `Int32` |
 | [conformance: number-div-floor-is-only-for-whole-numbers](../../../conformance/14-standard-library/number-div-floor-is-only-for-whole-numbers.kav) | misuse | conformance | already a conformance test, linked, not copied |

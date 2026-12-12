@@ -1,0 +1,66 @@
+schema = 1
+item = "bytes.push_svarint"
+category = "mix"
+about = "push_svarint together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.2, 2.4, 2.5, 2.14, 3.3, 4.3, 4.4, 4.5, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, dict, record, record.methods, bytes.read_svarint, bytes.len, operator.default, list.push, list.sum, lambda, match"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["for-each-number-of-a-list", "", '''    let out: Bytes = Bytes([])
+    for n in [-1, 0, 63, 64, -64, -65] {
+        out.push_svarint(n)
+    }
+    print(out)''', "Bytes(7f003fc00040bf7f)"],
+  ["for-each-value-of-a-dict-keyed-by-text", "", '''    const moves = {"left": -3, "right": 200}
+    for (name, n) in moves {
+        let one: Bytes = Bytes([])
+        one.push_svarint(n)
+        print(`{name} {one}`)
+    }''', "left Bytes(7d)\nright Bytes(c801)"],
+  ["read-back-in-a-while-loop-and-summed", "", '''    let out: Bytes = Bytes([])
+    for n in [-100, 5, 1000] {
+        out.push_svarint(n)
+    }
+    let at = 0
+    let back: [Int] = []
+    while at < out.len() {
+        const item = out.read_svarint(at) ?? (value: 0, next: out.len())
+        back.push(item.value)
+        at = item.next
+    }
+    print(out, back, back.sum(v => v))''', "Bytes(9c7f05e807) [-100, 5, 1000] 905"],
+  ["in-a-record-method", '''type Move {
+    dx: Int
+    dy: Int
+
+    fn encode(self) -> Bytes {
+        let out: Bytes = Bytes([])
+        out.push_svarint(self.dx)
+        out.push_svarint(self.dy)
+        out
+    }
+}
+
+''', '''    print(Move(dx: -2, dy: 130).encode())''', "Bytes(7e8201)"],
+  ["of-a-value-chosen-by-a-match-with-a-guard", '''fn step(n: Int) -> Int {
+    match n {
+        v if v < 0 => -1,
+        0 => 0,
+        _ => 1,
+    }
+}
+
+''', '''    let out: Bytes = Bytes([])
+    for n in [-40, 0, 9] {
+        out.push_svarint(step(n))
+    }
+    print(out)''', "Bytes(7f0001)"],
+]

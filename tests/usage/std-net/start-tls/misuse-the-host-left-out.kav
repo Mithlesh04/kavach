@@ -1,0 +1,18 @@
+// Item: std.net.Connection.start_tls
+// Category: misuse
+// About: start_tls checks the server's certificate against a host name, so the host can't be left out.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const secure = try conn.start_tls("mail.shop.example")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("mail.shop.example:587")
+    const secure = try conn.start_tls()     // error: arguments
+    secure.close()
+}

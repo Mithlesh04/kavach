@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid
+// Category: forms
+// About: The max UUID made from its two halves equals the one parsed from its text: two are equal when their bits are.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: true
+
+use std.uuid
+
+fn main() ! Error {
+    const made = uuid.Uuid(high: -1, low: -1)
+    const parsed = try uuid.parse("ffffffff-ffff-ffff-ffff-ffffffffffff")
+    print(made == parsed)
+}

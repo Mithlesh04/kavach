@@ -1,0 +1,30 @@
+schema = 1
+item = "ask"
+category = "places"
+about = "An ask in {place}; with no key set it fails with NoKey, and its catch gives the default."
+spec = "8.4, 8.1, 8.3, 3.3, 9.1, 1.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch, fn, lambda, spawn, agent"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+{top}
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["main", "", "print(ask<String>(\"One word\", model: offline()) catch \"main\")", "main"],
+  ["a-function-with-uses-ai", "\nfn mood(text: String) -> String uses Ai {\n    ask<String>(`One word for: {text}`, model: offline()) catch \"unknown\"\n}\n", "print(mood(\"great tea\"))", "unknown"],
+  ["a-pub-function", "\npub fn mood(text: String) -> String uses Ai {\n    ask<String>(`One word for: {text}`, model: offline()) catch \"unknown\"\n}\n", "print(mood(\"great tea\"))", "unknown"],
+  ["a-function-that-passes-the-error-on", "\nfn mood(text: String) -> String ! AiError uses Ai {\n    try ask<String>(`One word for: {text}`, model: offline())\n}\n", "print(mood(\"great tea\") catch \"passed on\")", "passed on"],
+  ["a-lambda", "", "const moods = [\"tea\", \"cake\"].map(t => ask<String>(`One word for {t}`, model: offline()) catch \"?\")\n    print(moods.join(\"\"))", "??"],
+  ["a-method", "\ntype Review {\n    text: String\n\n    fn mood(self) -> String uses Ai {\n        ask<String>(`One word for: {self.text}`, model: offline()) catch \"unknown\"\n    }\n}\n", "print(Review(text: \"great tea\").mood())", "unknown"],
+  ["a-task", "\nfn mood() -> String uses Ai {\n    ask<String>(\"One word\", model: offline()) catch \"from a task\"\n}\n", "const task = spawn mood()\n    print(task.wait() catch \"lost\")", "from a task"],
+  ["an-agent-handler", "\nagent Reviewer {\n    model offline()\n    can Ai\n\n    on mood(text: String) -> String {\n        ask<String>(`One word for: {text}`) catch \"unknown\"\n    }\n}\n", "const bot = Reviewer.start()\n    print(bot.mood(\"great tea\") catch \"lost\")", "unknown"],
+  ["a-loop-body", "", "for topic in [\"tea\"] {\n        print(ask<String>(`One word for {topic}`, model: offline()) catch \"loop\")\n    }", "loop"],
+]

@@ -15,6 +15,7 @@
 | [chain-read-a-deep-field](chain-read-a-deep-field.kav) | chain | positive | two keys deep, then a text method |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside a lambda given to map |
 | [mix-match-each-kind](mix-match-each-kind.kav) | mix | positive | in a for loop, with a match on the variant |
+| [mix-in-spawned-tasks.cases.toml](mix-in-spawned-tasks.cases.toml) | mix | positive, 4 rows | in two spawned tasks waited for in order, with `return` from `catch` and a guard |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | empty object, white space, big number, exponent, -0.0, Unicode, an escape, key order |
 | [conformance: json-numbers-keep-their-digits](../../../conformance/02-types/json-numbers-keep-their-digits.kav) | edges | conformance | numbers keep their digits |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | its error must be handled |

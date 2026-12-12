@@ -6,11 +6,11 @@ spec = "1.4, 1.7, 1.11, 1.13, 2.1, 2.10"
 since = "1.0.0"
 source = "ai"
 strength = "pairwise"
-template = """
+template = '''
 {place.top}fn main() {
 {place.inner}{change.code}    print(value)
 }
-"""
+'''
 expect_output = ["{elem.shown}"]
 
 [axes]

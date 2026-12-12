@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.optional-chain"
+category = "mix"
+about = "`?.` together with {with}."
+spec = "2.7, 2.2, 4.2, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "if let, list.map, list.filter, dict.get, for, operator.default"
+template = '''
+type Address {
+    city: String
+}
+
+type Customer {
+    name: String
+    address: Address?
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["map-over-customers", "const people = [Customer(name: \"asha\", address: Address(city: \"Pune\")), Customer(name: \"ravi\", address: none)]\n    print(people.map(p => p.address?.city ?? \"-\"))", "[\"Pune\", \"-\"]"],
+  ["if-let-on-a-chain", "const asha: Customer? = Customer(name: \"asha\", address: Address(city: \"Pune\"))\n    if let city = asha?.address?.city {\n        print(city)\n    }", "Pune"],
+  ["dict-lookup-then-field", "const by_id = {7: Customer(name: \"asha\", address: none)}\n    print(by_id.get(7)?.name, by_id.get(8)?.name)", "asha none"],
+  ["count-in-a-loop", "const people: [Customer?] = [none, Customer(name: \"ravi\", address: none)]\n    let named = 0\n    for p in people {\n        if p?.name != none {\n            named += 1\n        }\n    }\n    print(named)", "1"],
+]

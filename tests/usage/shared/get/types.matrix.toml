@@ -1,0 +1,22 @@
+schema = 1
+item = "shared.get"
+category = "types"
+about = "A Shared holding a {elem.type}, bound with {bind}, gives its value with get, and the new one after update."
+spec = "6.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "shared.update"
+strength = "pairwise"
+template = '''
+fn main() {
+    {bind} box: Shared<{elem.type}> = Shared({elem.sample})
+    print(box.get())
+    box.update(_old => {elem.other})
+    print(box.get() == {elem.other})
+}
+'''
+expect_output = ["{elem.shown}", "true"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+bind = ["const", "let"]

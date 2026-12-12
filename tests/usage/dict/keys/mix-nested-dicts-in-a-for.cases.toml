@@ -1,0 +1,26 @@
+schema = 1
+item = "dict.keys"
+category = "mix"
+about = "The keys of each inner dict of a dict of dicts ({id}) are printed in a for loop, then read through ?. with a default."
+spec = "2.2, 2.7, 4.4, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, destructuring, operator.optional-chain, operator.default"
+template = '''
+fn main() {{
+    const shops: {{String: {{String: Int}}}} = {shops}
+    for (shop, stock) in shops {{
+        print(`{{shop}}: {{stock.keys()}}`)
+    }}
+    print(shops.get("goa")?.keys() ?? ["closed"])
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "shops", "shown"]
+rows = [
+  ["two-shops",         '{"pune": {"tea": 3, "jam": 1}, "goa": {"rusk": 2}}',  'pune: ["tea", "jam"]\ngoa: ["rusk"]\n["rusk"]'],
+  ["no-goa",            '{"pune": {"tea": 3}}',                                'pune: ["tea"]\n["closed"]'],
+  ["goa-empty",         '{"goa": {:}}',                                        'goa: []\n[]'],
+  ["no-shops",          '{:}',                                                 '["closed"]'],
+  ["inner-key-twice",   '{"goa": {"tea": 1, "jam": 2, "tea": 3}}',             'goa: ["tea", "jam"]\n["tea", "jam"]'],
+]

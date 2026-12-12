@@ -1,0 +1,37 @@
+// Item: debug
+// Category: forms
+// About: debug in another module of a project shows that file's name and the line of the call, then the value: `shop.kav:12: 42`.
+// Spec: 1.10, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module, use, pub, list.sum
+// Stages: check, run, fmt
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/shop.kav
+//     // Prices are whole rupees.
+//     const tax_percent = 5
+//
+//     fn with_tax(amount: Int) -> Int {
+//         amount + amount * tax_percent / 100
+//     }
+//
+//     pub fn checkout(amounts: [Int]) -> Int {
+//         const total = amounts.sum(a => with_tax(a))
+//         // what the cart costs, shown while developing
+//         // and left out of native code
+//         debug(total)
+//         total
+//     }
+// expect output: 42
+// expect stderr: shop.kav:12: 42
+
+use shop
+
+fn main() {
+    print(shop.checkout([20, 20]))
+}

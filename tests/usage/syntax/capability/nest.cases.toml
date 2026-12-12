@@ -1,0 +1,49 @@
+schema = 1
+item = "capability"
+category = "nest"
+about = "A capability call {where}, inside a handler."
+spec = "8.2, 8.8, 5.2, 5.3, 3.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can, try, catch"
+template = '''
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Int ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Int ! PriceError {
+        if item == "cake" {
+            fail PriceError.Unknown
+        }
+        item.len() * 10
+    }
+}
+
+agent Till {
+    can Prices
+
+    on price() -> String ! PriceError {
+        {body}
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price())
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "body", "out"]
+rows = [
+  ["in-a-template", "`tea costs {try Prices.quote(\"tea\")}`", "tea costs 30"],
+  ["in-another-calls-argument", "`{(try Prices.quote(\"tea\")).max(try Prices.quote(\"milk\"))}`", "40"],
+  ["in-arithmetic", "`{(try Prices.quote(\"tea\")) + (try Prices.quote(\"milk\"))}`", "70"],
+  ["in-a-loop", "let total = 0\n        for item in [\"tea\", \"milk\"] {\n            total += try Prices.quote(item)\n        }\n        `{total}`", "70"],
+  ["in-a-lambda", "const prices = [\"tea\", \"cake\"].map(item => Prices.quote(item) catch 0)\n        `{prices}`", "[30, 0]"],
+  ["in-a-catch-handler-of-another", "const n = Prices.quote(\"cake\") catch _ => {\n            Prices.quote(\"tea\") catch 0\n        }\n        `{n}`", "30"],
+  ["in-an-if-condition", "if (try Prices.quote(\"tea\")) > 20 {\n            \"dear\"\n        } else {\n            \"cheap\"\n        }", "dear"],
+  ["matched-on-its-error", "match Prices.quote(\"cake\") {\n            ok(n) => `{n}`\n            err(PriceError.Unknown) => \"unknown\"\n            err(PriceError.Denied(reason)) => reason\n        }", "unknown"],
+]

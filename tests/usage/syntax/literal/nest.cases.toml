@@ -1,0 +1,31 @@
+schema = 1
+item = "literal"
+category = "nest"
+about = "A tagged literal is nested {place}."
+spec = "10.15, 2.4, 3.2, 4.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "type, record, match, dict, fn"
+template = """
+literal kib: Int check read_kib
+
+fn read_kib(text: String) -> Int ! [LiteralProblem] {
+    const n = Int(text) catch _ => fail [LiteralProblem(at: 0, message: "a whole number")]
+    n * 1024
+}
+
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["place", "top", "code", "out"]
+rows = [
+  ["in-a-record-field", "type Disk {\n    size: Int\n}\n\n", "print(Disk(size: kib\"2\"))", "Disk(size: 2048)"],
+  ["in-a-default-argument", "fn buffer(size: Int = kib\"4\") -> Int {\n    size\n}\n\n", "print(buffer())", "4096"],
+  ["in-a-match-arm", "", "const plan = \"big\"\n    print(match plan { \"big\" => kib\"8\", _ => kib\"1\" })", "8192"],
+  ["in-a-dict", "", "const sizes = {\"small\": kib\"1\", \"large\": kib\"16\"}\n    print(sizes[\"large\"] ?? 0)", "16384"],
+  ["in-arithmetic", "", "print(kib\"1\" + kib\"2\" * 2)", "5120"],
+  ["in-a-template", "", "print(`{kib\"3\"} bytes`)", "3072 bytes"],
+  ["in-an-if-in-a-loop", "", "for n in [1, 2] {\n        print(if n == 1 { kib\"1\" } else { kib\"2\" })\n    }", "1024\n2048"],
+]

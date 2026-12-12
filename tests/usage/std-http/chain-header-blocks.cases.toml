@@ -1,0 +1,21 @@
+schema = 1
+item = "std.http.{func}"
+category = "chain"
+about = "What {func} gives feeds the next calls in one chain: {how}."
+spec = "14.11, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "how", "imports", "body", "out"]
+rows = [
+  ["h3.decode", "the names mapped out and joined", "use std.http.h3", '''print((try h3.decode(Bytes([0, 0, 209, 193]))).map(h => h.name).join(", "))''', ":method, :path"],
+  ["hpack.decode", "the headers filtered, their values mapped out and joined", "use std.http.hpack", '''print((try hpack.decode(Bytes([130, 134, 132]), hpack.new_table(4096))).headers.filter(h => h.name != ":scheme").map(h => h.value).join(" "))''', "GET /"],
+  ["hpack.huffman", "the bytes to text, then upper case", "use std.http.hpack", '''print(((try hpack.huffman(Bytes([174, 195, 119, 26, 75]))).text() ?? "").upper())''', "PRIVATE"],
+]

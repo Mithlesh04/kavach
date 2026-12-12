@@ -1,0 +1,21 @@
+schema = 1
+item = "ask"
+category = "types"
+about = "ask<{type}> fails with NoKey when the key isn't set, so catch gives its default of type {type}."
+spec = "8.4, 2.1, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() {
+    const answer: {type} = ask<{type}>("Give one value.", model: offline()) catch {sample}
+    print(answer)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"
+where = { family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "sized"] }

@@ -1,0 +1,25 @@
+// Item: ptr.offset
+// Category: basic
+// About: p.offset(n) is the address n bytes further on, as the same Ptr<T>.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 9
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(8)
+        data.write(5, 9)
+        print(data.offset(5).read(0))
+        free(data)
+    }
+}

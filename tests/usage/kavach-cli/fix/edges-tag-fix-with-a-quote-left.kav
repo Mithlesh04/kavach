@@ -1,0 +1,48 @@
+// Item: kavach-cli.fix
+// Category: edges
+// About: A tag checker's fix that holds a quote can't be written in a literal in quotes, so the problem is shown without it, and kavach fix leaves the literal.
+// Spec: 10.15, 10.5, 12.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: literal, record, string.index_of, operator.default
+// Stages: check, fix
+// Fix:
+//     type Doc {
+//         text: String
+//     }
+//
+//     literal json: Doc check check_json
+//
+//     fn check_json(text: String) -> [LiteralProblem] {
+//         const at = text.index_of("name:") ?? -1
+//         if at < 0 {
+//             return []
+//         }
+//         [LiteralProblem(at: at, length: 4, message: "a key is written in quotes", fix: `"name"`)]
+//     }
+//
+//     fn main() {
+//         const user = json"{name: 1}"
+//         print(user.text)
+//     }
+// expect compile error
+
+type Doc {
+    text: String
+}
+
+literal json: Doc check check_json
+
+fn check_json(text: String) -> [LiteralProblem] {
+    const at = text.index_of("name:") ?? -1
+    if at < 0 {
+        return []
+    }
+    [LiteralProblem(at: at, length: 4, message: "a key is written in quotes", fix: `"name"`)]
+}
+
+fn main() {
+    const user = json"{name: 1}"        // error: literal
+    print(user.text)
+}

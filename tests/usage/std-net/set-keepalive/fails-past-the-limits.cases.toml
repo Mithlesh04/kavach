@@ -1,0 +1,35 @@
+schema = 1
+item = "std.net.set_keepalive"
+category = "fails"
+about = "set_keepalive fails with Failed before the system is asked when {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.listen, std.net.connect, match, catch"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    net.set_keepalive(conn, {idle}, {interval}, {count}) catch e => {
+        match e {
+            NetError.Failed(_, _) => print("Failed"),
+            _ => print("another error"),
+        }
+        conn.close()
+        return
+    }
+    print("set")
+    conn.close()
+}
+'''
+expect_output = ["Failed"]
+columns = ["name", "idle", "interval", "count"]
+rows = [
+  ["the-idle-time-is-negative",       "Duration(ms: -5_000)", "10.seconds", "3"],
+  ["the-interval-is-0",               "30.seconds",        "0.ms",       "3"],
+  ["a-time-rounds-up-past-32767",     "32_767_001.ms",     "10.seconds", "3"],
+  ["the-count-is-negative",           "30.seconds",        "10.seconds", "-1"],
+]

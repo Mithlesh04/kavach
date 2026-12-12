@@ -11,7 +11,7 @@
 | [nest-per-row](nest-per-row.kav) | nest | positive | max_by inside map |
 | [chain-winner-upper](chain-winner-upper.kav) | chain | positive | max_by, a default, a field, upper |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | `?.` on a tie, a tuple key matched, a Comparable key bound, an error function with `try`, dict values of tuples, tasks, a method's closure, an example, a union's payload |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one, tie, Int8, Unicode, Bool, negated and list keys |
 | [misuse-set-key](misuse-set-key.kav) | misuse | negative | a set as the key |
 | n/a | fails | | max_by fails only where its key does |
@@ -20,3 +20,4 @@
 | [conformance: min-by-and-max-by-give-the-first-on-a-tie](../../../conformance/14-standard-library/min-by-and-max-by-give-the-first-on-a-tie.kav) | edges | positive | ties and an empty list |
 | [conformance: max-by-puts-nan-last](../../../conformance/14-standard-library/max-by-puts-nan-last.kav) | edges | positive | NaN after every number |
 | [conformance: a-range-groups-and-averages](../../../conformance/14-standard-library/a-range-groups-and-averages.kav) | types | positive | max_by on a range |
+| [../sort/types.matrix.toml](../sort/types.matrix.toml) | types | positive, matrix | every built-in value type has an order: sort, sort_by, min, max, min_by and max_by agree on empty, one and many items |

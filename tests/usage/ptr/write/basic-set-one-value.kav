@@ -1,0 +1,25 @@
+// Item: ptr.write
+// Category: basic
+// About: p.write(i, v) sets the ith value; the others stay as alloc left them, zero.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0 9
+
+fn main() {
+    unsafe {
+        const cells: Ptr<Int32> = alloc(3)
+        cells.write(2, 9)
+        print(cells.read(0), cells.read(2))
+        free(cells)
+    }
+}

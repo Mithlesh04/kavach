@@ -1,0 +1,25 @@
+schema = 1
+item = "std.http.Request.headers_named"
+category = "inputs"
+about = "headers_named takes the name in any case: {name} finds the headers named x-tag."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [
+        Header(name: "x-tag", value: "new"),
+        Header(name: "x-tag", value: "sale"),
+    ], body: Bytes([]))
+    print(r.headers_named("{asked}"))
+}
+'''
+expect_output = ['["new", "sale"]']
+columns = ["name", "asked"]
+rows = [
+  ["lower-case",  "x-tag"],
+  ["title-case",  "X-Tag"],
+  ["capitals",    "X-TAG"],
+]

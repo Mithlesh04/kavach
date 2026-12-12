@@ -14,7 +14,7 @@ Conformance: [bytes-get-and-slice-at-the-edges](../../../conformance/02-types/by
 | [nest-in-if-let](nest-in-if-let.kav) | nest | positive | get is the value an if let takes apart. |
 | [chain-after-bytes](chain-after-bytes.kav) | chain | positive | get reads a byte of what bytes gives. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-loops-and-optionals.cases.toml](mix-with-loops-and-optionals.cases.toml) | mix | positive, 7 rows | get in loops past the end, a while condition, a match with none and a guard, a dict keyed by text, a lambda, and a tuple of optionals |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | get gives a UInt8?, so a default is needed before arithmetic. |
 | n/a | fails | | It never fails: an index outside the bytes gives `none` |

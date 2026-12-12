@@ -9,8 +9,7 @@ uses = "spawn, task.wait, catch, while"
 strength = "full"
 check = ["same-every-core-count", "ends-in-time"]
 template = '''
-{body.helper}
-fn spin() -> Int {
+{body.helper}fn spin() -> Int {
     let n = 0
     while true {
         {body.code}
@@ -35,7 +34,7 @@ kind = [
 ]
 body = [
   { name = "no-call", helper = "", code = "n = n % 1000 + 1", say = "that never calls or waits" },
-  { name = "call", helper = "fn step(n: Int) -> Int {{\n    n % 1000 + 1\n}}\n", code = "n = step(n)", say = "that calls a function" },
+  { name = "call", helper = "fn step(n: Int) -> Int {{\n    n % 1000 + 1\n}}\n\n", code = "n = step(n)", say = "that calls a function" },
 ]
 
 [run]

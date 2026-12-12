@@ -1,0 +1,33 @@
+schema = 1
+item = "std.collections.flatten"
+category = "mix"
+about = "The lists of the days asked for are read from a dict with get and ??, flattened, and a for loop with if finds the busiest hour ({id})."
+spec = "14.9, 2.2, 2.7, 3.3, 4.1, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "dict, dict.get, operator.default, lambda, for, if, list.map, list.len"
+template = '''
+use std.collections
+
+fn main() {
+    const visits: {{String: [Int]}} = {visits}
+    const days: [String] = {days}
+    const all = collections.flatten(days.map(day => visits.get(day) ?? []))
+    print(all)
+    let busiest = 0
+    for count in all {
+        if count > busiest {
+            busiest = count
+        }
+    }
+    print(`count: {{all.len()}}, busiest: {{busiest}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "visits", "days", "shown"]
+rows = [
+  ["every-day-known", '{"mon": [3, 5], "tue": [8]}', '["mon", "tue"]', '[3, 5, 8]\ncount: 3, busiest: 8'],
+  ["a-day-missing", '{"mon": [3, 5], "tue": [8]}', '["sun", "tue", "mon"]', '[8, 3, 5]\ncount: 3, busiest: 8'],
+  ["an-empty-day-asked-twice", '{"mon": [], "tue": [2]}', '["mon", "mon", "tue"]', '[2]\ncount: 1, busiest: 2'],
+  ["no-days", '{:}', '[]', '[]\ncount: 0, busiest: 0'],
+]

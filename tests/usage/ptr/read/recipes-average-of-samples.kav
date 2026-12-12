@@ -1,0 +1,35 @@
+// Item: ptr.read
+// Category: recipes
+// About: Samples kept in a C-style buffer are read back one by one to find their average.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "sensor"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 3.0
+
+fn average(samples: [Float]) -> Float {
+    let total = 0.0
+    unsafe {
+        const buffer: Ptr<Float> = alloc(samples.len())
+        for i in 0..samples.len() {
+            buffer.write(i, samples[i])
+        }
+        for i in 0..samples.len() {
+            total += buffer.read(i)
+        }
+        free(buffer)
+    }
+    total / Float(samples.len())
+}
+
+fn main() {
+    print(average([1.5, 2.5, 3.5, 4.5]))
+}

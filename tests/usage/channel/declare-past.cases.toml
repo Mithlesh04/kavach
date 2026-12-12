@@ -1,0 +1,28 @@
+schema = 1
+item = "channel"
+category = "declare"
+about = "one_sender is a Bool, so {says} is refused."
+spec = "9.4, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, receiver.take"
+template = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2, one_sender: {wrong})       // error: type-mismatch
+    send.put(1)
+    print(receive.take())
+}
+'''
+fix = '''
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2, one_sender: true)
+    send.put(1)
+    print(receive.take())
+}
+'''
+expect_compile_error = true
+columns = ["name", "wrong", "says"]
+rows = [
+  ["a-number", "1", "a number"],
+  ["text", '"yes"', "text"],
+]

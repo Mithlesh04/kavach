@@ -7,11 +7,16 @@
 | [basic-declare-what-can-fail](basic-declare-what-can-fail.kav) | basic | positive | a function that says what it can fail with |
 | [forms-full-signature-order](forms-full-signature-order.kav) | forms | positive | `! E` between the return type and the contracts |
 | [forms-a-function-type-that-can-fail](forms-a-function-type-that-can-fail.kav) | forms | positive | a function value whose type says `! E` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | a union, a record, `Error` from text and from a template, `Error` holding a variant, `Int`, `String`, a union of two error types |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml × a result, an optional result, no result, a function type, a generic function |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | in a list, a record field, a parameter, a dict of function types; `try` inside `try` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | `try` then a method or `+`; `catch` then a method, a conversion, `min` |
 | [mix-count-errors-by-variant](mix-count-errors-by-variant.kav) | mix | positive | sort rows by the kind of error |
 | [misuse-unhandled-method-call](misuse-unhandled-method-call.kav) | misuse | negative | a method that can fail, not handled |
 | [misuse-a-failing-function-as-one-that-cannot-fail](misuse-a-failing-function-as-one-that-cannot-fail.kav) | misuse | negative | a function that can fail as a value of a type that can't |
 | [misuse-match-misses-an-error](misuse-match-misses-an-error.kav) | misuse | negative | a match that misses an error variant |
 | [edges-message-in-another-script](edges-message-in-another-script.kav) | edges | positive | an Error message in Devanagari |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | `main` with `! Problem`, `! Error`, `! Int`, `! String` gets the error through `try`: exit code 1 |
 | [recipes-parse-a-port-setting](recipes-parse-a-port-setting.kav) | recipes | positive | one error type for each way a port setting is wrong |
 | [errors-cannot-be-ignored](../../../conformance/05-errors/errors-cannot-be-ignored.kav) | misuse | conformance | a call that can fail, not handled |
 | [error-with-a-message](../../../conformance/05-errors/error-with-a-message.kav) | forms | conformance | `Error(message)` and `main` returning it |

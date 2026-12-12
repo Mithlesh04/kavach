@@ -1,0 +1,113 @@
+schema = 1
+item = "list.left_join"
+category = "mix"
+about = "left_join {what}."
+spec = "14.2, 2.7, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["chain-over-records", "follows filter, and sort_by and a slice keep the two largest rows, a missing user read with ?. and ??", "2.4, 2.3, 2.19, 1.11", "record, list.filter, list.sort_by, list, tuple, operator.optional-chain, operator.default", '''type Order {
+    id: Int
+    user: Int
+    total: Int
+}
+
+type User {
+    id: Int
+    name: String
+}''', '''const users = [User(id: 1, name: "Asha"), User(id: 2, name: "Ravi")]
+    const orders = [Order(id: 10, user: 2, total: 40), Order(id: 11, user: 7, total: 90), Order(id: 12, user: 1, total: 15), Order(id: 13, user: 1, total: 60)]
+    const big = orders.filter(o => o.total >= 40).left_join(users, .user, .id, (o, u) => (o.total, u?.name ?? "guest")).sort_by(r => -r.0)[:2]
+    print(big)''', '[(90, "guest"), (60, "Asha")]'],
+  ["optional-union-matched-with-a-guard", "passes an optional union field to a function that matches none and each variant, one with a guard", "2.4, 2.6, 4.3, 4.4", "record, union, match, optional, operator.optional-chain, for", '''type Plan = Free | Pro(seats: Int)
+
+type Account {
+    team: String
+    plan: Plan
+}
+
+fn label(name: String, plan: Plan?) -> String {
+    match plan {
+        none => `{name}: no plan`,
+        Plan.Free => `{name}: free`,
+        Plan.Pro(seats) if seats > 10 => `{name}: pro, large`,
+        Plan.Pro(seats) => `{name}: pro, {seats} seats`,
+    }
+}''', '''const accounts = [Account(team: "acme", plan: Plan.Pro(seats: 25)), Account(team: "tiny", plan: Plan.Free), Account(team: "solo", plan: Plan.Pro(seats: 2))]
+    for line in ["tiny", "acme", "new", "solo"].left_join(accounts, t => t, .team, (t, a) => label(t, a?.plan)) {
+        print(line)
+    }''', "tiny: free\nacme: pro, large\nnew: no plan\nsolo: pro, 2 seats"],
+  ["pairs-taken-apart-with-if-let", "gives pairs that a for loop takes apart, the optional half read with if let", "2.4, 2.3, 4.2, 4.4, 1.12", "record, tuple, for, if let, optional", '''type Item {
+    sku: String
+    qty: Int
+}
+
+type Price {
+    sku: String
+    cents: Int
+}''', '''const cart = [Item(sku: "pen", qty: 2), Item(sku: "cap", qty: 1)]
+    const prices = [Price(sku: "pen", cents: 150)]
+    let total = 0
+    for (item, price) in cart.left_join(prices, .sku, .sku, (i, p) => (i, p)) {
+        if let p = price {
+            total += item.qty * p.cents
+        } else {
+            print(`no price for {item.sku}`)
+        }
+    }
+    print(`total {total}`)''', "no price for cap\ntotal 300"],
+  ["in-an-error-function-with-try", "runs in a function that fails on a row with no match, which try passes on and main catches", "2.3, 4.2, 5.1, 5.2, 5.3, 1.11", "tuple, for, if let, fail, try, catch, error-type, list.push, list.len", '''type ShipError = NoAddress(order: Int)
+
+fn labels(orders: [Int], addresses: [(Int, String)]) -> [String] ! ShipError {
+    let out: [String] = []
+    for (order, address) in orders.left_join(addresses, o => o, a => a.0, (o, a) => (o, a)) {
+        if let a = address {
+            out.push(`#{order} to {a.1}`)
+        } else {
+            fail ShipError.NoAddress(order: order)
+        }
+    }
+    out
+}
+
+fn print_labels(orders: [Int], addresses: [(Int, String)]) -> Int ! ShipError {
+    const done = try labels(orders, addresses)
+    for line in done {
+        print(line)
+    }
+    done.len()
+}''', '''const book = [(1, "Pune"), (2, "Agra")]
+    const shipped = print_labels([2, 1], book) catch _ => 0
+    print(`{shipped} shipped`)
+    const failed = print_labels([1, 3], book) catch e => {
+        print(`error: {e}`)
+        0
+    }
+    print(`{failed} shipped`)''', "#2 to Agra\n#1 to Pune\n2 shipped\nerror: NoAddress(order: 3)\n0 shipped"],
+  ["in-a-generic-function", "runs in a generic function whose key type is a type parameter, the optional half read with if let", "2.9, 4.2, 2.3, 1.11", "generics, if let, tuple", '''fn with_default<K: Comparable>(keys: [K], known: [(K, Int)], fallback: Int) -> [Int] {
+    keys.left_join(known, k => k, p => p.0, (k, p) => if let found = p { found.1 } else { fallback })
+}''', '''print(with_default([1, 4, 2], [(2, 20), (1, 10)], 0))
+    print(with_default(["x", "y"], [("y", 5)], -1))''', "[10, 0, 20]\n[-1, 5]"],
+  ["in-a-spawned-task", "runs in a spawned task, the rows with none kept by filter", "9.1, 5.3, 1.8", "spawn, task.wait, catch, list.filter, list.map, tuple", '''fn missing(ids: [Int], known: [Int]) -> [Int] {
+    ids.left_join(known, i => i, k => k, (i, k) => (i, k)).filter(r => r.1 == none).map(r => r.0)
+}''', '''const task = spawn missing([1, 2, 3, 4], [2, 4])
+    print(task.wait() catch [])''', "[1, 3]"],
+  ["with-a-dict-as-pairs", "joins a list with a module constant dict's pairs, each row made in a template", "1.13, 4.2, 1.11", "module-constant, dict.to_list, if let, tuple", '''const stock = {"tea": 5, "jam": 0}''', '''const wanted = ["jam", "rice", "tea"]
+    const lines = wanted.left_join(stock.to_list(), w => w, s => s.0, (w, s) => if let found = s { `{w}: {found.1}` } else { `{w}: unknown` })
+    print(lines)''', '["jam: 0", "rice: unknown", "tea: 5"]'],
+  ["in-an-example", "is checked by an example line, the rows with a match counted", "7.6, 1.8", "example, list.filter, list.len", '''fn matched_count(a: [Int], b: [Int]) -> Int
+    example matched_count([1, 2], [2]) == 1
+{
+    a.left_join(b, x => x, y => y, (x, y) => y).filter(y => y != none).len()
+}''', '''print(matched_count([5, 6, 5], [5]))''', "2"],
+]

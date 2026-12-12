@@ -1,0 +1,92 @@
+schema = 1
+item = "task"
+category = "mix"
+about = "A Task {what}."
+spec = "9.1, 5.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try, {uses}"
+template = '''
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-list-waited-by-map", "is pushed onto a list in a for loop, and map waits for each with try inside its lambda", "4.4, 3.3, 14.2", "for, list.push, list.map, lambda, operator.range", '''fn square(n: Int) -> Int {
+    n * n
+}''', '''let jobs: [Task<Int>] = []
+    for n in 1..=3 {
+        jobs.push(spawn square(n))
+    }
+    print(try jobs.map(j => try j.wait()))''', "[1, 4, 9]"],
+  ["as-dict-values", "is a dict's value, and a for loop takes each name and task apart in insertion order", "2.2, 4.4, 1.11", "dict, for, string.words, list.len", '''fn word_count(text: String) -> Int {
+    text.words().len()
+}''', '''const jobs = {"title": spawn word_count("Kavach tasks"), "body": spawn word_count("tasks take turns in order")}
+    for (name, job) in jobs {
+        print(`{name}: {try job.wait()}`)
+    }''', "title: 2\nbody: 5"],
+  ["as-a-record-field", "is a record's field, waited for through the field", "2.4", "record, string.len", '''type Download {
+    name: String
+    job: Task<Int>
+}
+
+fn size_of(name: String) -> Int {
+    name.len() * 100
+}''', '''const d = Download(name: "notes.txt", job: spawn size_of("notes.txt"))
+    print(`{d.name}: {try d.job.wait()} bytes`)''', "notes.txt: 900 bytes"],
+  ["held-in-an-optional", "is kept in an optional set in a loop's round, then taken with if let", "2.7, 4.2, 4.4", "optional, if let, if, for", '''fn answer() -> Int {
+    42
+}''', '''let pending: Task<Int>? = none
+    for round in 1..=2 {
+        if round == 2 {
+            pending = spawn answer()
+        }
+    }
+    if let job = pending {
+        print(try job.wait())
+    } else {
+        print("nothing started")
+    }''', "42"],
+  ["of-a-block-reading-a-module-constant", "of a spawned block reads a copy of a local list and a module constant", "1.13, 9.5, 14.2", "module-constant, list.map, lambda", '''const tax_percent = 18''', '''const prices = [100, 250]
+    const job = spawn {
+        prices.map(p => p + p * tax_percent / 100)
+    }
+    print(try job.wait())''', "[118, 295]"],
+  ["sending-on-a-channel", "puts values into a channel and closes it while main takes them in a for loop, then is waited for", "9.4, 4.4", "channel, sender.put, sender.close, for, list.push", '''fn produce(send: Sender<Int>, count: Int) {
+    for i in 1..=count {
+        send.put(i * 10)
+    }
+    send.close()
+}''', '''const (send, receive) = Channel<Int>(capacity: 2)
+    const producer = spawn produce(send, 3)
+    let got: [Int] = []
+    for v in receive {
+        got.push(v)
+    }
+    try producer.wait()
+    print(got)''', "[10, 20, 30]"],
+  ["passed-to-a-generic-function", "of each of two types is passed to a generic function that waits for both and gives a tuple", "2.9, 2.3, 1.11", "generics, tuple", '''fn both<A, B>(first: Task<A>, second: Task<B>) -> (A, B) ! Error {
+    (try first.wait(), try second.wait())
+}
+
+fn name_of(id: Int) -> String {
+    if id == 1 { "Asha" } else { "guest" }
+}
+
+fn age_of(id: Int) -> Int {
+    id + 30
+}''', '''const pair = try both(spawn name_of(1), spawn age_of(1))
+    print(pair)''', "(\"Asha\", 31)"],
+  ["that-prints-in-its-turn", "that prints runs only when main waits, and the task made ready first runs first", "9.7", "print", '''fn report(name: String) -> Int {
+    print(`{name} runs`)
+    name.len()
+}''', '''const a = spawn report("first")
+    const b = spawn report("second")
+    print("main goes on")
+    const total = try b.wait() + try a.wait()
+    print(total)''', "main goes on\nfirst runs\nsecond runs\n11"],
+]

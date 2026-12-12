@@ -1,0 +1,23 @@
+// Item: std.http.Request.headers_named
+// Category: nest
+// About: The number of values a header came with is read inside a condition, to refuse a request that sends one header twice.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, if
+// expect output: refused: two authorization headers
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/account", headers: [
+        Header(name: "authorization", value: "Bearer a"),
+        Header(name: "authorization", value: "Bearer b"),
+    ], body: Bytes([]))
+    if r.headers_named("authorization").len() > 1 {
+        print("refused: two authorization headers")
+    } else {
+        print("accepted")
+    }
+}

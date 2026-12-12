@@ -1,0 +1,81 @@
+schema = 1
+item = "string.contains"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.1, 4.3, 4.4, 4.6, 2.2, 2.4, 2.6, 2.7, 3.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, for, continue, if, match, list.all, list.filter, list.find, lambda, dict, dict.get, operator.optional-chain, operator.default, record, union"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-with-continue", "A for loop over lines skips, with continue, each line that doesn't contain the word.", "", '''
+    const log = `ok start\nerror disk\nok end\nerror net`
+    for line in log.lines() {
+        if not line.contains("error") {
+            continue
+        }
+        print(line)
+    }''', '''
+error disk
+error net'''],
+  ["match-guards-on-text", "A match on text uses contains in its guards, with a String part and a Char part.", '''
+fn route(path: String) -> String {
+    match path {
+        "/" => "home",
+        p if p.contains("..") => "refused",
+        p if p.contains('?') => "query",
+        _ => "page",
+    }
+}
+
+''', '''
+    for path in ["/", "/a/../b", "/find?q=1", "/about"] {
+        print(route(path))
+    }''', '''
+home
+refused
+query
+page'''],
+  ["lambdas-in-all-and-filter", "Lambdas given to all and filter test each text with contains.", "", '''
+    const emails = ["asha@x.in", "ravi", "meera@y.com"]
+    print(emails.all(e => e.contains('@')))
+    print(emails.filter(e => e.contains('@')))''', '''
+false
+["asha@x.in", "meera@y.com"]'''],
+  ["dict-get-optional-chain", "contains runs through ?. on a dict's get, so a missing key gives the ?? default.", "", '''
+    const notes = {"asha": "likes tea", "ravi": "likes coffee"}
+    for name in ["asha", "ravi", "meera"] {
+        const tea = notes.get(name)?.contains("tea") ?? false
+        print(`{name}: {tea}`)
+    }''', '''
+asha: true
+ravi: false
+meera: false'''],
+  ["record-field-in-find", "find tests a record's text field with contains, and ?. reads another field of what it found.", '''
+type Book {
+    title: String
+    year: Int
+}
+
+''', '''
+    const books = [Book(title: "Clean Code", year: 2008), Book(title: "Code Complete", year: 1993)]
+    print(books.find(b => b.title.contains("Complete"))?.year ?? 0)
+    print(books.find(b => b.title.contains("Rust")))''', '''
+1993
+none'''],
+  ["union-payload", "contains decides which union variant carries the word, and the list of variants prints whole.", '''
+type Check = Has(word: String) | Missing(word: String)
+
+fn check(text: String, word: String) -> Check {
+    if text.contains(word) { Check.Has(word: word) } else { Check.Missing(word: word) }
+}
+
+''', '''
+    print([check("red tea", "tea"), check("red tea", "milk")])''', '[Has(word: "tea"), Missing(word: "milk")]'],
+]

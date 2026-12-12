@@ -1,0 +1,32 @@
+// Item: kavach-toml.log.keep
+// Category: basic
+// About: keep sets how many older log files stay; it changes nothing on standard output, which shows every event.
+// Spec: 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log, for
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//
+//     [log]
+//     file = "logs/app.log"
+//     max_bytes = 60
+//     keep = 1
+// expect output: WARN LowStock(left: 3)
+// expect output: WARN LowStock(left: 2)
+// expect output: WARN LowStock(left: 1)
+
+use std.log
+
+type LowStock: LogEvent {
+    left: Int
+}
+
+fn main() {
+    for left in [3, 2, 1] {
+        log.warn(LowStock(left: left))
+    }
+}

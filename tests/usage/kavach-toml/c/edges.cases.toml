@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.c"
+category = "edges"
+about = "[c] with {what} compiles no C file the program calls, so the interpreter and native code both print as without it."
+spec = "10.7, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"calc\"\nunsafe = true\n\n[c]\n{line}\n" }
+template = '''
+fn main() {
+    print("no C needed")
+}
+'''
+expect_output = ["no C needed"]
+columns = ["name", "line", "what"]
+rows = [
+  ["section-empty",     "",                                    "nothing in it" ],
+  ["sources-empty",     "sources = []",                        "an empty sources list" ],
+  ["both-empty",        "sources = []\ndefines = []",          "both lists empty" ],
+  ["defines-only",      "defines = [\"CALC_FAST\"]",           "defines and no sources" ],
+]

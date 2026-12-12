@@ -1,0 +1,66 @@
+schema = 1
+item = "std.http.Request.client_cert"
+category = "mix"
+about = "r.client_cert {what}, on requests made by hand with the names a certificate would carry, and without."
+spec = "14.11, 14.10, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.ClientCert, {uses}"
+template = '''
+use std.http
+use std.net
+
+{top}
+
+fn request(cert: ClientCert?) -> Request {
+    Request(method: "POST", path: "/pay", headers: [], body: Bytes([]), client_cert: cert)
+}
+
+fn main() {
+    const orders = ClientCert(common_name: "orders", dns: ["orders.shop.internal"], uris: ["spiffe://shop/orders"])
+    const web = ClientCert(common_name: "web", dns: [], uris: [])
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["dict-lookup-by-common-name", "is read through ?. for a key of a module constant's dict, ?? giving a default", "1.13, 2.2, 2.7", "module-constant, dict.get, operator.optional-chain, operator.default", '''const roles = {"orders": "pay", "stock": "read"}
+
+fn role(r: Request) -> String {
+    roles.get(r.client_cert?.common_name ?? "") ?? "no role"
+}''', '''for cert in [orders, web] {
+        print(role(request(cert)))
+    }
+    print(role(request(none)))''', "pay\nno role\nno role"],
+  ["if-let-and-a-lambda-closing-over-a-parameter", "is opened with if let, and a lambda over its URIs reads the prefix the function was given", "4.2, 3.3", "if let, return, lambda, list.any, string.starts_with", '''fn allowed(r: Request, prefix: String) -> Bool {
+    if let cert = r.client_cert {
+        return cert.uris.any(u => u.starts_with(prefix))
+    }
+    false
+}''', '''print(allowed(request(orders), "spiffe://shop/"))
+    print(allowed(request(web), "spiffe://shop/"))
+    print(allowed(request(none), "spiffe://shop/"))''', "true\nfalse\nfalse"],
+  ["match-on-the-optional-with-a-guard", "is matched with a none arm and name arms, a guard checking its DNS names", "4.3, 2.7", "match, list.is_empty", '''fn who(r: Request) -> String {
+    match r.client_cert {
+        none => "anonymous",
+        cert if cert.dns.is_empty() => `{cert.common_name} (no DNS names)`,
+        cert => `{cert.common_name} at {cert.dns[0]}`,
+    }
+}''', '''for r in [request(orders), request(web), request(none)] {
+        print(who(r))
+    }''', "orders at orders.shop.internal\nweb (no DNS names)\nanonymous"],
+  ["record-with-optional-and-default-fields", "fills a record whose name has a default and whose SPIFFE id may be left out, printed whole", "2.4, 1.11, 4.2", "record, if let, list.get", '''type Caller {
+    name: String = "anonymous"
+    spiffe?: String
+}
+
+fn caller(r: Request) -> Caller {
+    if let cert = r.client_cert {
+        return Caller(name: cert.common_name, spiffe: cert.uris.get(0))
+    }
+    Caller()
+}''', '''print(caller(request(orders)))
+    print(caller(request(web)))
+    print(caller(request(none)))''', '''Caller(name: "orders", spiffe: "spiffe://shop/orders")\nCaller(name: "web", spiffe: none)\nCaller(name: "anonymous", spiffe: none)'''],
+]

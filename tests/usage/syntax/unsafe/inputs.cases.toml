@@ -1,0 +1,36 @@
+schema = 1
+item = "unsafe"
+category = "inputs"
+about = "Inside unsafe, a pointer's index comes from {input}."
+spec = "6.4, 10.7"
+since = "1.0.0"
+source = "ai"
+only = "native"
+template = '''
+{top}fn main() {
+    unsafe {
+        const slots: Ptr<Int32> = alloc(4)
+        {prep}
+        slots.write({index}, 42)
+        print(slots.read(3))
+        free(slots)
+    }
+}
+'''
+expect_output = ["42"]
+columns = ["input", "top", "prep", "index"]
+rows = [
+  ["a-literal", "", "const _note = \"three\"", "3"],
+  ["a-const", "", "const last = 3", "last"],
+  ["a-let-changed-before", "", "let at = 0\n        at = 3", "at"],
+  ["an-expression", "", "const count = 4", "count - 1"],
+  ["a-call", "fn last_of(len: Int) -> Int {\n    len - 1\n}\n\n", "const len = 4", "last_of(len)"],
+  ["a-read-from-the-same-memory", "", "slots.write(0, 3)", "Int(slots.read(0))"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "slots"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

@@ -13,6 +13,8 @@
 | [chain-decode-then-split](chain-decode-then-split.kav) | chain | positive | `text`, then `lines` |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | with `try` in a `test` block |
 | [mix-match-the-error-to-a-status](mix-match-the-error-to-a-status.kav) | mix | positive | `catch` and `match` to an HTTP status |
+| [mix-through-a-file.cases.toml](mix-through-a-file.cases.toml) | mix | positive, 5 rows | each format written to a file, read back and decoded |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | a `for` with `continue`, raising `most` in a loop, `try` in a function with `require`, `if let`, a lambda, tuples into a dict, a union's payload, an `example` |
 | [edges-most-of-zero](edges-most-of-zero.kav) | edges | positive | empty data with `most: 0` |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 4 rows | one format read as another |

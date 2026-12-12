@@ -1,0 +1,23 @@
+// Item: std.memo.Memo.call
+// Category: places
+// About: Called in map's lambda with props that alternate, the memo runs its function every time, as it keeps only the last result.
+// Spec: 14.37, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, list.map, lambda
+// expect output: ran 0
+// expect output: ran 1
+// expect output: ran 0
+// expect output: ran 1
+// expect output: [0, 10, 0, 10]
+
+use std.memo
+
+fn main() {
+    const tens = memo.new((n: Int) => {
+        print(`ran {n}`)
+        n * 10
+    })
+    print((0..4).map(i => tens.call(i % 2)))
+}

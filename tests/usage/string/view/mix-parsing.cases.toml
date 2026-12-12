@@ -1,0 +1,70 @@
+schema = 1
+item = "string.view"
+category = "mix"
+about = "A view {with}."
+spec = "2.18, 2.19, 2.1, 1.7, 1.10, 1.11, 2.2, 2.4, 2.7, 3.3, 4.2, 4.3, 4.4, 5.3, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "str-view.lines, str-view.split, str-view.to_string, match, for, str-view.find, if let, str-view.starts_with, list.count, list.filter, list.map, lambda, str-view.trim, list.any, list.all, record, catch, spawn, task.wait, list.max, operator.default, str-view.index, char.is_digit"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-and-match", "gives lines whose first word, copied out with to_string, a match compares with text arms", "", '''
+    const requests = `GET /a\nPOST /b\nDELETE /c`
+    for line in requests.view().lines() {
+        const parts = line.split(" ")
+        match parts[0].to_string() {
+            "GET" => print(`read {parts[1]}`),
+            "POST" => print(`write {parts[1]}`),
+            _ => print(`other {parts[1]}`),
+        }
+    }''', "read /a\nwrite /b\nother /c"],
+  ["find-with-if-let", "is searched with find, read with if let, and cut into views on both sides", "", '''
+    const view = "user=asha".view()
+    if let at = view.find("=") {
+        print(view[at + 1:], view[:at].len())
+    }''', "asha 4"],
+  ["lambdas-count-filter-map", "gives parts that lambdas given to count, filter and map read, copied out at the end", "", '''
+    const words = "tea milk tiramisu jam".view().split(" ")
+    const long_words = words.filter(w => w.len() > 3).map(w => w.to_string())
+    print(words.count(w => w.starts_with("t")), long_words)''', '2 ["milk", "tiramisu"]'],
+  ["compare-with-text", "gives parts compared with == to a String in a lambda given to any, and tested with contains in all", "", '''
+    const tags = "red, green , blue".view().split(",")
+    print(tags.any(t => t.trim() == "green"), tags.all(t => t.contains("e")))''', "true true"],
+  ["record-field", "is stored in a record's field, printed in a template and read as a number", '''
+type Field {
+    name: String
+    value: StrView
+}
+
+''', '''
+    const field = Field(name: "id", value: "id:42".view()[3:])
+    print(`{field.name} -> {field.value}`)
+    print(Int(field.value) catch -1)''', "id -> 42\n42"],
+  ["spawn-and-wait", "gives lines that are passed to a spawned task, and wait gives the longest length", '''
+fn longest(lines: [StrView]) -> Int {
+    lines.map(l => l.len()).max() ?? 0
+}
+
+''', '''
+    const job = spawn longest(`ab\nabcd\nabc`.view().lines())
+    print(job.wait() catch 0)''', "4"],
+  ["match-on-a-char", "gives parts whose first Char a match tests, with a guard, in a loop", '''
+fn kind(code: StrView) -> String {
+    match code[0] {
+        '#' => `tag {code[1:]}`,
+        _ if code[0].is_digit() => `number {code}`,
+        _ => `word {code}`,
+    }
+}
+
+''', '''
+    for part in "#tea 42 milk".view().split(" ") {
+        print(kind(part))
+    }''', "tag tea\nnumber 42\nword milk"],
+]

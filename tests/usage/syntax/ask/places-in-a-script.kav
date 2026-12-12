@@ -1,0 +1,16 @@
+// Item: ask
+// Category: places
+// About: A script with no main may ask at its top level, as one of its statements; with no key set the ask fails with NoKey and catch gives the default.
+// Spec: 8.4, 1.3, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// expect output: unknown
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+const mood = ask<String>("One word for: great tea", model: offline()) catch "unknown"
+print(mood)

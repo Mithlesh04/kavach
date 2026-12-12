@@ -1,0 +1,27 @@
+schema = 1
+item = "std.http.{func}"
+category = "nest"
+about = "{func} is called inside a larger expression: {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "how", "imports", "body", "out"]
+rows = [
+  ["h3.decode", "its count in a template", "use std.http.h3", '''print(`{(try h3.decode(Bytes([0, 0, 209, 193]))).len()} fields`)''', "2 fields"],
+  ["h3.encode", "inside the call that reads it back, then indexed", "use std.http.h3", '''print((try h3.decode(h3.encode([Header(name: "x-shop", value: "tea")])))[0].value)''', "tea"],
+  ["hpack.decode", "the first value in a condition", "use std.http.hpack", '''if (try hpack.decode(Bytes([136]), hpack.new_table(4096))).headers[0].value == "200" {
+        print("ok")
+    }''', "ok"],
+  ["hpack.encode", "its length in a template", "use std.http.hpack", '''print(`{hpack.encode([Header(name: ":method", value: "GET"), Header(name: ":path", value: "/")]).len()} bytes`)''', "2 bytes"],
+  ["hpack.huffman", "its text compared in a condition", "use std.http.hpack", '''if ((try hpack.huffman(Bytes([168, 235, 16, 100, 156, 191]))).text() ?? "") == "no-cache" {
+        print("not kept")
+    }''', "not kept"],
+]

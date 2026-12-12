@@ -1,0 +1,28 @@
+// Item: std.process.Child.each
+// Category: edges
+// About: A function that gives false at the first line stops each there: the second line is never seen.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait
+// Needs: process, files
+// expect output: one line
+// expect output: 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-each-stop"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "a")
+    try fs.write_text(`{dir}/b.txt`, "b")
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`])
+    child.each(_ => {
+        print("one line")
+        false
+    })
+    print(child.wait().code)
+    try fs.remove_all(dir)
+}

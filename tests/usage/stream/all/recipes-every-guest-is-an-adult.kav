@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: if
-// Known-bug: not built (spec 2.22)
 // expect output: check each id
 
 fn all_adults(ages: Stream<Int>) -> Bool {

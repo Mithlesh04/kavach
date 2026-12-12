@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.test.time_budget"
+category = "types"
+about = "time_budget = {value} is {what}, not a whole number then ms, s or m, so it is an error in kavach.toml."
+spec = "10.11, 11.9, 13.6"
+since = "1.0.0"
+source = "ai"
+known_bug = { "a-number" = "not built (spec 10.11)", "a-boolean" = "not built (spec 10.11)", "a-list" = "not built (spec 10.11)", "no-unit" = "not built (spec 10.11)", "hours" = "not built (spec 10.11)", "a-fraction" = "not built (spec 10.11)" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[test]\ntime_budget = {value}  # error: settings\n" }
+fix = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[test]\ntime_budget = \"1s\"\n" }
+template = '''
+fn main() {
+    print("never runs")
+}
+'''
+expect_compile_error = true
+columns = ["name", "value", "what"]
+rows = [
+  ["a-number",   "1",          "a TOML number" ],
+  ["a-boolean",  "true",       "a TOML boolean" ],
+  ["a-list",     "[\"1s\"]",   "a TOML list" ],
+  ["no-unit",    "\"500\"",    "text with no unit" ],
+  ["hours",      "\"1h\"",     "text in hours" ],
+  ["a-fraction", "\"1.5s\"",   "text with a fraction" ],
+]

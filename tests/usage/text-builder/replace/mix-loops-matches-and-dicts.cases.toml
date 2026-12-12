@@ -1,0 +1,68 @@
+schema = 1
+item = "text-builder.replace"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["loop-with-if-let", "replace masks each word of a list found with index_of and if let, with as many stars, so other positions stay right.", "2.18, 14.2, 4.2, 4.4", "for, if let, string.index_of, string.len, string.repeat", "", '''    const line = "oh darn, what the heck"
+    let out = TextBuilder(line)
+    for word in ["darn", "heck"] {
+        if let at = line.index_of(word) {
+            out.replace(at, at + word.len(), "*".repeat(word.len()))
+        }
+    }
+    print(out)''', "oh ****, what the ****"],
+  ["match-on-the-first-word", "replace puts in place of a line's first word what a match on it gives, with a name arm that makes it upper case.", "2.18, 4.3, 2.7, 2.19, 14.2", "match, string.index_of, operator.default, string.slice, string.upper, text-builder.to_string, for", '''fn translate(line: String) -> String {
+    let out = TextBuilder(line)
+    const end = line.index_of(" ") ?? line.len()
+    out.replace(0, end, match line[:end] {
+        "ok" => "OK",
+        "err" => "ERROR",
+        w => w.upper(),
+    })
+    out.to_string()
+}
+
+''', '''    for line in ["ok saved", "err disk full", "warn"] {
+        print(translate(line))
+    }''', "OK saved\nERROR disk full\nWARN"],
+  ["record-method", "A record's method masks an email's name with replace, and the masked emails of a list print whole.", "2.18, 2.4, 2.5, 14.2, 1.11", "record, record.methods, string.index_of, operator.default, string.repeat, if, list.map, lambda, text-builder.to_string", '''type Contact {
+    email: String
+
+    fn masked(self) -> String {
+        const at = self.email.index_of("@") ?? 0
+        let out = TextBuilder(self.email)
+        if at > 1 {
+            out.replace(1, at, "*".repeat(at - 1))
+        }
+        out.to_string()
+    }
+}
+
+''', '''    const contacts = [Contact(email: "asha@shop.in"), Contact(email: "r@x.in")]
+    print(contacts.map(c => c.masked()))''', '["a***@shop.in", "r@x.in"]'],
+  ["dict-keyed-by-text-fills-marks", "replace fills each <name> mark from a dict keyed by text, found afresh with a view's find after every change.", "2.18, 2.2, 4.2, 4.4, 1.7", "dict, for, if let, text-builder.view, str-view.find, string.len", "", '''    const values = {"who": "Asha", "day": "Monday"}
+    let out = TextBuilder("Dear <who>, see you <day>.")
+    for (key, value) in values {
+        const mark = `<{key}>`
+        if let at = out.view().find(mark) {
+            out.replace(at, at + mark.len(), value)
+        }
+    }
+    print(out)''', "Dear Asha, see you Monday."],
+  ["end-clamped-inside-a-lambda", "replace inside a lambda given to map cuts a date to its year; an end past the text is clamped to it.", "2.18, 3.3, 1.11", "lambda, list.map, text-builder.to_string", "", '''    print(["2026-12-08", "2026"].map(d => {
+        let b = TextBuilder(d)
+        b.replace(4, 100, "")
+        b.to_string()
+    }))''', '["2026", "2026"]'],
+]

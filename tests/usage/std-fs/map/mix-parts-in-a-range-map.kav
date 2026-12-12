@@ -1,0 +1,22 @@
+// Item: std.fs.map
+// Category: mix
+// About: A range's map, with a lambda that uses try, maps one 4-byte part of a file for each number, by the named arguments at and len.
+// Spec: 14.3, 2.2, 3.3, 5.2, 3.2, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.map, lambda, named-arguments, bytes.text, string.trim, operator.default, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: ["tea", "milk", "rice"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-map-mix-range"
+    const path = `{dir}/items.dat`
+    try fs.create_dir(dir)
+    try fs.write_text(path, "tea milkrice")
+    const items = try (0..3).map(i => (try fs.map(path, at: i * 4, len: 4)).text() ?? "")
+    print(items.map(item => item.trim()))
+    try fs.remove_all(dir)
+}

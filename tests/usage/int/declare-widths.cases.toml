@@ -1,0 +1,30 @@
+schema = 1
+item = "int"
+category = "declare"
+about = "{type}, with {what} written as a constant known while compiling, is the same type as {plain}."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}
+
+fn same(value: {plain}) -> {plain} {
+    value
+}
+
+fn main() {
+    const value: {type} = {value}
+    print(same(value))
+}
+'''
+expect_output = ["{value}"]
+columns = ["case", "what", "top", "type", "plain", "value"]
+rows = [
+  ["width-constant",            "its width",           "const width = 12",                      "UInt<bits: width>",         "UInt<bits: 12>",       "4095"],
+  ["width-worked-out",          "its width",           "const width = 4 * 3",                   "Int<bits: width>",          "Int<bits: 12>",        "-2048"],
+  ["width-of-a-sized-name",     "its width",           "const width = 8",                       "Int<bits: width>",          "Int8",                 "-128"],
+  ["widest-width-constant",     "its width",           "const width = 65535",                   "UInt<bits: width>",         "UInt<bits: 65535>",    "7"],
+  ["range-ends-constants",      "both ends",           "const low = 1\nconst high = 6",          "Int<range: low..=high>",    "Int<range: 1..=6>",    "6"],
+  ["range-end-left-out",        "its end",             "const count = 10",                      "Int<range: 0..count>",      "Int<range: 0..=9>",    "9"],
+  ["range-ends-worked-out",     "both ends",           "const low = -2 * 4\nconst high = 2 ** 3", "Int<range: low..=high>",    "Int<range: -8..=8>",   "-8"],
+]

@@ -1,0 +1,12 @@
+// Item: std.ai.Anthropic.price
+// Category: basic
+// About: Anthropic's provider knows the price of claude-haiku-5-5, from Kavach's own table.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+fn main() {
+    print(Anthropic().price("claude-haiku-5-5")?.from == PriceSource.Kavach)
+}

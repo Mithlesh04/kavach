@@ -1,0 +1,40 @@
+schema = 1
+item = "try"
+category = "inputs"
+about = "try is given {input}: it gives the value, or passes the error on to the caller."
+spec = "5.2, 5.5, 3.3, 3.4, 2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Problem = Missing | Broken
+
+fn check(n: Int) -> Int ! Problem {
+    if n < 0 {
+        fail Problem.Missing
+    }
+    n * 2
+}
+
+{top}fn run(n: Int) -> Int ! {errs} {
+    {body}
+}
+
+fn main() {
+    print(run(3) catch -1)
+    print(run(-3) catch -1)
+}
+'''
+expect_output = ["{out}", "-1"]
+columns = ["input", "top", "errs", "body", "out"]
+rows = [
+  ["a-function-call", "", "Problem", "try check(n)", "6"],
+  ["a-call-kept-in-a-const", "", "Problem", "const doubled = try check(n)\n    doubled + 1", "7"],
+  ["a-method-of-a-type", "type Meter {\n    reading: Int\n\n    fn read(self) -> Int ! Problem {\n        try check(self.reading)\n    }\n}\n\n", "Problem", "try Meter(reading: n).read()", "6"],
+  ["a-function-value", "", "Problem", "const step: fn(Int) -> Int ! Problem = check\n    try step(n)", "6"],
+  ["a-lambda-that-passes-its-error-on", "", "Problem", "const twice = (k: Int) => try check(k)\n    try twice(n)", "6"],
+  ["a-built-in-method-given-the-function", "", "Problem", "const doubled = try [n, n + 1].map(check)\n    doubled.sum(d => d)", "14"],
+  ["a-sum-given-a-lambda-that-can-fail", "", "Problem", "try [n, 1].sum(k => try check(k))", "8"],
+  ["a-call-whose-argument-is-a-try", "", "Problem", "try check(try check(n))", "12"],
+  ["a-conversion-of-text-into-the-catch-all", "fn read_count(text: String) -> Int ! Error {\n    try Int(text)\n}\n\n", "Error", "try check(try read_count(String(n)))", "6"],
+  ["a-generic-function-that-keeps-the-error", "fn apply<E>(n: Int, f: fn(Int) -> Int ! E) -> Int ! E {\n    try f(n)\n}\n\n", "Problem", "try apply(n, check)", "6"],
+]

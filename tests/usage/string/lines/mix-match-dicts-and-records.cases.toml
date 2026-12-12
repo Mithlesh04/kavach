@@ -1,0 +1,89 @@
+schema = 1
+item = "string.lines"
+category = "mix"
+about = "{about}"
+spec = "14.2, 2.1, 2.19, 4.2, 4.3, 4.4, 4.6, 2.2, 2.4, 2.7, 3.3, 5.3, 7.6, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, if let, string.index_of, string.slice, dict, dict.get, operator.default, record, string.words, return, catch, list.map, list.sum, list.count, lambda, operator.optional-chain, string.is_empty, operator.logic, break, string.starts_with, example"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["match-arms-on-each-line", "A for loop over lines matches each line's text against literal arms, with a name arm for the rest.", "", '''
+    const script = `start\nstop\njump`
+    for line in script.lines() {
+        match line {
+            "start" => print("go"),
+            "stop" => print("halt"),
+            other => print(`unknown: {other}`),
+        }
+    }''', '''
+go
+halt
+unknown: jump'''],
+  ["into-a-dict-with-if-let", "Lines of key=value fill a dict keyed by text, if let skips the line without =, and get reads a key back.", "", '''
+    const config = `host=a.in\n# note\nport=80`
+    let settings: {String: String} = {:}
+    for line in config.lines() {
+        if let at = line.index_of("=") {
+            settings[line[:at]] = line[at + 1:]
+        }
+    }
+    print(settings)
+    print(settings.get("port") ?? "none")''', '''
+{"host": "a.in", "port": "80"}
+80'''],
+  ["records-from-lines", "Each line is read into a record or none, with catch on the number; the list of optionals prints whole, and sum reads each through ?.", '''
+type Item {
+    name: String
+    qty: Int
+}
+
+fn read_item(line: String) -> Item? {
+    const parts = line.words()
+    if parts.len() != 2 {
+        return none
+    }
+    const qty = Int(parts[1]) catch _ => {
+        return none
+    }
+    Item(name: parts[0], qty: qty)
+}
+
+''', '''
+    const items = `tea 3\nmilk x\nsugar 2`.lines().map(l => read_item(l))
+    print(items)
+    print(items.sum(i => i?.qty ?? 0))''', '''
+[Item(name: "tea", qty: 3), none, Item(name: "sugar", qty: 2)]
+5'''],
+  ["lambda-in-count", "The list of lines prints whole, an empty line kept, and a lambda given to count skips it.", "", '''
+    const text = `a\n\nb`
+    print(text.lines())
+    print(text.lines().count(l => not l.is_empty()))''', '''
+["a", "", "b"]
+2'''],
+  ["labelled-break", "A labelled break leaves both loops at the first negative number, found in the words of the lines.", "", '''
+    const grid = `1 2\n3 -4\n5 -6`
+    outer: for line in grid.lines() {
+        for word in line.words() {
+            if word.starts_with("-") {
+                print(`found {word} in "{line}"`)
+                break outer
+            }
+        }
+    }''', 'found -4 in "3 -4"'],
+  ["example-line", "A function that counts lines has an example line, where a line break at the end starts no line.", '''
+fn count_lines(text: String) -> Int
+    example count_lines(`a\nb\n`) == 2
+{
+    text.lines().len()
+}
+
+''', '''
+    print(count_lines(`x\ny\nz`))''', "3"],
+]

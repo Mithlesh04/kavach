@@ -1,0 +1,38 @@
+// Item: std.net.Connection.client_cert
+// Category: recipes
+// About: A service lets in only callers whose certificate carries an allowed SPIFFE id; a connection without one is turned away.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, list.any
+// Needs: net
+// expect output: turned away: no client certificate
+
+use std.net
+
+const allowed = ["spiffe://shop/orders", "spiffe://shop/billing"]
+
+fn verdict(conn: Connection) -> String {
+    const names = conn.client_cert() ?? return "turned away: no client certificate"
+    if names.uris.any(u => allowed.contains(u)) {
+        `let in: {names.common_name}`
+    } else {
+        "turned away: not on the list"
+    }
+}
+
+fn gate(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const seen = verdict(conn)
+    conn.close()
+    seen
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn gate(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

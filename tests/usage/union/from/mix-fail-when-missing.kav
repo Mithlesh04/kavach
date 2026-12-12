@@ -1,0 +1,32 @@
+// Item: union.from
+// Category: mix
+// About: A function fails with its own error when from() gives none, and the loop that calls it catches the error and goes on.
+// Spec: 2.6, 4.2, 5.1, 5.3, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if let, fail, catch, continue, for, union.name
+// expect output: Info
+// expect output: skipped: NoSuchLevel(number: 25)
+// expect output: Warn
+
+type Level = Debug = 10 | Info = 20 | Warn = 30
+
+type LevelError = NoSuchLevel(number: Int)
+
+fn level_of(n: Int) -> Level ! LevelError {
+    if let level = Level.from(n) {
+        return level
+    }
+    fail LevelError.NoSuchLevel(number: n)
+}
+
+fn main() {
+    for n in [20, 25, 30] {
+        const level = level_of(n) catch e => {
+            print(`skipped: {e}`)
+            continue
+        }
+        print(level.name())
+    }
+}

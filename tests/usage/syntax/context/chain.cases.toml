@@ -1,0 +1,33 @@
+schema = 1
+item = "context"
+category = "chain"
+about = "The value of a try with context, {how}, feeds the next call; a failure stops the chain with the context added."
+spec = "5.7, 5.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch"
+template = '''
+fn read(path: String) -> String ! Error {
+    if path != "app.toml" {
+        fail Error(`no file {{path}}`)
+    }
+    "port = 80, host = local"
+}
+
+fn load(path: String) -> String ! Error {
+    const result = {expr}
+    `{{result}}`
+}
+
+fn main() {
+    print(load("app.toml") catch e => `{{e}}`)
+    print(load("x.toml") catch e => `{{e}}`)
+}
+'''
+expect_output = ["{out}", "reading: no file x.toml"]
+columns = ["name", "how", "expr", "out"]
+rows = [
+  ["upper", "text, then upper", "(try read(path) context \"reading\").upper()", "PORT = 80, HOST = LOCAL"],
+  ["split-len", "text, then split and len", "(try read(path) context \"reading\").split(\", \").len()", "2"],
+  ["split-map-join", "text, then split, map and join", "(try read(path) context \"reading\").split(\", \").map(p => p.split(\" = \")[0]).join(\"+\")", "port+host"],
+]

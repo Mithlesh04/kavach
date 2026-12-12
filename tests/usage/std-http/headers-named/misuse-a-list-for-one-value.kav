@@ -1,0 +1,20 @@
+// Item: std.http.Request.headers_named
+// Category: misuse
+// About: headers_named gives a list; header gives the first value alone.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const browser: String = r.header("user-agent") ?? "unknown"
+// expect compile error
+
+use std.http
+
+fn client_of(r: Request) -> String {
+    const browser: String = r.headers_named("user-agent")     // error: type-mismatch
+    browser
+}
+
+fn main() {
+}

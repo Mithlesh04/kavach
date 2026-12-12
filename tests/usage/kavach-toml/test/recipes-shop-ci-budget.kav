@@ -1,0 +1,40 @@
+// Item: kavach-toml.test
+// Category: recipes
+// About: A shop's tests try more cases each run and many more with --deep, under a short budget per call.
+// Spec: 11.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, ensure, require, test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [test]
+//     cases = 500
+//     deep_cases = 50_000
+//     time_budget = "200ms"
+// expect test pass
+
+fn line_total(price: Int, quantity: Int) -> Int
+    require price >= 0 and price <= 1_000_000
+    require quantity >= 0 and quantity <= 1_000
+    ensure result >= 0
+    example line_total(120, 3) == 360
+{
+    price * quantity
+}
+
+fn with_tax(cents: Int) -> Int
+    require cents >= 0 and cents <= 1_000_000_000
+    ensure result >= cents
+    example with_tax(1_000) == 1_180
+{
+    cents + cents * 18 / 100
+}
+
+test "a basket of tea and rice" {
+    const total = line_total(120, 2) + line_total(80, 1)
+    assert with_tax(total) == 377
+}

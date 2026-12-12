@@ -1,0 +1,43 @@
+schema = 1
+item = "std.text.find_ints"
+category = "mix"
+about = "find_ints' [Int] together with {with}."
+spec = "14.9, 4.3, 4.4, 2.2, 2.9, 2.16, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, dict, dict.map_values, generics, list.max, list.sum, list.flat_map, list.all, list.any, lambda, operator.default, string.lines"
+template = '''
+use std.text
+
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-sum-in-a-loop-over-lines", "", '''    for line in `1, 2 and 3\nnothing\n10-20`.lines() {
+        const numbers = text.find_ints(line)
+        print(`{line}: {numbers.sum(n => n)}`)
+    }''', "1, 2 and 3: 6\nnothing: 0\n10-20: 30"],
+  ["match-arms-with-a-guard-on-the-count", "", '''    for note in ["size 10x20", "age 7", "none"] {
+        const numbers = text.find_ints(note)
+        const shape = match numbers.len() {
+            0 => "no numbers",
+            1 => `one: {numbers[0]}`,
+            n if n == 2 => `pair: {numbers[0]} by {numbers[1]}`,
+            n => `{n} numbers`,
+        }
+        print(shape)
+    }''', "pair: 10 by 20\none: 7\nno numbers"],
+  ["map-values-of-a-dict-keyed-by-text", "", '''    const notes = {"asha": "won 3 of 5", "ravi": "won 0"}
+    print(notes.map_values(n => text.find_ints(n)))''', '{"asha": [3, 5], "ravi": [0]}'],
+  ["lambdas-in-flat-map-all-and-any", "", '''    const lines = ["ports 80 443", "port 8080"]
+    print(lines.flat_map(l => text.find_ints(l)))
+    print(lines.all(l => text.find_ints(l).any(p => p >= 1024)))''', "[80, 443, 8080]\nfalse"],
+  ["a-generic-function-with-a-comparable-bound", '''fn largest<T: Comparable>(items: [T]) -> T? {
+    items.max()
+}
+
+''', '''    print(largest(text.find_ints("bids: 120, 95, 300")) ?? 0)''', "300"],
+]

@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "sender.put, sender.close, for, list.push"
 strength = "pairwise"
-template = """
+template = '''
 fn main() {
     const (send, receive) = Channel<{elem.type}>(capacity: 2)
     {fill.puts}
@@ -18,11 +18,11 @@ fn main() {
     print(got.len())
     print(got == {fill.list})
 }
-"""
+'''
 expect_output = ["{fill.len}", "true"]
 
 [axes]
-elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text"] }
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "sized"] }
 fill = [
   { name = "no", puts = "send.close()", list = "[]", len = "0" },
   { name = "one", puts = "send.put({elem.sample})\n    send.close()", list = "[{elem.sample}]", len = "1" },

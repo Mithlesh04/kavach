@@ -1,0 +1,31 @@
+// Item: std.net.Connection.start_tls
+// Category: fails
+// About: start_tls on a connection whose server answers in plain text fails with a NetError, and the code after it doesn't run.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, catch
+// Needs: net
+// expect output: no TLS: stay away from this server
+
+use std.net
+
+fn plain(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`220 plain only\n`.bytes())
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn plain(listener)
+    const conn = try net.connect(listener.address())
+    const secure = conn.start_tls("localhost") catch _ => {
+        print("no TLS: stay away from this server")
+        return
+    }
+    print("encrypted")
+    secure.close()
+    try server.wait()
+}

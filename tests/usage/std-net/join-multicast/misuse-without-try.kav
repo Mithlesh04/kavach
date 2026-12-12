@@ -1,0 +1,18 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: misuse
+// About: join_multicast can fail, so its error must be handled.
+// Spec: 14.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try sock.join_multicast("239.1.2.3")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    sock.join_multicast("239.1.2.3")     // error: can-fail
+    sock.close()
+}

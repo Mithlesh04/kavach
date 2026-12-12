@@ -1,0 +1,24 @@
+// Item: union.parse
+// Category: mix
+// About: A parameter's default text is parsed, a named argument gives other text, and ?? takes a variant when none is found.
+// Spec: 2.6, 2.7, 3.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: named-arguments, operator.default
+// expect output: Info: started
+// expect output: Warn: disk low
+// expect output: Debug: odd
+
+type Level = Debug | Info | Warn
+
+fn log_line(text: String, level: String = "Info") -> String {
+    const known = Level.parse(level) ?? Level.Debug
+    `{known}: {text}`
+}
+
+fn main() {
+    print(log_line("started"))
+    print(log_line("disk low", level: "Warn"))
+    print(log_line("odd", level: "Loud"))
+}

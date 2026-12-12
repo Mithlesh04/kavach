@@ -1,0 +1,112 @@
+schema = 1
+item = "match"
+category = "mix"
+about = "A match on an optional {what}."
+spec = "4.3, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "optional, {uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["values-and-ranges-in-a-for-loop", "with a value, a range and a name arm labels each item of a list in a for loop", "4.4", "for", '''fn label(stock: Int?) -> String {
+    match stock {
+        none => "unknown",
+        0 => "sold out",
+        1..=5 => "few left",
+        n => `{n} in stock`,
+    }
+}''', '''const stocks: [Int?] = [0, none, 3, 12]
+    for s in stocks {
+        print(label(s))
+    }''', "sold out\nunknown\nfew left\n12 in stock"],
+  ["none-arm-fails", "whose none arm leaves with fail, in a function that can fail; the caller's catch goes on with the next round", "5.1, 5.3, 4.6", "fail, error-type, catch, continue, for, dict", '''type LookupError = NotFound(key: String)
+
+fn port(settings: {String: Int}, key: String) -> Int ! LookupError {
+    match settings[key] {
+        none => fail LookupError.NotFound(key: key),
+        p => p,
+    }
+}''', '''const settings = {"http": 80, "https": 443}
+    for key in ["https", "ftp"] {
+        const p = port(settings, key) catch e => {
+            print(`error: {e}`)
+            continue
+        }
+        print(`{key} is on {p}`)
+    }''', "https is on 443\nerror: NotFound(key: \"ftp\")"],
+  ["record-pattern-with-a-guard", "takes a present record apart with a record pattern and a guard, for each item of a list", "2.4, 14.2, 3.4", "record, list.map, function-values", '''type Seat {
+    row: Int
+    number: Int
+}
+
+fn where_is(s: Seat?) -> String {
+    match s {
+        Seat(row, number) if row == 1 => `front, seat {number}`,
+        Seat(row, number) => `row {row}, seat {number}`,
+        none => "standing",
+    }
+}''', '''const seats: [Seat?] = [Seat(row: 1, number: 4), none, Seat(row: 7, number: 2)]
+    print(seats.map(where_is))''', '["front, seat 4", "standing", "row 7, seat 2"]'],
+  ["pop-in-a-while-loop", "on what pop gives ends a while loop with break in its none arm", "4.5, 4.6, 14.2, 1.13", "while, break, list.pop, module-constant", '''const start = [3, 8, 1]''', '''let stack = start
+    let total = 0
+    while true {
+        match stack.pop() {
+            none => break,
+            n => { total += n }
+        }
+    }
+    print(total)''', "12"],
+  ["text-from-an-optional-chain", "on text from ?. and a method sorts records by how urgent their note is", "2.4, 14.2, 3.4", "record, operator.optional-chain, string.lower, list.sort_by, list.map, function-values", '''type Order {
+    id: Int
+    note?: String
+}
+
+fn urgency(o: Order) -> Int {
+    match o.note?.lower() {
+        "rush" => 1,
+        none => 3,
+        _ => 2,
+    }
+}''', '''const orders = [Order(id: 1, note: "RUSH"), Order(id: 2), Order(id: 3, note: "gift")]
+    print(orders.sort_by(urgency).map(o => o.id))''', "[1, 3, 2]"],
+  ["a-task-result", "on what a spawned task gave, with catch none for its error, has guarded name arms", "9.1, 5.3", "spawn, task.wait, catch, if", '''fn find_score(name: String) -> Int? {
+    if name == "Asha" { 91 } else { none }
+}''', '''const job = spawn find_score("Asha")
+    const shown = match (job.wait() catch none) {
+        none => "no score",
+        s if s >= 90 => `top: {s}`,
+        s => `score: {s}`,
+    }
+    print(shown)''', "top: 91"],
+  ["in-a-generic-function", "of a type parameter falls back to the first item of a list", "2.9, 14.2", "generics, list.first", '''fn or_first<T>(found: T?, items: [T]) -> T? {
+    match found {
+        none => items.first(),
+        v => v,
+    }
+}''', '''print(or_first(none, [7, 8]), or_first("x", ["a"]), or_first<Int>(none, []))''', "7 x none"],
+  ["checked-by-examples", "is checked by example lines, with none and with a value", "7.6", "example", '''fn seats_label(booked: Int?) -> String
+    example seats_label(none) == "all free"
+    example seats_label(40) == "40 booked"
+{
+    match booked {
+        none => "all free",
+        b => `{b} booked`,
+    }
+}''', '''print(seats_label(3))''', "3 booked"],
+  ["char-with-guards", "on the first character of each word has guards that ask the character's kind", "14.2, 3.4", "string.chars, list.first, char.is_digit, char.is_upper, list.map, function-values", '''fn first_kind(word: String) -> String {
+    match word.chars().first() {
+        none => "empty",
+        c if c.is_digit() => "number",
+        c if c.is_upper() => "name",
+        _ => "word",
+    }
+}''', '''print(["42", "", "Asha", "tea"].map(first_kind))''', '["number", "empty", "name", "word"]'],
+]

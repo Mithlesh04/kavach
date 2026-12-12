@@ -5,9 +5,16 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-save-a-ledger-entry](basic-save-a-ledger-entry.kav) | basic | positive | bytes saved and read back |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | every argument by name: row `write_durable` |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | a literal, a variable, a call's result, joined bytes |
+| n/a | types | | it takes paths and plain values of fixed types; it has no type parameter |
 | n/a | nest | | it gives no value, so it can't sit inside another expression |
 | n/a | chain | | it gives no value to chain on |
+| [places-in-a-helper.cases.toml](../places-in-a-helper.cases.toml) | places | positive, 1 row | in a helper that passes its error on with `try`: row `write_durable` |
+| [mix-in-a-for-loop.cases.toml](../mix-in-a-for-loop.cases.toml) | mix | positive, 1 row | for each of two files, in a `for` loop: row `write_durable` |
+| [mix-require-on-the-score](mix-require-on-the-score.kav) | mix | positive | in a function with a `require`, in a `for` loop |
+| [mix-in-a-spawned-task.cases.toml](../mix-in-a-spawned-task.cases.toml) | mix | positive, 1 row | in a spawned task, printed after `.wait()`: row `write_durable` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | no bytes, one byte, a shorter file over a longer one |
 | [misuse-only-fs-read](misuse-only-fs-read.kav) | misuse | negative | `Fs.read` doesn't allow it |
 | [conformance: durable-writes-force-the-disk](../../../conformance/14-standard-library/durable-writes-force-the-disk.kav) | fails | failure | outside `uses Fs("…")` it is `Denied` |

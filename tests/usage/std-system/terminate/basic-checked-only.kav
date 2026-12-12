@@ -1,0 +1,18 @@
+// Item: std.system.terminate
+// Category: basic
+// About: system.terminate ends a program by its pid under uses System.critical.write; the case is only checked, never run, as it would change the machine.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check
+
+use std.system
+
+fn change(pid: Int) ! SystemError uses System.critical.write {
+    try system.terminate(pid)
+}
+
+fn main() ! SystemError {
+    try change(4242)
+}

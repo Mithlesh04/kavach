@@ -1,0 +1,16 @@
+// Item: std.uuid.v4
+// Category: edges
+// About: A thousand v4 UUIDs are all version 4 and all different, with 122 random bits each.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.all, list.unique
+// expect output: true 1000
+
+use std.uuid
+
+fn main() {
+    const ids = (0..1000).map(_ => uuid.v4())
+    print(ids.all(id => id.version() == 4), ids.unique().len())
+}

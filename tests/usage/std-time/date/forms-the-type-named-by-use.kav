@@ -1,6 +1,6 @@
 // Item: std.time.Date
 // Category: forms
-// About: A Date is made as time.Date after use std.time, or as Date after naming the type with use std.time.{Date}.
+// About: After use std.time.{Date} names the type, a Date is made by its bare name, with no module name in front.
 // Spec: 14.4, 14.1
 // Since: 1.0.0
 // Source: ai

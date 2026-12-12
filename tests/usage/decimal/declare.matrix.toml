@@ -21,6 +21,10 @@ spelling = [
   { name = "ten-digits-two-places", type = "Decimal<digits: 10, places: 2>", value = "2.5" },
   { name = "four-places",      type = "Decimal<digits: 4, places: 4>",   value = "0.25" },
   { name = "places-first",     type = "Decimal<places: 2, digits: 10>",  value = "7" },
+  { name = "one-digit",        type = "Decimal<digits: 1, places: 0>",   value = "9" },
+  { name = "one-place-only",   type = "Decimal<digits: 1, places: 1>",   value = "-0.9" },
+  { name = "widest-digits",    type = "Decimal<digits: 65535, places: 0>",      value = "7" },
+  { name = "widest-places",    type = "Decimal<digits: 65535, places: 65535>",  value = "0.5" },
 ]
 form = [
   { name = "with its type written",  code = "{bind} price: {spelling.type} = {spelling.value}" },

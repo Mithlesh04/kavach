@@ -6,9 +6,16 @@
 |---|---|---|---|
 | [basic-locale-for-a-greeting](basic-locale-for-a-greeting.kav) | basic | positive | a distinct type provided around one call, and the default outside |
 | [forms-union-value](forms-union-value.kav) | forms | positive | a union provided, read with `match` |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | the value written out, from a `const`, a `let`, a call, an `if`, a `with` copy, a list item, a field made from text |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix, pairwise | a distinct type over each number, `Bool`, `Char` and `String` type in values.toml, read in a function, the block and a lambda |
+| [types-kinds.cases.toml](types-kinds.cases.toml) | types | positive, 6 rows | a record, a union, a union with fields, a distinct `String`, a record holding a list, a record holding a record |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | two types inside each other, one type three deep, a value read from the outer one, inside a loop, a task spawned in the inner one |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | the block's value then `upper` and `len`; `current()?.name ?? …`, then a method |
 | [places.cases.toml](places.cases.toml) | places | positive, 6 rows | the block in an `if`, a loop, a `match` arm, a helper; read by a lambda and a method called inside |
 | [mix-optional-field](mix-optional-field.kav) | mix | positive | `current()?.field ?? default` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | the block ends with `return` or `break`, empty and Devanagari text, the same value again, a value nothing reads |
 | [misuse-current-with-an-argument](misuse-current-with-an-argument.kav) | misuse | negative | `current` takes no arguments |
+| [fails-value-breaks-an-invariant](fails-value-breaks-an-invariant.kav) | fails | failure | the value is made before the block, so a broken invariant panics and the block never runs |
 | [recipes-request-id-in-logs](recipes-request-id-in-logs.kav) | recipes | positive | a request id in every log line |
 | [stages-test-calls-without-the-provided-value](stages-test-calls-without-the-provided-value.kav) | stages | positive; failure under test | `main` provides the value; `kavach test` calls the function alone, where `current()` gives `none` |
 | n/a | layout | | made by the tool from the cases above |

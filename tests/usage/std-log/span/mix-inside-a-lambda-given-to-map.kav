@@ -1,0 +1,19 @@
+// Item: std.log.span
+// Category: mix
+// About: A span is the body of a lambda given to map, which reads a local through its closure, and the list of values prints whole.
+// Spec: 14.12, 4.8, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: lambda, list.map
+// expect output: [30, 60]
+
+use std.log
+
+fn main() {
+    const rate = 3
+    const prices = [10, 20].map(price => log.span("price") {
+        price * rate
+    })
+    print(prices)
+}

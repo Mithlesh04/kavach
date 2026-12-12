@@ -1,0 +1,28 @@
+// Item: ptr.bytes
+// Category: recipes
+// About: A file header built in C memory is copied out and compared with the bytes a PNG file starts with.
+// Spec: 6.4, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "images"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: true
+
+fn main() {
+    unsafe {
+        const header: Ptr<UInt8> = alloc(4)
+        const signature: [UInt8] = [137, 80, 78, 71]
+        for i in 0..signature.len() {
+            header.write(i, signature[i])
+        }
+        print(header.bytes(4) == Bytes([137, 80, 78, 71]))
+        free(header)
+    }
+}

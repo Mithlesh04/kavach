@@ -1,0 +1,39 @@
+// Item: std.log.traceparent
+// Category: mix
+// About: The header goes in a message's dict through a channel to a task spawned outside any span, which continues the same trace.
+// Spec: 14.12, 9.4, 9.1, 9.7, 4.8, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: channel, sender.put, sender.close, spawn, task.wait, record, dict.get, std.log.span, std.log.trace_id
+// expect output: 1 true
+
+use std.log
+
+type Message {
+    job: Int
+    headers: {String: String}
+}
+
+fn work(receive: Receiver<Message>) -> [String] {
+    let traces: [String] = []
+    for message in receive {
+        const header = message.headers.get("traceparent") ?? ""
+        log.span("work", from: header) {
+            traces.push(log.trace_id() ?? "")
+        }
+    }
+    traces
+}
+
+fn main() ! Error {
+    const (send, receive) = Channel<Message>(capacity: 2)
+    const worker = spawn work(receive)
+    const sent = log.span("enqueue") {
+        send.put(Message(job: 1, headers: {"traceparent": log.traceparent() ?? ""}))
+        log.trace_id() ?? ""
+    }
+    send.close()
+    const traces = try worker.wait()
+    print(traces.len(), traces[0] == sent)
+}

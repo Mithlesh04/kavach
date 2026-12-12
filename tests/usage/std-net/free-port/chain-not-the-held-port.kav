@@ -1,0 +1,19 @@
+// Item: std.net.free_port
+// Category: chain
+// About: The port net.free_port gives goes into a template, and that text into ends_with on the address of a listener the program holds at port 0: a port nothing listens on is never the held one.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.address, string.ends_with
+// Needs: net
+// expect output: false
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const port = try net.free_port()
+    print(listener.address().ends_with(`:{port}`))
+    listener.close()
+}

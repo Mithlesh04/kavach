@@ -5,13 +5,13 @@ about = "time.utc({ms}) is {text}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(time.utc({ms}).iso())
 }
-"""
+'''
 expect_output = ["{text}"]
 columns = ["name", "ms", "text"]
 rows = [

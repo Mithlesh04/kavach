@@ -1,0 +1,79 @@
+// Item: kavach-toml
+// Category: edges
+// About: A file that writes out every key's default behaves as one that writes none: the event, the variable and the print come out as defaults give them.
+// Spec: 10.11, 8.1, 14.12, 10.13, 12.1, 11.9, 10.17
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log, env, reveal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = ""
+//     edition = ""
+//     description = ""
+//     unsafe = false
+//
+//     [capabilities]
+//     default = ["Console"]
+//
+//     [build]
+//     version_flag = false
+//     console = true
+//     display_name = "shop"
+//     company = ""
+//     copyright = ""
+//     categories = []
+//     identifier = "local.shop"
+//
+//     [limits]
+//     file_lines = 500
+//     fn_lines = 80
+//     level = "error"
+//     include = ["**/*.kav"]
+//     exclude = []
+//
+//     [run]
+//     threads = 256
+//     gpu = "auto"
+//     watch_nan = false
+//
+//     [test]
+//     cases = 200
+//     deep_cases = 10_000
+//     time_budget = "1s"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [agents]
+//     folder = "agents"
+//
+//     [log]
+//     level = "info"
+//     console = true
+//     max_bytes = 10_000_000
+//     keep = 5
+//
+//     [env]
+//     file = ".env"
+// File: .env
+//     SHOP_CURRENCY=INR
+// expect output: INFO Opened(till: 1)
+// expect output: INR
+
+use std.log
+
+type Opened: LogEvent {
+    till: Int
+}
+
+pub fn announce(text: String) {
+    print(text)
+}
+
+fn main() {
+    log.debug(Opened(till: 0))
+    log.info(Opened(till: 1))
+    announce(reveal(env("SHOP_CURRENCY") catch "unset"))
+}

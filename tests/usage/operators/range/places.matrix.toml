@@ -1,0 +1,34 @@
+schema = 1
+item = "operator.range"
+category = "places"
+about = "`2{op.sym}5` gives {op.out} {place.about}."
+spec = "1.8, 2.2, 1.13, 2.5, 3.1, 3.2, 3.3, 4.3, 4.4, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, named-arguments, list"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "end-left-out", sym = "..", out = "[2, 3, 4]" },
+  { name = "end-taken-in", sym = "..=", out = "[2, 3, 4, 5]" },
+]
+place = [
+  { name = "module-constant", about = "in a module constant", top = "const span = 2{op.sym}5\n\n", body = "print(span.to_list())" },
+  { name = "function-result", about = "as a function's result", top = "fn span(first: Int, last: Int) -> Range<Int> {\n    first{op.sym}last\n}\n\n", body = "print(span(2, 5).to_list())" },
+  { name = "record-field", about = "in a record's field", top = "type Page {\n    rows: Range<Int>\n}\n\n", body = "const page = Page(rows: 2{op.sym}5)\n    print(page.rows.to_list())" },
+  { name = "method", about = "in a method", top = "type Page {\n    first: Int\n    last: Int\n\n    fn rows(self) -> [Int] {\n        (self.first{op.sym}self.last).to_list()\n    }\n}\n\n", body = "print(Page(first: 2, last: 5).rows())" },
+  { name = "lambda", about = "as a lambda's body", top = "", body = "const span = (first: Int, last: Int) => (first{op.sym}last).to_list()\n    print(span(2, 5))" },
+  { name = "task", about = "in a function run as a task", top = "fn span(first: Int, last: Int) -> [Int] {\n    (first{op.sym}last).to_list()\n}\n\n", body = "const task = spawn span(2, 5)\n    print(task.wait() catch [])" },
+  { name = "for-loop", about = "counted by a for", top = "", body = "let seen: [Int] = []\n    for n in 2{op.sym}5 {\n        seen.push(n)\n    }\n    print(seen)" },
+  { name = "match-arm", about = "in a match arm", top = "", body = "const first = 2\n    match first {\n        2 => print((first{op.sym}5).to_list()),\n        _ => print([]),\n    }" },
+  { name = "list-item", about = "as a list item", top = "", body = "const spans = [2{op.sym}5, 0..1]\n    print(spans[0].to_list())" },
+  { name = "parameter-default", about = "as a parameter's default", top = "fn numbers(span: Range<Int> = 2{op.sym}5) -> [Int] {\n    span.to_list()\n}\n\n", body = "print(numbers())" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{(2{op.sym}5).to_list()}}`)" },
+]

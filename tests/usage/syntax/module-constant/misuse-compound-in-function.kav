@@ -10,6 +10,12 @@
 //     fn record(visits: Int) -> Int {
 //         visits + 1
 //     }
+//
+//     fn main() {
+//         let visits = 0
+//         visits = record(visits)
+//         print(visits)
+//     }
 // expect compile error
 
 const visits = 0

@@ -11,7 +11,7 @@
 use std.system
 
 fn main() uses System {
-    const board: Board = system.board()
+    const board: system.Board = system.board()
     const _named = board.maker != "" or board.product != "" or board.version != ""
     print("read")
 }

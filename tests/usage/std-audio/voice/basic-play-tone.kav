@@ -1,0 +1,33 @@
+// Item: std.audio.voice
+// Category: basic
+// About: A voice the program fills plays a 440 Hz tone for a second, a frame of a game's loop at a time.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.Voice.fill, std.math.sin, std.time.sleep, for
+// Needs: audio, clock
+// expect output: done
+
+use std.audio
+use std.math
+use std.time
+
+fn tone(phase: Float) -> (Float, Float32, Float32) {
+    const s = Float32(math.sin(phase) * 0.2)
+    (phase + 2.0 * math.pi * 440.0 / 48_000.0, s, s)      // A 440 Hz sine, both sides
+}
+
+fn play_tone(seconds: Int) ! AudioError uses Audio, Clock {
+    const synth = try audio.voice()
+    let phase = 0.0
+    for _ in 0..seconds * 60 {
+        phase = synth.fill(phase, tone)
+        time.sleep(16.ms)                                 // a game's frame
+    }
+}
+
+fn main() ! AudioError uses Audio, Clock, Console {
+    try play_tone(1)
+    print("done")
+}

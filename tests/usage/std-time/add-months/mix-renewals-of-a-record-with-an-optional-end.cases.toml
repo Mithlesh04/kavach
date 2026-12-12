@@ -1,0 +1,40 @@
+schema = 1
+item = "std.time.Date.add_months"
+category = "mix"
+about = "A plan record with an optional end date lists its next renewals in a while loop, each counted from the start with add_months, and stops with break past the end: {name}."
+spec = "14.4, 2.4, 2.7, 4.2, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "record, if let, while, break, if, operator.compound-assignment, std.time.Date.days_until, std.time.Date.iso"
+template = '''
+use std.time
+
+type Plan {
+    start: time.Date
+    every: Int
+    ends?: time.Date
+}
+
+fn main() {
+    const plan = Plan(start: time.Date(year: {year}, month: {month}, day: {day}), every: {every}{ends})
+    let n = 1
+    while n <= 4 {
+        const next = plan.start.add_months(n * plan.every)
+        if let last = plan.ends {
+            if next.days_until(last) < 0 {
+                break
+            }
+        }
+        print(next.iso())
+        n += 1
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "year", "month", "day", "every", "ends", "out"]
+rows = [
+  ["monthly-from-a-31st-in-a-leap-year", "2024", "1",  "31", "1", "",                                                    "2024-02-29\n2024-03-31\n2024-04-30\n2024-05-31"],
+  ["monthly-ending-on-a-renewal-day",    "2026", "1",  "31", "1", ", ends: time.Date(year: 2026, month: 3, day: 31)",    "2026-02-28\n2026-03-31"],
+  ["quarterly-from-a-30th",              "2025", "11", "30", "3", "",                                                    "2026-02-28\n2026-05-30\n2026-08-30\n2026-11-30"],
+  ["twice-a-year-ending-before-a-leap-day", "2026", "8", "31", "6", ", ends: time.Date(year: 2027, month: 12, day: 31)", "2027-02-28\n2027-08-31"],
+]

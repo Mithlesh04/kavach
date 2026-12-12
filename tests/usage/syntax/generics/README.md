@@ -13,6 +13,16 @@
 | [misuse-method-on-an-unbounded-type](misuse-method-on-an-unbounded-type.kav) | misuse | negative | a method on a `T` with no bound: `no-method` |
 | [recipes-count-matching](recipes-count-matching.kav) | recipes | positive | a generic `count_where` |
 | [stages-test-fills-in-built-in-types](stages-test-fills-in-built-in-types.kav) | stages | positive; failure under test | right for main's one-item list; `kavach test` fills `T` with `Int` and `String` and finds the bug |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 10 rows | `T` from a list literal, a `const`, a call, a typed list, written at the call, where the result goes, a function type, lists of records, lists and optionals |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml through `same<T>`, `same<Type>(…)`, a list of `T`, `Box<T>` with a method, a pair of two type parameters |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 6 rows | a box in a box, calls in calls, a box of a list of boxes, of an optional, a dict of boxes, printed |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 6 rows | a generic result then `??` and `upper`, `len`, another generic, `map` and `+`, `?.`, `sort` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | a type written when nothing says it, an empty list, `T` a function, `T` an optional, swapped parameters calling itself, a `Number` sum at `Int8`'s largest and of no items, an unbounded `T` in a template |
+| [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | overflow of `Int8` and `UInt8` and a division by zero in `T: Number` code |
+| [forms-floating-bound](forms-floating-bound.kav) | forms | positive | `T: Floating` calls `math.sqrt` on a `Float32` and gives a `Float32` |
+| [forms-method-bound-with-where](forms-method-bound-with-where.kav) | forms | positive | a method with `where T: Floating` beside one every number type has |
+| [inputs-number-parameter-from-a-literal](inputs-number-parameter-from-a-literal.kav) | inputs | positive | `n` of `dot<n: Int>` from a list literal's length |
+| [misuse-whole-literals-for-a-floating-method](misuse-whole-literals-for-a-floating-method.kav) | misuse | negative | `Pair(a: 1, b: 2).mean()`: a whole literal is not a float |
 | n/a | layout | | made by the tool from the cases above |
 
 Every built-in type through a generic function, plain and with `inout`, is in [fn/forms-declare.matrix.toml](../fn/forms-declare.matrix.toml) and [fn/forms-declare-inout.matrix.toml](../fn/forms-declare-inout.matrix.toml) (form `generic fn`).

@@ -12,7 +12,9 @@
 | [nest-in-a-list](nest-in-a-list.kav) | nest | positive | Inside a list literal |
 | [chain-read-through](chain-read-through.kav) | chain | positive | `?.name()` and `??` after it |
 | n/a | places | | A call; where calls may go is covered by `all` and `match` |
-| n/a | mix | | Covered by the recipe, with `for`, `split` and `if let` |
+| [mix-split-and-match-with-guards.cases.toml](mix-split-and-match-with-guards.cases.toml) | mix | positive, 7 rows | After `split`, matched with a guard and a `none` arm, beside a `catch` |
+| [mix-while-until-an-answer](mix-while-until-an-answer.kav) | mix | positive | In a `while` loop until it isn't `none` |
+| [mix-named-argument-default](mix-named-argument-default.kav) | mix | positive | Of a parameter's default or a named argument, with `??` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | A value, other case, spaces, empty text |
 | [conformance: enums-list-name-and-parse](../../../conformance/02-types/enums-list-name-and-parse.kav) | edges | conformance | A name no variant has gives `none` |
 | [misuse-number-given](misuse-number-given.kav) | misuse | negative | A number given |

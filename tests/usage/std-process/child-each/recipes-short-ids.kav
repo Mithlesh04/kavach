@@ -1,0 +1,35 @@
+// Item: std.process.Child.each
+// Category: recipes
+// About: Hash two files with one call and show each object id in its short form, as the lines come.
+// Spec: 14.23, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, std.fs.write_text
+// Needs: process, files
+// expect output: ce01362
+// expect output: ce01362
+// expect output: 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-each-recipe"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/one.txt`, `hello\n`)
+    try fs.write_text(`{dir}/two.txt`, `hello\n`)
+    const child = try process.start("git", ["hash-object", `{dir}/one.txt`, `{dir}/two.txt`])
+    child.each(out => match out {
+        Output.Out(line) => {
+            print(line[:7])
+            true
+        },
+        Output.Err(line) => {
+            print(`! {line}`)
+            true
+        },
+    })
+    print(child.wait().code)
+    try fs.remove_all(dir)
+}

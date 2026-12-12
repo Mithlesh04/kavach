@@ -1,0 +1,91 @@
+schema = 1
+item = "list.for_each"
+category = "mix"
+about = "for_each {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["match-in-the-lambda", "on tuples holding union variants, with a match in its lambda that prints each", "2.3, 2.6, 4.3, 1.10", "tuple, union, match, print", '''type Status = Up | Down(reason: String)''', '''const services = [("db", Status.Up), ("cache", Status.Down(reason: "timeout"))]
+    services.for_each(s => match s.1 {
+        Status.Up => print(`{s.0} up`),
+        Status.Down(reason) => print(`{s.0} down: {reason}`),
+    })''', "db up\ncache down: timeout"],
+  ["updates-a-shared-value", "updates a Shared value from its lambda, as a lambda can't change an outside variable", "6.2, 3.3, 4.1", "shared.update, shared.get, if, string.len", '''fn count_long(words: [String], counter: Shared<Int>) {
+    words.for_each(w => {
+        if w.len() > 3 {
+            counter.update(n => n + 1)
+        }
+    })
+}''', '''const counter = Shared(0)
+    count_long(["tea", "chai", "coffee"], counter)
+    print(counter.get())''', "2"],
+  ["optionals-with-if-let", "on a list of optionals, with if let and else in its lambda and a module constant", "1.13, 2.7, 4.2", "module-constant, optional, if let", '''const missing = "?"''', '''const names: [String?] = ["Asha", none, "Ravi"]
+    names.for_each(n => {
+        if let name = n {
+            print(name)
+        } else {
+            print(missing)
+        }
+    })''', "Asha\n?\nRavi"],
+  ["named-function-on-dict-pairs", "given a named function that takes a tuple apart, on a dict's pairs sorted by key", "3.4, 2.3, 1.12, 14.2", "function-values, tuple, destructuring, dict.to_list, list.sort_by", '''fn show(pair: (String, Int)) {
+    const (name, score) = pair
+    print(`{name}: {score}`)
+}''', '''const scores = {"ravi": 40, "asha": 75}
+    scores.to_list().sort_by(p => p.0).for_each(show)''', "asha: 75\nravi: 40"],
+  ["puts-into-a-channel", "puts each item into a channel in a spawned task, taken by a for loop in main", "9.1, 9.4, 9.7, 5.3", "channel, sender.put, sender.close, spawn, task.wait, catch, for", '''fn send_all(items: [Int], send: Sender<Int>) {
+    items.for_each(i => send.put(i * 10))
+    send.close()
+}''', '''const (send, receive) = Channel<Int>(capacity: 4)
+    const job = spawn send_all([1, 2, 3], send)
+    for v in receive {
+        print(v)
+    }
+    job.wait() catch _ => {}''', "10\n20\n30"],
+  ["try-in-the-lambda", "given a lambda that can fail, stops at the first error and passes it on with try", "5.1, 5.2, 5.3, 3.3, 1.11", "fail, try, catch, error-type, lambda, if", '''type AgeError = Negative(age: Int)
+
+fn check(age: Int) ! AgeError {
+    if age < 0 {
+        fail AgeError.Negative(age: age)
+    }
+    print(`ok {age}`)
+}
+
+fn check_all(ages: [Int]) ! AgeError {
+    try ages.for_each(a => try check(a))
+}''', '''check_all([30, 12]) catch e => print(`error: {e}`)
+    check_all([5, -1, 9]) catch e => print(`error: {e}`)''', "ok 30\nok 12\nok 5\nerror: Negative(age: -1)"],
+  ["in-a-generic-function", "after sort, in a generic function bounded by Comparable, given Ints and Strings", "2.9, 2.16, 14.2", "generics, list.sort", '''fn print_sorted<T: Comparable>(items: [T]) {
+    items.sort().for_each(x => print(x))
+}''', '''print_sorted([3, 1, 2])
+    print_sorted(["b", "a"])''', "1\n2\n3\na\nb"],
+  ["in-a-record-method", "on a record's field of tuples, in its method, with pad_right in a template", "2.4, 2.5, 2.3", "record, tuple, string.pad_right", '''type Receipt {
+    lines: [(String, Int)]
+
+    fn print_lines(self) {
+        self.lines.for_each(l => print(`{l.0.pad_right(6)}{l.1}`))
+    }
+}''', '''Receipt(lines: [("tea", 20), ("bun", 15)]).print_lines()''', "tea   20\nbun   15"],
+  ["shared-sum-in-a-test-block", "adds into a Shared value, checked by a test block beside main", "11.8, 6.2", "test, assert, shared.update, shared.get, string.len", '''fn letters(words: [String]) -> Int {
+    const count = Shared(0)
+    words.for_each(w => {
+        const _ = count.update(n => n + w.len())
+    })
+    count.get()
+}
+
+test "letters counts every word" {
+    assert letters(["ab", "cde"]) == 5
+}''', '''print(letters(["chai", "dosa", "idli"]))''', "12"],
+  ["on-a-range", "on a range, as a range has the methods that read a list, with a module constant", "1.13, 1.8, 14.2", "module-constant, operator.range, string.repeat", '''const mark = "*"''', '''(1..=3).for_each(i => print(mark.repeat(i)))''', "*\n**\n***"],
+]

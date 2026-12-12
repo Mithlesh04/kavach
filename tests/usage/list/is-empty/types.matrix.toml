@@ -1,0 +1,23 @@
+schema = 1
+item = "list.is_empty"
+category = "types"
+about = "is_empty of a list of {elem.type}, {fill.name}, is {fill.out}."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.is_empty())
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "true" },
+  { name = "one", code = "[{elem.sample}]", out = "false" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "false" },
+]

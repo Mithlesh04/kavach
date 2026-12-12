@@ -1,0 +1,51 @@
+schema = 1
+item = "approve"
+category = "types"
+about = "An approval whose condition tests a {type} argument doesn't stop a call for which it is false."
+spec = "8.3, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = '''
+type PayError = Declined | Denied(reason: String)
+
+capability Till {
+    fn pay(value: {type}) -> Int ! PayError
+}
+
+type TestTill: Till {
+    fn pay(self, value: {type}) -> Int ! PayError {
+        7
+    }
+}
+
+agent Desk {
+    can Till.pay
+
+    approve Till.pay when {cond} by "finance"
+
+    on pay(value: {type}) -> Int ! PayError {
+        try Till.pay(value)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Till: TestTill())
+    print(try desk.pay({arg}))
+}
+'''
+expect_output = ["7"]
+columns = ["type", "cond", "arg"]
+rows = [
+  ["Int", "value > 50", "40"],
+  ["Int8", "value < 0", "12"],
+  ["UInt32", "value > 4000000000", "3"],
+  ["Float", "value > 50.0", "2.5"],
+  ["Decimal", "value > 50.00", "19.99"],
+  ["BigInt", "value > 123456789012345678901234567890", "-1"],
+  ["Bool", "value", "false"],
+  ["Char", "value == 'x'", "'k'"],
+  ["String", "value == \"vip\"", "\"chai\""],
+  ["[Int]", "value.len() > 3", "[1, 2]"],
+  ["Int?", "value != none", "none"],
+]

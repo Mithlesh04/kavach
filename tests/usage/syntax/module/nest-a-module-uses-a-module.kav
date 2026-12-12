@@ -1,0 +1,34 @@
+// Item: module
+// Category: nest
+// About: A module uses a module of a deeper folder, which uses one beside it; each sees only the pub names of the others.
+// Spec: 10.1, 10.2, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/invoice.kav
+//     use billing.tax.rates
+//
+//     pub fn total(price: Int) -> Int {
+//         price + price * rates.percent / 100
+//     }
+// File: src/billing/tax/rates.kav
+//     use billing.tax.rounding
+//
+//     pub const percent = rounding.whole(18)
+// File: src/billing/tax/rounding.kav
+//     pub fn whole(n: Int) -> Int {
+//         n
+//     }
+// expect output: 118
+
+use invoice
+
+fn main() {
+    print(invoice.total(100))
+}

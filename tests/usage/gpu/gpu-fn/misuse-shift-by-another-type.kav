@@ -1,0 +1,21 @@
+// Item: gpu fn
+// Category: misuse
+// About: Inside a `gpu fn` a shift's amount has the type of what it shifts, so a `UInt32` shifted by an `Int32` is refused.
+// Spec: 1.8, 15.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.bits
+// Fix:
+//     gpu fn scale(x: UInt32, by: UInt32) -> UInt32 {
+//         x << by
+//     }
+// expect compile error
+
+gpu fn scale(x: UInt32, by: Int32) -> UInt32 {
+    x << by                 // error: type-mismatch
+}
+
+fn main() {
+    print(scale(1, 4))
+}

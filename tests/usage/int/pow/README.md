@@ -15,6 +15,7 @@
 | [chain-twice](chain-twice.kav) | chain | positive | pow of a pow |
 | [places-module-constant](places-module-constant.kav) | places | positive | in a module constant |
 | [mix-in-a-for-loop](mix-in-a-for-loop.kav) | mix | positive | the exponent from a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `pow`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 9 rows | results at each type's ends, exponent 0, base 1 and -1 |
 | [misuse-bits-type](misuse-bits-type.kav) | misuse | negative | pow on a `UInt<bits: 12>` |
 | [conformance: number-pow-is-for-whole-numbers](../../../conformance/14-standard-library/number-pow-is-for-whole-numbers.kav) | misuse | conformance | already a conformance test, linked, not copied |

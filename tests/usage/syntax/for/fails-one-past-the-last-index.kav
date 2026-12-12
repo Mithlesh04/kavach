@@ -1,0 +1,22 @@
+// Item: for
+// Category: fails
+// About: A for over 0..=items.len() that reads items[i] gets a warning, and its last round reads one past the last item and panics.
+// Spec: 4.4, 2.19, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range, list.len
+// expect warning
+// expect output: tea
+// expect output: cake
+// expect panic
+
+fn show(items: [String]) {
+    for i in 0..=items.len() {        // warning: always-fails
+        print(items[i])
+    }
+}
+
+fn main() {
+    show(["tea", "cake"])
+}

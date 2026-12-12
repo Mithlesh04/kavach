@@ -1,0 +1,36 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a generic function bound by LogEvent, given events a lambda made with a closure over a local."
+spec = "14.12, 2.9, 3.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, generics, lambda, list.map, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Viewed: LogEvent {
+    page: String
+}
+
+fn write_all<E: LogEvent>(events: [E]) {
+    for event in events {
+        log.{func}(event)
+    }
+}
+
+fn main() {
+    const section = "cart"
+    const pages = [1, 2].map(n => Viewed(page: `{{section}}-{{n}}`))
+    write_all(pages)
+}
+'''
+expect_output = ["{upper} Viewed(page: \"cart-1\")", "{upper} Viewed(page: \"cart-2\")"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

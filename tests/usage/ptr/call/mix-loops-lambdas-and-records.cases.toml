@@ -1,0 +1,51 @@
+schema = 1
+item = "ptr.call"
+category = "mix"
+about = "p.call(a), through a pointer to C's llabs, together with another feature: {how}."
+spec = "10.7, 6.4, 4.1, 4.4, 3.3, 2.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, extern c, ptr.from_int, ptr.address, for, if, operator.compound-assignment, lambda, list.map, record, record.field, string"
+only = "native"
+template = '''
+extern c "c" {
+    const llabs: Ptr<UInt8>
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["counted-in-a-for-loop", "an if on each call's result in a for loop counts the changes bigger than 3", "", '''unsafe {
+        const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+        let far = 0
+        for change in [-3, 4, -5] {
+            if absolute.call(change) > 3 {
+                far += 1
+            }
+        }
+        print(far)
+    }''', "2"],
+  ["in-a-lambda", "a lambda with its own unsafe block calls it for each item of a list in a map", "", '''const absolute: Ptr<fn(Int) -> Int> = unsafe { Ptr.from_int(llabs.address()) }
+    print([-1, 2, -3].map(n => unsafe { absolute.call(n) }))''', "[1, 2, 3]"],
+  ["field-of-a-record", "the pointer is kept as a record's field and called through it", '''type Maths {
+    absolute: Ptr<fn(Int) -> Int>
+}
+
+''', '''const maths = unsafe { Maths(absolute: Ptr.from_int(llabs.address())) }
+    print(unsafe { maths.absolute.call(-9) })''', "9"],
+  ["in-a-template", "the call's result is filled into a string template", "", '''unsafe {
+        const absolute: Ptr<fn(Int) -> Int> = Ptr.from_int(llabs.address())
+        print(`distance {absolute.call(-12)}`)
+    }''', "distance 12"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "calls"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

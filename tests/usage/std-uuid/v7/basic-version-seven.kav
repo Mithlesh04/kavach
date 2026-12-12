@@ -1,0 +1,14 @@
+// Item: std.uuid.v7
+// Category: basic
+// About: uuid.v7 makes a UUID ordered by time, and its version is 7.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+use std.uuid
+
+fn main() {
+    print(uuid.v7().version())
+}

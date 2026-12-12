@@ -11,7 +11,7 @@
 | [nest-per-class](nest-per-class.kav) | nest | positive | median inside map |
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then median |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | if let over dict values, a match with a guard, a field after filter, an error function with `try`, a generic key, tasks, an example, after a while loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one, two, unsorted, repeated, Int8 limits, floats |
 | [misuse-text-values](misuse-text-values.kav) | misuse | negative | a lambda giving text |
 | n/a | fails | | median fails only where its lambda does |

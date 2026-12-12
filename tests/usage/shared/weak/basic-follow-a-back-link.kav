@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: weak.shared, shared.get, if-let, record
+// Uses: weak.shared, shared.get, if let, record
 // expect output: asha plays for blue
 
 type Team {

@@ -1,0 +1,26 @@
+schema = 1
+item = "if"
+category = "edges"
+about = "An if at an edge: {edge}."
+spec = "4.1, 1.9, 1.8, 3.10, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "fn, operator.compare"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["edge", "top", "code", "out"]
+rows = [
+  ["the-branch-not-taken-never-runs", "fn divisor() -> Int {\n    0\n}\n\n", "const ready = false\n    if ready {\n        print(10 / divisor())\n    } else {\n        print(\"skipped\")\n    }", "skipped"],
+  ["false-with-no-else-runs-nothing", "", "const hidden = false\n    if hidden {\n        print(\"shown\")\n    }\n    print(\"done\")", "done"],
+  ["the-last-of-six-branches", "", "const level = 9\n    if level == 1 {\n        print(\"one\")\n    } else if level == 2 {\n        print(\"two\")\n    } else if level == 3 {\n        print(\"three\")\n    } else if level == 4 {\n        print(\"four\")\n    } else if level == 5 {\n        print(\"five\")\n    } else {\n        print(\"many\")\n    }", "many"],
+  ["five-levels-deep", "", "const depth = 5\n    if depth > 0 {\n        if depth > 1 {\n            if depth > 2 {\n                if depth > 3 {\n                    if depth > 4 {\n                        print(\"deepest\")\n                    }\n                }\n            }\n        }\n    }", "deepest"],
+  ["unicode-text-compared", "", "const greeting = \"नमस्ते\"\n    if greeting == \"नमस्ते\" {\n        print(greeting)\n    }", "नमस्ते"],
+  ["empty-text-is-no-condition-but-a-test-is", "", "const name = \"\"\n    if name.is_empty() {\n        print(\"no name\")\n    }", "no name"],
+  ["the-largest-int-compared", "", "const big = 9223372036854775807\n    if big == 9223372036854775807 {\n        print(\"largest\")\n    }", "largest"],
+  ["the-condition-is-worked-out-once", "fn ask() -> Bool {\n    print(\"asked\")\n    true\n}\n\n", "if ask() {\n        print(\"then\")\n    } else {\n        print(\"else\")\n    }", "asked\nthen"],
+  ["a-branch-value-of-none", "", "const known = false\n    const found: Int? = if known { 1 } else { none }\n    print(found ?? 0)", "0"],
+]

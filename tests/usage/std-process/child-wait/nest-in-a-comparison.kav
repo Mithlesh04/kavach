@@ -1,0 +1,17 @@
+// Item: std.process.Child.wait
+// Category: nest
+// About: wait is called inside a comparison of its code.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    print(child.wait().code == 0)
+}

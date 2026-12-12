@@ -1,0 +1,31 @@
+schema = 1
+item = "context"
+category = "edges"
+about = "context {how}."
+spec = "5.7, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch"
+template = '''
+fn read(path: String) -> String ! Error {
+    if path != "app.toml" {
+        fail Error({message})
+    }
+    "port = 80"
+}
+
+fn load(path: String) -> String ! Error {
+    {body}
+}
+
+fn main() {
+    print(load("x.toml") catch e => `{{e}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "message", "body", "out"]
+rows = [
+  ["empty-text", "that is empty text still adds its colon and space", "\"no file\"", "try read(path) context \"\"", ": no file"],
+  ["unicode", "in another script", "\"no file\"", "try read(path) context \"सेटिंग\"", "सेटिंग: no file"],
+  ["success-is-unchanged", "on a call that succeeds leaves its value as it is", "\"no file\"", "const _asked = path\n    try read(\"app.toml\") context \"loading\"", "port = 80"],
+]

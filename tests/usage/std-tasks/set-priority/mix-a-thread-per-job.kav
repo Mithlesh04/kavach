@@ -1,0 +1,33 @@
+// Item: std.tasks.set_priority
+// Category: mix
+// About: Each job of a list of records gets a spawn thread whose priority an if picks from the record's field; main waits for them in the order spawned.
+// Spec: 9.9, 9.8, 9.1, 2.4, 4.1, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: record, for, if, spawn, task.wait, catch, list.push
+// expect output: sound done at High
+// expect output: backup done at Low
+
+use std.tasks
+
+type Job {
+    name: String
+    urgent: Bool
+}
+
+fn main() {
+    const jobs = [Job(name: "sound", urgent: true), Job(name: "backup", urgent: false)]
+    let running: [Task<String>] = []
+    for job in jobs {
+        const level = if job.urgent { Priority.High } else { Priority.Low }
+        running.push(spawn thread {
+            tasks.set_priority(level)
+            `{job.name} done at {level}`
+        })
+    }
+    for task in running {
+        print(task.wait() catch "stopped")
+    }
+}

@@ -1,0 +1,34 @@
+schema = 1
+item = "env.KAVACH_FAKE_SOUND_DEVICES"
+category = "basic"
+about = "KAVACH_FAKE_SOUND_DEVICES={devices} replaces the sound devices audio.outputs() and audio.inputs() list, leaving out an entry that doesn't read as one: {what}."
+spec = "14.27, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.audio.outputs, std.audio.inputs, list.map, list.sort"
+needs = "audio"
+env = { KAVACH_FAKE_SOUND_DEVICES = "{devices}" }
+template = '''
+use std.audio
+
+fn outputs() -> [String] uses Audio {
+    audio.outputs().map(d => `{{d.name}}/{{d.channels}}`).sort()
+}
+
+fn inputs() -> [String] uses Microphone {
+    audio.inputs().map(d => `{{d.name}}/{{d.channels}}`).sort()
+}
+
+fn main() {
+    print(outputs())
+    print(inputs())
+}
+'''
+expect_output = ["{outs}", "{ins}"]
+columns = ["name", "devices", "outs", "ins", "what"]
+rows = [
+  ["outputs-and-input",  "output:2:Speakers;output:6:Living room;input:1:Desk mic", "[\"Living room/6\", \"Speakers/2\"]", "[\"Desk mic/1\"]", "two outputs and an input" ],
+  ["name-with-colons",   "output:6:surround51:CARD=PCH,DEV=0",                       "[\"surround51:CARD=PCH,DEV=0/6\"]",   "[]",                "the name is last, so it may hold `:`" ],
+  ["entries-left-out",   "output:two:Speakers;speaker:2:Desk;output:2:Phones",       "[\"Phones/2\"]",                       "[]",                "channels that aren't a number and a kind that is neither output nor input are left out" ],
+  ["inputs-only",        "input:2:Line in;input:1:Desk mic",                         "[]",                                   "[\"Desk mic/1\", \"Line in/2\"]", "no output listed" ],
+]

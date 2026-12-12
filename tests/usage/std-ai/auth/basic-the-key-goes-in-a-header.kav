@@ -1,0 +1,15 @@
+// Item: std.ai.Anthropic.auth
+// Category: basic
+// About: Anthropic's provider says the key goes in the header x-api-key.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: x-api-key
+
+fn main() {
+    match Anthropic().auth(Model(name: "claude-haiku-5-5")) {
+        Auth.InHeader(name) => print(name),
+        _ => print("somewhere else"),
+    }
+}

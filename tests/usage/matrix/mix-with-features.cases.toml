@@ -1,0 +1,102 @@
+schema = 1
+item = "matrix"
+category = "mix"
+about = "A matrix {what}."
+spec = "2.17, 14.33, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "use, {uses}"
+template = '''
+use std.tensor
+
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["returned-and-shown-in-a-template", "returned from a function shows its shape and rows in a template", "1.11", "fn", '''fn scaled(m: Tensor<Float>, k: Float) -> Tensor<Float> {
+    m * k
+}''', '''const m = scaled(tensor.of_rows([[1.0, 2.0], [3.0, 4.0]]), 0.5)
+    print(`shape {m.shape}, rows {m.to_rows()}`)''', "shape [2, 2], rows [[0.5, 1.0], [1.5, 2.0]]"],
+  ["rows-summed-in-a-for-loop", "is read as rows whose sums are numbered by enumerate in a for loop", "4.4, 14.2", "for, list.map, list.sum, list.enumerate", '''fn row_totals(m: Tensor<Float>) -> [Float] {
+    m.to_rows().map(r => r.sum(x => x))
+}''', '''const m = tensor.of_rows([[7.0, 9.0], [4.0, 6.0], [1.5, 0.5]])
+    for (i, total) in row_totals(m).enumerate() {
+        print(`row {i}: {total}`)
+    }''', "row 0: 16.0\nrow 1: 10.0\nrow 2: 2.0"],
+  ["shape-matched-with-a-guard", "has its two sizes matched as a tuple, with a guard for a square", "4.3, 2.3", "match, tuple", '''fn kind(m: Tensor<Float>) -> String {
+    match (m.shape[0], m.shape[1]) {
+        (rows, cols) if rows == cols => `square {rows} by {cols}`,
+        (1, cols) => `a row of {cols}`,
+        (rows, cols) => `{rows} by {cols}`,
+    }
+}''', '''print(kind(tensor.eye<Float>(3)))
+    print(kind(tensor.of_rows([[1.0, 2.0]])))
+    print(kind(tensor.ones<Float>([3, 2])))''', "square 3 by 3\na row of 2\n3 by 2"],
+  ["in-a-generic-function", "is read on its diagonal by a generic function bounded by Number, for Int and Float matrices", "2.9, 4.4, 2.19", "generics, for, let", '''fn trace<T: Number>(m: Tensor<T>) -> T {
+    let total = T(0)
+    for i in 0..m.shape[0] {
+        total += m[i, i]
+    }
+    total
+}''', '''print(trace(tensor.of_rows([[1, 2], [3, 4]])), trace(tensor.eye<Float>(3)))''', "5 3.0"],
+  ["record-field-and-method", "is a record's field, multiplied in the record's method", "2.4, 2.5", "record", '''type Layer {
+    weights: Tensor<Float>
+
+    fn apply(self, input: Tensor<Float>) -> Tensor<Float> {
+        input @ self.weights
+    }
+}''', '''const layer = Layer(weights: tensor.of_rows([[1.0, 0.0], [0.0, 2.0]]))
+    print(layer.apply(tensor.of_rows([[3.0, 4.0]])).to_rows())''', "[[3.0, 8.0]]"],
+  ["power-in-a-while-loop", "of Ints is multiplied by itself in a while loop, up to a module constant", "1.13, 4.5", "module-constant, while, let", '''const steps = 3''', '''const shift = tensor.of_rows([[1, 1], [0, 1]])
+    let m = shift
+    let n = 1
+    while n < steps {
+        m = m @ shift
+        n += 1
+    }
+    print(m.to_rows())''', "[[1, 3], [0, 1]]"],
+  ["solved-in-a-function-that-can-fail", "is solved with try in a function that can fail with tensor.Singular, and main catches the singular one", "5.2, 5.3", "try, catch", '''fn solved(a: Tensor<Float>, b: Tensor<Float>) -> [Float] ! tensor.Singular {
+    (try a.solve(b)).items
+}''', '''const b = tensor.of([3.0, 5.0])
+    print(solved(tensor.of_rows([[2.0, 1.0], [1.0, 3.0]]), b) catch _ => [])
+    print(solved(tensor.of_rows([[1.0, 2.0], [2.0, 4.0]]), b) catch _ => [])''', "[0.8, 1.4]\n[]"],
+  ["summed-in-spawned-tasks", "is summed in two spawned tasks, added after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn total(m: Tensor<Int>) -> Int {
+    m.sum()
+}''', '''const a = spawn total(tensor.of_rows([[1, 2], [3, 4]]))
+    const b = spawn total(tensor.of_rows([[10, 20]]))
+    print((a.wait() catch 0) + (b.wait() catch 0))''', "40"],
+  ["dict-values-in-a-for-loop", "is a dict's value, read by index and counted by len in a for loop over the dict", "2.2, 4.4, 2.19", "dict, for", '''fn corner(m: Tensor<Int>) -> Int {
+    m[0, 0]
+}''', '''const boards = {"a": tensor.of_rows([[5, 1], [2, 2]]), "b": tensor.of_rows([[7]])}
+    for (name, board) in boards {
+        print(`{name}: {corner(board)} of {board.len()}`)
+    }''', "a: 5 of 4\nb: 7 of 1"],
+  ["mask-in-an-if", "is indexed by a mask against a module constant, tested in an if", "1.13, 4.1", "module-constant, if", '''const limit = 2.5''', '''const m = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    const big = m[m > limit]
+    if big.len() > 1 {
+        print(`{big.len()} above {limit}: {big.items}`)
+    }''', "2 above 2.5: [3.0, 4.0]"],
+  ["made-in-an-example", "made by a function is compared as rows in its example line", "7.6", "example", '''fn diagonal(a: Float, b: Float) -> [[Float]]
+    example diagonal(2.0, 3.0) == [[2.0, 0.0], [0.0, 3.0]]
+{
+    (tensor.eye<Float>(2) * tensor.of([a, b])).to_rows()
+}''', '''print(diagonal(1.5, 4.0))''', "[[1.5, 0.0], [0.0, 4.0]]"],
+  ["transposed-in-a-test-block", "is transposed by a function with a require, checked by a test block", "7.1, 11.8", "require, test, assert", '''fn flip(m: Tensor<Int>) -> Tensor<Int>
+    require m.dims() == 2
+{
+    m.transpose()
+}
+
+test "flip swaps rows and columns" {
+    assert flip(tensor.of_rows([[1, 2, 3]])).shape == [3, 1]
+}''', '''print(flip(tensor.of_rows([[1, 2], [3, 4]])).to_rows())''', "[[1, 3], [2, 4]]"],
+  ["record-field-printed", "as a record's field prints as a Tensor record inside it", "2.4, 1.11", "record, print", '''type Image {
+    name: String
+    pixels: Tensor<Int>
+}''', '''print(Image(name: "dot", pixels: tensor.of_rows([[0, 9], [9, 0]])))''', "Image(name: \"dot\", pixels: Tensor(shape: [2, 2], items: [0, 9, 9, 0]))"],
+]

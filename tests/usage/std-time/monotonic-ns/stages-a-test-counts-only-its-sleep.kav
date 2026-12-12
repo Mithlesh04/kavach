@@ -1,0 +1,20 @@
+// Item: std.time.monotonic_ns
+// Category: stages
+// About: Run for real, monotonic_ns counts the time that passed; under kavach test on a frozen clock it counts only what the test slept.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, std.time.sleep
+// Needs: clock
+// Stages: test
+// expect test pass
+
+use std.time
+
+test "only the sleep counts" {
+    time.freeze(0)
+    const start = time.monotonic_ns()
+    time.sleep(2.ms)
+    assert time.monotonic_ns() - start == 2_000_000
+}

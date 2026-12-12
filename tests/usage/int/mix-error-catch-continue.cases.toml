@@ -1,0 +1,55 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function fails with an Error when `{cond}` holds for a reading of type {in_type}, and the loop's catch prints the error and goes on with `continue`."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 5.1, 5.3, 5.5, 4.4, 4.6, 1.7, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, continue, for, string"
+template = '''
+fn accept(reading: {in_type}) -> {in_type} ! Error {
+    if {cond} {
+        fail Error(`refused {{reading}}`)
+    }
+    reading
+}
+
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    for reading in readings {
+        const value = accept(reading) catch e => {
+            print(e)
+            continue
+        }
+        print(`accepted {{value}}`)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "in_type", "cond", "a", "b", "first", "second"]
+rows = [
+  ["abs", "int.abs", "UInt8", "reading.abs() > 7", "7", "12", "accepted 7", "refused 12"],
+  ["neg", "int.neg", "Int16", "reading.neg() > -12", "-7", "12", "refused -7", "accepted 12"],
+  ["bit-not", "int.bit_not", "UInt16", "reading.bit_not() > 65523", "7", "12", "refused 7", "accepted 12"],
+  ["count-ones", "int.count_ones", "Int32", "reading.count_ones() > 2", "-7", "12", "refused -7", "accepted 12"],
+  ["leading-zeros", "int.leading_zeros", "UInt32", "reading.leading_zeros() > 28", "7", "12", "refused 7", "accepted 12"],
+  ["trailing-zeros", "int.trailing_zeros", "UInt64", "reading.trailing_zeros() > 0", "7", "12", "accepted 7", "refused 12"],
+  ["add", "int.add", "Int<bits: 12>", "reading.add(5) > -2", "-7", "12", "accepted -7", "refused 12"],
+  ["sub", "int.sub", "UInt<bits: 12>", "reading.sub(5) > 2", "7", "12", "accepted 7", "refused 12"],
+  ["mul", "int.mul", "Int<bits: 24>", "reading.mul(3) > -21", "-7", "12", "accepted -7", "refused 12"],
+  ["div", "int.div", "Int<range: -20..=20>", "reading.div(4) > -1", "-7", "12", "accepted -7", "refused 12"],
+  ["rem", "int.rem", "Int", "reading.rem(4) > -3", "-7", "12", "accepted -7", "refused 12"],
+  ["mod", "int.mod", "Int8", "reading.mod(4) > 0", "-7", "12", "refused -7", "accepted 12"],
+  ["div-floor", "int.div_floor", "UInt8", "reading.div_floor(4) > 1", "7", "12", "accepted 7", "refused 12"],
+  ["min", "int.min", "Int16", "reading.min(10) > -7", "-7", "12", "accepted -7", "refused 12"],
+  ["max", "int.max", "UInt16", "reading.max(10) > 10", "7", "12", "accepted 7", "refused 12"],
+  ["clamp", "int.clamp", "Int32", "reading.clamp(0, 10) > 0", "-7", "12", "accepted -7", "refused 12"],
+  ["bit-and", "int.bit_and", "UInt32", "reading.bit_and(6) > 4", "7", "12", "refused 7", "accepted 12"],
+  ["bit-or", "int.bit_or", "UInt64", "reading.bit_or(6) > 7", "7", "12", "accepted 7", "refused 12"],
+  ["wrapping-add", "int.wrapping_add", "Int<bits: 12>", "reading.wrapping_add(120) > 113", "-7", "12", "accepted -7", "refused 12"],
+  ["pow", "int.pow", "Int", "reading.pow(2) > 49", "-7", "12", "accepted -7", "refused 12"],
+  ["compare", "int.compare", "Int<bits: 24>", "reading.compare(10) < 0", "-7", "12", "refused -7", "accepted 12"],
+  ["is-even", "int.is_even", "Int", "reading.is_even()", "-7", "12", "accepted -7", "refused 12"],
+  ["is-odd", "int.is_odd", "Int", "reading.is_odd()", "-7", "12", "refused -7", "accepted 12"],
+  ["checked-add", "int.checked_add", "Int8", "reading.checked_add(120) == none", "-7", "12", "accepted -7", "refused 12"],
+]

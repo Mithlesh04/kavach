@@ -12,15 +12,15 @@
 
 use std.system
 
-fn cache_disk(disks: [Disk]) -> String {
-    disks.find(d => d.kind == DiskKind.Ssd and not d.removable)?.name ?? "none"
+fn cache_disk(disks: [system.Disk]) -> String {
+    disks.find(d => d.kind == system.DiskKind.Ssd and not d.removable)?.name ?? "none"
 }
 
 fn main() {
     const disks = [
-        Disk(name: "sda", model: "Disk A", size: 500_000_000_000, kind: DiskKind.Hdd, removable: false),
-        Disk(name: "sdb", model: "Pen", size: 32_000_000_000, kind: DiskKind.Ssd, removable: true),
-        Disk(name: "nvme0n1", model: "Disk B", size: 1_000_000_000_000, kind: DiskKind.Ssd, removable: false),
+        system.Disk(name: "sda", model: "Disk A", size: 500_000_000_000, kind: system.DiskKind.Hdd, removable: false),
+        system.Disk(name: "sdb", model: "Pen", size: 32_000_000_000, kind: system.DiskKind.Ssd, removable: true),
+        system.Disk(name: "nvme0n1", model: "Disk B", size: 1_000_000_000_000, kind: system.DiskKind.Ssd, removable: false),
     ]
     print(cache_disk(disks))
     print(cache_disk([]))

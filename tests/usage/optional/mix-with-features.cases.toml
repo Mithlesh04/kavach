@@ -1,0 +1,109 @@
+schema = 1
+item = "optional"
+category = "mix"
+about = "An optional {what}."
+spec = "2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["int-dict-read-with-a-default", "Int from a module constant's dict gets a default with ?? in a for loop", "1.13, 2.2, 4.4", "module-constant, dict, for, operator.default", '''const prices = {"tea": 30, "jam": 120}''', '''for item in ["tea", "rice", "jam"] {
+        print(`{item}: {prices[item] ?? 0}`)
+    }''', "tea: 30\nrice: 0\njam: 120"],
+  ["float-match-with-a-guard", "Float is matched on none, then on a name with a guard, for each item of a list", "4.3, 2.2, 3.4", "match, list.map, function-values", '''fn grade(score: Float?) -> String {
+    match score {
+        none => "absent",
+        s if s >= 50.0 => "pass",
+        _ => "fail",
+    }
+}''', '''const scores: [Float?] = [72.5, none, 31.0]
+    print(scores.map(grade))''', '["pass", "absent", "fail"]'],
+  ["string-field-through-a-method", "String field is read through ?. with a method, and ?? falls back to another field", "2.4, 4.4", "record, for, operator.optional-chain, operator.default, string.upper", '''type Profile {
+    name: String
+    nickname?: String
+}''', '''const people = [Profile(name: "Asha", nickname: "ash"), Profile(name: "Ravi")]
+    for p in people {
+        print(p.nickname?.upper() ?? p.name)
+    }''', "ASH\nRavi"],
+  ["char-from-first", "Char from first() is asked a question through ?., and printed with a default", "14.2, 2.2", "string.chars, list.first, char.is_upper, operator.optional-chain, operator.default", '''fn initial(word: String) -> Char? {
+    word.chars().first()
+}''', '''print(initial("Asha")?.is_upper() ?? false, initial("") ?? '-')''', "true -"],
+  ["bool-in-if-let", "Bool read from a dict is taken with if let, and else runs when the key is missing", "1.13, 4.2, 4.4", "module-constant, dict, if let, for", '''const flags = {"dark": true, "beta": false}''', '''for name in ["dark", "sound"] {
+        if let enabled = flags[name] {
+            print(`{name}: {enabled}`)
+        } else {
+            print(`{name}: not set`)
+        }
+    }''', "dark: true\nsound: not set"],
+  ["decimal-with-a-default", "Decimal read from a dict gets 0.00 with ??, and the difference keeps two places", "2.1, 1.11, 1.13", "module-constant, dict, decimal, operator.default", '''const discounts: {String: Decimal} = {"FEST": 50.00, "NEW": 10.50}
+
+fn price_after(code: String) -> Decimal {
+    const price: Decimal = 499.00
+    price - (discounts[code] ?? 0.00)
+}''', '''print(price_after("FEST"), price_after("NONE"), price_after("NEW"))''', "449.00 499.00 488.50"],
+  ["list-through-a-method-with-a-lambda", "list read from a dict is filtered through ?., and ?? gives an empty list when the key is missing", "1.13, 2.2, 14.2", "module-constant, dict, list.filter, operator.optional-chain, operator.default", '''const groups = {"small": [3, 4], "large": [9]}''', '''print(groups["small"]?.filter(n => n > 3) ?? [], groups["huge"]?.filter(n => n > 3) ?? [])''', "[4] []"],
+  ["record-in-a-chain", "record from find is read through a chain of ?. into an optional field's field, in a for loop", "2.4, 14.2, 4.4", "record, list.find, for, operator.optional-chain, operator.default", '''type Address {
+    city: String
+}
+
+type User {
+    name: String
+    address?: Address
+}''', '''const users = [User(name: "Asha", address: Address(city: "Pune")), User(name: "Ravi")]
+    for name in ["Asha", "Ravi", "Meera"] {
+        print(users.find(u => u.name == name)?.address?.city ?? "unknown")
+    }''', "Pune\nunknown\nunknown"],
+  ["union-variants-and-none", "union is matched by its variants and none, each item of a list", "2.6, 4.3, 14.2", "union, match, list.map, list.join, function-values", '''type Payment = Cash | Card(last4: String)
+
+fn describe(p: Payment?) -> String {
+    match p {
+        Payment.Cash => "cash",
+        Payment.Card(last4) => `card {last4}`,
+        none => "unpaid",
+    }
+}''', '''const payments: [Payment?] = [Payment.Card(last4: "4242"), none, Payment.Cash]
+    print(payments.map(describe).join(", "))''', "card 4242, unpaid, cash"],
+  ["tuple-from-a-dict-in-if-let", "tuple read from a module constant's dict is taken with if let, and its items read by position", "1.13, 2.3, 4.2", "module-constant, dict, tuple, if let", '''const spans: {String: (Int, Int)} = {"morning": (9, 12), "evening": (17, 21)}
+
+fn hours(shift: String) -> Int {
+    if let s = spans[shift] {
+        s.1 - s.0
+    } else {
+        0
+    }
+}''', '''print(hours("morning"), hours("night"), hours("evening"))''', "3 0 4"],
+  ["function-field", "function in a record field is called only when it is there, in a for loop", "2.4, 3.3, 3.4, 4.2, 4.4", "record, lambda, function-values, if let, for", '''type Step {
+    name: String
+    apply: (fn(Int) -> Int)?
+}''', '''const steps = [Step(name: "double", apply: n => n * 2), Step(name: "skip", apply: none), Step(name: "add one", apply: n => n + 1)]
+    let value = 5
+    for step in steps {
+        if let f = step.apply {
+            value = f(value)
+        }
+    }
+    print(value)''', "11"],
+  ["chained-defaults-in-a-generic-function", "of a type parameter gets ?? chained to an optional and then a value", "2.9", "generics, operator.default", '''fn first_of<T>(a: T?, b: T?, fallback: T) -> T {
+    a ?? b ?? fallback
+}''', '''print(first_of(none, 4, 0), first_of(none, none, "guest"))''', "4 guest"],
+  ["from-spawned-tasks", "String given by spawned tasks is printed after both waits, none and all", "9.1, 5.3, 1.11", "spawn, task.wait, catch, if", '''fn lookup(id: Int) -> String? {
+    if id == 1 { "Asha" } else { none }
+}''', '''const found = spawn lookup(1)
+    const missing = spawn lookup(2)
+    print(found.wait() catch none, missing.wait() catch none)''', "Asha none"],
+  ["default-in-an-example", "dict read with a ?? default is checked by example lines", "7.6, 2.2", "example, dict, operator.default", '''fn port_of(settings: {String: Int}) -> Int
+    example port_of({"port": 9000}) == 9000
+    example port_of({:}) == 8080
+{
+    settings["port"] ?? 8080
+}''', '''print(port_of({"host": 1}))''', "8080"],
+]

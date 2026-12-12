@@ -13,7 +13,7 @@
 | [nest-in-map](nest-in-map.kav) | nest | positive | inside a list's map |
 | [chain-abs](chain-abs.kav) | chain | positive | sum, then abs |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-a-generic-with-an-example.cases.toml](mix-a-generic-with-an-example.cases.toml) | mix | positive, 4 rows | a generic function with a `Number` bound, a `require` and an `example` line |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty Int and Float, equal values, exact float sums |
 | [misuse-text-sum](misuse-text-sum.kav) | misuse | negative | a lambda giving text |
 | [fails-overflow](fails-overflow.kav) | fails | failure | an `Int8` sum past 127 |

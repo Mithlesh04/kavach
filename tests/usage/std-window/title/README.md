@@ -9,3 +9,4 @@
 | [nest-title-in-text](nest-title-in-text.kav) | nest | positive | in a template and a comparison |
 | [misuse-set-title-takes-text](misuse-set-title-takes-text.kav) | misuse | negative | a number as the title |
 | n/a | inputs, chain | | it takes no arguments, and gives `String`, covered by the `string` group |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

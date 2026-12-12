@@ -1,0 +1,20 @@
+schema = 1
+item = "inout"
+category = "chain"
+about = "A function with an inout parameter also gives a result that feeds the next call: {chain}."
+spec = "3.9, 3.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "let, list, optional, int.abs, string.upper"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "top", "code", "out"]
+rows = [
+  ["then-abs", "fn take(inout balance: Int, amount: Int) -> Int {\n    balance -= amount\n    balance\n}\n\n", "let balance = 10\n    const owed = take(balance, 25).abs()\n    print(owed, balance)", "15 -15"],
+  ["then-a-default-then-upper", "fn take_last(inout names: [String]) -> String? {\n    names.pop()\n}\n\n", "let names = [\"asha\", \"ravi\"]\n    const shout = (take_last(names) ?? \"\").upper()\n    print(shout, names)", "RAVI [\"asha\"]"],
+  ["into-another-inout-call", "fn bump(inout n: Int) -> Int {\n    n += 1\n    n\n}\n\n", "let a = 1\n    let b = 0\n    b += bump(a)\n    print(a, b)", "2 2"],
+]

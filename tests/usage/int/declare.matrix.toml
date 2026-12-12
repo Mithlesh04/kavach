@@ -25,6 +25,11 @@ spelling = [
   { name = "uint-bits-3",   type = "UInt<bits: 3>",       value = "7" },
   { name = "range-left-out", type = "Int<range: 0..10>",  value = "9" },
   { name = "range-included", type = "Int<range: -3..=3>", value = "-3" },
+  { name = "int-bits-1",     type = "Int<bits: 1>",       value = "-1" },
+  { name = "uint-bits-1",    type = "UInt<bits: 1>",      value = "1" },
+  { name = "int-bits-256",   type = "Int<bits: 256>",     value = "-5" },
+  { name = "uint-bits-65535", type = "UInt<bits: 65535>", value = "7" },
+  { name = "range-one-value", type = "Int<range: 7..=7>", value = "7" },
 ]
 form = [
   { name = "with its type written",  code = "{bind} count: {spelling.type} = {spelling.value}" },

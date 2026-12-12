@@ -13,6 +13,9 @@
 | [chain-a-new-sampler-writes-its-first](chain-a-new-sampler-writes-its-first.kav) | chain | positive | a level method called at once |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | used in a lambda |
 | [mix-calls-below-the-level-still-count](mix-calls-below-the-level-still-count.kav) | mix | positive | with `level = "warn"` |
+| [mix-tasks-share-the-count](mix-tasks-share-the-count.kav) | mix | positive | copies given to two spawned tasks count together |
+| [mix-an-optional-sampler-field](mix-an-optional-sampler-field.kav) | mix | positive | an optional field called with `?.` |
+| [mix-a-level-chosen-by-a-guard](mix-a-level-chosen-by-a-guard.kav) | mix | positive | levels chosen by `match` guards count together |
 | [edges-every-one](edges-every-one.kav) | edges | positive | `every: 1` |
 | [misuse-a-type-that-isnt-an-event](misuse-a-type-that-isnt-an-event.kav) | misuse | negative | `String` for `E` |
 | [fails-every-below-one](fails-every-below-one.kav) | fails | failure | a negative `every` |

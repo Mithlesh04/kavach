@@ -1,0 +1,48 @@
+schema = 1
+item = "module-constant"
+category = "types"
+about = "A module constant of type {elem.type}, {form.about}."
+spec = "1.13, 2.1, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, optional, list"
+strength = "pairwise"
+template = '''
+{form.decl}
+
+fn show() {
+    print({form.read})
+}
+
+fn main() {
+    show()
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "typed"
+about = "with its type written, read by a function"
+decl = "const value: {elem.type} = {elem.sample}"
+read = "value"
+
+[[axes.form]]
+name = "optional"
+about = "as an optional, read with ??"
+decl = "const value: {elem.type}? = {elem.sample}"
+read = "value ?? {elem.other}"
+
+[[axes.form]]
+name = "in-a-list"
+about = "as the first item of a list"
+decl = "const values: [{elem.type}] = [{elem.sample}, {elem.other}]"
+read = "values[0]"
+
+[[axes.form]]
+name = "public"
+about = "marked pub"
+decl = "pub const value: {elem.type} = {elem.sample}"
+read = "value"

@@ -1,0 +1,32 @@
+// Item: kavach-toml.package
+// Category: places
+// About: A path dependency's own [package] sits in its own kavach.toml, and the project uses it by the name its entry gives.
+// Spec: 10.12, 10.4, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), kavach-toml.dependencies
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     money = { path = "libs/money" }
+// File: libs/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "2.1.0"
+//     edition = "2026"
+//     description = "Whole cents, never floats"
+// File: libs/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         amount * 100
+//     }
+// expect output: 1250
+
+use money
+
+fn main() {
+    print(money.cents(12) + 50)
+}

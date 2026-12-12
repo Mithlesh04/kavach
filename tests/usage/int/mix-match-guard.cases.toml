@@ -1,0 +1,46 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{method} worked out in a match, whose arms take 0 and then a guard on the sign: -7 gives {first}, 12 gives {second}."
+spec = "14.2, 2.16, 1.8, 5.6, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: Int) -> String {
+    match reading.{method} {
+        0 => "zero",
+        result if result < 0 => `below zero: {{result}}`,
+        result => `above zero: {{result}}`,
+    }
+}
+
+fn main() {
+    print(describe(-7))
+    print(describe(12))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "method", "first", "second"]
+rows = [
+  ["abs", "int.abs", "abs()", "above zero: 7", "above zero: 12"],
+  ["neg", "int.neg", "neg()", "above zero: 7", "below zero: -12"],
+  ["bit-not", "int.bit_not", "bit_not()", "above zero: 6", "below zero: -13"],
+  ["count-ones", "int.count_ones", "count_ones()", "above zero: 62", "above zero: 2"],
+  ["leading-zeros", "int.leading_zeros", "leading_zeros()", "zero", "above zero: 60"],
+  ["trailing-zeros", "int.trailing_zeros", "trailing_zeros()", "zero", "above zero: 2"],
+  ["add", "int.add", "add(5)", "below zero: -2", "above zero: 17"],
+  ["sub", "int.sub", "sub(5)", "below zero: -12", "above zero: 7"],
+  ["mul", "int.mul", "mul(3)", "below zero: -21", "above zero: 36"],
+  ["div", "int.div", "div(4)", "below zero: -1", "above zero: 3"],
+  ["rem", "int.rem", "rem(4)", "below zero: -3", "zero"],
+  ["mod", "int.mod", "mod(4)", "above zero: 1", "zero"],
+  ["div-floor", "int.div_floor", "div_floor(4)", "below zero: -2", "above zero: 3"],
+  ["min", "int.min", "min(10)", "below zero: -7", "above zero: 10"],
+  ["max", "int.max", "max(10)", "above zero: 10", "above zero: 12"],
+  ["bit-and", "int.bit_and", "bit_and(6)", "zero", "above zero: 4"],
+  ["bit-or", "int.bit_or", "bit_or(6)", "below zero: -1", "above zero: 14"],
+  ["wrapping-add", "int.wrapping_add", "wrapping_add(5)", "below zero: -2", "above zero: 17"],
+  ["pow", "int.pow", "pow(2)", "above zero: 49", "above zero: 144"],
+  ["clamp", "int.clamp", "clamp(0, 10)", "zero", "above zero: 10"],
+]

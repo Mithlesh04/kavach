@@ -1,0 +1,36 @@
+// Item: std.clipboard.read_files
+// Category: mix
+// About: read_files' optional decides a union variant with if let, and a match with a guard on the variant's payload names what is pasted; the fake holds no files, so text is pasted.
+// Spec: 14.17, 11.5, 11.8, 2.6, 2.7, 4.2, 4.3, 4.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, union, if let, match, catch, for, std.clipboard.read_text, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+type Paste = Files(paths: [String]) | Text(value: String) | Empty
+
+fn what_to_paste() -> Paste uses Clipboard {
+    const files = clipboard.read_files() catch _ => return Paste.Empty
+    if let paths = files {
+        return Paste.Files(paths: paths)
+    }
+    const text = clipboard.read_text() catch _ => return Paste.Empty
+    Paste.Text(value: text)
+}
+
+test "the fake holds no files, so the newest text is pasted" uses Clipboard {
+    assert what_to_paste() == Paste.Empty
+    for note in ["first", "second"] {
+        try clipboard.write_text(note)
+    }
+    const label = match what_to_paste() {
+        Paste.Files(paths) => `{paths.len()} files`,
+        Paste.Text(value) if value.len() > 3 => `text {value}`,
+        Paste.Text(_) => "short text",
+        Paste.Empty => "nothing",
+    }
+    assert label == "text second"
+}

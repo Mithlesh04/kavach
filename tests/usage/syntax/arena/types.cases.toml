@@ -1,0 +1,18 @@
+schema = 1
+item = "arena"
+category = "types"
+about = "A {type} made inside an arena is its value, so it is copied out."
+spec = "6.3, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const kept: {type} = arena {
+        const made: {type} = {sample}
+        made
+    }
+    print(kept)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

@@ -1,0 +1,28 @@
+schema = 1
+item = "json.text"
+category = "mix"
+about = "text() fills a record's name and its optional email in a lambda, and ?. with ?? reads the email: {name}."
+spec = "2.12, 2.4, 2.7, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, lambda, list.map, list.join, json.list, json.index, operator.optional-chain, operator.default, string.lower"
+template = '''
+type Contact {
+    name: String
+    email?: String
+}
+
+fn main() {
+    const doc: Json = {doc}
+    const contacts = (doc["people"].list() ?? []).map(p => Contact(name: p["name"].text() ?? "?", email: p["email"].text()))
+    print(contacts.map(c => c.email?.lower() ?? `no email for {{c.name}}`).join("; "))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "doc", "shown"]
+rows = [
+  ["one-with-and-one-without", '{"people": [{"name": "Asha", "email": "ASHA@X.IN"}, {"name": "Ravi"}]}', 'asha@x.in; no email for Ravi'],
+  ["an-email-that-is-a-number", '{"people": [{"name": "Mei", "email": 42}]}',                            'no email for Mei'],
+  ["a-name-missing",            '{"people": [{"email": "a@b.c"}]}',                                       'a@b.c'],
+  ["both-null",                 '{"people": [{"name": none, "email": none}]}',                            'no email for ?'],
+]

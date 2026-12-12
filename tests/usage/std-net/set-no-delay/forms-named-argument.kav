@@ -1,0 +1,20 @@
+// Item: std.net.Connection.set_no_delay
+// Category: forms
+// About: The setting can be passed by its name, on, which reads as what it turns on.
+// Spec: 14.10, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: each write goes out at once
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    conn.set_no_delay(on: true)
+    print("each write goes out at once")
+    conn.close()
+}

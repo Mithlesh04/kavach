@@ -1,0 +1,16 @@
+// Item: std.time.monotonic_ns
+// Category: nest
+// About: monotonic_ns is read inside a subtraction inside a template.
+// Spec: 14.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect output: never negative: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ns()
+    print(`never negative: {time.monotonic_ns() - start >= 0}`)
+}

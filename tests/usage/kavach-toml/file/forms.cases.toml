@@ -1,0 +1,31 @@
+schema = 1
+item = "kavach-toml"
+category = "forms"
+about = "The same settings written {form} give the same program: one core, the variable from [env.vars], and pub functions that print without `uses`."
+spec = "10.4, 10.11, 4.9, 10.13, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.cores, env, reveal"
+files = { "kavach.toml" = "{toml}" }
+template = '''
+use std.system
+
+pub fn announce(text: String) {
+    print(text)
+}
+
+fn main() {
+    announce(`cores {system.cores().logical}`)
+    announce(reveal(env("SHOP_CURRENCY") catch "unset"))
+}
+'''
+expect_output = ["cores 1", "INR"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["headers",        "with a header for each section",              "[package]\nname = \"shop\"\n\n[run]\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"\n" ],
+  ["other-order",    "with the sections in another order",          "[env.vars]\nSHOP_CURRENCY = \"INR\"\n\n[run]\ncores = 1\n\n[package]\nname = \"shop\"\n" ],
+  ["all-dotted",     "as dotted keys, with no header",              "package.name = \"shop\"\nrun.cores = 1\nenv.vars.SHOP_CURRENCY = \"INR\"\n" ],
+  ["all-inline",     "as inline tables, with no header",            "package = { name = \"shop\" }\nrun = { cores = 1 }\nenv = { vars = { SHOP_CURRENCY = \"INR\" } }\n" ],
+  ["mixed",          "with dotted keys first, then headers",        "run.cores = 1\n\n[package]\nname = \"shop\"\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"\n" ],
+  ["comments",       "with comments on their own lines and after values", "# the shop's settings\n[package]\nname = \"shop\"   # the package\n\n[run]\n# one core while we test\ncores = 1\n\n[env.vars]\nSHOP_CURRENCY = \"INR\"  # rupees\n" ],
+]

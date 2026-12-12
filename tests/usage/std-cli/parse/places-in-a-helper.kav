@@ -1,0 +1,24 @@
+// Item: std.cli.parse
+// Category: places
+// About: cli.parse is called inside a helper function that main calls, and its error is caught there with a default.
+// Spec: 14.6, 3.1, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// args: --limit 3
+// expect output: 3
+
+use std.cli
+
+type Args {
+    limit: Int = 10
+}
+
+fn read_limit() -> Int uses Env {
+    const args = cli.parse<Args>() catch _ => Args()
+    args.limit
+}
+
+fn main() {
+    print(read_limit())
+}

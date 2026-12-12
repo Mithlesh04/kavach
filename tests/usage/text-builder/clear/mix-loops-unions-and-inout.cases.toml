@@ -1,0 +1,71 @@
+schema = 1
+item = "text-builder.clear"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["lines-loop-makes-paragraphs", "clear empties the builder at each blank line of a lines loop, after its paragraph is kept, and the list of paragraphs prints whole.", "2.18, 14.2, 4.4, 4.6, 1.11", "string.lines, string.is_blank, for, continue, if, list.push, text-builder.to_string, text-builder.is_empty, text-builder.push", "", '''    let para = TextBuilder()
+    let paras: [String] = []
+    for line in `tea is hot\nserve it\n\nmilk is cold`.lines() {
+        if line.is_blank() {
+            paras.push(para.to_string())
+            para.clear()
+            continue
+        }
+        if not para.is_empty() {
+            para.push(" ")
+        }
+        para.push(line)
+    }
+    paras.push(para.to_string())
+    print(paras)''', '["tea is hot serve it", "milk is cold"]'],
+  ["copy-kept-in-a-template", "clear empties one builder; a copy made before it is a builder of its own and keeps the text, both shown in a template.", "2.18, 6.1, 1.7", "const", "", '''    let draft = TextBuilder("tea, milk")
+    const saved = draft
+    draft.clear()
+    print(`[{draft}] [{saved}]`)''', "[] [tea, milk]"],
+  ["inout-flush", "A helper takes the builder and a list as inout, keeps the builder's text in the list and clears it, as words fill lines of at most 4 characters.", "2.18, 3.9, 4.4, 14.2", "inout, string.words, for, if, list.push, text-builder.len, text-builder.is_empty, text-builder.push, text-builder.to_string", '''fn flush(inout buffer: TextBuilder, inout sent: [String]) {
+    if not buffer.is_empty() {
+        sent.push(buffer.to_string())
+        buffer.clear()
+    }
+}
+
+''', '''    let buffer = TextBuilder()
+    let sent: [String] = []
+    for word in "a bb ccc dddd".words() {
+        if buffer.len() + word.len() > 4 {
+            flush(buffer, sent)
+        }
+        buffer.push(word)
+    }
+    flush(buffer, sent)
+    print(sent)''', '["abb", "ccc", "dddd"]'],
+  ["match-arm-on-text", "clear is the arm for one key in a match on text, and the other arm pushes the key.", "2.18, 4.3, 4.4", "match, for, text-builder.push", "", '''    let line = TextBuilder()
+    for key in ["h", "i", "<clear>", "o", "k"] {
+        match key {
+            "<clear>" => line.clear(),
+            k => line.push(k),
+        }
+    }
+    print(line)''', "ok"],
+  ["union-variant-arm", "clear is the arm of a union's Reset variant, and the arm of a variant with a payload pushes its value.", "2.18, 2.6, 4.3, 4.4", "union, match, for, text-builder.push", '''type Event = Text(value: String) | Reset
+
+''', '''    let screen = TextBuilder()
+    for e in [Event.Text(value: "12"), Event.Reset, Event.Text(value: "7"), Event.Text(value: "5")] {
+        match e {
+            Event.Text(value) => screen.push(value),
+            Event.Reset => screen.clear(),
+        }
+    }
+    print(screen)''', "75"],
+]

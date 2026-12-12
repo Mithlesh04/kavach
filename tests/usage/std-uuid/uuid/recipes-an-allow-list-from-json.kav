@@ -1,0 +1,18 @@
+// Item: std.uuid.Uuid
+// Category: recipes
+// About: A service reads the user ids it lets in from a JSON list, then checks one user.
+// Spec: 14.36, 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, std.uuid.parse, list.contains
+// expect output: 2 true
+
+use std.json
+use std.uuid
+
+fn main() ! Error {
+    const allowed = try json.decode<[uuid.Uuid]>(`["0190163D-8694-739B-AEA5-966C26F8AD91", "919108f7-52d1-4320-9bac-f847db4148a8"]`)
+    const user = try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")
+    print(allowed.len(), allowed.contains(user))
+}

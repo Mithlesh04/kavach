@@ -1,0 +1,28 @@
+schema = 1
+item = "std.net.UdpSocket.leave_multicast"
+category = "fails"
+about = "leave_multicast fails with Failed naming the text, reason \"not a multicast group\", for {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, match, catch"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    sock.leave_multicast("{group}") catch e => match e {
+        NetError.Failed(address, reason) => print(`"{{address}}": {{reason}}`),
+        _ => print("another error"),
+    }
+    sock.close()
+}
+'''
+expect_output = ['"{group}": not a multicast group']
+columns = ["name", "group"]
+rows = [
+  ["a-home-router",       "192.168.0.1"],
+  ["a-word",              "group"],
+  ["a-group-with-a-port", "239.1.2.3:5000"],
+]

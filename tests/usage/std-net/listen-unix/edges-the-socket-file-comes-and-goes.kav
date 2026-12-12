@@ -1,0 +1,23 @@
+// Item: std.net.listen_unix
+// Category: edges
+// About: listen_unix makes the socket file at its path, and closing the listener removes it.
+// Spec: 14.10, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists, std.net.Listener.close
+// Needs: net, files
+// expect output: before: false
+// expect output: listening: true
+// expect output: closed: false
+
+use std.fs
+use std.net
+
+fn main() ! Error {
+    print(`before: {fs.exists("jobs.sock")}`)
+    const listener = try net.listen_unix("jobs.sock")
+    print(`listening: {fs.exists("jobs.sock")}`)
+    listener.close()
+    print(`closed: {fs.exists("jobs.sock")}`)
+}

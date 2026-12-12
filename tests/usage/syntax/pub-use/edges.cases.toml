@@ -1,0 +1,37 @@
+schema = 1
+item = "pub use"
+category = "edges"
+about = "pub use at an edge: {edge}."
+spec = "10.2, 10.1"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub"
+template = '''
+use shop
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "prices", "shop", "call", "out"]
+rows = [
+  ["several-names-at-once", "pub fn net(cents: Int) -> Int {\n    cents - 10\n}\n\npub fn gross(cents: Int) -> Int {\n    cents + 10\n}\n\npub const fee = 10", "pub use prices.{net, gross, fee}", "shop.net(100) + shop.gross(100) + shop.fee", "210"],
+  ["a-type-and-a-function-that-makes-it", "pub type Price {\n    pub cents: Int\n}\n\npub fn make(cents: Int) -> Price {\n    Price(cents: cents)\n}", "pub use prices.{Price, make}", "shop.make(5).cents", "5"],
+  ["beside-the-modules-own-names", "pub fn net(cents: Int) -> Int {\n    cents - 10\n}", "pub use prices.{net}\n\npub fn twice_net(cents: Int) -> Int {\n    net(net(cents))\n}", "shop.twice_net(100)", "80"],
+  ["a-name-in-devanagari", "pub fn कुल(cents: Int) -> Int {\n    cents * 2\n}", "pub use prices.{कुल}", "shop.कुल(21)", "42"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/prices.kav" = '''
+{prices}
+'''
+"src/shop.kav" = '''
+{shop}
+'''

@@ -1,0 +1,21 @@
+// Item: std.window.set_max_size
+// Category: basic
+// About: `set_max_size` keeps the window within the largest size; `0` on a side removes that side's limit, so the width may grow again while the height stays capped.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_size, std.window.size
+// expect test pass
+
+use std.window
+
+test "the largest size, by side" uses Window with Window = fake {
+    const win = try window.open("Viewer", 800, 600)
+    win.set_max_size(1024, 768)
+    win.set_size(1920, 1080)
+    assert win.size() == (width: 1024, height: 768)
+    win.set_max_size(0, 768)
+    win.set_size(1920, 1080)
+    assert win.size() == (width: 1920, height: 768)
+}

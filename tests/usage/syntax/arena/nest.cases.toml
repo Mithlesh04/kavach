@@ -1,0 +1,25 @@
+schema = 1
+item = "arena"
+category = "nest"
+about = "An arena {where}, and its value comes out."
+spec = "6.3, 1.9, 3.3, 4.3, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, lambda, spawn"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "top", "body", "out"]
+rows = [
+  ["inside-an-arena", "", "const total = arena {\n        const inner = arena {\n            \"a b c\".split(\" \").len()\n        }\n        inner * 2\n    }\n    print(total)", "6"],
+  ["inside-a-loop", "", "let total = 0\n    for line in [\"a b\", \"c\"] {\n        total += arena {\n            line.split(\" \").len()\n        }\n    }\n    print(total)", "3"],
+  ["inside-a-lambda", "", "const sizes = [\"a b\", \"c d e\"].map(line => arena {\n        line.split(\" \").len()\n    })\n    print(sizes)", "[2, 3]"],
+  ["inside-a-match-arm", "", "const kind = 1\n    const n = match kind {\n        1 => arena {\n            \"x y\".split(\" \").len()\n        },\n        _ => 0,\n    }\n    print(n)", "2"],
+  ["inside-an-if-branch", "", "const busy = true\n    const n = if busy {\n        arena {\n            \"x y z\".split(\" \").len()\n        }\n    } else {\n        0\n    }\n    print(n)", "3"],
+  ["as-an-argument", "", "print(arena {\n        \"x\".repeat(3)\n    })", "xxx"],
+  ["in-a-spawned-function", "fn words(text: String) -> Int {\n    arena {\n        text.split(\" \").len()\n    }\n}\n\n", "const task = spawn words(\"a b c d\")\n    print(task.wait() catch 0)", "4"],
+  ["a-loop-inside-an-arena", "", "const total = arena {\n        let sum = 0\n        for n in [1, 2, 3] {\n            sum += n\n        }\n        sum\n    }\n    print(total)", "6"],
+]

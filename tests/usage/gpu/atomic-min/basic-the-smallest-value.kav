@@ -1,0 +1,23 @@
+// Item: std.gpu.atomic_min
+// Category: basic
+// About: Many runs keep the smallest of their values in one item.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, std.gpu.run, inout
+// Needs: gpu
+// expect output: [2]
+
+use std.gpu
+
+gpu kernel fn smallest(i: Int32, inout lowest: [Int32], values: [Int32]) {
+    const _ = gpu.atomic_min(lowest[0], values[i])
+}
+
+fn main() {
+    let lowest: [Int32] = [1_000]
+    const values: [Int32] = [7, 2, 9, 4]
+    gpu.run(smallest, values.len(), lowest, values)
+    print(lowest)
+}

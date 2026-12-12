@@ -1,0 +1,15 @@
+// Item: std.uuid.parse
+// Category: nest
+// About: A parse that fails gives the nil UUID through catch, inside a print.
+// Spec: 14.36, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// expect output: 00000000-0000-0000-0000-000000000000
+
+use std.uuid
+
+fn main() {
+    print(uuid.parse("not an id") catch _ => uuid.Uuid(high: 0, low: 0))
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "json.index"
+category = "mix"
+about = "A while loop reads a record's keys one by one into a Json, and break stops at the first Null: {name}."
+spec = "2.12, 4.5, 4.6, 2.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "while, break, record, json.is_null, list.len, let"
+template = '''
+type Path {
+    steps: [String]
+}
+
+fn walk(doc: Json, path: Path) -> String {
+    let here = doc
+    let depth = 0
+    while depth < path.steps.len() {
+        here = here[path.steps[depth]]
+        if here.is_null() {
+            break
+        }
+        depth += 1
+    }
+    `{{depth}} {{here}}`
+}
+
+fn main() {
+    const doc: Json = {doc}
+    print(walk(doc, Path(steps: {steps})))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "doc", "steps", "shown"]
+rows = [
+  ["every-key-found",     '{"a": {"b": {"c": 7}}}', '["a", "b", "c"]', '3 7'],
+  ["a-key-missing",       '{"a": {"b": {"c": 7}}}', '["a", "x", "c"]', '1 null'],
+  ["no-steps",            '{"a": {"b": {"c": 7}}}', '[]',              '0 {"a":{"b":{"c":7}}}'],
+  ["stops-at-an-array",   '{"a": [1, 2]}',          '["a"]',           '1 [1,2]'],
+  ["a-key-of-a-text",     '"plain"',                '["a"]',           '0 null'],
+]

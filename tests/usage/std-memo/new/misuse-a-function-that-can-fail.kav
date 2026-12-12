@@ -1,0 +1,28 @@
+// Item: std.memo.new
+// Category: misuse
+// About: The function a memo keeps can't fail; one that could gives an optional instead.
+// Spec: 14.37, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn first_word(text: String) -> String? {
+//         text.split(" ").first()
+//     }
+// expect compile error
+
+use std.memo
+
+type WordError = Empty
+
+fn first_word(text: String) -> String ! WordError {
+    if text.is_empty() {
+        fail WordError.Empty
+    }
+    text.split(" ")[0]
+}
+
+fn main() {
+    const word = memo.new(first_word)      // error: type-mismatch
+    print(word.call("hello there"))
+}

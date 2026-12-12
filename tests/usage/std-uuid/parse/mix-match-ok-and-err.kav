@@ -1,0 +1,21 @@
+// Item: std.uuid.parse
+// Category: mix
+// About: A match on parse's result reads a version from ok and the error from err.
+// Spec: 14.36, 5, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: version 4
+// expect output: Invalid(text: "919108f7")
+
+use std.uuid
+
+fn main() {
+    for text in ["919108f7-52d1-4320-9bac-f847db4148a8", "919108f7"] {
+        match uuid.parse(text) {
+            ok(id) => print(`version {id.version()}`),
+            err(e) => print(e),
+        }
+    }
+}

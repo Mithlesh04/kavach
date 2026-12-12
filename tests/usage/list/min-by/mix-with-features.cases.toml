@@ -1,0 +1,87 @@
+schema = 1
+item = "list.min_by"
+category = "mix"
+about = "min_by {what}."
+spec = "14.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["optional-chain-on-a-tie", "gives the first of two equal keys, read through ?. with a default", "2.4, 2.7", "record, operator.optional-chain, operator.default", '''type Fare {
+    airline: String
+    price: Int
+}''', '''const fares = [Fare(airline: "Indigo", price: 4200), Fare(airline: "Vistara", price: 3900), Fare(airline: "Akasa", price: 3900)]
+    print(fares.min_by(.price)?.airline ?? "none")''', "Vistara"],
+  ["matched-with-a-guard", "of records is matched on none, then on the record with a guard on its field", "2.4, 4.3, 2.7", "record, match, optional", '''type Job {
+    name: String
+    due: Int
+}
+
+fn next_job(jobs: [Job]) -> String {
+    match jobs.min_by(.due) {
+        none => "nothing due",
+        j if j.due < 0 => `{j.name} is late`,
+        j => `{j.name} next`,
+    }
+}''', '''print(next_job([Job(name: "tax", due: 3), Job(name: "rent", due: -1)]))
+    print(next_job([]))''', "rent is late\nnothing due"],
+  ["tuple-key-in-a-for-loop", "with a tuple key, longest first and then by text, runs for each limit of a for loop", "1.13, 2.3, 4.4, 2.7", "module-constant, for, list.filter, tuple, operator.default", '''const words = ["kiwi", "fig", "plum", "pea"]''', '''for limit in [3, 4] {
+        const short = words.filter(w => w.len() <= limit)
+        print(short.min_by(w => (-w.len(), w)) ?? "")
+    }''', "fig\nkiwi"],
+  ["in-a-generic-function", "runs in a generic function whose key type is bounded by Comparable", "2.9, 2.16, 3.4, 2.7", "generics, function-values, int.abs, operator.default", '''fn nearest<T, K: Comparable>(items: [T], key: fn(T) -> K) -> T? {
+    items.min_by(key)
+}''', '''print(nearest([12, 7, 30], n => (n - 10).abs()) ?? 0, nearest(["b", "ab"], w => w) ?? "")''', "12 ab"],
+  ["in-an-error-function", "picks a record in a function that fails when the list is empty, passed on with try", "2.4, 5.1, 5.2, 5.3, 4.2, 1.11", "record, error-type, fail, try, catch, if let, return", '''type Shop {
+    name: String
+    km: Int
+}
+
+type FindError = NoneOpen
+
+fn closest(shops: [Shop]) -> Shop ! FindError {
+    if let s = shops.min_by(.km) {
+        return s
+    }
+    fail FindError.NoneOpen
+}
+
+fn directions(shops: [Shop]) -> String ! FindError {
+    const s = try closest(shops)
+    `walk {s.km} km to {s.name}`
+}''', '''print(directions([Shop(name: "corner", km: 2), Shop(name: "mall", km: 5)]) catch e => `error: {e}`)
+    print(directions([]) catch e => `error: {e}`)''', "walk 2 km to corner\nerror: NoneOpen"],
+  ["of-dict-pairs-in-a-task", "of a dict's pairs runs in a spawned task, and its result comes out of wait", "9.1, 5.3, 2.3, 2.7", "dict.to_list, tuple, spawn, task.wait, catch, operator.default", '''fn cheapest_item(prices: {String: Int}) -> String {
+    (prices.to_list().min_by(p => p.1) ?? ("none", 0)).0
+}''', '''const task = spawn cheapest_item({"tea": 40, "jam": 25, "rice": 60})
+    print(task.wait() catch "?")''', "jam"],
+  ["closure-in-a-record-method", "runs in a record's method, its key reading the method's parameter", "2.4, 2.5, 3.3, 2.7", "record, lambda, int.abs, operator.default", '''type Timetable {
+    hours: [Int]
+
+    fn closest_to(self, now: Int) -> Int? {
+        self.hours.min_by(h => (h - now).abs())
+    }
+}''', '''print(Timetable(hours: [6, 9, 13, 18]).closest_to(11) ?? -1)''', "9"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6, 2.7", "example, string.len, operator.default", '''fn shortest(words: [String]) -> String
+    example shortest(["kite", "ox", "be"]) == "ox"
+{
+    words.min_by(w => w.len()) ?? ""
+}''', '''print(shortest(["sun", "moon"]))''', "sun"],
+  ["in-a-while-loop", "picks the shortest job left in each round of a while loop", "1.13, 4.5, 2.3, 2.7", "module-constant, while, list.is_empty, list.filter, tuple, operator.default", '''const jobs = [("print", 4), ("mail", 1), ("scan", 2)]''', '''let left = jobs
+    let clock = 0
+    while not left.is_empty() {
+        const next = left.min_by(j => j.1) ?? ("", 0)
+        clock += next.1
+        print(`{next.0} done at {clock}`)
+        left = left.filter(j => j.0 != next.0)
+    }''', "mail done at 1\nscan done at 3\nprint done at 7"],
+]

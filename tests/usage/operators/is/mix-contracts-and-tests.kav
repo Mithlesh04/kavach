@@ -1,0 +1,30 @@
+// Item: operator.is
+// Category: mix
+// About: A function that splits on `is` keeps its ensure for every generated value, and its example lines and test block pass.
+// Spec: 2.15, 2.6, 7.2, 7.6, 11.1, 11.2, 11.8, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if, ensure, example, test, assert, string, string.len, int.max
+// expect output: 2 3 1
+// expect test pass
+
+fn width(cell: Int | String) -> Int
+    ensure result >= 1
+    example width(42) == 2
+    example width("tea") == 3
+{
+    if cell is Int {
+        String(cell).len()
+    } else {
+        cell.len().max(1)
+    }
+}
+
+test "a negative number counts its minus sign" {
+    assert width(-5) == 2
+}
+
+fn main() {
+    print(width(42), width("tea"), width(""))
+}

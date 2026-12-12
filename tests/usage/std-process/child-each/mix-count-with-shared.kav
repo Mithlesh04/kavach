@@ -1,0 +1,28 @@
+// Item: std.process.Child.each
+// Category: mix
+// About: A Shared counter is changed inside each's lambda, so the lines are counted.
+// Spec: 14.23, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, shared, std.fs.write_text
+// Needs: process, files
+// expect output: 2
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-each-mix"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "a")
+    try fs.write_text(`{dir}/b.txt`, "b")
+    const lines = Shared(0)
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`])
+    child.each(_ => {
+        lines.update(n => n + 1)
+        true
+    })
+    print(lines.get())
+    try fs.remove_all(dir)
+}

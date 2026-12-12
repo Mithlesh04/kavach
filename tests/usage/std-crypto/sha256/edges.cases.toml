@@ -5,13 +5,13 @@ about = "The SHA-256 digest of {name} is the one FIPS 180-4 and its examples giv
 spec = "14.19"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.crypto
 
 fn main() {
     print(crypto.sha256({data}))
 }
-"""
+'''
 expect_output = ["Bytes({digest})"]
 columns = ["name", "data", "digest"]
 rows = [

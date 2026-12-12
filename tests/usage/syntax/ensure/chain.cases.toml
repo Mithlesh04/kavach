@@ -1,0 +1,27 @@
+schema = 1
+item = "ensure"
+category = "chain"
+about = "An ensure that reads {what} on `result` holds, and the function gives its value."
+spec = "7.2, 7.5, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn work({params}) -> {ret}
+    {req}ensure {cond}
+{
+    {body}
+}
+
+fn main() {
+    print(work({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "params", "ret", "cond", "body", "args", "out", "what", "req"]
+rows = [
+  ["trim-then-len", "", "n: Int", "String", "result.trim().len() == result.len()", "\"x\".repeat(n)", "3", "xxx", "`trim`, then `len`,", "require 0 <= n <= 100\n    "],
+  ["map-then-sum", "", "n: Int", "[Int]", "result.map(x => x * 2).sum(x => x) == 4 * n", "[n, n]", "3", "[3, 3]", "`map`, then `sum`,", "require 0 <= n <= 100\n    "],
+  ["split-then-len", "", "n: Int", "String", "result.split(\",\").len() == n", "[\"a\", \"b\", \"c\"][:n].join(\",\")", "3", "a,b,c", "`split`, then `len`,", "require 1 <= n <= 3\n    "],
+  ["keys-then-len", "", "n: Int", "{String: Int}", "result.keys().len() == 1", "{\"n\": n}", "3", "{\"n\": 3}", "`keys`, then `len`,", ""],
+  ["filter-then-len", "", "n: Int", "[Int]", "result.filter(x => x > 1).len() == 2", "[1, 2, n]", "3", "[1, 2, 3]", "`filter`, then `len`,", "require 2 <= n <= 100\n    "],
+]

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: record, method, std.crypto.equal
+// Uses: record, record.methods, std.crypto.equal
 // expect output: true false
 
 use std.crypto

@@ -5,7 +5,7 @@ about = "{value} has a member named {member}: {has}."
 spec = "14.32"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 type Order {
     id: Int
 
@@ -19,7 +19,7 @@ fn main() {
     print({value}.has_member("{member}"))
     print(order.id)
 }
-"""
+'''
 expect_output = ["{has}", "7"]
 columns = ["name", "value", "member", "has"]
 rows = [

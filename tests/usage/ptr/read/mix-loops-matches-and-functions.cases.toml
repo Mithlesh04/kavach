@@ -1,0 +1,134 @@
+schema = 1
+item = "ptr.read"
+category = "mix"
+about = "p.read(i) together with another feature: {how}."
+spec = "6.4, 4.3, 4.4, 4.5, 4.6, 2.4, 2.5, 2.7, 1.7, 1.11, 1.12, 2.3, 3.3, 5.1, 5.3, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, for, match, while, break, if, record, record.methods, string, return, optional, operator.default, fail, catch, error-type, lambda, operator.range, list.map, tuple, destructuring"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["match-with-a-guard", "each value read in a for loop is named by a match arm with a guard", "", '''unsafe {
+        const levels: Ptr<Int> = alloc(3)
+        levels[1] = 5
+        levels[2] = 12
+        for i in 0..3 {
+            const level = levels.read(i)
+            const word = match level {
+                0 => "empty",
+                _ if level > 10 => "full",
+                _ => "some",
+            }
+            print(word)
+        }
+        free(levels)
+    }''', "empty\nsome\nfull"],
+  ["while-until-a-zero", "a while loop reads until the first zero, as C ends a list, and break leaves it", "", '''unsafe {
+        const readings: Ptr<Int> = alloc(5)
+        readings[0] = 4
+        readings[1] = 9
+        readings[2] = 3
+        let count = 0
+        let total = 0
+        while true {
+            const value = readings.read(count)
+            if value == 0 {
+                break
+            }
+            total += value
+            count += 1
+        }
+        print(count, total)
+        free(readings)
+    }''', "3 16"],
+  ["method-of-a-record", "a record keeps the pointer and its size, and its method adds up what it reads", '''type Samples {
+    cells: Ptr<Int>
+    size: Int
+
+    fn total(self) -> Int {
+        let added = 0
+        for i in 0..self.size {
+            added += unsafe { self.cells.read(i) }
+        }
+        added
+    }
+}
+
+''', '''const cells: Ptr<Int> = unsafe { alloc(3) }
+    unsafe {
+        cells[0] = 2
+        cells[1] = 3
+        cells[2] = 5
+    }
+    const samples = Samples(cells: cells, size: 3)
+    print(samples.total())
+    unsafe { free(cells) }''', "10"],
+  ["in-a-template", "two reads are filled into a string template", "", '''unsafe {
+        const scores: Ptr<Int32> = alloc(2)
+        scores[0] = 70
+        scores[1] = 85
+        print(`scores {scores.read(0)} and {scores.read(1)}`)
+        free(scores)
+    }''', "scores 70 and 85"],
+  ["optional-result", "a safe function gives none for an index past the count, and ?? gives a fallback", '''fn reading(cells: Ptr<Int>, count: Int, at: Int) -> Int? {
+    if at >= count {
+        return none
+    }
+    unsafe { cells.read(at) }
+}
+
+''', '''const cells: Ptr<Int> = unsafe { alloc(2) }
+    unsafe { cells.write(1, 8) }
+    print(reading(cells, 2, 1) ?? -1, reading(cells, 2, 5) ?? -1)
+    unsafe { free(cells) }''', "8 -1"],
+  ["fails-on-a-bad-value", "a function that can fail reads a value, fails on a negative one, and catch gives 0", '''fn stock(cells: Ptr<Int>, at: Int) -> Int ! Error {
+    const count = unsafe { cells.read(at) }
+    if count < 0 {
+        fail Error(`stock {count} at {at}`)
+    }
+    count
+}
+
+''', '''const cells: Ptr<Int> = unsafe { alloc(2) }
+    unsafe {
+        cells[0] = 4
+        cells[1] = -2
+    }
+    const first = stock(cells, 0) catch 0
+    const second = stock(cells, 1) catch e => {
+        print(e)
+        0
+    }
+    print(first, second)
+    unsafe { free(cells) }''', "stock -2 at 1\n4 0"],
+  ["in-a-lambda", "a lambda with its own unsafe block reads each value in a map over a range", "", '''const sizes: Ptr<Int> = unsafe { alloc(3) }
+    unsafe {
+        sizes[0] = 1
+        sizes[1] = 2
+        sizes[2] = 3
+    }
+    print((0..3).map(i => unsafe { sizes.read(i) * 2 }))
+    unsafe { free(sizes) }''', "[2, 4, 6]"],
+  ["taken-apart-from-a-tuple", "two reads make a tuple that const takes apart", "", '''unsafe {
+        const bounds: Ptr<Int32> = alloc(2)
+        bounds[0] = -5
+        bounds[1] = 40
+        const (low, high) = (bounds.read(0), bounds.read(1))
+        print(high - low)
+        free(bounds)
+    }''', "45"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "buffers"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

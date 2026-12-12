@@ -1,0 +1,23 @@
+// Item: gpu grouping
+// Category: mix
+// About: A table's sum per key runs on the GPU too, with a list's result.
+// Spec: 15.5, 14.34
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.table.of, std.table.Table.group_by, dict.map_values
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: {7: 5, 3: 30}
+
+use std.table
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = table.of([Hit(sensor: 7, energy: 5), Hit(sensor: 3, energy: 20), Hit(sensor: 3, energy: 10)])
+    print(hits.group_by(.sensor).map_values(g => g.sum(.energy)))
+}

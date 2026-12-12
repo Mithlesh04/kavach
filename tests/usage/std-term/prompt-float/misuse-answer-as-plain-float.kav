@@ -1,7 +1,7 @@
 // Item: std.term.prompt_float
 // Category: misuse
 // About: term.prompt_float gives Float?, as the input may end, so a Float needs a default for none.
-// Spec: 14.13, 2.5
+// Spec: 14.13, 2.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

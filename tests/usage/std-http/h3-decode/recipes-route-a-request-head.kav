@@ -1,0 +1,32 @@
+// Item: std.http.h3.decode
+// Category: recipes
+// About: A server reads each request head from its QPACK block and picks a route by its method and path.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.encode, list.find, match
+// expect output: GET / -> home page
+// expect output: POST /orders -> new order
+// expect output: GET /admin -> not found
+
+use std.http.h3
+
+fn route(block: Bytes) -> String ! H3Error {
+    const fields = try h3.decode(block)
+    const method = fields.find(h => h.name == ":method")?.value ?? "?"
+    const path = fields.find(h => h.name == ":path")?.value ?? "?"
+    const target = match (method, path) {
+        ("GET", "/") => "home page",
+        ("POST", "/orders") => "new order",
+        _ => "not found",
+    }
+    `{method} {path} -> {target}`
+}
+
+fn main() ! H3Error {
+    // A prefix of two zeros, then static entries 17 (:method GET) and 1 (:path /).
+    print(try route(Bytes([0, 0, 209, 193])))
+    print(try route(h3.encode([Header(name: ":method", value: "POST"), Header(name: ":path", value: "/orders")])))
+    print(try route(h3.encode([Header(name: ":method", value: "GET"), Header(name: ":path", value: "/admin")])))
+}

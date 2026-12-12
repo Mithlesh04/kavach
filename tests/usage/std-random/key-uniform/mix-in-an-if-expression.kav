@@ -1,12 +1,13 @@
 // Item: std.random.Key.uniform
 // Category: mix
-// About: An if expression drops a value when its key's draw is below the rate, as dropout does, the same on every run.
-// Spec: 14.15, 4.1
+// About: An if expression drops a value when its key's draw is below the rate, as dropout does: item 2's draw is below 0.5 and item 7's is not, on every run.
+// Spec: 14.15, 4.1, 1.11
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: if, std.random.Key.fold
-// expect output: true
+// expect output: 0.0
+// expect output: 2.0
 
 use std.random
 
@@ -16,5 +17,6 @@ fn dropout(x: Float32, i: Int, key: random.Key) -> Float32 {
 
 fn main() {
     const k = random.key(4)
-    print(dropout(Float32(2.0), 7, k) == dropout(Float32(2.0), 7, k))
+    print(dropout(Float32(2.0), 2, k))
+    print(dropout(Float32(2.0), 7, k))
 }

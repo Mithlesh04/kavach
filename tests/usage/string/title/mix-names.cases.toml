@@ -1,0 +1,80 @@
+schema = 1
+item = "string.title"
+category = "mix"
+about = "title {with}."
+spec = "14.2, 1.7, 1.11, 2.2, 2.4, 2.5, 2.6, 2.7, 2.19, 3.3, 4.2, 4.3, 4.4, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, for, dict, operator.default, match, list.map, string.is_blank, record, record.methods, if let, list.sort_by, string.words, lambda, union, example"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-in-a-template", "changes each line of a loop over lines, inside a template", "", '''
+    for line in `the old man\nA TALE`.lines() {
+        print(`- {line.title()}`)
+    }''', "- The Old Man\n- A Tale"],
+  ["dict-key", "makes the key of a dict keyed by text, so names typed in two cases count as one", "", '''
+    let people: {String: Int} = {:}
+    for raw in ["asha rao", "ASHA RAO", "ravi"] {
+        const name = raw.title()
+        people[name] = (people[name] ?? 0) + 1
+    }
+    print(people)''', '{"Asha Rao": 2, "Ravi": 1}'],
+  ["match-on-the-result", "is the value a match compares, with a guard for blank text", '''
+fn greet(name: String) -> String {
+    match name.title() {
+        "Asha" => "Welcome back, Asha",
+        _ if name.is_blank() => "Welcome, guest",
+        _ => `Welcome, {name.title()}`,
+    }
+}
+
+''', '''
+    print(["asha", "  ", "ravi kumar"].map(greet))''', '["Welcome back, Asha", "Welcome, guest", "Welcome, Ravi Kumar"]'],
+  ["method-and-optional-field", "runs in a record's method, with if let on a field that may be left out", '''
+type Person {
+    first: String
+    last?: String
+
+    fn full(self) -> String {
+        if let last = self.last {
+            `{self.first} {last}`.title()
+        } else {
+            self.first.title()
+        }
+    }
+}
+
+''', '''
+    print(Person(first: "asha", last: "RAO").full())
+    print(Person(first: "ravi").full())''', "Asha Rao\nRavi"],
+  ["sort-by-the-last-word", "runs in a lambda given to map, after sort_by orders the names by their last word", "", '''
+    const names = ["ravi kumar", "asha rao", "bala"]
+    print(names.sort_by(n => n.words()[#1]).map(n => n.title()))''', '["Bala", "Ravi Kumar", "Asha Rao"]'],
+  ["union-payload", "changes the text a union variant carries, in a match arm", '''
+type Greeting = Hello(name: String) | Bye
+
+fn say(greeting: Greeting) -> String {
+    match greeting {
+        Greeting.Hello(name) => `Hello, {name.title()}!`,
+        Greeting.Bye => "Bye!",
+    }
+}
+
+''', '''
+    print(say(Greeting.Hello(name: "mira devi")), say(Greeting.Bye))''', "Hello, Mira Devi! Bye!"],
+  ["example-line", "runs in a function with an example line, inside a template", '''
+fn heading(text: String) -> String
+    example heading("the end") == "# The End"
+{
+    `# {text.title()}`
+}
+
+''', '''
+    print(heading("hello world"))''', "# Hello World"],
+]

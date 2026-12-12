@@ -1,0 +1,19 @@
+// Item: std.window.open
+// Category: basic
+// About: A dialog opened with `owner:` closes when its owner closes, on every system: its size is `(0, 0)` and it has no more events.
+// Spec: 14.22.3, 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events
+// expect test pass
+
+use std.window
+
+test "the dialog closes with the editor" uses Window with Window = fake {
+    const editor = try window.open("Editor", 800, 600)
+    const ask = try window.open("Save changes?", 400, 160, owner: editor, modal: true, resizable: false)
+    editor.close()
+    assert ask.size() == (width: 0, height: 0)
+    assert ask.events() == []
+}

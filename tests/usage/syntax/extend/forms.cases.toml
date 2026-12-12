@@ -1,0 +1,26 @@
+schema = 1
+item = "extend"
+category = "forms"
+about = "extend written as {form} adds a method that is then called."
+spec = "2.5, 2.8, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["a-plain-type", "type Rect {\n    width: Int\n    height: Int\n}\n\nextend Rect {\n    fn area(self) -> Int {\n        self.width * self.height\n    }\n}\n\n", "print(Rect(width: 3, height: 4).area())", "12"],
+  ["a-union", "type Status = Paid | Due(days: Int)\n\nextend Status {\n    fn label(self) -> String {\n        match self {\n            Status.Paid => \"paid\",\n            Status.Due(days) => `due in {days} days`,\n        }\n    }\n}\n\n", "print(Status.Due(days: 3).label())", "due in 3 days"],
+  ["a-function-without-self", "type Rect {\n    width: Int\n    height: Int\n}\n\nextend Rect {\n    fn square(size: Int) -> Rect {\n        Rect(width: size, height: size)\n    }\n}\n\n", "print(Rect.square(2))", "Rect(width: 2, height: 2)"],
+  ["a-generic-record", "type Box<T> {\n    value: T\n}\n\nextend<T> Box<T> {\n    fn get(self) -> T {\n        self.value\n    }\n}\n\n", "print(Box(value: \"tea\").get())", "tea"],
+  ["a-generic-record-with-two-parameters", "type Pair<A, B> {\n    left: A\n    right: B\n}\n\nextend<A, B> Pair<A, B> {\n    fn swapped(self) -> Pair<B, A> {\n        Pair(left: self.right, right: self.left)\n    }\n}\n\n", "print(Pair(left: 1, right: \"one\").swapped())", "Pair(left: \"one\", right: 1)"],
+  ["a-list-of-every-item-type", "extend<T> [T] {\n    fn second(self) -> T? {\n        if self.len() > 1 { self[1] } else { none }\n    }\n}\n\n", "print([\"a\", \"b\"].second(), [1.5].second())", "b none"],
+  ["a-dict-of-every-key-and-value-type", "extend<K, V> {K: V} {\n    fn has_all(self, keys: [K]) -> Bool {\n        keys.all(k => self.contains_key(k))\n    }\n}\n\n", "print({\"a\": 1, \"b\": 2}.has_all([\"a\", \"b\"]))", "true"],
+  ["a-set-of-every-item-type", "extend<T> Set<T> {\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n", "print(Set.of('x', 'y').size_twice())", "4"],
+  ["an-interface-for-a-type-declared-earlier", "interface Describe {\n    fn describe(self) -> String\n}\n\ntype Rect {\n    width: Int\n    height: Int\n}\n\nextend Rect: Describe {\n    fn describe(self) -> String {\n        `Rect {self.width}x{self.height}`\n    }\n}\n\n", "print(Rect(width: 2, height: 5).describe())", "Rect 2x5"],
+  ["an-interface-for-a-built-in-type", "interface Describe {\n    fn describe(self) -> String\n}\n\nextend Int: Describe {\n    fn describe(self) -> String {\n        `the number {self}`\n    }\n}\n\n", "print(7.describe())", "the number 7"],
+]

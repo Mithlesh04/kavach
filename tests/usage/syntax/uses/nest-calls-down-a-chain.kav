@@ -1,0 +1,25 @@
+// Item: uses
+// Category: nest
+// About: Each function calls only functions whose capabilities it also has: main has all, report lists two, stamp one, and total none.
+// Spec: 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// expect output: [stamp] total 12
+
+fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+fn stamp(text: String) uses Console {
+    print(`[stamp] {text}`)
+}
+
+fn report(prices: [Int]) uses Console, Clock {
+    stamp(`total {total(prices)}`)
+}
+
+fn main() {
+    report([5, 7])
+}

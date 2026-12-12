@@ -1,0 +1,27 @@
+// Item: operator.range
+// Category: types
+// About: A record's field of type Range<Int> holds a range that a function sums, and JSON writes it as its printed form.
+// Spec: 2.2, 2.12, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, std.json.stringify, list.sum
+// expect output: 9
+// expect output: {"name":"w","span":"2..5"}
+
+use std.json
+
+type Window {
+    name: String
+    span: Range<Int>
+}
+
+fn total(r: Range<Int>) -> Int {
+    r.sum(i => i)
+}
+
+fn main() {
+    const w = Window(name: "w", span: 2..5)
+    print(total(w.span))
+    print(json.stringify(w))
+}

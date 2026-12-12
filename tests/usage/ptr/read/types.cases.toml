@@ -1,0 +1,35 @@
+schema = 1
+item = "ptr.read"
+category = "types"
+about = "A {type} written through a pointer reads back as {shown}."
+spec = "6.4, 10.7"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cell: Ptr<{type}> = alloc(1)
+        cell.write(0, {value})
+        print(cell.read(0))
+        free(cell)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["type", "value", "shown"]
+rows = [
+  ["UInt8",   "200",                  "200"],
+  ["Int8",    "-7",                   "-7"],
+  ["UInt16",  "60000",                "60000"],
+  ["Int16",   "-700",                 "-700"],
+  ["UInt32",  "4000000000",           "4000000000"],
+  ["Int32",   "-70000",               "-70000"],
+  ["UInt64",  "18000000000000000000", "18000000000000000000"],
+  ["Int",     "-5",                   "-5"],
+  ["Float32", "2.5",                  "2.5"],
+  ["Float",   "-0.75",                "-0.75"],
+  ["Bool",    "true",                 "true"],
+]

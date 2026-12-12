@@ -8,9 +8,14 @@ A listener that works needs a certificate and key; the spec gives none a case co
 |---|---|---|---|
 | n/a | basic | | needs a certificate and key (see above) |
 | n/a | forms | | not required for a function |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | n/a | inputs | | needs a certificate and key (see above) |
+| [types-secure.cases.toml](../types-secure.cases.toml) | types | failure, 1 row | protocols as `[String]`, the `NetError` with a certificate that isn't PEM: row `listen-quic-protocols` |
 | n/a | nest | | needs a listener that works (see above) |
 | n/a | chain | | needs a listener that works (see above) |
+| [places-secure.matrix.toml](../places-secure.matrix.toml) | places | failure, 5 combinations | fails without PEM in a function with `uses Net`, a spawned task, a lambda, a `match` arm and a `for` loop: combinations `func=listen_quic` |
+| [mix-certificate-from-files.cases.toml](../mix-certificate-from-files.cases.toml) | mix | failure, 1 row | certificate and key read with `fs.read_text` from files that hold no PEM: row `std.net.listen_quic` |
+| [mix-errors-matched-in-catch-arms.cases.toml](../mix-errors-matched-in-catch-arms.cases.toml) | mix | failure, 1 row | the `NetError` told by a `match` in `catch` arms, one `Failed` arm with a guard on the reason: row `std.net.listen_quic` |
 | n/a | edges | | needs a listener that works (see above) |
 | [fails-denied-outside-its-port](fails-denied-outside-its-port.kav) | fails | failure | `Denied` outside `uses Net(port: 4433)` |
 | [conformance: net-quic-listeners-prove-who-they-are](../../../conformance/14-standard-library/net-quic-listeners-prove-who-they-are.kav) | fails | failure | a certificate and key that aren't PEM |

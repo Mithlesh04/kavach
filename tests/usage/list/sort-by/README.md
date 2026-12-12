@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | `.field` lambda, named function, negated, tuple keys, a method call |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [../sort/types.matrix.toml](../sort/types.matrix.toml) | types | positive, matrix | every built-in value type has an order: sort, sort_by, min, max, min_by and max_by agree on empty, one and many items |
 | [nest-by-smallest](nest-by-smallest.kav) | nest | positive | `min` inside the key |
 | [chain-shortest-first](chain-shortest-first.kav) | chain | positive | sort_by, map, join |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | dict pairs in `for`, a key from `??`, a key a `match` works out, a `Comparable` bound, an error function with `try`, a task, a method with a default, a `for` with `break`, an example, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, all keys equal, Bool, Char and text keys |
 | [misuse-descending-argument](misuse-descending-argument.kav) | misuse | negative | `descending: true` |
 | n/a | fails | | sort_by fails only where its key does |

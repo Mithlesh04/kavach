@@ -1,0 +1,62 @@
+schema = 1
+item = "pub(out)"
+category = "nest"
+about = "A library's pub(out) names nested in each other: {what}."
+spec = "10.1, 10.12, 2.4, 2.5"
+since = "1.0.0"
+source = "ai"
+uses = "use, package, record"
+template = '''
+use money
+
+fn main() {
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["what", "read", "out"]
+rows = [
+  ["a-pub-field-of-a-pub-field", "money.Price(amount: money.Amount(paise: 250)).amount.paise", "250"],
+  ["a-pub-out-function-taking-a-pub-out-type", "money.rupees(money.Amount(paise: 250))", "2"],
+  ["a-pub-out-function-giving-a-pub-out-type", "money.free().amount.paise", "0"],
+  ["a-pub-method-of-a-pub-out-type-giving-another", "money.Price(amount: money.Amount(paise: 900)).total().paise", "900"],
+  ["functions-inside-each-other", "money.rupees(money.free().total())", "0"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+money = { path = "money" }
+'''
+"money/kavach.toml" = '''
+[package]
+name = "money"
+version = "0.1.0"
+edition = "2026"
+'''
+"money/src/lib.kav" = '''
+pub(out) type Amount {
+    pub paise: Int
+}
+
+pub(out) type Price {
+    pub amount: Amount
+
+    pub fn total(self) -> Amount {
+        self.amount
+    }
+}
+
+pub(out) fn rupees(amount: Amount) -> Int {
+    amount.paise / 100
+}
+
+pub(out) fn free() -> Price {
+    Price(amount: Amount(paise: 0))
+}
+'''

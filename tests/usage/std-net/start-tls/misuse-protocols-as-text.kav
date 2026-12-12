@@ -1,0 +1,18 @@
+// Item: std.net.Connection.start_tls
+// Category: misuse
+// About: The protocols offered are a list of names, even when there is one.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const secure = try conn.start_tls("db.shop.example", protocols: ["postgresql"])
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("db.shop.example:5432")
+    const secure = try conn.start_tls("db.shop.example", protocols: "postgresql")     // error: type-mismatch
+    secure.close()
+}

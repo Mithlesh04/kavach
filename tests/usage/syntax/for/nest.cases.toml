@@ -1,0 +1,110 @@
+schema = 1
+item = "for"
+category = "nest"
+about = "A for loop {where}."
+spec = "4.4, 4.1, 4.3, 4.5, 1.9, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, while, block, lambda"
+template = '''
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["inside", "body", "out", "where"]
+rows = [
+  ["a-for", '''
+    for row in 1..=2 {
+        for col in 1..=2 {
+            print(row * col)
+        }
+    }''', "1\n2\n2\n4", "inside another for"],
+  ["three-fors", '''
+    let count = 0
+    for _ in 0..2 {
+        for _ in 0..3 {
+            for _ in 0..4 {
+                count += 1
+            }
+        }
+    }
+    print(count)''', "24", "inside two other for loops"],
+  ["an-inner-loop-over-the-outer-item", '''
+    for word in ["ab", "c"] {
+        for letter in word.chars() {
+            print(letter)
+        }
+    }''', "a\nb\nc", "over the item of the loop around it"],
+  ["an-if", '''
+    const loud = true
+    if loud {
+        for word in ["tea", "cake"] {
+            print(word.upper())
+        }
+    }''', "TEA\nCAKE", "inside an if's block"],
+  ["an-else", '''
+    const loud = false
+    if loud {
+        print("quiet")
+    } else {
+        for word in ["tea", "cake"] {
+            print(word)
+        }
+    }''', "tea\ncake", "inside an else block"],
+  ["a-match-arm", '''
+    const mode = 2
+    match mode {
+        1 => print("one"),
+        _ => {
+            for n in 0..mode {
+                print(n)
+            }
+        }
+    }''', "0\n1", "inside a match arm's block"],
+  ["a-while", '''
+    let round = 0
+    while round < 2 {
+        for n in 0..2 {
+            print(round, n)
+        }
+        round += 1
+    }''', "0 0\n0 1\n1 0\n1 1", "inside a while loop"],
+  ["a-block-value", '''
+    const total = {
+        let sum = 0
+        for price in [10, 20, 5] {
+            sum += price
+        }
+        sum
+    }
+    print(total)''', "35", "inside a block whose value is its last expression"],
+  ["a-lambda", '''
+    const count_long = (words: [String]) => {
+        let long = 0
+        for word in words {
+            if word.len() > 3 {
+                long += 1
+            }
+        }
+        long
+    }
+    print(count_long(["tea", "coffee", "chai", "milk"]))''', "3", "inside a lambda's block"],
+  ["an-if-let", '''
+    const found: [Int]? = [4, 5]
+    if let numbers = found {
+        for n in numbers {
+            print(n)
+        }
+    }''', "4\n5", "inside an if let"],
+  ["a-catch-handler", '''
+    for text in ["x"] {
+        const count = Int(text) catch _e => {
+            for line in ["bad number", "using 0"] {
+                print(line)
+            }
+            0
+        }
+        print(count)
+    }''', "bad number\nusing 0\n0", "inside a catch handler that then gives a value"],
+]

@@ -1,0 +1,20 @@
+// Item: std.process.Child.wait
+// Category: misuse
+// About: wait gives an Exit, a record, not the code itself.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// Fix:
+//     const code = child.wait().code
+// expect compile error
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const code: Int = child.wait()      // error: type-mismatch
+    print(code)
+}

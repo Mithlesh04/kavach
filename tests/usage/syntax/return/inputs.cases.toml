@@ -1,0 +1,35 @@
+schema = 1
+item = "return"
+category = "inputs"
+about = "return leaves early with {input}."
+spec = "3.1, 2.7, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn price(code: String) -> Int {
+    {prep}if code == "free" {
+        return {value}
+    }
+    100
+}
+
+fn main() {
+    print(price("free"))
+    print(price("tea"))
+}
+'''
+expect_output = ["{out}", "100"]
+columns = ["input", "top", "prep", "value", "out"]
+rows = [
+  ["a-literal", "", "", "0", "0"],
+  ["a-const", "", "const nothing = 0\n    ", "nothing", "0"],
+  ["a-let", "", "let base = 10\n    base -= 10\n    ", "base", "0"],
+  ["an-expression", "", "", "100 - 100", "0"],
+  ["a-call", "fn zero() -> Int {\n    0\n}\n\n", "", "zero()", "0"],
+  ["a-method-result", "", "", "code.len() - 4", "0"],
+  ["a-module-constant", "const free_price = 0\n\n", "", "free_price", "0"],
+  ["an-if", "", "const member = true\n    ", "if member { 0 } else { 5 }", "0"],
+  ["a-match", "", "", "match code { \"free\" => 0, _ => 5 }", "0"],
+  ["a-field", "type Deal {\n    price: Int\n}\n\n", "const deal = Deal(price: 0)\n    ", "deal.price", "0"],
+  ["a-template-length", "", "", "`{code}`.len() - 4", "0"],
+]

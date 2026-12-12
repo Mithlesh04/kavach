@@ -21,4 +21,9 @@ rows = [
   ["subtract-past-lowest",   "Decimal<digits: 4, places: 2>",   "-99.99",  "-",  "0.01"],
   ["add-whole-numbers",      "Decimal<digits: 3, places: 0>",   "999",     "+",  "1"],
   ["multiply",               "Decimal<digits: 4, places: 2>",   "50.00",   "*",  "2.00"],
+  ["one-digit",              "Decimal<digits: 1, places: 0>",   "9",       "+",  "1"],
+  ["one-digit-below",        "Decimal<digits: 1, places: 0>",   "-9",      "-",  "1"],
+  ["one-place-only",         "Decimal<digits: 1, places: 1>",   "0.9",     "+",  "0.1"],
+  ["fast-form-largest",      "Decimal<digits: 38, places: 0>",  "99999999999999999999999999999999999999",  "+",  "1"],
+  ["wide-largest",           "Decimal<digits: 40, places: 20>", "99999999999999999999.99999999999999999999",  "+",  "0.00000000000000000001"],
 ]

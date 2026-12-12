@@ -1,0 +1,18 @@
+// Item: std.system.lock
+// Category: basic
+// About: system.lock locks the session under uses System.critical.write; the case is only checked, never run, as it would change the machine.
+// Spec: 14.25, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stages: check
+
+use std.system
+
+fn change() ! SystemError uses System.critical.write {
+    try system.lock()
+}
+
+fn main() ! SystemError {
+    try change()
+}

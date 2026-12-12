@@ -1,0 +1,25 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "mix"
+about = "A dict holds a key from crypto.{func} for each region, and a for loop goes through them."
+spec = "14.19, 2.2, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "dict, for"
+template = '''
+use std.crypto
+
+fn main() {
+    const keys = {"north": crypto.{func}(), "south": crypto.{func}()}
+    for (region, key) in keys {
+        print(`{{region}} {{key.len()}}`)
+    }
+}
+'''
+expect_output = ["north {size}", "south {size}"]
+columns = ["func", "size"]
+rows = [
+  ["aes_key",        "32"],
+  ["ed25519_secret", "83"],
+  ["p256_secret",    "138"],
+]

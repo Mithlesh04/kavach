@@ -6,7 +6,7 @@ spec = "14.14, 2.13, 2.19"
 since = "1.0.0"
 source = "ai"
 uses = "std.grpc.encode"
-template = """
+template = '''
 use std.grpc
 
 type Count {
@@ -16,7 +16,7 @@ type Count {
 fn main() ! GrpcError {
 {before}    print((try grpc.decode<Count>({arg})).n)
 }
-"""
+'''
 expect_output = ["9"]
 columns = ["how", "before", "arg"]
 rows = [

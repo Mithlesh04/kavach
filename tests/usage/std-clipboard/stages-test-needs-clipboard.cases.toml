@@ -21,4 +21,7 @@ rows = [
   ["std.clipboard.read_text",   'const _text = try clipboard.read_text()'],
   ["std.clipboard.write_text",  'try clipboard.write_text("order 7: refunded")'],
   ["std.clipboard.write_image", 'try clipboard.write_image(image.new(1, 1, [255, 0, 0, 255]))'],
+  ["std.clipboard.write_html",  'try clipboard.write_html("<b>order 7</b>", "order 7")'],
+  ["std.clipboard.read_html",   'const _html = try clipboard.read_html()'],
+  ["std.clipboard.read_files",  'const _files = try clipboard.read_files()'],
 ]

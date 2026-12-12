@@ -1,0 +1,19 @@
+// Item: std.tensor.Quant
+// Category: basic
+// About: Quant has two layouts: a Q8 block of 32 numbers is 34 bytes and a Q4 block 18.
+// Spec: 14.35
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Tensor.quantize, for
+// expect output: Q8 34
+// expect output: Q4 18
+
+use std.tensor
+
+fn main() {
+    const w = tensor.zeros<Float32>([32])
+    for format in [Quant.Q8, Quant.Q4] {
+        print(format, w.quantize(format).blocks.len())
+    }
+}

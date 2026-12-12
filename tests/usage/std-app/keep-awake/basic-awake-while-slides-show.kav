@@ -1,0 +1,26 @@
+// Item: std.app.keep_awake
+// Category: basic
+// About: A slide show keeps the screen awake while it shows its slides and lets it sleep after; under the fake window both calls do nothing and never fail.
+// Spec: 14.30, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for
+// expect test pass
+
+use std.app
+
+/// Shows each slide and says how many were shown.
+fn present(slides: [String]) -> Int uses Window {
+    app.keep_awake(true)
+    let shown = 0
+    for _ in slides {
+        shown += 1
+    }
+    app.keep_awake(false)
+    shown
+}
+
+test "every slide is shown with the screen kept awake" uses Window with Window = fake {
+    assert present(["Title", "Plan", "Thanks"]) == 3
+}

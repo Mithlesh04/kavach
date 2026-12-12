@@ -1,0 +1,26 @@
+schema = 1
+item = "hooks"
+category = "nest"
+about = "Hooks nested: {nesting}."
+spec = "3.11, 2.5, 4.1, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "site_id, record, if, match, for"
+template = """
+hook fn use_label(name: String) -> String {
+    `{{name}}#{{site_id()}}`
+}
+
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["nesting", "top", "code", "out"]
+rows = [
+  ["a-hook-calling-a-hook-twice", "hook fn use_pair() -> (String, String) {\n    (use_label(\"a\"), use_label(\"b\"))\n}\n\n", "const (first, second) = use_pair()\n    print(first, second)", "a#3000010 b#3000011"],
+  ["an-unmarked-function-calling-a-hook", "fn header() -> String {\n    use_label(\"title\")\n}\n\n", "print(header())\n    print(header())", "title#2000007\ntitle#3000010"],
+  ["a-method-calling-a-hook", "type Row {\n    name: String\n\n    fn label(self) -> String {\n        use_label(self.name)\n    }\n}\n\n", "const row = Row(name: \"r\")\n    print(row.label())", "r#2000007"],
+  ["a-hook-in-an-if-condition", "", "if use_label(\"t\") == \"t#1\" {\n        print(\"first place\")\n    }", "first place"],
+  ["a-hook-as-a-match-value", "", "match use_label(\"m\") {\n        \"m#1\" => print(\"one\"),\n        _ => print(\"other\"),\n    }", "one"],
+  ["a-hook-as-a-for-list", "", "for part in use_label(\"x\").split(\"#\") {\n        print(part)\n    }", "x\n1"],]

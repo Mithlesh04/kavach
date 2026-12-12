@@ -9,11 +9,12 @@
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-field-lambda](inputs-field-lambda.kav) | inputs | positive | `.booked` on a set of records |
 | [inputs-named-function](inputs-named-function.kav) | inputs | positive | a named function |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
 | [nest-in-if](nest-in-if.kav) | nest | positive | the test of an `if` |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-generic-bound-in-a-match-guard.cases.toml](mix-generic-bound-in-a-match-guard.cases.toml) | mix | positive, 6 rows | in a generic function with a `Number` bound, as a `match` guard |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, Int8 limits, empty text, sets |
 | [misuse-test-gives-int](misuse-test-gives-int.kav) | misuse | negative | a test giving a number |
 | n/a | fails | | it fails only where its lambda does |

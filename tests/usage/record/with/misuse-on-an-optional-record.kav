@@ -1,0 +1,24 @@
+// Item: with
+// Category: misuse
+// About: with can't copy the optional record find gives: take the record out first, with if let.
+// Spec: 2.4, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional, list.find, if let
+// Fix:
+//     if let found = orders.find(o => o.id == 7) {
+//         print(found with { paid: true })
+//     }
+// expect compile error
+
+type Order {
+    id: Int
+    paid: Bool
+}
+
+fn main() {
+    const orders = [Order(id: 7, paid: false)]
+    const found = orders.find(o => o.id == 7)
+    print(found with { paid: true })       // error: type-mismatch
+}

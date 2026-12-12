@@ -1,0 +1,32 @@
+schema = 1
+item = "tuple-assignment"
+category = "types"
+about = "A tuple assignment swaps two {place.name} of type {elem.type}."
+spec = "1.14, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    {place.code}
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+
+[[axes.place]]
+name = "lets"
+code = '''
+let first: {elem.type} = {elem.other}
+    let second: {elem.type} = {elem.sample}
+    (first, second) = (second, first)
+    print(first)'''
+
+[[axes.place]]
+name = "list items"
+code = '''
+let items: [{elem.type}] = [{elem.other}, {elem.sample}]
+    (items[0], items[1]) = (items[1], items[0])
+    print(items[0])'''

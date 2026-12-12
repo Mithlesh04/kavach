@@ -1,0 +1,195 @@
+schema = 1
+item = "freeze"
+category = "mix"
+about = "A value made with freeze() together with another feature: {how}."
+spec = "2.20, 1.11, 1.13, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.9, 3.2, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 9.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, for, while, break, continue, if let, fail, try, catch, error-type, return, record, record.methods, optional, operator.optional-chain, operator.default, lambda, generics, named-arguments, dict, dict.get, dict.len, list.push, list.first, list.filter, list.count, list.sum, list.max, string.upper, string.is_empty, string.len, with, tuple, union, set.of, string, module-constant, spawn, task.wait"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["if-else-gives-a-frozen-dict", "each branch of an if gives a frozen dict, which prints as a dict", '''fn limits_for(strict: Bool) -> Frozen<{String: Int}> {
+    const tight = {"cpu": 1}
+    const loose = {"cpu": 4, "memory": 512}
+    if strict {
+        tight.freeze()
+    } else {
+        loose.freeze()
+    }
+}
+
+''', '''print(limits_for(true), limits_for(false).len())''', "{\"cpu\": 1} 2"],
+  ["record-pattern-with-a-guard", "a match takes each frozen record apart with a record pattern and a guard", '''type Order {
+    id: Int
+    rupees: Int
+}
+
+''', '''const orders = [Order(id: 1, rupees: 40), Order(id: 2, rupees: 250), Order(id: 3, rupees: 0)].freeze()
+    for order in orders {
+        const size = match order {
+            Order(rupees: 0) => "empty",
+            Order(rupees) if rupees > 100 => "large",
+            _ => "small",
+        }
+        print(order.id, size)
+    }''', "1 small\n2 large\n3 empty"],
+  ["while-with-break", "a while loop reads a frozen list by index and break leaves at the first zero", "", '''const readings = [3, 8, 0, 5].freeze()
+    let i = 0
+    let total = 0
+    while i < readings.len() {
+        if readings[i] == 0 {
+            break
+        }
+        total += readings[i]
+        i += 1
+    }
+    print(i, total)''', "2 11"],
+  ["for-with-continue", "a for loop over frozen text skips the empty items with continue and pushes the rest to a plain list", "", '''const words = ["tea", "", "cake", ""].freeze()
+    let kept: [String] = []
+    for word in words {
+        if word.is_empty() {
+            continue
+        }
+        kept.push(word.upper())
+    }
+    print(kept)''', "[\"TEA\", \"CAKE\"]"],
+  ["fail-and-catch", "a function that fails reads a frozen dict with if let, and catch gives a fallback or prints the error", '''type PriceError = Missing(item: String)
+
+fn price_of(menu: Frozen<{String: Int}>, item: String) -> Int ! PriceError {
+    if let price = menu.get(item) {
+        return price
+    }
+    fail PriceError.Missing(item: item)
+}
+
+''', '''const menu = {"tea": 20, "cake": 45}.freeze()
+    print(price_of(menu, "cake") catch _ => 0)
+    print(price_of(menu, "soup") catch e => {
+        print(e)
+        0
+    })''', "45\nMissing(item: \"soup\")\n0"],
+  ["try-passes-the-error-on", "a function given a frozen dict passes on, with try, the error of the one it calls", '''type PriceError = Missing(item: String)
+
+fn price_of(menu: Frozen<{String: Int}>, item: String) -> Int ! PriceError {
+    if let price = menu.get(item) {
+        return price
+    }
+    fail PriceError.Missing(item: item)
+}
+
+fn bill(menu: Frozen<{String: Int}>, items: [String]) -> Int ! PriceError {
+    let total = 0
+    for item in items {
+        total += try price_of(menu, item)
+    }
+    total
+}
+
+''', '''const menu = {"tea": 20, "cake": 45}.freeze()
+    print(bill(menu, ["tea", "tea", "cake"]) catch _ => 0)
+    print(bill(menu, ["tea", "soup"]) catch _ => 0)''', "85\n0"],
+  ["optional-field", "?. and ?? read an optional field of each frozen record", '''type Guest {
+    name: String
+    note?: String
+}
+
+''', '''const guests = [Guest(name: "Asha", note: "window seat"), Guest(name: "Ravi")].freeze()
+    for guest in guests {
+        print(guest.name, guest.note?.len() ?? 0)
+    }''', "Asha 11\nRavi 0"],
+  ["if-let-on-first", "if let takes the first frozen record, and ?. reads past an empty filtered list", '''type Order {
+    id: Int
+    rupees: Int
+}
+
+''', '''const queue = [Order(id: 4, rupees: 90), Order(id: 5, rupees: 10)].freeze()
+    if let first = queue.first() {
+        print(first)
+    } else {
+        print("no orders")
+    }
+    const large = queue.filter(o => o.rupees > 100)
+    print(large.first()?.id ?? 0)''', "Order(id: 4, rupees: 90)\n0"],
+  ["lambda-closes-over-it", "a lambda given to map reads a frozen dict held by a local", "", '''const rates = {"tea": 5, "cake": 12}.freeze()
+    const items = ["cake", "tea", "soup"]
+    print(items.map(item => rates.get(item) ?? 0))''', "[12, 5, 0]"],
+  ["generic-function-with-a-bound", "a generic function bound by Comparable only reads a frozen list of numbers and one of text", '''fn count_above<T: Comparable>(items: [T], limit: T) -> Int {
+    items.count(item => item > limit)
+}
+
+''', '''const scores = [70, 95, 88, 40].freeze()
+    const names = ["Asha", "Ravi", "Meera"].freeze()
+    print(count_above(scores, 80), count_above(names, "Meera"))''', "2 1"],
+  ["method-of-a-record", "a record's method that only reads self is called on the frozen record", '''type Cart {
+    prices: [Int]
+
+    fn total(self) -> Int {
+        self.prices.sum(p => p)
+    }
+}
+
+''', '''const cart = Cart(prices: [120, 80, 45]).freeze()
+    print(cart.total())''', "245"],
+  ["named-argument-with-a-default", "a function with a defaulted parameter, called by name, reads a frozen dict", '''fn bill(menu: Frozen<{String: Int}>, item: String, count: Int = 1) -> Int {
+    (menu.get(item) ?? 0) * count
+}
+
+''', '''const menu = {"tea": 20, "cake": 45}.freeze()
+    print(bill(menu, "tea"), bill(menu, "cake", count: 3))''', "20 135"],
+  ["with-in-a-loop", "with on each frozen record gives a plain copy that a let list keeps and changes", '''type Order {
+    id: Int
+    rupees: Int
+}
+
+''', '''const orders = [Order(id: 1, rupees: 100), Order(id: 2, rupees: 40)].freeze()
+    let raised: [Order] = []
+    for order in orders {
+        raised.push(order with { rupees: order.rupees + 10 })
+    }
+    raised[0].id = 9
+    print(raised)''', "[Order(id: 9, rupees: 110), Order(id: 2, rupees: 50)]"],
+  ["values-of-a-dict-and-a-tuple", "frozen lists are the values of a dict and a part of a tuple, and print as their lists", "", '''const menus = {"day": ["tea", "toast"].freeze(), "night": ["soup"].freeze()}
+    const pair = ("night", menus["night"] ?? ["none"].freeze())
+    print(menus)
+    print(pair)''', "{\"day\": [\"tea\", \"toast\"], \"night\": [\"soup\"]}\n(\"night\", [\"soup\"])"],
+  ["union-variant-payload", "a frozen list is a union variant's field, matched with a guard and printed", '''type Menu = Closed | Open(items: Frozen<[String]>)
+
+fn describe(menu: Menu) -> String {
+    match menu {
+        Menu.Closed => "closed",
+        Menu.Open(items) if items.is_empty() => "open, nothing left",
+        Menu.Open(items) => `open: {items.len()} items`,
+    }
+}
+
+''', '''const today = ["tea", "toast"].freeze()
+    const sold_out = today.filter(t => t == "cake")
+    print(describe(Menu.Open(items: today)))
+    print(describe(Menu.Open(items: sold_out)))
+    print(describe(Menu.Closed))
+    print(Menu.Open(items: today))''', "open: 2 items\nopen, nothing left\nclosed\nOpen(items: [\"tea\", \"toast\"])"],
+  ["template-and-a-list-of-them", "a frozen list and a frozen set fill a template, and a list of frozen lists prints as lists", "", '''const sizes = [250, 500].freeze()
+    const labels = Set.of("S", "M").freeze()
+    print(`sizes {sizes}, labels {labels}`)
+    print([sizes, sizes])''', "sizes [250, 500], labels Set.of(\"S\", \"M\")\n[[250, 500], [250, 500]]"],
+  ["module-constant", "a module constant holds a frozen list that a function reads", '''const sizes = [250, 500, 1000].freeze()
+
+fn largest() -> Int {
+    sizes.max() ?? 0
+}
+
+''', '''print(largest(), sizes.len())''', "1000 3"],
+  ["spawned-task", "a spawned task is given a frozen list by a function that only reads it", '''fn total(prices: [Int]) -> Int {
+    prices.sum(p => p)
+}
+
+''', '''const prices = [120, 80, 45].freeze()
+    const job = spawn total(prices)
+    print(job.wait() catch 0)''', "245"],
+]

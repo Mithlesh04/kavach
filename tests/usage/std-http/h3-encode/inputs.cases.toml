@@ -1,0 +1,32 @@
+schema = 1
+item = "std.http.h3.encode"
+category = "inputs"
+about = "h3.encode takes its headers as {how}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.h3.decode"
+template = '''
+use std.http.h3
+
+fn main() ! H3Error {
+    {body}
+    for h in try h3.decode(block) {
+        print(`{{h.name}}: {{h.value}}`)
+    }
+}
+'''
+expect_output = [":status: 200", "content-type: text/plain"]
+columns = ["how", "body"]
+rows = [
+  ["a-list-literal", '''const block = h3.encode([Header(name: ":status", value: "200"), Header(name: "content-type", value: "text/plain")])'''],
+  ["a-variable", '''const head = [Header(name: ":status", value: "200"), Header(name: "content-type", value: "text/plain")]
+    const block = h3.encode(head)'''],
+  ["a-list-built-from-a-dict", '''const fields = {":status": "200", "content-type": "text/plain"}
+    let head: [Header] = []
+    for (name, value) in fields {
+        head.push(Header(name: name, value: value))
+    }
+    const block = h3.encode(head)'''],
+  ["two-lists-joined", '''const block = h3.encode([Header(name: ":status", value: "200")] + [Header(name: "content-type", value: "text/plain")])'''],
+]

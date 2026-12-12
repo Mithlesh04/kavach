@@ -1,14 +1,15 @@
 // Item: std.crypto.ed25519_verify
 // Category: misuse
-// About: ed25519_verify gives a Bool and never fails, so try on it is refused.
-// Spec: 14.19, 13.6
+// About: ed25519_verify gives a Bool and never fails, so try on it handles an error that can't happen: a warning, and the try does nothing.
+// Spec: 14.19, 5.2, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign
 // Fix:
 //     print(crypto.ed25519_verify(public, data, signature))
-// expect compile error
+// expect warning
+// expect output: true
 
 use std.crypto
 
@@ -17,5 +18,5 @@ fn main() ! CryptoError {
     const public = try crypto.ed25519_public(key)
     const data = "order 7".bytes()
     const signature = try crypto.ed25519_sign(key, data)
-    print(try crypto.ed25519_verify(public, data, signature))     // error: can-fail
+    print(try crypto.ed25519_verify(public, data, signature))     // warning: can-fail
 }

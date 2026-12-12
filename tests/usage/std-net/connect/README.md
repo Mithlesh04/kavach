@@ -7,9 +7,18 @@
 | [basic-ask-and-hear-back](basic-ask-and-hear-back.kav) | basic | positive | send a question, read the answer until the close |
 | [conformance: tcp-connections-carry-bytes](../../../conformance/14-standard-library/tcp-connections-carry-bytes.kav) | basic | positive | bytes both ways |
 | n/a | forms | | not required for a function |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | the address as a variable, a method call and joined text |
+| [types.matrix.toml](../types.matrix.toml) | types | positive, 3 combinations | gives a `Connection`, kept with its type written, as an optional and in a list: combinations `func=connect` |
 | [nest-peer-of-a-new-connection](nest-peer-of-a-new-connection.kav) | nest | positive | the connection used inside a comparison |
 | [chain-read-a-menu-into-lines](chain-read-a-menu-into-lines.kav) | chain | positive | read, text and lines in one chain |
+| [places.matrix.toml](../places.matrix.toml) | places | positive, 5 combinations | in a function with `uses Net`, a spawned task, a lambda, a `match` arm and a `for` loop: combinations `func=connect` |
+| [places-in-a-test.cases.toml](../places-in-a-test.cases.toml) | places | positive, 1 row | in a `test` block given `uses Net`: row `std.net.connect` |
+| [mix-with-a-host-limit.cases.toml](../mix-with-a-host-limit.cases.toml) | mix | positive, 1 row | inside `uses Net(host: "127.0.0.1")`, which allows its addresses: row `std.net.connect` |
+| [mix-commands-matched-by-the-server](mix-commands-matched-by-the-server.kav) | mix | positive | commands matched by the server with a guard and a block arm, answers read in a `for` loop until `break` |
+| [mix-a-plan-record-on-the-fake-network.cases.toml](../mix-a-plan-record-on-the-fake-network.cases.toml) | mix | positive, 1 row | in a `test` block given `Net = fake`, with an address from a record with a default and an optional field: row `std.net.connect` |
+| [mix-clients-in-tasks-waited-in-order.cases.toml](../mix-clients-in-tasks-waited-in-order.cases.toml) | mix | positive, 1 row | three clients in tasks, waited for in the order made, with `for`, `while` and `??`: row `std.net.connect` |
+| [mix-denied-inside-a-limit-not-outside.matrix.toml](../mix-denied-inside-a-limit-not-outside.matrix.toml) | mix | failure, 3 combinations | `Denied` inside `uses Net(host: "localhost")`, directly, in a spawned task and in a lambda, matched in a `catch` arm; the same call outside works: combinations `func=connect` |
 | [edges-two-connections-to-one-listener](edges-two-connections-to-one-listener.kav) | edges | positive | two connections to one listener |
 | [edges-write-of-no-bytes](edges-write-of-no-bytes.kav) | edges | positive | empty `Bytes` send nothing |
 | [conformance: net-a-port-nobody-listens-on-is-refused](../../../conformance/14-standard-library/net-a-port-nobody-listens-on-is-refused.kav) | fails | failure | `Refused` |

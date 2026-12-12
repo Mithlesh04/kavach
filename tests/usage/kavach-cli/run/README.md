@@ -31,7 +31,9 @@
 | [fails-replay-secret](fails-replay-secret.kav) | fails | failure | A replay that reaches a secret the journal doesn't hold stops with a panic that says to run without --replay. |
 | [recipes-module-and-arguments](recipes-module-and-arguments.kav) | recipes | positive | A small project with a module of its own takes an amount from the command line and prints it with tax. |
 | [stages-value-known-while-running](stages-value-known-while-running.kav) | stages | failure | A conversion that doesn't fit, with a value known only while running, passes kavach check and panics under kavach run. |
-| n/a | forms | | `--watch` and `--hot`: they run until Ctrl+C, and a case can't change a file while its command runs |
+| n/a | forms | | `--watch`, `--hot` and `--hot --native`: they run until Ctrl+C, and a case can't change a file while its command runs |
 | n/a | forms | | `--tracy`: it needs the Tracy profiler to connect |
 | n/a | misuse | | `--record` or `--replay` with `--native`, `--hot`, `--watch` or `--dry-run`: the spec says they say so and run nothing, but gives no exit code |
 | [misuse-missing-file](misuse-missing-file.kav) | misuse | failure | kavach run given a file that doesn't exist says so, runs nothing and ends with exit code 1. |
+| [chain-record-then-replay](chain-record-then-replay.kav) | chain | positive | kavach run --replay runs the program with the answers kavach run --record wrote, here a file's text, and prints the same. |
+| n/a | layout, types, nest, places | | a command line, not code: the shell splits its words, so it has no layout; it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

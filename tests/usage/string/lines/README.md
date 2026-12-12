@@ -14,7 +14,7 @@ Conformance: [text-lines-drop-crlf-endings](../../../conformance/14-standard-lib
 | [nest-in-a-template](nest-in-a-template.kav) | nest | positive | The number of lines is filled into a template. |
 | [chain-sum-a-column](chain-sum-a-column.kav) | chain | positive | Each line's second word is read as a number and the numbers are added. |
 | [places-in-a-for-loop](places-in-a-for-loop.kav) | places | positive | lines runs in the header of a for loop, numbering each line. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-match-dicts-and-records.cases.toml](mix-match-dicts-and-records.cases.toml) | mix | positive, 6 rows | lines in match arms on text, into a dict with if let, read into records with catch, in a count lambda, with a labelled break, and in an example line |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-separator-argument](misuse-separator-argument.kav) | misuse | negative | lines takes no separator; split takes one. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

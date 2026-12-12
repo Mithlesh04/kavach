@@ -13,6 +13,27 @@ Results the spec doesn't give to the last bit (most of `sin` to `gamma`, which a
 | [stages-known.cases.toml](stages-known.cases.toml) | stages | 5 rows | a contract broken by values known while compiling: a compile error (7.7) |
 | [stages-running.cases.toml](stages-running.cases.toml) | stages | 5 rows | the same values through parameters: a panic |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | 52 rows | a module constant and a value worked out while running agree |
+| [mix-match-guard.cases.toml](mix-match-guard.cases.toml) | mix | 46 rows | a float function's result matched by arms with guards |
+| [mix-while-break.cases.toml](mix-while-break.cases.toml) | mix | 46 rows | a float function tested in a `while` loop that ends with `break` |
+| [mix-fail-try-catch.cases.toml](mix-fail-try-catch.cases.toml) | mix | 10 rows | a NaN or infinite result as an error, with `fail`, `try` and `catch` |
+| [mix-optional-field.cases.toml](mix-optional-field.cases.toml) | mix | 45 rows | a float function on a record's optional field, with `if let` and `??` |
+| [mix-lambda-closure.cases.toml](mix-lambda-closure.cases.toml) | mix | 45 rows | a float function in a lambda that keeps a copy of a local |
+| [mix-record-method.cases.toml](mix-record-method.cases.toml) | mix | 45 rows | a float function in a record's method, over a frozen list |
+| [mix-named-defaults.cases.toml](mix-named-defaults.cases.toml) | mix | 45 rows | a float function in a function with defaults, called with named arguments |
+| [mix-dict-of-tuples.cases.toml](mix-dict-of-tuples.cases.toml) | mix | 45 rows | a float function's results as tuples in a dict, printed whole |
+| [mix-union-payload.cases.toml](mix-union-payload.cases.toml) | mix | 45 rows | a float function on a union variant's field, in a `match` arm |
+| [mix-spawn-wait.cases.toml](mix-spawn-wait.cases.toml) | mix | 45 rows | a float function in spawned tasks, waited for in order |
+| [mix-module-constant-example.cases.toml](mix-module-constant-example.cases.toml) | mix | 45 rows | a float function with an `example` on a module constant |
+| [mix-for-continue-block.cases.toml](mix-for-continue-block.cases.toml) | mix | 45 rows | a float function in a `for` loop with `continue` and a block's value |
+| [mix-int-match-guard.cases.toml](mix-int-match-guard.cases.toml) | mix | 7 rows | a whole-number function's result matched by literal arms and a guard |
+| [mix-int-optional.cases.toml](mix-int-optional.cases.toml) | mix | 3 rows | an `Int?` result matched with `none`, and read through `?.` and `??` |
+| [mix-int-fail-catch.cases.toml](mix-int-fail-catch.cases.toml) | mix | 11 rows | a whole-number function behind a `fail` that guards its contract, with `catch` |
+| [mix-int-spawn-wait.cases.toml](mix-int-spawn-wait.cases.toml) | mix | 11 rows | a whole-number function in spawned tasks, waited for in order |
+| [mix-int-module-constant-example.cases.toml](mix-int-module-constant-example.cases.toml) | mix | 11 rows | a whole-number function with `require` and an `example` on a module constant |
+| [mix-int-lambda-closure.cases.toml](mix-int-lambda-closure.cases.toml) | mix | 11 rows | a whole-number function in a lambda that keeps a copy of a local |
+| [mix-int-while-break.cases.toml](mix-int-while-break.cases.toml) | mix | 8 rows | a whole-number function tested in a `while` loop that ends with `break` |
+| [mix-int-record-dict.cases.toml](mix-int-record-dict.cases.toml) | mix | 11 rows | a whole-number function in a record's method, stored in a dict |
+| [mix-float32-record-method.cases.toml](mix-float32-record-method.cases.toml) | mix | 2 rows | the `Float32` functions in a record's method, with `if`/`else` in a loop |
 | [pi/](pi/README.md) | constant | 8 cases | π |
 | [e/](e/README.md) | constant | 8 cases | Euler's number |
 | [tau/](tau/README.md) | constant | 8 cases | a whole turn, 2π |

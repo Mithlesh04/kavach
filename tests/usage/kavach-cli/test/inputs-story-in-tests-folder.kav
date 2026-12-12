@@ -1,0 +1,46 @@
+// Item: kavach-cli.test
+// Category: inputs
+// About: A story across modules goes in tests/, and kavach test runs its test block with the rest.
+// Spec: 10.6, 11.8, 10.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, use
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     pub fn total_paid(list: [Order]) -> Int {
+//         list.filter(order => order.paid).sum(order => order.amount)
+//     }
+// File: src/refunds.kav
+//     use orders.{Order}
+//
+//     pub fn refund(order: Order) -> Order {
+//         order with { paid: false }
+//     }
+// File: tests/checkout.kav
+//     use orders.{Order, total_paid}
+//     use refunds.{refund}
+//
+//     test "a refunded order no longer counts as paid" {
+//         const first = Order(id: 1, amount: 100, paid: true)
+//         const second = Order(id: 2, amount: 50, paid: true)
+//         assert total_paid([refund(first), second]) == 50
+//     }
+// expect test pass
+// expect exit: 0
+
+use orders
+
+fn main() {
+    print(orders.total_paid([]))
+}

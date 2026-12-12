@@ -1,0 +1,35 @@
+// Item: std.http.file
+// Category: places
+// About: http.file is called in one arm of a match on the path, inside a handler that http.serve runs.
+// Spec: 14.11, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.http.serve, std.http.get, std.net.listen
+// Needs: files, net
+// expect output: 200 tea and toast
+// expect output: 404 no such page
+
+use std.fs
+use std.http
+use std.net
+
+fn site(r: Request) -> Response {
+    match r.path {
+        "/menu" => http.file("usage-http-file-places/menu.txt") catch _ => http.text(404, "no such file"),
+        _ => http.text(404, "no such page"),
+    }
+}
+
+fn main() ! Error {
+    const dir = "usage-http-file-places"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/menu.txt`, "tea and toast")
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, site)
+    for path in ["/menu", "/about"] {
+        const page = try http.get(`http://{listener.address()}{path}`)
+        print(`{page.status} {page.body.text() ?? ""}`)
+    }
+    try fs.remove_all(dir)
+}

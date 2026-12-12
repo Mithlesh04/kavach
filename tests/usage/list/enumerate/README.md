@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | literal, variable, map result, slice, range |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items |
 | [nest-index-of-pair](nest-index-of-pair.kav) | nest | positive | `enumerate()[1].0` |
 | [chain-filter-by-position](chain-filter-by-position.kav) | chain | positive | keep items at even positions |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | a match with `continue`, after `sort_by` on records, an optional tuple with `if let`, line numbers in an error, a generic function, a dict built in a loop, tasks, an example, nested lists with a test block, a frozen list with `break` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one, Unicode, nested, optionals |
 | [misuse-start-argument](misuse-start-argument.kav) | misuse | negative | `enumerate(1)` is refused |
 | n/a | fails | | it never fails while running |

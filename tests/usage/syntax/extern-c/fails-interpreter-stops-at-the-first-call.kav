@@ -1,0 +1,30 @@
+// Item: extern c
+// Category: fails
+// About: The interpreter can't run C: it stops at the first call of a C function with a panic, exit code 101, after the lines before it.
+// Spec: 10.7, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe
+// Only: interp
+// Stages: run
+// File: kavach.toml
+//     [package]
+//     name = "distances"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: before
+// expect panic
+// expect exit: 101
+
+extern c "c" {
+    fn llabs(n: Int) -> Int
+}
+
+fn main() {
+    print("before")
+    unsafe {
+        print(llabs(-42))
+    }
+}

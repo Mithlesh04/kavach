@@ -1,0 +1,37 @@
+schema = 1
+item = "std.time.Zone.resolve"
+category = "mix"
+about = "A helper with a default named argument matches resolve's variants, a guard and an if expression choosing the earlier or the later moment, and main writes it with iso: {name}."
+spec = "14.4, 3.2, 4.1, 4.3, 5.2, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, match, if, try, std.time.zone, std.time.parse_datetime, std.time.Zone.iso"
+template = '''
+use std.time
+
+fn pick(z: time.Zone, wall: time.DateTime, late: Bool = false) -> Int {
+    match z.resolve(wall) {
+        time.Local.Exact(ms) => ms,
+        time.Local.Skipped(_, later) if late => later,
+        time.Local.Skipped(earlier, _) => earlier,
+        time.Local.Repeated(earlier, later) => if late { later } else { earlier },
+    }
+}
+
+fn main() ! Error {
+    const z = try time.zone("{zone}")
+    const wall = try time.parse_datetime("{wall}")
+    print(z.iso(pick(z, wall{late})))
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "zone", "wall", "late", "out"]
+rows = [
+  ["skipped-earlier-by-default", "America/New_York", "2026-03-08T02:30", "",              "2026-03-08T01:30:00-05:00"],
+  ["skipped-later",              "America/New_York", "2026-03-08T02:30", ", late: true",  "2026-03-08T03:30:00-04:00"],
+  ["repeated-earlier",           "America/New_York", "2026-11-01T01:30", ", late: false", "2026-11-01T01:30:00-04:00"],
+  ["repeated-later",             "America/New_York", "2026-11-01T01:30", ", late: true",  "2026-11-01T01:30:00-05:00"],
+  ["exact-takes-no-choice",      "America/New_York", "2026-07-04T12:00", ", late: true",  "2026-07-04T12:00:00-04:00"],
+  ["berlin-skipped-later",       "Europe/Berlin",    "2026-03-29T02:15", ", late: true",  "2026-03-29T03:15:00+02:00"],
+  ["berlin-repeated-later",      "Europe/Berlin",    "2026-10-25T02:45", ", late: true",  "2026-10-25T02:45:00+01:00"],
+]

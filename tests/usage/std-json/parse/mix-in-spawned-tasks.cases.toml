@@ -1,0 +1,37 @@
+schema = 1
+item = "std.json.parse"
+category = "mix"
+about = "Two spawned tasks each parse a text, return early from catch when it isn't JSON, and match the object's size with a guard; waiting in order prints in order: {name}."
+spec = "2.12, 9.1, 5.3, 4.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try, catch, return, match, dict.len"
+template = '''
+use std.json
+
+fn kind(text: String) -> String {
+    const doc = json.parse(text) catch _ => {
+        return "not json"
+    }
+    match doc {
+        Json.Object(fields) if fields.len() > 1 => `object of {{fields.len()}}`,
+        Json.Object(_) => "small object",
+        _ => `other {{doc}}`,
+    }
+}
+
+fn main() ! Error {
+    const first = spawn kind({first})
+    const second = spawn kind({second})
+    print(try first.wait())
+    print(try second.wait())
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "first", "second", "shown"]
+rows = [
+  ["an-object-and-an-array",    '`\{"a": 1, "b": 2}`', '"[1]"',                "object of 2\nother [1]"],
+  ["a-small-object-and-a-typo", '`\{"a": 1}`',         '"tru"',                "small object\nnot json"],
+  ["empty-and-a-key-twice",     '"{}"',                '`\{"a": 1, "a": 2}`',  "small object\nnot json"],
+  ["nan-and-spaced-text",       '`\{"x": NaN}`',       '`  "hi"  `',           "not json\nother \"hi\""],
+]

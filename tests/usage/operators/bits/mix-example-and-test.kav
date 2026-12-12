@@ -1,0 +1,28 @@
+// Item: operator.bits
+// Category: mix
+// About: A mask from a module constant is checked by `example` lines and a `test` block, and main prints it.
+// Spec: 1.8, 1.13, 7.6, 11.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, example, test, assert, operator.compare, operator.logic
+// expect output: true false
+// expect test pass
+
+const read_bit = 4
+
+fn can_read(mode: Int) -> Bool
+    example can_read(0b110)
+    example not can_read(0b011)
+{
+    mode & read_bit != 0
+}
+
+test "the read bit alone is enough" {
+    assert can_read(read_bit)
+    assert not can_read(0)
+}
+
+fn main() {
+    print(can_read(6), can_read(3))
+}

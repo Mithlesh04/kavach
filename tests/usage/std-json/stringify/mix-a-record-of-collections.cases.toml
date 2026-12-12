@@ -1,0 +1,39 @@
+schema = 1
+item = "std.json.stringify"
+category = "mix"
+about = "stringify writes a record that holds a module constant's record, a dict with Int keys, a set, a tuple and an optional: {name}."
+spec = "2.12, 1.13, 2.2, 2.3, 2.4, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, record, record.field, dict, set.of, tuple, optional"
+template = '''
+use std.json
+
+type Point {
+    x: Int
+    y: Float
+}
+
+type Report {
+    at: Point
+    counts: {Int: Int}
+    seen: Set<String>
+    pair: (Bool, Char)
+    note?: String
+}
+
+const origin = Point(x: 0, y: 0.0)
+
+fn main() {
+    const report = Report(at: {at}, counts: {counts}, seen: Set.of({seen}), pair: {pair}{note})
+    print(json.stringify(report))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "at", "counts", "seen", "pair", "note", "shown"]
+rows = [
+  ["a-value-seen-twice",    'Point(x: origin.x, y: origin.y)',    '{1: 2, 3: 4}',               '"b", "a", "b"', "(true, 'k')",  '',                     '{"at":{"x":0,"y":0.0},"counts":{"1":2,"3":4},"seen":["b","a"],"pair":[true,"k"],"note":null}'],
+  ["quotes-in-the-text",    'Point(x: origin.x - 5, y: 2.0)',     '{:}',                        '"z"',           "(false, '\"')", ', note: `say "hi"`',  '{"at":{"x":-5,"y":2.0},"counts":{},"seen":["z"],"pair":[false,"\""],"note":"say \"hi\""}'],
+  ["a-negative-zero",       'Point(x: origin.x, y: -0.0)',        '{-1: 0}',                    '"a"',           "(true, 'a')",  ', note: none',         '{"at":{"x":0,"y":0.0},"counts":{"-1":0},"seen":["a"],"pair":[true,"a"],"note":null}'],
+  ["a-float-with-exponent", 'Point(x: 1, y: origin.y + 1e16)',    '{2: 9223372036854775807}',   '"x", "y"',      "(false, 'x')", ', note: "ok"',         '{"at":{"x":1,"y":1e16},"counts":{"2":9223372036854775807},"seen":["x","y"],"pair":[false,"x"],"note":"ok"}'],
+]

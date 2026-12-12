@@ -1,0 +1,24 @@
+// Item: list.count_by
+// Category: recipes
+// About: Sales records are counted per region with the dot shorthand for the key.
+// Spec: 14.2, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, lambda
+// expect output: {"north": 2, "south": 1}
+
+type Sale {
+    region: String
+    month: Int
+    amount: Float
+}
+
+fn main() {
+    const sales = [
+        Sale(region: "north", month: 1, amount: 120.0),
+        Sale(region: "south", month: 1, amount: 80.0),
+        Sale(region: "north", month: 2, amount: 100.0),
+    ]
+    print(sales.count_by(.region))
+}

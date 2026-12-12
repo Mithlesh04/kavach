@@ -1,0 +1,22 @@
+// Item: std.time.local_zone
+// Category: stages
+// About: Run, local_zone gives the zone TZ names; under kavach test, on a frozen clock, it is UTC whatever the machine says.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze
+// Env: TZ=Asia/Kolkata
+// expect output: Asia/Kolkata
+// expect test pass
+
+use std.time
+
+fn main() {
+    print(time.local_zone().name)
+}
+
+test "the zone is UTC on a frozen clock" {
+    time.freeze(1_767_225_600_000)
+    assert time.local_zone().name == "UTC"
+}

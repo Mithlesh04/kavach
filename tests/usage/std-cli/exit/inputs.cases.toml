@@ -5,7 +5,7 @@ about = "cli.exit takes its code as {name}."
 spec = "14.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.cli
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
     print(code)
     cli.exit({code})
 }
-"""
+'''
 expect_output = ["3"]
 expect_exit = 3
 columns = ["name", "code"]

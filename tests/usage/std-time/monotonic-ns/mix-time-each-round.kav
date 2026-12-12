@@ -1,0 +1,22 @@
+// Item: std.time.monotonic_ns
+// Category: mix
+// About: A for loop times each of its rounds with monotonic_ns and keeps the times in a list.
+// Spec: 14.4, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, list.push, list.all
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    let took: [Int] = []
+    for size in [10, 100, 1_000] {
+        const start = time.monotonic_ns()
+        const _work = "x".repeat(size).len()
+        took.push(time.monotonic_ns() - start)
+    }
+    print(took.all(ns => ns >= 0))
+}

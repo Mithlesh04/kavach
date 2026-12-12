@@ -1,0 +1,20 @@
+// Item: std.process.Child.wait
+// Category: basic
+// About: wait gives the Exit: the exit code, and costs that are never below 0.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// expect output: 0
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const exit = child.wait()
+    print(exit.code)
+    print(exit.cpu_ms >= 0 and exit.peak_bytes >= 0)
+}

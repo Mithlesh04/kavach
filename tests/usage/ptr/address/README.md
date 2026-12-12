@@ -18,3 +18,8 @@ Where `alloc` puts memory changes from run to run, so the cases print difference
 | n/a | chain | | it gives an `Int`; its uses with `Ptr.at` are in [../at](../at/README.md) |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | it reads the address a pointer holds and touches no memory; how `kavach test` runs raw memory is in [read-volatile](../read-volatile/stages-a-test-block-runs-in-native-code.kav) |
+| n/a | forms | | one way to write it: a method call |
+| [edges.cases.toml](edges.cases.toml) | types | positive, 7 rows | a pointer to each number type |
+| n/a | places | | it goes only inside `unsafe`; where an `unsafe` block may go (a safe function, a loop) is in [syntax/unsafe](../../syntax/unsafe/README.md), and the recipes case calls it from a safe function |
+| [mix-templates-lambdas-and-dicts.cases.toml](mix-templates-lambdas-and-dicts.cases.toml) | mix | positive, 4 rows | a template, an `if`, a lambda in a `map`, a dict's computed keys |
+| n/a | fails | | it reads the address a pointer holds and touches no memory, so it never fails |

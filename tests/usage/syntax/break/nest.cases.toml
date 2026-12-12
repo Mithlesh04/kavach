@@ -1,0 +1,25 @@
+schema = 1
+item = "break"
+category = "nest"
+about = "A break {where} leaves the loop it names, or the innermost one."
+spec = "4.6, 4.3, 5.3, 4.9"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, if, match, catch, on"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "top", "body", "out"]
+rows = [
+  ["in-an-inner-loop-leaves-only-it", "", "for row in [1, 2] {\n        for col in [10, 20, 30] {\n            if col == 20 {\n                break\n            }\n            print(row * col)\n        }\n    }", "10\n20"],
+  ["in-an-if-in-a-while", "", "let n = 0\n    while true {\n        n += 1\n        if n == 3 {\n            break\n        }\n    }\n    print(n)", "3"],
+  ["in-a-match-arm-block", "", "for code in [200, 404, 200] {\n        match code {\n            404 => {\n                print(\"stop\")\n                break\n            },\n            _ => print(code),\n        }\n    }", "200\nstop"],
+  ["in-a-catch-handler", "type Problem = Bad\n\nfn parse(text: String) -> Int ! Problem {\n    if text == \"x\" {\n        fail Problem.Bad\n    }\n    text.len()\n}\n\n", "for text in [\"ab\", \"x\", \"abc\"] {\n        const n = parse(text) catch _ => {\n            break\n        }\n        print(n)\n    }", "2"],
+  ["labeled-from-three-deep", "", "outer: for a in [1, 2] {\n        for b in [1, 2] {\n            for c in [1, 2] {\n                if a + b + c == 4 {\n                    break outer\n                }\n                print(a * 100 + b * 10 + c)\n            }\n        }\n    }", "111"],
+  ["labeled-while-around-a-for", "", "let rounds = 0\n    tries: while true {\n        rounds += 1\n        for n in [1, 2, 3] {\n            if n == 2 {\n                break tries\n            }\n        }\n    }\n    print(rounds)", "1"],
+  ["in-a-loop-in-a-function-called-in-a-loop", "fn first_even(xs: [Int]) -> Int {\n    let found = -1\n    for x in xs {\n        if x % 2 == 0 {\n            found = x\n            break\n        }\n    }\n    found\n}\n\n", "for xs in [[1, 4, 6], [3, 8]] {\n        print(first_even(xs))\n    }", "4\n8"],
+  ["in-an-on-cores-loop", "", "let total = 0\n    on cores for n in 0..10 {\n        if n == 4 {\n            break\n        }\n        total += n\n    }\n    print(total)", "6"],
+]

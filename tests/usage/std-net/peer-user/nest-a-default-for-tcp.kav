@@ -1,0 +1,25 @@
+// Item: std.net.Connection.peer_user
+// Category: nest
+// About: On TCP there is no peer user, so peer_user with ?? gives the default inside a template.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: user -1
+
+use std.net
+
+fn take_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn take_one(listener)
+    const conn = try net.connect(listener.address())
+    print(`user {conn.peer_user() ?? -1}`)
+    try server.wait()
+}

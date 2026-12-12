@@ -1,0 +1,20 @@
+schema = 1
+item = "kavach-cli.help"
+category = "edges"
+about = "{command}: {what}, so it is an error that goes to standard error and ends with exit code 2."
+spec = "10.5"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 2
+columns = ["name", "command", "what"]
+rows = [
+  ["far-from-any",      "kavach zzzz",          "a command far from every command kavach knows is still unknown"],
+  ["one-letter",        "kavach r",             "a single letter is no short form of run"],
+  ["help-after-typo",   "kavach chek --help",   "--help after an unknown command still names a command kavach doesn't know"],
+]

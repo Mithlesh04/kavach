@@ -1,0 +1,19 @@
+// Item: kavach-cli.mcp
+// Category: misuse
+// About: kavach mcp serves on standard input and output, so it takes no --port: it prints its usage with exit code 2.
+// Spec: 13.8, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach mcp --port 8080
+// Fix:
+//     kavach mcp
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 2
+
+fn main() {
+    print("shop is open")
+}

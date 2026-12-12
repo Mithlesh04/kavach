@@ -1,0 +1,32 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A module constant is the reading of an `example` line for a function giving `{call}`, and main prints it too."
+spec = "14.2, 2.1, 1.11, 1.13, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, example"
+template = '''
+const start: {in_type} = {a}
+
+fn shown(reading: {in_type}) -> {out_type}
+    example shown(start) == {expected}
+{
+    {call}
+}
+
+fn main() {
+    print(shown(start), shown({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+expect_test = "pass"
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "expected", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "Decimal", "reading.abs()", "-2.345", "19.995", "2.345", "2.345", "19.995"],
+  ["clamp", "decimal.clamp", "Decimal", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "0.00", "0.00", "10.00"],
+  ["max", "decimal.max", "Decimal", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "1.50", "1.50", "19.995"],
+  ["min", "decimal.min", "Decimal", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "-2.345", "-2.345", "1.50"],
+  ["round", "decimal.round", "Decimal", "Decimal", "reading.round(2)", "-2.345", "19.995", "-2.35", "-2.35", "20.00"],
+  ["round-even", "decimal.round_even", "Decimal", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "-2.34", "-2.34", "20.00"],
+]

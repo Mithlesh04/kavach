@@ -1,0 +1,16 @@
+// Item: std.compress.decode_bytes
+// Category: chain
+// About: The bytes decode_bytes gives go on to text, and the text to upper.
+// Spec: 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.text, string.upper
+// expect output: SHIPPED
+
+use std.compress
+
+fn main() ! CompressError {
+    const packed = compress.encode("shipped".bytes(), Format.Zstd)
+    print((try compress.decode_bytes(packed, 2, 100)).text()?.upper() ?? "")
+}

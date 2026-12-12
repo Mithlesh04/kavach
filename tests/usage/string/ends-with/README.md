@@ -8,11 +8,11 @@
 | n/a | forms | | One way to write it: a method call |
 | n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
 | [inputs-parameter](inputs-parameter.kav) | inputs | positive | ends_with takes its part from a parameter. |
-| [types-char-part](types-char-part.kav) | types | positive | ends_with takes a Char too (Known-bug) |
+| [types-char-part](types-char-part.kav) | types | positive | ends_with takes a Char too |
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | ends_with is the test inside a filter. |
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | ends_with after lower checks an extension whatever its case. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-lines-match-and-errors.cases.toml](mix-lines-match-and-errors.cases.toml) | mix | positive, 6 rows | ends_with in a loop over lines, in match guards with or, through ?. on a dict's get, in count lambdas, in an if expression on words, and with fail and catch |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-list-of-endings](misuse-list-of-endings.kav) | misuse | negative | ends_with takes text: a list of endings is not one part. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

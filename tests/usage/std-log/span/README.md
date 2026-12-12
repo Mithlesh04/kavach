@@ -13,6 +13,10 @@
 | n/a | chain | | a block given to a call; its value is shown in `basic` |
 | [places-a-function-that-can-fail](places-a-function-that-can-fail.kav) | places | positive | the body of a function that can fail, with `try` |
 | [mix-events-inside-a-span](mix-events-inside-a-span.kav) | mix | positive | events written inside it |
+| [mix-break-and-continue-in-the-block](mix-break-and-continue-in-the-block.kav) | mix | positive | `continue` and `break` inside the block act on the loop |
+| [mix-return-from-the-block](mix-return-from-the-block.kav) | mix | positive | `return` inside the block leaves the function |
+| [mix-the-value-of-a-match-arm](mix-the-value-of-a-match-arm.kav) | mix | positive | the value of `match` arms, one with a guard |
+| [mix-inside-a-lambda-given-to-map](mix-inside-a-lambda-given-to-map.kav) | mix | positive | the body of a lambda given to `map`, with a closure |
 | [edges-an-empty-block](edges-an-empty-block.kav) | edges | positive | an empty block |
 | [misuse-a-number-for-a-name](misuse-a-number-for-a-name.kav) | misuse | negative | a number for the name |
 | [fails-a-panic-in-the-block](fails-a-panic-in-the-block.kav) | fails | failure | a panic inside the block |

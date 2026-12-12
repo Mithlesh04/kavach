@@ -1,0 +1,43 @@
+// Item: kavach-toml.dependencies
+// Category: recipes
+// About: A shop uses a pure pricing library and a receipts library that may only print, each from its own folder.
+// Spec: 10.12, 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, pub(out), uses, list.sum
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     pricing = { path = "libs/pricing" }
+//     receipts = { path = "libs/receipts", can = ["Console"] }
+// File: libs/pricing/kavach.toml
+//     [package]
+//     name = "pricing"
+//     version = "1.0.0"
+// File: libs/pricing/src/lib.kav
+//     pub(out) fn with_tax(cents: Int) -> Int {
+//         cents + cents * 18 / 100
+//     }
+// File: libs/receipts/kavach.toml
+//     [package]
+//     name = "receipts"
+//     version = "0.2.0"
+// File: libs/receipts/src/lib.kav
+//     pub(out) fn line(label: String, cents: Int) uses Console {
+//         print(`{label}: {cents}`)
+//     }
+// expect output: subtotal: 320
+// expect output: total: 377
+
+use pricing
+use receipts
+
+fn main() {
+    const subtotal = [120, 120, 80].sum(p => p)
+    receipts.line("subtotal", subtotal)
+    receipts.line("total", pricing.with_tax(subtotal))
+}

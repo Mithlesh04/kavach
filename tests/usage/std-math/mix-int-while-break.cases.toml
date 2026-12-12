@@ -1,0 +1,38 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A while loop counts up from 0 and breaks at the first count where {test}, with limit {limit}: {shown}."
+spec = "14.5, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "while, break, if"
+template = '''
+use std.math
+
+fn first_count(limit: Int) -> Int {
+    let count = 0
+    while count < 100 {
+        if {test} {
+            break
+        }
+        count += 1
+    }
+    count
+}
+
+fn main() {
+    print(first_count({limit}))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "func", "test", "limit", "shown"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12) > limit and count > limit", "3", "4"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count) and count > limit", "20", "23"],
+  ["factorial", "std.math.factorial", "math.factorial(count) > limit", "1000", "7"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count) > limit", "4", "25"],
+  ["abs", "std.math.abs", "math.abs(count - 10) > limit", "20", "31"],
+  ["min", "std.math.min", "math.min(count, 50) > limit", "30", "31"],
+  ["max", "std.math.max", "math.max(count, 5) > limit", "10", "11"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 60) > limit", "40", "41"],
+]

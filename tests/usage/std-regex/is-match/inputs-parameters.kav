@@ -10,7 +10,7 @@
 
 use std.regex
 
-fn check(code: String, rule: Regex) -> String {
+fn check(code: String, rule: regex.Regex) -> String {
     if rule.is_match(code) { "valid" } else { "invalid" }
 }
 

@@ -14,7 +14,7 @@ Conformance: [text-builder-start-after-end-panics](../../../conformance/02-types
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-matches-and-errors.cases.toml](mix-loops-matches-and-errors.cases.toml) | mix | positive, 5 rows | remove in a while loop from the end, with an end a match gives, in a while true loop with break, from tuples, guarded by fail and catch |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-one-position](misuse-one-position.kav) | misuse | negative | remove takes a start and an end; to remove to the end, give len as the end. |
 | n/a | fails | | A start after the end panics: already a conformance test, linked above |

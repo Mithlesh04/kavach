@@ -1,0 +1,25 @@
+schema = 1
+item = "destructuring"
+category = "edges"
+about = "Destructuring at its edges: {what}."
+spec = "1.12, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["empty-list-all-defaults", "", "    const empty: [Int] = []\n    const [low = 0, high = 100] = empty\n    print(low, high)", "0 100", "an empty list gives every name its default"],
+  ["empty-list-no-defaults", "", "    const empty: [Int] = []\n    const [first, second] = empty\n    print(first, second)", "none none", "an empty list gives every name none"],
+  ["rest-of-one-item", "", "    const names = [\"asha\"]\n    const [head, ...rest] = names\n    print(head, rest)", "asha []", "`...rest` after the only item is empty"],
+  ["rest-takes-all", "", "    const names = [\"asha\", \"ravi\"]\n    const [...everyone] = names\n    print(everyone)", "[\"asha\", \"ravi\"]", "`...rest` alone takes every item"],
+  ["items-after-the-pattern", "", "    const names = [\"asha\", \"ravi\", \"kiran\"]\n    const [first] = names\n    print(first)", "asha", "items after the pattern are ignored"],
+  ["several-underscores", "", "    const (_, _, third) = (1, 2, 3)\n    print(third)", "3", "`_` written more than once"],
+  ["unicode-key", "", "    const prices = {\"चाय\": 20}\n    const {\"चाय\": tea = 0} = prices\n    print(tea)", "20", "a Devanagari key"],
+  ["missing-key", "", "    const prices = {\"tea\": 20}\n    const {\"coffee\": coffee} = prices\n    print(coffee)", "none", "a missing key gives none"],
+  ["optional-field-with-default", "type Address {\n    city: String?\n}\n\n", "    const address = Address(city: none)\n    const { city = \"unknown\" } = address\n    print(city)", "unknown", "a `none` field with a default gives the default"],
+]

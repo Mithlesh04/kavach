@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.math.round, float.min, range
+// Uses: std.math.round, float.min, operator.range
 // expect output: [1.0, 2.0, 4.0, 8.0, 10.0, 10.0]
 
 use std.math

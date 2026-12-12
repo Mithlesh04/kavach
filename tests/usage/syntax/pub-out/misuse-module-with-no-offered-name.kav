@@ -1,0 +1,44 @@
+// Item: pub(out)
+// Category: misuse
+// About: A library's module that offers no pub(out) name is private to the library, so another package can't name it.
+// Spec: 10.1, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: use, package, pub
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [dependencies]
+//     netcode = { path = "netcode" }
+// File: netcode/kavach.toml
+//     [package]
+//     name = "netcode"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: netcode/src/lib.kav
+//     use wire
+//
+//     pub(out) fn packet_size(body: Int) -> Int {
+//         wire.head() + body
+//     }
+// File: netcode/src/wire.kav
+//     pub fn head() -> Int {
+//         4
+//     }
+// Fix:
+//     use netcode
+//
+//     fn main() {
+//         print(netcode.packet_size(0))
+//     }
+// expect compile error
+
+use netcode
+
+fn main() {
+    print(netcode.wire.head())     // error: private
+}

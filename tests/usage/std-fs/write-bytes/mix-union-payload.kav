@@ -1,0 +1,32 @@
+// Item: std.fs.write_bytes
+// Category: mix
+// About: A match on a union writes each variant's payload with write_bytes: text as its UTF-8 bytes, raw bytes as they are.
+// Spec: 14.3, 2.6, 4.3, 2.13, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, string.bytes, bytes.text, operator.default, std.fs.read_bytes, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: hello
+// expect output: Bytes(00ff)
+
+use std.fs
+
+type Save = Text(body: String) | Raw(data: Bytes)
+
+fn store(path: String, save: Save) ! FsError uses Fs.write {
+    match save {
+        Save.Text(body) => try fs.write_bytes(path, body.bytes()),
+        Save.Raw(data) => try fs.write_bytes(path, data),
+    }
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-write-bytes-mix-union"
+    try fs.create_dir(dir)
+    try store(`{dir}/greeting.txt`, Save.Text(body: "hello"))
+    try store(`{dir}/mark.bin`, Save.Raw(data: Bytes([0, 255])))
+    print((try fs.read_bytes(`{dir}/greeting.txt`)).text() ?? "?")
+    print(try fs.read_bytes(`{dir}/mark.bin`))
+    try fs.remove_all(dir)
+}

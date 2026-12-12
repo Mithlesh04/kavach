@@ -14,7 +14,7 @@ Conformance: [a-byte-is-a-uint8](../../../conformance/02-types/a-byte-is-a-uint8
 | [nest-in-arithmetic](nest-in-arithmetic.kav) | nest | positive | Two bytes read by index are widened to Int and added. |
 | [chain-after-bytes](chain-after-bytes.kav) | chain | positive | An index reads a byte of what bytes gives. |
 | n/a | places | | An index works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-words-and-matches.cases.toml](mix-with-words-and-matches.cases.toml) | mix | positive, 6 rows | an index into each word in a template, matched on values and ranges, in lambdas, in record methods, and after a check that stops early |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-compare-with-char](misuse-compare-with-char.kav) | misuse | negative | A byte is a UInt8, so it is compared with a number, not a Char. |
 | [fails-past-the-end](fails-past-the-end.kav) | fails | failure | An index worked out past the end panics. |

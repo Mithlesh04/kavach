@@ -1,0 +1,28 @@
+// Item: unknown.is
+// Category: mix
+// About: A generic function puts lists into a dict of Unknown, and is tells them apart by the item type each call gave.
+// Spec: 2.23, 2.9, 2.2, 4.1, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, dict, for, if
+// expect output: ids: numbers [7]
+// expect output: names: names ["asha"]
+// expect output: flag: other true
+
+fn listed<T>(x: T) -> Unknown {
+    [x]
+}
+
+fn main() {
+    const cache: {String: Unknown} = {"ids": listed(7), "names": listed("asha"), "flag": true}
+    for (key, value) in cache {
+        if value is [Int] {
+            print(`{key}: numbers {value}`)
+        } else if value is [String] {
+            print(`{key}: names {value}`)
+        } else {
+            print(`{key}: other {value}`)
+        }
+    }
+}

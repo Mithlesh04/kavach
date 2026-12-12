@@ -1,0 +1,73 @@
+schema = 1
+item = "list.max"
+category = "mix"
+about = "max {what}."
+spec = "14.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-in-a-for-loop", "is read with if let in a for loop, and an empty list takes the else branch", "4.2, 4.4, 1.13", "if let, for, module-constant", '''const empty_note = "no bids"''', '''for bids in [[120, 340, 90], []] {
+        if let top = bids.max() {
+            print(`top bid {top}`)
+        } else {
+            print(empty_note)
+        }
+    }''', "top bid 340\nno bids"],
+  ["matched-on-none-with-a-guard", "is matched on none, then on its value with a guard", "4.3, 2.7, 3.4, 1.11", "match, optional, list.map, function-values", '''fn grade(marks: [Int]) -> String {
+    match marks.max() {
+        none => "no marks",
+        best if best >= 90 => `top {best}`,
+        best => `best {best}`,
+    }
+}''', '''print([[95, 40], [70], []].map(grade))''', '["top 95", "best 70", "no marks"]'],
+  ["of-tuples", "of tuples in a module constant compares them item by item, the names breaking a tie", "1.13, 2.3, 1.11", "module-constant, tuple", '''const runners = [(12, "Asha"), (9, "Ravi"), (12, "Dev")]''', '''print(runners.max())''', '(12, "Dev")'],
+  ["of-nested-lists", "of lists compares them item by item, a shorter list being smaller", "1.11", "operator.default", '''fn top_row(grid: [[Int]]) -> [Int] {
+    grid.max() ?? []
+}''', '''print(top_row([[1, 2], [1, 2, 3], [0, 9]]))''', "[1, 2, 3]"],
+  ["in-a-generic-function", "runs in a function bounded by Comparable, given Ints, Strings and an empty list", "2.9, 2.16, 2.7", "generics, operator.default", '''fn highest_or<T: Comparable>(items: [T], fallback: T) -> T {
+    items.max() ?? fallback
+}''', '''print(highest_or([3, 11, 7], 0), highest_or(["kiwi", "apple"], "none"), highest_or([], 5))''', "11 kiwi 5"],
+  ["in-an-error-function-with-ensure", "is promised by an ensure, and an empty list fails, caught in a for loop", "7.2, 5.3, 5.5, 4.2, 4.6", "ensure, list.contains, if let, return, fail, catch, for, continue", '''fn best(scores: [Int]) -> Int ! Error
+    ensure scores.contains(result)
+{
+    if let top = scores.max() {
+        return top
+    }
+    fail Error("no scores")
+}''', '''for scores in [[4, 19, 7], []] {
+        const top = best(scores) catch e => {
+            print(`error: {e}`)
+            continue
+        }
+        print(`best {top}`)
+    }''', "best 19\nerror: no scores"],
+  ["of-task-results", "of each spawned task's list, then of the two results after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, operator.default", '''fn peak(readings: [Int]) -> Int {
+    readings.max() ?? 0
+}''', '''const morning = spawn peak([21, 25, 23])
+    const evening = spawn peak([19, 28])
+    const both = [morning.wait() catch 0, evening.wait() catch 0]
+    print(both.max() ?? 0)''', "28"],
+  ["of-dict-values", "of each dict value in a for loop over a module constant", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const scores = {"Asha": [72, 91], "Ravi": [65]}''', '''for (name, marks) in scores {
+        print(`{name}: {marks.max() ?? 0}`)
+    }''', "Asha: 91\nRavi: 65"],
+  ["in-a-test-block", "is checked by a test block, the empty list too", "11.8, 2.7", "test, assert, operator.default", '''fn highest_score(scores: [Int]) -> Int {
+    scores.max() ?? 0
+}
+
+test "the highest score of none is 0" {
+    assert highest_score([]) == 0
+    assert highest_score([3, 8]) == 8
+}''', '''print(highest_score([50, 12]))''', "50"],
+  ["of-a-frozen-list", "reads a frozen list, its result put in a template with a module constant", "2.20, 1.13", "freeze, module-constant, operator.default", '''const unit = "cm"''', '''const sizes = [3, 9, 4].freeze()
+    print(`{sizes.max() ?? 0} {unit}`)''', "9 cm"],
+]

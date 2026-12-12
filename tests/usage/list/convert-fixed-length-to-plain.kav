@@ -1,0 +1,26 @@
+// Item: list
+// Category: convert
+// About: A list of fixed length given where a plain list is expected is a plain list there, so the function can push to its copy.
+// Spec: 2.2, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filled, list.push, list.len
+// expect output: [0.0, 0.0, 0.0]
+// expect output: 4
+
+fn zeros<n: Int>() -> [Float]<len: n> {
+    List<Float, len: n>.filled(0.0)
+}
+
+fn grow(xs: [Float]) -> [Float] {
+    let more = xs
+    more.push(9.0)
+    more
+}
+
+fn main() {
+    const z: [Float]<len: 3> = zeros()
+    print(z)
+    print(grow(z).len())
+}

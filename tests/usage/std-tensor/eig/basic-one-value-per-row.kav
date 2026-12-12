@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.eig
+// Category: basic
+// About: eig of a symmetric 2 by 2 matrix gives two values.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows
+// expect output: [2]
+
+use std.tensor
+
+fn main() {
+    const a = tensor.of_rows([[2.0, 1.0], [1.0, 3.0]])
+    print(a.eig().values.shape)
+}

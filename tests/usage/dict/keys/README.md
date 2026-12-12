@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-call-result](inputs-call-result.kav) | inputs | positive | keys of a function's result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-for](nest-in-for.kav) | nest | positive | walked by a `for` |
 | [chain-sort-and-join](chain-sort-and-join.kav) | chain | positive | keys, sort, join |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-nested-dicts-in-a-for.cases.toml](mix-nested-dicts-in-a-for.cases.toml) | mix | positive, 5 rows | the keys of inner dicts in a `for`, and through `?.` |
+| [mix-example-clause](mix-example-clause.kav) | mix | positive | sorted keys checked by `example` clauses |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, Unicode, tuples, Bools |
 | [edges-no-limit](edges-no-limit.kav) | edges | positive | the keys of a full dict can grow |
 | [misuse-keys-as-text](misuse-keys-as-text.kav) | misuse | negative | stored as one `String` |

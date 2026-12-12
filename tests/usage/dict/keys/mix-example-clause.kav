@@ -1,0 +1,21 @@
+// Item: dict.keys
+// Category: mix
+// About: Example clauses check a function that gives a dict's keys sorted, and main prints them.
+// Spec: 2.2, 7.6, 11.1, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, list.sort
+// expect output: ["asha", "mei", "ravi"]
+// expect test pass
+
+fn sorted_names(ages: {String: Int}) -> [String]
+    example sorted_names({"ravi": 27, "asha": 31}) == ["asha", "ravi"]
+    example sorted_names({:}) == []
+{
+    ages.keys().sort()
+}
+
+fn main() {
+    print(sorted_names({"ravi": 27, "mei": 40, "asha": 31}))
+}

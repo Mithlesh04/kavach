@@ -1,0 +1,76 @@
+schema = 1
+item = "std.http.post_json"
+category = "types"
+about = "http.post_json<{type}> sends a Json value and decodes the echoed answer into {how}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.json.parse, std.net.listen"
+template = '''
+use std.http
+use std.json
+use std.net
+
+{types}fn shop(r: Request) -> Response {
+    Response(status: 200, headers: [Header(name: "content-type", value: "application/json")], body: r.body)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const sent = try json.parse(`{json}`)
+    const value = try http.post_json<{type}>(`http://{{listener.address()}}/echo`, sent)
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "type", "types", "json", "show", "out"]
+rows = [
+  ["a-record-with-an-optional-field-left-out", "Order", '''pub type Order {
+    id: Int
+    note?: String
+}
+
+''', '\{"id": 7}', 'value.note ?? "no note"', "no note"],
+  ["a-record-with-an-optional-field-set-to-null", "Order", '''pub type Order {
+    id: Int
+    note: String?
+}
+
+''', '\{"id": 7, "note": null}', 'value.note ?? "no note"', "no note"],
+  ["a-record-inside-a-record", "Order", '''pub type Buyer {
+    name: String
+}
+
+pub type Order {
+    id: Int
+    buyer: Buyer
+}
+
+''', '\{"id": 7, "buyer": \{"name": "Asha"}}', "value.buyer.name", "Asha"],
+  ["a-list-of-records", "[Item]", '''pub type Item {
+    name: String
+}
+
+''', '[\{"name": "pen"}, \{"name": "ink"}]', 'value.map(i => i.name).join(", ")', "pen, ink"],
+  ["a-dict-of-ints", "{String: Int}", "", '\{"tea": 3, "milk": 2}', 'value.get("tea") ?? 0', "3"],
+  ["a-variant-that-carries-text", "Cup", '''pub type Size = Small = "small" | Large = "large"
+
+pub type Cup {
+    size: Size
+}
+
+''', '\{"size": "large"}', "value.size", "Large"],
+  ["bytes-written-as-base64", "Blob", '''pub type Blob {
+    data: Bytes
+}
+
+''', '\{"data": "aGk="}', 'value.data.text() ?? ""', "hi"],
+  ["a-float-from-a-whole-number", "Price", '''pub type Price {
+    amount: Float
+}
+
+''', '\{"amount": 3}', "value.amount", "3.0"],
+  ["an-optional-int-from-null", "Int?", "", "null", "value ?? 0", "0"],
+]

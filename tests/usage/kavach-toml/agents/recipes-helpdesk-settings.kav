@@ -1,0 +1,34 @@
+// Item: kavach-toml.agents.folder
+// Category: recipes
+// About: A help desk keeps every agent's state under var/agents, names its AI provider, and logs to a file, before its first agent is written.
+// Spec: 8.5, 8.4, 14.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.log
+// Needs: files
+// File: kavach.toml
+//     [package]
+//     name = "helpdesk"
+//     version = "0.1.0"
+//
+//     [agents]
+//     folder = "var/agents"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [log]
+//     file = "var/log/helpdesk.log"
+// expect output: INFO DeskOpened(tickets: 3)
+
+use std.log
+
+type DeskOpened: LogEvent {
+    tickets: Int
+}
+
+fn main() {
+    const tickets = ["refund", "late order", "wrong size"]
+    log.info(DeskOpened(tickets: tickets.len()))
+}

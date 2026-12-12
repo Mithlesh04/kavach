@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.run.cores"
+category = "forms"
+about = "[run] cores = 1 written {form} is the same setting, so system.cores() says 1."
+spec = "10.11, 10.4, 4.9, 14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.cores"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n" }
+template = '''
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}
+'''
+expect_output = ["1"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",        "under a [run] header",               "[run]\ncores = 1" ],
+  ["quoted-key",    "with its key in quotes",             "[run]\n\"cores\" = 1" ],
+  ["dotted",        "as a dotted key at the top",         "run.cores = 1" ],
+  ["inline",        "as an inline table",                 "run = { cores = 1 }" ],
+  ["hex",           "as the hexadecimal number 0x1",      "[run]\ncores = 0x1" ],
+  ["octal",         "as the octal number 0o1",            "[run]\ncores = 0o1" ],
+  ["binary",        "as the binary number 0b1",           "[run]\ncores = 0b1" ],
+  ["plus-sign",     "with a plus sign, +1",               "[run]\ncores = +1" ],
+]

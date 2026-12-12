@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: optional
-// Known-bug: not built (spec 2.22)
 // expect output: 1200
 
 fn first_large(payments: Stream<Int>) -> Int {

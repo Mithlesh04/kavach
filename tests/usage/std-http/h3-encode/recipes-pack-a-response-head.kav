@@ -1,0 +1,30 @@
+// Item: std.http.h3.encode
+// Category: recipes
+// About: A server packs a response head into a QPACK block, and the side that reads it finds the status and the content type to decide how to show the body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h3.decode, list.find
+// expect output: 200, shown as text/csv
+
+use std.http.h3
+
+fn head_for(kind: String) -> Bytes {
+    h3.encode([
+        Header(name: ":status", value: "200"),
+        Header(name: "content-type", value: kind),
+        Header(name: "cache-control", value: "no-store"),
+    ])
+}
+
+fn describe(block: Bytes) -> String ! H3Error {
+    const fields = try h3.decode(block)
+    const status = fields.find(h => h.name == ":status")?.value ?? "?"
+    const kind = fields.find(h => h.name == "content-type")?.value ?? "application/octet-stream"
+    `{status}, shown as {kind}`
+}
+
+fn main() ! H3Error {
+    print(try describe(head_for("text/csv")))
+}

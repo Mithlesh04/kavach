@@ -1,0 +1,15 @@
+// Item: std.uuid.parse
+// Category: forms
+// About: The text may be passed by name, text:, as any parameter can.
+// Spec: 14.36, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 7
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse(text: "0190163d-8694-739b-aea5-966c26f8ad91")
+    print(id.version())
+}

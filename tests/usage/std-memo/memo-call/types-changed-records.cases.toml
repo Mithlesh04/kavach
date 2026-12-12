@@ -1,0 +1,31 @@
+schema = 1
+item = "std.memo.Memo.call"
+category = "types"
+about = "Props of {ptype} that change {where} run the function again."
+spec = "14.37, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.new, record"
+template = '''
+use std.memo
+
+type Tag {
+    name: String
+    ids: [Int]
+}
+
+fn main() {
+    const m = memo.new((p: {ptype}) => {
+        print("ran")
+        0
+    })
+    const _ = m.call({first})
+    const _ = m.call({second})
+    print("done")
+}
+'''
+expect_output = ["ran", "ran", "done"]
+columns = ["case", "ptype", "first", "second", "where"]
+rows = [
+  ["nested-field",   "Tag",            'Tag(name: "a", ids: [1])',    'Tag(name: "a", ids: [2])',    "in a list inside a field"],
+]

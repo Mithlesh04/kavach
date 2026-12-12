@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: ask, test
+// Needs: net
 // Command: kavach test
 // File: kavach.toml
 //     [package]

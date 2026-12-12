@@ -40,9 +40,9 @@ version = "0.1.0"
 use std.fs
 
 pub type Order {
-    id: Int
-    amount: Int
-    paid: Bool
+    pub id: Int
+    pub amount: Int
+    pub paid: Bool
 }
 
 pub type RefundError = NotPaid | Unknown

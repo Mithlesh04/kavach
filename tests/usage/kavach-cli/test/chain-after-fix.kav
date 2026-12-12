@@ -1,0 +1,31 @@
+// Item: kavach-cli.test
+// Category: chain
+// About: kavach fix writes var as let, so kavach test after it compiles the program and its example passes.
+// Spec: 10.5, 12.7, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.fix, example, let
+// Command: kavach fix
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect test pass
+
+fn count_paid(paid: [Bool]) -> Int
+    example count_paid([true, false, true]) == 2
+{
+    var count = 0
+    for p in paid {
+        if p {
+            count += 1
+        }
+    }
+    count
+}
+
+fn main() {
+    print(count_paid([true]))
+}

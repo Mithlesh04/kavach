@@ -1,0 +1,20 @@
+schema = 1
+item = "kavach-toml.workspace.members"
+category = "edges"
+about = "members = {members}, {what}, and the root package still runs its own program."
+spec = "10.14, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"rath\"\n\n[workspace]\nmembers = {members}\n", "packages/router/kavach.toml" = "[package]\nname = \"router\"\nversion = \"0.1.0\"\n", "packages/router/src/lib.kav" = "pub(out) fn routes() -> Int {\n    3\n}\n", "packages/notes/readme.txt" = "plans, not a package\n" }
+template = '''
+fn main() {
+    print("rath runs")
+}
+'''
+expect_output = ["rath runs"]
+columns = ["name", "members", "what"]
+rows = [
+  ["empty-list",          "[]",                         "an empty list" ],
+  ["star-skips-folder",   "[\"packages/*\"]",           "where `*` skips packages/notes, which has no kavach.toml" ],
+  ["one-of-two",          "[\"packages/router\"]",      "one folder of two" ],
+]

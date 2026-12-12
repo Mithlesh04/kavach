@@ -13,6 +13,7 @@
 | [chain-change-and-rebuild](chain-change-and-rebuild.kav) | chain | positive | Change the dict, then build a new `Json` with `json.of` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | In a lambda given to `map` |
 | [mix-for-over-fields](mix-for-over-fields.kav) | mix | positive | A `for` over each key and value |
+| [mix-guard-into-a-dict.cases.toml](mix-guard-into-a-dict.cases.toml) | mix | positive, 5 rows | A `match` with a `none` arm and a guard keeps fields in a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | One field, keys in order, an array, null |
 | [misuse-optional-as-dict](misuse-optional-as-dict.kav) | misuse | negative | An optional dict given where a dict goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |

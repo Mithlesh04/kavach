@@ -1,0 +1,30 @@
+schema = 1
+item = "std.time.monotonic_ns"
+category = "mix"
+about = "In a test on a frozen clock, a for loop sleeps and pushes monotonic_ns after each sleep, and a lambda over a range gives the gaps between the marks: {name}."
+spec = "14.4, 11.8, 2.2, 3.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, std.time.freeze, std.time.sleep, std.time.Duration, for, list.push, list.len, operator.range, list.map, lambda"
+needs = "clock"
+template = '''
+use std.time
+
+test "the gaps are the sleeps" {
+    time.freeze({start})
+    let marks = [time.monotonic_ns()]
+    for wait in [{waits}] {
+        time.sleep(wait.ms)
+        marks.push(time.monotonic_ns())
+    }
+    const gaps = (1..marks.len()).map(i => marks[i] - marks[i - 1])
+    assert gaps == [{gaps}]
+}
+'''
+expect_test = "pass"
+columns = ["name", "start", "waits", "gaps"]
+rows = [
+  ["two-sleeps",            "0",                 "5, 10",       "5_000_000, 10_000_000"],
+  ["zero-one-and-a-second", "1_767_225_600_000", "0, 1, 1_000", "0, 1_000_000, 1_000_000_000"],
+  ["three-frames",          "1_793_783_130_000", "16, 17, 17",  "16_000_000, 17_000_000, 17_000_000"],
+]

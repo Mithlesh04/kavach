@@ -1,0 +1,23 @@
+// Item: std.window.set_accessibility
+// Category: basic
+// About: A sign-in dialog tells screen readers its parts, a required e-mail field with the keyboard, a checked box and a button, and they are kept in reading order.
+// Spec: 14.22.8, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.accessibility, list.map, lambda
+// expect test pass
+
+use std.window
+
+test "a sign-in dialog's parts are kept in reading order" uses Window with Window = fake {
+    const win = try window.open("Sign in", 400, 300)
+    win.set_accessibility([
+        AccessNode(id: 1, role: AccessRole.Dialog, name: "Sign in", children: [2, 3, 4]),
+        AccessNode(id: 2, role: AccessRole.TextInput, name: "E-mail", states: [AccessState.Focused, AccessState.Required]),
+        AccessNode(id: 3, role: AccessRole.CheckBox, name: "Remember me", states: [AccessState.Checked]),
+        AccessNode(id: 4, role: AccessRole.Button, name: "Sign in"),
+    ])
+    assert win.accessibility().map(n => n.name) == ["Sign in", "E-mail", "Remember me", "Sign in"]
+    assert win.accessibility()[2].states == [AccessState.Checked]
+}

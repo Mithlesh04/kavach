@@ -1,0 +1,22 @@
+// Item: std.app.config_dir
+// Category: basic
+// About: On Linux a program's settings folder is `$XDG_CONFIG_HOME/name`, made if missing.
+// Spec: 14.30
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.exists
+// Needs: files
+// Only: linux
+// Env: XDG_CONFIG_HOME=/tmp/kavach-usage-config
+// expect output: /tmp/kavach-usage-config/Skyfall
+// expect output: true
+
+use std.app
+use std.fs
+
+fn main() ! Error uses Fs, Console {
+    const settings = try app.config_dir("Skyfall")
+    print(settings)
+    print(fs.exists(settings))
+}

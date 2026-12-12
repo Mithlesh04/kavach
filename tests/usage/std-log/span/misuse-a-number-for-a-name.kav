@@ -7,6 +7,8 @@
 // Schema: 1
 // Fix:
 //     log.span("step 7") {
+//         print("working")
+//     }
 // expect compile error
 
 use std.log

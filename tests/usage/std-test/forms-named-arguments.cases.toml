@@ -1,0 +1,22 @@
+schema = 1
+item = "std.test.{func}"
+category = "forms"
+about = "test.{func} takes its values by name, a: and b:, with a tolerance by name."
+spec = "14.7, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.test
+
+fn main() ! NotClose {
+    {stmt}
+    print("close")
+}
+'''
+expect_output = ["close"]
+columns = ["func", "stmt"]
+rows = [
+  ["is_close",         "if not test.is_close(a: 1.0, b: 1.0005, rel: 0.001) {\n        return\n    }"],
+  ["assert_close",     "try test.assert_close(a: 1.0, b: 1.0005, rel: 0.001)"],
+  ["assert_all_close", "try test.assert_all_close(a: [1.0, 2.0], b: [1.0005, 2.001], rel: 0.001)"],
+]

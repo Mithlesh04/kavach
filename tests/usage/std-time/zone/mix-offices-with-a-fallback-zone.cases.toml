@@ -1,0 +1,39 @@
+schema = 1
+item = "std.time.zone"
+category = "mix"
+about = "Each office record names its zone; a for loop gets it with catch, falling back to UTC for a name the database lacks, and a match with a guard on the offset says which side of UTC it is: {name}."
+spec = "14.4, 2.4, 5.2, 5.3, 5.5, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "record, try, catch, for, match, std.time.Zone.offset_seconds, std.time.Zone.iso"
+template = '''
+use std.time
+
+type Office {
+    city: String
+    zone_name: String
+}
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    const offices = [Office(city: "Pune", zone_name: "Asia/Kolkata"), Office(city: "{city}", zone_name: "{zone}")]
+    for office in offices {
+        const z = time.zone(office.zone_name) catch _ => utc
+        const side = match z.offset_seconds({ms}) {
+            0 => "on UTC",
+            s if s > 0 => "east",
+            _ => "west",
+        }
+        print(`{{office.city}}: {{z.iso({ms})}} {{side}}`)
+    }
+}
+'''
+expect_output = ["Pune: {pune}", "{city}: {out}"]
+columns = ["name", "city", "zone", "ms", "pune", "out"]
+rows = [
+  ["new-york-in-winter",   "New York", "America/New_York",    "1_793_783_130_000", "2026-11-04T14:35:30+05:30 east", "2026-11-04T04:05:30-05:00 west"],
+  ["berlin-in-summer",     "Berlin",   "Europe/Berlin",       "1_782_907_200_000", "2026-07-01T17:30:00+05:30 east", "2026-07-01T14:00:00+02:00 east"],
+  ["london-in-winter",     "London",   "Europe/London",       "1_793_783_130_000", "2026-11-04T14:35:30+05:30 east", "2026-11-04T09:05:30Z on UTC"],
+  ["a-fixed-offset",       "Remote",   "-08:00",              "1_782_907_200_000", "2026-07-01T17:30:00+05:30 east", "2026-07-01T04:00:00-08:00 west"],
+  ["an-unknown-name",      "Atlantis", "Atlantis/Capital",    "1_782_907_200_000", "2026-07-01T17:30:00+05:30 east", "2026-07-01T12:00:00Z on UTC"],
+]

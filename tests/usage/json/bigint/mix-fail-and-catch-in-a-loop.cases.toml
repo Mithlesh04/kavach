@@ -1,0 +1,43 @@
+schema = 1
+item = "json.bigint"
+category = "mix"
+about = "A function fails when bigint() gives none, and a for loop prints the error in catch and continues, keeping the newest id: {name}."
+spec = "2.12, 5.1, 5.3, 4.2, 4.4, 4.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, fail, catch, continue, for, if let, union, let"
+template = '''
+use std.json
+
+type IdError = Missing(key: String)
+
+fn read_id(doc: Json, key: String) -> BigInt ! IdError {
+    if let id = doc[key].bigint() {
+        return id
+    }
+    fail IdError.Missing(key: key)
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    let newest: BigInt = 0
+    for key in ["a", "b", "c"] {
+        const id = read_id(doc, key) catch e => {
+            print(e)
+            continue
+        }
+        if id > newest {
+            newest = id
+        }
+    }
+    print(newest)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["a-number-and-a-text",   '`\{"a": 12345678901234567890, "b": "98765432109876543210", "c": 7}`', '98765432109876543210'],
+  ["two-missing",           '`\{"a": 5, "c": 2.5}`',                                               "Missing(key: \"b\")\nMissing(key: \"c\")\n5"],
+  ["all-below-zero",        '`\{"a": "-1", "b": -12345678901234567890123, "c": "x"}`',             "Missing(key: \"c\")\n0"],
+  ["an-array-has-no-keys",  '"[1, 2]"',                                                            "Missing(key: \"a\")\nMissing(key: \"b\")\nMissing(key: \"c\")\n0"],
+]

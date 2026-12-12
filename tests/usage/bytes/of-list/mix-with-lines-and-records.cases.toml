@@ -1,0 +1,39 @@
+schema = 1
+item = "bytes.of_list"
+category = "mix"
+about = "Bytes.of_list together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.1, 2.2, 2.4, 2.7, 3.3, 4.2, 4.4, 5.3, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, string.len, string.lines, list.map, list.flat_map, list.push, lambda, for, catch, record, dict.values, if let, bytes.as_list, bytes.len, bytes.is_empty"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["of-word-lengths-from-a-lambda", "", '''    const sizes = "a bb ccc".words().map(w => UInt8(w.len()))
+    print(Bytes.of_list<UInt8>(sizes))''', "Bytes(010203)"],
+  ["of-numbers-read-from-lines-with-a-catch", "", '''    let numbers: [UInt16] = []
+    for line in `3\nx\n7`.lines() {
+        numbers.push(UInt16(line) catch 0)
+    }
+    print(Bytes.of_list<UInt16>(numbers, big_endian: true))''', "Bytes(000300000007)"],
+  ["of-record-fields-through-flat-map", '''type Point {
+    x: Int16
+    y: Int16
+}
+
+''', '''    const points = [Point(x: 1, y: -1), Point(x: 2, y: 3)]
+    print(Bytes.of_list<Int16>(points.flat_map(p => [p.x, p.y])))''', "Bytes(0100ffff02000300)"],
+  ["of-the-values-of-a-dict-keyed-by-text", "", '''    const prices = {"tea": 12, "cake": 40}
+    print(Bytes.of_list<UInt8>(prices.values().map(p => UInt8(p))))''', "Bytes(0c28)"],
+  ["read-back-through-if-let", "", '''    const raw = Bytes.of_list<Float32>([1.5, -2.0])
+    if let back = raw.as_list<Float32>() {
+        print(raw.len(), back)
+    }''', "8 [1.5, -2.0]"],
+  ["of-an-empty-list", "", '''    const empty: [UInt32] = []
+    print(Bytes.of_list<UInt32>(empty).is_empty())''', "true"],
+]

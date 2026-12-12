@@ -1,0 +1,30 @@
+// Item: ptr.alloc
+// Category: misuse
+// About: alloc gives memory Kavach doesn't manage, so it goes inside unsafe.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const cells: Ptr<Int> = alloc(4)
+//             free(cells)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    const cells: Ptr<Int> = alloc(4)        // error: unsafe
+    unsafe {
+        free(cells)
+    }
+}

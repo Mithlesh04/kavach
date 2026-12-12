@@ -14,3 +14,8 @@
 | n/a | inputs, nest, chain | | It takes one path and gives a `Response` a handler returns |
 | not written | edges | | The `content-type` for each extension: the spec doesn't list them |
 | [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.file` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms.cases.toml](forms.cases.toml) | forms | positive, 2 rows | the path by name, the function named by `use` |
+| [types-the-file-field](types-the-file-field.kav) | types | positive | `file` is a `String?`: set by `http.file`, `none` for `http.text` |
+| [places-in-a-match-arm-of-a-handler](places-in-a-match-arm-of-a-handler.kav) | places | positive | in a `match` arm of a handler |
+| [mix-a-shared-count-of-downloads](mix-a-shared-count-of-downloads.kav) | mix | positive | a lambda handler counts downloads in a `Shared` value |

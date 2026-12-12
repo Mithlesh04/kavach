@@ -14,3 +14,11 @@
 | [recipes-read-a-query-string](recipes-read-a-query-string.kav) | recipes | positive | Each value of a query string decoded |
 | [conformance: http-percent-decode-refuses-a-bad-escape](../../../conformance/14-standard-library/http-percent-decode-refuses-a-bad-escape.kav) | fails | failure | Covered by conformance: `100%`, `%4`, `%G1`, `%FF` |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml), row `percent_decode` | forms | positive, 1 row | every argument by name |
+| [forms-named-by-use.cases.toml](../forms-named-by-use.cases.toml), row `percent_decode` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-module-constant.cases.toml](../places-in-a-module-constant.cases.toml), row `percent_decode` | places | positive, 1 row | working out a module constant before `main` |
+| [places-in-a-test-block.cases.toml](../places-in-a-test-block.cases.toml), row `percent_decode` | places | positive, 1 row | in a `test` block, checked with `assert` |
+| [mix-pure-in-a-loop-with-match.cases.toml](../mix-pure-in-a-loop-with-match.cases.toml), row `percent_decode` | mix | positive, 1 row | in a loop over a few inputs, with a `match` on the result |
+| [mix-with-other-features.cases.toml](mix-with-other-features.cases.toml) | mix | positive, 7 rows | `catch` with `continue`, a variant matched in `catch`, `try` into a tuple, `fail` with an error of its own, a dict of optionals, a record with defaults, tasks waited in order |
+| n/a | types | | it takes a `String` and gives a `String` or an `HttpError`; no other type goes in, and it has no type parameter |

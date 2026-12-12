@@ -1,0 +1,21 @@
+// Item: str-view.split
+// Category: recipes
+// About: Add up the numbers of a CSV row, reading each cell as a view with no copy, and counting a cell that isn't a number as 0.
+// Spec: 2.18, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, catch
+// expect output: 50
+
+fn total(row: String) -> Int {
+    let sum = 0
+    for cell in row.view().split(",") {
+        sum += Int(cell.trim()) catch 0
+    }
+    sum
+}
+
+fn main() {
+    print(total("12, 30 ,x, 8"))
+}

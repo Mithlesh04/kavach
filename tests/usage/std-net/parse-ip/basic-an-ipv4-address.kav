@@ -1,0 +1,15 @@
+// Item: std.net.parse_ip
+// Category: basic
+// About: net.parse_ip reads an IPv4 address written as four numbers, and prints it back the same way.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 10.1.2.3
+
+use std.net
+
+fn main() ! Error {
+    const client = try net.parse_ip("10.1.2.3")
+    print(client)
+}

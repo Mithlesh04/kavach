@@ -1,0 +1,25 @@
+// Item: embed_dir
+// Category: edges
+// About: embed_dir reads the folders inside too, keyed by path with /, and skips a file whose name starts with a dot.
+// Spec: 10.16
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.keys
+// File: kavach.toml
+//     [package]
+//     name = "icons"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: assets/icons/close.png
+//     close
+// File: assets/icons/menu/open.png
+//     open
+// File: assets/icons/.DS_Store
+//     finder
+// expect output: ["close.png", "menu/open.png"]
+
+fn main() {
+    const icons = embed_dir("assets/icons")
+    print(icons.keys())
+}

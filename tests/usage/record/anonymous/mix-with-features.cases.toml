@@ -1,0 +1,88 @@
+schema = 1
+item = "anonymous-record"
+category = "mix"
+about = "An anonymous record is used {what}."
+spec = "2.14, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["result-taken-apart", "as a function's result, taken apart by field name", "1.12, 14.2, 2.7", "destructuring, list.min, list.max, operator.default", '''fn minmax(xs: [Int]) -> (lo: Int, hi: Int) {
+    (lo: xs.min() ?? 0, hi: xs.max() ?? 0)
+}''', '''const { lo, hi } = minmax([3, 1, 4])
+    print(hi - lo)''', "3"],
+  ["in-match-guards-in-a-for", "as a parameter whose field a match reads with guards, for each item of a list", "4.3, 4.4, 1.7", "match, for", '''fn grade(r: (name: String, mark: Int)) -> String {
+    match r.mark {
+        m if m >= 75 => `{r.name}: distinction`,
+        m if m >= 35 => `{r.name}: pass`,
+        _ => `{r.name}: fail`,
+    }
+}''', '''for r in [(name: "Asha", mark: 82), (name: "Ravi", mark: 40), (name: "Meera", mark: 20)] {
+        print(grade(r))
+    }''', "Asha: distinction\nRavi: pass\nMeera: fail"],
+  ["as-an-optional", "as an optional result, read with ?., ?? and if let", "2.7, 4.1, 4.2", "optional, operator.optional-chain, operator.default, if, if let", '''fn find_point(name: String) -> (x: Int, y: Int)? {
+    if name == "home" { (x: 1, y: 2) } else { none }
+}''', '''print(find_point("home")?.x ?? -1, find_point("work")?.y ?? -1)
+    if let p = find_point("home") {
+        print(p.x + p.y)
+    }''', "1 -1\n3"],
+  ["as-dict-values", "as the values of a dict, read in a for loop over its pairs", "2.2, 4.4, 1.7", "dict, for, tuple", '''const scale = 1''', '''const sizes: {String: (w: Int, h: Int)} = {"a4": (w: 210, h: 297), "a5": (w: 148, h: 210)}
+    for (name, s) in sizes {
+        print(`{name}: {s.w * s.h * scale}`)
+    }''', "a4: 62370\na5: 31080"],
+  ["copied-with-with-in-a-loop", "as a let changed with with on each turn of a for loop", "2.4, 4.4", "with, for", '''const steps = [3, 4]''', '''let pos = (x: 0, y: 0)
+    for step in steps {
+        pos = pos with { x: pos.x + step }
+    }
+    print(pos.x, pos.y)''', "7 0"],
+  ["holding-a-closure", "holding a lambda that closes over a local, called through its field", "3.3, 3.4", "lambda", '''const tax_name = "gst"''', '''const rate = 3
+    const tax = (name: tax_name, apply: (n: Int) => n * rate)
+    print(tax.name, tax.apply(100))''', "gst 300"],
+  ["in-a-generic-function-with-a-bound", "as the parameter and result of a function bounded by Comparable, given Ints and Strings", "2.9, 1.8", "generics, if", '''fn order<T: Comparable>(p: (a: T, b: T)) -> (low: T, high: T) {
+    if p.a <= p.b { (low: p.a, high: p.b) } else { (low: p.b, high: p.a) }
+}''', '''print(order((a: 9, b: 2)).low, order((a: "pear", b: "fig")).high)''', "2 pear"],
+  ["from-a-function-that-fails", "as the result of a function that fails, with try inside and catch in main", "5.1, 5.2, 5.3, 5.5, 2.1", "fail, try, catch, string.split, list.len", '''fn parse_size(text: String) -> (w: Int, h: Int) ! Error {
+    const parts = text.split("x")
+    if parts.len() != 2 {
+        fail Error(`bad size: {text}`)
+    }
+    (w: try Int(parts[0]), h: try Int(parts[1]))
+}''', '''const size = parse_size("3x4") catch (w: 0, h: 0)
+    print(size.w * size.h)
+    const bad = parse_size("3by4") catch e => {
+        print(e)
+        (w: 0, h: 0)
+    }
+    print(bad.w)''', "12\nbad size: 3by4\n0"],
+  ["from-spawned-tasks", "as the result of spawned tasks, waited for in order", "9.1, 5.3, 2.7", "spawn, task.wait, catch, list.len, list.max", '''fn stats(xs: [Int]) -> (count: Int, top: Int) {
+    (count: xs.len(), top: xs.max() ?? 0)
+}''', '''const full = spawn stats([4, 9, 2])
+    const empty = spawn stats([])
+    const a = full.wait() catch (count: 0, top: 0)
+    const b = empty.wait() catch (count: 0, top: 0)
+    print(a.count, a.top, b.count, b.top)''', "3 9 0 0"],
+  ["as-set-items", "as the items of a set, where equal records count once", "2.2, 1.8", "set, set.of, set.len", '''const origin = (x: 0, y: 0)''', '''const seen = Set.of((x: 1, y: 2), (x: 1, y: 2), (x: 2, y: 1), origin)
+    print(seen.len())''', "3"],
+  ["printed-in-a-list-and-a-template", "inside a printed list and inside a template, its text quoted", "1.11, 1.7", "list", '''const board = [(name: "Asha", score: 9), (name: "Ravi", score: 7)]''', '''print(board)
+    const top = board[0]
+    print(`top: {top}`)''', "[(name: \"Asha\", score: 9), (name: \"Ravi\", score: 7)]\ntop: (name: \"Asha\", score: 9)"],
+  ["alias-as-a-module-constant", "through an alias, as a module constant a function takes", "1.13", "module-constant", '''type Size = (w: Int, h: Int)
+
+const a4: Size = (w: 210, h: 297)
+
+fn area(s: Size) -> Int {
+    s.w * s.h
+}''', '''print(area(a4), area((w: 2, h: 3)))''', "62370 6"],
+  ["inside-a-tuple", "inside a tuple, taken apart by place", "2.3, 1.12", "tuple, destructuring", '''const label = "box"''', '''const pair = ((w: 2, h: 3), label)
+    const (size, name) = pair
+    print(size.w + size.h, name)''', "5 box"],
+]

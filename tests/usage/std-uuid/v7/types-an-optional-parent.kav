@@ -1,0 +1,19 @@
+// Item: std.uuid.v7
+// Category: types
+// About: A uuid.Uuid? holds none until a v7 UUID is put in it.
+// Spec: 14.36, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: optional
+// expect output: 0
+// expect output: 7
+
+use std.uuid
+
+fn main() {
+    let parent: uuid.Uuid? = none
+    print(parent?.version() ?? 0)
+    parent = uuid.v7()
+    print(parent?.version() ?? 0)
+}

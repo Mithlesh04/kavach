@@ -8,12 +8,15 @@
 | [forms-a-type-and-a-module](forms-a-type-and-a-module.kav) | forms | positive | `T.members()` and `m.members()` of the program's own module |
 | n/a | layout | | made by the tool from other cases |
 | [inputs-a-generic-type-with-methods](inputs-a-generic-type-with-methods.kav) | inputs | positive | a generic type, parameters |
-| n/a | types | | a record and a generic type are in other cases; collections and built-in types in conformance below |
+| [types-a-collection](types-a-collection.kav) | types | positive | `List.members()` has `join` and `sort` |
+| [types.cases.toml](types.cases.toml) | types | positive, 5 rows | `Set`, `Ring`, `String`, `Int` and `Unknown` |
 | [nest-the-count-in-a-message](nest-the-count-in-a-message.kav) | nest | positive | its length in a message |
 | [chain-only-the-methods](chain-only-the-methods.kav) | chain | positive | `filter`, then `map` |
 | [places-in-a-module-constant](places-in-a-module-constant.kav) | places | positive | a module constant |
 | [mix-match-on-the-kind](mix-match-on-the-kind.kav) | mix | positive | a `match` on `kind` |
+| [mix-fields-into-a-dict](mix-fields-into-a-dict.kav) | mix | positive | fields filtered by a closure into a dict, the method found with `if let` |
 | [edges-empty-and-nothing](edges-empty-and-nothing.kav) | edges | positive | no members, a result of `Nothing` |
+| [edges-unknown-has-none](edges-unknown-has-none.kav) | edges | positive | `Unknown.members()` is empty |
 | [misuse-a-name-as-an-argument](misuse-a-name-as-an-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | known while compiling: it never fails |
 | [recipes-a-csv-header-from-a-record](recipes-a-csv-header-from-a-record.kav) | recipes | positive | a CSV header from the fields |

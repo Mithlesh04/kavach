@@ -9,3 +9,4 @@
 | [fails-zero-side](fails-zero-side.kav) | fails | failure | a side of 0 |
 | [misuse-needs-window](misuse-needs-window.kav) | misuse | negative | a function with only `Input` |
 | n/a | inputs, nest, chain | | it gives nothing; its sizes are plain `Int`s |
+| n/a | forms, layout, types, places, mix, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: if
-// Known-bug: not built (spec 2.22)
 // expect output: order more
 
 fn needs_restock(stock: Stream<Int>) -> Bool {

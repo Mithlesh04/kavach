@@ -6,13 +6,13 @@ spec = "4.9, 14.2"
 since = "1.0.0"
 source = "ai"
 uses = "list.sum"
-template = """
+template = '''
 fn main() {
     const prices = [0.1, 0.2, 0.3]
     print({mode} prices.sum(p => p))
     print(prices.sum(p => p))
 }
-"""
+'''
 expect_output = ["0.6", "0.6"]
 columns = ["name", "mode"]
 rows = [

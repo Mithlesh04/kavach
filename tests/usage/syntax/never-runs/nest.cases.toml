@@ -1,0 +1,23 @@
+schema = 1
+item = "never-runs"
+category = "nest"
+about = "Code that never runs, {where}, still warns, and the code around it runs as usual."
+spec = "4.7, 4.3, 4.4, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "match, if, for"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_warning = true
+expect_output = ["{out}"]
+columns = ["where", "body", "out"]
+rows = [
+  ["a-match-in-a-match-arm", "const kind = 1\n    const size = 2\n    match kind {\n        1 => match size {\n            _ => print(\"any\"),\n            2 => print(\"two\"),    // warning: never-runs\n        },\n        _ => print(\"other\"),\n    }", "any"],
+  ["an-else-if-in-a-for-loop", "for n in [5, 50] {\n        if n > 10 {\n            print(\"big\")\n        } else if n > 20 {    // warning: never-runs\n            print(\"huge\")\n        } else {\n            print(\"small\")\n        }\n    }", "small\nbig"],
+  ["an-else-if-in-a-match-arm", "const code = 404\n    match code {\n        200 => print(\"ok\"),\n        _ => if code >= 400 {\n            print(\"error\")\n        } else if code >= 500 {    // warning: never-runs\n            print(\"server\")\n        } else {\n            print(\"other\")\n        },\n    }", "error"],
+  ["a-match-in-an-if-branch", "const ready = true\n    if ready {\n        match 3 {\n            n => print(n),\n            3 => print(\"three\"),    // warning: never-runs\n        }\n    }", "3"],
+  ["an-else-if-two-branches-down", "for n in [15] {\n        if n > 10 {\n            print(\"over ten\")\n        } else if n < 0 {\n            print(\"negative\")\n        } else if n > 20 {    // warning: never-runs\n            print(\"over twenty\")\n        }\n    }", "over ten"],
+]

@@ -1,0 +1,22 @@
+// Item: std.cli.args
+// Category: mix
+// About: Each argument is counted in a dict, in a for loop.
+// Spec: 14.6, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for
+// args: tea milk tea
+// expect output: 2
+// expect output: 1
+
+use std.cli
+
+fn main() {
+    let counts: {String: Int} = {:}
+    for item in cli.args() {
+        counts[item] = (counts[item] ?? 0) + 1
+    }
+    print(counts["tea"] ?? 0)
+    print(counts["milk"] ?? 0)
+}

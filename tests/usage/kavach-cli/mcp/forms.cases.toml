@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-cli.mcp"
+category = "forms"
+about = "{command} prints the usage of the MCP server command, and ends with exit code 0."
+spec = "13.8, 10.5"
+since = "1.0.0"
+source = "ai"
+command = "{command}"
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 0
+columns = ["name", "command"]
+rows = [
+  ["short",          "kavach mcp -h"],
+  ["kv-alias",       "kv mcp --help"],
+  ["kv-alias-short", "kv mcp -h"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+'''

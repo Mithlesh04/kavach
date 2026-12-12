@@ -7,6 +7,7 @@
 | [basic-reads-the-copied-text](basic-reads-the-copied-text.kav) | basic | positive | the text copied first is pasted |
 | [nest-as-an-argument](nest-as-an-argument.kav) | nest | positive | passed straight to another function |
 | [mix-picture-replaces-text](mix-picture-replaces-text.kav) | mix | positive | no text after a picture is written |
+| [mix-pasted-quantities-into-a-dict](mix-pasted-quantities-into-a-dict.kav) | mix | positive | each paste of a `for` loop read as a quantity with `catch`, added to a dict by a `match` with a guard |
 | [misuse-can-fail](misuse-can-fail.kav) | misuse | negative | the result without `try` |
 | [fails-empty-at-first](fails-empty-at-first.kav) | fails | positive | `Empty` matched by name |
 | [recipes-paste-a-quantity](recipes-paste-a-quantity.kav) | recipes | positive | a pasted number, or 1 |

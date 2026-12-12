@@ -1,0 +1,61 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} is called inside a lambda that map runs on each path, and a match on its result picks the number kept."
+spec = "14.11, 3.3, 5.1"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "list.map, match, std.http.serve, std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    if r.path == "/menu" {
+        {found}
+    } else {
+        http.text(404, "gone")
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{{listener.address()}}`
+    print(["/menu", "/gone"].map(path => {lambda}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "found", "lambda", "out"]
+rows = [
+  ["get", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''match http.get(base + path) {
+        ok(page) => page.status,
+        err(_) => 0,
+    }''', "[200, 404]"],
+  ["post", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''match http.post(base + path, "tea".bytes()) {
+        ok(page) => page.status,
+        err(_) => 0,
+    }''', "[200, 404]"],
+  ["request", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''match http.request("DELETE", base + path) {
+        ok(page) => page.status,
+        err(_) => 0,
+    }''', "[200, 404]"],
+  ["get_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of(5))''', '''match http.get_json<Int>(base + path) {
+        ok(n) => n,
+        err(e) => match e {
+            HttpError.Status(code) => code,
+            _ => -1,
+        },
+    }''', "[5, 404]"],
+  ["post_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of(5))''', '''match http.post_json<Int>(base + path, json.of(1)) {
+        ok(n) => n,
+        err(e) => match e {
+            HttpError.Status(code) => code,
+            _ => -1,
+        },
+    }''', "[5, 404]"],
+  ["new_client", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''match http.new_client().get(base + path) {
+        ok(page) => page.status,
+        err(_) => 0,
+    }''', "[200, 404]"],
+]

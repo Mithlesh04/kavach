@@ -1,0 +1,24 @@
+schema = 1
+item = "operator.logic"
+category = "layout"
+about = "`and`, `or` and `not` written {layout} mean what they mean on one line."
+spec = "1.1, 1.2, 1.8, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "comments, if"
+template = '''
+fn main() {
+    const paid = true
+    const shipped = false
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-and", "const done = paid and\n        shipped\n    print(done)", "false"],
+  ["broken-after-or", "const started = paid or\n        shipped\n    print(started)", "true"],
+  ["a-condition-over-three-lines", "if paid and\n        not shipped or\n        false {\n        print(\"to ship\")\n    }", "to ship"],
+  ["and-starts-a-line-inside-parentheses", "const done = (paid\n        and shipped)\n    print(done)", "false"],
+  ["a-block-comment-between", "print(paid and /* not yet */ not shipped)", "true"],
+]

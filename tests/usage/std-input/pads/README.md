@@ -8,3 +8,4 @@
 | [chain-steer-with-the-first-pad](chain-steer-with-the-first-pad.kav) | chain | positive | a frame's steering with no pad |
 | [misuse-needs-input](misuse-needs-input.kav) | misuse | negative | a function that lists only `Window` |
 | n/a | inputs, nest, edges | | real pads depend on the machine |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

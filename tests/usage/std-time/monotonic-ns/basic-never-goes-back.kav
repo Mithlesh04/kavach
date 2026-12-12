@@ -1,0 +1,17 @@
+// Item: std.time.monotonic_ns
+// Category: basic
+// About: Two reads of monotonic_ns, one after the other, never go back.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const first = time.monotonic_ns()
+    const second = time.monotonic_ns()
+    print(second >= first)
+}

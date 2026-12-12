@@ -1,0 +1,60 @@
+schema = 1
+item = "bytes.is_empty"
+category = "mix"
+about = "is_empty together with other features: {with}."
+spec = "2.13, 14.2, 1.7, 1.8, 1.11, 2.2, 2.4, 2.7, 2.19, 3.3, 4.1, 4.3, 4.4, 4.5, 7.1"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.lines, for, if, match, while, dict.get, operator.optional-chain, operator.default, list.map, list.count, list.filter, lambda, record, bytes.index, bytes.slice, require"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["for-each-line-with-an-if", "", '''    for line in `a\n\nb`.lines() {
+        if line.bytes().is_empty() {
+            print("(blank)")
+        } else {
+            print(line)
+        }
+    }''', "a\n(blank)\nb"],
+  ["as-a-match-guard", '''fn describe(data: Bytes) -> String {
+    match data {
+        _ if data.is_empty() => "nothing",
+        _ => `{data.len()} bytes`,
+    }
+}
+
+''', '''    print(["", "ab"].map(t => describe(t.bytes())))''', '["nothing", "2 bytes"]'],
+  ["through-dict-get-and-optional-chain", "", '''    const parts: {String: Bytes} = {"key": "k1".bytes(), "blank": Bytes([])}
+    const blank = parts.get("blank")?.is_empty() ?? true
+    const key = parts.get("key")?.is_empty() ?? true
+    const gone = parts.get("gone")?.is_empty() ?? true
+    print(blank, key, gone)''', "true false true"],
+  ["in-lambdas-given-to-count-and-filter", "", '''    const chunks = ["", "ab", "", "c"].map(t => t.bytes())
+    print(chunks.count(c => c.is_empty()), chunks.filter(c => not c.is_empty()).len())''', "2 2"],
+  ["as-a-while-condition", "", '''    let rest = "abc".bytes()
+    while not rest.is_empty() {
+        print(rest[0])
+        rest = rest[1:]
+    }''', "97\n98\n99"],
+  ["on-an-optional-record-field", '''type Message {
+    body: Bytes?
+}
+
+fn has_body(m: Message) -> Bool {
+    not (m.body?.is_empty() ?? true)
+}
+
+''', '''    print(has_body(Message(body: none)), has_body(Message(body: "x".bytes())))''', "false true"],
+  ["in-a-require", '''fn first_byte(data: Bytes) -> UInt8
+    require not data.is_empty()
+{
+    data[0]
+}
+
+''', '''    print(first_byte("Z".bytes()))''', "90"],
+]

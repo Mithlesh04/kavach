@@ -25,5 +25,5 @@
 use cart.{sum_all}              // error: unknown-name
 
 fn main() {
-    print(sum_all([3, 4]))
+    print(sum_all([3, 4]))      // error: unknown-name
 }

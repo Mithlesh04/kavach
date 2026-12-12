@@ -14,6 +14,10 @@
 | [chain-methods-after-the-check](chain-methods-after-the-check.kav) | chain | positive | Text methods after `is String` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda |
 | [mix-settings-dict](mix-settings-dict.kav) | mix | positive | A dict of settings, with `if let` |
+| [mix-fail-on-the-wrong-type](mix-fail-on-the-wrong-type.kav) | mix | positive | In a function that `fail`s, with `try` and `catch` |
+| [mix-generic-function-fills-a-dict](mix-generic-function-fills-a-dict.kav) | mix | positive | Lists a generic function put in a dict, told apart by item type |
+| [mix-results-of-tasks](mix-results-of-tasks.kav) | mix | positive | On what spawned tasks give, added after `wait()` |
+| [mix-test-block](mix-test-block.kav) | mix | positive | In a `test` block's `assert` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | `none` in an optional, empty lists and dicts, empty text, deep nesting |
 | [conformance: a-check-on-an-unknown-is-exact](../../../conformance/02-types/a-check-on-an-unknown-is-exact.kav) | edges | conformance | Already a conformance test, linked, not copied |
 | [conformance: a-check-on-an-unknown-keeps-a-functions-limit](../../../conformance/02-types/a-check-on-an-unknown-keeps-a-functions-limit.kav) | edges | conformance | Already a conformance test, linked, not copied |

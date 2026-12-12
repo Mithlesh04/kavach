@@ -1,0 +1,96 @@
+schema = 1
+item = "list.pivot"
+category = "mix"
+about = "pivot {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["tuples-then-a-for-loop-over-the-rows", "of a module constant's tuples is walked by a for loop, each row's dict shown in a template", "1.13, 2.3, 4.4, 1.11", "module-constant, tuple, for, list.len", '''const visits = [("asha", "mon"), ("ravi", "tue"), ("asha", "mon"), ("asha", "tue")]''', '''for (name, days) in visits.pivot(v => v.0, v => v.1, g => g.len()) {
+        print(`{name}: {days}`)
+    }''', "asha: {\"mon\": 2, \"tue\": 1}\nravi: {\"tue\": 1}"],
+  ["records-read-through-optional-chains", "of records is read with ?. chains and ?? defaults, present and missing cells alike", "2.4, 2.7, 2.2", "record, operator.optional-chain, operator.default, dict.get, list.sum", '''type Sale {
+    region: String
+    month: Int
+    amount: Int
+}''', '''const sales = [
+        Sale(region: "north", month: 1, amount: 120),
+        Sale(region: "south", month: 1, amount: 80),
+        Sale(region: "north", month: 1, amount: 30),
+    ]
+    const table = sales.pivot(.region, .month, g => g.sum(s => s.amount))
+    print(table.get("north")?.get(1) ?? 0, table.get("south")?.get(2) ?? 0, table.get("east")?.get(1) ?? 0)''', "150 0 0"],
+  ["cells-matched-with-none", "cells, read as optionals, go to a match with a none arm, a value and a name", "4.3, 2.7, 4.4", "match, optional, operator.optional-chain, dict.get, for", '''fn level(count: Int?) -> String {
+    match count {
+        none => "none",
+        1 => "once",
+        n => `{n} times`,
+    }
+}''', '''const orders = [("asha", "tea"), ("asha", "tea"), ("ravi", "tea")]
+    const table = orders.pivot(o => o.0, o => o.1, g => g.len())
+    for name in ["asha", "ravi"] {
+        print(`{name}: {level(table[name]?.get("tea"))}, coffee {level(table[name]?.get("coffee"))}`)
+    }''', "asha: 2 times, coffee none\nravi: once, coffee none"],
+  ["after-try-in-an-error-function", "runs on rows a function builds with try, and main catches the error of a bad line", "5.1, 5.2, 5.3, 1.11", "fail, try, catch, error-type, for, if, list.push, string.split", '''type ReadError = BadLine(line: String)
+
+fn parse(line: String) -> (String, String) ! ReadError {
+    const parts = line.split(",")
+    if parts.len() != 2 {
+        fail ReadError.BadLine(line: line)
+    }
+    (parts[0], parts[1])
+}
+
+fn tally(lines: [String]) -> {String: {String: Int}} ! ReadError {
+    let rows: [(String, String)] = []
+    for line in lines {
+        rows.push(try parse(line))
+    }
+    rows.pivot(r => r.0, r => r.1, g => g.len())
+}''', '''const good = tally(["a,x", "a,y", "b,x"]) catch {:}
+    print(good)
+    const bad = tally(["a,x", "oops"]) catch e => {
+        print(`error: {e}`)
+        {:}
+    }
+    print(bad.len())''', "{\"a\": {\"x\": 1, \"y\": 1}, \"b\": {\"x\": 1}}\nerror: BadLine(line: \"oops\")\n0"],
+  ["in-a-generic-function", "runs in a generic function bounded by Number, its cells summed, given Ints and Floats", "2.9, 2.3", "generics, tuple, list.sum", '''fn totals<T: Number>(rows: [(String, String, T)]) -> {String: {String: T}} {
+    rows.pivot(r => r.0, r => r.1, g => g.sum(r => r.2))
+}''', '''print(totals([("n", "jan", 2), ("n", "jan", 3), ("s", "feb", 4)]), totals([("n", "jan", 1.5)]))''', "{\"n\": {\"jan\": 5}, \"s\": {\"feb\": 4}} {\"n\": {\"jan\": 1.5}}"],
+  ["in-a-record-method", "runs in a method of a record, over its field of tuples", "2.4, 2.5, 2.3", "record, tuple, list.sum", '''type Ledger {
+    entries: [(String, Int, Int)]
+
+    fn by_shop(self) -> {String: {Int: Int}} {
+        self.entries.pivot(e => e.0, e => e.1, g => g.sum(e => e.2))
+    }
+}''', '''print(Ledger(entries: [("tea", 1, 10), ("tea", 2, 5), ("tea", 1, 7)]).by_shop())''', "{\"tea\": {1: 17, 2: 5}}"],
+  ["inside-a-spawned-task", "runs inside a task, with Int keys, read after the wait", "9.1, 5.3", "spawn, task.wait, catch, tuple, list.len", '''fn grid(cells: [(Int, Int)]) -> {Int: {Int: Int}} {
+    cells.pivot(c => c.0, c => c.1, g => g.len())
+}''', '''const task = spawn grid([(0, 1), (0, 1), (1, 0)])
+    print(task.wait() catch {:})''', "{0: {1: 2}, 1: {0: 1}}"],
+  ["column-key-from-an-if-and-a-default", "takes a column key that an if works out against a parameter with a default", "3.2, 4.1, 1.9", "named-arguments, if, lambda, list.len", '''fn summary(rows: [(String, Int)], cutoff: Int = 50) -> {String: {String: Int}} {
+    rows.pivot(r => r.0, r => if r.1 >= cutoff { "high" } else { "low" }, g => g.len())
+}''', '''print(summary([("a", 70), ("a", 20), ("b", 55)]), summary([("a", 70)], cutoff: 80))''', "{\"a\": {\"high\": 1, \"low\": 1}, \"b\": {\"high\": 1}} {\"a\": {\"low\": 1}}"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example, list.len", '''fn per_day(marks: [(String, String)]) -> {String: {String: Int}}
+    example per_day([("asha", "mon")]) == {"asha": {"mon": 1}}
+{
+    marks.pivot(m => m.0, m => m.1, g => g.len())
+}''', '''print(per_day([("ravi", "tue"), ("ravi", "tue")]))''', "{\"ravi\": {\"tue\": 2}}"],
+  ["in-a-test-block", "is checked by a test block that compares whole dicts, in any order", "11.8, 1.8", "test, assert, list.len", '''fn counts(pairs: [(Int, String)]) -> {Int: {String: Int}} {
+    pairs.pivot(p => p.0, p => p.1, g => g.len())
+}
+
+test "counts puts each pair in its cell" {
+    assert counts([(1, "x"), (1, "y"), (1, "x")]) == {1: {"y": 1, "x": 2}}
+}''', '''print(counts([(2, "x")]))''', "{2: {\"x\": 1}}"],
+]

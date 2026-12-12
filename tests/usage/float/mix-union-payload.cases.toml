@@ -1,0 +1,38 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A match takes a reading out of a union variant's payload and shows `{call}` as text."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 2.6, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "union, match"
+template = '''
+type Reading = Taken(value: {in_type}) | Lost
+
+fn shown(sample: Reading) -> String {
+    match sample {
+        Reading.Taken(value: reading) => String({call}),
+        Reading.Lost => "lost",
+    }
+}
+
+fn main() {
+    print(shown(Reading.Taken(value: {a})), shown(Reading.Lost))
+}
+'''
+expect_output = ["{first} lost"]
+columns = ["case", "func", "in_type", "call", "a", "first"]
+rows = [
+  ["abs", "float.abs", "Float", "reading.abs()", "-2.75", "2.75"],
+  ["clamp", "float.clamp", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "0.0"],
+  ["fract", "float.fract", "Float", "reading.fract()", "-2.75", "0.25"],
+  ["max", "float.max", "Float", "reading.max(1.5)", "-2.75", "1.5"],
+  ["min", "float.min", "Float", "reading.min(1.5)", "-2.75", "-2.75"],
+  ["compare", "float.compare", "Float", "reading.compare(1.5) < 0", "0.75", "true"],
+  ["near", "float.near", "Float", "reading.near(0.3)", "0.30000000000000004", "true"],
+  ["is-finite", "float.is_finite", "Float", "reading.is_finite()", "2.5", "true"],
+  ["is-infinite", "float.is_infinite", "Float", "reading.is_infinite()", "-infinity", "true"],
+  ["is-nan", "float.is_nan", "Float", "reading.is_nan()", "0.0 / 0.0", "true"],
+  ["bits", "float.bits", "Float", "reading.bits()", "1.0", "4607182418800017408"],
+  ["from-bits", "float.from_bits", "UInt64", "Float.from_bits(reading)", "4611686018427387904", "2.0"],
+]

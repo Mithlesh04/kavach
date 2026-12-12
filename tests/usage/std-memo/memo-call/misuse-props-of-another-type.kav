@@ -1,0 +1,17 @@
+// Item: std.memo.Memo.call
+// Category: misuse
+// About: call takes props of the type its function takes.
+// Spec: 14.37, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(square.call(3))
+// expect compile error
+
+use std.memo
+
+fn main() {
+    const square = memo.new((n: Int) => n * n)
+    print(square.call("3"))      // error: type-mismatch
+}

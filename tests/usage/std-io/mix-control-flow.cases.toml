@@ -1,0 +1,110 @@
+schema = 1
+item = "std.io.{func}"
+category = "mix"
+about = "io.{func} is used {how}; standard input is a pipe and output is not a terminal."
+spec = "14.6, 1.10, 1.11, 2.2, 2.3, 2.7, 3.3, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "match, for, operator.range, while, break, if let, operator.optional-chain, operator.default, tuple, string.split, string.words, spawn, task.wait, catch, if, operator.compound-assignment, list.enumerate, dict, list.filter, lambda, operator.logic"
+stdin = "{input}"
+template = '''
+use std.io
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "how", "input", "body", "out"]
+rows = [
+  ["read_line-match-guard", "read_line", "in a match on the optional, with a guard", "quit now", '''
+    match io.read_line() {
+        none => print("no command"),
+        command if command.starts_with("q") => print("bye"),
+        command => print(`unknown: {command}`),
+    }''', "bye"],
+  ["read_line-for-range", "read_line", "in a for loop over a range, each line pushed onto a list", '''
+Asha
+Ravi''', '''
+    let names: [String] = []
+    for _seat in 1..=3 {
+        names.push(io.read_line() ?? "?")
+    }
+    print(names)''', '["Asha", "Ravi", "?"]'],
+  ["read_line-if-let-tuple", "read_line", "in if let, split into a tuple printed whole", "tea=2", '''
+    if let line = io.read_line() {
+        const parts = line.split("=")
+        print((parts[0], Int(parts[1]) catch 0))
+    }''', '("tea", 2)'],
+  ["read_line-optional-chain", "read_line", "through ?. and ??, its words printed as a list", "hi there", '''
+    print(io.read_line()?.words() ?? [])
+    print(io.read_line()?.words() ?? [])''', '''
+["hi", "there"]
+[]'''],
+  ["read_line-spawned-task", "read_line", "in a spawned task that main waits for", "tea", '''
+    const task = spawn io.read_line()
+    const line = task.wait() catch none
+    print(line ?? "nothing")''', "tea"],
+  ["read_hidden-while-break", "read_hidden", "in a while loop left with break when the two typings match", '''
+secret1
+secret2
+secret2''', '''
+    let tries = 0
+    let last = ""
+    while true {
+        tries += 1
+        const typed = io.read_hidden() ?? break
+        if typed == last {
+            break
+        }
+        last = typed
+    }
+    print(`matched after {tries} tries`)''', "matched after 3 tries"],
+  ["read_hidden-match-guard", "read_hidden", "in a match on the optional, with a guard", "abc", '''
+    match io.read_hidden() {
+        none => print("nothing typed"),
+        typed if typed.len() < 8 => print("too short"),
+        _ => print("long enough"),
+    }''', "too short"],
+  ["write-for-enumerate", "write", "in a for loop over a list's items and positions, then one line end", "", '''
+    for (i, item) in ["tea", "milk", "bread"].enumerate() {
+        if i > 0 {
+            io.write(", ")
+        }
+        io.write(item)
+    }
+    print()''', "tea, milk, bread"],
+  ["write-while", "write", "in a while loop that counts down, then print ends the line", "", '''
+    let n = 3
+    while n > 0 {
+        io.write(`{n}.. `)
+        n -= 1
+    }
+    print("go")''', "3.. 2.. 1.. go"],
+  ["write-dict", "write", "in a for loop over a dict, in the order its keys were written", "", '''
+    for (item, count) in {"tea": 2, "milk": 1} {
+        io.write(`{item}={count};`)
+    }
+    print()''', "tea=2;milk=1;"],
+  ["write-optional", "write", "with the text from ??", "", '''
+    const name: String? = none
+    io.write(name ?? "guest")
+    print(" joined")''', "guest joined"],
+  ["is_terminal-match-tuple", "is_terminal", "in a tuple with io.colors, matched with a wildcard", "", '''
+    match (io.is_terminal(), io.colors()) {
+        (true, true) => print("rich"),
+        (true, false) => print("plain terminal"),
+        (false, _) => print("pipe"),
+    }''', "pipe"],
+  ["is_terminal-spawned-task", "is_terminal", "in a spawned task: the task writes to the same output", "", '''
+    const task = spawn io.is_terminal()
+    print(task.wait() catch true)''', "false"],
+  ["colors-filter-lambda", "colors", "in a lambda that filter calls", "", '''
+    const shown = ["red", "green"].filter(colour => io.colors() and colour != "")
+    print(shown, shown.len())''', "[] 0"],
+  ["colors-logic", "colors", "with not, and and or", "", '''
+    print(not io.colors() and not io.is_terminal())
+    print(io.colors() or io.is_terminal())''', '''
+true
+false'''],
+]

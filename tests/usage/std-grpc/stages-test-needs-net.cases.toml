@@ -30,5 +30,5 @@ rows = [
   ["std.grpc.call_stream", 'const _quote = try grpc.call_stream<Basket, Quote>(target, "/shop.Prices/Total", [Basket(items: ["tea"])])'],
   ["std.grpc.each",        'try grpc.each<Basket, Quote>(target, "/shop.Prices/Watch", Basket(items: ["tea"]), q => print(q.count))'],
   ["std.grpc.each_stream", 'try grpc.each_stream<Basket, Quote>(target, "/shop.Prices/Live", [Basket(items: ["tea"])], q => print(q.count))'],
-  ["std.grpc.talk_with",   'try grpc.talk_with<Basket, Quote>(target, "/shop.Prices/Talk", Basket(items: ["tea"]), _q => none)'],
+  ["std.grpc.talk_with",   'try grpc.talk_with<Basket, Quote>(target, "/shop.Prices/Talk", [Basket(items: ["tea"])], _q => none)'],
 ]

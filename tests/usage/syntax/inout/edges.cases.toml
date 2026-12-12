@@ -1,0 +1,22 @@
+schema = 1
+item = "inout"
+category = "edges"
+about = "inout at an edge: {edge}."
+spec = "3.9, 5.3, 2.1, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "let, catch, fail, list.push"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["edge", "top", "code", "out"]
+rows = [
+  ["a-failed-call-keeps-the-old-value", "type Problem = TooMany\n\nfn add(inout total: Int, n: Int) ! Problem {\n    total += n\n    if total > 10 {\n        fail Problem.TooMany\n    }\n}\n\n", "let total = 8\n    add(total, 5) catch _ => print(\"refused\")\n    print(total)", "refused\n8"],
+  ["up-to-the-largest", "fn fill(inout level: UInt8) {\n    level += 5\n}\n\n", "let level: UInt8 = 250\n    fill(level)\n    print(level)", "255"],
+  ["an-empty-list-grows", "fn add_one(inout items: [String]) {\n    items.push(\"first\")\n}\n\n", "let items: [String] = []\n    add_one(items)\n    print(items)", "[\"first\"]"],
+  ["never-changed-in-the-function", "fn look(inout n: Int) {\n    print(n)\n}\n\n", "let n = 3\n    look(n)\n    print(n)", "3\n3"],
+  ["unicode-text", "fn greet(inout text: String) {\n    text += \"!\"\n}\n\n", "let text = \"नमस्ते\"\n    greet(text)\n    print(text)", "नमस्ते!"],
+]

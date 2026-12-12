@@ -1,0 +1,17 @@
+// Item: receiver.try_take
+// Category: nest
+// About: try_take sits inside ?? and arithmetic, so an empty channel counts as 0.
+// Spec: 9.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, operator.default
+// expect output: 42
+// expect output: 1
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(41)
+    print((receive.try_take() ?? 0) + 1)
+    print((receive.try_take() ?? 0) + 1)
+}

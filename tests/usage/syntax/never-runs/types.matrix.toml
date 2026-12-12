@@ -1,0 +1,54 @@
+schema = 1
+item = "never-runs"
+category = "types"
+about = "An else if that repeats an earlier test of a {elem.type} {place.say} warns, whatever the type."
+spec = "4.7, 4.1, 3.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "if, lambda"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    {place.body}
+}
+'''
+expect_warning = true
+expect_output = ["same"]
+
+# Floats are left out: `==` on a float worked out while running warns
+# on its own (1.8), which would be a second warning on the line.
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.place]]
+name = "function"
+say = "in a function"
+top = '''
+fn check(value: {elem.type}) -> String {
+    if value == {elem.sample} {
+        "same"
+    } else if value == {elem.sample} {    // warning: never-runs
+        "again"
+    } else {
+        "other"
+    }
+}
+
+'''
+body = "print(check({elem.sample}))"
+
+[[axes.place]]
+name = "lambda"
+say = "in a lambda"
+top = ""
+body = '''
+const check = (value: {elem.type}) => {
+        if value == {elem.sample} {
+            "same"
+        } else if value == {elem.sample} {    // warning: never-runs
+            "again"
+        } else {
+            "other"
+        }
+    }
+    print(check({elem.sample}))'''

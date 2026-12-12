@@ -1,0 +1,28 @@
+schema = 1
+item = "std.time.parse_datetime"
+category = "fails"
+about = "parse_datetime fails with Invalid for {what}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.time
+
+fn main() {
+    const wall = time.parse_datetime("{text}") catch e => {
+        print(`{{e}}`)
+        return
+    }
+    print(wall.iso())
+}
+'''
+expect_output = ["Invalid(text: \"{text}\")"]
+columns = ["case", "what", "text"]
+rows = [
+  ["a-space",        "a space in place of T",            "2026-11-04 09:05:30"],
+  ["one-digit-hour", "an hour of one digit",             "2026-11-04T9:05:30"],
+  ["leap-second",    "a leap second",                    "2026-12-31T23:59:60"],
+  ["an-offset",      "an offset, which a DateTime has no place for", "2026-11-04T09:05:30Z"],
+  ["no-time",        "a date alone",                     "2026-11-04"],
+  ["no-such-day",    "30 February",                      "2026-02-30T09:00:00"],
+]

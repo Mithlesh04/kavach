@@ -13,6 +13,7 @@
 | [chain-read-move-write](chain-read-move-write.kav) | chain | positive | read, `add_days`, `format` |
 | [places-in-a-for-loop](places-in-a-for-loop.kav) | places | positive | in a `for` loop, skipping bad text |
 | [mix-a-field-of-a-record](mix-a-field-of-a-record.kav) | mix | positive | fills a field of a user's record |
+| [mix-skip-bad-lines-with-catch-and-continue.cases.toml](mix-skip-bad-lines-with-catch-and-continue.cases.toml) | mix | positive, 4 rows | bad lines skipped with `catch` and `continue`, good dates joined |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | year 1, year 9999, a leap day |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | impossible days, other shapes, extra text |

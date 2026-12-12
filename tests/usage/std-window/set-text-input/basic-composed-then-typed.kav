@@ -1,0 +1,21 @@
+// Item: std.window.set_text_input
+// Category: basic
+// About: With input methods on, a person composing Japanese gives `Composing` events, an empty one when it ends, then the `Text` typed.
+// Spec: 14.22.2, 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.events
+// expect test pass
+
+use std.window
+
+test "composed text, then typed text" uses Window, Input with Window = fake(events: [Event.Composing(text: "にほん", from: 0, to: 3), Event.Composing(text: "", from: -1, to: -1), Event.Text(text: "日本")]) {
+    const win = try window.open("Notes", 800, 600)
+    win.listen_input()
+    win.set_text_input(true)
+    assert win.events() == [Event.Composing(text: "にほん", from: 0, to: 3)]
+    assert win.events() == [Event.Composing(text: "", from: -1, to: -1)]
+    assert win.events() == [Event.Text(text: "日本")]
+    win.set_text_input(false)
+}

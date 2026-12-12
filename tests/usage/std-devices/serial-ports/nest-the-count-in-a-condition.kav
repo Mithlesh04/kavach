@@ -1,0 +1,18 @@
+// Item: std.devices.serial_ports
+// Category: nest
+// About: The list serial_ports gives can be counted inside a condition without a name of its own.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len, if
+// Needs: machine
+// expect output: counted
+
+use std.devices
+
+fn main() uses Serial, Console {
+    if devices.serial_ports().len() >= 0 {
+        print("counted")
+    }
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "dict.map_values"
+category = "mix"
+about = "map_values turns a dict of union values into totals with a lambda that closes over a local discount ({id}); both dicts print whole."
+spec = "14.2, 2.2, 2.6, 4.3, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, match, lambda"
+template = '''
+type Price = Fixed(amount: Int) | PerKg(amount: Int, kg: Int)
+
+fn cost(price: Price) -> Int {{
+    match price {{
+        Price.Fixed(amount) => amount
+        Price.PerKg(amount, kg) => amount * kg
+    }}
+}}
+
+fn main() {{
+    const discount = {discount}
+    const prices: {{String: Price}} = {prices}
+    print(prices)
+    print(prices.map_values(p => cost(p) - discount))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "discount", "prices", "shown"]
+rows = [
+  ["no-discount",     "0",  '{"rice": Price.PerKg(amount: 60, kg: 5), "salt": Price.Fixed(amount: 20)}',  '{"rice": PerKg(amount: 60, kg: 5), "salt": Fixed(amount: 20)}\n{"rice": 300, "salt": 20}'],
+  ["a-discount",      "5",  '{"rice": Price.PerKg(amount: 60, kg: 5), "salt": Price.Fixed(amount: 20)}',  '{"rice": PerKg(amount: 60, kg: 5), "salt": Fixed(amount: 20)}\n{"rice": 295, "salt": 15}'],
+  ["empty",           "1",  '{:}',                                                                         '{:}\n{:}'],
+  ["a-key-twice",     "10", '{"oil": Price.Fixed(amount: 150), "oil": Price.PerKg(amount: 2, kg: 3)}',     '{"oil": PerKg(amount: 2, kg: 3)}\n{"oil": -4}'],
+]

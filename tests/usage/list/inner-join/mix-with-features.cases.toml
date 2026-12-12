@@ -1,0 +1,105 @@
+schema = 1
+item = "list.inner_join"
+category = "mix"
+about = "inner_join {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["chain-over-records", "follows filter, and sort_by and a slice keep the two best rows", "2.4, 2.3, 2.19, 1.11", "record, list.filter, list.sort_by, list, tuple", '''type Student {
+    id: Int
+    name: String
+}
+
+type Mark {
+    student: Int
+    score: Int
+}''', '''const students = [Student(id: 1, name: "Asha"), Student(id: 2, name: "Ravi"), Student(id: 3, name: "Meera")]
+    const marks = [Mark(student: 2, score: 71), Mark(student: 1, score: 88), Mark(student: 3, score: 64), Mark(student: 1, score: 93)]
+    const best = marks.filter(m => m.score >= 70).inner_join(students, .student, .id, (m, s) => (s.name, m.score)).sort_by(r => -r.1)[:2]
+    print(best)''', '[("Asha", 93), ("Asha", 88)]'],
+  ["union-field-matched-with-a-guard", "gives rows whose union field a match takes apart with a guard, in a for loop", "2.4, 2.6, 4.3, 4.4, 1.12", "record, union, match, for, tuple", '''type Status = Paid | Due(days: Int)
+
+type Bill {
+    shop: Int
+    status: Status
+}
+
+type Shop {
+    id: Int
+    name: String
+}''', '''const shops = [Shop(id: 1, name: "tea stall"), Shop(id: 2, name: "bakery")]
+    const bills = [Bill(shop: 2, status: Status.Due(days: 12)), Bill(shop: 1, status: Status.Paid), Bill(shop: 2, status: Status.Due(days: 3))]
+    for (name, status) in bills.inner_join(shops, .shop, .id, (b, s) => (s.name, b.status)) {
+        const note = match status {
+            Status.Paid => "paid",
+            Status.Due(days) if days > 7 => `{days} days late`,
+            Status.Due(_) => "due soon",
+        }
+        print(`{name}: {note}`)
+    }''', "bakery: 12 days late\ntea stall: paid\nbakery: due soon"],
+  ["optional-field-in-the-row", "builds each row in a template that reads an optional field with ??", "2.4, 2.7, 2.3, 4.4", "record, optional, operator.default, tuple, for", '''type User {
+    id: Int
+    name: String
+    nickname?: String
+}''', '''const users = [User(id: 1, name: "Asha", nickname: "Ash"), User(id: 2, name: "Ravi")]
+    const posts = [(2, "hello"), (1, "hi"), (2, "bye")]
+    for line in posts.inner_join(users, p => p.0, .id, (p, u) => `{u.nickname ?? u.name}: {p.1}`) {
+        print(line)
+    }''', "Ravi: hello\nAsh: hi\nRavi: bye"],
+  ["in-an-error-function-with-try", "runs in a function that fails when a row has no match, which try passes on and main catches", "2.3, 5.1, 5.2, 5.3, 1.11", "tuple, if, fail, try, catch, error-type, list.len, list.sum", '''type JoinError = Unmatched(count: Int)
+
+fn priced(items: [(String, Int)], prices: [(String, Int)]) -> [Int] ! JoinError {
+    const rows = items.inner_join(prices, i => i.0, p => p.0, (i, p) => i.1 * p.1)
+    if rows.len() < items.len() {
+        fail JoinError.Unmatched(count: items.len() - rows.len())
+    }
+    rows
+}
+
+fn total(items: [(String, Int)], prices: [(String, Int)]) -> Int ! JoinError {
+    const rows = try priced(items, prices)
+    rows.sum(x => x)
+}''', '''const prices = [("tea", 10), ("jam", 45)]
+    const first = total([("tea", 3), ("jam", 1)], prices) catch _ => 0
+    print(first)
+    const second = total([("tea", 2), ("rice", 5)], prices) catch e => {
+        print(`error: {e}`)
+        0
+    }
+    print(second)''', "75\nerror: Unmatched(count: 1)\n0"],
+  ["in-a-generic-function", "runs in a generic function whose key type is a type parameter, given Int and String keys", "2.9, 2.3, 1.11", "generics, tuple", '''fn pairs<K: Comparable>(left: [(K, String)], right: [(K, Int)]) -> [(String, Int)] {
+    left.inner_join(right, l => l.0, r => r.0, (l, r) => (l.1, r.1))
+}''', '''print(pairs([(1, "one"), (2, "two")], [(2, 20), (1, 10), (2, 22)]))
+    print(pairs([("x", "ex")], [("y", 5)]))''', "[(\"one\", 10), (\"two\", 20), (\"two\", 22)]\n[]"],
+  ["in-a-spawned-task", "runs in a spawned task, whose result prints after the wait", "9.1, 5.3, 2.3", "spawn, task.wait, catch, tuple", '''fn names_for(ids: [Int], users: [(Int, String)]) -> [String] {
+    ids.inner_join(users, i => i, u => u.0, (i, u) => u.1)
+}''', '''const users = [(1, "Asha"), (2, "Ravi")]
+    const task = spawn names_for([2, 3, 1], users)
+    print(task.wait() catch [])''', '["Ravi", "Asha"]'],
+  ["with-a-dict-as-pairs", "joins a list with a module constant dict's pairs, and join makes one line", "1.13, 2.3", "module-constant, dict.to_list, list.join, tuple", '''const stock = {"pen": 12, "ink": 0, "pad": 4}''', '''const wanted = ["pad", "pen", "cap"]
+    const rows = wanted.inner_join(stock.to_list(), w => w, s => s.0, (w, s) => `{w} x{s.1}`)
+    print(rows.join("; "))''', "pad x4; pen x12"],
+  ["in-an-example", "is checked by an example line, where one item matches two", "7.6, 2.3", "example, list.len, tuple", '''fn matched(a: [Int], b: [Int]) -> Int
+    example matched([1, 2, 2], [2, 3]) == 2
+{
+    a.inner_join(b, x => x, y => y, (x, y) => (x, y)).len()
+}''', '''print(matched([5, 5], [5, 5]))''', "4"],
+  ["in-a-record-method", "runs in a method of a record, joining a parameter with a field", "2.4, 2.5, 2.3", "record, tuple, list.join", '''type Catalog {
+    items: [(Int, String)]
+
+    fn names(self, ids: [Int]) -> String {
+        ids.inner_join(self.items, i => i, it => it.0, (i, it) => it.1).join(", ")
+    }
+}''', '''print(Catalog(items: [(7, "lamp"), (9, "desk")]).names([9, 7, 9]))''', "desk, lamp, desk"],
+]

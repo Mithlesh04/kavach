@@ -1,0 +1,47 @@
+schema = 1
+item = "std.net.UdpSocket.receive_some"
+category = "mix"
+about = "sock.receive_some's datagrams are {what}; a datagram may be lost, come twice or out of order (14.10), so the output holds whatever came."
+spec = "14.10, 9.6, 5.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.send_all, std.net.UdpSocket.address, timeout, catch, {uses}"
+needs = "net"
+template = '''
+use std.net
+
+{top}fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const here = sock.address()
+    try sock.send_all([Datagram(data: "ping".bytes(), from: here), Datagram(data: "hello".bytes(), from: here)])
+    const got = sock.receive_some().timeout(2.seconds) catch _ => []
+    {body}
+    sock.close()
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["answered-in-a-for-loop-with-match", "answered in a for loop by a match on their text, with a guard, into a list of replies", "4.3, 4.4, 2.2", "for, match, list.push, list.all, lambda", '''fn reply(text: String) -> String {
+    match text {
+        "ping" => "pong",
+        word if word.len() == 5 => "five letters",
+        _ => "unknown",
+    }
+}
+
+''', '''let replies: [String] = []
+    for d in got {
+        replies.push(reply(d.data.text() ?? ""))
+    }
+    print(replies.all(r => r != "unknown"))''', "true"],
+  ["grouped-by-sender-into-a-dict", "grouped by sender into a dict, whose one key is the socket's own address", "14.2, 2.2", "list.group_by, dict.keys, list.all, lambda", "", '''const by_sender = got.group_by(d => d.from)
+    print(by_sender.keys().all(from => from == here))''', "true"],
+  ["read-into-records-with-an-optional-field", "read into records whose text is an optional field, filled only when the bytes are text, printed in a template", "2.4, 2.7, 2.13, 1.11", "record, operator.default, list.map, list.all, lambda", '''type Message {
+    size: Int
+    text?: String
+}
+
+''', '''const messages = got.map(d => Message(size: d.data.len(), text: d.data.text()))
+    print(`all text: {messages.all(m => (m.text ?? "") != "" and m.size >= 4)}`)''', "all text: true"],
+]

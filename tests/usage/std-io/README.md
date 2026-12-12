@@ -11,5 +11,8 @@ A case runs with its output captured, so output is never a terminal (`is_termina
 | `std.io.write` | [write/](write/README.md) | 13 (11 positive, 2 negative) | - |
 | `std.io.is_terminal` | [is-terminal/](is-terminal/README.md) | 4 (3 positive, 1 negative) | - |
 | `std.io.colors` | [colors/](colors/README.md) | 5 (4 positive, 1 negative) | - |
+| `places`: every item but `write` | [places-in-a-helper.cases.toml](places-in-a-helper.cases.toml) | 4 (4 positive) | - |
+| `mix`: every item but `write` | [mix-with-match.cases.toml](mix-with-match.cases.toml) | 4 (4 positive) | - |
+| `mix`: every item | [mix-control-flow.cases.toml](mix-control-flow.cases.toml) | 15 (15 positive) | - |
 
 Counts are this group's own files and table rows; the cases the conformance suite already has are linked from each item's README.

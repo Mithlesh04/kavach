@@ -5,13 +5,13 @@ about = "spawn{kind.word} of {body.say} within {limit.say}: a task that {outcome
 spec = "9.6, 9.8, 14.4"
 since = "1.0.0"
 source = "ai"
-uses = "spawn, task.wait, catch, duration"
+uses = "spawn, task.wait, catch, std.time.Duration, operator.logic"
 strength = "3-wise"
 check = ["same-every-core-count", "ends-in-time"]
-template = """
+template = '''
 fn work(forever: Bool) -> Int {
     let n = 0
-    while forever {
+    while forever and n >= 0 {
         n = n % 1000 + 1
     }
     n + 7
@@ -27,7 +27,7 @@ fn main() {
     print(result)
     print(limit.ms)
 }
-"""
+'''
 expect_output = ["7", "40"]
 
 [axes]

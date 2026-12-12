@@ -1,0 +1,86 @@
+schema = 1
+item = "fail"
+category = "nest"
+about = "fail {where} leaves the whole function with the error."
+spec = "5.1, 5.2, 5.3, 3.3, 4.1, 4.2, 4.4, 4.5, 1.9"
+since = "1.0.0"
+source = "ai"
+uses = "catch, try, if, if let, for, while, block, lambda"
+template = '''
+type Problem = Missing | Bad(code: Int)
+
+fn check(n: Int) -> Int ! Problem {
+{body}
+}
+
+fn main() {
+    const got = check({arg}) catch e => {
+        print(e)
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["{shown}", "0"]
+columns = ["inside", "arg", "body", "shown", "where"]
+rows = [
+  ["an-else", "-1", '''
+    if n >= 0 {
+        n
+    } else {
+        fail Problem.Bad(code: n)
+    }''', "Bad(code: -1)", "inside an else block that would give the function's value"],
+  ["an-if-in-an-if", "-8", '''
+    if n < 0 {
+        if n < -5 {
+            fail Problem.Missing
+        }
+        return 0
+    }
+    n''', "Missing", "inside an if inside an if"],
+  ["a-catch-handler", "1", '''
+    const value = Int(["4", "x"][n]) catch _ => fail Problem.Bad(code: n)
+    value * 2''', "Bad(code: 1)", "as a catch handler, for another call's error"],
+  ["two-loops", "-4", '''
+    for row in [[1, 2], [3, n]] {
+        for cell in row {
+            if cell < 0 {
+                fail Problem.Bad(code: cell)
+            }
+        }
+    }
+    n''', "Bad(code: -4)", "inside two loops, which it leaves with the function"],
+  ["a-while", "5", '''
+    let left = n
+    while left > 0 {
+        left -= 1
+        if left == 2 {
+            fail Problem.Bad(code: left)
+        }
+    }
+    left''', "Bad(code: 2)", "inside a while loop"],
+  ["a-block-value", "-3", '''
+    const checked = {
+        if n < 0 {
+            fail Problem.Missing
+        }
+        n
+    }
+    checked''', "Missing", "inside a block that gives a const its value"],
+  ["after-an-if-let", "-1", '''
+    const found: Int? = if n > 0 { n } else { none }
+    if let value = found {
+        return value
+    }
+    fail Problem.Missing''', "Missing", "after an if let that found nothing"],
+  ["an-argument", "-9", '''
+    n.max(if n < -5 { fail Problem.Missing } else { 0 })''', "Missing", "inside an argument, as a branch of an if"],
+  ["a-lambda-passed-on-with-try", "-2", '''
+    const checked = try [n].map(x => {
+        if x < 0 {
+            fail Problem.Bad(code: x)
+        }
+        x
+    })
+    checked[0]''', "Bad(code: -2)", "inside a lambda given to map, whose error try passes on"],
+]

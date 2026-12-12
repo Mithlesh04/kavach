@@ -8,12 +8,8 @@ source = "ai"
 uses = "std.fs.write_text, std.fs.info"
 needs = "files"
 only = "linux, macos"
-template = """
+template = '''
 use std.fs
-
-fn private_mode() -> Int {
-    0o600
-}
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-set-permissions-inputs"
@@ -25,7 +21,7 @@ fn main() ! FsError uses Fs, Console {
     print((try fs.info(path)).permissions == 0o600)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["name", "setup", "mode"]
 rows = [
@@ -33,5 +29,5 @@ rows = [
   ["a decimal literal",     "// 384 is 0o600",                 "384"],
   ["a variable",            "const owner_only = 0o600",        "owner_only"],
   ["an expression",         "const read_write = 0o400 + 0o200", "read_write"],
-  ["a function's result",   "// the mode comes from a call",   "private_mode()"],
+  ["a function's result",   "const private_mode = () => 0o600", "private_mode()"],
 ]

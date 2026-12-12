@@ -8,11 +8,11 @@
 // Uses: print
 // Fix:
 //     fn main() {
-//         print(`Name:\tAsha`)
+//         print(`Asha\t31`)
 //     }
 // expect warning
-// expect output: Name:\tAsha
+// expect output: Asha\t31
 
 fn main() {
-    print("Name:\tAsha")     // warning: check
+    print("Asha\t31")     // warning: check
 }

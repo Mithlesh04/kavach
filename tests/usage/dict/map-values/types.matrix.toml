@@ -1,0 +1,24 @@
+schema = 1
+item = "dict.map_values"
+category = "types"
+about = "map_values of a dict keyed by {elem.type}, {fill.name}, keeps its keys in order."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.values"
+strength = "pairwise"
+template = '''
+fn main() {
+    const counts: Dict<{elem.type}, Int> = {fill.code}
+    print(counts.map_values(v => v * 10).values())
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "{{:}}", out = "[]" },
+  { name = "one", code = "{{[{elem.sample}]: 1}}", out = "[10]" },
+  { name = "many", code = "{{[{elem.other}]: 2, [{elem.sample}]: 1}}", out = "[20, 10]" },
+]

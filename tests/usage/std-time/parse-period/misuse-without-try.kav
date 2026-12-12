@@ -1,0 +1,20 @@
+// Item: std.time.parse_period
+// Category: misuse
+// About: time.parse_period can fail for text that is no period, so its error must be handled.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const grace = try time.parse_period("P7D")
+//         print(grace.iso())
+//     }
+// expect compile error
+
+use std.time
+
+fn main() {
+    const grace = time.parse_period("P7D")     // error: can-fail
+    print(grace.iso())
+}

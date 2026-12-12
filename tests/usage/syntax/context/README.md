@@ -7,8 +7,14 @@
 | [basic-adds-text-to-a-message](basic-adds-text-to-a-message.kav) | basic | positive | context in front of an Error's message |
 | [forms-text-with-values-in-it](forms-text-with-values-in-it.kav) | forms | positive | context from a template string |
 | [forms-a-call-that-gives-nothing](forms-a-call-that-gives-nothing.kav) | forms | positive | context on a call with no value |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | plain text, a template with a parameter and with a call, a template over lines, an escape |
+| [types.cases.toml](types.cases.toml) | types | positive, 5 rows | an `Error` from a message, a variant with and without fields, a record |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 8 rows | in an argument, a template, arithmetic, a `const`, an `if`, a `match` arm, a loop, a `return` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 3 rows | the value feeds `upper`, `split` and `len`, `map` and `join` |
 | [places-in-a-loop](places-in-a-loop.kav) | places | positive | context naming the line that failed |
 | [mix-two-layers-keep-the-variant](mix-two-layers-keep-the-variant.kav) | mix | positive | two contexts stack, and match still sees the variant |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | empty context text, Unicode, a success |
+| [fails-ends-main-with-the-context](fails-ends-main-with-the-context.kav) | fails | failure | `main` passes the error on, and the message printed holds the context |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | context without try |
 | [recipes-name-the-file-that-failed](recipes-name-the-file-that-failed.kav) | recipes | positive | each settings file's name added to its error |
 | [error-context](../../../conformance/05-errors/error-context.kav) | basic | conformance | context on a typed error |

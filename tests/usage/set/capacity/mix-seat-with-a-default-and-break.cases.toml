@@ -1,0 +1,34 @@
+schema = 1
+item = "set.capacity"
+category = "mix"
+about = "A function with a default size makes a set with Set.capacity, fills it in a for loop and breaks when is_full says so; called with named arguments ({id})."
+spec = "14.2, 2.2, 3.2, 4.4, 4.6, 4.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, for, if, break, set.is_full, set.add"
+template = '''
+fn seat(queue: [String], size: Int = 2) -> Set<String> {
+    let room: Set<String> = Set.capacity(size)
+    for name in queue {
+        if room.is_full() {
+            break
+        }
+        room.add(name)
+    }
+    room
+}
+
+fn main() {
+    print(seat({args}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "args", "out"]
+rows = [
+  ["default-size",       'queue: ["asha", "ravi", "mina"]',          'Set.of("asha", "ravi")'],
+  ["a-name-twice",       'queue: ["asha", "asha", "ravi", "mina"]',  'Set.of("asha", "ravi")'],
+  ["room-to-spare",      'queue: ["zara", "anil"], size: 5',         'Set.of("zara", "anil")'],
+  ["size-zero",          'queue: ["asha"], size: 0',                 "Set.of()"],
+  ["size-below-zero",    'queue: ["asha"], size: -1',                "Set.of()"],
+  ["nobody-waiting",     "queue: [], size: 3",                       "Set.of()"],
+]

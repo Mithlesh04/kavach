@@ -5,7 +5,7 @@ about = "On {type}, `{a} ** {b}` worked out while running panics: {why}."
 spec = "1.8, 5.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn power(base: {type}, exponent: {type}) -> {type} {
     base ** exponent
 }
@@ -13,7 +13,7 @@ fn power(base: {type}, exponent: {type}) -> {type} {
 fn main() {
     print(power({a}, {b}))
 }
-"""
+'''
 expect_panic = ""
 columns = ["case", "type", "a", "b", "why"]
 rows = [

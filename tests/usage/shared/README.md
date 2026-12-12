@@ -11,7 +11,7 @@
 | [declare.cases.toml](declare.cases.toml) | declare | positive, 4 rows | inferred, with `Shared<Int>` written, copied, taken from a list |
 | n/a | convert | | the spec defines no conversion to or from a `Shared` |
 | n/a | ops | | the spec defines no operator on a `Shared` |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | each type of values.toml (not floats: `==` on floats worked out while running warns, 1.8), alone, in a list or optional × `get` or `update_with` |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | each type of values.toml, the sized ones too (not floats: `==` on floats worked out while running warns, 1.8), alone, in a list or optional × `get` or `update_with` |
 
 ## Items
 

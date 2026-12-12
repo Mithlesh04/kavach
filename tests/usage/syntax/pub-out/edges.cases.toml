@@ -1,0 +1,45 @@
+schema = 1
+item = "pub(out)"
+category = "edges"
+about = "pub(out) at an edge: {edge}."
+spec = "10.1, 10.12"
+since = "1.0.0"
+source = "ai"
+uses = "use, package"
+template = '''
+{bring}
+
+fn main() {
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "module", "bring", "read", "out"]
+rows = [
+  ["nothing-in-the-library-uses-it-and-no-warning", "pub(out) fn spare() -> Int {\n    1\n}\n\npub(out) fn used() -> Int {\n    2\n}", "use money", "money.used()", "2"],
+  ["brought-in-by-name", "pub(out) fn currency() -> String {\n    \"rupee\"\n}", "use money.{currency}", "currency()", "rupee"],
+  ["a-constant-brought-in-by-name", "pub(out) const symbol = \"₹\"", "use money.{symbol}", "symbol", "₹"],
+  ["calls-a-private-helper", "pub(out) fn price(paise: Int) -> String {\n    `{whole(paise)} rupees`\n}\n\nfn whole(paise: Int) -> Int {\n    paise / 100\n}", "use money", "money.price(500)", "5 rupees"],
+  ["calls-a-pub-function-of-its-package", "pub(out) fn price(paise: Int) -> String {\n    `{whole(paise)} rupees`\n}\n\npub fn whole(paise: Int) -> Int {\n    paise / 100\n}", "use money", "money.price(700)", "7 rupees"],
+  ["a-name-in-devanagari", "pub(out) fn मुद्रा() -> String {\n    \"रुपया\"\n}", "use money", "money.मुद्रा()", "रुपया"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+money = { path = "money" }
+'''
+"money/kavach.toml" = '''
+[package]
+name = "money"
+version = "0.1.0"
+edition = "2026"
+'''
+"money/src/lib.kav" = '''
+{module}
+'''

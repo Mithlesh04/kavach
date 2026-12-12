@@ -22,7 +22,7 @@ place = [
   { name = "a record field",   decl = "type Slot {\n    held: {elem.type}?\n}", body = "print(Slot(held: {fill.code}).held)" },
   { name = "a field that may be left out", decl = "type Slot {\n    held?: {elem.type}\n}", body = "print(Slot(held: {fill.code}).held)" },
 ]
-elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text"] }
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
 fill = [
   { name = "a value", code = "{elem.sample}", shown = "{elem.shown}" },
   { name = "none",    code = "none",          shown = "none" },

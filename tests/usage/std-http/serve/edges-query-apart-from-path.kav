@@ -7,14 +7,14 @@
 // Schema: 1
 // Uses: std.http.get, std.http.text, std.net.listen
 // Needs: net
-// expect output: /search | q=tea&n=2
-// expect output: /menu |
+// expect output: /search [q=tea&n=2]
+// expect output: /menu []
 
 use std.http
 use std.net
 
 fn echo(r: Request) -> Response {
-    http.text(200, r.path + " | " + r.query)
+    http.text(200, `{r.path} [{r.query}]`)
 }
 
 fn main() ! Error {

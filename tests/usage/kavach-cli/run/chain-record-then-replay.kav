@@ -1,0 +1,25 @@
+// Item: kavach-cli.run
+// Category: chain
+// About: kavach run --replay runs the program with the answers kavach run --record wrote, here a file's text, and prints the same.
+// Spec: 10.18, 10.5, 14.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.read_text
+// Needs: files
+// Command: kavach run --record run.journal
+// Command: kavach run --replay run.journal
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: price.txt
+//     40
+// expect output: price: 40
+
+use std.fs
+
+fn main() ! Error uses Fs {
+    const price = try fs.read_text("price.txt")
+    print(`price: {price.trim()}`)
+}

@@ -1,0 +1,21 @@
+// Item: std.tensor.Quantized.dequantize
+// Category: basic
+// About: dequantize gives each number as its block's scale times its whole number: here 0.25 times 4, -4 and 10.
+// Spec: 14.35
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Quantized
+// expect output: [1.0, -1.0, 2.5]
+
+use std.tensor
+
+fn main() {
+    // Scale 0.25 (the Float16 0x3400), then 4, -4 (0xFC), 10 and zeros.
+    let bytes: [UInt8] = [0x00, 0x34, 4, 0xFC, 10]
+    for _ in 0..29 {
+        bytes.push(0)
+    }
+    const q = Quantized(format: Quant.Q8, shape: [32], blocks: Bytes(bytes))
+    print(q.dequantize().items[0:3])
+}

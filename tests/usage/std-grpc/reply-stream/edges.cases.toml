@@ -5,7 +5,7 @@ about = "grpc.reply_stream of {how} streams {count} messages."
 spec = "14.14"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.grpc
 
 type Update {
@@ -19,7 +19,7 @@ fn main() {
         _ => print("not a stream"),
     }
 }
-"""
+'''
 expect_output = ["{count}"]
 columns = ["how", "values", "count"]
 rows = [

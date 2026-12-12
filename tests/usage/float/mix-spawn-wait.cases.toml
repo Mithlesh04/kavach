@@ -1,0 +1,37 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "Two spawned tasks work out `{call}`, and main waits for them in order, with a fallback for a task that fails."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 9.1, 5.3, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch"
+template = '''
+fn work(reading: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    const first = spawn work({a})
+    const second = spawn work({b})
+    const one = first.wait() catch {fallback}
+    const two = second.wait() catch {fallback}
+    print(one, two)
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "fallback", "first", "second"]
+rows = [
+  ["abs", "float.abs", "Float", "Float", "reading.abs()", "-2.75", "12.5", "0.0", "2.75", "12.5"],
+  ["clamp", "float.clamp", "Float", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "0.0", "0.0", "10.0"],
+  ["fract", "float.fract", "Float", "Float", "reading.fract()", "-2.75", "12.5", "0.0", "0.25", "0.5"],
+  ["max", "float.max", "Float", "Float", "reading.max(1.5)", "-2.75", "12.5", "0.0", "1.5", "12.5"],
+  ["min", "float.min", "Float", "Float", "reading.min(1.5)", "-2.75", "12.5", "0.0", "-2.75", "1.5"],
+  ["compare", "float.compare", "Float", "Bool", "reading.compare(1.5) < 0", "0.75", "2.5", "false", "true", "false"],
+  ["near", "float.near", "Float", "Bool", "reading.near(0.3)", "0.30000000000000004", "0.31", "false", "true", "false"],
+  ["is-finite", "float.is_finite", "Float", "Bool", "reading.is_finite()", "2.5", "infinity", "false", "true", "false"],
+  ["is-infinite", "float.is_infinite", "Float", "Bool", "reading.is_infinite()", "-infinity", "2.5", "false", "true", "false"],
+  ["is-nan", "float.is_nan", "Float", "Bool", "reading.is_nan()", "0.0 / 0.0", "2.5", "false", "true", "false"],
+  ["bits", "float.bits", "Float", "UInt64", "reading.bits()", "1.0", "-2.5", "0", "4607182418800017408", "13836183955189006336"],
+  ["from-bits", "float.from_bits", "UInt64", "Float", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "0.0", "2.0", "-0.5"],
+]

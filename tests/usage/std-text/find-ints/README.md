@@ -15,7 +15,8 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [chain-then-sum](chain-then-sum.kav) | chain | positive | The numbers find_ints gives are added with sum. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `find_ints` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `find_ints` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
+| [mix-lists-in-loops-dicts-and-generics.cases.toml](mix-lists-in-loops-dicts-and-generics.cases.toml) | mix | positive, 5 rows | sum over lines, match on the count, map_values of a dict, flat_map with all and any, a generic largest |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
 | [misuse-list-argument](misuse-list-argument.kav) | misuse | negative | find_ints reads one text, not a list of them. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-compare-versions](recipes-compare-versions.kav) | recipes | positive | Compare two version numbers by their parts, where comparing the text would be wrong. |

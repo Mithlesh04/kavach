@@ -1,0 +1,32 @@
+// Item: ptr.bytes
+// Category: misuse
+// About: bytes needs the count of bytes to copy: C memory says nothing of its length.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const data: Ptr<UInt8> = alloc(2)
+//             print(data.bytes(2))
+//             free(data)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(2)
+        print(data.bytes())                 // error: arguments
+        free(data)
+    }
+}

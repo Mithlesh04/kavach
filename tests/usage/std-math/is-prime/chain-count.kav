@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: list.count, range
+// Uses: list.count, operator.range
 // expect output: 25
 
 use std.math

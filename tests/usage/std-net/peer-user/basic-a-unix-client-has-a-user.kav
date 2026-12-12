@@ -1,0 +1,33 @@
+// Item: std.net.Connection.peer_user
+// Category: basic
+// About: On Linux, a server sees the user id of the program on the other side of a Unix socket, as the system recorded it.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.connect_unix
+// Needs: net, files
+// Only: linux
+// expect output: the system knows who connected
+
+use std.net
+
+fn who(listener: Listener) -> Int? ! NetError uses Net {
+    const conn = try listener.accept()
+    const user = conn.peer_user()
+    conn.close()
+    user
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("db.sock")
+    const server = spawn who(listener)
+    const conn = try net.connect_unix("db.sock")
+    if (try server.wait()) != none {
+        print("the system knows who connected")
+    } else {
+        print("no user")
+    }
+    conn.close()
+    listener.close()
+}

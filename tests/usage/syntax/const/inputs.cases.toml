@@ -1,0 +1,33 @@
+schema = 1
+item = "const"
+category = "inputs"
+about = "A const is set to {input}."
+spec = "1.4, 1.9, 3.3, 4.1, 4.3, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {prep}const limit = {value}
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "value", "show", "out"]
+rows = [
+  ["another-const", "", "const base = 10\n    ", "base", "limit", "10"],
+  ["a-let", "", "let count = 9\n    count += 1\n    ", "count", "limit", "10"],
+  ["a-call", "fn ten() -> Int {\n    10\n}\n\n", "", "ten()", "limit", "10"],
+  ["a-method-chain", "", "", "\"a,b,c\".split(\",\").len()", "limit", "3"],
+  ["a-template", "", "const n = 10\n    ", "`limit {n}`", "limit", "limit 10"],
+  ["a-match", "", "const code = 404\n    ", "match code { 200 => \"ok\", _ => \"missing\" }", "limit", "missing"],
+  ["a-block", "", "", "{\n        const a = 4\n        a + 6\n    }", "limit", "10"],
+  ["a-lambda", "", "", "(n: Int) => n * 2", "limit(5)", "10"],
+  ["a-function", "fn double(n: Int) -> Int {\n    n * 2\n}\n\n", "", "double", "limit(5)", "10"],
+  ["a-list", "", "", "[10, 20]", "limit", "[10, 20]"],
+  ["a-dict", "", "", "{\"tea\": 10}", "limit", "{\"tea\": 10}"],
+  ["a-record", "type Box {\n    size: Int\n}\n\n", "", "Box(size: 10)", "limit.size", "10"],
+  ["a-caught-call", "fn parse(text: String) -> Int ! Error {\n    if text.is_empty() {\n        fail Error(\"empty\")\n    }\n    text.len()\n}\n\n", "", "parse(\"\") catch 10", "limit", "10"],
+  ["an-item", "", "const sizes = [5, 10]\n    ", "sizes[1]", "limit", "10"],
+  ["a-field", "type Box {\n    size: Int\n}\n\n", "const box = Box(size: 10)\n    ", "box.size", "limit", "10"],
+  ["a-default", "", "const saved: Int? = none\n    ", "saved ?? 10", "limit", "10"],
+]

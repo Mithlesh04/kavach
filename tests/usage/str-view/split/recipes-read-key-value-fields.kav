@@ -1,0 +1,19 @@
+// Item: str-view.split
+// Category: recipes
+// About: Read the key=value fields of a line: trim and split its view, then split each field at "=", with no text copied.
+// Spec: 2.18, 4.4, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, str-view.trim, for
+// expect output: id is 42
+// expect output: name is Asha
+
+fn main() {
+    const line = "  id=42, name=Asha  "
+    const fields = line.view().trim().split(", ")
+    for f in fields {
+        const parts = f.split("=")
+        print(`{parts[0]} is {parts[1]}`)
+    }
+}

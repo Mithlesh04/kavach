@@ -1,0 +1,106 @@
+schema = 1
+item = "list.filter"
+category = "mix"
+about = "filter {what}."
+spec = "2.2, 14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["in-a-match-arm-with-a-guard", "runs in a match arm whose guard tests the variant's list first", "4.3, 2.6, 3.4", "match, union, list.len, list.map, function-values", '''type Basket = Empty | Items(prices: [Int])
+
+fn cheap_count(b: Basket) -> Int {
+    match b {
+        Basket.Items(prices) if prices.len() > 2 => prices.filter(p => p < 50).len(),
+        Basket.Items(prices) => prices.len(),
+        Basket.Empty => 0,
+    }
+}''', '''print([Basket.Items(prices: [10, 80, 30]), Basket.Items(prices: [90]), Basket.Empty].map(cheap_count))''', "[2, 1, 0]"],
+  ["chain-over-records", "on records, then map, sort_by and a slice of the first two", "2.4, 2.19", "record, list.map, list.sort_by, list", '''type Book {
+    title: String
+    pages: Int
+}''', '''const books = [
+        Book(title: "Gita", pages: 700),
+        Book(title: "Panchatantra", pages: 300),
+        Book(title: "Kural", pages: 120),
+        Book(title: "Ramayana", pages: 900),
+    ]
+    print(books.filter(b => b.pages >= 300).map(b => b.title).sort_by(t => t.len())[:2])''', '["Gita", "Ramayana"]'],
+  ["optional-field-then-if-let", "keeps the records whose optional field holds a value, then if let reads it in a for loop", "2.4, 2.7, 4.2, 4.4", "record, optional, if let, for", '''type Contact {
+    name: String
+    phone?: String
+}''', '''const contacts = [Contact(name: "Asha", phone: "98200"), Contact(name: "Ravi"), Contact(name: "Meera", phone: "99870")]
+    for c in contacts.filter(x => x.phone != none) {
+        if let phone = c.phone {
+            print(`{c.name}: {phone}`)
+        }
+    }''', "Asha: 98200\nMeera: 99870"],
+  ["tuples-in-a-for-loop", "keeps tuples by a module constant, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, tuple, for", '''const pass_mark = 50''', '''const marks = [("Asha", 82), ("Ravi", 45), ("Meera", 67)]
+    for (name, mark) in marks.filter(m => m.1 >= pass_mark) {
+        print(`{name} passed with {mark}`)
+    }''', "Asha passed with 82\nMeera passed with 67"],
+  ["after-try-in-an-error-function", "runs in a function that can fail, whose caller passes the error on with try and main catches it", "5.1, 5.2, 5.3, 1.11", "fail, try, catch, error-type, for, if, dict.contains_key, operator.default", '''type StockError = Missing(name: String)
+
+fn in_stock(names: [String], stock: {String: Int}) -> [String] ! StockError {
+    for name in names {
+        if not stock.contains_key(name) {
+            fail StockError.Missing(name: name)
+        }
+    }
+    names.filter(n => (stock[n] ?? 0) > 0)
+}
+
+fn report(names: [String], stock: {String: Int}) -> String ! StockError {
+    const found = try in_stock(names, stock)
+    `{found.len()} of {names.len()} in stock`
+}''', '''const stock = {"tea": 4, "jam": 0, "rice": 9}
+    print(report(["tea", "jam", "rice"], stock) catch e => `error: {e}`)
+    print(report(["tea", "salt"], stock) catch e => `error: {e}`)''', "2 of 3 in stock\nerror: Missing(name: \"salt\")"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, given Ints and Strings", "2.9, 2.16, 1.8", "generics", '''fn above<T: Comparable>(items: [T], floor: T) -> [T] {
+    items.filter(x => x > floor)
+}''', '''print(above([3, 9, 1, 7], 4))
+    print(above(["fig", "apple", "pear"], "grape"))''', "[9, 7]\n[\"pear\"]"],
+  ["closure-in-a-while-loop", "takes a lambda that closes over a let, in a while loop's condition", "1.13, 4.5", "module-constant, while, lambda, list.len", '''const scores = [40, 75, 90, 55]''', '''let bar = 50
+    while scores.filter(s => s >= bar).len() > 1 {
+        bar += 20
+    }
+    print(bar)''', "90"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn evens(xs: [Int]) -> [Int] {
+    xs.filter(x => x % 2 == 0)
+}''', '''const first = spawn evens([1, 2, 3, 4])
+    const second = spawn evens([10, 15, 20])
+    print(first.wait() catch [], second.wait() catch [])''', "[2, 4] [10, 20]"],
+  ["default-argument", "uses a parameter with a default, passed by name or left out", "3.2", "named-arguments", '''fn pick(prices: [Int], under: Int = 100) -> [Int] {
+    prices.filter(p => p < under)
+}''', '''print(pick([50, 150, 99]), pick([50, 150, 99], under: 60))''', "[50, 99] [50]"],
+  ["in-a-record-method", "runs in a method of a record, over its field", "2.4, 2.5", "record, string.len", '''type Shelf {
+    books: [String]
+
+    fn short_titles(self) -> [String] {
+        self.books.filter(b => b.len() <= 4)
+    }
+}''', '''print(Shelf(books: ["Gita", "Mahabharata", "Kural"]).short_titles())''', '["Gita"]'],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6", "example", '''fn adults(ages: [Int]) -> [Int]
+    example adults([12, 30, 18]) == [30, 18]
+{
+    ages.filter(a => a >= 18)
+}''', '''print(adults([5, 40]))''', "[40]"],
+  ["in-a-test-block", "is checked by a test block beside main", "11.8", "test, assert", '''fn passing(marks: [Int]) -> [Int] {
+    marks.filter(m => m >= 35)
+}
+
+test "passing keeps marks of 35 and above" {
+    assert passing([20, 35, 80]) == [35, 80]
+}''', '''print(passing([34, 36]))''', "[36]"],
+  ["frozen-list", "reads a frozen list, which prints as its list", "2.20", "freeze", '''const limit = 40''', '''const prices = [30, 60, 90].freeze()
+    print(prices.filter(p => p > limit))''', "[60, 90]"],
+]

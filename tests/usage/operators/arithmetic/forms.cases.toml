@@ -1,0 +1,30 @@
+schema = 1
+item = "operator.arithmetic"
+category = "forms"
+about = "Written as {form}, the sum, minus or join gives {out}."
+spec = "1.8, 2.16, 2.9, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "int.add, int.neg, generics, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["the-operator", "", "print(12 + 4)", "16"],
+  ["the-method", "", "print(12.add(4))", "16"],
+  ["a-compound-assignment", "", "let total = 12\n    total += 4\n    print(total)", "16"],
+  ["a-generic-bound", "fn sum_of<T: Add>(first: T, second: T) -> T {\n    first + second\n}\n\n", "print(sum_of(12, 4))", "16"],
+  ["an-own-type-operator", "type Money: Add {\n    cents: Int\n\n    fn add(self, other: Money) -> Money {\n        Money(cents: self.cents + other.cents)\n    }\n}\n\n", "print((Money(cents: 12) + Money(cents: 4)).cents)", "16"],
+  ["an-own-type-method", "type Money: Add {\n    cents: Int\n\n    fn add(self, other: Money) -> Money {\n        Money(cents: self.cents + other.cents)\n    }\n}\n\n", "print(Money(cents: 12).add(Money(cents: 4)).cents)", "16"],
+  ["a-minus-in-front", "", "const owed = 16\n    print(-owed)", "-16"],
+  ["the-neg-method", "", "const owed = 16\n    print(owed.neg())", "-16"],
+  ["zero-minus", "", "const owed = 16\n    print(0 - owed)", "-16"],
+  ["a-minus-on-the-literal", "", "print(-16)", "-16"],
+  ["text-joined-with-plus", "", "const first = \"tea\"\n    print(first + \"pot\")", "teapot"],
+  ["text-joined-in-a-template", "", "const first = \"tea\"\n    print(`{first}pot`)", "teapot"],
+  ["lists-joined-with-plus", "", "const first = [1]\n    print(first + [2])", "[1, 2]"],
+]

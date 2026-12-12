@@ -1,15 +1,16 @@
 // Item: std.random.Key.uniform
 // Category: nest
-// About: Two draws from one key start at the same place, so they are equal.
-// Spec: 14.15
+// About: Two draws from one key start at the same place, so they are the same number, to the last bit.
+// Spec: 14.15, 14.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Uses: float.bits
 // expect output: true
 
 use std.random
 
 fn main() {
     const k = random.key(1)
-    print(k.uniform<Float>() == k.uniform<Float>())
+    print(k.uniform<Float>().bits() == k.uniform<Float>().bits())
 }

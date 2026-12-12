@@ -1,0 +1,22 @@
+// Item: kavach-cli.audit
+// Category: forms
+// About: kavach audit --panics lists every place that can panic; a program with no index, division, unwrap, panic or require has none, and it ends with exit code 0.
+// Spec: 10.5, 11.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 10.5)
+// Command: kavach audit --panics
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 0
+
+fn greet(name: String) -> String {
+    `Welcome, {name}`
+}
+
+fn main() {
+    print(greet("Asha"))
+}

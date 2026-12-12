@@ -1,0 +1,24 @@
+schema = 1
+item = "error-type"
+category = "nest"
+about = "`! Problem` inside {what}."
+spec = "5.1, 5.2, 5.3, 3.4"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, try, function-values"
+template = '''
+type Problem = Missing | Bad(code: Int)
+
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["a-list-of-functions", "fn half(n: Int) -> Int ! Problem {\n    if n % 2 != 0 {\n        fail Problem.Bad(code: n)\n    }\n    n / 2\n}\n\nfn third(n: Int) -> Int ! Problem {\n    if n % 3 != 0 {\n        fail Problem.Missing\n    }\n    n / 3\n}\n\n", "    const steps: [fn(Int) -> Int ! Problem] = [half, third]\n    for step in steps {\n        print(step(9) catch e => {\n            print(e)\n            0\n        })\n    }", "Bad(code: 9)\n0\n3", "a list of functions that can fail"],
+  ["a-record-field", "type Rule {\n    name: String\n    check: fn(Int) -> Int ! Problem\n}\n\nfn positive(n: Int) -> Int ! Problem {\n    if n <= 0 {\n        fail Problem.Bad(code: n)\n    }\n    n\n}\n\n", "    const rule = Rule(name: \"positive\", check: positive)\n    print(rule.name, rule.check(-2) catch _ => 0)", "positive 0", "a record's field of a function type that can fail"],
+  ["a-parameter", "fn run(step: fn(Int) -> Int ! Problem, n: Int) -> Int ! Problem {\n    try step(n)\n}\n\nfn positive(n: Int) -> Int ! Problem {\n    if n <= 0 {\n        fail Problem.Missing\n    }\n    n\n}\n\n", "    print(run(positive, 5) catch _ => 0)\n    print(run(positive, -5) catch e => {\n        print(e)\n        0\n    })", "5\nMissing\n0", "a parameter of a function type that can fail, passed on with try"],
+  ["a-dict-of-functions", "fn strict(n: Int) -> Int ! Problem {\n    if n > 10 {\n        fail Problem.Bad(code: n)\n    }\n    n\n}\n\nfn loose(n: Int) -> Int ! Problem {\n    if n > 100 {\n        fail Problem.Bad(code: n)\n    }\n    n\n}\n\n", "    const checks: {String: fn(Int) -> Int ! Problem} = {\"strict\": strict, \"loose\": loose}\n    for (name, check) in checks {\n        print(name, check(50) catch _ => -1)\n    }", "strict -1\nloose 50", "a dict of functions that can fail"],
+  ["try-inside-try", "fn inner(n: Int) -> Int ! Problem {\n    if n < 0 {\n        fail Problem.Bad(code: n)\n    }\n    n\n}\n\nfn middle(n: Int) -> Int ! Problem {\n    try inner(n) + 1\n}\n\nfn outer(n: Int) -> Int ! Problem {\n    try middle(try middle(n))\n}\n\n", "    print(outer(1) catch _ => 0)\n    print(outer(-3) catch e => {\n        print(e)\n        0\n    })", "3\nBad(code: -3)\n0", "three functions with one error type, one call inside another's argument"],
+]

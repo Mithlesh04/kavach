@@ -1,0 +1,48 @@
+schema = 1
+item = "list"
+category = "mix"
+about = "A list literal's `if` and `for` items {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "for, if, {uses}"
+template = '''
+{top}
+
+fn main() {{
+    {body}
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["record-fields-in-a-template", "read record fields and fill a text template", "2.4, 1.7", "record, record.field", '''type Order {
+    id: Int
+    paid: Bool
+}''', '''const orders = [Order(id: 1, paid: true), Order(id: 2, paid: false), Order(id: 3, paid: true)]
+    const labels = [for o in orders { if o.paid { `#{o.id} paid` } }]
+    print(labels)''', '["#1 paid", "#3 paid"]'],
+  ["dict-values-with-a-default", "read a dict's optional values with `??`", "2.2, 2.7", "dict, operator.default", '''fn stock_of(stock: {String: Int}, names: [String]) -> [Int] {
+    [for n in names { stock[n] ?? 0 }]
+}''', '''print(stock_of({"pen": 3, "ink": 1}, ["ink", "cap", "pen"]))''', "[1, 0, 3]"],
+  ["match-with-a-guard", "end each round with a `match` that has a guard", "4.3", "match", '''fn sizes(counts: [Int]) -> [String] {
+    [for c in counts {
+        match c {
+            0 => "none",
+            n if n > 9 => "many",
+            _ => "some",
+        }
+    }]
+}''', '''print(sizes([0, 4, 12]))''', '["none", "some", "many"]'],
+  ["then-a-lambda", "make a list that a lambda then maps", "3.3", "lambda, list.map", '''fn scaled(xs: [Int], factor: Int) -> [Int] {
+    [for x in xs { x * factor }]
+}''', '''print(scaled([1, 2, 3], 10).map(x => x + 1))''', "[11, 21, 31]"],
+  ["in-a-spawned-task", "run in a function a spawned task calls, and wait gives the list", "9.1", "spawn, task.wait, catch", '''fn squares(n: Int) -> [Int] {
+    [for i in 0..n { i * i }]
+}''', '''const job = spawn squares(4)
+    print(job.wait() catch _ => [])''', "[0, 1, 4, 9]"],
+  ["generic-with-if-let", "keep each row's largest item in a generic function, with an `if let` that gives no item for an empty row", "2.9, 2.7", "generics, if let, list.max", '''fn largest_each<T: Comparable>(rows: [[T]]) -> [T] {
+    [for row in rows { if let top = row.max() { top } }]
+}''', '''print(largest_each([[3, 9], [], [4]]))
+    print(largest_each([["b", "a"]]))''', '[9, 4]\n["b"]'],
+]

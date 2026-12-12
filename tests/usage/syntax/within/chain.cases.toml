@@ -1,0 +1,24 @@
+schema = 1
+item = "within"
+category = "chain"
+about = "A task given a time limit feeds the next call: {chain}."
+spec = "9.6, 9.1, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, std.time.Duration"
+template = '''
+fn names() -> [String] {
+    ["asha", "ravi", "meera"]
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "body", "out"]
+rows = [
+  ["waited-at-once", "print(((spawn names() within 1.seconds).wait() catch []).len())", "3"],
+  ["waited-then-two-methods", "const job = spawn names() within 1.seconds\n    print((job.wait() catch []).map(n => n.upper()).join(\"-\"))", "ASHA-RAVI-MEERA"],
+  ["waited-twice-gives-the-same", "const job = spawn names() within 1.seconds\n    print((job.wait() catch []).len(), (job.wait() catch []).len())", "3 3"],
+]

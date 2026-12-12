@@ -1,11 +1,11 @@
 // Item: std.system.battery
 // Category: basic
 // About: system.battery() is none on a machine with no battery, so a program reads it with if let.
-// Spec: 14.25
+// Spec: 14.25, 4.2
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if
+// Uses: if let
 // Needs: machine
 // expect output: checked
 

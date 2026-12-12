@@ -1,0 +1,26 @@
+// Item: kavach-cli.audit-verify
+// Category: inputs
+// About: kavach audit verify takes the path of any log, such as a copy kept in a backups folder, not only the one in the agent's folder.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify backups/refund-bot-2026-11.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: backups/refund-bot-2026-11.log
+//     2026-11-02T10:14:07Z RefundBot request#1 Payments.refund(order_id: 1042, amount: 40)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_1")
+//       prev: 0000000000000000000000000000000000000000000000000000000000000000
+//     2026-11-02T10:15:30Z RefundBot request#2 Payments.refund(order_id: 1043, amount: 25)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_2")
+//       prev: 0bc5beb4b3e3deee09994777a8b9bd3eeee4f50b3624637c41f5905dee9890ac
+// expect exit: 0
+
+fn main() {
+    print("refunds are open")
+}

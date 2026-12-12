@@ -1,0 +1,74 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "{edge} {op} 1 on two {type} values, worked out while running, doesn't fit the width, so it panics, naming both sides."
+spec = "2.1, 2.9, 5.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn step(value: {type}, by: {type}) -> {type} {
+    value {op} by
+}
+
+fn main() {
+    print(step({edge}, 1))
+}
+'''
+expect_panic = "integer overflow: {edge} {op} 1 doesn't fit in {type}"
+columns = ["case", "type", "edge", "op"]
+rows = [
+  ["UInt-bits-1-largest-plus-1",   "UInt<bits: 1>",  "1", "+"],
+  ["UInt-bits-1-zero-minus-1",     "UInt<bits: 1>",  "0", "-"],
+  ["Int-bits-2-largest-plus-1",    "Int<bits: 2>",   "1", "+"],
+  ["Int-bits-2-smallest-minus-1",  "Int<bits: 2>",   "-2", "-"],
+  ["UInt-bits-2-largest-plus-1",   "UInt<bits: 2>",  "3", "+"],
+  ["UInt-bits-2-zero-minus-1",     "UInt<bits: 2>",  "0", "-"],
+  ["Int-bits-7-largest-plus-1",    "Int<bits: 7>",   "63", "+"],
+  ["Int-bits-7-smallest-minus-1",  "Int<bits: 7>",   "-64", "-"],
+  ["UInt-bits-7-largest-plus-1",   "UInt<bits: 7>",  "127", "+"],
+  ["UInt-bits-7-zero-minus-1",     "UInt<bits: 7>",  "0", "-"],
+  ["Int-bits-9-largest-plus-1",    "Int<bits: 9>",   "255", "+"],
+  ["Int-bits-9-smallest-minus-1",  "Int<bits: 9>",   "-256", "-"],
+  ["UInt-bits-9-largest-plus-1",   "UInt<bits: 9>",  "511", "+"],
+  ["UInt-bits-9-zero-minus-1",     "UInt<bits: 9>",  "0", "-"],
+  ["Int-bits-17-largest-plus-1",   "Int<bits: 17>",  "65535", "+"],
+  ["Int-bits-17-smallest-minus-1", "Int<bits: 17>",  "-65536", "-"],
+  ["UInt-bits-17-largest-plus-1",  "UInt<bits: 17>", "131071", "+"],
+  ["UInt-bits-17-zero-minus-1",    "UInt<bits: 17>", "0", "-"],
+  ["Int-bits-31-largest-plus-1",   "Int<bits: 31>",  "1073741823", "+"],
+  ["Int-bits-31-smallest-minus-1", "Int<bits: 31>",  "-1073741824", "-"],
+  ["UInt-bits-31-largest-plus-1",  "UInt<bits: 31>", "2147483647", "+"],
+  ["UInt-bits-31-zero-minus-1",    "UInt<bits: 31>", "0", "-"],
+  ["Int-bits-33-largest-plus-1",   "Int<bits: 33>",  "4294967295", "+"],
+  ["Int-bits-33-smallest-minus-1", "Int<bits: 33>",  "-4294967296", "-"],
+  ["UInt-bits-33-largest-plus-1",  "UInt<bits: 33>", "8589934591", "+"],
+  ["UInt-bits-33-zero-minus-1",    "UInt<bits: 33>", "0", "-"],
+  ["Int-bits-63-largest-plus-1",   "Int<bits: 63>",  "4611686018427387903", "+"],
+  ["Int-bits-63-smallest-minus-1", "Int<bits: 63>",  "-4611686018427387904", "-"],
+  ["UInt-bits-63-largest-plus-1",  "UInt<bits: 63>", "9223372036854775807", "+"],
+  ["UInt-bits-63-zero-minus-1",    "UInt<bits: 63>", "0", "-"],
+  ["Int-bits-65-largest-plus-1",   "Int<bits: 65>",  "18446744073709551615", "+"],
+  ["Int-bits-65-smallest-minus-1", "Int<bits: 65>",  "-18446744073709551616", "-"],
+  ["UInt-bits-65-largest-plus-1",  "UInt<bits: 65>", "36893488147419103231", "+"],
+  ["UInt-bits-65-zero-minus-1",    "UInt<bits: 65>", "0", "-"],
+  ["Int-bits-127-largest-plus-1",  "Int<bits: 127>", "85070591730234615865843651857942052863", "+"],
+  ["Int-bits-127-smallest-minus-1","Int<bits: 127>", "-85070591730234615865843651857942052864", "-"],
+  ["UInt-bits-127-largest-plus-1", "UInt<bits: 127>","170141183460469231731687303715884105727", "+"],
+  ["UInt-bits-127-zero-minus-1",   "UInt<bits: 127>","0", "-"],
+  ["Int-bits-128-largest-plus-1",  "Int<bits: 128>", "170141183460469231731687303715884105727", "+"],
+  ["Int-bits-128-smallest-minus-1","Int<bits: 128>", "-170141183460469231731687303715884105728", "-"],
+  ["UInt-bits-128-largest-plus-1", "UInt<bits: 128>","340282366920938463463374607431768211455", "+"],
+  ["UInt-bits-128-zero-minus-1",   "UInt<bits: 128>","0", "-"],
+  ["Int-bits-129-largest-plus-1",  "Int<bits: 129>", "340282366920938463463374607431768211455", "+"],
+  ["Int-bits-129-smallest-minus-1","Int<bits: 129>", "-340282366920938463463374607431768211456", "-"],
+  ["UInt-bits-129-largest-plus-1", "UInt<bits: 129>","680564733841876926926749214863536422911", "+"],
+  ["UInt-bits-129-zero-minus-1",   "UInt<bits: 129>","0", "-"],
+  ["Int-bits-255-largest-plus-1",  "Int<bits: 255>", "28948022309329048855892746252171976963317496166410141009864396001978282409983", "+"],
+  ["Int-bits-255-smallest-minus-1","Int<bits: 255>", "-28948022309329048855892746252171976963317496166410141009864396001978282409984", "-"],
+  ["UInt-bits-255-largest-plus-1", "UInt<bits: 255>","57896044618658097711785492504343953926634992332820282019728792003956564819967", "+"],
+  ["UInt-bits-255-zero-minus-1",   "UInt<bits: 255>","0", "-"],
+  ["Int-bits-256-largest-plus-1",  "Int<bits: 256>", "57896044618658097711785492504343953926634992332820282019728792003956564819967", "+"],
+  ["Int-bits-256-smallest-minus-1","Int<bits: 256>", "-57896044618658097711785492504343953926634992332820282019728792003956564819968", "-"],
+  ["UInt-bits-256-largest-plus-1", "UInt<bits: 256>","115792089237316195423570985008687907853269984665640564039457584007913129639935", "+"],
+  ["UInt-bits-256-zero-minus-1",   "UInt<bits: 256>","0", "-"],
+]

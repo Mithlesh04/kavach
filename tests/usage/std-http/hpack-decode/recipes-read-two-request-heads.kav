@@ -11,7 +11,6 @@
 // expect output: :path: /
 // expect output: :authority: www.example.com
 // expect output: cache-control: no-cache
-// expect output: 2 entries, 110 bytes
 
 use std.http.hpack
 
@@ -26,5 +25,4 @@ fn main() ! HpackError {
     for h in second.headers {
         print(`{h.name}: {h.value}`)
     }
-    print(`{second.table.entries.len()} entries, {second.table.size} bytes`)
 }

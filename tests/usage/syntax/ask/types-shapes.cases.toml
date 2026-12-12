@@ -1,0 +1,29 @@
+schema = 1
+item = "ask"
+category = "types"
+about = "ask<{shape}>, a {name}, fails with NoKey when the key isn't set, and catch gives its default."
+spec = "8.4, 2.2, 2.3, 2.4, 2.6, 2.7, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+{top}
+fn main() {
+    const answer: {shape} = ask<{shape}>("Answer in this shape.", model: offline()) catch {fallback}
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "top", "shape", "fallback", "read", "out"]
+rows = [
+  ["record", "\ntype Line {\n    item: String\n    count: Int\n}\n", "Line", "Line(item: \"pen\", count: 3)", "answer.count", "3"],
+  ["union", "\ntype Mood = Calm | Angry\n", "Mood", "Mood.Calm", "answer == Mood.Calm", "true"],
+  ["list", "", "[Int]", "[4, 5]", "answer.len()", "2"],
+  ["dict", "", "{String: Int}", "{\"pen\": 3}", "answer[\"pen\"] ?? 0", "3"],
+  ["tuple", "", "(String, Int)", "(\"pen\", 3)", "answer == (\"pen\", 3)", "true"],
+  ["optional", "", "Int?", "none", "answer ?? 7", "7"],
+  ["list-of-records", "\ntype Line {\n    item: String\n    count: Int\n}\n", "[Line]", "[Line(item: \"ink\", count: 1)]", "answer[0].item", "ink"],
+]

@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "inputs"
+about = "[architecture] with {what} is accepted though not read yet, so the program runs as without it."
+spec = "12.4, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"company\"\n\n{toml}\n" }
+template = '''
+fn main() {
+    print("accepted")
+}
+'''
+expect_output = ["accepted"]
+columns = ["name", "toml", "what"]
+rows = [
+  ["two-layers",       "[architecture]\nlayers = [\"apps\", \"libs\"]",                                  "two layers" ],
+  ["four-layers",      "[architecture]\nlayers = [\"apps\", \"services\", \"agents\", \"libs\"]",       "four layers" ],
+  ["may-use-one",      "[architecture.modules]\n\"apps/shop\" = { may_use = [\"libs/orders\"] }",       "a module that may use one other" ],
+  ["may-use-several",  "[architecture.modules]\n\"apps/shop\" = { may_use = [\"libs/orders\", \"libs/payments\", \"libs/stock\"] }", "a module that may use several" ],
+  ["may-use-none",     "[architecture.modules]\n\"libs/payments\" = { may_use = [] }",                  "a module that may use none" ],
+]

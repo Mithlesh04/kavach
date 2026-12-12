@@ -18,3 +18,8 @@ Making a pointer reads nothing, so a case may make one to any address; it reads 
 | n/a | chain | | its type comes from where it goes, so a chain starts from a declared pointer |
 | n/a | layout | | made by the tool from other cases |
 | n/a | stages | | making a pointer touches no memory, and a literal address tells the compiler nothing more than one worked out; how `kavach test` runs raw memory is in [read-volatile](../read-volatile/stages-a-test-block-runs-in-native-code.kav) |
+| n/a | forms | | one way to write it; `Ptr.from_int` gives the same pointer, in [edges-same-as-from-int](edges-same-as-from-int.kav) |
+| n/a | types | | its type comes from where it goes: the recipes case makes `UInt32` and `UInt8` pointers, and [../address/edges.cases.toml](../address/edges.cases.toml) one of each number type |
+| n/a | places | | it goes only inside `unsafe`; where an `unsafe` block may go (a safe function, a loop) is in [syntax/unsafe](../../syntax/unsafe/README.md), and the recipes case calls it from a safe function |
+| [mix-registers-in-loops-records-and-dicts.cases.toml](mix-registers-in-loops-records-and-dicts.cases.toml) | mix | positive, 4 rows | polled in a `while`, registers as a record's fields or a dict's values, an offset with a default |
+| n/a | fails | | it only makes a pointer and touches no memory; an address no device answers is undefined behaviour, which no case may check |

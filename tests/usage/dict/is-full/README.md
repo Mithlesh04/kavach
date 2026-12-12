@@ -12,7 +12,7 @@
 | [nest-in-if](nest-in-if.kav) | nest | positive | checked before adding a key |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-limited-dict-in-a-record.cases.toml](mix-limited-dict-in-a-record.cases.toml) | mix | positive, 4 rows | a record's limited dict field filled in a loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | max 0, max 1, inferred types, equal float keys, max 100 |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | it never fails while running |

@@ -1,0 +1,18 @@
+// Item: std.process.Child.next
+// Category: places
+// About: next may be the call a spawned task makes; the child is worked out at the spawn, and the line comes out of wait.
+// Spec: 14.23, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, spawn
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    const task = spawn child.next()
+    print((task.wait() catch none) != none)
+}

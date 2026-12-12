@@ -13,6 +13,10 @@
 | [chain-sum-each-chunk](chain-sum-each-chunk.kav) | chain | positive | `map`, then `sum` |
 | [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | the call a task runs |
 | [mix-numbered-pages](mix-numbered-pages.kav) | mix | positive | `for` with `enumerate` |
+| [mix-records-optionals-and-a-guard.cases.toml](mix-records-optionals-and-a-guard.cases.toml) | mix | positive, 4 rows | records with an optional field, `?.` and `??`, `for` with `enumerate`, a `match` guard |
+| [mix-fail-try-catch-and-a-while.cases.toml](mix-fail-try-catch-and-a-while.cases.toml) | mix | positive, 4 rows | `require`, `fail`, `try`, a `while` loop, `catch` with a fallback, `match` on each error |
+| [mix-a-generic-total-in-a-task.cases.toml](mix-a-generic-total-in-a-task.cases.toml) | mix | positive, 5 rows | a generic function with a `Number` bound, a module constant, a lambda, a spawned task |
+| [mix-rows-in-a-test-block](mix-rows-in-a-test-block.kav) | mix | positive | `require`, `join` in a lambda, a `test` block, a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | size 1, an exact fit, one item, the whole length |
 | [misuse-the-arguments-swapped](misuse-the-arguments-swapped.kav) | misuse | negative | size first |
 | [conformance: chunks-of-size-zero-panics](../../../conformance/14-standard-library/chunks-of-size-zero-panics.kav) | fails | conformance | a size of 0 panics |

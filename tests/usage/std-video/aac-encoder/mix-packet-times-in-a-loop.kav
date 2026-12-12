@@ -1,0 +1,27 @@
+// Item: std.video.aac_encoder
+// Category: mix
+// About: A clip's sound packets are placed in time by their first frame, in milliseconds at the encoder's rate, in a `for` loop.
+// Spec: 14.38, 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.sound, for
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 0 ms
+// expect output: 21 ms
+// expect output: 42 ms
+
+use std.audio
+use std.video
+
+fn main() ! VideoError uses Console {
+    let samples: [Float32] = []
+    for _ in 0..3_072 {
+        samples.push(Float32(0.0))
+    }
+    const enc = try video.aac_encoder(48_000, 1)
+    for p in try enc.encode(audio.sound(samples, 48_000, 1)) {
+        print(`{p.at * 1000 / enc.rate} ms`)
+    }
+}

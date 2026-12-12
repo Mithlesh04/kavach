@@ -1,0 +1,185 @@
+schema = 1
+item = "record.methods"
+category = "mix"
+about = "A record's method is used {what}."
+spec = "2.5, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["through-a-generic-bound", "through an interface it implements, by a generic function bounded by that interface", "2.8, 2.9, 14.2", "interface, generics, list.map, list.join", '''interface Named {
+    fn name(self) -> String
+}
+
+type City: Named {
+    title: String
+    people: Int
+
+    fn name(self) -> String {
+        self.title
+    }
+}
+
+fn names<T: Named>(items: [T]) -> String {
+    items.map(i => i.name()).join(", ")
+}''', '''print(names([City(title: "Pune", people: 7), City(title: "Agra", people: 2)]))''', "Pune, Agra"],
+  ["in-match-guards", "in the guards and bodies of match arms", "4.3, 1.7", "match", '''type Box {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+fn size(b: Box) -> String {
+    match b {
+        Box(width, height) if width == height => `square of {b.area()}`,
+        _ if b.area() > 20 => "big",
+        _ => "small",
+    }
+}''', '''print(size(Box(width: 3, height: 3)))
+    print(size(Box(width: 4, height: 6)))
+    print(size(Box(width: 2, height: 5)))''', "square of 9\nbig\nsmall"],
+  ["that-can-fail-called-with-try", "that can fail, called with try in a function, and the error caught in main", "5.1, 5.2, 5.3, 5.5, 2.4", "fail, try, catch, with", '''type Wallet {
+    cash: Int
+
+    fn spend(self, amount: Int) -> Wallet ! Error {
+        if amount > self.cash {
+            fail Error(`need {amount - self.cash} more`)
+        }
+        self with { cash: self.cash - amount }
+    }
+}
+
+fn shop(w: Wallet) -> Int ! Error {
+    const after_tea = try w.spend(20)
+    const after_cake = try after_tea.spend(50)
+    after_cake.cash
+}''', '''print(shop(Wallet(cash: 100)) catch 0)
+    const left = shop(Wallet(cash: 60)) catch e => {
+        print(`error: {e}`)
+        0
+    }
+    print(left)''', "30\nerror: need 10 more\n0"],
+  ["type-function-with-a-default", "on the type, a function without self whose argument has a default, given by name or left out", "3.2", "named-arguments", '''type Rect {
+    width: Int
+    height: Int
+
+    fn square(size: Int = 1) -> Rect {
+        Rect(width: size, height: size)
+    }
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}''', '''print(Rect.square().area(), Rect.square(size: 4).area())''', "1 16"],
+  ["through-optional-chaining", "through ?. on the optional a dict's get gives, with ?? for a missing key", "2.7, 2.2", "optional, operator.optional-chain, operator.default, dict.get", '''type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}''', '''const rooms = {"hall": Rect(width: 4, height: 5)}
+    print(rooms.get("hall")?.area() ?? 0, rooms.get("attic")?.area() ?? 0)''', "20 0"],
+  ["on-records-in-a-dict-loop", "on each record of a dict, in a for loop over its pairs", "2.2, 4.4, 1.7", "dict, for, tuple", '''type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}''', '''const rooms = {"hall": Rect(width: 4, height: 5), "study": Rect(width: 3, height: 3)}
+    for (name, room) in rooms {
+        print(`{name}: {room.area()}`)
+    }''', "hall: 20\nstudy: 9"],
+  ["calling-a-method-of-a-union-field", "that calls a method extend added to the union in one of its fields", "2.6, 4.3", "extend, union, match", '''type Size = Small | Large
+
+extend Size {
+    fn price(self) -> Int {
+        match self {
+            Size.Small => 20,
+            Size.Large => 35,
+        }
+    }
+}
+
+type Coffee {
+    name: String
+    size: Size
+
+    fn cost(self) -> Int {
+        self.size.price()
+    }
+}''', '''print(Coffee(name: "latte", size: Size.Large).cost(), Coffee(name: "tea", size: Size.Small).cost())''', "35 20"],
+  ["in-a-spawned-task", "as the call a spawn starts, waited for with a fallback", "9.1, 5.3", "spawn, task.wait, catch", '''type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}''', '''const room = Rect(width: 3, height: 7)
+    const task = spawn room.area()
+    print(task.wait() catch 0)''', "21"],
+  ["in-a-module-constant", "to work out a module constant a function reads", "1.13, 1.8", "module-constant", '''type Rect {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+const tile_area = Rect(width: 2, height: 3).area()
+
+fn tiles(room: Rect) -> Int {
+    room.area() / tile_area
+}''', '''print(tiles(Rect(width: 6, height: 6)))''', "6"],
+  ["checked-by-example-lines", "with example lines that kavach test checks", "7.6", "example", '''type Temp {
+    celsius: Int
+
+    fn is_hot(self) -> Bool
+        example Temp(celsius: 40).is_hot()
+        example not Temp(celsius: 20).is_hot()
+    {
+        self.celsius >= 35
+    }
+}''', '''print(Temp(celsius: 38).is_hot(), Temp(celsius: 35).is_hot(), Temp(celsius: 34).is_hot())''', "true true false"],
+  ["checked-by-a-test-block", "in a test block beside main", "11.8, 2.7", "test, assert, list.min", '''type Cart {
+    prices: [Int]
+
+    fn cheapest(self) -> Int {
+        self.prices.min() ?? 0
+    }
+}
+
+test "an empty cart has no cheapest price" {
+    assert Cart(prices: []).cheapest() == 0
+}''', '''print(Cart(prices: [30, 10, 20]).cheapest())''', "10"],
+  ["in-a-while-loop", "in a while loop's condition, on a copy changed each turn", "4.5, 2.4", "while, with", '''type Stack {
+    plates: Int
+
+    fn is_tall(self) -> Bool {
+        self.plates >= 5
+    }
+
+    fn grow(self) -> Stack {
+        self with { plates: self.plates + 2 }
+    }
+}''', '''let stack = Stack(plates: 0)
+    while not stack.is_tall() {
+        stack = stack.grow()
+    }
+    print(stack.plates)''', "6"],
+]

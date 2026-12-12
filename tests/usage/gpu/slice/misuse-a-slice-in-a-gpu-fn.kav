@@ -1,0 +1,30 @@
+// Item: list.slice
+// Category: misuse
+// About: A gpu fn can't slice, not even a type of its own with a Slice method, as a Part holds Int?s.
+// Spec: 15.4, 15.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, interface
+// Fix:
+//     gpu fn narrow(w: Span) -> Span {
+//         Span(lo: w.lo + 1.0, hi: w.hi)
+//     }
+// expect compile error
+
+type Span: Slice {
+    lo: Float32
+    hi: Float32
+
+    fn slice(self, part: Part) -> Span {
+        Span(lo: self.lo + 1.0, hi: self.hi)
+    }
+}
+
+gpu fn narrow(w: Span) -> Span {
+    w[1:]       // error: gpu
+}
+
+fn main() {
+    print(narrow(Span(lo: 0.0, hi: 4.0)))
+}

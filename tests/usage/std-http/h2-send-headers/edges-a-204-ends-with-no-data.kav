@@ -1,0 +1,38 @@
+// Item: std.http.h2.send_headers
+// Category: edges
+// About: After the headers of a 204, one empty send_data with end: true ends the stream, and the client reads no body.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.send_data, std.http.h2.request, std.net.listen, std.net.connect
+// Needs: net
+// expect output: 204 with 0 bytes
+
+use std.http
+use std.http.h2
+use std.net
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try h2.send_headers(link, m.stream, [Header(name: ":status", value: "204")])
+        link = try h2.send_data(link, m.stream, Bytes([]), true)
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "DELETE"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/cart/3"),
+    ], Bytes([]))
+    print(`{reply.headers.get(":status") ?? "?"} with {reply.body.len()} bytes`)
+}

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if-let
+// Uses: if let
 // expect output: Doubles a number.
 // expect output: Doubles a number.
 // expect output: no description

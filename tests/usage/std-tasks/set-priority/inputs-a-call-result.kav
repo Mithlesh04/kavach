@@ -1,0 +1,25 @@
+// Item: std.tasks.set_priority
+// Category: inputs
+// About: The priority asked for may be what a function gives, here picked by a match on the kind of work.
+// Spec: 9.9, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: match
+// expect output: backup runs at Low
+
+use std.tasks
+
+fn level_for(work: String) -> Priority {
+    match work {
+        "sound" => Priority.High,
+        "backup" => Priority.Low,
+        _ => Priority.Normal,
+    }
+}
+
+fn main() {
+    tasks.set_priority(level_for("backup"))
+    print(`backup runs at {level_for("backup")}`)
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "The literal {value} is one past the end of {type}, so giving it to one is a compile error."
+spec = "2.1, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {value}       // error: type-mismatch
+    print(value)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value"]
+rows = [
+  ["one-value-above",       "Int<range: 7..=7>",       "8"],
+  ["one-value-below",       "Int<range: 7..=7>",       "6"],
+  ["left-out-end",          "Int<range: 0..10>",       "10"],
+  ["all-negative-above",    "Int<range: -10..=-1>",    "0"],
+  ["all-negative-below",    "Int<range: -10..=-1>",    "-11"],
+  ["across-zero-left-out",  "Int<range: -5..5>",       "5"],
+  ["port-above",            "Int<range: 1..=65535>",   "65536"],
+]

@@ -1,0 +1,40 @@
+schema = 1
+item = "operator.compare"
+category = "mix"
+about = "`left {op.sym} right` on two {num.type} values gives {op.out} {place.about}."
+spec = "1.8, 2.1, 1.7, 1.11, 3.1, 3.3, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, fn, return, lambda, string, float"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    const left: {num.type} = {num.a}
+    const right: {num.type} = {num.b}
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+# Only the order operators: `==` and `!=` on floats worked out while
+# running, as in a function or a lambda here, warn (1.8).
+num = [
+  { name = "Float", type = "Float", a = "2.5", b = "-0.75", lt = "false", le = "false", gt = "true", ge = "true" },
+  { name = "Float32", type = "Float32", a = "0.1", b = "0.1", lt = "false", le = "true", gt = "false", ge = "true" },
+  { name = "Float-small", type = "Float", a = "1.5e-6", b = "0.00001", lt = "true", le = "true", gt = "false", ge = "false" },
+]
+op = [
+  { name = "less", sym = "<", out = "{num.lt}" },
+  { name = "at-most", sym = "<=", out = "{num.le}" },
+  { name = "greater", sym = ">", out = "{num.gt}" },
+  { name = "at-least", sym = ">=", out = "{num.ge}" },
+]
+place = [
+  { name = "condition", about = "as an if condition", top = "", body = "if left {op.sym} right {\n        print(true)\n    } else {\n        print(false)\n    }" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{left {op.sym} right}}`)" },
+  { name = "argument", about = "as a function's argument", top = "fn show(worked: Bool) {\n    print(worked)\n}\n\n", body = "show(left {op.sym} right)" },
+  { name = "return", about = "after return", top = "fn work(first: {num.type}, second: {num.type}) -> Bool {\n    return first {op.sym} second\n}\n\n", body = "print(work(left, right))" },
+  { name = "lambda", about = "as a typed lambda's body", top = "", body = "const work = (first: {num.type}, second: {num.type}) => first {op.sym} second\n    print(work(left, right))" },
+  { name = "match-guard", about = "as a match guard", top = "", body = "match left {\n        _ if left {op.sym} right => print(true),\n        _ => print(false),\n    }" },
+]

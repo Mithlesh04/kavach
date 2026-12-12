@@ -1,0 +1,22 @@
+// Item: print
+// Category: types
+// About: A record with no fields prints as its name alone, as a variant with none does, also as a field of another record.
+// Spec: 1.10, 1.11, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: Ready
+// expect output: Order(id: 7, state: Ready)
+
+type Ready {}
+
+type Order {
+    id: Int
+    state: Ready
+}
+
+fn main() {
+    print(Ready())
+    print(Order(id: 7, state: Ready()))
+}

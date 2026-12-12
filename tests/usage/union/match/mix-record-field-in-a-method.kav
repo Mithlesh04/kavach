@@ -1,0 +1,30 @@
+// Item: match
+// Category: mix
+// About: A record's method matches on its union field, with a guard, and a lambda maps the records to its text.
+// Spec: 4.3, 2.4, 2.5, 2.6, 3.3, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, record.methods, list.map, list.join, lambda
+// expect output: #1 arrives today; #2 arrives in 3 days; #3 cancelled
+
+type Status = Pending | Shipped(days: Int) | Cancelled
+
+type Order {
+    id: Int
+    status: Status
+
+    fn note(self) -> String {
+        match self.status {
+            Status.Shipped(days) if days == 0 => `#{self.id} arrives today`,
+            Status.Shipped(days) => `#{self.id} arrives in {days} days`,
+            Status.Pending => `#{self.id} waits`,
+            Status.Cancelled => `#{self.id} cancelled`,
+        }
+    }
+}
+
+fn main() {
+    const orders = [Order(id: 1, status: Status.Shipped(days: 0)), Order(id: 2, status: Status.Shipped(days: 3)), Order(id: 3, status: Status.Cancelled)]
+    print(orders.map(o => o.note()).join("; "))
+}

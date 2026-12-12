@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.write_bytes"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn blob_path(folder: String) -> String {
@@ -17,12 +17,12 @@ fn blob_path(folder: String) -> String {
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-read-bytes-inputs"
     try fs.create_dir(dir)
-    try fs.write_bytes(dir + "/blob.bin", Bytes([10, 20, 30]))
+    try fs.write_bytes(blob_path(dir), Bytes([10, 20, 30]))
     {setup}
     print(try fs.read_bytes({path}))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["Bytes(0a141e)"]
 columns = ["name", "setup", "path"]
 rows = [

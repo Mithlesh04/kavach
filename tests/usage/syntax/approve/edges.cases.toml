@@ -1,0 +1,51 @@
+schema = 1
+item = "approve"
+category = "edges"
+about = "With no one to ask, a call {how}."
+spec = "8.3, 5.5"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can, match"
+template = '''
+type PayError = Declined | Denied(reason: String)
+
+capability Till {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+type TestTill: Till {
+    fn pay(self, amount: Int) -> Int ! PayError {
+        amount
+    }
+}
+
+agent Desk {
+    can Till.pay
+
+    approve Till.pay when {cond} by "finance"
+
+    on pay(amount: Int) -> Int ! PayError {
+        try Till.pay(amount)
+    }
+}
+
+fn main() {
+    const desk = Desk.start(Till: TestTill())
+    const shown = match desk.pay({amount}) {
+        ok(paid) => `paid {{paid}}`
+        err(PayError.Denied(_)) => "denied"
+        err(e) => `{{e}}`
+    }
+    print(shown)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "cond", "amount", "out"]
+rows = [
+  ["at-the-threshold", "at a `>` condition's threshold runs", "amount > 50", "50", "paid 50"],
+  ["one-past-the-threshold", "one past the threshold is refused", "amount > 50", "51", "denied"],
+  ["at-the-threshold-with-or-equal", "at a `>=` condition's threshold is refused", "amount >= 50", "50", "denied"],
+  ["zero", "of zero runs", "amount > 0", "0", "paid 0"],
+  ["negative", "of a negative amount runs when only large ones need a person", "amount > 50", "-5", "paid -5"],
+  ["always", "whose condition is always true is always refused", "amount == amount", "1", "denied"],
+]

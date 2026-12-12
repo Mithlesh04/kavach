@@ -1,0 +1,33 @@
+schema = 1
+item = "set.all"
+category = "mix"
+about = "A generic function with a Number bound calls all with a lambda over its floor, as the guard of a match on the set's size ({id})."
+spec = "14.2, 2.9, 4.3, 3.3, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, lambda, match, set.len, set.of"
+template = '''
+fn all_above<T: Number>(values: Set<T>, floor: T) -> Bool {
+    values.all(v => v > floor)
+}
+
+fn main() {
+    const readings: {type} = {readings}
+    const verdict = match readings.len() {
+        0 => "nothing read",
+        n if all_above(readings, {floor}) => `all {{n}} above {floor}`,
+        n => `{{n}} read, not all above {floor}`,
+    }
+    print(verdict)
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "type", "readings", "floor", "out"]
+rows = [
+  ["ints-all-above",    "Set<Int>",   "Set.of(3, 5, 8)",       "0",   "all 3 above 0"],
+  ["ints-one-below",    "Set<Int>",   "Set.of(3, -1, 8)",      "0",   "3 read, not all above 0"],
+  ["ints-held-once",    "Set<Int>",   "Set.of(4, 4, 4)",       "3",   "all 1 above 3"],
+  ["empty",             "Set<Int>",   "Set.of()",              "0",   "nothing read"],
+  ["floats-above",      "Set<Float>", "Set.of(0.5, 1.5)",      "0.0", "all 2 above 0.0"],
+  ["floats-zero-once",  "Set<Float>", "Set.of(0.0, -0.0, 2.0)", "0.0", "2 read, not all above 0.0"],
+]

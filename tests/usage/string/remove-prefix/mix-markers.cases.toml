@@ -1,0 +1,79 @@
+schema = 1
+item = "string.remove_prefix"
+category = "mix"
+about = "remove_prefix {with}."
+spec = "14.2, 1.7, 1.8, 1.11, 2.2, 2.4, 2.6, 2.7, 2.19, 2.20, 3.3, 4.1, 4.3, 4.4, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "string.index, match, string.lines, string.trim, for, string.words, continue, string.starts_with, operator.logic, dict, operator.default, operator.optional-chain, record, list.filter, list.sort_by, list.map, lambda, union, if, freeze"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["match-on-the-first-char", "takes off the Char a match arm found at the start of each line", '''
+fn kind(line: String) -> String {
+    match line[0] {
+        '#' => `heading {line.remove_prefix('#').trim()}`,
+        '-' => `item {line.remove_prefix('-').trim()}`,
+        _ => `text {line}`,
+    }
+}
+
+''', '''
+    for line in `# Menu\n- tea\nplain`.lines() {
+        print(kind(line))
+    }''', "heading Menu\nitem tea\ntext plain"],
+  ["words-with-continue", "takes the # off the words that have one, in a loop over words that skips the rest", "", '''
+    const tags = "#tea milk #cake"
+    for word in tags.words() {
+        if not word.starts_with('#') {
+            continue
+        }
+        print(word.remove_prefix('#'))
+    }''', "tea\ncake"],
+  ["dict-key", "gives the key looked up in a dict keyed by text, with ?? for a missing one", "", '''
+    const handlers = {"users": "list users", "orders": "list orders"}
+    for path in ["/users", "/orders", "/admin"] {
+        print(handlers[path.remove_prefix("/")] ?? "not found")
+    }''', "list users\nlist orders\nnot found"],
+  ["optional-chain", "is called through ?. on optional headers, and leaves text without the part as it is", "", '''
+    const headers: [String?] = ["Bearer abc123", none, "Basic xyz"]
+    for header in headers {
+        print(header?.remove_prefix("Bearer ") ?? "no token")
+    }''', "abc123\nno token\nBasic xyz"],
+  ["record-field-in-lambdas", "reads a record's field in lambdas given to filter, sort_by and map", '''
+type File {
+    path: String
+    size: Int
+}
+
+''', '''
+    const files = [
+        File(path: "src/main.kav", size: 120),
+        File(path: "docs/a.md", size: 40),
+        File(path: "src/util.kav", size: 30),
+    ]
+    const sources = files.filter(f => f.path.starts_with("src/")).sort_by(f => f.size)
+    print(sources.map(f => f.path.remove_prefix("src/")))''', '["util.kav", "main.kav"]'],
+  ["union-payload", "gives the text a union variant carries", '''
+type Command = Say(text: String) | Quit
+
+fn read_command(line: String) -> Command {
+    if line.starts_with("say ") {
+        Command.Say(text: line.remove_prefix("say "))
+    } else {
+        Command.Quit
+    }
+}
+
+''', '''
+    print([read_command("say hello"), read_command("quit")])''', '[Say(text: "hello"), Quit]'],
+  ["frozen-list", "takes each prefix of a frozen list in turn, in a lambda given to map", "", '''
+    const prefixes = ["v1.", "v2."].freeze()
+    const name = "v2.report"
+    print(prefixes.map(p => name.remove_prefix(p)))''', '["v2.report", "report"]'],
+]

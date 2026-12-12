@@ -1,0 +1,36 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` in a function whose parameters have defaults, called with and without named arguments."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 3.2, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, string"
+template = '''
+fn report(reading: {in_type} = {default}, label: String = "reading") -> String {
+    const shown = {call}
+    `{{label}}: {{shown}}`
+}
+
+fn main() {
+    print(report({a}))
+    print(report(label: "default"))
+    print(report({b}, label: "second"))
+}
+'''
+expect_output = ["{first}", "{middle}", "{last}"]
+columns = ["case", "func", "in_type", "default", "call", "a", "b", "first", "middle", "last"]
+rows = [
+  ["abs", "float.abs", "Float", "1.0", "reading.abs()", "-2.75", "12.5", "reading: 2.75", "default: 1.0", "second: 12.5"],
+  ["clamp", "float.clamp", "Float", "1.0", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "reading: 0.0", "default: 1.0", "second: 10.0"],
+  ["fract", "float.fract", "Float", "1.0", "reading.fract()", "-2.75", "12.5", "reading: 0.25", "default: 0.0", "second: 0.5"],
+  ["max", "float.max", "Float", "1.0", "reading.max(1.5)", "-2.75", "12.5", "reading: 1.5", "default: 1.5", "second: 12.5"],
+  ["min", "float.min", "Float", "1.0", "reading.min(1.5)", "-2.75", "12.5", "reading: -2.75", "default: 1.0", "second: 1.5"],
+  ["compare", "float.compare", "Float", "1.0", "reading.compare(1.5) < 0", "0.75", "2.5", "reading: true", "default: true", "second: false"],
+  ["near", "float.near", "Float", "1.0", "reading.near(0.3)", "0.30000000000000004", "0.31", "reading: true", "default: false", "second: false"],
+  ["is-finite", "float.is_finite", "Float", "1.0", "reading.is_finite()", "2.5", "infinity", "reading: true", "default: true", "second: false"],
+  ["is-infinite", "float.is_infinite", "Float", "1.0", "reading.is_infinite()", "-infinity", "2.5", "reading: true", "default: false", "second: false"],
+  ["is-nan", "float.is_nan", "Float", "1.0", "reading.is_nan()", "0.0 / 0.0", "2.5", "reading: true", "default: false", "second: false"],
+  ["bits", "float.bits", "Float", "1.0", "reading.bits()", "1.0", "-2.5", "reading: 4607182418800017408", "default: 4607182418800017408", "second: 13836183955189006336"],
+  ["from-bits", "float.from_bits", "UInt64", "4607182418800017408", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "reading: 2.0", "default: 1.0", "second: -0.5"],
+]

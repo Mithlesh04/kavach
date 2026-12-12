@@ -14,7 +14,7 @@ The cases print single fields.
 | [nest-largest-per-group](nest-largest-per-group.kav) | nest | positive | describe inside map |
 | [chain-quartiles-after-filter](chain-quartiles-after-filter.kav) | chain | positive | filter, then the quartiles |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `if let`, a match guard on `std`, groups of records, an error function with `try`, a `Number` bound, tasks, dict values in a template, examples, a method with a test block, a frozen list |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one, two, unsorted, Int8 limits, floats |
 | [misuse-text-values](misuse-text-values.kav) | misuse | negative | a lambda giving text |
 | n/a | fails | | describe fails only where its lambda does |

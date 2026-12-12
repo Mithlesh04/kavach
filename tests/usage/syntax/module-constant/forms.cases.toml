@@ -5,13 +5,13 @@ about = "A module constant may be {form}, and main reads it."
 spec = "1.13, 1.7, 1.11, 2.2, 2.7"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 {decl}
 
 fn main() {
     print({show})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["form", "decl", "show", "out"]
 rows = [

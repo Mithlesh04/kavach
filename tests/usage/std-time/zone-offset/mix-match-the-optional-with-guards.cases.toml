@@ -1,0 +1,34 @@
+schema = 1
+item = "std.time.zone_offset"
+category = "mix"
+about = "A helper matches the Int? zone_offset gives, with a none arm and guarded arms for whole and part hours, called in a for loop over zone names: {name}."
+spec = "14.4, 2.7, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "match, optional, for"
+template = '''
+use std.time
+
+fn label(name: String, at: Int) -> String {
+    match time.zone_offset(name, at) {
+        none => "not a database zone",
+        seconds if seconds == 0 => "no offset",
+        seconds if seconds % 3600 != 0 => `{{seconds / 60}} minutes`,
+        seconds => `{{seconds / 3600}} hours`,
+    }
+}
+
+fn main() {
+    for name in [{names}] {
+        print(`{{name}}: {{label(name, {ms})}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "ms", "names", "out"]
+rows = [
+  ["winter-in-four-zones",  "1_767_225_600_000", '"Asia/Kolkata", "America/New_York", "UTC", "+05:30"',               "Asia/Kolkata: 330 minutes\nAmerica/New_York: -5 hours\nUTC: no offset\n+05:30: not a database zone"],
+  ["part-hours-west-and-east", "1_767_225_600_000", '"America/St_Johns", "Asia/Kathmandu", "Australia/Adelaide"',  "America/St_Johns: -210 minutes\nAsia/Kathmandu: 345 minutes\nAustralia/Adelaide: 630 minutes"],
+  ["summer-in-europe-and-america", "1_782_864_000_000", '"Europe/Berlin", "America/New_York", "America/St_Johns"', "Europe/Berlin: 2 hours\nAmerica/New_York: -4 hours\nAmerica/St_Johns: -150 minutes"],
+  ["london-has-no-offset-in-winter", "1_767_225_600_000", '"Europe/London", "Mars/Olympus"',                       "Europe/London: no offset\nMars/Olympus: not a database zone"],
+]

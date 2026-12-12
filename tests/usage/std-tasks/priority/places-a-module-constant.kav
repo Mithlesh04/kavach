@@ -1,0 +1,21 @@
+// Item: std.tasks.Priority
+// Category: places
+// About: A Priority can be a module constant, read by a function and by main.
+// Spec: 9.9, 1.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant
+// expect output: background work runs at Low
+
+use std.tasks
+
+const background = tasks.Priority.Low
+
+fn describe(level: tasks.Priority) -> String {
+    `background work runs at {level}`
+}
+
+fn main() {
+    print(describe(background))
+}

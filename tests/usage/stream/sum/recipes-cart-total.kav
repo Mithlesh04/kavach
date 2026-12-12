@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: anonymous-record
-// Known-bug: not built (spec 2.22)
 // expect output: 105
 
 fn total(cart: Stream<(qty: Int, price: Int)>) -> Int {

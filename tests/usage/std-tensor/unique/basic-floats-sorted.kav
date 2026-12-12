@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.unique
+// Category: basic
+// About: unique gives every number once, sorted, from a tensor of floats.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: [1.0, 2.0, 3.0]
+
+use std.tensor
+
+fn main() {
+    const t = tensor.of([3.0, 1.0, 2.0, 1.0])
+    print(t.unique().items)
+}

@@ -1,0 +1,40 @@
+schema = 1
+item = "capability"
+category = "edges"
+about = "A capability {how}."
+spec = "8.2, 8.8"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can, try"
+template = '''
+type BellError = Jammed | Denied(reason: String)
+
+capability Bell {
+    {decl}
+}
+
+type TestBell: Bell {
+    {impl}
+}
+
+agent Porter {
+    can Console, Bell
+
+    on visit() ! BellError {
+        {body}
+    }
+}
+
+fn main() ! Error {
+    const porter = Porter.start(Bell: TestBell())
+    try porter.visit()
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "decl", "impl", "body", "out"]
+rows = [
+  ["no-arguments", "method with no arguments is called with none", "fn ring() -> Int ! BellError", "fn ring(self) -> Int ! BellError {\n        1\n    }", "print(try Bell.ring())", "1"],
+  ["gives-nothing", "method that gives nothing writes only its error", "fn ring(times: Int) ! BellError", "fn ring(self, times: Int) ! BellError {\n        print(`rang {times} times`)\n    }", "try Bell.ring(2)", "rang 2 times"],
+  ["three-methods", "with three methods, each answered by its own", "fn ring() -> Int ! BellError\n    fn knock() -> Int ! BellError\n    fn call() -> Int ! BellError", "fn ring(self) -> Int ! BellError {\n        1\n    }\n\n    fn knock(self) -> Int ! BellError {\n        2\n    }\n\n    fn call(self) -> Int ! BellError {\n        3\n    }", "print((try Bell.ring()) + (try Bell.knock()) + (try Bell.call()))", "6"],
+  ["gives-text", "method that gives text", "fn ring() -> String ! BellError", "fn ring(self) -> String ! BellError {\n        \"ding\"\n    }", "print(try Bell.ring())", "ding"],
+]

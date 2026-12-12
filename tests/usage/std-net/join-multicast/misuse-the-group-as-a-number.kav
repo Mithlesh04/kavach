@@ -1,0 +1,18 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: misuse
+// About: A multicast group is an address written as text, not a number.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try sock.join_multicast("239.1.2.3")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast(4009820675)     // error: type-mismatch
+    sock.close()
+}

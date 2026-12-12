@@ -8,7 +8,7 @@ source = "ai"
 uses = "std.fs.write_text, std.fs.info"
 needs = "files"
 only = "linux, macos"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -21,7 +21,7 @@ fn main() ! FsError uses Fs, Console {
     try fs.set_permissions(path, 0o644)
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["name", "mode"]
 rows = [

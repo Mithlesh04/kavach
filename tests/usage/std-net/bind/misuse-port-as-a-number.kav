@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const sock = try net.bind("0.0.0.0:5000")
+//     const sock = try net.bind("127.0.0.1:0")
 // expect compile error
 
 use std.net

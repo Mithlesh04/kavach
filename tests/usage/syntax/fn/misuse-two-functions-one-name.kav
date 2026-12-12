@@ -13,6 +13,11 @@
 //     fn rect_area(width: Int, height: Int) -> Int {
 //         width * height
 //     }
+//
+//     fn main() {
+//         print(square_area(3))
+//         print(rect_area(2, 5))
+//     }
 // expect compile error
 
 fn area(side: Int) -> Int {

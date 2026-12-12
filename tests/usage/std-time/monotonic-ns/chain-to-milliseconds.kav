@@ -1,0 +1,18 @@
+// Item: std.time.monotonic_ns
+// Category: chain
+// About: What monotonic_ns gives goes on to a division and to min.
+// Spec: 14.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.min
+// Needs: clock
+// expect output: 0
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ns()
+    const ms = ((time.monotonic_ns() - start) / 1_000_000).min(0)
+    print(ms)
+}

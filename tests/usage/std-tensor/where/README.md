@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-zero-below-three](basic-zero-below-three.kav) | basic | positive | choosing item by item |
+| [basic-numbers-as-branches](basic-numbers-as-branches.kav) | basic | positive | a number as a branch: negatives become 0.0 |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

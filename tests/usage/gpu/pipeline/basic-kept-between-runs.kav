@@ -1,0 +1,50 @@
+// Item: std.gpu.pipeline
+// Category: basic
+// About: A program that made a pipeline on a Vulkan GPU leaves the driver's pipeline cache in its cache folder, under `gpu/`, when it ends; nothing in the program asks for it.
+// Spec: 14.24.4, 14.30
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu vertex fn, gpu fragment fn, std.gpu.canvas, std.app.cache_dir, std.fs.list
+// Known-bug: not built (spec 14.24.4)
+// Needs: gpu, files
+// Only: linux
+// Env: XDG_CACHE_HOME=/tmp/kavach-usage-cache
+// File: src/look.kav
+//     use std.app
+//     use std.fs
+//
+//     fn main() ! Error uses Fs, Console {
+//         const cache = try app.cache_dir("main")
+//         print((try fs.list(cache + "/gpu")).len() > 0)
+//     }
+// Command: kavach run src/main.kav
+// Command: kavach run src/look.kav
+// expect output: true
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+}
+
+gpu vertex fn corner(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, 0.0, 1.0))
+}
+
+gpu fragment fn paint(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (0.2, 0.4, 0.8, 1.0)
+}
+
+fn main() ! GpuError uses Window {
+    const flat = gpu.pipeline(corner, paint)
+    const canvas = try gpu.canvas(2, 2)
+    const frame = try canvas.frame()
+    frame.draw(flat, [Corner(x: -1.0, y: -1.0), Corner(x: 3.0, y: -1.0), Corner(x: -1.0, y: 3.0)])
+    frame.show()
+}

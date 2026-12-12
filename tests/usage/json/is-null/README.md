@@ -13,6 +13,7 @@
 | [chain-count-nulls](chain-count-nulls.kav) | chain | positive | `list()` then `count` with `is_null()` |
 | [places-while-condition](places-while-condition.kav) | places | positive | The condition of a `while` that walks nested objects |
 | [mix-contains-key](mix-contains-key.kav) | mix | positive | With `contains_key`, to tell a null field from a missing one |
+| [mix-guard-in-a-match-arm.cases.toml](mix-guard-in-a-match-arm.cases.toml) | mix | positive, 4 rows | The guard of a `match` arm in a `for` over an object |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Null, zero, empty text, an empty array, `false` |
 | [misuse-key-as-argument](misuse-key-as-argument.kav) | misuse | negative | The key given as an argument |
 | n/a | fails | | Reading a `Json` never fails (2.12) |

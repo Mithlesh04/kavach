@@ -1,0 +1,23 @@
+schema = 1
+item = "std.uuid.Uuid.display"
+category = "edges"
+about = "A Uuid of {what} is written {text}."
+spec = "14.36"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    print(uuid.Uuid(high: {high}, low: {low}).display())
+}
+'''
+expect_output = ["{text}"]
+columns = ["case", "high", "low", "text", "what"]
+rows = [
+  ["nil",            "0",                               "0",                    "00000000-0000-0000-0000-000000000000", "zeros"],
+  ["max",            "-1",                              "-1",                   "ffffffff-ffff-ffff-ffff-ffffffffffff", "every bit set"],
+  ["high-negative",  "-1",                              "0",                    "ffffffff-ffff-ffff-0000-000000000000", "a negative high"],
+  ["int-ends",       "-9_223_372_036_854_775_807 - 1",  "9_223_372_036_854_775_807", "80000000-0000-0000-7fff-ffffffffffff", "Int's smallest and largest"],
+  ["every-digit",    "0x0123456789abcdef",              "0x0fedcba987654321",   "01234567-89ab-cdef-0fed-cba987654321", "every hexadecimal digit"],
+]

@@ -1,0 +1,21 @@
+// Item: std.tasks.set_priority
+// Category: inputs
+// About: The priority asked for may be read from text with Priority.parse, with Normal when the text names no variant.
+// Spec: 9.9, 2.6, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: union.parse, operator.default, for
+// expect output: High -> High
+// expect output: Urgent -> Normal
+
+use std.tasks
+
+fn main() {
+    for name in ["High", "Urgent"] {
+        const level = Priority.parse(name) ?? Priority.Normal
+        tasks.set_priority(level)
+        print(`{name} -> {level}`)
+    }
+}

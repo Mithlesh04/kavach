@@ -1,0 +1,32 @@
+// Item: std.clipboard.read_html
+// Category: mix
+// About: A match on read_html's optional, with a guard on a table tag, names what a paste would be after each write of a for loop.
+// Spec: 14.17, 11.5, 11.8, 2.3, 2.7, 4.3, 4.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match, catch, for, tuple, destructuring, let, list.push, string.contains, std.clipboard.write_html, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+
+fn paste_kind() -> String uses Clipboard {
+    const html = clipboard.read_html() catch _ => return "unavailable"
+    match html {
+        none => "plain",
+        h if h.contains("<table>") => "table",
+        _ => "rich",
+    }
+}
+
+test "a table, rich text, then plain text again" uses Clipboard {
+    const writes = [("<table><tr><td>1</td></tr></table>", "1"), ("<p>hi</p>", "hi")]
+    let kinds = [paste_kind()]
+    for (html, text) in writes {
+        try clipboard.write_html(html, text)
+        kinds.push(paste_kind())
+    }
+    try clipboard.write_text("plain again")
+    kinds.push(paste_kind())
+    assert kinds == ["plain", "table", "rich", "plain"]
+}

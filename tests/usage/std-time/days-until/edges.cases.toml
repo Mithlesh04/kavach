@@ -5,7 +5,7 @@ about = "From {from} to {to} is {days} days: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
     const to = time.Date(year: {y2}, month: {m2}, day: {d2})
     print(from.days_until(to))
 }
-"""
+'''
 expect_output = ["{days}"]
 columns = ["name", "y1", "m1", "d1", "y2", "m2", "d2", "from", "to", "days"]
 rows = [

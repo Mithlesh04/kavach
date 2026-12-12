@@ -1,0 +1,27 @@
+// Item: operator.arithmetic
+// Category: mix
+// About: Arithmetic on a module constant is checked by an `example` line and a `test` block, and main prints it.
+// Spec: 1.8, 1.13, 7.1, 7.6, 11.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: module-constant, require, example, test, assert
+// expect output: 236
+// expect test pass
+
+const tax_percent = 18
+
+fn with_tax(cents: Int) -> Int
+    require 0 <= cents <= 1_000_000
+    example with_tax(200) == 236
+{
+    cents + cents * tax_percent / 100
+}
+
+test "tax is added to each price" {
+    assert with_tax(100) + with_tax(200) == 354
+}
+
+fn main() {
+    print(with_tax(200))
+}

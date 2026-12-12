@@ -1,0 +1,29 @@
+// Item: std.net.UdpSocket.join_multicast
+// Category: recipes
+// About: A listener joins every group its settings name and reports the ones that are no group, instead of stopping at the first.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, catch, list.join
+// Needs: net
+// expect output: joined 2 groups
+// expect output: not groups: 10.0.0.1
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    let joined = 0
+    let refused: [String] = []
+    for group in ["239.1.2.3", "10.0.0.1", "239.1.2.4"] {
+        sock.join_multicast(group) catch _ => {
+            refused.push(group)
+            continue
+        }
+        joined += 1
+    }
+    print(`joined {joined} groups`)
+    print(`not groups: {refused.join(", ")}`)
+    sock.close()
+}

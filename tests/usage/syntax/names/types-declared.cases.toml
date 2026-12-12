@@ -1,0 +1,25 @@
+schema = 1
+item = "names"
+category = "types"
+about = "A {kind} is named in PascalCase, and the values it makes in snake_case."
+spec = "1.5, 2.4, 2.6, 2.8, 2.9, 2.21"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, interface, generics, distinct"
+template = '''
+{decl}
+
+fn main() {
+    print({read})
+}
+'''
+expect_output = ["{out}"]
+columns = ["kind", "decl", "read", "out"]
+rows = [
+  ["record", "type OrderLine {\n    unit_count: Int\n}", "OrderLine(unit_count: 2).unit_count", "2"],
+  ["union-and-variants", "type StockLevel = InStock | SoldOut", "StockLevel.SoldOut", "SoldOut"],
+  ["distinct", "type OrderId = distinct Int", "OrderId(7).value", "7"],
+  ["interface", "interface Describe {\n    fn describe(self) -> String\n}\n\ntype TeaCup: Describe {\n    size_ml: Int\n\n    fn describe(self) -> String {\n        `cup of {self.size_ml} ml`\n    }\n}", "TeaCup(size_ml: 200).describe()", "cup of 200 ml"],
+  ["type-parameter", "fn first_of<Item>(items: [Item]) -> Item {\n    items[0]\n}", "first_of([5, 6])", "5"],
+  ["two-words-with-a-digit", "type Point3D {\n    depth_mm: Int\n}", "Point3D(depth_mm: 4).depth_mm", "4"],
+]

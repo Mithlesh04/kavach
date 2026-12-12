@@ -12,6 +12,6 @@
 use std.system
 
 fn main() uses System {
-    const loopback = system.network().filter(a => a.kind == AdapterKind.Loopback)
+    const loopback = system.network().filter(a => a.kind == system.AdapterKind.Loopback)
     print(loopback.len() >= 0)
 }

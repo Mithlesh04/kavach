@@ -1,0 +1,76 @@
+schema = 1
+item = "std.http.Request.headers_named"
+category = "mix"
+about = "r.headers_named {what}, on requests made by hand."
+spec = "14.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+use std.http
+
+{top}
+
+fn request(headers: [Header]) -> Request {
+    Request(method: "GET", path: "/cart", headers: headers, body: Bytes([]))
+}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["for-loop-with-match-guards", "gives values a for loop visits, a match with guards naming each one", "4.4, 4.3, 1.11", "for, match, list.push, string.starts_with", '''fn languages(r: Request) -> [String] {
+    let found: [String] = []
+    for value in r.headers_named("accept-language") {
+        match value {
+            v if v.starts_with("en") => found.push("English"),
+            v if v.starts_with("hi") => found.push("Hindi"),
+            v => found.push(`other: {v}`),
+        }
+    }
+    found
+}''', '''const r = request([
+        Header(name: "accept-language", value: "hi-IN"),
+        Header(name: "accept-language", value: "en-GB"),
+        Header(name: "accept-language", value: "fr"),
+    ])
+    print(languages(r))''', '''["Hindi", "English", "other: fr"]'''],
+  ["lambda-closing-over-a-parameter", "runs in a lambda over a list of requests, the name it asks for read from the function's parameter", "3.3, 2.2", "lambda, list.map, list.len", '''fn counts(requests: [Request], name: String) -> [Int] {
+    requests.map(r => r.headers_named(name).len())
+}''', '''const both = request([Header(name: "cookie", value: "a=1"), Header(name: "cookie", value: "b=2")])
+    const neither = request([Header(name: "accept", value: "text/html")])
+    print(counts([both, neither], "Cookie"))''', "[2, 0]"],
+  ["record-field-that-may-be-left-out", "fills a record field that may be left out with the first value, none when there is none", "2.4, 2.7, 1.11", "record, list.get", '''type Visit {
+    path: String
+    session?: String
+}
+
+fn visit_of(r: Request) -> Visit {
+    Visit(path: r.path, session: r.headers_named("cookie").get(0))
+}''', '''print(visit_of(request([Header(name: "cookie", value: "id=7")])))
+    print(visit_of(request([])))''', '''Visit(path: "/cart", session: "id=7")\nVisit(path: "/cart", session: none)'''],
+  ["tuple-taken-apart", "gives a count and the last value as a tuple, which const takes apart", "2.3, 1.12, 2.7", "tuple, destructuring, list.last, operator.default", '''fn summary(r: Request) -> (Int, String?) {
+    const values = r.headers_named("x-forwarded-for")
+    (values.len(), values.last())
+}''', '''const (count, last) = summary(request([
+        Header(name: "x-forwarded-for", value: "203.0.113.7"),
+        Header(name: "x-forwarded-for", value: "10.0.0.2"),
+    ]))
+    print(`{count} hops, last {last ?? "none"}`)''', "2 hops, last 10.0.0.2"],
+  ["tasks-waited-in-order", "runs in a task for each request, and the tasks are waited for in the order spawned", "9.1, 4.4", "spawn, task.wait, list.push, for", '''fn cookies(r: Request) -> Int {
+    r.headers_named("cookie").len()
+}''', '''let tasks: [Task<Int>] = []
+    for n in [3, 0, 1] {
+        let headers: [Header] = []
+        for i in 0..n {
+            headers.push(Header(name: "cookie", value: `c{i}=1`))
+        }
+        tasks.push(spawn cookies(request(headers)))
+    }
+    for task in tasks {
+        print(try task.wait())
+    }''', "3\n0\n1"],
+]

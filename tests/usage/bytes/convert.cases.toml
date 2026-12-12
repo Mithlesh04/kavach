@@ -17,5 +17,6 @@ rows = [
   ["to-text",     'Bytes([104, 105]).text() ?? "?"',       "hi",           "text() reads UTF-8 bytes as text."],
   ["to-list",     "Bytes([104, 105]).to_list()",           "[104, 105]",   "to_list gives the bytes as UInt8 numbers."],
   ["from-uint8s", "Bytes([UInt8(104), UInt8(105)])",       "Bytes(6869)",  "Bytes() takes a list of UInt8."],
+  ["to-fixed-empty", "Bytes<len: 0>(Bytes([]) + Bytes([])) catch Bytes([])", "Bytes()", "Empty plain Bytes become a Bytes<len: 0> under catch."],
   ["to-fixed",    "Bytes<len: 2>(Bytes([1]) + Bytes([2])) catch Bytes([0, 0])", "Bytes(0102)", "Plain Bytes of the right length become a Bytes<len: 2> under catch."],
 ]

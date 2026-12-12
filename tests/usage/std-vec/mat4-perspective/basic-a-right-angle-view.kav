@@ -1,0 +1,16 @@
+// Item: std.vec.Mat4.perspective
+// Category: basic
+// About: With a view a right angle high and twice as wide as high, y is scaled by 1 and x by a half.
+// Spec: 14.28, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.math
+use std.vec
+
+fn main() {
+    const view = Mat4.perspective(math.pi / 2.0, 2.0, 0.1, 100.0)
+    print((view.c1.y - 1.0).abs() < 0.000001 and (view.c0.x - 0.5).abs() < 0.000001)
+}

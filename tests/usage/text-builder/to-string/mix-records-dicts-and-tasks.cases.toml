@@ -1,0 +1,64 @@
+schema = 1
+item = "text-builder.to_string"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["record-field", "to_string gives a record's String field the text built in a loop, and the record prints whole.", "2.18, 2.4, 4.4, 1.11", "record, for, text-builder.push", '''type Note {
+    title: String
+    body: String
+}
+
+''', '''    let body = TextBuilder()
+    for item in ["tea", "milk"] {
+        body.push(`- {item};`)
+    }
+    const note = Note(title: "shop", body: body.to_string())
+    print(note)''', 'Note(title: "shop", body: "- tea;- milk;")'],
+  ["dict-key-in-brackets", "to_string gives a dict a key worked out by code, written in brackets, and get reads it back.", "2.18, 2.2, 2.7", "dict, dict.get, operator.default, text-builder.push, text-builder.push_char", "", '''    let key = TextBuilder("user")
+    key.push_char('_')
+    key.push("7")
+    const roles = {[key.to_string()]: "admin"}
+    print(roles)
+    print(roles.get("user_7") ?? "none")''', '{"user_7": "admin"}\nadmin'],
+  ["match-on-text", "A match with a text arm reads what to_string gives after a chars loop dropped the spaces.", "2.18, 4.3, 4.4, 14.2", "match, for, if, string.chars, char.is_whitespace, text-builder.push_char", "", '''    let answer = TextBuilder()
+    for c in "y e s".chars() {
+        if not c.is_whitespace() {
+            answer.push_char(c)
+        }
+    }
+    const said = match answer.to_string() {
+        "yes" => "agreed",
+        _ => "not sure",
+    }
+    print(said)''', "agreed"],
+  ["copies-kept-then-filtered", "Each to_string in a range loop is a copy that keeps its text as the builder grows, and a lambda filters the list.", "2.18, 4.4, 1.11, 3.3", "for, operator.range, list.push, list.filter, string.len, lambda, text-builder.push", "", '''    let lines: [String] = []
+    let line = TextBuilder()
+    for n in 1..=3 {
+        line.push(`{n}`)
+        lines.push(line.to_string())
+    }
+    print(lines)
+    print(lines.filter(l => l.len() > 1))''', '["1", "12", "123"]\n["12", "123"]'],
+  ["given-to-a-task", "to_string gives a spawned task its own String, and wait gives back what the task made of it.", "2.18, 9.1, 14.2", "spawn, task.wait, catch, string.upper, text-builder.push", '''fn shout(text: String) -> String {
+    text.upper()
+}
+
+''', '''    let b = TextBuilder("tea")
+    b.push(" time")
+    const task = spawn shout(b.to_string())
+    print(task.wait() catch "failed")''', "TEA TIME"],
+  ["same-as-the-conversion", "to_string gives the same text as String(b), compared with == in a template.", "2.18, 1.8, 1.7", "string, text-builder.push_char", "", '''    let b = TextBuilder("tea")
+    b.push_char('!')
+    print(`{b.to_string()} {String(b) == b.to_string()}`)''', "tea! true"],
+]

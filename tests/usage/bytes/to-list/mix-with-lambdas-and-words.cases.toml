@@ -1,0 +1,47 @@
+schema = 1
+item = "bytes.to_list"
+category = "mix"
+about = "to_list together with other features: {with}."
+spec = "2.13, 1.8, 1.11, 2.1, 2.2, 2.9, 3.3, 4.3, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.words, for, match, list.map, list.any, list.all, list.sum, list.count, list.sort, lambda, dict, generics"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["in-a-lambda-given-to-map", "", '''    print("Hi!".bytes().to_list().map(b => b + 1))''', "[73, 106, 34]"],
+  ["in-lambdas-given-to-any-and-all", "", '''    const raw = Bytes([10, 200, 30]).to_list()
+    print(raw.any(b => b > 127), raw.all(b => b > 5))''', "true true"],
+  ["for-each-word-summed-in-a-template", "", '''    for word in "ab cd".words() {
+        print(`{word} {word.bytes().to_list().sum(b => Int(b))}`)
+    }''', "ab 195\ncd 199"],
+  ["with-a-match-in-a-lambda", "", '''    const kinds = "a1 ".bytes().to_list().map(b => match b {
+        48..=57 => "digit",
+        32 => "space",
+        _ => "other",
+    })
+    print(kinds)''', '["other", "digit", "space"]'],
+  ["counted-into-a-dict-keyed-by-text", "", '''    let wide: {String: Int} = {:}
+    for word in "naïve plain".words() {
+        wide[word] = word.bytes().to_list().count(b => b >= 128)
+    }
+    print(wide)''', '{"naïve": 2, "plain": 0}'],
+  ["sorted-and-made-into-bytes-again", "", '''    const raw = Bytes([10, 200, 30])
+    print(raw.to_list().sort(), Bytes(raw.to_list()) == raw)''', "[10, 30, 200] true"],
+  ["given-to-a-generic-function-with-a-bound", '''fn largest<T: Comparable>(items: [T], fallback: T) -> T {
+    let best = fallback
+    for x in items {
+        if x > best {
+            best = x
+        }
+    }
+    best
+}
+
+''', '''    print(largest(Bytes([3, 9, 4]).to_list(), 0))''', "9"],
+]

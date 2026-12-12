@@ -1,0 +1,33 @@
+// Item: kavach-toml.c.flags
+// Category: basic
+// About: [c] flags gives one file of sources more compiler flags, here a -D that sets the value its function gives.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, extern c, unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+//     flags = { "c/answer.c" = ["-DANSWER=7"] }
+// File: c/answer.c
+//     int answer(void) {
+//         return ANSWER;
+//     }
+// expect output: 7
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

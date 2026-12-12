@@ -1,0 +1,70 @@
+schema = 1
+item = "fail"
+category = "types"
+about = "fail gives back a {elem.type} as the error of {where.what}, and the caller's catch prints it."
+spec = "5.1, 5.3, 3.3, 3.4, 2.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "catch, error-type, lambda"
+strength = "pairwise"
+template = '''
+{where.top}fn main() {
+{where.prep}    const got = {where.call} catch e => {
+        print(e)
+        0
+    }
+    print(got)
+}
+'''
+expect_output = ["{elem.shown}", "0"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.where]]
+name = "function"
+what = "a function"
+prep = ""
+call = "check(-1)"
+top = '''
+fn check(n: Int) -> Int ! {elem.type} {
+    if n < 0 {
+        fail {elem.sample}
+    }
+    n
+}
+
+'''
+
+[[axes.where]]
+name = "method"
+what = "a method"
+prep = "    const box = Counter(start: 0)\n"
+call = "box.check(-1)"
+top = '''
+type Counter {
+    start: Int
+
+    fn check(self, n: Int) -> Int ! {elem.type} {
+        if n < self.start {
+            fail {elem.sample}
+        }
+        n
+    }
+}
+
+'''
+
+[[axes.where]]
+name = "lambda"
+what = "a lambda"
+top = ""
+call = "check(-1)"
+prep = '''
+    const check: fn(Int) -> Int ! {elem.type} = n => {
+        if n < 0 {
+            fail {elem.sample}
+        }
+        n
+    }
+'''

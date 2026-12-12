@@ -12,7 +12,7 @@
 | [nest-per-team](nest-per-team.kav) | nest | positive | std inside map |
 | [chain-after-map](chain-after-map.kav) | chain | positive | map, then std |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | groups in `for`, `if let` and a named correction, a `match` with a guard, a `Number` bound, an error function with `try`, tasks, a method, dict values, an example, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, equal, floats, 0 and 10 |
 | [misuse-no-lambda](misuse-no-lambda.kav) | misuse | negative | std with no lambda |
 | n/a | fails | | std fails only where its lambda does |

@@ -5,13 +5,13 @@ about = "random.key({seed}) puts the seed's top 32 bits in high and its bottom 3
 spec = "14.15"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.random
 
 fn main() {
     print(random.key({seed}))
 }
-"""
+'''
 expect_output = ["Key(high: {high}, low: {low})"]
 columns = ["name", "seed", "high", "low"]
 rows = [

@@ -13,6 +13,7 @@
 | [chain-map-an-array](chain-map-an-array.kav) | chain | positive | `list()` then `map` with `float()` |
 | [places-match-arm](places-match-arm.kav) | places | positive | In the arms of a `match` |
 | [mix-if-expression](mix-if-expression.kav) | mix | positive | Compared in an `if` expression |
+| [mix-record-method-and-module-constant.cases.toml](mix-record-method-and-module-constant.cases.toml) | mix | positive, 5 rows | Fills a record whose method uses a module constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | A whole number, an exponent, past the range, text, null |
 | [misuse-into-a-decimal](misuse-into-a-decimal.kav) | misuse | negative | A `Float` given where a `Decimal` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): past the range it gives `none` |

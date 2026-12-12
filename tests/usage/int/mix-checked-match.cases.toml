@@ -1,0 +1,44 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A match on `{method}` of a reading of type {in_type} takes `none`, then a guard above {limit}, then any other value, for each reading of a for loop."
+spec = "5.6, 14.2, 2.1, 1.11, 2.7, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "match, optional, for, string"
+template = '''
+fn describe(reading: {in_type}) -> String {
+    match reading.{method} {
+        none => "does not fit",
+        result if result > {limit} => `large: {{result}}`,
+        result => `fits: {{result}}`,
+    }
+}
+
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}, {c}]
+    for reading in readings {
+        print(describe(reading))
+    }
+}
+'''
+expect_output = ["{first}", "{second}", "{third}"]
+columns = ["case", "func", "in_type", "method", "limit", "a", "b", "c", "first", "second", "third"]
+rows = [
+  ["checked-add-Int8", "int.checked_add", "Int8", "checked_add(100)", "50", "-100", "-30", "120", "fits: 0", "large: 70", "does not fit"],
+  ["checked-add-UInt8", "int.checked_add", "UInt8", "checked_add(100)", "100", "0", "1", "200", "fits: 100", "large: 101", "does not fit"],
+  ["checked-add-UInt16", "int.checked_add", "UInt16", "checked_add(100)", "100", "0", "1", "65535", "fits: 100", "large: 101", "does not fit"],
+  ["checked-sub-UInt8", "int.checked_sub", "UInt8", "checked_sub(100)", "50", "120", "200", "60", "fits: 20", "large: 100", "does not fit"],
+  ["checked-sub-Int16", "int.checked_sub", "Int16", "checked_sub(100)", "50", "120", "200", "-32768", "fits: 20", "large: 100", "does not fit"],
+  ["checked-sub-UInt16", "int.checked_sub", "UInt16", "checked_sub(100)", "50", "120", "200", "60", "fits: 20", "large: 100", "does not fit"],
+  ["checked-mul-UInt16", "int.checked_mul", "UInt16", "checked_mul(10)", "50", "3", "7", "65535", "fits: 30", "large: 70", "does not fit"],
+  ["checked-mul-Int-bits-12", "int.checked_mul", "Int<bits: 12>", "checked_mul(10)", "50", "3", "7", "2000", "fits: 30", "large: 70", "does not fit"],
+  ["checked-mul-UInt-bits-12", "int.checked_mul", "UInt<bits: 12>", "checked_mul(10)", "50", "3", "7", "4000", "fits: 30", "large: 70", "does not fit"],
+  ["checked-div-Int8", "int.checked_div", "Int8", "checked_div(-1)", "50", "120", "-100", "-128", "fits: -120", "large: 100", "does not fit"],
+  ["checked-div-Int16", "int.checked_div", "Int16", "checked_div(-1)", "50", "30000", "-2048", "-32768", "fits: -30000", "large: 2048", "does not fit"],
+  ["checked-div-Int-bits-12", "int.checked_div", "Int<bits: 12>", "checked_div(-1)", "50", "2000", "-200", "-2048", "fits: -2000", "large: 200", "does not fit"],
+  ["checked-pow-Int8", "int.checked_pow", "Int8", "checked_pow(3)", "10", "1", "3", "120", "fits: 1", "large: 27", "does not fit"],
+  ["checked-pow-UInt8", "int.checked_pow", "UInt8", "checked_pow(3)", "10", "1", "3", "200", "fits: 1", "large: 27", "does not fit"],
+  ["checked-pow-Int16", "int.checked_pow", "Int16", "checked_pow(3)", "50", "3", "7", "30000", "fits: 27", "large: 343", "does not fit"],
+  ["checked-add-port-range", "int.checked_add", "Int<range: 1..=65535>", "checked_add(1000)", "50000", "8080", "60000", "65000", "fits: 9080", "large: 61000", "does not fit"],
+]

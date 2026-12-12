@@ -1,0 +1,31 @@
+schema = 1
+item = "generics"
+category = "nest"
+about = "Generics nested: {nesting}."
+spec = "2.9, 2.4, 2.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "record, list, optional, dict"
+template = """
+type Box<T> {
+    item: T
+}
+
+fn wrap<T>(item: T) -> Box<T> {
+    Box(item: item)
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["nesting", "code", "out"]
+rows = [
+  ["a-box-in-a-box", "const inner = wrap(5)\n    const outer = wrap(inner)\n    print(outer.item.item)", "5"],
+  ["a-call-in-a-call", "print(wrap(wrap(wrap(\"deep\"))).item.item.item)", "deep"],
+  ["a-box-of-a-list-of-boxes", "const boxes = wrap([wrap(1), wrap(2)])\n    print(boxes.item.map(b => b.item))", "[1, 2]"],
+  ["a-box-of-an-optional", "const maybe: Box<Int?> = wrap(none)\n    print(maybe.item ?? 0)", "0"],
+  ["a-dict-of-boxes", "const shelf: {String: Box<Int>} = {\"a\": wrap(7)}\n    print(shelf[\"a\"]?.item ?? 0)", "7"],
+  ["a-box-printed", "print(wrap(wrap(3)))", "Box(item: Box(item: 3))"],
+]

@@ -1,0 +1,20 @@
+// Item: std.crypto.ed25519_verify
+// Category: misuse
+// About: crypto.ed25519_verify checks Bytes, so the signed text is turned into bytes first.
+// Spec: 14.19, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.crypto.ed25519_secret, std.crypto.ed25519_public, std.crypto.ed25519_sign, string.bytes
+// Fix:
+//     print(crypto.ed25519_verify(public, "order 7".bytes(), signature))
+// expect compile error
+
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = crypto.ed25519_secret()
+    const public = try crypto.ed25519_public(key)
+    const signature = try crypto.ed25519_sign(key, "order 7".bytes())
+    print(crypto.ed25519_verify(public, "order 7", signature))     // error: type-mismatch
+}

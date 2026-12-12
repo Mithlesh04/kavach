@@ -1,0 +1,67 @@
+schema = 1
+item = "string.replace"
+category = "mix"
+about = "replace {with}."
+spec = "14.2, 1.7, 1.11, 2.2, 2.4, 2.7, 2.20, 3.3, 3.8, 4.3, 4.4, 7.1, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, for, match, recursion, list.map, string.contains, dict, operator.optional-chain, operator.default, lambda, string.repeat, string.len, require, example, operator.logic, string.is_empty, freeze, let, record, with, string.lower"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-loop", "changes each line of a for loop over lines", "", '''
+    const csv = `a;b\nc;d`
+    for line in csv.lines() {
+        print(line.replace(";", ","))
+    }''', "a,b\nc,d"],
+  ["match-guard-and-recursion", "runs in a match arm's guard branch, which calls the function again on what replace gave", '''
+fn spoken(code: String) -> String {
+    match code {
+        "en-IN" => "English",
+        _ if code.contains("_") => spoken(code.replace("_", "-")),
+        _ => "unknown",
+    }
+}
+
+''', '''
+    print(["en-IN", "en_IN", "fr"].map(spoken))''', '["English", "English", "unknown"]'],
+  ["optional-chain-on-a-dict", "is called through ?. on a dict's value, and ?? gives a default for a missing key", "", '''
+    const notes: {String: String} = {"asha": "likes tea", "ravi": "likes coffee"}
+    print(notes["asha"]?.replace("likes", "loves") ?? "no note")
+    print(notes["jo"]?.replace("likes", "loves") ?? "no note")''', "loves tea\nno note"],
+  ["closure-in-map", "runs in a lambda given to map that keeps a copy of a local word", "", '''
+    const banned = "darn"
+    const stars = "*".repeat(banned.len())
+    print(["darn it", "fine", "darn darn"].map(s => s.replace(banned, stars)))''', '["**** it", "fine", "**** ****"]'],
+  ["require-and-example", "runs in a function whose require keeps the part to replace from being empty, with an example", '''
+fn redact(text: String, word: String) -> String
+    require not word.is_empty()
+    example redact("a-b", "-") == "a***b"
+{
+    text.replace(word, "***")
+}
+
+''', '''
+    print(redact("pin 1234 ok", "1234"))''', "pin *** ok"],
+  ["frozen-dict-loop", "runs once for each entry of a frozen dict keyed by text, changing a let", "", '''
+    const fixes = {"teh": "the", "adn": "and"}.freeze()
+    let text = "teh cat adn teh dog"
+    for (wrong, right) in fixes {
+        text = text.replace(wrong, right)
+    }
+    print(text)''', "the cat and the dog"],
+  ["record-with", "sets a record's field in a with copy", '''
+type Post {
+    title: String
+    slug: String = ""
+}
+
+''', '''
+    const post = Post(title: "Hello World")
+    print(post with { slug: post.title.lower().replace(" ", "-") })''', 'Post(title: "Hello World", slug: "hello-world")'],
+]

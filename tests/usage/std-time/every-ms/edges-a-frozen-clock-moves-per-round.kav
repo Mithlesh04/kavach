@@ -1,0 +1,22 @@
+// Item: std.time.every_ms
+// Category: edges
+// About: On a frozen clock, each round moves the clock on by the interval: three rounds of a second are three seconds.
+// Spec: 14.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, for, break
+// Needs: clock
+// expect test pass
+
+use std.time
+
+test "three rounds of a second" {
+    time.freeze(0)
+    for tick in time.every_ms(1_000) {
+        if tick == 2 {
+            break
+        }
+    }
+    assert time.now_ms() == 3_000
+}

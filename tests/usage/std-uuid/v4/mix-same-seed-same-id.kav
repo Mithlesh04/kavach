@@ -1,0 +1,18 @@
+// Item: std.uuid.v4
+// Category: mix
+// About: v4 draws from std.random, so inside random.seeded one seed gives the same UUID twice.
+// Spec: 14.36, 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.seeded
+// expect output: true 4
+
+use std.random
+use std.uuid
+
+fn main() {
+    const a = random.seeded(7) { uuid.v4() }
+    const b = random.seeded(7) { uuid.v4() }
+    print(a == b, a.version())
+}

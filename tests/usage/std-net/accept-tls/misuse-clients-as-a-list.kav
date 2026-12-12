@@ -1,0 +1,20 @@
+// Item: std.net.Connection.accept_tls
+// Category: misuse
+// About: clients is PEM text, which may hold several certificates, not a list of them.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const secure = try conn.accept_tls(cert, key, clients: ca)
+// expect compile error
+
+use std.net
+
+fn upgrade(conn: Connection, cert: String, key: String, ca: String) -> Connection ! NetError uses Net {
+    const secure = try conn.accept_tls(cert, key, clients: [ca])     // error: type-mismatch
+    secure
+}
+
+fn main() {
+}

@@ -1,0 +1,27 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: recipes
+// About: A service leaves the groups it joined, in the order it joined them, before it stops listening.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast, list.join
+// Needs: net
+// expect output: left 239.30.0.1, 239.30.0.2
+
+use std.net
+
+fn main() ! Error {
+    const groups = ["239.30.0.1", "239.30.0.2"]
+    const sock = try net.bind("127.0.0.1:0")
+    for group in groups {
+        try sock.join_multicast(group)
+    }
+    let left: [String] = []
+    for group in groups {
+        try sock.leave_multicast(group)
+        left.push(group)
+    }
+    print(`left {left.join(", ")}`)
+    sock.close()
+}

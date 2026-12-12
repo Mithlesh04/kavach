@@ -1,0 +1,59 @@
+schema = 1
+item = "char.is_whitespace"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["chars-loop-with-break", "is_whitespace in a chars loop counts each line's indent, and break stops at the first other character.", "14.2, 4.4, 4.6, 1.7", "for, break, if, string.chars, string.lines, operator.compound-assignment", '''fn indent(line: String) -> Int {
+    let n = 0
+    for c in line.chars() {
+        if not c.is_whitespace() {
+            break
+        }
+        n += 1
+    }
+    n
+}
+
+''', '''    for line in `item\n    price\n\tnote`.lines() {
+        print(indent(line))
+    }''', "0\n4\n1"],
+  ["match-char-arms-and-a-guard", "Char arms name a tab and a line break, and an is_whitespace guard takes the other spaces, a no-break space among them.", "14.2, 4.3, 1.7", "match, list.map, list.join, string.chars", '''fn show(c: Char) -> String {
+    match c {
+        '\t' => "tab",
+        '\n' => "line break",
+        _ if c.is_whitespace() => "space",
+        _ => `{c}`,
+    }
+}
+
+''', '''    print(`a\tb\u{a0}c\n`.chars().map(show).join(" "))''', "a tab b space c line break"],
+  ["find-index-with-a-default", "is_whitespace inside find_index finds where a command's first word ends, with ?? for a command of one word.", "14.2, 2.7, 2.19", "list.find_index, operator.default, string.chars, string.len, string.slice, string.trim, lambda, for", "", '''    for command in ["deploy  web now", "status"] {
+        const cut = command.chars().find_index(c => c.is_whitespace()) ?? command.len()
+        print(`[{command[:cut]}] [{command[cut:].trim()}]`)
+    }''', "[deploy] [web now]\n[status] []"],
+  ["dict-keyed-by-text", "is_whitespace on the first and last character of each value in a dict keyed by field name finds the padded fields.", "14.2, 2.2, 2.19, 1.8, 4.4", "dict, for, if, string.index, string.len, operator.logic", "", '''    const form = {"name": " Asha", "city": "Pune", "pin": "411001 "}
+    for (field, value) in form {
+        if value.len() > 0 and (value[0].is_whitespace() or value[#1].is_whitespace()) {
+            print(`{field} has spaces at an end`)
+        }
+    }''', "name has spaces at an end\npin has spaces at an end"],
+  ["require-in-a-contract", "is_whitespace inside any is a function's require, which the call meets.", "14.2, 7.1, 7.5, 1.7", "require, list.any, string.chars, lambda", '''fn tag(name: String) -> String
+    require not name.chars().any(c => c.is_whitespace())
+{
+    `#{name}`
+}
+
+''', '''    print(tag("sale"))''', "#sale"],
+  ["filter-printed-whole", "is_whitespace filters the characters of a text, and the list of Chars prints quoted, a tab as \\t.", "14.2, 1.11, 1.7", "list.filter, string.chars, lambda", "", '''    print(`a b\tc d`.chars().filter(c => c.is_whitespace()))''', "[' ', '\\t', ' ']"],
+]

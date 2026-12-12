@@ -1,0 +1,43 @@
+// Item: workspace
+// Category: mix
+// About: The root's [limits] apply only to the root package, so a member file longer than the root's file_lines still compiles.
+// Spec: 12.2, 12.1, 10.14
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: package, pub(out), kavach-toml.limits.file_lines
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [dependencies]
+//     money = { path = "packages/money" }
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 100
+// File: packages/money/kavach.toml
+//     [package]
+//     name = "money"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: packages/money/src/lib.kav
+//     pub(out) fn cents(amount: Int) -> Int {
+//         const cents_per_unit = 100
+//         const total = amount * cents_per_unit
+//         total
+//     }
+// expect output: 300
+
+use money
+
+fn main() {
+    print(money.cents(3))
+}

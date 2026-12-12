@@ -1,0 +1,74 @@
+schema = 1
+item = "std.http.{func}"
+category = "mix"
+about = "{func} is called for each of two paths in a for loop, and a match on the answer prints what came back or why not."
+spec = "14.11, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "for, match, std.http.serve, std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    if r.path == "/menu" {
+        {found}
+    } else {
+        http.text(404, "gone")
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{{listener.address()}}`
+    for path in ["/menu", "/gone"] {
+        {body}
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "found", "body", "out"]
+rows = [
+  ["get", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''const page = try http.get(base + path)
+        match page.status {
+            200 => print(`{path}: {page.body.text() ?? ""}`),
+            _ => print(`{path}: missing`),
+        }''', "/menu: tea\n/gone: missing"],
+  ["post", "use std.http\nuse std.net", '''http.text(200, `got {r.body.text() ?? ""}`)''', '''const page = try http.post(base + path, "tea".bytes())
+        match page.status {
+            200 => print(`{path}: {page.body.text() ?? ""}`),
+            _ => print(`{path}: missing`),
+        }''', "/menu: got tea\n/gone: missing"],
+  ["request", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''const page = try http.request("HEAD", base + path)
+        match page.status {
+            200 => print(`{path}: {page.body.len()} bytes`),
+            _ => print(`{path}: missing`),
+        }''', "/menu: 0 bytes\n/gone: missing"],
+  ["open", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''const session = try http.open(base)
+        const page = try session.get(path)
+        session.close()
+        match page.status {
+            200 => print(`{path}: {page.body.text() ?? ""}`),
+            _ => print(`{path}: missing`),
+        }''', "/menu: tea\n/gone: missing"],
+  ["get_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of(3))''', '''match http.get_json<Int>(base + path) {
+            ok(n) => print(`{path}: {n}`),
+            err(e) => match e {
+                HttpError.Status(code) => print(`{path}: status {code}`),
+                _ => print(`{path}: {e}`),
+            },
+        }''', "/menu: 3\n/gone: status 404"],
+  ["post_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of(3))''', '''match http.post_json<Int>(base + path, json.of(1)) {
+            ok(n) => print(`{path}: {n}`),
+            err(e) => match e {
+                HttpError.Status(code) => print(`{path}: status {code}`),
+                _ => print(`{path}: {e}`),
+            },
+        }''', "/menu: 3\n/gone: status 404"],
+  ["new_client", "use std.http\nuse std.net", '''http.text(200, "tea")''', '''const page = try http.new_client().get(base + path)
+        match page.status {
+            200 => print(`{path}: {page.body.text() ?? ""}`),
+            _ => print(`{path}: missing`),
+        }''', "/menu: tea\n/gone: missing"],
+]

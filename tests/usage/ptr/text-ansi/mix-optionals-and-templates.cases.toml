@@ -1,0 +1,61 @@
+schema = 1
+item = "ptr.text_ansi"
+category = "mix"
+about = "p.text_ansi() on plain ASCII, which reads the same on every system, together with another feature: {how}."
+spec = "6.4, 10.7, 2.7, 1.7, 3.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, ptr.from_int, for, if let, fn, operator.optional-chain, string.upper, operator.default, string"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["if-let-or-else", "if let takes the text, and the else branch runs for the null pointer", "", '''unsafe {
+        const mode: Ptr<UInt8> = alloc(5)
+        const letters: [UInt8] = [116, 101, 115, 116]
+        for i in 0..letters.len() {
+            mode[i] = letters[i]
+        }
+        const settings: [Ptr<UInt8>] = [mode, Ptr.from_int(0)]
+        for setting in settings {
+            if let value = setting.text_ansi() {
+                print(value)
+            } else {
+                print("unset")
+            }
+        }
+        free(mode)
+    }''', "test\nunset"],
+  ["optional-chain-in-a-function", "a safe function gives the text in capitals with ?., or none for the null pointer", '''fn shouted(p: Ptr<UInt8>) -> String? {
+    unsafe { p.text_ansi()?.upper() }
+}
+
+''', '''const word: Ptr<UInt8> = unsafe { alloc(3) }
+    unsafe {
+        word[0] = 111
+        word[1] = 107
+    }
+    const nothing: Ptr<UInt8> = unsafe { Ptr.from_int(0) }
+    print(shouted(word) ?? "-", shouted(nothing) ?? "-")
+    unsafe { free(word) }''', "OK -"],
+  ["in-a-template", "the text, with a fallback, is filled into a string template", "", '''unsafe {
+        const user: Ptr<UInt8> = alloc(4)
+        user[0] = 114
+        user[1] = 97
+        user[2] = 109
+        print(`user: {user.text_ansi() ?? "nobody"}`)
+        free(user)
+    }''', "user: ram"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "texts"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

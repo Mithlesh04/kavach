@@ -5,14 +5,14 @@ about = "random.pick from {name} always gives {shown}."
 spec = "14.15"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.random
 
 fn main() {
     const items: [String] = {items}
     print(`[{{random.pick(items) ?? "none"}}]`)
 }
-"""
+'''
 expect_output = ["[{shown}]"]
 columns = ["name", "items", "shown"]
 rows = [

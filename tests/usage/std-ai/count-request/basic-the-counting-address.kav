@@ -1,0 +1,13 @@
+// Item: std.ai.Anthropic.count_request
+// Category: basic
+// About: Anthropic's counting request goes to its token counting endpoint.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: https://api.anthropic.com/v1/messages/count_tokens
+
+fn main() {
+    const call = AskCall(model: Model(name: "claude-haiku-5-5"), prompt: "Refund order 7?", schema: Json.Null, strict: false)
+    print(Anthropic().count_request(call)?.url ?? "no counting call")
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "deprecated"
+category = "edges"
+about = "A deprecated function with {what} warns where it is called, and runs."
+spec = "12.6, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{line}
+fn paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+fn to_paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+{top}fn main() {
+{prep}    print({call})        // warning: deprecated
+}
+'''
+expect_output = ["{out}"]
+expect_warning = true
+columns = ["case", "line", "top", "prep", "call", "out", "what"]
+rows = [
+  ["unicode-message", "deprecated \"पुराना नाम: to_paise लिखें\" fix to_paise(rupees, extra)", "", "", "paise(12)", "1200", "a message in Devanagari"],
+  ["fix-with-a-literal", "deprecated \"use to_paise instead\" fix to_paise(rupees, 0)", "", "", "paise(12)", "1200", "a `fix` that passes a literal"],
+  ["fix-by-name", "deprecated \"use to_paise instead\" fix to_paise(extra: extra, rupees: rupees)", "", "", "paise(12)", "1200", "a `fix` that names its arguments in another order"],
+  ["fix-with-an-operator", "deprecated \"use to_paise instead\" fix to_paise(rupees * 1, extra)", "", "", "paise(5 + 7)", "1200", "a `fix` that uses a parameter inside an operator"],
+]

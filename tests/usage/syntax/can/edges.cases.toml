@@ -1,0 +1,28 @@
+schema = 1
+item = "can"
+category = "edges"
+about = "An agent {how}, and its handler runs."
+spec = "8.3, 8.8, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability"
+template = '''
+{top}agent Clerk {
+    {grant}on record(amount: Int) -> Int ! Error {
+        {body}
+    }
+}
+
+fn main() ! Error {
+    const clerk = Clerk.start({impls})
+    print(try clerk.record(12))
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "top", "grant", "body", "impls", "out"]
+rows = [
+  ["no-can", "with no `can` line, whose handler touches nothing", "", "", "amount * 2", "", "24"],
+  ["whole-and-both-methods-called", "granted a whole capability, whose handler calls both its methods", "type LedgerError = Full | Denied(reason: String)\n\ncapability Ledger {\n    fn add(amount: Int) -> Int ! LedgerError\n    fn total() -> Int ! LedgerError\n}\n\ntype Book: Ledger {\n    fn add(self, amount: Int) -> Int ! LedgerError {\n        amount\n    }\n\n    fn total(self) -> Int ! LedgerError {\n        7\n    }\n}\n\n", "can Ledger\n\n    ", "(try Ledger.add(amount)) + (try Ledger.total())", "Ledger: Book()", "19"],
+  ["granted-and-never-called", "granted a method its handler never calls", "type LedgerError = Full | Denied(reason: String)\n\ncapability Ledger {\n    fn add(amount: Int) -> Int ! LedgerError\n}\n\ntype Book: Ledger {\n    fn add(self, amount: Int) -> Int ! LedgerError {\n        amount\n    }\n}\n\n", "can Ledger.add\n\n    ", "amount + 1", "Ledger: Book()", "13"],
+  ["built-in-never-used", "granted a built-in capability its handler never uses", "", "can Clock\n\n    ", "amount - 2", "", "10"],
+]

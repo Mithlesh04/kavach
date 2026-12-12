@@ -1,0 +1,29 @@
+// Item: kavach-cli.audit-verify
+// Category: forms
+// About: kavach audit verify --key checks each record's Ed25519 signature too, and prints how many records it checked, each signed by the key.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log --key 11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/RefundBot/audit.log
+//     2026-11-02T10:14:07Z RefundBot request#1 Payments.refund(order_id: 1042, amount: 40)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_1")
+//       prev: 0000000000000000000000000000000000000000000000000000000000000000
+//       signature: xw5HAP3WY4P4137JWp4z122AK4T44LSfbCa3OXnDSrL6NpGOjCh1trpu3GcBCqfQfTBsb9bwgKaEoz1mlRJqBg==
+//     2026-11-02T10:15:30Z RefundBot request#2 Payments.refund(order_id: 1043, amount: 25)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_2")
+//       prev: 73d5872b39a5b6f1738d85fa58af6ce6c07b358339765f2b31446dfd5f2854e0
+//       signature: IBNlgg4JYSgpamcJttOZ/TvWFDDu5MEAG624dv+bmN3Q6orPNptwGvC4U7LoxHmOfIgnIRgPhZxjHqtkBTfIAw==
+// expect output: ok: 2 records, each following the one before, each signed by the key
+// expect exit: 0
+
+fn main() {
+    print("refunds are open")
+}

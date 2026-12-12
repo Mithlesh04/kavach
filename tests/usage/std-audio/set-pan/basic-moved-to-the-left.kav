@@ -1,0 +1,28 @@
+// Item: std.audio.Voice.set_pan
+// Category: basic
+// About: A sound moved all the way to the left while it plays goes on playing.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.play, std.audio.sound, std.audio.Voice.is_playing, std.audio.Voice.stop
+// Needs: audio
+// expect output: true
+
+use std.audio
+
+/// A quiet hum of `seconds` seconds, made in the program.
+fn hum(seconds: Int) -> Sound {
+    let samples: [Float32] = []
+    for _ in 0..seconds * 1_000 {
+        samples.push(Float32(0.1))
+    }
+    audio.sound(samples, 1_000, 1)
+}
+
+fn main() ! AudioError uses Audio, Console {
+    const engine = try audio.play(hum(2), looped: true)
+    engine.set_pan(-1.0)
+    print(engine.is_playing())
+    engine.stop()
+}

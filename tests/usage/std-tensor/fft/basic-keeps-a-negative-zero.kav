@@ -1,0 +1,15 @@
+// Item: std.tensor.Tensor.fft
+// Category: basic
+// About: A length that is a power of two gives -0.0 where the input holds one: the fft of [-0.0] is [-0.0].
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of
+// expect output: [-0.0]
+
+use std.tensor
+
+fn main() {
+    print(tensor.of([-0.0]).fft().re.items)
+}

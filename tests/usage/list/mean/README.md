@@ -11,7 +11,7 @@
 | [nest-per-class](nest-per-class.kav) | nest | positive | mean inside map |
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then mean |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | if let over dict values, a match with a guard, a field after filter, an error function, a generic key, tasks, a method's closure, examples, a default argument from a constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one, opposites, halves, thirds, Int8 without overflow, exact floats, Decimal thirds |
 | [misuse-average](misuse-average.kav) | misuse | negative | `average` |
 | [misuse-no-lambda](misuse-no-lambda.kav) | misuse | negative | mean with no lambda |

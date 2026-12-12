@@ -1,0 +1,19 @@
+// Item: std.devices.open_serial_id
+// Category: fails
+// About: open_serial_id, which open_serial is built on, refuses a baud of 0 with Failed before any port is opened.
+// Spec: 14.18
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.devices.close_serial, catch
+// expect output: Failed(path: "usage-no-such-port", reason: "0 isn't a baud rate")
+
+use std.devices
+
+fn main() uses Serial, Console {
+    const id = devices.open_serial_id("usage-no-such-port", 0) catch e => {
+        print(e)
+        return
+    }
+    devices.close_serial(id)
+}

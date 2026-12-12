@@ -1,0 +1,32 @@
+schema = 1
+item = "deprecated"
+category = "nest"
+about = "A call to a deprecated function {what} warns, and the function runs."
+spec = "12.6, 1.7, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{line}
+fn paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+fn to_paise(rupees: Int, extra: Int = 0) -> Int {
+    rupees * 100 + extra
+}
+
+{top}fn main() {
+{prep}    print({call})        // warning: deprecated
+}
+'''
+expect_output = ["{out}"]
+expect_warning = true
+columns = ["case", "line", "top", "prep", "call", "out", "what"]
+rows = [
+  ["arithmetic", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "paise(1) + 5", "105", "inside arithmetic"],
+  ["a-template", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "`{paise(12)} paise`", "1200 paise", "inside a template"],
+  ["a-list", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "[paise(1), 7].len()", "2", "inside a list literal"],
+  ["an-if-condition", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "if paise(1) > 50 { \"big\" } else { \"small\" }", "big", "inside an if's condition"],
+  ["the-replacements-argument", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "to_paise(paise(1))", "10000", "inside a call of its replacement"],
+  ["a-match", "deprecated \"use to_paise instead\" fix to_paise(rupees, extra)", "", "", "match paise(1) { 100 => \"one rupee\", _ => \"other\" }", "one rupee", "as the value a match looks at"],
+]

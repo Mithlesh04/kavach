@@ -1,0 +1,21 @@
+schema = 1
+item = "spawn"
+category = "chain"
+about = "The task spawn gives feeds the next call: {chain}."
+spec = "9.1, 5.2, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "top", "body", "out"]
+rows = [
+  ["waited-at-once", "fn square(n: Int) -> Int {\n    n * n\n}\n\n", "print((spawn square(4)).wait() catch 0)", "16"],
+  ["waited-then-list-methods", "fn evens(n: Int) -> [Int] {\n    (0..n).to_list().filter(e => e % 2 == 0)\n}\n\n", "const tens = ((spawn evens(6)).wait() catch []).map(e => e * 10)\n    print(tens.sum(t => t))", "60"],
+  ["waited-twice-gives-the-same", "fn square(n: Int) -> Int {\n    n * n\n}\n\n", "const task = spawn square(5)\n    print(task.wait() catch 0, task.wait() catch 0)", "25 25"],
+  ["waited-with-try-then-arithmetic", "fn square(n: Int) -> Int {\n    n * n\n}\n\nfn run() -> Int ! Error {\n    (try (spawn square(3)).wait()) + 1\n}\n\n", "print(run() catch 0)", "10"],
+]

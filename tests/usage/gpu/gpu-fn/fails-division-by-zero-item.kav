@@ -1,0 +1,19 @@
+// Item: gpu fn
+// Category: fails
+// About: A `gpu fn` dividing by an item that is 0 panics, as the same division does on the CPU.
+// Spec: 15.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda
+// Needs: gpu
+// expect panic
+
+gpu fn share(total: Int32, people: Int32) -> Int32 {
+    total / people
+}
+
+fn main() {
+    const groups: [Int32] = [4, 2, 0]
+    print(groups.map(people => share(12, people)))
+}

@@ -1,0 +1,119 @@
+schema = 1
+item = "list.push"
+category = "mix"
+about = "push {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["onto-dict-entries-in-a-for-loop", "adds to a dict entry's list when the key is there, in a for loop over a module constant", "1.13, 4.4, 4.1, 2.19, 1.11", "module-constant, for, if, dict, dict.contains_key, string.slice", '''const words = ["apple", "avocado", "banana"]''', '''let groups: {String: [String]} = {:}
+    for w in words {
+        const key = w[:1]
+        if groups.contains_key(key) {
+            groups[key].push(w)
+        } else {
+            groups[key] = [w]
+        }
+    }
+    print(groups)''', "{\"a\": [\"apple\", \"avocado\"], \"b\": [\"banana\"]}"],
+  ["in-match-arms-with-break", "runs in match arms over union variants, one with a guard, until an arm breaks the loop", "4.3, 2.6, 4.4, 4.6", "match, union, for, break", '''type Event = Click(x: Int) | Key(name: String) | Quit''', '''let log: [String] = []
+    for e in [Event.Click(x: 3), Event.Key(name: "q"), Event.Quit, Event.Click(x: 9)] {
+        match e {
+            Event.Click(x) if x > 5 => log.push("far click"),
+            Event.Click(x) => log.push(`click {x}`),
+            Event.Key(name) => log.push(`key {name}`),
+            Event.Quit => break,
+        }
+    }
+    print(log)''', '["click 3", "key q"]'],
+  ["values-that-try-gives", "adds numbers read with try in a function that can fail, and main catches the error", "5.2, 5.3, 5.5, 2.1", "try, catch, for, int", '''fn parse_all(lines: [String]) -> [Int] ! Error {
+    let numbers: [Int] = []
+    for line in lines {
+        numbers.push(try Int(line))
+    }
+    numbers
+}''', '''print(parse_all(["4", "15"]) catch [])
+    print(parse_all(["4", "x"]) catch [0])''', "[4, 15]\n[0]"],
+  ["optional-field-through-a-chain", "adds what ?. and ?? give for an optional field of each record", "2.4, 2.7, 4.4", "record, optional, operator.optional-chain, operator.default, for, string.upper", '''type User {
+    name: String
+    nick?: String
+}''', '''let labels: [String] = []
+    for u in [User(name: "Asha", nick: "ash"), User(name: "Ravi")] {
+        labels.push(u.nick?.upper() ?? u.name)
+    }
+    print(labels)''', '["ASH", "Ravi"]'],
+  ["in-a-generic-function", "runs in nested loops of a generic function, given text and numbers", "2.9, 4.4", "generics, for", '''fn repeat_each<T>(items: [T], times: Int) -> [T] {
+    let out: [T] = []
+    for item in items {
+        for _ in 0..times {
+            out.push(item)
+        }
+    }
+    out
+}''', '''print(repeat_each(["a", "b"], 2), repeat_each([7], 3))''', '["a", "a", "b", "b"] [7, 7, 7]'],
+  ["in-a-record-method", "changes the field of a copy in a record's method, which chains", "2.4, 2.5, 1.11", "record, list.len", '''type Cart {
+    items: [String]
+
+    fn with_item(self, item: String) -> Cart {
+        let next = self
+        next.items.push(item)
+        next
+    }
+}''', '''const cart = Cart(items: ["tea"]).with_item("jam").with_item("rusk")
+    print(cart.items.len(), cart)''', '3 Cart(items: ["tea", "jam", "rusk"])'],
+  ["until-a-limited-list-is-full", "fills a list with a limit in a while loop that asks is_full", "2.2, 4.5, 1.13", "module-constant, while, list.is_full", '''const readings = [5, 8, 13, 21]''', '''let window: [Int]<max: 3> = []
+    let i = 0
+    while not window.is_full() {
+        window.push(readings[i])
+        i += 1
+    }
+    print(window, i)''', "[5, 8, 13] 3"],
+  ["results-of-spawned-tasks", "collects what each spawned task gives, in a for loop over the tasks", "9.1, 5.3, 4.4", "spawn, task.wait, catch, for", '''fn squares_upto(n: Int) -> [Int] {
+    let out: [Int] = []
+    for i in 1..=n {
+        out.push(i * i)
+    }
+    out
+}''', '''const tasks = [spawn squares_upto(2), spawn squares_upto(3)]
+    let results: [[Int]] = []
+    for t in tasks {
+        results.push(t.wait() catch [])
+    }
+    print(results)''', "[[1, 4], [1, 4, 9]]"],
+  ["two-lists-returned-as-a-tuple", "fills two lists in an if and else, given back as a tuple that const takes apart", "3.2, 2.3, 1.12, 4.1", "named-arguments, tuple, destructuring, if, for", '''fn split_marks(marks: [Int], bar: Int = 35) -> ([Int], [Int]) {
+    let high: [Int] = []
+    let low: [Int] = []
+    for m in marks {
+        if m >= bar {
+            high.push(m)
+        } else {
+            low.push(m)
+        }
+    }
+    (high, low)
+}''', '''const (passed, failed) = split_marks([80, 20, 35])
+    print(`passed {passed}, failed {failed}`)''', "passed [80, 35], failed [20]"],
+  ["in-a-test-block", "is checked by a test block on the function that uses it", "11.8, 4.4", "test, assert, for, if, int.is_even", '''fn collect_evens(xs: [Int]) -> [Int] {
+    let out: [Int] = []
+    for n in xs {
+        if n.is_even() {
+            out.push(n)
+        }
+    }
+    out
+}
+
+test "collect_evens keeps the even numbers in order" {
+    assert collect_evens([6, 7, 8]) == [6, 8]
+}''', '''print(collect_evens([1, 2, 3, 4]))''', "[2, 4]"],
+]

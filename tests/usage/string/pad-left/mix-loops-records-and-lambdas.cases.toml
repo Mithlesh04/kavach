@@ -1,0 +1,66 @@
+schema = 1
+item = "string.pad_left"
+category = "mix"
+about = "{about}"
+spec = "14.2, 2.1, 2.19, 4.3, 4.4, 2.2, 2.4, 2.5, 2.7, 3.2, 3.3, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, dict, match, string.len, string.slice, list.map, list.max, lambda, named-arguments, string.lines, operator.default, dict.get, operator.optional-chain, record, record.methods"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["dict-loop-in-a-template", "A for loop over a dict keyed by text right-aligns each price inside a template.", "", '''
+    const prices = {"tea": 5, "biscuits": 120}
+    for (name, price) in prices {
+        print(`{name}:{String(price).pad_left(5)}`)
+    }''', '''
+tea:    5
+biscuits:  120'''],
+  ["match-guard-on-the-length", "A match with a guard cuts text that is too long and pads text that is short.", '''
+fn cell(text: String, width: Int) -> String {
+    match text.len() {
+        n if n > width => text[:width],
+        _ => text.pad_left(width),
+    }
+}
+
+''', '''
+    print(`|{cell("12345678", 5)}|`)
+    print(`|{cell("42", 5)}|`)''', '''
+|12345|
+|   42|'''],
+  ["lambda-with-a-named-fill", "A lambda given to map pads each number with zeros, the fill given by name.", "", '''
+    print([7, 42, 365].map(n => String(n).pad_left(3, fill: '0')))''', '["007", "042", "365"]'],
+  ["lines-to-the-widest", "Each line is padded with dots to the width of the widest one, which max finds.", "", '''
+    const text = `1\n22\n333`
+    const width = text.lines().map(l => l.len()).max() ?? 0
+    for line in text.lines() {
+        print(line.pad_left(width, '.'))
+    }''', '''
+..1
+.22
+333'''],
+  ["dict-get-optional-chain", "pad_left runs through ?. on a dict's get, and ?? gives a default for a missing key.", "", '''
+    const codes = {"in": "91"}
+    print(codes.get("in")?.pad_left(4, '0') ?? "????")
+    print(codes.get("us")?.pad_left(4, '0') ?? "????")''', '''
+0091
+????'''],
+  ["record-method", "A record's method pads its number with zeros to make a label.", '''
+type Invoice {
+    number: Int
+
+    fn label(self) -> String {
+        const digits = String(self.number).pad_left(5, '0')
+        `INV-{digits}`
+    }
+}
+
+''', '''
+    print(Invoice(number: 42).label())''', "INV-00042"],
+]

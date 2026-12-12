@@ -1,0 +1,30 @@
+schema = 1
+item = "extend"
+category = "places"
+about = "A method added by extend is called in this place: {place}."
+spec = "2.5, 1.13, 3.3, 9.1, 4.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+extend Int {
+    fn doubled(self) -> Int {
+        self * 2
+    }
+}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["8"]
+columns = ["place", "top", "body"]
+rows = [
+  ["a-module-constant", "const eight = 4.doubled()\n\n", "print(eight)"],
+  ["a-lambda", "", "const twice = (n: Int) => n.doubled()\n    print(twice(4))"],
+  ["a-task", "", "const task = spawn {\n        4.doubled()\n    }\n    print(task.wait() catch 0)"],
+  ["a-match-arm", "", "const n = 4\n    print(match n {\n        0 => 0,\n        _ => n.doubled(),\n    })"],
+  ["a-for-loop", "", "for n in [4] {\n        print(n.doubled())\n    }"],
+  ["a-method-of-another-type", "type Box {\n    size: Int\n\n    fn twice(self) -> Int {\n        self.size.doubled()\n    }\n}\n\n", "print(Box(size: 4).twice())"],
+  ["a-text-template", "", "print(`{4.doubled()}`)"],
+  ["a-default-argument", "fn padded(n: Int = 4.doubled()) -> Int {\n    n\n}\n\n", "print(padded())"],
+]

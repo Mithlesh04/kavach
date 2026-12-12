@@ -14,7 +14,9 @@ The dimension files are at the top; each method has a folder.
 | [convert.cases.toml](convert.cases.toml) | convert | positive, 7 rows | to a list, to text, into smaller and larger rings |
 | [ops.cases.toml](ops.cases.toml) | ops | positive, 10 rows | `==`, `!=`, order item by item, chains, in tuples and lists |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 2 rows | comparing a ring with a list, or rings of other item types |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types × size × first items × nesting × let/const, pairwise |
+| [limits-bound-past.cases.toml](limits-bound-past.cases.toml) | limits | negative, 3 rows | a limit in the type past 4,294,967,294, or below 0 |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types (with `Bytes` and the sized types of values.toml) × size × first items × nesting × let/const, pairwise |
+| [shapes-nested.matrix.toml](shapes-nested.matrix.toml) | shapes | positive, matrix | items that carry their own numbers (a list of at most 2 or exactly 3, a dict, a set, a ring, `Bytes<len: 2>`, fixed places) × the size × fill × let/const, pairwise, with an item past its own limit as the bad value |
 | [capacity/](capacity/README.md) | method | 17 cases | `Ring.capacity(n)` |
 | [contains/](contains/README.md) | method | 19 cases | `ring.contains` |
 | [first/](first/README.md) | method | 17 cases | `ring.first` |

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen, list.map, list.sum
+// Uses: std.http.serve, std.http.read_json, std.http.json_response, std.http.text, std.json.of, std.net.listen, list.sum
 // Needs: net
 // expect output: 2 lines, total 70
 
@@ -26,7 +26,7 @@ pub type Quote {
 
 fn price(r: Request) -> Response {
     const cart = http.read_json<[Line]>(r) catch _ => return http.text(400, "not a cart")
-    http.json_response(200, json.of(Quote(lines: cart.len(), total: cart.map(l => l.price * l.qty).sum())))
+    http.json_response(200, json.of(Quote(lines: cart.len(), total: cart.sum(l => l.price * l.qty))))
 }
 
 fn main() ! Error {

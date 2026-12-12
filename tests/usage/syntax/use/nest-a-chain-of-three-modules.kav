@@ -1,0 +1,35 @@
+// Item: use
+// Category: nest
+// About: The entry file uses one module, which uses a second, which uses a third; each sees only what it brings in itself.
+// Spec: 10.2, 10.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "demo"
+//     version = "0.1.0"
+//     edition = "2026"
+// File: src/money.kav
+//     pub fn rupees(paise: Int) -> String {
+//         `₹{paise / 100}.{paise % 100}`
+//     }
+// File: src/cart.kav
+//     use money
+//
+//     pub fn total_text(prices: [Int]) -> String {
+//         money.rupees(prices.sum(p => p))
+//     }
+// File: src/receipt.kav
+//     use cart.{total_text}
+//
+//     pub fn line(prices: [Int]) -> String {
+//         `total {total_text(prices)}`
+//     }
+// expect output: total ₹12.50
+
+use receipt
+
+fn main() {
+    print(receipt.line([1000, 250]))
+}

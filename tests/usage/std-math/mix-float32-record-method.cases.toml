@@ -1,0 +1,39 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A record's method gives {call} for Float32 amounts, and an if/else in a for loop names each level bright or dim."
+spec = "14.5, 2.1, 2.4, 2.5, 4.1, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, record.methods, for, if, string, float"
+template = '''
+use std.math
+
+type Fade {
+    start: Float32
+    end: Float32
+
+    fn at(self, amount: Float32) -> Float32 {
+        {call}
+    }
+}
+
+fn main() {
+    const fade = Fade(start: {s}, end: {e})
+    const amounts: [Float32] = [{ams}]
+    for amount in amounts {
+        const level = fade.at(amount)
+        if level > 0.5 {
+            print(`{{amount}}: bright {{level}}`)
+        } else {
+            print(`{{amount}}: dim {{level}}`)
+        }
+    }
+}
+'''
+expect_output = ["{o1}", "{o2}", "{o3}"]
+columns = ["case", "func", "call", "s", "e", "ams", "o1", "o2", "o3"]
+rows = [
+  ["smoothstep", "std.math.smoothstep", "math.smoothstep(self.start, self.end, amount)", "0.0", "10.0", "2.5, 5.0, 7.5", "2.5: dim 0.15625", "5.0: dim 0.5", "7.5: bright 0.84375"],
+  ["mix", "std.math.mix", "math.mix(self.start, self.end, amount)", "0.0", "2.0", "0.25, 0.5, 0.75", "0.25: dim 0.5", "0.5: bright 1.0", "0.75: bright 1.5"],
+]

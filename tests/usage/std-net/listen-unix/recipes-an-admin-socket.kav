@@ -1,0 +1,45 @@
+// Item: std.net.listen_unix
+// Category: recipes
+// About: A service answers commands on an admin socket, one per connection, until it is told to stop.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.connect_unix, std.net.Listener.accept, string.trim
+// Needs: net, files
+// expect output: pong
+// expect output: stopping
+
+use std.net
+
+fn admin(listener: Listener) ! NetError uses Net {
+    while true {
+        const conn = try listener.accept()
+        const command = (((try conn.read().timeout(5.seconds)) ?? Bytes([])).text() ?? "").trim()
+        const answer = if command == "ping" { "pong" } else if command == "stop" { "stopping" } else { "unknown" }
+        try conn.write(answer.bytes())
+        conn.close()
+        if command == "stop" {
+            break
+        }
+    }
+    listener.close()
+}
+
+fn send(path: String, command: String) -> String ! NetError uses Net {
+    const conn = try net.connect_unix(path)
+    try conn.write(command.bytes())
+    let reply = Bytes([])
+    while true {
+        reply = reply + ((try conn.read().timeout(5.seconds)) ?? break)
+    }
+    reply.text() ?? "?"
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("admin.sock")
+    const server = spawn admin(listener)
+    print(try send("admin.sock", "ping"))
+    print(try send("admin.sock", "stop"))
+    try server.wait()
+}

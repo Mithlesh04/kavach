@@ -1,0 +1,74 @@
+schema = 1
+item = "char.is_digit"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["words-loop-with-continue", "is_digit inside all picks out the words of a line that are numbers, and continue skips the rest.", "14.2, 4.4, 4.6, 1.8", "string.words, string.chars, list.all, lambda, for, continue, if, operator.compound-assignment", "", '''    const line = "order 42 has 3 items and 7b codes"
+    let numbers = 0
+    for word in line.words() {
+        if not word.chars().all(c => c.is_digit()) {
+            continue
+        }
+        numbers += 1
+    }
+    print(numbers)''', "2"],
+  ["match-guard-reads-the-value", "is_digit is a guard in a match arm, and the digit's value is its code point less that of '0'.", "14.2, 4.3, 2.1, 1.7", "match, string.chars, for, char", '''fn read(c: Char) -> String {
+    match c {
+        '-' => "minus",
+        _ if c.is_digit() => `digit {Int(c) - Int('0')}`,
+        _ => "other",
+    }
+}
+
+''', '''    for c in "-7x".chars() {
+        print(read(c))
+    }''', "minus\ndigit 7\nother"],
+  ["find-index-with-if-let", "is_digit inside find_index finds where the number of a code starts, read with if let and a slice.", "14.2, 4.2, 2.19, 1.7", "list.find_index, string.chars, lambda, if let, string.slice", "", '''    const code = "INV-2041"
+    if let at = code.chars().find_index(c => c.is_digit()) {
+        print(`number starts at {at}: {code[at:]}`)
+    } else {
+        print("no number")
+    }''', "number starts at 4: 2041"],
+  ["find-with-a-default", "is_digit on each text's first character is the test of find, with ?? for when none passes.", "14.2, 2.7, 2.19", "list.find, string.index, lambda, operator.default", "", '''    const codes = ["abc", "x9", "7up", "42"]
+    print(codes.find(c => c[0].is_digit()) ?? "none")
+    print(["abc"].find(c => c[0].is_digit()) ?? "none")''', "7up\nnone"],
+  ["dict-keyed-by-text", "is_digit counts the digits of each phone number in a dict keyed by name, shown in a template.", "14.2, 2.2, 4.4, 1.7", "dict, for, list.count, string.chars, lambda", "", '''    const phones = {"asha": "+91 98450", "ravi": "n/a"}
+    for (name, phone) in phones {
+        const digits = phone.chars().count(c => c.is_digit())
+        print(`{name}: {digits} digits`)
+    }''', "asha: 7 digits\nravi: 0 digits"],
+  ["fail-and-catch", "is_digit decides when a function fails with its own error, and catch turns the error into text.", "14.2, 5.1, 5.3, 1.11, 2.6", "fail, catch, union, for, list.enumerate, string.chars, string.len", '''type PinError = TooShort(length: Int) | NotDigit(at: Int)
+
+fn check_pin(pin: String) -> String ! PinError {
+    if pin.len() < 4 {
+        fail PinError.TooShort(length: pin.len())
+    }
+    for (i, c) in pin.chars().enumerate() {
+        if not c.is_digit() {
+            fail PinError.NotDigit(at: i)
+        }
+    }
+    pin
+}
+
+''', '''    for pin in ["4821", "12", "48a1"] {
+        print(check_pin(pin) catch e => `{e}`)
+    }''', "4821\nTooShort(length: 2)\nNotDigit(at: 2)"],
+  ["named-argument-default", "is_digit filters the characters in a function whose limit has a default, called with and without the named argument.", "14.2, 3.2, 2.19", "named-arguments, list.filter, list.join, string.chars, string.slice, lambda", '''fn digits_of(text: String, limit: Int = 3) -> String {
+    text.chars().filter(c => c.is_digit()).join("")[:limit]
+}
+
+''', '''    print(digits_of("a1b2c3d4"))
+    print(digits_of("a1b2c3d4", limit: 2))''', "123\n12"],
+]

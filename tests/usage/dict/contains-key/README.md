@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-computed-key](inputs-computed-key.kav) | inputs | positive | a key made by trim and lower |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | keys of every built-in value type; empty, one key and two |
 | [nest-in-filter](nest-in-filter.kav) | nest | positive | the test of a list's filter |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-generic-with-a-bound.cases.toml](mix-generic-with-a-bound.cases.toml) | mix | positive, 5 rows | in a generic function with a `Number` bound, keys of several types |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, none value, case, -0.0, tuple, dict and Unicode keys |
 | [edges-nan-key](edges-nan-key.kav) | edges | positive | a NaN key found again |
 | [misuse-contains](misuse-contains.kav) | misuse | negative | `contains` on a dict |

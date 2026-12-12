@@ -1,0 +1,57 @@
+schema = 1
+item = "bytes.get"
+category = "mix"
+about = "get together with other features: {with}."
+spec = "2.13, 2.7, 2.19, 1.8, 1.11, 2.1, 2.2, 2.3, 3.3, 4.3, 4.4, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, match, operator.default, bytes.text, dict, tuple, list.map, lambda"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["in-a-for-loop-past-the-end-with-a-default", "", '''    const data = "hi".bytes()
+    for i in 0..4 {
+        print(data.get(i) ?? 0)
+    }''', "104\n105\n0\n0"],
+  ["in-a-while-condition-that-finds-a-zero-byte", "", '''    const raw = Bytes([75, 97, 118, 0, 88])
+    let end = 0
+    while (raw.get(end) ?? 0) != 0 {
+        end += 1
+    }
+    print(raw.text(0, end) ?? "?")''', "Kav"],
+  ["matched-with-none-and-a-guard", '''fn kind(byte: UInt8?) -> String {
+    match byte {
+        none => "past the end",
+        n if n < 32 => "control",
+        n => `byte {n}`,
+    }
+}
+
+''', '''    const data = Bytes([9, 65, 200])
+    for i in [0, 1, 5] {
+        print(kind(data.get(i)))
+    }''', "control\nbyte 65\npast the end"],
+  ["at-places-kept-in-a-dict-keyed-by-text", "", '''    const header = Bytes([2, 5])
+    const fields = {"version": 0, "flags": 1, "size": 9}
+    for (name, at) in fields {
+        print(`{name}={header.get(at) ?? 255}`)
+    }''', "version=2\nflags=5\nsize=255"],
+  ["in-a-lambda-given-to-map", "", '''    const data = Bytes([1, 2, 3])
+    print([0, 2, 7].map(i => data.get(i)))''', "[1, 3, none]"],
+  ["with-a-place-worked-out-below-zero", '''fn before(data: Bytes, i: Int) -> UInt8? {
+    data.get(i - 1)
+}
+
+''', '''    const data = Bytes([1, 2, 3])
+    print(before(data, 0), before(data, 2))''', "none 2"],
+  ["in-a-tuple-of-optionals", '''fn ends(data: Bytes) -> (UInt8?, UInt8?) {
+    (data.get(0), data.get(data.len() - 1))
+}
+
+''', '''    print(ends(Bytes([7, 8, 9])), ends("".bytes()))''', "(7, 9) (none, none)"],
+]

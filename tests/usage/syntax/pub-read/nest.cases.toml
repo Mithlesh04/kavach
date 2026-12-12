@@ -1,0 +1,52 @@
+schema = 1
+item = "pub(read)"
+category = "nest"
+about = "A pub(read) field that holds a record with its own pub(read) field is read from another module {how}."
+spec = "10.1, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub, record"
+template = '''
+use bank
+
+fn main() {
+    const a = bank.open("Asha", 40)
+    print({read})
+    print(a.wallet.doubled())
+}
+'''
+expect_output = ["{out}", "80"]
+columns = ["how", "read", "out"]
+rows = [
+  ["through-both-fields", "a.wallet.balance", "40"],
+  ["the-inner-record-whole", "a.wallet", "Wallet(balance: 40)"],
+  ["in-arithmetic", "a.wallet.balance * 2", "80"],
+  ["through-a-pub-method", "a.wallet.doubled()", "80"],
+  ["in-a-template", "`{a.owner}: {a.wallet.balance}`", "Asha: 40"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/bank.kav" = '''
+pub type Wallet {
+    pub(read) balance: Int
+
+    pub fn doubled(self) -> Int {
+        self.balance * 2
+    }
+}
+
+pub type Account {
+    pub owner: String
+    pub(read) wallet: Wallet
+}
+
+pub fn open(owner: String, balance: Int) -> Account {
+    Account(owner: owner, wallet: Wallet(balance: balance))
+}
+'''

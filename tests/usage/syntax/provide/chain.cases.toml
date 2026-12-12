@@ -1,0 +1,26 @@
+schema = 1
+item = "provide"
+category = "chain"
+about = "{what} feeds the next call."
+spec = "3.12, 2.7, 4.8"
+since = "1.0.0"
+source = "ai"
+uses = "operator.optional-chain, operator.default, string.upper, string.len"
+template = '''
+type Theme {
+    name: String
+}
+{top}
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["what", "top", "expr", "out"]
+rows = [
+  ["the-blocks-value-in-parentheses", "\nfn label() -> String {\n    (Theme.current() ?? Theme(name: \"plain\")).name\n}\n", "(provide Theme = Theme(name: \"dusk\") { label() }).upper()", "DUSK"],
+  ["the-blocks-value-then-len", "\nfn label() -> String {\n    (Theme.current() ?? Theme(name: \"plain\")).name\n}\n", "(provide Theme = Theme(name: \"dusk\") { label() }).len()", "4"],
+  ["current-then-a-field-with-optional-chain", "", "provide Theme = Theme(name: \"dawn\") { Theme.current()?.name ?? \"none\" }", "dawn"],
+  ["current-then-a-method-on-its-field", "", "provide Theme = Theme(name: \"dawn\") { (Theme.current()?.name ?? \"none\").upper() }", "DAWN"],
+  ["current-outside-then-a-default", "", "Theme.current()?.name ?? \"no theme\"", "no theme"],
+]

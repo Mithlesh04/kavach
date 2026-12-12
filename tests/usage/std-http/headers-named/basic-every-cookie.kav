@@ -1,0 +1,19 @@
+// Item: std.http.Request.headers_named
+// Category: basic
+// About: headers_named gives every value of a header that came more than once, in the order they came.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: ["session=abc", "theme=dark"]
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [
+        Header(name: "cookie", value: "session=abc"),
+        Header(name: "accept", value: "text/html"),
+        Header(name: "cookie", value: "theme=dark"),
+    ], body: Bytes([]))
+    print(r.headers_named("cookie"))
+}

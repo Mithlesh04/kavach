@@ -1,0 +1,99 @@
+schema = 1
+item = "std.compress.encode"
+category = "mix"
+about = "Data encoded as {format} comes back whole after {through.says}."
+spec = "14.21, 2.13, {through.spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.compress.decode, string.repeat, string.bytes, {through.uses}"
+strength = "pairwise"
+template = '''
+{through.head}use std.compress
+
+{through.decls}fn main() ! Error {
+    const data = "tea, milk, jam; ".repeat(40).bytes()
+    const packed = compress.encode(data, Format.{format})
+{through.code}
+    print(back == data)
+}
+'''
+expect_output = ["true"]
+
+[axes]
+format = ["Gzip", "Deflate", "Zstd", "Brotli", "Lz4"]
+
+[[axes.through]]
+name = "base64-text"
+says = "it is written as base64 text and read back"
+spec = "14.20, 5.2, 5.5"
+uses = "std.base64.encode, std.base64.decode, try"
+head = '''
+use std.base64
+'''
+decls = ""
+code = '''
+    const text = base64.encode(packed)
+    const back = try compress.decode(try base64.decode(text), Format.{format})'''
+
+[[axes.through]]
+name = "url-safe-base64-without-padding"
+says = "it is written as URL-safe base64 with no padding, as a cookie holds it, and read back"
+spec = "14.20, 5.2, 5.5"
+uses = "std.base64.encode, std.base64.decode, try, named-arguments"
+head = '''
+use std.base64
+'''
+decls = ""
+code = '''
+    const cookie = base64.encode(packed, url: true, pad: false)
+    const back = try compress.decode(try base64.decode(cookie, url: true), Format.{format})'''
+
+[[axes.through]]
+name = "a-header-in-front"
+says = "three header bytes are put in front of it and sliced off again"
+spec = "2.19, 5.2, 5.5"
+uses = "bytes, try"
+head = ""
+decls = ""
+code = '''
+    const framed = "KV1".bytes() + packed
+    const back = try compress.decode(framed[3:], Format.{format})'''
+
+[[axes.through]]
+name = "a-record-field"
+says = "it is kept in a record with its format, and decoded from the record's fields"
+spec = "2.4, 5.2, 5.5"
+uses = "record, try"
+head = ""
+decls = '''
+type Packet {
+    format: Format
+    body: Bytes
+}
+
+'''
+code = '''
+    const packet = Packet(format: Format.{format}, body: packed)
+    const back = try compress.decode(packet.body, packet.format)'''
+
+[[axes.through]]
+name = "a-dict-keyed-by-its-name"
+says = "it is stored in a dict under the format's header name and read out with ??"
+spec = "2.2, 2.7, 5.2, 5.5"
+uses = "dict, std.compress.Format.name, operator.default, try"
+head = ""
+decls = ""
+code = '''
+    const stored = {[Format.{format}.name()]: packed}
+    const back = try compress.decode(stored[Format.{format}.name()] ?? Bytes([]), Format.{format})'''
+
+[[axes.through]]
+name = "a-spawned-task"
+says = "a spawned task decodes it and wait gives the bytes"
+spec = "9.1, 5.2, 5.5"
+uses = "spawn, try"
+head = ""
+decls = ""
+code = '''
+    const task = spawn compress.decode(packed, Format.{format})
+    const back = try task.wait()'''

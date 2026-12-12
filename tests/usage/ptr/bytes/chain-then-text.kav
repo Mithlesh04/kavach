@@ -1,0 +1,26 @@
+// Item: ptr.bytes
+// Category: chain
+// About: The copied bytes go on to Bytes.text().
+// Spec: 6.4, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, bytes.text
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: hi
+
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(2)
+        data.write(0, 104)
+        data.write(1, 105)
+        print(data.bytes(2).text() ?? "?")
+        free(data)
+    }
+}

@@ -1,0 +1,15 @@
+// Item: std.vec.Vec3.length_squared
+// Category: basic
+// About: length_squared works on a Vec2 of whole numbers, as it needs no square root.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 25
+
+use std.vec
+
+fn main() {
+    const cell: Vec2<Int> = Vec2(x: 3, y: 4)
+    print(cell.length_squared())
+}

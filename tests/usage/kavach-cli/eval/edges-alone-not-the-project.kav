@@ -1,0 +1,21 @@
+// Item: kavach-cli.eval
+// Category: edges
+// About: kavach eval runs its expression alone, with no project, so a function of the project around it is an unknown name: exit code 1.
+// Spec: 10.9, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach eval "total()"
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// expect exit: 1
+
+fn total() -> Int {
+    [120, 80].sum(p => p)
+}
+
+fn main() {
+    print(total())
+}

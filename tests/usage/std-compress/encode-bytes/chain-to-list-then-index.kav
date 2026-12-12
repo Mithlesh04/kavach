@@ -1,0 +1,15 @@
+// Item: std.compress.encode_bytes
+// Category: chain
+// About: The bytes encode_bytes gives in gzip, format 0, go on to to_list, and start with gzip's first magic byte, 0x1f.
+// Spec: 14.21, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.to_list
+// expect output: 31
+
+use std.compress
+
+fn main() {
+    print(compress.encode_bytes("receipt".bytes(), 0, 6).to_list()[0])
+}

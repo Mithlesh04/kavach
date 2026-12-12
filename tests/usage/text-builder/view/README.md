@@ -14,7 +14,7 @@ Conformance: [text-builders-change-in-place](../../../conformance/02-types/text-
 | n/a | nest | | It is called inside other calls in the recipes case |
 | [chain-split-and-count](chain-split-and-count.kav) | chain | positive | A view's split counts the fields of a builder with nothing copied. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-optionals-and-records.cases.toml](mix-loops-optionals-and-records.cases.toml) | mix | positive, 6 rows | view in a lines loop, compared with a String, find with ??, split into a dict, kept in a record field, sliced in a template |
 | [edges-kept-after-clear](edges-kept-after-clear.kav) | edges | positive | A view taken before clear keeps the text the builder had. |
 | [misuse-view-as-string](misuse-view-as-string.kav) | misuse | negative | A view is not a String: where a String is taken, to_string copies the text out. |
 | n/a | fails | | It never fails (2.18) |

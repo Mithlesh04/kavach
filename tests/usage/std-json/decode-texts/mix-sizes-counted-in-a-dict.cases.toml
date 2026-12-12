@@ -1,0 +1,48 @@
+schema = 1
+item = "std.json.decode_texts"
+category = "mix"
+about = "CSV lines are split in a for loop, a lambda that closes over a marker makes it none, catch continues past a bad line, and a match with a guard counts each size in a dict: {name}."
+spec = "2.12, 2.4, 2.6, 2.2, 3.3, 4.3, 4.6, 5.3, 1.13, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, union, record, for, continue, catch, lambda, list.map, list.len, string.split, if, match, dict, operator.default, let"
+template = '''
+use std.json
+
+type Size = Small | Large
+
+type Order {
+    name: String
+    size: Size
+    qty: Int = 1
+}
+
+const columns = ["name", "size", "qty"]
+
+fn main() {
+    const blank = "-"
+    let per_size: {String: Int} = {:}
+    for line in {lines} {
+        const cells = line.split(",").map(c => if c == blank { none } else { c })
+        const names = if cells.len() == 2 { ["name", "size"] } else { columns }
+        const order = json.decode_texts<Order>(names, cells) catch _ => {
+            continue
+        }
+        const key = match order.size {
+            Size.Large if order.qty > 9 => "bulk",
+            Size.Large => "large",
+            Size.Small => "small",
+        }
+        per_size[key] = (per_size[key] ?? 0) + order.qty
+    }
+    print(per_size)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "lines", "shown"]
+rows = [
+  ["each-size",                  '["pen,Small,2", "box,Large,12", "bag,Large,3"]', '{"small": 2, "bulk": 12, "large": 3}'],
+  ["a-qty-left-to-its-default",  '["pen,Small", "ink,Small,4"]',                   '{"small": 5}'],
+  ["bulk-added-twice",           '["pen,Small,x", "pad,Large,10", "pad,Large,10"]', '{"bulk": 20}'],
+  ["every-line-refused",         '["pen,Medium,2", "cap,Large,-", "lid,small,1"]', '{:}'],
+]

@@ -5,13 +5,13 @@ about = "is_leap_year({year}) is {leap}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(time.is_leap_year({year}))
 }
-"""
+'''
 expect_output = ["{leap}"]
 columns = ["name", "year", "leap"]
 rows = [

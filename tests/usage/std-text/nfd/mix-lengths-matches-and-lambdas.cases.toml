@@ -1,0 +1,34 @@
+schema = 1
+item = "std.text.nfd"
+category = "mix"
+about = "nfd together with {with}."
+spec = "14.9, 1.7, 2.1, 2.2, 4.3, 4.4, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, dict, dict.keys, list.map, list.count, lambda, string.len, string.chars"
+template = '''
+use std.text
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["lengths-in-a-template-in-a-loop", '''    for word in [`na\u{EF}ve`, "plain"] {
+        print(`{word.len()} -> {text.nfd(word).len()}`)
+    }''', "5 -> 6\n5 -> 5"],
+  ["match-arms-on-the-difference-in-length", '''    for word in [`\u{C5}ngstr\u{F6}m`, "metre"] {
+        const kind = match text.nfd(word).len() - word.len() {
+            0 => "no accents",
+            n => `{n} accents`,
+        }
+        print(kind)
+    }''', "2 accents\nno accents"],
+  ["a-key-in-brackets-of-a-dict", '''    const forms = {[text.nfd(`\u{E9}t\u{E9}`)]: "split", "ete": "plain"}
+    print(forms.keys().map(k => k.len()))''', "[5, 3]"],
+  ["a-lambda-in-count-over-chars", '''    const dish = `Cr\u{E8}me br\u{FB}l\u{E9}e`
+    print(text.nfd(dish).chars().count(c => Int(c) >= 768 and Int(c) <= 879))''', "3"],
+  ["code-points-from-a-lambda-in-map", '''    print(text.nfd(`\u{F1}`).chars().map(c => Int(c)))''', "[110, 771]"],
+]

@@ -5,13 +5,13 @@ about = "On two {type} values, `{a} ** {b}` is {out}."
 spec = "1.8, 2.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const base: {type} = {a}
     const exponent: {type} = {b}
     print(base ** exponent)
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["type", "a", "b", "out"]
 rows = [

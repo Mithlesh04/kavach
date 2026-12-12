@@ -1,0 +1,46 @@
+schema = 1
+item = "function-values"
+category = "types"
+about = "A function value of type {form.type_name} over {elem.type}, {form.about}."
+spec = "3.4, 2.1, 2.7, 5.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fn, lambda, catch"
+strength = "pairwise"
+template = """
+{form.top}fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "plain"
+type_name = "fn(T) -> T"
+about = "kept in a typed const"
+top = "fn keep(value: {elem.type}) -> {elem.type} {\n    value\n}\n\n"
+body = "const op: fn({elem.type}) -> {elem.type} = keep\n    print(op({elem.sample}))"
+
+[[axes.form]]
+name = "optional-result"
+type_name = "fn(T) -> T?"
+about = "whose result is read with ??"
+top = "fn find(value: {elem.type}) -> {elem.type}? {\n    value\n}\n\n"
+body = "const op: fn({elem.type}) -> {elem.type}? = find\n    print(op({elem.sample}) ?? {elem.other})"
+
+[[axes.form]]
+name = "can-fail"
+type_name = "fn(T) -> T ! E"
+about = "that can fail, handled with catch"
+top = "type Problem = Missing\n\nfn load(value: {elem.type}) -> {elem.type} ! Problem {\n    value\n}\n\n"
+body = "const op: fn({elem.type}) -> {elem.type} ! Problem = load\n    print(op({elem.sample}) catch {elem.other})"
+
+[[axes.form]]
+name = "two-parameters"
+type_name = "fn(Bool, T) -> T"
+about = "with a Bool before the value"
+top = "fn when(keep: Bool, value: {elem.type}) -> {elem.type} {\n    if keep { value } else { value }\n}\n\n"
+body = "const op: fn(Bool, {elem.type}) -> {elem.type} = when\n    print(op(true, {elem.sample}))"

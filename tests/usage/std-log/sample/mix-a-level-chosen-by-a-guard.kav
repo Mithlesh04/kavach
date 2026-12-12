@@ -1,0 +1,27 @@
+// Item: std.log.sample
+// Category: mix
+// About: Match arms with guards pick the sampler's level, and its count runs across the levels together.
+// Spec: 14.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: ERROR Slow(ms: 1500)
+// expect output: WARN Slow(ms: 900)
+
+use std.log
+
+type Slow: LogEvent {
+    ms: Int
+}
+
+fn main() {
+    const slow = log.sample<Slow>(every: 2)
+    for ms in [1500, 120, 900, 80] {
+        match ms {
+            n if n > 1000 => slow.error(Slow(ms: n)),
+            n if n > 500 => slow.warn(Slow(ms: n)),
+            n => slow.info(Slow(ms: n)),
+        }
+    }
+}

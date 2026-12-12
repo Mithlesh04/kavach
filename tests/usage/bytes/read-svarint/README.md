@@ -13,8 +13,9 @@ Conformance: [bytes-read-signed-varints](../../../conformance/02-types/bytes-rea
 | n/a | types | | It takes and gives fixed types; a `Bytes<len: n>` goes where `Bytes` does, as declare-fixed.cases.toml shows |
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | The value read_svarint gives is used in a comparison. |
 | [chain-after-push](chain-after-push.kav) | chain | positive | read_svarint reads back what push_svarint wrote. |
+| [chain-after-both-pushes](chain-after-both-pushes.kav) | chain | positive | Bytes from push_varint and push_svarint read back as whole records, value first. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-loops-and-matches.cases.toml](mix-with-loops-and-matches.cases.toml) | mix | positive, 4 rows | read_svarint in a while loop then summed, in a match with a guard, through `?.` in a dict keyed by text, and in a lambda |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-no-place](misuse-no-place.kav) | misuse | negative | read_svarint needs the place to read from. |
 | n/a | fails | | It never fails: a number past the end or past 64 bits gives `none` |

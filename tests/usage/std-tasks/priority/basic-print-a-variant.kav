@@ -1,0 +1,15 @@
+// Item: std.tasks.Priority
+// Category: basic
+// About: A Priority is one of Low, Normal and High, and prints as its variant's name.
+// Spec: 9.9, 2.6, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: High
+
+use std.tasks
+
+fn main() {
+    const level = tasks.Priority.High
+    print(level)
+}

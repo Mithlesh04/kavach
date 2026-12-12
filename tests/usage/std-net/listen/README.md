@@ -6,9 +6,17 @@
 |---|---|---|---|
 | [basic-any-free-port](basic-any-free-port.kav) | basic | positive | port 0 picks a free port, named by the address |
 | n/a | forms | | not required for a function |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | the address as a literal, joined text, and with `reuse_port` named |
+| [types.matrix.toml](../types.matrix.toml) | types | positive, 3 combinations | gives a `Listener`, kept with its type written, as an optional and in a list: combinations `func=listen` |
 | [nest-address-of-a-new-listener](nest-address-of-a-new-listener.kav) | nest | positive | the listener used inside an expression |
 | [chain-accept-then-read-text](chain-accept-then-read-text.kav) | chain | positive | accept, read, text and upper in one chain |
+| [places.matrix.toml](../places.matrix.toml) | places | positive, 5 combinations | in a function with `uses Net`, a spawned task, a lambda, a `match` arm and a `for` loop: combinations `func=listen` |
+| [places-in-a-test.cases.toml](../places-in-a-test.cases.toml) | places | positive, 1 row | in a `test` block given `uses Net`: row `std.net.listen` |
+| [mix-with-a-host-limit.cases.toml](../mix-with-a-host-limit.cases.toml) | mix | positive, 1 row | inside `uses Net(host: "127.0.0.1")`, which allows its addresses: row `std.net.listen` |
+| [mix-orders-decoded-into-a-record-with-defaults](mix-orders-decoded-into-a-record-with-defaults.kav) | mix | positive | JSON lines decoded into a record with defaults, answered by the `JsonError`'s variant, four client tasks waited in order |
+| [mix-a-plan-record-on-the-fake-network.cases.toml](../mix-a-plan-record-on-the-fake-network.cases.toml) | mix | positive, 1 row | in a `test` block given `Net = fake`, with an address from a record with a default and an optional field: row `std.net.listen` |
+| [mix-denied-inside-a-limit-not-outside.matrix.toml](../mix-denied-inside-a-limit-not-outside.matrix.toml) | mix | failure, 3 combinations | `Denied` inside `uses Net(host: "localhost")`, directly, in a spawned task and in a lambda, matched in a `catch` arm; the same call outside works: combinations `func=listen` |
 | [edges-two-listeners-get-two-ports](edges-two-listeners-get-two-ports.kav) | edges | positive | two listeners at port 0 get different ports |
 | [conformance: net-listeners-share-a-port-when-asked](../../../conformance/14-standard-library/net-listeners-share-a-port-when-asked.kav) | edges | positive | `reuse_port: true` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | an address already taken, without a port, or with a port past 65535 |

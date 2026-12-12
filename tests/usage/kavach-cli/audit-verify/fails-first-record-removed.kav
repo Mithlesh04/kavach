@@ -1,0 +1,22 @@
+// Item: kavach-cli.audit-verify
+// Category: fails
+// About: A log whose first record was removed starts with a prev that is not 64 zeros, so kavach audit verify ends with exit code 1.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/RefundBot/audit.log
+//     2026-11-02T10:15:30Z RefundBot request#2 Payments.refund(order_id: 1043, amount: 25)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_2")
+//       prev: 0bc5beb4b3e3deee09994777a8b9bd3eeee4f50b3624637c41f5905dee9890ac
+// expect exit: 1
+
+fn main() {
+    print("refunds are open")
+}

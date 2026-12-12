@@ -1,0 +1,77 @@
+schema = 1
+item = "list.flat_map"
+category = "mix"
+about = "flat_map {what}."
+spec = "2.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["records-to-labels", "on records, with map inside its lambda reading the record's other field", "2.4, 1.11", "record, list.map", '''type Order {
+    id: Int
+    items: [String]
+}''', '''const orders = [Order(id: 1, items: ["tea", "bun"]), Order(id: 2, items: []), Order(id: 3, items: ["jam"])]
+    print(orders.flat_map(o => o.items.map(i => `{o.id}:{i}`)))''', '["1:tea", "1:bun", "3:jam"]'],
+  ["match-in-the-lambda", "on union variants, with a match in its lambda giving none, one or two items", "2.6, 4.3, 1.11", "union, match", '''type Cell = Blank | Word(text: String) | Pair(a: String, b: String)''', '''const cells = [Cell.Word(text: "a"), Cell.Blank, Cell.Pair(a: "b", b: "c")]
+    print(cells.flat_map(c => match c {
+        Cell.Word(text) => [text],
+        Cell.Blank => [],
+        Cell.Pair(a, b) => [a, b],
+    }))''', '["a", "b", "c"]'],
+  ["optionals-to-lists", "turns a list of optionals into the values they hold, through a named function with if let", "2.7, 4.2, 3.4, 1.11", "optional, if let, function-values", '''fn phones(maybe: String?) -> [String] {
+    if let p = maybe { [p] } else { [] }
+}''', '''const numbers: [String?] = ["98200", none, "99870"]
+    print(numbers.flat_map(phones))''', '["98200", "99870"]'],
+  ["tuples-in-a-for-loop", "makes tuples of two lists, taken apart in a for loop", "1.13, 2.3, 4.4", "module-constant, tuple, for, list.map", '''const sizes = ["S", "M"]''', '''const colours = ["red", "blue"]
+    for (colour, size) in colours.flat_map(c => sizes.map(s => (c, s))) {
+        print(`{colour}-{size}`)
+    }''', "red-S\nred-M\nblue-S\nblue-M"],
+  ["try-in-the-lambda", "given a lambda that can fail, passes the first error on with try, caught in main", "5.1, 5.2, 5.3, 3.3, 1.11", "fail, try, catch, error-type, lambda, string.split, string.is_empty, list.join", '''type ParseError = Bad(part: String)
+
+fn parts(line: String) -> [String] ! ParseError {
+    if line.is_empty() {
+        fail ParseError.Bad(part: line)
+    }
+    line.split(",")
+}
+
+fn all_parts(lines: [String]) -> [String] ! ParseError {
+    try lines.flat_map(l => try parts(l))
+}''', '''print((all_parts(["a,b", "c"]) catch e => [`error: {e}`]).join(" "))
+    print((all_parts(["a", ""]) catch e => [`error: {e}`]).join(" "))''', "a b c\nerror: Bad(part: \"\")"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, then sort, given Ints and Strings", "2.9, 2.16, 14.2, 1.11", "generics, list.sort", '''fn sorted_all<T: Comparable>(groups: [[T]]) -> [T] {
+    groups.flat_map(g => g).sort()
+}''', '''print(sorted_all([[3, 1], [2]]), sorted_all([["b"], [], ["a"]]))''', "[1, 2, 3] [\"a\", \"b\"]"],
+  ["in-a-spawned-task", "of each word's characters runs in a spawned task, whose result prints after the wait", "9.1, 5.3, 14.2, 1.11", "spawn, task.wait, catch, string.chars, list.len", '''fn letters(words: [String]) -> [Char] {
+    words.flat_map(w => w.chars())
+}''', '''const job = spawn letters(["ab", "c"])
+    const got = job.wait() catch []
+    print(got, got.len())''', "['a', 'b', 'c'] 3"],
+  ["dict-pairs-and-a-range", "on a dict's pairs, each repeated by a range's map in a named function", "14.2, 2.3, 1.8", "dict, dict.to_list, tuple, list.map, operator.range", '''fn copies(name: String, count: Int) -> [String] {
+    (0..count).map(i => name)
+}''', '''const stock = {"pen": 2, "cap": 1}
+    print(stock.to_list().flat_map(p => copies(p.0, p.1)))''', '["pen", "pen", "cap"]'],
+  ["in-an-example", "of each line's words is checked by an example line", "7.6, 14.2", "example, string.words, list.len", '''fn words_of(lines: [String]) -> [String]
+    example words_of(["a b", "c"]) == ["a", "b", "c"]
+{
+    lines.flat_map(l => l.words())
+}''', '''print(words_of(["to be", "", "or not"]).len())''', "4"],
+  ["named-function-in-a-test-block", "given a named function with a require, is checked by a test block beside main", "11.8, 7.1, 3.4", "test, assert, require, function-values", '''fn neighbours(n: Int) -> [Int]
+    require n > -1000 and n < 1000
+{
+    [n - 1, n + 1]
+}
+
+test "neighbours of two numbers" {
+    assert [1, 5].flat_map(neighbours) == [0, 2, 4, 6]
+}''', '''print([10].flat_map(neighbours))''', "[9, 11]"],
+]

@@ -1,0 +1,28 @@
+// Item: std.http.get3
+// Category: mix
+// About: http.get3 is called for each URL in a for loop and a match names the error: a URL without a scheme is BadUrl before anything is sent, an https:// one fails on the fake network.
+// Spec: 14.11, 4.3, 4.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, match, list.push
+// Stages: test
+// expect test pass
+
+use std.http
+
+test "each URL's error is named" uses Net with Net = fake {
+    let seen: [String] = []
+    for url in ["https://shop.example/menu", "shop.example/menu"] {
+        const kind = match http.get3(url) {
+            ok(_) => "answered",
+            err(e) => match e {
+                HttpError.Network(_) => "network",
+                HttpError.BadUrl(_) => "bad url",
+                _ => "other",
+            },
+        }
+        seen.push(kind)
+    }
+    assert seen == ["network", "bad url"]
+}

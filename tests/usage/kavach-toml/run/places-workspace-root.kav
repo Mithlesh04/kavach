@@ -1,0 +1,33 @@
+// Item: kavach-toml.run.cores
+// Category: places
+// About: [run] in a workspace root that is a package too applies to the root's own program.
+// Spec: 10.14, 12.2, 4.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores, kavach-toml.workspace.members
+// File: kavach.toml
+//     [package]
+//     name = "rath"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [run]
+//     cores = 1
+// File: packages/router/kavach.toml
+//     [package]
+//     name = "router"
+//     version = "0.1.0"
+// File: packages/router/src/lib.kav
+//     pub(out) fn routes() -> Int {
+//         3
+//     }
+// expect output: 1
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

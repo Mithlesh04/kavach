@@ -1,0 +1,23 @@
+// Item: std.memo.Memo.call
+// Category: mix
+// About: A for loop of frames redraws a badge only in the frames where its count changed.
+// Spec: 14.37, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new, for
+// expect output: drawing 2
+// expect output: drawing 3
+
+use std.memo
+
+fn main() {
+    const badge = memo.new((count: Int) => {
+        print(`drawing {count}`)
+        `({count})`
+    })
+    const counts = [2, 2, 3, 3, 3]
+    for count in counts {
+        const _ = badge.call(count)
+    }
+}

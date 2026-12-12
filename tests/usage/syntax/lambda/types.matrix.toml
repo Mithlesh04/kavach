@@ -1,0 +1,38 @@
+schema = 1
+item = "lambda"
+category = "types"
+about = "A lambda {form.about} takes and gives a {elem.type}."
+spec = "3.3, 3.4, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "function-values, list.map"
+strength = "pairwise"
+template = """
+fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "typed-parameter"
+about = "with its parameter's type written"
+body = "const same = (value: {elem.type}) => value\n    print(same({elem.sample}))"
+
+[[axes.form]]
+name = "typed-by-its-variable"
+about = "typed by the function type of its variable"
+body = "const same: fn({elem.type}) -> {elem.type} = value => value\n    print(same({elem.sample}))"
+
+[[axes.form]]
+name = "given-to-map"
+about = "given to map, its type from the list"
+body = "const values: [{elem.type}] = [{elem.sample}]\n    const kept = values.map(value => value)\n    print(kept[0])"
+
+[[axes.form]]
+name = "with-a-block-body"
+about = "with a block body that picks one of two values"
+body = "const pick = (first: Bool, a: {elem.type}, b: {elem.type}) => {\n        if first { a } else { b }\n    }\n    print(pick(true, {elem.sample}, {elem.other}))"

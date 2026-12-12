@@ -1,0 +1,29 @@
+// Item: union.value
+// Category: mix
+// About: Each spawned task sums the values of one bag of coins, and main adds what each task's wait() gives, so the order they end in doesn't matter.
+// Spec: 2.6, 9.1, 2.2, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch, list.push, list.sum, for
+// expect output: 18
+
+type Coin = One = 1 | Two = 2 | Five = 5
+
+fn worth(coins: [Coin]) -> Int {
+    coins.sum(c => c.value())
+}
+
+fn main() {
+    const bags = [[Coin.Five, Coin.Two], [Coin.One], [Coin.Five, Coin.Five]]
+    let tasks: [Task<Int>] = []
+    for bag in bags {
+        tasks.push(spawn worth(bag))
+    }
+    let total = 0
+    for t in tasks {
+        const got = t.wait() catch 0
+        total += got
+    }
+    print(total)
+}

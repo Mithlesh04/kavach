@@ -1,0 +1,26 @@
+schema = 1
+item = "ask"
+category = "chain"
+about = "The value of an ask with its catch, {how}, feeds the next call."
+spec = "8.4, 5.3, 1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "catch"
+template = '''
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "expr", "out"]
+rows = [
+  ["text-upper", "a String's upper", "(ask<String>(\"One word\", model: offline()) catch \"calm\").upper()", "CALM"],
+  ["list-len", "a list's len", "(ask<[Int]>(\"Three numbers\", model: offline()) catch [1, 2, 3]).len()", "3"],
+  ["number-min", "a number's min", "(ask<Int>(\"A number\", model: offline()) catch 40).min(12)", "12"],
+  ["list-map-sum", "map then sum on a list", "(ask<[Int]>(\"Prices\", model: offline()) catch [2, 3]).map(p => p * 10).sum(p => p)", "50"],
+  ["text-split-len", "split then len on text", "(ask<String>(\"Tags\", model: offline()) catch \"tea,cake\").split(\",\").len()", "2"],
+]

@@ -5,13 +5,13 @@ about = "The zone {zone} writes the moment 0 as {text}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() ! Error {
     print((try time.zone("{zone}")).iso(0))
 }
-"""
+'''
 expect_output = ["{text}"]
 columns = ["name", "zone", "text"]
 rows = [

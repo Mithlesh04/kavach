@@ -1,0 +1,32 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "{from.type}'s {edge.name} value converts into {to.type}, which holds every whole number of 64 bits, exactly."
+spec = "2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn widen(value: {from.type}) -> {to.type} {
+    {to.type}(value)
+}
+
+fn main() {
+    print(widen({edge.value}))
+}
+'''
+expect_output = ["{edge.value}"]
+
+[axes]
+from = { from = "values", family = ["int"] }
+edge = [
+  { name = "smallest", value = "{from.min}" },
+  { name = "largest",  value = "{from.max}" },
+]
+to = [
+  { name = "Int-bits-65",   type = "Int<bits: 65>" },
+  { name = "Int-bits-128",  type = "Int<bits: 128>" },
+  { name = "Int-bits-256",  type = "Int<bits: 256>" },
+  { name = "BigInt",        type = "BigInt" },
+  { name = "Decimal",       type = "Decimal" },
+]

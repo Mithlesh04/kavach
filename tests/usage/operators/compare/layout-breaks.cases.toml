@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.compare"
+category = "layout"
+about = "{why}, so the statement ends where the line does (1.1)."
+spec = "1.1, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const price = 40
+    {code}
+    print(cheap)
+}
+'''
+fix = '''
+fn main() {
+    const price = 40
+    {fixed}
+    print(cheap)
+}
+'''
+expect_compile_error = true
+columns = ["case", "code", "fixed", "why"]
+rows = [
+  ["less-than-ends-a-line", "const cheap = price <    // error: syntax", "const cheap = price < 50", "A line that ends with `<` doesn't continue, as `<` also opens types"],
+  ["greater-than-ends-a-line", "const cheap = 50 >    // error: syntax", "const cheap = 50 > price", "A line that ends with `>` doesn't continue, as `>` also closes types"],
+  ["equal-starts-a-line", "const cheap = price\n        == 40    // error: syntax", "const cheap = price ==\n        40", "A line that starts with `==` doesn't continue the line before it"],
+]

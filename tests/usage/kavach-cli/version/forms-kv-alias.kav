@@ -1,0 +1,13 @@
+// Item: kavach-cli.version
+// Category: forms
+// About: kv is a short alias for kavach, so kv --version prints the compiler's version and commit, and ends with exit code 0.
+// Spec: 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kv --version
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

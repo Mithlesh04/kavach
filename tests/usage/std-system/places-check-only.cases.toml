@@ -1,0 +1,27 @@
+schema = 1
+item = "std.system.{func}"
+category = "places"
+about = "system.{func} is called in a helper function that lists System.critical.write; the case is only checked, never run, as it would change the machine."
+spec = "14.25, 3.1, 8.1"
+since = "1.0.0"
+source = "ai"
+stages = "check"
+template = '''
+use std.system
+
+fn change() ! SystemError{caps} {
+    {body}
+}
+
+fn main() ! SystemError {
+    try change()
+}
+'''
+columns = ["func", "caps", "body"]
+rows = [
+  ["terminate", " uses System.critical.write", "try system.terminate(4242)"],
+  ["free_port", " uses System.critical.write", "const _ended = try system.free_port(8080)"],
+  ["add_user", " uses System.critical.write", "try system.add_user(\"web-01\", \"a long password\")"],
+  ["remove_user", " uses System.critical.write", "try system.remove_user(\"web-01\")"],
+  ["lock", " uses System.critical.write", "try system.lock()"],
+]

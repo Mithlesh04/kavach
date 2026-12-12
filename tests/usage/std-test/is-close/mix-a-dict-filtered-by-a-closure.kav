@@ -1,0 +1,23 @@
+// Item: std.test.is_close
+// Category: mix
+// About: For each tolerance of a for loop, a lambda that closes over it filters a dict's keys by whether their pair of floats is close.
+// Spec: 14.7, 2.2, 2.3, 2.7, 3.3, 1.12, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, dict.keys, tuple, for, lambda, list.filter, destructuring, operator.default
+// expect output: rel 1e-9: ["zero"]
+// expect output: rel 0.001: ["area", "zero"]
+
+use std.test
+
+fn main() {
+    const results = {"area": (3.14159, 3.1416), "speed": (9.81, 9.8), "zero": (0.0, -0.0)}
+    for tolerance in [1e-9, 1e-3] {
+        const passing = results.keys().filter(name => {
+            const (got, want) = results[name] ?? (0.0, 1.0)
+            test.is_close(got, want, rel: tolerance)
+        })
+        print(`rel {tolerance}: {passing}`)
+    }
+}

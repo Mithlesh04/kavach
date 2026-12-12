@@ -1,0 +1,23 @@
+// Item: std.net.UdpSocket.send_all
+// Category: types
+// About: send_all takes a [Datagram], here kept with its type written and built from Bytes of two kinds: text's bytes and Bytes made from a list of numbers.
+// Spec: 14.10, 2.2, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.address
+// Needs: net
+// expect output: 2 datagrams of 3 bytes
+
+use std.net
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    const batch: [Datagram] = [
+        Datagram(data: "abc".bytes(), from: server.address()),
+        Datagram(data: Bytes([1, 2, 3]), from: server.address()),
+    ]
+    try client.send_all(batch)
+    print(`{batch.len()} datagrams of {batch[0].data.len()} bytes`)
+}

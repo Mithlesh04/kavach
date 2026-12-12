@@ -1,0 +1,20 @@
+// Item: std.process.Child.kill
+// Category: misuse
+// About: kill gives nothing, so its result can't be kept in a name.
+// Spec: 14.23, 3.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// Fix:
+//     child.kill()
+// expect compile error
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("sleep", ["30"])
+    const stopped = child.kill()       // error: no-value
+    print(stopped)
+}

@@ -1,0 +1,21 @@
+// Item: std.window.set_fullscreen
+// Category: basic
+// About: On the fake window, full screen takes the fake monitor's size and the state `Fullscreen`; leaving it gives back the size before and `Normal`.
+// Spec: 14.22, 14.22.6, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.size, std.window.state
+// expect test pass
+
+use std.window
+
+test "full screen and back" uses Window with Window = fake {
+    const win = try window.open("Slides", 800, 600)
+    win.set_fullscreen(true)
+    assert win.size() == (width: 1920, height: 1080)
+    assert win.state() == WindowState.Fullscreen
+    win.set_fullscreen(false)
+    assert win.size() == (width: 800, height: 600)
+    assert win.state() == WindowState.Normal
+}

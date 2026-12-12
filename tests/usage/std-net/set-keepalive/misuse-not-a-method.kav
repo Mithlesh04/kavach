@@ -1,0 +1,18 @@
+// Item: std.net.set_keepalive
+// Category: misuse
+// About: set_keepalive is a function of std.net that takes the connection first, not a method of Connection.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try net.set_keepalive(conn, 30.seconds, 10.seconds, 3)
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("127.0.0.1:5432")
+    try conn.set_keepalive(30.seconds, 10.seconds, 3)     // error: no-method
+    conn.close()
+}

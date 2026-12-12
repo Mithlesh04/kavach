@@ -1,0 +1,45 @@
+schema = 1
+item = "dict.is_empty"
+category = "mix"
+about = "A function that can fail checks is_empty first and fails for an unknown item; main matches each error and also uses catch with a fallback ({id})."
+spec = "2.2, 5.1, 5.3, 5.4, 2.6, 4.2, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, match, catch, if let, for, destructuring"
+template = '''
+type CartError = Empty | Unknown(item: String)
+
+fn total(cart: {{String: Int}}, prices: {{String: Int}}) -> Int ! CartError {{
+    if cart.is_empty() {{
+        fail CartError.Empty
+    }}
+    let sum = 0
+    for (item, count) in cart {{
+        if let price = prices.get(item) {{
+            sum += price * count
+        }} else {{
+            fail CartError.Unknown(item: item)
+        }}
+    }}
+    sum
+}}
+
+fn main() {{
+    const prices = {{"tea": 30, "jam": 45}}
+    const cart: {{String: Int}} = {cart}
+    match total(cart, prices) {{
+        ok(sum) => print(`total {{sum}}`)
+        err(CartError.Empty) => print("the cart is empty")
+        err(CartError.Unknown(item)) => print(`no price for {{item}}`)
+    }}
+    print(total(cart, prices) catch -1)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "cart", "shown"]
+rows = [
+  ["two-items",      '{"tea": 2, "jam": 1}',               "total 105\n105"],
+  ["empty",          '{:}',                                "the cart is empty\n-1"],
+  ["unknown-item",   '{"tea": 1, "salt": 3, "kale": 1}',   "no price for salt\n-1"],
+  ["zero-of-one",    '{"jam": 0}',                         "total 0\n0"],
+]

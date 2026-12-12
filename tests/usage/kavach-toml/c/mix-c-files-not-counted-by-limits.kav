@@ -1,0 +1,40 @@
+// Item: kavach-toml.c.sources
+// Category: mix
+// About: [limits] counts only .kav files by default, so a C file longer than file_lines is compiled and linked as usual.
+// Spec: 10.7, 12.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe, kavach-toml.limits.file_lines
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+//
+//     [limits]
+//     file_lines = 3
+//
+//     [limits.files]
+//     "src/main.kav" = 60
+// File: c/answer.c
+//     int answer(void) {
+//         int tens = 4;
+//         int ones = 2;
+//         return tens * 10 + ones;
+//     }
+// expect output: 42
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

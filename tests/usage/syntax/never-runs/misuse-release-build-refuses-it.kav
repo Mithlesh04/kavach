@@ -1,0 +1,39 @@
+// Item: never-runs
+// Category: misuse
+// About: A release build treats warnings as errors, so an else if that is never true stops it.
+// Spec: 4.7, 12.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: if
+// Stages: release
+// Known-bug: not built (spec 12.7)
+// Fix:
+//     fn grade(score: Int) -> String {
+//         if score > 90 {
+//             "great"
+//         } else if score > 50 {
+//             "good"
+//         } else {
+//             "keep going"
+//         }
+//     }
+//
+//     fn main() {
+//         print(grade(70))
+//     }
+// expect compile error
+
+fn grade(score: Int) -> String {
+    if score > 50 {
+        "good"
+    } else if score > 90 {      // error: never-runs
+        "great"
+    } else {
+        "keep going"
+    }
+}
+
+fn main() {
+    print(grade(70))
+}

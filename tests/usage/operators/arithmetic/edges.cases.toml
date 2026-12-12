@@ -5,11 +5,11 @@ about = "`{expr}` is {out}: {why}."
 spec = "1.7, 1.8, 2.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     print({expr})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "expr", "out", "why"]
 rows = [

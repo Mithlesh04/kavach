@@ -1,0 +1,19 @@
+// Item: std.term.choose
+// Category: nest
+// About: The index choose gives is used inside an addition, to print the number the person typed.
+// Spec: 14.13, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Stdin:
+//     2
+// expect output: Which floor?
+// expect output:   1. ground
+// expect output:   2. first
+// expect output: Choose 1-2: floor number 2
+
+use std.term
+
+fn main() {
+    print(`floor number {(term.choose("Which floor?", ["ground", "first"]) ?? -1) + 1}`)
+}

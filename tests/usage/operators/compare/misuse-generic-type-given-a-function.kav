@@ -1,0 +1,39 @@
+// Item: operator.compare
+// Category: misuse
+// About: A generic type whose method compares its K with == can't be given a K that holds a function: the value made is the compile error.
+// Spec: 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, record
+// Fix:
+//     const shortcuts = Shortcuts(keys: [ctrl_s.text], names: ["save"])
+//     print(shortcuts.name_of(ctrl_s.text))
+// expect compile error
+
+type Shortcuts<K> {
+    keys: [K]
+    names: [String]
+
+    fn name_of(self, key: K) -> String {
+        for i in 0..self.keys.len() {
+            if self.keys[i] == key {
+                return self.names[i]
+            }
+        }
+        "none"
+    }
+}
+
+type Key {
+    text: String
+    run: fn() -> Int
+}
+
+fn save() -> Int { 1 }
+
+fn main() {
+    const ctrl_s = Key(text: "ctrl+s", run: save)
+    const shortcuts = Shortcuts(keys: [ctrl_s], names: ["save"])      // error: operators
+    print(shortcuts.name_of(ctrl_s))
+}

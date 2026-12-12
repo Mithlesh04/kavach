@@ -12,13 +12,13 @@
 
 use std.system
 
-fn online(adapters: [Adapter]) -> Bool {
-    adapters.any(a => a.connected and a.kind != AdapterKind.Loopback)
+fn online(adapters: [system.Adapter]) -> Bool {
+    adapters.any(a => a.connected and a.kind != system.AdapterKind.Loopback)
 }
 
 fn main() {
-    const lo = Adapter(name: "lo", description: "Loopback", kind: AdapterKind.Loopback, connected: true, mbps: 0, addresses: ["127.0.0.1"])
-    const wired = Adapter(name: "eth0", description: "Wired", kind: AdapterKind.Ethernet, connected: true, mbps: 1000, addresses: ["192.0.2.10"])
+    const lo = system.Adapter(name: "lo", description: "Loopback", kind: system.AdapterKind.Loopback, connected: true, mbps: 0, addresses: ["127.0.0.1"])
+    const wired = system.Adapter(name: "eth0", description: "Wired", kind: system.AdapterKind.Ethernet, connected: true, mbps: 1000, addresses: ["192.0.2.10"])
     print(online([lo]))
     print(online([lo, wired]))
     const _now = online(system.network())

@@ -1,0 +1,55 @@
+schema = 1
+item = "bytes.of"
+category = "mix"
+about = "Bytes.of together with other features: {with}."
+spec = "2.13, 1.7, 1.11, 2.1, 2.2, 2.4, 2.5, 2.6, 3.2, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "for, bytes.plus, record, record.methods, union, match, dict, bytes.read, operator.default, named-arguments"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["joined-in-a-for-loop", "", '''    let packet: Bytes = Bytes([])
+    for n in [1, 256, 65535] {
+        packet = packet + Bytes.of<UInt16>(UInt16(n), big_endian: true)
+    }
+    print(packet)''', "Bytes(00010100ffff)"],
+  ["in-a-record-method", '''type Header {
+    kind: UInt8
+    size: UInt16
+
+    fn encode(self) -> Bytes {
+        Bytes.of<UInt8>(self.kind) + Bytes.of<UInt16>(self.size, big_endian: true)
+    }
+}
+
+''', '''    print(Header(kind: 2, size: 300).encode())''', "Bytes(02012c)"],
+  ["in-the-arms-of-a-match-on-a-union", '''type Value = Small(n: UInt8) | Big(n: UInt32)
+
+fn encode(v: Value) -> Bytes {
+    match v {
+        Value.Small(n) => Bytes.of<UInt8>(0) + Bytes.of<UInt8>(n),
+        Value.Big(n) => Bytes.of<UInt8>(1) + Bytes.of<UInt32>(n),
+    }
+}
+
+''', '''    for v in [Value.Small(n: 7), Value.Big(n: 70000)] {
+        print(encode(v))
+    }''', "Bytes(0007)\nBytes(0170110100)"],
+  ["shown-in-a-template", "", '''    const one = Bytes.of<Float>(1.0)
+    print(`float 1.0 is {one}`)''', "float 1.0 is Bytes(000000000000f03f)"],
+  ["kept-in-a-dict-keyed-by-text-and-read-back", "", '''    const values = {"low": Bytes.of<Int16>(-2), "high": Bytes.of<Int16>(300)}
+    for (name, raw) in values {
+        print(`{name} {raw} {raw.read<Int16>(0) ?? 0}`)
+    }''', "low Bytes(feff) -2\nhigh Bytes(2c01) 300"],
+  ["behind-a-named-argument-with-a-default", '''fn field(n: UInt32, network: Bool = false) -> Bytes {
+    Bytes.of<UInt32>(n, big_endian: network)
+}
+
+''', '''    print(field(1), field(1, network: true))''', "Bytes(01000000) Bytes(00000001)"],
+]

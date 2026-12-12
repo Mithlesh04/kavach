@@ -1,0 +1,52 @@
+schema = 1
+item = "package"
+category = "inputs"
+about = "A path dependency named `{path}` in [dependencies] is brought in with `{bring}`."
+spec = "10.12, 10.2, 10.3"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out)"
+template = '''
+{bring}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["hello, Ravi"]
+columns = ["name", "path", "dir", "bring", "call"]
+rows = [
+  ["plain-folder", "greeting", "greeting", "use greeting", "greeting.hello(\"Ravi\")"],
+  ["dot-slash", "./greeting", "greeting", "use greeting", "greeting.hello(\"Ravi\")"],
+  ["two-folders-deep", "libs/text/greeting", "libs/text/greeting", "use greeting", "greeting.hello(\"Ravi\")"],
+  ["names-in-braces", "greeting", "greeting", "use greeting.{hello}", "hello(\"Ravi\")"],
+  ["a-module-of-the-package", "greeting", "greeting", "use greeting.words", "words.hello(\"Ravi\")"],
+  ["a-name-from-a-module", "greeting", "greeting", "use greeting.words.{hello}", "hello(\"Ravi\")"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+greeting = { path = "{path}" }
+'''
+"{dir}/kavach.toml" = '''
+[package]
+name = "greeting"
+version = "0.1.0"
+edition = "2026"
+'''
+"{dir}/src/lib.kav" = '''
+pub(out) fn hello(name: String) -> String {
+    `hello, {{name}}`
+}
+'''
+"{dir}/src/words.kav" = '''
+pub(out) fn hello(name: String) -> String {
+    `hello, {{name}}`
+}
+'''

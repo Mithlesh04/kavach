@@ -1,0 +1,35 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function fails with an Error when `{call}`, and the loop's catch prints the error and goes on with `continue`."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 5.1, 5.3, 5.5, 4.4, 4.6, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, continue, for, string"
+template = '''
+fn accept(reading: Float) -> Float ! Error {
+    if {call} {
+        fail Error(`refused {{reading}}`)
+    }
+    reading
+}
+
+fn main() {
+    for reading in [{a}, {b}] {
+        const value = accept(reading) catch e => {
+            print(e)
+            continue
+        }
+        print(`accepted {{value}}`)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["compare", "float.compare", "reading.compare(1.5) < 0", "0.75", "2.5", "refused 0.75", "accepted 2.5"],
+  ["near", "float.near", "reading.near(0.3)", "0.30000000000000004", "0.31", "refused 0.30000000000000004", "accepted 0.31"],
+  ["is-finite", "float.is_finite", "not reading.is_finite()", "2.5", "infinity", "accepted 2.5", "refused inf"],
+  ["is-infinite", "float.is_infinite", "reading.is_infinite()", "-infinity", "2.5", "refused -inf", "accepted 2.5"],
+  ["is-nan", "float.is_nan", "reading.is_nan()", "0.0 / 0.0", "2.5", "refused NaN", "accepted 2.5"],
+]

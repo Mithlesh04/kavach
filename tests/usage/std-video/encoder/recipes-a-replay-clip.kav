@@ -1,0 +1,40 @@
+// Item: std.video.encoder
+// Category: recipes
+// About: A game records a replay of 45 pictures at 15 a second into a canvas, and says how long the clip is from its last packet's number.
+// Spec: 14.38, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, for, list.len
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 45 packets, 3 seconds
+
+use std.gpu
+use std.video
+
+/// Draws picture `i` of the replay: a red that pulses.
+fn draw_replay(canvas: Canvas, i: Int) ! GpuError uses Window {
+    const frame = try canvas.frame()
+    frame.clear(Float32(i % 15) / 15.0, 0.1, 0.2)
+    frame.show()
+}
+
+fn record_clip(fps: Int, pictures: Int) -> [Packet] ! Error uses Window {
+    const canvas = try gpu.canvas(128, 72)
+    const enc = try video.encoder(128, 72, fps)
+    let packets: [Packet] = []
+    for i in 0..pictures {
+        try draw_replay(canvas, i)
+        packets += try enc.encode(canvas)
+    }
+    packets += try enc.finish()
+    packets
+}
+
+fn main() ! Error uses Window, Console {
+    const packets = try record_clip(15, 45)
+    const seconds = (packets[packets.len() - 1].at + 1) / 15
+    print(`{packets.len()} packets, {seconds} seconds`)
+}

@@ -1,0 +1,17 @@
+// Item: for
+// Category: fails
+// About: A for that counts with no end panics when its count passes the largest Int, as i + 1 would.
+// Spec: 4.4, 1.8, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.range
+// expect output: 9223372036854775806
+// expect output: 9223372036854775807
+// expect panic
+
+fn main() {
+    for i in 9223372036854775806..infinity {
+        print(i)
+    }
+}

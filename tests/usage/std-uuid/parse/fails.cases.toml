@@ -1,0 +1,29 @@
+schema = 1
+item = "std.uuid.parse"
+category = "fails"
+about = "parse fails with Invalid(text) for {what}."
+spec = "14.36"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    match uuid.parse("{text}") {
+        ok(id) => print(`read {{id}}`),
+        err(e) => print(e),
+    }
+}
+'''
+expect_output = ['Invalid(text: "{text}")']
+columns = ["id", "text", "what"]
+rows = [
+  ["one-digit-short",   "0190163d-8694-739b-aea5-966c26f8ad9",    "35 characters, a digit short"],
+  ["one-digit-long",    "0190163d-8694-739b-aea5-966c26f8ad911",  "37 characters, a digit too many"],
+  ["urn-prefix",        "urn:uuid:0190163d-8694-739b-aea5-966c26f8ad91", "the `urn:uuid:` form"],
+  ["underscores",       "0190163d_8694_739b_aea5_966c26f8ad91",   "`_` in place of `-`"],
+  ["trailing-space",    "0190163d-8694-739b-aea5-966c26f8ad91 ",  "a space after the digits"],
+  ["capital-g",         "0190163D-8694-739B-AEA5-966C26F8AD9G",   "`G`, which is no hexadecimal digit"],
+  ["non-ascii-digit",   "0190163d-8694-739b-aea5-966c26f8ad9٣",   "a digit from another script, Arabic-Indic three"],
+  ["groups-moved",      "0190163-d8694-739b-aea5-966c26f8ad91",   "36 characters with a dash in the wrong place"],
+]

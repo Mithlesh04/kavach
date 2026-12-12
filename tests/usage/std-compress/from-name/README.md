@@ -13,6 +13,7 @@
 | [chain-from-an-accept-encoding-header](chain-from-an-accept-encoding-header.kav) | chain | positive | `split`, then `map` |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant with a default |
 | [mix-if-let](mix-if-let.kav) | mix | positive | with `if let` |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 6 rows | `?.` with examples, `match` with a `none` arm, counts in a dict, an optional record field, `fail`, spawned tasks |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | capitals and mixed case |
 | [misuse-the-optional-left-unhandled](misuse-the-optional-left-unhandled.kav) | misuse | negative | `Format?` where `Format` goes |
 | n/a | fails | | never fails: an unknown name gives `none` |

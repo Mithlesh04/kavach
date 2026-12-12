@@ -1,0 +1,47 @@
+schema = 1
+item = "json.bool"
+category = "mix"
+about = "if let on bool() decides whether a record takes its default, a for loop matches each flag, and a lambda counts the done ones: {name}."
+spec = "2.12, 2.4, 4.2, 4.3, 4.4, 3.3, 3.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, record, if let, match, for, function-values, list.map, list.filter, list.len, lambda, json.list, json.index, json.text"
+template = '''
+use std.json
+
+type Chore {
+    title: String
+    done: Bool = false
+}
+
+fn to_task(t: Json) -> Chore {
+    const title = t["title"].text() ?? "?"
+    if let done = t["done"].bool() {
+        Chore(title: title, done: done)
+    } else {
+        Chore(title: title)
+    }
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    const tasks = (doc.list() ?? []).map(to_task)
+    for task in tasks {
+        const mark = match task.done {
+            true => "x",
+            false => " ",
+        }
+        print(`[{{mark}}] {{task.title}}`)
+    }
+    print(tasks.filter(t => t.done).len(), "done")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["one-done-one-left",   '`[\{"title": "buy rice", "done": true}, \{"title": "call Ravi"}]`', "[x] buy rice\n[ ] call Ravi\n1 done"],
+  ["a-text-flag",         '`[\{"title": "pay", "done": "yes"}]`',                             "[ ] pay\n0 done"],
+  ["a-title-missing",     '`[\{"done": false}, \{"title": "ship", "done": true}]`',          "[ ] ?\n[x] ship\n1 done"],
+  ["an-empty-array",      '"[]"',                                                             "0 done"],
+  ["an-object-not-a-list", '`\{"title": "x", "done": true}`',                                "0 done"],
+]

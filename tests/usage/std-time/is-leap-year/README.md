@@ -13,6 +13,7 @@
 | [chain-count-in-a-century](chain-count-in-a-century.kav) | chain | positive | counted over a range |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant |
 | [mix-a-guard-in-a-match](mix-a-guard-in-a-match.kav) | mix | positive | the guard of a `match` arm |
+| [mix-a-filter-with-an-example.cases.toml](mix-a-filter-with-an-example.cases.toml) | mix | positive, 5 rows | a range's filter in a function with an `example`, checked by `kavach test` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | years 1, 4, 100, 400, 9999 |
 | [misuse-a-date-for-a-year](misuse-a-date-for-a-year.kav) | misuse | negative | a `Date` is refused |
 | n/a | fails | | every year gives an answer |

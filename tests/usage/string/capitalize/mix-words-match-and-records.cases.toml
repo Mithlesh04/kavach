@@ -1,0 +1,70 @@
+schema = 1
+item = "string.capitalize"
+category = "mix"
+about = "{about}"
+spec = "14.2, 4.3, 4.4, 2.2, 2.4, 2.5, 2.7, 3.2, 3.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, string.starts_with, string.is_empty, for, match, dict, dict.get, operator.optional-chain, operator.default, record, record.methods, list.map, list.find, lambda, named-arguments"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["words-in-a-template", "Each word from words is capitalized inside a template in a for loop.", "", '''
+    for name in "asha ravi".words() {
+        print(`Hello, {name.capitalize()}!`)
+    }''', '''
+Hello, Asha!
+Hello, Ravi!'''],
+  ["match-arms-on-text", "A match on text capitalizes in its arms, one with a guard, and gives a word for empty text.", '''
+fn label(status: String) -> String {
+    match status {
+        "" => "Unknown",
+        s if s.starts_with("re") => `{s.capitalize()} (again)`,
+        s => s.capitalize(),
+    }
+}
+
+''', '''
+    for status in ["paid", "refunded", ""] {
+        print(label(status))
+    }''', '''
+Paid
+Refunded (again)
+Unknown'''],
+  ["dict-get-optional", "capitalize runs through ?. on a dict's get, and ?? gives a default for a missing key.", "", '''
+    const names = {"u1": "asha"}
+    print(names.get("u1")?.capitalize() ?? "Guest")
+    print(names.get("u2")?.capitalize() ?? "Guest")''', '''
+Asha
+Guest'''],
+  ["record-method", "A record's method capitalizes its field, called in a lambda given to map.", '''
+type City {
+    name: String
+
+    fn shown(self) -> String {
+        self.name.capitalize()
+    }
+}
+
+''', '''
+    const cities = [City(name: "pune"), City(name: "delhi")]
+    print(cities.map(c => c.shown()))''', '["Pune", "Delhi"]'],
+  ["find-then-optional-chain", "find picks the first text that isn't empty, and ?. capitalizes it; only the first character changes.", "", '''
+    const entered = ["", "bOB", "ann"]
+    print(entered.find(n => not n.is_empty())?.capitalize() ?? "nobody")''', "BOB"],
+  ["named-argument-default", "A function capitalizes a parameter with a default, called with and without the named argument.", '''
+fn greet(name: String, greeting: String = "hello") -> String {
+    `{greeting.capitalize()}, {name.capitalize()}`
+}
+
+''', '''
+    print(greet("asha"))
+    print(greet("ravi", greeting: "welcome"))''', '''
+Hello, Asha
+Welcome, Ravi'''],
+]

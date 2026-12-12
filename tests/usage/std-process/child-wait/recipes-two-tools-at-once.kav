@@ -1,0 +1,24 @@
+// Item: std.process.Child.wait
+// Category: recipes
+// About: Run two checks at once, each in its own task, and wait for both before reporting.
+// Spec: 14.23, 9.1, 9.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, spawn, list.all
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn check(flag: String) -> Int ! ProcessError uses Process {
+    const child = try process.start("git", [flag])
+    child.wait().code
+}
+
+fn main() uses Process, Console {
+    const first = spawn check("--version")
+    const second = spawn check("--version")
+    const codes = [first.wait() catch -1, second.wait() catch -1]
+    print(codes.all(c => c == 0))
+}

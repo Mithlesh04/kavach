@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.agents.folder"
+category = "places"
+about = "[agents] folder in {where} is accepted, and the root's program runs as without it."
+spec = "8.5, 10.14, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"helpdesk\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_agents}\n", "packages/tickets/kavach.toml" = "[package]\nname = \"tickets\"\n{member_agents}\n", "packages/tickets/src/lib.kav" = "pub(out) fn open_count() -> Int {\n    4\n}\n" }
+template = '''
+fn main() {
+    print("no agents yet")
+}
+'''
+expect_output = ["no agents yet"]
+columns = ["name", "where", "root_agents", "member_agents"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",  "\n[agents]\nfolder = \"state/agents\"", "" ],
+  ["member",  "a member's kavach.toml",            "",                                    "\n[agents]\nfolder = \"state\"" ],
+  ["both",    "both kavach.toml files",            "\n[agents]\nfolder = \"state/agents\"", "\n[agents]\nfolder = \"state\"" ],
+]

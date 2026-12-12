@@ -16,7 +16,7 @@
 | n/a | layout | | made by the tool from the other cases |
 | n/a | types | | it takes only a `String`; an `Int` is the misuse case |
 | n/a | nest | | it gives no value to use inside an expression |
-| n/a | mix | | with pictures: [read-text/mix-picture-replaces-text](../read-text/mix-picture-replaces-text.kav) and [write-image/mix-text-replaces-picture](../write-image/mix-text-replaces-picture.kav) |
+| [mix-copy-each-line-in-a-loop](mix-copy-each-line-in-a-loop.kav) | mix | positive | records copied in a `for` loop with `continue` and `catch`, each read back |
 | n/a | fails | | the fake clipboard never fails to take text; `Unavailable` needs a machine with no clipboard |
 | [stages-native-test-not-run](stages-native-test-not-run.kav) | stages | positive | A test that reaches C runs in native code, which has no Clipboard fake yet: a test that uses the clipboard is listed as not run there, and doesn't fail kavach test. |
 | [stages-test-needs-clipboard.cases.toml](../stages-test-needs-clipboard.cases.toml), row `std.clipboard.write_text` | stages | negative | a `test` block without `uses Clipboard` is refused at check |

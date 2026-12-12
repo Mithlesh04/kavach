@@ -5,6 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-the-only-weight](basic-the-only-weight.kav) | basic | positive | one weight above 0 |
+| [basic-the-spec-weights](basic-the-spec-weights.kav) | basic | positive | the spec's weights 0.1, 0.0 and 0.9: 0 or 2, here 2 |
 | [forms-named-weights](forms-named-weights.kav) | forms | positive | `weights:` by name |
 | n/a | layout | | made by the tool from other cases |
 | [inputs-weights-from-a-variable](inputs-weights-from-a-variable.kav) | inputs | positive | a variable |
@@ -13,6 +14,7 @@
 | [chain-many-draws-skip-zero](chain-many-draws-skip-zero.kav) | chain | positive | `fold`, `map`, `all` |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | in `match` arms |
 | [mix-choose-an-enum-variant](mix-choose-an-enum-variant.kav) | mix | positive | indexes an enum's `all()` |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 8 combinations | `match` with a guard, rounds with `fold` and `count`, a record method, errors, `??`, a lambda over `split`, a task, a union's variants |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one weight, tiny and huge weights |
 | [misuse-whole-number-weights](misuse-whole-number-weights.kav) | misuse | negative | `[Int]` weights |
 | [fails-a-negative-weight](fails-a-negative-weight.kav) | fails | failure | a negative weight |

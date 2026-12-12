@@ -8,7 +8,7 @@ source = "ai"
 uses = "unsafe"
 only = "native"
 files = { "kavach.toml" = "[package]\nname = \"device\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
-template = """
+template = '''
 fn main() {
     unsafe {
         const cells: Ptr<{type}> = alloc(2)
@@ -16,7 +16,7 @@ fn main() {
         free(cells)
     }
 }
-"""
+'''
 expect_output = ["{size}"]
 columns = ["type", "size"]
 rows = [

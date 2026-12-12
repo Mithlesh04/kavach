@@ -1,0 +1,37 @@
+// Item: kavach-cli.test
+// Category: edges
+// About: A found case that still fails stays in tests/found/ under kavach test --keep, the function gets no example, and the run fails.
+// Spec: 11.4, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Command: kavach test --keep
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/lights.kav
+//     pub fn flip(on: Bool) -> Bool
+//         ensure result != on
+//     {
+//         false
+//     }
+// File: tests/found/lights.kavf
+//     flip(false)
+// Expect-file: tests/found/lights.kavf
+//     flip(false)
+// Expect-file: src/lights.kav
+//     pub fn flip(on: Bool) -> Bool
+//         ensure result != on
+//     {
+//         false
+//     }
+// expect test fail
+// expect exit: 1
+
+use lights
+
+fn main() {
+    print(lights.flip(true))
+}

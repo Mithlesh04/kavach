@@ -1,0 +1,27 @@
+schema = 1
+item = "decimal"
+category = "declare"
+about = "{type}, with its numbers written as constants known while compiling, is the same type as {plain}."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}
+
+fn same(value: {plain}) -> {plain} {
+    value
+}
+
+fn main() {
+    const value: {type} = {value}
+    print(same(value))
+}
+'''
+expect_output = ["{value}"]
+columns = ["case", "top", "type", "plain", "value"]
+rows = [
+  ["both-constants",     "const width = 10\nconst cents = 2",   "Decimal<digits: width, places: cents>",  "Decimal<digits: 10, places: 2>",   "19.99"],
+  ["digits-constant",    "const width = 4",                    "Decimal<digits: width, places: 2>",      "Decimal<digits: 4, places: 2>",    "-99.99"],
+  ["worked-out",         "const cents = 2\nconst width = cents * 5", "Decimal<places: cents, digits: width>", "Decimal<digits: 10, places: 2>", "0.5"],
+  ["widest-constant",    "const width = 65535",                "Decimal<digits: width, places: 0>",      "Decimal<digits: 65535, places: 0>", "42"],
+]

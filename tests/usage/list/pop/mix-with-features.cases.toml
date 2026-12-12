@@ -1,0 +1,95 @@
+schema = 1
+item = "list.pop"
+category = "mix"
+about = "pop {what}."
+spec = "14.2, 2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-in-a-while-loop", "empties a copy of a module constant in a while loop, each item read with if let", "1.13, 4.5, 4.2", "module-constant, while, if let, list.is_empty", '''const start = ["a", "b", "c"]''', '''let stack = start
+    while not stack.is_empty() {
+        if let top = stack.pop() {
+            print(top)
+        }
+    }''', "c\nb\na"],
+  ["matched-with-a-guard", "gives an optional that a match takes apart with none, a value, a guard and a name", "4.3, 2.7, 3.1", "match, optional, list.len", '''fn ending(stack: [Int]) -> String {
+    let rest = stack
+    match rest.pop() {
+        none => "empty",
+        0 => "ends in zero",
+        n if n < 0 => `ends below zero: {n}`,
+        n => `ends in {n}, {rest.len()} left`,
+    }
+}''', '''print([ending([]), ending([4, 0]), ending([1, -3]), ending([2, 9])])''', '["empty", "ends in zero", "ends below zero: -3", "ends in 9, 1 left"]'],
+  ["on-a-record-field", "takes the last item of a record's field through a let, with ?? for an empty one", "2.4, 2.7, 1.11", "record, operator.default", '''type Deck {
+    cards: [String]
+}''', '''let deck = Deck(cards: ["7", "K", "A"])
+    const drawn = deck.cards.pop() ?? "nothing"
+    print(drawn, deck)''', 'A Deck(cards: ["7", "K"])'],
+  ["in-an-error-function-under-try", "runs in a function that fails on an empty list, called twice under try, and main catches it", "5.2, 5.3, 5.5, 4.2", "fail, try, catch, if let, return", '''fn top(items: [Int]) -> Int ! Error {
+    let rest = items
+    if let last = rest.pop() {
+        return last
+    }
+    fail Error("empty stack")
+}
+
+fn top_sum(a: [Int], b: [Int]) -> Int ! Error {
+    try top(a) + try top(b)
+}''', '''print(top_sum([1, 5], [10]) catch -1)
+    const missing = top_sum([1], []) catch e => {
+        print(`error: {e}`)
+        -1
+    }
+    print(missing)''', "15\nerror: empty stack\n-1"],
+  ["dict-entries-in-a-for-loop", "takes from a dict's lists in place, for each key a for loop gives", "1.13, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const names = ["early", "late"]''', '''let queues = {"early": ["Asha", "Ravi"], "late": ["Meera"]}
+    for name in names {
+        const next = queues[name].pop() ?? "nobody"
+        print(`{name}: {next}`)
+    }
+    print(queues)''', "early: Ravi\nlate: Meera\n{\"early\": [\"Asha\"], \"late\": []}"],
+  ["in-a-generic-function", "runs twice in a generic function that gives a tuple of optionals", "2.9, 2.3, 1.11", "generics, tuple, optional", '''fn last_two<T>(items: [T]) -> (T?, T?) {
+    let rest = items
+    const b = rest.pop()
+    const a = rest.pop()
+    (a, b)
+}''', '''print(last_two([1, 2, 3]), last_two(["x"]))''', '(2, 3) (none, "x")'],
+  ["inside-a-spawned-task", "runs inside a task on the words of a text, read after the wait", "9.1, 5.3, 2.7", "spawn, task.wait, catch, string.words, operator.default", '''fn last_word(text: String) -> String {
+    let words = text.words()
+    words.pop() ?? ""
+}''', '''const task = spawn last_word("bring the tea")
+    print(task.wait() catch "")''', "tea"],
+  ["a-tuple-taken-apart", "gives a tuple that ?? defaults and const takes apart", "1.12, 2.3, 2.7, 1.13", "destructuring, tuple, operator.default, module-constant", '''const first_move = (0, 1)''', '''let moves = [first_move, (1, 2)]
+    const undo = moves.pop() ?? (0, 0)
+    const (from, to) = undo
+    print(`undo {from} -> {to}, {moves.len()} left`)''', "undo 1 -> 2, 1 left"],
+  ["with-a-default-argument", "runs in a while loop until a count a parameter with a default gives", "3.2, 4.5, 3.7", "named-arguments, while, list.len", '''fn trim_to(items: [Int], keep: Int = 1) -> [Int] {
+    let rest = items
+    while rest.len() > keep {
+        const _ = rest.pop()
+    }
+    rest
+}''', '''print(trim_to([1, 2, 3]), trim_to([1, 2, 3], keep: 2))''', "[1] [1, 2]"],
+  ["in-a-test-block", "is checked by a test block that the items come out last first", "11.8, 4.5", "test, assert, while, list.push, list.is_empty", '''fn pop_all(items: [String]) -> [String] {
+    let rest = items
+    let out: [String] = []
+    while not rest.is_empty() {
+        out.push(rest.pop() ?? "")
+    }
+    out
+}
+
+test "pop_all gives the items last first" {
+    assert pop_all(["a", "b"]) == ["b", "a"]
+}''', '''print(pop_all(["x", "y", "z"]))''', '["z", "y", "x"]'],
+]

@@ -1,0 +1,34 @@
+schema = 1
+item = "std.collections.zip"
+category = "mix"
+about = "Names zipped with optional scores are taken apart in a for loop and matched, with none and a guard, then the pairs are printed whole ({id})."
+spec = "14.9, 2.3, 2.7, 4.3, 4.4, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "optional, match, for, destructuring, tuple"
+template = '''
+use std.collections
+
+fn main() {
+    const names: [String] = {names}
+    const scores: [Int?] = {scores}
+    const pairs = collections.zip(names, scores)
+    for (name, score) in pairs {
+        const line = match score {
+            none => "absent"
+            points if points >= 50 => `passed with {{points}}`
+            points => `failed with {{points}}`
+        }
+        print(`{{name}}: {{line}}`)
+    }
+    print(pairs)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "names", "scores", "shown"]
+rows = [
+  ["same-length", '["Asha", "Ben", "Chen"]', "[72, none, 50]", 'Asha: passed with 72\nBen: absent\nChen: passed with 50\n[("Asha", 72), ("Ben", none), ("Chen", 50)]'],
+  ["more-names-than-scores", '["Asha", "Ben", "Chen"]', "[49]", 'Asha: failed with 49\n[("Asha", 49)]'],
+  ["more-scores-than-names", '["Dev"]', "[none, 90]", 'Dev: absent\n[("Dev", none)]'],
+  ["no-names", "[]", "[10]", '[]'],
+]

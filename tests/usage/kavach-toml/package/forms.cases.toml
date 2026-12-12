@@ -1,0 +1,30 @@
+schema = 1
+item = "kavach-toml.package.unsafe"
+category = "forms"
+about = "[package] with unsafe = true written {form} is the same setting, so the program may use an unsafe block."
+spec = "10.4, 10.11, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+files = { "kavach.toml" = "{toml}\n" }
+template = '''
+fn main() {
+    unsafe {
+        const bytes: Ptr<UInt8> = alloc(4)
+        bytes.write(1, 42)
+        print(bytes.read(1))
+        free(bytes)
+    }
+}
+'''
+expect_output = ["42"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under a [package] header",            "[package]\nname = \"buffers\"\nunsafe = true" ],
+  ["dotted",          "as dotted keys at the top",           "package.name = \"buffers\"\npackage.unsafe = true" ],
+  ["inline",          "as an inline table",                  "package = { name = \"buffers\", unsafe = true }" ],
+  ["literal-strings", "with the name as a literal string",   "[package]\nname = 'buffers'\nversion = '0.1.0'\nunsafe = true" ],
+  ["quoted-keys",     "with its keys in quotes",             "[package]\n\"name\" = \"buffers\"\n\"unsafe\" = true" ],
+  ["triple-quoted",   "with the name in triple quotes",      "[package]\nname = \"\"\"buffers\"\"\"\nunsafe = true" ],
+]

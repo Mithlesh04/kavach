@@ -1,0 +1,22 @@
+// Item: std.process.Child.each
+// Category: edges
+// About: When the program prints nothing, each never calls the function.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// expect output: done
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    // No such setting: git prints nothing at all.
+    const child = try process.start("git", ["config", "--get", "usagecase.absentkey"])
+    child.each(_ => {
+        print("a line")
+        true
+    })
+    print("done")
+}

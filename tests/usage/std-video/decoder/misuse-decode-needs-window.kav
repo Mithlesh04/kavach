@@ -1,0 +1,20 @@
+// Item: std.video.decoder
+// Category: misuse
+// About: Decoding makes a texture, so it needs `Window`, and a `pub` function must say so.
+// Spec: 14.38, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.38)
+// Fix:
+//     pub fn pictures_in(dec: VideoDecoder, p: Packet) -> Int ! VideoError uses Window {
+// expect compile error
+
+use std.video
+
+pub fn pictures_in(dec: VideoDecoder, p: Packet) -> Int ! VideoError {      // error: capability
+    (try dec.decode(p)).len()
+}
+
+fn main() {
+}

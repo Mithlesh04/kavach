@@ -22,4 +22,5 @@ rows = [
   ["bools",        "Bools",                           "[Bool]",      "[true, false]",                        "false"],
   ["text-case",    "text: capitals come first",       "[String]",    '["apple", "Éclair", "Apple"]',         "Apple"],
   ["lists",        "lists: the shorter is smaller",   "[[Int]]",     "[[1, 2, 3], [1, 2]]",                  "[1, 2]"],
+  ["list-and-its-start", "lists: one that starts the other is smaller", "[[Int]]", "[[1, 2], [1]]",          "[1]"],
 ]

@@ -1,0 +1,27 @@
+// Item: gpu fn
+// Category: nest
+// About: The result of a `gpu fn` is used inside another `gpu fn` call, an `if` condition and a string template.
+// Spec: 15.1, 4.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if
+// expect output: 200 -> 240
+// expect output: 230 -> 255
+
+gpu fn is_lit(level: Int32, floor: Int32) -> Bool {
+    level > floor
+}
+
+gpu fn brighter(level: Int32) -> Int32 {
+    (level + 40).min(255)
+}
+
+fn main() {
+    const levels: [Int32] = [10, 200, 230]
+    for level in levels {
+        if is_lit(brighter(level), 100) {
+            print(`{level} -> {brighter(level)}`)
+        }
+    }
+}

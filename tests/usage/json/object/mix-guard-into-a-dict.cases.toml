@@ -1,0 +1,35 @@
+schema = 1
+item = "json.object"
+category = "mix"
+about = "A for loop over object()'s fields matches each int() with a none arm and a guard, and keeps the counts above zero in a dict printed whole: {name}."
+spec = "2.12, 4.3, 4.4, 2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, for, destructuring, match, dict, json.int, let"
+template = '''
+use std.json
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    let stock: {String: Int} = {:}
+    for (name, value) in doc.object() ?? {:} {
+        match value.int() {
+            none => {}
+            n if n > 0 => {
+                stock[name] = n
+            }
+            _ => {}
+        }
+    }
+    print(stock)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["zero-left-out",       '`\{"pen": 3, "ink": 0, "pad": 2}`', '{"pen": 3, "pad": 2}'],
+  ["in-written-order",    '`\{"b": 1, "a": 2}`',               '{"b": 1, "a": 2}'],
+  ["a-point-is-no-int",   '`\{"pen": 2.0, "cap": 4}`',         '{"cap": 4}'],
+  ["text-and-below-zero", '`\{"pen": "3", "ink": -1}`',        '{:}'],
+  ["an-array",            '"[1, 2]"',                          '{:}'],
+]

@@ -1,0 +1,30 @@
+schema = 1
+item = "json.list"
+category = "mix"
+about = "list() gives the orders, parallel_map works out each order's units in a task of its own, and the results come back in the orders' order: {name}."
+spec = "2.12, 9.3, 2.2, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, list.parallel_map, list.sum, lambda, json.index, json.int"
+template = '''
+use std.json
+
+fn units(order: Json) -> Int {
+    (order["items"].list() ?? []).sum(item => item["qty"].int() ?? 0)
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    const orders = doc["orders"].list() ?? []
+    print(orders.parallel_map(o => units(o)))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["two-orders",          '`\{"orders": [\{"items": [\{"qty": 2}, \{"qty": 3}]}, \{"items": []}]}`',          '[5, 0]'],
+  ["items-not-a-list",    '`\{"orders": [\{"items": [\{"qty": 1}, \{"price": 9}]}, \{"items": "none"}, \{}]}`', '[1, 0, 0]'],
+  ["below-zero-counts",   '`\{"orders": [\{"items": [\{"qty": -4}, \{"qty": 4}, \{"qty": 10}]}]}`',           '[10]'],
+  ["no-orders",           '`\{"orders": []}`',                                                              '[]'],
+  ["orders-not-a-list",   '"[]"',                                                                           '[]'],
+]

@@ -1,0 +1,23 @@
+// Item: kavach-toml.test.time_budget
+// Category: fails
+// About: A test that never ends is stopped past sixty times time_budget, and kavach test names it and fails.
+// Spec: 11.9, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, while
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [test]
+//     time_budget = "1ms"
+// expect test fail
+
+test "the clock never stops ticking" {
+    let tick = 0
+    while true {
+        tick = (tick + 1) % 10
+    }
+}

@@ -1,0 +1,46 @@
+schema = 1
+item = "bytes.xxhash64"
+category = "mix"
+about = "xxhash64 together with other features: {with}."
+spec = "2.13, 1.7, 1.8, 1.11, 2.1, 2.2, 2.4, 3.3, 4.1, 4.3, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.words, string.bytes, for, if, dict, dict.contains_key, dict.len, list.map, lambda, match, record"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["as-a-dict-key-to-find-repeated-words", "", '''    let seen: {UInt64: String} = {:}
+    for word in "tea milk tea".words() {
+        const h = word.bytes().xxhash64()
+        if seen.contains_key(h) {
+            print(`{word} again`)
+        } else {
+            seen[h] = word
+        }
+    }
+    print(seen.len())''', "tea again\n2"],
+  ["equal-for-equal-bytes-made-two-ways", "", '''    print("abc".bytes().xxhash64() == Bytes([97, 98, 99]).xxhash64())''', "true"],
+  ["in-a-lambda-given-to-map", "", '''    print(["", "a"].map(t => t.bytes().xxhash64()))''', "[17241709254077376921, 15154266338359012955]"],
+  ["bucketed-by-a-match-on-the-remainder", '''fn shelf(h: UInt64) -> String {
+    match h % 4 {
+        0 => "first",
+        1 => "second",
+        _ => "other",
+    }
+}
+
+''', '''    for word in "tea milk bread".words() {
+        print(`{word} {shelf(word.bytes().xxhash64())}`)
+    }''', "tea second\nmilk first\nbread first"],
+  ["kept-in-a-record-field", '''type Entry {
+    name: String
+    sum: UInt64
+}
+
+''', '''    print(Entry(name: "tea", sum: "tea".bytes().xxhash64()))''', 'Entry(name: "tea", sum: 4741855839676419641)'],
+]

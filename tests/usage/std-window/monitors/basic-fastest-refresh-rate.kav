@@ -1,0 +1,28 @@
+// Item: std.window.monitors
+// Category: basic
+// About: A game picks the monitor that shows the most pictures a second, by `refresh_hz`: the fake's second monitor, at 144 Hz.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, for, if
+// expect test pass
+
+use std.window
+
+/// The name of the screen that shows the most pictures a second.
+fn fastest(screens: [Monitor]) -> String {
+    let best = ""
+    let rate = 0.0
+    for m in screens {
+        if m.refresh_hz > rate {
+            best = m.name
+            rate = m.refresh_hz
+        }
+    }
+    best
+}
+
+test "the 144 Hz screen is the fastest" uses Window with Window = fake {
+    assert fastest(window.monitors()) == "Fake 2"
+}

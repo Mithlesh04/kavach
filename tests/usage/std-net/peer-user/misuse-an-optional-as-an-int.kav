@@ -1,0 +1,18 @@
+// Item: std.net.Connection.peer_user
+// Category: misuse
+// About: peer_user gives an Int? that is none on TCP and on some systems, so it can't be used as an Int directly.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const uid: Int = conn.peer_user() ?? -1
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect_unix("db.sock")
+    const uid: Int = conn.peer_user()     // error: type-mismatch
+    print(uid)
+}

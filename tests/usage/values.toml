@@ -4,7 +4,9 @@
 #
 # Fields:
 #   type    the type as written in code
-#   family  int, float, decimal, bigint, bool, char, text, bytes
+#   family  int, float, decimal, bigint, bool, char, text, bytes, and sized:
+#           a number type with numbers written in it (2.9): a width, a
+#           range or places. Tables that take every family read them too.
 #   sample  a value of the type, as code
 #   other   a second value, different from sample, as code
 #   shown   how print shows `sample` (spec 1.11)
@@ -183,6 +185,60 @@ type = "Bytes"
 family = "bytes"
 sample = "Bytes([104, 105])"
 other = "Bytes([])"
+shown = "Bytes(6869)"
+min = ""
+max = ""
+
+[[value]]
+type = "Int<bits: 128>"
+family = "sized"
+sample = "170141183460469231731687303715884105727"
+other = "-5"
+shown = "170141183460469231731687303715884105727"
+min = "-170141183460469231731687303715884105728"
+max = "170141183460469231731687303715884105727"
+
+[[value]]
+type = "UInt<bits: 256>"
+family = "sized"
+sample = "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+other = "0"
+shown = "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+min = "0"
+max = "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+
+[[value]]
+type = "UInt<bits: 1>"
+family = "sized"
+sample = "1"
+other = "0"
+shown = "1"
+min = "0"
+max = "1"
+
+[[value]]
+type = "Int<range: -3..=3>"
+family = "sized"
+sample = "2"
+other = "-3"
+shown = "2"
+min = "-3"
+max = "3"
+
+[[value]]
+type = "Decimal<digits: 5, places: 2>"
+family = "sized"
+sample = "19.99"
+other = "-0.5"
+shown = "19.99"
+min = "-999.99"
+max = "999.99"
+
+[[value]]
+type = "Bytes<len: 2>"
+family = "bytes"
+sample = "Bytes([104, 105])"
+other = "Bytes([0, 255])"
 shown = "Bytes(6869)"
 min = ""
 max = ""

@@ -1,0 +1,15 @@
+// Item: std.time.zone_offset
+// Category: chain
+// About: A method is called on the offset through ?.: New York is 5 hours behind UTC.
+// Spec: 14.4, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: int.abs
+// expect output: 18000
+
+use std.time
+
+fn main() {
+    print(time.zone_offset("America/New_York", 0)?.abs() ?? 0)
+}

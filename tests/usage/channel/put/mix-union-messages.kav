@@ -1,0 +1,25 @@
+// Item: sender.put
+// Category: mix
+// About: A channel of a union carries orders and a stop message, and match on each taken value ends the loop at Stop.
+// Spec: 9.4, 2.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union, match, for, break
+// expect output: order 7
+// expect output: order 9
+
+type Message = Order(id: Int) | Stop
+
+fn main() {
+    const (send, receive) = Channel<Message>(capacity: 3)
+    send.put(Message.Order(id: 7))
+    send.put(Message.Order(id: 9))
+    send.put(Message.Stop)
+    for message in receive {
+        match message {
+            Message.Order(id) => print(`order {id}`)
+            Message.Stop => break
+        }
+    }
+}

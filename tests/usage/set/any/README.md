@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | named function, lambdas, a block lambda |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
 | [nest-in-filter](nest-in-filter.kav) | nest | positive | inside a list's filter |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-optional-values-in-a-record-field.cases.toml](mix-optional-values-in-a-record-field.cases.toml) | mix | positive, 5 rows | optional values in a record's field, `??` in a lambda over a local |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, none, Unicode, lists |
 | [misuse-some](misuse-some.kav) | misuse | negative | `some` names `any` |
 | n/a | fails | | it fails only where its lambda does |

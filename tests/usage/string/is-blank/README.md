@@ -12,7 +12,7 @@
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | is_blank is the test inside a filter. |
 | [chain-after-split](chain-after-split.kav) | chain | positive | is_blank is mapped over the parts of a split. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-lines-match-and-optionals.cases.toml](mix-lines-match-and-optionals.cases.toml) | mix | positive, 6 rows | is_blank in a loop over lines, in a match guard, after a dict's get with ??, in a filter lambda, with fail and catch, and on a record's optional field |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-char-method-on-text](misuse-char-method-on-text.kav) | misuse | negative | is_whitespace is a Char method; text uses is_blank. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

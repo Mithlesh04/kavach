@@ -12,7 +12,7 @@
 | [nest-per-group](nest-per-group.kav) | nest | positive | var inside map |
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then var |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a `.field` key with `if let`, a `match` on `none` with a guard, the correction from a default argument, dict values in a template, an error function with `try`, a `Number` bound, tasks, a `while` condition, an example, a test block with `near`, frozen tuples |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, count not above the correction, equal, floats, Int8 limits |
 | [misuse-ddof](misuse-ddof.kav) | misuse | negative | NumPy's `ddof:` |
 | n/a | fails | | var fails only where its lambda does |

@@ -1,0 +1,44 @@
+// Item: std.http.websocket
+// Category: types
+// About: The session http.websocket takes is a value of type fn(WebSocket) ! NetError, here a named function, and each message it receives is a WsMessage.
+// Spec: 14.11, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.websocket_connect, std.http.WebSocket.receive, std.http.WebSocket.send_text, std.http.WebSocket.send_bytes, std.net.listen
+// Needs: net
+// expect output: TEA
+// expect output: 3 bytes
+
+use std.http
+use std.net
+
+fn shout(ws: WebSocket) ! NetError {
+    while true {
+        const message: WsMessage = (try ws.receive()) ?? break
+        match message {
+            WsMessage.Text(text) => try ws.send_text(text.upper()),
+            WsMessage.Binary(data) => try ws.send_text(`{data.len()} bytes`),
+        }
+    }
+}
+
+fn chat(r: Request) -> Response {
+    const session: fn(WebSocket) ! NetError = shout
+    http.websocket(r, session)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, chat)
+    const ws = try http.websocket_connect(`ws://{listener.address()}/chat`)
+    try ws.send_text("tea")
+    try ws.send_bytes(Bytes([1, 2, 3]))
+    for _ in 0..2 {
+        match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+            WsMessage.Text(text) => print(text),
+            WsMessage.Binary(_) => print("binary"),
+        }
+    }
+    ws.close()
+}

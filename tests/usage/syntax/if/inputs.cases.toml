@@ -1,0 +1,35 @@
+schema = 1
+item = "if"
+category = "inputs"
+about = "An if takes its condition from {input}."
+spec = "4.1, 1.8, 2.7, 3.1"
+since = "1.0.0"
+source = "ai"
+uses = "operator.compare, operator.logic, operator.default, match, record"
+template = """
+{top}fn main() {
+    {prep}if {cond} {
+        print("yes")
+    } else {
+        print("no")
+    }
+}
+"""
+expect_output = ["yes"]
+columns = ["input", "top", "prep", "cond"]
+rows = [
+  ["a-literal", "", "", "true"],
+  ["a-const", "", "const open = true\n    ", "open"],
+  ["a-let-changed", "", "let open = false\n    open = true\n    ", "open"],
+  ["a-comparison", "", "const stock = 3\n    ", "stock > 0"],
+  ["a-chained-comparison", "", "const hour = 10\n    ", "9 <= hour < 17"],
+  ["and-or-not", "", "const paid = true\n    const blocked = false\n    ", "paid and not blocked or blocked"],
+  ["a-call", "fn ready() -> Bool {\n    true\n}\n\n", "", "ready()"],
+  ["a-method-result", "", "const names = [\"asha\", \"ravi\"]\n    ", "names.contains(\"ravi\")"],
+  ["a-record-field", "type Order {\n    paid: Bool\n}\n\n", "const order = Order(paid: true)\n    ", "order.paid"],
+  ["a-list-item", "", "const flags = [true, false]\n    ", "flags[0]"],
+  ["an-if-in-parentheses", "", "const late = false\n    ", "(if late { false } else { true })"],
+  ["a-match-in-parentheses", "", "const code = 200\n    ", "(match code { 200 => true, _ => false })"],
+  ["a-default", "", "const saved: Bool? = none\n    ", "saved ?? true"],
+  ["an-optional-compared", "", "const found: Int? = 3\n    ", "found == 3"],
+]

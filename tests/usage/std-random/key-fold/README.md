@@ -13,6 +13,7 @@
 | [chain-fold-twice](chain-fold-twice.kav) | chain | positive | `fold`, `fold`, `uniform` |
 | [places-inside-spawned-tasks](places-inside-spawned-tasks.kav) | places | positive | one `spawn cores` task per step |
 | [mix-keys-in-a-dict](mix-keys-in-a-dict.kav) | mix | positive | keys kept in a dict |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 9 combinations | a `for` loop over a range, `continue`, a generic function with a `Number` bound, a record method, optionals, `match` with a guard, errors, tasks, a tuple |
 | [edges-fold-and-split-differ](edges-fold-and-split-differ.kav) | edges | positive | against `split`; 0 and 2^32 - 1 |
 | [misuse-a-name-for-a-number](misuse-a-name-for-a-number.kav) | misuse | negative | text is refused |
 | [fails-a-negative-number](fails-a-negative-number.kav) | fails | failure | -1 |

@@ -1,0 +1,26 @@
+// Item: std.net.Connection.peer_certificate
+// Category: recipes
+// About: A database client offers SCRAM with channel binding only when the server showed a certificate to bind to.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, match
+// Needs: net
+// expect output: SCRAM-SHA-256
+
+use std.net
+
+fn mechanism(conn: Connection) -> String {
+    match conn.peer_certificate() {
+        none => "SCRAM-SHA-256",
+        _ => "SCRAM-SHA-256-PLUS",
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    print(mechanism(conn))
+    conn.close()
+}

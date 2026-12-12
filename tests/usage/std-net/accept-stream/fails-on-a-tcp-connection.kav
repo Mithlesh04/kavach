@@ -1,0 +1,30 @@
+// Item: std.net.Connection.accept_stream
+// Category: fails
+// About: accept_stream is for QUIC; on a TCP connection it fails with a NetError instead of waiting for a stream.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.accept, catch
+// Needs: net
+// expect output: not a QUIC connection
+
+use std.net
+
+fn first_stream(listener: Listener) -> String ! NetError uses Net {
+    const conn = try listener.accept()
+    const stream = conn.accept_stream() catch _ => {
+        conn.close()
+        return "not a QUIC connection"
+    }
+    conn.close()
+    `stream {stream ?? -1}`
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn first_stream(listener)
+    const conn = try net.connect(listener.address())
+    print(try server.wait())
+    conn.close()
+}

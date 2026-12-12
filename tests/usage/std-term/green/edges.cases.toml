@@ -5,13 +5,13 @@ about = "term.green gives {edge} text back unchanged when output is not a termin
 spec = "14.13"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.term
 
 fn main() {
     print(term.green({text}) == {text})
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["edge", "text"]
 rows = [

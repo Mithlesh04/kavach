@@ -1,0 +1,15 @@
+// Item: std.uuid.v7
+// Category: nest
+// About: The 13th digit of a v7 UUID's text, at index 14 after two dashes, is its version, 7.
+// Spec: 14.36, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.Uuid.display, string.index
+// expect output: 7
+
+use std.uuid
+
+fn main() {
+    print(uuid.v7().display()[14])
+}

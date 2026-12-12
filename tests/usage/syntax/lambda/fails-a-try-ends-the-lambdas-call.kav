@@ -1,0 +1,23 @@
+// Item: lambda
+// Category: fails
+// About: A try inside a lambda ends that call with the error; map passes it on, and main's try ends the program with it.
+// Spec: 3.3, 5.2, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, try, fail, error-type
+// expect exit: 1
+
+type Problem = Negative(value: Int)
+
+fn check(n: Int) -> Int ! Problem {
+    if n < 0 {
+        fail Problem.Negative(value: n)
+    }
+    n
+}
+
+fn main() ! Problem {
+    const doubled = try [3, -2, 5].map(n => try check(n) * 2)
+    print(doubled)
+}

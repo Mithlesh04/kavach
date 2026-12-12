@@ -1,0 +1,17 @@
+// Item: std.uuid.Uuid.compare
+// Category: misuse
+// About: A Uuid compares only with a Uuid; text is parsed first.
+// Spec: 14.36, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(id < (try uuid.parse("0190163d-8694-739b-aea5-966c26f8ad91")))
+// expect compile error
+
+use std.uuid
+
+fn main() ! Error {
+    const id = uuid.Uuid(high: 0, low: 1)
+    print(id < "0190163d-8694-739b-aea5-966c26f8ad91")     // error: type-mismatch
+}

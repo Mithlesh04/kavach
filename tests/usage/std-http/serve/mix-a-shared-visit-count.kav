@@ -1,0 +1,29 @@
+// Item: std.http.serve
+// Category: mix
+// About: A lambda handler counts visits in a Shared value, which handlers on any core share, while main asks three times in a for loop.
+// Spec: 14.11, 6.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: Shared, for, std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: visit 1
+// expect output: visit 2
+// expect output: visit 3
+// expect output: 3 in all
+
+use std.http
+use std.net
+
+fn main() ! Error {
+    const visits = Shared(0)
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => {
+        const n = visits.update(count => count + 1)
+        http.text(200, `visit {n}`)
+    })
+    for _ in 0..3 {
+        print((try http.get(`http://{listener.address()}/`)).body.text() ?? "")
+    }
+    print(`{visits.get()} in all`)
+}

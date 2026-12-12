@@ -1,0 +1,18 @@
+// Item: bytes.as_list
+// Category: types
+// About: The same eight bytes read as two Float32 numbers, as one Int, and, sliced to three bytes, as no whole Int32.
+// Spec: 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: bytes.slice
+// expect output: [1.0, 2.0]
+// expect output: [4611686019492741120]
+// expect output: none
+
+fn main() {
+    const data = Bytes([0, 0, 128, 63, 0, 0, 0, 64])
+    print(data.as_list<Float32>() ?? [])
+    print(data.as_list<Int>() ?? [])
+    print(data[0:3].as_list<Int32>())
+}

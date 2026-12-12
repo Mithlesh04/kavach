@@ -34,6 +34,44 @@ The whole-number types: `Int` (64 bits, signed), the sized `Int8`, `Int16`, `Int
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 28 rows | each method on a constant and on a parameter gives one result |
 | [stages-known-convert-const](stages-known-convert-const.kav) | stages | negative | A const that doesn't fit Int8 is a known value, so converting it is refused while compiling, where a parameter of the same value panics |
 | [stages-known-convert.cases.toml](stages-known-convert.cases.toml) | stages | negative, 6 rows | …(…) of a known value that doesn't fit always panics, so the compiler refuses it; the same value passed in while running panics instead (convert-past) |
+| [limits-widths.cases.toml](limits-widths.cases.toml) | limits | positive, 28 rows | `Int<bits: n>` and `UInt<bits: n>` from 1 to 256 bits take their smallest and largest |
+| [limits-widths-past.cases.toml](limits-widths-past.cases.toml) | limits | negative, 56 rows | a literal one past either end of each width |
+| [limits-widths-over.cases.toml](limits-widths-over.cases.toml) | limits | failure, 54 rows | the largest + 1 and the smallest - 1 of each width panic |
+| [limits-widest.cases.toml](limits-widest.cases.toml) | limits | positive, 4 rows | 65,535 bits, the widest, holds its ends |
+| [limits-widest-past.cases.toml](limits-widest-past.cases.toml) | limits | negative, 3 rows | a constant one past the widest width |
+| [limits-widest-over.cases.toml](limits-widest-over.cases.toml) | limits | failure, 3 rows | the widest width's ends passed while running |
+| [limits-ranges.cases.toml](limits-ranges.cases.toml) | limits | positive, 8 rows | ranges of one value, all negative, across zero, as wide as `Int` |
+| [limits-ranges-past.cases.toml](limits-ranges-past.cases.toml) | limits | negative, 7 rows | a literal one past either end of a range |
+| [limits-ranges-over.cases.toml](limits-ranges-over.cases.toml) | limits | failure, 7 rows | a range left while running panics, naming it as `a..=b` |
+| [declare-widths.cases.toml](declare-widths.cases.toml) | declare | positive, 7 rows | a width or a range's ends given as constants known while compiling |
+| [declare-widths-refused.cases.toml](declare-widths-refused.cases.toml) | declare | negative, 8 rows | a width past 1 to 65,535, an empty range |
+| [declare-width-from-a-let](declare-width-from-a-let.kav) | declare | negative | a width from a `let` is not known while compiling |
+| [convert-edges.matrix.toml](convert-edges.matrix.toml) | convert | positive, full | each type's ends into 65, 128 and 256 bits, `BigInt` and `Decimal`, exactly |
+| [convert-widths.matrix.toml](convert-widths.matrix.toml) | convert | positive and failure, full | into widths from 1 to 256 bits and ranges: each end fits, one past panics |
+| [convert-widths-try.matrix.toml](convert-widths-try.matrix.toml) | convert | positive, full | the same values one past, under `catch`: a `SizeError` |
+| [ops-mixed.matrix.toml](ops-mixed.matrix.toml) | ops | negative, pairwise | two whole-number types, or one and another number type, in each operator |
+| [mix-match-guard.cases.toml](mix-match-guard.cases.toml) | mix | positive, 20 rows | each method worked out in a `match` with `0` and a guard on the sign |
+| [mix-block-if.cases.toml](mix-block-if.cases.toml) | mix | positive, 18 rows | a block's last value doubles each method's result, and `if`/`else if` grades it |
+| [mix-dict-of-tuples.cases.toml](mix-dict-of-tuples.cases.toml) | mix | positive, 28 rows | a `for` over a dict keeps each reading beside its result in a tuple; the dict prints whole |
+| [mix-error-catch-continue.cases.toml](mix-error-catch-continue.cases.toml) | mix | positive, 24 rows | a function fails with an `Error` when the method's test holds; `catch` prints it and goes on with `continue` |
+| [mix-error-try.cases.toml](mix-error-try.cases.toml) | mix | positive, 19 rows | a function fails with a union variant past a limit; `try` in a loop passes it on, `main` catches it |
+| [mix-for-continue.cases.toml](mix-for-continue.cases.toml) | mix | positive, 24 rows | a `for` keeps the readings the method's test passes, with `continue`, and counts the rest |
+| [mix-frozen-list.cases.toml](mix-frozen-list.cases.toml) | mix | positive, 28 rows | each method mapped over a frozen list |
+| [mix-if-let.cases.toml](mix-if-let.cases.toml) | mix | positive, 28 rows | each method on a list's first item, in an `if let` with an `else` |
+| [mix-lambda-closure.cases.toml](mix-lambda-closure.cases.toml) | mix | positive, 28 rows | a lambda keeps a copy of a local label beside each method's result |
+| [mix-match-flag.cases.toml](mix-match-flag.cases.toml) | mix | positive, 24 rows | the method's test as the guard of a `match` arm |
+| [mix-module-constant-example.cases.toml](mix-module-constant-example.cases.toml) | mix | positive, 28 rows | a module constant in an `example` line, with a `require` that keeps generated values from panicking |
+| [mix-named-default.cases.toml](mix-named-default.cases.toml) | mix | positive, 28 rows | each method in a function whose parameters have defaults, called with named arguments |
+| [mix-optional-chain.cases.toml](mix-optional-chain.cases.toml) | mix | positive, 26 rows | `?.` on a list's first item, with `??` for an empty list |
+| [mix-record-method.cases.toml](mix-record-method.cases.toml) | mix | positive, 28 rows | a record keeps the reading in a field, and its method shows the result |
+| [mix-spawn-wait.cases.toml](mix-spawn-wait.cases.toml) | mix | positive, 28 rows | two spawned tasks work each method out, and `main` waits for them in order |
+| [mix-union-payload.cases.toml](mix-union-payload.cases.toml) | mix | positive, 28 rows | a `match` takes the reading out of a variant's payload |
+| [mix-while-break.cases.toml](mix-while-break.cases.toml) | mix | positive, 20 rows | a `while` raises a reading and breaks once the method's result passes a limit |
+| [mix-contract-ensure.cases.toml](mix-contract-ensure.cases.toml) | mix | positive, 23 rows | a `require` bounds the reading and an `ensure` holds for the method's result |
+| [mix-contract-checked.cases.toml](mix-contract-checked.cases.toml) | mix | positive, 5 rows | an `ensure` with `or`: each `checked_` method gives `none` or the value it stands for |
+| [mix-generic-bound.cases.toml](mix-generic-bound.cases.toml) | mix | positive, 30 rows | each operator method in a function on any `T` with its interface as the bound, on sized types |
+| [mix-checked-match.cases.toml](mix-checked-match.cases.toml) | mix | positive, 16 rows | a `match` on each `checked_` method's optional: `none`, a guard, any other value, in a `for` |
+| [mix-panic-in-loop.cases.toml](mix-panic-in-loop.cases.toml) | mix | failure, 10 rows | a `for` prints two results, then a third reading, passed in while running, makes `abs`, `neg`, `add`, `sub`, `mul` or `pow` panic |
 | [abs/](abs/README.md) | method | 11 cases | the absolute value |
 | [min/](min/README.md) | method | 11 cases | the smaller of two |
 | [max/](max/README.md) | method | 11 cases | the larger of two |

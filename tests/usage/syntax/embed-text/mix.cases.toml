@@ -1,0 +1,33 @@
+schema = 1
+item = "embed_text"
+category = "mix"
+about = "embed_text's text goes into {what}."
+spec = "10.16, 4.4, 4.3, 1.7, 1.12, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "for, match, continue, destructuring, catch, string.lines"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+files = { "kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+''', "assets/menu.txt" = '''
+tea=20
+coffee=35
+# closed
+samosa=15
+''' }
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["for-over-lines", "", "    for line in embed_text(\"assets/menu.txt\").lines() {\n        if line.starts_with(\"#\") {\n            continue\n        }\n        print(line)\n    }", "tea=20\ncoffee=35\nsamosa=15", "a for loop over its lines, skipping a comment with continue"],
+  ["match-on-the-first-line", "", "    const first = embed_text(\"assets/menu.txt\").lines()[0]\n    match first {\n        \"tea=20\" => print(\"tea first\"),\n        _ => print(\"other\"),\n    }", "tea first", "a match on its first line"],
+  ["template", "", "    const menu = embed_text(\"assets/menu.txt\")\n    print(`{menu.lines().len()} lines`)", "4 lines", "a template"],
+  ["dict-of-prices", "", "    let prices: {String: Int} = {:}\n    for line in embed_text(\"assets/menu.txt\").lines() {\n        const [name = \"\", price = \"\"] = line.split(\"=\")\n        prices[name] = Int(price) catch 0\n    }\n    print(prices[\"coffee\"] ?? 0)", "35", "a dict built from its lines, with destructuring and catch"],
+  ["const-and-a-function", "fn count_items(menu: String) -> Int {\n    menu.lines().filter(l => not l.starts_with(\"#\")).len()\n}\n\n", "    const menu = embed_text(\"assets/menu.txt\")\n    print(count_items(menu))", "3", "a function that takes the text"],
+]

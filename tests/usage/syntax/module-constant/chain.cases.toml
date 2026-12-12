@@ -1,0 +1,23 @@
+schema = 1
+item = "module-constant"
+category = "chain"
+about = "A module constant made by a chain of calls, then read in another chain: {chain}."
+spec = "1.13, 14.2, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "list.map, list.filter, list.sort, list.join, string.split, string.upper"
+template = '''
+{decl}
+
+fn main() {
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "decl", "show", "out"]
+rows = [
+  ["split-then-sort", "const codes = \"b,c,a\".split(\",\").sort()", "codes.join(\"\")", "abc"],
+  ["filter-then-map", "const evens = [1, 2, 3, 4].filter(n => n % 2 == 0).map(n => n * 10)", "evens.len()", "2"],
+  ["read-then-chained", "const greeting = \"namaste\"", "greeting.upper().split(\"A\").len()", "3"],
+  ["a-function-constant-in-a-chain", "const shout = (word: String) => word.upper()", "[\"a\", \"b\"].map(shout).join(\"\")", "AB"],
+]

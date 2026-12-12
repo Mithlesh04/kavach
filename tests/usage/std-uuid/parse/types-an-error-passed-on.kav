@@ -1,0 +1,26 @@
+// Item: std.uuid.parse
+// Category: types
+// About: A function that gives uuid.Uuid ! uuid.UuidError passes parse's error on with try.
+// Spec: 14.36, 5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// expect output: 7
+// expect output: Invalid(text: "order-7")
+
+use std.uuid
+
+fn order_id(text: String) -> uuid.Uuid ! uuid.UuidError {
+    try uuid.parse(text)
+}
+
+fn main() {
+    for text in ["0190163d-8694-739b-aea5-966c26f8ad91", "order-7"] {
+        const id = order_id(text) catch e => {
+            print(e)
+            continue
+        }
+        print(id.version())
+    }
+}

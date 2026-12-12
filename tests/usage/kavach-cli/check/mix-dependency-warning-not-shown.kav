@@ -1,0 +1,31 @@
+// Item: kavach-cli.check
+// Category: mix
+// About: Warnings in a dependency's code are its authors' to fix, so kavach check shows none for an unused constant there, and the program runs.
+// Spec: 10.5, 10.12, 1.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.dependencies, use
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     geometry = { path = "libs/geometry" }
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         const unit = "cm"
+//         width * height
+//     }
+// expect output: 6
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

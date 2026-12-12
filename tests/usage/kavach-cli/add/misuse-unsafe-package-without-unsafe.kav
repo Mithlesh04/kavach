@@ -1,0 +1,33 @@
+// Item: kavach-cli.add
+// Category: misuse
+// About: A package that sets unsafe = true is used only when its entry allows it, so without --unsafe the build kavach run starts stops, with exit code 1.
+// Spec: 10.5, 10.12, 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.run, kavach-toml.package.unsafe, use
+// Command: kavach add geometry --path libs/geometry
+// Command: kavach run
+// Fix:
+//     kavach add geometry --path libs/geometry --unsafe
+//     kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geometry/kavach.toml
+//     [package]
+//     name = "geometry"
+//     version = "0.1.0"
+//     unsafe = true
+// File: libs/geometry/src/lib.kav
+//     pub(out) fn area(width: Int, height: Int) -> Int {
+//         width * height
+//     }
+// expect exit: 1
+
+use geometry
+
+fn main() {
+    print(geometry.area(2, 3))
+}

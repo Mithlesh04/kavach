@@ -13,6 +13,7 @@
 | [chain-then-upper](chain-then-upper.kav) | chain | positive | `?.upper()` on what `text()` gives |
 | [places-function-result](places-function-result.kav) | places | positive | A function's result |
 | [mix-if-let](mix-if-let.kav) | mix | positive | With `if let` and `split` |
+| [mix-optional-field-of-a-record.cases.toml](mix-optional-field-of-a-record.cases.toml) | mix | positive, 4 rows | Fills a record's optional field in a lambda, read with `?.` and `??` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | Empty text, Unicode, and variants that are not `Text` |
 | [misuse-optional-as-text](misuse-optional-as-text.kav) | misuse | negative | A `String?` given where a `String` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |

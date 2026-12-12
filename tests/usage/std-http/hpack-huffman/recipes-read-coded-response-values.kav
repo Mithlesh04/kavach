@@ -1,0 +1,24 @@
+// Item: std.http.hpack.huffman
+// Category: recipes
+// About: A tool that shows an HTTP/2 answer decodes the Huffman-coded values of RFC 7541 C.6.1's response and prints each header line.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// expect output: :status: 302
+// expect output: cache-control: private
+// expect output: location: https://www.example.com
+
+use std.http.hpack
+
+fn main() ! HpackError {
+    const coded = [
+        (":status", Bytes([100, 2])),
+        ("cache-control", Bytes([174, 195, 119, 26, 75])),
+        ("location", Bytes([157, 41, 173, 23, 24, 99, 199, 143, 11, 151, 200, 233, 174, 130, 174, 67, 211])),
+    ]
+    for (name, value) in coded {
+        print(`{name}: {(try hpack.huffman(value)).text() ?? "?"}`)
+    }
+}

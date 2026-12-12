@@ -1,0 +1,74 @@
+schema = 1
+item = "break"
+category = "misuse"
+about = "A break {what} is refused: it goes only in a loop of the same function."
+spec = "4.6, 5.3, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "catch, match, fn"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{fixtop}fn main() {
+{fixbody}
+}
+'''
+expect_compile_error = true
+columns = ["case", "top", "body", "fixtop", "fixbody", "what"]
+rows = [
+  ["in-a-catch-handler-of-a-function", '''
+fn count_of(text: String) -> Int {
+    Int(text) catch _ => {
+        break       // error: wrong-place
+    }
+}
+
+''', '''
+    print(count_of(String(4)))''', '''
+fn count_of(text: String) -> Int {
+    Int(text) catch 0
+}
+
+''', '''
+    print(count_of(String(4)))''', "in a catch handler of a function with no loop"],
+  ["in-a-function-called-from-a-loop", '''
+fn check(n: Int) {
+    if n > 2 {
+        break       // error: wrong-place
+    }
+    print(n)
+}
+
+''', '''
+    for n in [1, 3, 2] {
+        check(n)
+    }''', '''
+fn check(n: Int) -> Bool {
+    if n > 2 {
+        return false
+    }
+    print(n)
+    true
+}
+
+''', '''
+    for n in [1, 3, 2] {
+        if not check(n) {
+            break
+        }
+    }''', "in a function called from a loop, as the loop is in another function"],
+  ["in-a-match-arm-outside-a-loop", "", '''
+    const code = 404
+    match code {
+        200 => print("ok"),
+        _ => break,       // error: wrong-place
+    }''', "", '''
+    const code = 404
+    match code {
+        200 => print("ok"),
+        _ => print("not ok"),
+    }''', "in a match arm with no loop around it"],
+]

@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.bits"
+category = "misuse"
+about = "A bit operator on {says} is refused."
+spec = "1.8, 2.1, 2.7, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "optional, operator.default, lambda, string"
+template = '''
+fn main() {
+    {body}
+}
+'''
+fix = '''
+fn main() {
+    {fix}
+}
+'''
+expect_compile_error = true
+columns = ["case", "says", "body", "fix"]
+rows = [
+  ["range-type-in-a-condition", "a range type in an if condition, as bits have no meaning in a range: convert to Int first", "const roll: Int<range: 1..=6> = 4\n    if roll & 1 == 0 {             // error: operators\n        print(\"even\")\n    }", "const roll: Int<range: 1..=6> = 4\n    if Int(roll) & 1 == 0 {\n        print(\"even\")\n    }"],
+  ["float-in-a-lambda", "a Float in a lambda, as bits are for whole numbers only", "const half = (price: Float) => price >> 1      // error: operators\n    print(half(8.0))", "const half = (price: Float) => Int(price) >> 1\n    print(half(8.0))"],
+  ["optional-in-a-template", "an optional in a template: give a default first", "const found: Int? = 6\n    print(`{found & 2}`)             // error: type-mismatch", "const found: Int? = 6\n    print(`{(found ?? 0) & 2}`)"],
+]

@@ -1,0 +1,53 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "In a function on any T: {bound}, `{first_call}` and `{second_call}` on {type} values work as the method does on the type itself."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 2.9, 2.3"
+since = "1.0.0"
+source = "ai"
+uses = "generics, tuple"
+template = '''
+fn both<T: {bound}>(left: T, right: T) -> ({out}, {out}) {
+    ({first_call}, {second_call})
+}
+
+fn main() {
+    const left: {type} = {a}
+    const right: {type} = {b}
+    print(both(left, right))
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "bound", "type", "out", "first_call", "second_call", "a", "b", "printed"]
+rows = [
+  ["add-Int", "int.add", "Add", "Int", "T", "left.add(right)", "right.add(left)", "-6", "10", "(4, 4)"],
+  ["add-Int8", "int.add", "Add", "Int8", "T", "left.add(right)", "right.add(left)", "-6", "10", "(4, 4)"],
+  ["add-UInt8", "int.add", "Add", "UInt8", "T", "left.add(right)", "right.add(left)", "6", "10", "(16, 16)"],
+  ["sub-Int16", "int.sub", "Sub", "Int16", "T", "left.sub(right)", "right.sub(left)", "-6", "10", "(-16, 16)"],
+  ["sub-Int32", "int.sub", "Sub", "Int32", "T", "left.sub(right)", "right.sub(left)", "-6", "10", "(-16, 16)"],
+  ["sub-Int-bits-12", "int.sub", "Sub", "Int<bits: 12>", "T", "left.sub(right)", "right.sub(left)", "-6", "10", "(-16, 16)"],
+  ["mul-UInt32", "int.mul", "Mul", "UInt32", "T", "left.mul(right)", "right.mul(left)", "6", "10", "(60, 60)"],
+  ["mul-UInt64", "int.mul", "Mul", "UInt64", "T", "left.mul(right)", "right.mul(left)", "6", "10", "(60, 60)"],
+  ["mul-Int-bits-12", "int.mul", "Mul", "Int<bits: 12>", "T", "left.mul(right)", "right.mul(left)", "-6", "10", "(-60, -60)"],
+  ["div-UInt-bits-12", "int.div", "Div", "UInt<bits: 12>", "T", "left.div(right)", "right.div(left)", "6", "10", "(0, 1)"],
+  ["div-Int-bits-24", "int.div", "Div", "Int<bits: 24>", "T", "left.div(right)", "right.div(left)", "-6", "10", "(0, -1)"],
+  ["div-Int", "int.div", "Div", "Int", "T", "left.div(right)", "right.div(left)", "-6", "10", "(0, -1)"],
+  ["rem-Int8", "int.rem", "Rem", "Int8", "T", "left.rem(right)", "right.rem(left)", "-6", "10", "(-6, 4)"],
+  ["rem-UInt8", "int.rem", "Rem", "UInt8", "T", "left.rem(right)", "right.rem(left)", "6", "10", "(6, 4)"],
+  ["rem-Int16", "int.rem", "Rem", "Int16", "T", "left.rem(right)", "right.rem(left)", "-6", "10", "(-6, 4)"],
+  ["neg-Int32", "int.neg", "Neg", "Int32", "T", "left.neg()", "right.neg()", "-6", "10", "(6, -10)"],
+  ["neg-Int-bits-12", "int.neg", "Neg", "Int<bits: 12>", "T", "left.neg()", "right.neg()", "-6", "10", "(6, -10)"],
+  ["neg-Int-bits-24", "int.neg", "Neg", "Int<bits: 24>", "T", "left.neg()", "right.neg()", "-6", "10", "(6, -10)"],
+  ["compare-UInt64", "int.compare", "Comparable", "UInt64", "Bool", "left.compare(right) < 0", "right.compare(left) < 0", "6", "10", "(true, false)"],
+  ["compare-Int-bits-12", "int.compare", "Comparable", "Int<bits: 12>", "Bool", "left.compare(right) < 0", "right.compare(left) < 0", "-6", "10", "(true, false)"],
+  ["compare-UInt-bits-12", "int.compare", "Comparable", "UInt<bits: 12>", "Bool", "left.compare(right) < 0", "right.compare(left) < 0", "6", "10", "(true, false)"],
+  ["bit-and-Int-bits-24", "int.bit_and", "BitAnd", "Int<bits: 24>", "T", "left.bit_and(right)", "right.bit_and(left)", "-6", "10", "(10, 10)"],
+  ["bit-and-Int", "int.bit_and", "BitAnd", "Int", "T", "left.bit_and(right)", "right.bit_and(left)", "-6", "10", "(10, 10)"],
+  ["bit-and-Int8", "int.bit_and", "BitAnd", "Int8", "T", "left.bit_and(right)", "right.bit_and(left)", "-6", "10", "(10, 10)"],
+  ["bit-or-UInt8", "int.bit_or", "BitOr", "UInt8", "T", "left.bit_or(right)", "right.bit_or(left)", "6", "10", "(14, 14)"],
+  ["bit-or-Int16", "int.bit_or", "BitOr", "Int16", "T", "left.bit_or(right)", "right.bit_or(left)", "-6", "10", "(-6, -6)"],
+  ["bit-or-UInt16", "int.bit_or", "BitOr", "UInt16", "T", "left.bit_or(right)", "right.bit_or(left)", "6", "10", "(14, 14)"],
+  ["bit-not-Int32", "int.bit_not", "BitNot", "Int32", "T", "left.bit_not()", "right.bit_not()", "-6", "10", "(5, -11)"],
+  ["bit-not-UInt32", "int.bit_not", "BitNot", "UInt32", "T", "left.bit_not()", "right.bit_not()", "6", "10", "(4294967289, 4294967285)"],
+  ["bit-not-UInt64", "int.bit_not", "BitNot", "UInt64", "T", "left.bit_not()", "right.bit_not()", "6", "10", "(18446744073709551609, 18446744073709551605)"],
+]

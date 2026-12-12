@@ -1,0 +1,64 @@
+schema = 1
+item = "std.term.prompt_float"
+category = "mix"
+about = "term.prompt_float's answer is used {how}; each question and a space are printed before the answer is read."
+spec = "14.13, 14.6, 1.10, 1.11, 2.2, 2.7, 3.3, 4.1, 4.2, 4.3, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, operator.default, list.map, list.sum, lambda, while, if let, operator.compound-assignment"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["if-else", "in an if and its else", "38.5", '''
+    const temp = term.prompt_float("Temperature?") ?? 37.0
+    if temp > 37.5 {
+        print(`fever: {temp}`)
+    } else {
+        print("normal")
+    }''', "Temperature? fever: 38.5"],
+  ["match-guard-weight", "in a match on the optional, the arm without a guard", "2.5", '''
+    match term.prompt_float("Weight in kg?") {
+        none => print("skipped"),
+        kg if kg <= 0.0 => print("not a weight"),
+        kg => print(`{kg * 2.0} kg for two`),
+    }''', "Weight in kg? 5.0 kg for two"],
+  ["match-guard-negative", "in a match on the optional, the arm whose guard holds", "-1", '''
+    match term.prompt_float("Weight in kg?") {
+        none => print("skipped"),
+        kg if kg <= 0.0 => print("not a weight"),
+        kg => print(`{kg * 2.0} kg for two`),
+    }''', "Weight in kg? not a weight"],
+  ["match-guard-none", "in a match on the optional, at the end of input", "", '''
+    match term.prompt_float("Weight in kg?") {
+        none => print("skipped"),
+        kg if kg <= 0.0 => print("not a weight"),
+        kg => print(`{kg * 2.0} kg for two`),
+    }''', "Weight in kg? skipped"],
+  ["map-questions", "in a lambda map calls for each question, then added up", '''
+1.5
+2.25''', '''
+    const prices = ["Tea?", "Cake?"].map(q => term.prompt_float(q) ?? 0.0)
+    print(prices, prices.sum(p => p))''', "Tea? Cake? [1.5, 2.25] 3.75"],
+  ["while-if-let", "in if let, in a while loop that runs until the end of input", '''
+0.5
+0.25
+0.25''', '''
+    let total = 0.0
+    let more = true
+    while more {
+        if let amount = term.prompt_float("Amount?") {
+            total += amount
+        } else {
+            more = false
+        }
+    }
+    print(`total {total}`)''', "Amount? Amount? Amount? Amount? total 1.0"],
+]

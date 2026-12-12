@@ -15,6 +15,7 @@ Methods declared in a type's body with `self`, functions without `self` called o
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Called inside a lambda |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | Called on a value a `match` arm takes |
 | [mix-method-gives-a-changed-copy](mix-method-gives-a-changed-copy.kav) | mix | positive | A method that returns `self with { … }` |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 12 rows | Through a generic interface bound, in match guards, one that fails with `try`, a type function with a default, through `?.`, records in a dict, a union's added method, a task, a module constant, example lines, a test block, a `while` condition |
 | [edges-on-an-empty-list-field](edges-on-an-empty-list-field.kav) | edges | positive | A sum over an empty list field is 0 |
 | [misuse-method-the-type-lacks](misuse-method-the-type-lacks.kav) | misuse | negative | A method the type doesn't have |
 | n/a | fails | | A method fails only as its body does (chapter 5) |

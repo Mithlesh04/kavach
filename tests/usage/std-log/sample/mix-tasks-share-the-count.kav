@@ -1,0 +1,33 @@
+// Item: std.log.sample
+// Category: mix
+// About: Two spawned tasks are given copies of one sampler; they count together, in the order the tasks take turns.
+// Spec: 14.12, 9.1, 9.7, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, try, for
+// expect output: INFO Polled(worker: "a", round: 1)
+// expect output: INFO Polled(worker: "b", round: 1)
+// expect output: done
+
+use std.log
+
+type Polled: LogEvent {
+    worker: String
+    round: Int
+}
+
+fn poll(polls: LogSampler<Polled>, worker: String) {
+    for round in 1..=2 {
+        polls.info(Polled(worker: worker, round: round))
+    }
+}
+
+fn main() ! Error {
+    const polls = log.sample<Polled>(every: 2)
+    const first = spawn poll(polls, "a")
+    const second = spawn poll(polls, "b")
+    try first.wait()
+    try second.wait()
+    print("done")
+}

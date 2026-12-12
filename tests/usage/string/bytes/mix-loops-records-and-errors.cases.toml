@@ -1,0 +1,70 @@
+schema = 1
+item = "string.bytes"
+category = "mix"
+about = "{about}"
+spec = "2.13, 14.2, 4.3, 4.4, 2.2, 2.4, 2.6, 2.7, 3.3, 5.1, 5.3, 5.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.words, string.len, bytes.len, for, match, dict, dict.get, operator.optional-chain, operator.default, record, list.sum, lambda, error-type, fail, catch"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["lines-in-a-loop", "Each line of a template is measured in characters and in UTF-8 bytes inside a for loop.", "", '''
+    const text = `tea\nchai\ncafé`
+    for line in text.lines() {
+        print(`{line}: {line.len()} chars, {line.bytes().len()} bytes`)
+    }''', '''
+tea: 3 chars, 3 bytes
+chai: 4 chars, 4 bytes
+café: 4 chars, 5 bytes'''],
+  ["match-guard-on-words", "A match with a guard compares each word's byte count with its length in characters.", '''
+fn width(word: String) -> String {
+    match word.bytes().len() {
+        n if n == word.len() => "ascii",
+        n => `{n - word.len()} extra bytes`,
+    }
+}
+
+''', '''
+    for word in "hello naïve 日本".words() {
+        print(`{word}: {width(word)}`)
+    }''', '''
+hello: ascii
+naïve: 1 extra bytes
+日本: 4 extra bytes'''],
+  ["dict-keyed-by-text", "A dict keyed by text holds Bytes, read through get, ?. and ??.", "", '''
+    const blobs = {"logo": "PNG".bytes(), "note": "hi".bytes()}
+    print(blobs.get("logo")?.len() ?? 0)
+    print(blobs.get("icon")?.len() ?? 0)
+    print(blobs["note"] ?? "".bytes())''', '''
+3
+0
+Bytes(6869)'''],
+  ["lambda-in-sum", "A lambda passed to sum adds up the UTF-8 sizes of one-, two- and three-byte characters.", "", '''
+    const signs = ["a", "é", "€"]
+    print(signs.sum(s => s.bytes().len()))''', "6"],
+  ["error-past-a-limit", "A function fails with an error that carries the byte count when the text is too big, matched with ok and err.", '''
+type SendError = TooBig(size: Int)
+
+fn frame(text: String) -> Bytes ! SendError {
+    const body = text.bytes()
+    if body.len() > 4 {
+        fail SendError.TooBig(size: body.len())
+    }
+    body
+}
+
+''', '''
+    print(frame("hi") catch _ => "".bytes())
+    match frame("héllo") {
+        ok(body) => print(body),
+        err(e) => print(e),
+    }''', '''
+Bytes(6869)
+TooBig(size: 6)'''],
+]

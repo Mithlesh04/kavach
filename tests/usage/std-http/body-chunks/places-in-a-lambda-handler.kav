@@ -1,0 +1,29 @@
+// Item: std.http.Request.body_chunks
+// Category: places
+// About: body_chunks is read inside a lambda given to http.serve as its handler.
+// Spec: 14.11, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.net.listen, lambda
+// Needs: net
+// Known-bug: not built (spec 14.11)
+// expect output: 13 bytes
+
+use std.http
+use std.net
+
+fn size_of(r: Request) -> Int {
+    let size = 0
+    for piece in r.body_chunks() catch _ => return -1 {
+        size += piece.len()
+    }
+    size
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, r => http.text(200, `{size_of(r)} bytes`))
+    const answer = try http.post(`http://{listener.address()}/upload`, "hello, server".bytes())
+    print(answer.body.text() ?? "")
+}

@@ -1,0 +1,18 @@
+// Item: fail
+// Category: fails
+// About: An error that fail gives main ends the program: it prints `error:` and the error on standard error, with exit code 1.
+// Spec: 5.1, 5.5, 5.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: error-type
+// expect output: checking
+// expect stderr: error: Bad(code: 3)
+// expect exit: 1
+
+type Problem = Missing | Bad(code: Int)
+
+fn main() ! Problem {
+    print("checking")
+    fail Problem.Bad(code: 3)
+}

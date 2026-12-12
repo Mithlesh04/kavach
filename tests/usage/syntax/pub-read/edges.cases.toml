@@ -1,0 +1,57 @@
+schema = 1
+item = "pub(read)"
+category = "edges"
+about = "pub(read) at an edge: {edge}."
+spec = "10.1, 3.9, 7.3"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub, inout, invariant"
+template = '''
+use counter
+
+fn main() {
+    {body}
+    let spare = counter.at(counter.start().count)
+    counter.tick(spare)
+    print(spare.count)
+}
+'''
+expect_output = ["{out}", "1"]
+columns = ["edge", "body", "out"]
+rows = [
+  ["its-own-module-changes-it-through-inout", "let c = counter.start()\n    counter.tick(c)\n    counter.tick(c)\n    print(c.count)", "2"],
+  ["its-own-invariant-still-holds-after-a-change", "let c = counter.start()\n    counter.tick(c)\n    print(c.count >= 0)", "true"],
+  ["read-as-the-largest-int", "print(counter.at(9223372036854775807).count)", "9223372036854775807"],
+  ["read-in-a-loop-of-many-records", "let total = 0\n    for n in [1, 2, 3] {\n        total += counter.at(n).count\n    }\n    print(total)", "6"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/counter.kav" = '''
+pub type Counter {
+    pub(read) count: Int
+
+    invariant count >= 0
+}
+
+pub fn start() -> Counter {
+    Counter(count: 0)
+}
+
+pub fn at(n: Int) -> Counter
+    require n >= 0
+{
+    Counter(count: n)
+}
+
+pub fn tick(inout c: Counter)
+    require c.count < 9223372036854775807
+{
+    c.count += 1
+}
+'''

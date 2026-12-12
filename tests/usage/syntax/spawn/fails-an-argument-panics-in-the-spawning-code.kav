@@ -1,0 +1,25 @@
+// Item: spawn
+// Category: fails
+// About: A spawned call's arguments are worked out at the spawn, so an index past the end panics in the function that spawns, after the first task's value was printed.
+// Spec: 9.1, 2.19, 5.6, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: task.wait, catch, list.sum, list.slice
+// expect output: 6
+// expect panic: index 3 is out of range: the list has 3 items
+// expect test fail
+
+fn total(xs: [Int]) -> Int {
+    xs.sum(x => x)
+}
+
+fn show(xs: [Int], i: Int) {
+    const t = spawn total(xs[:i])
+    print(t.wait() catch 0)
+    const _u = spawn total([xs[i]])
+}
+
+fn main() {
+    show([1, 2, 3], 3)
+}

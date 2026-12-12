@@ -1,0 +1,23 @@
+schema = 1
+item = "set.contains"
+category = "types"
+about = "contains of the sample in a set of {elem.type}, {fill.name}: {fill.out}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.contains({elem.sample}))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "true" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "true" },
+  { name = "others", code = "Set.of({elem.other})", out = "false" },
+]

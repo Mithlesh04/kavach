@@ -1,0 +1,31 @@
+// Item: std.tasks.set_priority
+// Category: mix
+// About: A raised spawn thread puts mixed sound levels into a channel and closes it; main takes them in the order put, so the priority changes nothing printed.
+// Spec: 9.9, 9.4, 9.7, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: channel, sender.put, sender.close, spawn, task.wait, catch, for
+// expect output: mixed 10
+// expect output: mixed 20
+// expect output: mixed 30
+// expect output: sound done
+
+use std.tasks
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4)
+    const sound = spawn thread {
+        tasks.set_priority(Priority.High)
+        for frame in 1..=3 {
+            send.put(frame * 10)
+        }
+        send.close()
+        "sound done"
+    }
+    for level in receive {
+        print(`mixed {level}`)
+    }
+    print(sound.wait() catch "sound stopped")
+}

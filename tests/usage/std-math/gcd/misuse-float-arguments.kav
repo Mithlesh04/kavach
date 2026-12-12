@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     print(math.gcd(12, 18))
+//     print(math.gcd(Int(width), 18))
 // expect compile error
 
 use std.math

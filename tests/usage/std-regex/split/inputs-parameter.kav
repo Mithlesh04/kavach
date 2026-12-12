@@ -9,7 +9,7 @@
 
 use std.regex
 
-fn fields(line: String, gaps: Regex) -> [String] {
+fn fields(line: String, gaps: regex.Regex) -> [String] {
     gaps.split(line)
 }
 

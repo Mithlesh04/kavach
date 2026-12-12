@@ -8,7 +8,7 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | literal, expression, own item, optional with ??, method result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; empty, one, full, and made from more than it holds |
 | [nest-on-list-items](nest-on-list-items.kav) | nest | positive | `feeds[0].push(3)` on rings in a list |
 | n/a | chain | | push gives nothing, so nothing can follow it |
 | [places-in-a-function](places-in-a-function.kav) | places | positive | a function pushes onto its own copy |
@@ -23,3 +23,4 @@
 | [conformance: a-ring-pushed-many-times-keeps-its-order](../../../conformance/02-types/a-ring-pushed-many-times-keeps-its-order.kav) | edges | positive | a hundred pushes, small number types |
 | [conformance: ring-holds-records](../../../conformance/02-types/ring-holds-records.kav) | nest | positive | push on a record's ring field |
 | [conformance: a-ring-sent-to-a-task-keeps-its-size](../../../conformance/02-types/a-ring-sent-to-a-task-keeps-its-size.kav) | places | positive | push in another task |
+| [misuse-types.cases.toml](misuse-types.cases.toml) | misuse | negative, 7 rows | a value of the wrong type for seven item types |

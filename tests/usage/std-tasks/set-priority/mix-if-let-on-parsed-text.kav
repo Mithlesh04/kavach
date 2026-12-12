@@ -1,0 +1,25 @@
+// Item: std.tasks.set_priority
+// Category: mix
+// About: Names read as text become priorities through Priority.parse and if let; a name that is no variant asks for nothing.
+// Spec: 9.9, 2.6, 4.2, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: process
+// Uses: union.parse, if let, for
+// expect output: main asked for Low
+// expect output: Fast is not a priority
+// expect output: main asked for Normal
+
+use std.tasks
+
+fn main() {
+    for name in ["Low", "Fast", "Normal"] {
+        if let level = Priority.parse(name) {
+            tasks.set_priority(level)
+            print(`main asked for {level}`)
+        } else {
+            print(`{name} is not a priority`)
+        }
+    }
+}

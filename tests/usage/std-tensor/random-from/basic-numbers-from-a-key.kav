@@ -1,0 +1,19 @@
+// Item: std.tensor.random_from
+// Category: basic
+// About: random_from makes a tensor of the shape asked for from a key, each number from 0.0 up to, not including, 1.0.
+// Spec: 14.33, 14.15
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.random.key, std.tensor.Tensor.all
+// expect output: [2, 3]
+// expect output: true
+
+use std.random
+use std.tensor
+
+fn main() {
+    const noise = tensor.random_from<Float>(random.key(7), [2, 3])
+    print(noise.shape)
+    print(noise.all(x => x >= 0.0 and x < 1.0))
+}

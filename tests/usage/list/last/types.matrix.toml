@@ -1,0 +1,23 @@
+schema = 1
+item = "list.last"
+category = "types"
+about = "last of a list of {elem.type}, {fill.name}, is {fill.out}."
+spec = "2.2, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.last())
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "none" },
+  { name = "one", code = "[{elem.sample}]", out = "{elem.shown}" },
+  { name = "many", code = "[{elem.other}, {elem.other}, {elem.sample}]", out = "{elem.shown}" },
+]

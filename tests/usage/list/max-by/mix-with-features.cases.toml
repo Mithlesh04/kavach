@@ -1,0 +1,91 @@
+schema = 1
+item = "list.max_by"
+category = "mix"
+about = "max_by {what}."
+spec = "14.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["optional-chain-on-a-tie", "gives the first of two equal keys, read through ?. with a default for an empty list", "2.4, 2.7", "record, operator.optional-chain, operator.default", '''type Player {
+    name: String
+    score: Int
+}''', '''const players = [Player(name: "Asha", score: 41), Player(name: "Ravi", score: 57), Player(name: "Dev", score: 57)]
+    print(players.max_by(.score)?.name ?? "nobody")
+    const nobody: [Player] = []
+    print(nobody.max_by(.score)?.name ?? "nobody")''', "Ravi\nnobody"],
+  ["tuple-key-then-match", "with a tuple key, the highest amount then the earliest, is matched on none and a value", "2.3, 2.4, 4.3, 2.7", "record, tuple, match, optional", '''type Bid {
+    who: String
+    amount: Int
+    at: Int
+}''', '''const bids = [Bid(who: "Asha", amount: 500, at: 3), Bid(who: "Ravi", amount: 500, at: 1), Bid(who: "Meera", amount: 450, at: 0)]
+    match bids.max_by(b => (b.amount, -b.at)) {
+        none => print("no bids"),
+        b => print(`{b.who} wins at {b.amount}`),
+    }''', "Ravi wins at 500"],
+  ["in-a-generic-function", "runs in a generic function whose key type is bounded by Comparable", "2.9, 2.16, 3.4", "generics, function-values, operator.default", '''fn best_of<T, K: Comparable>(items: [T], key: fn(T) -> K) -> T? {
+    items.max_by(key)
+}''', '''print(best_of(["fig", "banana", "kiwi"], w => w.len()) ?? "", best_of([3, -8, 5], n => n * n) ?? 0)''', "banana -8"],
+  ["in-an-error-function", "picks a record in a function that fails when the list is empty, passed on with try", "2.4, 5.1, 5.2, 5.3, 4.2, 1.11", "record, error-type, fail, try, catch, if let, return", '''type Parcel {
+    id: String
+    kg: Float
+}
+
+type ShipError = NothingToShip
+
+fn first_to_load(parcels: [Parcel]) -> String ! ShipError {
+    if let p = parcels.max_by(.kg) {
+        return p.id
+    }
+    fail ShipError.NothingToShip
+}
+
+fn plan(parcels: [Parcel]) -> String ! ShipError {
+    const id = try first_to_load(parcels)
+    `load {id} first`
+}''', '''print(plan([Parcel(id: "p1", kg: 2.5), Parcel(id: "p2", kg: 7.25)]) catch e => `error: {e}`)
+    print(plan([]) catch e => `error: {e}`)''', "load p2 first\nerror: NothingToShip"],
+  ["of-tuples-in-dict-values", "of each dict value's tuples in a for loop, the first of equal keys", "1.13, 2.3, 4.4, 2.7", "module-constant, dict, tuple, for, operator.default", '''const temps = {"Pune": [(1, 31), (2, 34)], "Leh": [(1, 4), (2, 9), (3, 9)]}''', '''for (city, days) in temps {
+        const hottest = days.max_by(d => d.1) ?? (0, 0)
+        print(`{city}: day {hottest.0} at {hottest.1}`)
+    }''', "Pune: day 2 at 34\nLeh: day 2 at 9"],
+  ["in-spawned-tasks", "runs in two spawned tasks, one given an empty list, whose results print after both waits", "9.1, 5.3, 2.4, 2.7", "record, spawn, task.wait, catch, operator.optional-chain, operator.default", '''type Offer {
+    shop: String
+    discount: Int
+}
+
+fn best_offer(offers: [Offer]) -> String {
+    offers.max_by(.discount)?.shop ?? "none"
+}''', '''const north = spawn best_offer([Offer(shop: "A", discount: 10), Offer(shop: "B", discount: 25)])
+    const south = spawn best_offer([])
+    print(north.wait() catch "?", south.wait() catch "?")''', "B none"],
+  ["closure-in-a-record-method", "runs in a record's method, its key reading the method's parameter", "2.4, 2.5, 3.3, 14.2", "record, lambda, int.abs, operator.default", '''type Team {
+    members: [String]
+
+    fn closest_to(self, size: Int) -> String? {
+        self.members.max_by(m => -(m.len() - size).abs())
+    }
+}''', '''print(Team(members: ["Asha", "Meenakshi", "Ravi"]).closest_to(8) ?? "nobody")''', "Meenakshi"],
+  ["in-an-example", "is checked by an example line of the function that uses it", "7.6, 2.7", "example, string.len, operator.default", '''fn longest(words: [String]) -> String
+    example longest(["ox", "zebra", "cat"]) == "zebra"
+{
+    words.max_by(w => w.len()) ?? ""
+}''', '''print(longest(["to", "be", "or"]))''', "to"],
+  ["in-a-union-payload", "reads the tuples a union variant holds, in a match arm", "2.6, 4.3, 2.3, 3.4, 1.11", "union, match, tuple, list.map, function-values, operator.default", '''type Round = Scores(values: [(String, Int)]) | Absent
+
+fn winner(r: Round) -> String {
+    match r {
+        Round.Scores(values) => (values.max_by(v => v.1) ?? ("nobody", 0)).0,
+        Round.Absent => "nobody",
+    }
+}''', '''print([Round.Scores(values: [("Asha", 3), ("Ravi", 8)]), Round.Absent].map(winner))''', '["Ravi", "nobody"]'],
+]

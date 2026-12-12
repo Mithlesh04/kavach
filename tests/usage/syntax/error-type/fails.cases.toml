@@ -1,0 +1,31 @@
+schema = 1
+item = "error-type"
+category = "fails"
+about = "`main` with `! {error}` gets the error through try: the program stops with exit code 1."
+spec = "5.1, 5.2, 5.5, 5.8"
+since = "1.0.0"
+source = "ai"
+uses = "fail, try"
+template = '''
+{top}fn check(n: Int) -> Int ! {error} {
+    if n < 0 {
+        fail {value}
+    }
+    n
+}
+
+fn main() ! {error} {
+    print(try check(2))
+    print(try check(-1))
+    print("never")
+}
+'''
+expect_output = ["2"]
+expect_exit = 1
+columns = ["case", "top", "error", "value"]
+rows = [
+  ["a-union", "type Problem = Missing | Bad(code: Int)\n\n", "Problem", "Problem.Bad(code: n)"],
+  ["error-catch-all", "", "Error", "Error(\"negative\")"],
+  ["an-int", "", "Int", "404"],
+  ["a-string", "", "String", "\"negative\""],
+]

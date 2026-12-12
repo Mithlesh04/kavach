@@ -1,0 +1,25 @@
+schema = 1
+item = "while"
+category = "types"
+about = "A while compares a let of type {elem.type} with a value of its type, and stops once they are equal."
+spec = "4.5, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "each"
+template = '''
+fn main() {
+    let value: {elem.type} = {elem.other}
+    let rounds = 0
+    while value != {elem.sample} {
+        value = {elem.sample}
+        rounds += 1
+    }
+    print(value, rounds)
+}
+'''
+expect_output = ["{elem.shown} 1"]
+
+# Floats are left out: `!=` on floats worked out while running is a
+# warning (1.8), and every other type's `!=` compares its value exactly.
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }

@@ -11,7 +11,7 @@
 use std.crypto
 
 fn main() {
-    let sessions: {String: String} = {}
+    let sessions: {String: String} = {:}
     const id = crypto.token()
     sessions[id] = "asha"
     print(sessions.get(id) ?? "nobody")

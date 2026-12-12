@@ -1,0 +1,33 @@
+// Item: std.clipboard.write_image
+// Category: mix
+// About: A for loop copies the swatch a dict holds under each name, with if let skipping a missing one, and a helper reads the picture's width back with ?. and ??.
+// Spec: 14.17, 14.29, 11.5, 11.8, 2.2, 2.7, 4.2, 4.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, dict, for, if let, catch, operator.optional-chain, operator.default, std.image.new, std.clipboard.read_image, std.clipboard.write_text
+// expect test pass
+
+use std.clipboard
+use std.image
+
+fn copied_width() -> Int uses Clipboard {
+    const picture = clipboard.read_image() catch _ => return -1
+    picture?.width ?? 0
+}
+
+test "the swatch picked by name is the one copied" uses Clipboard {
+    const swatches = {
+        "red": image.new(1, 1, [255, 0, 0, 255]),
+        "wide": image.new(3, 1, [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255]),
+    }
+    assert copied_width() == 0
+    for name in ["wide", "missing"] {
+        if let picked = swatches[name] {
+            try clipboard.write_image(picked)
+        }
+    }
+    assert copied_width() == 3
+    try clipboard.write_text("no picture")
+    assert copied_width() == 0
+}

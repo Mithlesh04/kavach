@@ -14,5 +14,5 @@ fn main() {
         debug(p)
         p + p / 10
     })
-    print(with_tax.sum())
+    print(with_tax.sum(p => p))
 }

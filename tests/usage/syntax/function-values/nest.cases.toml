@@ -1,0 +1,31 @@
+schema = 1
+item = "function-values"
+category = "nest"
+about = "Function values nested: {nesting}."
+spec = "3.4, 3.3, 2.2, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, record, list, dict"
+template = """
+fn inc(n: Int) -> Int {
+    n + 1
+}
+
+fn twice(f: fn(Int) -> Int) -> fn(Int) -> Int {
+    n => f(f(n))
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["nesting", "code", "out"]
+rows = [
+  ["a-function-given-to-a-function-that-gives-one", "print(twice(inc)(5))", "7"],
+  ["the-result-given-back-in", "print(twice(twice(inc))(0))", "4"],
+  ["a-list-of-functions-from-functions", "const steps = [inc, twice(inc), twice(twice(inc))]\n    print(steps.map(f => f(0)))", "[1, 2, 4]"],
+  ["a-dict-of-lists-of-functions", "const plans: {String: [fn(Int) -> Int]} = {\"up\": [inc, twice(inc)]}\n    print((plans[\"up\"] ?? []).map(f => f(10)))", "[11, 12]"],
+  ["an-anonymous-record-holding-one", "const step = (name: \"twice\", run: twice(inc))\n    print(step.name, (step.run)(1))", "twice 3"],
+  ["a-function-value-in-an-optional-in-a-list", "const maybe: [(fn(Int) -> Int)?] = [inc, none]\n    for slot in maybe {\n        print(if let f = slot { f(1) } else { twice(inc)(0) })\n    }", "2\n2"],
+]

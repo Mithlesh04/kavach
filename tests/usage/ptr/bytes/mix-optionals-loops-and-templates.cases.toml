@@ -1,0 +1,79 @@
+schema = 1
+item = "ptr.bytes"
+category = "mix"
+about = "p.bytes(n) together with another feature: {how}."
+spec = "6.4, 2.13, 2.7, 1.7, 3.1, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, if let, bytes.text, for, bytes.to_list, if, operator.compound-assignment, string, bytes.index_of, operator.default, fn, bytes.get, bytes.plus"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["if-let-on-text-that-is-not-utf8", "if let finds no text in bytes that aren't UTF-8, so the else branch runs and nothing panics", "", '''unsafe {
+        const data: Ptr<UInt8> = alloc(2)
+        data[0] = 255
+        data[1] = 104
+        if let text = data.bytes(2).text() {
+            print(text)
+        } else {
+            print("not text")
+        }
+        free(data)
+    }''', "not text"],
+  ["counted-in-a-for-loop", "a for loop over the copied bytes counts those above 100 with an if", "", '''unsafe {
+        const data: Ptr<UInt8> = alloc(3)
+        data[0] = 97
+        data[1] = 120
+        data[2] = 200
+        let high = 0
+        for byte in data.bytes(3).to_list() {
+            if byte > 100 {
+                high += 1
+            }
+        }
+        print(high)
+        free(data)
+    }''', "2"],
+  ["searched-in-a-template", "where two bytes first appear in the copy is filled into a string template", "", '''unsafe {
+        const data: Ptr<UInt8> = alloc(4)
+        data[0] = 7
+        data[2] = 9
+        print(`found at {data.bytes(4).index_of(Bytes([0, 9])) ?? -1}`)
+        free(data)
+    }''', "found at 1"],
+  ["one-byte-or-a-default", "a safe function copies the bytes, and get with ?? gives 0 past their end", '''fn byte_at(p: Ptr<UInt8>, count: Int, at: Int) -> UInt8 {
+    const copy = unsafe { p.bytes(count) }
+    copy.get(at) ?? 0
+}
+
+''', '''const data: Ptr<UInt8> = unsafe { alloc(2) }
+    unsafe {
+        data[0] = 104
+        data[1] = 105
+    }
+    print(byte_at(data, 2, 1), byte_at(data, 2, 5))
+    unsafe { free(data) }''', "105 0"],
+  ["two-copies-joined", "the copies from two pointers are joined with + and read as text", "", '''unsafe {
+        const word: Ptr<UInt8> = alloc(2)
+        word[0] = 104
+        word[1] = 105
+        const mark: Ptr<UInt8> = alloc(1)
+        mark[0] = 33
+        print((word.bytes(2) + mark.bytes(1)).text() ?? "?")
+        free(word)
+        free(mark)
+    }''', "hi!"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "buffers"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

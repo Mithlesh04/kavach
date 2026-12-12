@@ -1,0 +1,44 @@
+schema = 1
+item = "operator.logic"
+category = "inputs"
+about = "`{op.word}` with true on the left from {left.about} and false on the right from {right.about} gives {op.out}."
+spec = "1.8, 1.4, 2.4, 2.7, 3.1, 4.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "const, let, fn, record, list, optional, if, operator.compare, string.is_empty"
+strength = "pairwise"
+template = '''
+{left.top}{right.top}fn main() {
+    {left.prep}{right.prep}print({left.code} {op.word} {right.code})
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "and", word = "and", out = "false" },
+  { name = "or", word = "or", out = "true" },
+]
+left = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "true" },
+  { name = "const", about = "a const", top = "", prep = "const paid = true\n    ", code = "paid" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let paid = false\n    paid = true\n    ", code = "paid" },
+  { name = "call", about = "a call's result", top = "fn paid() -> Bool {\n    true\n}\n\n", prep = "", code = "paid()" },
+  { name = "field", about = "a record's field", top = "type Order {\n    paid: Bool\n}\n\n", prep = "const order = Order(paid: true)\n    ", code = "order.paid" },
+  { name = "item", about = "a list item", top = "", prep = "const answers = [true, false]\n    ", code = "answers[0]" },
+  { name = "comparison", about = "a comparison", top = "", prep = "", code = "3 > 2" },
+  { name = "default", about = "an optional's default", top = "", prep = "const saved: Bool? = none\n    ", code = "(saved ?? true)" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"\".is_empty()" },
+  { name = "not", about = "`not` of false", top = "", prep = "", code = "not false" },
+]
+right = [
+  { name = "literal", about = "a literal", top = "", prep = "", code = "false" },
+  { name = "const", about = "a const", top = "", prep = "const shipped = false\n    ", code = "shipped" },
+  { name = "let", about = "a let given a new value", top = "", prep = "let shipped = true\n    shipped = false\n    ", code = "shipped" },
+  { name = "call", about = "a call's result", top = "fn shipped() -> Bool {\n    false\n}\n\n", prep = "", code = "shipped()" },
+  { name = "field", about = "a record's field", top = "type Parcel {\n    shipped: Bool\n}\n\n", prep = "const parcel = Parcel(shipped: false)\n    ", code = "parcel.shipped" },
+  { name = "item", about = "a list item", top = "", prep = "const flags = [false, true]\n    ", code = "flags[0]" },
+  { name = "comparison", about = "a comparison", top = "", prep = "", code = "2 > 3" },
+  { name = "method", about = "a method's result", top = "", prep = "", code = "\"a\".is_empty()" },
+  { name = "grouped", about = "an expression in parentheses", top = "", prep = "", code = "(true and false)" },
+]

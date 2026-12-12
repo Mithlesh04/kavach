@@ -5,7 +5,7 @@ about = "`??` on a {type}? gives the value {present} when there is one, and {fal
 spec = "2.7, 1.11"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn pick(value: {type}?) -> {type} {
     value ?? {fallback}
 }
@@ -13,7 +13,7 @@ fn pick(value: {type}?) -> {type} {
 fn main() {
     print(pick({present}), pick(none))
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "type", "present", "fallback", "out"]
 rows = [

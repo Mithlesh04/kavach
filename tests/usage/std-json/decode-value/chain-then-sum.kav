@@ -12,5 +12,5 @@ use std.json
 
 fn main() ! JsonError {
     const doc = try json.parse(`\{"scores": [4, -2, 5]}`)
-    print((try json.decode_value<[Int]>(doc["scores"])).filter(s => s > 0).sum())
+    print((try json.decode_value<[Int]>(doc["scores"])).filter(s => s > 0).sum(s => s))
 }

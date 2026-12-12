@@ -14,7 +14,7 @@ Conformance: [text-views-read-without-copying](../../../conformance/02-types/tex
 | [nest-in-a-conversion](nest-in-a-conversion.kav) | nest | positive | A slice of a view is read as a number with nothing copied. |
 | [chain-to-string-then-upper](chain-to-string-then-upper.kav) | chain | positive | A view's split part is copied out with to_string and put in capitals. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-parsing.cases.toml](mix-parsing.cases.toml) | mix | positive, 7 rows | in a loop over lines with a match, find with if let, lambdas, == with text, a record's field, a spawned task, a match on a Char |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-view-as-string-argument](misuse-view-as-string-argument.kav) | misuse | negative | A StrView is not a String: to_string copies it out where a String is taken. |
 | n/a | fails | | It never fails (2.18) |

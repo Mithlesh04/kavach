@@ -1,0 +1,76 @@
+schema = 1
+item = "list.mean"
+category = "mix"
+about = "mean {what}."
+spec = "14.2, 1.11, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-over-dict-values", "of each dict value is read with if let in a for loop, an empty list taking the else branch", "1.13, 4.2, 4.4", "module-constant, dict, for, if let", '''const ratings: {String: [Int]} = {"tea": [5, 4], "jam": [], "rice": [3, 4, 4]}''', '''for (product, stars) in ratings {
+        if let avg = stars.mean(s => s) {
+            print(`{product}: {avg}`)
+        } else {
+            print(`{product}: no ratings`)
+        }
+    }''', "tea: 4.5\njam: no ratings\nrice: 3.6666666666666665"],
+  ["matched-with-a-guard", "is matched on none, then on its value with a guard", "4.3, 2.7, 3.4", "match, optional, list.map, function-values", '''fn verdict(marks: [Int]) -> String {
+    match marks.mean(m => m) {
+        none => "no marks",
+        avg if avg >= 60.0 => "pass",
+        _ => "fail",
+    }
+}''', '''print([[70, 55], [40, 59], []].map(verdict))''', '["pass", "fail", "no marks"]'],
+  ["of-a-field-after-filter", "of a record field, after filter keeps the paid trips", "2.4, 3.3, 2.7", "record, list.filter, operator.default", '''type Trip {
+    km: Float
+    paid: Bool
+}''', '''const trips = [Trip(km: 12.5, paid: true), Trip(km: 3.0, paid: false), Trip(km: 7.5, paid: true)]
+    print(trips.filter(.paid).mean(.km) ?? 0.0)''', "10.0"],
+  ["in-an-error-function", "runs in a function that fails on a bad item, caught with a value and with a handler", "5.1, 5.3, 5.5, 2.7", "fail, catch, list.any, operator.default", '''fn average_age(ages: [Int]) -> Float ! Error {
+    if ages.any(a => a < 0) {
+        fail Error("an age is negative")
+    }
+    ages.mean(a => a) ?? 0.0
+}''', '''print(average_age([30, 41]) catch -1.0)
+    print(average_age([30, -2]) catch e => {
+        print(`error: {e}`)
+        -1.0
+    })''', "35.5\nerror: an age is negative\n-1.0"],
+  ["in-a-generic-function", "runs in a generic function given the key as a function value", "2.9, 3.4, 2.3", "generics, function-values, tuple, operator.default", '''fn mean_by<T>(items: [T], key: fn(T) -> Int) -> Float {
+    items.mean(key) ?? 0.0
+}''', '''print(mean_by(["ab", "abcd"], w => w.len()), mean_by([(1, 9), (2, 4)], p => p.1))''', "3.0 6.5"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3, 2.7", "spawn, task.wait, catch, operator.default", '''fn class_mean(marks: [Int]) -> Float {
+    marks.mean(m => m) ?? 0.0
+}''', '''const a = spawn class_mean([60, 70, 80])
+    const b = spawn class_mean([90, 91])
+    const mean_a = a.wait() catch 0.0
+    const mean_b = b.wait() catch 0.0
+    print(`A {mean_a}, B {mean_b}`)''', "A 70.0, B 90.5"],
+  ["closure-in-a-record-method", "runs in a record's method, its lambda reading the method's parameter", "2.4, 2.5, 3.3, 2.7", "record, lambda, operator.default", '''type Course {
+    scores: [Int]
+
+    fn mean_with_bonus(self, bonus: Int) -> Float {
+        self.scores.mean(s => s + bonus) ?? 0.0
+    }
+}''', '''print(Course(scores: [50, 61]).mean_with_bonus(5))''', "60.5"],
+  ["in-an-example", "is checked by example lines, which may compare floats with ==", "7.6, 1.8, 2.7", "example, string.len, operator.default", '''fn mean_length(words: [String]) -> Float
+    example mean_length(["ab", "abcd"]) == 3.0
+    example mean_length([]) == 0.0
+{
+    words.mean(w => w.len()) ?? 0.0
+}''', '''print(mean_length(["tea", "coffee"]))''', "4.5"],
+  ["default-argument-from-a-constant", "of the items a parameter keeps, its default a module constant, passed by name or left out", "1.13, 3.2, 2.7", "module-constant, named-arguments, list.filter, optional", '''const pass_mark = 40
+
+fn passed_mean(marks: [Int], floor: Int = pass_mark) -> Float? {
+    marks.filter(m => m >= floor).mean(m => m)
+}''', '''print(passed_mean([30, 50, 70]), passed_mean([30, 50, 70], floor: 60), passed_mean([10]))''', "60.0 70.0 none"],
+]

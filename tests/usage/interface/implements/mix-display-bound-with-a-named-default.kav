@@ -1,0 +1,28 @@
+// Item: interface.implements
+// Category: mix
+// About: A generic function bound by Display joins the items' display text, with a separator that has a default and is given by name.
+// Spec: 2.8, 2.9, 1.11, 3.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, named-arguments, list.map, list.join
+// expect output: Rs 5, Rs 12
+// expect output: Rs 5 + Rs 12
+
+type Money: Display {
+    rupees: Int
+
+    fn display(self) -> String {
+        `Rs {self.rupees}`
+    }
+}
+
+fn show_all<T: Display>(items: [T], sep: String = ", ") -> String {
+    items.map(i => i.display()).join(sep)
+}
+
+fn main() {
+    const prices = [Money(rupees: 5), Money(rupees: 12)]
+    print(show_all(prices))
+    print(show_all(prices, sep: " + "))
+}

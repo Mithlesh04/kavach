@@ -7,6 +7,10 @@
 | [basic-holds](basic-holds.kav) | basic | positive | an ensure that holds |
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 4 rows | one line, two lines, `and`, after a require |
 | [forms-an-inout-parameter-after-the-call](forms-an-inout-parameter-after-the-call.kav) | forms | positive | ensure sees an `inout` parameter's new value |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 10 rows | `result` alone, with a parameter, a field, a method, a module constant, a pure function, tuple fields, a list parameter, two parameters, a literal |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml but the floats × a plain, optional, list and generic `result` |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 7 rows | an if, a match, `and` `or` `not`, a call in a call, `??`, `?.`, a lambda in a lambda |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 5 rows | `trim` then `len`, `map` then `sum`, `split`, `keys`, `filter` on `result` |
 | [places-on-a-method](places-on-a-method.kav) | places | failure | a method's ensure compares result with `self` |
 | [places-on-a-generic-function](places-on-a-generic-function.kav) | places | positive | a lambda in an ensure reads `result` |
 | [mix-inout-in-a-loop](mix-inout-in-a-loop.kav) | mix | failure | checked after each call of a loop |

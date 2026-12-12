@@ -1,0 +1,19 @@
+// Item: std.http.h2.send_data
+// Category: misuse
+// About: send_data has no default for end: each call says whether it ends this side of the stream.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return try h2.send_data(link, stream, data, true)
+// expect compile error
+
+use std.http.h2
+
+fn finish(link: Link, stream: Int, data: Bytes) -> Link ! H2Error uses Net {
+    return try h2.send_data(link, stream, data)     // error: arguments
+}
+
+fn main() {
+}

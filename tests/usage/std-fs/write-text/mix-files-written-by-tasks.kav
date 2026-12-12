@@ -1,0 +1,35 @@
+// Item: std.fs.write_text
+// Category: mix
+// About: Three spawned tasks each write a file; main waits for every task, adds up what they wrote, and then fs.list shows the files in sorted order, whatever order the tasks ran in.
+// Spec: 14.3, 9.1, 9.7, 5.5, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, for, list.push, string.remove_suffix, string.repeat, std.fs.list, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: 36
+// expect output: ["apple.txt", "fig.txt", "pear.txt"]
+
+use std.fs
+
+fn save(dir: String, name: String) -> Int ! FsError uses Fs.write {
+    const text = name.remove_suffix(".txt").repeat(3)
+    try fs.write_text(`{dir}/{name}`, text)
+    text.len()
+}
+
+fn main() ! Error uses Fs, Console {
+    const dir = "usage-fs-write-text-mix-tasks"
+    try fs.create_dir(dir)
+    let jobs: [Task<Int>] = []
+    for name in ["pear.txt", "fig.txt", "apple.txt"] {
+        jobs.push(spawn save(dir, name))
+    }
+    let written = 0
+    for job in jobs {
+        written += try job.wait()
+    }
+    print(written)
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

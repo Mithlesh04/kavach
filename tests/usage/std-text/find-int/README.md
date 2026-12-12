@@ -16,7 +16,8 @@ Conformance: [text-finds-numbers](../../../conformance/14-standard-library/text-
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | find_int runs inside a map's lambda. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `find_int` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `find_int` |
-| [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | one row per case; each row says what it shows |
+| [mix-optionals-in-loops-and-records.cases.toml](mix-optionals-in-loops-and-records.cases.toml) | mix | positive, 6 rows | if let over lines, match arms with a guard, a dict's values, filter and find, example lines, a record method |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-number-argument](misuse-number-argument.kav) | misuse | negative | find_int reads text, not a number. |
 | n/a | fails | | can't fail: it gives a value, or `none`, for any text (14.9) |
 | [recipes-sort-by-number](recipes-sort-by-number.kav) | recipes | positive | Sort file names by the number inside them, so page10 comes after page2. |

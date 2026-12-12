@@ -1,0 +1,18 @@
+// Item: std.time.Zone.resolve
+// Category: misuse
+// About: resolve gives a Local, a union, not a moment in milliseconds.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const at = utc.moment(try time.parse_datetime("2026-01-01T00:00:00"))
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    const at: Int = utc.resolve(try time.parse_datetime("2026-01-01T00:00:00"))      // error: type-mismatch
+    print(at)
+}

@@ -5,11 +5,11 @@ about = "\"chai\".has_member(\"{member}\") is {has}: {name}."
 spec = "14.32"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     print("chai".has_member("{member}"))
 }
-"""
+'''
 expect_output = ["{has}"]
 columns = ["name", "member", "has"]
 rows = [

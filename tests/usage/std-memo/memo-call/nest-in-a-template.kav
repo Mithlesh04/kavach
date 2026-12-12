@@ -1,0 +1,16 @@
+// Item: std.memo.Memo.call
+// Category: nest
+// About: call is used inside a template.
+// Spec: 14.37, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: Total: 30
+
+use std.memo
+
+fn main() {
+    const total = memo.new((prices: [Int]) => prices.sum(p => p))
+    print(`Total: {total.call([10, 20])}`)
+}

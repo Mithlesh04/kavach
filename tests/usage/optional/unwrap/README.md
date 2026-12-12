@@ -15,7 +15,7 @@ The warning's code is `unwrap` (13.6).
 | [chain-into-a-field](chain-into-a-field.kav) | chain | warning | A field and a method after it |
 | [conformance: unwrap-outside-tests-warns](../../../conformance/02-types/unwrap-outside-tests-warns.kav) | places | conformance | In a function and an `example` clause |
 | [conformance: unwrap-in-a-test-does-not-warn](../../../conformance/02-types/unwrap-in-a-test-does-not-warn.kav) | places | conformance | In a `test` block, with no warning |
-| n/a | mix | | Covered by the recipe, in a `test` with `assert` |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 8 rows | in `test` blocks and `example` lines: a found record's field, a dict read, a `for` over optionals, a task's result, a generic function, a field set by `with`, `first` and `pop`, a module constant |
 | [edges-zero-and-empty-are-values](edges-zero-and-empty-are-values.kav) | edges | warning | `0` and `""` are values, not `none` |
 | [misuse-known-none](misuse-known-none.kav) | misuse | negative | On a value known to be `none` |
 | [fails-dict-key-not-there](fails-dict-key-not-there.kav) | fails | failure | A missing key panics |

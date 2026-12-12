@@ -1,0 +1,23 @@
+// Item: std.memo.Memo.call
+// Category: misuse
+// About: Only a memo compares function values: comparing two props that hold a function with == stays a compile error.
+// Spec: 14.37, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     print(before.label == after.label)
+// expect compile error
+
+type Button {
+    label: String
+    on_click: fn() -> Int
+}
+
+fn save() -> Int { 1 }
+
+fn main() {
+    const before = Button(label: "Save", on_click: save)
+    const after = Button(label: "Save", on_click: save)
+    print(before == after)      // error: operators
+}

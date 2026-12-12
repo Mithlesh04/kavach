@@ -1,0 +1,96 @@
+schema = 1
+item = "list.any"
+category = "mix"
+about = "any {what}."
+spec = "2.2, 14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["guard-in-a-match-on-an-optional", "is the guard of a match arm on an optional list, after the none arm", "4.3, 2.7", "match, optional", '''fn describe_day(temps: [Int]?) -> String {
+    match temps {
+        none => "no readings",
+        t if t.any(x => x > 40) => "a hot day",
+        _ => "a mild day",
+    }
+}''', '''print(describe_day([30, 42]), describe_day([25]), describe_day(none))''', "a hot day a mild day no readings"],
+  ["chain-over-records", "follows filter on records, with a .field lambda", "2.4, 3.3", "record, list.filter, lambda", '''type Parcel {
+    city: String
+    kg: Int
+    fragile: Bool
+}''', '''const parcels = [
+        Parcel(city: "Pune", kg: 2, fragile: false),
+        Parcel(city: "Pune", kg: 8, fragile: true),
+        Parcel(city: "Goa", kg: 30, fragile: false),
+    ]
+    print(parcels.filter(p => p.city == "Pune").any(.fragile), parcels.filter(p => p.kg > 10).any(.fragile))''', "true false"],
+  ["after-try-with-continue", "tests numbers read with try, where a batch that fails is skipped with continue", "2.1, 5.2, 5.3, 4.6", "for, try, catch, continue, list.push, int", '''fn parse_all(lines: [String]) -> [Int] ! Error {
+    let out: [Int] = []
+    for line in lines {
+        out.push(try Int(line))
+    }
+    out
+}''', '''for batch in [["4", "-2"], ["7", "x"]] {
+        const numbers = parse_all(batch) catch _ => {
+            print("skipped a bad batch")
+            continue
+        }
+        print(numbers.any(n => n < 0))
+    }''', "true\nskipped a bad batch"],
+  ["in-a-generic-number-function", "runs in a generic function bounded by Number, given Floats and Ints", "2.9", "generics", '''fn any_over<T: Number>(items: [T], limit: T) -> Bool {
+    items.any(x => x > limit)
+}''', '''print(any_over([1.5, 2.5], 2.0), any_over([3, 4], 10))''', "true false"],
+  ["closure-over-a-default-argument", "takes a lambda that reads a parameter with a default, passed by name or left out", "3.2", "named-arguments, lambda, string.contains", '''fn has_word(lines: [String], word: String = "error") -> Bool {
+    lines.any(l => l.contains(word))
+}''', '''const log = ["boot ok", "disk error 5"]
+    print(has_word(log), has_word(log, word: "warn"))''', "true false"],
+  ["if-expression-over-dict-values", "chooses an if expression's value for each list in a module constant dict", "1.13, 1.9, 4.1, 4.4", "module-constant, dict, for, if", '''const stock = {"north": [0, 4], "south": [0, 0]}''', '''for (region, counts) in stock {
+        const state = if counts.any(c => c > 0) { "has stock" } else { "empty" }
+        print(`{region}: {state}`)
+    }''', "north: has stock\nsouth: empty"],
+  ["values-from-a-channel", "tests the values a task put into a channel, taken in a for loop", "9.1, 9.4", "channel, sender.put, sender.close, spawn, for, list.push", '''fn send_temps(send: Sender<Int>) {
+    for t in [21, 39, 44] {
+        send.put(t)
+    }
+    send.close()
+}''', '''const (send, receive) = Channel<Int>(capacity: 3)
+    const _producer = spawn send_temps(send)
+    let seen: [Int] = []
+    for t in receive {
+        seen.push(t)
+    }
+    print(seen.any(t => t > 40))''', "true"],
+  ["with-require-and-examples", "runs in a function with a require and two example lines that are Bools themselves", "7.1, 7.6", "require, example", '''fn any_late(delays: [Int], limit: Int) -> Bool
+    require limit >= 0
+    example any_late([5, 20], 15)
+    example not any_late([], 0)
+{
+    delays.any(d => d > limit)
+}''', '''print(any_late([1, 2], 3))''', "false"],
+  ["through-an-optional-chain", "is called through ?. on a record's optional list, with ?? when it is none", "2.4, 2.7", "record, optional, operator.optional-chain, operator.default, string.starts_with, for", '''type Team {
+    name: String
+    members?: [String]
+}''', '''const teams = [Team(name: "red", members: ["Asha", "Ravi"]), Team(name: "blue")]
+    for team in teams {
+        print(`{team.name}: {team.members?.any(m => m.starts_with("R")) ?? false}`)
+    }''', "red: true\nblue: false"],
+  ["tuples-in-a-test-block", "tests tuples, checked by a test block", "2.3, 11.8", "tuple, test, assert", '''fn has_zero(pairs: [(String, Int)]) -> Bool {
+    pairs.any(p => p.1 == 0)
+}
+
+test "a zero score is found" {
+    assert has_zero([("Asha", 3), ("Ravi", 0)])
+    assert not has_zero([])
+}''', '''print(has_zero([("Meera", 5)]))''', "false"],
+  ["inside-filter-over-nested-lists", "runs inside filter's lambda over a list of lists, against a module constant list", "1.13", "module-constant, list.filter, list.contains, list.len", '''const banned = ["spam", "scam"]''', '''const messages = [["hi", "spam"], ["hello"], ["scam", "ok"]]
+    print(messages.filter(words => not words.any(w => banned.contains(w))).len())''', "1"],
+]

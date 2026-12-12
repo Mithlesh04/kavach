@@ -1,0 +1,25 @@
+// Item: ptr.read
+// Category: basic
+// About: p.read(i) gives the ith value a pointer points at, counted from 0.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 7
+
+fn main() {
+    unsafe {
+        const counts: Ptr<Int32> = alloc(3)
+        counts.write(1, 7)
+        print(counts.read(1))
+        free(counts)
+    }
+}

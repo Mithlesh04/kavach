@@ -1,0 +1,24 @@
+// Item: task.wait
+// Category: mix
+// About: Two tasks update one Shared counter; once both waits return, get reads every update.
+// Spec: 9.1, 6.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, try, shared.update, shared.get, for
+// expect output: 7
+
+fn add_visits(visits: Shared<Int>, count: Int) {
+    for _visit in 0..count {
+        visits.update(v => v + 1)
+    }
+}
+
+fn main() ! Error {
+    const visits = Shared(0)
+    const first = spawn add_visits(visits, 3)
+    const second = spawn add_visits(visits, 4)
+    try first.wait()
+    try second.wait()
+    print(visits.get())
+}

@@ -1,0 +1,21 @@
+schema = 1
+item = "operator.default"
+category = "mix"
+about = "`??` together with {with}."
+spec = "2.7, 2.2, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict.get, list.first, list.map, list.find, for, operator.compound-assignment"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["dict-reads-in-a-loop", "const stock = {\"tea\": 3, \"milk\": 0}\n    let total = 0\n    for item in [\"tea\", \"sugar\", \"milk\"] {\n        total += stock.get(item) ?? 10\n    }\n    print(total)", "13"],
+  ["first-of-an-empty-list", "const queue: [String] = []\n    print(queue.first() ?? \"nobody\")", "nobody"],
+  ["map-over-optionals", "const scores: [Int?] = [7, none, 9]\n    print(scores.map(s => s ?? 0))", "[7, 0, 9]"],
+  ["find-with-a-default", "const prices = [120, 80, 45]\n    print(prices.find(p => p < 50) ?? 0)", "45"],
+]

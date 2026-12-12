@@ -1,0 +1,66 @@
+schema = 1
+item = "const"
+category = "misuse"
+about = "A const can't be changed {what}: declare it with let."
+spec = "1.4, 1.14, 3.9, 5.3, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "tuple-assignment, inout, catch, fail"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+fix = '''
+{top}fn main() {
+{fixed}
+}
+'''
+expect_compile_error = true
+columns = ["case", "top", "body", "fixed", "what"]
+rows = [
+  ["by-an-inout-argument", '''
+fn bump(inout n: Int) {
+    n += 1
+}
+
+''', '''
+    const visits = 0
+    bump(visits)       // error: cannot-change
+    print(visits)''', '''
+    let visits = 0
+    bump(visits)
+    print(visits)''', "by passing it to an inout parameter"],
+  ["by-a-tuple-assignment", "", '''
+    const low = 9
+    let high = 1
+    (low, high) = (high, low)       // error: cannot-change
+    print(low, high)''', '''
+    let low = 9
+    let high = 1
+    (low, high) = (high, low)
+    print(low, high)''', "as one of the places of a tuple assignment"],
+  ["in-a-catch-handler", '''
+type CountError = Negative
+
+fn count(n: Int) -> Int ! CountError {
+    if n < 0 {
+        fail CountError.Negative
+    }
+    n
+}
+
+''', '''
+    const errors = 0
+    const total = count(-1) catch _ => {
+        errors += 1       // error: cannot-change
+        0
+    }
+    print(total, errors)''', '''
+    let errors = 0
+    const total = count(-1) catch _ => {
+        errors += 1
+        0
+    }
+    print(total, errors)''', "inside a catch handler"],
+]

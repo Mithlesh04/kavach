@@ -1,0 +1,18 @@
+// Item: extend
+// Category: basic
+// About: extend adds a method to a built-in type, and it is called like the type's own methods.
+// Spec: 2.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: HELLO!
+
+extend String {
+    fn shout(self) -> String {
+        self.upper() + "!"
+    }
+}
+
+fn main() {
+    print("hello".shout())
+}

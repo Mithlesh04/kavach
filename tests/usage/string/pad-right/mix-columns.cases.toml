@@ -1,0 +1,103 @@
+schema = 1
+item = "string.pad_right"
+category = "mix"
+about = "pad_right {with}."
+spec = "14.2, 1.7, 1.10, 1.11, 2.2, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.2, 3.3, 4.2, 4.3, 4.4, 5.1, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "string.lines, string.split, for, match, list.map, record, record.methods, list.join, lambda, dict, if let, generics, interface.implements, named-arguments, error-type, fail, catch, string.is_empty, string.len"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-in-a-template", "lines up each line of a menu, read with lines and split, inside a template", "", '''
+    const menu = `tea=30\nmilk=45`
+    for line in menu.lines() {
+        const parts = line.split("=")
+        print(`{parts[0].pad_right(6, '.')}{parts[1]}`)
+    }''', "tea...30\nmilk..45"],
+  ["match-arm-guard", "is the result of match arms on a status word, one with a guard", '''
+fn label(status: String) -> String {
+    match status {
+        "paid" => status.pad_right(6, '*'),
+        _ if status.len() > 6 => status,
+        _ => status.pad_right(6),
+    }
+}
+
+''', '''
+    print(["paid", "refunded", "due"].map(label))''', '["paid**", "refunded", "due   "]'],
+  ["record-method", "runs in a record's method, on the record's fields", '''
+type Column {
+    title: String
+    width: Int
+
+    fn head(self) -> String {
+        self.title.pad_right(self.width, '-')
+    }
+}
+
+''', '''
+    const columns = [Column(title: "name", width: 6), Column(title: "qty", width: 4)]
+    print(columns.map(c => c.head()).join("|"))''', "name--|qty-"],
+  ["dict-if-let", "pads names looked up in a dict keyed by text, with if let for a missing key", "", '''
+    const stock = {"tea": 3, "milk": 0}
+    for item in ["tea", "sugar", "milk"] {
+        if let count = stock[item] {
+            print(`{item.pad_right(6)}{count}`)
+        } else {
+            print(`{item.pad_right(6)}none`)
+        }
+    }''', "tea   3\nsugar none\nmilk  0"],
+  ["closure-in-map", "runs in a lambda that keeps a copy of a local width, given to map", "", '''
+    const width = 5
+    const pad = (name: String) => name.pad_right(width, '_')
+    print(["asha", "ravi", "jo"].map(pad))''', '["asha_", "ravi_", "jo___"]'],
+  ["generic-bound", "pads what a generic function's bound promises", '''
+interface Named {
+    fn name(self) -> String
+}
+
+type Dish: Named {
+    title: String
+
+    fn name(self) -> String {
+        self.title
+    }
+}
+
+fn row<T: Named>(item: T, price: Int) -> String {
+    `{item.name().pad_right(10, '.')}{price}`
+}
+
+''', '''
+    print(row(Dish(title: "dosa"), 60))''', "dosa......60"],
+  ["named-defaults", "takes its width and fill from a function's parameters with defaults, passed by name", '''
+fn cell(text: String, width: Int = 6, fill: Char = ' ') -> String {
+    text.pad_right(width, fill)
+}
+
+''', '''
+    print(cell("id") + "|" + cell("total", fill: '.') + "|" + cell("x", width: 3))''', "id    |total.|x  |"],
+  ["fail-and-catch", "runs after checks that fail with an error, which catch turns into text", '''
+type NameError = Empty | TooWide(width: Int)
+
+fn field(name: String, width: Int) -> String ! NameError {
+    if name.is_empty() {
+        fail NameError.Empty
+    }
+    if name.len() > width {
+        fail NameError.TooWide(width: width)
+    }
+    name.pad_right(width, '.')
+}
+
+''', '''
+    for name in ["asha", "", "ravindra"] {
+        print(field(name, 6) catch e => `{e}`)
+    }''', "asha..\nEmpty\nTooWide(width: 6)"],
+]

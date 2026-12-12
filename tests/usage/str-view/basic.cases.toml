@@ -1,0 +1,33 @@
+schema = 1
+item = "{item}"
+category = "basic"
+about = "{says}"
+spec = "2.18"
+since = "1.0.0"
+source = "ai"
+uses = "string.view"
+template = '''
+fn main() {
+    const text = {text}
+    const v = text.view()
+    print({code})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "item", "text", "code", "out", "says"]
+rows = [
+  ["len",         "str-view.len",         '"masala chai"', "v.len()",                              "11",                "len gives a view's length in characters."],
+  ["is-empty",    "str-view.is_empty",    '""',            "v.is_empty()",                         "true",              "is_empty is true for a view of empty text."],
+  ["index",       "str-view.index",       '"chai"',        "v[2]",                                 "a",                 "v[i] gives a view's character i as a Char."],
+  ["slice",       "str-view.slice",       '"masala chai"', "v[7:11]",                              "chai",              "A slice of a view is a view of characters start..end, printed as its text."],
+  ["trim",        "str-view.trim",        '"  chai  "',    "v.trim()",                             "chai",              "trim gives the view without the spaces at both ends."],
+  ["trim-start",  "str-view.trim_start",  '"  chai"',      "v.trim_start()",                       "chai",              "trim_start gives the view without the spaces at its start."],
+  ["trim-end",    "str-view.trim_end",    '"chai  "',      "v.trim_end()",                         "chai",              "trim_end gives the view without the spaces at its end."],
+  ["split",       "str-view.split",       '"a,b,c"',       'v.split(",").map(p => p.to_string())',   '["a", "b", "c"]', "split gives the parts between each separator, as views."],
+  ["lines",       "str-view.lines",       '`one\ntwo`',    "v.lines().len()",                      "2",                 "lines gives a view's lines, without their line ends."],
+  ["find",        "str-view.find",        '"masala chai"', 'v.find("chai")',                       "7",                 "find gives where text first starts in a view, in characters."],
+  ["starts-with", "str-view.starts_with", '"masala chai"', 'v.starts_with("masala")',              "true",              "starts_with says whether a view begins with the text."],
+  ["ends-with",   "str-view.ends_with",   '"masala chai"', 'v.ends_with("chai")',                  "true",              "ends_with says whether a view ends with the text."],
+  ["contains",    "str-view.contains",    '"masala chai"', 'v.contains("la c")',                   "true",              "contains says whether the text is in a view."],
+  ["to-string",   "str-view.to_string",   '"masala chai"', 'v.to_string() + "!"',                  "masala chai!",      "to_string copies a view's text out as a String of its own."],
+]

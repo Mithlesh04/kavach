@@ -1,0 +1,27 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda pairs a local label with `{call}`; changing the label later doesn't change what the lambda kept."
+spec = "14.2, 2.1, 1.11, 3.3, 2.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, tuple"
+template = '''
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    let label = "now"
+    const tag = (reading: {in_type}) => (label, {call})
+    label = "later"
+    print(readings.map(tag), label)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "reading.abs()", "-2.345", "19.995", "[(\"now\", 2.345), (\"now\", 19.995)] later"],
+  ["clamp", "decimal.clamp", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "[(\"now\", 0.00), (\"now\", 10.00)] later"],
+  ["max", "decimal.max", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "[(\"now\", 1.50), (\"now\", 19.995)] later"],
+  ["min", "decimal.min", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "[(\"now\", -2.345), (\"now\", 1.50)] later"],
+  ["round", "decimal.round", "Decimal", "reading.round(2)", "-2.345", "19.995", "[(\"now\", -2.35), (\"now\", 20.00)] later"],
+  ["round-even", "decimal.round_even", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "[(\"now\", -2.34), (\"now\", 20.00)] later"],
+]

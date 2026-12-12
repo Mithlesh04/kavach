@@ -1,0 +1,31 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: Priority.parse gives a Priority?, and an optional where a Priority is needed is refused; ?? gives the value a fallback.
+// Spec: 9.9, 2.6, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.parse, operator.default
+// Fix:
+//     use std.tasks
+//
+//     fn level_named(name: String) -> Priority? {
+//         Priority.parse(name)
+//     }
+//
+//     fn main() {
+//         tasks.set_priority(level_named("High") ?? Priority.Normal)
+//         print("asked")
+//     }
+// expect compile error
+
+use std.tasks
+
+fn level_named(name: String) -> Priority? {
+    Priority.parse(name)
+}
+
+fn main() {
+    tasks.set_priority(level_named("High"))    // error: type-mismatch
+    print("asked")
+}

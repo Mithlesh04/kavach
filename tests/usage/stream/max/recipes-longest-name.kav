@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.map, string.len, optional
-// Known-bug: not built (spec 2.22)
+// Only: interp
 // expect output: 8
 
 fn longest(names: Stream<String>) -> Int {

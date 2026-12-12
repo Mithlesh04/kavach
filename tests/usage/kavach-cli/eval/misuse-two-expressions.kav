@@ -1,0 +1,15 @@
+// Item: kavach-cli.eval
+// Category: misuse
+// About: kavach eval takes one expression; a second one is an argument it doesn't take, so it prints its usage with exit code 2.
+// Spec: 10.5, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach eval "1 + 2" "3 + 4"
+// Fix:
+//     kavach eval "1 + 2"
+// expect exit: 2
+
+fn main() {
+    print("not this one")
+}

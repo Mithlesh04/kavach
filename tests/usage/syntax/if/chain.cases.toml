@@ -1,0 +1,24 @@
+schema = 1
+item = "if"
+category = "chain"
+about = "The value of an if, in parentheses, feeds the next call: {chain}."
+spec = "4.1, 1.9, 1.8, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, string.split, list.sort, list.len, int.abs, list.map"
+template = """
+fn main() {
+    const paid = {flag}
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "flag", "code", "out"]
+rows = [
+  ["then-upper", "true", "print((if paid { \"paid\" } else { \"due\" }).upper())", "PAID"],
+  ["then-abs", "false", "print((if paid { 5 } else { -5 }).abs())", "5"],
+  ["then-sort", "true", "print((if paid { [3, 1, 2] } else { [9] }).sort())", "[1, 2, 3]"],
+  ["then-split-then-len", "true", "print((if paid { \"a,b,c\" } else { \"none\" }).split(\",\").len())", "3"],
+  ["then-map-then-sort", "false", "print((if paid { [1] } else { [4, 2] }).map(n => n * 10).sort())", "[20, 40]"],
+  ["then-a-template", "true", "const label = (if paid { \"paid\" } else { \"due\" }).upper()\n    print(`{label}!`)", "PAID!"],
+]

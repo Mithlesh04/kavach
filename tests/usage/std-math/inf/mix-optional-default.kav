@@ -1,0 +1,35 @@
+// Item: std.math.inf
+// Category: mix
+// About: A missing distance in a record's optional field becomes infinity through ??, so it never wins the smallest.
+// Spec: 14.5, 2.4, 2.7, 4.1, 4.4, 14.2, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, operator.default, for, if, float.is_finite, string, list.map, list.min
+// expect output: Pune: 148.5 km
+// expect output: Goa: no road, inf
+// expect output: 148.5
+
+use std.math
+
+type Route {
+    to: String
+    km: Float?
+}
+
+fn distance(route: Route) -> Float {
+    route.km ?? math.inf
+}
+
+fn main() {
+    const routes = [Route(to: "Pune", km: 148.5), Route(to: "Goa", km: none)]
+    for route in routes {
+        const km = distance(route)
+        if km.is_finite() {
+            print(`{route.to}: {km} km`)
+        } else {
+            print(`{route.to}: no road, {km}`)
+        }
+    }
+    print(routes.map(distance).min())
+}

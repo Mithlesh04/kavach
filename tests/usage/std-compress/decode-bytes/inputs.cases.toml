@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.decode_bytes"
+category = "inputs"
+about = "compress.decode_bytes takes {way}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = "gzip ".repeat(40).bytes()
+    const packed = compress.encode(data, Format.Gzip)
+    print((try compress.decode_bytes({args})) == data)
+}
+'''
+expect_output = ["true"]
+columns = ["case", "way", "args"]
+rows = [
+  ["literals",      "the format and most as literals",         "packed, 0, 10_000"],
+  ["most-from-len", "most worked out from the data's length",  "packed, 0, data.len()"],
+  ["expressions",   "the format and most worked out",          "packed, 2 - 2, 5 * 2_000"],
+]

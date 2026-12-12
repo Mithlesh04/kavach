@@ -14,6 +14,13 @@
 | [chain-is-even](chain-is-even.kav) | chain | positive | factorial, then is_even |
 | [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
 | [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [mix-int-match-guard.cases.toml](../mix-int-match-guard.cases.toml) | mix | positive, 1 row | the row `factorial`: matched by literal arms and an arm with a guard |
+| [mix-int-fail-catch.cases.toml](../mix-int-fail-catch.cases.toml) | mix | positive, 1 row | the row `factorial`: in a `! Error` function that fails before a contract would break, caught with a fallback |
+| [mix-int-spawn-wait.cases.toml](../mix-int-spawn-wait.cases.toml) | mix | positive, 1 row | the row `factorial`: in two spawned tasks, waited for in order |
+| [mix-int-module-constant-example.cases.toml](../mix-int-module-constant-example.cases.toml) | mix | positive, 1 row | the row `factorial`: in a function with `require` and an `example` that reads a module constant |
+| [mix-int-lambda-closure.cases.toml](../mix-int-lambda-closure.cases.toml) | mix | positive, 1 row | the row `factorial`: in a lambda that keeps a copy of a local, given to `map` |
+| [mix-int-while-break.cases.toml](../mix-int-while-break.cases.toml) | mix | positive, 1 row | the row `factorial`: the test of an `if` in a `while` loop that ends with `break` |
+| [mix-int-record-dict.cases.toml](../mix-int-record-dict.cases.toml) | mix | positive, 1 row | the row `factorial`: in a record's method, its results stored in a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | 1, 10, 19 |
 | [conformance: math-factorial-stops-at-20](../../../conformance/14-standard-library/math-factorial-stops-at-20.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a Float argument |

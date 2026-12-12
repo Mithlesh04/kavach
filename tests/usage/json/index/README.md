@@ -13,10 +13,11 @@
 | [chain-deep-read](chain-deep-read.kav) | chain | positive | Key and index reads chain, and a method reads the end |
 | [places-module-constant](places-module-constant.kav) | places | positive | A function reads a Json module constant |
 | [mix-key-from-a-loop](mix-key-from-a-loop.kav) | mix | positive | Keys from a `for` loop, one of them missing |
+| [mix-walk-a-path-in-a-while-loop.cases.toml](mix-walk-a-path-in-a-while-loop.cases.toml) | mix | positive, 5 rows | Keys of a record's list followed in a `while` loop, `break` at the first `Null` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Missing keys, indexes past the end, reads into a number |
 | [misuse-dot-for-a-key](misuse-dot-for-a-key.kav) | misuse | negative | `doc.name`, as in JavaScript, is refused |
 | n/a | fails | | Reading a `Json` never panics (2.12): a missing field reads as `Null` |
 | [recipes-read-a-config](recipes-read-a-config.kav) | recipes | positive | Settings from a JSON config, each with a default |
-| [stages-past-the-end](stages-past-the-end.kav) | stages | positive | Past the end of a Json known while compiling is `null`, not a compile error |
+| [stages-past-the-end](stages-past-the-end.kav) | stages | positive | Past the end of a Json known while compiling is `null`, as for a parsed one |
 
 Covered by conformance, not repeated: [json-reads-never-panic](../../../conformance/02-types/json-reads-never-panic.kav), [json-reads-find-each-objects-own-field](../../../conformance/02-types/json-reads-find-each-objects-own-field.kav).

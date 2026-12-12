@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: spawn, Channel, list.filter, list.len
+// Uses: spawn, channel, list.filter, list.len
 // expect test pass
 
 use std.system

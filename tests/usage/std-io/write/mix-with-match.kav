@@ -1,0 +1,22 @@
+// Item: std.io.write
+// Category: mix
+// About: A match picks the text io.write prints before the rest of the line.
+// Spec: 14.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, for
+// expect output: [ok] tea
+// expect output: [low] milk
+
+use std.io
+
+fn main() {
+    for (item, stock) in [("tea", 9), ("milk", 1)] {
+        match stock {
+            0..=1 => io.write("[low] "),
+            _ => io.write("[ok] "),
+        }
+        print(item)
+    }
+}

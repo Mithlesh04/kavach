@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | parameter, expressions, first entries, a range's list |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, pairwise | every item type of values.toml, sized ones too, at a capacity below 0, of 0, 1, just full and with room left |
 | [nest-in-dict](nest-in-dict.kav) | nest | positive | stored as a dict value, keeps its limit |
 | [chain-then-sort](chain-then-sort.kav) | chain | positive | capacity, then sort |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a loop with `break`, a record field, an error function with `continue`, a generic function, dict values with `?.` and `??`, a task, contracts and an example, a default argument, a test block, frozen, a match arm |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zero, Unicode, nested, room left, optionals |
 | [misuse-first-not-a-list](misuse-first-not-a-list.kav) | misuse | negative | a number as the first items |
 | [recipes-take-a-batch](recipes-take-a-batch.kav) | recipes | positive | a batch of orders sized while running |

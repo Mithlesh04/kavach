@@ -1,0 +1,21 @@
+// Item: std.memo.new
+// Category: inputs
+// About: The function may be a value a call gives, kept in a variable first.
+// Spec: 14.37, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, function values
+// expect output: $12.50
+
+use std.memo
+
+fn price_label(currency: String) -> fn(Int) -> String {
+    (cents: Int) => `{currency}{cents / 100}.{cents % 100}`
+}
+
+fn main() {
+    const label = price_label("$")
+    const price = memo.new(label)
+    print(price.call(1250))
+}

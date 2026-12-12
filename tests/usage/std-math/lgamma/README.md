@@ -13,6 +13,17 @@
 | [chain-is-finite](chain-is-finite.kav) | chain | positive | lgamma, then is_finite |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | lgamma inside a lambda |
 | [mix-while-loop](mix-while-loop.kav) | mix | positive | lgamma in a while loop's test |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `lgamma`: matched by arms with guards on the result |
+| [mix-while-break.cases.toml](../mix-while-break.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a `while` loop that ends with `break` |
+| [mix-optional-field.cases.toml](../mix-optional-field.cases.toml) | mix | positive, 1 row | the row `lgamma`: on a record's `Float?` field, with `if let` and `??` |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a lambda that keeps a copy of a local, given to `map` |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a record's method, over a frozen list of records |
+| [mix-named-defaults.cases.toml](../mix-named-defaults.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a function with defaults, called with named arguments |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `lgamma`: stored as a tuple in a dict, printed whole |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `lgamma`: on a union variant's field, in a `match` arm |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `lgamma`: in two spawned tasks, waited for in order |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a function with an `example` that reads a module constant |
+| [mix-for-continue-block.cases.toml](../mix-for-continue-block.cases.toml) | mix | positive, 1 row | the row `lgamma`: in a `for` loop with `continue`, inside a block whose last value is kept |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | 3, 0.5, far past gamma's limit, Float32 |
 | [misuse-without-use](misuse-without-use.kav) | misuse | negative | math without `use std.math` |
 | n/a | fails | | gives a float for every float: out of its domain it is inf or NaN, never a panic (5.9) |

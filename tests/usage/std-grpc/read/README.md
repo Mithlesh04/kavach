@@ -5,9 +5,15 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-read-an-order](basic-read-an-order.kav) | basic | positive | A record from a call |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | by name, its type written out: row `read` |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
 | [inputs-first-of-several](inputs-first-of-several.kav) | inputs | positive | The first of several messages |
+| [types-record-shapes.cases.toml](../types-record-shapes.cases.toml) | types | positive, 1 row | `T` a record of another shape: row `read` |
 | [nest-in-a-handler](nest-in-a-handler.kav) | nest | positive | Inside a handler's `if`, with `catch` |
 | [chain-read-then-total](chain-read-then-total.kav) | chain | positive | A list read, filtered, counted |
+| [places-in-a-lambda.cases.toml](../places-in-a-lambda.cases.toml) | places | positive, 1 row | inside a lambda `map` runs: row `read` |
+| [mix-a-handler-with-match.cases.toml](../mix-a-handler-with-match.cases.toml) | mix | positive, 1 row | picked by `if` or `match` in a handler, each reply matched in a `for` loop: row `read` |
+| [mix-a-handler-with-optional-fields.cases.toml](../mix-a-handler-with-optional-fields.cases.toml) | mix | positive, 1 row | in a handler for a record with an optional field and a limit from a module constant; each reply matched with a guard and decoded with a `catch` fallback: row `read` |
 | [edges-an-empty-message](edges-an-empty-message.kav) | edges | positive | Zero and the default for an empty message |
 | [misuse-kept-as-another-type](misuse-kept-as-another-type.kav) | misuse | negative | The record kept as an `Int` |
 | [fails-a-broken-message](fails-a-broken-message.kav) | fails | failure | A message cut off: `BadMessage` |

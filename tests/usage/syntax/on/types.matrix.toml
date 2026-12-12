@@ -1,0 +1,33 @@
+schema = 1
+item = "on"
+category = "types"
+about = "An `{where.code}` loop writes each round's own slot of a list of {elem.type}, as one core would."
+spec = "4.9, 2.2, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "for, list"
+strength = "pairwise"
+check = ["same-every-core-count"]
+template = '''
+fn main() {
+    const items: [{elem.type}] = [{elem.sample}, {elem.other}, {elem.sample}]
+    let out: [{elem.type}] = [{elem.other}, {elem.other}, {elem.other}]
+    {where.code} for i in 0..items.len() {
+        out[i] = items[i]
+    }
+    print(out[0])
+    print(out[2])
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+where = [
+  { name = "cores", code = "on cores" },
+  { name = "cores-2", code = "on cores(2)" },
+  { name = "threads-2", code = "on threads(2)" },
+]
+
+[run]
+cores = [1, 2, "all"]

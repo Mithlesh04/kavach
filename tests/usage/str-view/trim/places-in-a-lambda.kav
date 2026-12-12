@@ -1,0 +1,14 @@
+// Item: str-view.trim
+// Category: places
+// About: trim on a view runs inside a lambda given to map.
+// Spec: 2.18, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.view, lambda, list.map
+// expect output: [1, 2]
+
+fn main() {
+    const cells = ["  a ", " bb"]
+    print(cells.map(cell => cell.view().trim().len()))
+}

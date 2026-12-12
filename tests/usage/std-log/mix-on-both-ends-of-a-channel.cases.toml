@@ -1,0 +1,42 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a producer task before each put and in main after each take; a put with room is no wait, so the producer's lines come first."
+spec = "14.12, 9.4, 9.7"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, channel, sender.put, sender.close, spawn, for"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Sent: LogEvent {
+    order_id: Int
+}
+
+type Received: LogEvent {
+    order_id: Int
+}
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    const _producer = spawn {
+        for id in [4, 9] {
+            log.{func}(Sent(order_id: id))
+            send.put(id)
+        }
+        send.close()
+    }
+    for id in receive {
+        log.{func}(Received(order_id: id))
+    }
+}
+'''
+expect_output = ["{upper} Sent(order_id: 4)", "{upper} Sent(order_id: 9)", "{upper} Received(order_id: 4)", "{upper} Received(order_id: 9)"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

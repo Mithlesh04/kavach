@@ -1,0 +1,40 @@
+// Item: kavach-cli.rename
+// Category: inputs
+// About: kavach rename finds a field's uses in every module, so the module that reads Order.amount is changed with the one that declares it.
+// Spec: 13.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 13.5)
+// Command: kavach rename Order.amount total
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//     }
+// File: src/refunds.kav
+//     use orders
+//
+//     pub fn half_back(order: orders.Order) -> Int {
+//         order.amount / 2
+//     }
+// Expect-file: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         total: Int
+//     }
+// Expect-file: src/refunds.kav
+//     use orders
+//
+//     pub fn half_back(order: orders.Order) -> Int {
+//         order.total / 2
+//     }
+// expect exit: 0
+
+fn main() {
+    print("shop is open")
+}

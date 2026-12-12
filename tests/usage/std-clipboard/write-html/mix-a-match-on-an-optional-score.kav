@@ -1,0 +1,31 @@
+// Item: std.clipboard.write_html
+// Category: mix
+// About: A match with a guard on an optional score picks the HTML and its text twin, a for loop copies each entry of a dict with optional values, and read_text gives each twin.
+// Spec: 14.17, 11.5, 11.8, 2.2, 2.3, 2.7, 1.12, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, dict, optional, match, tuple, destructuring, for, let, list.push, operator.default, string.contains, std.clipboard.read_text, std.clipboard.read_html
+// expect test pass
+
+use std.clipboard
+
+fn copy_status(name: String, score: Int?) ! ClipboardError uses Clipboard {
+    const (html, text) = match score {
+        none => (`<i>{name}: not graded</i>`, `{name}: not graded`),
+        s if s >= 50 => (`<b>{name}: {s}</b>`, `{name}: {s}`),
+        s => (`<s>{name}: {s}</s>`, `{name}: {s}, failed`),
+    }
+    try clipboard.write_html(html, text)
+}
+
+test "the HTML and its text follow the score" uses Clipboard {
+    const scores: {String: Int?} = {"asha": 72, "ravi": none, "mira": 31}
+    let texts: [String] = []
+    for (name, score) in scores {
+        try copy_status(name, score)
+        texts.push(try clipboard.read_text())
+    }
+    assert texts == ["asha: 72", "ravi: not graded", "mira: 31, failed"]
+    assert ((try clipboard.read_html()) ?? "").contains("<s>mira: 31</s>")
+}

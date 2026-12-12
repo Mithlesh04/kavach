@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-six-and-eight](basic-six-and-eight.kav) | basic | positive | the Euclidean norm |
+| [basic-three-four-five](basic-three-four-five.kav) | basic | positive | the norm of [3.0, 4.0] |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

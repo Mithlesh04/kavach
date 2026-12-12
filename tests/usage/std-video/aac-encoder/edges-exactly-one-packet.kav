@@ -1,0 +1,25 @@
+// Item: std.video.aac_encoder
+// Category: edges
+// About: Exactly 1,024 frames fill one packet, so `encode` gives it and `finish` has no frames left to give.
+// Spec: 14.38, 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.sound, for
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 1 0
+
+use std.audio
+use std.video
+
+fn main() ! VideoError uses Console {
+    let samples: [Float32] = []
+    for _ in 0..1_024 {
+        samples.push(Float32(0.25))
+    }
+    const enc = try video.aac_encoder(48_000, 1)
+    const full = try enc.encode(audio.sound(samples, 48_000, 1))
+    const rest = try enc.finish()
+    print(`{full.len()} {rest.len()}`)
+}

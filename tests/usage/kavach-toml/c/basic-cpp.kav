@@ -1,0 +1,33 @@
+// Item: kavach-toml.c.cpp
+// Category: basic
+// About: [c] cpp = true links the C++ runtime too, which changes nothing for a package whose C files need none.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.c.sources, extern c, unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/answer.c"]
+//     cpp = true
+// File: c/answer.c
+//     int answer(void) {
+//         return 42;
+//     }
+// expect output: 42
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

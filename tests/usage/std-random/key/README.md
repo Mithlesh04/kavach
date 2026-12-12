@@ -13,6 +13,7 @@
 | [chain-fold-gives-another-key](chain-fold-gives-another-key.kav) | chain | positive | `fold`, then `uniform` |
 | [places-a-public-function-without-random](places-a-public-function-without-random.kav) | places | positive | a `pub fn` with no `uses` |
 | [mix-a-key-for-each-seed-in-a-loop](mix-a-key-for-each-seed-in-a-loop.kav) | mix | positive | in a `for` loop, reading its fields |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 10 combinations | a module constant, `match` with a guard, optionals, collections, a record, a union and a frozen list, errors, `while`, tasks, a channel, a closure |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | 0, 2^32 - 1, 2^32, `Int`'s ends, -2 |
 | [misuse-no-seed](misuse-no-seed.kav) | misuse | negative | no seed |
 | n/a | fails | | the spec names no failure: every `Int` is a seed |

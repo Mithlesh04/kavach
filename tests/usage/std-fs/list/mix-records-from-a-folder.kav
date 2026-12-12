@@ -1,0 +1,40 @@
+// Item: std.fs.list
+// Category: mix
+// About: A for loop over fs.list skips names that aren't .txt with continue, builds a record from each file's lines, and sorts the records by a field.
+// Spec: 14.3, 4.4, 4.6, 2.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, continue, record, string.ends_with, string.remove_suffix, string.lines, list.push, list.sort_by, std.fs.read_text, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: [Stock(item: "tea", boxes: 3), Stock(item: "milk", boxes: 2), Stock(item: "rice", boxes: 1)]
+
+use std.fs
+
+type Stock {
+    item: String
+    boxes: Int
+}
+
+fn load(dir: String) -> [Stock] ! FsError uses Fs.read {
+    let stocks: [Stock] = []
+    for name in try fs.list(dir) {
+        if not name.ends_with(".txt") {
+            continue
+        }
+        const text = try fs.read_text(`{dir}/{name}`)
+        stocks.push(Stock(item: name.remove_suffix(".txt"), boxes: text.lines().len()))
+    }
+    stocks.sort_by(s => -s.boxes)
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-list-mix-records"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/milk.txt`, `box 1\nbox 2\n`)
+    try fs.write_text(`{dir}/notes.md`, `count again on Monday\n`)
+    try fs.write_text(`{dir}/rice.txt`, `box 1\n`)
+    try fs.write_text(`{dir}/tea.txt`, `box 1\nbox 2\nbox 3\n`)
+    print(try load(dir))
+    try fs.remove_all(dir)
+}

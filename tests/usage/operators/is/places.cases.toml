@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.is"
+category = "places"
+about = "`is` checks a value {place}."
+spec = "2.15, 1.13, 2.5, 3.3, 4.1, 4.3, 4.5, 7.1, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, match, while, require, if"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["module-constant", "fn first_cell() -> Int | String {\n    4\n}\n\nconst starts_with_number = first_cell() is Int\n\n", "print(starts_with_number)", "true"],
+  ["method", "type Row {\n    cell: Int | String\n\n    fn is_number(self) -> Bool {\n        self.cell is Int\n    }\n}\n\n", "print(Row(cell: \"x\").is_number())", "false"],
+  ["lambda", "", "const cells: [Int | String] = [4, \"x\"]\n    print(cells.filter(c => c is Int))", "[4]"],
+  ["task", "fn check(cell: Int | String) -> Bool {\n    cell is Int\n}\n\n", "const task = spawn check(4)\n    print(task.wait() catch false)", "true"],
+  ["match-guard", "fn describe(cell: Int | String) -> String {\n    match 1 {\n        _ if cell is Int => \"number\",\n        _ => \"text\",\n    }\n}\n\n", "print(describe(\"x\"))", "text"],
+  ["while-condition", "", "let cells: [Int | String] = [\"x\", 4, 5]\n    while cells.len() > 0 and cells[0] is String {\n        cells = cells[1:]\n    }\n    print(cells)", "[4, 5]"],
+  ["an-and-joined-condition", "fn big(cell: Int | String) -> Bool {\n    cell is Int and cell > 10\n}\n\n", "print(big(41))", "true"],
+  ["require", "fn double(cell: Int | String) -> Int\n    require cell is Int\n{\n    if cell is Int { cell * 2 } else { 0 }\n}\n\n", "print(double(4))", "8"],
+  ["template", "", "const cells: [Int | String] = [4, \"x\"]\n    print(`{cells[1] is String}`)", "true"],
+]

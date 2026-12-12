@@ -26,4 +26,6 @@ rows = [
   ["std.net.listen_quic",  'const _listener = try net.listen_quic("127.0.0.1:0", "cert", "key")'],
   ["std.net.free_port",    'const _port = try net.free_port()'],
   ["std.net.is_free",      'const _free = net.is_free(8080)'],
+  ["std.net.connect_unix", 'const _conn = try net.connect_unix("shop.sock")'],
+  ["std.net.listen_unix",  'const _listener = try net.listen_unix("shop.sock")'],
 ]

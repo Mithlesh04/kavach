@@ -1,0 +1,13 @@
+// Item: std.reflect.members
+// Category: types
+// About: List.members() lists every member of a list, those only some items allow included: join for text, sort for items with an order.
+// Spec: 14.32
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter, list.map
+// expect output: ["join", "sort"]
+
+fn main() {
+    print(List.members().filter(m => m.name == "join" or m.name == "sort").map(m => m.name))
+}

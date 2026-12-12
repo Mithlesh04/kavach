@@ -1,0 +1,20 @@
+// Item: test
+// Category: mix
+// About: A test block given a device's capability always gets its fake, so it never reaches the machine's serial ports and finds none.
+// Spec: 11.8, 14.18, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: uses, assert, std.devices.serial_ports, list.is_empty
+// expect output: ready
+// expect test pass
+
+use std.devices
+
+test "a test sees no serial ports" uses Serial {
+    assert devices.serial_ports().is_empty()
+}
+
+fn main() {
+    print("ready")
+}

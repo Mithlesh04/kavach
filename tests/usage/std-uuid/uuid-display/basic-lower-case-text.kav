@@ -1,0 +1,16 @@
+// Item: std.uuid.Uuid.display
+// Category: basic
+// About: display gives the UUID's text in lower case, in groups of 8, 4, 4, 4 and 12 digits.
+// Spec: 14.36, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.parse
+// expect output: 919108f7-52d1-4320-9bac-f847db4148a8
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse("919108F7-52D1-4320-9BAC-F847DB4148A8")
+    print(id.display())
+}

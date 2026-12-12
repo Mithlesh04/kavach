@@ -1,0 +1,26 @@
+schema = 1
+item = "std.uuid.v7"
+category = "edges"
+about = "On a clock frozen at {ms} ms, a v7 UUID's text starts with {prefix}."
+spec = "14.36, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.time.freeze, std.uuid.Uuid.display"
+template = '''
+use std.time
+use std.uuid
+
+test "the milliseconds in the first 48 bits" {
+    time.freeze({ms})
+    assert uuid.v7().display()[0:15] == "{prefix}"
+}
+'''
+expect_test = "pass"
+columns = ["id", "ms", "prefix"]
+rows = [
+  ["zero",              "0",               "00000000-0000-7"],
+  ["one",               "1",               "00000000-0001-7"],
+  ["one-second",        "1000",            "00000000-03e8-7"],
+  ["new-year-2026",     "1_767_225_600_000", "019b76da-a800-7"],
+  ["largest-48-bits",   "281_474_976_710_655", "ffffffff-ffff-7"],
+]

@@ -1,0 +1,63 @@
+// Item: std.gpu.Texture.sample_compare
+// Category: basic
+// About: A fragment fn compares a depth with a canvas's depths, drawn at 0.3: a surface at 0.2 is as near as that or nearer, so lit (1), and one at 0.6 is farther, so in shadow (0).
+// Spec: 15.3, 14.24.1, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.gpu.canvas, std.gpu.Canvas.depths, std.gpu.pipeline, std.gpu.Canvas.pixels, record
+// Needs: gpu
+// expect output: at 0.2: true
+// expect output: at 0.6: false
+
+use std.gpu
+
+type Corner {
+    x: Float32
+    y: Float32
+    depth: Float32
+}
+
+type Spot {
+    position: (Float32, Float32, Float32, Float32)
+    depth: Float32
+}
+
+gpu vertex fn place(c: Corner) -> Spot {
+    Spot(position: (c.x, c.y, c.depth, 1.0), depth: c.depth)
+}
+
+gpu fragment fn white(s: Spot) -> (Float32, Float32, Float32, Float32) {
+    (1.0, 1.0, 1.0, 1.0)
+}
+
+/// 1 where `s.depth` is as near as the depth kept there, or nearer.
+gpu fragment fn lit(s: Spot, shadow: Texture) -> (Float32, Float32, Float32, Float32) {
+    const light = shadow.sample_compare(0.5, 0.5, s.depth)
+    (light, light, light, 1.0)
+}
+
+/// A triangle over the whole picture, at `depth`.
+fn cover(depth: Float32) -> [Corner] {
+    [Corner(x: -1.0, y: -1.0, depth: depth), Corner(x: 3.0, y: -1.0, depth: depth), Corner(x: -1.0, y: 3.0, depth: depth)]
+}
+
+/// Whether a surface at `depth` is lit, by the depths `shadow` keeps.
+fn lit_at(shadow: Texture, depth: Float32) -> Bool ! GpuError uses Window {
+    const scene = try gpu.canvas(2, 2)
+    const frame = try scene.frame()
+    frame.draw(gpu.pipeline(place, lit), cover(depth), textures: [shadow])
+    frame.show()
+    scene.pixels()[0] > 128
+}
+
+fn main() ! GpuError uses Window, Console {
+    const from_light = try gpu.canvas(2, 2)
+    const frame = try from_light.frame()
+    frame.draw(gpu.pipeline(place, white, depth: true), cover(0.3))
+    frame.show()
+    const near = try lit_at(from_light.depths(), 0.2)
+    const far = try lit_at(from_light.depths(), 0.6)
+    print(`at 0.2: {near}`)
+    print(`at 0.6: {far}`)
+}

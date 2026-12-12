@@ -1,0 +1,24 @@
+// Item: ptr.alloc
+// Category: basic
+// About: alloc(n) gives n values of the pointer's type, set to zero; the type comes from where the result goes.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0
+
+fn main() {
+    unsafe {
+        const counts: Ptr<Int> = alloc(3)
+        print(counts.read(0) + counts.read(1) + counts.read(2))
+        free(counts)
+    }
+}

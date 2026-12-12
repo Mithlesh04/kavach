@@ -1,0 +1,23 @@
+// Item: std.net.Connection.peer_certificate
+// Category: basic
+// About: A plain TCP connection has no TLS, so the client sees no server certificate.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect
+// Needs: net
+// expect output: no certificate
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    if conn.peer_certificate() == none {
+        print("no certificate")
+    } else {
+        print("a certificate")
+    }
+    conn.close()
+}

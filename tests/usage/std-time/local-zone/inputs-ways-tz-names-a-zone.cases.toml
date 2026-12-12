@@ -1,0 +1,22 @@
+schema = 1
+item = "std.time.local_zone"
+category = "inputs"
+about = "TZ={tz} names a zone, {name}, so time.local_zone gives {zone} on every system."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+env = { TZ = "{tz}" }
+template = '''
+use std.time
+
+fn main() {
+    print(time.local_zone().name)
+}
+'''
+expect_output = ["{zone}"]
+columns = ["name", "tz", "zone"]
+rows = [
+  ["by-its-name",           "Europe/Berlin",   "Europe/Berlin"],
+  ["with-a-colon-first",    ":Europe/Berlin",  "Europe/Berlin"],
+  ["utc-by-its-name",       "UTC",             "UTC"],
+]

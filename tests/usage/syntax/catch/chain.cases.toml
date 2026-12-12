@@ -1,0 +1,30 @@
+schema = 1
+item = "catch"
+category = "chain"
+about = "The value of a caught call, {how}, feeds the next call."
+spec = "5.3, 5.2, 14.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+type Problem = Missing
+
+fn words(id: Int) -> [String] ! Problem {
+    if id > 2 {
+        fail Problem.Missing
+    }
+    ["tea", "milk"]
+}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "expr", "out"]
+rows = [
+  ["list-len-of-the-default", "the default list, then len", "(words(5) catch []).len()", "0"],
+  ["list-len-of-the-value", "the call's own list, then len", "(words(1) catch []).len()", "2"],
+  ["map-join", "a list, then map and join", "(words(1) catch [\"none\"]).map(w => w.upper()).join(\",\")", "TEA,MILK"],
+  ["text-upper", "text from a handler, then upper", "(words(5) catch _ => [\"none\"])[0].upper()", "NONE"],
+  ["a-method-that-passes-the-error-on", "a map whose lambda can fail, caught, then len", "([\"1\", \"x\"].map(s => Int(s)) catch []).len()", "0"],
+]

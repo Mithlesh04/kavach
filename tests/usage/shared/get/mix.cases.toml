@@ -1,0 +1,89 @@
+schema = 1
+item = "shared.get"
+category = "mix"
+about = "get {what}."
+spec = "6.2, 9.1, 9.5, 9.6, 9.8, 4.3, 4.4, 4.5, 2.2, 2.4, 2.7, 3.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "shared.update, match, for, while, if let, spawn, task.wait, within, catch, record, dict, optional, operator.optional-chain, operator.default, lambda, list.map, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["as-a-match-subject-with-guards", '''
+fn stock_label(stock: Shared<Int>) -> String {
+    match stock.get() {
+        0 => "sold out",
+        n if n < 5 => `only {n} left`,
+        _ => "in stock",
+    }
+}
+
+''', '''
+    const stock = Shared(7)
+    print(stock_label(stock))
+    stock.update(n => n - 4)
+    print(stock_label(stock))
+    stock.update(_old => 0)
+    print(stock_label(stock))''', "in stock\nonly 3 left\nsold out", "as the subject of a match with a guarded arm, after each update"],
+  ["then-a-record-field", '''
+type Cart {
+    owner: String
+    items: [String]
+}
+
+''', '''
+    const cart = Shared(Cart(owner: "asha", items: []))
+    cart.update(c => c with { items: c.items + ["tea"] })
+    cart.update(c => c with { items: c.items + ["cake"] })
+    print(`{cart.get().owner} has {cart.get().items.len()} items`)
+    print(cart.get())''', "asha has 2 items\nCart(owner: \"asha\", items: [\"tea\", \"cake\"])", "of a record that update changed with with, read field by field and printed whole"],
+  ["of-an-optional-with-chain-and-default", "", '''
+    const nickname: Shared<String?> = Shared(none)
+    print(nickname.get() ?? "guest")
+    print(nickname.get()?.len() ?? 0)
+    nickname.update(_old => "ash")
+    print(nickname.get() ?? "guest")
+    print(nickname.get()?.len() ?? 0)''', "guest\n0\nash\n3", "of an optional, read through ?. and ??, before and after it holds a value"],
+  ["in-a-lambda-given-to-map", "", '''
+    const rate = Shared(3)
+    print([10, 20].map(price => price * rate.get()))
+    rate.update(r => r + 1)
+    print([10, 20].map(price => price * rate.get()))''', "[30, 60]\n[40, 80]", "inside a lambda given to map, which reads the value as it is at each call"],
+  ["after-tasks-with-a-time-limit", '''
+fn add_views(views: Shared<Int>, count: Int) -> Int {
+    for _ in 0..count {
+        views.update(n => n + 1)
+    }
+    count
+}
+
+''', '''
+    const views = Shared(0)
+    const home = spawn add_views(views, 3) within 1.seconds
+    const shop = spawn cores add_views(views, 4) within 1.seconds
+    const added = (home.wait() catch 0) + (shop.wait() catch 0)
+    print(`{added} added, {views.get()} seen`)''', "7 added, 7 seen", "once a coroutine task and a cores task, each given a time limit with within, are waited for"],
+  ["of-each-counter-in-a-dict", "", '''
+    const counters = {"tea": Shared(0), "cake": Shared(0)}
+    for item in ["tea", "cake", "tea", "soup"] {
+        if let counter = counters[item] {
+            counter.update(n => n + 1)
+        }
+    }
+    for (name, count) in counters {
+        print(`{name}: {count.get()}`)
+    }''', "tea: 2\ncake: 1", "of Shared counters kept as a dict's values, in insertion order, after updates through if let that skip a missing key"],
+  ["in-a-while-condition", "", '''
+    const budget = Shared(10)
+    let bought = 0
+    while budget.get() >= 3 {
+        budget.update(b => b - 3)
+        bought += 1
+    }
+    print(`{bought} bought, {budget.get()} left`)''', "3 bought, 1 left", "in a while loop's condition, which sees each update"],
+]

@@ -7,12 +7,8 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.list"
 needs = "files"
-template = """
+template = '''
 use std.fs
-
-fn year_folder(root: String, year: String) -> String {
-    root + "/" + year
-}
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-create-dir-inputs"
@@ -21,12 +17,12 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.list(dir))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ['["2026"]']
 columns = ["name", "setup", "path"]
 rows = [
   ["a literal",           "// the path is written out",    '"usage-fs-create-dir-inputs/2026"'],
   ["a variable",          'const path = dir + "/2026"',    "path"],
   ["an expression",       "// the path is built in place", 'dir + "/" + "2026"'],
-  ["a function's result", "// the path comes from a call", 'year_folder(dir, "2026")'],
+  ["a function's result", 'const year_folder = (year: String) => dir + "/" + year', 'year_folder("2026")'],
 ]

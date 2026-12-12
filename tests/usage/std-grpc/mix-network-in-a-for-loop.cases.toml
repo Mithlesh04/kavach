@@ -1,0 +1,40 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "mix"
+about = "grpc.{func} is used {how}."
+spec = "14.14, 4.3, 4.4"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "for, match, std.net.listen"
+template = '''
+use std.grpc
+use std.net
+
+pub type Count {
+    n: Int
+}
+
+fn plus_one(call: GrpcCall) -> GrpcReply {
+    const c = grpc.read<Count>(call) catch _ => Count(n: 0)
+    grpc.reply(Count(n: c.n + 1))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {serve}
+    const target = `http://{{listener.address()}}`
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "how", "serve", "body", "out"]
+rows = [
+  ["call", "for each number in a for loop", "const _server = spawn grpc.serve(listener, plus_one)", "for n in [1, 5] {\n        print((try grpc.call<Count, Count>(target, \"/game.Count/Up\", Count(n: n))).n)\n    }", "2\n6"],
+  ["call_stream", "for each batch in a for loop", "const _server = spawn grpc.serve(listener, plus_one)", "for batch in [[Count(n: 1)], [Count(n: 10), Count(n: 20)]] {\n        print((try grpc.call_stream<Count, Count>(target, \"/game.Count/Up\", batch)).n)\n    }", "2\n11"],
+  ["each", "for each number in a for loop", "const _server = spawn grpc.serve(listener, plus_one)", "for n in [1, 5] {\n        try grpc.each<Count, Count>(target, \"/game.Count/Up\", Count(n: n), c => print(c.n))\n    }", "2\n6"],
+  ["each_stream", "for each batch in a for loop", "const _server = spawn grpc.serve(listener, plus_one)", "for batch in [[Count(n: 1)], [Count(n: 10)]] {\n        try grpc.each_stream<Count, Count>(target, \"/game.Count/Up\", batch, c => print(c.n))\n    }", "2\n11"],
+  ["serve", "with a lambda handler that matches the method, and a call to a method it doesn't have", "const _server = spawn grpc.serve(listener, call => match call.method {\n        \"/game.Count/Up\" => plus_one(call),\n        _ => grpc.failed(12, \"unimplemented\"),\n    })", "print((try grpc.call<Count, Count>(target, \"/game.Count/Up\", Count(n: 1))).n)\n    const _none = grpc.call<Count, Count>(target, \"/game.Count/Down\", Count(n: 1)) catch e => {\n        print(e)\n        return\n    }", "2\nStatus(code: 12, message: \"unimplemented\")"],
+  ["serve_talks", "with a lambda handler that matches the method", "const _server = spawn grpc.serve_talks(listener, call => match call.method {\n        \"/game.Count/Up\" => plus_one(call),\n        _ => grpc.failed(12, \"unimplemented\"),\n    }, [\"/game.Count/Up\"])", "try grpc.talk_with<Count, Count>(target, \"/game.Count/Up\", [Count(n: 2)], c => {\n        print(c.n)\n        if c.n < 4 {\n            [Count(n: c.n + 1)]\n        } else {\n            none\n        }\n    })", "3\n5"],
+  ["talk_with", "for each starting number in a for loop", "const _server = spawn grpc.serve_talks(listener, plus_one, [\"/game.Count/Up\"])", "for start in [1, 3] {\n        try grpc.talk_with<Count, Count>(target, \"/game.Count/Up\", [Count(n: start)], c => {\n            print(c.n)\n            if c.n < 4 {\n                [Count(n: c.n + 1)]\n            } else {\n                none\n            }\n        })\n    }", "2\n4\n4"],
+]

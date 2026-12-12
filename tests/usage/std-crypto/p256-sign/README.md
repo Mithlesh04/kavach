@@ -5,12 +5,16 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-sign-and-verify](basic-sign-and-verify.kav) | basic | positive | signed, then verified |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml) | forms | positive, 1 row | every argument by name: row `p256_sign` |
 | n/a | layout | | made by the tool from other cases |
+| [inputs-a-record-field.cases.toml](../inputs-a-record-field.cases.toml) | inputs | positive, 1 row | the key from a field of an anonymous record: row `p256_sign` |
 | n/a | types | | takes two `Bytes` and gives `Bytes` |
+| [nest-in-a-template-keyed.cases.toml](../nest-in-a-template-keyed.cases.toml) | nest | positive, 1 row | inside a template string: row `p256_sign` |
+| [chain-to-list-keyed.cases.toml](../chain-to-list-keyed.cases.toml) | chain | positive, 1 row | `.to_list()` and on: row `p256_sign` |
+| [places-in-a-spawned-task-keyed.cases.toml](../places-in-a-spawned-task-keyed.cases.toml) | places | positive, 1 row | the call a spawned task runs: row `p256_sign` |
+| [mix-in-a-for-loop.cases.toml](../mix-in-a-for-loop.cases.toml) | mix | positive, 1 row | called for each note in a `for` loop: row `p256_sign` |
+| [edges-the-same-data-signed-twice](edges-the-same-data-signed-twice.kav) | edges | positive | two different signatures, both valid |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [conformance: crypto-keys-of-another-kind-are-bad-key](../../../conformance/14-standard-library/crypto-keys-of-another-kind-are-bad-key.kav) | fails | conformance | `BadKey` for an Ed25519 key, linked, not copied |
-| [edges-the-same-data-signed-twice](edges-the-same-data-signed-twice.kav) | edges | positive | two different signatures, both valid |
 | [recipes-answer-a-login-challenge](recipes-answer-a-login-challenge.kav) | recipes | positive | a signed login challenge |
 | n/a | stages | | no `require` and no sized result: the result is the same whether its values are known while compiling or worked out while running |
-
-Not covered yet: forms, inputs, nest, chain, places, mix.

@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.sum
+// Category: basic
+// About: Adding 1.0 to each number of a 2 by 2 matrix, then sum, gives one Float.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.broadcasting
+// expect output: 14.0
+
+use std.tensor
+
+fn main() {
+    const x = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    print((x + 1.0).sum())
+}

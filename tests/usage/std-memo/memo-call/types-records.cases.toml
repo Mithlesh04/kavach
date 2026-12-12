@@ -1,0 +1,32 @@
+schema = 1
+item = "std.memo.Memo.call"
+category = "types"
+about = "Props of {ptype}, records equal at every depth, give the kept result."
+spec = "14.37, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.new, record"
+template = '''
+use std.memo
+
+type Tag {
+    name: String
+    ids: [Int]
+}
+
+fn main() {
+    const m = memo.new((p: {ptype}) => {
+        print("ran")
+        0
+    })
+    const _ = m.call({props})
+    const _ = m.call({props})
+    print("done")
+}
+'''
+expect_output = ["ran", "done"]
+columns = ["case", "ptype", "props"]
+rows = [
+  ["record",         "Tag",                'Tag(name: "new", ids: [1, 2])'],
+  ["list-of-records", "[Tag]",             '[Tag(name: "a", ids: []), Tag(name: "b", ids: [7])]'],
+]

@@ -11,7 +11,7 @@
 use std.system
 
 fn main() uses System {
-    const model: MachineModel = system.model()
+    const model: system.MachineModel = system.model()
     const _product: String = model.product
     print("read")
 }

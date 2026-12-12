@@ -1,0 +1,26 @@
+schema = 1
+item = "std.tasks.set_priority"
+category = "edges"
+about = "main asks for {first}, then {then}: a request the system refuses (as Linux may, raising a thread or going back to Normal after Low) leaves the thread as it was, and the program goes on."
+spec = "9.9"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+template = '''
+use std.tasks
+
+fn main() {
+    tasks.set_priority(Priority.{first})
+    tasks.set_priority(Priority.{then})
+    print("{first} then {then}")
+}
+'''
+expect_output = ["{first} then {then}"]
+columns = ["case", "first", "then"]
+rows = [
+  ["normal-it-starts-at",   "Normal", "Normal"],
+  ["low-then-back",         "Low",    "Normal"],
+  ["high-twice",            "High",   "High"],
+  ["low-then-high",         "Low",    "High"],
+  ["high-then-low",         "High",   "Low"],
+]

@@ -9,3 +9,4 @@
 | [chain-add-grows-the-image](chain-add-grows-the-image.kav) | chain | positive | `add` twice; nothing new keeps the size |
 | [misuse-boxes-is-a-dict](misuse-boxes-is-a-dict.kav) | misuse | negative | a dict's item kept as if never missing |
 | n/a | nest, edges | | distances, coverage, colour glyphs and sizes past 1,000: in the conformance tests |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

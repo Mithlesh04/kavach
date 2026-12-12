@@ -1,0 +1,26 @@
+schema = 1
+item = "gpu fn"
+category = "inputs"
+about = "A `gpu fn` called directly takes {how}, and runs on the CPU as an ordinary function."
+spec = "15.1, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+gpu fn cube(x: Int32) -> Int32 {
+    x * x * x
+}
+
+fn main() {
+    const side: Int32 = 3
+    print(`{{side}}: {{cube({arg})}}`)
+}
+'''
+expect_output = ["3: {output}"]
+columns = ["name", "how", "arg", "output"]
+rows = [
+  ["literal",     "a literal",                       "4",                 "64"],
+  ["constant",    "a constant",                      "side",              "27"],
+  ["expression",  "an expression",                   "side - 1",          "8"],
+  ["call-result", "another call's result",           "cube(2)",           "512"],
+  ["conversion",  "a conversion of an `Int` that fits", "Int32(\"ab\".len())", "8"],
+]

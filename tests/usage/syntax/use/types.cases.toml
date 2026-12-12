@@ -1,0 +1,34 @@
+schema = 1
+item = "use"
+category = "types"
+about = "use brings {kind} in by name from another module."
+spec = "10.2, 10.1, 2.4, 2.6, 2.8, 2.9, 1.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+use shapes.{names}
+
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["kind", "names", "module", "top", "body", "out"]
+rows = [
+  ["a-function", "{area}", "pub fn area(width: Int, height: Int) -> Int {\n    width * height\n}\n", "", "print(area(3, 4))", "12"],
+  ["a-record-type", "{Square}", "pub type Square {\n    pub side: Int\n}\n", "", "const s = Square(side: 5)\n    print(s.side * s.side)", "25"],
+  ["a-union-type", "{Size}", "pub type Size = Small | Large\n", "", "const size = Size.Large\n    print(match size {\n        Size.Small => \"small\",\n        Size.Large => \"large\",\n    })", "large"],
+  ["an-interface", "{Describe}", "pub interface Describe {\n    fn describe(self) -> String\n}\n", "type Cup: Describe {\n    size: Int\n\n    fn describe(self) -> String {\n        `cup {self.size}`\n    }\n}\n\n", "print(Cup(size: 2).describe())", "cup 2"],
+  ["a-module-constant", "{sides}", "pub const sides = 4\n", "", "print(sides * 2)", "8"],
+  ["a-generic-function", "{first_or}", "pub fn first_or<T>(items: [T], fallback: T) -> T {\n    items.first() ?? fallback\n}\n", "", "print(first_or([\"tea\", \"milk\"], \"none\"))", "tea"],
+  ["a-type-and-a-function-that-makes-it", "{Square, unit}", "pub type Square {\n    pub side: Int\n}\n\npub fn unit() -> Square {\n    Square(side: 1)\n}\n", "", "const one: Square = unit()\n    print(one.side)", "1"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/shapes.kav" = '''{module}'''

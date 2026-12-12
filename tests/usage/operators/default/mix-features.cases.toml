@@ -1,0 +1,33 @@
+schema = 1
+item = "operator.default"
+category = "mix"
+about = "`??` together with {with}."
+spec = "2.7, 1.8, 1.11, 1.12, 1.13, 2.2, 2.3, 2.4, 2.5, 2.6, 2.8, 2.9, 2.20, 3.3, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 6.2, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch, error-type, if, for, break, match, list.map, int.max, record, record.methods, lambda, interface, generics, destructuring, tuple, union, freeze, dict.get, shared, shared.update, shared.get, spawn, task.wait, module-constant, while, operator.optional-chain"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "top", "body", "out"]
+rows = [
+  ["try-in-a-function-that-can-fail", "type StockError = Unknown(item: String)\n\nfn stock(item: String) -> Int? ! StockError {\n    if item == \"salt\" {\n        fail StockError.Unknown(item: item)\n    }\n    if item == \"tea\" { 3 } else { none }\n}\n\nfn count(item: String) -> Int ! StockError {\n    try stock(item) ?? 0\n}\n\n", "for item in [\"tea\", \"milk\", \"salt\"] {\n        print(count(item) catch -1)\n    }", "3\n0\n-1"],
+  ["catch-is-looser", "type StockError = Unknown(item: String)\n\nfn stock(item: String) -> Int? ! StockError {\n    if item == \"salt\" {\n        fail StockError.Unknown(item: item)\n    }\n    if item == \"tea\" { 3 } else { none }\n}\n\n", "for item in [\"tea\", \"milk\", \"salt\"] {\n        print(stock(item) ?? 0 catch -1)\n    }", "3\n0\n-1"],
+  ["catch-none-then-a-default", "type StockError = Unknown(item: String)\n\nfn stock(item: String) -> Int? ! StockError {\n    if item == \"salt\" {\n        fail StockError.Unknown(item: item)\n    }\n    if item == \"tea\" { 3 } else { none }\n}\n\n", "for item in [\"tea\", \"milk\", \"salt\"] {\n        print((stock(item) catch none) ?? 0)\n    }", "3\n0\n0"],
+  ["a-for-loop-with-break", "", "const queue: [String?] = [\"Asha\", \"Ravi\", none, \"Mei\"]\n    for name in queue {\n        if (name ?? \"\") == \"\" {\n            break\n        }\n        print(name ?? \"guest\")\n    }", "Asha\nRavi"],
+  ["a-while-loop", "", "const pages: [Int?] = [3, none, 5]\n    let total = 0\n    let i = 0\n    while i < pages.len() {\n        total += pages[i] ?? 1\n        i += 1\n    }\n    print(total)", "9"],
+  ["a-dict-of-optionals-in-match-arms", "", "const stock: {String: Int?} = {\"tea\": 3, \"milk\": none, \"jam\": 0}\n    for (item, count) in stock {\n        match count ?? -1 {\n            n if n > 0 => print(`{item}: {n}`),\n            0 => print(`{item}: sold out`),\n            _ => print(`{item}: unknown`),\n        }\n    }", "tea: 3\nmilk: unknown\njam: sold out"],
+  ["an-optional-field-in-a-method", "type Guest {\n    name: String\n    nick: String?\n\n    fn shown(self) -> String {\n        self.nick ?? self.name\n    }\n}\n\n", "const guests = [Guest(name: \"Asha\", nick: none), Guest(name: \"Ravindra\", nick: \"Ravi\")]\n    print(guests.map(g => g.shown()))", "[\"Asha\", \"Ravi\"]"],
+  ["a-closure-over-a-local", "", "const fallback = 10\n    const prices: [Int?] = [25, none]\n    print(prices.map(p => p ?? fallback))", "[25, 10]"],
+  ["a-generic-function-with-a-bound", "interface Priced {\n    fn price(self) -> Int\n}\n\ntype Tea: Priced {\n    cups: Int\n\n    fn price(self) -> Int {\n        self.cups * 20\n    }\n}\n\nfn price_or_zero<T: Priced>(item: T?) -> Int {\n    item?.price() ?? 0\n}\n\n", "const two: Tea? = Tea(cups: 2)\n    const nothing: Tea? = none\n    print(price_or_zero(two), price_or_zero(nothing))", "40 0"],
+  ["a-tuple-taken-apart", "", "const pair: (String, Int?) = (\"tea\", none)\n    const (item, count) = pair\n    print(item, count ?? 0)", "tea 0"],
+  ["a-list-taken-apart", "fn first_two(scores: [Int]) -> Int {\n    const [first, second] = scores\n    (first ?? 0) + (second ?? 0)\n}\n\n", "print(first_two([7]), first_two([7, 8, 9]))", "7 15"],
+  ["a-variant-payload", "type Order = Pickup(name: String) | Delivery(name: String, floor: Int?)\n\n", "const orders = [Order.Pickup(name: \"Asha\"), Order.Delivery(name: \"Ravi\", floor: none), Order.Delivery(name: \"Mei\", floor: 4)]\n    for order in orders {\n        match order {\n            Order.Pickup(name) => print(`{name} at the counter`),\n            Order.Delivery(name, floor) => print(`{name} floor {floor ?? 0}`),\n        }\n    }", "Asha at the counter\nRavi floor 0\nMei floor 4"],
+  ["a-frozen-dict", "", "const limits = {\"cpu\": 2}.freeze()\n    print(limits.get(\"memory\") ?? 512, limits.get(\"cpu\") ?? 1)", "512 2"],
+  ["a-shared-value", "", "const best = Shared(0)\n    const scores: [Int?] = [7, none, 9]\n    for score in scores {\n        best.update(b => b.max(score ?? 0))\n    }\n    print(best.get())", "9"],
+  ["tasks-and-wait", "fn lookup(id: Int) -> String? {\n    if id == 1 { \"Asha\" } else { none }\n}\n\n", "const first = spawn lookup(1)\n    const second = spawn lookup(2)\n    print((first.wait() catch none) ?? \"nobody\", (second.wait() catch none) ?? \"nobody\")", "Asha nobody"],
+  ["a-module-constant", "const default_port = 8080\n\nfn port(setting: Int?) -> Int {\n    setting ?? default_port\n}\n\n", "print(port(none), port(9000))", "8080 9000"],
+]

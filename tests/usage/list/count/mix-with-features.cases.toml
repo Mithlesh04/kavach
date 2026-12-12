@@ -1,0 +1,90 @@
+schema = 1
+item = "list.count"
+category = "mix"
+about = "count {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["matched-on-ranges", "gives the number a match takes apart with a literal, a range and _", "4.3, 1.8, 3.4", "match, operator.range, list.map, function-values", '''fn rating(stars: [Int]) -> String {
+    match stars.count(s => s >= 4) {
+        0 => "no fans",
+        1..=2 => "a few fans",
+        _ => "many fans",
+    }
+}''', '''print([[1, 2], [5, 3, 4], [4, 5, 5, 4]].map(rating))''', '["no fans", "a few fans", "many fans"]'],
+  ["optional-field-with-a-default", "tests a record's optional field read with ??", "2.4, 2.7", "record, optional, operator.default", '''type Order {
+    id: Int
+    coupon?: String
+}''', '''const orders = [Order(id: 1, coupon: "DIWALI"), Order(id: 2), Order(id: 3, coupon: "")]
+    print(orders.count(o => (o.coupon ?? "") != ""))''', "1"],
+  ["dict-values-in-a-template", "counts each dict value in a for loop, against a module constant, inside a template", "1.13, 4.4", "module-constant, dict, for", '''const quiet = 0''', '''const visits = {"mon": [3, 0, 5], "tue": [0, 0]}
+    for (day, counts) in visits {
+        print(`{day}: {counts.count(c => c > quiet)} busy hours`)
+    }''', "mon: 2 busy hours\ntue: 0 busy hours"],
+  ["added-up-with-try", "counts digits in a function that fails, added up with try in a loop and caught in main", "5.1, 5.2, 5.3, 5.5, 1.8", "fail, try, catch, for, if, string.chars, char.is_digit, string.is_empty, operator.compound-assignment", '''fn digits(code: String) -> Int ! Error {
+    if code.is_empty() {
+        fail Error("an empty code")
+    }
+    code.chars().count(c => c.is_digit())
+}
+
+fn total_digits(codes: [String]) -> Int ! Error {
+    let total = 0
+    for code in codes {
+        total += try digits(code)
+    }
+    total
+}''', '''print(total_digits(["A12", "77B"]) catch -1, total_digits(["", "1"]) catch -1)''', "4 -1"],
+  ["in-a-generic-number-function", "runs in a generic function bounded by Number, whose literal 0 is of the type given", "2.9", "generics", '''fn count_negative<T: Number>(xs: [T]) -> Int {
+    xs.count(x => x < 0)
+}''', '''print(count_negative([1.5, -0.5, -2.0]), count_negative([3, -1]))''', "2 1"],
+  ["in-a-while-loop-with-break", "tests longer and longer slices in a while loop that break leaves", "4.5, 4.6, 2.19", "while, if, break, list, list.len", '''fn days_to_stock(daily: [Int], need: Int) -> Int {
+    let days = 0
+    while days < daily.len() {
+        days += 1
+        if daily[:days].count(d => d > 0) >= need {
+            break
+        }
+    }
+    days
+}''', '''print(days_to_stock([0, 4, 0, 2, 7], 2))''', "4"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose counts are added after both waits", "9.1, 5.3", "spawn, task.wait, catch, string.len", '''fn count_long(words: [String]) -> Int {
+    words.count(w => w.len() > 4)
+}''', '''const first = spawn count_long(["mango", "fig"])
+    const second = spawn count_long(["banana", "papaya", "kiwi"])
+    print((first.wait() catch 0) + (second.wait() catch 0))''', "3"],
+  ["with-an-ensure-and-an-example", "runs in a function whose ensure bounds the count by the list's length, with an example", "7.2, 7.6", "ensure, example, list.len", '''fn count_above(xs: [Int], floor: Int) -> Int
+    ensure result >= 0 and result <= xs.len()
+    example count_above([1, 5, 9], 4) == 2
+{
+    xs.count(x => x > floor)
+}''', '''print(count_above([10, 20], 15))''', "1"],
+  ["in-a-record-method-with-a-test", "runs in a record's method, checked by a test block", "2.4, 2.5, 11.8", "record, record.methods, test, assert", '''type Class {
+    marks: [Int]
+
+    fn passed(self) -> Int {
+        self.marks.count(m => m >= 35)
+    }
+}
+
+test "a mark of 35 passes" {
+    assert Class(marks: [35, 34]).passed() == 1
+}''', '''print(Class(marks: [90, 10, 50]).passed())''', "2"],
+  ["tuples-taken-apart-in-a-for-loop", "counts the false Bools of each tuple's list, the tuples taken apart in a for loop", "1.13, 2.3, 4.4, 1.12", "module-constant, tuple, for, destructuring, bool", '''const checks = [("disk", [true, true]), ("net", [true, false, false])]''', '''for (name, results) in checks {
+        print(`{name}: {results.count(r => not r)} failed`)
+    }''', "disk: 0 failed\nnet: 2 failed"],
+  ["frozen-parameter-in-an-if", "runs on a frozen parameter, given a frozen list and a plain one, as an if expression's test", "2.20, 4.1, 1.9", "frozen, freeze, if", '''fn label(flags: Frozen<[Bool]>) -> String {
+    if flags.count(f => f) > 1 { "many" } else { "few" }
+}''', '''print(label([true, true].freeze()), label([false]))''', "many few"],
+]

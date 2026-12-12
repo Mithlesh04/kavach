@@ -1,0 +1,32 @@
+schema = 1
+item = "match"
+category = "inputs"
+about = "A match takes the value it compares from {input}."
+spec = "4.3, 2.3, 2.6, 2.7, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "union, record, tuple, optional, list.len"
+template = '''
+{top}fn main() {
+    {prep}const text = match {value} {
+        {arms}
+    }
+    print(text)
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "value", "arms", "out"]
+rows = [
+  ["a-literal", "", "", "3", "3 => \"three\",\n        _ => \"other\",", "three"],
+  ["a-const", "", "const size = 2\n    ", "size", "1 => \"one\",\n        2 => \"two\",\n        _ => \"many\",", "two"],
+  ["a-let-changed", "", "let size = 1\n    size += 1\n    ", "size", "2 => \"two\",\n        _ => \"other\",", "two"],
+  ["an-expression", "", "const a = 4\n    const b = 5\n    ", "a + b", "9 => \"nine\",\n        _ => \"other\",", "nine"],
+  ["a-call", "fn code() -> Int {\n    404\n}\n\n", "", "code()", "200 => \"ok\",\n        404 => \"not found\",\n        _ => \"other\",", "not found"],
+  ["a-method-result", "", "const names = [\"a\", \"b\"]\n    ", "names.len()", "0 => \"empty\",\n        _ => \"some\",", "some"],
+  ["a-record-field", "type Order {\n    state: String\n}\n\n", "const order = Order(state: \"paid\")\n    ", "order.state", "\"paid\" => \"done\",\n        _ => \"open\",", "done"],
+  ["a-list-item", "", "const codes = [7, 8]\n    ", "codes[1]", "8 => \"eight\",\n        _ => \"other\",", "eight"],
+  ["a-tuple-written-out", "", "const x = 0\n    const y = 3\n    ", "(x, y)", "(0, 0) => \"origin\",\n        (0, _) => \"on the y axis\",\n        _ => \"elsewhere\",", "on the y axis"],
+  ["a-union-from-a-function", "type Status = Paid | Due(days: Int)\n\nfn status() -> Status {\n    Status.Due(days: 3)\n}\n\n", "", "status()", "Status.Paid => \"paid\",\n        Status.Due(days) => `due in {days} days`,", "due in 3 days"],
+  ["an-optional", "", "const found: Int? = none\n    ", "found", "none => \"unknown\",\n        age => `{age + 1} next year`,", "unknown"],
+  ["a-char-of-text", "", "const word = \"kavach\"\n    ", "word[0]", "'k' => \"starts with k\",\n        _ => \"other\",", "starts with k"],
+]

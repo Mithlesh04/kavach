@@ -1,0 +1,22 @@
+schema = 1
+item = "while"
+category = "places"
+about = "A while loop runs in this place: {place}."
+spec = "4.5, 2.5, 3.3, 9.1, 4.3, 1.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["7"]
+columns = ["place", "top", "body"]
+rows = [
+  ["method-body", "type Counter {\n    start: Int\n\n    fn steps_to(self, goal: Int) -> Int {\n        let n = self.start\n        let steps = 0\n        while n < goal {\n            n += 1\n            steps += 1\n        }\n        steps\n    }\n}\n\n", "print(Counter(start: 3).steps_to(10))"],
+  ["lambda-block", "", "const steps_to = (goal: Int) => {\n        let n = 0\n        while n < goal {\n            n += 1\n        }\n        n\n    }\n    print(steps_to(7))"],
+  ["task", "fn count_to(goal: Int) -> Int {\n    let n = 0\n    while n < goal {\n        n += 1\n    }\n    n\n}\n\n", "const task = spawn count_to(7)\n    print(task.wait() catch 0)"],
+  ["match-arm-block", "", "const goal = 7\n    const reached = match goal {\n        0 => 0,\n        _ => {\n            let n = 0\n            while n < goal {\n                n += 1\n            }\n            n\n        },\n    }\n    print(reached)"],
+  ["if-branch", "", "const ready = true\n    let n = 0\n    if ready {\n        while n < 7 {\n            n += 1\n        }\n    }\n    print(n)"],
+  ["function-called-by-a-module-constant", "fn count_to(goal: Int) -> Int {\n    let n = 0\n    while n < goal {\n        n += 1\n    }\n    n\n}\n\nconst seven = count_to(7)\n\n", "print(seven)"],
+]

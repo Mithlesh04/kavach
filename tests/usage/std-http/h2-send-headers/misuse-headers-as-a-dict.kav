@@ -1,0 +1,20 @@
+// Item: std.http.h2.send_headers
+// Category: misuse
+// About: h2.send_headers takes a list of Header, :status first, not a dict.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return try h2.send_headers(link, stream, [Header(name: ":status", value: "200")])
+// expect compile error
+
+use std.http
+use std.http.h2
+
+fn start(link: Link, stream: Int) -> Link ! H2Error uses Net {
+    return try h2.send_headers(link, stream, {":status": "200"})     // error: type-mismatch
+}
+
+fn main() {
+}

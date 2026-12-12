@@ -1,0 +1,40 @@
+schema = 1
+item = "literal"
+category = "inputs"
+about = "A tagged template with param takes {input} as its parameter; the value travels apart from the text."
+spec = "10.15, 1.7, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "type, json, record"
+template = """
+type Query {
+    text: String
+    params: [Json] = []
+}
+
+literal sql: Query check check_sql param numbered
+
+fn check_sql(text: String) -> [LiteralProblem] {
+    []
+}
+
+fn numbered(n: Int) -> String {
+    "$" + String(n)
+}
+
+{top}fn main() {
+    {prep}const query = sql`select id from orders where owner = {{{arg}}}`
+    print(query.text)
+    print(query.params)
+}
+"""
+expect_output = ["select id from orders where owner = $1", "{out}"]
+columns = ["input", "top", "prep", "arg", "out"]
+rows = [
+  ["a-const", "", "const owner = \"asha\"\n    ", "owner", "[\"asha\"]"],
+  ["a-number", "", "const id = 42\n    ", "id", "[42]"],
+  ["a-call", "fn who() -> String {\n    \"ravi\"\n}\n\n", "", "who()", "[\"ravi\"]"],
+  ["an-expression", "", "const first = \"as\"\n    ", "first + \"ha\"", "[\"asha\"]"],
+  ["a-field", "type User {\n    name: String\n}\n\n", "const user = User(name: \"asha\")\n    ", "user.name", "[\"asha\"]"],
+  ["a-bool", "", "const paid = true\n    ", "paid", "[true]"],
+]

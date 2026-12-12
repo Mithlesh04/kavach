@@ -1,0 +1,96 @@
+schema = 1
+item = "bool"
+category = "mix"
+about = "A Bool {what}."
+spec = "2.1, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["and-guards-an-index", "from and keeps an index from being read when the list is empty", "2.2, 1.10", "fn, list.len, operator.logic", '''fn first_is_big(xs: [Int]) -> Bool {
+    xs.len() > 0 and xs[0] > 100
+}''', '''print(first_is_big([]), first_is_big([500]), first_is_big([5]))''', "false true false"],
+  ["record-field-counted", "field of a record is counted, and tested by all and any", "2.4, 14.2, 1.10", "record, list.count, list.all, list.any, operator.logic", '''type Chore {
+    name: String
+    done: Bool
+}''', '''const chores = [Chore(name: "dishes", done: true), Chore(name: "laundry", done: false), Chore(name: "plants", done: true)]
+    print(chores.count(c => c.done), chores.all(c => c.done), chores.any(c => not c.done))''', "2 false true"],
+  ["dict-values-in-a-for-loop", "as a dict's value picks a branch of if in a for loop, in insertion order", "1.13, 2.2, 4.1, 4.4", "module-constant, dict, for, if", '''const flags = {"dark_mode": true, "beta": false, "sync": true}''', '''for (name, on) in flags {
+        if on {
+            print(`{name} is on`)
+        } else {
+            print(`{name} is off`)
+        }
+    }''', "dark_mode is on\nbeta is off\nsync is on"],
+  ["tuple-of-two-in-a-match", "pair in a tuple is matched by literal patterns, with _ for the rest", "4.3, 2.3, 1.10", "match, tuple", '''fn label(paid: Bool, shipped: Bool) -> String {
+    match (paid, shipped) {
+        (true, true) => "done",
+        (true, false) => "packing",
+        (false, true) => "check this",
+        _ => "waiting",
+    }
+}''', '''print(label(true, false), label(false, false), label(true, true))''', "packing waiting done"],
+  ["flag-in-a-while-condition", "flag set in a while loop ends it, with not and and in the condition", "1.13, 4.5", "module-constant, while, let, operator.logic, list.len", '''const readings = [3, 8, 12, 5]''', '''let found = false
+    let i = 0
+    while not found and i < readings.len() {
+        found = readings[i] > 10
+        i += 1
+    }
+    print(found, i)''', "true 3"],
+  ["generic-bit-and", "meets the BitAnd bound of a generic function, as the whole numbers do", "2.9, 2.16, 1.10", "generics, operator.bits", '''fn both<T: BitAnd>(a: T, b: T) -> T {
+    a & b
+}''', '''print(both(true, false), both(true, true), both(12, 10))''', "false true 8"],
+  ["given-by-spawned-tasks", "given by two spawned tasks prints after both waits, with false as the fallback", "9.1, 5.3, 14.2", "spawn, task.wait, catch, list.sort, operator.compare", '''fn is_sorted(xs: [Int]) -> Bool {
+    xs == xs.sort()
+}''', '''const a = spawn is_sorted([1, 2, 3])
+    const b = spawn is_sorted([3, 1, 2])
+    print(a.wait() catch false, b.wait() catch false)''', "true false"],
+  ["parameter-of-a-function-that-can-fail", "parameter decides between an early return and a fail, and main catches the error", "3.1, 5.1, 5.3, 1.11", "if, return, fail, catch, error-type, operator.logic", '''type SignUpError = TooYoung(age: Int)
+
+fn sign_up(name: String, age: Int, agreed: Bool) -> String ! SignUpError {
+    if not agreed {
+        return `{name} must agree first`
+    }
+    if age < 18 {
+        fail SignUpError.TooYoung(age: age)
+    }
+    `welcome {name}`
+}''', '''print(sign_up("Asha", 30, true) catch e => `error: {e}`)
+    print(sign_up("Ravi", 30, false) catch e => `error: {e}`)
+    print(sign_up("Dev", 15, true) catch e => `error: {e}`)''', "welcome Asha\nRavi must agree first\nerror: TooYoung(age: 15)"],
+  ["optional-field-with-a-default", "field that may be left out is read with ?? in a template, in a for loop", "2.4, 2.7, 4.4", "record, optional, operator.default, for", '''type Settings {
+    name: String
+    notify?: Bool
+}''', '''const people = [Settings(name: "Asha", notify: false), Settings(name: "Ravi")]
+    for p in people {
+        print(`{p.name}: {p.notify ?? true}`)
+    }''', "Asha: false\nRavi: true"],
+  ["result-in-examples-and-map", "result is checked by two example lines, and the function is given to map", "7.6, 3.4, 1.8, 1.11", "example, function-values, list.map, operator.logic", '''fn is_leap(year: Int) -> Bool
+    example is_leap(2024)
+    example not is_leap(1900)
+{
+    year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+}''', '''print([1900, 2000, 2023, 2024].map(is_leap))''', "[false, true, false, true]"],
+  ["checked-in-a-test-block", "result is checked by a test block's asserts", "11.8", "test, assert, operator.logic", '''fn can_vote(age: Int, citizen: Bool) -> Bool {
+    citizen and age >= 18
+}
+
+test "only adult citizens can vote" {
+    assert can_vote(18, true)
+    assert not can_vote(30, false)
+    assert not can_vote(17, true)
+}''', '''print(can_vote(20, true))''', "true"],
+  ["captured-by-a-lambda", "let is copied into a lambda when it is made, so a later change reaches only the next lambda", "3.3, 4.1, 1.13, 14.2", "lambda, if, let, module-constant, list.filter, string.lower", '''const words = ["Tea", "rice", "Jam"]''', '''let ignore_case = true
+    const loose = words.filter(w => if ignore_case { w.lower() == "tea" } else { w == "tea" })
+    ignore_case = false
+    print(loose, words.filter(w => if ignore_case { w.lower() == "tea" } else { w == "tea" }))''', "[\"Tea\"] []"],
+]

@@ -1,0 +1,19 @@
+// Item: std.http.Request.client_cert
+// Category: basic
+// About: A request made by hand has no client certificate: client_cert is none unless it is given.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: no client certificate
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/orders", headers: [], body: Bytes([]))
+    if r.client_cert == none {
+        print("no client certificate")
+    } else {
+        print("a client certificate")
+    }
+}

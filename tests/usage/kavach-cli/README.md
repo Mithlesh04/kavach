@@ -1,6 +1,6 @@
 # kavach-cli
 
-Every `kavach` command and option of spec [10.5](../../../docs/spec/10-modules-and-packages/05-command-line.md), a folder per command. A case runs one command with `Command:` (`command` in a table), from the folder of its files, and its `expect` lines check that command's output and exit code ([format.md](../format.md)). The case's own code is `src/main.kav`; its `File:` lines are the project, or the one file the command is given.
+Every `kavach` command and option of spec [10.5](../../../docs/spec/10-modules-and-packages/05-command-line.md), a folder per command. A case runs one command with `Command:` (`command` in a table), or several in order, from the folder of its files, and its `expect` lines check the last command's output and exit code ([format.md](../format.md)). The case's own code is `src/main.kav`; its `File:` lines are the project, or the one file the command is given.
 
 How the cases here read the spec:
 
@@ -11,31 +11,36 @@ How the cases here read the spec:
 
 | Folder | Command | Cases | Spec |
 |---|---|---|---|
-| [new/](new/README.md) | `kavach new` | 6 (4 positive, 2 failure) | 10.5, 10.3 |
-| [run/](run/README.md) | `kavach run` and its options | 31 (22 positive, 8 failure, 1 negative) | 10.5, 10.9, 10.13, 10.18 |
-| [build/](build/README.md) | `kavach build` and its options | 22 (20 positive, 1 failure, 1 negative) | 10.5, 10.10, 10.17 |
-| [check/](check/README.md) | `kavach check`, `--format json` | 15 (6 positive, 1 failure, 1 warning, 7 negative) | 10.5, 13.6 |
-| [test/](test/README.md) | `kavach test` and its options | 14 (11 positive, 3 failure) | 10.5, 11.9 |
-| [fmt/](fmt/README.md) | `kavach fmt`, `--check` | 24 (23 positive, 1 failure) | 10.5, 12.7 |
-| [fix/](fix/README.md) | `kavach fix` | 34 (4 positive, 1 failure, 10 warning, 19 negative) | 10.5, 12.6, 12.7 |
-| [add/](add/README.md) | `kavach add --path` | 3 (2 positive, 1 failure) | 10.5, 10.12 |
-| [update/](update/README.md) | `kavach update` | 3 (2 positive, 1 failure) | 10.5, 10.12 |
-| [audit/](audit/README.md) | `kavach audit`, `--fail-on-unsafe` | 7 (4 positive, 3 failure) | 10.5, 8.1 |
-| [approvals/](approvals/README.md) | `kavach approvals` | 1 (1 positive) | 10.5, 8.3 |
-| [proto/](proto/README.md) | `kavach proto` | 4 (3 positive, 1 failure) | 10.5, 14.14 |
-| [svd/](svd/README.md) | `kavach svd` | 3 (2 positive, 1 failure) | 10.5, 6.5 |
-| [version/](version/README.md) | `kavach --version`, `kavach version` | 3 (2 positive, 1 failure) | 10.5 |
-| [help/](help/README.md) | `--help`, `-h`, unknown commands | 26 (24 positive, 2 failure) | 10.5 |
-| [outline/](outline/README.md) | `kavach outline` | 5 (4 positive, 1 failure) | 13.3 |
-| [query/](query/README.md) | `kavach query` | 10 (9 positive, 1 failure) | 13.2, 13.9 |
-| [context/](context/README.md) | `kavach context` | 4 (3 positive, 1 failure) | 13.4, 13.9 |
-| [eval/](eval/README.md) | `kavach eval` (not built yet) | 1 (1 positive, known bug) | 10.5, 10.9 |
+| [new/](new/README.md) | `kavach new` | 10 (8 positive, 2 failure) | 10.5, 10.3 |
+| [run/](run/README.md) | `kavach run` and its options | 32 (23 positive, 8 failure, 1 negative) | 10.5, 10.9, 10.13, 10.18 |
+| [build/](build/README.md) | `kavach build` and its options | 25 (22 positive, 2 failure, 1 negative) | 10.5, 10.10, 10.17 |
+| [check/](check/README.md) | `kavach check`, `--format json` | 17 (8 positive, 1 failure, 1 warning, 7 negative) | 10.5, 13.6 |
+| [test/](test/README.md) | `kavach test` and its options, found cases, `tests/` | 23 (16 positive, 7 failure) | 10.5, 11.9, 11.4, 10.6 |
+| [fmt/](fmt/README.md) | `kavach fmt`, `--check` | 25 (24 positive, 1 failure) | 10.5, 12.7 |
+| [fix/](fix/README.md) | `kavach fix` | 38 (6 positive, 1 failure, 10 warning, 21 negative) | 10.5, 12.6, 12.7, 10.15 |
+| [add/](add/README.md) | `kavach add --path`, `--unsafe`, and `--git` command lines refused before a fetch | 15 (7 positive, 8 failure) | 10.5, 10.12 |
+| [update/](update/README.md) | `kavach update` | 5 (4 positive, 1 failure) | 10.5, 10.12 |
+| [audit/](audit/README.md) | `kavach audit`, `--fail-on-unsafe`, `--panics` (not built yet) | 12 (8 positive, 4 failure; 1 known bug) | 10.5, 8.1, 10.12, 11.10 |
+| [audit-verify/](audit-verify/README.md) | `kavach audit verify`, `--key` | 11 (5 positive, 6 failure) | 10.5, 8.6 |
+| [approvals/](approvals/README.md) | `kavach approvals`, and `approve` and `deny` command lines refused | 8 (2 positive, 6 failure) | 10.5, 8.3 |
+| [proto/](proto/README.md) | `kavach proto` | 5 (4 positive, 1 failure) | 10.5, 14.14 |
+| [svd/](svd/README.md) | `kavach svd` | 5 (4 positive, 1 failure) | 10.5, 6.5 |
+| [version/](version/README.md) | `kavach --version`, `kavach version` | 4 (3 positive, 1 failure) | 10.5 |
+| [help/](help/README.md) | `--help`, `-h`, unknown commands | 35 (30 positive, 5 failure) | 10.5 |
+| [outline/](outline/README.md) | `kavach outline` | 6 (5 positive, 1 failure) | 13.3 |
+| [query/](query/README.md) | `kavach query` | 13 (12 positive, 1 failure) | 13.2, 13.9 |
+| [context/](context/README.md) | `kavach context` | 7 (6 positive, 1 failure) | 13.4, 13.9 |
+| [edit/](edit/README.md) | `kavach edit` (not built yet) | 2 (1 positive, 1 failure, known bugs) | 13.5 |
+| [rename/](rename/README.md) | `kavach rename` (not built yet) | 4 (3 positive, 1 failure; 3 known bugs) | 13.5 |
+| [mcp/](mcp/README.md) | `kavach mcp`, its command line | 5 (4 positive, 1 failure) | 13.8, 10.5 |
+| [eval/](eval/README.md) | `kavach eval` | 23 (18 positive, 5 failure) | 10.5, 10.9 |
 
 Counts are hand-written cases plus table rows.
 
 ## Not covered
 
-- `kavach lsp` (a protocol on standard input and output, not a command's output), `kavach repl` (not built, and its output has no form in the spec), `kavach api check` (not built, and it compares with an earlier release), `kavach mcp` (13.8).
-- `kavach run --watch`, `--hot` and `--tracy`, `kavach approve` and `kavach deny`, `kavach add --git` and a git dependency under `kavach update`: they need a running editor session, a profiler, a waiting agent or the network.
+- `kavach lsp` (a protocol on standard input and output, not a command's output), `kavach repl` (not built, and its output has no form in the spec), `kavach api check` (not built, and it compares with an earlier release), and what `kavach mcp` serves (13.8): protocol messages, not a command's output.
+- `kavach run --watch`, `--hot` and `--hot --native`, `--tracy`, answering a request with `kavach approve` and `kavach deny`, fetching with `kavach add --git` and a git dependency under `kavach update`: they need a running editor session, a profiler, a waiting agent or the network. Command lines these commands refuse before they act are covered.
+- The symbol file `kavach build` writes beside a program (10.5): it is binary, and `Expect-file:` holds text.
 - A command run from a folder below the project's root: a case can't name the folder its command runs in.
-- Workflows of several commands (`new`, then `fmt`, then `check`; `build`, then the program; `svd`, then using the module): a case runs one command and can't look at the files a command writes.
+- Running the program `kavach build` writes, and saving a command's output to use it next (`svd`, then using the module): a case runs only `kavach` commands, one after another, and checks the last one's output. Workflows of several commands, such as `add` then `run` or `fix` then `check`, are the `chain` and `recipes` cases.

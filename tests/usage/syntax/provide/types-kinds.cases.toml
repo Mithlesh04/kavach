@@ -1,0 +1,31 @@
+schema = 1
+item = "provide"
+category = "types"
+about = "A {kind} the program declares is provided and read with `current()`."
+spec = "3.12, 2.4, 2.6, 2.21"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, distinct, match"
+template = '''
+{decl}
+
+fn read() -> String {
+    {read}
+}
+
+fn main() {
+    provide {name} = {value} {
+        print(read())
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["kind", "decl", "name", "value", "read", "out"]
+rows = [
+  ["record", "type Theme {\n    dark: Bool\n}", "Theme", "Theme(dark: true)", "const theme = Theme.current() ?? Theme(dark: false)\n    if theme.dark { \"dark\" } else { \"light\" }", "dark"],
+  ["union", "type Mode = Quiet | Loud", "Mode", "Mode.Loud", "match Mode.current() {\n        Mode.Quiet => \"quiet\",\n        Mode.Loud => \"loud\",\n        none => \"unset\",\n    }", "loud"],
+  ["union-with-fields", "type Plan = Free | Paid(seats: Int)", "Plan", "Plan.Paid(seats: 5)", "match Plan.current() {\n        Plan.Paid(seats) => `{seats} seats`,\n        Plan.Free => \"free\",\n        none => \"unset\",\n    }", "5 seats"],
+  ["distinct-text", "type RequestId = distinct String", "RequestId", "RequestId(\"r-7\")", "(RequestId.current() ?? RequestId(\"-\")).value", "r-7"],
+  ["record-with-a-list", "type Roles {\n    names: [String]\n}", "Roles", "Roles(names: [\"admin\", \"editor\"])", "(Roles.current() ?? Roles(names: [])).names.join(\"+\")", "admin+editor"],
+  ["record-holding-a-record", "type Point {\n    x: Int\n}\n\ntype Origin {\n    at: Point\n}", "Origin", "Origin(at: Point(x: 3))", "String((Origin.current() ?? Origin(at: Point(x: 0))).at.x)", "3"],
+]

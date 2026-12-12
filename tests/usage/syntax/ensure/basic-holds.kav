@@ -5,9 +5,11 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Uses: require
 // expect output: 14
 
 fn double(n: Int) -> Int
+    require n > -1_000_000 and n < 1_000_000
     ensure result == n * 2
 {
     n + n

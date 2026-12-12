@@ -1,0 +1,28 @@
+schema = 1
+item = "list.enumerate"
+category = "types"
+about = "enumerate of a list of {elem.type}, {fill.name}, gives each item's position."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.push"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    let positions: [Int] = []
+    for (i, _item) in items.enumerate() {
+        positions.push(i)
+    }
+    print(positions)
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "[]" },
+  { name = "one", code = "[{elem.sample}]", out = "[0]" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "[0, 1, 2]" },
+]

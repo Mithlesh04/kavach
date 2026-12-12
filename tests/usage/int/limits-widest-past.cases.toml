@@ -1,0 +1,20 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "The constant {code} is one past the end of {type}, the widest width, so it is a compile error."
+spec = "2.1, 2.9, 13.6"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const edge: {type} = {code}       // error: always-fails
+    print(edge)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "code"]
+rows = [
+  ["Int-above",   "Int<bits: 65535>",   "2 ** 65534"],
+  ["Int-below",   "Int<bits: 65535>",   "-(2 ** 65534) - 1"],
+  ["UInt-above",  "UInt<bits: 65535>",  "2 ** 65535"],
+]

@@ -1,0 +1,39 @@
+schema = 1
+item = "json.float"
+category = "mix"
+about = "float() fills a record in a for loop, and a method of the record adds a module constant's tax: {name}."
+spec = "2.12, 2.5, 1.13, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, module-constant, record.methods, for, list.push, list.map, lambda, json.list, json.index, let"
+template = '''
+use std.json
+
+const tax_rate = 0.25
+
+type Line {
+    price: Float
+
+    fn gross(self) -> Float {
+        self.price * (1.0 + tax_rate)
+    }
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    let lines: [Line] = []
+    for item in doc.list() ?? [] {
+        lines.push(Line(price: item["price"].float() ?? 0.0))
+    }
+    print(lines.map(l => l.gross()))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["whole-and-half",         '`[\{"price": 2}, \{"price": 0.5}]`',     '[2.5, 0.625]'],
+  ["text-and-a-missing-key", '`[\{"price": "4"}, \{"cost": 1}]`',      '[0.0, 0.0]'],
+  ["below-zero-and-large",   '`[\{"price": -8}, \{"price": 1e20}]`',   '[-10.0, 1.25e20]'],
+  ["past-the-float-range",   '`[\{"price": 1e400}]`',                  '[0.0]'],
+  ["an-object-not-a-list",   '`\{"price": 2}`',                        '[]'],
+]

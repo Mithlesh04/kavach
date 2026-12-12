@@ -1,0 +1,30 @@
+// Item: std.system.events
+// Category: mix
+// About: A for loop over the events and a match with a guard keep the levels below 20 in a list.
+// Spec: 14.25, 4.3, 4.4, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, channel, for, match, list.push, test
+// expect test pass
+
+use std.system
+
+fn low_levels() -> [Int] uses System {
+    const (send, events) = Channel<SystemEvent>(capacity: 4)
+    const _listening = spawn system.events(send)
+    let low: [Int] = []
+    for e in events {
+        match e {
+            SystemEvent.BatteryLevel(percent) if percent < 20 => {
+                low.push(percent)
+            },
+            _ => {},
+        }
+    }
+    low
+}
+
+test "two low levels" uses System with System = fake(events: [SystemEvent.BatteryLevel(percent: 40), SystemEvent.BatteryLevel(percent: 15), SystemEvent.OnBattery, SystemEvent.BatteryLevel(percent: 9)]) {
+    assert low_levels() == [15, 9]
+}

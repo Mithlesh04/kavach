@@ -1,0 +1,18 @@
+// Item: std.video.encoder
+// Category: edges
+// About: The smallest encoder, 64 × 64 pictures at 1 a second, finished before any picture, gives no packets.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.len
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 0
+
+use std.video
+
+fn main() ! VideoError uses Console {
+    const enc = try video.encoder(64, 64, 1)
+    print((try enc.finish()).len())
+}

@@ -1,0 +1,19 @@
+// Item: std.uuid.v4
+// Category: places
+// About: A pub function that makes a v4 UUID lists uses Random, as the spec's example does.
+// Spec: 14.36, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: pub, uses
+// expect output: 4
+
+use std.uuid
+
+pub fn new_order_id() -> uuid.Uuid uses Random {
+    uuid.v4()
+}
+
+fn main() {
+    print(new_order_id().version())
+}

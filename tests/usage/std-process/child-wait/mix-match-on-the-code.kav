@@ -1,0 +1,23 @@
+// Item: std.process.Child.wait
+// Category: mix
+// About: A for loop starts git with good and bad options, and a match on each code says which went well.
+// Spec: 14.23, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, for, match
+// Needs: process
+// expect output: ok
+// expect output: failed
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    for flag in ["--version", "--no-such-option-for-usage"] {
+        const child = try process.start("git", [flag])
+        match child.wait().code {
+            0 => print("ok"),
+            _ => print("failed"),
+        }
+    }
+}

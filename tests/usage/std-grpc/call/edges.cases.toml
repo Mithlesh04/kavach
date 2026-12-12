@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.grpc.serve, std.grpc.read, std.grpc.reply, std.grpc.failed, std.net.listen"
 needs = "net"
-template = """
+template = '''
 use std.grpc
 use std.net
 
@@ -30,7 +30,7 @@ fn main() ! Error {
     const back = try grpc.call<Note, Note>("http://" + listener.address(), "/notes.Notes/Echo", note)
     print(back == note)
 }
-"""
+'''
 expect_output = ["true"]
 columns = ["how", "text", "tags"]
 rows = [

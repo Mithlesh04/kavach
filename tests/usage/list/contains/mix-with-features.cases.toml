@@ -1,0 +1,91 @@
+schema = 1
+item = "list.contains"
+category = "mix"
+about = "contains {what}."
+spec = "2.2, 1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["guard-of-a-match-arm", "is the guard of a match arm on a union variant's text, in a for loop", "4.3, 4.4, 2.6", "match, union, for", '''type Visitor = Guest(name: String) | Staff(id: Int)
+
+fn gate(v: Visitor, invited: [String]) -> String {
+    match v {
+        Visitor.Guest(name) if invited.contains(name) => `welcome {name}`,
+        Visitor.Guest(name) => `{name} is not invited`,
+        Visitor.Staff(id) => `staff {id}`,
+    }
+}''', '''const invited = ["Asha", "Ravi"]
+    for v in [Visitor.Guest(name: "Ravi"), Visitor.Guest(name: "Dev"), Visitor.Staff(id: 7)] {
+        print(gate(v, invited))
+    }''', "welcome Ravi\nDev is not invited\nstaff 7"],
+  ["none-in-a-list-of-optionals", "looks for none in a list of optionals", "2.7", "optional", '''fn complete(answers: [String?]) -> Bool {
+    not answers.contains(none)
+}''', '''print(complete(["yes", none]), complete(["yes", "no"]))''', "false true"],
+  ["while-condition", "is a while loop's condition, finding the first number not taken", "4.5", "while", '''fn next_free(taken: [Int]) -> Int {
+    let n = 1
+    while taken.contains(n) {
+        n += 1
+    }
+    n
+}''', '''print(next_free([1, 2, 4]), next_free([]))''', "3 1"],
+  ["in-an-error-function", "checks a role in a function that fails, passed on with try and caught in main", "5.2, 5.3, 5.5", "fail, try, catch, if", '''fn check_role(role: String) -> String ! Error {
+    const roles = ["admin", "editor", "viewer"]
+    if not roles.contains(role) {
+        fail Error(`unknown role {role}`)
+    }
+    role
+}
+
+fn grant(user: String, role: String) -> String ! Error {
+    const r = try check_role(role)
+    `{user} is {r}`
+}''', '''print(grant("Asha", "editor") catch e => `{e}`)
+    print(grant("Ravi", "owner") catch e => `{e}`)''', "Asha is editor\nunknown role owner"],
+  ["in-a-generic-function", "runs on a type parameter with no bound, inside filter's lambda", "2.9", "generics, list.filter", '''fn missing<T>(wanted: [T], have: [T]) -> [T] {
+    wanted.filter(w => not have.contains(w))
+}''', '''print(missing(["tea", "milk"], ["milk"]), missing([1, 2, 3], [2]))''', '["tea"] [1, 3]'],
+  ["tuples-of-a-module-constant", "looks for tuples in a module constant, in a for loop over a range that prints on one line", "1.13, 2.3, 4.4, 1.10", "module-constant, tuple, for, if, print", '''const walls = [(0, 1), (1, 1)]''', '''for x in 0..3 {
+        const cell = if walls.contains((x, 1)) { "#" } else { "." }
+        print(cell, end: "")
+    }
+    print()''', "##."],
+  ["on-optional-fields-of-dict-values", "looks for a text and for none among optional fields read from a dict's values", "2.4, 2.7", "dict, dict.values, record, list.map, optional", '''type Seat {
+    row: Int
+    taken_by?: String
+}''', '''const seats = {"A1": Seat(row: 1, taken_by: "Asha"), "A2": Seat(row: 1)}
+    const takers = seats.values().map(s => s.taken_by)
+    print(takers.contains("Asha"), takers.contains(none))''', "true true"],
+  ["in-spawned-tasks", "runs in two spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn has_admin(names: [String]) -> Bool {
+    names.contains("admin")
+}''', '''const a = spawn has_admin(["root", "admin"])
+    const b = spawn has_admin(["guest"])
+    print(a.wait() catch false, b.wait() catch false)''', "true false"],
+  ["in-examples-and-as-a-function-value", "runs in a function with example lines, which is passed to filter by name", "7.6, 3.4", "example, char, string.chars, list.filter, list.len, function-values", '''fn is_vowel(c: Char) -> Bool
+    example is_vowel('a')
+    example not is_vowel('z')
+{
+    ['a', 'e', 'i', 'o', 'u'].contains(c)
+}''', '''print("kavach".chars().filter(is_vowel).len())''', "2"],
+  ["default-argument-in-a-test-block", "reads a list given as a default argument, checked by a test block", "3.2, 11.8", "named-arguments, test, assert, string.lower", '''fn allowed(word: String, blocked: [String] = ["spam"]) -> Bool {
+    not blocked.contains(word.lower())
+}
+
+test "blocked words are refused in any case" {
+    assert not allowed("SPAM")
+    assert allowed("spam", blocked: [])
+}''', '''print(allowed("Hello"), allowed("scam", blocked: ["scam"]))''', "true false"],
+  ["nested-lists-and-if-let", "looks in one inner list read with if let, and for a whole list in the outer one", "1.13, 4.2, 2.7", "module-constant, if let, list.get", '''const shelves = [["tea", "jam"], ["rice"]]''', '''if let top_shelf = shelves.get(0) {
+        print(top_shelf.contains("jam"))
+    }
+    print(shelves.contains(["rice"]))''', "true\ntrue"],
+]

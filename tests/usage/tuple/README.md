@@ -18,7 +18,8 @@ Tuples, `(A, B, …)`: a fixed number of items, each with its own type, written 
 | [ops-change.cases.toml](ops-change.cases.toml) | ops | positive, 5 rows | setting an item, `+=`, the whole tuple, two places at once |
 | [ops-refused.cases.toml](ops-refused.cases.toml) | ops | negative, 3 rows | order of sets inside, other sizes, other item types |
 | [ops-set-item-of-const](ops-set-item-of-const.kav) | ops | negative | an item of a `const` tuple |
-| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types × second item × nesting (list, dict key, set) × let/const, pairwise |
+| [shapes.matrix.toml](shapes.matrix.toml) | shapes | positive, matrix | item types (with `Bytes` and the sized types of values.toml) × second item × nesting (list, dict key, set) × let/const, pairwise |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 12 rows | returned and taken apart, dict values in `for` patterns, dict keys, `match` with a guard, tuple assignment in `while`, after `try`, from tasks, `sort_by` and `enumerate`, an optional with `if let` and `??`, a record field with `with`, an example, a generic bound |
 | [conformance: tuples](../../conformance/02-types/tuples.kav) | declare | positive | a tuple taken apart |
 | [conformance: tuple-items-are-read-by-position](../../conformance/02-types/tuple-items-are-read-by-position.kav) | ops | positive | `.0`, `.1`, `==`, sort |
 | [conformance: a-tuple-has-no-item-past-its-size](../../conformance/02-types/a-tuple-has-no-item-past-its-size.kav) | ops | negative | `pair.2` |

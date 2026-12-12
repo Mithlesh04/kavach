@@ -1,0 +1,63 @@
+// Item: limit
+// Category: recipes
+// About: A refund bot may refund at most 500 a call and 1_000 a day; the refunds asked for are paid until a rule refuses one.
+// Spec: 8.3, 8.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, record, catch
+// expect output: A1 refunded 400
+// expect output: A2 refused: Denied(reason: "limit broken: amount <= 500")
+// expect output: A3 refunded 450
+// expect output: A4 refused: Denied(reason: "limit broken: sum(amount) <= 1_000 per day")
+// expect output: refunded in all: 850
+
+type RefundError = Failed | Denied(reason: String)
+
+type Order {
+    id: String
+    amount: Int
+}
+
+capability Payments {
+    fn refund(id: String, amount: Int) -> Int ! RefundError
+}
+
+type TestPayments: Payments {
+    fn refund(self, id: String, amount: Int) -> Int ! RefundError {
+        amount
+    }
+}
+
+agent RefundBot {
+    can Payments.refund
+
+    limit Payments.refund {
+        amount <= 500
+        sum(amount) <= 1_000 per day
+    }
+
+    on refund(order: Order) -> Int ! RefundError {
+        try Payments.refund(order.id, order.amount)
+    }
+}
+
+fn main() {
+    const bot = RefundBot.start(Payments: TestPayments())
+    const orders = [
+        Order(id: "A1", amount: 400),
+        Order(id: "A2", amount: 600),
+        Order(id: "A3", amount: 450),
+        Order(id: "A4", amount: 200),
+    ]
+    let total = 0
+    for order in orders {
+        const paid = bot.refund(order) catch e => {
+            print(`{order.id} refused: {e}`)
+            continue
+        }
+        total += paid
+        print(`{order.id} refunded {paid}`)
+    }
+    print(`refunded in all: {total}`)
+}

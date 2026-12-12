@@ -1,0 +1,47 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function that fails for a result of `{call}` out of range is called with try in a loop, and main catches the error."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 5.1, 5.2, 5.3, 2.6, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, try, catch, for, string"
+template = '''
+type ReadingError = OutOfRange(value: Float)
+
+fn checked(reading: Float) -> Float ! ReadingError {
+    const result = {call}
+    if result < 0.0 or result > 10.0 {
+        fail ReadingError.OutOfRange(value: result)
+    }
+    result
+}
+
+fn total(readings: [Float]) -> Float ! ReadingError {
+    let sum: Float = 0.0
+    for reading in readings {
+        sum += try checked(reading)
+    }
+    sum
+}
+
+fn main() {
+    const lasts: [Float] = [{a}, {b}]
+    for last in lasts {
+        const sum = total([1.25, last]) catch e => {
+            print(`stopped at {{e}}`)
+            -1.0
+        }
+        print(sum)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "float.abs", "reading.abs()", "-2.75", "12.5", "4.0", "stopped at OutOfRange(value: 12.5)\n-1.0"],
+  ["clamp", "float.clamp", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "1.25", "11.25"],
+  ["fract", "float.fract", "reading.fract()", "-2.75", "12.5", "0.5", "0.75"],
+  ["max", "float.max", "reading.max(1.5)", "-2.75", "12.5", "3.0", "stopped at OutOfRange(value: 12.5)\n-1.0"],
+  ["min", "float.min", "reading.min(1.5)", "-2.75", "12.5", "stopped at OutOfRange(value: -2.75)\n-1.0", "2.75"],
+]

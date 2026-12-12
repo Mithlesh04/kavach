@@ -1,0 +1,19 @@
+// Item: std.net.Connection.peer_certificate
+// Category: nest
+// About: With ?? and empty Bytes, the certificate's length can be read inside an expression; on plain TCP it is 0.
+// Spec: 14.10, 2.7, 2.13
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, bytes.len
+// Needs: net
+// expect output: 0 bytes of certificate
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const conn = try net.connect(listener.address())
+    print(`{(conn.peer_certificate() ?? Bytes([])).len()} bytes of certificate`)
+    conn.close()
+}

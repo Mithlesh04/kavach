@@ -1,0 +1,26 @@
+// Item: ask
+// Category: basic
+// About: An ask whose model names a key variable that isn't set fails with AiError.NoKey before any model is reached, and catch gives a default instead.
+// Spec: 8.4, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch
+// expect output: NoKey(variable: "KAVACH_USAGE_NO_SUCH_KEY")
+// expect output: true
+
+type Verdict {
+    risky: Bool
+}
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() {
+    const verdict = ask<Verdict>("Is a late fee of 2% a risky clause?", model: offline()) catch e => {
+        print(e)
+        Verdict(risky: true)
+    }
+    print(verdict.risky)
+}

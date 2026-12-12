@@ -1,7 +1,7 @@
 // Item: std.term.gray
 // Category: misuse
 // About: term.gray takes text, so an optional text needs a value for none first.
-// Spec: 14.13, 2.5
+// Spec: 14.13, 2.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

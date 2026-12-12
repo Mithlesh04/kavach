@@ -1,0 +1,52 @@
+// Item: interface.implements
+// Category: mix
+// About: A record's field holds an interface value, matched by type with a guard, and its method is called in a template.
+// Spec: 2.8, 2.15, 2.4, 4.3, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, match, for
+// expect output: a: big square, area 9
+// expect output: b: other, area 4
+// expect output: c: square, area 1
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Square: Shape {
+    side: Int
+
+    fn area(self) -> Int {
+        self.side * self.side
+    }
+}
+
+type Strip: Shape {
+    width: Int
+    height: Int
+
+    fn area(self) -> Int {
+        self.width * self.height
+    }
+}
+
+type Tile {
+    name: String
+    shape: Shape
+}
+
+fn kind(t: Tile) -> String {
+    match t.shape {
+        s: Square if s.side > 2 => "big square",
+        _: Square => "square",
+        _ => "other",
+    }
+}
+
+fn main() {
+    const tiles = [Tile(name: "a", shape: Square(side: 3)), Tile(name: "b", shape: Strip(width: 1, height: 4)), Tile(name: "c", shape: Square(side: 1))]
+    for t in tiles {
+        print(`{t.name}: {kind(t)}, area {t.shape.area()}`)
+    }
+}

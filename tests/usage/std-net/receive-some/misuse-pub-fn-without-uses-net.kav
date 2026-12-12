@@ -1,0 +1,21 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: misuse
+// About: Using a UdpSocket needs Net, so a public function that calls receive_some on a socket it is given must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     pub fn drain(sock: UdpSocket) -> [Datagram] ! NetError uses Net {
+//         try sock.receive_some()
+//     }
+// expect compile error
+
+use std.net
+
+pub fn drain(sock: UdpSocket) -> [Datagram] ! NetError {     // error: capability
+    try sock.receive_some()
+}
+
+fn main() {
+}

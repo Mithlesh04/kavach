@@ -1,0 +1,22 @@
+// Item: std.net.listen_unix
+// Category: misuse
+// About: Unix sockets need Net as TCP does, so a public function that listens on one must list Net in its uses clause.
+// Spec: 14.10, 8.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 8.1)
+// Fix:
+//     pub fn admin_socket(path: String) -> Listener ! NetError uses Net {
+//         try net.listen_unix(path)
+//     }
+// expect compile error
+
+use std.net
+
+pub fn admin_socket(path: String) -> Listener ! NetError {     // error: capability
+    try net.listen_unix(path)
+}
+
+fn main() {
+}

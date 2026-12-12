@@ -1,0 +1,21 @@
+// Item: std.uuid.v4
+// Category: types
+// About: A v4 UUID fills a record's uuid.Uuid field.
+// Spec: 14.36, 2.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record
+// expect output: 4 250
+
+use std.uuid
+
+type Order {
+    id: uuid.Uuid
+    total: Int
+}
+
+fn main() {
+    const order = Order(id: uuid.v4(), total: 250)
+    print(order.id.version(), order.total)
+}

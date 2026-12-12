@@ -1,6 +1,6 @@
 // Item: std.font.shape
 // Category: fails
-// About: A size above 1,000 pixels to the em is a contract failure, so shaping panics.
+// About: A size above 1,000 pixels to the em, passed in by the caller, is a contract failure, so shaping panics.
 // Spec: 14.31
 // Since: 1.0.0
 // Source: ai
@@ -25,7 +25,10 @@ fn sample() -> Font ! Error {
     try font.load(try base64.decode(file))
 }
 
+fn width_at(f: Font, size: Float) -> Float {
+    f.shape("A", size).width
+}
+
 fn main() ! Error {
-    const line = (try sample()).shape("A", 1001.0)
-    print(line.width)
+    print(width_at(try sample(), 1001.0))
 }

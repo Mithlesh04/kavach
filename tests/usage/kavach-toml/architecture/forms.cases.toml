@@ -1,0 +1,22 @@
+schema = 1
+item = "kavach-toml.architecture"
+category = "forms"
+about = "[architecture] written {form} is accepted though not read yet, so the program runs as without it."
+spec = "12.4, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"company\"\n" }
+template = '''
+fn main() {
+    print("layers written down")
+}
+'''
+expect_output = ["layers written down"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under an [architecture] header",      "[architecture]\nlayers = [\"apps\", \"agents\", \"libs\"]" ],
+  ["dotted",          "as a dotted key at the top",          "architecture.layers = [\"apps\", \"agents\", \"libs\"]" ],
+  ["inline",          "as an inline table",                  "architecture = { layers = [\"apps\", \"agents\", \"libs\"] }" ],
+  ["literal-strings", "with literal strings",                "[architecture]\nlayers = ['apps', 'agents', 'libs']" ],
+  ["list-on-lines",   "with the list over lines, a comma last", "[architecture]\nlayers = [\n    \"apps\",\n    \"agents\",\n    \"libs\",\n]" ],
+]

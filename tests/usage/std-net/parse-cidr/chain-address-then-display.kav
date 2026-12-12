@@ -1,0 +1,14 @@
+// Item: std.net.parse_cidr
+// Category: chain
+// About: A network keeps its address as written; reading the address field and writing it gives the address alone.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 192.0.2.7
+
+use std.net
+
+fn main() ! Error {
+    print((try net.parse_cidr("192.0.2.7/24")).address.display())
+}

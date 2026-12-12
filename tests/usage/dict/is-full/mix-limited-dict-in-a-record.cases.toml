@@ -1,0 +1,34 @@
+schema = 1
+item = "dict.is_full"
+category = "mix"
+about = "A record's limited dict field, left to its default, is filled in a for loop that skips a new key when is_full ({id}); the record prints whole."
+spec = "2.2, 2.4, 4.4, 4.6, 1.12, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, for, if, continue, dict.contains_key, destructuring"
+template = '''
+type Shelf {{
+    name: String
+    slots: {{String: Int}}<max: 2> = {{:}}
+}}
+
+fn main() {{
+    let shelf = Shelf(name: "spices")
+    for (item, count) in {arrivals} {{
+        if shelf.slots.is_full() and not shelf.slots.contains_key(item) {{
+            print(`{{item}}: no room on {{shelf.name}}`)
+            continue
+        }}
+        shelf.slots[item] = count
+    }}
+    print(shelf)
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "arrivals", "shown"]
+rows = [
+  ["third-turned-away",   '[("salt", 1), ("chilli", 2), ("cumin", 3)]',            'cumin: no room on spices\nShelf(name: "spices", slots: {"salt": 1, "chilli": 2})'],
+  ["full-key-changes",    '[("salt", 1), ("chilli", 2), ("salt", 5)]',             'Shelf(name: "spices", slots: {"salt": 5, "chilli": 2})'],
+  ["one-arrival",         '[("salt", 1)]',                                         'Shelf(name: "spices", slots: {"salt": 1})'],
+  ["two-turned-away",     '[("salt", 1), ("chilli", 2), ("cumin", 3), ("clove", 4)]', 'cumin: no room on spices\nclove: no room on spices\nShelf(name: "spices", slots: {"salt": 1, "chilli": 2})'],
+]

@@ -7,14 +7,14 @@
 // Schema: 1
 // Fix:
 //     pub fn fans() -> Int uses System {
-//         system.sensors().filter(s => s.kind == SensorKind.Fan).len()
+//         system.sensors().filter(s => s.kind == system.SensorKind.Fan).len()
 //     }
 // expect compile error
 
 use std.system
 
 pub fn fans() -> Int {     // error: capability
-    system.sensors().filter(s => s.kind == SensorKind.Fan).len()
+    system.sensors().filter(s => s.kind == system.SensorKind.Fan).len()
 }
 
 fn main() {

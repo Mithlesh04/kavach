@@ -1,0 +1,22 @@
+// Item: stream.to_list
+// Category: misuse
+// About: A file's lines are a stream, so a function that takes a list refuses them until to_list() keeps them all.
+// Spec: 2.22, 14.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.fs.lines, list.map, list.min, operator.default
+// Stages: check
+// Fix:
+//     print(shortest(try fs.lines("names.txt").to_list()))
+// expect compile error
+
+use std.fs
+
+fn shortest(names: [String]) -> Int {
+    names.map(n => n.len()).min() ?? 0
+}
+
+fn main() ! FsError uses Fs, Console {
+    print(shortest(try fs.lines("names.txt")))      // error: type-mismatch
+}

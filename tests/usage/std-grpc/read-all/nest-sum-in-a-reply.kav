@@ -15,7 +15,7 @@ type Item {
 }
 
 fn add_up(call: GrpcCall) -> GrpcReply {
-    grpc.reply(Item(qty: (grpc.read_all<Item>(call) catch _ => []).map(i => i.qty).sum()))
+    grpc.reply(Item(qty: (grpc.read_all<Item>(call) catch _ => []).map(i => i.qty).sum(qty => qty)))
 }
 
 fn main() ! GrpcError {

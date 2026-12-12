@@ -7,17 +7,17 @@ since = "1.0.0"
 source = "ai"
 uses = "shared.get, shared.update_with"
 strength = "pairwise"
-template = """
+template = '''
 fn main() {
     const cell: Shared<{wrap.type}> = Shared({wrap.value})
     {op.code}
     print(cell.get() == {op.after})
 }
-"""
+'''
 expect_output = ["true", "true"]
 
 [axes]
-elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text"] }
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "sized"] }
 wrap = [
   { name = "plain", type = "{elem.type}", value = "{elem.sample}", other = "{elem.other}" },
   { name = "list", type = "[{elem.type}]", value = "[{elem.sample}]", other = "[{elem.sample}, {elem.other}]" },

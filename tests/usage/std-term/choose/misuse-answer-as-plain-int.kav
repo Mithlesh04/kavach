@@ -1,7 +1,7 @@
 // Item: std.term.choose
 // Category: misuse
 // About: term.choose gives Int?, none when the answer is not an option, so an Int needs a default.
-// Spec: 14.13, 2.5
+// Spec: 14.13, 2.7
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

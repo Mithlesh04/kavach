@@ -1,0 +1,23 @@
+schema = 1
+item = "std.net.parse_ip"
+category = "types"
+about = "An IpAddress for {text} has version {version} and its 128 bits in w0 to w3, 32 at a time, IPv4 in w3."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const ip = try net.parse_ip("{text}")
+    print(`{{ip.version}} {{ip.w0}} {{ip.w1}} {{ip.w2}} {{ip.w3}}`)
+}
+'''
+expect_output = ["{version} {w0} {w1} {w2} {w3}"]
+columns = ["name", "text", "version", "w0", "w1", "w2", "w3"]
+rows = [
+  ["ipv4",            "10.0.0.1",        "4", "0",         "0", "0",     "167772161"],
+  ["ipv6-loopback",   "::1",             "6", "0",         "0", "0",     "1"],
+  ["ipv6-first-bits", "2001:db8::",      "6", "536939960", "0", "0",     "0"],
+  ["ipv4-mapped",     "::ffff:10.0.0.1", "6", "0",         "0", "65535", "167772161"],
+]

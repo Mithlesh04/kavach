@@ -1,0 +1,46 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function that fails for a result of `{call}` out of range is called with try in a loop, and main catches the error."
+spec = "14.2, 14.5, 2.1, 1.11, 5.1, 5.2, 5.3, 2.6, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "union, fail, try, catch, for, string"
+template = '''
+type ReadingError = OutOfRange(value: BigInt)
+
+fn checked(reading: BigInt) -> BigInt ! ReadingError {
+    const result = {call}
+    if result < 0 or result > 10000000000000000000 {
+        fail ReadingError.OutOfRange(value: result)
+    }
+    result
+}
+
+fn total(readings: [BigInt]) -> BigInt ! ReadingError {
+    let sum: BigInt = 0
+    for reading in readings {
+        sum += try checked(reading)
+    }
+    sum
+}
+
+fn main() {
+    const lasts: [BigInt] = [{a}, {b}]
+    for last in lasts {
+        const sum = total([5, last]) catch e => {
+            print(`stopped at {{e}}`)
+            -1
+        }
+        print(sum)
+    }
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "bigint.abs", "reading.abs()", "-1180591620717411303424", "100000000000000000000", "stopped at OutOfRange(value: 1180591620717411303424)\n-1", "stopped at OutOfRange(value: 100000000000000000000)\n-1"],
+  ["clamp", "bigint.clamp", "reading.clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "5", "10000000000000000005"],
+  ["max", "bigint.max", "reading.max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "stopped at OutOfRange(value: 18446744073709551616)\n-1", "stopped at OutOfRange(value: 18446744073709551616)\n-1"],
+  ["min", "bigint.min", "reading.min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "stopped at OutOfRange(value: -1180591620717411303424)\n-1", "stopped at OutOfRange(value: 18446744073709551616)\n-1"],
+]

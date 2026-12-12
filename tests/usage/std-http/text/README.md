@@ -13,3 +13,11 @@
 | [recipes-a-not-found-page](recipes-a-not-found-page.kav) | recipes | positive | 200 for the home page, a 404 that names any other path |
 | n/a | fails | | `text` can't fail: it builds a value |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml), row `text` | forms | positive, 1 row | every argument by name |
+| [forms-named-by-use.cases.toml](../forms-named-by-use.cases.toml), row `text` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-test-block.cases.toml](../places-in-a-test-block.cases.toml), row `text` | places | positive, 1 row | in a `test` block, checked with `assert` |
+| [places-in-a-handler-match-arm.cases.toml](../places-in-a-handler-match-arm.cases.toml), row `text` | places | positive, 1 row | in a `match` arm of a handler |
+| [mix-pure-in-a-loop-with-match.cases.toml](../mix-pure-in-a-loop-with-match.cases.toml), row `text` | mix | positive, 1 row | in a loop over a few inputs, with a `match` on the result |
+| [mix-with-other-features.cases.toml](mix-with-other-features.cases.toml) | mix | positive, 6 rows | a record's method, a generic function with a bound, a union in `match` arms, `if` as the last value, `match` guards, handlers in tasks |
+| n/a | types | | it takes an `Int` status and a `String` body and gives a `Response`; no other type goes in, and it has no type parameter |

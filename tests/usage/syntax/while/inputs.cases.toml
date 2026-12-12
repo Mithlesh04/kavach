@@ -1,0 +1,33 @@
+schema = 1
+item = "while"
+category = "inputs"
+about = "A while takes its condition from {input}, worked out again before each round."
+spec = "4.5, 1.8, 3.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {prep}
+    while {cond} {
+        {step}
+    }
+    print({after})
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "cond", "step", "after", "out"]
+rows = [
+  ["a-comparison", "", "let left = 3", "left > 0", "left -= 1", "left", "0"],
+  ["a-chained-comparison", "", "let n = 0", "0 <= n < 3", "n += 1", "n", "3"],
+  ["a-let-bool", "", "let going = true\n    let rounds = 0", "going", "rounds += 1\n        going = rounds < 4", "rounds", "4"],
+  ["not-a-let", "", "let done = false\n    let rounds = 0", "not done", "rounds += 1\n        done = rounds == 2", "rounds", "2"],
+  ["a-method-result", "", "let queue = [1, 2, 3]\n    let taken = 0", "queue.len() > 0", "taken += queue.pop() ?? 0", "taken", "6"],
+  ["a-call", "fn below(n: Int, limit: Int) -> Bool {\n    n < limit\n}\n\n", "let n = 1", "below(n, 50)", "n *= 3", "n", "81"],
+  ["a-field", "type Tank {\n    level: Int\n}\n\n", "let tank = Tank(level: 10)", "tank.level > 4", "tank.level -= 3", "tank.level", "4"],
+  ["a-list-item", "", "let counts = [0, 5]", "counts[0] < counts[1]", "counts[0] += 2", "counts[0]", "6"],
+  ["and-and-or", "", "let low = 0\n    let high = 10", "low < 5 and high > 0 or false", "low += 2\n        high -= 1", "low + high", "13"],
+  ["an-optional-compared-with-none", "", "let found: Int? = 3\n    let seen = 0", "found != none", "seen += found ?? 0\n        found = none", "seen", "3"],
+  ["an-if-expression", "", "let n = 0\n    const strict = true", "if strict { n < 2 } else { n < 5 }", "n += 1", "n", "2"],
+  ["a-match", "", "let state = 0", "match state { 0 => true, 1 => true, _ => false }", "state += 1", "state", "2"],
+  ["a-default", "", "const limit: Int? = none\n    let n = 0", "n < (limit ?? 3)", "n += 1", "n", "3"],
+]

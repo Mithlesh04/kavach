@@ -1,0 +1,25 @@
+// Item: std.http.Request.headers_named
+// Category: recipes
+// About: Behind proxies, each adds an x-forwarded-for header; the first one names the client the first proxy saw.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.first, string.split, string.trim
+// expect output: client: 203.0.113.7
+
+use std.http
+
+fn client_address(r: Request) -> String {
+    const hops = r.headers_named("x-forwarded-for")
+    const first = hops.first() ?? return r.peer
+    first.split(",")[0].trim()
+}
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: [
+        Header(name: "x-forwarded-for", value: "203.0.113.7, 10.0.0.2"),
+        Header(name: "x-forwarded-for", value: "10.0.0.3"),
+    ], body: Bytes([]), peer: "10.0.0.4:5000")
+    print(`client: {client_address(r)}`)
+}

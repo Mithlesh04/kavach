@@ -5,13 +5,13 @@ about = "On two {type} values, `{a} {op} {b}` is {out}."
 spec = "1.8, 2.1, 2.2"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const left: {type} = {a}
     const right: {type} = {b}
     print(left {op} right)
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "type", "a", "op", "b", "out"]
 rows = [

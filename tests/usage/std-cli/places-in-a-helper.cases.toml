@@ -1,0 +1,25 @@
+schema = 1
+item = "std.cli.{func}"
+category = "places"
+about = "cli.{func} is called inside a helper function that main calls."
+spec = "14.6, 3.1"
+since = "1.0.0"
+source = "ai"
+args = "{argv}"
+template = '''
+use std.cli
+
+fn read_setting() -> String uses Env {
+    {body}
+}
+
+fn main() {
+    print(read_setting())
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "argv", "body", "out"]
+rows = [
+  ["args",    "tea milk",   'cli.args().join(",")',                                     "tea,milk"],
+  ["on_stop", "",           '`asked: {cli.on_stop().asked()}`',                         "asked: false"],
+]

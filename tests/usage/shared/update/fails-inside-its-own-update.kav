@@ -1,0 +1,18 @@
+// Item: shared.update
+// Category: fails
+// About: An update of a Shared inside its own update panics, as the outer one would store its value over the inner one's change.
+// Spec: 6.2, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: shared.get
+// expect panic
+
+fn main() {
+    const count = Shared(1)
+    count.update(n => {
+        count.update(m => m + 10)
+        n + 1
+    })
+    print(count.get())
+}

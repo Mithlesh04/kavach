@@ -1,0 +1,27 @@
+// Item: std.process.Child.kill
+// Category: recipes
+// About: Start a long job, decide it isn't needed after all, end it, and report how it ended.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, match
+// Needs: process
+// Only: linux, macos
+// expect output: ended early
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const job = try process.start("sleep", ["30"])
+    const still_needed = false
+    if not still_needed {
+        job.kill()
+    }
+    const exit = job.wait()
+    print(match exit.code {
+        0 => "finished",
+        137 => "ended early",
+        _ => "failed",
+    })
+}

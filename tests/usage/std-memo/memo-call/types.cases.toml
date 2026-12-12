@@ -1,0 +1,32 @@
+schema = 1
+item = "std.memo.Memo.call"
+category = "types"
+about = "Props of {ptype} equal at every depth give the kept result."
+spec = "14.37, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.new"
+template = '''
+use std.memo
+
+fn main() {
+    const m = memo.new((p: {ptype}) => {
+        print("ran")
+        0
+    })
+    const _ = m.call({props})
+    const _ = m.call({props})
+    print("done")
+}
+'''
+expect_output = ["ran", "done"]
+columns = ["case", "ptype", "props"]
+rows = [
+  ["int",            "Int",                "42"],
+  ["text",           "String",             '"Inbox"'],
+  ["list",           "[Int]",              "[1, 2, 3]"],
+  ["dict",           "{String: Int}",      '{"a": 1, "b": 2}'],
+  ["set",            "Set<Int>",           "Set.of(1, 2)"],
+  ["tuple",          "(Int, String)",      '(1, "a")'],
+  ["optional-none",  "Int?",               "none"],
+]

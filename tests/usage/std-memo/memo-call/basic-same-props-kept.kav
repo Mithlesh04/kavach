@@ -1,0 +1,22 @@
+// Item: std.memo.Memo.call
+// Category: basic
+// About: call runs the function for new props, and gives the kept result while the props stay the same.
+// Spec: 14.37
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: drawing 4
+// expect output: 16
+// expect output: 16
+
+use std.memo
+
+fn main() {
+    const square = memo.new((n: Int) => {
+        print(`drawing {n}`)
+        n * n
+    })
+    print(square.call(4))
+    print(square.call(4))
+}

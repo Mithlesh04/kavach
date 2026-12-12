@@ -1,0 +1,20 @@
+// Item: std.clipboard.read_html
+// Category: misuse
+// About: `read_html` can fail, so its result needs `try`, `catch` or `match`.
+// Spec: 14.17, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const html = try clipboard.read_html()
+// expect compile error
+
+use std.clipboard
+
+fn pasted_html() -> String? ! ClipboardError uses Clipboard {
+    const html = clipboard.read_html()      // error: can-fail
+    html
+}
+
+fn main() {
+}

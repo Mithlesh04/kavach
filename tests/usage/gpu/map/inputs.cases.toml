@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "gpu fn, lambda"
 needs = "gpu"
-template = """
+template = '''
 type Wind {{
     speed: Int32
     gust: Int32
@@ -28,7 +28,7 @@ fn main() {{
     print(xs.map({f}))
     print(wind.gust + step + push(twice(1), 0))
 }}
-"""
+'''
 expect_output = ["{output}", "109"]
 columns = ["name", "how", "f", "output"]
 rows = [

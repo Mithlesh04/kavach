@@ -1,0 +1,45 @@
+// Item: kavach-cli.edit
+// Category: basic
+// About: kavach edit replace puts the new function it reads from standard input in place of the one it names, and leaves the rest of the file as it was.
+// Spec: 13.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 13.5)
+// Command: kavach edit replace orders.total_paid
+// Stdin:
+//     pub fn total_paid(list: [Order]) -> Int {
+//         list.filter(order => order.paid).sum(order => order.amount)
+//     }
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     pub fn total_paid(list: [Order]) -> Int {
+//         list.sum(order => order.amount)
+//     }
+// Expect-file: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     pub fn total_paid(list: [Order]) -> Int {
+//         list.filter(order => order.paid).sum(order => order.amount)
+//     }
+// expect exit: 0
+
+use orders
+
+fn main() {
+    const list = [orders.Order(id: 1, amount: 100, paid: true), orders.Order(id: 2, amount: 50, paid: false)]
+    print(orders.total_paid(list))
+}

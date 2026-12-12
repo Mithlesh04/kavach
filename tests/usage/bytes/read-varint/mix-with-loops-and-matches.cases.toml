@@ -1,0 +1,57 @@
+schema = 1
+item = "bytes.read_varint"
+category = "mix"
+about = "read_varint together with other features: {with}."
+spec = "2.13, 2.7, 2.14, 1.7, 1.8, 2.1, 3.3, 4.2, 4.3, 4.4, 4.5, 4.6, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "while, if let, break, bytes.text, match, list.map, lambda, operator.optional-chain, operator.default, operator.bits"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["lengths-before-text-in-a-while-loop", "", '''    const data = Bytes([2, 104, 105, 3, 121, 111, 117])
+    let at = 0
+    while true {
+        if let head = data.read_varint(at) {
+            const end = head.next + Int(head.value)
+            print(data.text(head.next, end) ?? "?")
+            at = end
+        } else {
+            break
+        }
+    }''', "hi\nyou"],
+  ["matched-with-none-and-a-guard", '''fn describe(data: Bytes, at: Int) -> String {
+    match data.read_varint(at) {
+        none => "none",
+        v if v.value < 128 => `one byte {v.value}`,
+        v => `{v.next - at} bytes {v.value}`,
+    }
+}
+
+''', '''    const data = Bytes([5, 150, 1, 128])
+    for at in [0, 1, 3] {
+        print(describe(data, at))
+    }''', "one byte 5\n2 bytes 150\nnone"],
+  ["through-an-optional-chain-in-a-lambda", "", '''    const data = Bytes([5, 150, 1, 128])
+    print([0, 1, 3].map(at => data.read_varint(at)?.value ?? 0))''', "[5, 150, 0]"],
+  ["of-zigzag-numbers-in-a-function", '''fn unzig(v: UInt64) -> Int {
+    const half = Int(v >> 1)
+    if (v & 1) == 0 {
+        half
+    } else {
+        -half - 1
+    }
+}
+
+''', '''    const data = Bytes([3, 4])
+    print([0, 1].map(at => unzig(data.read_varint(at)?.value ?? 0)))''', "[-2, 2]"],
+  ["shown-in-a-template-through-if-let", "", '''    const data = Bytes([172, 2])
+    if let v = data.read_varint(0) {
+        print(`value {v.value}, next at {v.next}`)
+    }''', "value 300, next at 2"],
+]

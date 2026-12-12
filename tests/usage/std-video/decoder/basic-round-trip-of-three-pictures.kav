@@ -1,0 +1,41 @@
+// Item: std.video.decoder
+// Category: basic
+// About: Three pictures encoded and their packets decoded give three pictures, each a texture of the stream's size, with the packets' numbers, in order.
+// Spec: 14.38, 14.24
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.video.encoder, std.gpu.canvas, for, list.map, lambda
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: [0, 1, 2]
+// expect output: 64 × 64
+
+use std.gpu
+use std.video
+
+fn encoded(canvas: Canvas) -> [Packet] ! Error uses Window {
+    const enc = try video.encoder(64, 64, 30)
+    let packets: [Packet] = []
+    for i in 0..3 {
+        const frame = try canvas.frame()
+        frame.clear(Float32(i) / 3.0, 0.0, 0.0)
+        frame.show()
+        packets += try enc.encode(canvas)
+    }
+    packets += try enc.finish()
+    packets
+}
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const dec = try video.decoder(VideoCodec.H264)
+    let pictures: [VideoPicture] = []
+    for p in try encoded(canvas) {
+        pictures += try dec.decode(p)
+    }
+    pictures += try dec.finish()
+    print(pictures.map(pic => pic.at))
+    print(`{pictures[0].texture.width} × {pictures[0].texture.height}`)
+}

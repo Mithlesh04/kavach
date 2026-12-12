@@ -1,0 +1,26 @@
+schema = 1
+item = "within"
+category = "nest"
+about = "within nested with itself or another construct: {nesting}."
+spec = "9.6, 9.1, 9.2, 4.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, std.time.Duration"
+template = '''
+fn double(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["nesting", "body", "out"]
+rows = [
+  ["a-limited-task-inside-a-limited-block", "const outer = spawn {\n        const inner = spawn double(3) within 1.seconds\n        (inner.wait() catch 0) + 1\n    } within 2.seconds\n    print(outer.wait() catch 0)", "7"],
+  ["limited-tasks-kept-in-a-list", "let jobs: [Task<Int>] = []\n    for n in [1, 2, 3] {\n        jobs.push(spawn double(n) within 1.seconds)\n    }\n    print(jobs.map(j => j.wait() catch 0))", "[2, 4, 6]"],
+  ["a-limited-task-whose-argument-waits-for-another", "const first = spawn double(2) within 1.seconds\n    const second = spawn double(first.wait() catch 0) within 1.seconds\n    print(second.wait() catch 0)", "8"],
+  ["a-timeout-on-the-wait-of-a-limited-task", "const job = spawn double(5) within 2.seconds\n    print(job.wait().timeout(1.seconds) catch 0)", "10"],
+  ["a-limited-task-from-each-branch-of-an-if", "const quick = true\n    const job = if quick { spawn double(4) within 1.seconds } else { spawn double(0) within 5.seconds }\n    print(job.wait() catch 0)", "8"],
+]

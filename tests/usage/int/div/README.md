@@ -15,6 +15,7 @@
 | [chain-then-abs](chain-then-abs.kav) | chain | positive | then `abs` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-with-match](mix-with-match.kav) | mix | positive | the quotient tested by a `match` |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `div`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | negative sides, each type's smallest |
 | [misuse-float-argument](misuse-float-argument.kav) | misuse | negative | a `Float` argument for an `Int` |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | by zero, the smallest by -1 |

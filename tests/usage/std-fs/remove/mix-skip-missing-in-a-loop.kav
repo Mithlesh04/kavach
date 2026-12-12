@@ -1,0 +1,36 @@
+// Item: std.fs.remove
+// Category: mix
+// About: A for loop removes files by name; a missing one is skipped by continue in a match arm of the catch, and any other error is passed on with fail.
+// Spec: 14.3, 5.3, 5.1, 4.3, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, catch, match, continue, fail, std.fs.list, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: 2
+// expect output: ["keep.txt"]
+
+use std.fs
+
+fn clean(dir: String, names: [String]) -> Int ! FsError uses Fs.write {
+    let removed = 0
+    for name in names {
+        fs.remove(`{dir}/{name}`) catch e => match e {
+            fs.NotFound(_) => continue,
+            _ => fail e,
+        }
+        removed += 1
+    }
+    removed
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-remove-mix-skip"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/old1.tmp`, "a")
+    try fs.write_text(`{dir}/old2.tmp`, "b")
+    try fs.write_text(`{dir}/keep.txt`, "c")
+    print(try clean(dir, ["old1.tmp", "gone.tmp", "old2.tmp"]))
+    print(try fs.list(dir))
+    try fs.remove_all(dir)
+}

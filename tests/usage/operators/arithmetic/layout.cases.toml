@@ -1,0 +1,25 @@
+schema = 1
+item = "operator.arithmetic"
+category = "layout"
+about = "An arithmetic expression written {layout} means what it means on one line."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments, string.len"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-plus", "const total = 12 +\n        4\n    print(total)", "16"],
+  ["broken-after-times", "const total = 12 *\n        4\n    print(total)", "48"],
+  ["broken-after-each-operator", "const total = 12 +\n        4 *\n        2\n    print(total)", "20"],
+  ["broken-before-plus-inside-parentheses", "const total = (12\n        + 4)\n    print(total)", "16"],
+  ["broken-inside-an-argument-list", "print(\n        12 -\n            4\n    )", "8"],
+  ["method-on-the-next-line", "const size = (\"tea\" + \"pot\")\n        .len()\n    print(size)", "6"],
+  ["no-spaces", "print(12+4*2)", "20"],
+  ["a-block-comment-between", "print(12 + /* tax */ 4)", "16"],
+]

@@ -1,0 +1,20 @@
+// Item: kavach-toml.build.version_flag
+// Category: inputs
+// About: With version_flag = true, a program given only --version answers it and ends with exit code 0 before main runs.
+// Spec: 10.5, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     version_flag = true
+// args: --version
+// expect exit: 0
+
+fn main() {
+    panic("main never runs when the program answers --version")
+}

@@ -14,7 +14,7 @@ Conformance: [text-counts-characters-in-any-script](../../../conformance/14-stan
 | [nest-in-a-condition](nest-in-a-condition.kav) | nest | positive | len is compared inside an if to check a password's length. |
 | [chain-after-trim](chain-after-trim.kav) | chain | positive | len counts what is left after trim. |
 | [places-in-a-contract](places-in-a-contract.kav) | places | positive | len is used in a require contract of a function. |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-match-dicts-and-tasks.cases.toml](mix-match-dicts-and-tasks.cases.toml) | mix | positive, 7 rows | len as a sort key, in a match with a range arm, in map_values, on words in a template, with fail and catch, through ?. on a dict, and in a spawned task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-len-as-a-function](misuse-len-as-a-function.kav) | misuse | negative | len is a method: len(text), as Python writes it, isn't Kavach. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

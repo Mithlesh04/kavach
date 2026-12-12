@@ -1,0 +1,17 @@
+// Item: std.time.parse_datetime
+// Category: stages
+// About: A pattern written out that breaks the rules of patterns, mm with no hour, is a compile error; read while running it would break parse_datetime's require.
+// Spec: 14.4, 7.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 7.7)
+// Stages: check
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const wall = try time.parse_datetime("2026-11-04", "YYYY-mm-DD")      // error: always-fails
+    print(wall.iso())
+}

@@ -1,0 +1,33 @@
+schema = 1
+item = "std.time.DateTime.format"
+category = "mix"
+about = "A helper with a named argument and a default picks a pattern with match, and formats a moment made with utc: {name}."
+spec = "14.4, 3.2, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, match, std.time.utc"
+template = '''
+use std.time
+
+fn stamp(at: time.DateTime, style: String = "short") -> String {
+    const pattern = match style {
+        "long" => "dddd, D MMMM YYYY 'at' h:mm A",
+        "mail" => "ddd, DD MMM YYYY HH:mm:ss",
+        _ => "D MMM HH:mm",
+    }
+    at.format(pattern)
+}
+
+fn main() {
+    print(stamp(time.utc({ms}){style}))
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "ms", "style", "out"]
+rows = [
+  ["the-default-style",          "1_793_783_130_000", "",                  "4 Nov 09:05"],
+  ["long-in-the-morning",        "1_793_783_130_000", ", style: \"long\"", "Wednesday, 4 November 2026 at 9:05 AM"],
+  ["long-at-midnight-is-12-am",  "1_767_225_600_000", ", style: \"long\"", "Thursday, 1 January 2026 at 12:00 AM"],
+  ["mail-at-noon",               "1_767_268_800_000", ", style: \"mail\"", "Thu, 01 Jan 2026 12:00:00"],
+  ["a-style-it-doesnt-know",     "0",                 ", style: \"other\"", "1 Jan 00:00"],
+]

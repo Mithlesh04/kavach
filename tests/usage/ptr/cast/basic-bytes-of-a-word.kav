@@ -1,0 +1,26 @@
+// Item: ptr.cast
+// Category: basic
+// About: p.cast<U>() is the same address read as another type: the four bytes of the UInt32 258 add up to 3 in any byte order.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 3
+
+fn main() {
+    unsafe {
+        const word: Ptr<UInt32> = alloc(1)
+        word.write(0, 258)
+        const bytes = word.cast<UInt8>()
+        print(bytes[0] + bytes[1] + bytes[2] + bytes[3])
+        free(word)
+    }
+}

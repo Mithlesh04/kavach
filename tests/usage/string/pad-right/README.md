@@ -14,7 +14,7 @@ Conformance: [text-pad-width-over-a-million-panics](../../../conformance/14-stan
 | [nest-in-a-join](nest-in-a-join.kav) | nest | positive | pad_right is joined with + inside a print. |
 | [chain-after-capitalize](chain-after-capitalize.kav) | chain | positive | pad_right works on what capitalize gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-columns.cases.toml](mix-columns.cases.toml) | mix | positive, 8 rows | in a loop over lines, a match arm, a record's method, a dict with if let, a closure, a generic bound, named defaults, fail and catch |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-wrong-argument-name](misuse-wrong-argument-name.kav) | misuse | negative | pad_right's fill is named fill, not char. |
 | n/a | fails | | A width over 1,000,000 panics: already a conformance test, linked above |

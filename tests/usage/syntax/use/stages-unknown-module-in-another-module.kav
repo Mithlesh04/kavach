@@ -19,7 +19,7 @@
 //     }
 //
 //     pub fn total() -> Int {
-//         monthly.total()
+//         monthly.total()         // error: unknown-name
 //     }
 // expect compile error
 

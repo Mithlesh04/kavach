@@ -1,0 +1,40 @@
+schema = 1
+item = "habits.python"
+category = "misuse"
+about = "{about}"
+spec = "14.33, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "std.tensor"
+known_bug = { "concat" = "not built (spec 14.33)", "cat" = "not built (spec 14.33)" }
+template = '''
+use std.tensor
+
+fn main() {
+    const t = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    {line}     // error: not-kavach
+    print(result)
+}
+'''
+fix = '''
+use std.tensor
+
+fn main() {
+    const t = tensor.of_rows([[1.0, 2.0], [3.0, 4.0]])
+    {fixed}
+    print(result)
+}
+'''
+expect_compile_error = true
+columns = ["id", "line", "fixed", "about"]
+rows = [
+  ["ndim",         "const result = t.ndim",                 "const result = t.dims()",                 "A NumPy habit: `t.ndim` is refused; a tensor's number of dimensions is `t.dims()`."],
+  ["size",         "const result = t.size",                 "const result = t.len()",                  "A NumPy habit: `t.size` is refused; how many numbers a tensor holds is `t.len()`."],
+  ["clip",         "const result = t.clip(0.0, 2.0)",       "const result = t.clamp(0.0, 2.0)",        "A NumPy habit: `clip` is refused; Kavach's name, as on numbers, is `clamp`."],
+  ["astype",       "const result = t.astype(\"float32\")", "const result = Tensor<Float32>(t)",       "A NumPy habit: `astype` is refused; a tensor is converted as a number is, `Tensor<Float32>(t)`."],
+  ["transpose-t",  "const result = t.T",                    "const result = t.transpose()",            "A NumPy habit: `t.T` is refused; Kavach writes `t.transpose()`."],
+  ["dot",          "const result = t.dot(t)",               "const result = t @ t",                    "A NumPy habit: `dot` is refused; the matrix product is `@`."],
+  ["tolist",       "const result = t.tolist()",             "const result = t.to_rows()",              "A NumPy habit: `tolist` is refused; a matrix's rows as lists are `to_rows()`, and any tensor's numbers are `items`."],
+  ["concat",       "const result = tensor.concat([t, t])",  "const result = tensor.concatenate([t, t])", "A NumPy habit: `tensor.concat` is refused; Kavach's one name is `tensor.concatenate`."],
+  ["cat",          "const result = tensor.cat([t, t])",     "const result = tensor.concatenate([t, t])", "A PyTorch habit: `tensor.cat` is refused; Kavach's one name is `tensor.concatenate`."],
+]

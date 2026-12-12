@@ -1,0 +1,54 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A for loop keeps the {in_type} readings for which `{cond}` holds and goes on with `continue`, counting the others."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 4.4, 4.6, 2.2, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "for, continue, if, list.push, string"
+template = '''
+fn sort_out(readings: [{in_type}]) -> String {
+    let kept: [{in_type}] = []
+    let skipped = 0
+    for reading in readings {
+        if {cond} {
+            kept.push(reading)
+            continue
+        }
+        skipped += 1
+    }
+    `kept {{kept}}, skipped {{skipped}}`
+}
+
+fn main() {
+    print(sort_out([{a}, {b}, {c}]))
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "cond", "a", "b", "c", "printed"]
+rows = [
+  ["abs", "int.abs", "UInt16", "reading.abs() > 7", "7", "12", "3", "kept [12], skipped 2"],
+  ["neg", "int.neg", "Int32", "reading.neg() > -12", "-7", "12", "3", "kept [-7, 3], skipped 1"],
+  ["bit-not", "int.bit_not", "UInt32", "reading.bit_not() > 4294967283", "7", "12", "3", "kept [7, 3], skipped 1"],
+  ["count-ones", "int.count_ones", "UInt64", "reading.count_ones() > 2", "7", "12", "3", "kept [7], skipped 2"],
+  ["leading-zeros", "int.leading_zeros", "Int", "reading.leading_zeros() > 0", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["trailing-zeros", "int.trailing_zeros", "Int", "reading.trailing_zeros() > 0", "-7", "12", "3", "kept [12], skipped 2"],
+  ["add", "int.add", "Int<bits: 24>", "reading.add(5) > -2", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["sub", "int.sub", "Int<range: -20..=20>", "reading.sub(5) > -12", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["mul", "int.mul", "Int", "reading.mul(3) > -21", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["div", "int.div", "Int8", "reading.div(4) > -1", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["rem", "int.rem", "UInt8", "reading.rem(4) > 0", "7", "12", "3", "kept [7, 3], skipped 1"],
+  ["mod", "int.mod", "Int16", "reading.mod(4) > 0", "-7", "12", "3", "kept [-7, 3], skipped 1"],
+  ["div-floor", "int.div_floor", "UInt16", "reading.div_floor(4) > 1", "7", "12", "3", "kept [12], skipped 2"],
+  ["min", "int.min", "Int32", "reading.min(10) > -7", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["max", "int.max", "UInt32", "reading.max(10) > 10", "7", "12", "3", "kept [12], skipped 2"],
+  ["clamp", "int.clamp", "UInt64", "reading.clamp(0, 10) > 7", "7", "12", "3", "kept [12], skipped 2"],
+  ["bit-and", "int.bit_and", "Int<bits: 12>", "reading.bit_and(6) > 0", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["bit-or", "int.bit_or", "UInt<bits: 12>", "reading.bit_or(6) > 7", "7", "12", "3", "kept [12], skipped 2"],
+  ["wrapping-add", "int.wrapping_add", "Int<bits: 24>", "reading.wrapping_add(120) > 113", "-7", "12", "3", "kept [12, 3], skipped 1"],
+  ["pow", "int.pow", "Int", "reading.pow(2) > 49", "-7", "12", "3", "kept [12], skipped 2"],
+  ["compare", "int.compare", "Int", "reading.compare(10) < 0", "-7", "12", "3", "kept [-7, 3], skipped 1"],
+  ["is-even", "int.is_even", "Int8", "reading.is_even()", "-7", "12", "3", "kept [12], skipped 2"],
+  ["is-odd", "int.is_odd", "UInt8", "reading.is_odd()", "7", "12", "3", "kept [7, 3], skipped 1"],
+  ["checked-add", "int.checked_add", "Int8", "reading.checked_add(120) == none", "-7", "12", "3", "kept [12], skipped 2"],
+]

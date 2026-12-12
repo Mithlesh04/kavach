@@ -1,0 +1,69 @@
+schema = 1
+item = "text-builder.push_char"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["chars-loop-with-else-if", "push_char adds a dash for a space and each letter or digit as it is, in an if chain inside a chars loop.", "2.18, 14.2, 4.1, 4.4", "for, if, string.chars, string.lower, char.is_alphanumeric, text-builder.to_string", '''fn slug(title: String) -> String {
+    let out = TextBuilder()
+    for c in title.lower().chars() {
+        if c == ' ' {
+            out.push_char('-')
+        } else if c.is_alphanumeric() {
+            out.push_char(c)
+        }
+    }
+    out.to_string()
+}
+
+''', '''    print(slug("Tea & Cake!"))''', "tea--cake"],
+  ["match-gives-the-char", "push_char takes the Char a match gives: an arm for a space, an is_digit guard, and the character itself.", "2.18, 4.3, 14.2", "match, for, string.chars, char.is_digit", "", '''    let out = TextBuilder()
+    for c in "pin 4821".chars() {
+        out.push_char(match c {
+            ' ' => '_',
+            _ if c.is_digit() => '*',
+            _ => c,
+        })
+    }
+    print(out)''', "pin_****"],
+  ["words-loop-with-if-let", "push_char adds each word's first character, read with if let from first, and the builder in a template is made upper case.", "2.18, 4.2, 1.7, 14.2", "string.words, for, if let, list.first, string.chars, string.upper", "", '''    let initials = TextBuilder()
+    for word in "asha kumari rao".words() {
+        if let first = word.chars().first() {
+            initials.push_char(first)
+            initials.push_char('.')
+        }
+    }
+    print(`{initials}`.upper())''', "A.K.R."],
+  ["while-loop-backwards", "push_char in a while loop that counts down writes a text backwards, one character at a time, ï as one.", "2.18, 4.5, 2.19, 14.2", "while, string.len, string.index, operator.compound-assignment", "", '''    const word = "naïve"
+    let out = TextBuilder()
+    let i = word.len()
+    while i > 0 {
+        i -= 1
+        out.push_char(word[i])
+    }
+    print(out)''', "evïan"],
+  ["record-field-chooses", "push_char takes the Char an if expression gives from each record's Bool field.", "2.18, 2.4, 4.1, 4.4", "record, for, if", '''type Seat {
+    taken: Bool
+}
+
+''', '''    let line = TextBuilder()
+    for seat in [Seat(taken: true), Seat(taken: false), Seat(taken: true)] {
+        line.push_char(if seat.taken { 'X' } else { '.' })
+    }
+    print(line)''', "X.X"],
+  ["char-from-a-code-point-in-a-range-loop", "push_char adds the Char made from a code point worked out in a range loop.", "2.18, 2.1, 4.4", "for, operator.range, char", "", '''    let letters = TextBuilder()
+    for i in 0..5 {
+        letters.push_char(Char(Int('a') + i))
+    }
+    print(letters)''', "abcde"],
+]

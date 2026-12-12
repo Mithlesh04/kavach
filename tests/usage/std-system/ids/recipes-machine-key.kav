@@ -12,7 +12,7 @@
 
 use std.system
 
-fn machine_key(ids: Ids) -> String {
+fn machine_key(ids: system.Ids) -> String {
     if ids.system_uuid != "" {
         return ids.system_uuid
     }
@@ -20,7 +20,7 @@ fn machine_key(ids: Ids) -> String {
 }
 
 fn main() uses System.critical.read, Console {
-    print(machine_key(Ids(system_uuid: "", board_serial: "", macs: ["00:11:22:33:44:55"])))
-    print(machine_key(Ids(system_uuid: "", board_serial: "", macs: [])))
+    print(machine_key(system.Ids(system_uuid: "", board_serial: "", macs: ["00:11:22:33:44:55"])))
+    print(machine_key(system.Ids(system_uuid: "", board_serial: "", macs: [])))
     const _here = machine_key(system.ids())
 }

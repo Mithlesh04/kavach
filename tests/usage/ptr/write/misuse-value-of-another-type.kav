@@ -1,0 +1,32 @@
+// Item: ptr.write
+// Category: misuse
+// About: The value written must be of the type the pointer points at.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn main() {
+//         unsafe {
+//             const cells: Ptr<Int32> = alloc(1)
+//             cells.write(0, 5)
+//             free(cells)
+//         }
+//     }
+// expect compile error
+
+fn main() {
+    unsafe {
+        const cells: Ptr<Int32> = alloc(1)
+        cells.write(0, "five")              // error: type-mismatch
+        free(cells)
+    }
+}

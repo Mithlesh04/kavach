@@ -1,0 +1,16 @@
+// Item: std.clipboard.read_html
+// Category: chain
+// About: The pasted HTML, or `""`, feeds `contains` to ask whether it holds bold text.
+// Spec: 14.17, 14.2, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, operator.default, string.contains, std.clipboard.write_html
+// expect test pass
+
+use std.clipboard
+
+test "bold text in the pasted HTML" uses Clipboard {
+    try clipboard.write_html("<b>order 7</b> refunded", "order 7 refunded")
+    assert ((try clipboard.read_html()) ?? "").contains("<b>order 7</b>")
+}

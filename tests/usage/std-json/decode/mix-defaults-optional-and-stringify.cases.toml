@@ -1,0 +1,46 @@
+schema = 1
+item = "std.json.decode"
+category = "mix"
+about = "decode fills a record's defaulted status and optional owner, a match with if let labels it, and stringify writes it back in declared order: {name}."
+spec = "2.12, 2.4, 2.6, 2.7, 4.2, 4.3, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "record, union, match, if let, catch, return, std.json.stringify"
+template = '''
+use std.json
+
+type Status = Open = "open" | Closed = "closed"
+
+type Ticket {
+    id: Int
+    status: Status = Status.Open
+    owner?: String
+}
+
+fn label(t: Ticket) -> String {
+    match t.status {
+        Status.Closed => "closed",
+        Status.Open => if let owner = t.owner { `open, with {{owner}}` } else { "open, unassigned" },
+    }
+}
+
+fn main() {
+    const t = json.decode<Ticket>({text}) catch _ => {
+        print("refused")
+        return
+    }
+    print(label(t))
+    print(json.stringify(t))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["only-the-id",              '`\{"id": 1}`',                                          "open, unassigned\n{\"id\":1,\"status\":\"open\",\"owner\":null}"],
+  ["every-field",              '`\{"id": 2, "status": "closed", "owner": "Ravi"}`',     "closed\n{\"id\":2,\"status\":\"closed\",\"owner\":\"Ravi\"}"],
+  ["fields-in-another-order",  '`\{"owner": "Mei", "id": 3}`',                          "open, with Mei\n{\"id\":3,\"status\":\"open\",\"owner\":\"Mei\"}"],
+  ["owner-null",               '`\{"id": 4, "owner": null}`',                           "open, unassigned\n{\"id\":4,\"status\":\"open\",\"owner\":null}"],
+  ["status-null",              '`\{"id": 5, "status": null}`',                          "refused"],
+  ["status-by-its-name",       '`\{"id": 6, "status": "Closed"}`',                      "refused"],
+  ["a-field-it-lacks",         '`\{"id": 7, "priority": 1}`',                           "refused"],
+]

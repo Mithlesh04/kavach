@@ -1,0 +1,27 @@
+schema = 1
+item = "debug"
+category = "types"
+about = "debug takes {shape.what} of {elem.type}, and standard output is left as it is."
+spec = "1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const value: {elem.type} = {elem.sample}
+    debug({shape.arg})
+    print(value)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+# Standard error isn't checked here: its `file:line:` form is not built
+# yet (1.10), as forms-file-and-line-on-standard-error.kav marks.
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+shape = [
+  { name = "alone", what = "a value", arg = "value" },
+  { name = "in-a-list", what = "a list", arg = "[value, value]" },
+  { name = "in-a-tuple", what = "a tuple", arg = "(value, 1)" },
+  { name = "with-text", what = "text and a value", arg = "\"value:\", value" },
+]

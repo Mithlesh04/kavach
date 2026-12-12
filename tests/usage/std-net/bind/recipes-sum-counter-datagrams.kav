@@ -1,13 +1,13 @@
 // Item: std.net.bind
 // Category: recipes
-// About: A metrics collector binds a UDP socket and adds up the counter lines another socket sends it, in whatever order they come.
+// About: A metrics collector binds a UDP socket and adds up the counter lines another socket sends it, in whatever order they come; checked only, as a datagram may be lost or come twice (14.10), so the total a run prints is not fixed.
 // Spec: 14.10
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.net.UdpSocket.send, std.net.UdpSocket.receive, std.net.UdpSocket.address, string.split
 // Needs: net
-// expect output: orders: 6
+// Stages: check
 
 use std.net
 

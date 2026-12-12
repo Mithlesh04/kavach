@@ -1,0 +1,16 @@
+// Item: kavach-cli.eval
+// Category: misuse
+// About: A list's sum takes the function that gives each item's number, so [1, 2, 3].sum() is an error, shown as kavach check shows one, with exit code 1.
+// Spec: 10.9, 2.2, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// Command: kavach eval "[1, 2, 3].sum()"
+// Fix:
+//     kavach eval "[1, 2, 3].sum(n => n)"
+// expect exit: 1
+
+fn main() {
+    print("not this one")
+}

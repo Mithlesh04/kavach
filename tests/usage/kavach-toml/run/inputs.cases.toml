@@ -1,0 +1,44 @@
+schema = 1
+item = "kavach-toml.run"
+category = "inputs"
+about = "[run] {key} = {value} is a value the key takes, and the loops, the CPU map and the float sum give the one-core results."
+spec = "10.11, 4.9, 5.9, 15.2, 15.6"
+since = "1.0.0"
+source = "ai"
+uses = "on, gpu fn, list.map"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n{key} = {value}\ngpu = \"{gpu}\"\n" }
+template = '''
+gpu fn half(x: Float32) -> Float32 {
+    x / 2.0
+}
+
+fn main() {
+    let squares = [0, 0, 0, 0]
+    on threads(4) for i in 0..4 {
+        squares[i] = i * i
+    }
+    let total = 0
+    on cores for i in 0..10 {
+        total += i
+    }
+    const weights: [Float32] = [3.0, 5.0]
+    print(squares)
+    print(total)
+    print(weights.map(half))
+    print(0.5 + 0.25)
+}
+'''
+expect_output = ["[0, 1, 4, 9]", "45", "[1.5, 2.5]", "0.75"]
+columns = ["name", "key", "value", "gpu"]
+rows = [
+  ["cores-1",          "cores",     "1",       "cpu" ],
+  ["cores-3",          "cores",     "3",       "cpu" ],
+  ["threads-1",        "threads",   "1",       "cpu" ],
+  ["threads-2",        "threads",   "2",       "cpu" ],
+  ["threads-256",      "threads",   "256",     "cpu" ],
+  ["threads-1000",     "threads",   "1_000",   "cpu" ],
+  ["watch-nan-true",   "watch_nan", "true",    "off" ],
+  ["watch-nan-false",  "watch_nan", "false",   "off" ],
+  ["gpu-title-case",   "threads",   "8",       "Cpu" ],
+  ["gpu-capitals",     "threads",   "8",       "OFF" ],
+]

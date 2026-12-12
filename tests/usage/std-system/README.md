@@ -6,7 +6,7 @@ Usage cases for `std.system`: what machine the program runs on, every part of it
 
 - Machine facts are printed only as a `Bool` or a fixed word, or as a value the spec fixes (`system.os().name` is `"linux"` on Linux).
 - Private values (the hostname, users, programs, ports, applications, ids) are read but never printed, compared or counted beyond a check of the list's shape. Recipes run on records written in the case, and call the real function only to show it fits.
-- `terminate`, `add_user`, `remove_user` and `lock` never run to a change: they have only compile errors, and `add_user` names the spec refuses that every system's own tools refuse too. `free_port` is asked only for a port `net.free_port()` just found free.
+- `terminate`, `free_port`, `add_user`, `remove_user` and `lock` never run: they appear only in cases with compile errors, and in cases that say `Stages: check` (`stages = "check"`), which are only checked. The refusals `add_user` makes while running are left to the conformance test, as a broken check would change the machine.
 - `events` listens only to the fake of `with System = fake(events: [...])` (11.8), except on macOS, where it fails at once.
 - `gpus` cases that print names set `KAVACH_FAKE_GPUS` with `Env:`.
 
@@ -38,14 +38,19 @@ Usage cases for `std.system`: what machine the program runs on, every part of it
 | `std.system.ports` | [ports/](ports/README.md) | 3 (2 positive, 1 negative) | - (nest, chain n/a: private) |
 | `std.system.users` | [users/](users/README.md) | 3 (2 positive, 1 negative) | - (nest, chain n/a: private) |
 | `std.system.user` | [user/](user/README.md) | 4 (2 positive, 2 negative) | - (nest, chain n/a: private) |
-| `std.system.terminate` | [terminate/](terminate/README.md) | 3 (3 negative) | a positive case: never run |
+| `std.system.terminate` | [terminate/](terminate/README.md) | 4 (1 positive, 3 negative) | - (its positive cases are checked only) |
 | `std.system.free_port` | [free-port/](free-port/README.md) | 7 (5 positive, 2 negative) | - |
-| `std.system.add_user` | [add-user/](add-user/README.md) | 7 (5 failure, 2 negative) | a positive case: never run; edges and a password's line break (unsafe if the check broke) |
-| `std.system.remove_user` | [remove-user/](remove-user/README.md) | 2 (2 negative) | a positive case: never run |
-| `std.system.lock` | [lock/](lock/README.md) | 3 (3 negative) | a positive case: never run |
+| `std.system.add_user` | [add-user/](add-user/README.md) | 2 (2 negative) | basic, fails: never run, as a broken check would make a user; the conformance test checks the refusals |
+| `std.system.remove_user` | [remove-user/](remove-user/README.md) | 3 (1 positive, 2 negative) | - (its positive cases are checked only) |
+| `std.system.lock` | [lock/](lock/README.md) | 4 (1 positive, 3 negative) | - (its positive cases are checked only) |
 | `std.system.events` | [events/](events/README.md) | 8 (6 positive, 1 failure, 1 negative) | - |
 | `stages`: 28 items | [stages-test-needs-uses.cases.toml](stages-test-needs-uses.cases.toml) | 28 (28 negative) | - |
 | `stages`: `os`, `arch`, `cores` | [stages-free-in-a-test.cases.toml](stages-free-in-a-test.cases.toml) | 3 (3 positive) | - |
+| `places`: every function that reads the machine | [places-in-a-spawned-task.cases.toml](places-in-a-spawned-task.cases.toml) | 26 (26 positive) | - |
+| `mix`: every function that reads the machine | [mix-in-a-record.cases.toml](mix-in-a-record.cases.toml) | 26 (26 positive) | - |
+| `forms`: the functions that change the machine, checked only | [forms-check-only.cases.toml](forms-check-only.cases.toml) | 4 (4 positive) | - |
+| `places`: the functions that change the machine, checked only | [places-check-only.cases.toml](places-check-only.cases.toml) | 5 (5 positive) | - |
+| `mix`: the functions that change the machine, checked only | [mix-check-only.cases.toml](mix-check-only.cases.toml) | 5 (5 positive) | - |
 
 `net.free_port` and `net.is_free`, listed in 14.25, are in the `std-net` group, as they belong to `std.net`.
 

@@ -1,0 +1,12 @@
+// Item: std.reflect.members
+// Category: edges
+// About: Unknown.members() is empty: an Unknown has no members until it is matched to a type.
+// Spec: 14.32, 2.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+
+fn main() {
+    print(Unknown.members().len())
+}

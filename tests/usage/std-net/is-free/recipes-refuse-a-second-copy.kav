@@ -1,13 +1,12 @@
 // Item: std.net.is_free
 // Category: recipes
-// About: Before it starts, a server checks its port, so a second copy says another one already runs instead of failing.
+// About: Before it starts, a second copy of a server checks the port the first copy holds, and says another one already runs instead of failing.
 // Spec: 14.25, 14.10
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.net.free_port, std.net.listen
+// Uses: std.net.listen, std.net.Listener.address
 // Needs: net
-// expect output: free: starting
 // expect output: taken: another copy runs
 
 use std.net
@@ -17,9 +16,8 @@ fn status(port: Int) -> String uses Net {
 }
 
 fn main() ! Error {
-    const port = try net.free_port()
-    print(status(port))
-    const first = try net.listen(`127.0.0.1:{port}`)
+    const first = try net.listen("127.0.0.1:0")
+    const port = try Int(first.address().split(":")[1])
     print(status(port))
     first.close()
 }

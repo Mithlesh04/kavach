@@ -1,13 +1,12 @@
 // Item: std.system.free_port
 // Category: recipes
-// About: A dev server frees its port, then listens on it; a port nobody holds ends no program.
+// About: A dev server frees its port, then listens on it; the case is only checked, never run, as it would end the programs holding the port.
 // Spec: 14.25, 14.10
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
 // Uses: std.net.free_port, std.net.listen
-// Needs: net, machine
-// expect output: ended 0, listening: true
+// Stages: check
 
 use std.net
 use std.system

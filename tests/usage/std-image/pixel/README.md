@@ -9,3 +9,4 @@
 | [chain-sum-of-reds](chain-sum-of-reds.kav) | chain | positive | a row's reds added up |
 | [misuse-place-is-whole](misuse-place-is-whole.kav) | misuse | negative | `Float` places |
 | n/a | inputs, edges | | a place outside the picture: the spec doesn't say what it does, an open question |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

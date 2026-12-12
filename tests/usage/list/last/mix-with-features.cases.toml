@@ -1,0 +1,92 @@
+schema = 1
+item = "list.last"
+category = "mix"
+about = "last {what}."
+spec = "2.2, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-in-a-for-loop", "is read with if let for each record's list in a for loop", "2.4, 4.2, 4.4, 1.11", "record, for, if let", '''type Reading {
+    sensor: String
+    values: [Float]
+}''', '''const readings = [Reading(sensor: "hall", values: [21.5, 22.0]), Reading(sensor: "roof", values: [])]
+    for r in readings {
+        if let latest = r.values.last() {
+            print(`{r.sensor}: {latest}`)
+        } else {
+            print(`{r.sensor}: no data`)
+        }
+    }''', "hall: 22.0\nroof: no data"],
+  ["match-on-none-and-guards", "is matched on none, then on the value with guards that compare it with the first item", "4.3, 3.4, 1.11", "match, optional, list.first, list.map, operator.default, function-values", '''fn trend(prices: [Int]) -> String {
+    match prices.last() {
+        none => "no prices",
+        p if p > (prices.first() ?? p) => "up",
+        p if p < (prices.first() ?? p) => "down",
+        _ => "flat",
+    }
+}''', '''print([[3, 5], [5, 3], [4], []].map(trend))''', '["up", "down", "flat", "no prices"]'],
+  ["optional-chain-into-a-field", "reads an optional field through ?., then a method through a second ?., after slices", "2.4, 2.19", "record, operator.optional-chain, operator.default, list, string.upper", '''type Order {
+    id: Int
+    note?: String
+}''', '''const orders = [Order(id: 1, note: "gift wrap"), Order(id: 2)]
+    print(orders.last()?.note ?? "no note")
+    print(orders[:1].last()?.note?.upper() ?? "no note")
+    print(orders[:0].last()?.id ?? 0)''', "no note\nGIFT WRAP\n0"],
+  ["match-arm-that-fails", "is matched in a function whose none arm fails, which try passes on and main catches", "4.3, 5.1, 5.2, 5.3, 1.11", "match, fail, try, catch, error-type", '''type LogError = Empty(file: String)
+
+fn last_line(file: String, lines: [String]) -> String ! LogError {
+    match lines.last() {
+        none => fail LogError.Empty(file: file),
+        line => line,
+    }
+}
+
+fn tail(file: String, lines: [String]) -> String ! LogError {
+    const line = try last_line(file, lines)
+    `{file}: {line}`
+}''', '''print(tail("app.log", ["start", "ready"]) catch e => `error: {e}`)
+    print(tail("err.log", []) catch e => `error: {e}`)''', "app.log: ready\nerror: Empty(file: \"err.log\")"],
+  ["in-a-generic-function", "follows sort in a generic function bounded by Comparable, its type written at one call", "2.9, 2.7, 1.11", "generics, list.sort", '''fn newest<T: Comparable>(items: [T]) -> T? {
+    items.sort().last()
+}''', '''print(newest([2024, 2026, 2025]), newest(["b", "c", "a"]), newest<Int>([]))''', "2026 c none"],
+  ["stack-of-chars-in-a-for-loop", "is compared with a Char to check brackets, with push and pop in a for loop", "4.4, 4.1, 1.8, 14.2, 3.4", "for, if, string.chars, list.push, list.pop, list.is_empty, return, list.map, function-values", '''fn balanced(text: String) -> Bool {
+    let open: [Char] = []
+    for c in text.chars() {
+        if c == '(' {
+            open.push(c)
+        } else if c == ')' {
+            if open.last() == '(' {
+                const _ = open.pop()
+            } else {
+                return false
+            }
+        }
+    }
+    open.is_empty()
+}''', '''print(["(a(b))", "(()", "())"].map(balanced))''', "[true, false, false]"],
+  ["in-spawned-tasks", "runs in spawned tasks with a default from ??, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch, operator.default", '''fn final_score(rounds: [Int]) -> Int {
+    rounds.last() ?? 0
+}''', '''const a = spawn final_score([3, 7, 9])
+    const b = spawn final_score([])
+    print(a.wait() catch -1, b.wait() catch -1)''', "9 0"],
+  ["dict-values-in-a-for-loop", "reads each list of a module constant dict in a for loop, with ??", "1.13, 2.2, 4.4", "module-constant, dict, for, tuple, operator.default", '''const history: {String: [Int]} = {"asha": [3, 8], "ravi": [5], "mei": []}''', '''for (name, scores) in history {
+        print(`{name}: {scores.last() ?? 0}`)
+    }''', "asha: 8\nravi: 5\nmei: 0"],
+  ["in-a-test-block", "is checked by a test block, and main gives it an empty list", "11.8", "test, assert, operator.default", '''fn latest(versions: [String]) -> String {
+    versions.last() ?? "none"
+}
+
+test "latest is the last version" {
+    assert latest(["1.0", "1.1"]) == "1.1"
+}''', '''print(latest([]))''', "none"],
+]

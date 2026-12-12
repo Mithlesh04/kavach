@@ -1,0 +1,18 @@
+// Item: std.time.local_zone
+// Category: recipes
+// About: A calendar shows a meeting, stored as a moment, as the clocks of the person running the program show it.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Zone.format
+// Env: TZ=America/New_York
+// expect output: Stand-up: Wed 4 Nov, 04:05 (America/New_York)
+
+use std.time
+
+fn main() {
+    const meeting = 1_793_783_130_000
+    const here = time.local_zone()
+    print(`Stand-up: {here.format(meeting, "ddd D MMM, HH:mm")} ({here.name})`)
+}

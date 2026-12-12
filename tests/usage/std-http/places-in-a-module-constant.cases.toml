@@ -1,0 +1,30 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} works out a module constant before main starts, as it needs no capability; a call that can fail has its catch."
+spec = "14.11, 1.13"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+const {name} = {value}
+
+fn main() ! Error {
+    {show}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "name", "value", "show", "out"]
+rows = [
+  ["percent_encode", "use std.http", "search", '''http.percent_encode("tea & café")''', "print(search)", "tea%20%26%20caf%C3%A9"],
+  ["percent_decode", "use std.http", "word", '''http.percent_decode("tea%20time") catch _ => "?"''', "print(word)", "tea time"],
+  ["hpack.encode", "use std.http.hpack", "get_root", '''hpack.encode([Header(name: ":method", value: "GET"), Header(name: ":path", value: "/")])''', '''print(get_root.to_list().map(b => `{b}`).join(" "))''', "130 132"],
+  ["hpack.huffman", "use std.http.hpack", "host", '''hpack.huffman(Bytes([241, 227, 194, 229, 242, 58, 107, 160, 171, 144, 244, 255])) catch _ => Bytes([])''', '''print(host.text() ?? "?")''', "www.example.com"],
+  ["h3.encode", "use std.http.h3", "root", '''h3.encode([Header(name: ":path", value: "/")])''', '''for h in try h3.decode(root) {
+        print(`{h.name}: {h.value}`)
+    }''', ":path: /"],
+  ["h3.decode", "use std.http.h3", "fields", '''h3.decode(Bytes([0, 0, 209])) catch _ => []''', '''for h in fields {
+        print(`{h.name}: {h.value}`)
+    }''', ":method: GET"],
+]

@@ -1,0 +1,34 @@
+// Item: std.clipboard.write_text
+// Category: mix
+// About: A for loop copies each record's line in a template, skips empty ones with continue, and reads each back; each write replaces the last.
+// Spec: 14.17, 11.5, 11.8, 2.4, 4.4, 4.6, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, record, for, continue, if, let, catch, list.push, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+type Line {
+    sku: String
+    qty: Int
+}
+
+fn copy_all(lines: [Line]) -> [String] uses Clipboard {
+    let pasted: [String] = []
+    for line in lines {
+        if line.qty == 0 {
+            continue
+        }
+        clipboard.write_text(`{line.sku} x{line.qty}`) catch _ => return pasted
+        pasted.push(clipboard.read_text() catch _ => "lost")
+    }
+    pasted
+}
+
+test "each line copied replaces the last" uses Clipboard {
+    const lines = [Line(sku: "A1", qty: 2), Line(sku: "B7", qty: 0), Line(sku: "C3", qty: 1)]
+    assert copy_all(lines) == ["A1 x2", "C3 x1"]
+    assert (try clipboard.read_text()) == "C3 x1"
+}

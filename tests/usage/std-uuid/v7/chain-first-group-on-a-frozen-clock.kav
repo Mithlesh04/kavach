@@ -1,0 +1,17 @@
+// Item: std.uuid.v7
+// Category: chain
+// About: On a frozen clock, the first group of a v7 UUID's text is the top of the milliseconds since 1970.
+// Spec: 14.36, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.freeze, std.uuid.Uuid.display, string.split
+// expect test pass
+
+use std.time
+use std.uuid
+
+test "an id made at 2026-01-01 00:00 UTC" {
+    time.freeze(1_767_225_600_000)
+    assert uuid.v7().display().split("-")[0] == "019b76da"
+}

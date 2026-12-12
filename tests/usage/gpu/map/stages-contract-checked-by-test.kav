@@ -1,0 +1,26 @@
+// Item: list.map
+// Category: stages
+// About: A function that maps on the GPU keeps its `ensure` for a plain run and for the values `kavach test` generates, as its `require` bounds them.
+// Spec: 15.2, 7.1, 11.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, require, ensure, list.all, lambda
+// Needs: gpu
+// expect output: [2, -4, 6]
+// expect test pass
+
+gpu fn double(x: Int32) -> Int32 {
+    x * 2
+}
+
+fn doubled(xs: [Int32]) -> [Int32]
+    require xs.all(x => x > -1_000_000 and x < 1_000_000)
+    ensure result.len() == xs.len()
+{
+    xs.map(double)
+}
+
+fn main() {
+    print(doubled([1, -2, 3]))
+}

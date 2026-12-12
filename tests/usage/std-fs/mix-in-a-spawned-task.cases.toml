@@ -1,0 +1,52 @@
+schema = 1
+item = "std.fs.{func}"
+category = "mix"
+about = "fs.{func} runs in a spawned task, and main prints what the task gave only after .wait(), so the output's order is fixed."
+spec = "14.3, 9.1, 9.7, 5.5"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "spawn, task.wait, try, for, operator.default, bytes.text, std.fs.create_dir, std.fs.write_text, std.fs.remove_all"
+template = '''
+use std.fs
+
+fn work(dir: String) -> {type} ! FsError uses Fs {
+    {body}
+}
+
+fn main() ! Error uses Fs, Console {
+    const dir = "usage-fs-mix-task-{func}"
+    try fs.create_dir(dir)
+    try fs.write_text(`{{dir}}/tea.txt`, "green")
+    const job = spawn work(dir)
+    print(try job.wait())
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "type", "body", "out"]
+rows = [
+  ["read_text", "String", "try fs.read_text(`{dir}/tea.txt`)", "green"],
+  ["write_text", "String", "try fs.write_text(`{dir}/tea.txt`, \"black\")\n    try fs.read_text(`{dir}/tea.txt`)", "black"],
+  ["append_text", "String", "try fs.append_text(`{dir}/tea.txt`, \" and mint\")\n    try fs.read_text(`{dir}/tea.txt`)", "green and mint"],
+  ["read_bytes", "Int", "(try fs.read_bytes(`{dir}/tea.txt`)).len()", "5"],
+  ["map", "String", "(try fs.map(`{dir}/tea.txt`, at: 1, len: 3)).text() ?? \"\"", "ree"],
+  ["open", "String", "const reader = try fs.open(`{dir}/tea.txt`)\n    (try reader.read_at(2, 2, from_end: true)).text() ?? \"\"", "en"],
+  ["write_bytes", "String", "try fs.write_bytes(`{dir}/tea.txt`, \"oolong\".bytes())\n    try fs.read_text(`{dir}/tea.txt`)", "oolong"],
+  ["write_durable", "String", "try fs.write_durable(`{dir}/tea.txt`, \"oolong\".bytes())\n    try fs.read_text(`{dir}/tea.txt`)", "oolong"],
+  ["lines", "Int", "try fs.write_text(`{dir}/tea.txt`, `green\\nblack\\nwhite`)\n    let count = 0\n    for _ in try fs.lines(`{dir}/tea.txt`) {\n        count += 1\n    }\n    count", "3"],
+  ["chunks", "Int", "let pieces = 0\n    for _ in try fs.chunks(`{dir}/tea.txt`, 2) {\n        pieces += 1\n    }\n    pieces", "3"],
+  ["exists", "Bool", "fs.exists(`{dir}/tea.txt`)", "true"],
+  ["list", "[String]", "try fs.write_text(`{dir}/rice.txt`, \"basmati\")\n    try fs.list(dir)", "[\"rice.txt\", \"tea.txt\"]"],
+  ["remove", "Bool", "try fs.remove(`{dir}/tea.txt`)\n    fs.exists(`{dir}/tea.txt`)", "false"],
+  ["create_dir", "Bool", "try fs.create_dir(`{dir}/jars/small`)\n    fs.exists(`{dir}/jars/small`)", "true"],
+  ["info", "Int", "(try fs.info(`{dir}/tea.txt`)).size", "5"],
+  ["set_read_only", "Bool", "try fs.set_read_only(`{dir}/tea.txt`, true)\n    const locked = (try fs.info(`{dir}/tea.txt`)).read_only\n    try fs.set_read_only(`{dir}/tea.txt`, false)\n    locked", "true"],
+  ["rename", "String", "try fs.rename(`{dir}/tea.txt`, `{dir}/chai.txt`)\n    try fs.read_text(`{dir}/chai.txt`)", "green"],
+  ["copy", "String", "try fs.copy(`{dir}/tea.txt`, `{dir}/spare.txt`)\n    try fs.read_text(`{dir}/spare.txt`)", "green"],
+  ["copy_all", "[String]", "try fs.create_dir(`{dir}/jar`)\n    try fs.copy(`{dir}/tea.txt`, `{dir}/jar/tea.txt`)\n    try fs.copy_all(`{dir}/jar`, `{dir}/backup/jar`)\n    try fs.list(`{dir}/backup/jar`)", "[\"tea.txt\"]"],
+  ["remove_all", "Bool", "try fs.remove_all(`{dir}/tea.txt`)\n    fs.exists(`{dir}/tea.txt`)", "false"],
+  ["set_permissions", "Bool", "try fs.set_permissions(`{dir}/tea.txt`, 0o444)\n    const locked = (try fs.info(`{dir}/tea.txt`)).read_only\n    try fs.set_permissions(`{dir}/tea.txt`, 0o644)\n    locked", "true"],
+  ["watch", "Int", "const watcher = try fs.watch(`{dir}/tea.txt`)\n    const changes = watcher.poll().len()\n    watcher.close()\n    changes", "0"],
+  ["create_writer", "Int", "const writer = try fs.create_writer(`{dir}/log.txt`)\n    try writer.write_text(\"opened\")\n    try writer.finish()", "6"],
+]

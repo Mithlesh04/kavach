@@ -1,0 +1,35 @@
+// Item: std.net.Connection.start_tls
+// Category: fails
+// About: With .timeout(d), start_tls to a server that reads the client's hello and never answers fails with TimedOut once d has passed.
+// Spec: 14.10, 9.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.connect, match, timeout
+// Needs: net
+// expect output: TimedOut
+
+use std.net
+
+fn silent(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    while true {
+        const _hello = (try conn.read()) ?? break
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn silent(listener)
+    const conn = try net.connect(listener.address())
+    match conn.start_tls("localhost").timeout(300.ms) {
+        ok(secure) => {
+            print("encrypted")
+            secure.close()
+        }
+        err(e) => match e {
+            NetError.TimedOut(_) => print("TimedOut"),
+            _ => print("another error"),
+        },
+    }
+}

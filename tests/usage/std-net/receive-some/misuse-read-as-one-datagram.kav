@@ -1,0 +1,20 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: misuse
+// About: receive_some gives a list of datagrams, not one Datagram, so the list has no data field; read each datagram's.
+// Spec: 14.10, 2.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind
+// Fix:
+//     const got = try sock.receive_some()
+//     print(got.map(d => d.data.len()))
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const got = try sock.receive_some()
+    print(got.data.len())       // error: no-field
+}

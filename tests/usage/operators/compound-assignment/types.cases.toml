@@ -5,13 +5,13 @@ about = "On a {type} let of {start}, `{op}= {operand}` leaves {out}."
 spec = "1.8, 2.1, 2.2"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     let value: {type} = {start}
     value {op}= {operand}
     print(value)
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "type", "start", "op", "operand", "out"]
 rows = [

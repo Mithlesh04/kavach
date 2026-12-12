@@ -1,0 +1,21 @@
+schema = 1
+item = "agent"
+category = "types"
+about = "A handler takes and gives a {type}, and the send gives back what was sent."
+spec = "8.3, 8.8, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+agent Echo {
+    on echo(value: {type}) -> {type} {
+        value
+    }
+}
+
+fn main() ! Error {
+    const bot = Echo.start()
+    print(try bot.echo({sample}))
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

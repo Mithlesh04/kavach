@@ -1,0 +1,20 @@
+// Item: std.net.parse_ip
+// Category: misuse
+// About: net.parse_ip can fail for text that is no address, so its error must be handled.
+// Spec: 14.10, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     fn main() ! Error {
+//         const client = try net.parse_ip("10.1.2.3")
+//         print(client)
+//     }
+// expect compile error
+
+use std.net
+
+fn main() {
+    const client = net.parse_ip("10.1.2.3")     // error: can-fail
+    print(client)
+}

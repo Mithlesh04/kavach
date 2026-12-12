@@ -14,6 +14,12 @@
 | [recipes-shout-long-words](recipes-shout-long-words.kav) | recipes | positive | `filter`, `map` and `join` with dot shorthand |
 | n/a | layout | | made by the tool from the cases above |
 | n/a | stages | | a lambda has no contract or example of its own, and the compiler knows no more and no less in it than in a function's body: [fn's stages case](../fn/stages-test-finds-an-overflow.kav) covers it |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 12 rows | called with a literal, a `const`, a changed `let`, an expression, a call, a method, a field, an item, a template, another lambda's call, its own result, an `if` |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | every type of values.toml through a typed parameter, a typed variable, `map`, a block body |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 7 rows | a lambda giving a lambda, in a lambda's body, calling another, in a `match` arm in a lambda, in a `for`, `filter` in `map`, dot shorthand inside |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 6 rows | `map`, `filter`, `sum`, `join`, `sort_by` with lambdas; a lambda's result then a method; a lambda from a call, then called |
+| [fails-a-try-ends-the-lambdas-call](fails-a-try-ends-the-lambdas-call.kav) | fails | failure | a `try` in a lambda ends that call; `map` passes the error on to `main` |
+| [fails-a-panic-in-the-body](fails-a-panic-in-the-body.kav) | fails | failure | an index past the end inside the lambda panics |
 
 Function types, `inout` and the declare forms are in [fn/forms-declare.matrix.toml](../fn/forms-declare.matrix.toml) (form `lambda`).
 

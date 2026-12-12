@@ -1,0 +1,30 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` in a function whose parameters have defaults, called with and without named arguments."
+spec = "14.2, 2.1, 1.11, 3.2, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "named-arguments, string"
+template = '''
+fn report(reading: {in_type} = {default}, label: String = "reading") -> String {
+    const shown = {call}
+    `{{label}}: {{shown}}`
+}
+
+fn main() {
+    print(report({a}))
+    print(report(label: "default"))
+    print(report({b}, label: "second"))
+}
+'''
+expect_output = ["{first}", "{middle}", "{last}"]
+columns = ["case", "func", "in_type", "default", "call", "a", "b", "first", "middle", "last"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "1.00", "reading.abs()", "-2.345", "19.995", "reading: 2.345", "default: 1.00", "second: 19.995"],
+  ["clamp", "decimal.clamp", "Decimal", "1.00", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "reading: 0.00", "default: 1.00", "second: 10.00"],
+  ["max", "decimal.max", "Decimal", "1.00", "reading.max(1.50)", "-2.345", "19.995", "reading: 1.50", "default: 1.50", "second: 19.995"],
+  ["min", "decimal.min", "Decimal", "1.00", "reading.min(1.50)", "-2.345", "19.995", "reading: -2.345", "default: 1.00", "second: 1.50"],
+  ["round", "decimal.round", "Decimal", "1.00", "reading.round(2)", "-2.345", "19.995", "reading: -2.35", "default: 1.00", "second: 20.00"],
+  ["round-even", "decimal.round_even", "Decimal", "1.00", "reading.round_even(2)", "-2.345", "19.995", "reading: -2.34", "default: 1.00", "second: 20.00"],
+]

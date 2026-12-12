@@ -1,0 +1,30 @@
+schema = 1
+item = "set.add"
+category = "mix"
+about = "A for loop over pairs builds a dict of sets with add, a new key getting Set.of; the dict prints whole, keys and values in the order first added ({id})."
+spec = "14.2, 2.2, 4.4, 4.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "for, destructuring, tuple, if, dict, dict.contains_key, set.of"
+template = '''
+fn main() {
+    const visits: [(String, String)] = {visits}
+    let seen: {String: Set<String>} = {:}
+    for (user, page) in visits {
+        if seen.contains_key(user) {
+            seen[user].add(page)
+        } else {
+            seen[user] = Set.of(page)
+        }
+    }
+    print(seen)
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "visits", "out"]
+rows = [
+  ["one-user-twice",   '[("asha", "home"), ("asha", "cart"), ("asha", "home")]',                    '{"asha": Set.of("home", "cart")}'],
+  ["two-users",        '[("asha", "home"), ("ravi", "cart"), ("asha", "cart"), ("ravi", "cart")]', '{"asha": Set.of("home", "cart"), "ravi": Set.of("cart")}'],
+  ["first-seen-order", '[("ravi", "b"), ("asha", "a"), ("ravi", "a"), ("ravi", "b")]',             '{"ravi": Set.of("b", "a"), "asha": Set.of("a")}'],
+  ["no-visits",        "[]",                                                                         "{:}"],
+]

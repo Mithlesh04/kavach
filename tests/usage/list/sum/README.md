@@ -13,7 +13,7 @@
 | [nest-average](nest-average.kav) | nest | positive | sum inside a division |
 | [chain-after-filter](chain-after-filter.kav) | chain | positive | filter, then sum |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | per key in `for`, optional fields with `??`, a lambda with `match`, a function that can fail under `try`, a `Number` bound, a range in `while` with `continue`, slices in tasks, a method with a default, an example, a test block, a frozen constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty Int and Float, one, cancelling, text lengths, nested, Int8 widened |
 | [misuse-text-lambda](misuse-text-lambda.kav) | misuse | negative | a lambda giving text |
 | [fails-int8-overflow](fails-int8-overflow.kav) | fails | failure | an Int8 sum past 127 panics |

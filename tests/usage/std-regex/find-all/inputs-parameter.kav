@@ -9,7 +9,7 @@
 
 use std.regex
 
-fn tags(post: String) -> [String] ! RegexError {
+fn tags(post: String) -> [String] ! regex.RegexError {
     const tag = try regex.new("#\w+")
     tag.find_all(post)
 }

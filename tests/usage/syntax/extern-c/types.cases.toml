@@ -1,0 +1,39 @@
+schema = 1
+item = "extern c"
+category = "types"
+about = "A C function takes and gives {what}."
+spec = "10.7, 6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe"
+only = "native"
+template = '''
+{top}extern c "{lib}" {
+    {decl}
+}
+
+fn main() {
+    unsafe {
+{body}
+    }
+}
+'''
+expect_output = ["{out}"]
+files = { "kavach.toml" = '''
+[package]
+name = "cfuncs"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }
+columns = ["case", "top", "lib", "decl", "body", "out", "what"]
+rows = [
+  ["int", "", "c", "fn llabs(n: Int) -> Int", "        print(llabs(-7))", "7", "`Int` as a 64-bit integer"],
+  ["int32", "", "c", "fn abs(n: Int32) -> Int32", "        print(abs(Int32(-7)))", "7", "`Int32` as a C `int`"],
+  ["int32-to-a-char", "", "c", "fn toupper(c: Int32) -> Int32", "        print(toupper(Int32(97)))", "65", "`Int32` holding a character's code"],
+  ["float", "", "m", "fn sqrt(x: Float) -> Float", "        print(sqrt(16.0))", "4.0", "`Float` as a C `double`"],
+  ["text-to-uint64", "", "c", "fn strlen(s: String) -> UInt64", "        print(strlen(\"chai\"))", "4", "a `String` in, a `UInt64` back"],
+  ["bytes", "", "c", "fn memcmp(a: Bytes, b: Bytes, n: UInt64) -> Int32", "        print(memcmp(Bytes([1, 2]), Bytes([1, 2]), 2))", "0", "two `Bytes` as `const uint8_t*`"],
+  ["pointer", "", "c", "fn memset(p: Ptr<UInt8>, value: Int32, n: UInt64) -> Ptr<UInt8>", "        const buffer: Ptr<UInt8> = alloc(3)\n        const _ = memset(buffer, 7, 3)\n        print(buffer.read(2))\n        free(buffer)", "7", "a `Ptr<UInt8>` in and out"],
+  ["record-by-value", "type LongDiv {\n    quot: Int\n    rem: Int\n}\n\n", "c", "fn lldiv(n: Int, d: Int) -> LongDiv", "        const d = lldiv(1234, 100)\n        print(d.quot, d.rem)", "12 34", "a record given back by value, as a C `struct`"],
+]

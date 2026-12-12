@@ -12,7 +12,7 @@
 | [nest-per-week](nest-per-week.kav) | nest | positive | pivot inside map |
 | [chain-columns-per-row](chain-columns-per-row.kav) | chain | positive | pivot, then map_values |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | tuples in a `for` loop, `?.` chains and `??`, cells matched with `none`, rows built with `try`, a `Number` bound, a method, a task, an `if` key with a default argument, an example, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, one row, order first seen, Unicode |
 | [edges-columns-first-seen](edges-columns-first-seen.kav) | edges | positive | column keys in the order first seen |
 | [misuse-no-cell](misuse-no-cell.kav) | misuse | negative | the cell lambda left out |

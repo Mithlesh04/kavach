@@ -1,0 +1,35 @@
+// Item: std.process.Child.next
+// Category: mix
+// About: A while loop reads each line with next and a match counts the lines of standard output and of standard error.
+// Spec: 14.23, 4.3, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, while, match, std.fs.write_text
+// Needs: process, files
+// expect output: out 2, err 0
+
+use std.fs
+use std.process
+
+fn main() ! Error uses Fs, Process, Console {
+    const dir = "usage-proc-next-mix"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/a.txt`, "a")
+    try fs.write_text(`{dir}/b.txt`, "b")
+    const child = try process.start("git", ["hash-object", `{dir}/a.txt`, `{dir}/b.txt`])
+    let out = 0
+    let err = 0
+    while true {
+        match child.next() ?? break {
+            Output.Out(_) => {
+                out += 1
+            },
+            Output.Err(_) => {
+                err += 1
+            },
+        }
+    }
+    print(`out {out}, err {err}`)
+    try fs.remove_all(dir)
+}

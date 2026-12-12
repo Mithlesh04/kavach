@@ -1,0 +1,22 @@
+// Item: deprecated
+// Category: edges
+// About: A deprecated function nothing calls gives no warning: only calls warn, and the file's functions are there to be tested.
+// Spec: 12.6, 10.1, 11.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn, require
+// expect test pass
+
+deprecated "use to_paise instead" fix to_paise(rupees)
+fn paise(rupees: Int) -> Int
+    require rupees >= 0 and rupees < 1_000_000
+{
+    rupees * 100
+}
+
+fn to_paise(rupees: Int) -> Int
+    require rupees >= 0 and rupees < 1_000_000
+{
+    rupees * 100
+}

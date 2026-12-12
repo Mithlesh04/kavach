@@ -1,0 +1,29 @@
+// Item: std.fs.set_read_only
+// Category: mix
+// About: A for loop over fs.list makes only the .cfg files read-only, and an if expression labels each file by what fs.info reads back.
+// Spec: 14.3, 4.1, 4.4, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, string.ends_with, std.fs.list, std.fs.info, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: app.cfg: locked
+// expect output: notes.txt: open
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-set-read-only-mix-if"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/app.cfg`, "port = 8080")
+    try fs.write_text(`{dir}/notes.txt`, "todo")
+    for name in try fs.list(dir) {
+        try fs.set_read_only(`{dir}/{name}`, name.ends_with(".cfg"))
+    }
+    for name in try fs.list(dir) {
+        const label = if (try fs.info(`{dir}/{name}`)).read_only { "locked" } else { "open" }
+        print(`{name}: {label}`)
+        try fs.set_read_only(`{dir}/{name}`, false)
+    }
+    try fs.remove_all(dir)
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "on"
+category = "edges"
+about = "An `on` loop at an edge, {edge}, gives the one-core total."
+spec = "4.9"
+since = "1.0.0"
+source = "ai"
+uses = "for, list.filter"
+template = '''
+fn main() {
+    const prices = {items}
+    let total = 0
+    {where} for price in prices {
+        total += price
+    }
+    print(total)
+}
+'''
+expect_output = ["{out}"]
+columns = ["edge", "items", "where", "out"]
+rows = [
+  ["more-cores-than-exist", "[3, 5, 7]", "on cores(100000)", "15"],
+  ["one-core-asked", "[3, 5, 7]", "on cores(1)", "15"],
+  ["more-threads-than-the-run-allows", "[3, 5, 7]", "on threads(1000)", "15"],
+  ["one-round", "[42]", "on cores", "42"],
+  ["no-round", "[3, 5].filter(p => p > 9)", "on cores", "0"],
+  ["no-round-on-threads", "[3, 5].filter(p => p > 9)", "on threads(4)", "0"],
+  ["largest-whole-numbers", "[9223372036854775806, 1]", "on cores(2)", "9223372036854775807"],
+  ["negative-numbers", "[-3, 5, -7]", "on cores", "-5"],
+]

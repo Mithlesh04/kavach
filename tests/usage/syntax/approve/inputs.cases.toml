@@ -1,0 +1,52 @@
+schema = 1
+item = "approve"
+category = "inputs"
+about = "An approval whose condition reads {input} doesn't stop a call for which it is false."
+spec = "8.3"
+since = "1.0.0"
+source = "ai"
+uses = "agent, capability, can"
+template = '''
+type PayError = Declined | Denied(reason: String)
+
+type Line {
+    item: String
+    amount: Int
+}
+
+capability Till {
+    fn pay(line: Line, count: Int, note: String) -> Int ! PayError
+}
+
+type TestTill: Till {
+    fn pay(self, line: Line, count: Int, note: String) -> Int ! PayError {
+        line.amount * count
+    }
+}
+
+agent Desk {
+    can Till.pay
+
+    approve Till.pay when {cond} by "finance"
+
+    on pay(line: Line, count: Int, note: String) -> Int ! PayError {
+        try Till.pay(line, count, note)
+    }
+}
+
+fn main() ! Error {
+    const desk = Desk.start(Till: TestTill())
+    print(try desk.pay(Line(item: "chai", amount: 20), 2, "table 4"))
+}
+'''
+expect_output = ["40"]
+columns = ["input", "cond"]
+rows = [
+  ["one-argument", "count > 5"],
+  ["two-arguments", "count > 5 or note == \"refund\""],
+  ["a-field-of-an-argument", "line.amount > 100"],
+  ["arithmetic-on-arguments", "line.amount * count > 100"],
+  ["a-method-on-an-argument", "note.len() > 20"],
+  ["a-chained-comparison", "1 < count < 2"],
+  ["not", "not note.starts_with(\"table\")"],
+]

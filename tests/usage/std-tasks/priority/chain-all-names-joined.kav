@@ -1,0 +1,15 @@
+// Item: std.tasks.Priority
+// Category: chain
+// About: Priority.all feeds map, which feeds join, to list every priority in one line.
+// Spec: 9.9, 2.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: union.all, union.name, list.map, list.join
+// expect output: Low < Normal < High
+
+use std.tasks
+
+fn main() {
+    print(tasks.Priority.all().map(p => p.name()).join(" < "))
+}

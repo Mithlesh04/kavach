@@ -1,0 +1,71 @@
+schema = 1
+item = "string.lower"
+category = "mix"
+about = "{about}"
+spec = "14.2, 1.13, 4.3, 4.4, 2.2, 2.4, 2.5, 2.7, 3.3, 1.7, 1.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "match, string.words, string.lines, string.replace, for, dict, operator.default, list.find, list.sort, list.sort_by, list.map, list.unique, list.filter, list.contains, lambda, record, record.methods, module-constant"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "decls", "body", "out"]
+rows = [
+  ["match-arms-on-lowered-text", "A match on lowered text gives true, false or none, so any case of yes and no is read.", '''
+fn answer(reply: String) -> Bool? {
+    match reply.lower() {
+        "yes" => true,
+        "no" => false,
+        _ => none,
+    }
+}
+
+''', '''
+    for reply in ["YES", "No", "maybe"] {
+        print(answer(reply))
+    }''', '''
+true
+false
+none'''],
+  ["words-into-a-dict", "A for loop over words counts them in a dict keyed by the lowered text.", "", '''
+    let counts: {String: Int} = {:}
+    for word in "Tea tea TEA coffee".words() {
+        const key = word.lower()
+        counts[key] = (counts[key] ?? 0) + 1
+    }
+    print(counts)''', '{"tea": 3, "coffee": 1}'],
+  ["lambda-in-find", "A lambda given to find compares lowered names, and ?? gives a default when none matches.", "", '''
+    const names = ["Asha", "Ravi"]
+    print(names.find(n => n.lower() == "ravi") ?? "nobody")
+    print(names.find(n => n.lower() == "meera") ?? "nobody")''', '''
+Ravi
+nobody'''],
+  ["lambda-sort-key", "sort puts capitals first, by code point; sort_by with lower as the key ignores case.", "", '''
+    const fruits = ["banana", "apple", "Cherry"]
+    print(fruits.sort())
+    print(fruits.sort_by(w => w.lower()))''', '''
+["Cherry", "apple", "banana"]
+["apple", "banana", "Cherry"]'''],
+  ["lines-then-unique", "The lines of a template are lowered in a lambda given to map, and unique keeps each address once.", "", '''
+    const emails = `Asha@Mail.in\nasha@mail.in\nravi@mail.in`
+    print(emails.lines().map(e => e.lower()).unique())''', '["asha@mail.in", "ravi@mail.in"]'],
+  ["record-method", "A record's method lowers its field and replaces the spaces.", '''
+type Tag {
+    name: String
+
+    fn slug(self) -> String {
+        self.name.lower().replace(" ", "-")
+    }
+}
+
+''', '''
+    print(Tag(name: "Hello World").slug())''', "hello-world"],
+  ["module-constant-list", "A lambda given to filter compares each lowered word with a module constant's list.", '''
+const stop_words = ["the", "a", "of"]
+
+''', '''
+    print("The Tale of A City".words().filter(w => not stop_words.contains(w.lower())))''', '["Tale", "City"]'],
+]

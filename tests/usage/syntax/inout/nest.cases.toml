@@ -1,0 +1,22 @@
+schema = 1
+item = "inout"
+category = "nest"
+about = "inout nested: {nesting}."
+spec = "3.9, 3.8, 4.4, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "recursion, for, if, list.push"
+template = """
+{top}fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["nesting", "top", "code", "out"]
+rows = [
+  ["passed-on-in-recursion", "fn count_down(n: Int, inout total: Int) {\n    if n == 0 {\n        return\n    }\n    total += n\n    count_down(n - 1, total)\n}\n\n", "let total = 0\n    count_down(4, total)\n    print(total)", "10"],
+  ["changed-in-a-loop-in-the-function", "fn fill(inout items: [Int], count: Int) {\n    for n in 0..count {\n        items.push(n)\n    }\n}\n\n", "let items: [Int] = []\n    fill(items, 3)\n    print(items)", "[0, 1, 2]"],
+  ["a-call-in-a-loop-in-the-caller", "fn add(inout total: Int, n: Int) {\n    total += n\n}\n\n", "let total = 0\n    for n in [1, 2, 3] {\n        if n != 2 {\n            add(total, n)\n        }\n    }\n    print(total)", "4"],
+  ["two-functions-deep-on-a-field", "type Cart {\n    count: Int\n}\n\nfn one(inout n: Int) {\n    n += 1\n}\n\nfn two(inout cart: Cart) {\n    one(cart.count)\n    one(cart.count)\n}\n\n", "let cart = Cart(count: 0)\n    two(cart)\n    print(cart.count)", "2"],
+  ["an-item-of-an-inout-list", "fn bump(inout n: Int) {\n    n += 10\n}\n\nfn bump_first(inout items: [Int]) {\n    bump(items[0])\n}\n\n", "let items = [1, 2]\n    bump_first(items)\n    print(items)", "[11, 2]"],
+]

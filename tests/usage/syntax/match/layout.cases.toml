@@ -1,0 +1,26 @@
+schema = 1
+item = "match"
+category = "layout"
+about = "Arms separated {layout} all count: arms are separated by a line end or a comma."
+spec = "4.3, 1.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn word(n: Int) -> String {
+    {code}
+}
+
+fn main() {
+    print(word(0), word(1), word(5))
+}
+'''
+expect_output = ["none one many"]
+columns = ["layout", "code"]
+rows = [
+  ["by-commas-on-one-line", "match n { 0 => \"none\", 1 => \"one\", _ => \"many\" }"],
+  ["by-commas-on-one-line-with-a-last-comma", "match n { 0 => \"none\", 1 => \"one\", _ => \"many\", }"],
+  ["by-line-ends", "match n {\n        0 => \"none\"\n        1 => \"one\"\n        _ => \"many\"\n    }"],
+  ["by-commas-and-line-ends", "match n {\n        0 => \"none\",\n        1 => \"one\",\n        _ => \"many\",\n    }"],
+  ["by-both-mixed", "match n {\n        0 => \"none\", 1 => \"one\"\n        _ => \"many\"\n    }"],
+  ["by-line-ends-with-block-arms", "match n {\n        0 => {\n            \"none\"\n        }\n        1 => \"one\"\n        _ => {\n            const word = \"many\"\n            word\n        }\n    }"],
+]

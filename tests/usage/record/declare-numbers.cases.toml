@@ -1,0 +1,26 @@
+schema = 1
+item = "record"
+category = "declare"
+about = "A record type that takes numbers, {how}."
+spec = "2.9, 2.4, 2.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{decl}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "decl", "body", "out"]
+rows = [
+  ["grid-two-by-three",     "made with both numbers named",                          "type Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn cells(self) -> Int { width * height }\n}", "const g = Grid<Float, width: 2, height: 3>(rows: [[0.0, 1.0], [2.0, 3.0], [4.0, 5.0]])\n    print(g.cells())", "6"],
+  ["names-in-any-order",    "given where the numbers are written in the other order", "type Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn cells(self) -> Int { width * height }\n}", "const g = Grid<Float, width: 2, height: 1>(rows: [[0.5, 1.5]])\n    const h: Grid<Float, height: 1, width: 2> = g\n    print(h.cells())", "2"],
+  ["one-by-one",            "at its smallest size that holds an item, 1 by 1",       "type Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn at(self, x: Int, y: Int) -> T { self.rows[y][x] }\n}", "const g = Grid<Int, width: 1, height: 1>(rows: [[7]])\n    print(g.at(0, 0))", "7"],
+  ["zero-wide",             "with a width of 0, so each row is empty",               "type Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn cells(self) -> Int { width * height }\n}", "const g = Grid<Int, width: 0, height: 2>(rows: [[], []])\n    print(g.cells(), g.rows.len())", "0 2"],
+  ["numbers-from-the-type", "whose numbers come from the variable's type",           "type Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn cells(self) -> Int { width * height }\n}", "const g: Grid<Int, width: 2, height: 1> = Grid(rows: [[1, 2]])\n    print(g.cells())", "2"],
+  ["number-from-a-constant", "given a constant known while compiling",               "const side = 3\n\ntype Grid<T, width: Int, height: Int> {\n    rows: [[T]<len: width>]<len: height>\n\n    fn cells(self) -> Int { width * height }\n}", "const g = Grid<Int, width: side, height: 1>(rows: [[1, 2, 3]])\n    print(g.cells())", "3"],
+  ["default-left-out",      "whose number has a default, left out",                  "type Buffer<T, size: Int = 64> {\n    items: [T]<max: size>\n\n    fn room(self) -> Int { size - self.items.len() }\n}", "const b = Buffer<Int>(items: [1, 2])\n    print(b.room())", "62"],
+  ["default-given",         "whose number has a default, given another",             "type Buffer<T, size: Int = 64> {\n    items: [T]<max: size>\n\n    fn room(self) -> Int { size - self.items.len() }\n}", "const b = Buffer<Int, size: 2>(items: [1, 2])\n    print(b.room())", "0"],
+]

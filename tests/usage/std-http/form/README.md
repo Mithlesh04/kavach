@@ -13,3 +13,11 @@
 | [conformance: http-forms-read-part-by-part](../../../conformance/14-standard-library/http-forms-read-part-by-part.kav) | inputs | positive | Covered by conformance: a body read whole or with `read_body`, parts skipped |
 | n/a | nest | | `form` gives a reader that is stepped through, not a value to use inside an expression; [chain-part-text-upper](chain-part-text-upper.kav) calls `next()` on it in place |
 | n/a | stages | | no capability, and no `require` the compiler can check against a value known while compiling (7.7): it gives the same result at every stage |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-named-arguments.cases.toml](../forms-named-arguments.cases.toml), row `form` | forms | positive, 1 row | every argument by name |
+| [forms-named-by-use.cases.toml](../forms-named-by-use.cases.toml), row `form` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-test-block.cases.toml](../places-in-a-test-block.cases.toml), row `form` | places | positive, 1 row | in a `test` block, checked with `assert` |
+| [places-in-a-handler-match-arm.cases.toml](../places-in-a-handler-match-arm.cases.toml), row `form` | places | positive, 1 row | in a `match` arm of a handler |
+| [mix-pure-in-a-loop-with-match.cases.toml](../mix-pure-in-a-loop-with-match.cases.toml), row `form` | mix | positive, 1 row | in a loop over a few inputs, with a `match` on the result |
+| [mix-with-other-features.cases.toml](mix-with-other-features.cases.toml) | mix | positive, 4 rows | fields into a dict, `BadMessage` matched in a `catch`, a record with defaults, file names matched with a guard |
+| [types-the-part-fields](types-the-part-fields.kav) | types | positive | a part's `String` name, `String?` file name, `String` content type, `Bytes?` pieces |

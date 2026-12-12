@@ -1,0 +1,31 @@
+// Item: std.http.h2.request
+// Category: chain
+// About: The body of h2.request's answer becomes text, is split, and its numbers are summed in one chain.
+// Spec: 14.11, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.text, std.net.listen, std.net.connect, string.split, list.sum
+// Needs: net
+// expect output: 60
+
+use std.http
+use std.http.h2
+use std.net
+
+fn prices(r: Request) -> Response {
+    http.text(200, "20,15,25")
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, prices)
+    const conn = try net.connect(listener.address())
+    const head = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/prices"),
+    ]
+    print(((try h2.request(conn, head, Bytes([]))).body.text() ?? "").split(",").sum(p => Int(p) catch 0))
+}

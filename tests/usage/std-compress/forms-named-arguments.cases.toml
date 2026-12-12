@@ -1,0 +1,23 @@
+schema = 1
+item = "std.compress.{func}"
+category = "forms"
+about = "compress.{func} gives the same bytes with its arguments by position and by name."
+spec = "14.21, 3.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = "tea and milk ".repeat(20).bytes()
+    {by_position}
+    {by_name}
+    print(first == second)
+}
+'''
+expect_output = ["true"]
+columns = ["func", "by_position", "by_name"]
+rows = [
+  ["encode_bytes", "const first = try compress.decode(compress.encode_bytes(data, 2, 3), Format.Zstd)", "const second = try compress.decode(compress.encode_bytes(data: data, format: 2, level: 3), Format.Zstd)"],
+  ["decode_bytes", "const first = try compress.decode_bytes(compress.encode(data, Format.Zstd), 2, 1_000)", "const second = try compress.decode_bytes(data: compress.encode(data, Format.Zstd), format: 2, most: 1_000)"],
+]

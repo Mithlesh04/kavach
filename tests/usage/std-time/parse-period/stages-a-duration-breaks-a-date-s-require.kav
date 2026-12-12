@@ -1,0 +1,17 @@
+// Item: std.time.parse_period
+// Category: stages
+// About: A period read from text is known only while running, so adding one with hours to a Date breaks the require of + as a panic, not a compile error.
+// Spec: 14.4, 7.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date
+// expect panic
+
+use std.time
+
+fn main() ! Error {
+    const day = time.Date(year: 2026, month: 1, day: 1)
+    const p = try time.parse_period("P1DT1H")
+    print((day + p).iso())
+}

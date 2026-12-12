@@ -8,7 +8,7 @@ source = "ai"
 uses = "spawn, for, sender.put, sender.close, list.push"
 strength = "3-wise"
 check = ["same-every-core-count", "same-every-repeat", "ends-in-time"]
-template = """
+template = '''
 fn main() {
     const (raw_send, raw) = Channel<Int>(capacity: {cap})
     const (doubled_send, doubled) = Channel<Int>(capacity: {cap})
@@ -30,7 +30,7 @@ fn main() {
     }
     print(got)
 }
-"""
+'''
 expect_output = ["[2, 4, 6, 8, 10]"]
 
 [axes]

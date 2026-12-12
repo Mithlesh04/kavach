@@ -15,6 +15,7 @@ Conformance: [regex-methods](../../../conformance/14-standard-library/regex-meth
 | [chain-then-len](chain-then-len.kav) | chain | positive | len works on find's match. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `find` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `find` |
+| [mix-optionals-in-loops-and-records.cases.toml](mix-optionals-in-loops-and-records.cases.toml) | mix | positive, 6 rows | if let over lines, match arms with a guard, a key for a dict, a lambda in map, an optional record field, a function that fails without a match |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-optional-as-string](misuse-optional-as-string.kav) | misuse | negative | find gives a String?, so it needs a default where a String is wanted. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

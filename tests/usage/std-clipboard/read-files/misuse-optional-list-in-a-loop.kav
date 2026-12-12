@@ -1,0 +1,21 @@
+// Item: std.clipboard.read_files
+// Category: misuse
+// About: `read_files` gives `[String]?`, as the clipboard may hold no files; a `for` loop needs the list, so say what `none` gives first.
+// Spec: 14.17, 2.7, 4.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     for path in (try clipboard.read_files()) ?? [] {
+// expect compile error
+
+use std.clipboard
+
+fn print_copied() ! ClipboardError uses Clipboard, Console {
+    for path in try clipboard.read_files() {      // error: type-mismatch
+        print(path)
+    }
+}
+
+fn main() {
+}

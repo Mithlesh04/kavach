@@ -1,0 +1,25 @@
+schema = 1
+item = "spawn process"
+category = "chain"
+about = "The task spawn process gives feeds the next call: {chain}."
+spec = "9.8, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+needs = "process"
+template = '''
+fn words(text: String) -> [String] {
+    text.split(" ")
+}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "body", "out"]
+rows = [
+  ["waited-at-once-then-len", "print((try (spawn process words(\"chai and samosa\")).wait()).len())", "3"],
+  ["waited-then-two-methods", "const job = spawn process words(\"chai and samosa\")\n    print((try job.wait()).map(w => w.upper()).join(\"-\"))", "CHAI-AND-SAMOSA"],
+  ["waited-twice-gives-the-same", "const job = spawn process words(\"a b\")\n    print((try job.wait()).len(), (try job.wait()).len())", "2 2"],
+]

@@ -1,0 +1,19 @@
+// Item: std.clipboard.write_html
+// Category: misuse
+// About: `write_html` takes the HTML and its plain-text twin; the twin can't be left out.
+// Spec: 14.17, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     try clipboard.write_html("<b>sale</b>", "sale")
+// expect compile error
+
+use std.clipboard
+
+fn copy_banner() ! ClipboardError uses Clipboard {
+    try clipboard.write_html("<b>sale</b>")      // error: arguments
+}
+
+fn main() {
+}

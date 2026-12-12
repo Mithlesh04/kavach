@@ -21,7 +21,7 @@ fn log_in(users: {String: String}, name: String, typed: String) -> String {
 }
 
 fn main() {
-    let users: {String: String} = {}
+    let users: {String: String} = {:}
     users["asha"] = crypto.hash_password("correct horse")
     print(`asha: {log_in(users, "asha", "correct horse")}`)
     print(`asha: {log_in(users, "asha", "correct horses")}`)

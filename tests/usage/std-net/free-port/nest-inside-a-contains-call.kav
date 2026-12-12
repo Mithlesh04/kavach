@@ -1,0 +1,19 @@
+// Item: std.net.free_port
+// Category: nest
+// About: net.free_port is called inside contains, on a list holding the port of a listener the program holds at port 0: a port nothing listens on is not in it.
+// Spec: 14.25, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen, std.net.Listener.address, list.contains
+// Needs: net
+// expect output: false
+
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const held = try Int(listener.address().split(":")[1])
+    print([held].contains(try net.free_port()))
+    listener.close()
+}

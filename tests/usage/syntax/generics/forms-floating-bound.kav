@@ -1,0 +1,20 @@
+// Item: generics
+// Category: forms
+// About: A `T: Floating` bound lets generic code call std.math on a T, and a Float32 given in gives a Float32 back.
+// Spec: 2.9, 14.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.math.sqrt, float
+// expect output: 5.0
+
+use std.math
+
+fn length<T: Floating>(x: T, y: T) -> T {
+    math.sqrt(x * x + y * y)
+}
+
+fn main() {
+    const side: Float32 = length(Float32(3.0), Float32(4.0))
+    print(side)
+}

@@ -1,0 +1,32 @@
+// Item: ptr.read
+// Category: misuse
+// About: Reading through a pointer works on raw memory, so it goes inside unsafe.
+// Spec: 6.4, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// Fix:
+//     fn first(cells: Ptr<Int>) -> Int {
+//         unsafe { cells.read(0) }
+//     }
+// expect compile error
+
+fn first(cells: Ptr<Int>) -> Int {
+    cells.read(0)                       // error: unsafe
+}
+
+fn main() {
+    unsafe {
+        const cells: Ptr<Int> = alloc(1)
+        print(first(cells))
+        free(cells)
+    }
+}

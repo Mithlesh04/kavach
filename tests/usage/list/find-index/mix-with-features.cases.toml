@@ -1,0 +1,100 @@
+schema = 1
+item = "list.find_index"
+category = "mix"
+about = "find_index {what}."
+spec = "14.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-sets-an-item-in-a-for-loop", "gives a position that if let takes, to set that item of a let list in a for loop", "1.13, 4.2, 4.4, 2.2", "module-constant, for, if let, list", '''const empty_seat = "-"''', '''let seats = ["A", "-", "B", "-"]
+    for guest in ["C", "D", "E"] {
+        if let i = seats.find_index(s => s == empty_seat) {
+            seats[i] = guest
+        } else {
+            print(`no seat for {guest}`)
+        }
+    }
+    print(seats)''', "no seat for E\n[\"A\", \"C\", \"B\", \"D\"]"],
+  ["match-with-a-literal-and-a-guard", "gives an optional that a match takes apart, with none, a literal, a guard and a name", "4.3, 2.7", "match, list.len", '''fn where_is(names: [String], wanted: String) -> String {
+    match names.find_index(n => n == wanted) {
+        none => "missing",
+        0 => "first",
+        i if i == names.len() - 1 => "last",
+        i => `at {i}`,
+    }
+}''', '''const team = ["Asha", "Ravi", "Meera", "Dev"]
+    print(where_is(team, "Asha"), where_is(team, "Dev"), where_is(team, "Meera"), where_is(team, "Zoya"))''', "first last at 2 missing"],
+  ["in-an-error-function", "finds a column in a function that fails when there is none, passed on with try and caught in main", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type, string.split, list.get, operator.default", '''type CsvError = NoColumn(name: String)
+
+fn column(header: [String], name: String) -> Int ! CsvError {
+    if let i = header.find_index(h => h == name) {
+        return i
+    }
+    fail CsvError.NoColumn(name: name)
+}
+
+fn cell(row: String, header: [String], name: String) -> String ! CsvError {
+    const i = try column(header, name)
+    row.split(",").get(i) ?? ""
+}''', '''const header = ["name", "city", "age"]
+    print(cell("Asha,Pune,31", header, "city") catch e => `error: {e}`)
+    print(cell("Asha,Pune,31", header, "zip") catch e => `error: {e}`)''', "Pune\nerror: NoColumn(name: \"zip\")"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, after max, given Ints, Strings and an empty list", "2.9, 2.16, 1.8, 4.2", "generics, list.max, if let, return", '''fn position_of_max<T: Comparable>(items: [T]) -> Int? {
+    if let top = items.max() {
+        return items.find_index(x => x == top)
+    }
+    none
+}''', '''print(position_of_max([4, 9, 2, 9]), position_of_max(["b", "a"]), position_of_max<Int>([]))''', "1 0 none"],
+  ["dict-of-lists-in-a-for-loop", "runs on each list of a dict in a for loop, against a module constant, with ?? in a template", "1.13, 2.2, 4.4, 2.7", "module-constant, dict, for, operator.default", '''const threshold = 100''', '''const sales = {"mon": [40, 120, 90], "tue": [10, 20], "wed": [150]}
+    for (day, amounts) in sales {
+        const at = amounts.find_index(a => a > threshold)
+        print(`{day}: {at ?? -1}`)
+    }''', "mon: 1\ntue: -1\nwed: 0"],
+  ["in-a-spawned-task", "runs in a spawned task, whose result goes into a template after the wait", "9.1, 5.3, 2.7", "spawn, task.wait, catch, string.starts_with, operator.default", '''fn first_error(lines: [String]) -> Int {
+    lines.find_index(l => l.starts_with("ERR")) ?? -1
+}''', '''const job = spawn first_error(["ok", "ok", "ERR disk"])
+    const at = job.wait() catch -1
+    print(`first error at line {at}`)''', "first error at line 2"],
+  ["slice-in-a-record-method", "gives the position a record's method slices its field from", "2.4, 2.5, 2.19, 4.2", "record, if let, list", '''type Playlist {
+    songs: [String]
+
+    fn after(self, title: String) -> [String] {
+        if let i = self.songs.find_index(s => s == title) {
+            self.songs[i + 1:]
+        } else {
+            []
+        }
+    }
+}''', '''const p = Playlist(songs: ["intro", "rain", "dawn", "outro"])
+    print(p.after("rain"), p.after("outro"), p.after("x"))''', '["dawn", "outro"] [] []'],
+  ["in-an-example", "on a text's characters is checked by example lines", "7.6, 14.2", "example, string.chars, string.contains", '''fn first_vowel(word: String) -> Int?
+    example first_vowel("rhythm") == none
+    example first_vowel("strap") == 3
+{
+    word.chars().find_index(c => "aeiou".contains(c))
+}''', '''print(first_vowel("queue"))''', "1"],
+  ["continue-in-a-for-loop", "runs on each row of a module constant's grid, numbered by enumerate, with continue for rows without a match", "1.13, 4.4, 4.6, 2.7", "module-constant, for, list.enumerate, continue, operator.default, tuple", '''const grid = [[1, 0, 3], [4, 5, 0], [7, 8, 9]]''', '''for (r, row) in grid.enumerate() {
+        const c = row.find_index(v => v == 0) ?? -1
+        if c < 0 {
+            continue
+        }
+        print(`zero at row {r}, column {c}`)
+    }''', "zero at row 0, column 1\nzero at row 1, column 2"],
+  ["in-a-test-block", "is checked by a test block beside main", "11.8, 1.8", "test, assert, string.lower", '''fn index_of_name(names: [String], name: String) -> Int? {
+    names.find_index(n => n.lower() == name.lower())
+}
+
+test "names match in any case" {
+    assert index_of_name(["Asha", "RAVI"], "ravi") == 1
+}''', '''print(index_of_name(["Asha", "RAVI"], "asha"))''', "0"],
+]

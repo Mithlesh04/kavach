@@ -12,7 +12,8 @@ fn split_bill(paise: Int, people: Int) -> Int
     require paise >= 0
     require people > 0
 {
-    (paise + people - 1) / people
+    const whole = paise / people
+    if paise % people == 0 { whole } else { whole + 1 }
 }
 
 fn main() {

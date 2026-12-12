@@ -10,11 +10,11 @@ Conformance: [bytes-read-as-numbers](../../../conformance/02-types/bytes-read-as
 | n/a | forms | | One form: `b.as_list<T>()` |
 | n/a | layout | | Made by the tool from the other cases; no line break changes what it means |
 | [inputs-parameter](inputs-parameter.kav) | inputs | positive | as_list reads a chunk of samples given to a function. |
-| n/a | types | | Each number type `T` is covered by the edges rows and the conformance test linked above |
+| [types-floats-and-an-int-from-the-same-bytes](types-floats-and-an-int-from-the-same-bytes.kav) | types | positive | the same bytes as `Float32`, as `Int`, and three of them as no whole `Int32`; every other number type is in the edges rows and the conformance test linked above |
 | [nest-in-a-sum](nest-in-a-sum.kav) | nest | positive | as_list's numbers are added inside sum. |
 | [chain-after-of-list](chain-after-of-list.kav) | chain | positive | as_list reads back what Bytes.of_list wrote. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-optionals-and-lambdas.cases.toml](mix-with-optionals-and-lambdas.cases.toml) | mix | positive, 6 rows | as_list through if let, `??`, a match with a guard, an optional chain in a dict keyed by text, and lambdas given to sum, filter and max |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 3 rows | one row per case; each row says what it shows |
 | [misuse-optional-as-list](misuse-optional-as-list.kav) | misuse | negative | as_list gives an optional list, so it needs a default. |
 | n/a | fails | | It never fails: a length that isn't whole gives `none`, as the edges rows show |

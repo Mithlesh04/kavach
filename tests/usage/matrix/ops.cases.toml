@@ -42,4 +42,7 @@ rows = [
   ["mean",                "a.mean()",                                 "2.5"],
   ["broadcast-a-row",     "(a * tensor.of([10.0, 1.0])).to_rows()",   "[[10.0, 2.0], [30.0, 4.0]]"],
   ["mask-count",          "(a > 2.0).items",                          "[false, false, true, true]"],
+  ["matmul-a-then-b",     "(a @ b).to_rows()",                        "[[19.0, 22.0], [43.0, 50.0]]"],
+  ["times-item-by-item",  "(a * b).to_rows()",                        "[[5.0, 12.0], [21.0, 32.0]]"],
+  ["transposed-number",   "a.transpose()[0, 1]",                      "3.0"],
 ]

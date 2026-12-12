@@ -1,0 +1,18 @@
+// Item: std.clipboard.read_files
+// Category: edges
+// About: Text, or HTML with its text, on the clipboard are no files: `read_files` still gives `none`.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.write_text, std.clipboard.write_html
+// expect test pass
+
+use std.clipboard
+
+test "text is not a file" uses Clipboard {
+    try clipboard.write_text("/home/asha/notes.txt")
+    assert (try clipboard.read_files()) == none
+    try clipboard.write_html(`<a href="notes.txt">notes</a>`, "notes")
+    assert (try clipboard.read_files()) == none
+}

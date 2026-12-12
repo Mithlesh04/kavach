@@ -1,0 +1,34 @@
+// Item: env.KAVACH_SERIAL
+// Category: places
+// About: KAVACH_SERIAL reaches a workspace root's program as it does a lone file's, winning over the root's [run] cores.
+// Spec: 4.9, 10.14, 10.11, 14.25
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.system.cores, kavach-toml.run.cores, kavach-toml.workspace.members
+// Env: KAVACH_SERIAL=1
+// File: kavach.toml
+//     [package]
+//     name = "rath"
+//     version = "0.1.0"
+//
+//     [workspace]
+//     members = ["packages/*"]
+//
+//     [run]
+//     cores = 4
+// File: packages/router/kavach.toml
+//     [package]
+//     name = "router"
+//     version = "0.1.0"
+// File: packages/router/src/lib.kav
+//     pub(out) fn routes() -> Int {
+//         3
+//     }
+// expect output: 1
+
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}

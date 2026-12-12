@@ -11,3 +11,4 @@
 | [misuse-button-is-a-name](misuse-button-is-a-name.kav) | misuse | negative | a number for a button |
 | [conformance: a-pad-button-is-down-while-held](../../../conformance/14-standard-library/README.md) | basic | conformance | held and not held, and a trigger: already a conformance test, linked, not copied |
 | n/a | chain | | it gives a `Bool` |
+| n/a | forms, layout, types, places, mix, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

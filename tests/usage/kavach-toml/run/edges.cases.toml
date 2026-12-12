@@ -1,0 +1,36 @@
+schema = 1
+item = "kavach-toml.run"
+category = "edges"
+about = "[run] {setting} still lets nested on threads loops and an on cores loop end with the one-core result."
+spec = "4.9, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "on"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[run]\n{setting}\n" }
+template = '''
+fn main() {
+    let sums = [0, 0, 0]
+    on threads(2) for i in 0..3 {
+        let part = 0
+        on threads(2) for j in 0..3 {
+            part += j
+        }
+        sums[i] = part + i
+    }
+    let total = 0
+    on cores for i in 0..100 {
+        total += i
+    }
+    print(sums)
+    print(total)
+}
+'''
+expect_output = ["[3, 4, 5]", "4950"]
+columns = ["name", "setting"]
+rows = [
+  ["threads-1",          "threads = 1" ],
+  ["threads-1-cores-1",  "threads = 1\ncores = 1" ],
+  ["threads-million",    "threads = 1_000_000" ],
+  ["cores-million",      "cores = 1_000_000" ],
+  ["cores-largest",      "cores = 9_223_372_036_854_775_807" ],
+]

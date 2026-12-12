@@ -1,0 +1,31 @@
+// Item: std.time.every_ms
+// Category: mix
+// About: A spawned task sends a heartbeat on a channel every round, and main reads three.
+// Spec: 14.4, 9.1, 9.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, Channel, for
+// Needs: clock
+// expect output: true
+// expect output: true
+// expect output: true
+
+use std.time
+
+fn beat(send: Sender<Int>) {
+    for tick in time.every_ms(2) {
+        send.put(tick)
+        if tick == 2 {
+            break
+        }
+    }
+}
+
+fn main() {
+    const (send, beats) = Channel<Int>(capacity: 4)
+    const _beating = spawn beat(send)
+    print(beats.take() == Taken.Item(value: 0))
+    print(beats.take() == Taken.Item(value: 1))
+    print(beats.take() == Taken.Item(value: 2))
+}

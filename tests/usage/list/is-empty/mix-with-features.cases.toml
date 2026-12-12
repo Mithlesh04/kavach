@@ -1,0 +1,85 @@
+schema = 1
+item = "list.is_empty"
+category = "mix"
+about = "is_empty {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["while-loop-with-pop", "ends a while loop that pops records, read with if let", "2.4, 4.5, 4.2, 14.2", "record, while, list.pop, if let", '''type Job {
+    name: String
+    minutes: Int
+}''', '''let queue = [Job(name: "wash", minutes: 30), Job(name: "dry", minutes: 45)]
+    let spent = 0
+    while not queue.is_empty() {
+        if let job = queue.pop() {
+            spent += job.minutes
+            print(`done {job.name}`)
+        }
+    }
+    print(`{spent} minutes`)''', "done dry\ndone wash\n75 minutes"],
+  ["match-guards", "is the guard of two match arms, the second after filter", "4.3, 3.4, 1.11", "match, list.filter, list.map, list.len, function-values", '''fn summary(orders: [Int]) -> String {
+    match orders {
+        o if o.is_empty() => "no orders",
+        o if o.filter(x => x > 100).is_empty() => `{o.len()} small orders`,
+        o => `{o.len()} orders, some big`,
+    }
+}''', '''print([[], [20, 40], [20, 500]].map(summary))''', '["no orders", "2 small orders", "2 orders, some big"]'],
+  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key, as an if's condition", "1.13, 2.2, 2.7, 4.1", "module-constant, dict, for, if, operator.optional-chain, operator.default", '''const teams: {String: [String]} = {"red": ["Asha"], "blue": []}''', '''for name in ["red", "blue", "green"] {
+        const label = if teams[name]?.is_empty() ?? true { "needs players" } else { "ready" }
+        print(`{name}: {label}`)
+    }''', "red: ready\nblue: needs players\ngreen: needs players"],
+  ["in-an-error-function-with-try", "makes a function fail on a blank line, which try passes on and main catches", "5.1, 5.2, 5.3, 5.5", "string.words, if, fail, try, catch, for, string.upper", '''fn first_word(line: String) -> String ! Error {
+    const words = line.words()
+    if words.is_empty() {
+        fail Error("blank line")
+    }
+    words[0]
+}
+
+fn shout_first(line: String) -> String ! Error {
+    const word = try first_word(line)
+    word.upper()
+}''', '''for line in ["  hello world", "   "] {
+        print(shout_first(line) catch e => `skipped: {e}`)
+    }''', "HELLO\nskipped: blank line"],
+  ["in-a-generic-function", "picks between a fallback and the smallest item in a generic function bounded by Comparable", "2.9, 1.9, 4.1", "generics, if, list.sort", '''fn smallest_or<T: Comparable>(items: [T], fallback: T) -> T {
+    if items.is_empty() { fallback } else { items.sort()[0] }
+}''', '''print(smallest_or([7, 3, 9], 0), smallest_or([], 0), smallest_or(["pear", "fig"], "none"))''', "3 0 fig"],
+  ["in-spawned-tasks", "runs in spawned tasks, whose results print after both waits", "9.1, 5.3", "spawn, task.wait, catch", '''fn pending(inbox: [String]) -> Bool {
+    not inbox.is_empty()
+}''', '''const a = spawn pending(["hi"])
+    const b = spawn pending([])
+    print(a.wait() catch false, b.wait() catch false)''', "true false"],
+  ["default-argument", "chooses a parameter with a default, passed by name or left out", "3.2, 4.1", "named-arguments, if, list.join", '''fn greet_all(names: [String], nobody: String = "no one to greet") -> String {
+    if names.is_empty() { nobody } else { `hello {names.join(" and ")}` }
+}''', '''print(greet_all(["Asha", "Ravi"]))
+    print(greet_all([]))
+    print(greet_all([], nobody: "empty room"))''', "hello Asha and Ravi\nno one to greet\nempty room"],
+  ["in-require-and-ensure", "is a require, and an ensure counts what is left", "7.1, 7.2, 2.19", "require, ensure, list, list.len", '''fn rest(items: [Int]) -> [Int]
+    require not items.is_empty()
+    ensure result.len() == items.len() - 1
+{
+    items[1:]
+}''', '''print(rest([4, 5, 6]), rest([9]).is_empty())''', "[5, 6] true"],
+  ["module-constant-in-a-test-block", "reads a module constant, checked by a test block", "1.13, 11.8, 4.1", "module-constant, test, assert, if, list.len", '''const empty_cart: [String] = []
+
+fn cart_label(cart: [String]) -> String {
+    if cart.is_empty() { "cart is empty" } else { `{cart.len()} items` }
+}
+
+test "a new cart is empty" {
+    assert cart_label(empty_cart) == "cart is empty"
+}''', '''print(cart_label(["tea", "jam"]))
+    print(cart_label(empty_cart))''', "2 items\ncart is empty"],
+]

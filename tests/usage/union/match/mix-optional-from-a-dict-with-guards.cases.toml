@@ -1,0 +1,35 @@
+schema = 1
+item = "match"
+category = "mix"
+about = "A dict lookup of {key} gives an optional union, matched with guards on its variants and a none arm."
+spec = "4.3, 2.6, 2.7, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict, dict.get"
+template = '''
+type Shape = Circle(radius: Int) | Rect(width: Int, height: Int)
+
+fn describe(found: Shape?) -> String {
+    match found {
+        Shape.Circle(radius) if radius > 5 => "big circle",
+        Shape.Circle(radius) => `circle of {{radius}}`,
+        Shape.Rect(width, height) if width == height => `square of {{width}}`,
+        Shape.Rect(width, height) => `{{width}} by {{height}}`,
+        none => "missing",
+    }
+}
+
+fn main() {
+    const shapes: {String: Shape} = {"small": Shape.Circle(radius: 5), "big": Shape.Circle(radius: 6), "square": Shape.Rect(width: 3, height: 3), "strip": Shape.Rect(width: 2, height: 5)}
+    print(describe(shapes.get("{key}")))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["key", "shown"]
+rows = [
+  ["small",  "circle of 5"],
+  ["big",    "big circle"],
+  ["square", "square of 3"],
+  ["strip",  "2 by 5"],
+  ["gone",   "missing"],
+]

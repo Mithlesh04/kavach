@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.sum
+// Category: basic
+// About: Each number squared with ** 2.0, then summed: 1 + 4 + 9 + 16 + 25 + 36.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.broadcasting, operator.power
+// expect output: 91.0
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    print((m ** 2.0).sum())
+}

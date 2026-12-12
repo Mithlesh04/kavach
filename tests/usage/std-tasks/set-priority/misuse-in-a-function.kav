@@ -1,0 +1,31 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: tasks.set_priority in a plain function is refused, as the function could be called from any task on a shared thread.
+// Spec: 9.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fn
+// Fix:
+//     use std.tasks
+//
+//     fn mix() {
+//         print("mixing")
+//     }
+//
+//     fn main() {
+//         tasks.set_priority(Priority.High)
+//         mix()
+//     }
+// expect compile error
+
+use std.tasks
+
+fn mix() {
+    tasks.set_priority(Priority.High)    // error: wrong-place
+    print("mixing")
+}
+
+fn main() {
+    mix()
+}

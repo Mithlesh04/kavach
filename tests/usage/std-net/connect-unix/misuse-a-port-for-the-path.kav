@@ -1,0 +1,17 @@
+// Item: std.net.connect_unix
+// Category: misuse
+// About: A Unix socket is named by a path, so connect_unix takes text, not a port number.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const db = try net.connect_unix("/var/run/postgresql/.s.PGSQL.5432")
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const db = try net.connect_unix(5432)     // error: type-mismatch
+    db.close()
+}

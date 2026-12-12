@@ -1,0 +1,26 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "forms"
+about = "A path dependency written {form} is the same entry, so the program uses the package's pub(out) function."
+spec = "10.12, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out)"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n", "libs/geometry/kavach.toml" = "[package]\nname = \"geometry\"\nversion = \"0.1.0\"\n", "libs/geometry/src/lib.kav" = "pub(out) fn area(width: Float, height: Float) -> Float {\n    width * height\n}\n" }
+template = '''
+use geometry
+
+fn main() {
+    print(geometry.area(2.0, 3.5))
+}
+'''
+expect_output = ["7.0"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["inline",          "as an inline table under [dependencies]",  "[dependencies]\ngeometry = { path = \"libs/geometry\" }" ],
+  ["dotted-key",      "as a dotted key under [dependencies]",     "[dependencies]\ngeometry.path = \"libs/geometry\"" ],
+  ["dotted-top",      "as a dotted key at the top",               "dependencies.geometry.path = \"libs/geometry\"" ],
+  ["inline-top",      "as an inline table at the top",            "dependencies = { geometry = { path = \"libs/geometry\" } }" ],
+  ["literal-string",  "with the path as a literal string",        "[dependencies]\ngeometry = { path = 'libs/geometry' }" ],
+  ["quoted-name",     "with the name in quotes",                  "[dependencies]\n\"geometry\" = { path = \"libs/geometry\" }" ],
+]

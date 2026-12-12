@@ -5,12 +5,12 @@ about = "With count {count}, `{expr}` is {out}: {why}."
 spec = "2.7, 1.8"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const count: Int? = {count}
     print({expr})
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "count", "expr", "out", "why"]
 rows = [

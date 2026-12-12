@@ -1,0 +1,21 @@
+// Item: gpu grouping
+// Category: chain
+// About: group_by then map_values with g.sum runs as one pass on the GPU, and no groups are made.
+// Spec: 15.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.group_by, dict.map_values, list.sum, record
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: {7: 5, 3: 30}
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 7, energy: 5), Hit(sensor: 3, energy: 20), Hit(sensor: 3, energy: 10)]
+    print(hits.group_by(.sensor).map_values(g => g.sum(.energy)))
+}

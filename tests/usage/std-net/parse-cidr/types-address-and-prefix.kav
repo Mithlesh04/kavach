@@ -1,0 +1,18 @@
+// Item: std.net.parse_cidr
+// Category: types
+// About: A Cidr has the fields address, an IpAddress, and prefix, the network's length in bits.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 192.0.2.7 24 4
+// expect output: 2001:db8:: 32 6
+
+use std.net
+
+fn main() ! Error {
+    for text in ["192.0.2.7/24", "2001:db8::/32"] {
+        const network = try net.parse_cidr(text)
+        print(`{network.address} {network.prefix} {network.address.version}`)
+    }
+}

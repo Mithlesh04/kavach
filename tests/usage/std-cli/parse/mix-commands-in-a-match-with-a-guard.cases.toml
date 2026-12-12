@@ -1,0 +1,33 @@
+schema = 1
+item = "std.cli.parse"
+category = "mix"
+about = "The command line `{argv}` is parsed into a union of commands, and a match with a guard picks the arm {why}."
+spec = "14.6, 4.3, 2.6, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "union, match, optional, operator.default"
+args = "{argv}"
+template = '''
+use std.cli
+
+type Command = Add(name: String, count: Int = 1) | Remove(name: String) | Show(limit: Int?)
+
+fn main() ! CliError {
+    match try cli.parse<Command>() {
+        Command.Add(name, count) if count > 1 => print(`add {{count}} of {{name}}`),
+        Command.Add(name, _) => print(`add one {{name}}`),
+        Command.Remove(name) => print(`remove {{name}}`),
+        Command.Show(limit) => print(`show {{limit ?? 10}}`),
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "argv", "why", "out"]
+rows = [
+  ["add-many", "add --name tea --count 3", "whose guard holds", "add 3 of tea"],
+  ["add-default-count", "add --name tea", "after the guard, as the count keeps its default 1", "add one tea"],
+  ["add-count-one", "add --count 1 --name tea", "after the guard, as the count given is 1", "add one tea"],
+  ["remove", "remove --name milk", "of the second command", "remove milk"],
+  ["show-without-limit", "show", "of a command whose optional is left out, so ?? gives 10", "show 10"],
+  ["show-with-limit", "show --limit=2", "of a command whose optional is given", "show 2"],
+]

@@ -1,0 +1,18 @@
+// Item: std.window.set_always_on_top
+// Category: basic
+// About: A palette opens above other windows with `always_on_top: true`, and `set_always_on_top(false)` lets it go behind them again; on the fake window nothing else changes.
+// Spec: 14.22.3, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.open, std.window.size, std.window.poll
+// expect test pass
+
+use std.window
+
+test "a palette stops staying on top" uses Window with Window = fake {
+    const palette = try window.open("Palette", 300, 500, resizable: false, always_on_top: true)
+    palette.set_always_on_top(false)
+    assert palette.size() == (width: 300, height: 500)
+    assert palette.poll() == []
+}

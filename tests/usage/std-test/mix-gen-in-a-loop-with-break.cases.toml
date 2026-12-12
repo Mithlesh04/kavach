@@ -1,0 +1,40 @@
+schema = 1
+item = "std.test.Gen.{func}"
+category = "mix"
+about = "gen.{func} fills a list in a for loop that a gen.int draw may break early, up to a module constant; the function's ensure holds for every generated basket."
+spec = "14.7, 11.3, 2.2, 1.13, 4.1, 4.4, 4.6, 7.2"
+since = "1.0.0"
+source = "ai"
+uses = "Sample, ensure, for, break, if, let, list.push, module-constant"
+template = '''
+const max_items = 5
+
+type Basket: Sample {
+    items: [{type}]
+
+    fn sample(gen: Gen) -> Basket {
+        let items: [{type}] = []
+        for _ in 0..max_items {
+            if gen.int(0, 3) == 0 {
+                break
+            }
+            items.push({call})
+        }
+        Basket(items: items)
+    }
+}
+
+fn count(basket: Basket) -> Int
+    ensure result >= 0 and result <= max_items
+{
+    basket.items.len()
+}
+'''
+expect_test = "pass"
+columns = ["func", "type", "call"]
+rows = [
+  ["int",  "Int",    "gen.int(1, 9)"],
+  ["bool", "Bool",   "gen.bool()"],
+  ["pick", "String", 'gen.pick(["tea", "rice", "salt"])'],
+  ["word", "String", "gen.word()"],
+]

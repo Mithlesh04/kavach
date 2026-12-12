@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: stream.to_list
-// Known-bug: not built (spec 2.22)
 // expect output: [72, 40]
 
 fn passed(marks: Stream<Int>) -> [Int] {

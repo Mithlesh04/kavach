@@ -10,11 +10,12 @@
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 4 rows | named function, lambdas to numbers, text, tuples |
 | [inputs-field-lambda](inputs-field-lambda.kav) | inputs | positive | `map(.name)` |
 | [inputs-block-lambda](inputs-block-lambda.kav) | inputs | positive | a lambda with a block body |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one and many items |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one and many items |
 | [nest-map-in-map](nest-map-in-map.kav) | nest | positive | map inside map |
 | [chain-then-filter](chain-then-filter.kav) | chain | positive | map, filter, len |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a match in the lambda, optionals with `??`, tuples in `for`, a chain over nested lists, `try` in the lambda, a Number bound, a method's closure, a range in a task, dict reads, an example, records printed |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, Unicode, nested, optionals, Int8 widened, Bools |
 | [misuse-gives-nothing](misuse-gives-nothing.kav) | misuse | negative | a lambda that only prints |
 | [fails-index-in-lambda](fails-index-in-lambda.kav) | fails | failure | an index out of range inside the lambda |

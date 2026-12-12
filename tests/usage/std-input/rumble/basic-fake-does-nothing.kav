@@ -1,0 +1,18 @@
+// Item: std.input.Pad.rumble
+// Category: basic
+// About: A pad shakes for a jump: its strong motor at half, its weak one at a fifth, for 100 ms; under `with Input = fake` the rumble does nothing and the pad reads the same.
+// Spec: 14.26, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.input.Pad, std.input.is_down
+// expect test pass
+
+use std.input
+
+test "a rumble changes nothing the pad reads" uses Input with Input = fake {
+    const pad = Pad(id: 0, name: "Test pad", buttons: ["South"], left: (x: 0.0, y: 0.0), right: (x: 0.0, y: 0.0), left_trigger: 0.0, right_trigger: 0.0)
+    pad.rumble(0.5, 0.2, 100)
+    assert pad.is_down("South")
+    assert pad.left == (x: 0.0, y: 0.0)
+}

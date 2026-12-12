@@ -1,0 +1,22 @@
+// Item: std.video.encoder
+// Category: fails
+// About: A width worked out while running that is odd breaks `encoder`'s `require`, so it panics, before the system is asked.
+// Spec: 14.38, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Known-bug: not built (spec 14.38)
+// expect panic: contract failed
+
+use std.video
+
+/// The width of `columns` cells of 9 pixels.
+fn picture_width(columns: Int) -> Int {
+    columns * 9
+}
+
+fn main() ! VideoError uses Console {
+    const enc = try video.encoder(picture_width(121), 1920, 30)      // 1089: odd
+    print(enc.width)
+}

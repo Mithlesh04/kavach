@@ -1,0 +1,17 @@
+// Item: receiver.try_take
+// Category: misuse
+// About: try_take gives an Int?, not an Int, so adding to it without ?? or if let is refused.
+// Spec: 9.4, 2.7, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put, operator.default
+// Fix:
+//     print((receive.try_take() ?? 0) + 1)
+// expect compile error
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.put(1)
+    print(receive.try_take() + 1)       // error: type-mismatch
+}

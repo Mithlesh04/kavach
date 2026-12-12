@@ -13,6 +13,7 @@
 | [chain-from-big-as-text](chain-from-big-as-text.kav) | chain | positive | Reads back what `json.of(…, big_as_text: true)` wrote |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | In a lambda given to `map` |
 | [mix-if-let-compare](mix-if-let-compare.kav) | mix | positive | With `if let` and a comparison |
+| [mix-fail-and-catch-in-a-loop.cases.toml](mix-fail-and-catch-in-a-loop.cases.toml) | mix | positive, 4 rows | A function that `fail`s on `none`, caught in a `for` loop that `continue`s |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | Huge, small, text holding one, a fraction, a bool |
 | [misuse-into-an-int](misuse-into-an-int.kav) | misuse | negative | A `BigInt` given where an `Int` goes |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |

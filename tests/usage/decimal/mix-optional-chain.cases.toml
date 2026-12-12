@@ -1,0 +1,27 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`?.{method}` on a list's first item, with `??` giving a fallback for an empty list."
+spec = "14.2, 2.1, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "list.first, operator.optional-chain, operator.default"
+template = '''
+fn first_shown(readings: [{in_type}]) -> {out_type} {
+    readings.first()?.{method} ?? {fallback}
+}
+
+fn main() {
+    print(first_shown([{a}, {b}]), first_shown([]))
+}
+'''
+expect_output = ["{first} {fallback}"]
+columns = ["case", "func", "in_type", "out_type", "method", "a", "b", "fallback", "first"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "Decimal", "abs()", "-2.345", "19.995", "0", "2.345"],
+  ["clamp", "decimal.clamp", "Decimal", "Decimal", "clamp(0.00, 10.00)", "-2.345", "19.995", "0", "0.00"],
+  ["max", "decimal.max", "Decimal", "Decimal", "max(1.50)", "-2.345", "19.995", "0", "1.50"],
+  ["min", "decimal.min", "Decimal", "Decimal", "min(1.50)", "-2.345", "19.995", "0", "-2.345"],
+  ["round", "decimal.round", "Decimal", "Decimal", "round(2)", "-2.345", "19.995", "0", "-2.35"],
+  ["round-even", "decimal.round_even", "Decimal", "Decimal", "round_even(2)", "-2.345", "19.995", "0", "-2.34"],
+]

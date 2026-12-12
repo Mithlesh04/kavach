@@ -1,0 +1,35 @@
+// Item: unknown.match
+// Category: mix
+// About: A match on cells held as Unknown gives a Float or fails with an error, and the loop that adds them catches each error.
+// Spec: 2.23, 4.3, 2.1, 5.1, 5.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, catch, for
+// expect output: skip NotANumber(text: "abc")
+// expect output: skip NotANumber(text: "true")
+// expect output: 3.75
+
+type CellError = NotANumber(text: String)
+
+fn number_of(cell: Unknown) -> Float ! CellError {
+    match cell {
+        n: Int => Float(n),
+        f: Float => f,
+        s: String => Float(s) catch _ => fail CellError.NotANumber(text: s),
+        _ => fail CellError.NotANumber(text: `{cell}`),
+    }
+}
+
+fn main() {
+    const row: [Unknown] = [2, 0.5, "1.25", "abc", true]
+    let total = 0.0
+    for cell in row {
+        const value = number_of(cell) catch e => {
+            print(`skip {e}`)
+            0.0
+        }
+        total += value
+    }
+    print(total)
+}

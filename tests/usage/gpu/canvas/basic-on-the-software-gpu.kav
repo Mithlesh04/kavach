@@ -1,0 +1,22 @@
+// Item: std.gpu.canvas
+// Category: basic
+// About: `KAVACH_GPU=software` makes Windows' software GPU, WARP, the program's GPU: a canvas cleared to red reads back red, drawn on the processor.
+// Spec: 14.24.3, 14.24.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env.KAVACH_GPU, std.gpu.Frame.clear, std.gpu.Frame.show, std.gpu.Canvas.pixels
+// Needs: gpu
+// Only: windows
+// Env: KAVACH_GPU=software
+// expect output: 255
+
+use std.gpu
+
+fn main() ! GpuError uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const frame = try canvas.frame()
+    frame.clear(1.0, 0.0, 0.0)
+    frame.show()
+    print(canvas.pixels()[0])
+}

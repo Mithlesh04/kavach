@@ -1,0 +1,36 @@
+schema = 1
+item = "pub"
+category = "types"
+about = "A {elem.type} is read from another module of the package through {form.say}."
+spec = "10.1, 1.13, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, module-constant"
+strength = "pairwise"
+template = '''
+use shop
+
+fn main() {
+    print({form.read})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+form = [
+  { name = "constant", say = "a pub module constant", decl = "pub const stock: {elem.type} = {elem.sample}", read = "shop.stock" },
+  { name = "function", say = "a pub function", decl = "pub fn stock() -> {elem.type} {\n    {elem.sample}\n}", read = "shop.stock()" },
+  { name = "field", say = "a pub field of a pub record", decl = "pub type Shelf {\n    pub stock: {elem.type}\n}\n\npub fn shelf() -> Shelf {\n    Shelf(stock: {elem.sample})\n}", read = "shop.shelf().stock" },
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+'''
+"src/shop.kav" = '''
+{form.decl}
+'''

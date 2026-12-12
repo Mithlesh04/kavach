@@ -1,0 +1,29 @@
+schema = 1
+item = "std.test.Gen.{func}"
+category = "forms"
+about = "gen.{func} takes its argument by name, as {names}, and the generated values stay in range."
+spec = "14.7, 3.2, 11.3"
+since = "1.0.0"
+source = "ai"
+uses = "Sample, ensure"
+template = '''
+type Roll: Sample {
+    value: {type}
+
+    fn sample(gen: Gen) -> Roll {
+        Roll(value: {call})
+    }
+}
+
+fn allowed(r: Roll) -> Bool
+    ensure result
+{
+    {test}
+}
+'''
+expect_test = "pass"
+columns = ["func", "names", "type", "call", "test"]
+rows = [
+  ["int",  "from: and to:", "Int",    "gen.int(from: 1, to: 6)",             "r.value >= 1 and r.value <= 6"],
+  ["pick", "items:",        "String", 'gen.pick(items: ["S", "M", "L"])',    '["S", "M", "L"].index_of(r.value) != none'],
+]

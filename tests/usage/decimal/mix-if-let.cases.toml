@@ -1,0 +1,33 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` on the first reading, inside an if let that has an else for an empty list."
+spec = "14.2, 2.1, 1.11, 4.2, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "if let, list.first, string"
+template = '''
+fn describe(readings: [{in_type}]) -> String {
+    if let reading = readings.first() {
+        const shown = {call}
+        `first: {{shown}}`
+    } else {
+        "no readings"
+    }
+}
+
+fn main() {
+    print(describe([{a}, {b}]))
+    print(describe([]))
+}
+'''
+expect_output = ["first: {first}", "no readings"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "reading.abs()", "-2.345", "19.995", "2.345"],
+  ["clamp", "decimal.clamp", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "0.00"],
+  ["max", "decimal.max", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "1.50"],
+  ["min", "decimal.min", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "-2.345"],
+  ["round", "decimal.round", "Decimal", "reading.round(2)", "-2.345", "19.995", "-2.35"],
+  ["round-even", "decimal.round_even", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "-2.34"],
+]

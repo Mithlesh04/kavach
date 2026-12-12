@@ -1,0 +1,28 @@
+// Item: std.uuid.Uuid.version
+// Category: nest
+// About: version is matched to say how each id was made.
+// Spec: 14.36, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.uuid.parse
+// expect output: random
+// expect output: by time
+// expect output: other
+
+use std.uuid
+
+fn kind(text: String) -> String {
+    const id = uuid.parse(text) catch _ => uuid.Uuid(high: 0, low: 0)
+    match id.version() {
+        4 => "random",
+        7 => "by time",
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(kind("919108f7-52d1-4320-9bac-f847db4148a8"))
+    print(kind("017f22e2-79b0-7cc3-98c4-dc0c0c07398f"))
+    print(kind("c232ab00-9414-11ec-b3c8-9f6bdeced846"))
+}

@@ -1,0 +1,116 @@
+schema = 1
+item = "task.wait"
+category = "mix"
+about = "wait {what}."
+spec = "9.1, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, {uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["matched-on-ok-and-err-after-within", "on a task stopped by its time limit is matched with ok and err arms", "9.6, 5.4, 14.4", "within, match, std.time.Duration, while", '''fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}''', '''const quick = spawn spin() within 20.ms
+    match quick.wait() {
+        ok(v) => print(`got {v}`),
+        err(e) => print(`gave up: {e}`),
+    }''', "gave up: timed out after 20 ms"],
+  ["with-a-time-limit-then-again", "with a time limit gives up while the task waits on a channel; after a put, a second wait gets the value", "9.6, 9.4, 9.7, 5.3", "timeout, channel, sender.put, receiver.take, match, catch, std.time.Duration", '''fn first_order(receive: Receiver<String>) -> String {
+    match receive.take() {
+        Taken.Item(order) => order,
+        Taken.Closed => "none",
+    }
+}''', '''const (send, receive) = Channel<String>(capacity: 1)
+    const waiter = spawn first_order(receive)
+    const early = waiter.wait().timeout(20.ms) catch e => `still waiting ({e})`
+    print(early)
+    send.put("tea")
+    print(waiter.wait() catch _ => "lost")''', "still waiting (timed out after 20 ms)\ntea"],
+  ["in-a-for-loop-skipping-errors", "in a for loop over tasks skips a failed one with continue in its catch", "5.1, 5.3, 5.5, 4.4", "fail, catch, continue, for, list.push", '''fn checked_half(n: Int) -> Int ! Error {
+    if n % 2 != 0 {
+        fail Error(`{n} is odd`)
+    }
+    n / 2
+}''', '''let jobs: [Task<Int>] = []
+    for n in [8, 3, 10] {
+        jobs.push(spawn checked_half(n))
+    }
+    for job in jobs {
+        const half = job.wait() catch e => {
+            print(`skipped: {e}`)
+            continue
+        }
+        print(half)
+    }''', "4\nskipped: 3 is odd\n5"],
+  ["in-a-generic-function", "in a generic function gives a fallback of the task's own type", "2.9, 5.3, 5.5", "generics, catch, fail, if", '''fn wait_or<T>(job: Task<T>, fallback: T) -> T {
+    job.wait() catch fallback
+}
+
+fn lookup(code: String) -> String ! Error {
+    if code == "IN" {
+        return "India"
+    }
+    fail Error("unknown code")
+}''', '''print(wait_or(spawn lookup("IN"), "?"), wait_or(spawn lookup("XX"), "?"))''', "India ?"],
+  ["of-an-optional-record", "gives an optional record, read through ?. with ?? defaults", "2.7, 2.4, 5.3", "optional, record, catch, operator.optional-chain, operator.default, if", '''type City {
+    name: String
+    pin?: Int
+}
+
+fn find_city(name: String) -> City? {
+    if name == "Pune" { City(name: "Pune", pin: 411001) } else { none }
+}''', '''const job = spawn find_city("Pune")
+    const other = spawn find_city("Agra")
+    const pune = job.wait() catch none
+    const agra = other.wait() catch none
+    print(pune?.pin ?? 0, agra?.name ?? "not found")''', "411001 not found"],
+  ["on-tasks-of-a-record-method", "on tasks that call a record's method, inside map's lambda", "2.5, 3.3, 5.3", "record, list.map, lambda, catch", '''type Pair {
+    left: Int
+    right: Int
+
+    fn total(self) -> Int {
+        self.left + self.right
+    }
+}''', '''const small = Pair(left: 2, right: 3)
+    const large = Pair(left: 10, right: 20)
+    const jobs = [spawn small.total(), spawn large.total()]
+    print(jobs.map(j => j.wait() catch 0))''', "[5, 30]"],
+  ["after-a-channel-closes", "on a task that sums what a channel brings ends once main closes the channel", "9.4, 5.3", "channel, sender.put, sender.close, for, catch", '''fn add_up(receive: Receiver<Int>) -> Int {
+    let total = 0
+    for n in receive {
+        total += n
+    }
+    total
+}''', '''const (send, receive) = Channel<Int>(capacity: 4)
+    const adder = spawn add_up(receive)
+    for n in [5, 10, 15] {
+        send.put(n)
+    }
+    send.close()
+    print(adder.wait() catch -1)''', "30"],
+  ["in-a-function-with-an-example", "in a function whose require bounds the number and whose example checks it", "7.1, 7.6, 5.3", "require, example, catch", '''fn double(x: Int) -> Int
+    require -1000 < x < 1000
+{
+    x * 2
+}
+
+fn doubled_in_task(n: Int) -> Int
+    require -1000 < n < 1000
+    example doubled_in_task(21) == 42
+{
+    const job = spawn double(n)
+    job.wait() catch 0
+}''', '''print(doubled_in_task(5))''', "10"],
+]

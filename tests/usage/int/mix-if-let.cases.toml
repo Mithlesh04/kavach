@@ -1,0 +1,55 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` on the first {in_type} reading, inside an if let that has an else for an empty list."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 4.2, 2.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "if let, list.first, string"
+template = '''
+fn describe(readings: [{in_type}]) -> String {
+    if let reading = readings.first() {
+        const shown = {call}
+        `first: {{shown}}`
+    } else {
+        "no readings"
+    }
+}
+
+fn main() {
+    print(describe([{a}, {b}]))
+    print(describe([]))
+}
+'''
+expect_output = ["first: {first}", "no readings"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first"]
+rows = [
+  ["abs", "int.abs", "UInt32", "reading.abs()", "7", "12", "7"],
+  ["neg", "int.neg", "Int<bits: 12>", "reading.neg()", "-7", "12", "7"],
+  ["bit-not", "int.bit_not", "Int<bits: 12>", "reading.bit_not()", "-7", "12", "6"],
+  ["count-ones", "int.count_ones", "Int", "reading.count_ones()", "-7", "12", "62"],
+  ["leading-zeros", "int.leading_zeros", "Int", "reading.leading_zeros()", "-7", "12", "0"],
+  ["trailing-zeros", "int.trailing_zeros", "Int", "reading.trailing_zeros()", "-7", "12", "0"],
+  ["add", "int.add", "Int", "reading.add(5)", "-7", "12", "-2"],
+  ["sub", "int.sub", "Int8", "reading.sub(5)", "-7", "12", "-12"],
+  ["mul", "int.mul", "UInt8", "reading.mul(3)", "7", "12", "21"],
+  ["div", "int.div", "Int16", "reading.div(4)", "-7", "12", "-1"],
+  ["rem", "int.rem", "UInt16", "reading.rem(4)", "7", "12", "3"],
+  ["mod", "int.mod", "Int32", "reading.mod(4)", "-7", "12", "1"],
+  ["div-floor", "int.div_floor", "UInt32", "reading.div_floor(4)", "7", "12", "1"],
+  ["min", "int.min", "UInt64", "reading.min(10)", "7", "12", "7"],
+  ["max", "int.max", "Int<bits: 12>", "reading.max(10)", "-7", "12", "10"],
+  ["clamp", "int.clamp", "UInt<bits: 12>", "reading.clamp(0, 10)", "7", "12", "7"],
+  ["bit-and", "int.bit_and", "Int<bits: 24>", "reading.bit_and(6)", "-7", "12", "0"],
+  ["bit-or", "int.bit_or", "Int", "reading.bit_or(6)", "-7", "12", "-1"],
+  ["wrapping-add", "int.wrapping_add", "Int", "reading.wrapping_add(120)", "-7", "12", "113"],
+  ["pow", "int.pow", "Int8", "reading.pow(2)", "-7", "12", "49"],
+  ["compare", "int.compare", "UInt8", "reading.compare(10) < 0", "7", "12", "true"],
+  ["is-even", "int.is_even", "Int16", "reading.is_even()", "-7", "12", "false"],
+  ["is-odd", "int.is_odd", "UInt16", "reading.is_odd()", "7", "12", "true"],
+  ["checked-add", "int.checked_add", "Int32", "reading.checked_add(120)", "-7", "12", "113"],
+  ["checked-sub", "int.checked_sub", "UInt32", "reading.checked_sub(120)", "7", "12", "none"],
+  ["checked-mul", "int.checked_mul", "UInt64", "reading.checked_mul(20)", "7", "12", "140"],
+  ["checked-div", "int.checked_div", "Int<bits: 12>", "reading.checked_div(4)", "-7", "12", "-1"],
+  ["checked-pow", "int.checked_pow", "Int", "reading.checked_pow(3)", "-7", "12", "-343"],
+]

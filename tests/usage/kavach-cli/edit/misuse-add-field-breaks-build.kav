@@ -1,0 +1,40 @@
+// Item: kavach-cli.edit
+// Category: misuse
+// About: A field added with no default breaks the code that makes an Order, so kavach edit add-field writes nothing and ends with exit code 1.
+// Spec: 13.5, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 13.5)
+// Command: kavach edit add-field Order "discount: Int"
+// Fix:
+//     kavach edit add-field Order "discount: Int = 0"
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//     }
+//
+//     pub fn first_order() -> Order {
+//         Order(id: 1, amount: 100)
+//     }
+// Expect-file: src/orders.kav
+//     pub type Order {
+//         id: Int
+//         amount: Int
+//     }
+//
+//     pub fn first_order() -> Order {
+//         Order(id: 1, amount: 100)
+//     }
+// expect exit: 1
+
+use orders
+
+fn main() {
+    print(orders.first_order().id)
+}

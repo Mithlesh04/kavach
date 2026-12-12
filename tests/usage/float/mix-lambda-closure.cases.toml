@@ -1,0 +1,33 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A lambda pairs a local label with `{call}`; changing the label later doesn't change what the lambda kept."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 3.3, 2.3, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, tuple"
+template = '''
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    let label = "now"
+    const tag = (reading: {in_type}) => (label, {call})
+    label = "later"
+    print(readings.map(tag), label)
+}
+'''
+expect_output = ["{printed}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "printed"]
+rows = [
+  ["abs", "float.abs", "Float", "reading.abs()", "-2.75", "12.5", "[(\"now\", 2.75), (\"now\", 12.5)] later"],
+  ["clamp", "float.clamp", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "[(\"now\", 0.0), (\"now\", 10.0)] later"],
+  ["fract", "float.fract", "Float", "reading.fract()", "-2.75", "12.5", "[(\"now\", 0.25), (\"now\", 0.5)] later"],
+  ["max", "float.max", "Float", "reading.max(1.5)", "-2.75", "12.5", "[(\"now\", 1.5), (\"now\", 12.5)] later"],
+  ["min", "float.min", "Float", "reading.min(1.5)", "-2.75", "12.5", "[(\"now\", -2.75), (\"now\", 1.5)] later"],
+  ["compare", "float.compare", "Float", "reading.compare(1.5) < 0", "0.75", "2.5", "[(\"now\", true), (\"now\", false)] later"],
+  ["near", "float.near", "Float", "reading.near(0.3)", "0.30000000000000004", "0.31", "[(\"now\", true), (\"now\", false)] later"],
+  ["is-finite", "float.is_finite", "Float", "reading.is_finite()", "2.5", "infinity", "[(\"now\", true), (\"now\", false)] later"],
+  ["is-infinite", "float.is_infinite", "Float", "reading.is_infinite()", "-infinity", "2.5", "[(\"now\", true), (\"now\", false)] later"],
+  ["is-nan", "float.is_nan", "Float", "reading.is_nan()", "0.0 / 0.0", "2.5", "[(\"now\", true), (\"now\", false)] later"],
+  ["bits", "float.bits", "Float", "reading.bits()", "1.0", "-2.5", "[(\"now\", 4607182418800017408), (\"now\", 13836183955189006336)] later"],
+  ["from-bits", "float.from_bits", "UInt64", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "[(\"now\", 2.0), (\"now\", -0.5)] later"],
+]

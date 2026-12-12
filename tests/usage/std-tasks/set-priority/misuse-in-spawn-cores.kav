@@ -1,0 +1,29 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: tasks.set_priority in a spawn cores block is refused, as that task runs on a worker thread other tasks share.
+// Spec: 9.9, 9.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, catch
+// Fix:
+//     use std.tasks
+//
+//     fn main() {
+//         const frame = spawn thread {
+//             tasks.set_priority(Priority.High)
+//             "frame ready"
+//         }
+//         print(frame.wait() catch "no frame")
+//     }
+// expect compile error
+
+use std.tasks
+
+fn main() {
+    const frame = spawn cores {
+        tasks.set_priority(Priority.High)    // error: wrong-place
+        "frame ready"
+    }
+    print(frame.wait() catch "no frame")
+}

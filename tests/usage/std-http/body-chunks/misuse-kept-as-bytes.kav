@@ -1,0 +1,22 @@
+// Item: std.http.Request.body_chunks
+// Category: misuse
+// About: body_chunks gives a stream of pieces that can fail, not the body's Bytes.
+// Spec: 14.11, 2.22
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Known-bug: not built (spec 14.11)
+// Fix:
+//     const data = r.body
+// expect compile error
+
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response ! NetError {
+    const data: Bytes = try r.body_chunks()       // error: type-mismatch
+    http.text(200, `{data.len()} bytes`)
+}
+
+fn main() {
+}

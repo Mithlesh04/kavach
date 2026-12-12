@@ -13,6 +13,7 @@
 | [chain-name-and-back](chain-name-and-back.kav) | chain | positive | `name`, then `from_name` |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda given to `map` |
 | [mix-a-dict-of-headers](mix-a-dict-of-headers.kav) | mix | positive | the value in a dict |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 5 rows | a record method with `?.`, guarded `match`, a module constant, computed dict keys, `while` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | every format |
 | [misuse-an-argument](misuse-an-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | never fails |

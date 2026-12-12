@@ -1,0 +1,23 @@
+// Item: gpu grouping
+// Category: mix
+// About: mean adds exactly on the GPU and divides once on the CPU; sort_by sorts there and keeps equal keys in order.
+// Spec: 15.5, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.mean, list.sort_by, list.map, record
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: 12.0
+// expect output: [7, 4, 3]
+
+type Hit {
+    sensor: UInt32
+    energy: Int32
+}
+
+fn main() {
+    const hits = [Hit(sensor: 3, energy: 20), Hit(sensor: 7, energy: 6), Hit(sensor: 4, energy: 10)]
+    print(hits.mean(.energy) ?? 0.0)
+    print(hits.sort_by(.energy).map(h => h.sensor))
+}

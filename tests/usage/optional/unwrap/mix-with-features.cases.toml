@@ -1,0 +1,92 @@
+schema = 1
+item = "optional.unwrap"
+category = "mix"
+about = "unwrap {what}, where it gets no warning; main handles none without it."
+spec = "2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+expect_test = "pass"
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["record-field-in-a-test", "reads a found record and then its optional field in a test block", "11.8, 2.4, 14.2", "test, assert, record, list.find, operator.optional-chain, operator.default", '''type User {
+    name: String
+    manager?: String
+}
+
+fn find(users: [User], name: String) -> User? {
+    users.find(u => u.name == name)
+}
+
+test "Ravi reports to Asha" {
+    const team = [User(name: "Asha"), User(name: "Ravi", manager: "Asha")]
+    assert find(team, "Ravi").unwrap().manager.unwrap() == "Asha"
+}''', '''print(find([User(name: "Meera")], "Meera")?.manager ?? "no manager")''', "no manager"],
+  ["dict-read-in-an-example", "reads a dict entry in an example line, beside an example that compares with none", "7.6, 2.2", "example, dict, operator.default", '''fn stock_of(stock: {String: Int}, item: String) -> Int?
+    example stock_of({"tea": 4}, "tea").unwrap() == 4
+    example stock_of({"tea": 4}, "jam") == none
+{
+    stock[item]
+}''', '''print(stock_of({"rice": 9}, "rice") ?? 0)''', "9"],
+  ["list-items-in-a-for-loop-of-a-test", "reads each item of a list of optionals in a for loop inside a test block", "11.8, 4.4, 2.2", "test, assert, for, list.get, list.map, string.len", '''fn picks(items: [String], places: [Int]) -> [String?] {
+    places.map(p => items.get(p))
+}
+
+test "every picked place is there" {
+    for name in picks(["a", "b", "c"], [2, 0]) {
+        assert name.unwrap().len() == 1
+    }
+}''', '''print(picks(["x", "y"], [1, 5]))''', '["y", none]'],
+  ["task-result-in-a-test", "reads what a spawned task gave, after try, in a test block", "11.8, 9.1, 5.2", "test, assert, spawn, task.wait, try, list.max, operator.default", '''fn slowest(times: [Int]) -> Int? {
+    times.max()
+}
+
+test "a task gives the slowest time" {
+    const job = spawn slowest([30, 90, 60])
+    assert (try job.wait()).unwrap() == 90
+}''', '''print(slowest([]) ?? 0)''', "0"],
+  ["generic-in-examples", "reads the result of a generic function bounded by Comparable, in example lines of Int and String", "7.6, 2.9, 14.2", "example, generics, list.max, operator.default", '''fn largest<T: Comparable>(items: [T]) -> T?
+    example largest([3, 9, 4]).unwrap() == 9
+    example largest(["fig", "apple"]).unwrap() == "fig"
+{
+    items.max()
+}''', '''print(largest([2.5, 1.5]) ?? 0.0)''', "2.5"],
+  ["field-set-by-with-in-a-test", "reads an optional field that with set, in a test block", "11.8, 2.4", "test, assert, record, with, operator.default", '''type Cart {
+    items: [String]
+    coupon?: String
+}
+
+fn with_coupon(c: Cart, code: String) -> Cart {
+    c with { coupon: code }
+}
+
+test "a coupon is kept" {
+    const cart = with_coupon(Cart(items: ["tea"]), "FEST")
+    assert cart.coupon.unwrap() == "FEST"
+}''', '''print(with_coupon(Cart(items: ["jam"]), "NEW").coupon ?? "no coupon")''', "NEW"],
+  ["first-and-pop-in-a-test", "reads first() and pop() of a list taken from a dict with ??, in a test block", "11.8, 2.2, 14.2", "test, assert, dict, operator.default, list.first, list.pop, list.len", '''fn queue_of(queues: {String: [Int]}, name: String) -> [Int] {
+    queues[name] ?? []
+}
+
+test "a queue keeps its order" {
+    let q = queue_of({"tickets": [4, 7]}, "tickets")
+    assert q.first().unwrap() == 4
+    assert q.pop().unwrap() == 7
+    assert q.len() == 1
+}''', '''print(queue_of({:}, "tickets"))''', "[]"],
+  ["module-constant-in-an-example", "reads a module constant's dict entry in an example line", "7.6, 1.13", "example, module-constant, dict, operator.default", '''const ports = {"http": 80, "https": 443}
+
+fn port_of(scheme: String) -> Int?
+    example port_of("https").unwrap() == 443
+{
+    ports[scheme]
+}''', '''print(port_of("ftp") ?? 21)''', "21"],
+]

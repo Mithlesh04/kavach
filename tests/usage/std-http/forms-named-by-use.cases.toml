@@ -1,0 +1,44 @@
+schema = 1
+item = "std.http.{func}"
+category = "forms"
+about = "{func} is named alone after use brings it in by name, as a function std.http writes in Kavach may be."
+spec = "14.11, 14.1, 10.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+{imports}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "body", "out"]
+rows = [
+  ["text", "use std.http.{text}", '''const page = text(404, "no such page")
+    print(`{page.status} {page.body.text() ?? ""}`)''', "404 no such page"],
+  ["json_response", "use std.http.{json_response}\nuse std.json", '''const answer = json_response(201, json.of(7))
+    print(try json.decode<Int>(answer.body.text() ?? ""))''', "7"],
+  ["read_json", "use std.http.{read_json, Request}", '''const request = Request(method: "POST", path: "/qty", headers: [], body: "3".bytes())
+    print(try read_json<Int>(request))''', "3"],
+  ["percent_encode", "use std.http.{percent_encode}", '''print(percent_encode("tea & milk"))''', "tea%20%26%20milk"],
+  ["percent_decode", "use std.http.{percent_decode}", '''print(try percent_decode("tea%20time"))''', "tea time"],
+  ["form", "use std.http.{form, Header, Request}", '''const crlf = `\u{D}\n`
+    const body = `--B{crlf}content-disposition: form-data; name="item"{crlf}{crlf}tea{crlf}--B--{crlf}`
+    const kind = Header(name: "content-type", value: "multipart/form-data; boundary=B")
+    const fields = try form(Request(method: "POST", path: "/order", headers: [kind], body: body.bytes()))
+    while true {
+        const part = (try fields.next()) ?? break
+        print(`{part.name}={try part.text()}`)
+    }''', "item=tea"],
+  ["hpack.encode", "use std.http.hpack.{encode}", '''print(encode([Header(name: ":method", value: "GET")]).to_list().map(b => `{b}`).join(" "))''', "130"],
+  ["hpack.decode", "use std.http.hpack.{decode, new_table}", '''const decoded = try decode(Bytes([130]), new_table(4096))
+    print(`{decoded.headers[0].name}: {decoded.headers[0].value}`)''', ":method: GET"],
+  ["hpack.huffman", "use std.http.hpack.{huffman}", '''print((try huffman(Bytes([168, 235, 16, 100, 156, 191]))).text() ?? "?")''', "no-cache"],
+  ["h3.encode", "use std.http.h3.{encode, decode}", '''for h in try decode(encode([Header(name: ":status", value: "200")])) {
+        print(`{h.name}: {h.value}`)
+    }''', ":status: 200"],
+  ["h3.decode", "use std.http.h3.{decode}", '''for h in try decode(Bytes([0, 0, 209])) {
+        print(`{h.name}: {h.value}`)
+    }''', ":method: GET"],
+]

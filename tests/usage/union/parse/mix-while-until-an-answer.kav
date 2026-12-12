@@ -1,0 +1,22 @@
+// Item: union.parse
+// Category: mix
+// About: A while loop parses replies until one names a variant, comparing the optional with none.
+// Spec: 2.6, 2.7, 4.5, 1.8, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, let, operator.compare
+// expect output: No after 3 tries
+
+type Answer = Yes | No
+
+fn main() {
+    const replies = ["maybe", "yes", "No", "Yes"]
+    let i = 0
+    let chosen: Answer? = none
+    while chosen == none {
+        chosen = Answer.parse(replies[i])
+        i += 1
+    }
+    print(`{chosen} after {i} tries`)
+}

@@ -1,0 +1,19 @@
+// Item: std.tensor.Tensor.quantize
+// Category: basic
+// About: quantize(Quant.Q4) takes as scale -m / 8 for the number m of largest size, so m becomes 8 steps the way that has 8, and n of 0.
+// Spec: 14.35
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.Quantized.dequantize
+// expect output: Bytes(00bc80)
+// expect output: 8.0
+
+use std.tensor
+
+fn main() {
+    const w = tensor.of([8.0] + (0..31).map(_ => 0.0))
+    const q = w.quantize(Quant.Q4)
+    print(q.blocks[0:3])
+    print(q.dequantize()[0])
+}

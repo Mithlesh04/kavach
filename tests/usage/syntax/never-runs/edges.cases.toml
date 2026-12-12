@@ -1,0 +1,23 @@
+schema = 1
+item = "never-runs"
+category = "edges"
+about = "No warning: {why}."
+spec = "4.7, 4.3, 4.5"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, while"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "why", "body", "out"]
+rows = [
+  ["higher-bound-first", "`n > 10` after `n > 20` can still be true", "const n = 15\n    if n > 20 {\n        print(\"over twenty\")\n    } else if n > 10 {\n        print(\"over ten\")\n    }", "over ten"],
+  ["greater-or-equal-after-greater", "`n >= 10` after `n > 10` is true for 10", "const n = 10\n    if n > 10 {\n        print(\"over\")\n    } else if n >= 10 {\n        print(\"exactly ten\")\n    }", "exactly ten"],
+  ["two-variables", "the second condition reads another variable", "const a = 1\n    const b = 30\n    if a > 10 {\n        print(\"a\")\n    } else if b > 20 {\n        print(\"b\")\n    }", "b"],
+  ["guarded-catch-all", "an arm `_ if …` doesn't match everything, so the arm after it can match", "const n = 4\n    match n {\n        _ if n > 10 => print(\"big\"),\n        4 => print(\"four\"),\n        _ => print(\"other\"),\n    }", "four"],
+  ["loop-changes-its-condition", "the condition reads a variable the loop changes", "let left = 2\n    while left > 0 {\n        left -= 1\n    }\n    print(left)", "0"],
+  ["loop-leaves-with-break", "nothing changes the condition, but a `break` leaves the loop", "const open = true\n    let rounds = 0\n    while open {\n        rounds += 1\n        if rounds == 3 {\n            break\n        }\n    }\n    print(rounds)", "3"],
+]

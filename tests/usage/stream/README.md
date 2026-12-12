@@ -2,7 +2,7 @@
 
 `Stream<T>`: a source of items that arrive one at a time and are read once. A list, a range or a channel's receiver can be given where a stream is expected; each item goes through every step before the next is read. See spec [2.22](../../../docs/spec/02-types/22-streams.md).
 
-**Not built yet** (spec 2.22 says so): every case here is written from the spec and is expected to fail until streams are built. Each `.kav` case says `Known-bug: not built (spec 2.22)`, and each table has a `known_bug` entry for every row. The cases use lists and ranges as sources, so none needs files or the network; `fs.lines`, `fs.chunks`, `r.body_chunks()` and `json.items` belong to their modules' groups.
+**Partly built** (spec 2.22): the type, reading once, lists and ranges given as streams, and every method in the interpreter. The cases that use a part 2.22 marks not built say `Known-bug: not built (spec 2.22)`: slices (`slice/`, limits.cases.toml), an endless range refused as a stream, and the errors for printing, comparing and indexing a stream. `to_list()` past 1 GB doesn't panic yet either (limits-past.cases.toml). In native code, `flat_map`, `enumerate`, `contains`, `index_of`, `min`, `max`, `join` and a step returned from a function aren't built: those cases say `Only: interp`. The cases use lists and ranges as sources, so none needs files or the network; `fs.lines`, `fs.chunks`, `r.body_chunks()` and `json.items` belong to their modules' groups.
 
 | Item or file | Category or dimension | Cases | About |
 |---|---|---|---|
@@ -16,17 +16,17 @@
 | [limits.cases.toml](limits.cases.toml) | limits | positive, 3 rows | A slice of a huge range reads only what it needs |
 | [limits-past.cases.toml](limits-past.cases.toml) | limits | failure, 2 rows | `to_list()` past 1 GB panics |
 | n/a | literals | | A stream has no literal: a list or range given where one is expected becomes one (in declare) |
-| [map/](map/README.md) | `stream.map` | 8 | A new stream of `f(item)` |
-| [filter/](filter/README.md) | `stream.filter` | 7 | A new stream of the items that pass |
+| [map/](map/README.md) | `stream.map` | 9 | A new stream of `f(item)` |
+| [filter/](filter/README.md) | `stream.filter` | 8 | A new stream of the items that pass |
 | [flat-map/](flat-map/README.md) | `stream.flat_map` | 7 | A new stream of the items of each list `f(item)` gives |
 | [enumerate/](enumerate/README.md) | `stream.enumerate` | 7 | A new stream of `(index, item)` pairs |
 | [slice/](slice/README.md) | `stream.slice` | 11 | `s[a:b:step]`: some items, counted from the start |
 | [sum/](sum/README.md) | `stream.sum` | 10 | Adds up `f(item)` over every item |
-| [count/](count/README.md) | `stream.count` | 7 | How many items pass |
-| [any/](any/README.md) | `stream.any` | 8 | Whether some item passes; stops at the first |
-| [all/](all/README.md) | `stream.all` | 8 | Whether every item passes; stops at the first that fails |
-| [find/](find/README.md) | `stream.find` | 8 | The first item that passes, or `none` |
-| [find-index/](find-index/README.md) | `stream.find_index` | 7 | The position of the first item that passes, or `none` |
+| [count/](count/README.md) | `stream.count` | 8 | How many items pass |
+| [any/](any/README.md) | `stream.any` | 9 | Whether some item passes; stops at the first |
+| [all/](all/README.md) | `stream.all` | 9 | Whether every item passes; stops at the first that fails |
+| [find/](find/README.md) | `stream.find` | 9 | The first item that passes, or `none` |
+| [find-index/](find-index/README.md) | `stream.find_index` | 8 | The position of the first item that passes, or `none` |
 | [contains/](contains/README.md) | `stream.contains` | 8 | Whether an item equals `x` |
 | [index-of/](index-of/README.md) | `stream.index_of` | 8 | The position of the first item equal to `x`, or `none` |
 | [min/](min/README.md) | `stream.min` | 9 | The smallest item, or `none` |
@@ -35,4 +35,4 @@
 | [join/](join/README.md) | `stream.join` | 9 | Text items with a separator between them |
 | [to-list/](to-list/README.md) | `stream.to_list` | 7 | Every item, kept as a list |
 
-The error code for reading a stream twice, for `#k` or a negative step, and for a stream in a list, a tuple or a lambda, is not in spec 13.6's table; these cases mark it `check`.
+A stream read twice is `read-once` (13.6), and a stream in a list, a tuple or a lambda is `wrong-place`, something used where it doesn't go. 13.6 gives no code for `#k` or a negative step on a stream, so those cases mark it `check`.

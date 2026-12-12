@@ -6,7 +6,7 @@ spec = "9.4, 1.12"
 since = "1.0.0"
 source = "ai"
 uses = "sender.put, sender.close, receiver.take"
-template = """
+template = '''
 fn fill(send: Sender<{elem}>) {
     send.put(5)
     send.close()
@@ -21,7 +21,7 @@ fn main() {
     fill(send)
     print(first(receive))
 }
-"""
+'''
 expect_output = ["Item(value: 5)"]
 columns = ["name", "elem", "make"]
 rows = [
@@ -30,4 +30,6 @@ rows = [
   ["capacity-worked-out", "Int", "const (send, receive) = Channel<Int>(capacity: [1, 2].len())"],
   ["sized-whole-number", "Int8", "const (send, receive) = Channel<Int8>(capacity: 1)"],
   ["unsigned-whole-number", "UInt16", "const (send, receive) = Channel<UInt16>(capacity: 2)"],
+  ["one-sender", "Int", "const (send, receive) = Channel<Int>(capacity: 1, one_sender: true)"],
+  ["one-sender-false", "Int", "const (send, receive) = Channel<Int>(capacity: 1, one_sender: false)"],
 ]

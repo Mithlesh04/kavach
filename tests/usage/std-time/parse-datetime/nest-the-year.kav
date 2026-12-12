@@ -1,0 +1,14 @@
+// Item: std.time.parse_datetime
+// Category: nest
+// About: parse_datetime is called inside a field access, for the year of its date.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 2026
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_datetime("2026-11-04T09:05:30")).date.year)
+}

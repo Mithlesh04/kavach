@@ -11,7 +11,7 @@
 
 use std.regex
 
-fn matches(pattern: String, line: String) -> Bool ! RegexError {
+fn matches(pattern: String, line: String) -> Bool ! regex.RegexError {
     const compiled = try regex.new(pattern)
     compiled.is_match(line)
 }

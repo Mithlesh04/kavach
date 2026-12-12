@@ -1,0 +1,22 @@
+// Item: continue
+// Category: misuse
+// About: `continue` can't skip a round of a list literal's `for`, since each round gives an item: put an `if` around the item instead.
+// Spec: 2.2, 4.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if, list, string.upper
+// Fix:
+//     const shown = [for name in names { if name != "" { name.upper() } }]
+// expect compile error
+
+fn main() {
+    const names = ["asha", "", "ravi"]
+    const shown = [for name in names {
+        if name == "" {
+            continue       // error: wrong-place
+        }
+        name.upper()
+    }]
+    print(shown)
+}

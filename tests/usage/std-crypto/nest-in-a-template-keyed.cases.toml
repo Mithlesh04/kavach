@@ -1,0 +1,24 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "nest"
+about = "crypto.{func} is called inside a template string."
+spec = "14.19, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = {key}
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "key", "expr", "out"]
+rows = [
+  ["ed25519_public", "crypto.ed25519_secret()", "`a {(try crypto.ed25519_public(key)).len()}-byte public key`", "a 32-byte public key"],
+  ["p256_public", "crypto.p256_secret()", "`a {(try crypto.p256_public(key)).len()}-byte public key`", "a 65-byte public key"],
+  ["p256_sign", "crypto.p256_secret()", '`a {(try crypto.p256_sign(key, "order 7".bytes())).len()}-byte signature`', "a 64-byte signature"],
+  ["p256_verify", "crypto.p256_secret()", '`valid: {crypto.p256_verify(try crypto.p256_public(key), "a".bytes(), try crypto.p256_sign(key, "a".bytes()))}`', "valid: true"],
+  ["rsa_verify", "Bytes([1, 0, 1])", '`valid: {crypto.rsa_verify(Bytes([]), key, "a".bytes(), Bytes([]))}`', "valid: false"],
+]

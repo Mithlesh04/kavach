@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: std.json.parse, if-let, operator.compare
+// Uses: std.json.parse, if let, operator.compare
 // expect output: over the limit
 
 use std.json

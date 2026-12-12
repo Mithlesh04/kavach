@@ -5,14 +5,14 @@ about = "term.green takes its text as {how} and gives it back unchanged when out
 spec = "14.13"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.term
 
 fn main() {
     const word = "passed"
     print(term.green({arg}))
 }
-"""
+'''
 expect_output = ["{shown}"]
 columns = ["how", "arg", "shown"]
 rows = [

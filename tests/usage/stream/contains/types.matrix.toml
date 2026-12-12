@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.contains"
+category = "types"
+about = "contains of the sample in a stream of {elem.type}, {fill.name}: {fill.out}."
+spec = "2.22"
+since = "1.0.0"
+source = "ai"
+only = "interp"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: Stream<{elem.type}> = {fill.code}
+    print(items.contains({elem.sample}))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "false" },
+  { name = "one", code = "[{elem.sample}]", out = "true" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "true" },
+  { name = "others", code = "[{elem.other}, {elem.other}]", out = "false" },
+]

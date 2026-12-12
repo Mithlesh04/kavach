@@ -13,6 +13,7 @@
 | [chain-filter-and-join](chain-filter-and-join.kav) | chain | positive | `filter`, `map` and `join` on the items |
 | [places-function-result](places-function-result.kav) | places | positive | A function that turns the items into text |
 | [mix-enumerate](mix-enumerate.kav) | mix | positive | Numbered with `enumerate` |
+| [mix-parallel-map-over-orders.cases.toml](mix-parallel-map-over-orders.cases.toml) | mix | positive, 5 rows | The items handed to `parallel_map`, results in order |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | Empty, nested, an object, text |
 | [misuse-loop-over-an-optional](misuse-loop-over-an-optional.kav) | misuse | negative | A `for` over the optional itself |
 | n/a | fails | | Reading a `Json` never fails (2.12): it gives `none` |

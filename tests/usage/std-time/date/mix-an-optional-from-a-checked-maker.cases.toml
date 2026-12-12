@@ -1,0 +1,41 @@
+schema = 1
+item = "std.time.Date"
+category = "mix"
+about = "A function makes a Date only after checking the month and the month's length, else none, read back with ?., ?? and if let: {name}."
+spec = "14.4, 2.7, 4.1, 4.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "if, return, operator.logic, operator.optional-chain, operator.default, if let, std.time.days_in_month, std.time.Date.iso, std.time.Date.weekday"
+template = '''
+use std.time
+
+fn make(year: Int, month: Int, day: Int) -> time.Date? {
+    if month < 1 or month > 12 {
+        return none
+    }
+    if day < 1 or day > time.days_in_month(year, month) {
+        return none
+    }
+    time.Date(year: year, month: month, day: day)
+}
+
+fn main() {
+    const made = make({year}, {month}, {day})
+    print(made?.iso() ?? "no such day")
+    if let d = made {
+        print(d.weekday())
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "year", "month", "day", "out"]
+rows = [
+  ["a-leap-day",                     "2024", "2",  "29", "2024-02-29\nThursday"],
+  ["february-29-of-a-common-year",   "2026", "2",  "29", "no such day"],
+  ["april-31",                       "2026", "4",  "31", "no such day"],
+  ["month-13",                       "2026", "13", "1",  "no such day"],
+  ["the-last-day-of-the-year",       "2026", "12", "31", "2026-12-31\nThursday"],
+  ["1900-is-not-a-leap-year",        "1900", "2",  "29", "no such day"],
+  ["2000-is-a-leap-year",            "2000", "2",  "29", "2000-02-29\nTuesday"],
+  ["day-zero",                       "2026", "1",  "0",  "no such day"],
+]

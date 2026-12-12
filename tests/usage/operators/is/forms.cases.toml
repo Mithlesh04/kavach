@@ -1,0 +1,24 @@
+schema = 1
+item = "operator.is"
+category = "forms"
+about = "Written as {form}, the type check gives {out}."
+spec = "2.15, 2.6, 4.3, 2.8"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, interface, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["is-in-an-if", "fn grow(cell: Int | String) -> Int {\n    if cell is Int {\n        cell + 1\n    } else {\n        0\n    }\n}\n\n", "print(grow(41), grow(\"x\"))", "42 0"],
+  ["a-match-by-type", "fn grow(cell: Int | String) -> Int {\n    match cell {\n        n: Int => n + 1,\n        _: String => 0,\n    }\n}\n\n", "print(grow(41), grow(\"x\"))", "42 0"],
+  ["not-around-it", "fn is_text(cell: Int | String) -> Bool {\n    not (cell is Int)\n}\n\n", "print(is_text(41), is_text(\"x\"))", "false true"],
+  ["a-variant", "type Shape = Circle(radius: Float) | Square(side: Float)\n\nfn round(shape: Shape) -> Bool {\n    shape is Shape.Circle\n}\n\n", "print(round(Shape.Circle(radius: 1.0)), round(Shape.Square(side: 2.0)))", "true false"],
+  ["a-variant-by-match", "type Shape = Circle(radius: Float) | Square(side: Float)\n\nfn round(shape: Shape) -> Bool {\n    match shape {\n        Shape.Circle(radius: _) => true,\n        _ => false,\n    }\n}\n\n", "print(round(Shape.Circle(radius: 1.0)), round(Shape.Square(side: 2.0)))", "true false"],
+  ["an-interface-value", "interface Pet {\n    fn kind(self) -> String\n}\n\ntype Dog: Pet {\n    name: String\n\n    fn kind(self) -> String {\n        \"dog\"\n    }\n}\n\ntype Fish: Pet {\n    color: String\n\n    fn kind(self) -> String {\n        \"fish\"\n    }\n}\n\nfn is_dog(pet: Pet) -> Bool {\n    pet is Dog\n}\n\n", "print(is_dog(Dog(name: \"Rex\")), is_dog(Fish(color: \"gold\")))", "true false"],
+  ["an-interface-value-by-match", "interface Pet {\n    fn kind(self) -> String\n}\n\ntype Dog: Pet {\n    name: String\n\n    fn kind(self) -> String {\n        \"dog\"\n    }\n}\n\ntype Fish: Pet {\n    color: String\n\n    fn kind(self) -> String {\n        \"fish\"\n    }\n}\n\nfn is_dog(pet: Pet) -> Bool {\n    match pet {\n        _: Dog => true,\n        _ => false,\n    }\n}\n\n", "print(is_dog(Dog(name: \"Rex\")), is_dog(Fish(color: \"gold\")))", "true false"],
+]

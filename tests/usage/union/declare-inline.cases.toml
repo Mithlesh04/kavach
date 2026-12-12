@@ -1,0 +1,19 @@
+schema = 1
+item = "union"
+category = "declare"
+about = "An inline union written as {ty}, with no declaration, holds {make} and prints it."
+spec = "2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {ty} = {make}
+    print(value)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "ty", "make", "shown"]
+rows = [
+  ["inline-written",     "Bool | [Int]",        "[1, 2]", "[1, 2]"],
+  ["inline-none-member", "String | Int | none", "none",   "none"],
+]

@@ -14,7 +14,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [nest-in-a-count](nest-in-a-count.kav) | nest | positive | is_digit is the test inside a count. |
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_digit is called on the last character of a text. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-text-loops-and-optionals.cases.toml](mix-text-loops-and-optionals.cases.toml) | mix | positive, 7 rows | is_digit with continue in a words loop, a match guard, find_index with if let, find with ??, a dict keyed by text, fail and catch, a named argument |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_digit is a method of Char, not of text. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

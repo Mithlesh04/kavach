@@ -1,0 +1,42 @@
+// Item: limit
+// Category: fails
+// About: A call refused by a limit fails with Denied; passed on with try, it ends main, which prints the error and exits with 1.
+// Spec: 8.3, 5.2, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, capability, can, try
+// expect output: paid 40
+// expect exit: 1
+
+type PayError = Declined | Denied(reason: String)
+
+capability Wallet {
+    fn pay(amount: Int) -> Int ! PayError
+}
+
+type TestWallet: Wallet {
+    fn pay(self, amount: Int) -> Int ! PayError {
+        amount
+    }
+}
+
+agent Cashier {
+    can Wallet.pay
+
+    limit Wallet.pay {
+        count <= 1 per day
+    }
+
+    on pay(amount: Int) -> Int ! PayError {
+        try Wallet.pay(amount)
+    }
+}
+
+fn main() ! Error {
+    const cashier = Cashier.start(Wallet: TestWallet())
+    const first = try cashier.pay(40)
+    print(`paid {first}`)
+    const second = try cashier.pay(50)
+    print(`paid {second}`)
+}

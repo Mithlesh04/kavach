@@ -1,0 +1,23 @@
+// Item: std.http.serve
+// Category: places
+// About: http.serve is called with try inside a helper that says uses Net, and main spawns the helper; the server stops when main returns.
+// Spec: 14.11, 8.1, 9.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, std.http.text, std.http.get, std.net.listen
+// Needs: net
+// expect output: shop /menu
+
+use std.http
+use std.net
+
+fn run_shop(listener: Listener) ! NetError uses Net {
+    try http.serve(listener, r => http.text(200, `shop {r.path}`))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _shop = spawn run_shop(listener)
+    print((try http.get(`http://{listener.address()}/menu`)).body.text() ?? "")
+}

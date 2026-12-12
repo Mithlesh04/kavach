@@ -1,0 +1,16 @@
+// Item: kavach-cli.new
+// Category: recipes
+// About: A new project is made, checked and tested, as a developer starts one: each step ends with exit code 0.
+// Spec: 10.5, 10.3, 11.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.check, kavach-cli.test
+// Command: kavach new order-bot
+// Command: kavach check order-bot/src/main.kav
+// Command: kavach test order-bot/src/main.kav
+// expect test pass
+
+fn main() {
+    print("not this one")
+}

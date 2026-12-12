@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if-let, string.split
+// Uses: if let, string.split
 // expect output: example.com
 // expect output: no email
 

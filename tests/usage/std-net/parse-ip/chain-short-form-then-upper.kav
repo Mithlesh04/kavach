@@ -1,0 +1,15 @@
+// Item: std.net.parse_ip
+// Category: chain
+// About: The short form display writes can be changed further, here into capitals.
+// Spec: 14.10, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.upper
+// expect output: 2001:DB8::1
+
+use std.net
+
+fn main() ! Error {
+    print((try net.parse_ip("2001:0db8:0000:0000:0000:0000:0000:0001")).display().upper())
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "std.compress.{func}"
+category = "places"
+about = "compress.{func} may be the call a spawned task runs, and its result comes out of wait."
+spec = "14.21, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = "lz4 frames ".repeat(10).bytes()
+    const task = spawn {call}
+    const result = task.wait() catch Bytes([])
+    print({check})
+}
+'''
+expect_output = ["true"]
+columns = ["func", "call", "check"]
+rows = [
+  ["encode_bytes", "compress.encode_bytes(data, 4, 0)",                                "(try compress.decode(result, Format.Lz4)) == data"],
+  ["decode_bytes", "compress.decode_bytes(compress.encode(data, Format.Lz4), 4, 500)", "result == data"],
+]

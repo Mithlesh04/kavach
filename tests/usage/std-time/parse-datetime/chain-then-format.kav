@@ -1,0 +1,15 @@
+// Item: std.time.parse_datetime
+// Category: chain
+// About: What parse_datetime gives goes on to format with a pattern.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.DateTime.format
+// expect output: 4 Nov 2026, 9:05 PM
+
+use std.time
+
+fn main() ! Error {
+    print((try time.parse_datetime("2026-11-04T21:05:00")).format("D MMM YYYY, h:mm A"))
+}

@@ -1,0 +1,24 @@
+schema = 1
+item = "set.len"
+category = "types"
+about = "A set of {elem.type}, {fill.name}, holds {fill.out} values: equal ones count once."
+spec = "14.2, 2.2"
+since = "1.0.0"
+source = "ai"
+uses = "set.of"
+strength = "pairwise"
+template = '''
+fn main() {
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.len())
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "1" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "2" },
+  { name = "others", code = "Set.of({elem.other})", out = "1" },
+]

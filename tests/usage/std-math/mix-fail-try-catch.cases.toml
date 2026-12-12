@@ -1,0 +1,53 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function that fails when {call} is NaN or infinite is called with try in a loop and caught with a fallback: {a} and {b} add up, {bad} stops the sum."
+spec = "14.5, 5.1, 5.2, 5.3, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "union, error-type, fail, try, catch, for, if, float.is_nan, float.is_infinite, string, std.math.round"
+template = '''
+use std.math
+
+type ReadingError = OutOfRange(reading: Float)
+
+fn checked(reading: Float) -> Float ! ReadingError {
+    const result = {call}
+    if result.is_nan() or result.is_infinite() {
+        fail ReadingError.OutOfRange(reading: reading)
+    }
+    result
+}
+
+fn total(readings: [Float]) -> Float ! ReadingError {
+    let sum = 0.0
+    for reading in readings {
+        sum += try checked(reading)
+    }
+    sum
+}
+
+fn main() {
+    const good = total([{a}, {b}]) catch -1.0
+    print(math.round(good, 4))
+    const bad = total([{a}, {bad}]) catch e => {
+        print(`stopped: {{e}}`)
+        -1.0
+    }
+    print(bad)
+}
+'''
+expect_output = ["{sum}", "stopped: OutOfRange(reading: {bad})", "-1.0"]
+columns = ["case", "func", "call", "a", "b", "bad", "sum"]
+rows = [
+  ["sqrt", "std.math.sqrt", "math.sqrt(reading)", "0.25", "9.0", "-1.0", "3.5"],
+  ["asin", "std.math.asin", "math.asin(reading)", "0.5", "0.25", "2.0", "0.7763"],
+  ["acos", "std.math.acos", "math.acos(reading)", "0.5", "0.25", "2.0", "2.3653"],
+  ["ln", "std.math.ln", "math.ln(reading)", "0.5", "10.0", "-1.0", "1.6094"],
+  ["log10", "std.math.log10", "math.log10(reading)", "0.5", "1000.0", "-1.0", "2.699"],
+  ["log2", "std.math.log2", "math.log2(reading)", "0.5", "8.0", "-1.0", "2.0"],
+  ["log", "std.math.log", "math.log(reading, 3.0)", "9.0", "30.0", "-1.0", "5.0959"],
+  ["gamma", "std.math.gamma", "math.gamma(reading)", "0.5", "5.5", "-1.0", "54.1152"],
+  ["acosh", "std.math.acosh", "math.acosh(reading)", "1.5", "10.0", "0.5", "3.9556"],
+  ["atanh", "std.math.atanh", "math.atanh(reading)", "0.5", "0.25", "2.0", "0.8047"],
+]

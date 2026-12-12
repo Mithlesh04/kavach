@@ -1,0 +1,35 @@
+// Item: std.fs.open
+// Category: mix
+// About: A while loop reads an open file four bytes at a time with read_at, and breaks when a read past the end gives empty bytes.
+// Spec: 14.3, 4.5, 4.6, 2.13, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, let, list.push, bytes.is_empty, bytes.len, bytes.text, operator.default, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: ["abcd", "efgh", "ij"]
+
+use std.fs
+
+fn blocks(path: String) -> [String] ! FsError uses Fs.read {
+    const reader = try fs.open(path)
+    let parts: [String] = []
+    let at = 0
+    while true {
+        const block = try reader.read_at(at, 4)
+        if block.is_empty() {
+            break
+        }
+        parts.push(block.text() ?? "?")
+        at += block.len()
+    }
+    parts
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-open-mix-while"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/letters.txt`, "abcdefghij")
+    print(try blocks(`{dir}/letters.txt`))
+    try fs.remove_all(dir)
+}

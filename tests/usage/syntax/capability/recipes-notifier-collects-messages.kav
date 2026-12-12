@@ -1,0 +1,46 @@
+// Item: capability
+// Category: recipes
+// About: A shop declares a Notify capability; the agent that ships orders tells each customer through it, and a test implementation keeps a count instead of sending.
+// Spec: 8.2, 8.3, 8.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: agent, can, for, try
+// expect output: shipped 101 to asha@example.com
+// expect output: shipped 102 to ravi@example.com
+// expect output: 2 customers told
+
+type NotifyError = Bounced(to: String) | Denied(reason: String)
+
+capability Notify {
+    fn send(to: String, text: String) -> Int ! NotifyError
+}
+
+type CountingNotify: Notify {
+    fn send(self, to: String, text: String) -> Int ! NotifyError {
+        print(`{text} to {to}`)
+        1
+    }
+}
+
+type Order {
+    id: Int
+    email: String
+}
+
+agent Shipper {
+    can Console, Notify
+
+    on ship(order: Order) -> Int ! NotifyError {
+        try Notify.send(order.email, `shipped {order.id}`)
+    }
+}
+
+fn main() ! Error {
+    const shipper = Shipper.start(Notify: CountingNotify())
+    let told = 0
+    for order in [Order(id: 101, email: "asha@example.com"), Order(id: 102, email: "ravi@example.com")] {
+        told += try shipper.ship(order)
+    }
+    print(`{told} customers told`)
+}

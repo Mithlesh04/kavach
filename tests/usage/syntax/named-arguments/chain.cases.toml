@@ -1,0 +1,26 @@
+schema = 1
+item = "named-arguments"
+category = "chain"
+about = "The result of a call with named arguments feeds {next}."
+spec = "3.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.upper, string.len, string.repeat"
+template = '''
+fn label(name: String, prefix: String = "#") -> String {
+    `{{prefix}}{{name}}`
+}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["upper", "label(\"a1\", prefix: \"id-\").upper()", "ID-A1"],
+  ["len", "label(\"a1\", prefix: \"id-\").len()", "5"],
+  ["repeat-after-reversed-names", "label(prefix: \"x\", name: \"y\").repeat(2)", "xyxy"],
+  ["default-left-out-then-upper", "label(name: \"go\").upper()", "#GO"],
+  ["another-named-call", "label(name: label(name: \"7\"), prefix: \"no.\")", "no.#7"],
+]

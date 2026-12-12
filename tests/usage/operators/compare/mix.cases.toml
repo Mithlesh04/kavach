@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.compare"
+category = "mix"
+about = "Comparisons together with {with}."
+spec = "1.8, 2.2, 2.3, 4.3, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.sort_by, list.filter, list.min, list.max, for, match, tuple"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["sort-by-a-tuple", "const people = [(\"Ravi\", 30), (\"Asha\", 30), (\"Meena\", 25)]\n    print(people.sort_by(p => {\n        const (name, age) = p\n        (age, name)\n    }))", "[(\"Meena\", 25), (\"Asha\", 30), (\"Ravi\", 30)]"],
+  ["filter-by-a-chain", "const hours = [8, 9, 12, 17, 20]\n    print(hours.filter(h => 9 <= h < 17))", "[9, 12]"],
+  ["count-in-a-for-loop", "let late = 0\n    for minute in [0, 15, 40, 5] {\n        if minute > 10 {\n            late += 1\n        }\n    }\n    print(late)", "2"],
+  ["a-match-guard", "const temperature = 31\n    const word = match temperature {\n        t if t >= 30 => \"hot\",\n        t if t >= 15 => \"mild\",\n        _ => \"cold\",\n    }\n    print(word)", "hot"],
+  ["text-order-for-min-and-max", "const words = [\"pear\", \"Apple\", \"apple\"]\n    print(words.min() ?? \"\", words.max() ?? \"\")", "Apple pear"],
+]

@@ -5,12 +5,12 @@ about = "A value may be named `{name}`: {why}."
 spec = "1.5, 1.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const {name} = 7
     print({name})
 }
-"""
+'''
 expect_output = ["7"]
 columns = ["name", "why"]
 rows = [

@@ -1,0 +1,187 @@
+schema = 1
+item = "std.random.Key.uniform"
+category = "mix"
+about = "key.uniform is used {with.how}; the key alone fixes each number, so it is the same on every run."
+spec = "14.15, 1.10, 1.11, 2.2, 2.4, 2.6, 2.7, 3.3, 4.1, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.5, 6.2, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.random.key, std.random.Key.fold, if, match, for, continue, list.push, while, break, list.map, dict, record, union, fail, try, catch, operator.optional-chain, operator.default, lambda, shared.update, shared.get, spawn, task.wait"
+strength = "each"
+template = '''
+use std.random
+
+{with.decl}fn main() {
+{with.code}
+}
+'''
+expect_output = ["{with.out}"]
+
+[[axes.with]]
+name = "if-else"
+how = "in the condition of an if that gives a value"
+decl = ""
+out = "step 0: heads\nstep 1: tails"
+code = '''
+    const base = random.key(11)
+    for step in 0..2 {
+        const side = if base.fold(step).uniform<Float>() < 0.5 { "heads" } else { "tails" }
+        print(`step {{step}}: {{side}}`)
+    }'''
+
+[[axes.with]]
+name = "match-guard"
+how = "matched in arms with guards"
+decl = ""
+out = "middle\nhigh\nlow"
+code = '''
+    const base = random.key(11)
+    for step in [0, 2, 6] {
+        const band = match base.fold(step).uniform<Float>() {
+            u if u < 0.25 => "low",
+            u if u < 0.75 => "middle",
+            _ => "high",
+        }
+        print(band)
+    }'''
+
+[[axes.with]]
+name = "for-continue"
+how = "in a for loop that skips draws of 0.5 or more with continue, keeping the steps below"
+decl = ""
+out = "[0, 6, 9]"
+code = '''
+    const base = random.key(11)
+    let low_steps: [Int] = []
+    for step in 0..10 {
+        if base.fold(step).uniform<Float>() >= 0.5 {
+            continue
+        }
+        low_steps.push(step)
+    }
+    print(low_steps)'''
+
+[[axes.with]]
+name = "while-break"
+how = "in a while loop that stops with break at the first step whose draw is below 0.2"
+decl = ""
+out = "6"
+code = '''
+    const base = random.key(11)
+    let step = 0
+    while true {
+        if base.fold(step).uniform<Float>() < 0.2 {
+            break
+        }
+        step += 1
+    }
+    print(step)'''
+
+[[axes.with]]
+name = "collections"
+how = "as Float32 items of a list made by map, and as a dict's value, printed whole"
+decl = ""
+out = '''
+[0.25334162, 0.7230179, 0.93400675]
+{"noise": 0.42402166}'''
+code = '''
+    const base = random.key(11)
+    print([0, 1, 2].map(i => base.fold(i).uniform<Float32>()))
+    print({"noise": random.key(2).uniform<Float32>()})'''
+
+[[axes.with]]
+name = "record-union"
+how = "as a record's field and a union variant's payload, printed whole"
+out = '''
+Sample(step: 6, value: 0.16125674234785148)
+Loud(level: 0.93400675)
+Quiet'''
+decl = '''
+type Sample {
+    step: Int
+    value: Float
+}
+
+type Noise = Quiet | Loud(level: Float32)
+
+fn noise(key: random.Key) -> Noise {
+    const level = key.uniform<Float32>()
+    if level > Float32(0.9) { Noise.Loud(level: level) } else { Noise.Quiet }
+}
+
+'''
+code = '''
+    const base = random.key(11)
+    print(Sample(step: 6, value: base.fold(6).uniform<Float>()))
+    print(noise(base.fold(2)))
+    print(noise(base.fold(0)))'''
+
+[[axes.with]]
+name = "errors"
+how = "in a function that fails when the draw is not below a limit, passed on with try and handled with catch"
+out = "0.2533416670673112\nfailed: 0.7230178832024312 is not below 0.5"
+decl = '''
+fn draw_below(key: random.Key, limit: Float) -> Float ! Error {
+    const u = key.uniform<Float>()
+    if u >= limit {
+        fail Error(`{{u}} is not below {{limit}}`)
+    }
+    u
+}
+
+fn describe(step: Int) -> String ! Error {
+    const u = try draw_below(random.key(11).fold(step), 0.5)
+    `{{u}}`
+}
+
+'''
+code = '''
+    print(describe(0) catch "?")
+    print(describe(1) catch e => `failed: {{e}}`)'''
+
+[[axes.with]]
+name = "optionals"
+how = "called through ?. on an optional key, with ?? for a missing one"
+decl = ""
+out = "0.5\n0.5160133615450886"
+code = '''
+    const missing: random.Key? = none
+    print(missing?.uniform<Float>() ?? 0.5)
+    const found: random.Key? = random.key(6)
+    print(found?.uniform<Float>() ?? 0.5)'''
+
+[[axes.with]]
+name = "closure"
+how = "in a lambda that scales each draw by a local"
+decl = ""
+out = "[2.533416670673112, 7.230178832024312, 9.340067598502252]"
+code = '''
+    const base = random.key(11)
+    const scale = 10.0
+    print([0, 1, 2].map(i => base.fold(i).uniform<Float>() * scale))'''
+
+[[axes.with]]
+name = "shared"
+how = "added into a Shared total, one draw at a time, in order"
+decl = ""
+out = "1.9103663101199677"
+code = '''
+    const base = random.key(11)
+    const total = Shared(0.0)
+    for step in 0..3 {
+        total.update(t => t + base.fold(step).uniform<Float>())
+    }
+    print(total.get())'''
+
+[[axes.with]]
+name = "task"
+how = "in a spawned task, read with wait"
+out = "0.6343406"
+decl = '''
+fn noise_at(key: random.Key) -> Float32 {
+    key.uniform<Float32>()
+}
+
+'''
+code = '''
+    const job = spawn noise_at(random.key(5))
+    print(job.wait() catch Float32(0.0))'''

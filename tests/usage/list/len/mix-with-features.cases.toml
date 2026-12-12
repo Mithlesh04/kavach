@@ -1,0 +1,116 @@
+schema = 1
+item = "list.len"
+category = "mix"
+about = "len {what}."
+spec = "2.2, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["matched-with-a-guard", "is matched, with a guard on the count it names", "4.3, 1.11", "match", '''fn describe(names: [String]) -> String {
+    match names.len() {
+        0 => "nobody",
+        1 => `just {names[0]}`,
+        n if n <= 3 => `{n} people`,
+        n => `a crowd of {n}`,
+    }
+}''', '''print(describe([]))
+    print(describe(["Asha"]))
+    print(describe(["Asha", "Ravi", "Meera"]))
+    print(describe(["a", "b", "c", "d", "e"]))''', "nobody\njust Asha\n3 people\na crowd of 5"],
+  ["while-pop-shrinks-it", "is a while loop's condition while pop takes items off", "1.13, 4.5, 14.2", "module-constant, while, list.pop, operator.default", '''const start = [3, 8, 1]''', '''let stack = start
+    while stack.len() > 1 {
+        const top = stack.pop() ?? 0
+        print(`took {top}, {stack.len()} left`)
+    }''', "took 1, 2 left\ntook 8, 1 left"],
+  ["through-an-optional-field", "is called through ?. on a list field that may be left out", "2.4, 2.7, 4.4", "record, optional, operator.optional-chain, operator.default, for", '''type Order {
+    id: Int
+    items?: [String]
+}''', '''const orders = [Order(id: 1, items: ["tea", "jam"]), Order(id: 2)]
+    for o in orders {
+        print(`order {o.id}: {o.items?.len() ?? 0} items`)
+    }''', "order 1: 2 items\norder 2: 0 items"],
+  ["in-require-and-ensure", "is read by a require and an ensure, around slices that split the list", "7.1, 7.2, 2.3, 2.19, 1.11", "require, ensure, tuple, list", '''fn halves(xs: [Int]) -> ([Int], [Int])
+    require xs.len() % 2 == 0
+    ensure result.0.len() == result.1.len()
+{
+    const mid = xs.len() / 2
+    (xs[:mid], xs[mid:])
+}''', '''print(halves([1, 2, 3, 4]))''', "([1, 2], [3, 4])"],
+  ["checked-in-an-error-function", "is checked in a function that fails, whose error try passes on and main catches", "5.1, 5.2, 5.3, 4.4, 1.11", "error-type, fail, try, catch, if, for", '''type FormError = TooFew(got: Int) | TooMany(got: Int)
+
+fn check_team(players: [String]) -> Int ! FormError {
+    const n = players.len()
+    if n < 2 {
+        fail FormError.TooFew(got: n)
+    }
+    if n > 4 {
+        fail FormError.TooMany(got: n)
+    }
+    n
+}
+
+fn team_line(players: [String]) -> String ! FormError {
+    const n = try check_team(players)
+    `team of {n}`
+}''', '''for team in [["Asha", "Ravi"], ["Meera"], ["a", "b", "c", "d", "e"]] {
+        print(team_line(team) catch e => `refused: {e}`)
+    }''', "team of 2\nrefused: TooFew(got: 1)\nrefused: TooMany(got: 5)"],
+  ["in-a-generic-number-function", "converts to the type parameter of a function bounded by Number", "2.9, 4.4, 1.8", "generics, for, list.is_empty, return", '''fn per_item<T: Number>(items: [T]) -> T {
+    if items.is_empty() {
+        return T(0)
+    }
+    let sum = T(0)
+    for x in items {
+        sum += x
+    }
+    sum / T(items.len())
+}''', '''print(per_item([1.0, 2.0, 4.5]), per_item([7, 8]))''', "2.5 7"],
+  ["in-tasks-kept-in-a-list", "counts each line's words in a task of its own, and the results are added after each wait", "9.1, 5.3, 4.4", "spawn, task.wait, catch, for, list.push, string.words", '''fn word_count(line: String) -> Int {
+    line.words().len()
+}''', '''let tasks: [Task<Int>] = []
+    for line in ["to be or not", "to be", "hello"] {
+        tasks.push(spawn word_count(line))
+    }
+    let total = 0
+    for t in tasks {
+        total += t.wait() catch 0
+    }
+    print(total)''', "7"],
+  ["against-a-default-argument", "is compared with a parameter whose default is a module constant", "1.13, 3.2", "module-constant, named-arguments", '''const max_items = 3
+
+fn fits(cart: [String], room: Int = max_items) -> Bool {
+    cart.len() <= room
+}''', '''print(fits(["tea", "jam"]), fits(["a", "b", "c", "d"]), fits(["a", "b", "c", "d"], room: 5))''', "true false true"],
+  ["of-dict-values-in-if", "of each dict value decides an if in a for loop over the dict", "1.13, 4.1, 4.4", "module-constant, dict, for, if", '''const shelves = {"poetry": ["Kural", "Gitanjali"], "drama": ["Shakuntala"]}''', '''for (name, books) in shelves {
+        if books.len() > 1 {
+            print(`{name}: {books.len()} books`)
+        } else {
+            print(`{name}: one book`)
+        }
+    }''', "poetry: 2 books\ndrama: one book"],
+  ["in-a-test-block", "bounds a while loop of slices, checked by a test block", "7.1, 4.5, 2.19, 11.8, 1.11", "require, while, list.push, list, test, assert", '''fn chunks(items: [Int], size: Int) -> [[Int]]
+    require size > 0
+{
+    let out: [[Int]] = []
+    let at = 0
+    while at < items.len() {
+        out.push(items[at:at + size])
+        at += size
+    }
+    out
+}
+
+test "chunks keep every item" {
+    assert chunks([1, 2, 3, 4, 5], 2).len() == 3
+}''', '''print(chunks([1, 2, 3], 2))''', "[[1, 2], [3]]"],
+]

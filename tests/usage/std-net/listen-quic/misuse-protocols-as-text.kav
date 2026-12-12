@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Fix:
-//     const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+//     const listener = try net.listen_quic("127.0.0.1:0", cert, key, protocols: ["h3"])
 // expect compile error
 
 use std.fs
@@ -15,6 +15,6 @@ use std.net
 fn main() ! Error {
     const cert = try fs.read_text("server.pem")
     const key = try fs.read_text("server.key")
-    const listener = try net.listen_quic("0.0.0.0:4433", cert, key, protocols: "h3")      // error: type-mismatch
+    const listener = try net.listen_quic("127.0.0.1:0", cert, key, protocols: "h3")      // error: type-mismatch
     listener.close()
 }

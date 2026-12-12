@@ -1,0 +1,23 @@
+schema = 1
+item = "operator.default"
+category = "layout"
+about = "`??` written {layout} means what it means on one line."
+spec = "1.1, 1.2, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "comments"
+template = '''
+fn main() {
+    const nick: String? = none
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-before-it-inside-parentheses", "const shown = (nick\n        ?? \"guest\")\n    print(shown)", "guest"],
+  ["broken-after-it-inside-parentheses", "const shown = (nick ??\n        \"guest\")\n    print(shown)", "guest"],
+  ["over-lines-in-an-argument-list", "print(\n        nick\n            ?? \"guest\"\n    )", "guest"],
+  ["no-spaces", "print(nick??\"guest\")", "guest"],
+  ["a-block-comment-between", "print(nick ?? /* no nick */ \"guest\")", "guest"],
+]

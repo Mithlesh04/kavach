@@ -15,5 +15,5 @@ type Basket {
 }
 
 fn main() ! GrpcError {
-    print((try grpc.decode<Basket>(Bytes([10, 3, 1, 2, 3]))).counts.sum())
+    print((try grpc.decode<Basket>(Bytes([10, 3, 1, 2, 3]))).counts.sum(count => count))
 }

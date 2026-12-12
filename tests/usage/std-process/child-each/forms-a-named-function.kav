@@ -1,0 +1,25 @@
+// Item: std.process.Child.each
+// Category: forms
+// About: each takes a named function as well as a lambda.
+// Spec: 14.23, 3.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, match
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn show(out: Output) -> Bool {
+    match out {
+        Output.Out(line) => print(line.starts_with("git")),
+        Output.Err(line) => print(`! {line}`),
+    }
+    true
+}
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    child.each(show)
+}

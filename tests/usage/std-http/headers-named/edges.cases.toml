@@ -1,0 +1,24 @@
+schema = 1
+item = "std.http.Request.headers_named"
+category = "edges"
+about = "headers_named gives {shown} when {name}."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/", headers: {headers}, body: Bytes([]))
+    print(r.headers_named("accept"))
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "headers", "shown"]
+rows = [
+  ["there-are-no-headers",          '[]',                                                                          '[]'],
+  ["no-header-has-the-name",        '[Header(name: "cookie", value: "a=1")]',                                      '[]'],
+  ["the-value-is-empty",            '[Header(name: "accept", value: "")]',                                         '[""]'],
+  ["a-value-holds-commas",          '[Header(name: "accept", value: "text/html, application/json")]',             '["text/html, application/json"]'],
+  ["a-name-only-starts-the-same",   '[Header(name: "accept-language", value: "hi")]',                              '[]'],
+]

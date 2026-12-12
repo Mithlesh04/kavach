@@ -1,0 +1,23 @@
+// Item: ask
+// Category: stages
+// About: Under kavach test, an ask in a test block gets a generated answer of its type and never calls a model, so an answer is always one to five stars.
+// Spec: 11.8, 11.6, 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, assert, try
+// Stages: test
+// expect test pass
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn stars(review: String) -> Int<range: 1..=5> ! AiError uses Ai {
+    try ask<Int<range: 1..=5>>(`Stars for: {review}`, model: offline())
+}
+
+test "a generated answer fits its type" uses Ai {
+    const given = try stars("lovely chai")
+    assert 1 <= given <= 5
+}

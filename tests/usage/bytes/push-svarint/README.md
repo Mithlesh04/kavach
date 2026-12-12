@@ -15,6 +15,7 @@ Conformance: [bytes-push-signed-varints](../../../conformance/02-types/bytes-pus
 | n/a | chain | | It gives nothing, so nothing can follow it |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
 | [mix-with-push-varint](mix-with-push-varint.kav) | mix | positive | push_svarint and push_varint add to the same Bytes, and read_svarint reads at next. |
+| [mix-with-loops-and-records.cases.toml](mix-with-loops-and-records.cases.toml) | mix | positive, 5 rows | push_svarint in loops over a list and a dict keyed by text, read back in a while loop, in a record method, and of a value a match chose |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | push_svarint of numbers at the edges of one and two bytes. |
 | [misuse-float-number](misuse-float-number.kav) | misuse | negative | push_svarint takes an Int, not a Float. |
 | n/a | fails | | It never fails: every `Int` has a signed LEB128 form |

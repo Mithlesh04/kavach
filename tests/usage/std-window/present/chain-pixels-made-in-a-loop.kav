@@ -10,7 +10,9 @@
 
 use std.window
 
-fn gradient(width: Int, height: Int) -> [UInt8] {
+fn gradient(width: Int, height: Int) -> [UInt8]
+    require width >= 2 and height >= 2
+{
     let pixels: [UInt8] = []
     for y in 0..height {
         for x in 0..width {

@@ -13,6 +13,7 @@
 | [chain-days-in-a-year](chain-days-in-a-year.kav) | chain | positive | `map`, then `sum` |
 | [places-in-a-require](places-in-a-require.kav) | places | positive | in a function's `require` |
 | [mix-match-on-february](mix-match-on-february.kav) | mix | positive | its result matched |
+| [mix-months-grouped-by-length-in-a-dict.cases.toml](mix-months-grouped-by-length-in-a-dict.cases.toml) | mix | positive, 4 rows | months grouped by length in a dict of lists, a range's `sum` with a lambda |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | years 1 and 9999, 2400 and 2100 |
 | [misuse-the-year-left-out](misuse-the-year-left-out.kav) | misuse | negative | one argument |
 | [fails-month-thirteen-worked-out](fails-month-thirteen-worked-out.kav) | fails | failure | a month of 13 worked out while running breaks the `require`: a panic |

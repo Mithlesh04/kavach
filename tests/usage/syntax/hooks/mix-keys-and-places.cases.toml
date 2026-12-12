@@ -1,0 +1,180 @@
+schema = 1
+item = "hooks"
+category = "mix"
+about = "A hook {what}."
+spec = "3.11, 3.2, 2.9, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 1.9, 2.7, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "site_id, for, if, match, while, continue, if let, catch, return, operator.default, generics, named-arguments, block, dict, record, tuple, list.push, int.convert, string.starts_with"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["key-in-an-if-branch-in-a-for", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    let ids: [Int] = []
+    for n in [5, -1, 8, 5] {
+        if n > 0 {
+            ids.push(use_id(key: n))
+        }
+    }
+    print(ids.len(), ids[0] == ids[2], ids[0] != ids[1])''', "3 true true", "called with a key inside an if branch in a for loop: the same key at the one place gives the same id"],
+  ["key-in-match-arms-with-a-guard", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    let ids: [Int] = []
+    for size in [3, 12, 3, 40] {
+        const id = match size {
+            s if s > 10 => use_id(key: "big"),
+            s => use_id(key: s),
+        }
+        ids.push(id)
+    }
+    print(ids[0] == ids[2], ids[1] == ids[3], ids[0] != ids[1])''', "true true true", "called with a key in two match arms, one with a guard: each arm is a place of its own"],
+  ["key-in-a-catch-handler", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+fn inputs() -> [String] {
+    ["4", "x", "7", "x"]
+}
+
+''', '''
+    let bad: [Int] = []
+    for text in inputs() {
+        const _ = Int(text) catch _ => {
+            bad.push(use_id(key: text))
+            0
+        }
+    }
+    print(bad.len(), bad[0] == bad[1])''', "2 true", "called with a key inside a catch handler, which runs only for the texts that aren't numbers"],
+  ["key-after-an-early-return", '''
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+fn label_for(name: String) -> String {
+    if name == "" {
+        return "blank"
+    }
+    use_label(name, key: name)
+}
+
+''', '''
+    print(label_for(""), label_for("a").starts_with("a#"))''', "blank true", "called with a key after an early return, in a function that becomes a hook"],
+  ["key-on-the-right-of-a-default", '''
+hook fn use_label(name: String) -> String {
+    `{name}#{site_id()}`
+}
+
+''', '''
+    const names: [String?] = [none, "asha", none]
+    let shown: [String] = []
+    for name in names {
+        shown.push(name ?? use_label("guest", key: "guest"))
+    }
+    print(shown[1], shown[0] == shown[2])''', "asha true", "called with a key on the right of `??`, only for the missing names"],
+  ["key-in-a-while-loop", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    let ids: [Int] = []
+    let n = 0
+    while n < 4 {
+        ids.push(use_id(key: n % 2))
+        n += 1
+    }
+    print(ids[0] == ids[2], ids[1] == ids[3], ids[0] != ids[1])''', "true true true", "called with a key in a while loop, the key worked out from the count"],
+  ["key-in-an-if-let-branch", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    const found: [String?] = ["tea", none, "tea"]
+    let ids: [Int] = []
+    for item in found {
+        if let name = item {
+            ids.push(use_id(key: name))
+        }
+    }
+    print(ids.len(), ids[0] == ids[1])''', "2 true", "called with a key in an if let branch, only for the names that are there"],
+  ["key-in-a-labeled-loop", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    let ids: [Int] = []
+    outer: for row in [[1, 2], [3, 1]] {
+        for cell in row {
+            if cell == 2 {
+                continue outer
+            }
+            ids.push(use_id(key: cell))
+        }
+    }
+    print(ids.len(), ids[0] == ids[2])''', "3 true", "called with a key in an inner loop that `continue outer` leaves early"],
+  ["generic-with-a-bound", '''
+hook fn use_larger<T: Comparable>(a: T, b: T) -> (T, Int) {
+    const larger = if a > b { a } else { b }
+    (larger, site_id())
+}
+
+''', '''
+    print(use_larger(3, 9))
+    print(use_larger("pear", "fig"))''', "(9, 1)\n(\"pear\", 2)", "that is generic, with a `Comparable` bound, gives the larger value and the id of each place"],
+  ["default-argument", '''
+hook fn use_label(name: String = "item") -> String {
+    `{name}#{site_id()}`
+}
+
+''', '''
+    print(use_label())
+    print(use_label(name: "cart"))''', "item#1\ncart#2", "with a parameter's default, called without it and by name"],
+  ["values-of-a-dict", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    const slots = {"menu": use_id(), "footer": use_id()}
+    print(slots)''', "{\"menu\": 1, \"footer\": 2}", "called twice in one dict literal, numbered in the order written"],
+  ["a-record-field", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+type Slot {
+    name: String
+    id: Int
+}
+
+''', '''
+    print(Slot(name: "cart", id: use_id()))''', "Slot(name: \"cart\", id: 1)", "called for a record's field"],
+  ["a-blocks-value", '''
+hook fn use_id() -> Int {
+    site_id()
+}
+
+''', '''
+    const id = {
+        const base = 10
+        base + use_id()
+    }
+    print(id)''', "11", "called in a plain block, which runs every time the code around it runs, as the block's last value"],
+]

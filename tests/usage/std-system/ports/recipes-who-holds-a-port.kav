@@ -12,7 +12,7 @@
 
 use std.system
 
-fn holder(ports: [PortUse], port: Int) -> String {
+fn holder(ports: [system.PortUse], port: Int) -> String {
     const held = ports.find(p => p.port == port and p.state == "listen")
     if let p = held {
         return `{port} is held by {p.program}`
@@ -22,8 +22,8 @@ fn holder(ports: [PortUse], port: Int) -> String {
 
 fn main() uses System.critical.read, Console {
     const ports = [
-        PortUse(protocol: "tcp", address: "0.0.0.0", port: 8080, state: "listen", pid: 77, program: "nginx"),
-        PortUse(protocol: "udp", address: "0.0.0.0", port: 3000, state: "", pid: 78, program: "dns"),
+        system.PortUse(protocol: "tcp", address: "0.0.0.0", port: 8080, state: "listen", pid: 77, program: "nginx"),
+        system.PortUse(protocol: "udp", address: "0.0.0.0", port: 3000, state: "", pid: 78, program: "dns"),
     ]
     print(holder(ports, 8080))
     print(holder(ports, 3000))

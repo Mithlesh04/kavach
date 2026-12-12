@@ -1,0 +1,22 @@
+// Item: std.tasks.Priority
+// Category: misuse
+// About: A priority's variant written alone, High, is refused: a variant is always written with its type.
+// Spec: 9.9, 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.tasks
+//
+//     fn main() {
+//         const level: tasks.Priority = tasks.Priority.High
+//         print(level)
+//     }
+// expect compile error
+
+use std.tasks
+
+fn main() {
+    const level: tasks.Priority = High    // error: variant
+    print(level)
+}

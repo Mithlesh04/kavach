@@ -5,14 +5,14 @@ about = "chunks of {items} in lists of {size} is {result}: {name}."
 spec = "14.9"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.collections
 
 fn main() {
     const items: [Int] = {items}
     print(collections.chunks(items, {size}))
 }
-"""
+'''
 expect_output = ["{result}"]
 columns = ["name", "items", "size", "result"]
 rows = [

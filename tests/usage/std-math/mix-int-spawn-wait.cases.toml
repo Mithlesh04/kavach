@@ -1,0 +1,36 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "Two tasks each work out {call} for {a} and {b}, waited for in order with a fallback."
+spec = "14.5, 9.1, 5.3, 1.10, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch"
+template = '''
+use std.math
+
+fn work(count: Int) -> {type} {
+    {call}
+}
+
+fn main() {
+    const first = spawn work({a})
+    const second = spawn work({b})
+    print(first.wait() catch {fallback}, second.wait() catch {fallback})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "call", "type", "fallback", "a", "b", "out"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "Int", "-1", "6", "13", "6 1"],
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "Int?", "-1", "6", "9_223_372_036_854_775_807", "12 none"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count)", "Bool", "false", "6", "13", "false true"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "Int", "-1", "6", "13", "720 6227020800"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "Int", "-1", "6", "13", "2 3"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "Int?", "-1", "6", "5_000_000_000", "15 none"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "Int?", "-1", "6", "3_037_000_501", "30 none"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "Int", "-1", "6", "13", "4 3"],
+  ["min", "std.math.min", "math.min(count, 5)", "Int", "-1", "6", "13", "5 5"],
+  ["max", "std.math.max", "math.max(count, 5)", "Int", "-1", "6", "13", "6 13"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "Int", "-1", "6", "13", "6 6"],
+]

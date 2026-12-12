@@ -1,0 +1,26 @@
+schema = 1
+item = "std.uuid.Uuid.compare"
+category = "forms"
+about = "{op} compares two UUIDs by their bits: {result}."
+spec = "14.36, 1.8, 2.16"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.uuid
+
+fn main() {
+    const a = uuid.Uuid(high: 0, low: 1)
+    const b = uuid.Uuid(high: 0, low: 2)
+    print(a {op} b)
+}
+'''
+expect_output = ["{result}"]
+columns = ["name", "op", "result"]
+rows = [
+  ["less",           "<",  "true"],
+  ["less-or-equal",  "<=", "true"],
+  ["greater",        ">",  "false"],
+  ["greater-equal",  ">=", "false"],
+  ["equal",          "==", "false"],
+  ["not-equal",      "!=", "true"],
+]

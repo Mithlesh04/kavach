@@ -1,0 +1,24 @@
+schema = 1
+item = "std.compress.decode_bytes"
+category = "edges"
+about = "compress.decode_bytes with {way}."
+spec = "14.21"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.compress
+
+fn main() ! CompressError {
+    const data = {data}
+    const packed = compress.encode(data, Format.{format})
+    print((try compress.decode_bytes(packed, {number}, {most})).len())
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "way", "data", "format", "number", "most", "out"]
+rows = [
+  ["no-bytes-most-zero",  "no bytes and a most of 0",                 "Bytes([])",                 "Zstd",    "2", "0",   "0"],
+  ["most-is-the-length",  "most exactly the length of the data",      '"abc".repeat(10).bytes()',  "Brotli",  "3", "30",  "30"],
+  ["one-byte",            "one byte",                                 "Bytes([255])",              "Lz4",     "4", "1",   "1"],
+  ["unicode-text",        "UTF-8 text past ASCII",                    '"नमस्ते".bytes()',          "Deflate", "1", "100", "18"],
+]

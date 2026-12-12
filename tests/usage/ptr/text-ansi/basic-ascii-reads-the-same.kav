@@ -1,0 +1,28 @@
+// Item: ptr.text_ansi
+// Category: basic
+// About: text_ansi() copies text in the system's ANSI code page; plain ASCII reads the same on every system.
+// Spec: 6.4, 10.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.write, ptr.free, for
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: chai
+
+fn main() {
+    unsafe {
+        const word: Ptr<UInt8> = alloc(5)
+        const letters: [UInt8] = [99, 104, 97, 105]
+        for i in 0..letters.len() {
+            word.write(i, letters[i])
+        }
+        print(word.text_ansi() ?? "?")
+        free(word)
+    }
+}

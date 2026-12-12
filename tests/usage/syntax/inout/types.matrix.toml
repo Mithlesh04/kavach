@@ -1,0 +1,42 @@
+schema = 1
+item = "inout"
+category = "types"
+about = "An inout {elem.type} {form.about}, and the caller sees the new value."
+spec = "3.9, 2.1, 2.9, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "let, generics, list"
+strength = "pairwise"
+template = """
+{form.top}fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+
+[[axes.form]]
+name = "set-in-a-function"
+about = "is set in a function"
+top = "fn set(inout value: {elem.type}, to: {elem.type}) {\n    value = to\n}\n\n"
+body = "let value: {elem.type} = {elem.other}\n    set(value, {elem.sample})\n    print(value)"
+
+[[axes.form]]
+name = "set-in-a-generic-function"
+about = "is set in a generic function"
+top = "fn set<T>(inout value: T, to: T) {\n    value = to\n}\n\n"
+body = "let value: {elem.type} = {elem.other}\n    set(value, {elem.sample})\n    print(value)"
+
+[[axes.form]]
+name = "a-list-item"
+about = "is a list item set in a function"
+top = "fn set(inout value: {elem.type}, to: {elem.type}) {\n    value = to\n}\n\n"
+body = "let values: [{elem.type}] = [{elem.other}]\n    set(values[0], {elem.sample})\n    print(values[0])"
+
+[[axes.form]]
+name = "swapped"
+about = "is swapped with another"
+top = "fn swap<T>(inout a: T, inout b: T) {\n    const kept = a\n    a = b\n    b = kept\n}\n\n"
+body = "let first: {elem.type} = {elem.other}\n    let second: {elem.type} = {elem.sample}\n    swap(first, second)\n    print(first)"

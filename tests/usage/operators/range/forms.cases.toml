@@ -1,0 +1,27 @@
+schema = 1
+item = "operator.range"
+category = "forms"
+about = "Written as {form}, the numbers are {out}."
+spec = "1.8, 2.2, 2.19, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "list, for, slicing"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["end-left-out", "", "print((2..5).to_list())", "[2, 3, 4]"],
+  ["end-taken-in", "", "print((2..=4).to_list())", "[2, 3, 4]"],
+  ["the-list-written-out", "", "print([2, 3, 4])", "[2, 3, 4]"],
+  ["counted-by-a-for", "", "let seen: [Int] = []\n    for n in 2..5 {\n        seen.push(n)\n    }\n    print(seen)", "[2, 3, 4]"],
+  ["a-slice-of-a-range-that-never-ends", "", "print((2..infinity)[:3])", "[2, 3, 4]"],
+  ["kept-in-a-typed-const", "", "const span: Range<Int> = 2..5\n    print(span.to_list())", "[2, 3, 4]"],
+  ["given-as-a-parameter", "fn numbers(span: Range<Int>) -> [Int] {\n    span.to_list()\n}\n\n", "print(numbers(2..=4))", "[2, 3, 4]"],
+  ["printed-left-out", "", "print(2..5)", "2..5"],
+  ["printed-taken-in", "", "print(2..=4)", "2..5"],
+  ["the-two-forms-are-equal", "", "print(2..=4 == 2..5)", "true"],
+]

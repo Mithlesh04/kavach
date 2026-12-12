@@ -1,0 +1,21 @@
+// Item: list.slice
+// Category: basic
+// About: A slice of a list a GPU map left in GPU memory is made there, and gives the CPU's items.
+// Spec: 15.4, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, list.map
+// Needs: gpu
+// Env: KAVACH_GPU=on
+// expect output: [2, 3, 4]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [0, 1, 2, 3, 4, 5]
+    xs = xs.map(step)
+    print(xs[1:4])
+}

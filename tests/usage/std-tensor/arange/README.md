@@ -7,3 +7,5 @@ Experimental (spec [12.8](../../../../docs/spec/12-maintainability.md#128-stable
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-by-four](basic-by-four.kav) | basic | positive | numbers by a step |
+| [basic-counting-down](basic-counting-down.kav) | basic | positive | a negative step: from 1.0 down to 0.25 |
+| n/a | forms, layout, inputs, types, nest, chain, places, mix, edges, misuse, fails, recipes, stages | | experimental (spec 12.8): basic cases only until it is stable |

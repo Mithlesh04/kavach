@@ -1,0 +1,24 @@
+schema = 1
+item = "task.wait"
+category = "types"
+about = "A task started with {kind} that gives a {elem.type} gives it back through wait unchanged."
+spec = "9.1, 9.8, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, try"
+strength = "pairwise"
+template = """
+fn make() -> {elem.type} {
+    {elem.sample}
+}
+
+fn main() ! Error {
+    const job = {kind} make()
+    print(try job.wait())
+}
+"""
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+kind = ["spawn", "spawn thread", "spawn cores"]

@@ -1,0 +1,32 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} writes an event held in a module constant, worked out before main starts."
+spec = "14.12, 1.13, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, module-constant, record"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Booted: LogEvent {
+    version: String
+    workers: Int
+}
+
+const boot = Booted(version: "1.4", workers: 2)
+
+fn main() {
+    log.{func}(boot)
+    print("ready")
+}
+'''
+expect_output = ["{upper} Booted(version: \"1.4\", workers: 2)", "ready"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

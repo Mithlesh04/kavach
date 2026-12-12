@@ -1,0 +1,34 @@
+// Item: std.net.bind
+// Category: mix
+// About: Three tasks each bind a UDP socket at port 0; main waits for them in order and keeps every socket open, so their addresses, gathered in a set, are three different ones on the same host.
+// Spec: 14.10, 9.1, 14.2, 4.4, 2.19
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn, task.wait, for, set.of, set.add, set.len, list.all, lambda, std.net.UdpSocket.address, std.net.UdpSocket.close
+// Needs: net
+// expect output: 3 addresses
+// expect output: all on the loopback host: true
+
+use std.net
+
+fn main() ! Error {
+    const tasks = [
+        spawn net.bind("127.0.0.1:0"),
+        spawn net.bind("127.0.0.1:0"),
+        spawn net.bind("127.0.0.1:0"),
+    ]
+    let sockets: [UdpSocket] = []
+    for task in tasks {
+        sockets.push(try task.wait())
+    }
+    let addresses = Set.of(sockets[0].address())
+    for sock in sockets[1:] {
+        addresses.add(sock.address())
+    }
+    print(`{addresses.len()} addresses`)
+    print(`all on the loopback host: {sockets.all(sock => sock.address().starts_with("127.0.0.1:"))}`)
+    for sock in sockets {
+        sock.close()
+    }
+}

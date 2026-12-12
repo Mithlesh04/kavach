@@ -13,13 +13,13 @@
 
 use std.system
 
-fn nearly_full(v: Volume) -> Bool {
+fn nearly_full(v: system.Volume) -> Bool {
     v.total > 0 and v.available * 10 < v.total
 }
 
 fn main() {
-    const pen = Volume(path: "/media/usage/PEN", label: "PEN", file_system: "vfat", total: 1_000, available: 50, removable: true)
-    const data = Volume(path: "/data", label: "DATA", file_system: "ext4", total: 1_000, available: 600, removable: false)
+    const pen = system.Volume(path: "/media/usage/PEN", label: "PEN", file_system: "vfat", total: 1_000, available: 50, removable: true)
+    const data = system.Volume(path: "/data", label: "DATA", file_system: "ext4", total: 1_000, available: 600, removable: false)
     print(nearly_full(pen))
     print(nearly_full(data))
     const volumes = system.volumes()

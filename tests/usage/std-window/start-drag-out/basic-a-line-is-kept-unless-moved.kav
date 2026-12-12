@@ -1,0 +1,25 @@
+// Item: std.window.start_drag_out
+// Category: basic
+// About: A list removes a line the person dragged out only when the other program moved it; on the fake window no one drops, so the drag is `Cancelled` and the line is kept.
+// Spec: 14.22.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, match
+// expect test pass
+
+use std.window
+
+/// What the list does with `line` after the person dragged it out.
+fn after_drag(win: AppWindow, line: String) -> String uses Window {
+    match win.start_drag_out(text: line) {
+        DragOutcome.Moved => "removed",
+        DragOutcome.Unavailable => "drag it another way",
+        _ => "kept",
+    }
+}
+
+test "nobody drops on the fake window, so the line is kept" uses Window with Window = fake {
+    const win = try window.open("Shopping", 640, 480)
+    assert after_drag(win, "buy milk") == "kept"
+}

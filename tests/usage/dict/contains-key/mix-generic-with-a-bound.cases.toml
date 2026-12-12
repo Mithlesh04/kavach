@@ -1,0 +1,32 @@
+schema = 1
+item = "dict.contains_key"
+category = "mix"
+about = "A generic function with a Number bound adds the values of the keys it finds, for {id}."
+spec = "2.2, 2.9, 2.7, 4.1, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "generics, for, if, operator.default"
+template = '''
+fn total_known<K, V: Number>(prices: {{K: V}}, wanted: [K]) -> V {{
+    let sum = V(0)
+    for key in wanted {{
+        if prices.contains_key(key) {{
+            sum += prices[key] ?? V(0)
+        }}
+    }}
+    sum
+}}
+
+fn main() {{
+    print(total_known({prices}, {wanted}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "prices", "wanted", "shown"]
+rows = [
+  ["text-keys-int-values",   '{"tea": 30, "jam": 45}',  '["tea", "milk", "jam"]',  "75"],
+  ["int-keys-float-values",  '{1: 0.5, 2: 0.25}',       '[2, 3, 2]',               "0.5"],
+  ["char-keys",              "{'a': 2, 'b': 3}",        "['a', 'c', 'a']",         "4"],
+  ["minus-zero-finds-zero",  '{0.0: 5}',                '[-0.0]',                  "5"],
+  ["nothing-found",          '{"tea": 30}',             '["salt"]',                "0"],
+]

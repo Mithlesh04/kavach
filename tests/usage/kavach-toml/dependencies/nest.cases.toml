@@ -1,0 +1,24 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "nest"
+about = "An entry written {form} is a table of its own, with path, can and unsafe, so the dependency prints what it is granted."
+spec = "10.12, 10.11, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), uses"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n{entry}\n", "libs/receipts/kavach.toml" = "[package]\nname = \"receipts\"\nversion = \"0.1.0\"\n", "libs/receipts/src/lib.kav" = "pub(out) fn show(total: Int) uses Console {\n    print(`total {{total}}`)\n}\n" }
+template = '''
+use receipts
+
+fn main() {
+    receipts.show(245)
+}
+'''
+expect_output = ["total 245"]
+columns = ["name", "form", "entry"]
+rows = [
+  ["sub-table",             "as a [dependencies.receipts] table",          "[dependencies.receipts]\npath = \"libs/receipts\"\ncan = [\"Console\"]" ],
+  ["sub-table-all-keys",    "as a table with every key a path entry has",  "[dependencies.receipts]\npath = \"libs/receipts\"\ncan = [\"Console\"]\nunsafe = false" ],
+  ["inline-all-keys",       "as an inline table with every key",           "[dependencies]\nreceipts = { path = \"libs/receipts\", can = [\"Console\"], unsafe = false }" ],
+  ["inline-can-on-lines",   "as an inline table whose can list spans lines", "[dependencies]\nreceipts = { path = \"libs/receipts\", can = [\n    \"Console\",\n] }" ],
+]

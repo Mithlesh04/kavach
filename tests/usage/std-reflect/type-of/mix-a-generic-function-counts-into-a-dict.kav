@@ -1,0 +1,24 @@
+// Item: std.reflect.type_of
+// Category: mix
+// About: In a generic function bound to Number, type_of gives the type each call gave T, and a for loop counts the names into a dict that prints whole.
+// Spec: 14.32, 2.9, 2.2, 2.7, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: generics, for, dict, let, operator.default
+// expect output: {"Int": 2, "Float": 1, "Int8": 1}
+
+use std.reflect
+
+fn type_name<T: Number>(x: T) -> String {
+    `{reflect.type_of(x)}`
+}
+
+fn main() {
+    const small: Int8 = 3
+    let counts: {String: Int} = {:}
+    for name in [type_name(2), type_name(2.5), type_name(small), type_name(7)] {
+        counts[name] = (counts[name] ?? 0) + 1
+    }
+    print(counts)
+}

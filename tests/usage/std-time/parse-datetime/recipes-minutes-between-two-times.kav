@@ -1,0 +1,18 @@
+// Item: std.time.parse_datetime
+// Category: recipes
+// About: Read a start and an end typed as text, and say how many minutes apart they are in UTC.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.zone, std.time.Zone.moment
+// expect output: 105 minutes
+
+use std.time
+
+fn main() ! Error {
+    const utc = try time.zone("UTC")
+    const start = utc.moment(try time.parse_datetime("2026-11-04T09:05"))
+    const end = utc.moment(try time.parse_datetime("2026-11-04T10:50"))
+    print(`{(end - start) / 60_000} minutes`)
+}

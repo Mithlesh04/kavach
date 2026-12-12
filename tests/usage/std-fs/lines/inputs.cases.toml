@@ -1,0 +1,35 @@
+schema = 1
+item = "std.fs.lines"
+category = "inputs"
+about = "fs.lines takes the path as {way}."
+spec = "14.3"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+template = '''
+use std.fs
+
+fn log_path(dir: String) -> String {
+    `{{dir}}/app.log`
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-lines-inputs-{case}"
+    const path = log_path(dir)
+    try fs.create_dir(dir)
+    try fs.write_text(path, `one\ntwo`)
+    for line in try fs.lines({path}) {
+        print(line)
+    }
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["one", "two"]
+columns = ["case", "way", "path"]
+rows = [
+  ["variable",   "a variable",              "path"],
+  ["template",   "a template",              "`{dir}/app.log`"],
+  ["joined",     "text joined with +",      'dir + "/app.log"'],
+  ["call",       "a call's result",         "log_path(dir)"],
+  ["named",      "a named argument",        "path: path"],
+]

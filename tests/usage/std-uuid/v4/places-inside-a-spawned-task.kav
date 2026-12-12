@@ -1,0 +1,17 @@
+// Item: std.uuid.v4
+// Category: places
+// About: A spawned task makes a v4 UUID, and it comes back through wait.
+// Spec: 14.36, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// expect output: 4
+
+use std.uuid
+
+fn main() {
+    const task = spawn uuid.v4()
+    const id = task.wait() catch _ => uuid.Uuid(high: 0, low: 0)
+    print(id.version())
+}

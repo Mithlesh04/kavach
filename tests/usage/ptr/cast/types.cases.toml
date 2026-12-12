@@ -1,0 +1,29 @@
+schema = 1
+item = "ptr.cast"
+category = "types"
+about = "The bits of the {from} {value} read as a {to} are {shown}."
+spec = "6.4"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cell: Ptr<{from}> = alloc(1)
+        cell.write(0, {value})
+        print(cell.cast<{to}>().read(0))
+        free(cell)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["case", "from", "value", "to", "shown"]
+rows = [
+  ["int8-to-uint8",     "Int8",   "-1",                  "UInt8",   "255"],
+  ["int32-to-uint32",   "Int32",  "-1",                  "UInt32",  "4294967295"],
+  ["uint32-to-float32", "UInt32", "1065353216",          "Float32", "1.0"],
+  ["uint64-to-float",   "UInt64", "4607182418800017408", "Float",   "1.0"],
+  ["float-to-int",      "Float",  "0.0",                 "Int",     "0"],
+]

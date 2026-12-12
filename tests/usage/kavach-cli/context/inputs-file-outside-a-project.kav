@@ -1,0 +1,23 @@
+// Item: kavach-cli.context
+// Category: inputs
+// About: kavach context takes a name and a file outside any project, which it checks on every call as it has no index.
+// Spec: 13.4, 13.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach context total_paid orders.kav
+// File: orders.kav
+//     type Order {
+//         id: Int
+//         amount: Int
+//         paid: Bool
+//     }
+//
+//     fn total_paid(orders: [Order]) -> Int {
+//         orders.filter(o => o.paid).sum(o => o.amount)
+//     }
+// expect exit: 0
+
+fn main() {
+    print("not this one")
+}

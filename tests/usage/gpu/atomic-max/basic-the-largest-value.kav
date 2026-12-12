@@ -1,0 +1,23 @@
+// Item: std.gpu.atomic_max
+// Category: basic
+// About: Many runs keep the largest of their values in one item.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, std.gpu.run, inout
+// Needs: gpu
+// expect output: [9]
+
+use std.gpu
+
+gpu kernel fn largest(i: Int32, inout highest: [UInt32], values: [UInt32]) {
+    const _ = gpu.atomic_max(highest[0], values[i])
+}
+
+fn main() {
+    let highest: [UInt32] = [0]
+    const values: [UInt32] = [7, 2, 9, 4]
+    gpu.run(largest, values.len(), highest, values)
+    print(highest)
+}

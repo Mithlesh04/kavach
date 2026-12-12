@@ -1,0 +1,32 @@
+// Item: std.net.Connection.read_stream
+// Category: misuse
+// About: read_stream: a `Bytes?` kept as `Bytes` is refused.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: net
+// Fix:
+//     const data = (try conn.read_stream(0)) ?? Bytes([])
+// expect compile error
+
+use std.net
+
+fn drain(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    while true {
+        const _piece = (try conn.read()) ?? break
+    }
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const server = spawn drain(listener)
+    const conn = try net.connect(listener.address())
+    const data: Bytes = try conn.read_stream(0)      // error: type-mismatch
+    print(data.len())
+    conn.close()
+    try server.wait()
+    listener.close()
+}

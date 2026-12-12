@@ -1,0 +1,24 @@
+schema = 1
+item = "kavach-toml.env.file"
+category = "forms"
+about = "[env] file = \".env.local\" written {form} is the same setting, so the program reads .env.local, not .env."
+spec = "10.13, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n", ".env" = "SHOP_PORT=8080\n", ".env.local" = "SHOP_PORT=9000\n" }
+template = '''
+fn main() {
+    print(reveal(env("SHOP_PORT") catch "unset"))
+}
+'''
+expect_output = ["9000"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under an [env] header",            "[env]\nfile = \".env.local\"" ],
+  ["dotted",          "as a dotted key at the top",       "env.file = \".env.local\"" ],
+  ["inline",          "as an inline table",               "env = { file = \".env.local\" }" ],
+  ["literal-string",  "as a literal string",              "[env]\nfile = '.env.local'" ],
+  ["quoted-key",      "with its key in quotes",           "[env]\n\"file\" = \".env.local\"" ],
+  ["with-vars",       "beside [env.vars] in one inline table", "env = { file = \".env.local\", vars = { SHOP_MODE = \"test\" } }" ],
+]

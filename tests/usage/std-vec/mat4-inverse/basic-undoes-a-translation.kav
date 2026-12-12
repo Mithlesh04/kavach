@@ -1,0 +1,16 @@
+// Item: std.vec.Mat4.inverse
+// Category: basic
+// About: The inverse of a translation is the translation by the opposite vector.
+// Spec: 14.28
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: true
+
+use std.vec
+
+fn main() {
+    const step = Vec3(x: 1.0, y: 2.0, z: 3.0)
+    const undo = Mat4.translation(step).inverse() ?? Mat4.identity()
+    print(undo == Mat4.translation(-step))
+}

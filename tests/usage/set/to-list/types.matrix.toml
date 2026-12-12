@@ -1,0 +1,23 @@
+schema = 1
+item = "set.to_list"
+category = "types"
+about = "to_list of a set of {elem.type}, {fill.name}, gives its values in insertion order."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+fn main() {
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.to_list() == {fill.list})
+}
+'''
+expect_output = ["true"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", list = "[{elem.sample}]" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", list = "[{elem.other}, {elem.sample}]" },
+  { name = "others", code = "Set.of({elem.other})", list = "[{elem.other}]" },
+]

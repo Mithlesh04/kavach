@@ -1,0 +1,27 @@
+// Item: std.video.decoder
+// Category: fails
+// About: Bytes that aren't an H.264 packet are `BadVideo` when a decoder decodes them.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: catch, match
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: bad video
+
+use std.video
+
+fn main() ! VideoError uses Window, Console {
+    const dec = try video.decoder(VideoCodec.H264)
+    const junk = Packet(data: Bytes([1, 2, 3]), at: 0, key: true)
+    const pictures = dec.decode(junk) catch e => {
+        match e {
+            VideoError.BadVideo(_) => print("bad video"),
+            VideoError.Unavailable(_) => print("no decoder"),
+        }
+        return
+    }
+    print(pictures.len())
+}

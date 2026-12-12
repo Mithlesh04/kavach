@@ -1,0 +1,40 @@
+schema = 1
+item = "operator.compare"
+category = "places"
+about = "`12 {op.sym} 4` gives {op.out} {place.about}."
+spec = "1.8, 1.13, 2.5, 3.1, 3.2, 3.3, 4.3, 4.4, 4.5, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, while, named-arguments, list"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+op = [
+  { name = "equal", sym = "==", out = "false" },
+  { name = "not-equal", sym = "!=", out = "true" },
+  { name = "less", sym = "<", out = "false" },
+  { name = "at-most", sym = "<=", out = "false" },
+  { name = "greater", sym = ">", out = "true" },
+  { name = "at-least", sym = ">=", out = "true" },
+]
+place = [
+  { name = "module-constant", about = "in a module constant", top = "const worked = 12 {op.sym} 4\n\n", body = "print(worked)" },
+  { name = "function-result", about = "as a function's last expression", top = "fn work(price: Int, limit: Int) -> Bool {\n    price {op.sym} limit\n}\n\n", body = "print(work(12, 4))" },
+  { name = "method", about = "in a method", top = "type Pair {\n    price: Int\n    limit: Int\n\n    fn work(self) -> Bool {\n        self.price {op.sym} self.limit\n    }\n}\n\n", body = "print(Pair(price: 12, limit: 4).work())" },
+  { name = "lambda", about = "as a lambda's body", top = "", body = "const work = (price: Int, limit: Int) => price {op.sym} limit\n    print(work(12, 4))" },
+  { name = "task", about = "in a function run as a task", top = "fn work(price: Int, limit: Int) -> Bool {\n    price {op.sym} limit\n}\n\n", body = "const task = spawn work(12, 4)\n    print(task.wait() catch false)" },
+  { name = "loop-body", about = "in a loop's body", top = "", body = "for price in [12] {\n        print(price {op.sym} 4)\n    }" },
+  { name = "match-arm", about = "in a match arm", top = "", body = "const price = 12\n    match price {\n        12 => print(price {op.sym} 4),\n        _ => print(\"other\"),\n    }" },
+  { name = "match-guard", about = "as a match guard", top = "", body = "const price = 12\n    match price {\n        p if p {op.sym} 4 => print(true),\n        _ => print(false),\n    }" },
+  { name = "if-condition", about = "as an if condition", top = "", body = "const price = 12\n    if price {op.sym} 4 {\n        print(true)\n    } else {\n        print(false)\n    }" },
+  { name = "while-condition", about = "as a while condition, checked once", top = "", body = "let price = 12\n    let seen = false\n    while price {op.sym} 4 and not seen {\n        seen = true\n    }\n    print(seen)" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{12 {op.sym} 4}}`)" },
+  { name = "list-item", about = "as a list item", top = "", body = "const worked = [12 {op.sym} 4]\n    print(worked[0])" },
+  { name = "parameter-default", about = "as a parameter's default", top = "fn padded(worked: Bool = 12 {op.sym} 4) -> Bool {\n    worked\n}\n\n", body = "print(padded())" },
+]

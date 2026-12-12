@@ -1,0 +1,59 @@
+schema = 1
+item = "std.fs.{func}"
+category = "mix"
+about = "fs.{func} fails in a helper that passes the error on with try; main catches it, and a match with a guard names the FsError variant: {what}."
+spec = "14.3, 5.2, 5.3, 4.3, 8.1"
+since = "1.0.0"
+source = "ai"
+needs = "files"
+uses = "try, catch, match, string.ends_with, std.fs.create_dir, std.fs.write_text, std.fs.remove_all, std.fs.write_bytes, string.bytes"
+template = '''
+use std.fs
+
+fn why(e: FsError) -> String {
+    match e {
+        fs.NotFound(path) if path.ends_with(".txt") => `no text file at {{path}}`,
+        fs.NotFound(path) => `nothing at {{path}}`,
+        fs.IsFolder(path) => `{{path}} is a folder`,
+        fs.NotEmpty(path) => `{{path}} still holds files`,
+        fs.NotText(path) => `{{path}} is not UTF-8 text`,
+        fs.Denied(path) => `{{path}} is not allowed`,
+        fs.Failed(path, reason) => `{{path}} failed: {{reason}}`,
+    }
+}
+
+fn attempt(dir: String) ! FsError uses Fs {
+    {body}
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-mix-catch-{case}"
+    try fs.create_dir(`{{dir}}/shelf`)
+    try fs.write_text(`{{dir}}/shelf/tea.txt`, "green")
+    attempt(dir) catch e => print(why(e))
+    try fs.remove_all(dir)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "func", "what", "body", "out"]
+rows = [
+  ["read-text-missing", "read_text", "a missing .txt file takes the guarded NotFound arm", "print(try fs.read_text(`{dir}/shelf/milk.txt`))", "no text file at usage-fs-mix-catch-read-text-missing/shelf/milk.txt"],
+  ["read-text-folder", "read_text", "a folder read as text is IsFolder", "print(try fs.read_text(`{dir}/shelf`))", "usage-fs-mix-catch-read-text-folder/shelf is a folder"],
+  ["read-text-not-utf8", "read_text", "bytes that are not UTF-8 are NotText", "try fs.write_bytes(`{dir}/shelf/raw.txt`, Bytes([255, 254]))\n    print(try fs.read_text(`{dir}/shelf/raw.txt`))", "usage-fs-mix-catch-read-text-not-utf8/shelf/raw.txt is not UTF-8 text"],
+  ["read-bytes-folder", "read_bytes", "a folder read as bytes is IsFolder", "print((try fs.read_bytes(`{dir}/shelf`)).len())", "usage-fs-mix-catch-read-bytes-folder/shelf is a folder"],
+  ["map-folder", "map", "a folder mapped is IsFolder", "print((try fs.map(`{dir}/shelf`)).len())", "usage-fs-mix-catch-map-folder/shelf is a folder"],
+  ["open-missing", "open", "a missing file that is not .txt takes the plain NotFound arm", "const reader = try fs.open(`{dir}/shelf/milk.bin`)\n    print(try reader.size())", "nothing at usage-fs-mix-catch-open-missing/shelf/milk.bin"],
+  ["lines-missing", "lines", "a missing file in the loop's header is NotFound", "for line in try fs.lines(`{dir}/shelf/milk.txt`) {\n        print(line)\n    }", "no text file at usage-fs-mix-catch-lines-missing/shelf/milk.txt"],
+  ["chunks-missing", "chunks", "a missing file in the loop's header is NotFound", "for piece in try fs.chunks(`{dir}/shelf/milk.bin`, 2) {\n        print(piece.len())\n    }", "nothing at usage-fs-mix-catch-chunks-missing/shelf/milk.bin"],
+  ["info-missing", "info", "a missing file is NotFound", "print((try fs.info(`{dir}/shelf/milk.txt`)).size)", "no text file at usage-fs-mix-catch-info-missing/shelf/milk.txt"],
+  ["watch-missing", "watch", "a missing folder is NotFound", "const watcher = try fs.watch(`{dir}/cellar`)\n    print(watcher.poll().len())", "nothing at usage-fs-mix-catch-watch-missing/cellar"],
+  ["remove-not-empty", "remove", "a folder that still holds a file is NotEmpty", "try fs.remove(`{dir}/shelf`)", "usage-fs-mix-catch-remove-not-empty/shelf still holds files"],
+  ["remove-missing", "remove", "a missing file is NotFound", "try fs.remove(`{dir}/shelf/milk.txt`)", "no text file at usage-fs-mix-catch-remove-missing/shelf/milk.txt"],
+  ["append-text-folder", "append_text", "appending to a folder is IsFolder", "try fs.append_text(`{dir}/shelf`, \"more\")", "usage-fs-mix-catch-append-text-folder/shelf is a folder"],
+  ["copy-missing", "copy", "a missing source is NotFound", "try fs.copy(`{dir}/shelf/milk.txt`, `{dir}/shelf/copy.txt`)", "no text file at usage-fs-mix-catch-copy-missing/shelf/milk.txt"],
+  ["rename-missing", "rename", "a missing source is NotFound", "try fs.rename(`{dir}/shelf/milk.csv`, `{dir}/shelf/milk.old`)", "nothing at usage-fs-mix-catch-rename-missing/shelf/milk.csv"],
+  ["set-read-only-missing", "set_read_only", "a missing file is NotFound", "try fs.set_read_only(`{dir}/shelf/milk.txt`, true)", "no text file at usage-fs-mix-catch-set-read-only-missing/shelf/milk.txt"],
+  ["set-permissions-range", "set_permissions", "a mode past 0o7777 is Failed with the spec's reason", "try fs.set_permissions(`{dir}/shelf/tea.txt`, 0o10000)", "usage-fs-mix-catch-set-permissions-range/shelf/tea.txt failed: permissions are 0o0 to 0o7777"],
+  ["copy-all-into-itself", "copy_all", "a copy into the folder it copies is Failed, naming the source", "try fs.copy_all(`{dir}/shelf`, `{dir}/shelf/inner`)", "usage-fs-mix-catch-copy-all-into-itself/shelf failed: the copy would be inside the folder it copies"],
+  ["create-writer-finished", "create_writer", "a write after finish is Failed with \"finished\"", "const writer = try fs.create_writer(`{dir}/shelf/log.txt`)\n    print(try writer.finish())\n    try writer.write(\"late\".bytes())", "0\nusage-fs-mix-catch-create-writer-finished/shelf/log.txt failed: finished"],
+]

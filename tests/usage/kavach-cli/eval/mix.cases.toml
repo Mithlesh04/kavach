@@ -1,0 +1,23 @@
+schema = 1
+item = "kavach-cli.eval"
+category = "mix"
+about = "kavach eval works out {what}, {expression}, and prints {value}."
+spec = "10.9, 1.11, 2.2, 2.7, 3.3, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.filter, list.map, list.sum, list.get, list.len, operator.range, operator.default, if"
+command = "kavach eval \"{expression}\""
+template = '''
+fn main() {
+    print("not this one")
+}
+'''
+expect_output = ["{value}"]
+columns = ["name", "what", "expression", "value"]
+rows = [
+  ["range-filter",     "the even numbers of a range, kept by a lambda",  "(0..10).filter(i => i % 2 == 0)",            "[0, 2, 4, 6, 8]"],
+  ["if-in-lambda",     "an if inside a lambda over a list",              "[3, 8].map(n => if n > 5 { 1 } else { 0 })", "[0, 1]"],
+  ["odd-sum",          "the sum of the odd numbers of a range",          "(1..6).filter(i => i % 2 != 0).sum(i => i)", "9"],
+  ["optional-default", "an index past the end, with a default",          "[5, 7].get(9) ?? 0",                         "0"],
+  ["nested-lists",     "the length of each list in a list",              "[[1, 2], [3]].map(items => items.len())",    "[2, 1]"],
+]

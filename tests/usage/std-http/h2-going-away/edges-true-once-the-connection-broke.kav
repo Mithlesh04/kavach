@@ -1,0 +1,39 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: edges
+// About: When the server hangs up without answering, the request fails, and going_away says the client must be replaced.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.accept, std.http.h2.next, std.http.h2.connect, std.http.h2.H2Client.request, catch
+// Needs: net
+// expect output: request failed
+// expect output: going away: true
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hang_up(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    const link = try h2.accept(conn, Bytes([]))
+    const _first = try h2.next(link)
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn hang_up(listener)
+    const c = try h2.connect(try net.connect(listener.address()))
+    const status = c.request([
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([])) catch _ => {
+        print("request failed")
+        print(`going away: {c.going_away()}`)
+        return
+    }
+    print(status.headers.get(":status") ?? "?")
+}

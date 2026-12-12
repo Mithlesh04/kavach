@@ -1,0 +1,17 @@
+// Item: union.name
+// Category: mix
+// About: A lambda that keeps a local dict reads each user's role through ?. and name(), with ?? for one not found.
+// Spec: 2.6, 2.7, 2.2, 3.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict.get, operator.optional-chain, operator.default, lambda, list.map
+// expect output: ["Admin", "guest", "Viewer"]
+
+type Role = Admin | Editor | Viewer
+
+fn main() {
+    const users: {String: Role} = {"asha": Role.Admin, "ravi": Role.Viewer}
+    const roles = ["asha", "meera", "ravi"].map(u => users.get(u)?.name() ?? "guest")
+    print(roles)
+}

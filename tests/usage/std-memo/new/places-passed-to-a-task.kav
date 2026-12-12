@@ -1,0 +1,23 @@
+// Item: std.memo.new
+// Category: places
+// About: A memo made in main and given to a spawned task shares what it keeps, so main gets the task's result without running the function again.
+// Spec: 14.37, 6.2, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.Memo.call, spawn
+// expect output: drawing 7
+// expect output: #7
+// expect output: #7
+
+use std.memo
+
+fn main() {
+    const label = memo.new((n: Int) => {
+        print(`drawing {n}`)
+        `#{n}`
+    })
+    const task = spawn label.call(7)
+    print(task.wait() catch _ => "")
+    print(label.call(7))
+}

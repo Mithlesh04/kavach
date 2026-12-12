@@ -1,0 +1,33 @@
+// Item: std.image.decode_float
+// Category: basic
+// About: A Radiance file made in the program is read as linear floats, and the program counts the pixels brighter than white: a grey of 0.5, and a lamp of 20, 10 and 5.
+// Spec: 14.29
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.bytes, bytes.to_list, for, if, tuple
+// expect output: 1 of 2 pixels are brighter than white
+// expect output: (20.0, 10.0, 5.0, 1.0)
+
+use std.image
+
+/// A Radiance file of one row of flat pixels: three numbers and their shared exponent each.
+fn radiance(width: Int, pixels: [UInt8]) -> Bytes {
+    Bytes(`#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 1 +X {width}\n`.bytes().to_list() + pixels)
+}
+
+fn main() ! ImageError {
+    // 64 times 2 to the -7 is 0.5; 160, 80 and 40 times 2 to the -3 are 20, 10 and 5.
+    const sky = try image.decode_float(radiance(2, [64, 64, 64, 129, 160, 80, 40, 133]))
+    let bright = 0
+    for y in 0..sky.height {
+        for x in 0..sky.width {
+            const (r, g, b, _) = sky.pixel(x, y)
+            if r > 1.0 or g > 1.0 or b > 1.0 {
+                bright += 1
+            }
+        }
+    }
+    print(`{bright} of {sky.width * sky.height} pixels are brighter than white`)
+    print(sky.pixel(1, 0))
+}

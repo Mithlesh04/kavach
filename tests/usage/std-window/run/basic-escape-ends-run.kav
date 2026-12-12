@@ -1,0 +1,21 @@
+// Item: std.window.run
+// Category: basic
+// About: `win.run(f)` calls `f` for each event until `f` gives `false`: Escape going down ends it, and the event after it waits for the next read.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.events, lambda, match
+// expect test pass
+
+use std.window
+
+test "Escape ends run" uses Window, Input with Window = fake(events: [Event.Key(key: "KeyA", down: true), Event.Key(key: "Escape", down: true), Event.Key(key: "KeyB", down: true)]) {
+    const win = try window.open("Swarm", 1280, 720)
+    win.listen_input()
+    win.run(e => match e {
+        Event.Key(key, down) => not (down and key == "Escape"),
+        _ => true,
+    })
+    assert win.events() == [Event.Key(key: "KeyB", down: true)]
+}

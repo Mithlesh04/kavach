@@ -1,0 +1,22 @@
+schema = 1
+item = "std.time.zone_offset"
+category = "inputs"
+about = "time.zone_offset takes {way}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.time
+
+fn main() {
+    {given}
+    print(time.zone_offset({args}) ?? 0)
+}
+'''
+expect_output = ["-18000"]
+columns = ["case", "way", "given", "args"]
+rows = [
+  ["variables",       "the name and the moment from variables",          'const (city, new_year) = ("America/New_York", 1_767_225_600_000)', "city, new_year"],
+  ["joined-name",     "a name joined from two texts, and an expression", 'const place = "New_York"',                                          '"America/" + place, 1_767_225_600_000 + 1_000'],
+  ["moment-literal",  "the moment as a literal",                         'const city = "America/New_York"',                                   "city, 1_767_225_600_000"],
+]

@@ -1,0 +1,61 @@
+schema = 1
+item = "std.regex.new"
+category = "mix"
+about = "regex.new together with {with}."
+spec = "14.8, 5.2, 5.3, 4.4, 2.2, 2.4, 2.5, 3.2, 7.1, 1.13, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "try, catch, continue, for, dict, record, record.methods, require, named-arguments, if, module-constant, list.filter, list.map, list.join, std.regex.Regex.find, std.regex.Regex.find_all, std.regex.Regex.is_match"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["patterns-from-a-dict-keyed-by-text", "", '''    const patterns = {"id": "\d+", "word": "[a-z]+"}
+    for (name, pattern) in patterns {
+        const finder = try regex.new(pattern)
+        print(`{name}: {finder.find("ab 12") ?? "-"}`)
+    }''', "id: 12\nword: ab"],
+  ["catch-that-skips-a-bad-pattern-in-a-loop", "", '''    for pattern in ["[0-9]+", "(open", "x+"] {
+        const finder = regex.new(pattern) catch _ => {
+            print(`skipped {pattern}`)
+            continue
+        }
+        print(finder.find_all("x1 xx22"))
+    }''', "[\"1\", \"22\"]\nskipped (open\n[\"x\", \"xx\"]"],
+  ["a-helper-with-require-that-passes-the-error-on", '''fn compile(pattern: String) -> regex.Regex ! Error
+    require not pattern.is_empty()
+{
+    try regex.new(pattern)
+}
+
+''', '''    const words = try compile("\w+")
+    print(words.find_all("to be"))''', '["to", "be"]'],
+  ["a-module-constant-pattern", '''const price_pattern = "\d+\.\d{2}"
+
+''', '''    const prices = try regex.new(price_pattern)
+    print(prices.find_all("tea 1.50, cake 12.25").map(p => `Rs {p}`).join(", "))''', "Rs 1.50, Rs 12.25"],
+  ["a-record-field-and-a-method-in-a-filter", '''type Rule {
+    name: String
+    check: regex.Regex
+
+    fn passes(self, value: String) -> Bool {
+        self.check.is_match(value)
+    }
+}
+
+''', '''    const rules = [Rule(name: "digit", check: try regex.new("\d")), Rule(name: "capital", check: try regex.new("[A-Z]"))]
+    print(rules.filter(r => not r.passes("hidden7")).map(r => r.name))''', '["capital"]'],
+  ["a-pattern-chosen-by-a-named-argument-with-a-default", '''fn number_rule(whole: Bool = false) -> String {
+    if whole { "^\d+$" } else { "\d+" }
+}
+
+''', '''    const loose = try regex.new(number_rule())
+    const whole = try regex.new(number_rule(whole: true))
+    print(loose.is_match("a12"), whole.is_match("a12"), whole.is_match("12"))''', "true false true"],
+]

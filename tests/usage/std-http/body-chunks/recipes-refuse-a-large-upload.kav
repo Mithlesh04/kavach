@@ -1,0 +1,33 @@
+// Item: std.http.Request.body_chunks
+// Category: recipes
+// About: An upload is read a piece at a time and refused as soon as it passes a size limit.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.serve, std.http.post, std.net.listen, for, if
+// Needs: net
+// Known-bug: not built (spec 14.11)
+// expect output: too large
+
+use std.http
+use std.net
+
+fn upload(r: Request) -> Response {
+    const limit = 10
+    let size = 0
+    for piece in r.body_chunks() catch _ => return http.text(400, "cut short") {
+        size += piece.len()
+        if size > limit {
+            return http.text(413, "too large")
+        }
+    }
+    http.text(200, `{size} bytes kept`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, upload)
+    const answer = try http.post(`http://{listener.address()}/upload`, "hello, server".bytes())
+    print(answer.body.text() ?? "")
+}

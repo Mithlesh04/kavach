@@ -1,0 +1,53 @@
+// Item: kavach-cli.fix
+// Category: forms
+// About: kavach fix applies the fix a dependency's tag checker gives for its literal, here select for a misspelled selct, and ends with exit code 0.
+// Spec: 10.5, 10.15, 10.12, 12.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: literal, record, pub(out), use, kavach-toml.dependencies, string.index_of, operator.default
+// Command: kavach fix
+// File: kavach.toml
+//     [package]
+//     name = "reports"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     lite = { path = "libs/lite" }
+// File: libs/lite/kavach.toml
+//     [package]
+//     name = "lite"
+//     version = "0.1.0"
+// File: libs/lite/src/lib.kav
+//     pub(out) type Query {
+//         text: String
+//     }
+//
+//     pub(out) literal sql: Query check check_sql
+//
+//     fn check_sql(text: String) -> [LiteralProblem] {
+//         const at = text.index_of("selct") ?? -1
+//         if at < 0 {
+//             return []
+//         }
+//         [LiteralProblem(at: at, length: 5, message: "no keyword `selct`", fix: "select")]
+//     }
+//
+//     pub(out) fn text_of(query: Query) -> String {
+//         query.text
+//     }
+// Expect-file: src/main.kav
+//     use lite
+//
+//     fn main() {
+//         const orders = lite.sql"select id from orders"
+//         print(lite.text_of(orders))
+//     }
+// expect exit: 0
+
+use lite
+
+fn main() {
+    const orders = lite.sql"selct id from orders"
+    print(lite.text_of(orders))
+}

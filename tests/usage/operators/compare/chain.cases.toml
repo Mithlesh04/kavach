@@ -1,0 +1,22 @@
+schema = 1
+item = "operator.compare"
+category = "chain"
+about = "The Bool of `{expr}` feeds the next call: {why}."
+spec = "1.8, 2.1, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.len, string.upper, list.count"
+template = '''
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "expr", "out", "why"]
+rows = [
+  ["then-text-length", "String(3 < 5).len()", "4", "`true` has four letters"],
+  ["then-upper", "String(12 == 4).upper()", "FALSE", "the Bool as text, in capitals"],
+  ["then-compared-again", "(3 < 5) == (2 < 1)", "false", "two Bools compared"],
+  ["list-of-results-then-count", "[3 > 1, 2 > 5, 4 >= 4].count(ok => ok)", "2", "two of the three hold"],
+  ["then-a-bool-order", "(1 > 2) < (2 > 1)", "true", "`false` comes before `true`"],
+]

@@ -1,0 +1,25 @@
+// Item: std.net.connect_unix
+// Category: nest
+// About: The connection connect_unix gives, used in a comparison without a name, has the socket's path as its peer.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.listen_unix, std.net.Connection.peer
+// Needs: net, files
+// expect output: true
+
+use std.net
+
+fn take_one(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    conn.close()
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("stock.sock")
+    const server = spawn take_one(listener)
+    print((try net.connect_unix("stock.sock")).peer() == listener.address())
+    try server.wait()
+    listener.close()
+}

@@ -11,7 +11,7 @@
 use std.system
 
 fn main() uses System.critical.read {
-    const ids: Ids = system.ids()
+    const ids: system.Ids = system.ids()
     const _macs: [String] = ids.macs
     print("read")
 }

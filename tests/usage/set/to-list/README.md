@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-map-result](inputs-map-result.kav) | inputs | positive | the result of map |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; the sample alone, with another, and missing |
 | [nest-in-index](nest-in-index.kav) | nest | positive | indexed by position |
 | [chain-sort](chain-sort.kav) | chain | positive | to_list, then sort |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-podium-with-enumerate-and-break.cases.toml](mix-podium-with-enumerate-and-break.cases.toml) | mix | positive, 5 rows | `enumerate` in a `for` loop with `break`, then `get` and `??` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, one, Unicode, tuples, sets, optionals |
 | [edges-no-limit](edges-no-limit.kav) | edges | positive | the list of a full set can grow |
 | [misuse-wrong-item-type](misuse-wrong-item-type.kav) | misuse | negative | stored as a list of another type |

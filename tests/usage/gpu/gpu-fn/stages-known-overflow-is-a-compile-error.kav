@@ -1,0 +1,18 @@
+// Item: gpu fn
+// Category: stages
+// About: A typed constant in a `gpu fn` whose known value doesn't fit its type is refused while compiling.
+// Spec: 15.1, 2.1, 1.8, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: const
+// expect compile error
+
+gpu fn past_the_top(n: Int32) -> Int32 {
+    const top: Int32 = 2_147_483_647 + 1        // error: always-fails
+    top + n
+}
+
+fn main() {
+    print(past_the_top(0))
+}

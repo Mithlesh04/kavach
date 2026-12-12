@@ -8,7 +8,7 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | literal, dropped, expression, own item, method result |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type; empty, one, full, and the sample dropped as the oldest |
 | [nest-in-filter](nest-in-filter.kav) | nest | positive | inside a filter's lambda |
 | n/a | chain | | it gives a `Bool`, which has no methods to chain here |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |

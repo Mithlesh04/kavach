@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.grpc.serve, std.grpc.read, std.grpc.reply, std.net.listen"
 needs = "net"
-template = """
+template = '''
 use std.grpc
 use std.net
 
@@ -28,7 +28,7 @@ fn main() ! Error {
     const target = "http://" + listener.address()
 {before}    print((try grpc.call<Count, Count>(target, method, {request})).n)
 }
-"""
+'''
 expect_output = ["42"]
 columns = ["how", "before", "request"]
 rows = [

@@ -1,0 +1,30 @@
+// Item: std.fs.read_bytes
+// Category: mix
+// About: A helper compares two files' bytes with ==, and an if expression turns the answer into a word, for a copy and for a changed file.
+// Spec: 14.3, 2.13, 4.1, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: operator.compare, if, try, std.fs.copy, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: copy.bin: same
+// expect output: edited.bin: different
+
+use std.fs
+
+fn same(a: String, b: String) -> Bool ! FsError uses Fs.read {
+    (try fs.read_bytes(a)) == (try fs.read_bytes(b))
+}
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-bytes-mix-compare"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/first.bin`, "v1")
+    try fs.copy(`{dir}/first.bin`, `{dir}/copy.bin`)
+    try fs.write_text(`{dir}/edited.bin`, "v2")
+    for name in ["copy.bin", "edited.bin"] {
+        const word = if try same(`{dir}/first.bin`, `{dir}/{name}`) { "same" } else { "different" }
+        print(`{name}: {word}`)
+    }
+    try fs.remove_all(dir)
+}

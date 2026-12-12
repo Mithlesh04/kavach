@@ -1,0 +1,24 @@
+schema = 1
+item = "require"
+category = "nest"
+about = "require nested {where}; every contract holds."
+spec = "7.1, 7.5, 2.5"
+since = "1.0.0"
+source = "ai"
+uses = "fn, record, lambda"
+template = '''
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "decl", "call", "out"]
+rows = [
+  ["a-function-with-a-require-calls-another", "fn half(n: Int) -> Int\n    require n % 2 == 0\n{\n    n / 2\n}\n\nfn quarter(n: Int) -> Int\n    require n % 4 == 0\n{\n    half(half(n))\n}", "quarter(20)", "5"],
+  ["a-require-calls-a-function-with-its-own-require", "fn root(n: Int) -> Int\n    require n >= 0\n{\n    if n < 4 { 1 } else { 2 }\n}\n\nfn grid(n: Int) -> Int\n    require n >= 0 and root(n) > 0\n{\n    n\n}", "grid(9)", "9"],
+  ["a-method-calls-a-method", "type Box {\n    size: Int\n\n    fn grow(self, by: Int) -> Box\n        require by > 0 and by < 100\n        require self.size >= 0 and self.size <= 1000\n    {\n        Box(size: self.size + by)\n    }\n\n    fn twice(self, by: Int) -> Box\n        require by > 0 and by < 100\n        require self.size >= 0 and self.size <= 800\n    {\n        self.grow(by).grow(by)\n    }\n}", "Box(size: 1).twice(2).size", "5"],
+  ["a-require-in-a-lambda-given-to-map", "fn safe(n: Int) -> Int\n    require n != 0\n{\n    100 / n\n}", "[1, 2, 4].map(n => safe(n))", "[100, 50, 25]"],
+  ["a-recursive-function", "fn steps(n: Int) -> Int\n    require n >= 0 and n <= 100\n{\n    if n == 0 { 0 } else { 1 + steps(n - 1) }\n}", "steps(5)", "5"],
+]

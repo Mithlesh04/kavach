@@ -1,0 +1,16 @@
+// Item: std.time.parse_period
+// Category: chain
+// About: A period read from text is added to a date, months first and then days, and the result written as ISO text.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.time.Date, std.time.Date.iso
+// expect output: 2024-03-01
+
+use std.time
+
+fn main() ! Error {
+    const due = time.Date(year: 2024, month: 1, day: 31)
+    print((due + try time.parse_period("P1M1D")).iso())
+}

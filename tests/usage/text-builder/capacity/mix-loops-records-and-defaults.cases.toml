@@ -1,0 +1,59 @@
+schema = 1
+item = "text-builder.capacity"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["loop-fills-the-room", "capacity makes room worked out from a list's length, and a for loop fills it; the trimmed view prints as text.", "2.18, 14.2, 4.4", "list.len, for, string.capitalize, text-builder.push, text-builder.push_char, text-builder.view, str-view.trim", "", '''    const names = ["asha", "ravi", "meera"]
+    let out = TextBuilder.capacity(names.len() * 8)
+    for name in names {
+        out.push(name.capitalize())
+        out.push_char(' ')
+    }
+    print(out.view().trim())''', "Asha Ravi Meera"],
+  ["named-argument-default", "capacity takes its room from a parameter with a default, called with and without the named argument; less room than the text still holds it all.", "2.18, 3.2", "named-arguments, text-builder.push, text-builder.to_string", '''fn banner(text: String, room: Int = 64) -> String {
+    let out = TextBuilder.capacity(room)
+    out.push("*** ")
+    out.push(text)
+    out.push(" ***")
+    out.to_string()
+}
+
+''', '''    print(banner("sale"))
+    print(banner("new", room: 2))''', "*** sale ***\n*** new ***"],
+  ["inside-a-lambda", "A lambda given to map makes a builder with capacity from the item, fills it and gives back its text.", "2.18, 3.3, 14.2, 1.11", "lambda, list.map, string.repeat, text-builder.push, text-builder.to_string", "", '''    print([1, 2, 3].map(n => {
+        let b = TextBuilder.capacity(n)
+        b.push("x".repeat(n))
+        b.to_string()
+    }))''', '["x", "xx", "xxx"]'],
+  ["record-method", "A record's method makes a builder with room for its columns and joins them in a loop over enumerate.", "2.18, 2.4, 2.5, 4.4, 14.2", "record, record.methods, list.enumerate, for, if, string.upper, text-builder.push, text-builder.to_string", '''type Table {
+    columns: [String]
+
+    fn header(self) -> String {
+        let out = TextBuilder.capacity(self.columns.len() * 10)
+        for (i, column) in self.columns.enumerate() {
+            if i > 0 {
+                out.push(" | ")
+            }
+            out.push(column.upper())
+        }
+        out.to_string()
+    }
+}
+
+''', '''    print(Table(columns: ["id", "name"]).header())''', "ID | NAME"],
+  ["room-from-a-dict-get", "capacity takes its room from a dict's get, with ?? for a missing key.", "2.18, 2.2, 2.7", "dict.get, operator.default, text-builder.push", "", '''    const sizes = {"short": 16, "long": 256}
+    let note = TextBuilder.capacity(sizes.get("medium") ?? 32)
+    note.push("medium note")
+    print(note)''', "medium note"],
+]

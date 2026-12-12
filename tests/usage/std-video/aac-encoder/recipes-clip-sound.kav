@@ -1,0 +1,31 @@
+// Item: std.video.aac_encoder
+// Category: recipes
+// About: The spec's `clip_sound` turns two seconds of a game's stereo mix into AAC packets: 93 full ones, and the last from `finish`.
+// Spec: 14.38, 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.sound, for, list.len
+// Known-bug: not built (spec 14.38)
+// Only: windows
+// expect output: 94 packets, the last at frame 95232
+
+use std.audio
+use std.video
+
+// The clip's sound: `mix` is the game's own sound, 48,000 frames a second, in stereo.
+fn clip_sound(mix: Sound) -> [Packet] ! VideoError {
+    const enc = try video.aac_encoder(48_000, 2)
+    let packets = try enc.encode(mix)
+    packets += try enc.finish()
+    packets
+}
+
+fn main() ! VideoError uses Console {
+    let samples: [Float32] = []
+    for _ in 0..192_000 {
+        samples.push(Float32(0.0))
+    }
+    const packets = try clip_sound(audio.sound(samples, 48_000, 2))
+    print(`{packets.len()} packets, the last at frame {packets[packets.len() - 1].at}`)
+}

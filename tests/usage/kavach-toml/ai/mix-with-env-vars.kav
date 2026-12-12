@@ -1,0 +1,30 @@
+// Item: kavach-toml.ai.provider
+// Category: mix
+// About: [ai] provider beside [env.vars] and [capabilities] is valid, and the program reads its variable as without it.
+// Spec: 8.4, 10.13, 8.1, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: env, reveal, kavach-toml.env.vars, kavach-toml.capabilities.default
+// File: kavach.toml
+//     [package]
+//     name = "helpdesk"
+//     version = "0.1.0"
+//
+//     [ai]
+//     provider = "anthropic"
+//
+//     [capabilities]
+//     default = ["Console", "Env"]
+//
+//     [env.vars]
+//     HELPDESK_TONE = "friendly"
+// expect output: tone: friendly
+
+pub fn tone() -> String {
+    reveal(env("HELPDESK_TONE") catch "plain")
+}
+
+fn main() {
+    print(`tone: {tone()}`)
+}

@@ -1,0 +1,42 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A function that fails with an Error for a count outside 0 to 20 gives {call} otherwise; catch gives {fallback} for -3 and prints the message."
+spec = "14.5, 5.1, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "error-type, fail, catch, if, string"
+template = '''
+use std.math
+
+fn checked(count: Int) -> {type} ! Error {
+    if count < 0 or count > 20 {
+        fail Error(`{{count}} is outside 0 to 20`)
+    }
+    {call}
+}
+
+fn main() {
+    print(checked({a}) catch {fallback})
+    const skipped = checked(-3) catch e => {
+        print(`skipped: {{e}}`)
+        {fallback}
+    }
+    print(skipped)
+}
+'''
+expect_output = ["{out}", "skipped: -3 is outside 0 to 20", "{fallback}"]
+columns = ["case", "func", "call", "type", "fallback", "a", "out"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "Int", "-1", "6", "6"],
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "Int?", "-1", "6", "12"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count)", "Bool", "false", "6", "false"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "Int", "-1", "6", "720"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "Int", "-1", "6", "2"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "Int?", "-1", "6", "15"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "Int?", "-1", "6", "30"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "Int", "-1", "6", "4"],
+  ["min", "std.math.min", "math.min(count, 5)", "Int", "-1", "6", "5"],
+  ["max", "std.math.max", "math.max(count, 5)", "Int", "-1", "6", "6"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "Int", "-1", "6", "6"],
+]

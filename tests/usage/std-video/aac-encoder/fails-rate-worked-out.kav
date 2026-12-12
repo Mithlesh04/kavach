@@ -1,0 +1,22 @@
+// Item: std.video.aac_encoder
+// Category: fails
+// About: A rate worked out while running that is neither 44,100 nor 48,000 breaks `aac_encoder`'s `require`, so it panics.
+// Spec: 14.38, 7.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: require
+// Known-bug: not built (spec 14.38)
+// expect panic: contract failed
+
+use std.video
+
+/// Half of CD audio's rate.
+fn half_cd_rate() -> Int {
+    44_100 / 2
+}
+
+fn main() ! VideoError uses Console {
+    const enc = try video.aac_encoder(half_cd_rate(), 2)
+    print(enc.rate)
+}

@@ -5,14 +5,14 @@ about = "A channel's capacity must be at least 1, so a capacity of {cap} worked 
 spec = "9.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const sizes: [Int] = []
     const (send, receive) = Channel<Int>(capacity: {cap})
     send.close()
     print(receive.take())
 }
-"""
+'''
 expect_panic = ""
 columns = ["name", "cap"]
 rows = [

@@ -1,0 +1,31 @@
+// Item: kavach-toml.build.identifier
+// Category: basic
+// About: On Linux a file type is a new type named from identifier and the type's first extension, which the bundle's notes.xml gives the files ending in it.
+// Spec: 10.17, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-toml.build.file_types
+// Only: linux
+// Command: kavach build --bundle
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     identifier = "com.example.notes"
+//     file_types = [{ name = "Notes document", extensions = ["note"] }]
+// Expect-file: .kavach/bundle/notes.xml
+//     <?xml version="1.0" encoding="UTF-8"?>
+//     <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+//       <mime-type type="application/x-com.example.notes-note">
+//         <comment>Notes document</comment>
+//         <glob pattern="*.note"/>
+//       </mime-type>
+//     </mime-info>
+// expect exit: 0
+
+fn main() {
+    print("notes ready")
+}

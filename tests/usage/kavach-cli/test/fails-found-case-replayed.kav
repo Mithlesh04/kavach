@@ -1,0 +1,29 @@
+// Item: kavach-cli.test
+// Category: fails
+// About: Every run replays the found cases first, so a saved input the generated values may never reach again still fails the run.
+// Spec: 11.4, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: ensure
+// Command: kavach test
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/shipping.kav
+//     pub fn cost(weight: Int) -> Int
+//         ensure result >= 0
+//     {
+//         if weight == 4217 { -1 } else { 5 }
+//     }
+// File: tests/found/shipping.kavf
+//     cost(4217)
+// expect test fail
+// expect exit: 1
+
+use shipping
+
+fn main() {
+    print(shipping.cost(10))
+}

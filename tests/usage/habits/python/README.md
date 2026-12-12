@@ -6,9 +6,10 @@ Many Python habits work in Kavach as they are: `and`, `or`, `not`, chained compa
 
 | Case | Category | Check | About |
 |---|---|---|---|
-| [misuse-habits.cases.toml](misuse-habits.cases.toml) | misuse | negative, 7 rows | `None`, `True`, a list as a condition, `append`, `strip`, an f-string in a `const`, `r"…"` |
+| [misuse-habits.cases.toml](misuse-habits.cases.toml) | misuse | negative, 10 rows | `None`, `True`, a list as a condition, `append`, `strip`, an f-string in a `const`, `r"…"`, `str(x)`, `sorted(xs)`, `elif` |
 | [misuse-braces-without-f](misuse-braces-without-f.kav) | misuse | warning | `"{user}"` without the `f` is printed as written, with a warning |
 | [misuse-star-args](misuse-star-args.kav) | misuse | negative | Separate values for a function that takes one list |
+| [misuse-numpy-names.cases.toml](misuse-numpy-names.cases.toml) | misuse | negative, 9 rows | NumPy's names on a tensor: `ndim`, `size`, `clip`, `astype`, `T`, `dot`, `tolist`, `concat`, `cat` |
 | [recipes-paid-orders-total](recipes-paid-orders-total.kav) | recipes | positive | A comprehension and an f-string become `filter`, `sum` and a template |
 | [recipes-a-copy-is-a-copy](recipes-a-copy-is-a-copy.kav) | recipes | positive | `b = a`, then a push: only `b` changes |
 | [recipes-last-and-first-three](recipes-last-and-first-three.kav) | recipes | positive | `if not xs`, `xs[-1]` and `xs[:3]` become `is_empty()`, `xs[#1]` and `xs[:3]` |
@@ -23,5 +24,6 @@ Many Python habits work in Kavach as they are: `and`, `or`, `not`, chained compa
 | [usage: list/swap/misuse-python-swap](../../list/swap/misuse-python-swap.kav) | misuse | usage | `xs[i], xs[j] = xs[j], xs[i]` |
 | [usage: list/ops-refused.cases.toml](../../list/ops-refused.cases.toml) | misuse | usage | `xs[-2]`, row `written-negative-two` |
 | [usage: json/len/misuse-python-len](../../json/len/misuse-python-len.kav) | misuse | usage | `len(doc)` on a `Json` |
+| [conformance: tensor-numpy-names-are-errors](../../../conformance/14-standard-library/tensor-numpy-names-are-errors.kav) | misuse | conformance | `t.rank()` names `t.dims()` |
 | [misuse-def](misuse-def.kav) | misuse | negative | A Python habit: `def` for a function is refused; Kavach declares a function with `fn` |
 | [misuse-import](misuse-import.kav) | misuse | negative | A Python habit: `import math` is refused; Kavach brings in a standard module with `use std.math` |

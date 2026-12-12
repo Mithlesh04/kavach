@@ -1,0 +1,16 @@
+// Item: std.io.write
+// Category: places
+// About: io.write is called inside a lambda that for_each runs on each item, so the items end up on one line.
+// Spec: 14.6, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each
+// expect output: tea, milk, bread.
+
+use std.io
+
+fn main() {
+    ["tea", "milk"].for_each(item => io.write(`{item}, `))
+    print("bread.")
+}

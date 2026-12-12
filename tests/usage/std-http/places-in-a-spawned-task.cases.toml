@@ -1,0 +1,72 @@
+schema = 1
+item = "std.http.{func}"
+category = "places"
+about = "{func} runs in a task of its own with spawn, and what it gives comes out of wait."
+spec = "14.11, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "spawn, std.http.serve, std.net.listen"
+template = '''
+{imports}
+
+fn shop(r: Request) -> Response {
+    {handler}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const base = `http://{{listener.address()}}`
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "imports", "handler", "body", "out"]
+rows = [
+  ["get", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const task = spawn http.get(`{base}/menu`)
+    print((try task.wait()).body.text() ?? "")''', "GET /menu"],
+  ["post", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.body.text() ?? ""}`)''', '''const task = spawn http.post(`{base}/orders`, "tea".bytes())
+    print((try task.wait()).body.text() ?? "")''', "POST tea"],
+  ["request", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const task = spawn http.request("PUT", `{base}/orders/7`, body: "tea".bytes())
+    print((try task.wait()).body.text() ?? "")''', "PUT /orders/7"],
+  ["open", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const task = spawn http.open(base)
+    const session = try task.wait()
+    print((try session.get("/menu")).body.text() ?? "")
+    session.close()''', "GET /menu"],
+  ["get_json", "use std.http\nuse std.json\nuse std.net", '''http.json_response(200, json.of([1, 2, 3]))''', '''const task = spawn http.get_json<[Int]>(`{base}/numbers`)
+    print((try task.wait()).sum(n => n))''', "6"],
+  ["post_json", "use std.http\nuse std.json\nuse std.net", '''const numbers = http.read_json<[Int]>(r) catch _ => return http.text(400, "not numbers")
+    http.json_response(200, json.of(numbers.sum(n => n)))''', '''const task = spawn http.post_json<Int>(`{base}/add`, json.of([1, 2, 3]))
+    print(try task.wait())''', "6"],
+  ["new_client", "use std.http\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const web = http.new_client()
+    const first = spawn web.get(`{base}/a`)
+    const second = spawn web.get(`{base}/b`)
+    print((try first.wait()).body.text() ?? "")
+    print((try second.wait()).body.text() ?? "")''', "GET /a\nGET /b"],
+  ["websocket_connect", "use std.http\nuse std.net", '''http.websocket(r, ws => {
+        while true {
+            const message = (try ws.receive()) ?? break
+            match message {
+                WsMessage.Text(text) => try ws.send_text(text),
+                WsMessage.Binary(data) => try ws.send_bytes(data),
+            }
+        }
+    })''', '''const task = spawn http.websocket_connect(base.replace("http://", "ws://") + "/echo")
+    const ws = try task.wait()
+    try ws.send_text("tea")
+    match (try ws.receive()) ?? WsMessage.Text(text: "nothing") {
+        WsMessage.Text(text) => print(text),
+        WsMessage.Binary(_) => print("binary"),
+    }
+    ws.close()''', "tea"],
+  ["h2.request", "use std.http\nuse std.http.h2\nuse std.net", '''http.text(200, `{r.method} {r.path}`)''', '''const conn = try net.connect(base.replace("http://", ""))
+    const headers = [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/menu"),
+    ]
+    const task = spawn h2.request(conn, headers, Bytes([]))
+    print((try task.wait()).body.text() ?? "")''', "GET /menu"],
+]

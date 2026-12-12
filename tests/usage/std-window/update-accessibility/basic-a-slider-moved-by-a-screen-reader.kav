@@ -1,0 +1,32 @@
+// Item: std.window.update_accessibility
+// Category: basic
+// About: A screen reader asks to move a volume slider up; the program moves it and gives only the slider's node again, whole, with its new value.
+// Spec: 14.22.8, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.set_accessibility, std.window.accessibility, std.window.events, for, match
+// expect test pass
+
+use std.window
+
+/// The slider's node for `volume`, from 0 to 100.
+fn slider(volume: Int) -> AccessNode {
+    AccessNode(id: 2, role: AccessRole.Slider, name: "Volume", value: `{volume} %`)
+}
+
+test "the slider says its new value" uses Window with Window = fake(events: [Event.AccessAction(id: 2, action: "Increment")]) {
+    const win = try window.open("Player", 400, 120)
+    let volume = 40
+    win.set_accessibility([AccessNode(id: 1, role: AccessRole.Window, name: "Player", children: [2]), slider(volume)])
+    for e in win.events() {
+        match e {
+            Event.AccessAction(id, action) => if id == 2 and action == "Increment" {
+                volume += 10
+                win.update_accessibility([slider(volume)])
+            },
+            _ => {}
+        }
+    }
+    assert win.accessibility()[1].value == "50 %"
+}

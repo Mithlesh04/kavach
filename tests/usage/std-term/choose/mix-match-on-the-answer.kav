@@ -1,0 +1,24 @@
+// Item: std.term.choose
+// Category: mix
+// About: A match on the answer, with -1 for none, has an arm for each option and a default arm.
+// Spec: 14.13, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// Stdin:
+//     5
+// expect output: Pay how?
+// expect output:   1. card
+// expect output:   2. cash
+// expect output: Choose 1-2: no choice made
+
+use std.term
+
+fn main() {
+    match term.choose("Pay how?", ["card", "cash"]) ?? -1 {
+        0 => print("card it is"),
+        1 => print("cash it is"),
+        _ => print("no choice made"),
+    }
+}

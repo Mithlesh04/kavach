@@ -1,0 +1,28 @@
+// Item: std.audio.Voice.set_volume
+// Category: basic
+// About: Music made quieter while it plays goes on playing.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.play, std.audio.sound, std.audio.Voice.is_playing, std.audio.Voice.stop
+// Needs: audio
+// expect output: true
+
+use std.audio
+
+/// A quiet hum of `seconds` seconds, made in the program.
+fn hum(seconds: Int) -> Sound {
+    let samples: [Float32] = []
+    for _ in 0..seconds * 1_000 {
+        samples.push(Float32(0.1))
+    }
+    audio.sound(samples, 1_000, 1)
+}
+
+fn main() ! AudioError uses Audio, Console {
+    const theme = try audio.play(hum(2), volume: 0.6, looped: true)
+    theme.set_volume(0.3)
+    print(theme.is_playing())
+    theme.stop()
+}

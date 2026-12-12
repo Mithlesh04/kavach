@@ -12,7 +12,9 @@
 | [nest-in-a-list](nest-in-a-list.kav) | nest | positive | Inside a list literal |
 | [chain-read-through](chain-read-through.kav) | chain | positive | `?.name()` after it |
 | n/a | places | | A call; where calls may go is covered by `all` and `match` |
-| n/a | mix | | Covered by the recipe, with `for` and `??` |
+| [mix-match-on-the-optional.cases.toml](mix-match-on-the-optional.cases.toml) | mix | positive, 5 rows | Its optional matched, with a guard, a `none` arm and a named argument |
+| [mix-fail-when-missing](mix-fail-when-missing.kav) | mix | positive | `if let`, then `fail`; the loop's `catch` goes on with `continue` |
+| [mix-optional-record-field](mix-optional-record-field.kav) | mix | positive | A record's optional field, filled from a dict in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | A name, other case, an empty text value |
 | [misuse-text-for-a-number-enum](misuse-text-for-a-number-enum.kav) | misuse | negative | Text for a number-valued enum |
 | n/a | fails | | It gives `none`, never fails |

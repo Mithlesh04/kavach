@@ -1,0 +1,26 @@
+// Item: unknown.match
+// Category: mix
+// About: A while loop adds the Int items of a queue of Unknown values, and a guarded arm breaks the loop at the text "stop".
+// Spec: 2.23, 4.3, 4.5, 4.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break
+// expect output: 12
+
+fn main() {
+    const queue: [Unknown] = [5, 7, "stop", 9]
+    let i = 0
+    let sum = 0
+    while i < queue.len() {
+        const item = queue[i]
+        i += 1
+        const step = match item {
+            n: Int => n,
+            s: String if s == "stop" => break,
+            _ => 0,
+        }
+        sum += step
+    }
+    print(sum)
+}

@@ -1,0 +1,33 @@
+// Item: kavach-toml.c.sources
+// Category: edges
+// About: A source's path may hold a space, as any path relative to kavach.toml may.
+// Spec: 10.7, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c files/answer.c"]
+//     defines = ["ANSWER=42"]
+// File: c files/answer.c
+//     int answer(void) {
+//         return ANSWER;
+//     }
+// expect output: 42
+
+extern c "calc" {
+    fn answer() -> Int32
+}
+
+fn main() {
+    unsafe {
+        print(answer())
+    }
+}

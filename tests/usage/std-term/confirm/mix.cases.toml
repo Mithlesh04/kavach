@@ -1,0 +1,56 @@
+schema = 1
+item = "std.term.confirm"
+category = "mix"
+about = "term.confirm's answer is used {how}; each question is printed with [y/N] or [Y/n] before the answer is read."
+spec = "14.13, 14.6, 1.10, 1.11, 2.2, 3.3, 4.1, 4.3, 4.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "while, operator.compound-assignment, list.filter, lambda, match, tuple, dict, if, spawn, task.wait, catch"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["while-condition", "as the condition of a while loop", '''
+y
+yes
+n''', '''
+    let cups = 0
+    while term.confirm("Another cup?", default: false) {
+        cups += 1
+    }
+    print(`{cups} cups`)''', "Another cup? [y/N] Another cup? [y/N] Another cup? [y/N] 2 cups"],
+  ["filter-lambda", "in a lambda that filter calls for each file", '''
+n
+maybe''', '''
+    const keep = ["a.log", "b.log"].filter(f => term.confirm(`Keep {f}?`, default: true))
+    print(keep)''', 'Keep a.log? [Y/n] Keep b.log? [Y/n] ["b.log"]'],
+  ["match-tuple", "as two answers in a tuple, matched with a wildcard", '''
+no
+yes''', '''
+    const backup = term.confirm("Back up first?", default: true)
+    const wipe = term.confirm("Wipe the disk?", default: false)
+    match (backup, wipe) {
+        (true, true) => print("back up, then wipe"),
+        (false, true) => print("wipe without a backup"),
+        (_, false) => print("nothing wiped"),
+    }''', "Back up first? [Y/n] Wipe the disk? [y/N] wipe without a backup"],
+  ["dict-of-settings", "as the values of a dict printed whole, the second answer missing", "yes", '''
+    const dark = term.confirm("Dark mode?", default: false)
+    const sound = term.confirm("Sound?", default: true)
+    print({"dark": dark, "sound": sound})''', 'Dark mode? [y/N] Sound? [Y/n] {"dark": true, "sound": true}'],
+  ["spawned-task", "in a spawned task whose answer an if reads", "n", '''
+    const task = spawn term.confirm("Save?", default: true)
+    const saved = task.wait() catch false
+    if saved {
+        print("saved")
+    } else {
+        print("not saved")
+    }''', "Save? [Y/n] not saved"],
+]

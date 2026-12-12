@@ -1,0 +1,165 @@
+schema = 1
+item = "sender.close"
+category = "mix"
+about = "close {what}."
+spec = "9.4, 9.1, 9.6, 9.7, 4.3, 4.5, 2.4, 2.6, 2.7, 3.3, 5.3, 5.5, 6.1"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.try_put, receiver.take, for, while, if, match, break, spawn, task.wait, within, catch, fail, record, union, lambda, list.for_each, list.push, operator.optional-chain, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["by-the-producer-task-after-a-while-loop", '''
+fn produce(send: Sender<Int>, count: Int) -> Int {
+    let n = 0
+    while n < count {
+        n += 1
+        send.put(n * 10)
+    }
+    send.close()
+    n
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    const producer = spawn produce(send, 4)
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    const puts = producer.wait() catch 0
+    print(`{total} from {puts} puts`)''', "100 from 4 puts", "called by a spawned producer after its while loop ends the main task's for loop, which adds every value"],
+  ["in-a-match-arm-on-a-stop-command", '''
+type Command = Job(name: String) | Stop
+
+''', '''
+    const (send, receive) = Channel<String>(capacity: 4)
+    const commands = [Command.Job(name: "a"), Command.Job(name: "b"), Command.Stop, Command.Job(name: "c")]
+    for command in commands {
+        match command {
+            Command.Job(name) => send.put(name),
+            Command.Stop => {
+                send.close()
+                break
+            }
+        }
+    }
+    let names: [String] = []
+    for name in receive {
+        names.push(name)
+    }
+    print(names)''', '["a", "b"]', "in the match arm for a Stop command, which then breaks the loop, so the job after it is never put"],
+  ["then-try-put-in-an-if", "", '''
+    const (send, receive) = Channel<String>(capacity: 4)
+    send.put("tea")
+    send.close()
+    if send.try_put("cake") {
+        print("cake added")
+    } else {
+        print("closed: cake dropped")
+    }
+    for item in receive {
+        print(item)
+    }''', "closed: cake dropped\ntea", "before a try_put in an if: the try_put gives false, and the value put before is still taken"],
+  ["through-a-record-field", '''
+type Queue {
+    name: String
+    input: Sender<String>
+}
+
+''', '''
+    const (send, receive) = Channel<String>(capacity: 4)
+    const queue = Queue(name: "mail", input: send)
+    queue.input.put("hello")
+    queue.input.close()
+    let count = 0
+    for _ in receive {
+        count += 1
+    }
+    print(`{queue.name}: {count}`)''', "mail: 1", "called on a Sender kept in a record's field, a copy that shares the channel"],
+  ["before-a-fail-in-a-function-that-can-fail", '''
+fn send_all(send: Sender<Int>, amounts: [Int]) -> Int ! Error {
+    for amount in amounts {
+        if amount < 0 {
+            send.close()
+            fail Error(`bad amount {amount}`)
+        }
+        send.put(amount)
+    }
+    send.close()
+    amounts.len()
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 4)
+    const sent = send_all(send, [5, -1, 7]) catch e => {
+        print(e)
+        0
+    }
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(`sent {sent}, total {total}`)''', "bad amount -1\nsent 0, total 5", "called before fail in a function that can fail, and catch gives a fallback while the value put before stays"],
+  ["by-a-drop-when-a-time-limit-stops-the-producer", '''
+type Closer: Drop {
+    send: Sender<Int>
+
+    fn drop(self) {
+        self.send.close()
+    }
+}
+
+fn produce(send: Sender<Int>) -> Int {
+    const _closer = Closer(send: send)
+    send.put(1)
+    send.put(2)
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 4)
+    const producer = spawn produce(send) within 20.ms
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(total)
+    const _steps = producer.wait() catch e => {
+        print(e)
+        0
+    }''', "3\ntimed out after 20 ms", "run by a Drop value's cleanup when within stops a producer stuck in a loop, so the taker's for loop still ends"],
+  ["on-every-sender-of-a-list-in-a-lambda", "", '''
+    const (mail, mail_in) = Channel<String>(capacity: 2)
+    const (sms, sms_in) = Channel<String>(capacity: 2)
+    mail.put("hi")
+    const outs = [mail, sms]
+    outs.for_each(out => out.close())
+    let got = 0
+    for _ in mail_in {
+        got += 1
+    }
+    for _ in sms_in {
+        got += 1
+    }
+    print(got)''', "1", "called in a lambda given to for_each on a list of senders, which closes both channels"],
+  ["through-an-optional-sender", "", '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(7)
+    const maybe_out: Sender<Int>? = send
+    maybe_out?.close()
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    print(total)''', "7", "called through ?. on an optional Sender that holds one"],
+]

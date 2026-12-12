@@ -1,0 +1,68 @@
+schema = 1
+item = "std.random.{item}"
+category = "mix"
+about = "{about}: its example lines hold under kavach test, as keyed numbers are the same everywhere, and main prints the key's result."
+spec = "14.15, 7.1, 7.2, 7.6, 11.1, 11.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "example, require, ensure"
+template = '''
+use std.random
+
+{decl}
+
+fn main() {
+    print({call})
+}
+'''
+expect_output = ["{out}"]
+expect_test = "pass"
+columns = ["item", "about", "decl", "call", "out"]
+rows = [
+  ["key", "random.key in a function with a require and examples on the key and its low word", '''
+fn run_key(run: Int) -> random.Key
+    require run >= 0 and run < 1000
+    example run_key(3) == random.key(1003)
+    example run_key(5).low == 1005
+{
+    random.key(1000 + run)
+}''', "run_key(2)", "Key(high: 0, low: 1002)"],
+  ["Key.split", "key.split in a function whose example gives a split key's low word", '''
+fn worker_key(seed: Int, worker: Int) -> random.Key
+    require worker >= 0 and worker < 4
+    example worker_key(42, 3).low == 226945461
+    example worker_key(42, 0) != worker_key(42, 1)
+{
+    random.key(seed).split(4)[worker]
+}''', "worker_key(42, 1)", "Key(high: 4275066219, low: 1654803290)"],
+  ["Key.fold", "key.fold in a function whose example gives a folded key's high word", '''
+fn layer_key(layer: Int) -> random.Key
+    require layer >= 0 and layer < 100
+    example layer_key(2).high == 2692785457
+{
+    random.key(7).fold(layer)
+}''', "layer_key(2)", "Key(high: 2692785457, low: 1069567544)"],
+  ["Key.uniform", "key.uniform in a function with a range in its ensure and a number in its example", '''
+fn noise(step: Int) -> Float
+    require step >= 0 and step < 1000
+    ensure result >= 0.0 and result < 1.0
+    example noise(6) == 0.16125674234785148
+{
+    random.key(11).fold(step).uniform<Float>()
+}''', "noise(0)", "0.2533416670673112"],
+  ["Key.categorical", "key.categorical in a function whose ensure bounds the index and whose examples give two indexes", '''
+fn rarity(seed: Int) -> Int
+    ensure result >= 0 and result < 3
+    example rarity(1) == 0
+    example rarity(3) == 2
+{
+    random.key(seed).categorical([0.5, 0.3, 0.2])
+}''', "rarity(5)", "1"],
+  ["Key.shuffle", "key.shuffle in a function whose ensure says the items stay and whose example says the order repeats", '''
+fn deal(seed: Int) -> [Int]
+    ensure result.sort() == [1, 2, 3, 4]
+    example deal(9) == deal(9)
+{
+    random.key(seed).shuffle([1, 2, 3, 4])
+}''', "deal(9).len()", "4"],
+]

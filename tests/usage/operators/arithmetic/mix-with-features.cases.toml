@@ -1,0 +1,125 @@
+schema = 1
+item = "operator.arithmetic"
+category = "mix"
+about = "Arithmetic {what}."
+spec = "1.8, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["dict-of-optionals-in-a-for-and-match", "on the values of a dict of optionals, matched in an arm inside a for loop", "1.13, 2.2, 2.7, 4.3, 4.4", "module-constant, dict, optional, for, match, operator.compound-assignment", '''const stock: {String: Int?} = {"tea": 4, "milk": none, "sugar": 10}
+
+''', '''let total = 0
+    for (_, count) in stock {
+        total += match count {
+            none => 0,
+            n => n * 2,
+        }
+    }
+    print(total)''', "28"],
+  ["generic-number-bound", "in a generic function bound by Number, given Ints and Floats", "2.9, 2.16, 1.11", "generics, for, let", '''fn average<T: Number>(items: [T]) -> T {
+    let total = T(0)
+    for item in items {
+        total = total + item
+    }
+    total / T(items.len())
+}
+
+''', '''print(average([2, 4, 9]), average([1.5, 2.5]))''', "5 2.0"],
+  ["record-method-in-a-sum", "in a record's method, summed over a list by a lambda", "2.4, 2.5, 3.3, 14.2", "record, record.methods, list.sum, lambda", '''type Line {
+    price: Int
+    count: Int
+
+    fn total(self) -> Int {
+        self.price * self.count
+    }
+}
+
+''', '''const lines = [Line(price: 120, count: 2), Line(price: 45, count: 4)]
+    print(lines.sum(l => l.total()) - 20)''', "400"],
+  ["named-arguments-and-defaults", "in a function whose defaults are left out or named", "3.1, 3.2", "fn, named-arguments", '''fn price(base: Int, tax_percent: Int = 18, discount: Int = 0) -> Int {
+    base + base * tax_percent / 100 - discount
+}
+
+''', '''print(price(200), price(200, discount: 30), price(base: 100, tax_percent: 5))''', "236 206 105"],
+  ["union-payload-from-a-tuple", "on a union variant's fields, the variants taken from a tuple", "1.12, 2.3, 2.6, 4.3", "union, match, tuple, destructuring", '''type Shape = Square(side: Int) | Rect(width: Int, height: Int)
+
+fn area(shape: Shape) -> Int {
+    match shape {
+        Shape.Square(side) => side * side,
+        Shape.Rect(width, height) => width * height,
+    }
+}
+
+''', '''const (small, big) = (Shape.Square(side: 3), Shape.Rect(width: 4, height: 5))
+    print(area(small) + area(big))''', "29"],
+  ["optional-field-with-a-default", "on an optional record's field read with `?.` and a default in parentheses", "2.4, 2.7", "record, optional, operator.optional-chain, operator.default", '''type Coupon {
+    cents: Int
+}
+
+''', '''const found: Coupon? = Coupon(cents: 150)
+    const missing: Coupon? = none
+    print(1000 - (found?.cents ?? 0), 1000 - (missing?.cents ?? 0))''', "850 1000"],
+  ["try-and-fail", "in functions that fail and pass the error on with try, caught in main", "5.1, 5.2, 5.3", "error-type, fail, try, catch, if, union", '''type StockError = TooFew(left: Int)
+
+fn take(stock: Int, wanted: Int) -> Int ! StockError {
+    if wanted > stock {
+        fail StockError.TooFew(left: stock)
+    }
+    stock - wanted
+}
+
+fn take_twice(stock: Int, wanted: Int) -> Int ! StockError {
+    const once = try take(stock, wanted)
+    try take(once, wanted)
+}
+
+''', '''print(take_twice(10, 3) catch -1, take_twice(5, 3) catch -1)''', "4 -1"],
+  ["tasks-added-after-their-waits", "on two tasks' results, each wait caught in parentheses before `+`", "5.3, 9.1", "spawn, task.wait, catch, fn", '''fn cost(count: Int, price: Int) -> Int {
+    count * price
+}
+
+''', '''const tea = spawn cost(3, 40)
+    const cake = spawn cost(2, 75)
+    print((tea.wait() catch 0) + (cake.wait() catch 0))''', "270"],
+  ["inside-a-shared-update", "inside a Shared's update, then on the value it holds", "6.2, 3.3", "shared, shared.update, shared.get, fn, lambda", '''fn add_sale(total: Shared<Int>, cents: Int) {
+    total.update(n => n + cents)
+}
+
+''', '''const total = Shared(0)
+    add_sale(total, 250)
+    add_sale(total, 125)
+    print(total.get() * 2)''', "750"],
+  ["items-of-a-frozen-list", "on items read from a frozen list", "2.19, 2.20", "freeze, list", "", '''const prices = [120, 80, 45].freeze()
+    print(prices[0] + prices[2] * 2)''', "210"],
+  ["template-and-a-printed-list", "inside a template and inside a printed list", "1.7, 1.10, 1.11", "string, list, print", "", '''const sizes = [3, 5]
+    print(`area {sizes[0] * sizes[1]}`, [sizes[0] + 1, sizes[1] - 1])''', "area 15 [4, 4]"],
+  ["argument-of-set-contains", "as the argument of a set's contains", "2.2, 14.2", "set, set.contains", "", '''const sizes = Set.of(2, 3, 5)
+    print(sizes.contains(1 + 2), sizes.contains(2 * 2))''', "true false"],
+  ["while-with-continue-and-break", "in a while loop that skips even rounds with continue and leaves with break", "4.5, 4.6", "while, if, continue, break, operator.compound-assignment", "", '''let total = 0
+    let n = 0
+    while true {
+        n += 1
+        if n % 2 == 0 {
+            continue
+        }
+        if n > 7 {
+            break
+        }
+        total += n * n
+    }
+    print(total)''', "84"],
+  ["last-value-of-a-block", "as the last value of a block that a const takes", "1.9", "block, const", "", '''const share = {
+        const total = 900
+        const people = 4
+        total / people
+    }
+    print(share)''', "225"],
+]

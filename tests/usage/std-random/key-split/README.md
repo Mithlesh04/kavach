@@ -13,6 +13,7 @@
 | [chain-one-draw-for-each](chain-one-draw-for-each.kav) | chain | positive | `map` to draws that repeat |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant |
 | [mix-one-task-per-key](mix-one-task-per-key.kav) | mix | positive | one `spawn cores` task per key |
+| [mix-with-other-features.matrix.toml](mix-with-other-features.matrix.toml) | mix | positive, 9 combinations | `for` with `enumerate`, a list pattern, a dict, tasks, errors, `match` with a guard, a module constant, a closure, `find` with `if let` |
 | [edges-none-and-one](edges-none-and-one.kav) | edges | positive | 0 and 1 keys |
 | [misuse-no-count](misuse-no-count.kav) | misuse | negative | no count |
 | [fails-a-negative-count](fails-a-negative-count.kav) | fails | failure | -1 |

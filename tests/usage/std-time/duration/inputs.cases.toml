@@ -5,7 +5,7 @@ about = "A unit after {name} makes a Duration of {ms} ms."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn attempts() -> Int {
@@ -17,7 +17,7 @@ fn main() {
     const wait = {code}
     print(`{{wait.ms}} {{retries + attempts()}}`)
 }
-"""
+'''
 expect_output = ["{ms} 7"]
 columns = ["name", "code", "ms"]
 rows = [

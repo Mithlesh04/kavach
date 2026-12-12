@@ -1,0 +1,14 @@
+// Item: kavach-cli.eval
+// Category: forms
+// About: kv is a short alias for kavach, so kv eval works out the expression the same way.
+// Spec: 10.5, 10.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.sum
+// Command: kv eval "[1, 2, 3].sum(n => n)"
+// expect output: 6
+
+fn main() {
+    print("not this one")
+}

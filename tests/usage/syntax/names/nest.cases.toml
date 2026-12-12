@@ -1,0 +1,25 @@
+schema = 1
+item = "names"
+category = "nest"
+about = "An inner scope, {scope}, declares a name the outer one has; inside it the inner one is seen, after it the outer one."
+spec = "1.4, 1.5, 4.1, 4.3, 4.4, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, for, match, lambda, list.for_each"
+template = '''
+fn main() {
+    const total = 1
+    {inner}
+    print(total)
+}
+'''
+expect_output = ["{out}"]
+columns = ["scope", "inner", "out"]
+rows = [
+  ["an-if-branch", "if total > 0 {\n        const total = 2\n        print(total)\n    }", "2\n1"],
+  ["an-if-in-an-if", "if total > 0 {\n        const total = 2\n        if total > 1 {\n            const total = 3\n            print(total)\n        }\n        print(total)\n    }", "3\n2\n1"],
+  ["a-for-name", "for total in [2, 3] {\n        print(total)\n    }", "2\n3\n1"],
+  ["a-match-arm-name", "match total + 1 {\n        total => print(total),\n    }", "2\n1"],
+  ["a-lambda-parameter", "[2].for_each(total => print(total))", "2\n1"],
+  ["a-loop-body", "for n in [5] {\n        const total = n * 2\n        print(total)\n    }", "10\n1"],
+]

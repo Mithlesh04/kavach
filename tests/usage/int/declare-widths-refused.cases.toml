@@ -1,0 +1,25 @@
+schema = 1
+item = "int"
+category = "declare"
+about = "{type} is refused: {why}."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {value}       // error: check
+    print(value)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value", "why"]
+rows = [
+  ["Int-bits-past-the-widest",   "Int<bits: 65536>",     "0",  "a width is from 1 to 65,535"],
+  ["UInt-bits-past-the-widest",  "UInt<bits: 65536>",    "0",  "a width is from 1 to 65,535"],
+  ["UInt-bits-zero",             "UInt<bits: 0>",        "0",  "a width is from 1 to 65,535"],
+  ["Int-bits-negative",          "Int<bits: -1>",        "0",  "a width is from 1 to 65,535"],
+  ["UInt-bits-far-past",         "UInt<bits: 1000000>",  "0",  "a width is from 1 to 65,535"],
+  ["range-backwards",            "Int<range: 3..=1>",    "2",  "the range is empty"],
+  ["range-left-out-empty",       "Int<range: 0..0>",     "0",  "the range is empty, as its end is left out"],
+  ["range-negative-backwards",   "Int<range: -1..-5>",   "-3", "the range is empty"],
+]

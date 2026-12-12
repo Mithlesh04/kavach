@@ -1,0 +1,24 @@
+// Item: std.window.set_cursor
+// Category: basic
+// About: The pointer is an I-beam while it is over text and the usual arrow elsewhere; `cursor()` reads back the shape last set, `Default` at first.
+// Spec: 14.22.3, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.cursor, std.window.Cursor, if
+// expect test pass
+
+use std.window
+
+fn hovered(win: AppWindow, over_text: Bool) uses Window {
+    win.set_cursor(if over_text { Cursor.Text } else { Cursor.Default })
+}
+
+test "the pointer's shape follows what is under it" uses Window with Window = fake {
+    const win = try window.open("Notes", 800, 600)
+    assert win.cursor() == Cursor.Default
+    hovered(win, true)
+    assert win.cursor() == Cursor.Text
+    hovered(win, false)
+    assert win.cursor() == Cursor.Default
+}

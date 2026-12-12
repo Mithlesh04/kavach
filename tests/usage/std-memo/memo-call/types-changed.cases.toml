@@ -1,0 +1,30 @@
+schema = 1
+item = "std.memo.Memo.call"
+category = "types"
+about = "Props of {ptype} that change {where} run the function again."
+spec = "14.37, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.new"
+template = '''
+use std.memo
+
+fn main() {
+    const m = memo.new((p: {ptype}) => {
+        print("ran")
+        0
+    })
+    const _ = m.call({first})
+    const _ = m.call({second})
+    print("done")
+}
+'''
+expect_output = ["ran", "ran", "done"]
+columns = ["case", "ptype", "first", "second", "where"]
+rows = [
+  ["text-case",      "String",         '"inbox"',                     '"Inbox"',                     "in one letter's case"],
+  ["list-item",      "[Int]",          "[1, 2]",                      "[1, 3]",                      "in one item"],
+  ["list-longer",    "[Int]",          "[1]",                         "[1, 1]",                      "in length"],
+  ["dict-value",     "{String: Int}",  '{"a": 1}',                    '{"a": 2}',                    "in one value"],
+  ["none-to-value",  "Int?",           "none",                        "0",                           "from none to a value"],
+]

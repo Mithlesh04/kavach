@@ -1,0 +1,49 @@
+schema = 1
+item = "std.net.UdpSocket.send_all"
+category = "places"
+about = "sock.send_all is called {where}, inside a function with uses Net, and works there as it does in main."
+spec = "14.10, 8.1, 3.3, 4.3, 4.4, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, std.net.UdpSocket.address, spawn, task.wait, lambda, match, for"
+needs = "net"
+template = '''
+use std.net
+
+fn run(sock: UdpSocket, to: String) -> Int ! Error uses Net {
+    const batch = [Datagram(data: "ping".bytes(), from: to)]
+    {code}
+}
+
+fn main() ! Error {
+    const server = try net.bind("127.0.0.1:0")
+    const client = try net.bind("127.0.0.1:0")
+    print(try run(client, server.address()))
+}
+'''
+expect_output = ["{sent}"]
+columns = ["name", "where", "code", "sent"]
+rows = [
+  ["function", "directly in the function", '''try sock.send_all(batch)
+    batch.len()''', "1"],
+  ["task", "in a task the function spawns", '''const task = spawn sock.send_all(batch)
+    try task.wait()
+    batch.len()''', "1"],
+  ["lambda", "in a lambda", '''const send = (b: [Datagram]) => sock.send_all(b)
+    try send(batch)
+    batch.len()''', "1"],
+  ["match-arm", "in a match arm", '''const mode = "batch"
+    match mode {
+        "batch" => {
+            try sock.send_all(batch)
+            batch.len()
+        }
+        _ => 0,
+    }''', "1"],
+  ["loop", "in each round of a for loop", '''let sent = 0
+    for _round in 1..=3 {
+        try sock.send_all(batch)
+        sent += batch.len()
+    }
+    sent''', "3"],
+]

@@ -1,0 +1,47 @@
+schema = 1
+item = "bytes.as_list"
+category = "mix"
+about = "as_list together with other features: {with}."
+spec = "2.13, 2.7, 1.11, 2.1, 2.2, 3.3, 4.2, 4.3, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, if let, match, operator.default, operator.optional-chain, list.sum, list.filter, list.max, lambda, dict, bytes.of_list"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["for-each-frame-through-if-let", "", '''    const frames: [Bytes] = [Bytes([1, 0, 2, 0]), Bytes([1, 0, 2])]
+    for frame in frames {
+        if let samples = frame.as_list<Int16>() {
+            print(samples)
+        } else {
+            print(`{frame.len()} bytes: not whole`)
+        }
+    }''', "[1, 2]\n3 bytes: not whole"],
+  ["summed-with-a-lambda-after-a-default", "", '''    const samples = Bytes([1, 0, 255, 255]).as_list<Int16>() ?? []
+    print(samples.sum(x => Int(x)))''', "0"],
+  ["matched-with-none-and-a-guard", '''fn describe(data: Bytes) -> String {
+    match data.as_list<UInt16>() {
+        none => "odd length",
+        xs if xs.is_empty() => "empty",
+        xs => `first {xs[0]}`,
+    }
+}
+
+''', '''    const chunks: [Bytes] = [Bytes([]), Bytes([5, 1]), Bytes([9])]
+    for chunk in chunks {
+        print(describe(chunk))
+    }''', "empty\nfirst 261\nodd length"],
+  ["through-an-optional-chain-in-a-dict-keyed-by-text", "", '''    const readings = {"left": Bytes.of_list<Int16>([3, -3]), "right": Bytes.of_list<Int16>([7])}
+    for (side, raw) in readings {
+        print(`{side}: {raw.as_list<Int16>()?.len() ?? 0}`)
+    }''', "left: 2\nright: 1"],
+  ["of-floats-given-to-filter", "", '''    const raw = Bytes.of_list<Float32>([0.5, 2.0, -1.0])
+    print((raw.as_list<Float32>() ?? []).filter(x => x > 0.0))''', "[0.5, 2.0]"],
+  ["with-max-and-a-chain-of-defaults", "", '''    const raw = Bytes.of_list<UInt32>([7, 300, 12])
+    print((raw.as_list<UInt32>() ?? []).max() ?? 0)''', "300"],
+]

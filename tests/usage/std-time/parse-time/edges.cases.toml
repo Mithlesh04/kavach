@@ -5,13 +5,13 @@ about = "parse_time reads {text} as {iso}: {name}."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() ! Error {
     print((try time.parse_time("{text}")).iso())
 }
-"""
+'''
 expect_output = ["{iso}"]
 columns = ["name", "text", "iso"]
 rows = [

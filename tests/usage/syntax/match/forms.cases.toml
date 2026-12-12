@@ -5,7 +5,7 @@ about = "The pattern `{pattern}` against {value} gives {out}: {why}."
 spec = "4.3"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn check(n: Int) -> String {
     match n {
         {pattern} => "hit"
@@ -16,7 +16,7 @@ fn check(n: Int) -> String {
 fn main() {
     print(check({value}))
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["case", "pattern", "value", "out", "why"]
 rows = [

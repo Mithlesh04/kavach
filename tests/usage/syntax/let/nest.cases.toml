@@ -1,0 +1,24 @@
+schema = 1
+item = "let"
+category = "nest"
+about = "A let in nested scopes: {nesting}."
+spec = "1.4, 1.9, 4.1, 4.4, 4.5, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "for, while, if, block, lambda"
+template = """
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["nesting", "code", "out"]
+rows = [
+  ["an-outer-let-changed-in-an-inner-loop", "let total = 0\n    for row in [[1, 2], [3]] {\n        for n in row {\n            total += n\n        }\n    }\n    print(total)", "6"],
+  ["a-let-per-round-starts-again", "for n in [1, 2, 3] {\n        let doubled = n\n        doubled *= 2\n        print(doubled)\n    }", "2\n4\n6"],
+  ["an-inner-scope-reuses-the-name", "let count = 1\n    if count > 0 {\n        let count = 10\n        count += 1\n        print(count)\n    }\n    count += 1\n    print(count)", "11\n2"],
+  ["a-let-in-a-block-value", "const area = {\n        let side = 3\n        side += 1\n        side * side\n    }\n    print(area)", "16"],
+  ["a-let-in-a-while-in-an-if", "const busy = true\n    if busy {\n        let left = 3\n        while left > 0 {\n            left -= 1\n        }\n        print(left)\n    }", "0"],
+  ["a-let-in-a-lambda-in-a-loop", "for word in [\"ab\", \"c\"] {\n        const count = (w: String) => {\n            let n = 0\n            for _ in w.chars() {\n                n += 1\n            }\n            n\n        }\n        print(count(word))\n    }", "2\n1"],
+  ["two-lets-changed-in-turn", "let low = 1\n    let high = 9\n    while low < high {\n        low += 1\n        high -= 1\n    }\n    print(low, high)", "5 5"],
+]

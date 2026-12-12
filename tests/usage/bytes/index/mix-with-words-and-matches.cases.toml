@@ -1,0 +1,57 @@
+schema = 1
+item = "bytes.index"
+category = "mix"
+about = "An index into Bytes together with other features: {with}."
+spec = "2.13, 2.19, 1.7, 1.8, 2.1, 2.2, 2.4, 2.5, 3.3, 4.3, 4.4, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.words, for, match, list.map, list.sum, lambda, operator.range, record, record.methods, operator.logic"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["first-and-last-of-each-word-in-a-template", "", '''    for word in "Asha ravi".words() {
+        const data = word.bytes()
+        print(`{word}: {data[0]} {data[#1]}`)
+    }''', "Asha: 65 97\nravi: 114 105"],
+  ["matched-on-values-ranges-and-a-guard", '''fn kind(tag: UInt8) -> String {
+    match tag {
+        0 => "nil",
+        1..=9 => "small",
+        n if n >= 128 => "high",
+        _ => "other",
+    }
+}
+
+''', '''    const message = Bytes([0, 5, 200, 42])
+    for i in 0..message.len() {
+        print(kind(message[i]))
+    }''', "nil\nsmall\nhigh\nother"],
+  ["in-a-lambda-given-to-map-over-a-range", "", '''    const data = "abc".bytes()
+    print((0..data.len()).map(i => data[i] - 32))''', "[65, 66, 67]"],
+  ["in-a-lambda-given-to-sum-widened-to-int", "", '''    const data = "abc".bytes()
+    print((0..data.len()).sum(i => Int(data[i])))''', "294"],
+  ["in-record-methods", '''type Header {
+    raw: Bytes
+
+    fn version(self) -> UInt8 {
+        self.raw[0]
+    }
+
+    fn flags(self) -> UInt8 {
+        self.raw[#1]
+    }
+}
+
+''', '''    const header = Header(raw: Bytes([3, 0, 1]))
+    print(header.version(), header.flags())''', "3 1"],
+  ["after-a-length-check-that-stops-early", '''fn is_png(data: Bytes) -> Bool {
+    data.len() >= 4 and data[1] == 80 and data[2] == 78 and data[3] == 71
+}
+
+''', '''    print(is_png(Bytes([137, 80, 78, 71])), is_png(Bytes([1])))''', "true false"],
+]

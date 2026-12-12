@@ -13,6 +13,7 @@
 | [chain-split-into-four-parts](chain-split-into-four-parts.kav) | chain | positive | then `split` |
 | [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | in a task spawned in a span |
 | [mix-a-message-record](mix-a-message-record.kav) | mix | positive | an optional field of a record |
+| [mix-a-header-through-a-channel](mix-a-header-through-a-channel.kav) | mix | positive | in a message's dict, through a channel to a task |
 | [edges-outside-a-span](edges-outside-a-span.kav) | edges | positive | `none` before and after a span |
 | [misuse-the-optional-used-as-text](misuse-the-optional-used-as-text.kav) | misuse | negative | a `String?` used as a `String` |
 | n/a | fails | | it never fails: outside a span it gives `none` |

@@ -1,0 +1,37 @@
+schema = 1
+item = "catch"
+category = "inputs"
+about = "A failed call's catch gives {input}."
+spec = "5.3, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+type LookupError = Missing(id: Int)
+
+fn lookup(id: Int) -> Int ! LookupError {
+    if id > 2 {
+        fail LookupError.Missing(id: id)
+    }
+    id * 10
+}
+{top}
+fn main() {
+    {prep}print(lookup(5) catch {fallback})
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "prep", "fallback", "out"]
+rows = [
+  ["a-literal", "", "", "0", "0"],
+  ["a-negative-literal", "", "", "-1", "-1"],
+  ["a-const", "", "const fallback = 7\n    ", "fallback", "7"],
+  ["a-let", "", "let fallback = 1\n    fallback += 1\n    ", "fallback", "2"],
+  ["arithmetic", "", "", "1 + 2", "3"],
+  ["a-call-that-cannot-fail", "\nfn default_count() -> Int {\n    9\n}\n", "", "default_count()", "9"],
+  ["a-list-item", "", "const defaults = [6, 8]\n    ", "defaults[1]", "8"],
+  ["the-errors-field", "", "", "e => match e {\n        LookupError.Missing(id) => id,\n    }", "5"],
+  ["any-error-thrown-away", "", "", "_ => 4", "4"],
+  ["a-handler-block", "", "", "e => {\n        print(`failed: {e}`)\n        -1\n    }", "failed: Missing(id: 5)\n-1"],
+  ["a-caught-call-in-parentheses", "", "", "(lookup(1) catch 0)", "10"],
+  ["an-if", "", "const strict = false\n    ", "if strict { 0 } else { 99 }", "99"],
+]

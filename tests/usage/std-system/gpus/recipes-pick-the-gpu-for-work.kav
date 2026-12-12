@@ -12,8 +12,8 @@
 
 use std.system
 
-fn pick(gpus: [GpuInfo]) -> String {
-    const best = gpus.find(g => g.kind == GpuKind.Discrete or g.kind == GpuKind.Integrated)
+fn pick(gpus: [system.GpuInfo]) -> String {
+    const best = gpus.find(g => g.kind == system.GpuKind.Discrete or g.kind == system.GpuKind.Integrated)
     best?.name ?? "cpu"
 }
 

@@ -1,0 +1,46 @@
+schema = 1
+item = "std.json.decode_fields"
+category = "mix"
+about = "Rows of Json values are decoded in a for loop, a match on the result keeps each record in a dict by id and counts the bad rows, and the dict prints whole: {name}."
+spec = "2.12, 2.4, 2.2, 4.3, 4.4, 5.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, for, match, dict, let"
+template = '''
+use std.json
+
+type Item {
+    id: Int
+    name: String
+    stock: Int = 0
+    note?: String
+}
+
+fn main() {
+    const names = {names}
+    const rows: [[Json]] = {data}
+    let by_id: {Int: Item} = {:}
+    let bad = 0
+    for values in rows {
+        match json.decode_fields<Item>(names, values) {
+            ok(item) => {
+                by_id[item.id] = item
+            }
+            err(_) => {
+                bad += 1
+            }
+        }
+    }
+    print(by_id)
+    print(bad, "bad")
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "names", "data", "shown"]
+rows = [
+  ["defaults-for-the-rest",  '["id", "name"]',                   '[[7, "pen"], [8, "ink"]]',                       "{7: Item(id: 7, name: \"pen\", stock: 0, note: none), 8: Item(id: 8, name: \"ink\", stock: 0, note: none)}\n0 bad"],
+  ["a-null-stock",           '["id", "name", "stock", "note"]', '[[1, "pad", 5, "blue"], [2, "pen", none, none]]', "{1: Item(id: 1, name: \"pad\", stock: 5, note: \"blue\")}\n1 bad"],
+  ["the-same-id-twice",      '["id", "name"]',                   '[[3, "cap"], [3, "lid"]]',                       "{3: Item(id: 3, name: \"lid\", stock: 0, note: none)}\n0 bad"],
+  ["an-id-as-text",          '["id", "name", "note"]',           '[["4", "x", none], [5, "y", none]]',             "{5: Item(id: 5, name: \"y\", stock: 0, note: none)}\n1 bad"],
+  ["a-name-given-twice",     '["id", "id"]',                     '[[1, 2]]',                                       "{:}\n1 bad"],
+]

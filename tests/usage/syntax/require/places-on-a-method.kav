@@ -12,6 +12,7 @@ type Stock {
     count: Int
 
     fn remove(self, n: Int) -> Stock
+        require n >= 0
         require n <= self.count
     {
         self with { count: self.count - n }

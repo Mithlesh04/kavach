@@ -1,0 +1,87 @@
+schema = 1
+item = "list.index_of"
+category = "mix"
+about = "index_of {what}."
+spec = "14.2, 2.7, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["if-let-in-a-for-loop", "gives a position that if let reads, in a for loop over a module constant", "1.13, 4.2, 4.4", "module-constant, for, if let", '''const days = ["mon", "tue", "wed", "thu", "fri"]''', '''for day in ["wed", "sun"] {
+        if let i = days.index_of(day) {
+            print(`{day} is day {i + 1}`)
+        } else {
+            print(`{day} is not a workday`)
+        }
+    }''', "wed is day 3\nsun is not a workday"],
+  ["match-on-none-values-and-a-range", "is matched on none, a value and a range, through a named function given to map", "4.3, 3.4, 1.11", "match, optional, operator.range, list.map, lambda", '''fn rank(podium: [String], name: String) -> String {
+    match podium.index_of(name) {
+        none => "not placed",
+        0 => "gold",
+        1..=2 => "medal",
+        _ => "finished",
+    }
+}''', '''print(["Ravi", "Asha", "Kiran", "Meera"].map(n => rank(["Ravi", "Asha", "Dev", "Kiran"], n)))''', '["gold", "medal", "finished", "not placed"]'],
+  ["through-optional-chain-on-a-dict", "runs through ?. on a dict's list, with ?? for a missing key or item, in a for loop over tuples", "1.13, 2.2, 2.3, 4.4", "module-constant, dict, tuple, for, operator.optional-chain, operator.default", '''const queues = {"desk": ["Asha", "Ravi"], "door": ["Mei"]}''', '''for (place, who) in [("desk", "Ravi"), ("door", "Ravi"), ("gate", "Mei")] {
+        print(`{place}: {queues[place]?.index_of(who) ?? -1}`)
+    }''', "desk: 1\ndoor: -1\ngate: -1"],
+  ["in-an-error-function-with-try", "turns none into an error with fail, which try passes on and main catches", "4.2, 5.1, 5.2, 5.3, 1.11", "if let, return, fail, try, catch, error-type", '''type MenuError = NotOnMenu(dish: String)
+
+fn position(menu: [String], dish: String) -> Int ! MenuError {
+    if let i = menu.index_of(dish) {
+        return i
+    }
+    fail MenuError.NotOnMenu(dish: dish)
+}
+
+fn order_line(menu: [String], dish: String) -> String ! MenuError {
+    const i = try position(menu, dish)
+    `#{i}: {dish}`
+}''', '''const menu = ["dosa", "idli", "vada"]
+    print(order_line(menu, "vada") catch e => `error: {e}`)
+    print(order_line(menu, "pizza") catch e => `error: {e}`)''', "#2: vada\nerror: NotOnMenu(dish: \"pizza\")"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, given text and numbers", "2.9, 1.8", "generics, operator.default, list.len", '''fn before<T: Comparable>(items: [T], a: T, b: T) -> Bool {
+    const i = items.index_of(a) ?? items.len()
+    const j = items.index_of(b) ?? items.len()
+    i < j
+}''', '''print(before(["low", "mid", "high"], "high", "low"), before([5, 7, 9], 7, 4))''', "false true"],
+  ["tuples-in-a-while-loop", "finds tuples in a module constant, step by step in a while loop", "1.13, 2.3, 4.5, 1.8, 1.11", "module-constant, tuple, while, operator.default, operator.compare", '''const path = [(0, 0), (0, 1), (1, 1), (2, 1)]''', '''let step = (0, 0)
+    let moves = 0
+    while step != (2, 1) {
+        const i = path.index_of(step) ?? 0
+        step = path[i + 1]
+        moves += 1
+    }
+    print(`{moves} moves to {step}`)''', "3 moves to (2, 1)"],
+  ["in-spawned-tasks", "runs in spawned tasks, whose optional results print after both waits", "9.1, 5.3, 1.11", "spawn, task.wait, catch, optional", '''fn find_slot(slots: [Int], wanted: Int) -> Int? {
+    slots.index_of(wanted)
+}''', '''const a = spawn find_slot([4, 8, 15], 15)
+    const b = spawn find_slot([4, 8, 15], 16)
+    print(a.wait() catch none, b.wait() catch none)''', "2 none"],
+  ["default-argument", "falls back to a parameter with a default, passed by name or left out", "3.2", "named-arguments, operator.default", '''fn seat(row: [String], name: String, missing: Int = -1) -> Int {
+    row.index_of(name) ?? missing
+}''', '''print(seat(["Asha", "Ravi"], "Ravi"), seat(["Asha", "Ravi"], "Mei"), seat(["Asha"], "Mei", missing: 99))''', "1 -1 99"],
+  ["record-items", "finds a record equal field by field", "2.4, 1.8, 1.11", "record", '''type Point {
+    x: Int
+    y: Int
+}''', '''const corners = [Point(x: 0, y: 0), Point(x: 4, y: 0), Point(x: 4, y: 3)]
+    print(corners.index_of(Point(x: 4, y: 0)), corners.index_of(Point(x: 3, y: 4)))''', "1 none"],
+  ["in-a-test-block", "orders sizes by their place in a module constant, checked by a test block", "1.13, 11.8", "module-constant, test, assert, operator.default", '''const sizes = ["S", "M", "L", "XL"]
+
+fn bigger(a: String, b: String) -> Bool {
+    (sizes.index_of(a) ?? -1) > (sizes.index_of(b) ?? -1)
+}
+
+test "XL is bigger than M" {
+    assert bigger("XL", "M")
+}''', '''print(bigger("S", "L"), bigger("L", "XXL"))''', "false true"],
+]

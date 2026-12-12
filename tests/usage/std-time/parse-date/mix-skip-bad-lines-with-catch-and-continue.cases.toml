@@ -1,0 +1,33 @@
+schema = 1
+item = "std.time.parse_date"
+category = "mix"
+about = "A for loop reads lines with parse_date, skips each bad one with catch and continue while counting it, and joins the good dates: {name}."
+spec = "14.4, 5.3, 4.4, 4.6, 2.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "for, catch, continue, operator.compound-assignment, list.push, list.map, list.join, std.time.Date.iso"
+template = '''
+use std.time
+
+fn main() {
+    let dates: [time.Date] = []
+    let bad = 0
+    for line in [{lines}] {
+        const d = time.parse_date(line) catch _ => {
+            bad += 1
+            continue
+        }
+        dates.push(d)
+    }
+    print(dates.map(d => d.iso()).join(", "))
+    print(`{{bad}} bad`)
+}
+'''
+expect_output = ["{good}", "{bad} bad"]
+columns = ["name", "lines", "good", "bad"]
+rows = [
+  ["all-good",                  '"2026-11-04", "2024-02-29", "1970-01-01"', "2026-11-04, 2024-02-29, 1970-01-01", "0"],
+  ["a-leap-day-of-a-common-year", '"2026-02-28", "2026-02-29", "2026-03-01"', "2026-02-28, 2026-03-01", "1"],
+  ["one-digit-day-and-a-space", '"2026-11-4", " 2026-11-04", "2026-11-04"', "2026-11-04", "2"],
+  ["other-ways-to-write-a-date", '"04/11/2026", "2026.11.04", "2026-11-04"', "2026-11-04", "2"],
+]

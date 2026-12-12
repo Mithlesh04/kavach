@@ -1,0 +1,66 @@
+schema = 1
+item = "package"
+category = "chain"
+about = "A dependency's result feeds {next}."
+spec = "10.12, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), string.len, string.upper, list.map, list.join"
+template = '''
+use calc
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["a-text-method", "calc.label(3).len()", "2"],
+  ["upper", "calc.code(\"ab\").upper()", "#AB"],
+  ["a-list-method", "calc.steps(3).map(n => n * 10)", "[10, 20, 30]"],
+  ["two-list-methods", "calc.steps(3).map(n => calc.label(n)).join(\",\")", "#1,#2,#3"],
+  ["a-method-of-its-type", "calc.Total(cents: 250).rupees().abs()", "2"],
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+calc = { path = "calc" }
+'''
+"calc/kavach.toml" = '''
+[package]
+name = "calc"
+version = "0.1.0"
+edition = "2026"
+'''
+"calc/src/lib.kav" = '''
+pub(out) fn label(n: Int) -> String {
+    `#{{n}}`
+}
+
+pub(out) fn code(text: String) -> String {
+    `#{{text}}`
+}
+
+pub(out) fn steps(count: Int) -> [Int] {
+    let out: [Int] = []
+    for n in 1..=count {
+        out.push(n)
+    }
+    out
+}
+
+pub(out) type Total {
+    pub cents: Int
+
+    pub fn rupees(self) -> Int {
+        self.cents / 100
+    }
+}
+'''

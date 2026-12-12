@@ -1,0 +1,33 @@
+schema = 1
+item = "std.net.listen_unix"
+category = "fails"
+about = "net.listen_unix fails with Failed when {name}."
+spec = "14.10, 14.3"
+since = "1.0.0"
+source = "ai"
+uses = "match, catch, std.fs.write_text, std.fs.exists"
+needs = "net, files"
+template = '''
+use std.fs
+use std.net
+
+fn main() ! Error {
+    {before}
+    print(`taken: {{fs.exists("busy.sock")}}`)
+    const listener = net.listen_unix("busy.sock") catch e => {
+        match e {
+            NetError.Failed(_, _) => print("Failed"),
+            _ => print("another error"),
+        }
+        return
+    }
+    print("listening")
+    listener.close()
+}
+'''
+expect_output = ["taken: true", "Failed"]
+columns = ["name", "before"]
+rows = [
+  ["a-plain-file-is-at-the-path",    'try fs.write_text("busy.sock", "left over")'],
+  ["another-listener-is-at-the-path", 'const _first = try net.listen_unix("busy.sock")'],
+]

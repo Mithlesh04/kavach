@@ -1,0 +1,40 @@
+// Item: std.term.choose
+// Category: recipes
+// About: A till adds items from a menu until the end of input, then prints the total.
+// Spec: 14.13, 4.2, 4.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, if let, break
+// Stdin:
+//     1
+//     2
+// expect output: Add to the order?
+// expect output:   1. tea
+// expect output:   2. cake
+// expect output: Choose 1-2: added tea
+// expect output: Add to the order?
+// expect output:   1. tea
+// expect output:   2. cake
+// expect output: Choose 1-2: added cake
+// expect output: Add to the order?
+// expect output:   1. tea
+// expect output:   2. cake
+// expect output: Choose 1-2: total 8
+
+use std.term
+
+fn main() {
+    const items = ["tea", "cake"]
+    const prices = [3, 5]
+    let total = 0
+    while true {
+        if let pick = term.choose("Add to the order?", items) {
+            total += prices[pick]
+            print(`added {items[pick]}`)
+        } else {
+            break
+        }
+    }
+    print(`total {total}`)
+}

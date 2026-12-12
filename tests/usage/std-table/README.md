@@ -26,9 +26,9 @@ Usage cases for `std.table`: tables of records kept as columns, with the methods
 | [left-join](left-join/README.md) | `std.table.Table.left_join` | every row, matched or not |
 | [pivot](pivot/README.md) | `std.table.Table.pivot` | cells by two keys |
 | [print](print/README.md) | `std.table.Table.print` | a table printed as a grid |
+| [describe](describe/README.md) | `std.table.Table.describe` | a summary of each number column |
 
 ## Not covered yet
 
-- `describe`: its `Summary` is printed as 14.2 writes it; not written yet.
 - `count_by`, `unique`, `unique_by`, `min_by`, `max_by`, `mean`, `median`, `var`, `std`, `any`, `all`, `count`, `sum`, `find` and `for_each` on a table: they are a list's methods (14.2) with a list's results.
 - Tables on the GPU: not built yet.

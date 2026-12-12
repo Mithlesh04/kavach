@@ -1,0 +1,26 @@
+// Item: std.time.monotonic_ns
+// Category: recipes
+// About: A server times each request it handles and says which were within the budget.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Needs: clock
+// expect output: 2 items, within budget: true
+// expect output: 1 items, within budget: true
+
+use std.time
+
+fn handle(body: String) -> Int {
+    body.split(",").len()
+}
+
+fn main() {
+    const budget_ns = 1_000_000_000
+    for body in ["a,b", "c"] {
+        const start = time.monotonic_ns()
+        const items = handle(body)
+        const took = time.monotonic_ns() - start
+        print(`{items} items, within budget: {took < budget_ns}`)
+    }
+}

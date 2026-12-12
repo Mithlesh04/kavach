@@ -1,0 +1,15 @@
+// Item: std.clipboard.read_files
+// Category: nest
+// About: The files copied, or `[]` when there are none, are counted inside a comparison.
+// Spec: 14.17, 2.7, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, operator.default, list.len
+// expect test pass
+
+use std.clipboard
+
+test "no files to count" uses Clipboard {
+    assert ((try clipboard.read_files()) ?? []).len() == 0
+}

@@ -1,0 +1,26 @@
+// Item: ptr.write
+// Category: edges
+// About: A second write to the same place replaces the first.
+// Spec: 6.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: unsafe, ptr.alloc, ptr.read, ptr.free
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "buffers"
+//     version = "0.1.0"
+//     edition = "2026"
+//     unsafe = true
+// expect output: 0
+
+fn main() {
+    unsafe {
+        const cell: Ptr<UInt8> = alloc(1)
+        cell.write(0, 255)
+        cell.write(0, 0)
+        print(cell.read(0))
+        free(cell)
+    }
+}

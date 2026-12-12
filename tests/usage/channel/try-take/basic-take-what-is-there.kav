@@ -1,0 +1,17 @@
+// Item: receiver.try_take
+// Category: basic
+// About: try_take gives the next value when one is there, and none at once when the channel is empty.
+// Spec: 9.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: sender.put
+// expect output: 5
+// expect output: none
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(5)
+    print(receive.try_take())
+    print(receive.try_take())
+}

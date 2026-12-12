@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.dependencies"
+category = "inputs"
+about = "The entry {entry} names the folder and grants Console, so the dependency prints the total."
+spec = "10.12, 10.11, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), uses"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[dependencies]\nreceipts = {entry}\n", "libs/receipts/kavach.toml" = "[package]\nname = \"receipts\"\nversion = \"0.1.0\"\n", "libs/receipts/src/lib.kav" = "pub(out) fn show(total: Int) uses Console {\n    print(`total {{total}}`)\n}\n" }
+template = '''
+use receipts
+
+fn main() {
+    receipts.show(245)
+}
+'''
+expect_output = ["total 245"]
+columns = ["name", "entry"]
+rows = [
+  ["path",                 "{ path = \"libs/receipts\", can = [\"Console\"] }" ],
+  ["dot-slash-path",       "{ path = \"./libs/receipts\", can = [\"Console\"] }" ],
+  ["trailing-slash",       "{ path = \"libs/receipts/\", can = [\"Console\"] }" ],
+  ["can-several",          "{ path = \"libs/receipts\", can = [\"Console\", \"Env\"] }" ],
+  ["can-with-a-part",      "{ path = \"libs/receipts\", can = [\"Console\", \"Fs.read\"] }" ],
+  ["unsafe-false",         "{ path = \"libs/receipts\", can = [\"Console\"], unsafe = false }" ],
+  ["unsafe-true-allowed",  "{ path = \"libs/receipts\", can = [\"Console\"], unsafe = true }" ],
+]

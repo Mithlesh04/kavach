@@ -1,0 +1,69 @@
+schema = 1
+item = "std.http.json_response"
+category = "mix"
+about = "http.json_response {what}; the body is read back with json.parse, which prints compact JSON."
+spec = "14.11, 2.12, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.of, std.json.parse, {uses}"
+template = '''
+use std.http
+use std.json
+
+{top}
+
+fn main() ! Error {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["record-with-optional-and-default-fields", "sends a record whose fields may be left out or take a default: none is null, a default is written", "2.4, 2.7", "record, named-arguments", '''type Line {
+    item: String
+    qty: Int = 1
+    note?: String
+}''', '''const plain = http.json_response(200, json.of(Line(item: "tea")))
+    const full = http.json_response(200, json.of(Line(item: "cake", qty: 2, note: "warm")))
+    print(try json.parse(plain.body.text() ?? ""))
+    print(try json.parse(full.body.text() ?? ""))''', '''{"item":"tea","qty":1,"note":null}\n{"item":"cake","qty":2,"note":"warm"}'''],
+  ["union-variants-in-a-for-loop", "sends union variants: one without fields as its name, one with fields as an object", "2.6, 4.4", "union, for", '''type Bill = Paid | Owed(amount: Int)''', '''for bill in [Bill.Paid, Bill.Owed(amount: 5)] {
+        const answer = http.json_response(200, json.of(bill))
+        print(try json.parse(answer.body.text() ?? ""))
+    }''', '''"Paid"\n{"Owed":{"amount":5}}'''],
+  ["match-guard-picks-the-status", "is made in the arms of a match whose guard and literal pick the status", "4.3, 4.4, 1.10", "match, for", '''fn order_answer(qty: Int) -> Response {
+    match qty {
+        n if n > 10 => http.json_response(422, json.of("too many")),
+        0 => http.json_response(400, json.of("none asked")),
+        n => http.json_response(201, json.of(n)),
+    }
+}''', '''for qty in [3, 0, 12] {
+        const answer = order_answer(qty)
+        print(`{answer.status} {try json.parse(answer.body.text() ?? "")}`)
+    }''', '''201 3\n400 "none asked"\n422 "too many"'''],
+  ["json-literal-with-a-module-constant", "takes a Json literal in place, a module constant inside it converted as json.of converts it", "1.13", "module-constant, json", '''const stock = 3''', '''const answer = http.json_response(200, {"ok": true, "left": stock, "items": ["tea", "cake"]})
+    print(try json.parse(answer.body.text() ?? ""))''', '''{"ok":true,"left":3,"items":["tea","cake"]}'''],
+  ["frozen-record", "sends a frozen record, written as the record it holds", "2.20", "freeze, record", '''type Order {
+    id: Int
+    lines: [String]
+}''', '''const order = Order(id: 7, lines: ["tea", "cake"]).freeze()
+    print(try json.parse(http.json_response(200, json.of(order)).body.text() ?? ""))''', '''{"id":7,"lines":["tea","cake"]}'''],
+  ["if-let-on-a-dict-lookup", "answers 200 when if let finds an item in a dict, and 404 in its else", "4.2, 2.2", "if let, dict.get", '''fn found(stock: {String: Int}, item: String) -> Response {
+    if let n = stock.get(item) {
+        http.json_response(200, json.of(n))
+    } else {
+        http.json_response(404, json.of(`no {item}`))
+    }
+}''', '''const stock = {"tea": 4}
+    for item in ["tea", "cake"] {
+        const answer = found(stock, item)
+        print(`{answer.status} {try json.parse(answer.body.text() ?? "")}`)
+    }''', '''200 4\n404 "no cake"'''],
+  ["tasks-waited-in-order", "is made in a task for each count, and the tasks are waited for in the order spawned", "9.1, 2.2, 1.13", "spawn, task.wait, list.push, for, module-constant", '''const counts = [1, 2]''', '''let tasks: [Task<Response>] = []
+    for n in counts {
+        tasks.push(spawn http.json_response(200, json.of({"tea": n})))
+    }
+    for task in tasks {
+        print(try json.parse((try task.wait()).body.text() ?? ""))
+    }''', '''{"tea":1}\n{"tea":2}'''],
+]

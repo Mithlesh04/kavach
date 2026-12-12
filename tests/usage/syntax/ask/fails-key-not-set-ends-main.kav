@@ -1,0 +1,20 @@
+// Item: ask
+// Category: fails
+// About: An ask whose key's variable isn't set fails with NoKey; passed on with try, it ends main with exit code 1 and the error on standard error.
+// Spec: 8.4, 5.5, 5.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try
+// expect exit: 1
+// expect stderr: error: NoKey(variable: "KAVACH_USAGE_NO_SUCH_KEY")
+// expect stderr:   at fails-key-not-set-ends-main.kav:18
+
+fn offline() -> Model {
+    Model(name: "claude-haiku-5-5", api_key_env: "KAVACH_USAGE_NO_SUCH_KEY")
+}
+
+fn main() ! Error {
+    const word = try ask<String>("One word for: great tea", model: offline())
+    print(word)
+}

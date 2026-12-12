@@ -1,0 +1,19 @@
+// Item: std.process.Child.kill
+// Category: basic
+// About: kill ends a program that would run for 30 seconds; wait then gives 137, 128 plus SIGKILL's 9.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait
+// Needs: process
+// Only: linux, macos
+// expect output: 137
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("sleep", ["30"])
+    child.kill()
+    print(child.wait().code)
+}

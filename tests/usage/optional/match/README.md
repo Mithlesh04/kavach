@@ -17,6 +17,7 @@
 | n/a | chain | | A `match` gives a value, not a call to chain |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | Inside a lambda, by the variants inside |
 | [mix-dict-read-in-a-loop](mix-dict-read-in-a-loop.kav) | mix | positive | In a loop over dict reads |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 9 rows | ranges in a `for`, a `none` arm that fails, a record pattern with a guard, `pop` in a `while`, text from `?.`, a task's result, a generic function, examples, `Char` guards |
 | n/a | edges | | The edge values of the value inside are in [forms-values-and-ranges](forms-values-and-ranges.kav) |
 | [misuse-none-not-covered](misuse-none-not-covered.kav) | misuse | negative | No `none` arm |
 | n/a | fails | | Every case is covered when compiling, so it can't fail while running |

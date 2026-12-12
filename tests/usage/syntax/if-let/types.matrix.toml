@@ -1,0 +1,40 @@
+schema = 1
+item = "if let"
+category = "types"
+about = "An if let on a {elem.type}? that holds {holds.name}, read {form.about}."
+spec = "4.2, 2.7, 2.1, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "optional, fn, const"
+strength = "pairwise"
+template = """
+{form.top}fn main() {
+    {form.body}
+}
+"""
+expect_output = ["{holds.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+holds = [
+  { name = "a value", code = "{elem.sample}", out = "{elem.shown}" },
+  { name = "none", code = "none", out = "missing" },
+]
+
+[[axes.form]]
+name = "typed-const"
+about = "from a typed const"
+top = ""
+body = "const found: {elem.type}? = {holds.code}\n    if let value = found {\n        print(value)\n    } else {\n        print(\"missing\")\n    }"
+
+[[axes.form]]
+name = "function-result"
+about = "from a function's result"
+top = "fn find() -> {elem.type}? {\n    {holds.code}\n}\n\n"
+body = "if let value = find() {\n        print(value)\n    } else {\n        print(\"missing\")\n    }"
+
+[[axes.form]]
+name = "parameter"
+about = "from a parameter, in a function that prints"
+top = "fn show(found: {elem.type}?) {\n    if let value = found {\n        print(value)\n    } else {\n        print(\"missing\")\n    }\n}\n\n"
+body = "show({holds.code})"

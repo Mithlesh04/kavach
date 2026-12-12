@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-toml.log.level"
+category = "places"
+about = "[log] level = \"warn\" in {where} is that package's own, so the root's info event is {shown_about}."
+spec = "14.12, 10.14, 12.2, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.log, kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[workspace]\nmembers = [\"packages/*\"]\n{root_log}\n", "packages/money/kavach.toml" = "[package]\nname = \"money\"\n{member_log}\n", "packages/money/src/lib.kav" = "pub(out) fn cents(amount: Int) -> Int {\n    amount * 100\n}\n" }
+template = '''
+use std.log
+
+type Opened: LogEvent {
+    till: Int
+}
+
+fn main() {
+    log.info(Opened(till: 1))
+    print("open")
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "where", "root_log", "member_log", "shown_about", "out"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",  "\n[log]\nlevel = \"warn\"", "",                           "left out", "open" ],
+  ["member",  "a member's kavach.toml",            "",                          "\n[log]\nlevel = \"warn\"",  "written",  "INFO Opened(till: 1)\nopen" ],
+]

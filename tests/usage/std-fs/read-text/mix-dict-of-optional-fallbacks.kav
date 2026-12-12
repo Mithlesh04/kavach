@@ -1,0 +1,29 @@
+// Item: std.fs.read_text
+// Category: mix
+// About: A for loop over a dict whose values are optional fallbacks reads each file; a missing one takes its fallback with ?? in the NotFound arm of a match.
+// Spec: 14.3, 2.2, 2.7, 4.4, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: dict, for, catch, match, operator.default, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
+// Needs: files
+// expect output: theme.txt: light
+// expect output: lang.txt: no usage-fs-read-text-mix-dict/lang.txt
+// expect output: user.txt: asha
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "usage-fs-read-text-mix-dict"
+    try fs.create_dir(dir)
+    try fs.write_text(`{dir}/user.txt`, "asha")
+    const fallbacks: {String: String?} = {"theme.txt": "light", "lang.txt": none, "user.txt": none}
+    for (name, fallback) in fallbacks {
+        const text = fs.read_text(`{dir}/{name}`) catch e => match e {
+            fs.NotFound(path) => fallback ?? `no {path}`,
+            _ => "unreadable",
+        }
+        print(`{name}: {text}`)
+    }
+    try fs.remove_all(dir)
+}

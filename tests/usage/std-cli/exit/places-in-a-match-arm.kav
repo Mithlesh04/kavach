@@ -1,0 +1,23 @@
+// Item: std.cli.exit
+// Category: places
+// About: cli.exit ends the program from inside a match arm, so nothing after the match runs.
+// Spec: 14.6, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, std.cli.args
+// expect output: no file given
+// expect exit: 2
+
+use std.cli
+
+fn main() {
+    match cli.args().len() {
+        0 => {
+            print("no file given")
+            cli.exit(2)
+        },
+        _ => print("working"),
+    }
+    print("done")
+}

@@ -1,7 +1,7 @@
 schema = 1
 item = "kavach-toml.c"
 category = "misuse"
-about = "[c] has only sources and defines, so {key} is an error that names them."
+about = "[c] has no key {key}, so writing it is an error that names the keys the section has."
 spec = "10.11, 10.7"
 since = "1.0.0"
 source = "ai"
@@ -16,7 +16,7 @@ expect_compile_error = true
 columns = ["key", "value"]
 rows = [
   ["source",   "c/answer.c" ],
-  ["includes", "c/include" ],
-  ["flags",    "-O3" ],
+  ["include",  "c/include" ],
+  ["library",  "lib/libcalc.a" ],
   ["define",   "ANSWER=42" ],
 ]

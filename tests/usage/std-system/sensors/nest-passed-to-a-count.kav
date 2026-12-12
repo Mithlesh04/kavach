@@ -11,10 +11,10 @@
 
 use std.system
 
-fn count_kind(sensors: [Sensor], kind: SensorKind) -> Int {
+fn count_kind(sensors: [system.Sensor], kind: system.SensorKind) -> Int {
     sensors.count(s => s.kind == kind)
 }
 
 fn main() {
-    print(count_kind(system.sensors(), SensorKind.Fan) >= 0)
+    print(count_kind(system.sensors(), system.SensorKind.Fan) >= 0)
 }

@@ -13,6 +13,7 @@
 | n/a | chain | | it gives a `Bool`; nothing follows it that isn't `Bool`'s own |
 | [places-inside-a-lambda](places-inside-a-lambda.kav) | places | positive | in a lambda given to `map` |
 | [mix-a-match-on-the-answer](mix-a-match-on-the-answer.kav) | mix | positive | a `match` on the `Bool` |
+| [mix-records-checked-in-a-loop](mix-records-checked-in-a-loop.kav) | mix | positive | answers for two records kept in tuples, printed by a `for` loop with an `if` in a template |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | empty, another case, another language's name |
 | [edges-an-interface-value](edges-an-interface-value.kav) | edges | positive | asks the interface |
 | [misuse-a-number-for-a-name](misuse-a-number-for-a-name.kav) | misuse | negative | a number |

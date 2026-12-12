@@ -1,0 +1,33 @@
+schema = 1
+item = "kavach-toml.log.level"
+category = "forms"
+about = "[log] level = \"warn\" written {form} is the same setting, so the info event is left out and the warning written."
+spec = "14.12, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "std.log"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"shop\"\n" }
+template = '''
+use std.log
+
+type TillShort: LogEvent {
+    amount: Int
+}
+
+fn main() {
+    log.info(TillShort(amount: 5))
+    log.warn(TillShort(amount: 40))
+    print("closed")
+}
+'''
+expect_output = ["WARN TillShort(amount: 40)", "closed"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under a [log] header",          "[log]\nlevel = \"warn\"" ],
+  ["dotted",          "as a dotted key at the top",    "log.level = \"warn\"" ],
+  ["inline",          "as an inline table",            "log = { level = \"warn\", console = true }" ],
+  ["literal-string",  "as a literal string",           "[log]\nlevel = 'warn'" ],
+  ["quoted-key",      "with its key in quotes",        "[log]\n\"level\" = \"warn\"" ],
+  ["levels-dotted",   "as the event type's own level, a dotted key", "log.levels.TillShort = \"warn\"" ],
+  ["levels-inline",   "as the event type's own level, an inline table", "log = { levels = { TillShort = \"warn\" } }" ],
+]

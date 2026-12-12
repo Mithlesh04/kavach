@@ -1,0 +1,23 @@
+// Item: std.net.parse_ip
+// Category: recipes
+// About: A server checks each client's address, the port stripped, against the networks it allows.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.parse_cidr, std.net.Cidr.contains, list.any
+// expect output: 10.4.0.9 allowed
+// expect output: 198.51.100.20 refused
+// expect output: 2001:db8::5 allowed
+
+use std.net
+
+fn main() ! Error {
+    const allowed = [try net.parse_cidr("10.0.0.0/8"), try net.parse_cidr("2001:db8::/32")]
+    for peer in ["10.4.0.9:40112", "198.51.100.20:5000", "2001:db8::5"] {
+        const text = if peer.contains(".") { peer.split(":")[0] } else { peer }
+        const client = try net.parse_ip(text)
+        const verdict = if allowed.any(n => n.contains(client)) { "allowed" } else { "refused" }
+        print(`{client} {verdict}`)
+    }
+}

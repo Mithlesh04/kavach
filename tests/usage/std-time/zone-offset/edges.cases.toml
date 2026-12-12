@@ -1,0 +1,25 @@
+schema = 1
+item = "std.time.zone_offset"
+category = "edges"
+about = "time.zone_offset of {what} is {out}."
+spec = "14.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.time
+
+fn main() {
+    print(time.zone_offset({name}, {ms}) ?? -1)
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "name", "ms", "out"]
+rows = [
+  ["berlin-in-summer",  "Berlin on 2026-07-01, on summer time",   '"Europe/Berlin"',      "1_782_864_000_000", "7200"],
+  ["berlin-in-winter",  "Berlin on 2026-01-01",                   '"Europe/Berlin"',      "1_767_225_600_000", "3600"],
+  ["furthest-east",     "Kiritimati on 2026-01-01, UTC+14",       '"Pacific/Kiritimati"', "1_767_225_600_000", "50400"],
+  ["utc",               "UTC, which needs no database",           '"UTC"',                "0",                 "0"],
+  ["fixed-offset",      "a fixed offset, which is no named zone", '"+05:30"',             "0",                 "-1"],
+  ["empty-name",        "an empty name",                          '""',                   "0",                 "-1"],
+  ["unknown-name",      "a name the database doesn't have",       '"Mars/Olympus"',       "0",                 "-1"],
+]

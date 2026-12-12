@@ -1,0 +1,28 @@
+schema = 1
+item = "operator.default"
+category = "places"
+about = "`saved ?? 4` gives 4 for a missing value {place}."
+spec = "2.7, 1.13, 2.5, 3.1, 3.2, 3.3, 4.1, 4.3, 4.4, 9.1, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, fn, record, lambda, spawn, for, match, if, named-arguments"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["4"]
+columns = ["place", "top", "body"]
+rows = [
+  ["module-constant", "const saved: Int? = none\nconst worked = saved ?? 4\n\n", "print(worked)"],
+  ["function-result", "fn pick(saved: Int?) -> Int {\n    saved ?? 4\n}\n\n", "print(pick(none))"],
+  ["method", "type Setting {\n    saved: Int?\n\n    fn value(self) -> Int {\n        self.saved ?? 4\n    }\n}\n\n", "print(Setting(saved: none).value())"],
+  ["lambda", "", "const pick = (saved: Int?) => saved ?? 4\n    print(pick(none))"],
+  ["task", "fn pick(saved: Int?) -> Int {\n    saved ?? 4\n}\n\n", "const task = spawn pick(none)\n    print(task.wait() catch 0)"],
+  ["loop-body", "", "const all: [Int?] = [none]\n    for saved in all {\n        print(saved ?? 4)\n    }"],
+  ["match-arm", "", "const saved: Int? = none\n    match 1 {\n        1 => print(saved ?? 4),\n        _ => print(0),\n    }"],
+  ["if-condition", "", "const saved: Int? = none\n    if (saved ?? 4) == 4 {\n        print(4)\n    }"],
+  ["template", "", "const saved: Int? = none\n    print(`{saved ?? 4}`)"],
+  ["argument", "", "const saved: Int? = none\n    print(String(saved ?? 4))"],
+  ["parameter-default", "fn padded(worked: Int = [7].get(3) ?? 4) -> Int {\n    worked\n}\n\n", "print(padded())"],
+]

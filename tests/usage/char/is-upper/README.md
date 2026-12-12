@@ -14,7 +14,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [nest-in-a-filter](nest-in-a-filter.kav) | nest | positive | is_upper is the test inside a filter, to make initials. |
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_upper is called on the first character of a name. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-text-tuples-and-unions.cases.toml](mix-text-tuples-and-unions.cases.toml) | mix | positive, 6 rows | is_upper in a lines loop, a match on text with a guard, a ?. chain from a dict, a tuple taken apart, union variants, find_index with if let |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-other-name](misuse-other-name.kav) | misuse | negative | The method is is_upper; is_capital is not a method. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

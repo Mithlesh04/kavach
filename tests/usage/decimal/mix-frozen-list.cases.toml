@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` mapped over a frozen list, which reads as the list it froze."
+spec = "14.2, 2.1, 1.11, 2.20, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "freeze, list.map, lambda"
+template = '''
+fn main() {
+    const readings: [{in_type}] = [{a}, {b}]
+    const kept = readings.freeze()
+    print(kept.map(reading => {call}))
+}
+'''
+expect_output = ["[{first}, {second}]"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "reading.abs()", "-2.345", "19.995", "2.345", "19.995"],
+  ["clamp", "decimal.clamp", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "0.00", "10.00"],
+  ["max", "decimal.max", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "1.50", "19.995"],
+  ["min", "decimal.min", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "-2.345", "1.50"],
+  ["round", "decimal.round", "Decimal", "reading.round(2)", "-2.345", "19.995", "-2.35", "20.00"],
+  ["round-even", "decimal.round_even", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "-2.34", "20.00"],
+]

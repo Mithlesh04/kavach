@@ -8,7 +8,7 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | parameter, arithmetic, a method's result, zero, below zero |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, pairwise | every item type of values.toml, sized ones too, at a capacity below 0, of 0, 1, just full and with room left |
 | [nest-in-a-record](nest-in-a-record.kav) | nest | positive | a record's `Ring<String>` field |
 | [chain-then-to-list](chain-then-to-list.kav) | chain | positive | `.to_list()[::-1]` |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |

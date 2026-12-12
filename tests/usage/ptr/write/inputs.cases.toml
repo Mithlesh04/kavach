@@ -1,0 +1,28 @@
+schema = 1
+item = "ptr.write"
+category = "inputs"
+about = "{says}"
+spec = "6.4, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.read, ptr.free"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const cells: Ptr<Int32> = alloc(1)
+        cells.write(0, {value})
+        print(cells.read(0))
+        free(cells)
+    }
+}
+'''
+expect_output = ["7"]
+columns = ["case", "value", "says"]
+rows = [
+  ["literal",         "7",                        "The value is a literal, which takes the pointer's type."],
+  ["expression",      "3 + 4",                    "The value is worked out by an expression."],
+  ["conversion",      'Int32("chai".len() + 3)',  "The value is a call's result, converted to the pointer's type."],
+  ["read-of-itself",  "cells.read(0) + 7",        "The value is worked out from what the pointer holds now."],
+]

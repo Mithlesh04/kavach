@@ -1,0 +1,21 @@
+schema = 1
+item = "comments"
+category = "nest"
+about = "A comment {how}."
+spec = "1.2"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {body}
+    print("ran")
+}
+'''
+expect_output = ["ran"]
+columns = ["name", "how", "body"]
+rows = [
+  ["block-three-deep", "with block comments three deep is one comment", "/* a /* b /* c */ b */ a */"],
+  ["line-comment-inside-a-block", "with a line comment inside a block comment ends at the block's own close", "/* old: // print(\"no\") */"],
+  ["block-opened-inside-a-line-comment", "opened inside a line comment opens nothing, as the line comment runs to the line's end", "// a /* is only text here"],
+  ["code-with-comments-put-aside", "puts aside code that has comments of its own", "/*\n    print(\"not run\")   // a note\n    /* an older note */\n    */"],
+]

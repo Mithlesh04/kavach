@@ -5,14 +5,14 @@ about = "io.write of {name} prints it as it is, without a line end."
 spec = "14.6"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.io
 
 fn main() {
     io.write({text})
     print("|")
 }
-"""
+'''
 expect_output = ["{shown}|"]
 columns = ["name", "text", "shown"]
 rows = [

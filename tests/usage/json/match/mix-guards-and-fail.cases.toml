@@ -1,0 +1,39 @@
+schema = 1
+item = "match"
+category = "mix"
+about = "A function matches each Json item with guards on its digits and text, fails on the other variants, and a for loop prints the failure from catch: {name}."
+spec = "2.12, 4.3, 4.4, 5.1, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.parse, for, fail, catch, union, json.list, string.contains, string.is_empty, list.len"
+template = '''
+use std.json
+
+type ShapeError = Unsupported(kind: String)
+
+fn kind_of(value: Json) -> String ! ShapeError {
+    match value {
+        Json.Number(digits) if digits.contains(".") => `decimal {{digits}}`,
+        Json.Number(digits) => `whole {{digits}}`,
+        Json.Text(text) if text.is_empty() => "empty text",
+        Json.Text(text) => `text {{text}}`,
+        Json.Array(items) => `{{items.len()}} items`,
+        _ => fail ShapeError.Unsupported(kind: `{{value}}`),
+    }
+}
+
+fn main() ! JsonError {
+    const doc = try json.parse({text})
+    for value in doc.list() ?? [] {
+        print(kind_of(value) catch e => `skipped {{e}}`)
+    }
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "text", "shown"]
+rows = [
+  ["numbers-and-texts",  '`[1, 2.50, "", "hi"]`',   "whole 1\ndecimal 2.50\nempty text\ntext hi"],
+  ["a-list-and-a-bool",  '`[-7, [1, [2]], true]`',  "whole -7\n2 items\nskipped Unsupported(kind: \"true\")"],
+  ["null-and-an-object", '`[null, \{"a": 1}]`',     "skipped Unsupported(kind: \"null\")\nskipped Unsupported(kind: \"{\\\"a\\\":1}\")"],
+  ["zero-as-text",       '`["0.0", 0.0]`',          "text 0.0\ndecimal 0.0"],
+]

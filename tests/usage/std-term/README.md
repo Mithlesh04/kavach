@@ -34,3 +34,4 @@ Two facts shape every case here:
 | `std.term.choose` | [choose/](choose/README.md) | 2 (2 negative) | every positive case: the layout of the options is not in the spec |
 | `stages`: the 13 styles and `style` | [stages-plain-under-test.cases.toml](stages-plain-under-test.cases.toml) | 14 (14 positive) | - |
 | `stages`: 4 prompts | [stages-no-answer-under-test.cases.toml](stages-no-answer-under-test.cases.toml) | 4 (4 positive) | `prompt_secret`, `choose` (needs-spec) |
+| `mix`: the 13 styles and `style` | [mix-styles.matrix.toml](mix-styles.matrix.toml) | 182 (182 positive) | - |

@@ -20,6 +20,20 @@
 | [stages-running.cases.toml](stages-running.cases.toml) | stages | failure, 3 rows | the same arithmetic on `Int`s worked out while running panics |
 | [stages-same.cases.toml](stages-same.cases.toml) | stages | positive, 4 rows | each method gives the same from a known constant and a parameter |
 | [stages-known.cases.toml](stages-known.cases.toml) | stages | negative, 2 rows | `total … 0` on a known BigInt always panics, so the compiler refuses it; worked out while running, it panics (ops-fails) |
+| [mix-record-method.cases.toml](mix-record-method.cases.toml) | mix | positive, 4 rows | each method inside a method of a record |
+| [mix-dict-of-tuples.cases.toml](mix-dict-of-tuples.cases.toml) | mix | positive, 4 rows | each method's result in a tuple, in a dict built in a `for` loop |
+| [mix-lambda-closure.cases.toml](mix-lambda-closure.cases.toml) | mix | positive, 4 rows | each method in a lambda that keeps a copy of a local |
+| [mix-spawn-wait.cases.toml](mix-spawn-wait.cases.toml) | mix | positive, 4 rows | each method in spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](mix-if-let.cases.toml) | mix | positive, 4 rows | each method on the value an `if let` takes out |
+| [mix-optional-chain.cases.toml](mix-optional-chain.cases.toml) | mix | positive, 4 rows | each method called through `?.`, with a `??` fallback |
+| [mix-union-payload.cases.toml](mix-union-payload.cases.toml) | mix | positive, 4 rows | each method on the payload of a union variant, in a `match` |
+| [mix-named-default.cases.toml](mix-named-default.cases.toml) | mix | positive, 4 rows | each method in a function called with named arguments and defaults |
+| [mix-module-constant-example.cases.toml](mix-module-constant-example.cases.toml) | mix | positive, 4 rows | each method checked by an `example` on a module constant |
+| [mix-frozen-list.cases.toml](mix-frozen-list.cases.toml) | mix | positive, 4 rows | each method mapped over a frozen list |
+| [mix-match-guard.cases.toml](mix-match-guard.cases.toml) | mix | positive, 4 rows | each method's result matched by arms with guards |
+| [mix-while-break.cases.toml](mix-while-break.cases.toml) | mix | positive, 4 rows | each method in the test that breaks a `while` loop |
+| [mix-error-try.cases.toml](mix-error-try.cases.toml) | mix | positive, 4 rows | each method in a function that can fail, with `try` and `catch` |
+| [mix-block-if.cases.toml](mix-block-if.cases.toml) | mix | positive, 4 rows | each method in a block's last value, graded by an `if` |
 | [abs/](abs/README.md) | method | 10 cases | `b.abs()` |
 | [min/](min/README.md) | method | 10 cases | `b.min(c)` |
 | [max/](max/README.md) | method | 10 cases | `b.max(c)` |

@@ -1,0 +1,47 @@
+// Item: std.net.connect_unix
+// Category: mix
+// About: A client reads a service's JSON status over a Unix socket into a record whose fields have a default or may be left out; a path nobody listens at is Refused, matched in a catch arm, and gives a record made in place.
+// Spec: 14.10, 2.12, 2.4, 5.3, 5.5, 4.3, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.json.decode, record, operator.default, catch, match, fail, while, break, timeout, spawn, task.wait, std.net.listen_unix, std.net.Listener.accept, std.net.Connection.read, std.net.Connection.write
+// Needs: net, files
+// expect output: Status(name: "cache", load: 3, note: none)
+// expect output: Status(name: "gone.sock", load: 0, note: "nobody listening")
+
+use std.json
+use std.net
+
+type Status {
+    name: String
+    load: Int = 0
+    note?: String
+}
+
+fn report(listener: Listener) ! NetError uses Net {
+    const conn = try listener.accept()
+    try conn.write(`\{"name": "cache", "load": 3}`.bytes())
+    conn.close()
+}
+
+fn status_at(path: String) -> Status ! Error uses Net {
+    const conn = net.connect_unix(path) catch e => match e {
+        NetError.Refused(_) => return Status(name: path, note: "nobody listening"),
+        _ => fail e,
+    }
+    let text = ""
+    while true {
+        text = text + (((try conn.read().timeout(5.seconds)) ?? break).text() ?? "")
+    }
+    try json.decode<Status>(text)
+}
+
+fn main() ! Error {
+    const listener = try net.listen_unix("cache.sock")
+    const server = spawn report(listener)
+    print(try status_at("cache.sock"))
+    print(try status_at("gone.sock"))
+    try server.wait()
+    listener.close()
+}

@@ -1,0 +1,46 @@
+schema = 1
+item = "std.time.Duration"
+category = "mix"
+about = "Durations kept as a record's field are added in a for loop, the longest is picked by a generic function, and a match with guards labels it: {name}."
+spec = "14.4, 2.4, 2.9, 2.16, 4.1, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, generics, for, if, match, operator.compound-assignment, operator.compare"
+template = '''
+use std.time
+
+type Step {
+    name: String
+    takes: Duration
+}
+
+fn longer<T: Comparable>(a: T, b: T) -> T {
+    if b > a { b } else { a }
+}
+
+fn main() {
+    const steps = [Step(name: "build", takes: {build}), Step(name: "test", takes: {check})]
+    let total = 0.ms
+    let slowest = 0.ms
+    for step in steps {
+        total += step.takes
+        slowest = longer(slowest, step.takes)
+        print(`{{step.name}}: {{step.takes.ms}} ms`)
+    }
+    const label = match slowest {
+        d if d >= 1.minutes => "slow",
+        d if d >= 1.seconds => "fine",
+        _ => "fast",
+    }
+    print(`slowest {{slowest.ms}} ms of {{total.ms}} ms: {{label}}`)
+}
+'''
+expect_output = ["build: {build_ms} ms", "test: {check_ms} ms", "slowest {slowest} ms of {total} ms: {label}"]
+columns = ["name", "build", "check", "build_ms", "check_ms", "slowest", "total", "label"]
+rows = [
+  ["minutes-and-seconds",     "90.seconds", "2.minutes",  "90000", "120000", "120000", "210000", "slow"],
+  ["the-first-is-longer",     "1500.ms",    "800.ms",     "1500",  "800",    "1500",   "2300",   "fine"],
+  ["both-under-a-second",     "250.ms",     "999.ms",     "250",   "999",    "999",    "1249",   "fast"],
+  ["exactly-a-minute",        "1.minutes",  "59.seconds", "60000", "59000",  "60000",  "119000", "slow"],
+  ["zero-and-exactly-a-second", "0.ms",     "1.seconds",  "0",     "1000",   "1000",   "1000",   "fine"],
+]

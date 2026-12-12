@@ -1,0 +1,65 @@
+schema = 1
+item = "ptr.cast"
+category = "mix"
+about = "p.cast<U>() together with another feature: {how}."
+spec = "6.4, 10.7, 4.1, 4.4, 2.4, 1.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.read, ptr.free, for, if, operator.compound-assignment, record, string"
+only = "native"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "top", "body", "out"]
+rows = [
+  ["bytes-counted-in-a-for-loop", "a for loop counts the bytes of the UInt32 16777472 that aren't zero: 2, in any byte order", "", '''unsafe {
+        const word: Ptr<UInt32> = alloc(1)
+        word[0] = 16777472
+        const bytes = word.cast<UInt8>()
+        let nonzero = 0
+        for i in 0..4 {
+            if bytes[i] != 0 {
+                nonzero += 1
+            }
+        }
+        print(nonzero)
+        free(word)
+    }''', "2"],
+  ["two-words-as-a-record", "two UInt32 values side by side are read as a record of two UInt32 fields, laid out as C lays it out", '''type Pair {
+    low: UInt32
+    high: UInt32
+}
+
+''', '''unsafe {
+        const words: Ptr<UInt32> = alloc(2)
+        words[0] = 5
+        words[1] = 6
+        print(words.cast<Pair>().read(0))
+        free(words)
+    }''', "Pair(low: 5, high: 6)"],
+  ["read-in-a-template", "the bits of an Int32 read as a UInt32 are filled into a string template", "", '''unsafe {
+        const cell: Ptr<Int32> = alloc(1)
+        cell[0] = -1
+        print(`as unsigned: {cell.cast<UInt32>().read(0)}`)
+        free(cell)
+    }''', "as unsigned: 4294967295"],
+  ["bytes-as-bools-in-an-if", "bytes read as Bool pick a branch of an if in each round of a loop", "", '''unsafe {
+        const flags: Ptr<UInt8> = alloc(2)
+        flags[1] = 1
+        const states = flags.cast<Bool>()
+        for i in 0..2 {
+            print(if states[i] { "on" } else { "off" })
+        }
+        free(flags)
+    }''', "off\non"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "layouts"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

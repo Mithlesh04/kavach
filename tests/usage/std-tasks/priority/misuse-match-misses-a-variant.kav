@@ -1,0 +1,36 @@
+// Item: std.tasks.Priority
+// Category: misuse
+// About: A match on a Priority must cover Low, Normal and High; one that leaves Normal out is refused.
+// Spec: 9.9, 4.3, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match
+// Fix:
+//     use std.tasks
+//
+//     fn frames_ahead(level: tasks.Priority) -> Int {
+//         match level {
+//             tasks.Priority.High => 1,
+//             tasks.Priority.Normal => 4,
+//             tasks.Priority.Low => 8,
+//         }
+//     }
+//
+//     fn main() {
+//         print(frames_ahead(tasks.Priority.Low))
+//     }
+// expect compile error
+
+use std.tasks
+
+fn frames_ahead(level: tasks.Priority) -> Int {
+    match level {    // error: not-covered
+        tasks.Priority.High => 1,
+        tasks.Priority.Low => 8,
+    }
+}
+
+fn main() {
+    print(frames_ahead(tasks.Priority.Low))
+}

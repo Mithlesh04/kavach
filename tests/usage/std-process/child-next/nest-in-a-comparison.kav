@@ -1,0 +1,17 @@
+// Item: std.process.Child.next
+// Category: nest
+// About: next is called inside a comparison with none.
+// Spec: 14.23, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start
+// Needs: process
+// expect output: true
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("git", ["--version"])
+    print(child.next() != none)
+}

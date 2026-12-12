@@ -1,0 +1,155 @@
+schema = 1
+item = "receiver.take"
+category = "mix"
+about = "take {what}."
+spec = "9.4, 9.1, 9.6, 4.3, 4.4, 4.6, 2.3, 2.4, 2.6, 2.7, 3.3, 5.2, 5.3, 5.5, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "sender.put, sender.close, for, if, continue, match, spawn, task.wait, within, timeout, try, catch, fail, record, tuple, union, optional, operator.default, lambda, list.map, list.push, std.time.Duration"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["into-an-optional-with-a-default", '''
+fn next_or_none(receive: Receiver<Int>) -> Int? {
+    match receive.take() {
+        Taken.Item(value) => value,
+        Taken.Closed => none,
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(5)
+    send.close()
+    print(next_or_none(receive) ?? 0)
+    print(next_or_none(receive) ?? 0)''', "5\n0", "matched into an optional in a function, with ?? giving 0 once the channel is closed and empty"],
+  ["with-try-and-a-timeout-in-a-function-that-can-fail", '''
+fn first_order(receive: Receiver<String>) -> String ! Error {
+    match try receive.take().timeout(1.seconds) {
+        Taken.Item(order) => order,
+        Taken.Closed => fail Error("no orders"),
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<String>(capacity: 2)
+    send.put("tea")
+    send.close()
+    print(first_order(receive) catch e => `{e}`)
+    print(first_order(receive) catch e => `{e}`)''', "tea\nno orders", "with try and a timeout in a function that can fail, whose Closed arm fails and whose caller catches it"],
+  ["tuples-taken-apart-in-a-for", "", '''
+    const (send, receive) = Channel<(String, Int)>(capacity: 3)
+    send.put(("tea", 2))
+    send.put(("cake", 3))
+    send.close()
+    let items = 0
+    for (name, count) in receive {
+        print(`{name} x{count}`)
+        items += count
+    }
+    print(`{items} items`)''', "tea x2\ncake x3\n5 items", "through a for loop over the receiver that takes each tuple apart, in the order they were put"],
+  ["records-skipped-with-continue", '''
+type Order {
+    id: Int
+    paid: Bool
+}
+
+''', '''
+    const (send, receive) = Channel<Order>(capacity: 3)
+    send.put(Order(id: 1, paid: true))
+    send.put(Order(id: 2, paid: false))
+    send.put(Order(id: 3, paid: true))
+    send.close()
+    let paid_ids: [Int] = []
+    for order in receive {
+        if not order.paid {
+            continue
+        }
+        paid_ids.push(order.id)
+    }
+    print(paid_ids)''', "[1, 3]", "through a for loop over records, where continue skips the unpaid ones"],
+  ["by-a-spawned-taker-with-a-time-limit-it-keeps", '''
+fn add_up(receive: Receiver<Int>) -> Int {
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    total
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const adder = spawn add_up(receive) within 1.seconds
+    for amount in [5, 6, 7] {
+        send.put(amount)
+    }
+    send.close()
+    print(adder.wait() catch -1)''', "18", "in a spawned task given a time limit with within, which takes every value from a channel of capacity 1 before the limit"],
+  ["by-a-spawned-taker-its-time-limit-stops", '''
+fn add_up(receive: Receiver<Int>) -> Int {
+    let total = 0
+    for amount in receive {
+        total += amount
+    }
+    total
+}
+
+''', '''
+    const (send, receive) = Channel<Int>(capacity: 4)
+    const adder = spawn add_up(receive) within 20.ms
+    send.put(5)
+    send.put(6)
+    const total = adder.wait() catch e => {
+        print(e)
+        -1
+    }
+    print(total)''', "timed out after 20 ms\n-1", "in a spawned task whose channel is never closed, so within stops it while it waits and catch gives the fallback"],
+  ["in-a-lambda-given-to-map", "", '''
+    const (send, receive) = Channel<Int>(capacity: 2)
+    send.put(4)
+    send.put(9)
+    send.close()
+    const takes = [1, 2, 3].map(_n => receive.take())
+    print(takes)''', "[Item(value: 4), Item(value: 9), Closed]", "in a lambda given to map, three times, and the list of Taken values printed whole"],
+  ["optionals-added-with-a-default", "", '''
+    const (send, receive) = Channel<Int?>(capacity: 3)
+    send.put(3)
+    send.put(none)
+    send.put(4)
+    send.close()
+    let total = 0
+    let missing = 0
+    for value in receive {
+        total += value ?? 0
+        if value == none {
+            missing += 1
+        }
+    }
+    print(`{total} with {missing} missing`)''', "7 with 1 missing", "through a for loop over a channel of optionals, where ?? turns a taken none into 0"],
+  ["nested-union-patterns-with-a-guard", '''
+type Event = Click(x: Int) | Key(name: String)
+
+fn describe(taken: Taken<Event>) -> String {
+    match taken {
+        Taken.Item(Event.Click(x)) if x > 100 => "right side",
+        Taken.Item(Event.Click(_)) => "left side",
+        Taken.Item(Event.Key(name)) => `key {name}`,
+        Taken.Closed => "closed",
+    }
+}
+
+''', '''
+    const (send, receive) = Channel<Event>(capacity: 3)
+    send.put(Event.Click(x: 150))
+    send.put(Event.Click(x: 20))
+    send.put(Event.Key(name: "q"))
+    send.close()
+    for _ in 0..4 {
+        print(describe(receive.take()))
+    }''', "right side\nleft side\nkey q\nclosed", "matched with nested union patterns and a guard, in a for loop over a range"],
+]

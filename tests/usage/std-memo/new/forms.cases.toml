@@ -1,0 +1,27 @@
+schema = 1
+item = "std.memo.new"
+category = "forms"
+about = "memo.new takes {how}."
+spec = "14.37, 3.2, 3.3"
+since = "1.0.0"
+source = "ai"
+uses = "std.memo.Memo.call"
+template = '''
+use std.memo
+
+fn shout(word: String) -> String {
+    word.upper()
+}
+
+fn main() {
+    const loud = {make}
+    print(loud.call("save"))
+}
+'''
+expect_output = ["SAVE"]
+columns = ["form", "make", "how"]
+rows = [
+  ["named-function",  'memo.new(shout)',                          "a named function"],
+  ["named-argument",  'memo.new(f: shout)',                       "its function by name, `f:`"],
+  ["lambda-calling",  'memo.new((word: String) => shout(word))',  "a lambda calling a function"],
+]

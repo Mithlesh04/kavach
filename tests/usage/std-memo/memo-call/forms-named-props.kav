@@ -1,0 +1,16 @@
+// Item: std.memo.Memo.call
+// Category: forms
+// About: The props may be passed by name, props:, as any parameter can.
+// Spec: 14.37, 3.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.memo.new
+// expect output: 9
+
+use std.memo
+
+fn main() {
+    const square = memo.new((n: Int) => n * n)
+    print(square.call(props: 3))
+}

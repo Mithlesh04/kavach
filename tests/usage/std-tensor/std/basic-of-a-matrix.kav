@@ -1,0 +1,16 @@
+// Item: std.tensor.Tensor.std
+// Category: basic
+// About: std of a matrix takes every number, dividing by the count minus 1: the square root of 3.5.
+// Spec: 14.33, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, operator.default
+// expect output: 1.8708286933869707
+
+use std.tensor
+
+fn main() {
+    const m = tensor.of_rows([[1.0, 5.0, 2.0], [4.0, 3.0, 6.0]])
+    print(m.std() ?? 0.0)
+}

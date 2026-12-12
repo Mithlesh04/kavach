@@ -21,4 +21,3 @@ rows = [
   ["one-that-fails",  "[3]",     "[]"],
   ["a-range",         "1..=6",   "[2, 4, 6]"],
 ]
-known_bug = { "empty" = "not built (spec 2.22)", "one-that-fails" = "not built (spec 2.22)", "a-range" = "not built (spec 2.22)" }

@@ -1,0 +1,26 @@
+// Item: std.compress.decode_bytes
+// Category: mix
+// About: The error decode_bytes fails with is matched by its variant, to say what went wrong.
+// Spec: 14.21, 5.3, 5.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: match, catch
+// expect output: too large, the most was 10
+
+use std.compress
+
+fn main() {
+    const packed = compress.encode("a long, long message".bytes(), Format.Gzip)
+    const text = compress.decode_bytes(packed, 0, 10) catch e => match e {
+        CompressError.TooLarge(most) => {
+            print(`too large, the most was {most}`)
+            return
+        },
+        CompressError.Corrupt(why) => {
+            print(`corrupt: {why}`)
+            return
+        },
+    }
+    print(text.len())
+}

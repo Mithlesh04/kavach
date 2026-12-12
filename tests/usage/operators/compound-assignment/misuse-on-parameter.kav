@@ -1,7 +1,7 @@
 // Item: operator.compound-assignment
 // Category: misuse
 // About: A parameter can't be changed with `+=`; work on a let copy and give it back.
-// Spec: 1.8, 1.14, 1.4
+// Spec: 1.8, 3.1, 1.4
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

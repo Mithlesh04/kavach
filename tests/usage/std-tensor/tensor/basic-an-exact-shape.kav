@@ -1,0 +1,17 @@
+// Item: std.tensor.Tensor
+// Category: basic
+// About: Tensor<Float, shape: [2, 2]> is exactly 2 by 2; a matrix of no fixed shape becomes one with try, which checks it.
+// Spec: 14.33, 2.9
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of_rows, std.tensor.Tensor.dims
+// Known-bug: not built (spec 2.9)
+// expect output: 2
+
+use std.tensor
+
+fn main() ! Error {
+    const square = try Tensor<Float, shape: [2, 2]>(tensor.of_rows([[1.0, 2.0], [3.0, 4.0]]))
+    print(square.dims())
+}

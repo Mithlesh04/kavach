@@ -1,0 +1,68 @@
+schema = 1
+item = "bytes.len"
+category = "mix"
+about = "len together with other features: {with}."
+spec = "2.13, 14.2, 1.7, 1.11, 2.2, 2.4, 2.5, 3.2, 3.3, 4.3, 4.4, 4.6, 5.1, 5.3, 5.5, 1.13"
+since = "1.0.0"
+source = "ai"
+uses = "string.bytes, string.lines, string.words, for, dict, match, list.map, list.sum, list.count, lambda, record, record.methods, fail, catch, continue, named-arguments, module-constant"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["for-each-line-in-a-template", "", '''    const text = `tea\ncafé\n日本`
+    for line in text.lines() {
+        print(`{line}: {line.bytes().len()}`)
+    }''', "tea: 3\ncafé: 5\n日本: 6"],
+  ["for-each-word-kept-in-a-dict-keyed-by-text", "", '''    let sizes: {String: Int} = {:}
+    for word in "fig apple fig".words() {
+        sizes[word] = word.bytes().len()
+    }
+    print(sizes)''', '{"fig": 3, "apple": 5}'],
+  ["matched-with-a-guard", '''fn size_class(data: Bytes) -> String {
+    match data.len() {
+        0 => "empty",
+        n if n <= 4 => "small",
+        _ => "large",
+    }
+}
+
+''', '''    print(["", "abcd", "hello"].map(t => size_class(t.bytes())))''', '["empty", "small", "large"]'],
+  ["in-lambdas-given-to-sum-and-count", "", '''    const parts = ["ok", "naïve", "€"].map(p => p.bytes())
+    print(parts.sum(b => b.len()), parts.count(b => b.len() > 2))''', "11 2"],
+  ["in-a-record-method", '''type Packet {
+    body: Bytes
+
+    fn size(self) -> Int {
+        self.body.len() + 2
+    }
+}
+
+''', '''    print(Packet(body: "ping".bytes()).size())''', "6"],
+  ["checked-in-a-function-that-can-fail", '''fn limit(data: Bytes, most: Int) -> Bytes ! Error {
+    if data.len() > most {
+        fail Error(`{data.len()} bytes is too long`)
+    }
+    data
+}
+
+''', '''    for word in ["hi", "toolong"] {
+        const kept = limit(word.bytes(), 4) catch e => {
+            print(`{word}: {e}`)
+            continue
+        }
+        print(`{word}: {kept.len()}`)
+    }''', "hi: 2\ntoolong: 7 bytes is too long"],
+  ["against-a-named-argument-with-a-default", '''fn fits(data: Bytes, most: Int = 8) -> Bool {
+    data.len() <= most
+}
+
+''', '''    print(fits("hello".bytes()), fits("hello".bytes(), most: 4))''', "true false"],
+  ["of-a-module-constant", '''const header = Bytes([1, 0])
+
+''', '''    print(header.len() + "abc".bytes().len())''', "5"],
+]

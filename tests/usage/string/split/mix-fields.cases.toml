@@ -1,0 +1,96 @@
+schema = 1
+item = "string.split"
+category = "mix"
+about = "split {with}."
+spec = "14.2, 1.7, 1.11, 2.1, 2.2, 2.4, 2.6, 2.7, 2.9, 3.3, 4.3, 4.4, 4.6, 5.3, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "record, string.lines, for, catch, continue, list.push, match, list.len, list.map, dict, operator.default, list.find, operator.optional-chain, string.starts_with, string.remove_prefix, lambda, list.all, list.any, union, generics, list.max, spawn, task.wait, list.sum"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["lines-into-records", "breaks each line of a loop over lines into a record's fields, skipping a line whose number doesn't read", '''
+type Item {
+    name: String
+    qty: Int
+}
+
+''', '''
+    const text = `tea,2\nmilk,x\njam,1`
+    let items: [Item] = []
+    for line in text.lines() {
+        const fields = line.split(',')
+        const qty = Int(fields[1]) catch _ => {
+            continue
+        }
+        items.push(Item(name: fields[0], qty: qty))
+    }
+    print(items)''', '[Item(name: "tea", qty: 2), Item(name: "jam", qty: 1)]'],
+  ["match-on-the-count", "gives parts whose count a match picks the arm by", '''
+fn describe(path: String) -> String {
+    const parts = path.split("/")
+    match parts.len() {
+        1 => `file {parts[0]}`,
+        2 => `{parts[1]} in {parts[0]}`,
+        _ => `{parts[#1]}, {parts.len() - 1} folders deep`,
+    }
+}
+
+''', '''
+    print(["a.txt", "docs/b.md", "src/app/c.kav"].map(describe))''', '["file a.txt", "b.md in docs", "c.kav, 2 folders deep"]'],
+  ["dict-counts", "gives the keys of a dict keyed by text that counts them, with ?? 0 for a new key", "", '''
+    let counts: {String: Int} = {:}
+    for word in "a,b,a,c,a".split(",") {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    print(counts)''', '{"a": 3, "b": 1, "c": 1}'],
+  ["find-and-optional-chain", "gives the parts find searches, and ?. and ?? read what it found or a default", "", '''
+    const cookie = "lang=en; theme=dark; size=12"
+    const theme = cookie.split("; ").find(p => p.starts_with("theme="))
+    print(theme?.remove_prefix("theme=") ?? "light")
+    const font = cookie.split("; ").find(p => p.starts_with("font="))
+    print(font?.remove_prefix("font=") ?? "default")''', "dark\ndefault"],
+  ["lambdas-all-and-any", "gives the parts that all and any test with lambdas", "", '''
+    const row = "4,8,15"
+    print(row.split(",").all(p => p.len() <= 2), row.split(",").any(p => p == "8"))''', "true true"],
+  ["union-variants", "gives the words a match on the first one turns into union variants, with guards on the count", '''
+type Shape = Circle(radius: Int) | Rect(width: Int, height: Int) | Other(text: String)
+
+fn num(text: String) -> Int {
+    Int(text) catch 0
+}
+
+fn read(spec: String) -> Shape {
+    const parts = spec.split(" ")
+    match parts[0] {
+        "circle" if parts.len() == 2 => Shape.Circle(radius: num(parts[1])),
+        "rect" if parts.len() == 3 => Shape.Rect(width: num(parts[1]), height: num(parts[2])),
+        _ => Shape.Other(text: spec),
+    }
+}
+
+''', '''
+    print([read("circle 3"), read("rect 2 4"), read("hex")])''', '[Circle(radius: 3), Rect(width: 2, height: 4), Other(text: "hex")]'],
+  ["generic-bound", "gives a list to a generic function bound by Comparable, of text and of numbers read from it", '''
+fn largest<T: Comparable>(items: [T]) -> T? {
+    items.max()
+}
+
+''', '''
+    print(largest("pear,fig,apple".split(",")) ?? "none")
+    print(largest("3,10,7".split(",").map(p => Int(p) catch 0)) ?? 0)''', "pear\n10"],
+  ["spawned-tasks", "runs in two spawned tasks, whose results print in the order they are waited for", '''
+fn total(line: String) -> Int {
+    line.split(" ").map(p => Int(p) catch 0).sum(n => n)
+}
+
+''', '''
+    const first = spawn total("1 2 3")
+    const second = spawn total("10 20")
+    print(first.wait() catch -1, second.wait() catch -1)''', "6 30"],
+]

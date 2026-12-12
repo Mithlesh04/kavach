@@ -1,0 +1,17 @@
+// Item: std.clipboard.write_html
+// Category: edges
+// About: Empty HTML reads back as `none`, while its text twin is still text.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.clipboard.read_html, std.clipboard.read_text
+// expect test pass
+
+use std.clipboard
+
+test "empty HTML is none" uses Clipboard {
+    try clipboard.write_html("", "plain note")
+    assert (try clipboard.read_html()) == none
+    assert (try clipboard.read_text()) == "plain note"
+}

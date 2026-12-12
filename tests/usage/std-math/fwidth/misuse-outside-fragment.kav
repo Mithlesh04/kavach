@@ -5,10 +5,22 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Uses: gpu fragment fn
 // Fix:
+//     use std.math
+//
+//     type Spot {
+//         position: (Float32, Float32, Float32, Float32)
+//         coverage: Float32
+//     }
+//
 //     gpu fragment fn edge_width(s: Spot) -> (Float32, Float32, Float32, Float32) {
-//         const width = math.fwidth(s.shade)
+//         const width = math.fwidth(s.coverage)
 //         (width, width, width, 1.0)
+//     }
+//
+//     fn main() {
+//         print(edge_width(Spot(position: (0.0, 0.0, 0.0, 1.0), coverage: 0.75)))
 //     }
 // expect compile error
 

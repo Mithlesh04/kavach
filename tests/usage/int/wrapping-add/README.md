@@ -15,6 +15,7 @@
 | [chain-twice](chain-twice.kav) | chain | positive | wrapping twice |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-with-while](mix-with-while.kav) | mix | positive | stepped in a `while` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `wrapping-add`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | each width's largest and smallest, 128 bits |
 | [misuse-other-type](misuse-other-type.kav) | misuse | negative | an `Int` step for a `UInt8` |
 | [conformance: wrapping-on-a-range-is-an-error](../../../conformance/02-types/wrapping-on-a-range-is-an-error.kav) | misuse | conformance | already a conformance test, linked, not copied |

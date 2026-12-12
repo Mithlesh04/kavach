@@ -28,6 +28,20 @@ Digests and HMACs are checked against the values their standards publish (FIPS 1
 | [encrypt](encrypt/README.md) | `std.crypto.encrypt` | sealing with AES-256-GCM |
 | [decrypt](decrypt/README.md) | `std.crypto.decrypt` | opening sealed data |
 
-## Not covered yet
+## Tables for several items
 
-- The items added last (`ed25519_secret`, `ed25519_public`, the four `p256_` functions, `rsa_verify`, `aes_key`) have `basic`, a negative or failure case and `recipes` only; each README lists what is left.
+Each row covers one item, named in its first column (in the edges table, its second). The tables for the functions that take no arguments, `aes_key`, `ed25519_secret` and `p256_secret`, are apart from those for the functions that take a key.
+
+| File | Category | Check |
+|---|---|---|
+| [forms-named-arguments.cases.toml](forms-named-arguments.cases.toml) | forms | positive, 5 rows |
+| [inputs-a-record-field.cases.toml](inputs-a-record-field.cases.toml) | inputs | positive, 5 rows |
+| [nest-in-a-template.cases.toml](nest-in-a-template.cases.toml) | nest | positive, 3 rows |
+| [nest-in-a-template-keyed.cases.toml](nest-in-a-template-keyed.cases.toml) | nest | positive, 5 rows |
+| [chain-to-list.cases.toml](chain-to-list.cases.toml) | chain | positive, 3 rows |
+| [chain-to-list-keyed.cases.toml](chain-to-list-keyed.cases.toml) | chain | positive, 3 rows |
+| [places-in-a-spawned-task.cases.toml](places-in-a-spawned-task.cases.toml) | places | positive, 3 rows |
+| [places-in-a-spawned-task-keyed.cases.toml](places-in-a-spawned-task-keyed.cases.toml) | places | positive, 5 rows |
+| [mix-a-dict-of-keys.cases.toml](mix-a-dict-of-keys.cases.toml) | mix | positive, 3 rows |
+| [mix-in-a-for-loop.cases.toml](mix-in-a-for-loop.cases.toml) | mix | positive, 5 rows |
+| [edges-keys-of-another-kind.cases.toml](edges-keys-of-another-kind.cases.toml) | edges | positive, 5 rows |

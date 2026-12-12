@@ -13,6 +13,7 @@
 | n/a | chain | | it gives nothing |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | in a `match` arm |
 | [mix-each-span-of-a-loop](mix-each-span-of-a-loop.kav) | mix | positive | a span in each round of a `for` loop |
+| [mix-named-arguments-and-an-if](mix-named-arguments-and-an-if.kav) | mix | positive | a name from an `if`, in a helper with a default argument |
 | [edges-outside-a-span](edges-outside-a-span.kav) | edges | positive | outside a span, an empty name |
 | [misuse-a-name-span-as-a-value](misuse-a-name-span-as-a-value.kav) | misuse | negative | its result kept |
 | n/a | fails | | it never fails: outside a span it does nothing |

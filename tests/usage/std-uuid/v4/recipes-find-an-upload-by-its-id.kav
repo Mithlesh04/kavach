@@ -1,0 +1,22 @@
+// Item: std.uuid.v4
+// Category: recipes
+// About: Each upload gets a v4 id, and one is found again by its id.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.find
+// expect output: b.png
+
+use std.uuid
+
+type Upload {
+    id: uuid.Uuid
+    name: String
+}
+
+fn main() {
+    const uploads = ["a.png", "b.png", "c.png"].map(name => Upload(id: uuid.v4(), name: name))
+    const wanted = uploads[1].id
+    print(uploads.find(u => u.id == wanted)?.name ?? "none")
+}

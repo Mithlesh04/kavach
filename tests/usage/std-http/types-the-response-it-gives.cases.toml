@@ -1,0 +1,44 @@
+schema = 1
+item = "std.http.{func}"
+category = "types"
+about = "{func} gives a Response whose fields hold their declared types: status an Int, headers a [Header], body Bytes; {what}."
+spec = "14.11, 1.4"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "std.http.serve, std.net.listen, list.count"
+template = '''
+use std.http
+use std.net
+
+fn shop(r: Request) -> Response {
+    Response(status: 200, headers: [Header(name: "x-shop", value: "tea")], body: `{{r.method}} menu`.bytes())
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, shop)
+    const url: String = `http://{{listener.address()}}/menu`
+    {call}
+    const status: Int = page.status
+    const headers: [Header] = page.headers
+    const body: Bytes = page.body
+    print(`{{status}} {{headers.count(h => h.name == "x-shop")}} {{body.text() ?? ""}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "what", "call", "out"]
+rows = [
+  ["get", "the URL is a String", "const page: Response = try http.get(url)", "200 1 GET menu"],
+  ["post", "the body sent is Bytes", '''const note: Bytes = "two teas".bytes()
+    const page: Response = try http.post(url, note)''', "200 1 POST menu"],
+  ["request", "the headers, body and limits sent are a [Header], Bytes and a FetchLimits", '''const extra: [Header] = [Header(name: "accept", value: "text/plain")]
+    const nothing: Bytes = Bytes([])
+    const limits: FetchLimits = FetchLimits(max_body_bytes: 1_000)
+    const page: Response = try http.request("PATCH", url, headers: extra, body: nothing, limits: limits)''', "200 1 PATCH menu"],
+  ["open", "the session is a Session", '''const session: Session = try http.open(url)
+    const page: Response = try session.get("/menu")
+    session.close()''', "200 1 GET menu"],
+  ["new_client", "the client is a Client", '''const web: Client = http.new_client()
+    const page: Response = try web.get(url)''', "200 1 GET menu"],
+]

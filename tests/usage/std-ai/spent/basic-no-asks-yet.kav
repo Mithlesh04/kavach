@@ -1,0 +1,17 @@
+// Item: std.ai.spent
+// Category: basic
+// About: Before any ask, ai.spent counts no asks and no tokens.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 0
+// expect output: 0
+
+use std.ai
+
+fn main() {
+    const so_far = ai.spent()
+    print(so_far.asks)
+    print(so_far.usage.output ?? 0)
+}

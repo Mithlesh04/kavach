@@ -1,0 +1,19 @@
+// Item: std.process.Child.kill
+// Category: edges
+// About: A program ended before it printed anything has no line to read: next gives none.
+// Spec: 14.23
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.next
+// Needs: process
+// Only: linux, macos
+// expect output: none
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const child = try process.start("sleep", ["30"])
+    child.kill()
+    print(child.next())
+}

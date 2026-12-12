@@ -1,0 +1,25 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`?.{method}` on a list's first item, with `??` giving a fallback for an empty list."
+spec = "14.2, 14.5, 2.1, 1.11, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "list.first, operator.optional-chain, operator.default"
+template = '''
+fn first_shown(readings: [{in_type}]) -> {out_type} {
+    readings.first()?.{method} ?? {fallback}
+}
+
+fn main() {
+    print(first_shown([{a}, {b}]), first_shown([]))
+}
+'''
+expect_output = ["{first} {fallback}"]
+columns = ["case", "func", "in_type", "out_type", "method", "a", "b", "fallback", "first"]
+rows = [
+  ["abs", "bigint.abs", "BigInt", "BigInt", "abs()", "-1180591620717411303424", "100000000000000000000", "0", "1180591620717411303424"],
+  ["clamp", "bigint.clamp", "BigInt", "BigInt", "clamp(0, 10000000000000000000)", "-1180591620717411303424", "100000000000000000000", "0", "0"],
+  ["max", "bigint.max", "BigInt", "BigInt", "max(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "0", "18446744073709551616"],
+  ["min", "bigint.min", "BigInt", "BigInt", "min(18446744073709551616)", "-1180591620717411303424", "100000000000000000000", "0", "-1180591620717411303424"],
+]

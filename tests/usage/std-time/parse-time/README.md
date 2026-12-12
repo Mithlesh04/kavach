@@ -13,6 +13,7 @@
 | [chain-to-a-12-hour-clock](chain-to-a-12-hour-clock.kav) | chain | positive | read, then `format` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | in the lambda of `map`, with `match` |
 | [mix-part-of-the-day-in-a-match](mix-part-of-the-day-in-a-match.kav) | mix | positive | its hour matched against ranges |
+| [mix-shifts-in-a-record-through-try.cases.toml](mix-shifts-in-a-record-through-try.cases.toml) | mix | positive, 6 rows | read with `try` into a record in a function that can fail, `match` on `ok` and `err` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | midnight, the last millisecond, fractions |
 | [misuse-twelve-hours-without-am-pm](misuse-twelve-hours-without-am-pm.kav) | misuse | negative | `h` without `A` in a pattern written in quotes: a compile error (7.7) |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | impossible minutes and seconds, other shapes, empty |

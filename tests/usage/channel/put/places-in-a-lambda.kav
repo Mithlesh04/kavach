@@ -1,0 +1,19 @@
+// Item: sender.put
+// Category: places
+// About: put runs inside a lambda given to for_each; the lambda's copy of the sender is the same channel.
+// Spec: 9.4, 3.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.for_each, lambda, sender.close, for
+// expect output: tea
+// expect output: cake
+
+fn main() {
+    const (send, receive) = Channel<String>(capacity: 2)
+    ["tea", "cake"].for_each(order => send.put(order))
+    send.close()
+    for order in receive {
+        print(order)
+    }
+}

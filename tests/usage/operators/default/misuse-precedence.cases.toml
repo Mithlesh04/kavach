@@ -1,0 +1,29 @@
+schema = 1
+item = "operator.default"
+category = "misuse"
+about = "`{expr}` is read as `{read_as}`, {why}; write `{fixed}`."
+spec = "2.7, 1.8, 13.6"
+since = "1.0.0"
+source = "ai"
+uses = "operator.compare, operator.arithmetic, operator.range"
+template = '''
+fn main() {
+    const saved: Int? = none
+    print({expr})    // error: type-mismatch
+}
+'''
+fix = '''
+fn main() {
+    const saved: Int? = none
+    print({fixed})
+}
+'''
+expect_compile_error = true
+columns = ["case", "expr", "read_as", "why", "fixed"]
+rows = [
+  ["compared-without-parentheses", "saved ?? 0 > 3",  "saved ?? (0 > 3)",  "as `??` binds loosest, so a Bool is the default of an Int?",              "(saved ?? 0) > 3"],
+  ["equal-without-parentheses",    "saved ?? 0 == 0", "saved ?? (0 == 0)", "as `??` binds loosest, so a Bool is the default of an Int?",              "(saved ?? 0) == 0"],
+  ["minus-before-it",              "-saved ?? 4",     "(-saved) ?? 4",     "as unary minus binds tighter, so it is given the optional itself",       "-(saved ?? 4)"],
+  ["times-before-it",              "saved * 2 ?? 0",  "(saved * 2) ?? 0",  "as `*` binds tighter, so it is given the optional itself",               "(saved ?? 0) * 2"],
+  ["range-before-it",              "0..saved ?? 3",   "(0..saved) ?? 3",   "as `..` binds tighter, so the range's end is the optional itself",       "0..(saved ?? 3)"],
+]

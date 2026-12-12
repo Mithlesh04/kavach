@@ -5,13 +5,13 @@ about = "A range of {type} from {a} to {b} counts in that type."
 spec = "1.8, 2.2, 2.1"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 fn main() {
     const low: {type} = {a}
     const high: {type} = {b}
     print((low..high).to_list(), (low..=high).len())
 }
-"""
+'''
 expect_output = ["{out}"]
 columns = ["type", "a", "b", "out"]
 rows = [

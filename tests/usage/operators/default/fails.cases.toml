@@ -1,0 +1,19 @@
+schema = 1
+item = "operator.default"
+category = "fails"
+about = "`?? panic(…)` on {what} panics with the reason written."
+spec = "2.7, 5.6"
+since = "1.0.0"
+source = "ai"
+uses = "panic, dict.get"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_panic = "no port is set"
+columns = ["case", "what", "top", "body"]
+rows = [
+  ["a-missing-setting", "a missing setting", "", "const settings = {\"host\": 1}\n    const port = settings.get(\"port\") ?? panic(\"no port is set\")\n    print(port)"],
+  ["a-call-that-gives-none", "a call that gives none", "fn read_port() -> Int? {\n    none\n}\n\n", "const port = read_port() ?? panic(\"no port is set\")\n    print(port)"],
+]

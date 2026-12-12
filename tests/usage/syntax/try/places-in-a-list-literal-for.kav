@@ -1,0 +1,19 @@
+// Item: try
+// Category: places
+// About: try works inside a list literal's for, so the first text that isn't a number passes its error on and no list is made.
+// Spec: 5.2, 5.3, 2.2, 2.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list, for, catch
+// expect output: [1, 2, 3]
+// expect output: [0]
+
+fn numbers(texts: [String]) -> [Int] ! Error {
+    [for text in texts { try Int(text) }]
+}
+
+fn main() {
+    print(numbers(["1", "2", "3"]) catch [0])
+    print(numbers(["4", "x"]) catch [0])
+}

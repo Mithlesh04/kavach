@@ -1,0 +1,17 @@
+// Item: std.uuid.parse
+// Category: misuse
+// About: parse reads text; a number is no UUID's text.
+// Spec: 14.36, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const id = try uuid.parse("00000000-0000-0000-0000-000000000042")
+// expect compile error
+
+use std.uuid
+
+fn main() ! Error {
+    const id = try uuid.parse(42)      // error: type-mismatch
+    print(id)
+}

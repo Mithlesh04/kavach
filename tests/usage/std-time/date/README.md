@@ -13,6 +13,7 @@ A day of the calendar, with no time and no zone: `time.Date(year:, month:, day:)
 | [chain-move-then-write](chain-move-then-write.kav) | chain | positive | `add_months`, then `add_days`, then `iso` |
 | [places-a-module-constant](places-a-module-constant.kav) | places | positive | a module constant |
 | [mix-a-field-of-a-record](mix-a-field-of-a-record.kav) | mix | positive | a field of a user's record, printed |
+| [mix-an-optional-from-a-checked-maker.cases.toml](mix-an-optional-from-a-checked-maker.cases.toml) | mix | positive, 8 rows | made only after checks in a function giving `Date?`, read with `?.`, `??` and `if let` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | year 1, year 9999, leap days, a 30-day month |
 | [misuse-month-as-a-name](misuse-month-as-a-name.kav) | misuse | negative | a month written as text |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 5 rows | February 29 1900, April 31, day 0, month 13, day 32 |

@@ -1,0 +1,22 @@
+// Item: std.net.UdpSocket.leave_multicast
+// Category: basic
+// About: A socket that joined a multicast group leaves it with leave_multicast and stays open for other datagrams.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, std.net.UdpSocket.join_multicast
+// Needs: net
+// expect output: joined
+// expect output: left
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    try sock.join_multicast("239.20.0.1")
+    print("joined")
+    try sock.leave_multicast("239.20.0.1")
+    print("left")
+    sock.close()
+}

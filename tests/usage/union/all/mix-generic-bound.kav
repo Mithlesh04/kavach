@@ -1,0 +1,32 @@
+// Item: union.all
+// Category: mix
+// About: An enum extended with an interface is passed, as all() gives it, to a generic function bound by that interface.
+// Spec: 2.6, 2.5, 2.8, 2.9, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extend, interface.implements, generics, list.map, match
+// expect output: ["work", "weekend", "weekend"]
+
+interface Describe {
+    fn describe(self) -> String
+}
+
+type Day = Mon | Sat | Sun
+
+extend Day: Describe {
+    fn describe(self) -> String {
+        match self {
+            Day.Mon => "work",
+            _ => "weekend",
+        }
+    }
+}
+
+fn describe_all<T: Describe>(items: [T]) -> [String] {
+    items.map(item => item.describe())
+}
+
+fn main() {
+    print(describe_all(Day.all()))
+}

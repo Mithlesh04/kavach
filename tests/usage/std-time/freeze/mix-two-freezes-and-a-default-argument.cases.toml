@@ -1,0 +1,35 @@
+schema = 1
+item = "std.time.freeze"
+category = "mix"
+about = "A test freezes the clock twice, and a function with a require and a default argument reads today each time: {name}."
+spec = "14.4, 11.8, 3.2, 7.1, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, require, named-arguments, std.time.today, std.time.Date.days_until"
+needs = "clock"
+template = '''
+use std.time
+
+fn days_left(started: time.Date, length: Int = 14) -> Int
+    require length >= 0 and length <= 3650 and started.year >= 1 and started.year <= 9_999
+{
+    length - started.days_until(time.today())
+}
+
+test "the trial counts down" {
+    const started = time.Date(year: 2026, month: 1, day: 1)
+    time.freeze({first})
+    const before = days_left(started{length})
+    time.freeze({second})
+    assert before == {before}
+    assert days_left(started{length}) == {after}
+}
+'''
+expect_test = "pass"
+columns = ["name", "first", "second", "length", "before", "after"]
+rows = [
+  ["ten-days-on",                     "1_767_225_600_000", "1_768_089_600_000", "",              "14", "4"],
+  ["a-longer-trial-past-its-end",     "1_767_225_600_000", "1_771_113_600_000", ", length: 30",  "30", "-15"],
+  ["the-clock-set-back-before-start", "1_767_830_400_000", "1_766_620_800_000", "",              "7",  "21"],
+  ["frozen-at-the-same-moment-twice", "1_768_435_200_000", "1_768_435_200_000", "",              "0",  "0"],
+]

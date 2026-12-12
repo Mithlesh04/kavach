@@ -1,0 +1,37 @@
+schema = 1
+item = "int"
+category = "convert"
+about = "{edge.value}, as a BigInt, converted into {to.type}: the {edge.name} value."
+spec = "2.1, 2.9, 5.6"
+since = "1.0.0"
+source = "ai"
+strength = "full"
+template = '''
+fn narrow(value: BigInt) -> {to.type} {
+    {to.type}(value)
+}
+
+fn main() {
+    print(narrow({edge.value}))
+}
+'''
+expect_output = ["{edge.value}"]
+
+[axes]
+to = [
+  { name = "Int-bits-1", type = "Int<bits: 1>", min = "-1", max = "0", above = "1", below = "-2" },
+  { name = "UInt-bits-1", type = "UInt<bits: 1>", min = "0", max = "1", above = "2", below = "-1" },
+  { name = "Int-bits-7", type = "Int<bits: 7>", min = "-64", max = "63", above = "64", below = "-65" },
+  { name = "UInt-bits-33", type = "UInt<bits: 33>", min = "0", max = "8589934591", above = "8589934592", below = "-1" },
+  { name = "Int-bits-65", type = "Int<bits: 65>", min = "-18446744073709551616", max = "18446744073709551615", above = "18446744073709551616", below = "-18446744073709551617" },
+  { name = "UInt-bits-128", type = "UInt<bits: 128>", min = "0", max = "340282366920938463463374607431768211455", above = "340282366920938463463374607431768211456", below = "-1" },
+  { name = "Int-bits-256", type = "Int<bits: 256>", min = "-57896044618658097711785492504343953926634992332820282019728792003956564819968", max = "57896044618658097711785492504343953926634992332820282019728792003956564819967", above = "57896044618658097711785492504343953926634992332820282019728792003956564819968", below = "-57896044618658097711785492504343953926634992332820282019728792003956564819969" },
+  { name = "range-negative", type = "Int<range: -10..=-1>", min = "-10", max = "-1", above = "0", below = "-11" },
+  { name = "range-one-value", type = "Int<range: 7..=7>", min = "7", max = "7", above = "8", below = "6" },
+]
+edge = [
+  { name = "smallest",   value = "{to.min}" },
+  { name = "largest",    value = "{to.max}" },
+  { name = "one-above",  value = "{to.above}", expect_panic = "{to.above} doesn't fit in {to.type}" },
+  { name = "one-below",  value = "{to.below}", expect_panic = "{to.below} doesn't fit in {to.type}" },
+]

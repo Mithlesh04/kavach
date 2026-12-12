@@ -1,0 +1,31 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "Two spawned tasks work out `{call}`, and main waits for them in order, with a fallback for a task that fails."
+spec = "14.2, 2.1, 1.11, 9.1, 5.3, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, catch"
+template = '''
+fn work(reading: {in_type}) -> {out_type} {
+    {call}
+}
+
+fn main() {
+    const first = spawn work({a})
+    const second = spawn work({b})
+    const one = first.wait() catch {fallback}
+    const two = second.wait() catch {fallback}
+    print(one, two)
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "in_type", "out_type", "call", "a", "b", "fallback", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "Decimal", "Decimal", "reading.abs()", "-2.345", "19.995", "0", "2.345", "19.995"],
+  ["clamp", "decimal.clamp", "Decimal", "Decimal", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "0", "0.00", "10.00"],
+  ["max", "decimal.max", "Decimal", "Decimal", "reading.max(1.50)", "-2.345", "19.995", "0", "1.50", "19.995"],
+  ["min", "decimal.min", "Decimal", "Decimal", "reading.min(1.50)", "-2.345", "19.995", "0", "-2.345", "1.50"],
+  ["round", "decimal.round", "Decimal", "Decimal", "reading.round(2)", "-2.345", "19.995", "0", "-2.35", "20.00"],
+  ["round-even", "decimal.round_even", "Decimal", "Decimal", "reading.round_even(2)", "-2.345", "19.995", "0", "-2.34", "20.00"],
+]

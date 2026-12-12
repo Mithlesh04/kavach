@@ -14,7 +14,7 @@ Conformance: [bytes-read-numbers-at-a-place](../../../conformance/02-types/bytes
 | [nest-in-arithmetic](nest-in-arithmetic.kav) | nest | positive | Two numbers read from a header are multiplied. |
 | [chain-after-of](chain-after-of.kav) | chain | positive | read gives back the number Bytes.of wrote. |
 | n/a | places | | A method call works the same wherever it is written; the inputs and recipes cases put it in functions and loops |
-| n/a | mix | | Nothing it does depends on another feature; the recipes combine it with others |
+| [mix-with-loops-and-matches.cases.toml](mix-with-loops-and-matches.cases.toml) | mix | positive, 6 rows | read at places from a dict keyed by text, in a while loop until none, in a match with a guard, in a record method, with a module constant, and in lambdas |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | read gives a number?, so it needs a default before arithmetic. |
 | n/a | fails | | It never fails: bytes that don't all fit give `none` |

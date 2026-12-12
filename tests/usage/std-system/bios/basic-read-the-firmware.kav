@@ -10,7 +10,7 @@
 
 use std.system
 
-pub fn firmware() -> Bios uses System {
+pub fn firmware() -> system.Bios uses System {
     system.bios()
 }
 

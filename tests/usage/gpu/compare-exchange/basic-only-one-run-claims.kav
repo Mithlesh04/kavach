@@ -1,0 +1,25 @@
+// Item: std.gpu.compare_exchange
+// Category: basic
+// About: Only one of many runs finds the item still 0 and claims it, so one run is counted.
+// Spec: 15.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu kernel fn, std.gpu.run, inout
+// Needs: gpu
+// expect output: [1, 1]
+
+use std.gpu
+
+gpu kernel fn claim(i: Int32, inout slots: [Int32]) {
+    const (_old, swapped) = gpu.compare_exchange(slots[0], 0, i + 1)
+    if swapped {
+        const _ = gpu.atomic_add(slots[1], 1)
+    }
+}
+
+fn main() {
+    let slots: [Int32] = [0, 0]
+    gpu.run(claim, 8, slots)
+    print([if slots[0] > 0 { 1 } else { 0 }, slots[1]])
+}

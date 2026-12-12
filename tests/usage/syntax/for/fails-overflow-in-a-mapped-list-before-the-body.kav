@@ -1,0 +1,19 @@
+// Item: for
+// Category: fails
+// About: In `for x in xs.map(…)` whose step may overflow and whose body prints, the mapped list is built first, so the overflow panics before the body prints anything.
+// Spec: 6.1, 4.4, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda, print
+// expect panic
+
+fn show_doubled(xs: [Int]) {
+    for x in xs.map(n => n * 2) {
+        print(x)
+    }
+}
+
+fn main() {
+    show_doubled([1, 4611686018427387904])
+}

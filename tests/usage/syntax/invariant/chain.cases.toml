@@ -1,0 +1,35 @@
+schema = 1
+item = "invariant"
+category = "chain"
+about = "Each step of a chain makes a value whose invariant is checked: {chain}."
+spec = "7.3, 2.4, 2.5, 5.3"
+since = "1.0.0"
+source = "ai"
+uses = "record, with, catch"
+template = """
+type Account {
+    balance: Int
+
+    invariant balance >= 0
+
+    fn deposit(self, amount: Int) -> Account {
+        self with { balance: self.balance + amount }
+    }
+
+    fn withdraw(self, amount: Int) -> Account {
+        self with { balance: self.balance - amount }
+    }
+}
+
+fn main() {
+    {code}
+}
+"""
+expect_output = ["{out}"]
+columns = ["chain", "code", "out"]
+rows = [
+  ["deposit-then-withdraw", "print(Account(balance: 5).deposit(10).withdraw(15).balance)", "0"],
+  ["withs-in-a-row", "const a = Account(balance: 1)\n    print((a with { balance: 4 }) with { balance: 2 })", "Account(balance: 2)"],
+  ["made-with-catch-then-a-method", "const readings = [-3]\n    const opened = Account(balance: readings.sum(r => r)) catch _ => Account(balance: 0)\n    print(opened.deposit(7).balance)", "7"],
+  ["to-zero-and-back", "const start = Account(balance: 2)\n    print(start.deposit(1).withdraw(3).deposit(4).balance)", "4"],
+]

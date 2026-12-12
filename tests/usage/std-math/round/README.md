@@ -13,6 +13,8 @@
 | [chain-clamp](chain-clamp.kav) | chain | positive | round, then clamp |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | round inside a lambda |
 | [mix-for-and-if](mix-for-and-if.kav) | mix | positive | round in a for loop with if |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `round`: matched by arms with guards on the result |
+| [mix-while-break.cases.toml](../mix-while-break.cases.toml) | mix | positive, 1 row | the row `round`: in a `while` loop that ends with `break` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 11 rows | halves, a decimal held low, infinity, NaN, Float32 |
 | [misuse-even-without-name](misuse-even-without-name.kav) | misuse | negative | a Bool where places goes |
 | [fails-negative-places-even](fails-negative-places-even.kav) | fails | failure | negative places with even: true |

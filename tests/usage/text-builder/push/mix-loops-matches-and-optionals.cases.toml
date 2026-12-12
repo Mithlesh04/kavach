@@ -1,0 +1,76 @@
+schema = 1
+item = "text-builder.push"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["lines-loop-numbered", "push adds a numbered template for each line of a text, with a line break before every line but the first.", "2.18, 14.2, 4.4, 1.7", "string.lines, list.enumerate, for, if", "", '''    let out = TextBuilder()
+    for (i, line) in `tea\nmilk`.lines().enumerate() {
+        if i > 0 {
+            out.push(`\n`)
+        }
+        out.push(`{i + 1}. {line}`)
+    }
+    print(out)''', "1. tea\n2. milk"],
+  ["match-gives-what-is-pushed", "push takes the text a match on a command gives, with a guard arm that reads the rest of the command.", "2.18, 4.3, 14.2", "match, string.starts_with, string.remove_prefix, text-builder.to_string, for", '''fn reply(cmd: String) -> String {
+    let out = TextBuilder("> ")
+    out.push(match cmd {
+        "hi" => "hello",
+        c if c.starts_with("echo ") => c.remove_prefix("echo "),
+        _ => "unknown",
+    })
+    out.to_string()
+}
+
+''', '''    for cmd in ["hi", "echo tea", "bye"] {
+        print(reply(cmd))
+    }''', "> hello\n> tea\n> unknown"],
+  ["dict-keyed-by-text-into-a-template", "push builds a query from a dict keyed by text, and the builder shows as its text inside a template.", "2.18, 2.2, 4.4, 1.7", "dict, for, if, text-builder.is_empty", "", '''    const params = {"q": "tea", "page": "2"}
+    let query = TextBuilder()
+    for (key, value) in params {
+        if not query.is_empty() {
+            query.push("&")
+        }
+        query.push(`{key}={value}`)
+    }
+    print(`/search?{query}`)''', "/search?q=tea&page=2"],
+  ["if-let-on-a-record-field", "push adds a guest's nickname only when the record's String? field holds one, and the list of badges prints whole.", "2.18, 4.2, 2.4, 1.11", "if let, record, list.map, text-builder.to_string", '''type Guest {
+    name: String
+    nick: String?
+}
+
+fn badge(g: Guest) -> String {
+    let b = TextBuilder(g.name)
+    if let n = g.nick {
+        b.push(` "{n}"`)
+    }
+    b.to_string()
+}
+
+''', '''    print([Guest(name: "Asha", nick: "Ash"), Guest(name: "Ravi", nick: none)].map(badge))''', '["Asha \"Ash\"", "Ravi"]'],
+  ["inout-helper", "A helper changes the caller's builder through an inout parameter, pushing one row each call.", "2.18, 3.9, 1.7", "inout, for", '''fn add_row(inout out: TextBuilder, name: String, qty: Int) {
+    out.push(`{name}:{qty};`)
+}
+
+''', '''    let out = TextBuilder()
+    for (name, qty) in [("tea", 2), ("milk", 1)] {
+        add_row(out, name, qty)
+    }
+    print(out)''', "tea:2;milk:1;"],
+  ["views-from-split", "push takes the trimmed StrViews a view's split gives, with nothing copied out.", "2.18", "string.view, str-view.split, str-view.trim, for", "", '''    let out = TextBuilder()
+    for field in "  id , name ,city ".view().split(",") {
+        out.push(field.trim())
+        out.push("|")
+    }
+    print(out)''', "id|name|city|"],
+]

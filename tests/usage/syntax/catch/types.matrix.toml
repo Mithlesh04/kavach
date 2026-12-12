@@ -1,0 +1,37 @@
+schema = 1
+item = "catch"
+category = "types"
+about = "A call that gives a {elem.type} and {outcome.about}, caught {form.about}, gives {elem.shown}."
+spec = "5.3, 5.1, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Problem = Missing | Broken
+
+fn pick(broken: Bool) -> {elem.type} ! Problem {
+    if broken {
+        fail Problem.Broken
+    }
+    {outcome.given}
+}
+
+fn main() {
+    const value: {elem.type} = pick({outcome.arg}) {form.code}
+    print(value)
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+outcome = [
+  { name = "succeeds", about = "succeeds", arg = "false", given = "{elem.sample}", fallback = "{elem.other}" },
+  { name = "fails", about = "fails", arg = "true", given = "{elem.other}", fallback = "{elem.sample}" },
+]
+form = [
+  { name = "value", about = "with a value", code = "catch {outcome.fallback}" },
+  { name = "ignoring-handler", about = "with a handler that ignores the error", code = "catch _ => {outcome.fallback}" },
+  { name = "handler-block", about = "with a handler block", code = "catch _ => {\n        const backup: {elem.type} = {outcome.fallback}\n        backup\n    }" },
+  { name = "matching-handler", about = "with a handler that matches the error", code = "catch e => match e {\n        Problem.Missing => {outcome.fallback},\n        Problem.Broken => {outcome.fallback},\n    }" },
+]

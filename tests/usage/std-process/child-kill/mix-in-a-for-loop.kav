@@ -1,0 +1,22 @@
+// Item: std.process.Child.kill
+// Category: mix
+// About: Two programs are started, then a for loop ends each and prints its code.
+// Spec: 14.23, 4.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.process.start, std.process.Child.wait, for
+// Needs: process
+// Only: linux, macos
+// expect output: 137
+// expect output: 137
+
+use std.process
+
+fn main() ! ProcessError uses Process, Console {
+    const children = [try process.start("sleep", ["30"]), try process.start("sleep", ["30"])]
+    for child in children {
+        child.kill()
+        print(child.wait().code)
+    }
+}

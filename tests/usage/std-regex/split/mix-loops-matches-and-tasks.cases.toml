@@ -1,0 +1,54 @@
+schema = 1
+item = "std.regex.Regex.split"
+category = "mix"
+about = "split's parts together with {with}."
+spec = "14.8, 4.2, 4.3, 4.4, 2.2, 9.1, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, for, if, if let, match, dict, list.map, list.sum, list.len, list.get, lambda, string.lines, string.is_empty, spawn, task.wait, try"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-dict-keyed-by-text-filled-in-a-loop-over-lines", "", '''    const sep = try regex.new("\s*[:=]\s*")
+    let settings: {String: String} = {:}
+    for line in `host = local\nport: 80\nbad`.lines() {
+        const parts = sep.split(line)
+        if parts.len() == 2 {
+            settings[parts[0]] = parts[1]
+        }
+    }
+    print(settings)''', '{"host": "local", "port": "80"}'],
+  ["match-arms-with-a-guard-on-the-count", "", '''    const comma = try regex.new(" *, *")
+    for row in ["a, b ,c", "solo", ""] {
+        const parts = comma.split(row)
+        const kind = match parts.len() {
+            1 if parts[0].is_empty() => "blank",
+            1 => "one field",
+            n => `{n} fields`,
+        }
+        print(kind)
+    }''', "3 fields\none field\nblank"],
+  ["lambdas-in-map-and-sum", "", '''    const dash = try regex.new("-+")
+    const codes = ["a-b--c", "d"]
+    print(codes.map(c => dash.split(c)))
+    print(codes.sum(c => dash.split(c).len()))''', "[[\"a\", \"b\", \"c\"], [\"d\"]]\n4"],
+  ["if-let-on-a-part-read-with-get", "", '''    const space = try regex.new("\s+")
+    const parts = space.split("Asha   Rao")
+    if let last = parts.get(1) {
+        print(`{last}, {parts[0]}`)
+    }''', "Rao, Asha"],
+  ["a-spawned-task", '''fn count_parts(line: String, sep: regex.Regex) -> Int {
+    sep.split(line).len()
+}
+
+''', '''    const sep = try regex.new("[,;]")
+    const job = spawn count_parts("a,b;c", sep)
+    print(try job.wait())''', "3"],
+]

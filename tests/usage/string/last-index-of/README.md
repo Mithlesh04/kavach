@@ -14,7 +14,7 @@ Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | last_index_of and index_of are compared to tell whether a part appears once. |
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | last_index_of works on what lower gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-records-match-and-constants.cases.toml](mix-records-match-and-constants.cases.toml) | mix | positive, 6 rows | last_index_of in a record's method with if let, in a match on its optional, with ?? on lines, in a filter lambda, in a loop over a dict, and on a module constant |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-no-part](misuse-no-part.kav) | misuse | negative | last_index_of needs the part to look for. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

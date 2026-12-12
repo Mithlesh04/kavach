@@ -14,7 +14,7 @@ Conformance: [a-char-says-what-kind-it-is](../../../conformance/14-standard-libr
 | [nest-in-a-count](nest-in-a-count.kav) | nest | positive | not is_alphanumeric is the test inside a count. |
 | [chain-after-index](chain-after-index.kav) | chain | positive | is_alphanumeric is called on a character read by index. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-text-records-and-tasks.cases.toml](mix-text-records-and-tasks.cases.toml) | mix | positive, 6 rows | is_alphanumeric in a words loop, a match guard given to map, a match on an Int?, a dict printed whole, ?. on a record field, a spawned task |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-on-text](misuse-on-text.kav) | misuse | negative | is_alphanumeric is a Char method: text is checked through its chars. |
 | n/a | fails | | It never fails: every Char gives a Bool (14.2) |

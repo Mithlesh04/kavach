@@ -1,0 +1,34 @@
+schema = 1
+item = "std.time.sleep_ns"
+category = "mix"
+about = "In a test on a frozen clock, a while loop sleeps a frame with sleep_ns and counts it until monotonic_ms has passed a budget, then leaves with break; each sleep moves the clock on by whole milliseconds, rounded up: {name}."
+spec = "14.4, 11.8, 4.5, 4.6"
+since = "1.0.0"
+source = "ai"
+uses = "test, assert, std.time.freeze, std.time.monotonic_ms, while, if, break, operator.compound-assignment"
+needs = "clock"
+template = '''
+use std.time
+
+test "frames within the budget" {
+    time.freeze(0)
+    const start = time.monotonic_ms()
+    let frames = 0
+    while true {
+        time.sleep_ns({frame_ns})
+        frames += 1
+        if time.monotonic_ms() - start >= {budget_ms} {
+            break
+        }
+    }
+    assert frames == {frames}
+}
+'''
+expect_test = "pass"
+columns = ["name", "frame_ns", "budget_ms", "frames"]
+rows = [
+  ["sixty-frames-a-second-for-100-ms", "16_666_667", "100",   "6"],
+  ["one-ns-is-a-whole-ms",             "1",          "5",     "5"],
+  ["exact-milliseconds",               "2_000_000",  "10",    "5"],
+  ["thirty-frames-a-second-for-1-s",   "33_333_333", "1_000", "30"],
+]

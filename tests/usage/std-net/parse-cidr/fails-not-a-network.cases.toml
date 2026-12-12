@@ -1,0 +1,33 @@
+schema = 1
+item = "std.net.parse_cidr"
+category = "fails"
+about = "net.parse_cidr fails with Failed naming the text for {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "catch, match"
+template = '''
+use std.net
+
+fn main() {
+    const network = net.parse_cidr("{text}") catch e => {
+        match e {
+            NetError.Failed(address, _) => print(`Failed: "{{address}}"`),
+            _ => print("another error"),
+        }
+        return
+    }
+    print(`parsed {{network}}`)
+}
+'''
+expect_output = ['Failed: "{text}"']
+columns = ["name", "text"]
+rows = [
+  ["an-ipv6-prefix-past-128", "2001:db8::/129"],
+  ["a-negative-prefix",       "10.0.0.0/-1"],
+  ["a-prefix-that-is-a-word", "10.0.0.0/x"],
+  ["no-address",              "/8"],
+  ["three-numbers",           "10.0.0/8"],
+  ["two-prefixes",            "10.0.0.0/8/8"],
+  ["empty-text",              ""],
+]

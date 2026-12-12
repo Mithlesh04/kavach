@@ -7,8 +7,14 @@
 | [basic-finishes-in-time](basic-finishes-in-time.kav) | basic | positive | a task that ends in time gives its value |
 | [forms.matrix.toml](forms.matrix.toml) | forms | positive and failure, matrix | every spawn kind × call or block × three ways to write the limit × in time or stuck |
 | n/a | layout | | made by the tool |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 8 rows | the limit in seconds, ms, minutes, a `const`, a `let`, a whole-number expression with a unit, a call, a sum |
+| [inputs-order](inputs-order.kav) | inputs | positive | the arguments are worked out first, then the limit |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a call or a block giving every type from values.toml |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 5 rows | a limited task in a limited block, in a list, as another's argument, with `.timeout` on its wait, from each branch of an `if` |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 3 rows | waited at once, then methods, waited twice |
 | [places-in-a-loop](places-in-a-loop.kav) | places | failure | each round has its own limit |
 | [mix-with-drop-cleanup](mix-with-drop-cleanup.kav) | mix | failure | a stopped task runs its `drop` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | a day-long limit, a limit in seconds reported in ms, cancelled before its limit, its own error before the limit |
 | [misuse-a-number-not-a-duration](misuse-a-number-not-a-duration.kav) | misuse | negative | `within 50` has no unit |
 | [fails-try-ends-main](fails-try-ends-main.kav) | fails | failure | the time limit's error ends `main` |
 | [recipes-price-or-cached](recipes-price-or-cached.kav) | recipes | positive | the cached price when the live one runs out of time |

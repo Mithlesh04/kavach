@@ -14,7 +14,7 @@ Conformance: [text-index-of-counts-characters](../../../conformance/14-standard-
 | [nest-in-a-slice](nest-in-a-slice.kav) | nest | positive | index_of's position is used inside slices to cut a pair in two. |
 | [chain-after-lower](chain-after-lower.kav) | chain | positive | index_of works on what lower gives. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-if-let-match-and-records.cases.toml](mix-if-let-match-and-records.cases.toml) | mix | positive, 7 rows | index_of with if let, in a match on its optional, with ?? on lines, through ?. on a dict's get, as a sort key, counted in characters, and in a record's method |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-arithmetic-on-optional](misuse-arithmetic-on-optional.kav) | misuse | negative | index_of gives an Int?, so a default is needed before arithmetic. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

@@ -1,0 +1,22 @@
+// Item: std.time.zone_offset
+// Category: mix
+// About: if let tells a zone of the database from a fixed offset, which zone_offset doesn't know.
+// Spec: 14.4, 4.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, if let
+// expect output: Asia/Kolkata: 19800
+// expect output: +05:30: not in the database
+
+use std.time
+
+fn main() {
+    for name in ["Asia/Kolkata", "+05:30"] {
+        if let seconds = time.zone_offset(name, 0) {
+            print(`{name}: {seconds}`)
+        } else {
+            print(`{name}: not in the database`)
+        }
+    }
+}

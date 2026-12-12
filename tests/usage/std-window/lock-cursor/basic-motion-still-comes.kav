@@ -1,0 +1,19 @@
+// Item: std.window.lock_cursor
+// Category: basic
+// About: A game locks the pointer in its window for its camera; `Motion` events still come while it is locked.
+// Spec: 14.22, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.listen_input, std.window.events
+// expect test pass
+
+use std.window
+
+test "motion comes while the pointer is locked" uses Window, Input with Window = fake(events: [Event.Motion(x: 4.0, y: -2.0)]) {
+    const win = try window.open("Swarm", 1280, 720)
+    win.listen_input()
+    win.lock_cursor(true)
+    assert win.events() == [Event.Motion(x: 4.0, y: -2.0)]
+    win.lock_cursor(false)
+}

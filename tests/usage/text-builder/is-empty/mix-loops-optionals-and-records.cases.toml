@@ -1,0 +1,66 @@
+schema = 1
+item = "text-builder.is_empty"
+category = "mix"
+about = "{about}"
+spec = "{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "about", "spec", "uses", "decls", "body", "out"]
+rows = [
+  ["if-gives-the-last-value", "is_empty puts a comma only between kept items, and an if as the function's last value gives a word when nothing was kept.", "2.18, 4.1, 4.4, 14.2", "for, if, string.is_blank, string.trim, text-builder.push, text-builder.to_string", '''fn summary(items: [String]) -> String {
+    let out = TextBuilder()
+    for item in items {
+        if not item.is_blank() {
+            if not out.is_empty() {
+                out.push(", ")
+            }
+            out.push(item.trim())
+        }
+    }
+    if out.is_empty() { "nothing" } else { out.to_string() }
+}
+
+''', '''    print(summary(["tea", " ", " milk"]))
+    print(summary([" "]))''', "tea, milk\nnothing"],
+  ["optional-result-with-a-default", "is_empty decides whether a function gives none or the digits it found, and ?? gives a default for none.", "2.18, 2.7, 4.1, 14.2", "if, operator.default, for, string.chars, char.is_digit, text-builder.push_char, text-builder.to_string", '''fn digits_in(text: String) -> String? {
+    let out = TextBuilder()
+    for c in text.chars() {
+        if c.is_digit() {
+            out.push_char(c)
+        }
+    }
+    if out.is_empty() { none } else { out.to_string() }
+}
+
+''', '''    print(digits_in("room 42") ?? "no digits")
+    print(digits_in("lobby") ?? "no digits")''', "42\nno digits"],
+  ["while-condition", "not is_empty is a while loop's condition, and the loop takes the first character out each round.", "2.18, 4.5", "while, text-builder.remove", "", '''    let queue = TextBuilder("abc")
+    while not queue.is_empty() {
+        print(queue)
+        queue.remove(0, 1)
+    }''', "abc\nbc\nc"],
+  ["dict-of-builders-keyed-by-text", "is_empty is asked of each builder in a dict keyed by text, in a for loop over the dict, and shown in a template.", "2.18, 2.2, 4.4, 1.7", "dict, for", "", '''    const notes = {"draft": TextBuilder(), "sent": TextBuilder("hi")}
+    for (name, note) in notes {
+        print(`{name}: {note.is_empty()}`)
+    }''', "draft: true\nsent: false"],
+  ["record-method-takes-a-builder", "A record's method asks is_empty of the builder it is given, and shows the builder in a template when it holds text.", "2.18, 2.4, 2.5, 4.1, 1.7", "record, record.methods, if", '''type Draft {
+    title: String
+
+    fn render(self, body: TextBuilder) -> String {
+        if body.is_empty() { `{self.title} (empty)` } else { `{self.title}: {body}` }
+    }
+}
+
+''', '''    const draft = Draft(title: "Note")
+    print(draft.render(TextBuilder()))
+    print(draft.render(TextBuilder("buy tea")))''', "Note (empty)\nNote: buy tea"],
+  ["count-in-a-lambda", "is_empty is the test a lambda gives to count over a list of builders.", "2.18, 14.2, 3.3", "list.count, lambda", "", '''    const boxes = [TextBuilder("a"), TextBuilder(), TextBuilder("")]
+    print(boxes.count(b => b.is_empty()))''', "2"],
+]

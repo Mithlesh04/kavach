@@ -1,0 +1,22 @@
+// Item: std.app.secret_get
+// Category: basic
+// About: A program is signed in when the secret store keeps a token for the person: `none` before one is kept, and the token after.
+// Spec: 14.30, 8.7, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.app.secret_set, try
+// expect test pass
+
+use std.app
+
+/// Whether a token is kept for `person`; the token itself stays secret.
+fn signed_in(person: String) -> Bool ! AppError uses Keychain {
+    reveal(try app.secret_get("api.example.com", person)) != none
+}
+
+test "signed in once a token is kept" uses Keychain {
+    assert not (try signed_in("ravi"))
+    try app.secret_set("api.example.com", "ravi", "r-42")
+    assert (try signed_in("ravi"))
+}

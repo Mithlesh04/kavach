@@ -8,9 +8,13 @@
 | [forms-into-a-union-of-error-types](forms-into-a-union-of-error-types.kav) | forms | positive | try into a union whose members are error types |
 | [forms-into-the-error-catch-all](forms-into-the-error-catch-all.kav) | forms | positive | try of two error types into `! Error` |
 | [forms-a-call-that-gives-nothing](forms-a-call-that-gives-nothing.kav) | forms | positive | try as a statement, on a call with no value |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 10 rows | a call, a method, a function value, a lambda, `map` and `sum` given a function that can fail, a `try` in an argument, a conversion into `! Error`, a generic function that keeps the error |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | a call giving every type from values.toml, into its own error type or `! Error`, kept, last or in a list |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 6 rows | `(try load()).trim()`, `.upper()`, `.len()`, a second call that can fail, a method of a found record |
 | [places-in-a-method](places-in-a-method.kav) | places | positive | try inside a method |
 | [places-in-a-match-arm](places-in-a-match-arm.kav) | places | positive | try gives one match arm's value |
 | [places-in-a-test-block](places-in-a-test-block.kav) | places | positive | try in a test block that passes |
+| [places-in-a-list-literal-for](places-in-a-list-literal-for.kav) | places | positive | try inside a list literal's `for`: the first bad text passes its error on |
 | [mix-a-function-value-with-a-generic-error](mix-a-function-value-with-a-generic-error.kav) | mix | positive | a generic function passes on its function value's error |
 | [misuse-on-a-call-that-cannot-fail](misuse-on-a-call-that-cannot-fail.kav) | misuse | warning | try on a call that can't fail |
 | [fails-in-a-test-block](fails-in-a-test-block.kav) | fails | failure | a failing try fails its test |

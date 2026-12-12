@@ -1,0 +1,39 @@
+schema = 1
+item = "std.collections.zip"
+category = "mix"
+about = "The counts of item records zipped with prices give line totals through a lambda that reads a local discount; a second zip fills a dict in a for loop, read back with get and ?? ({id})."
+spec = "14.9, 2.2, 2.3, 2.4, 3.3, 4.4, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "record, dict, dict.get, tuple, lambda, for, destructuring, operator.default, list.map"
+template = '''
+use std.collections
+
+type Item {
+    name: String
+    count: Int
+}
+
+fn main() {
+    const items: [Item] = {items}
+    const prices: [Int] = {prices}
+    const discount = {discount}
+    const counts = items.map(item => item.count)
+    const lines = collections.zip(counts, prices).map(pair => pair.0 * (pair.1 - discount))
+    let bill: {{String: Int}} = {{:}}
+    for (item, line) in collections.zip(items, lines) {
+        bill[item.name] = line
+    }
+    print(bill)
+    const tea = bill.get("tea") ?? 0
+    print(`tea: {{tea}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "items", "prices", "discount", "shown"]
+rows = [
+  ["every-item-priced", '[Item(name: "tea", count: 2), Item(name: "jam", count: 1)]', "[30, 45]", "5", '{"tea": 50, "jam": 40}\ntea: 50'],
+  ["a-price-missing", '[Item(name: "jam", count: 3), Item(name: "tea", count: 1)]', "[20]", "0", '{"jam": 60}\ntea: 0'],
+  ["more-prices-than-items", '[Item(name: "tea", count: 4)]', "[15, 99]", "10", '{"tea": 20}\ntea: 20'],
+  ["no-items", "[]", "[10]", "1", '{:}\ntea: 0'],
+]

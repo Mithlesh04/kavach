@@ -1,0 +1,52 @@
+schema = 1
+item = "std.grpc.{func}"
+category = "mix"
+about = "grpc.{func} {how}, against a handler that matches a request's optional field with a guard against a module constant."
+spec = "14.14, 2.4, 2.7, 1.13, 4.3, 4.4, 5.2, 5.3, 1.11"
+since = "1.0.0"
+source = "ai"
+needs = "net"
+uses = "for, match, try, catch, spawn, record, optional, operator.default, module-constant, string.repeat, std.net.listen, std.grpc.read, std.grpc.reply, std.grpc.failed"
+template = '''
+use std.grpc
+use std.net
+
+pub type Ask {
+    word: String
+    times: Int?
+}
+
+pub type Said {
+    text: String
+}
+
+const most = 3
+
+fn echo(call: GrpcCall) -> GrpcReply {
+    const ask = grpc.read<Ask>(call) catch _ => return grpc.failed(3, "not an ask")
+    match ask.times ?? 1 {
+        n if n > most => grpc.failed(3, `at most {{most}}`),
+        n => grpc.reply(Said(text: ask.word.repeat(n))),
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const say = "/talk.Echo/Say"
+    {serve}
+    const target = `http://{{listener.address()}}`
+    const asks = [Ask(word: "ab", times: 2), Ask(word: "x", times: none), Ask(word: "z", times: 9)]
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "how", "serve", "body", "out"]
+rows = [
+  ["call", "is called for each request in a for loop, and a Status error is matched in its catch", "const _server = spawn grpc.serve(listener, echo)", "for ask in asks {\n        const said = grpc.call<Ask, Said>(target, say, ask) catch e => match e {\n            GrpcError.Status(code, message) => Said(text: `{code}: {message}`),\n            _ => Said(text: \"no answer\"),\n        }\n        print(said.text)\n    }", "abab\nx\n3: at most 3"],
+  ["call_stream", "sends each batch of a for loop, with a fallback answer in its catch", "const _server = spawn grpc.serve(listener, echo)", "for batch in [asks, [asks[2], asks[0]]] {\n        const said = grpc.call_stream<Ask, Said>(target, say, batch) catch _ => Said(text: \"refused\")\n        print(said.text)\n    }", "abab\nrefused"],
+  ["each", "runs a lambda for each answer, for each request of a for loop, with a catch that prints", "const _server = spawn grpc.serve(listener, echo)", "for ask in asks {\n        grpc.each<Ask, Said>(target, say, ask, said => print(said.text)) catch _ => print(\"refused\")\n    }", "abab\nx\nrefused"],
+  ["each_stream", "sends each batch of a for loop and runs a lambda for each answer", "const _server = spawn grpc.serve(listener, echo)", "for batch in [asks, [asks[1]]] {\n        grpc.each_stream<Ask, Said>(target, say, batch, said => print(said.text)) catch _ => print(\"refused\")\n    }", "abab\nx"],
+  ["serve", "serves a lambda handler that closes over a local method name and matches it with a guard", "const _server = spawn grpc.serve(listener, call => match call.method {\n        m if m == say => echo(call),\n        _ => grpc.failed(12, \"unimplemented\"),\n    })", "for method in [say, \"/talk.Echo/Shout\"] {\n        const said = grpc.call<Ask, Said>(target, method, asks[0]) catch e => Said(text: `{e}`)\n        print(said.text)\n    }", "abab\nStatus(code: 12, message: \"unimplemented\")"],
+  ["serve_talks", "holds a conversation for each request of a for loop, answering until the text is 8 long", "const _server = spawn grpc.serve_talks(listener, echo, [say])", "for ask in asks {\n        grpc.talk_with<Ask, Said>(target, say, [ask], said => {\n            print(said.text)\n            match said.text.len() {\n                n if n < 8 => [Ask(word: said.text, times: 2)],\n                _ => none,\n            }\n        }) catch _ => print(\"refused\")\n    }", "abab\nabababab\nx\nxx\nxxxx\nxxxxxxxx\nrefused"],
+  ["talk_with", "talks for each request of a for loop, answering until the text is 4 long", "const _server = spawn grpc.serve_talks(listener, echo, [say])", "for ask in asks {\n        grpc.talk_with<Ask, Said>(target, say, [ask], said => {\n            print(said.text)\n            match said.text.len() {\n                n if n < 4 => [Ask(word: said.text, times: 2)],\n                _ => none,\n            }\n        }) catch _ => print(\"refused\")\n    }", "abab\nx\nxx\nxxxx\nrefused"],
+]

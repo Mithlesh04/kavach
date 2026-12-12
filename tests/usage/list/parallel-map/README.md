@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call, with `max` by name |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 5 rows | named function, lambdas, `max` written, worked out, and 0 |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats (their `==` warns), empty, one and many items |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` warns (1.8), empty, one and many items |
 | [nest-in-map](nest-in-map.kav) | nest | positive | inside a map's lambda |
 | [chain-then-sum](chain-then-sum.kav) | chain | positive | parallel_map, then sum |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 11 rows | a function matching a union, the first error under `try`, records then filter and sort_by, optionals with `if let`, a `Number` bound, a closure with a default `max`, a task, a `Shared` counter, a loop with `break`, an example, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | empty, one, `max` past the count, `max: 1`, negatives |
 | [misuse-workers-argument](misuse-workers-argument.kav) | misuse | negative | `workers:` instead of `max:` |
 | [fails-an-item-panics](fails-an-item-panics.kav) | fails | failure | a division by zero in one item's task |

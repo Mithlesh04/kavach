@@ -1,0 +1,27 @@
+schema = 1
+item = "kavach-cli.approvals"
+category = "misuse"
+about = "{what}, so kavach {verb} prints its usage with exit code 2 and answers nothing."
+spec = "10.5, 8.3"
+since = "1.0.0"
+source = "ai"
+command = "kavach {verb} RefundBot-17-2 {options}"
+files = { "kavach.toml" = '''
+[package]
+name = "shop"
+version = "0.1.0"
+''' }
+template = '''
+fn main() {
+    print("shop is open")
+}
+'''
+expect_exit = 2
+columns = ["name", "verb", "options", "what"]
+rows = [
+  ["approve-without-as",  "approve", "",                                "kavach approve needs --as with the name of who answers"],
+  ["deny-without-as",     "deny",    "--reason duplicate",              "kavach deny needs --as with the name of who answers, even with a reason"],
+  ["reason-on-approve",   "approve", "--as asha --reason duplicate",    "--reason goes with kavach deny only, so kavach approve doesn't take it"],
+  ["as-without-name",     "approve", "--as",                            "--as with no name after it is a command line kavach approve can't read"],
+  ["reason-without-text", "deny",    "--as asha --reason",              "--reason with no text after it is a command line kavach deny can't read"],
+]

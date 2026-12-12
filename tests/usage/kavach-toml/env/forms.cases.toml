@@ -1,0 +1,25 @@
+schema = 1
+item = "env.KAVACH_SERIAL"
+category = "forms"
+about = "KAVACH_SERIAL={value} is set, and any value means one core, even one that reads as no, so system.cores() says 1."
+spec = "4.9, 10.11, 14.25"
+since = "1.0.0"
+source = "ai"
+uses = "std.system.cores"
+env = { KAVACH_SERIAL = "{value}" }
+template = '''
+use std.system
+
+fn main() {
+    print(system.cores().logical)
+}
+'''
+expect_output = ["1"]
+columns = ["value"]
+rows = [
+  ["0"],
+  ["false"],
+  ["no"],
+  ["off"],
+  ["serial"],
+]

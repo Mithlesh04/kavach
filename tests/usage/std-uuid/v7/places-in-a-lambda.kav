@@ -1,0 +1,15 @@
+// Item: std.uuid.v7
+// Category: places
+// About: v7 is called inside map's lambda, once for each item.
+// Spec: 14.36, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, lambda
+// expect output: [7, 7, 7]
+
+use std.uuid
+
+fn main() {
+    print((0..3).map(_ => uuid.v7().version()))
+}

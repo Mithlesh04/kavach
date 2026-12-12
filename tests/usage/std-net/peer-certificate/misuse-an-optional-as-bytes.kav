@@ -1,0 +1,18 @@
+// Item: std.net.Connection.peer_certificate
+// Category: misuse
+// About: peer_certificate gives Bytes?, none without TLS, so it can't be used as Bytes directly.
+// Spec: 14.10, 2.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const der: Bytes = conn.peer_certificate() ?? Bytes([])
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const conn = try net.connect("127.0.0.1:5432")
+    const der: Bytes = conn.peer_certificate()     // error: type-mismatch
+    print(der.len())
+}

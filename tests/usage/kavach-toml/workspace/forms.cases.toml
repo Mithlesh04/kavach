@@ -1,0 +1,25 @@
+schema = 1
+item = "kavach-toml.workspace.members"
+category = "forms"
+about = "[workspace] members written {form} is the same setting, and the root package uses its member by path."
+spec = "10.14, 10.11, 10.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, pub(out), kavach-toml.dependencies"
+files = { "kavach.toml" = "{toml}\n\n[package]\nname = \"rath\"\n\n[dependencies]\nrouter = {{ path = \"packages/router\" }}\n", "packages/router/kavach.toml" = "[package]\nname = \"router\"\nversion = \"0.1.0\"\n", "packages/router/src/lib.kav" = "pub(out) fn routes() -> Int {\n    3\n}\n" }
+template = '''
+use router
+
+fn main() {
+    print(router.routes())
+}
+'''
+expect_output = ["3"]
+columns = ["name", "form", "toml"]
+rows = [
+  ["header",          "under a [workspace] header",           "[workspace]\nmembers = [\"packages/*\"]" ],
+  ["dotted",          "as a dotted key at the top",           "workspace.members = [\"packages/*\"]" ],
+  ["inline",          "as an inline table",                   "workspace = { members = [\"packages/*\"] }" ],
+  ["literal-strings", "with literal strings",                 "[workspace]\nmembers = ['packages/*']" ],
+  ["list-on-lines",   "with the list over lines, a comma last", "[workspace]\nmembers = [\n    \"packages/*\",\n]" ],
+]

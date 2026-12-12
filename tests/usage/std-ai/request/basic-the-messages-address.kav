@@ -1,0 +1,14 @@
+// Item: std.ai.Anthropic.request
+// Category: basic
+// About: Anthropic's request for an ask goes to its Messages API, at the model's api_url.
+// Spec: 8.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: https://ai.shop.example/v1/messages
+
+fn main() {
+    const model = Model(name: "claude-haiku-5-5", api_url: "https://ai.shop.example")
+    const call = AskCall(model: model, prompt: "Refund order 7?", schema: Json.Null, strict: false)
+    print(Anthropic().request(call).url)
+}

@@ -1,0 +1,30 @@
+schema = 1
+item = "std.net.UdpSocket.join_multicast"
+category = "fails"
+about = "join_multicast fails with Failed naming the text, reason \"not a multicast group\", for {name}."
+spec = "14.10"
+since = "1.0.0"
+source = "ai"
+uses = "std.net.bind, match, catch"
+needs = "net"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    sock.join_multicast("{group}") catch e => match e {
+        NetError.Failed(address, reason) => print(`"{{address}}": {{reason}}`),
+        _ => print("another error"),
+    }
+    sock.close()
+}
+'''
+expect_output = ['"{group}": not a multicast group']
+columns = ["name", "group"]
+rows = [
+  ["empty-text",                  ""],
+  ["a-host-name",                 "chat.example"],
+  ["a-private-address",           "10.0.0.1"],
+  ["an-ipv6-address-that-is-not", "2001:db8::1"],
+  ["a-network-for-the-group",     "239.0.0.0/8"],
+]

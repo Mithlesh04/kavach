@@ -1,0 +1,49 @@
+schema = 1
+item = "std.regex.Regex.is_match"
+category = "mix"
+about = "is_match together with {with}."
+spec = "14.8, 4.3, 4.4, 4.5, 2.2, 2.7, 2.19, 14.2, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, match, for, while, dict, operator.default, list.count, list.any, lambda, string.words, string.lines, string.slice, string.len, string.is_empty"
+template = '''
+use std.regex
+
+fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "body", "out"]
+rows = [
+  ["guards-in-match-arms-over-words", '''    const number = try regex.new("^\d+$")
+    const word = try regex.new("^[a-z]+$")
+    for token in "12 tea 7up".words() {
+        const kind = match token {
+            t if number.is_match(t) => "number",
+            t if word.is_match(t) => "word",
+            _ => "mixed",
+        }
+        print(`{token}: {kind}`)
+    }''', "12: number\ntea: word\n7up: mixed"],
+  ["lambdas-in-count-and-any-over-lines", '''    const error_line = try regex.new("(?i)\berror\b")
+    const lines = `ok start\nERROR disk\nerrors none\nError: net`.lines()
+    print(lines.count(l => error_line.is_match(l)), lines.any(l => error_line.is_match(l)))''', "2 true"],
+  ["the-condition-of-a-while-loop", '''    const ends_in_vowel = try regex.new("[aeiou]$")
+    let word = "strengths"
+    while not ends_in_vowel.is_match(word) and not word.is_empty() {
+        word = word[:word.len() - 1]
+    }
+    print(word)''', "stre"],
+  ["values-of-a-dict-keyed-by-text", '''    const has_digit = try regex.new("\d")
+    let flagged: {String: Bool} = {:}
+    for name in ["asha", "r2d2", "bo7"] {
+        flagged[name] = has_digit.is_match(name)
+    }
+    print(flagged)''', '{"asha": false, "r2d2": true, "bo7": true}'],
+  ["optionals-read-with-a-default-in-a-template", '''    const email = try regex.new("^[\w.]+@\w+\.\w+$")
+    const saved: [String?] = ["asha@example.com", none, "not an email"]
+    for contact in saved {
+        print(`{contact ?? "none"}: {email.is_match(contact ?? "")}`)
+    }''', "asha@example.com: true\nnone: false\nnot an email: false"],
+]

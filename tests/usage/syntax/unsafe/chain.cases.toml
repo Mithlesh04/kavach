@@ -1,0 +1,29 @@
+schema = 1
+item = "unsafe"
+category = "chain"
+about = "Calls chained on raw memory or on an unsafe block's value: {chain}."
+spec = "6.4, 1.9, 2.13"
+since = "1.0.0"
+source = "ai"
+only = "native"
+template = '''
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["chain", "body", "out"]
+rows = [
+  ["the-blocks-value-then-a-method", "const low = (unsafe {\n        const p: Ptr<Int> = alloc(1)\n        *p = -9\n        const got = *p\n        free(p)\n        got\n    }).abs()\n    print(low)", "9"],
+  ["cast-there-and-back-then-read", "unsafe {\n        const words: Ptr<UInt32> = alloc(2)\n        words[1] = 258\n        print(words.cast<UInt8>().cast<UInt32>().read(1))\n        free(words)\n    }", "258"],
+  ["a-pointer-moved-on-then-read", "unsafe {\n        const p: Ptr<Int32> = alloc(3)\n        p[2] = 11\n        print((p + 1).read(1))\n        free(p)\n    }", "11"],
+  ["bytes-then-text", "unsafe {\n        const p: Ptr<UInt8> = alloc(2)\n        p[0] = 104\n        p[1] = 105\n        print(p.bytes(2).text())\n        free(p)\n    }", "hi"],
+  ["bytes-then-len", "unsafe {\n        const p: Ptr<UInt8> = alloc(3)\n        print(p.bytes(3).len())\n        free(p)\n    }", "3"],
+]
+files = { "kavach.toml" = '''
+[package]
+name = "chains"
+version = "0.1.0"
+edition = "2026"
+unsafe = true
+''' }

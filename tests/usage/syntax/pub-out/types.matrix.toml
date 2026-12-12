@@ -1,0 +1,46 @@
+schema = 1
+item = "pub(out)"
+category = "types"
+about = "A {elem.type} is read from a library through {form.say}."
+spec = "10.1, 10.12, 1.13, 2.4"
+since = "1.0.0"
+source = "ai"
+uses = "use, package"
+strength = "pairwise"
+template = '''
+use money
+
+fn main() {
+    print({form.read})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+form = [
+  { name = "constant", say = "a pub(out) module constant", decl = "pub(out) const stock: {elem.type} = {elem.sample}", read = "money.stock" },
+  { name = "function", say = "a pub(out) function", decl = "pub(out) fn stock() -> {elem.type} {\n    {elem.sample}\n}", read = "money.stock()" },
+  { name = "field", say = "a pub field of a pub(out) record", decl = "pub(out) type Shelf {\n    pub stock: {elem.type}\n}\n\npub(out) fn shelf() -> Shelf {\n    Shelf(stock: {elem.sample})\n}", read = "money.shelf().stock" },
+  { name = "method", say = "a pub method of a pub(out) record", decl = "pub(out) type Shelf {\n    pub stock: {elem.type}\n\n    pub fn top(self) -> {elem.type} {\n        self.stock\n    }\n}", read = "money.Shelf(stock: {elem.sample}).top()" },
+]
+
+[files]
+"kavach.toml" = '''
+[package]
+name = "demo"
+version = "0.1.0"
+edition = "2026"
+
+[dependencies]
+money = { path = "money" }
+'''
+"money/kavach.toml" = '''
+[package]
+name = "money"
+version = "0.1.0"
+edition = "2026"
+'''
+"money/src/lib.kav" = '''
+{form.decl}
+'''

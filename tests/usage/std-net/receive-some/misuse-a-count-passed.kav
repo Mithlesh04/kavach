@@ -1,0 +1,19 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: misuse
+// About: receive_some takes no arguments: how many it gives is every datagram already waiting, up to 64, not a count the caller passes.
+// Spec: 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind
+// Fix:
+//     const got = try sock.receive_some()
+// expect compile error
+
+use std.net
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    const got = try sock.receive_some(10)       // error: arguments
+    print(got.len())
+}

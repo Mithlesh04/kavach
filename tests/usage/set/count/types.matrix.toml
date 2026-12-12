@@ -1,0 +1,24 @@
+schema = 1
+item = "set.count"
+category = "types"
+about = "count of the values equal to the sample in a set of {elem.type}, {fill.name}: {fill.out}."
+spec = "14.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = '''
+fn main() {
+    const values: Set<{elem.type}> = {fill.code}
+    print(values.count(x => x == {elem.sample}))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "one", code = "Set.of({elem.sample})", out = "1" },
+  { name = "many", code = "Set.of({elem.other}, {elem.sample}, {elem.other})", out = "1" },
+  { name = "others", code = "Set.of({elem.other})", out = "0" },
+]

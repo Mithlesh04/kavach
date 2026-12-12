@@ -18,7 +18,7 @@ rows = [
   ["one-parameter-in-parentheses", "const half = (n) => n / 2\n    print(half(10))", "5"],
   ["two-parameters", "const area = (width, height) => width * height\n    print(area(3, 4))", "12"],
   ["no-parameters", "const answer = () => 42\n    print(answer())", "42"],
-  ["block-body", "const describe = n => {\n        const doubled = n * 2\n        `{{n}} twice is {{doubled}}`\n    }\n    print(describe(4))", "4 twice is 8"],
+  ["block-body", "const describe = n => {\n        const doubled = n * 2\n        `{n} twice is {doubled}`\n    }\n    print(describe(4))", "4 twice is 8"],
   ["typed-parameter", "const twice = (n: Int) => n * 2\n    print(twice(21))", "42"],
   ["typed-by-its-variable","const twice: fn(Int) -> Int = n => n * 2\n    print(twice(21))", "42"],
   ["inline-argument", "print([3, 1, 2].filter(n => n > 1))", "[3, 2]"],

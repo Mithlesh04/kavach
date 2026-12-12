@@ -1,0 +1,27 @@
+schema = 1
+item = "spawn"
+category = "types"
+about = "A task whose call gives a {elem.type}, bound {bind.name}, gives that value at its wait."
+spec = "9.1, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "task.wait"
+strength = "pairwise"
+template = '''
+fn make() -> {elem.type} {
+    {elem.sample}
+}
+
+fn main() {
+    const task{bind.code} = spawn make()
+    print(task.wait() catch {elem.other})
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+bind = [
+  { name = "with its type written", code = ": Task<{elem.type}>" },
+  { name = "with its type inferred", code = "" },
+]

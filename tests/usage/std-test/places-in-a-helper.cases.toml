@@ -1,0 +1,29 @@
+schema = 1
+item = "std.test.{func}"
+category = "places"
+about = "test.{func} is called in a helper function that fails with NotClose, and main catches it."
+spec = "14.7, 3.1, 5.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+use std.test
+
+fn check_total(total: Float) ! NotClose {
+    {body}
+}
+
+fn main() {
+    check_total(0.1 + 0.2 + 0.3) catch _ => {
+        print("not close")
+        return
+    }
+    print("checked")
+}
+'''
+expect_output = ["checked"]
+columns = ["func", "body"]
+rows = [
+  ["is_close",         "if not test.is_close(total, 0.6) {\n        fail NotClose(why: \"the total is off\")\n    }"],
+  ["assert_close",     "try test.assert_close(total, 0.6)"],
+  ["assert_all_close", "try test.assert_all_close([total, total * 2.0], [0.6, 1.2])"],
+]

@@ -1,0 +1,21 @@
+schema = 1
+item = "test"
+category = "types"
+about = "A test block checks a {elem.type} constant with == and !=."
+spec = "11.8, 1.8, 2.1"
+since = "1.0.0"
+source = "ai"
+uses = "assert, const"
+strength = "each"
+template = '''
+test "a {elem.type} keeps its value" {
+    const value: {elem.type} = {elem.sample}
+    assert value == {elem.sample}
+    assert value != {elem.other}
+}
+'''
+expect_test = "pass"
+
+# Both sides are constants, so `==` on floats gets no warning (1.8).
+[axes]
+elem = { from = "values" }

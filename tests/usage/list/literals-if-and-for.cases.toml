@@ -1,0 +1,45 @@
+schema = 1
+item = "list"
+category = "literals"
+about = "A list literal with {what} gives {shown}."
+spec = "2.2, 4.1, 4.4"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn items({params}) -> [{type}] {{
+    {literal}
+}}
+
+fn main() {{
+    print(items({args}))
+}}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "params", "type", "literal", "args", "shown"]
+rows = [
+  ["if-true", "an `if` item whose condition is true", "signed_in: Bool", "String", '["Home", if signed_in { "Profile" }, "Help"]', "true", '["Home", "Profile", "Help"]'],
+  ["if-false", "an `if` item with no `else` whose condition is false: no item there", "signed_in: Bool", "String", '["Home", if signed_in { "Profile" }, "Help"]', "false", '["Home", "Help"]'],
+  ["else-if", "an `if` with `else if` and `else`, of which one branch gives the item", "score: Int", "String", '["score", if score > 90 { "top" } else if score > 50 { "pass" } else { "retry" }]', "70", '["score", "pass"]'],
+  ["if-let-none", "an `if let` with an `else`, given `none`", "name: String?", "String", '[if let n = name { n } else { "guest" }]', "none", '["guest"]'],
+  ["if-let-some", "an `if let` with an `else`, given a name", "name: String?", "String", '[if let n = name { n } else { "guest" }]', '"Asha"', '["Asha"]'],
+  ["optional-items", "an `if` whose `else` gives `none`, so the items are `Int?`", "flag: Bool", "Int?", "[1, if flag { 2 } else { none }]", "false", "[1, none]"],
+  ["for-each-round", "a `for` item, one item each round", "pages: [String]", "String", '[for p in pages { p + "!" }]', '["a", "b"]', '["a!", "b!"]'],
+  ["for-no-rounds", "a `for` item over an empty list", "pages: [String]", "String", '[for p in pages { p + "!" }]', "[]", "[]"],
+  ["for-range-after-item", "a plain item, then a `for` over a range", "n: Int", "Int", "[0, for i in 1..=n { i * i }]", "3", "[0, 1, 4, 9]"],
+  ["for-in-for", "a `for` whose body ends in another `for`", "rows: [[Int]]", "Int", "[for row in rows { for n in row { n } }]", "[[1, 2], [3, 4]]", "[1, 2, 3, 4]"],
+  ["for-for-if", "a `for` in a `for`, ending in an `if` that keeps the even numbers", "rows: [[Int]]", "Int", "[for row in rows { for n in row { if n % 2 == 0 { n } } }]", "[[1, 2], [3, 4]]", "[2, 4]"],
+  ["block-body", "a `for` whose body makes a `const`, then gives it", "letters: [String]", "String", '''[for l in letters {
+        const shout = l + "!"
+        shout
+    }]''', '["a", "b"]', '["a!", "b!"]'],
+  ["inner-loop-breaks", "a `for` whose body runs a loop of its own that uses `break`", "rows: [[Int]]", "Int", '''[for row in rows {
+        let first = 0
+        for n in row {
+            if n > 0 {
+                first = n
+                break
+            }
+        }
+        first
+    }]''', "[[0, 3, 5], [0, 0]]", "[3, 0]"],
+]

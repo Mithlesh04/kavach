@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.create_dir, std.fs.write_text, std.fs.exists"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
 fn main() ! FsError uses Fs, Console {
@@ -19,7 +19,7 @@ fn main() ! FsError uses Fs, Console {
     print(fs.exists({path}))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["false"]
 columns = ["name", "path"]
 rows = [

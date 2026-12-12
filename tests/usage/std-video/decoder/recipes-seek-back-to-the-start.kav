@@ -1,0 +1,46 @@
+// Item: std.video.decoder
+// Category: recipes
+// About: A player seeks back to the start: it calls `finish` and drops what it gives, then decodes again from the first key packet, and gets every picture again.
+// Spec: 14.38
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.video.encoder, std.gpu.canvas, for
+// Known-bug: not built (spec 14.38)
+// Needs: gpu
+// Only: windows
+// expect output: 3 pictures, then 3 again
+
+use std.gpu
+use std.video
+
+fn encoded(canvas: Canvas) -> [Packet] ! Error uses Window {
+    const enc = try video.encoder(64, 64, 30)
+    let packets: [Packet] = []
+    for i in 0..3 {
+        const frame = try canvas.frame()
+        frame.clear(0.5, Float32(i) / 3.0, 0.5)
+        frame.show()
+        packets += try enc.encode(canvas)
+    }
+    packets += try enc.finish()
+    packets
+}
+
+/// How many pictures `packets` give, and what `finish` still holds.
+fn played(dec: VideoDecoder, packets: [Packet]) -> Int ! VideoError uses Window {
+    let count = 0
+    for p in packets {
+        count += (try dec.decode(p)).len()
+    }
+    count + (try dec.finish()).len()
+}
+
+fn main() ! Error uses Window, Console {
+    const canvas = try gpu.canvas(64, 64)
+    const packets = try encoded(canvas)
+    const dec = try video.decoder(VideoCodec.H264)
+    const first = try played(dec, packets)
+    const again = try played(dec, packets)
+    print(`{first} pictures, then {again} again`)
+}

@@ -7,14 +7,14 @@
 // Schema: 1
 // Fix:
 //     pub fn open_h3(cert: String, key: String) -> Listener ! NetError uses Net {
-//         try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+//         try net.listen_quic("127.0.0.1:0", cert, key, protocols: ["h3"])
 //     }
 // expect compile error
 
 use std.net
 
 pub fn open_h3(cert: String, key: String) -> Listener ! NetError {     // error: capability
-    try net.listen_quic("0.0.0.0:4433", cert, key, protocols: ["h3"])
+    try net.listen_quic("127.0.0.1:0", cert, key, protocols: ["h3"])
 }
 
 fn main() {

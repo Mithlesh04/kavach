@@ -1,0 +1,76 @@
+schema = 1
+item = "record.field"
+category = "mix"
+about = "Fields are taken apart {what}."
+spec = "2.4, 1.12{spec}"
+since = "1.0.0"
+source = "ai"
+uses = "destructuring{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["by-field-name-with-a-rename", "by a const pattern, one field under its own name and one renamed", ", 1.4", "", '''type User {
+    name: String
+    age: Int
+}''', '''const asha = User(name: "Asha", age: 31)
+    const { name, age: years } = asha
+    print(name, years)''', "Asha 31"],
+  ["of-a-nested-record", "by a pattern inside a pattern, from a record inside a record", "", "", '''type Address {
+    city: String
+    pin: Int
+}
+
+type Customer {
+    name: String
+    home: Address
+}''', '''const ravi = Customer(name: "Ravi", home: Address(city: "Pune", pin: 411001))
+    const { home: { city } } = ravi
+    print(city)''', "Pune"],
+  ["with-a-default-for-an-optional-field", "with a default that fills a field left out, so the name is a String", ", 1.7", "", '''type Profile {
+    name: String
+    nick?: String
+}''', '''const { name, nick = "no nick" } = Profile(name: "Meera")
+    print(`{name}: {nick}`)''', "Meera: no nick"],
+  ["by-the-type-name", "by a pattern with the type's name, by place", ", 4.3", "", '''type Point {
+    x: Int
+    y: Int
+}''', '''const Point(x, y) = Point(x: 3, y: 4)
+    print(x * y)''', "12"],
+  ["in-a-for-with-enumerate", "in a for loop, inside the tuple enumerate gives, by field name under new names", ", 4.4, 4.3, 1.7", ", for, list.enumerate, tuple", '''type Point {
+    x: Int
+    y: Int
+}''', '''const points = [Point(x: 1, y: 2), Point(x: 5, y: 5)]
+    for (i, Point(x: a, y: b)) in points.enumerate() {
+        print(`{i}: {a + b}`)
+    }''', "0: 3\n1: 10"],
+  ["into-let-variables", "into let variables, one changed after, and the record keeps its value", ", 1.4, 1.8", ", let, operator.compound-assignment", '''type User {
+    name: String
+    age: Int
+}''', '''const asha = User(name: "Asha", age: 31)
+    let { name, age } = asha
+    age += 1
+    print(name, age, asha.age)''', "Asha 32 31"],
+  ["inside-a-tuple-pattern", "by a pattern with the type's name inside a tuple pattern", ", 2.3, 4.3", ", tuple", '''type Point {
+    x: Int
+    y: Int
+}''', '''const (label, Point(x, y)) = ("home", Point(x: 7, y: 8))
+    print(label, x + y)''', "home 15"],
+  ["from-a-function-result-in-a-loop", "from the record a function gives, in each turn of a for loop over a range", ", 4.4, 1.8", ", for, operator.range", '''type Split {
+    whole: Int
+    left: Int
+}
+
+fn share(total: Int, people: Int) -> Split {
+    Split(whole: total / people, left: total % people)
+}''', '''for people in 2..=4 {
+        const { whole, left } = share(10, people)
+        print(`{people}: {whole} each, {left} left`)
+    }''', "2: 5 each, 0 left\n3: 3 each, 1 left\n4: 2 each, 2 left"],
+]

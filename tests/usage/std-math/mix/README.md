@@ -13,6 +13,7 @@
 | [chain-clamp](chain-clamp.kav) | chain | positive | mix, then clamp |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | mix inside a lambda |
 | [mix-gpu-fn](mix-gpu-fn.kav) | mix | positive | mix inside a gpu fn |
+| [mix-float32-record-method.cases.toml](../mix-float32-record-method.cases.toml) | mix | positive, 1 row | the row `mix`: in a record's method on `Float32` fields, with `if`/`else` in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | the ends, past them, three quarters |
 | [misuse-float64](misuse-float64.kav) | misuse | negative | a 64-bit Float |
 | n/a | fails | | plain arithmetic on `Float32`s: it never panics |

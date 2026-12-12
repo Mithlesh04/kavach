@@ -1,0 +1,21 @@
+// Item: named-arguments
+// Category: fails
+// About: A default is worked out only when the call leaves it out, so given by name it can't panic, and left out it reads past the end of an empty list.
+// Spec: 3.2, 3.10, 5.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// expect output: 0
+// expect panic
+// expect exit: 101
+
+fn first_or(items: [Int], fallback: Int = items[0]) -> Int {
+    if items.len() > 0 { items[0] } else { fallback }
+}
+
+fn main() {
+    const big = [3, 4].filter(n => n > 5)
+    print(first_or(big, fallback: 0))
+    print(first_or(big))
+}

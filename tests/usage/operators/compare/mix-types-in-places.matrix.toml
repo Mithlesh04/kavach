@@ -1,0 +1,53 @@
+schema = 1
+item = "operator.compare"
+category = "mix"
+about = "`left {op.sym} right` on two {num.type} values gives {op.out} {place.about}."
+spec = "1.8, 2.1, 2.2, 2.3, 2.13, 1.7, 1.11, 3.1, 3.3, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, fn, return, lambda, string, int, decimal, bigint, char, bool, tuple, list, bytes"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    const left: {num.type} = {num.a}
+    const right: {num.type} = {num.b}
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+# No floats: `==` and `!=` on floats worked out while running warn (1.8).
+# They are in mix-floats-in-places.matrix.toml, with the order operators.
+# Each pair is less, equal or greater, so every operator gives true for some.
+num = [
+  { name = "Int", type = "Int", a = "7", b = "12", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+  { name = "Int8", type = "Int8", a = "-128", b = "-128", eq = "true", ne = "false", lt = "false", le = "true", gt = "false", ge = "true" },
+  { name = "UInt64", type = "UInt64", a = "18446744073709551615", b = "3", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
+  { name = "bits12", type = "Int<bits: 12>", a = "-2000", b = "5", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+  { name = "range", type = "Int<range: 1..=6>", a = "6", b = "4", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
+  { name = "Decimal", type = "Decimal", a = "1.50", b = "1.5", eq = "true", ne = "false", lt = "false", le = "true", gt = "false", ge = "true" },
+  { name = "BigInt", type = "BigInt", a = "123456789012345678901234567890", b = "123456789012345678901234567891", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+  { name = "String", type = "String", a = "\"Éclair\"", b = "\"apple\"", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
+  { name = "Char", type = "Char", a = "'Z'", b = "'a'", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+  { name = "Bool", type = "Bool", a = "true", b = "false", eq = "false", ne = "true", lt = "false", le = "false", gt = "true", ge = "true" },
+  { name = "tuple", type = "(Int, String)", a = "(30, \"Asha\")", b = "(30, \"Asha\")", eq = "true", ne = "false", lt = "false", le = "true", gt = "false", ge = "true" },
+  { name = "list", type = "[Int]", a = "[1, 2]", b = "[1, 2, 3]", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+  { name = "Bytes", type = "Bytes", a = "Bytes([1, 5])", b = "Bytes([2])", eq = "false", ne = "true", lt = "true", le = "true", gt = "false", ge = "false" },
+]
+op = [
+  { name = "equal", sym = "==", out = "{num.eq}" },
+  { name = "not-equal", sym = "!=", out = "{num.ne}" },
+  { name = "less", sym = "<", out = "{num.lt}" },
+  { name = "at-most", sym = "<=", out = "{num.le}" },
+  { name = "greater", sym = ">", out = "{num.gt}" },
+  { name = "at-least", sym = ">=", out = "{num.ge}" },
+]
+place = [
+  { name = "condition", about = "as an if condition", top = "", body = "if left {op.sym} right {\n        print(true)\n    } else {\n        print(false)\n    }" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{left {op.sym} right}}`)" },
+  { name = "argument", about = "as a function's argument", top = "fn show(worked: Bool) {\n    print(worked)\n}\n\n", body = "show(left {op.sym} right)" },
+  { name = "return", about = "after return", top = "fn work(first: {num.type}, second: {num.type}) -> Bool {\n    return first {op.sym} second\n}\n\n", body = "print(work(left, right))" },
+  { name = "lambda", about = "as a typed lambda's body", top = "", body = "const work = (first: {num.type}, second: {num.type}) => first {op.sym} second\n    print(work(left, right))" },
+  { name = "match-guard", about = "as a match guard", top = "", body = "match left {\n        _ if left {op.sym} right => print(true),\n        _ => print(false),\n    }" },
+]

@@ -1,0 +1,26 @@
+// Item: std.http.h2.H2Client.going_away
+// Category: basic
+// About: A client just connected to a live server is not going away, so a pool keeps it.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.http.h2.connect, std.http.serve, std.http.text, std.net.listen, std.net.connect
+// Needs: net
+// expect output: false
+
+use std.http
+use std.http.h2
+use std.net
+
+fn hello(r: Request) -> Response {
+    http.text(200, `hello from {r.path}`)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, hello)
+    const c = try h2.connect(try net.connect(listener.address()))
+    print(c.going_away())
+    c.close()
+}

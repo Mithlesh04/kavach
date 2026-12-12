@@ -5,13 +5,13 @@ about = "term.style called with {how} gives its text back unchanged when output 
 spec = "14.13"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.term
 
 fn main() {
     print(term.style("ready"{colors}))
 }
-"""
+'''
 expect_output = ["ready"]
 columns = ["how", "colors"]
 rows = [

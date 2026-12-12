@@ -1,0 +1,29 @@
+// Item: kavach-cli.add
+// Category: edges
+// About: A dependency's name may hold digits, as a module name may, so kavach add takes geo2d and the program uses it.
+// Spec: 10.5, 10.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: kavach-cli.run, use
+// Command: kavach add geo2d --path libs/geo2d
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: libs/geo2d/kavach.toml
+//     [package]
+//     name = "geo2d"
+//     version = "0.1.0"
+// File: libs/geo2d/src/lib.kav
+//     pub(out) fn perimeter(width: Int, height: Int) -> Int {
+//         2 * (width + height)
+//     }
+// expect output: 10
+
+use geo2d
+
+fn main() {
+    print(geo2d.perimeter(2, 3))
+}

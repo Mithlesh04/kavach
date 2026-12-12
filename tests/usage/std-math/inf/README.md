@@ -13,6 +13,7 @@
 | [chain-is-finite](chain-is-finite.kav) | chain | positive | inf, then is_finite |
 | [places-module-constant.cases.toml](../places-module-constant.cases.toml) | places | positive, 1 row | in a module constant |
 | [mix-for-loop.cases.toml](../mix-for-loop.cases.toml) | mix | positive, 1 row | in an `if` inside a `for` loop |
+| [mix-optional-default](mix-optional-default.kav) | mix | positive | a missing optional distance becomes infinity through `??` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 10 rows | arithmetic with infinity |
 | [conformance: math-tau-inf-and-nan](../../../conformance/14-standard-library/math-tau-inf-and-nan.kav) | edges | conformance | already a conformance test, linked, not copied |
 | [misuse-whole-number](misuse-whole-number.kav) | misuse | negative | inf given to an Int |

@@ -1,0 +1,15 @@
+// Item: std.clipboard.read_files
+// Category: basic
+// About: The fake clipboard of `kavach test` never holds files, as nothing in Kavach writes them, so `read_files` gives `none`.
+// Spec: 14.17, 11.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.clipboard
+
+test "no files were copied" uses Clipboard {
+    assert (try clipboard.read_files()) == none
+}

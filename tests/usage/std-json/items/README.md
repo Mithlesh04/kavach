@@ -14,7 +14,7 @@
 | [nest-in-print-with-catch](nest-in-print-with-catch.kav) | nest | positive | inside print, with catch |
 | [chain-filter-then-keep](chain-filter-then-keep.kav) | chain | positive | filtered and mapped as read, then kept |
 | [places-function-taking-a-stream](places-function-taking-a-stream.kav) | places | positive | in a function that takes a `Stream<Bytes>` |
-| n/a | mix | | the stream methods it feeds are mixed in chain, places and recipes; the rules of reading once are in [stream/](../../stream/README.md) |
+| [mix-optional-fields-in-a-for-loop.cases.toml](mix-optional-fields-in-a-for-loop.cases.toml) | mix | positive, 3 rows | a `for` over the items, a default and an optional, a guarded `match` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | an empty array, an item across pieces, one character a piece, a character split between pieces, white space |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | a read that can fail must be handled |
 | [fails-bad-item-after-good-ones](fails-bad-item-after-good-ones.kav) | fails | failure | an item that isn't the type, after one that is |

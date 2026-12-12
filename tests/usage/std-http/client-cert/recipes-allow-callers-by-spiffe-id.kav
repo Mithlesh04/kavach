@@ -1,0 +1,32 @@
+// Item: std.http.Request.client_cert
+// Category: recipes
+// About: A handler lets in only callers whose certificate carries an allowed SPIFFE id, and it is tested with requests made by hand.
+// Spec: 14.11, 14.10
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.ClientCert, std.http.text, list.any
+// expect output: 403 200 403
+
+use std.http
+use std.net
+
+fn pay(r: Request) -> Response {
+    const names = r.client_cert ?? return http.text(403, "who are you?")
+    if names.uris.any(u => u == "spiffe://shop/orders") {
+        http.text(200, "paid")
+    } else {
+        http.text(403, "not allowed")
+    }
+}
+
+fn with_names(names: ClientCert?) -> Request {
+    Request(method: "POST", path: "/pay", headers: [], body: Bytes([]), client_cert: names)
+}
+
+fn main() {
+    const orders = ClientCert(common_name: "orders", dns: [], uris: ["spiffe://shop/orders"])
+    const search = ClientCert(common_name: "search", dns: [], uris: ["spiffe://shop/search"])
+    const statuses = [pay(with_names(none)), pay(with_names(orders)), pay(with_names(search))].map(a => a.status)
+    print(statuses.map(s => String(s)).join(" "))
+}

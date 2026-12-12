@@ -1,0 +1,23 @@
+schema = 1
+item = "decimal"
+category = "declare"
+about = "{type} is refused: {why}."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const price: {type} = 0       // error: check
+    print(price)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "why"]
+rows = [
+  ["digits-zero",            "Decimal<digits: 0, places: 0>",          "`digits` is from 1 to 65,535"],
+  ["digits-past-the-most",   "Decimal<digits: 65536, places: 0>",      "`digits` is from 1 to 65,535"],
+  ["digits-negative",        "Decimal<digits: -1, places: 0>",         "`digits` is from 1 to 65,535"],
+  ["places-negative",        "Decimal<digits: 10, places: -1>",        "`places` is from 0 to `digits`"],
+  ["places-one-past-digits", "Decimal<digits: 1, places: 2>",          "`places` is from 0 to `digits`"],
+  ["places-past-the-most",   "Decimal<digits: 65535, places: 65536>",  "`places` is from 0 to `digits`"],
+]

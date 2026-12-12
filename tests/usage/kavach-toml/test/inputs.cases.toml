@@ -1,0 +1,33 @@
+schema = 1
+item = "kavach-toml.test"
+category = "inputs"
+about = "[test] {key} = {value} is a value the key takes, and kavach test passes a function whose example and ensure hold."
+spec = "11.9, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "example, ensure, require"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[test]\n{key} = {value}\n" }
+template = '''
+fn discount(price: Int) -> Int
+    require price >= 0
+    ensure result <= price
+    example discount(200) == 180
+{
+    price - price / 10
+}
+
+fn main() {
+    print(discount(500))
+}
+'''
+expect_test = "pass"
+columns = ["name", "key", "value"]
+rows = [
+  ["cases-1",             "cases",       "1" ],
+  ["cases-1000",          "cases",       "1_000" ],
+  ["deep-cases-1",        "deep_cases",  "1" ],
+  ["deep-cases-50000",    "deep_cases",  "50_000" ],
+  ["budget-milliseconds", "time_budget", "\"250ms\"" ],
+  ["budget-seconds",      "time_budget", "\"30s\"" ],
+  ["budget-minutes",      "time_budget", "\"1m\"" ],
+]

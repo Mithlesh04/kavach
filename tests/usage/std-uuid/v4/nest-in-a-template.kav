@@ -1,0 +1,15 @@
+// Item: std.uuid.v4
+// Category: nest
+// About: A v4 UUID's text is 36 characters, read inside a template.
+// Spec: 14.36, 1.7
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.Uuid.display, string.len
+// expect output: 36 characters
+
+use std.uuid
+
+fn main() {
+    print(`{uuid.v4().display().len()} characters`)
+}

@@ -1,0 +1,30 @@
+// Item: std.audio.Voice.position_ms
+// Category: basic
+// About: Right after `seek(1500)` a voice is 1,500 ms into its sound; once stopped it is at 0.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.audio.play, std.audio.sound, std.audio.Voice.seek, std.audio.Voice.stop
+// Needs: audio
+// expect output: 1500
+// expect output: 0
+
+use std.audio
+
+/// A quiet hum of `seconds` seconds, made in the program.
+fn hum(seconds: Int) -> Sound {
+    let samples: [Float32] = []
+    for _ in 0..seconds * 1_000 {
+        samples.push(Float32(0.1))
+    }
+    audio.sound(samples, 1_000, 1)
+}
+
+fn main() ! AudioError uses Audio, Console {
+    const music = try audio.play(hum(3), looped: true)
+    music.seek(1_500)
+    print(music.position_ms())
+    music.stop()
+    print(music.position_ms())
+}

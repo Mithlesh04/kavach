@@ -1,0 +1,49 @@
+schema = 1
+item = "if"
+category = "forms"
+about = "An `if` inside a list literal gives its branch's item: {what}."
+spec = "2.2, 4.1, 4.2"
+since = "1.0.0"
+source = "ai"
+uses = "list, if let, for"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["no-else", '''
+fn packing(express: Bool) -> [String] {
+    ["box", if express { "rush label" }, "tape"]
+}
+
+''', '''
+    print(packing(true))
+    print(packing(false))''', "[\"box\", \"rush label\", \"tape\"]\n[\"box\", \"tape\"]", "with no `else`, no item when its condition is false"],
+  ["with-else", '''
+fn badge(score: Int) -> [String] {
+    ["score", if score >= 50 { "pass" } else { "retry" }]
+}
+
+''', '''
+    print(badge(70), badge(20))''', "[\"score\", \"pass\"] [\"score\", \"retry\"]", "with an `else`, always one item"],
+  ["else-if-chain", '''
+fn size_tag(grams: Int) -> [String] {
+    [if grams < 100 { "small" } else if grams < 1000 { "medium" } else { "large" }, "parcel"]
+}
+
+''', '''
+    print(size_tag(50), size_tag(500), size_tag(5000))''', "[\"small\", \"parcel\"] [\"medium\", \"parcel\"] [\"large\", \"parcel\"]", "with `else if`, the first branch whose condition holds"],
+  ["if-let-with-else", '''
+fn greeting(nick: String?) -> [String] {
+    ["Hi", if let name = nick { name } else { "guest" }]
+}
+
+''', '''
+    print(greeting("Asha"), greeting(none))''', "[\"Hi\", \"Asha\"] [\"Hi\", \"guest\"]", "an `if let` gives the value inside, and `else` gives one otherwise"],
+  ["last-line-of-a-for", "", '''
+    const stock = [3, 0, 5]
+    print([for qty in stock { if qty > 0 { qty } }])''', "[3, 5]", "as the last line of a list literal's `for`, leaving out the rounds whose condition is false"],
+]

@@ -1,0 +1,19 @@
+// Item: list.map
+// Category: places
+// About: A GPU `map` runs inside a `test` block, and its list is compared with the CPU's.
+// Spec: 15.2, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: gpu fn, test
+// Needs: gpu
+// expect test pass
+
+gpu fn half(x: UInt32) -> UInt32 {
+    x / 2
+}
+
+test "halves on the GPU are the CPU's" {
+    const xs: [UInt32] = [8, 5, 0]
+    assert xs.map(half) == [4, 2, 0]
+}

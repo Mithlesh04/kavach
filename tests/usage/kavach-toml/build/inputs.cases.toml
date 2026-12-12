@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.build"
+category = "inputs"
+about = "[build] {key} = {value} is a value the key takes, checked by every command, and the program prints as without it."
+spec = "10.17, 10.5, 10.11"
+since = "1.0.0"
+source = "ai"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[build]\n{key} = {value}\n" }
+template = '''
+fn main() {
+    print("notes ready")
+}
+'''
+expect_output = ["notes ready"]
+columns = ["name", "key", "value"]
+rows = [
+  ["display-name-with-spaces",   "display_name", "\"My Notes\"" ],
+  ["display-name-punctuation",   "display_name", "\"Notes & Lists (beta)\"" ],
+  ["company-with-punctuation",   "company",      "\"Example & Sons, Ltd.\"" ],
+  ["copyright-with-sign",        "copyright",    "\"© 2026 Example Ltd\"" ],
+  ["one-category",               "categories",   "[\"Game\"]" ],
+  ["categories-with-digits",     "categories",   "[\"Development\", \"X-Notes_2\"]" ],
+  ["identifier-two-parts",       "identifier",   "\"example.notes\"" ],
+  ["identifier-with-hyphen",     "identifier",   "\"com.example-labs.notes\"" ],
+  ["identifier-default",         "identifier",   "\"local.notes\"" ],
+  ["console-true",               "console",      "true" ],
+  ["version-flag-false",         "version_flag", "false" ],
+]

@@ -1,0 +1,26 @@
+schema = 1
+item = "operator.compare"
+category = "layout"
+about = "A comparison written {layout} means what it means on one line."
+spec = "1.1, 1.2, 1.8"
+since = "1.0.0"
+source = "ai"
+uses = "comments, if"
+template = '''
+fn main() {
+    const price = 40
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["layout", "body", "out"]
+rows = [
+  ["broken-after-equal", "const same = price ==\n        40\n    print(same)", "true"],
+  ["broken-after-not-equal", "const differ = price !=\n        40\n    print(differ)", "false"],
+  ["less-than-broken-inside-parentheses", "const cheap = (price <\n        50)\n    print(cheap)", "true"],
+  ["greater-than-broken-inside-parentheses", "const dear = (price\n        > 50)\n    print(dear)", "false"],
+  ["a-chain-inside-parentheses", "const fair = (10\n        <= price\n        <= 50)\n    print(fair)", "true"],
+  ["a-condition-over-lines", "if price ==\n        40 {\n        print(\"forty\")\n    }", "forty"],
+  ["no-spaces", "print(price<50)", "true"],
+  ["a-block-comment-between", "print(price < /* budget */ 50)", "true"],
+]

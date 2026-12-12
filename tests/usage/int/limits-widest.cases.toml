@@ -1,0 +1,26 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "{type}, the widest width there is, holds {code}, a number of {digits} characters as text."
+spec = "2.1, 2.9"
+since = "1.0.0"
+source = "ai"
+uses = "string.len"
+template = '''
+fn keep(value: {type}) -> {type} {
+    value
+}
+
+fn main() {
+    const edge: {type} = {code}
+    print(String(keep(edge)).len())
+}
+'''
+expect_output = ["{digits}"]
+columns = ["case", "type", "code", "digits"]
+rows = [
+  ["Int-largest",   "Int<bits: 65535>",   "2 ** 65534 - 1",   "19728"],
+  ["Int-smallest",  "Int<bits: 65535>",   "-(2 ** 65534)",    "19729"],
+  ["UInt-largest",  "UInt<bits: 65535>",  "2 ** 65535 - 1",   "19729"],
+  ["UInt-zero",     "UInt<bits: 65535>",  "0",                "1"],
+]

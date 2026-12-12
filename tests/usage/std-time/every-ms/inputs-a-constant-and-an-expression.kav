@@ -1,0 +1,23 @@
+// Item: std.time.every_ms
+// Category: inputs
+// About: every_ms takes its interval from a module constant times a number.
+// Spec: 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for, break
+// Needs: clock
+// expect output: 1
+
+use std.time
+
+const step_ms = 2
+
+fn main() {
+    for tick in time.every_ms(step_ms * 3) {
+        if tick == 1 {
+            print(tick)
+            break
+        }
+    }
+}

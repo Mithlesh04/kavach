@@ -1,0 +1,40 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{call} in a function whose require keeps the count from 0 to 20 and whose example reads a module constant: kavach test passes, and main prints the values."
+spec = "14.5, 1.13, 7.1, 7.6, 11.2, 11.3"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, require, example"
+template = '''
+use std.math
+
+const start = 6
+
+fn shown(count: Int) -> {type}
+    require count >= 0 and count <= 20
+    example shown(start) == {va}
+{
+    {call}
+}
+
+fn main() {
+    print(shown(start), shown(13))
+}
+'''
+expect_output = ["{out}"]
+expect_test = "pass"
+columns = ["case", "func", "call", "type", "va", "out"]
+rows = [
+  ["gcd", "std.math.gcd", "math.gcd(count, 12)", "Int", "6", "6 1"],
+  ["lcm", "std.math.lcm", "math.lcm(count, 4)", "Int?", "12", "12 52"],
+  ["is-prime", "std.math.is_prime", "math.is_prime(count)", "Bool", "false", "false true"],
+  ["factorial", "std.math.factorial", "math.factorial(count)", "Int", "720", "720 6227020800"],
+  ["isqrt", "std.math.isqrt", "math.isqrt(count)", "Int", "2", "2 3"],
+  ["comb", "std.math.comb", "math.comb(count, 2)", "Int?", "15", "15 78"],
+  ["perm", "std.math.perm", "math.perm(count, 2)", "Int?", "30", "30 156"],
+  ["abs", "std.math.abs", "math.abs(count - 10)", "Int", "4", "4 3"],
+  ["min", "std.math.min", "math.min(count, 5)", "Int", "5", "5 5"],
+  ["max", "std.math.max", "math.max(count, 5)", "Int", "6", "6 13"],
+  ["clamp", "std.math.clamp", "math.clamp(count, 2, 6)", "Int", "6", "6 6"],
+]

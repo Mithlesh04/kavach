@@ -13,3 +13,9 @@
 | [conformance: http-websocket-messages-past-the-limit-close](../../../conformance/14-standard-library/http-websocket-messages-past-the-limit-close.kav) | edges | positive | Covered by conformance: a message past `max_body_bytes` |
 | n/a | nest, chain | | The `Response` it gives is only returned from a handler; nothing reads it or chains on it |
 | n/a | stages | | it works on a connection or request already open, which only code with `Net` has; the stage rules are those of the call that opened it |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-network-named-arguments.cases.toml](../forms-network-named-arguments.cases.toml), row `websocket` | forms | positive, 1 row | every argument by name, the options too |
+| [forms-network-named-by-use.cases.toml](../forms-network-named-by-use.cases.toml), row `websocket` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [places-in-a-handler-match-arm.cases.toml](../places-in-a-handler-match-arm.cases.toml), row `websocket` | places | positive, 1 row | in a `match` arm of a handler |
+| [types-a-named-session-function](types-a-named-session-function.kav) | types | positive | the session kept in a constant of type `fn(WebSocket) ! NetError` |
+| [mix-a-shared-count-across-sessions](mix-a-shared-count-across-sessions.kav) | mix | positive | sessions count visitors in a `Shared` value; clients in a `for` loop |

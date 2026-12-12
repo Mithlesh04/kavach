@@ -1,0 +1,52 @@
+// Item: interface.implements
+// Category: mix
+// About: An interface method that can fail is called with try through a list of interface values, and the caller catches the first error.
+// Spec: 2.8, 2.15, 5.1, 5.2, 5.3, 4.4, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: try, catch, fail, for
+// expect output: 10
+// expect output: stopped: Empty(name: "sensor 2")
+// expect output: 0
+
+type ReadError = Empty(name: String)
+
+interface Source {
+    fn read(self) -> Int ! ReadError
+}
+
+type Fixed: Source {
+    value: Int
+
+    fn read(self) -> Int ! ReadError {
+        self.value
+    }
+}
+
+type Blank: Source {
+    name: String
+
+    fn read(self) -> Int ! ReadError {
+        fail ReadError.Empty(name: self.name)
+    }
+}
+
+fn total(sources: [Source]) -> Int ! ReadError {
+    let sum = 0
+    for s in sources {
+        sum += try s.read()
+    }
+    sum
+}
+
+fn main() {
+    const steady: [Source] = [Fixed(value: 4), Fixed(value: 6)]
+    const broken: [Source] = [Fixed(value: 4), Blank(name: "sensor 2")]
+    print(total(steady) catch 0)
+    const result = total(broken) catch e => {
+        print(`stopped: {e}`)
+        0
+    }
+    print(result)
+}

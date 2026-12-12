@@ -1,0 +1,48 @@
+schema = 1
+item = "capability"
+category = "chain"
+about = "What a capability call gives, {how}, feeds the next call."
+spec = "8.2, 8.8, 5.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "agent, can, try"
+template = '''
+type Quote {
+    item: String
+    prices: [Int]
+}
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Quote ! PriceError
+}
+
+type FixedPrices: Prices {
+    fn quote(self, item: String) -> Quote ! PriceError {
+        Quote(item: item, prices: [20, 25, 30])
+    }
+}
+
+agent Till {
+    can Prices
+
+    on price(item: String) -> String ! PriceError {
+        const result = {expr}
+        `{{result}}`
+    }
+}
+
+fn main() ! Error {
+    const till = Till.start(Prices: FixedPrices())
+    print(try till.price("tea"))
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "expr", "out"]
+rows = [
+  ["field-then-method", "a field, then a method", "(try Prices.quote(item)).item.upper()", "TEA"],
+  ["list-field-then-index", "a list field, then an item", "(try Prices.quote(item)).prices[2]", "30"],
+  ["list-field-then-map-sum", "a list field, then map and sum", "(try Prices.quote(item)).prices.map(p => p * 2).sum(p => p)", "150"],
+  ["caught-then-field", "caught with a default, then a field", "(Prices.quote(item) catch Quote(item: \"none\", prices: [])).prices.len()", "3"],
+]

@@ -5,7 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Uses: if-let
+// Uses: if let
 // Needs: machine
 // expect output: true
 // expect output: false
@@ -13,7 +13,7 @@
 
 use std.system
 
-fn should_pause(battery: Battery?) -> Bool {
+fn should_pause(battery: system.Battery?) -> Bool {
     if let b = battery {
         return not b.on_power and b.percent < 20
     }
@@ -21,8 +21,8 @@ fn should_pause(battery: Battery?) -> Bool {
 }
 
 fn main() {
-    print(should_pause(Battery(percent: 15, charging: false, on_power: false, minutes_left: 40)))
-    print(should_pause(Battery(percent: 15, charging: true, on_power: true, minutes_left: -1)))
+    print(should_pause(system.Battery(percent: 15, charging: false, on_power: false, minutes_left: 40)))
+    print(should_pause(system.Battery(percent: 15, charging: true, on_power: true, minutes_left: -1)))
     print(should_pause(none))
     const _pause_now = should_pause(system.battery())
 }

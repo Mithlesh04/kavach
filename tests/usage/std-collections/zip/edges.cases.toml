@@ -5,7 +5,7 @@ about = "zip of {a} and {b} is {result}: {name}."
 spec = "14.9"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.collections
 
 fn main() {
@@ -13,7 +13,7 @@ fn main() {
     const b: [String] = {b}
     print(collections.zip(a, b))
 }
-"""
+'''
 expect_output = ["{result}"]
 columns = ["name", "a", "b", "result"]
 rows = [

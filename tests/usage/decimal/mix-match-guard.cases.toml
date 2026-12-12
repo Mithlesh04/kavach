@@ -1,0 +1,32 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` matched by arms whose guards test the result against zero and an upper limit."
+spec = "14.2, 2.1, 1.11, 4.3, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "match, string"
+template = '''
+fn describe(reading: Decimal) -> String {
+    match {call} {
+        result if result < 0 => `below zero: {{result}}`,
+        result if result > 10 => `above ten: {{result}}`,
+        result => `in range: {{result}}`,
+    }
+}
+
+fn main() {
+    print(describe({a}))
+    print(describe({b}))
+}
+'''
+expect_output = ["{first}", "{second}"]
+columns = ["case", "func", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "decimal.abs", "reading.abs()", "-2.345", "19.995", "in range: 2.345", "above ten: 19.995"],
+  ["clamp", "decimal.clamp", "reading.clamp(0.00, 10.00)", "-2.345", "19.995", "in range: 0.00", "in range: 10.00"],
+  ["max", "decimal.max", "reading.max(1.50)", "-2.345", "19.995", "in range: 1.50", "above ten: 19.995"],
+  ["min", "decimal.min", "reading.min(1.50)", "-2.345", "19.995", "below zero: -2.345", "in range: 1.50"],
+  ["round", "decimal.round", "reading.round(2)", "-2.345", "19.995", "below zero: -2.35", "above ten: 20.00"],
+  ["round-even", "decimal.round_even", "reading.round_even(2)", "-2.345", "19.995", "below zero: -2.34", "above ten: 20.00"],
+]

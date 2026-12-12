@@ -1,0 +1,114 @@
+schema = 1
+item = "list.group_by"
+category = "mix"
+about = "group_by {what}."
+spec = "14.2, 2.2, 3.3, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}
+
+fn main() {
+    {body}
+}
+'''
+expect_output = ["{shown}"]
+columns = ["id", "what", "spec", "uses", "top", "body", "shown"]
+rows = [
+  ["groups-matched-by-size", "gives groups that a for loop takes apart, each size matched with a guard", "2.4, 4.3, 4.4, 1.12", "record, for, match, list.len", '''type Ticket {
+    team: String
+    id: Int
+}''', '''const tickets = [
+        Ticket(team: "web", id: 1),
+        Ticket(team: "db", id: 2),
+        Ticket(team: "web", id: 3),
+        Ticket(team: "ops", id: 4),
+        Ticket(team: "web", id: 5),
+        Ticket(team: "db", id: 6),
+    ]
+    for (team, group) in tickets.group_by(.team) {
+        const load = match group.len() {
+            1 => "light",
+            n if n >= 3 => "heavy",
+            _ => "normal",
+        }
+        print(`{team}: {load}`)
+    }''', "web: heavy\ndb: normal\nops: light"],
+  ["key-from-an-optional-field", "takes a key that gives a default for an optional field, and map_values keeps the names", "2.4, 2.7", "record, optional, operator.default, dict.map_values, list.map", '''type Member {
+    name: String
+    city?: String
+}''', '''const members = [Member(name: "Asha", city: "Pune"), Member(name: "Ravi"), Member(name: "Meera", city: "Pune")]
+    const by_city = members.group_by(m => m.city ?? "unknown")
+    print(by_city.map_values(g => g.map(.name)))''', '{"Pune": ["Asha", "Meera"], "unknown": ["Ravi"]}'],
+  ["groups-read-through-optional-chain", "groups by a Char key, and a for loop reads each group's size through ?. and ??", "1.13, 2.19, 2.7, 1.11", "module-constant, string.index, for, operator.optional-chain, operator.default, dict", '''const words = ["tea", "toast", "jam", "juice", "rice"]''', '''const by_letter = words.group_by(w => w[0])
+    for letter in ['t', 'j', 'z'] {
+        print(`{letter}: {by_letter[letter]?.len() ?? 0}`)
+    }''', "t: 2\nj: 2\nz: 0"],
+  ["tuple-key-in-an-error-function", "groups by a tuple key in a function that fails when nothing was sold, and main catches it", "2.3, 4.4, 5.1, 5.3, 5.5, 1.11", "record, tuple, for, if, fail, catch", '''type Sale {
+    region: String
+    month: Int
+}
+
+fn busiest(sales: [Sale]) -> (String, Int) ! Error {
+    const groups = sales.group_by(s => (s.region, s.month))
+    let best = ("", 0)
+    let most = 0
+    for (key, group) in groups {
+        if group.len() > most {
+            most = group.len()
+            best = key
+        }
+    }
+    if most == 0 {
+        fail Error("no sales")
+    }
+    best
+}''', '''const sales = [
+        Sale(region: "north", month: 1),
+        Sale(region: "south", month: 1),
+        Sale(region: "north", month: 2),
+        Sale(region: "south", month: 1),
+    ]
+    const top = busiest(sales) catch _ => ("none", 0)
+    print(top)
+    print(busiest([]) catch e => (`{e}`, 0))''', "(\"south\", 1)\n(\"no sales\", 0)"],
+  ["in-a-generic-function", "runs in a generic function bounded by Comparable, after sort, read as pairs", "2.9, 2.16, 1.8, 2.3", "generics, list.sort, dict.to_list, list.map, tuple", '''fn counts<T: Comparable>(items: [T]) -> [(T, Int)] {
+    items.sort().group_by(x => x).to_list().map(p => (p.0, p.1.len()))
+}''', '''print(counts([3, 1, 3, 2]))
+    print(counts(["b", "a", "b"]))''', "[(1, 1), (2, 1), (3, 2)]\n[(\"a\", 1), (\"b\", 2)]"],
+  ["in-a-spawned-task", "runs in a spawned task, with an if as its key", "9.1, 5.3, 1.9, 1.11", "spawn, task.wait, catch, if", '''fn by_parity(xs: [Int]) -> {String: [Int]} {
+    xs.group_by(x => if x % 2 == 0 { "even" } else { "odd" })
+}''', '''const task = spawn by_parity([1, 2, 3, 4, 5])
+    print(task.wait() catch {:})''', '{"odd": [1, 3, 5], "even": [2, 4]}'],
+  ["in-a-record-method", "runs in a method of a record, and a for loop joins each group in a template", "2.4, 2.5, 4.4", "record, for, list.join, string.len", '''type Library {
+    books: [String]
+
+    fn shelves(self) -> {Int: [String]} {
+        self.books.group_by(b => b.len())
+    }
+}''', '''const lib = Library(books: ["Gita", "Kural", "Veda", "Ramayana"])
+    for (size, titles) in lib.shelves() {
+        print(`{size} letters: {titles.join(", ")}`)
+    }''', "4 letters: Gita, Veda\n5 letters: Kural\n8 letters: Ramayana"],
+  ["in-an-example", "is checked by an example line that compares dicts in any order", "7.6, 1.8, 1.11", "example, string.len", '''fn sizes(words: [String]) -> {Int: [String]}
+    example sizes(["ab", "cd", "e"]) == {1: ["e"], 2: ["ab", "cd"]}
+{
+    words.group_by(w => w.len())
+}''', '''print(sizes(["sun", "moon", "sky"]))''', '{3: ["sun", "sky"], 4: ["moon"]}'],
+  ["union-items-by-a-named-function", "groups union values by a named function that matches each variant", "2.6, 4.3, 3.4, 1.11", "union, match, function-values", '''type Shape = Circle(radius: Int) | Square(side: Int)
+
+fn kind(s: Shape) -> String {
+    match s {
+        Shape.Circle(_) => "circle",
+        Shape.Square(_) => "square",
+    }
+}''', '''print([Shape.Square(side: 2), Shape.Circle(radius: 1), Shape.Square(side: 5)].group_by(kind))''', '{"square": [Square(side: 2), Square(side: 5)], "circle": [Circle(radius: 1)]}'],
+  ["in-a-test-block", "is checked by a test block, and main prints the keys", "11.8, 2.19", "test, assert, string.slice, dict.keys", '''fn by_first(names: [String]) -> {String: [String]} {
+    names.group_by(n => n[:1])
+}
+
+test "names group by their first letter" {
+    assert by_first(["Asha", "Arun", "Ravi"]) == {"A": ["Asha", "Arun"], "R": ["Ravi"]}
+}''', '''print(by_first(["Mei", "Mo"]).keys())''', '["M"]'],
+]

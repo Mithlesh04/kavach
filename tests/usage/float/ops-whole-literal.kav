@@ -1,7 +1,7 @@
 // Item: float
 // Category: ops
 // About: A whole-number literal beside a Float in an operator is not a Float: write 2.0, not 2.
-// Spec: 2.1, 1.8
+// Spec: 2.1, 1.8, 13.6
 // Since: 1.0.0
 // Source: ai
 // Schema: 1

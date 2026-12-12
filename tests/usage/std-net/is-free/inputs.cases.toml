@@ -1,25 +1,27 @@
 schema = 1
 item = "std.net.is_free"
 category = "inputs"
-about = "net.is_free takes the port as {name}."
-spec = "14.25"
+about = "net.is_free takes the port as {name}: the port of a listener the program holds at port 0, so it is not free."
+spec = "14.25, 14.10"
 since = "1.0.0"
 source = "ai"
-uses = "std.net.free_port"
+uses = "std.net.listen, std.net.Listener.address"
 needs = "net"
-template = """
+template = '''
 use std.net
 
 fn main() ! Error {
-    const port = try net.free_port()
-    print(port > 0)
+    const listener = try net.listen("127.0.0.1:0")
+    const held = try Int(listener.address().split(":")[1])
+    print(held > 0)
     print(net.is_free({port}))
+    listener.close()
 }
-"""
-expect_output = ["true", "true"]
+'''
+expect_output = ["true", "false"]
 columns = ["name", "port"]
 rows = [
-  ["variable", 'port'],
-  ["call-result", 'try net.free_port()'],
-  ["expression", 'port + 0'],
+  ["variable", 'held'],
+  ["call-result", 'try Int(listener.address().split(":")[1])'],
+  ["expression", 'held + 0'],
 ]

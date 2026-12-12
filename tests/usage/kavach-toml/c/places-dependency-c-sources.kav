@@ -1,0 +1,44 @@
+// Item: kavach-toml.c.sources
+// Category: places
+// About: [c] in a dependency's own kavach.toml links its C file into the program that uses it, when the entry allows unsafe.
+// Spec: 10.7, 10.12, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: extern c, unsafe, pub(out), kavach-toml.dependencies
+// Only: native
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+//
+//     [dependencies]
+//     calc = { path = "libs/calc", unsafe = true }
+// File: libs/calc/kavach.toml
+//     [package]
+//     name = "calc"
+//     version = "0.1.0"
+//     unsafe = true
+//
+//     [c]
+//     sources = ["c/tax.c"]
+//     defines = ["TAX_PERCENT=18"]
+// File: libs/calc/c/tax.c
+//     int with_tax(int cents) {
+//         return cents + cents * TAX_PERCENT / 100;
+//     }
+// File: libs/calc/src/lib.kav
+//     extern c "calc" {
+//         fn with_tax(cents: Int32) -> Int32
+//     }
+//
+//     pub(out) fn total(cents: Int32) -> Int32 {
+//         unsafe { with_tax(cents) }
+//     }
+// expect output: 1180
+
+use calc
+
+fn main() {
+    print(calc.total(1_000))
+}

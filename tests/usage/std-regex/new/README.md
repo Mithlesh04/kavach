@@ -16,6 +16,7 @@ Conformance: [regex-is-linear-time](../../../conformance/14-standard-library/reg
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `new` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `new` |
 | [mix-match-bad-pattern](mix-match-bad-pattern.kav) | mix | positive | a `RegexError` matched as `BadPattern` |
+| [mix-loops-errors-and-records.cases.toml](mix-loops-errors-and-records.cases.toml) | mix | positive, 6 rows | made by a dict's values, skipped with catch and continue, in a helper with require, from a module constant, as a record's field, chosen by a default argument |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | one row per case; each row says what it shows |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | regex.new can fail, so its error is handled with try, catch or match. |
 | [fails-bad-pattern](fails-bad-pattern.kav) | fails | failure | A pattern that isn't valid fails with a RegexError, handled here with catch. |

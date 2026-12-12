@@ -1,0 +1,46 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a record's method whose parameter has a default, called by position and by name."
+spec = "14.12, 2.5, 3.2, 2.7, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, record.methods, named-arguments, dict.get, optional, if"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type LowStock: LogEvent {
+    shelf: String
+    item: String
+    left: Int
+}
+
+type Shelf {
+    name: String
+    stock: {String: Int}
+
+    fn check(self, item: String, least: Int = 5) {
+        const left = self.stock.get(item) ?? 0
+        if left < least {
+            log.{func}(LowStock(shelf: self.name, item: item, left: left))
+        }
+    }
+}
+
+fn main() {
+    const shelf = Shelf(name: "front", stock: {"tea": 3, "jam": 8})
+    shelf.check("tea")
+    shelf.check("jam")
+    shelf.check("jam", least: 10)
+    shelf.check(item: "rice")
+}
+'''
+expect_output = ["{upper} LowStock(shelf: \"front\", item: \"tea\", left: 3)", "{upper} LowStock(shelf: \"front\", item: \"jam\", left: 8)", "{upper} LowStock(shelf: \"front\", item: \"rice\", left: 0)"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

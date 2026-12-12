@@ -1,0 +1,31 @@
+schema = 1
+item = "within"
+category = "inputs"
+about = "within is given its limit as {input}, and a task that ends in time gives its value."
+spec = "9.6, 9.1, 14.4"
+since = "1.0.0"
+source = "ai"
+uses = "spawn, task.wait, try, std.time.Duration"
+template = '''
+{top}fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn main() ! Error {
+    {setup}
+    const job = spawn add(3, 4) within {limit}
+    print(try job.wait())
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "top", "setup", "limit", "out"]
+rows = [
+  ["seconds-written-out", "", "print(\"start\")", "2.seconds", "start\n7"],
+  ["milliseconds-written-out", "", "print(\"start\")", "900.ms", "start\n7"],
+  ["minutes-written-out", "", "print(\"start\")", "1.minutes", "start\n7"],
+  ["a-const", "", "const limit = 1.seconds", "limit", "7"],
+  ["a-let-changed-before", "", "let limit = 10.ms\n    limit = 1.seconds", "limit", "7"],
+  ["a-whole-number-expression-with-a-unit", "", "const tries = 4", "(tries * 250).ms", "7"],
+  ["a-call-that-gives-a-duration", "fn limit_for(tries: Int) -> Duration {\n    tries.seconds\n}\n\n", "const tries = 2", "limit_for(tries)", "7"],
+  ["a-sum-of-durations", "", "const base = 1.seconds", "base + 500.ms", "7"],
+]

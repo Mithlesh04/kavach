@@ -1,0 +1,30 @@
+schema = 1
+item = "print"
+category = "places"
+about = "print is called in this place: {place}."
+spec = "1.10, 8.1, 2.5, 3.3, 4.1, 4.3, 4.4, 4.5, 4.9, 5.3, 3.12, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "if, for, while, match, lambda, spawn, catch, provide, on"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["place", "top", "body", "out"]
+rows = [
+  ["main", "", "print(\"hi\")", "hi"],
+  ["a-function-without-uses", "fn greet() {\n    print(\"hi\")\n}\n\n", "greet()", "hi"],
+  ["a-method", "type Bell {\n    sound: String\n\n    fn ring(self) {\n        print(self.sound)\n    }\n}\n\n", "Bell(sound: \"ding\").ring()", "ding"],
+  ["a-lambda", "", "const shout = (word: String) => print(word.upper())\n    shout(\"hi\")", "HI"],
+  ["an-if-branch", "", "const open = true\n    if open {\n        print(\"open\")\n    }", "open"],
+  ["a-for-loop", "", "for n in 1..=3 {\n        print(n)\n    }", "1\n2\n3"],
+  ["a-while-loop", "", "let n = 2\n    while n > 0 {\n        print(n)\n        n -= 1\n    }", "2\n1"],
+  ["a-match-arm", "", "const code = 404\n    match code {\n        200 => print(\"ok\"),\n        _ => print(\"missing\"),\n    }", "missing"],
+  ["a-catch-handler", "fn typed_text() -> String {\n    \"x\"\n}\n\n", "const n = Int(typed_text()) catch _ => {\n        print(\"not a number\")\n        0\n    }\n    print(n)", "not a number\n0"],
+  ["a-provide-block", "type Shop {\n    name: String\n}\n\n", "provide Shop = Shop(name: \"chai\") {\n        print((Shop.current() ?? Shop(name: \"-\")).name)\n    }", "chai"],
+  ["a-task", "fn work() -> Int {\n    print(\"working\")\n    7\n}\n\n", "const job = spawn work()\n    print(job.wait() catch 0)", "working\n7"],
+  ["an-on-threads-loop", "", "on threads(2) for n in 1..=3 {\n        print(n)\n    }", "1\n2\n3"],
+  ["a-module-function-called-twice", "fn line(text: String) {\n    print(`- {text}`)\n}\n\n", "line(\"tea\")\n    line(\"milk\")", "- tea\n- milk"],
+]

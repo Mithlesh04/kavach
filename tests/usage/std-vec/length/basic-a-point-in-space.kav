@@ -1,0 +1,15 @@
+// Item: std.vec.Vec2.length
+// Category: basic
+// About: length works on a Vec3 too: the point (3, 4, 0) is 5 from the origin.
+// Spec: 14.28, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: 5.0
+
+use std.vec
+
+fn main() {
+    const p = Vec3(x: 3.0, y: 4.0, z: 0.0)
+    print(p.length())
+}

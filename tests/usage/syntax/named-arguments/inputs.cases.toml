@@ -1,0 +1,32 @@
+schema = 1
+item = "named-arguments"
+category = "inputs"
+about = "A named argument takes its value from {input}."
+spec = "3.2, 3.10"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn price(base: Int, tax: Int = 0, discount: Int = 0) -> Int {
+    base + tax - discount
+}
+{top}
+fn main() {
+    {prep}print(price(100, discount: {value}))
+}
+'''
+expect_output = ["90"]
+columns = ["input", "top", "prep", "value"]
+rows = [
+  ["a-literal", "", "", "10"],
+  ["a-const", "", "const off = 10\n    ", "off"],
+  ["a-let", "", "let off = 4\n    off += 6\n    ", "off"],
+  ["an-expression", "", "", "5 * 2"],
+  ["a-call", "\nfn ten() -> Int {\n    10\n}\n", "", "ten()"],
+  ["a-method-result", "", "const code = \"SAVE-TEN!!\"\n    ", "code.len()"],
+  ["a-field", "\ntype Deal {\n    off: Int\n}\n", "const deal = Deal(off: 10)\n    ", "deal.off"],
+  ["a-list-item", "", "const cuts = [0, 10]\n    ", "cuts[1]"],
+  ["an-if", "", "const member = true\n    ", "if member { 10 } else { 0 }"],
+  ["a-match", "", "const tier = 2\n    ", "match tier { 2 => 10, _ => 0 }"],
+  ["an-optional-default", "", "const saved: Int? = none\n    ", "saved ?? 10"],
+  ["a-named-call", "\nfn off(percent: Int = 10) -> Int {\n    percent\n}\n", "", "off()"],
+]

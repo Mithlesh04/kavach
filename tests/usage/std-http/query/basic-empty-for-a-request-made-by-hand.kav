@@ -1,0 +1,15 @@
+// Item: std.http.Request.query
+// Category: basic
+// About: A request made by hand without a query has query "", and its path is the path alone.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// expect output: path /search, query ""
+
+use std.http
+
+fn main() {
+    const r = Request(method: "GET", path: "/search", headers: [], body: Bytes([]))
+    print(`path {r.path}, query "{r.query}"`)
+}

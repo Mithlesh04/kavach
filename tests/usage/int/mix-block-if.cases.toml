@@ -1,0 +1,49 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A block's last value doubles `{call}` on a reading of type {in_type}, and an if with else if grades it."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 1.9, 4.1"
+since = "1.0.0"
+source = "ai"
+uses = "block, if"
+template = '''
+fn grade(reading: {in_type}) -> String {
+    const doubled = {
+        const result = {call}
+        result * 2
+    }
+    if doubled > 20 {
+        "high"
+    } else if doubled < 4 {
+        "low"
+    } else {
+        "middle"
+    }
+}
+
+fn main() {
+    print(grade({a}), grade({b}))
+}
+'''
+expect_output = ["{first} {second}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "int.abs", "Int", "reading.abs()", "-7", "12", "middle", "high"],
+  ["neg", "int.neg", "Int8", "reading.neg()", "-7", "12", "middle", "low"],
+  ["bit-not", "int.bit_not", "Int16", "reading.bit_not()", "-7", "12", "middle", "low"],
+  ["count-ones", "int.count_ones", "Int16", "reading.count_ones()", "-7", "12", "high", "middle"],
+  ["leading-zeros", "int.leading_zeros", "Int32", "reading.leading_zeros()", "-7", "12", "low", "high"],
+  ["trailing-zeros", "int.trailing_zeros", "Int32", "reading.trailing_zeros()", "-7", "12", "low", "middle"],
+  ["add", "int.add", "Int<bits: 12>", "reading.add(5)", "-7", "12", "low", "high"],
+  ["sub", "int.sub", "Int<bits: 12>", "reading.sub(5)", "-7", "12", "low", "middle"],
+  ["mul", "int.mul", "Int<bits: 12>", "reading.mul(3)", "-7", "12", "low", "high"],
+  ["div", "int.div", "UInt<bits: 12>", "reading.div(4)", "7", "12", "low", "middle"],
+  ["rem", "int.rem", "UInt8", "reading.rem(4)", "7", "12", "middle", "low"],
+  ["mod", "int.mod", "UInt8", "reading.mod(4)", "7", "12", "middle", "low"],
+  ["div-floor", "int.div_floor", "Int", "reading.div_floor(4)", "-7", "12", "low", "middle"],
+  ["min", "int.min", "Int8", "reading.min(10)", "-7", "12", "low", "middle"],
+  ["max", "int.max", "UInt8", "reading.max(10)", "7", "12", "middle", "high"],
+  ["clamp", "int.clamp", "Int16", "reading.clamp(0, 10)", "-7", "12", "low", "middle"],
+  ["bit-and", "int.bit_and", "Int32", "reading.bit_and(6)", "-7", "12", "low", "middle"],
+  ["bit-or", "int.bit_or", "Int32", "reading.bit_or(6)", "-7", "12", "low", "high"],
+]

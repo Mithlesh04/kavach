@@ -1,0 +1,24 @@
+schema = 1
+item = "list.flat_map"
+category = "types"
+about = "flat_map of a list of {elem.type}, {fill.name}, joins each item's list."
+spec = "2.2"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = """
+fn main() {
+    const items: [{elem.type}] = {fill.code}
+    print(items.flat_map(x => [x, x]).len())
+}
+"""
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "0" },
+  { name = "one", code = "[{elem.sample}]", out = "2" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "6" },
+]

@@ -1,0 +1,16 @@
+// Item: std.time.parse_datetime
+// Category: places
+// About: parse_datetime is called inside a lambda that map runs, its error caught there.
+// Spec: 14.4, 3.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, catch
+// expect output: [9, 0]
+
+use std.time
+
+fn main() {
+    const hours = ["2026-11-04T09:00", "not a time"].map(text => (time.parse_datetime(text) catch _ => time.DateTime(date: time.Date(year: 2026, month: 1, day: 1), time: time.Time(hour: 0, minute: 0, second: 0, ms: 0))).time.hour)
+    print(hours)
+}

@@ -19,3 +19,11 @@
 | [conformance: http-calls-need-net](../../../conformance/14-standard-library/http-calls-need-net.kav) | misuse | negative | Covered by conformance: `get` without `Net` |
 | [stages-test-needs-uses.cases.toml](../stages-test-needs-uses.cases.toml), row `std.http.get` | stages | negative | `main` has every capability; a `test` block without `uses` is refused at check |
 | [stages-fake-network.cases.toml](../stages-fake-network.cases.toml), row `std.http.get` | stages | positive | under `kavach test` with `Net = fake` nothing leaves the machine: a failed connection, or a status of 200, 404 or 500 |
+| n/a | layout | | made by the tool from the other cases (format.md); no line break changes what the call means |
+| [forms-network-named-arguments.cases.toml](../forms-network-named-arguments.cases.toml), row `get` | forms | positive, 1 row | every argument by name, the options too |
+| [forms-network-named-by-use.cases.toml](../forms-network-named-by-use.cases.toml), row `get` | forms | positive, 1 row | named alone after `use std.http.{…}` brings it in |
+| [types-the-response-it-gives.cases.toml](../types-the-response-it-gives.cases.toml), row `get` | types | positive, 1 row | the `Response` and what goes in, held in variables with their types written |
+| [places-in-a-helper-with-uses-net.cases.toml](../places-in-a-helper-with-uses-net.cases.toml), row `get` | places | positive, 1 row | in a `pub fn` that says `uses Net` and passes its error on |
+| [places-in-a-spawned-task.cases.toml](../places-in-a-spawned-task.cases.toml), row `get` | places | positive, 1 row | in a task of its own, its result from `wait` |
+| [places-in-a-lambda.cases.toml](../places-in-a-lambda.cases.toml), row `get` | places | positive, 1 row | inside a lambda that `map` runs on each path |
+| [mix-network-in-a-for-loop-with-match.cases.toml](../mix-network-in-a-for-loop-with-match.cases.toml), row `get` | mix | positive, 1 row | for each path in a `for` loop, with a `match` on the answer |

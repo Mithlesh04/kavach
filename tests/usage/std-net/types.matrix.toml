@@ -1,0 +1,34 @@
+schema = 1
+item = "std.net.{func}"
+category = "types"
+about = "net.{func} gives a {func.type}, which is {holder.how}."
+spec = "14.10, 14.25, 2.2, 2.7, 4.2, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "if let, list.all, std.net.Listener.address, std.net.Listener.close"
+needs = "net"
+strength = "full"
+template = '''
+use std.net
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    {holder.code}
+    listener.close()
+}
+'''
+expect_output = ["true"]
+
+[axes]
+func = [
+  { name = "listen", type = "Listener", make = 'try net.listen("127.0.0.1:0")', show = 'held.address() != listener.address()' },
+  { name = "connect", type = "Connection", make = 'try net.connect(listener.address())', show = 'held.peer() == listener.address()' },
+  { name = "bind", type = "UdpSocket", make = 'try net.bind("127.0.0.1:0")', show = 'held.address().starts_with("127.0.0.1:")' },
+  { name = "free_port", type = "Int", make = 'try net.free_port()', show = 'held >= 1 and held <= 65535' },
+  { name = "is_free", type = "Bool", make = 'net.is_free(try Int(listener.address().split(":")[1]))', show = 'not held' },
+]
+holder = [
+  { name = "declared", how = "kept in a const with its type written", code = "const held: {func.type} = {func.make}\n    print({func.show})" },
+  { name = "optional", how = "kept as an optional and read back with if let", code = "const maybe: {func.type}? = {func.make}\n    if let held = maybe {\n        print({func.show})\n    }" },
+  { name = "list", how = "kept in a list of its type and read by a lambda", code = "const opened: [{func.type}] = [{func.make}]\n    print(opened.all(held => {func.show}))" },
+]

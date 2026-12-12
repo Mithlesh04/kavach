@@ -12,14 +12,14 @@
 
 use std.system
 
-fn biggest(programs: [RunningApp]) -> String {
+fn biggest(programs: [system.RunningApp]) -> String {
     programs.max_by(p => p.memory)?.name ?? "none"
 }
 
 fn main() uses System.critical.read, Console {
     print(biggest([
-        RunningApp(pid: 101, name: "shell", path: "", memory: 4_000_000),
-        RunningApp(pid: 202, name: "postgres", path: "/usr/bin/postgres", memory: 200_000_000),
+        system.RunningApp(pid: 101, name: "shell", path: "", memory: 4_000_000),
+        system.RunningApp(pid: 202, name: "postgres", path: "/usr/bin/postgres", memory: 200_000_000),
     ]))
     print(biggest([]))
     const _here = biggest(system.running())

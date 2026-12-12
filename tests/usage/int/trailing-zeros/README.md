@@ -14,6 +14,7 @@
 | [chain-then-is-odd](chain-then-is-odd.kav) | chain | positive | then `is_odd` |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-with-match](mix-with-match.kav) | mix | positive | tested by a `match` |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `trailing-zeros`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | zero, one, -1, the top bit |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | an argument given |
 | n/a | fails | | trailing_zeros never fails |

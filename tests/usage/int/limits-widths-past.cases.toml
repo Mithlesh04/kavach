@@ -1,0 +1,73 @@
+schema = 1
+item = "int"
+category = "limits"
+about = "The literal {value} is one past the end of {type}, so giving it to a {type} is a compile error."
+spec = "2.1, 2.9, 1.7"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {value}       // error: type-mismatch
+    print(value)
+}
+'''
+expect_compile_error = true
+columns = ["case", "type", "value"]
+rows = [
+  ["Int-bits-1-above",   "Int<bits: 1>",   "1"],
+  ["Int-bits-1-below",   "Int<bits: 1>",   "-2"],
+  ["UInt-bits-1-above",  "UInt<bits: 1>",  "2"],
+  ["UInt-bits-1-below",  "UInt<bits: 1>",  "-1"],
+  ["Int-bits-2-above",   "Int<bits: 2>",   "2"],
+  ["Int-bits-2-below",   "Int<bits: 2>",   "-3"],
+  ["UInt-bits-2-above",  "UInt<bits: 2>",  "4"],
+  ["UInt-bits-2-below",  "UInt<bits: 2>",  "-1"],
+  ["Int-bits-7-above",   "Int<bits: 7>",   "64"],
+  ["Int-bits-7-below",   "Int<bits: 7>",   "-65"],
+  ["UInt-bits-7-above",  "UInt<bits: 7>",  "128"],
+  ["UInt-bits-7-below",  "UInt<bits: 7>",  "-1"],
+  ["Int-bits-9-above",   "Int<bits: 9>",   "256"],
+  ["Int-bits-9-below",   "Int<bits: 9>",   "-257"],
+  ["UInt-bits-9-above",  "UInt<bits: 9>",  "512"],
+  ["UInt-bits-9-below",  "UInt<bits: 9>",  "-1"],
+  ["Int-bits-17-above",  "Int<bits: 17>",  "65536"],
+  ["Int-bits-17-below",  "Int<bits: 17>",  "-65537"],
+  ["UInt-bits-17-above", "UInt<bits: 17>", "131072"],
+  ["UInt-bits-17-below", "UInt<bits: 17>", "-1"],
+  ["Int-bits-31-above",  "Int<bits: 31>",  "1073741824"],
+  ["Int-bits-31-below",  "Int<bits: 31>",  "-1073741825"],
+  ["UInt-bits-31-above", "UInt<bits: 31>", "2147483648"],
+  ["UInt-bits-31-below", "UInt<bits: 31>", "-1"],
+  ["Int-bits-33-above",  "Int<bits: 33>",  "4294967296"],
+  ["Int-bits-33-below",  "Int<bits: 33>",  "-4294967297"],
+  ["UInt-bits-33-above", "UInt<bits: 33>", "8589934592"],
+  ["UInt-bits-33-below", "UInt<bits: 33>", "-1"],
+  ["Int-bits-63-above",  "Int<bits: 63>",  "4611686018427387904"],
+  ["Int-bits-63-below",  "Int<bits: 63>",  "-4611686018427387905"],
+  ["UInt-bits-63-above", "UInt<bits: 63>", "9223372036854775808"],
+  ["UInt-bits-63-below", "UInt<bits: 63>", "-1"],
+  ["Int-bits-65-above",  "Int<bits: 65>",  "18446744073709551616"],
+  ["Int-bits-65-below",  "Int<bits: 65>",  "-18446744073709551617"],
+  ["UInt-bits-65-above", "UInt<bits: 65>", "36893488147419103232"],
+  ["UInt-bits-65-below", "UInt<bits: 65>", "-1"],
+  ["Int-bits-127-above", "Int<bits: 127>", "85070591730234615865843651857942052864"],
+  ["Int-bits-127-below", "Int<bits: 127>", "-85070591730234615865843651857942052865"],
+  ["UInt-bits-127-above","UInt<bits: 127>","170141183460469231731687303715884105728"],
+  ["UInt-bits-127-below","UInt<bits: 127>","-1"],
+  ["Int-bits-128-above", "Int<bits: 128>", "170141183460469231731687303715884105728"],
+  ["Int-bits-128-below", "Int<bits: 128>", "-170141183460469231731687303715884105729"],
+  ["UInt-bits-128-above","UInt<bits: 128>","340282366920938463463374607431768211456"],
+  ["UInt-bits-128-below","UInt<bits: 128>","-1"],
+  ["Int-bits-129-above", "Int<bits: 129>", "340282366920938463463374607431768211456"],
+  ["Int-bits-129-below", "Int<bits: 129>", "-340282366920938463463374607431768211457"],
+  ["UInt-bits-129-above","UInt<bits: 129>","680564733841876926926749214863536422912"],
+  ["UInt-bits-129-below","UInt<bits: 129>","-1"],
+  ["Int-bits-255-above", "Int<bits: 255>", "28948022309329048855892746252171976963317496166410141009864396001978282409984"],
+  ["Int-bits-255-below", "Int<bits: 255>", "-28948022309329048855892746252171976963317496166410141009864396001978282409985"],
+  ["UInt-bits-255-above","UInt<bits: 255>","57896044618658097711785492504343953926634992332820282019728792003956564819968"],
+  ["UInt-bits-255-below","UInt<bits: 255>","-1"],
+  ["Int-bits-256-above", "Int<bits: 256>", "57896044618658097711785492504343953926634992332820282019728792003956564819968"],
+  ["Int-bits-256-below", "Int<bits: 256>", "-57896044618658097711785492504343953926634992332820282019728792003956564819969"],
+  ["UInt-bits-256-above","UInt<bits: 256>","115792089237316195423570985008687907853269984665640564039457584007913129639936"],
+  ["UInt-bits-256-below","UInt<bits: 256>","-1"],
+]

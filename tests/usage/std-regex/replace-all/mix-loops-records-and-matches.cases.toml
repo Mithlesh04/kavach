@@ -1,0 +1,51 @@
+schema = 1
+item = "std.regex.Regex.replace_all"
+category = "mix"
+about = "replace_all together with {with}."
+spec = "14.8, 1.7, 4.3, 4.4, 2.2, 2.4, 2.5, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "std.regex.new, for, match, dict, record, record.methods, list.map, lambda, string.lines, string.words, string.trim, string.lower"
+template = '''
+use std.regex
+
+{decls}fn main() ! Error {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["with", "decls", "body", "out"]
+rows = [
+  ["a-template-in-a-loop-over-lines", "", '''    const spaces = try regex.new("\s+")
+    for line in `a  b\n  c\td  `.lines() {
+        print(`[{spaces.replace_all(line.trim(), " ")}]`)
+    }''', "[a b]\n[c d]"],
+  ["patterns-made-from-the-keys-of-a-dict", "", '''    const values = {"name": "Asha", "day": "Monday"}
+    let letter = "Dear <name>, see you <day>, <name>."
+    for (key, value) in values {
+        const slot = try regex.new(`<{key}>`)
+        letter = slot.replace_all(letter, value)
+    }
+    print(letter)''', "Dear Asha, see you Monday, Asha."],
+  ["named-groups-in-a-lambda-in-map", "", '''    const date = try regex.new("(?<d>\d{2})/(?<m>\d{2})")
+    print(["01/02 and 03/04", "none"].map(s => date.replace_all(s, "${m}-${d}")))''', '["02-01 and 04-03", "none"]'],
+  ["a-record-method-given-the-pattern", '''type Post {
+    title: String
+
+    fn slug(self, gaps: regex.Regex) -> String {
+        gaps.replace_all(self.title.lower(), "-")
+    }
+}
+
+''', '''    const gaps = try regex.new("[^a-z0-9]+")
+    print(Post(title: "Hello, World 2026!").slug(gaps))''', "hello-world-2026-"],
+  ["match-arms-with-a-guard-on-the-result", "", '''    const vowels = try regex.new("[aeiou]")
+    for word in "sky tea ai".words() {
+        const note = match vowels.replace_all(word, "") {
+            bare if bare == word => "no vowels",
+            "" => "only vowels",
+            bare => `left {bare}`,
+        }
+        print(`{word}: {note}`)
+    }''', "sky: no vowels\ntea: left t\nai: only vowels"],
+]

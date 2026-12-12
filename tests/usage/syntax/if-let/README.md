@@ -13,3 +13,10 @@ Spec: [4.2 if let](../../../../docs/spec/04-control-flow.md#42-if-let). Usage ca
 | [misuse-name-outside-block](misuse-name-outside-block.kav) | misuse | negative | The name if let gives lives only inside its block. |
 | [recipes-first-late-invoice](recipes-first-late-invoice.kav) | recipes | positive | if let takes the first late invoice that find gives, or says all are paid on time. |
 | n/a | stages | | whether the optional holds a value is a value of the run; the spec gives `if let` no rule that changes with the stage |
+| [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 15 rows | the optional from a call, a `const`, a `let` set to `none`, a dict entry there and missing, `get` in and past the end, `first`, `find`, `index_of`, `?.`, `??` of two optionals, a field, an `if`, a `match` |
+| [types.matrix.toml](types.matrix.toml) | types | positive; matrix, pairwise | an optional of every type of values.toml, holding a value or `none`, from a typed `const`, a function's result, a parameter |
+| [nest.cases.toml](nest.cases.toml) | nest | positive, 9 rows | in an `if let` block and its `else`, an `if` branch, a `match` arm, a lambda, a `for` over a dict, a template; an `if` and a `match` in its block |
+| [chain.cases.toml](chain.cases.toml) | chain | positive, 4 rows | `(if let …)` then `upper`, `abs`, `len`, `first` |
+| [edges.cases.toml](edges.cases.toml) | edges | positive, 8 rows | `0`, `""`, `false` and `[]` are values; the name reused inside; `Int??` is `Int?`; the smallest `Int`; an optional function |
+| n/a | layout | | made by the tool from the cases above; no line break changes its meaning (1.1) |
+| n/a | fails | | `if let` has no failure of its own: `none` runs the `else` block, never a panic (4.2, 2.7); a panic in the value comes first, as [if's fails](../if/fails.cases.toml) shows |

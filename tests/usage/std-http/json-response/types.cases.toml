@@ -1,0 +1,47 @@
+schema = 1
+item = "std.http.json_response"
+category = "types"
+about = "http.json_response takes {how} through json.of, and its body decodes back as a {type}."
+spec = "14.11, 2.12"
+since = "1.0.0"
+source = "ai"
+uses = "std.json.of, std.json.decode"
+template = '''
+use std.http
+use std.json
+
+{types}fn main() ! Error {
+    const original: {type} = {value}
+    const answer = http.json_response(200, json.of(original))
+    const back = try json.decode<{type}>(answer.body.text() ?? "")
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["how", "type", "types", "value", "show", "out"]
+rows = [
+  ["a-float", "Float", "", "2.5", "back", "2.5"],
+  ["a-whole-float", "Float", "", "2.0", "back", "2.0"],
+  ["a-sized-int", "Int8", "", "-7", "back == original", "true"],
+  ["bytes", "Bytes", "", "Bytes([104, 105])", "back.text() ?? \"\"", "hi"],
+  ["a-dict", "{String: Int}", "", '{"tea": 3, "milk": 2}', 'back.get("milk") ?? 0', "2"],
+  ["an-optional-with-a-value", "Int?", "", "5", "back ?? 0", "5"],
+  ["a-record-inside-a-record", "Order", '''pub type Buyer {
+    name: String
+}
+
+pub type Order {
+    id: Int
+    buyer: Buyer
+}
+
+''', 'Order(id: 7, buyer: Buyer(name: "Asha"))', '`{back.id} {back.buyer.name}`', "7 Asha"],
+  ["a-variant-that-carries-text", "Size", '''pub type Size = Small = "small" | Large = "large"
+
+''', "Size.Large", "back", "Large"],
+  ["a-list-of-records", "[Item]", '''pub type Item {
+    name: String
+}
+
+''', '[Item(name: "pen"), Item(name: "ink")]', 'back.map(i => i.name).join(", ")', "pen, ink"],
+]

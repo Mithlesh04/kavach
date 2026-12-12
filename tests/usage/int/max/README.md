@@ -15,6 +15,7 @@
 | [chain-then-min](chain-then-min.kav) | chain | positive | max, then min |
 | [places-in-a-lambda](places-in-a-lambda.kav) | places | positive | inside `map`'s lambda |
 | [mix-in-a-for-loop](mix-in-a-for-loop.kav) | mix | positive | the best score in a `for` loop |
+| [mix-match-guard.cases.toml](../mix-match-guard.cases.toml) | mix | positive, 1 row | the row `max`: worked out in a `match`, with a guard on the sign |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | each type's ends, equal values, a range |
 | [misuse-no-argument](misuse-no-argument.kav) | misuse | negative | max with no argument |
 | n/a | fails | | max never fails |

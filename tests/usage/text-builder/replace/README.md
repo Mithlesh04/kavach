@@ -14,7 +14,7 @@ Conformance: [text-builder-replace-start-after-end-panics](../../../conformance/
 | n/a | nest | | It is called inside other calls in the recipes case |
 | n/a | chain | | Its result is used by the other cases |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function and a loop |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-loops-matches-and-dicts.cases.toml](mix-loops-matches-and-dicts.cases.toml) | mix | positive, 5 rows | replace in a loop with if let, of what a match gives, in a record method, filling marks from a dict, with an end clamped inside a lambda |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | one row per case; each row says what it shows |
 | [misuse-like-string-replace](misuse-like-string-replace.kav) | misuse | negative | A builder's replace takes a range of positions, not the text to find as String's replace does. |
 | n/a | fails | | A start after the end panics: already a conformance test, linked above |

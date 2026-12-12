@@ -1,0 +1,22 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: A priority's variant written without its type, High alone, is refused; it is written Priority.High.
+// Spec: 9.9, 2.6, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     use std.tasks
+//
+//     fn main() {
+//         tasks.set_priority(Priority.High)
+//         print("raised")
+//     }
+// expect compile error
+
+use std.tasks
+
+fn main() {
+    tasks.set_priority(High)    // error: variant
+    print("raised")
+}

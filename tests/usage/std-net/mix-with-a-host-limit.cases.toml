@@ -1,0 +1,29 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "{func} works inside a function with uses Net(host: \"127.0.0.1\"), as every address it names has that host."
+spec = "14.10, 8.1"
+since = "1.0.0"
+source = "ai"
+uses = "uses, std.net.Listener.address"
+needs = "net"
+template = '''
+use std.net
+
+fn opened(address: String) -> Bool ! NetError uses Net(host: "127.0.0.1") {
+    {body}
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    print(try opened(listener.address()))
+    listener.close()
+}
+'''
+expect_output = ["true"]
+columns = ["func", "body"]
+rows = [
+  ["std.net.listen",  '(try net.listen("127.0.0.1:0")).address() != address'],
+  ["std.net.connect", '(try net.connect(address)).peer() == address'],
+  ["std.net.bind",    '(try net.bind("127.0.0.1:0")).address().starts_with(address.split(":")[0] + ":")'],
+]

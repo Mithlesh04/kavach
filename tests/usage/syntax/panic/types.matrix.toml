@@ -1,0 +1,27 @@
+schema = 1
+item = "panic"
+category = "types"
+about = "panic gives no value and never returns, so it stands {place.say} where a {elem.type} is expected; the branch taken gives the value."
+spec = "5.6, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match"
+strength = "pairwise"
+template = '''
+fn pick(ready: Bool) -> {elem.type} {
+    {place.code}
+}
+
+fn main() {
+    print(pick(true))
+}
+'''
+expect_output = ["{elem.shown}"]
+
+[axes]
+elem = { from = "values", family = ["int", "float", "decimal", "bigint", "bool", "char", "text", "bytes", "sized"] }
+place = [
+  { name = "else-branch", say = "in an `else` branch", code = "if ready { {elem.sample} } else { panic(\"not ready\") }" },
+  { name = "match-arm", say = "in a `match` arm", code = "match ready {\n        true => {elem.sample},\n        false => panic(\"not ready\"),\n    }" },
+  { name = "own-line-before", say = "on its own line in an `if`, before the value", code = "if not ready {\n        panic(\"not ready\")\n    }\n    {elem.sample}" },
+]

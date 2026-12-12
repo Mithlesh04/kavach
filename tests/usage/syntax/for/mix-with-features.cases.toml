@@ -1,0 +1,178 @@
+schema = 1
+item = "for"
+category = "mix"
+about = "A for loop {what}."
+spec = "4.4, {spec}"
+since = "1.0.0"
+source = "ai"
+uses = "{uses}"
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "what", "spec", "uses", "top", "body", "out"]
+rows = [
+  ["over-a-dict-of-optionals-with-a-guarded-match", "walks a dict whose values are optionals, and a match with a guard labels each", "2.2, 2.7, 4.3, 1.7", "dict, optional, match", "", '''
+    const stock: {String: Int?} = {"tea": 12, "cake": none, "chai": 0}
+    for (item, count) in stock {
+        const label = match count {
+            none => "unknown",
+            n if n == 0 => "sold out",
+            n => `{n} left`,
+        }
+        print(`{item}: {label}`)
+    }''', "tea: 12 left\ncake: unknown\nchai: sold out"],
+  ["try-in-an-error-function", "in a function that can fail passes on the first item that is no number, with try", "5.2, 5.3, 5.5, 2.1", "try, catch, error-type", '''
+fn total(lines: [String]) -> Int ! Error {
+    let sum = 0
+    for line in lines {
+        sum += try Int(line)
+    }
+    sum
+}
+
+''', '''
+    print(total(["2", "3"]) catch 0)
+    print(total(["2", "x", "3"]) catch 0)''', "5\n0"],
+  ["fail-from-an-if-let-else", "fails from the else of an if let on a dict entry, and the caller matches ok and err", "5.1, 5.4, 4.2, 2.2", "fail, if let, match, dict", '''
+type StockError = Missing(item: String)
+
+fn count_all(items: [String], stock: {String: Int}) -> Int ! StockError {
+    let count = 0
+    for item in items {
+        if let have = stock[item] {
+            count += have
+        } else {
+            fail StockError.Missing(item: item)
+        }
+    }
+    count
+}
+
+''', '''
+    const stock = {"tea": 3, "cake": 2}
+    print(count_all(["tea", "cake"], stock) catch 0)
+    match count_all(["tea", "jam"], stock) {
+        ok(count) => print(count),
+        err(StockError.Missing(item)) => print(`missing {item}`),
+    }''', "5\nmissing jam"],
+  ["in-a-generic-function-with-a-bound", "in a generic function bounded by Comparable keeps the largest item in an optional", "2.9, 2.16, 2.7, 4.2", "generics, optional, if let", '''
+fn largest<T: Comparable>(items: [T]) -> T? {
+    let best: T? = none
+    for item in items {
+        if let current = best {
+            if item > current {
+                best = item
+            }
+        } else {
+            best = item
+        }
+    }
+    best
+}
+
+''', '''
+    print(largest([3, 9, 4]))
+    print(largest(["pear", "apple", "fig"]))
+    print(largest<Int>([]))''', "9\npear\nnone"],
+  ["in-a-method-over-a-field", "in a method of a record walks the record's list field", "2.4, 2.5", "record", '''
+type Cart {
+    prices: [Int]
+
+    fn total(self) -> Int {
+        let sum = 0
+        for price in self.prices {
+            sum += price
+        }
+        sum
+    }
+}
+
+''', '''
+    print(Cart(prices: [5, 7]).total())''', "12"],
+  ["counts-a-named-argument-with-a-default", "counts to a parameter with a default, called with named arguments in another order", "3.2, 2.2, 14.2", "named-arguments, list.push, list.join", '''
+fn repeat_word(word: String, times: Int = 2, sep: String = "-") -> String {
+    let parts: [String] = []
+    for _ in 0..times {
+        parts.push(word)
+    }
+    parts.join(sep)
+}
+
+''', '''
+    print(repeat_word("ha"))
+    print(repeat_word("ho", sep: "+", times: 3))''', "ha-ha\nho+ho+ho"],
+  ["over-union-variants-added-by-a-match", "adds what a match gives for each union variant's payload", "2.6, 4.3, 1.8", "union, match, operator.compound-assignment", '''
+type Payment = Cash(amount: Int) | Card(amount: Int, fee: Int)
+
+''', '''
+    const payments = [Payment.Cash(amount: 50), Payment.Card(amount: 100, fee: 2)]
+    let total = 0
+    for payment in payments {
+        total += match payment {
+            Payment.Cash(amount) => amount,
+            Payment.Card(amount, fee) => amount + fee,
+        }
+    }
+    print(total)''', "152"],
+  ["over-a-frozen-list", "reads a frozen list as a plain one, and the list prints unchanged after", "2.20, 1.11", "freeze", "", '''
+    const prices = [3, 4].freeze()
+    for price in prices {
+        print(price * 2)
+    }
+    print(prices)''', "6\n8\n[3, 4]"],
+  ["fills-a-set-and-skips-seen-words", "skips words a set already holds with continue, adds the others, and the whole set prints in insertion order", "2.2, 14.2, 4.6, 1.11", "set.of, set.contains, set.add, continue, if", "", '''
+    let seen = Set.of("tea")
+    for word in ["cake", "tea", "cake", "jam"] {
+        if seen.contains(word) {
+            continue
+        }
+        seen.add(word)
+        print(word)
+    }
+    print(seen)''', "cake\njam\nSet.of(\"tea\", \"cake\", \"jam\")"],
+  ["in-a-spawned-function", "in a function run as a task, whose result wait gives", "9.1, 5.3", "spawn, task.wait, catch, string.len", '''
+fn count_long(words: [String]) -> Int {
+    let count = 0
+    for word in words {
+        if word.len() > 3 {
+            count += 1
+        }
+    }
+    count
+}
+
+''', '''
+    const task = spawn count_long(["tea", "coffee", "chai"])
+    print(task.wait() catch 0)''', "2"],
+  ["enumerate-with-an-if-value-in-a-template", "takes enumerate's tuples apart, and an if gives a mark put in a template", "4.1, 1.9, 1.7, 2.3", "list.enumerate, if, tuple", "", '''
+    const names = ["asha", "ravi"]
+    for (index, name) in names.enumerate() {
+        const mark = if index == 0 { "*" } else { "-" }
+        print(`{mark}{index + 1}. {name}`)
+    }''', "*1. asha\n-2. ravi"],
+  ["counts-into-a-dict-printed-whole", "counts words into a dict with ??, and the whole dict prints with quoted keys", "2.2, 2.7, 1.11", "dict, operator.default", "", '''
+    let counts: {String: Int} = {:}
+    for word in ["tea", "jam", "tea"] {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    print(counts)''', "{\"tea\": 2, \"jam\": 1}"],
+  ["over-records-with-an-optional-field", "reads each record's optional field through ?. with a ?? default", "2.4, 2.7", "record, optional, operator.optional-chain, operator.default, string.len", '''
+type Guest {
+    name: String
+    phone?: String
+}
+
+''', '''
+    for guest in [Guest(name: "Asha", phone: "98"), Guest(name: "Ravi")] {
+        print(guest.name, guest.phone?.len() ?? 0)
+    }''', "Asha 2\nRavi 0"],
+  ["calls-a-lambda-made-over-a-local", "calls a lambda that keeps a copy of a local made before the loop", "3.3", "lambda, const", "", '''
+    const rate = 3
+    const with_tax = (n: Int) => n + n * rate / 10
+    for price in [10, 20] {
+        print(with_tax(price))
+    }''', "13\n26"],
+]

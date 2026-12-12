@@ -1,0 +1,15 @@
+// Item: std.uuid.parse
+// Category: chain
+// About: Text read in upper case and written back by display comes out in lower case.
+// Spec: 14.36
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.uuid.Uuid.display
+// expect output: 017f22e2-79b0-7cc3-98c4-dc0c0c07398f
+
+use std.uuid
+
+fn main() ! Error {
+    print((try uuid.parse("017F22E2-79B0-7CC3-98C4-DC0C0C07398F")).display())
+}

@@ -1,0 +1,17 @@
+// Item: std.time.parse_datetime
+// Category: misuse
+// About: parse_datetime can fail, so its error must be handled.
+// Spec: 14.4, 5.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     const wall = try time.parse_datetime("2026-11-04T09:05:30")
+// expect compile error
+
+use std.time
+
+fn main() ! Error {
+    const wall = time.parse_datetime("2026-11-04T09:05:30")      // error: can-fail
+    print(wall.iso())
+}

@@ -1,0 +1,26 @@
+schema = 1
+item = "std.crypto.{func}"
+category = "places"
+about = "crypto.{func} may be the call a spawned task runs, and its result comes out of wait."
+spec = "14.19, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "spawn"
+template = '''
+use std.crypto
+
+fn main() ! CryptoError {
+    const key = {key}
+    const task = spawn {call}
+    print({show})
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "key", "call", "show", "out"]
+rows = [
+  ["ed25519_public", "crypto.ed25519_secret()", "crypto.ed25519_public(key)", "(task.wait() catch Bytes([])).len()", "32"],
+  ["p256_public", "crypto.p256_secret()", "crypto.p256_public(key)", "(task.wait() catch Bytes([])).len()", "65"],
+  ["p256_sign", "crypto.p256_secret()", 'crypto.p256_sign(key, "order 7".bytes())', 'crypto.p256_verify(try crypto.p256_public(key), "order 7".bytes(), task.wait() catch Bytes([]))', "true"],
+  ["p256_verify", "crypto.p256_secret()", 'crypto.p256_verify(try crypto.p256_public(key), "a".bytes(), try crypto.p256_sign(key, "a".bytes()))', "task.wait() catch false", "true"],
+  ["rsa_verify", "Bytes([1, 0, 1])", 'crypto.rsa_verify(Bytes([]), key, "a".bytes(), Bytes([]))', "task.wait() catch true", "false"],
+]

@@ -1,0 +1,54 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "A match takes a reading of type {in_type} out of a union variant's payload and shows `{call}` as text."
+spec = "14.2, 2.16, 5.6, 2.1, 1.11, 2.6, 4.3, 2.7"
+since = "1.0.0"
+source = "ai"
+uses = "union, match"
+template = '''
+type Reading = Taken(value: {in_type}) | Lost
+
+fn shown(sample: Reading) -> String {
+    match sample {
+        Reading.Taken(value: reading) => String({call}),
+        Reading.Lost => "lost",
+    }
+}
+
+fn main() {
+    print(shown(Reading.Taken(value: {a})), shown(Reading.Lost))
+}
+'''
+expect_output = ["{first} lost"]
+columns = ["case", "func", "in_type", "call", "a", "first"]
+rows = [
+  ["abs", "int.abs", "UInt8", "reading.abs()", "7", "7"],
+  ["neg", "int.neg", "Int16", "reading.neg()", "-7", "7"],
+  ["bit-not", "int.bit_not", "UInt16", "reading.bit_not()", "7", "65528"],
+  ["count-ones", "int.count_ones", "Int32", "reading.count_ones()", "-7", "30"],
+  ["leading-zeros", "int.leading_zeros", "UInt32", "reading.leading_zeros()", "7", "29"],
+  ["trailing-zeros", "int.trailing_zeros", "UInt64", "reading.trailing_zeros()", "7", "0"],
+  ["add", "int.add", "Int<bits: 12>", "reading.add(5)", "-7", "-2"],
+  ["sub", "int.sub", "UInt<bits: 12>", "reading.sub(5)", "7", "2"],
+  ["mul", "int.mul", "Int<bits: 24>", "reading.mul(3)", "-7", "-21"],
+  ["div", "int.div", "Int<range: -20..=20>", "reading.div(4)", "-7", "-1"],
+  ["rem", "int.rem", "Int", "reading.rem(4)", "-7", "-3"],
+  ["mod", "int.mod", "Int8", "reading.mod(4)", "-7", "1"],
+  ["div-floor", "int.div_floor", "UInt8", "reading.div_floor(4)", "7", "1"],
+  ["min", "int.min", "Int16", "reading.min(10)", "-7", "-7"],
+  ["max", "int.max", "UInt16", "reading.max(10)", "7", "10"],
+  ["clamp", "int.clamp", "Int32", "reading.clamp(0, 10)", "-7", "0"],
+  ["bit-and", "int.bit_and", "UInt32", "reading.bit_and(6)", "7", "6"],
+  ["bit-or", "int.bit_or", "UInt64", "reading.bit_or(6)", "7", "7"],
+  ["wrapping-add", "int.wrapping_add", "Int<bits: 12>", "reading.wrapping_add(120)", "-7", "113"],
+  ["pow", "int.pow", "Int", "reading.pow(2)", "-7", "49"],
+  ["compare", "int.compare", "Int<bits: 24>", "reading.compare(10) < 0", "-7", "true"],
+  ["is-even", "int.is_even", "Int", "reading.is_even()", "-7", "false"],
+  ["is-odd", "int.is_odd", "Int", "reading.is_odd()", "-7", "true"],
+  ["checked-add", "int.checked_add", "Int8", "reading.checked_add(120)", "-7", "113"],
+  ["checked-sub", "int.checked_sub", "UInt8", "reading.checked_sub(120)", "7", "none"],
+  ["checked-mul", "int.checked_mul", "Int16", "reading.checked_mul(20)", "-7", "-140"],
+  ["checked-div", "int.checked_div", "UInt16", "reading.checked_div(4)", "7", "1"],
+  ["checked-pow", "int.checked_pow", "Int32", "reading.checked_pow(3)", "-7", "-343"],
+]

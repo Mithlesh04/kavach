@@ -1,0 +1,32 @@
+schema = 1
+item = "std.time.Date.add_days"
+category = "mix"
+about = "A lambda that keeps the start date makes each due date with add_days, and a for loop labels each with a match on its weekday: {name}."
+spec = "14.4, 3.3, 2.2, 4.3, 4.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, list.map, for, match, std.time.Date.weekday, std.time.Date.iso"
+template = '''
+use std.time
+
+fn main() {
+    const start = time.Date(year: {year}, month: {month}, day: {day})
+    const dues = [{offsets}].map(n => start.add_days(n))
+    for due in dues {
+        const kind = match due.weekday() {
+            time.Weekday.Saturday => "weekend",
+            time.Weekday.Sunday => "weekend",
+            _ => "workday",
+        }
+        print(`{{due.iso()}} {{kind}}`)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "year", "month", "day", "offsets", "out"]
+rows = [
+  ["into-a-weekend",          "2026", "11", "4",  "3, 4, 10",   "2026-11-07 weekend\n2026-11-08 weekend\n2026-11-14 weekend"],
+  ["over-a-leap-day",         "2024", "2",  "27", "2, 3, 5",    "2024-02-29 workday\n2024-03-01 workday\n2024-03-03 weekend"],
+  ["over-the-year-end",       "2026", "12", "30", "2, 9, -30",  "2027-01-01 workday\n2027-01-08 workday\n2026-11-30 workday"],
+  ["back-into-february",      "2026", "3",  "1",  "-1, -7, 365", "2026-02-28 weekend\n2026-02-22 weekend\n2027-03-01 workday"],
+]

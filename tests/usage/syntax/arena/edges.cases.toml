@@ -1,0 +1,23 @@
+schema = 1
+item = "arena"
+category = "edges"
+about = "An arena {how}."
+spec = "6.3"
+since = "1.0.0"
+source = "ai"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "how", "top", "body", "out"]
+rows = [
+  ["gives-a-literal", "whose value is a literal", "", "const word = arena {\n        \"same\"\n    }\n    print(word)", "same"],
+  ["assigns-a-literal-out", "that assigns a literal to a let outside", "", "let state = \"name\"\n    arena {\n        state = \"update\"\n    }\n    print(state)", "update"],
+  ["assigns-a-number-bool-and-char-out", "that assigns a number, a Bool and a Char out, as they are copied", "", "let count = 0\n    let seen = false\n    let first = 'a'\n    arena {\n        const words = \"tea milk\".split(\" \")\n        count = words.len()\n        seen = words.contains(\"tea\")\n        first = 't'\n    }\n    print(`{count} {seen} {first}`)", "2 true t"],
+  ["empty-text", "that splits empty text", "", "const n = arena {\n        \"\".split(\" \").len()\n    }\n    print(n)", "1"],
+  ["large-list", "whose value is a list of a hundred thousand numbers", "", "const all = arena {\n        (0..100_000).to_list()\n    }\n    print(all.len())", "100000"],
+  ["unicode-text", "whose value is text in another script", "", "const word = arena {\n        \"नम\" + \"स्ते\"\n    }\n    print(word)", "नमस्ते"],
+  ["return-from-a-loop", "left by return from inside a loop", "fn first_long(words: [String]) -> String {\n    arena {\n        for w in words {\n            if w.len() > 3 {\n                return w.upper()\n            }\n        }\n        \"\"\n    }\n}\n\n", "print(first_long([\"tea\", \"sugar\"]))", "SUGAR"],
+]

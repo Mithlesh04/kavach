@@ -1,0 +1,21 @@
+// Item: std.font.system_ui
+// Category: basic
+// About: A program draws its interface text as large as the system's own: points times 4/3 times the screen's scale; under a fake `System` the font is Noto Sans at 10 points, 20 pixels at scale 1.5.
+// Spec: 14.31.2, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test
+// expect test pass
+
+use std.font
+
+/// How many pixels high the system's interface text is on a screen of `scale`.
+fn ui_pixels(scale: Float) -> Float uses System {
+    font.system_ui().size * 4.0 * scale / 3.0
+}
+
+test "the interface text is 20 pixels at scale 1.5" uses System with System = fake {
+    assert ui_pixels(1.5) == 20.0
+    assert font.system_ui().family == "Noto Sans"
+}

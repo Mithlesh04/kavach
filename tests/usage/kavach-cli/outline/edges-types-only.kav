@@ -1,0 +1,29 @@
+// Item: kavach-cli.outline
+// Category: edges
+// About: A module with types and no function has no body to leave out; kavach outline prints it all and ends with exit code 0.
+// Spec: 13.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: record, union
+// Command: kavach outline src/shapes.kav
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/shapes.kav
+//     /// A box's size, in centimetres.
+//     pub type Size {
+//         pub width: Int
+//         pub height: Int
+//     }
+//
+//     pub type Wrap = Paper | Bag | Box
+// expect exit: 0
+
+use shapes
+
+fn main() {
+    const size = shapes.Size(width: 2, height: 3)
+    print(size.width * size.height)
+}

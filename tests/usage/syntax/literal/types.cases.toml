@@ -1,0 +1,33 @@
+schema = 1
+item = "literal"
+category = "types"
+about = "A checker that gives the value makes the literal a {type}, worked out when compiling."
+spec = "10.15, 2.1, 2.2, 2.4, 2.6, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "fail, catch, string.split, list.map"
+template = """
+{top}literal value: {type} check read
+
+fn read(text: String) -> {type} ! [LiteralProblem] {
+    {body}
+}
+
+fn main() {
+    print(value"{text}")
+}
+"""
+expect_output = ["{out}"]
+columns = ["name", "type", "top", "body", "text", "out"]
+rows = [
+  ["int", "Int", "", "Int(text) catch _ => fail [LiteralProblem(at: 0, message: \"not a number\")]", "42", "42"],
+  ["uint8", "UInt8", "", "UInt8(text) catch _ => fail [LiteralProblem(at: 0, message: \"not a byte\")]", "255", "255"],
+  ["float", "Float", "", "Float(text) catch _ => fail [LiteralProblem(at: 0, message: \"not a number\")]", "2.5", "2.5"],
+  ["float32", "Float32", "", "Float32(text) catch _ => fail [LiteralProblem(at: 0, message: \"not a number\")]", "0.5", "0.5"],
+  ["bool", "Bool", "", "text == \"on\"", "on", "true"],
+  ["char", "Char", "", "Char(text) catch _ => fail [LiteralProblem(at: 0, message: \"one character\")]", "k", "k"],
+  ["string", "String", "", "text.upper()", "chai", "CHAI"],
+  ["list-of-int", "[Int]", "", "text.split(\",\").map(part => Int(part) catch 0)", "1,2,3", "[1, 2, 3]"],
+  ["record", "Size", "type Size {\n    width: Int\n    height: Int\n}\n\n", "const parts = text.split(\"x\")\n    if parts.len() != 2 {\n        fail [LiteralProblem(at: 0, message: \"width x height\")]\n    }\n    Size(width: Int(parts[0]) catch 0, height: Int(parts[1]) catch 0)", "4x3", "Size(width: 4, height: 3)"],
+  ["union", "Mode", "type Mode = Light | Dark\n\n", "if text == \"dark\" { Mode.Dark } else { Mode.Light }", "dark", "Dark"],
+]

@@ -1,0 +1,22 @@
+// Item: gpu fn
+// Category: recipes
+// About: Brighten a row of grey levels by a step, keeping each within 0 to 255, then count the pixels that reached white.
+// Spec: 15.1, 15.2, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.map, list.count, lambda
+// Needs: gpu
+// expect output: [30, 120, 230, 255, 255]
+// expect output: 2 pixels are white
+
+gpu fn brighten(level: Int32, step: Int32) -> Int32 {
+    (level + step).clamp(0, 255)
+}
+
+fn main() {
+    const row: [Int32] = [0, 90, 200, 240, 255]
+    const brighter = row.map(level => brighten(level, 30))
+    print(brighter)
+    print(`{brighter.count(level => level == 255)} pixels are white`)
+}

@@ -1,0 +1,65 @@
+schema = 1
+item = "std.term.choose"
+category = "mix"
+about = "term.choose's answer is used {how}; the question, the numbered options and Choose 1-n: are printed before the answer is read."
+spec = "14.13, 14.6, 1.10, 2.2, 2.7, 4.4, 4.5, 9.1"
+since = "1.0.0"
+source = "ai"
+uses = "for, dict, operator.default, while, operator.logic, operator.compound-assignment, spawn, task.wait, catch"
+stdin = "{input}"
+template = '''
+use std.term
+
+fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "how", "input", "body", "out"]
+rows = [
+  ["for-over-a-dict", "in a for loop over a dict of options, keys in the order written", '''
+2
+1''', '''
+    const menu = {"drink": ["tea", "coffee"], "snack": ["cake", "toast"]}
+    for (topic, options) in menu {
+        const pick = term.choose(`Which {topic}?`, options) ?? 0
+        print(`{topic}: {options[pick]}`)
+    }''', '''
+Which drink?
+  1. tea
+  2. coffee
+Choose 1-2: drink: coffee
+Which snack?
+  1. cake
+  2. toast
+Choose 1-2: snack: cake'''],
+  ["while-until-an-option", "in a while loop that asks again while the answer is not an option", '''
+7
+3''', '''
+    const colours = ["red", "blue", "green"]
+    let tries = 1
+    let pick = term.choose("Colour?", colours)
+    while pick == none and tries < 3 {
+        tries += 1
+        pick = term.choose("Colour?", colours)
+    }
+    print(`{colours[pick ?? 0]} after {tries} tries`)''', '''
+Colour?
+  1. red
+  2. blue
+  3. green
+Choose 1-3: Colour?
+  1. red
+  2. blue
+  3. green
+Choose 1-3: green after 2 tries'''],
+  ["spawned-task", "in a spawned task that main waits for", "1", '''
+    const sizes = ["small", "large"]
+    const task = spawn term.choose("Size?", sizes)
+    const pick = task.wait() catch none
+    print(sizes[pick ?? 1])''', '''
+Size?
+  1. small
+  2. large
+Choose 1-2: small'''],
+]

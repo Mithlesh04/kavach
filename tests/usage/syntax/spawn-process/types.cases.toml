@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "task.wait"
 needs = "process"
-template = """
+template = '''
 fn echo(value: {type}) -> {type} {
     value
 }
@@ -16,6 +16,6 @@ fn main() ! Error {
     const job = spawn process echo({sample})
     print(try job.wait())
 }
-"""
+'''
 expect_output = ["{shown}"]
 rows_from = "values"

@@ -13,6 +13,7 @@
 | [chain-wall-clock-then-format](chain-wall-clock-then-format.kav) | chain | positive | `at`, then `format` |
 | [places-a-function-that-passes-the-error-on](places-a-function-that-passes-the-error-on.kav) | places | positive | in a helper that passes its error on |
 | [mix-a-wall-clock-to-another-city](mix-a-wall-clock-to-another-city.kav) | mix | positive | with `moment` and a `DateTime` |
+| [mix-offices-with-a-fallback-zone.cases.toml](mix-offices-with-a-fallback-zone.cases.toml) | mix | positive, 5 rows | a record's zone name, `catch` falls back to UTC, a guard on the offset |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 5 rows | zero offsets write `Z`, a negative offset |
 | [misuse-without-try](misuse-without-try.kav) | misuse | negative | the error left unhandled |
 | [fails.cases.toml](fails.cases.toml) | fails | failure, 3 rows | names the database lacks, an impossible offset |

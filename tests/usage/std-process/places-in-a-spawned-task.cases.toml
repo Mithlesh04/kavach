@@ -1,0 +1,26 @@
+schema = 1
+item = "std.process.{func}"
+category = "places"
+about = "process.{func} may be the call a spawned task makes, so a program runs tools in tasks."
+spec = "14.23, 9.1"
+since = "1.0.0"
+source = "ai"
+needs = "process"
+uses = "spawn, match"
+template = '''
+use std.process
+
+fn main() uses Process, Console {
+    const task = spawn process.{func}("git", ["--version"])
+    match task.wait() {
+        ok(result) => print({show}),
+        err(_) => print("failed"),
+    }
+}
+'''
+expect_output = ["0"]
+columns = ["func", "show"]
+rows = [
+  ["run",   "result.code"],
+  ["start", "result.wait().code"],
+]

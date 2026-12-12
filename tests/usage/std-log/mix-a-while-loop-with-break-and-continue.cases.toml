@@ -1,0 +1,39 @@
+schema = 1
+item = "std.log.{func}"
+category = "mix"
+about = "log.{func} runs in a while loop that skips a round with continue and leaves with break."
+spec = "14.12, 4.5, 4.6, 1.4"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.log.level, while, continue, break, let, if"
+files = { "kavach.toml" = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\n\n[log]\nlevel = \"debug\"\n" }
+template = '''
+use std.log
+
+type Retrying: LogEvent {
+    attempt: Int
+}
+
+fn main() {
+    let attempt = 0
+    while true {
+        attempt += 1
+        if attempt == 2 {
+            continue
+        }
+        log.{func}(Retrying(attempt: attempt))
+        if attempt >= 3 {
+            break
+        }
+    }
+    print(`stopped after {{attempt}}`)
+}
+'''
+expect_output = ["{upper} Retrying(attempt: 1)", "{upper} Retrying(attempt: 3)", "stopped after 3"]
+columns = ["func", "upper"]
+rows = [
+  ["debug", "DEBUG"],
+  ["info",  "INFO"],
+  ["warn",  "WARN"],
+  ["error", "ERROR"],
+]

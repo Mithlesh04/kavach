@@ -1,0 +1,18 @@
+schema = 1
+item = "block"
+category = "types"
+about = "A block whose last expression is a {type} has that value."
+spec = "1.9, 2.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    const value: {type} = {
+        const made: {type} = {sample}
+        made
+    }
+    print(value)
+}
+'''
+expect_output = ["{shown}"]
+rows_from = "values"

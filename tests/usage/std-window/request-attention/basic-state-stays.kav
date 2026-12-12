@@ -1,0 +1,19 @@
+// Item: std.window.request_attention
+// Category: basic
+// About: After the window loses the keyboard, `request_attention()` asks the person to look; on the fake window it shows nothing, and the state and events stay as they were.
+// Spec: 14.22.6, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.events, std.window.poll, std.window.state
+// expect test pass
+
+use std.window
+
+test "asking for attention changes no state" uses Window with Window = fake(events: [Event.Focused(on: false)]) {
+    const win = try window.open("Chat", 400, 600)
+    assert win.events() == [Event.Focused(on: false)]
+    win.request_attention()
+    assert win.state() == WindowState.Normal
+    assert win.poll() == []
+}

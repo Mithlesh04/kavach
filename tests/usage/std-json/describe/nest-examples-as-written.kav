@@ -1,0 +1,23 @@
+// Item: std.json.describe
+// Category: nest
+// About: The examples of a function's description are its example clauses, as written.
+// Spec: 2.12, 7.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: example, require
+// expect output: ["price(3) == 30"]
+
+use std.json
+
+/// The price of `qty` items.
+fn price(qty: Int) -> Int
+    require qty >= 0 and qty <= 1_000_000
+    example price(3) == 30
+{
+    qty * 10
+}
+
+fn main() {
+    print(json.describe(price).examples)
+}

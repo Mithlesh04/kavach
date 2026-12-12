@@ -1,0 +1,18 @@
+// Item: std.time.monotonic_ns
+// Category: places
+// About: monotonic_ns may be the call a spawned task makes.
+// Spec: 14.4, 9.1
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: spawn
+// Needs: clock
+// expect output: true
+
+use std.time
+
+fn main() {
+    const start = time.monotonic_ns()
+    const task = spawn time.monotonic_ns()
+    print((task.wait() catch start) >= start)
+}

@@ -5,14 +5,14 @@ about = "term.prompt takes its question as {how} and prints it, then a space, be
 spec = "14.13"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.term
 
 fn main() {
     const topic = "City"
     print(term.prompt({question}) ?? "none given")
 }
-"""
+'''
 expect_output = ["{shown} none given"]
 columns = ["how", "question", "shown"]
 rows = [

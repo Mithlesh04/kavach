@@ -1,0 +1,24 @@
+schema = 1
+item = "operator.power"
+category = "forms"
+about = "Written as {form}, 3 to the power 2 gives {out}."
+spec = "1.8, 2.16, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "int.pow, operator.compound-assignment, record"
+template = '''
+{top}fn main() {
+    {body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["form", "top", "body", "out"]
+rows = [
+  ["the-operator", "", "print(3 ** 2)", "9"],
+  ["the-pow-method", "", "print(3.pow(2))", "9"],
+  ["a-compound-assignment", "", "let side = 3\n    side **= 2\n    print(side)", "9"],
+  ["multiplied-out", "", "const side = 3\n    print(side * side)", "9"],
+  ["floats", "", "print(3.0 ** 2.0)", "9.0"],
+  ["an-own-type-operator", "type Scale: Pow<Int> {\n    factor: Int\n\n    fn pow(self, other: Int) -> Scale {\n        Scale(factor: self.factor.pow(other))\n    }\n}\n\n", "print((Scale(factor: 3) ** 2).factor)", "9"],
+  ["an-own-type-method", "type Scale: Pow<Int> {\n    factor: Int\n\n    fn pow(self, other: Int) -> Scale {\n        Scale(factor: self.factor.pow(other))\n    }\n}\n\n", "print(Scale(factor: 3).pow(2).factor)", "9"],
+]

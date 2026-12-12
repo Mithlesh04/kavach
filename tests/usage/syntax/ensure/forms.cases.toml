@@ -6,7 +6,7 @@ spec = "7.2, 7.5"
 since = "1.0.0"
 source = "ai"
 uses = "list.filter"
-template = """
+template = '''
 fn positives(items: [Int]) -> [Int]
 {contract}
 {
@@ -16,7 +16,7 @@ fn positives(items: [Int]) -> [Int]
 fn main() {
     print(positives([3, -1, 4]))
 }
-"""
+'''
 expect_output = ["[3, 4]"]
 columns = ["name", "what", "contract"]
 rows = [

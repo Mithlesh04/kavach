@@ -1,0 +1,48 @@
+schema = 1
+item = "operator.arithmetic"
+category = "mix"
+about = "`left {op.sym} right` on two {num.type} values gives {op.out} {place.about}."
+spec = "1.8, 2.1, 1.7, 1.11, 3.1, 3.3, 4.1, 4.3"
+since = "1.0.0"
+source = "ai"
+uses = "if, match, fn, return, lambda, operator.compound-assignment, operator.compare, string, int, float, decimal, bigint"
+strength = "pairwise"
+template = '''
+{place.top}fn main() {
+    const left: {num.type} = {num.a}
+    const right: {num.type} = {num.b}
+    {place.body}
+}
+'''
+expect_output = ["{op.out}"]
+
+[axes]
+# Every division here comes out even, so no whole-number `/` drops a part.
+# `%` is left out: 1.8 and 2.1 don't give its sign for floats or its
+# places for a Decimal. `big` is past every result, so a test on it is true.
+num = [
+  { name = "Int", type = "Int", a = "84", b = "6", big = "1000", add = "90", sub = "78", mul = "504", div = "14" },
+  { name = "Int8", type = "Int8", a = "-18", b = "6", big = "100", add = "-12", sub = "-24", mul = "-108", div = "-3" },
+  { name = "UInt16", type = "UInt16", a = "9000", b = "6", big = "60000", add = "9006", sub = "8994", mul = "54000", div = "1500" },
+  { name = "bits12", type = "Int<bits: 12>", a = "-1002", b = "2", big = "2000", add = "-1000", sub = "-1004", mul = "-2004", div = "-501" },
+  { name = "Float", type = "Float", a = "7.5", b = "2.0", big = "100.0", add = "9.5", sub = "5.5", mul = "15.0", div = "3.75" },
+  { name = "Float32", type = "Float32", a = "1.5", b = "0.25", big = "100.0", add = "1.75", sub = "1.25", mul = "0.375", div = "6.0" },
+  { name = "Decimal", type = "Decimal", a = "19.99", b = "0.5", big = "100", add = "20.49", sub = "19.49", mul = "9.995", div = "39.98" },
+  { name = "places2", type = "Decimal<digits: 5, places: 2>", a = "19.99", b = "0.5", big = "999.99", add = "20.49", sub = "19.49", mul = "10.00", div = "39.98" },
+  { name = "BigInt", type = "BigInt", a = "123456789012345678901234567890", b = "10", big = "10000000000000000000000000000000", add = "123456789012345678901234567900", sub = "123456789012345678901234567880", mul = "1234567890123456789012345678900", div = "12345678901234567890123456789" },
+]
+op = [
+  { name = "plus", sym = "+", out = "{num.add}" },
+  { name = "minus", sym = "-", out = "{num.sub}" },
+  { name = "times", sym = "*", out = "{num.mul}" },
+  { name = "divide", sym = "/", out = "{num.div}" },
+]
+place = [
+  { name = "condition", about = "in an if condition and its branch", top = "", body = "if left {op.sym} right < {num.big} {\n        print(left {op.sym} right)\n    } else {\n        print(\"too big\")\n    }" },
+  { name = "template", about = "inside a template", top = "", body = "print(`{{left {op.sym} right}}`)" },
+  { name = "argument", about = "as a function's argument", top = "fn show(worked: {num.type}) {\n    print(worked)\n}\n\n", body = "show(left {op.sym} right)" },
+  { name = "return", about = "after return", top = "fn work(first: {num.type}, second: {num.type}) -> {num.type} {\n    return first {op.sym} second\n}\n\n", body = "print(work(left, right))" },
+  { name = "lambda", about = "as a typed lambda's body", top = "", body = "const work = (first: {num.type}, second: {num.type}) => first {op.sym} second\n    print(work(left, right))" },
+  { name = "match-guard", about = "in a match guard and its arm", top = "", body = "match left {\n        _ if left {op.sym} right < {num.big} => print(left {op.sym} right),\n        _ => print(\"too big\"),\n    }" },
+  { name = "compound-assignment", about = "as `{op.sym}=` on a let", top = "", body = "let worked = left\n    worked {op.sym}= right\n    print(worked)" },
+]

@@ -25,5 +25,5 @@
 use crat                        // error: unknown-name
 
 fn main() {
-    print(crat.total([3, 4]))
+    print(crat.total([3, 4]))   // error: unknown-name
 }

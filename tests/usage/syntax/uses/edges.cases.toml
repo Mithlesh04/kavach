@@ -1,0 +1,28 @@
+schema = 1
+item = "uses"
+category = "edges"
+about = "The clause `{clause}`, at an edge of what may be written, compiles and the function runs."
+spec = "8.1"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn label(count: Int) -> String {clause} {
+    `count {{count}}`
+}
+
+fn main() {
+    print(label(1))
+}
+'''
+expect_output = ["count 1"]
+columns = ["edge", "clause"]
+rows = [
+  ["the-lowest-port", "uses Net(port: 1)"],
+  ["the-highest-port", "uses Net(port: 65535)"],
+  ["an-ipv6-host", "uses Net(host: \"[::1]\")"],
+  ["a-host-in-capitals", "uses Net(host: \"API.EXAMPLE.COM\")"],
+  ["the-folder-the-program-runs-in", "uses Fs(\".\")"],
+  ["a-folder-with-a-devanagari-name", "uses Fs.write(\"./रिपोर्ट\")"],
+  ["every-capability-a-default-may-not-be", "uses System.critical.read, Approvals, Foreign"],
+  ["many-capabilities", "uses Console, Fs, Net, Env, Clock, Random"],
+]

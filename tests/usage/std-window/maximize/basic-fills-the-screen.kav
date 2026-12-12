@@ -1,0 +1,18 @@
+// Item: std.window.maximize
+// Category: basic
+// About: On the fake window, `maximize()` makes the state `Maximized` at once, and a `StateChanged` event says so.
+// Spec: 14.22.6, 11.5, 11.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.window.state, std.window.events
+// expect test pass
+
+use std.window
+
+test "maximize gives Maximized" uses Window with Window = fake {
+    const win = try window.open("Editor", 800, 600)
+    win.maximize()
+    assert win.state() == WindowState.Maximized
+    assert win.events() == [Event.StateChanged(state: WindowState.Maximized)]
+}

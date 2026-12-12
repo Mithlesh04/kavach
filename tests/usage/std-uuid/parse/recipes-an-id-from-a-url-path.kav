@@ -1,0 +1,25 @@
+// Item: std.uuid.parse
+// Category: recipes
+// About: A web handler reads an order's id from the last part of a URL path, in whatever case it came.
+// Spec: 14.36, 14.2
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: string.split, list.last
+// expect output: order 0190163d-8694-739b-aea5-966c26f8ad91
+// expect output: bad id: Invalid(text: "latest")
+
+use std.uuid
+
+fn order_from(path: String) -> String {
+    const last = path.split("/").last() ?? ""
+    match uuid.parse(last) {
+        ok(id) => `order {id}`,
+        err(e) => `bad id: {e}`,
+    }
+}
+
+fn main() {
+    print(order_from("/orders/0190163D-8694-739B-AEA5-966C26F8AD91"))
+    print(order_from("/orders/latest"))
+}

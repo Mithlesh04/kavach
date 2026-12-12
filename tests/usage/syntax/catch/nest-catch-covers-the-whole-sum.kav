@@ -1,0 +1,25 @@
+// Item: catch
+// Category: nest
+// About: catch binds loosest of all, so `count(p) + 1 catch 0` gives 0 for the whole sum when count fails.
+// Spec: 1.8, 5.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: fail, operator.arithmetic
+// expect output: 5
+// expect output: 0
+
+type CountError = Negative(value: Int)
+
+fn count(p: Int) -> Int ! CountError {
+    if p < 0 {
+        fail CountError.Negative(value: p)
+    }
+    p
+}
+
+fn main() {
+    for p in [4, -1] {
+        print(count(p) + 1 catch 0)
+    }
+}

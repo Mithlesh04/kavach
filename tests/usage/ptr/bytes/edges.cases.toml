@@ -1,0 +1,31 @@
+schema = 1
+item = "ptr.bytes"
+category = "edges"
+about = "{says}"
+spec = "6.4, 2.13"
+since = "1.0.0"
+source = "ai"
+uses = "unsafe, ptr.alloc, ptr.write, ptr.free, for"
+only = "native"
+files = { "kavach.toml" = "[package]\nname = \"buffers\"\nversion = \"0.1.0\"\nedition = \"2026\"\nunsafe = true\n" }
+template = '''
+fn main() {
+    unsafe {
+        const data: Ptr<UInt8> = alloc(4)
+        const values: [UInt8] = {values}
+        for i in 0..values.len() {
+            data.write(i, values[i])
+        }
+        print({show})
+        free(data)
+    }
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "values", "show", "out", "says"]
+rows = [
+  ["none",          "[97]",          "data.bytes(0).len()",  "0",               "A count of 0 copies nothing."],
+  ["zeros-kept",    "[97, 0, 98]",   "data.bytes(3)",        "Bytes(610062)",   "A zero byte is copied like any other: bytes doesn't stop at it, as text does."],
+  ["fresh-memory",  "[]",            "data.bytes(4)",        "Bytes(00000000)", "Memory from alloc is zero."],
+  ["not-utf8",      "[255]",         "data.bytes(1).text()", "none",            "Bytes that aren't UTF-8 give none from text(), where p.text() panics."],
+]

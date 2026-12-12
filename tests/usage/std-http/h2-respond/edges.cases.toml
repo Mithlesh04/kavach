@@ -1,0 +1,45 @@
+schema = 1
+item = "std.http.h2.respond"
+category = "edges"
+about = "h2.respond sends {name}, and the client reads the status, the content-type and the body's length."
+spec = "14.11"
+since = "1.0.0"
+source = "ai"
+uses = "std.http.h2.accept, std.http.h2.next, std.http.h2.request, std.net.listen, std.net.connect"
+needs = "net"
+template = '''
+use std.http
+use std.http.h2
+use std.net
+
+fn serve(listener: Listener) ! H2Error uses Net {
+    const conn = listener.accept() catch e => fail H2Error.Network(error: e)
+    let link = try h2.accept(conn, Bytes([]))
+    while true {
+        const next = try h2.next(link)
+        link = next.link
+        const m = next.message ?? break
+        link = try h2.respond(link, m.stream, {headers}, {body})
+    }
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn serve(listener)
+    const reply = try h2.request(try net.connect(listener.address()), [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([]))
+    const kind = reply.headers.get("content-type") ?? "none"
+    print(`{{reply.headers.get(":status") ?? "?"}} {{kind}} {{reply.body.len()}}`)
+}
+'''
+expect_output = ["{shown}"]
+columns = ["name", "headers", "body", "shown"]
+rows = [
+  ["a-404-with-no-body",          '[Header(name: ":status", value: "404")]',                                                     'Bytes([])',                    "404 none 0"],
+  ["a-content-type-after-status", '[Header(name: ":status", value: "200"), Header(name: "content-type", value: "text/plain")]', '"ok".bytes()',                 "200 text/plain 2"],
+  ["a-body-of-100000-bytes",      '[Header(name: ":status", value: "200")]',                                                     '"x".repeat(100_000).bytes()',  "200 none 100000"],
+]

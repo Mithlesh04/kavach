@@ -1,0 +1,36 @@
+// Item: std.term.progress
+// Category: mix
+// About: A function that can fail steps its bar in a for loop and fails at an empty row; the bar prints nothing when output is not a terminal, so only the results show.
+// Spec: 14.13, 4.4, 5.1, 5.3, 5.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.term.Progress.step, std.term.Progress.done, for, fail, catch, continue
+// expect output: 2 rows imported
+// expect output: stopped: row 2 is empty
+
+use std.term
+
+fn import_rows(rows: [String]) -> Int ! Error {
+    let bar = term.progress(rows.len())
+    let done = 0
+    for row in rows {
+        if row == "" {
+            fail Error(`row {done + 1} is empty`)
+        }
+        done += 1
+        bar = bar.step(1)
+    }
+    bar.done()
+    done
+}
+
+fn main() {
+    for rows in [["tea", "milk"], ["tea", "", "cake"]] {
+        const count = import_rows(rows) catch e => {
+            print(`stopped: {e}`)
+            continue
+        }
+        print(`{count} rows imported`)
+    }
+}

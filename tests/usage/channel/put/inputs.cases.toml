@@ -6,7 +6,7 @@ spec = "9.4"
 since = "1.0.0"
 source = "ai"
 uses = "receiver.take"
-template = """
+template = '''
 fn seven() -> Int {
     7
 }
@@ -18,7 +18,7 @@ fn main() {
     print(receive.take())
     print(count + seven())
 }
-"""
+'''
 expect_output = ["Item(value: 7)", "14"]
 columns = ["name", "value"]
 rows = [

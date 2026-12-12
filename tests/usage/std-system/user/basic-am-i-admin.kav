@@ -11,7 +11,7 @@
 use std.system
 
 fn main() {
-    const me: User = system.user()
+    const me: system.User = system.user()
     const _admin: Bool = me.admin
     print("read")
 }

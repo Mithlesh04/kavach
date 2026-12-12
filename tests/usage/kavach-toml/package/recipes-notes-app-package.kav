@@ -1,0 +1,25 @@
+// Item: kavach-toml.package
+// Category: recipes
+// About: A notes app names itself, its version, edition and description, and stays safe code.
+// Spec: 10.4, 10.8, 10.17, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: list.filter
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//     edition = "2026"
+//     description = "Write and find notes"
+//     unsafe = false
+// expect output: 2 notes about tea
+
+fn about(notes: [String], word: String) -> Int {
+    notes.filter(n => n.contains(word)).len()
+}
+
+fn main() {
+    const notes = ["buy tea", "call the baker", "tea for the guests"]
+    print(`{about(notes, "tea")} notes about tea`)
+}

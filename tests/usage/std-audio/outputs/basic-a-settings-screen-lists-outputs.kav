@@ -1,0 +1,20 @@
+// Item: std.audio.outputs
+// Category: basic
+// About: A settings screen lists the sound outputs, the default first, each with its channels; `KAVACH_FAKE_SOUND_DEVICES` gives the list, so no real device is read, and the input in it isn't an output.
+// Spec: 14.27
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: for
+// Needs: audio
+// Env: KAVACH_FAKE_SOUND_DEVICES=output:2:Speakers;output:6:Den;input:1:Mic
+// expect output: Speakers: 2 channels
+// expect output: Den: 6 channels
+
+use std.audio
+
+fn main() uses Audio, Console {
+    for d in audio.outputs() {
+        print(`{d.name}: {d.channels} channels`)
+    }
+}

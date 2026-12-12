@@ -11,6 +11,6 @@
 use std.system
 
 fn main() {
-    const minutes = system.battery()?.minutes_left ?? -1
-    print(minutes >= -1)
+    const percent = system.battery()?.percent ?? 100
+    print(percent >= 0)
 }

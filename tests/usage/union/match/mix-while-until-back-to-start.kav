@@ -1,0 +1,32 @@
+// Item: match
+// Category: mix
+// About: A while loop steps a traffic light through a match until it is back to red, then breaks.
+// Spec: 4.3, 4.5, 4.6, 1.8
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: while, break, if
+// expect output: back to Red after 3 steps
+
+type Light = Red | Green | Yellow
+
+fn next(light: Light) -> Light {
+    match light {
+        Light.Red => Light.Green,
+        Light.Green => Light.Yellow,
+        Light.Yellow => Light.Red,
+    }
+}
+
+fn main() {
+    let light = Light.Red
+    let steps = 0
+    while true {
+        light = next(light)
+        steps += 1
+        if light == Light.Red {
+            break
+        }
+    }
+    print(`back to {light} after {steps} steps`)
+}

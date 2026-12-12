@@ -1,0 +1,37 @@
+schema = 1
+item = "try"
+category = "types"
+about = "try {form.name} passes on a call that gives a {elem.type}, into ! {errs}."
+spec = "5.2, 5.3, 5.5, 2.1"
+since = "1.0.0"
+source = "ai"
+strength = "pairwise"
+template = '''
+type Problem = Missing
+
+fn give(ok: Bool) -> {elem.type} ! Problem {
+    if not ok {
+        fail Problem.Missing
+    }
+    {elem.sample}
+}
+
+fn pass(ok: Bool) -> {elem.type} ! {errs} {
+    {form.code}
+}
+
+fn main() {
+    print(pass(true) catch {elem.other})
+    print(pass(false) catch {elem.sample})
+}
+'''
+expect_output = ["{elem.shown}", "{elem.shown}"]
+
+[axes]
+elem = { from = "values" }
+errs = ["Problem", "Error"]
+form = [
+  { name = "kept in a const", code = "const value = try give(ok)\n    value" },
+  { name = "as the last expression", code = "try give(ok)" },
+  { name = "inside a list", code = "[try give(ok)][0]" },
+]

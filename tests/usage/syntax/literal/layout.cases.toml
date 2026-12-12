@@ -1,0 +1,35 @@
+schema = 1
+item = "literal"
+category = "layout"
+about = "A tagged literal written {layout} holds the text {shown}."
+spec = "10.15, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "type, string.starts_with"
+template = """
+type Route {
+    text: String
+}
+
+literal route: Route check check_route
+
+fn check_route(text: String) -> [LiteralProblem] {
+    if text.starts_with("/") {
+        return []
+    }
+    [LiteralProblem(at: 0, message: "a route starts with /")]
+}
+
+fn main() {
+    const page = {code}
+    print(`[{{page.text}}]`)
+}
+"""
+expect_output = ["{out}"]
+columns = ["layout", "shown", "code", "out"]
+rows = [
+  ["in-quotes-on-one-line", "as written", "route\"/orders\"", "[/orders]"],
+  ["in-backticks-on-one-line", "as written", "route`/orders`", "[/orders]"],
+  ["in-backticks-over-lines", "without the line breaks at its ends and with the common indentation removed", "route`\n        /orders\n          /all\n        `", "[/orders\n  /all]"],
+  ["over-lines-with-an-empty-line", "with its empty line kept", "route`\n        /a\n\n        /b\n        `", "[/a\n\n/b]"],
+]

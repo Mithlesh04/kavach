@@ -1,0 +1,22 @@
+schema = 1
+item = "on"
+category = "chain"
+about = "The value `on` works out, in parentheses, feeds {next}."
+spec = "4.9, 14.2"
+since = "1.0.0"
+source = "ai"
+uses = "list.sort, list.first, list.map, list.sum"
+template = '''
+fn main() {
+    const scores = [5, 1, 3]
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["next", "expr", "out"]
+rows = [
+  ["first", "(on cores(2) scores.sort()).first()", "1"],
+  ["map", "(on cores scores.sort()).map(n => n * 10)", "[10, 30, 50]"],
+  ["an-index", "(on cores(1) scores.sort())[2]", "5"],
+  ["arithmetic", "(on cores scores.sum(n => n)) * 2", "18"],
+]

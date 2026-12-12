@@ -9,11 +9,11 @@
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 3 rows | a variable, an item, the last item |
 | [inputs-dict-entry](inputs-dict-entry.kav) | inputs | positive | pop on a dict entry |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items |
 | [nest-in-while](nest-in-while.kav) | nest | positive | inside print, in a while loop |
 | [chain-optional-method](chain-optional-method.kav) | chain | positive | `pop()?.upper()` |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `if let` in `while`, a `match` with a guard, a record's field, an error function with `try`, dict entries in `for`, a generic function, a task, a tuple taken apart, a default argument, a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one, Unicode, nested, full limited list |
 | [misuse-position-argument](misuse-position-argument.kav) | misuse | negative | `pop(0)` is refused |
 | [fails-missing-dict-key](fails-missing-dict-key.kav) | fails | failure | pop on a missing dict entry panics |

@@ -1,0 +1,27 @@
+schema = 1
+item = "std.io.{func}"
+category = "places"
+about = "io.{func} is called inside a helper function that main calls."
+spec = "14.6, 3.1"
+since = "1.0.0"
+source = "ai"
+stdin = "{input}"
+template = '''
+use std.io
+
+fn helper() -> String {
+    {body}
+}
+
+fn main() {
+    print(helper())
+}
+'''
+expect_output = ["{out}"]
+columns = ["func", "input", "body", "out"]
+rows = [
+  ["read_line",   "tea",    'io.read_line() ?? "end"',          "tea"],
+  ["read_hidden", "secret", 'io.read_hidden() ?? "end"',        "secret"],
+  ["is_terminal", "",       '`terminal: {io.is_terminal()}`',   "terminal: false"],
+  ["colors",      "",       '`colors: {io.colors()}`',          "colors: false"],
+]

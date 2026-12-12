@@ -13,6 +13,18 @@
 | n/a | chain | | it gives a `Bool`, which `if`, `not` and lambdas use rather than chain; see nest |
 | [places-lambda](places-lambda.kav) | places | positive | inside a lambda |
 | [mix-for-continue](mix-for-continue.kav) | mix | positive | a for loop skips values that aren't finite with continue |
+| [mix-record-method.cases.toml](../mix-record-method.cases.toml) | mix | positive, 1 row | the row `is-finite`: inside a record's method |
+| [mix-dict-of-tuples.cases.toml](../mix-dict-of-tuples.cases.toml) | mix | positive, 1 row | the row `is-finite`: in tuples kept in a dict, printed whole |
+| [mix-lambda-closure.cases.toml](../mix-lambda-closure.cases.toml) | mix | positive, 1 row | the row `is-finite`: in a lambda that closes over a local |
+| [mix-spawn-wait.cases.toml](../mix-spawn-wait.cases.toml) | mix | positive, 1 row | the row `is-finite`: in two spawned tasks, waited for in order |
+| [mix-if-let.cases.toml](../mix-if-let.cases.toml) | mix | positive, 1 row | the row `is-finite`: under an `if let` with an `else` |
+| [mix-optional-chain.cases.toml](../mix-optional-chain.cases.toml) | mix | positive, 1 row | the row `is-finite`: called through `?.`, with `??` for none |
+| [mix-union-payload.cases.toml](../mix-union-payload.cases.toml) | mix | positive, 1 row | the row `is-finite`: on a union variant's payload in a `match` |
+| [mix-named-default.cases.toml](../mix-named-default.cases.toml) | mix | positive, 1 row | the row `is-finite`: with default and named arguments |
+| [mix-module-constant-example.cases.toml](../mix-module-constant-example.cases.toml) | mix | positive, 1 row | the row `is-finite`: a module constant in an `example` |
+| [mix-frozen-list.cases.toml](../mix-frozen-list.cases.toml) | mix | positive, 1 row | the row `is-finite`: mapped over a frozen list |
+| [mix-match-flag.cases.toml](../mix-match-flag.cases.toml) | mix | positive, 1 row | the row `is-finite`: the guard of a `match` arm |
+| [mix-error-catch-continue.cases.toml](../mix-error-catch-continue.cases.toml) | mix | positive, 1 row | the row `is-finite`: the reason a function fails, with `catch` and `continue` |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | the largest and smallest values, `-0.0`, `NaN`, infinity |
 | [misuse-argument](misuse-argument.kav) | misuse | negative | it takes no argument |
 | n/a | fails | | is_finite never panics |

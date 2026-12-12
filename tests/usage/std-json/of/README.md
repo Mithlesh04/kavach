@@ -9,10 +9,12 @@
 | n/a | layout | | one argument; line breaks change nothing |
 | n/a | inputs | | it takes any value; where the value comes from changes nothing, and types shows each kind |
 | [types.cases.toml](types.cases.toml) | types | positive, 8 rows | `Char`, `Bytes`, `Decimal`, `BigInt`, `UInt8`, a tuple, nested lists, a dict |
+| [types-whole-number-keys-read-back](types-whole-number-keys-read-back.kav) | types | positive | whole-number keys written as text, and read back |
 | [nest-read-a-key](nest-read-a-key.kav) | nest | positive | a key read in the same expression |
 | [chain-keys-of-the-object](chain-keys-of-the-object.kav) | chain | positive | read as a dict, its keys listed |
 | [places-module-constant](places-module-constant.kav) | places | positive | a module constant |
 | [conformance: json-of-encodes-typed-values](../../../conformance/02-types/json-of-encodes-typed-values.kav) | mix | conformance | records, unions, optionals and dicts together |
+| [mix-records-mapped-then-matched.cases.toml](mix-records-mapped-then-matched.cases.toml) | mix | positive, 3 rows | in a lambda over records with a union and an optional, then matched |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty text, Unicode, a quote, a line break, the largest and smallest `Int`, zero |
 | [conformance: json-of-an-empty-list](../../../conformance/02-types/json-of-an-empty-list.kav) | edges | conformance | an empty list |
 | [conformance: json-infinities-are-written-as-null](../../../conformance/02-types/json-infinities-are-written-as-null.kav) | edges | conformance | `NaN` and infinities are `null` |

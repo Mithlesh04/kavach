@@ -7,28 +7,28 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.create_dir, std.fs.write_text, std.fs.list"
 needs = "files"
-template = """
+template = '''
 use std.fs
 
-fn mirror(folder: String) -> String {
-    folder + "/mirror"
+fn in_folder(folder: String, name: String) -> String {
+    folder + "/" + name
 }
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-copy-all-inputs"
-    try fs.create_dir(dir + "/assets")
+    try fs.create_dir(in_folder(dir, "assets"))
     try fs.write_text(dir + "/assets/logo.svg", "<svg/>")
     {setup}
     try fs.copy_all({paths})
     print(try fs.list(dir + "/mirror"))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ['["logo.svg"]']
 columns = ["name", "setup", "paths"]
 rows = [
   ["literals",            "// both paths are written out", '"usage-fs-copy-all-inputs/assets", "usage-fs-copy-all-inputs/mirror"'],
   ["a variable",          'const assets = dir + "/assets"', 'assets, dir + "/mirror"'],
-  ["a function's result", "// the target comes from a call", 'dir + "/assets", mirror(dir)'],
+  ["a function's result", "// the target comes from a call", 'dir + "/assets", in_folder(dir, "mirror")'],
   ["named arguments",     "// both parameters are named",  'from: dir + "/assets", to: dir + "/mirror"'],
 ]

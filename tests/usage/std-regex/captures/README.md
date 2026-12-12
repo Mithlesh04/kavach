@@ -15,6 +15,7 @@ Conformance: [regex-captures-mark-groups-that-did-not-take-part](../../../confor
 | [chain-then-len](chain-then-len.kav) | chain | positive | The groups captures gives are counted. |
 | [places-in-a-for-loop.cases.toml](../places-in-a-for-loop.cases.toml) | places | positive, 1 row | called on each line inside a `for` loop: row `captures` |
 | [mix-in-a-record.cases.toml](../mix-in-a-record.cases.toml) | mix | positive, 1 row | a record's field holds the result, and prints inside the record: row `captures` |
+| [mix-groups-in-matches-records-and-dicts.cases.toml](mix-groups-in-matches-records-and-dicts.cases.toml) | mix | positive, 5 rows | match arms with a guard on a group, a lambda in map, a record with an optional field, a dict filled over lines, count over the groups |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-groups-as-strings](misuse-groups-as-strings.kav) | misuse | negative | A group may not take part, so captures holds String? items. |
 | n/a | fails | | can't fail: a `Regex` from `regex.new` matches any text in linear time (14.8); an advanced pattern that gives up is under `std.regex.advanced` |

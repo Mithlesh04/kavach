@@ -1,0 +1,24 @@
+// Item: kavach-cli.audit-verify
+// Category: misuse
+// About: A log that doesn't exist is a problem kavach audit verify reports, with exit code 1.
+// Spec: 8.6, 10.5
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Command: kavach audit verify agents/RefundBot/audit.log
+// Fix:
+//     kavach audit verify agents/Desk/audit.log
+// File: kavach.toml
+//     [package]
+//     name = "refunds"
+//     version = "0.1.0"
+// File: agents/Desk/audit.log
+//     2026-11-02T10:14:07Z RefundBot request#1 Payments.refund(order_id: 1042, amount: 40)
+//       verdict: allowed
+//       result: ok Receipt(id: "re_1")
+//       prev: 0000000000000000000000000000000000000000000000000000000000000000
+// expect exit: 1
+
+fn main() {
+    print("refunds are open")
+}

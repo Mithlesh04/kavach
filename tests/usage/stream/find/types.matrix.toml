@@ -1,0 +1,25 @@
+schema = 1
+item = "stream.find"
+category = "types"
+about = "find of the sample in a stream of {elem.type}, {fill.name}: {fill.out}."
+spec = "2.22, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "lambda"
+strength = "pairwise"
+template = '''
+fn main() {
+    const items: Stream<{elem.type}> = {fill.code}
+    print(items.find(x => x == {elem.sample}))
+}
+'''
+expect_output = ["{fill.out}"]
+
+[axes]
+elem = { from = "values", family = ["int", "decimal", "bigint", "bool", "char", "text", "bytes"] }
+fill = [
+  { name = "empty", code = "[]", out = "none" },
+  { name = "one", code = "[{elem.sample}]", out = "{elem.shown}" },
+  { name = "many", code = "[{elem.other}, {elem.sample}, {elem.other}]", out = "{elem.shown}" },
+  { name = "others", code = "[{elem.other}, {elem.other}]", out = "none" },
+]

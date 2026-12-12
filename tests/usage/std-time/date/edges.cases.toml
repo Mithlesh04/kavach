@@ -5,13 +5,13 @@ about = "The date {iso}, {name}, can be made."
 spec = "14.4"
 since = "1.0.0"
 source = "ai"
-template = """
+template = '''
 use std.time
 
 fn main() {
     print(time.Date(year: {year}, month: {month}, day: {day}).iso())
 }
-"""
+'''
 expect_output = ["{iso}"]
 columns = ["name", "year", "month", "day", "iso"]
 rows = [

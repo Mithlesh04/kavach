@@ -1,0 +1,29 @@
+schema = 1
+item = "named-arguments"
+category = "nest"
+about = "A call with named arguments is nested {where}."
+spec = "3.2, 3.10"
+since = "1.0.0"
+source = "ai"
+uses = "lambda, if, template"
+template = '''
+fn area(width: Int, height: Int = width) -> Int {
+    width * height
+}
+
+fn main() {
+    print({expr})
+}
+'''
+expect_output = ["{out}"]
+columns = ["where", "expr", "out"]
+rows = [
+  ["in-a-named-argument-of-itself", "area(width: area(width: 2))", "16"],
+  ["in-the-defaulted-argument", "area(width: 2, height: area(width: 1, height: 3))", "6"],
+  ["three-deep", "area(width: area(width: area(width: 1, height: 2)))", "16"],
+  ["in-a-list", "[area(width: 2), area(height: 1, width: 3)]", "[4, 3]"],
+  ["in-arithmetic", "area(width: 2) + area(height: 1, width: 7)", "11"],
+  ["in-a-template", "`area {area(width: 5)}`", "area 25"],
+  ["in-a-lambda", "[1, 2].map(n => area(width: n, height: 10))", "[10, 20]"],
+  ["holding-an-if", "area(width: if true { 3 } else { 1 })", "9"],
+]

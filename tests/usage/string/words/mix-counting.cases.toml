@@ -1,0 +1,74 @@
+schema = 1
+item = "string.words"
+category = "mix"
+about = "words {with}."
+spec = "14.2, 1.7, 1.11, 2.2, 2.4, 2.7, 2.19, 3.3, 4.3, 4.4, 4.5, 4.6, 7.6, 11.2"
+since = "1.0.0"
+source = "ai"
+uses = "dict, for, operator.default, string.lines, list.len, match, list.first, list.join, list.map, list.max_by, lambda, set.of, set.contains, list.filter, operator.logic, record, example, list.max, list.sum, while, break, operator.compound-assignment"
+template = '''
+{decls}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "with", "decls", "body", "out"]
+rows = [
+  ["dict-counts", "gives the keys of a dict keyed by text that counts each word, with ?? 0 for a new one", "", '''
+    let counts: {String: Int} = {:}
+    for word in "the cat and the hat".words() {
+        counts[word] = (counts[word] ?? 0) + 1
+    }
+    print(counts)''', '{"the": 2, "cat": 1, "and": 1, "hat": 1}'],
+  ["lines-loop", "breaks each line of a loop over lines into fields, counted in a template", "", '''
+    const text = `asha 31 pune\nravi  27\n`
+    for line in text.lines() {
+        const fields = line.words()
+        print(`{fields[0]} has {fields.len()} fields`)
+    }''', "asha has 3 fields\nravi has 2 fields"],
+  ["match-on-the-first-word", "gives the command word a match compares, with ?? for blank text", '''
+fn run(command: String) -> String {
+    const parts = command.words()
+    match parts.first() ?? "" {
+        "add" => `adding {parts[1:].join(" ")}`,
+        "" => "nothing to do",
+        _ => `unknown {parts[0]}`,
+    }
+}
+
+''', '''
+    print(["add milk tea", "   ", "jump"].map(run))''', '["adding milk tea", "nothing to do", "unknown jump"]'],
+  ["max-by-lambda", "gives the words max_by picks the longest of with a lambda", "", '''
+    print("a quick brownish fox".words().max_by(w => w.len()) ?? "")''', "brownish"],
+  ["set-in-a-filter", "gives the words a lambda given to filter tests against a set", "", '''
+    const stop = Set.of("the", "a", "an")
+    print("the art of a war".words().filter(w => not stop.contains(w)))''', '["art", "of", "war"]'],
+  ["record-and-example", "fills a record's fields, in a function with an example line", '''
+type Stats {
+    words: Int
+    longest: Int
+}
+
+fn stats(text: String) -> Stats
+    example stats("ab c").words == 2
+{
+    const parts = text.words()
+    Stats(words: parts.len(), longest: parts.map(w => w.len()).max() ?? 0)
+}
+
+''', '''
+    print(stats("to be or not"))''', "Stats(words: 4, longest: 3)"],
+  ["sum-in-a-template", "runs in a lambda given to sum, inside a template", "", '''
+    const lines = ["one two", "three", ""]
+    print(`{lines.sum(l => l.words().len())} words`)''', "3 words"],
+  ["while-and-break", "gives the list a while loop walks until break", "", '''
+    const words = "find the needle in here".words()
+    let i = 0
+    while i < words.len() {
+        if words[i] == "needle" {
+            break
+        }
+        i += 1
+    }
+    print(i)''', "2"],
+]

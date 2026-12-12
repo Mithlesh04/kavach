@@ -18,3 +18,7 @@ The cases read memory from `alloc`, never a real device's address: that would ch
 | [stages-the-interpreter-stops-at-the-pointer](stages-the-interpreter-stops-at-the-pointer.kav) | stages | failure | Under kavach run the interpreter stops at the first pointer operation as a panic does, exit code 101, and names kavach run --native |
 | n/a | fails | | a misaligned address is undefined behaviour, which no case may check |
 | n/a | layout | | made by the tool from other cases |
+| n/a | forms | | one way to write it: a method call |
+| [edges.cases.toml](edges.cases.toml) | types | positive, 5 rows | `UInt32`, `Bool`, `UInt64` and `Int8` registers |
+| n/a | places | | it goes only inside `unsafe`; where an `unsafe` block may go (a safe function, a loop) is in [syntax/unsafe](../../syntax/unsafe/README.md), and the recipes case calls it from a safe function |
+| [mix-matches-lambdas-and-optionals.cases.toml](mix-matches-lambdas-and-optionals.cases.toml) | mix | positive, 4 rows | a `match` on bits in a loop, a lambda in a `sum`, an optional from a function, a record in a template |

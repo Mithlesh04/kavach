@@ -1,0 +1,40 @@
+schema = 1
+item = "{func}"
+category = "mix"
+about = "`{call}` inside a method of a record, shown after the record's label in a template."
+spec = "14.2, 14.7, 2.16, 2.1, 1.11, 2.4, 2.5, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "record, record.methods, string"
+template = '''
+type Gauge {
+    label: String
+
+    fn report(self, reading: {in_type}) -> String {
+        const shown = {call}
+        `{{self.label}}: {{shown}}`
+    }
+}
+
+fn main() {
+    const gauge = Gauge(label: "tank")
+    print(gauge.report({a}))
+    print(gauge.report({b}))
+}
+'''
+expect_output = ["tank: {first}", "tank: {second}"]
+columns = ["case", "func", "in_type", "call", "a", "b", "first", "second"]
+rows = [
+  ["abs", "float.abs", "Float", "reading.abs()", "-2.75", "12.5", "2.75", "12.5"],
+  ["clamp", "float.clamp", "Float", "reading.clamp(0.0, 10.0)", "-2.75", "12.5", "0.0", "10.0"],
+  ["fract", "float.fract", "Float", "reading.fract()", "-2.75", "12.5", "0.25", "0.5"],
+  ["max", "float.max", "Float", "reading.max(1.5)", "-2.75", "12.5", "1.5", "12.5"],
+  ["min", "float.min", "Float", "reading.min(1.5)", "-2.75", "12.5", "-2.75", "1.5"],
+  ["compare", "float.compare", "Float", "reading.compare(1.5) < 0", "0.75", "2.5", "true", "false"],
+  ["near", "float.near", "Float", "reading.near(0.3)", "0.30000000000000004", "0.31", "true", "false"],
+  ["is-finite", "float.is_finite", "Float", "reading.is_finite()", "2.5", "infinity", "true", "false"],
+  ["is-infinite", "float.is_infinite", "Float", "reading.is_infinite()", "-infinity", "2.5", "true", "false"],
+  ["is-nan", "float.is_nan", "Float", "reading.is_nan()", "0.0 / 0.0", "2.5", "true", "false"],
+  ["bits", "float.bits", "Float", "reading.bits()", "1.0", "-2.5", "4607182418800017408", "13836183955189006336"],
+  ["from-bits", "float.from_bits", "UInt64", "Float.from_bits(reading)", "4611686018427387904", "13826050856027422720", "2.0", "-0.5"],
+]

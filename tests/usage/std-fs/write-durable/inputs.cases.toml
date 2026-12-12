@@ -7,12 +7,8 @@ since = "1.0.0"
 source = "ai"
 uses = "std.fs.read_text"
 needs = "files"
-template = """
+template = '''
 use std.fs
-
-fn snapshot() -> Bytes {
-    "v3".bytes()
-}
 
 fn main() ! FsError uses Fs, Console {
     const dir = "usage-fs-write-durable-inputs"
@@ -22,12 +18,12 @@ fn main() ! FsError uses Fs, Console {
     print(try fs.read_text(dir + "/state.txt"))
     try fs.remove_all(dir)
 }
-"""
+'''
 expect_output = ["v3"]
 columns = ["name", "setup", "data"]
 rows = [
   ["a literal",           "// the bytes are written out",   "Bytes([118, 51])"],
   ["a variable",          'const state = "v3".bytes()',     "state"],
-  ["a function's result", "// the bytes come from a call",  "snapshot()"],
+  ["a function's result", 'const snapshot = () => "v3".bytes()', "snapshot()"],
   ["joined bytes",        "// two pieces joined",           '"v".bytes() + "3".bytes()'],
 ]

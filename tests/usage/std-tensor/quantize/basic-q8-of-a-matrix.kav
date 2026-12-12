@@ -1,0 +1,19 @@
+// Item: std.tensor.Tensor.quantize
+// Category: basic
+// About: A 2 by 32 matrix of Float32 in Q8 is two blocks of 34 bytes; row 1's first number, 4.0, comes back as 65 steps of 0.06201171875.
+// Spec: 14.35, 1.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.tensor.of, std.tensor.Tensor.reshape, std.tensor.Quantized.dequantize, std.tensor.Quant
+// expect output: 68
+// expect output: 4.0307617
+
+use std.tensor
+
+fn main() {
+    const w = tensor.of((0..64).map(i => Float32(i) / 8.0)).reshape([2, 32])
+    const q = w.quantize(Quant.Q8)
+    print(q.blocks.len())
+    print(q.dequantize()[1, 0])
+}

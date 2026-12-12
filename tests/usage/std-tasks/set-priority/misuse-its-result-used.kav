@@ -1,0 +1,22 @@
+// Item: std.tasks.set_priority
+// Category: misuse
+// About: set_priority gives nothing back, not even whether the system agreed, so printing its result is refused.
+// Spec: 9.9, 13.6
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: print
+// Fix:
+//     use std.tasks
+//
+//     fn main() {
+//         tasks.set_priority(Priority.High)
+//         print("asked")
+//     }
+// expect compile error
+
+use std.tasks
+
+fn main() {
+    print(tasks.set_priority(Priority.High))    // error: no-value
+}

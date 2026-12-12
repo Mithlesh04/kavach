@@ -1,0 +1,26 @@
+// Item: kavach-toml.build.url_schemes
+// Category: basic
+// About: An app that opens notes: links gets the link as an argument, and reads it with cli.args() as any other.
+// Spec: 10.17, 14.6, 10.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.cli.args, for
+// File: kavach.toml
+//     [package]
+//     name = "notes"
+//     version = "1.2.0"
+//
+//     [build]
+//     identifier = "com.example.notes"
+//     url_schemes = ["notes"]
+// args: notes://today
+// expect output: opening notes://today
+
+use std.cli
+
+fn main() uses Env, Console {
+    for arg in cli.args() {
+        print(`opening {arg}`)
+    }
+}

@@ -1,0 +1,20 @@
+// Item: std.http.h2.send_trailers
+// Category: misuse
+// About: h2.send_trailers takes a list of Header, as send_headers does, not a dict.
+// Spec: 14.11
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Fix:
+//     return try h2.send_trailers(link, stream, [Header(name: "grpc-status", value: "0")])
+// expect compile error
+
+use std.http
+use std.http.h2
+
+fn finish(link: Link, stream: Int) -> Link ! H2Error uses Net {
+    return try h2.send_trailers(link, stream, {"grpc-status": "0"})     // error: type-mismatch
+}
+
+fn main() {
+}

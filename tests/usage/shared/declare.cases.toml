@@ -6,7 +6,7 @@ spec = "6.2, 6.1"
 since = "1.0.0"
 source = "ai"
 uses = "shared.update, shared.get, record"
-template = """
+template = '''
 type Stats {
     hits: Shared<Int>
 }
@@ -21,7 +21,7 @@ fn main() {
     bump(stats.hits)
     print(counter.get())
 }
-"""
+'''
 expect_output = ["5"]
 columns = ["name", "decl"]
 rows = [

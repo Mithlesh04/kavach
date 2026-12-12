@@ -8,11 +8,11 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs.cases.toml](inputs.cases.toml) | inputs | positive, 6 rows | literal, length arithmetic, index_of result, item arithmetic, length, negative |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type, empty, one and many items |
 | [nest-in-sum](nest-in-sum.kav) | nest | positive | `(xs.get(i) ?? 0) + …` |
 | [chain-optional-method](chain-optional-method.kav) | chain | positive | `get(i)?.upper() ?? "?"` |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-with-features.cases.toml](mix-with-features.cases.toml) | mix | positive, 10 rows | `match` with a guard, `while` until `none`, `?.` on an optional field, an error function with `try`, a generic bound, a dict of lists, tasks, a method with a default, examples, a tuple of optionals in a test block |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 7 rows | empty, one, last, Unicode, nested, largest and smallest Int |
 | [misuse-optional-arithmetic](misuse-optional-arithmetic.kav) | misuse | negative | `get(0) + 5` is refused |
 | n/a | fails | | it never fails while running |

@@ -21,4 +21,6 @@ rows = [
   ["nested",         "a list of lists",              "[[Int]]",            "[[1], [2, 3]]",           "0, 1",  "[[2, 3], [1]]"],
   ["fixed-length",   "a list of fixed length",       "[Float]<len: 3>",    "[1.0, 2.0, 3.0]",         "0, 2",  "[3.0, 2.0, 1.0]"],
   ["full-limited",   "a full limited list",          "[Int]<max: 2>",      "[1, 2]",                  "0, 1",  "[2, 1]"],
+  ["first-and-last", "three letters, first and last", "[String]",           "[\"a\", \"b\", \"c\"]",   "0, 2",  "[\"c\", \"b\", \"a\"]"],
+  ["same-place",     "three letters, one with itself", "[String]",          "[\"a\", \"b\", \"c\"]",   "1, 1",  "[\"a\", \"b\", \"c\"]"],
 ]

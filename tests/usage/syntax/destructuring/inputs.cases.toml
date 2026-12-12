@@ -1,0 +1,30 @@
+schema = 1
+item = "destructuring"
+category = "inputs"
+about = "A pattern takes apart {what}."
+spec = "1.12, 2.3, 4.4"
+since = "1.0.0"
+source = "ai"
+known_bug = { "a-const-list" = "not built (spec 1.12)" }
+template = '''
+{top}fn main() {
+{body}
+}
+'''
+expect_output = ["{out}"]
+columns = ["case", "top", "body", "out", "what"]
+rows = [
+  ["a-tuple-literal", "", "    const (name, age) = (\"asha\", 31)\n    print(name, age)", "asha 31", "a tuple literal"],
+  ["a-list-literal", "", "    const [low, high] = [9, 18]\n    print(high - low)", "9", "a list literal, giving plain Ints"],
+  ["a-const-list", "", "    const hours = [9, 18]\n    const [low, high] = hours\n    print(high - low)", "9", "a const set to a list literal"],
+  ["a-call-giving-a-tuple", "fn bounds() -> (Int, Int) {\n    (9, 18)\n}\n\n", "    const (low, high) = bounds()\n    print(high - low)", "9", "a tuple a function gives"],
+  ["a-call-giving-a-list", "fn hours() -> [Int] {\n    [9, 18]\n}\n\n", "    const [low = 0, high = 0] = hours()\n    print(high - low)", "9", "a list a function gives, with defaults"],
+  ["a-method-result", "", "    const [key = \"\", value = \"\"] = \"port=8080\".split(\"=\")\n    print(key, value)", "port 8080", "the list a method gives"],
+  ["a-field", "type Shop {\n    hours: (Int, Int)\n}\n\n", "    const shop = Shop(hours: (9, 18))\n    const (low, high) = shop.hours\n    print(high - low)", "9", "a record's field"],
+  ["a-record-variable", "type User {\n    name: String\n    age: Int\n}\n\n", "    const user = User(name: \"asha\", age: 31)\n    const { name, age } = user\n    print(name, age)", "asha 31", "a record held in a const"],
+  ["a-record-made-in-place", "type User {\n    name: String\n    age: Int\n}\n\n", "    const { age } = User(name: \"asha\", age: 31)\n    print(age)", "31", "a record made where it is taken apart"],
+  ["a-dict-literal", "", "    const {\"asha\": a = 0, \"ravi\": r = 0} = {\"asha\": 31, \"ravi\": 40}\n    print(a + r)", "71", "a dict literal, with defaults"],
+  ["a-parameter", "fn spread(pair: (Int, Int)) -> Int {\n    const (low, high) = pair\n    high - low\n}\n\n", "    print(spread((9, 18)))", "9", "a function's parameter"],
+  ["a-list-item", "", "    const pairs = [(1, 2), (3, 4)]\n    const (left, right) = pairs[1]\n    print(left + right)", "7", "one item of a list"],
+  ["enumerate", "", "    for (index, name) in [\"asha\", \"ravi\"].enumerate() {\n        print(index, name)\n    }", "0 asha\n1 ravi", "each pair `enumerate` gives, in a for"],
+]

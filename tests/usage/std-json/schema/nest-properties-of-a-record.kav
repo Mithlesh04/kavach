@@ -1,0 +1,20 @@
+// Item: std.json.schema
+// Category: nest
+// About: The properties of a record's schema, read in the same expression, list each field's schema in declared order.
+// Spec: 2.12
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: json.index
+// expect output: {"x":{"type":"integer"},"y":{"type":"number"}}
+
+use std.json
+
+type Point {
+    x: Int
+    y: Float
+}
+
+fn main() {
+    print(json.schema<Point>()["properties"])
+}

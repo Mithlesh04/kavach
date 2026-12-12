@@ -13,6 +13,7 @@
 | [chain-max](chain-max.kav) | chain | positive | smoothstep, then max |
 | [places-gpu-fn](places-gpu-fn.kav) | places | positive | smoothstep inside a gpu fn |
 | [mix-list-map](mix-list-map.kav) | mix | positive | smoothstep in the lambda of map |
+| [mix-float32-record-method.cases.toml](../mix-float32-record-method.cases.toml) | mix | positive, 1 row | the row `smoothstep`: in a record's method on `Float32` fields, with `if`/`else` in a `for` loop |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | below, at and above both edges |
 | [misuse-two-arguments](misuse-two-arguments.kav) | misuse | negative | the value left out |
 | n/a | fails | | plain arithmetic on `Float32`s: it never panics |

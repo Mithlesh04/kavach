@@ -14,7 +14,7 @@ Conformance: [text-trim-start-and-end-take-tabs-and-line-breaks](../../../confor
 | [nest-in-a-comparison](nest-in-a-comparison.kav) | nest | positive | trim_end is compared with == inside a print. |
 | [chain-then-split](chain-then-split.kav) | chain | positive | split after trim_end still keeps the empty part a last separator leaves. |
 | n/a | places | | It works the same wherever it is written; the recipes case puts it in a function |
-| n/a | mix | | Nothing it does depends on another feature; the recipes case combines it with others |
+| [mix-line-ends.cases.toml](mix-line-ends.cases.toml) | mix | positive, 7 rows | in a loop over lines, a match on the last Char, a loop over a dict, sum, a record's method, ?. on last, an example line |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 4 rows | one row per case; each row says what it shows |
 | [misuse-extra-argument](misuse-extra-argument.kav) | misuse | negative | trim_end takes no argument. |
 | n/a | fails | | It never fails: every text gives a result (14.2) |

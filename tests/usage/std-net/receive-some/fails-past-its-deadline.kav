@@ -1,0 +1,26 @@
+// Item: std.net.UdpSocket.receive_some
+// Category: fails
+// About: receive_some on a socket nothing sends to waits until its .timeout deadline, then fails with TimedOut, matched in a catch arm.
+// Spec: 14.10, 9.6, 5.3, 4.3
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: std.net.bind, timeout, catch, match, return
+// Needs: net
+// expect output: TimedOut
+
+use std.net
+
+fn wait_briefly(sock: UdpSocket) -> String uses Net {
+    const got = sock.receive_some().timeout(100.ms) catch e => match e {
+        NetError.TimedOut(_) => return "TimedOut",
+        _ => return "another error",
+    }
+    `{got.len()} datagrams`
+}
+
+fn main() ! Error {
+    const sock = try net.bind("127.0.0.1:0")
+    print(wait_briefly(sock))
+    sock.close()
+}

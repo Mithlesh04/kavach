@@ -13,6 +13,7 @@
 | [chain-optional-then-upper](chain-optional-then-upper.kav) | chain | positive | `?.upper()`, inside and outside a span |
 | [places-in-a-spawned-task](places-in-a-spawned-task.kav) | places | positive | in a task spawned in a span |
 | [mix-a-reply-record](mix-a-reply-record.kav) | mix | positive | a field of a record |
+| [mix-a-dict-printed-whole](mix-a-dict-printed-whole.kav) | mix | positive | ids in a dict of optionals, printed whole |
 | n/a | edges | | outside a span it is `none`: conformance below |
 | [misuse-an-argument](misuse-an-argument.kav) | misuse | negative | an argument |
 | n/a | fails | | it never fails: outside a span it gives `none` |

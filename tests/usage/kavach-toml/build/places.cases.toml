@@ -1,0 +1,21 @@
+schema = 1
+item = "kavach-toml.build"
+category = "places"
+about = "[build] in {where} is that package's own, and the root's program prints as without it."
+spec = "10.14, 10.17, 10.11"
+since = "1.0.0"
+source = "ai"
+uses = "kavach-toml.workspace.members"
+files = { "kavach.toml" = "[package]\nname = \"notes\"\nversion = \"1.2.0\"\n\n[workspace]\nmembers = [\"tools/*\"]\n{root_build}\n", "tools/sync/kavach.toml" = "[package]\nname = \"sync\"\nversion = \"0.3.0\"\n{member_build}\n", "tools/sync/src/main.kav" = "fn main() {\n    print(\"syncing\")\n}\n" }
+template = '''
+fn main() {
+    print("notes ready")
+}
+'''
+expect_output = ["notes ready"]
+columns = ["name", "where", "root_build", "member_build"]
+rows = [
+  ["root",    "the workspace root's kavach.toml",  "\n[build]\ndisplay_name = \"Notes\"\nidentifier = \"com.example.notes\"", "" ],
+  ["member",  "a member's kavach.toml",            "",                                                                    "\n[build]\ndisplay_name = \"Notes Sync\"\nversion_flag = true" ],
+  ["both",    "both kavach.toml files",            "\n[build]\ncompany = \"Example Ltd\"",                                "\n[build]\ncompany = \"Example Tools\"" ],
+]

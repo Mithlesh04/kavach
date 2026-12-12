@@ -1,0 +1,32 @@
+schema = 1
+item = "set.of"
+category = "mix"
+about = "A for loop over Set.of({days}) visits each day once in the order first written, a match arm guards on a module constant set, and == compares the sets in any order."
+spec = "14.2, 2.2, 1.13, 4.4, 4.3, 1.8, 1.10"
+since = "1.0.0"
+source = "ai"
+uses = "module-constant, for, match, set.contains, operator.compare"
+template = '''
+const weekend = Set.of("sat", "sun")
+
+fn main() {
+    const days = Set.of({days})
+    for day in days {
+        const kind = match day {
+            d if weekend.contains(d) => "rest",
+            "fri" => "short",
+            _ => "work",
+        }
+        print(day, kind)
+    }
+    print(days == weekend)
+}
+'''
+expect_output = ["{out}"]
+columns = ["id", "days", "out"]
+rows = [
+  ["weekend-other-order", '"sun", "sat"',               'sun rest\nsat rest\ntrue'],
+  ["a-week-with-repeats", '"mon", "fri", "mon", "sat"', 'mon work\nfri short\nsat rest\nfalse'],
+  ["case-matters",        '"Sat"',                      'Sat work\nfalse'],
+  ["weekend-repeated",    '"sat", "sun", "sat"',        'sat rest\nsun rest\ntrue'],
+]

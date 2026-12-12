@@ -1,0 +1,36 @@
+schema = 1
+item = "std.time.parse_datetime"
+category = "mix"
+about = "A helper gives a log line's DateTime or none through a match on ok and err, and a for loop counts lines per hour in a dict with if let and ??, then prints the dict: {name}."
+spec = "14.4, 2.2, 2.7, 4.2, 4.3, 4.4, 5.4, 1.11"
+since = "1.0.0"
+source = "ai"
+uses = "match, for, if let, dict, operator.default, string.split"
+template = '''
+use std.time
+
+fn stamp_of(line: String) -> time.DateTime? {
+    match time.parse_datetime(line.split(" ")[0]) {
+        ok(dt) => dt,
+        err(_) => none,
+    }
+}
+
+fn main() {
+    let per_hour: {Int: Int} = {:}
+    for line in [{lines}] {
+        if let dt = stamp_of(line) {
+            per_hour[dt.time.hour] = (per_hour[dt.time.hour] ?? 0) + 1
+        }
+    }
+    print(per_hour)
+}
+'''
+expect_output = ["{out}"]
+columns = ["name", "lines", "out"]
+rows = [
+  ["two-hours",          '"2026-11-04T09:05:30 start", "2026-11-04T09:59:59 tick", "2026-11-04T14:00:00 stop"', "{9: 2, 14: 1}"],
+  ["a-bad-stamp-skipped", '"2026-11-04T25:00:00 late", "2026-11-04T23:10 night", "no stamp here"',            "{23: 1}"],
+  ["midnight-and-ms",    '"2026-11-04T00:00:00.250 a", "2026-11-05T00:30 b", "2026-11-05T12:00 c"',           "{0: 2, 12: 1}"],
+  ["nothing-readable",   '"2026-11-04 09:05:30 x", "09:05:30 y"',                                              "{:}"],
+]

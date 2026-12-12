@@ -8,11 +8,12 @@
 | n/a | forms | | it has one form: the method call |
 | n/a | layout | | made by the tool from the other cases |
 | [inputs-named-function](inputs-named-function.kav) | inputs | positive | a named function |
-| n/a | types | | the item types it takes are in edges and in the group's shapes matrix |
+| [types.matrix.toml](types.matrix.toml) | types | positive, matrix | every built-in value type but the floats, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
+| [types-float.matrix.toml](types-float.matrix.toml) | types | warning, matrix | `Float` and `Float32`, whose `==` with 2.5 warns (1.8); the sample alone, with another, and missing |
 | [nest-in-any](nest-in-any.kav) | nest | positive | inside a list's any |
 | [chain-to-list-sort](chain-to-list-sort.kav) | chain | positive | filter, to_list, sort |
 | n/a | places | | a method call is an expression: nest and recipes show it in lambdas, loops and functions |
-| n/a | mix | | the recipes use it with other features |
+| [mix-in-a-spawned-task.cases.toml](mix-in-a-spawned-task.cases.toml) | mix | positive, 4 rows | in a spawned task, `.wait()` with `catch`, `??` on a dict |
 | [edges.cases.toml](edges.cases.toml) | edges | positive, 6 rows | empty, none pass, all pass, Unicode, tuples, optionals |
 | [misuse-test-gives-int](misuse-test-gives-int.kav) | misuse | negative | a test giving a number |
 | n/a | fails | | it fails only where its lambda does |

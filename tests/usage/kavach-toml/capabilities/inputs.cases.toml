@@ -1,0 +1,28 @@
+schema = 1
+item = "kavach-toml.capabilities.default"
+category = "inputs"
+about = "default = {list} includes Env, so a pub function reads a variable without writing `uses`, and main prints it."
+spec = "8.1, 10.11, 10.13"
+since = "1.0.0"
+source = "ai"
+uses = "env, reveal"
+env = { SHOP_GREETING = "namaste" }
+files = { "kavach.toml" = "[package]\nname = \"shop\"\n\n[capabilities]\ndefault = {list}\n" }
+template = '''
+pub fn greeting() -> String {
+    reveal(env("SHOP_GREETING") catch "unset")
+}
+
+fn main() {
+    print(greeting())
+}
+'''
+expect_output = ["namaste"]
+columns = ["name", "list"]
+rows = [
+  ["env-alone",         "[\"Env\"]" ],
+  ["env-then-console",  "[\"Env\", \"Console\"]" ],
+  ["three",             "[\"Console\", \"Env\", \"Fs\"]" ],
+  ["many",              "[\"Console\", \"Env\", \"Fs\", \"Net\", \"Clock\", \"Random\"]" ],
+  ["with-system",       "[\"Env\", \"System\"]" ],
+]

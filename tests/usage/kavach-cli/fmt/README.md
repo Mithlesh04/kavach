@@ -29,3 +29,7 @@
 | [stages-names-kept](stages-names-kept.kav) | stages | positive | kavach fmt never renames: a name in the wrong style keeps its spelling, which kavach check refuses and kavach fix renames. |
 | n/a | edges | | a file with no line break at its end: a `File:` always ends with one |
 | n/a | misuse | | a path that is neither a `.kav` file nor a folder: an error, but the spec gives no exit code |
+| [chain-then-check](chain-then-check.kav) | chain | positive | kavach fmt sets the layout, so kavach fmt --check after it finds every file formatted and ends with exit code 0. |
+| n/a | layout | | every case here is about layout; each is filed by what it shows (`forms`, `edges`), and the tool's layout variants of them would only be formatted back |
+| n/a | mix | | no setting changes the layout: there is one layout (12.7), and `kavach.toml` has no key for it (10.11) |
+| n/a | types, nest, places | | a command line, not code: it takes words, not typed values; it can't sit inside an expression; it runs from a shell, not from a place in code |

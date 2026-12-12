@@ -1,0 +1,33 @@
+schema = 1
+item = "context"
+category = "inputs"
+about = "context written as {input} goes in front of the error's message."
+spec = "5.7, 1.7"
+since = "1.0.0"
+source = "ai"
+uses = "try, fail, catch"
+template = '''
+fn read_settings(path: String) -> String ! Error {
+    if path != "app.toml" {
+        fail Error(`no file {{path}}`)
+    }
+    "port = 80"
+}
+
+fn load(path: String) -> String ! Error {
+    try read_settings(path) context {text}
+}
+
+fn main() {
+    print(load("x.toml") catch e => `{{e}}`)
+}
+'''
+expect_output = ["{out}"]
+columns = ["input", "text", "out"]
+rows = [
+  ["plain-text", "\"loading settings\"", "loading settings: no file x.toml"],
+  ["a-template-with-a-parameter", "`loading {path}`", "loading x.toml: no file x.toml"],
+  ["a-template-with-a-call", "`loading {path.upper()}`", "loading X.TOML: no file x.toml"],
+  ["a-template-over-lines", "`\n        loading settings\n        `", "loading settings: no file x.toml"],
+  ["text-with-an-escape", "`loading \\`{path}\\``", "loading `x.toml`: no file x.toml"],
+]

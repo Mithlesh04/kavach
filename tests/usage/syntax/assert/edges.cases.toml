@@ -1,0 +1,26 @@
+schema = 1
+item = "assert"
+category = "edges"
+about = "An assert {how} holds."
+spec = "11.8, 1.8"
+since = "1.0.0"
+source = "ai"
+template = '''
+fn main() {
+    {prep}assert {cond}
+    print("ok")
+}
+'''
+expect_output = ["ok"]
+columns = ["name", "how", "prep", "cond"]
+rows = [
+  ["empty-text", "on empty text", "const text = \"\"\n    ", "text == \"\""],
+  ["empty-list", "on an empty list's length", "const items: [Int] = []\n    ", "items.len() == 0"],
+  ["unicode-text", "on text in another script", "const word = \"नमस्ते\"\n    ", "word.len() == 6"],
+  ["largest-int", "on the largest Int", "const top = 9223372036854775807\n    ", "top == 9223372036854775807"],
+  ["smallest-int", "on the smallest Int", "const bottom = -9223372036854775808\n    ", "bottom < 0"],
+  ["nested-lists", "on lists nested two deep", "const grid = [[1, 2], [3]]\n    ", "grid == [[1, 2], [3]]"],
+  ["dicts-in-another-order", "on two dicts with the same keys in another order", "const a = {\"x\": 1, \"y\": 2}\n    ", "a == {\"y\": 2, \"x\": 1}"],
+  ["chain-at-its-bounds", "on a chained comparison at both its bounds", "const n = 0\n    ", "0 <= n <= 0"],
+  ["float-against-a-whole-number", "on a float compared with a whole number written as a float", "const sum = 0.5 + 0.5\n    ", "sum == 1.0"],
+]
