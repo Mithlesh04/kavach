@@ -142,7 +142,8 @@ test "a URL never adds a line to a request" {
 }
 
 /// Answers each request whose head holds only what `http.get` writes
-/// (a `GET` line and its three headers) with 200, any other with 500.
+/// (a `GET` line and its four headers, `accept-encoding` among them,
+/// 14.11.11) with 200, any other with 500.
 fn checker(listener: Listener) ! NetError uses Net {
     const crlf = `\u{D}\n`
     while true {
@@ -155,9 +156,10 @@ fn checker(listener: Listener) ! NetError uses Net {
         const head = (data.text() ?? "").split(`{crlf}{crlf}`)[0]
         const lines = head.split(crlf)
         const first = lines[0].split(" ")
-        const good = lines.len() == 4 and first.len() == 3 and first[0] == "GET" and first[1].starts_with("/") and
+        const good = lines.len() == 5 and first.len() == 3 and first[0] == "GET" and first[1].starts_with("/") and
             plain(first[1]) and first[2] == "HTTP/1.1" and lines[1] == "host: 127.0.0.1" and
-            lines[2] == "content-length: 0" and lines[3] == "connection: close"
+            lines[2] == "accept-encoding: gzip, br, zstd" and lines[3] == "content-length: 0" and
+            lines[4] == "connection: close"
         const status = if good { "200 OK" } else { "500 Bad" }
         conn.write(`HTTP/1.1 {status}{crlf}content-length: 0{crlf}{crlf}`.bytes()) catch e => {}
         conn.close()
@@ -207,8 +209,8 @@ fn hostile_header() -> [String] {
 }
 
 /// Answers each request whose head is a clean request line and the
-/// four headers `http.request` writes for one header with 200, any other
-/// with 500.
+/// five headers `http.request` writes for one header (`accept-encoding`
+/// among them, 14.11.11) with 200, any other with 500.
 fn head_checker(listener: Listener) ! NetError uses Net {
     const crlf = `\u{D}\n`
     while true {
@@ -221,9 +223,10 @@ fn head_checker(listener: Listener) ! NetError uses Net {
         const lines = (data.text() ?? "").split(`{crlf}{crlf}`)[0].split(crlf)
         const first = lines[0].split(" ")
         const given = (lines.get(2) ?? "").split(": ")
-        const good = lines.len() == 5 and first.len() == 3 and token(first[0]) and first[1] == "/" and
+        const good = lines.len() == 6 and first.len() == 3 and token(first[0]) and first[1] == "/" and
             first[2] == "HTTP/1.1" and lines[1] == "host: 127.0.0.1" and token(given[0]) and
-            sendable(lines[2]) and lines[3] == "content-length: 0" and lines[4] == "connection: close"
+            sendable(lines[2]) and lines[3] == "accept-encoding: gzip, br, zstd" and
+            lines[4] == "content-length: 0" and lines[5] == "connection: close"
         const status = if good { "200 OK" } else { "500 Bad" }
         conn.write(`HTTP/1.1 {status}{crlf}content-length: 0{crlf}{crlf}`.bytes()) catch e => {}
         conn.close()
