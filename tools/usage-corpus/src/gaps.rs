@@ -9,12 +9,13 @@
 //!
 //! An item folder accounts for each category of format.md with a case,
 //! or with a README row that links one or says `n/a` with its reason; it
-//! has a positive case and a negative or failure case. A type family's
-//! group accounts for its dimensions the same way. A `habits` folder is a
-//! language, not an item, so it only needs a case. Until the item catalog
-//! exists (docs/architecture/usage-tests.md), every item needs every
-//! category, and `shapes` isn't asked for, as which types are collections
-//! comes from the catalog.
+//! has a positive case and a negative or failure case, unless its README
+//! marks both `misuse` and `fails` `n/a` (an experimental item, spec
+//! 12.8). A type family's group accounts for its dimensions the same
+//! way. A `habits` folder is a language, not an item, so it only needs a
+//! case. Until the item catalog exists (docs/architecture/usage-tests.md),
+//! every item needs every category, and `shapes` isn't asked for, as which
+//! types are collections comes from the catalog.
 
 use super::case::{self, Kind};
 use std::collections::BTreeSet;
@@ -23,7 +24,14 @@ use std::process::ExitCode;
 use toml::Value;
 
 /// The groups that are no type family (format.md, "Where a test goes").
-const NOT_TYPES: [&str; 5] = ["syntax", "operators", "habits", "kavach-cli", "kavach-toml"];
+const NOT_TYPES: [&str; 6] = [
+    "syntax",
+    "operators",
+    "habits",
+    "kavach-cli",
+    "kavach-toml",
+    "gpu",
+];
 
 /// The dimensions every type family has.
 const TYPE_DIMENSIONS: [&str; 5] = ["limits", "literals", "declare", "convert", "ops"];
@@ -86,6 +94,8 @@ struct Covered {
     kinds: BTreeSet<&'static str>,
     /// Its case files, and the cases its README links.
     cases: usize,
+    /// The categories its README marks `n/a` with a reason.
+    not_applicable: BTreeSet<String>,
 }
 
 /// A folder's case files and its README's rows.
@@ -146,6 +156,9 @@ fn readme_rows(text: &str) -> Covered {
         for word in words.split(',') {
             let word = word.trim().split([' ', ':', '(']).next().unwrap_or("");
             c.words.insert(word.to_string());
+            if !linked {
+                c.not_applicable.insert(word.to_string());
+            }
         }
     }
     c
@@ -176,7 +189,12 @@ fn item_facts(c: &Covered, habits: bool) -> Vec<String> {
     if !c.kinds.contains("positive") {
         out.push("no positive case".to_string());
     }
-    if !c.kinds.contains("negative") && !c.kinds.contains("failure") {
+    // An item that can't be misused and can't fail, as an experimental
+    // item whose cases are `basic` only (spec 12.8), says so with `n/a`.
+    let none_wrong = ["misuse", "fails"]
+        .iter()
+        .all(|w| c.not_applicable.contains(*w));
+    if !c.kinds.contains("negative") && !c.kinds.contains("failure") && !none_wrong {
         out.push("no negative or failure case".to_string());
     }
     out
@@ -224,6 +242,11 @@ mod tests {
         assert_eq!(facts[1..], ["no negative or failure case"]);
         let only_bad = readme_rows("| [a](a.kav) | basic | negative | a |\n");
         assert_eq!(item_facts(&only_bad, false)[1..], ["no positive case"]);
+        let basic_only = readme_rows(
+            "| [a](a.kav) | basic | positive | a |\n| n/a | misuse, fails | | experimental (12.8) |\n",
+        );
+        let facts = item_facts(&basic_only, false);
+        assert_eq!(facts.len(), 1, "only the missing categories: {facts:?}");
     }
 
     #[test]

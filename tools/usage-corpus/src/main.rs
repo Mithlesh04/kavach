@@ -39,6 +39,7 @@ mod index;
 mod map;
 mod show;
 mod spec_gaps;
+mod spec_names;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

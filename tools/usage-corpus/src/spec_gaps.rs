@@ -6,7 +6,7 @@
 //!
 //! - A section of `docs/spec/` that no case's `Spec:` header cites, itself
 //!   or by one of its subsections, unless the corpus README's table
-//!   "Spec sections with no cases" gives it a reason.
+//!   "Spec items with no cases" gives it a reason.
 //! - A function or method the standard library's chapters (14 and 15)
 //!   write as `` `module.name(` `` whose name no case uses; a type's own
 //!   function, `` `List.capacity(` ``, anywhere in the spec, which no case
@@ -101,6 +101,7 @@ pub(super) fn spec_gaps(root: &Path) -> Vec<String> {
             }
         }
     }
+    out.extend(super::spec_names::name_gaps(&spec, &written, &excused));
     out
 }
 
@@ -140,7 +141,7 @@ fn declared_type(line: &str) -> Option<String> {
 }
 
 /// A Markdown file's numbered headings: `## 14.3 Text` is `("14.3", "Text")`.
-fn headings(text: &str) -> Vec<(String, String)> {
+pub(super) fn headings(text: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for line in text.lines() {
         let hashes = line.len() - line.trim_start_matches('#').len();
@@ -190,10 +191,11 @@ fn calls(text: &str) -> Vec<(String, String)> {
     out
 }
 
-/// The sections the corpus README's table says need no case:
-/// `| 13.1 | why |` rows under "Spec sections with no cases".
-fn excused(readme: &str) -> BTreeSet<String> {
-    let Some(start) = readme.find("## Spec sections with no cases") else {
+/// The sections and names the corpus README's table says need no case:
+/// `| 13.1 | why |` and `` | `KAVACH_CLIF` | why | `` rows under "Spec
+/// items with no cases".
+pub(super) fn excused(readme: &str) -> BTreeSet<String> {
+    let Some(start) = readme.find("## Spec items with no cases") else {
         return BTreeSet::new();
     };
     let body = &readme[start..];
@@ -202,8 +204,8 @@ fn excused(readme: &str) -> BTreeSet<String> {
         .lines()
         .filter_map(|l| l.strip_prefix('|'))
         .filter_map(|l| l.split('|').next())
-        .map(str::trim)
-        .filter(|s| s.starts_with(|c: char| c.is_ascii_digit()))
+        .map(|s| s.trim().trim_matches('`'))
+        .filter(|s| !s.is_empty() && *s != "Item" && !s.starts_with('-'))
         .map(str::to_string)
         .collect()
 }
@@ -351,10 +353,10 @@ mod tests {
 
     #[test]
     fn only_the_table_s_sections_are_excused() {
-        let readme = "## Groups\n| 1.1 | not this |\n## Spec sections with no cases\n\n\
-                      | Section | Why |\n|---|---|\n| 8.9 | plan |\n| 13.1 | measure |\n\
+        let readme = "## Groups\n| 1.1 | not this |\n## Spec items with no cases\n\n\
+                      | Item | Why |\n|---|---|\n| 8.9 | plan |\n| `KAVACH_CLIF` | debug |\n\
                       ## Not covered yet\n| 2.2 | no |\n";
         let got: Vec<String> = excused(readme).into_iter().collect();
-        assert_eq!(got, ["13.1", "8.9"]);
+        assert_eq!(got, ["8.9", "KAVACH_CLIF"]);
     }
 }
