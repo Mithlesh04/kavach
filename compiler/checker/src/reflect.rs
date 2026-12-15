@@ -80,8 +80,22 @@ impl Checker<'_> {
         args: &[Arg],
         span: Span,
     ) -> Option<Ty> {
-        if !args.is_empty() || name.name != "members" {
+        if name.name != "members" {
             return None;
+        }
+        if !args.is_empty() {
+            // A type may have a `members` of its own, which takes some.
+            let own = (self.methods.get(&def)).is_some_and(|m| m.contains_key("members"));
+            let ty = matches!(self.res.defs[def].kind, DefKind::Type | DefKind::Builtin);
+            if own || !ty {
+                return None;
+            }
+            self.error(
+                name.span,
+                Code::Arguments,
+                "`members` takes no arguments: ask for one member with `x.has_member(\"id\")` (spec 14.32)",
+            );
+            return Some(Ty::Error);
         }
         let rows = match self.res.defs[def].kind {
             DefKind::Type | DefKind::Builtin => {

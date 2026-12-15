@@ -1,0 +1,11 @@
+// Rule: `T.members()` takes no arguments: whether one member is there is asked with `x.has_member(name)`.
+// Spec: 14.32
+// expect compile error
+
+type Order {
+    id: Int
+}
+
+fn main() {
+    print(Order.members("id"))      // error: `members` takes no arguments
+}
