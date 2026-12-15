@@ -80,6 +80,8 @@ impl Checker<'_> {
     /// through `?.` (its arguments may never be worked out, 2.7) and a
     /// wait with a time limit, `w.timeout(d)` (9.6).
     pub(crate) fn note_spawn_parts(&mut self, x: &Expr) {
+        // Its error goes to the task that waits (spec 8.7).
+        self.check_secret_error(x, "spawn");
         let ExprKind::Call { callee, args, .. } = &x.kind else {
             return;
         };

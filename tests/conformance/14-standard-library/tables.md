@@ -31,3 +31,6 @@ Conformance tests for std.table (14.34): tables of records, their columns and me
 | 14.34 | [csv-tabs-separate-with-sep.kav](csv-tabs-separate-with-sep.kav) | `sep:` is the character between CSV cells, `','` unless given; reading and writing take it. | runs |
 | 14.34 | [csv-written-cells-are-quoted-only-when-needed.kav](csv-written-cells-are-quoted-only-when-needed.kav) | writing CSV gives a line of column names, then a line for each row; a cell is quoted only when it holds the separator, a quote or a line break, and `none` is an empty cell. | runs |
 | 14.34 | [csv-cells-are-written-as-print-writes-them.kav](csv-cells-are-written-as-print-writes-them.kav) | a CSV cell is written as `print` writes its field: a `Float32`'s own digits, `NaN`, `inf` and `-0.0`; reading takes them back. | runs |
+| 14.34, 8.7 | [table-a-secret-column-is-secret.kav](table-a-secret-column-is-secret.kav) | The column of a `secret` field of a table is a secret. | compile error |
+| 14.34, 8.7 | [table-describe-leaves-out-secret-columns.kav](table-describe-leaves-out-secret-columns.kav) | `t.describe()` leaves out the column of a `secret` field. | runs |
+| 14.34, 8.7 | [csv-errors-hide-secret-cells.kav](csv-errors-hide-secret-cells.kav) | A `CsvError` shows the cell of a `secret` field as `<secret>`. | runs |

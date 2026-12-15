@@ -7,6 +7,7 @@
 //! Which variables hold one is in `secret_flow.rs`.
 
 use crate::checker::Checker;
+use crate::secret_flow::Reach;
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -52,6 +53,16 @@ impl Checker<'_> {
         }
     }
 
+    /// The default value of parameter `p`, of type `ty`, of function
+    /// `of`: a secret only for a `secret` parameter (spec 8.7).
+    pub(crate) fn param_default(&mut self, p: &Param, ty: &crate::ty::Ty, of: &str) {
+        let Some(default) = &p.default else { return };
+        self.check_expect(default, ty);
+        if !p.is_secret {
+            self.check_secret_arg(default, "argument", &p.name.name, &format!("`{of}`"));
+        }
+    }
+
     /// A field of record `def` set with `with`: as in the record's literal,
     /// only a `secret` field may take a secret (spec 8.7).
     pub(crate) fn check_with_secret(
@@ -78,9 +89,19 @@ impl Checker<'_> {
     /// Reports `hit` now when it is a secret already, or once every
     /// variable's secrecy is known when it is a variable (`secret_flow.rs`).
     pub(crate) fn report_secret(&mut self, hit: Hit, message: String) {
+        self.report_hit(hit, message, false);
+    }
+
+    /// `report_secret`; `gives_back` for the result of a function itself.
+    fn report_hit(&mut self, hit: Hit, message: String, gives_back: bool) {
         match hit.var {
             None => self.error(hit.span, Code::Secret, message),
-            Some(def) => self.secret_flow.reaches.push((def, hit.span, message)),
+            Some(def) => self.secret_flow.reaches.push(Reach {
+                def,
+                span: hit.span,
+                message,
+                gives_back,
+            }),
         }
     }
 
@@ -107,6 +128,24 @@ impl Checker<'_> {
                         var: Some(def),
                         it: false,
                     })
+                }
+            }
+            // In a method, what it is called on, which may be a secret
+            // (`secret_methods.rs`): the method stands for its `self`.
+            ExprKind::SelfValue => out.extend(self.current_fn.map(|f| Hit {
+                span: e.span,
+                name: "self".to_string(),
+                var: Some(f),
+                it: false,
+            })),
+            // `t["pin"]` of a table, a `secret` column (spec 14.34).
+            ExprKind::Index { base, index }
+                if self.secret.contains(&crate::user_index::at(base, index)) =>
+            {
+                if let ExprKind::Str(parts) = &index.kind
+                    && let [StrPart::Text(column)] = parts.as_slice()
+                {
+                    out.push(now(column.clone()));
                 }
             }
             // `env(…)` (spec 10.13), or a function whose result is
@@ -266,7 +305,7 @@ impl Checker<'_> {
                     "`{secret}` is secret, so `{name}` can't return it: write `-> secret …` for its result (spec 8.7), or use `reveal(…)` if you really mean to"
                 )
             };
-            self.report_secret(hit, message);
+            self.report_hit(hit, message, name != "this lambda");
         }
     }
 }

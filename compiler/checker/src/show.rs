@@ -41,17 +41,23 @@ impl Checker<'_> {
         }
     }
 
-    /// An anonymous record's fields: `(id: Int, nick?: String)`.
+    /// An anonymous record's fields: `(id: Int, secret key: String, nick?:
+    /// String)`.
     /// They show in the order first written (spec 2.14).
     pub(crate) fn show_fields(&self, fs: &[(String, Ty)], made: &Made) -> String {
         let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
         self.made.facts.sort_fields(&mut fs, |f| &f.0);
         let shown: Vec<String> = (fs.into_iter())
-            .map(|(n, t)| match self.inf.resolve_keep(t) {
-                Ty::Optional(inner) if made.has_default(n) => {
-                    format!("{n}?: {}{}", self.show_in(&inner), json_as(made, n))
+            .map(|(n, t)| {
+                // As the record it is made from declares it (2.24).
+                let secret = if made.is_secret(n) { "secret " } else { "" };
+                let json = json_as(made, n);
+                match self.inf.resolve_keep(t) {
+                    Ty::Optional(inner) if made.has_default(n) => {
+                        format!("{secret}{n}?: {}{json}", self.show_in(&inner))
+                    }
+                    _ => format!("{secret}{n}: {}{json}", self.show_in(t)),
                 }
-                _ => format!("{n}: {}{}", self.show_in(t), json_as(made, n)),
             })
             .collect();
         format!("({})", shown.join(", "))

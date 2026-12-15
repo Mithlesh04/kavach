@@ -189,8 +189,34 @@ fn take<R>(inout into: Rows<R>, cells: [String], line: Int) -> R? ! CsvError {
         }
     }
     json.decode_texts<R>(names, texts) catch e => {
-        fail refused(e, line, into.header, cells)
+        fail refused(e, line, into.header, shown<R>(into.header, cells))
     }
+}
+
+/// `cells` as an error may show them: those of a `secret` field of `R`
+/// (2.11) as `<secret>`.
+fn shown<R>(header: [String], cells: [String]) -> [String]
+    require header.len() == cells.len()
+{
+    const hidden = secrets<R>()
+    let out = cells
+    for (i, name) in header.enumerate() {
+        if hidden.contains(name) {
+            out[i] = "<secret>"
+        }
+    }
+    out
+}
+
+/// The names of `R`'s `secret` fields (2.11), as its schema marks them.
+pub fn secrets<R>() -> [String] {
+    let out: [String] = []
+    for (name, field) in json.schema<R>().get("properties").object() ?? {:} {
+        if field.get("writeOnly").bool() ?? false {
+            out.push(name)
+        }
+    }
+    out
 }
 
 /// Reads the line of column names.

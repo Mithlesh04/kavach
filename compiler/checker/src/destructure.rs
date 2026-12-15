@@ -143,10 +143,14 @@ impl Checker<'_> {
             self.check_expect(d, &ty);
             self.binding = outer;
         }
-        // Taken from a secret field, every name in it holds a secret (8.7).
-        if secret {
-            for def in self.bound(pat) {
+        // Taken from a secret field, or given a secret default, every name
+        // in it holds a secret (8.7).
+        for def in self.bound(pat) {
+            if secret {
                 self.secret_defs.insert(def);
+            }
+            if let Some(d) = default {
+                self.flow_into(def, d);
             }
         }
         match &pat.kind {
@@ -288,9 +292,9 @@ impl Checker<'_> {
                 }
                 _ => return self.not_a_record(p, &ty),
             },
-            Ty::Anon(fs, _) => fs
+            Ty::Anon(fs, made) => fs
                 .iter()
-                .map(|(n, t)| (n.clone(), t.clone(), false))
+                .map(|(n, t)| (n.clone(), t.clone(), made.is_secret(n)))
                 .collect(),
             Ty::Error => Vec::new(),
             _ => return self.not_a_record(p, &ty),

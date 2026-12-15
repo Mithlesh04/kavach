@@ -195,8 +195,9 @@ pub enum Ty {
 
 /// What a type made from a record (`User without password`, spec 2.24)
 /// keeps besides its fields' types. Empty for an anonymous record written
-/// out. Types are equal whatever their `Made`, but for being `partial`
-/// and for other names in JSON: the shape is the type.
+/// out. Types are equal whatever their `Made`, but for being `partial`,
+/// for other names in JSON and for their `secret` fields (8.7): the shape
+/// is the type.
 #[derive(Clone, Debug, Default)]
 pub struct Made(pub Option<std::sync::Arc<MadeFrom>>);
 
@@ -223,7 +224,9 @@ pub struct MadeFrom {
 
 impl PartialEq for Made {
     fn eq(&self, other: &Made) -> bool {
-        self.is_partial() == other.is_partial() && self.json() == other.json()
+        self.is_partial() == other.is_partial()
+            && self.json() == other.json()
+            && self.secrets() == other.secrets()
     }
 }
 
@@ -261,6 +264,27 @@ impl Made {
             .as_ref()
             .map(|m| m.written.as_str())
             .filter(|w| !w.is_empty())
+    }
+
+    /// The mark of an anonymous record whose fields `names` are `secret`;
+    /// none when `names` is empty.
+    pub fn with_secrets(names: Vec<String>) -> Made {
+        if names.is_empty() {
+            return Made::default();
+        }
+        Made(Some(std::sync::Arc::new(MadeFrom {
+            secret: names,
+            ..Default::default()
+        })))
+    }
+
+    /// The names of the `secret` fields, sorted.
+    fn secrets(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = (self.0.iter())
+            .flat_map(|m| m.secret.iter().map(|s| s.as_str()))
+            .collect();
+        names.sort_unstable();
+        names
     }
 
     /// Whether field `name` is secret.

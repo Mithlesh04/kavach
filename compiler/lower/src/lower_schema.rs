@@ -10,7 +10,7 @@
 
 use crate::lower::{Lowered, Lowerer};
 use kavach_ast as ast;
-use kavach_checker::{Prim, Ty};
+use kavach_checker::{Made, Prim, Ty};
 use kavach_kir::ir::{self, ExprKind as K, Shape, Type};
 use kavach_runtime_core::json::{self, Tree};
 
@@ -304,12 +304,14 @@ impl<'a> Lowerer<'a> {
                     // An anonymous record (spec 2.14) has no name.
                     Shape::Record { name, fields, .. } if name.is_empty() => {
                         let fields = fields.clone();
+                        let secret = fields.iter().filter(|f| f.secret);
+                        let secret = secret.map(|f| f.name.clone()).collect();
                         let mut fields = (fields.iter())
                             .map(|f| Some((f.name.clone(), self.checker_ty(f.ty)?)))
                             .collect::<Option<Vec<_>>>()?;
                         // The checker's anonymous records are by name.
                         fields.sort_by(|a, b| a.0.cmp(&b.0));
-                        Some(Ty::Anon(fields, Default::default()))
+                        Some(Ty::Anon(fields, Made::with_secrets(secret)))
                     }
                     // A generic record's instance keeps its type arguments:
                     // `Page<Item>`'s fields are described with `T` as `Item`.

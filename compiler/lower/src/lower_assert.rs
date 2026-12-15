@@ -35,6 +35,12 @@ impl<'a> Lowerer<'a> {
             return Ok(());
         };
         let at = |kind, ty| ir::Expr { kind, ty, line };
+        // A side made from a secret isn't shown (spec 8.7).
+        let hidden = |side: &ast::Expr| {
+            let at = (side.span.start, side.span.end);
+            self.c.made.secret_sides.contains(&at)
+        };
+        let (hide_a, hide_b) = (hidden(l), hidden(r));
         let (l, r) = (self.expr(l)?, self.expr(r)?);
         let r = self.coerce(r, l.ty)?;
         let l = self.coerce(l, r.ty)?;
@@ -54,12 +60,16 @@ impl<'a> Lowerer<'a> {
             Type::Bool,
         );
         let string = self.str_type();
+        let shown = |hide: bool, side, ty| match hide {
+            true => at(K::Str("<secret>".into()), string),
+            false => at(K::Local(side), ty),
+        };
         let message = at(
             K::Format(vec![
                 at(K::Str(format!("assertion failed: {text} (left: ")), string),
-                at(K::Local(a), a_ty),
+                shown(hide_a, a, a_ty),
                 at(K::Str(", right: ".into()), string),
-                at(K::Local(b), b_ty),
+                shown(hide_b, b, b_ty),
                 at(K::Str(")".into()), string),
             ]),
             string,

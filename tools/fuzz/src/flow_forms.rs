@@ -45,7 +45,7 @@ pub(crate) fn secret(g: &mut Gen, slot: &Slot) -> Form {
             "print(m_t)".into(),
         ]
     };
-    let (name, lines): (&str, Vec<String>) = match g.rng.below(23) {
+    let (name, lines): (&str, Vec<String>) = match g.rng.below(28) {
         0 => ("print", vec!["print({})".into()]),
         1 => ("method", vec!["print({}.upper())".into()]),
         2 => ("length", vec!["print({}.len())".into()]),
@@ -68,6 +68,36 @@ pub(crate) fn secret(g: &mut Gen, slot: &Slot) -> Form {
         19 => (
             "plain-field",
             vec!["const m_n = MNote(text: {})".into(), "print(m_n)".into()],
+        ),
+        // Through a change of type (decision 0292).
+        23 => {
+            return field(
+                "plain-record",
+                &["const m_r: ({}: String) = m_c.only({})", "print(m_r)"],
+            );
+        }
+        24 => {
+            return field(
+                "record-in-a-list",
+                &["const m_r: [({}: String)] = [m_c.only({})]", "print(m_r)"],
+            );
+        }
+        25 => {
+            return field(
+                "field-pattern",
+                &["const {{}: m_v} = m_c.only({})", "print(m_v)"],
+            );
+        }
+        26 => ("own-method", vec!["{}.m_shout()".into()]),
+        27 => (
+            "error",
+            vec![
+                "const m_n = Int({}) catch m_e => {".into(),
+                "    print(m_e)".into(),
+                "    0".into(),
+                "}".into(),
+                "print(m_n)".into(),
+            ],
         ),
         20 => ("dict", vec!["print({\"k\": {}})".into()]),
         21 => (
@@ -118,6 +148,14 @@ fn card(name: &'static str, lines: Vec<String>) -> Form {
     all.extend(lines);
     let all: Vec<&str> = all.iter().map(String::as_str).collect();
     swap(name, "secret", &all, "m_c.number", "m_c.holder")
+}
+
+/// The card, then `lines` with the name of the secret or the plain field
+/// for `{}`.
+fn field(name: &'static str, lines: &[&str]) -> Form {
+    let mut all = vec!["const m_c = MCard(holder: \"h\", number: \"4111\")"];
+    all.extend(lines);
+    swap(name, "secret", &all, "number", "holder")
 }
 
 /// A `String` variable of the program given the secret, then printed.

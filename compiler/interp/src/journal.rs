@@ -326,6 +326,7 @@ impl<'a> Interp<'a> {
         let task = self.task;
         agent.replays.borrow_mut().retain(|w| w.task.id != task);
         let outcome = match &result {
+            Ok(_) if r.f.ret_secret => Some("ok <secret>".to_string()),
             Ok(v) => Some(format!("ok {}", v.display_code())),
             Err(Flow::Fail(e)) => Some(format!("error {}", e.display_code())),
             Err(_) => panicked.map(|why| {

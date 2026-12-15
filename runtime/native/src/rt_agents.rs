@@ -20,12 +20,19 @@ use std::cell::RefCell;
 use std::sync::{Mutex, OnceLock};
 
 /// A started agent: its guard, and from its description, every capability
-/// method's name and parameters (secret or not), and each approval's
-/// condition as written.
+/// method (`Called`), and each approval's condition as written.
 pub struct Started {
     pub guard: Guard,
-    calls: Vec<(String, Vec<(String, bool)>)>,
+    calls: Vec<Called>,
     approvals: Vec<String>,
+}
+
+/// A capability's method, or a handler of the agent: its name, its parameters (secret or not), and
+/// whether its result is a secret (spec 8.7).
+struct Called {
+    name: String,
+    params: Vec<(String, bool)>,
+    gives_secret: bool,
 }
 
 /// A call being checked: its agent, and while a rule is checked, whether
@@ -141,8 +148,9 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             IN_CALL.with(|n| n.set(n.get() + 1));
             let handle = a as usize;
             let (call, shown) = with_agent(handle, |s| {
-                let (call, params) = &s.calls[b as usize];
-                (call.clone(), shown(call, params, c))
+                let called = &s.calls[b as usize];
+                let call = &called.name;
+                (call.clone(), shown(call, &called.params, c))
             });
             let prompt_bytes = match call == "Ai.ask" {
                 true => with_str(slots(c)[0] as i64, str::len),
@@ -275,7 +283,9 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
             let Some(p) = pending else {
                 return 0;
             };
+            let hidden = gives_secret(p.agent, &p.check.call);
             let result = match b {
+                1 if hidden => "ok <secret>".to_string(),
                 0 => format!("denied: {}", p.check.refused.clone().unwrap_or_default()),
                 1 => match first(c) {
                     None => "ok".to_string(),
@@ -312,6 +322,14 @@ pub fn agent_op(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
         }
         _ => 0,
     }
+}
+
+/// Whether agent `handle`'s capability call or handler `name` gives a
+/// secret (`-> secret T`, spec 8.7).
+pub(crate) fn gives_secret(handle: usize, name: &str) -> bool {
+    with_agent(handle, |s| {
+        s.calls.iter().any(|m| m.gives_secret && m.name == name)
+    })
 }
 
 pub fn with_agent<R>(handle: usize, f: impl FnOnce(&mut Started) -> R) -> R {
@@ -398,7 +416,11 @@ fn start(description: &str, line: i32) -> Started {
                     (text(pair.first()).unwrap_or_default(), secret)
                 })
                 .collect();
-            (text(parts.first()).unwrap_or_default(), params)
+            Called {
+                name: text(parts.first()).unwrap_or_default(),
+                params,
+                gives_secret: matches!(parts.get(2), Some(Tree::Bool(true))),
+            }
         })
         .collect();
     Started {

@@ -85,7 +85,7 @@ ok: 214 records, each following the one before, each signed by the key
 
 At the first record that breaks the chain, it says which and why, and exits with 1: `record 37 at line 112: its prev is not the hash of record 36`, `record 1 at line 1: its prev is not 64 zeros, so records before it are missing`, `record 37 at line 112: it is not signed by the key`. Without `--key`, signatures are not checked, and the line says so. Removing records from the end of a log breaks no chain: a copy of the last record's hash kept elsewhere, or the collector's copy of every entry (`otlp: true`), shows it.
 
-The audit log is append-only. Secret values (8.7) appear as `<secret>`.
+The audit log is append-only. Secret values (8.7) appear as `<secret>`: an argument of a `secret` parameter, a `secret` field, and the result of a `-> secret T` method.
 
 **An audit log that can't be written** (a full disk, a folder that went away) never lets an agent go on unrecorded ([decision 0073](../../decisions/0073-durable-agents-across-restarts.md)). An entry is written after its call, so the entry that fails is printed to standard error instead, with a line saying the audit log can't be written. From then on, each of the agent's calls first tries to write a line to the log, `audit log writable again (1 entry printed to standard error)`. Until that works, the call is refused with `Denied`, `the audit log can't be written: No space left on device (os error 28)`, without running, and the rest of the program goes on:
 

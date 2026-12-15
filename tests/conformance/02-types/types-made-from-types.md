@@ -13,6 +13,9 @@ Conformance tests for spec section [2.24 Types made from other types](../../../d
 | 2.24 | [made-types-take-a-record-not-an-optional.kav](made-types-take-a-record-not-an-optional.kav) | An optional before `without` or `only` is a compile error whose help makes the result optional. | compile error |
 | 2.24 | [made-types-from-a-generic-record.kav](made-types-from-a-generic-record.kav) | A form on a generic record takes its type arguments: `Pair<Int, String> without right` is `(left: Int)`. | runs |
 | 2.24 | [made-types-keep-secret-fields.kav](made-types-keep-secret-fields.kav) | A `secret` field kept by `only` or `without` stays secret. | runs |
+| 2.24, 8.7 | [a-secret-field-fits-no-plain-one.kav](a-secret-field-fits-no-plain-one.kav) | A value with a `secret` field, made with `only` or `without`, fits no type where the field isn't `secret`. | compile error |
+| 2.24, 8.7 | [a-plain-field-fits-no-secret-one.kav](a-plain-field-fits-no-secret-one.kav) | A record whose field isn't `secret` fits no type where it is; a literal written where the type is expected does. | compile error |
+| 2.24, 8.7 | [changes-put-no-secret-in-a-plain-field.kav](changes-put-no-secret-in-a-plain-field.kav) | `x with changes` can't put a `secret` field of the changes in a field of `x` that isn't `secret`. | compile error |
 | 2.24 | [made-types-keep-default-values.kav](made-types-keep-default-values.kav) | A kept field with a default value, or one that may be left out, may be left out of a literal. | runs |
 | 2.24 | [made-types-with-several-names-go-in-parentheses.kav](made-types-with-several-names-go-in-parentheses.kav) | Where a `,` could end the type, a form naming two or more fields is written in parentheses. | runs |
 | 2.24 | [made-types-are-optional-in-parentheses.kav](made-types-are-optional-in-parentheses.kav) | An optional of a made type is written in parentheses, `(User without password)?`. | runs |

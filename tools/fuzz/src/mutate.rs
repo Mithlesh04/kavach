@@ -290,6 +290,12 @@ type MCard {
 type MNote {
     text: String
 }
+
+extend String {
+    fn m_shout(self) {
+        print(self)
+    }
+}
 ";
 
 const VARIANT: &str = "

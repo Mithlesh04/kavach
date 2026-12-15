@@ -124,7 +124,10 @@ pub(crate) fn run(op: RtOp, a: i64, b: i64, c: i64, code: i64, line: i32) -> i64
                 let at = all.iter().position(|r| r.task == me);
                 at.map(|i| all.remove(i))
             };
-            let shown = left.as_ref().map(|_| {
+            let shown = left.as_ref().map(|r| {
+                if b == 1 && crate::rt_agents::gives_secret(a as usize, &r.handler) {
+                    return "<secret>".to_string();
+                }
                 let ty = match crate::shapes::shape(obj(c).ty()) {
                     Shape::Tuple(ts) => ts.first().copied().unwrap_or(kavach_kir::Type::Unit),
                     _ => kavach_kir::Type::Unit,

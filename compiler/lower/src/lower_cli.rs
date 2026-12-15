@@ -85,6 +85,7 @@ impl<'a> Lowerer<'a> {
                 };
                 // A flag shows its default, not its type (spec 14.6).
                 let note = match (&f.default, &f.ty.kind) {
+                    (Some(_), _) if f.is_secret => "(default <secret>)".into(),
                     (Some(d), _) => format!("(default {})", self.text(d.span)),
                     (None, _) if is_flag(&f.ty) => "(default false)".into(),
                     (None, TypeKind::Optional(_)) => "(optional)".into(),
@@ -148,7 +149,12 @@ impl<'a> Lowerer<'a> {
             spec.push(format!(
                 "{}|{}|{kind}|{}",
                 option(&f.name.name),
-                required as u8,
+                match (required, f.is_secret) {
+                    (false, false) => "",
+                    (true, false) => "required",
+                    (false, true) => "secret",
+                    (true, true) => "required secret",
+                },
                 self.text(f.ty.span).trim_end_matches('?')
             ));
             slots.push(self.optional_type(plain));

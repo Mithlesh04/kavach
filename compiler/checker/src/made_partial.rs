@@ -127,8 +127,8 @@ impl Checker<'_> {
         let t = self.value(base, None);
         let ct = self.value(changes, None);
         let shown = self.show(&ct);
-        let given = match self.inf.resolve(&ct) {
-            Ty::Anon(fs, made) if made.is_partial() => fs,
+        let (given, marks) = match self.inf.resolve(&ct) {
+            Ty::Anon(fs, made) if made.is_partial() => (fs, made),
             Ty::Error => return Ty::Error,
             _ => {
                 let message = format!(
@@ -139,12 +139,17 @@ impl Checker<'_> {
             }
         };
         let (own, plain) = match self.inf.resolve(&t) {
-            Ty::Anon(fs, made) => (fs.clone(), Ty::Anon(fs, made)),
+            Ty::Anon(fs, made) => {
+                let own = (fs.iter())
+                    .map(|(n, t)| (n.clone(), t.clone(), made.is_secret(n)))
+                    .collect::<Vec<_>>();
+                (own, Ty::Anon(fs, made))
+            }
             Ty::Adt(def, args) => match self.types.get(&def).map(|i| i.shape.clone()) {
                 Some(Shape::Record(infos)) => {
                     let subst = self.subst_of(def, &args);
                     let fs = (infos.iter())
-                        .map(|f| (f.name.clone(), self.inf.subst(&f.ty, &subst)))
+                        .map(|f| (f.name.clone(), self.inf.subst(&f.ty, &subst), f.secret))
                         .collect();
                     (fs, Ty::Adt(def, args))
                 }
@@ -155,7 +160,7 @@ impl Checker<'_> {
         };
         let whole = self.show(&t);
         for (name, ty) in given {
-            let Some((_, field)) = own.iter().find(|(n, _)| *n == name) else {
+            let Some((_, field, secret)) = own.iter().find(|(n, ..)| *n == name) else {
                 let message = format!(
                     "`{whole}` has no field `{name}`, and the changes, `{shown}`, have it: `with` can't set it (spec 2.24)"
                 );
@@ -173,6 +178,13 @@ impl Checker<'_> {
                     crate::op_impls::a_shown(&self.show(&ty))
                 );
                 self.error(changes.span, Code::TypeMismatch, message);
+            }
+            // As when the record is made (spec 8.7).
+            if marks.is_secret(&name) && !secret {
+                let message = format!(
+                    "`{name}` is secret in the changes, `{shown}`, so it can't go into the field `{name}` of `{whole}`, which isn't `secret`; leave it out with `.without({name})`, or mark the field `secret` (spec 8.7)"
+                );
+                self.error(changes.span, Code::Secret, message);
             }
         }
         // A new value, not frozen (spec 2.20).

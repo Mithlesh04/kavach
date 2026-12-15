@@ -17,7 +17,7 @@ type User {
 }
 
 type PublicUser = User without password        // (id: Int, name: String, email: String, nick?: String)
-type Login = User only email, password         // (email: String, password: String)
+type Login = User only email, password         // (email: String, secret password: String)
 
 fn public(u: User) -> PublicUser {
     u.without(password)
@@ -35,7 +35,7 @@ The words are written in type positions and worked out when compiling. A type ma
 - **The result is an anonymous record** (2.14). It matches structurally: `User only id, name` is the same type as `(id: Int, name: String)` written out. Each kept field has its type, and stays one that may be left out when it was one (`nick?: String`, 2.4).
 - **Nothing else comes with it:** no methods, no `invariant`s, no interfaces. **Default values stay** (a maintainer, 2026-12-06): a kept field with a default (`age: Int = 0`) may be left out when a value of the shape is built, as for a `User`. This, like a `secret` field, is an exception to 2.14, where anonymous records have no defaults.
 - **JSON names stay** (2.12, *JSON names*): a field named `userId` in JSON keeps that name, and such a type isn't the same as `(user_id: Int)` written out, which has no other names. A literal fits both.
-- **A `secret` field stays secret** (2.11), a mark that comes along. It still prints as `<secret>`, and the secret rules (8.7) hold for it. A field left out with `without` is gone: it isn't in the value at all, a stronger promise than `secret`.
+- **A `secret` field stays secret** (2.11), a mark that comes along. It still prints as `<secret>`, and the secret rules (8.7) hold for it. A field left out with `without` is gone: it isn't in the value at all, a stronger promise than `secret`. The mark is part of the type ([decision 0292](../../decisions/0292-a-secret-field-is-part-of-the-type.md), for a maintainer's review): `User only password` and the written-out `(password: String)` are two types, and neither fits where the other is expected. Messages show the mark, `(secret password: String)`, which can't be written in a type.
 
 ```kavach
 type Login = User only email, password
@@ -155,7 +155,7 @@ print(moved.nick)                 // none: cleared
 print(moved.name)                 // Anna: left out of the changes
 ```
 
-- Every field of `changes` must be a field of `x`, of the same type. Otherwise it is a compile error that names the field.
+- Every field of `changes` must be a field of `x`, of the same type. Otherwise it is a compile error that names the field. So is a field that is `secret` in `changes` and not in `x` (8.7).
 - The result has `x`'s own type, so it is checked as `with { … }` checks a record (2.4): the type's invariants are checked again (7.3), and a frozen `x` gives a value that isn't frozen (2.20).
 
 ## Where they are written

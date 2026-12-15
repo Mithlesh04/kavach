@@ -53,6 +53,9 @@ pub struct MadeFacts {
     /// The same for each field of a record or variant, by its owner and
     /// name, beside `field_types`.
     pub fields: HashMap<(DefId, String), Ty>,
+    /// The sides of an `assert`'s comparison that are made from a secret,
+    /// by their spans: a failure shows them as `<secret>` (spec 8.7).
+    pub secret_sides: HashSet<(u32, u32)>,
 }
 
 impl MadeFacts {

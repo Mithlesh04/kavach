@@ -425,7 +425,10 @@ impl<'a> Interp<'a> {
         self.module_consts_first()?;
         match self.call_fn(f, None, Vec::new(), f.name.span)? {
             Value::Unit => {}
-            v => self.out.push_str(&format!("{}\n", v.display())),
+            v => {
+                let shown = crate::agents::shown_value(f, &v);
+                self.out.push_str(&format!("{shown}\n"));
+            }
         }
         Ok(())
     }

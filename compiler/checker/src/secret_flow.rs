@@ -20,10 +20,14 @@ pub(crate) struct Flow {
     pub(crate) checked: HashSet<(u32, u32)>,
     /// Each variable given a value: whether the value was a secret
     /// already, and the variables it was made from.
-    gets: Vec<(DefId, bool, Vec<DefId>)>,
-    /// Where a variable went that a secret may not, and the message if
-    /// it holds one.
-    pub(crate) reaches: Vec<(DefId, Span, String)>,
+    pub(crate) gets: Vec<(DefId, bool, Vec<DefId>)>,
+    /// Where each variable went that a secret may not.
+    pub(crate) reaches: Vec<Reach>,
+    /// Calls of methods the program writes (`secret_methods.rs`).
+    pub(crate) self_calls: Vec<crate::secret_methods::SelfCall>,
+    /// The values messages of a failed `assert` show: each one's span,
+    /// whether it is a secret already, and the variables it is made from.
+    pub(crate) sides: Vec<((u32, u32), bool, Vec<DefId>)>,
     /// The parameters of the lambdas being checked, innermost last.
     pub(crate) own: Vec<Vec<DefId>>,
     /// `inout` parameters: what they are given goes back to the caller.
@@ -35,13 +39,41 @@ pub(crate) struct Flow {
     pub(crate) dot_receivers: std::collections::HashMap<(u32, u32), Expr>,
 }
 
+/// A place a variable went that a secret may not, and the message if it
+/// holds one. `gives_back`: it is the result of the function itself.
+pub(crate) struct Reach {
+    pub(crate) def: DefId,
+    pub(crate) span: Span,
+    pub(crate) message: String,
+    pub(crate) gives_back: bool,
+}
+
+/// Whether `hits` hold a secret already, and the variables among them.
+pub(crate) fn made_of(hits: &[crate::secrets::Hit]) -> (bool, Vec<DefId>) {
+    let now = hits.iter().any(|h| h.var.is_none());
+    (now, hits.iter().filter_map(|h| h.var).collect())
+}
+
 impl Checker<'_> {
     /// Variable `def` is given `value`.
     pub(crate) fn flow_into(&mut self, def: DefId, value: &Expr) {
-        let hits = self.secrets_in(value);
-        let now = hits.iter().any(|h| h.var.is_none());
-        let from = hits.iter().filter_map(|h| h.var).collect();
+        let (now, from) = made_of(&self.secrets_in(value));
         self.secret_flow.gets.push((def, now, from));
+    }
+
+    /// `assert l == r` shows both sides when it fails (spec 11.8): a side
+    /// made from a secret shows as `<secret>`.
+    pub(crate) fn flow_assert(&mut self, e: &Expr) {
+        let ExprKind::Binary(_, l, r) = &e.kind else {
+            return;
+        };
+        for side in [l, r] {
+            let (now, from) = made_of(&self.secrets_in(side));
+            if now || !from.is_empty() {
+                let at = (side.span.start, side.span.end);
+                self.secret_flow.sides.push((at, now, from));
+            }
+        }
     }
 
     /// The names `pattern` binds are given parts of `value`.
@@ -97,7 +129,7 @@ impl Checker<'_> {
             }
             // As when the record is made: only a `secret` field takes one.
             ExprKind::Field { name, .. } if !self.secret.contains(&here) => {
-                for hit in self.secrets_in(value) {
+                for hit in self.not_own(target, self.secrets_in(value)) {
                     let message = format!(
                         "`{}` is secret, so it can't go into the field `{}`, which isn't `secret`; mark it `secret`, or use `reveal(…)` if you really mean to",
                         hit.name, name.name
@@ -168,7 +200,7 @@ impl Checker<'_> {
             Some(def) => values.iter().for_each(|x| self.flow_into(def, x)),
             None => {
                 for x in values {
-                    for hit in self.secrets_in(x) {
+                    for hit in self.not_own(root, self.secrets_in(x)) {
                         let message = format!(
                             "`{}` is secret, so it can't be stored here: only a variable of this function or a `secret` field holds one; use `reveal(…)` if you really mean to",
                             hit.name
@@ -178,6 +210,26 @@ impl Checker<'_> {
                 }
             }
         }
+    }
+
+    /// `hits` without `self`, when `place` is a part of `self`: what
+    /// `self` holds may be stored in `self`.
+    fn not_own(
+        &self,
+        place: &Expr,
+        mut hits: Vec<crate::secrets::Hit>,
+    ) -> Vec<crate::secrets::Hit> {
+        let mut root = place;
+        while let ExprKind::Index { base, .. }
+        | ExprKind::TupleField { base, .. }
+        | ExprKind::Field { base, .. } = &root.kind
+        {
+            root = base;
+        }
+        if matches!(root.kind, ExprKind::SelfValue) {
+            hits.retain(|h| h.var.is_none() || h.var != self.current_fn);
+        }
+        hits
     }
 
     /// Settles which variables hold a secret, then reports where those
@@ -195,11 +247,21 @@ impl Checker<'_> {
                 break;
             }
         }
-        let mut told = HashSet::new();
-        for (def, span, message) in std::mem::take(&mut self.secret_flow.reaches) {
-            if self.secret_defs.contains(&def) && told.insert((span.start, message.clone())) {
-                self.error(span, Code::Secret, message);
+        for (at, now, from) in std::mem::take(&mut self.secret_flow.sides) {
+            if now || from.iter().any(|d| self.secret_defs.contains(d)) {
+                self.made.facts.secret_sides.insert(at);
             }
+        }
+        let reaches = std::mem::take(&mut self.secret_flow.reaches);
+        let told = self.method_secrets(&gets, &reaches);
+        let mut seen = HashSet::new();
+        for r in reaches {
+            if self.secret_defs.contains(&r.def) && seen.insert((r.span.start, r.message.clone())) {
+                self.error(r.span, Code::Secret, r.message);
+            }
+        }
+        for (span, message) in told {
+            self.error(span, Code::Secret, message);
         }
     }
 

@@ -54,6 +54,7 @@ fn option_lines(i: &Interp<'_>, fields: &[FieldDecl], indent: usize) -> Vec<Stri
             };
             // A flag shows its default, not its type (spec 14.6).
             let note = match (&f.default, &f.ty.kind) {
+                (Some(_), _) if f.is_secret => "(default <secret>)".into(),
                 (Some(d), _) => format!("(default {})", i.text(d.span)),
                 (None, _) if is_flag(&f.ty) => "(default false)".into(),
                 (None, TypeKind::Optional(_)) => "(optional)".into(),
@@ -231,7 +232,11 @@ impl<'a> Interp<'a> {
             let value = match (value, &f.default, &f.ty.kind) {
                 (Some(text), _, _) => convert(self, &text, &f.ty).ok_or_else(|| {
                     let written = self.text(f.ty.span);
-                    fail(format!("--{name} needs {written}, not `{text}`"), usage)
+                    let found = match f.is_secret {
+                        true => "<secret>".to_string(),
+                        false => format!("`{text}`"),
+                    };
+                    fail(format!("--{name} needs {written}, not {found}"), usage)
                 })?,
                 (None, Some(d), _) => self.eval(d)?,
                 (None, None, TypeKind::Optional(_)) => Value::None,

@@ -142,9 +142,7 @@ impl Checker<'_> {
         let sig = self.sig_of(f, self_ty.as_ref());
         let params = f.params.iter().filter(|p| p.name.name != "self");
         for (p, info) in params.zip(&sig.params) {
-            if let Some(default) = &p.default {
-                self.check_expect(default, &info.ty);
-            }
+            self.param_default(p, &info.ty, &f.name.name);
             if let Some(&def) = self.decl.get(&p.name.span.start) {
                 let ty = self.kernel_param(p, f, &info.ty);
                 self.locals.insert(def, ty);
@@ -373,6 +371,7 @@ impl Checker<'_> {
             }
             StmtKind::Assert(e) => {
                 self.check_expect(e, &BOOL);
+                self.flow_assert(e);
             }
             StmtKind::Expr(e) => self.expr_stmt(e),
         }

@@ -89,6 +89,11 @@ impl Checker<'_> {
             if let Some(default) = &field.default {
                 self.caps.outside = Some((owner, Some(info.name.clone())));
                 self.check_expect(default, &info.ty);
+                // A secret only for a `secret` field (spec 8.7).
+                if !info.secret {
+                    let of = format!("`{}`", self.def_name(owner));
+                    self.check_secret_arg(default, "field", &info.name, &of);
+                }
                 self.caps.outside = None;
             }
         }

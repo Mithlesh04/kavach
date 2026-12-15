@@ -116,6 +116,9 @@ impl Checker<'_> {
         if let Some(message) = self.whole_literal_mismatch(e, &we, &ga) {
             return self.error(e.span, Code::TypeMismatch, message);
         }
+        if let Some(message) = self.secret_mismatch(&we, &ga, &want, &got) {
+            return self.error(e.span, Code::Secret, message);
+        }
         let (code, message) = match (&we, &ga, &e.kind) {
             (_, _, ExprKind::None) => (
                 Code::TypeMismatch,

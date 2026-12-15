@@ -75,6 +75,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/fmt.rs` | `kavach fmt` on files, folders and a project; `--check`; unknown options and paths refused; names left to `kavach fix` (spec 1.5, 10.5, 12.7) |
 | `tests/fix.rs` | `kavach fix` with no file at a workspace's root: every member's files fixed, an old `.slice(a, b)` and an old `sql"""…"""` among them, and the workspace then compiles (spec 10.5, 12.7) |
 | `tests/audit.rs` | `kavach audit` lists unsafe code, revealed secrets, `audited fn` calls, the program's capability use and each package's default capabilities; `--fail-on-unsafe` |
+| `tests/secrets.rs` | No secret reaches plain output (spec 8.7, decision 0292): every way to wrap a record with a secret field at every place a type can change is refused, and such records shown every way there is, interpreted, natively and built, show `<secret>` |
 | `tests/context.rs` | `query` and `context` without a file inside a project |
 | `tests/one_fn.rs` | `--fn`: `kavach run` of one function instead of `main`, and `kavach test` of one function's examples and generated tests (spec 10.9) |
 | `tests/keep.rs` | Found cases: where they are saved, and `kavach test --keep` |

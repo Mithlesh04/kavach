@@ -235,13 +235,14 @@ fn nan() -> Float
 }
 
 /// The summary (14.2) of each number column of `rows` that has no empty
-/// cells, in column order: whole numbers as `Int`s, the others as
-/// `Float`s. An empty table gives an empty dict.
+/// cells and isn't `secret` (2.11), in column order: whole numbers as
+/// `Int`s, the others as `Float`s. An empty table gives an empty dict.
 fn summaries<R>(rows: [R], plan: [(name: String, kind: String, optional: Bool, required: Bool)]) -> {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} {
     let out: {String: (count: Int, mean: Float, std: Float?, min: Float, q1: Float, median: Float, q3: Float, max: Float)} = {:}
     const js = rows.map(r => json.of(r))
+    const hidden = csv.secrets<R>()
     for c in plan {
-        if c.optional or (c.kind != "whole" and c.kind != "number") {
+        if c.optional or hidden.contains(c.name) or (c.kind != "whole" and c.kind != "number") {
             continue
         }
         const whole = c.kind == "whole" and js.all(j => j.get(c.name).int() != none)

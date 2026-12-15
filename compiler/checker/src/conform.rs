@@ -249,6 +249,15 @@ impl Checker<'_> {
         }
         let mut pairs: Vec<(Code, String, String, &Ty, &Ty)> = Vec::new();
         for (h, w) in have.params.iter().zip(&want.params) {
+            // A secret given through the interface stays one (spec 8.7).
+            if w.secret && !h.secret {
+                let name = &h.name;
+                self.error(
+                    span,
+                    Code::Check,
+                    format!("`{name}` of {what} isn't `secret`, and in {theirs} it is: write `secret {name}` (spec 8.7)"),
+                );
+            }
             let mine = format!("`{}` of {what} is", h.name);
             pairs.push((
                 Code::Check,

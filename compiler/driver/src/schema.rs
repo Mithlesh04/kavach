@@ -274,17 +274,27 @@ impl<'c> Schemas<'c> {
                 let mut required = Vec::new();
                 let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
                 self.c.made.sort_fields(&mut fs, |f| &f.0);
+                // A `secret` field, as in a declared record below.
+                let hidden = |own: &str, mut s: Tree| {
+                    if made.is_secret(own)
+                        && let Tree::Object(parts) = &mut s
+                    {
+                        parts.push(("writeOnly".into(), Tree::Bool(true)));
+                    }
+                    s
+                };
                 for (own, ty) in fs {
                     // By its name in JSON (spec 2.12, *JSON names*).
                     let name = made.json_name(own).unwrap_or(own);
                     let ty = match self.apply(ty) {
                         Ty::Optional(inner) if made.is_partial() && !made.can_clear(own) => {
-                            properties.push((name.to_string(), self.schema(&inner)?));
+                            let s = hidden(own, self.schema(&inner)?);
+                            properties.push((name.to_string(), s));
                             continue;
                         }
                         ty => ty,
                     };
-                    properties.push((name.to_string(), self.schema(&ty)?));
+                    properties.push((name.to_string(), hidden(own, self.schema(&ty)?)));
                     if !matches!(ty, Ty::Optional(_)) {
                         required.push(text(name));
                     }

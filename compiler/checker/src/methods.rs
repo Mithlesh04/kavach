@@ -207,6 +207,7 @@ impl Checker<'_> {
                 self.check_wheres(*owner, &n, &subst, e.span);
             }
             self.note_frozen_self(base, &held, sig.def);
+            self.note_self_call(&sig, base, e.span, &name.name);
             let args = match sig.def {
                 Some(d) => self.hook_key(d, Some(&sig), args, e.span),
                 None => args,

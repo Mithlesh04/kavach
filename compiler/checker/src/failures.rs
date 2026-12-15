@@ -56,6 +56,12 @@ impl Checker<'_> {
     }
 
     pub(crate) fn fail(&mut self, e: &Expr, x: &Expr) -> Ty {
+        let t = self.fails_with(e, x);
+        self.check_secret_fail(x);
+        t
+    }
+
+    fn fails_with(&mut self, e: &Expr, x: &Expr) -> Ty {
         match self
             .ctx
             .as_ref()
@@ -121,6 +127,7 @@ impl Checker<'_> {
         if let Some(c) = context {
             self.unions.facts.contexts = true;
             self.check_expect(c, &STRING);
+            self.check_secret_fail(c);
         }
         let checked = self.checked_construction(expr, None);
         let (ok, err) = match checked.unwrap_or_else(|| self.infer(expr, None)) {
@@ -164,6 +171,7 @@ impl Checker<'_> {
             }
             Some(_) => self.lambda_failed = true,
         }
+        self.check_secret_error(expr, "try");
         *ok
     }
 
@@ -232,6 +240,7 @@ impl Checker<'_> {
             Ty::Result(ok, err) => {
                 if let Some(def) = binding.and_then(|b| self.decl.get(&b.span.start).copied()) {
                     self.locals.insert(def, *err);
+                    self.flow_error(def, expr);
                 }
                 // A handler that gives `none` makes the whole optional, as
                 // a branch does (spec 2.7, 5.3).

@@ -67,6 +67,15 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.7, 3.3 | [dot-lambdas-return-no-secrets.kav](dot-lambdas-return-no-secrets.kav) | A dot lambda can't return a secret, as a lambda can't: `customers.map(.card)` is refused. | compile error |
 | 2.11, 2.6, 2.12 | [union-fields-can-be-secret.kav](union-fields-can-be-secret.kav) | A union variant's field marked `secret` prints as `<secret>`, and JSON writes it `"<secret>"`. | runs |
 | 2.11, 8.7 | [union-secret-fields-stay-secret.kav](union-secret-fields-stay-secret.kav) | A name a `match` takes from a union variant's `secret` field is a secret. | compile error |
+| 8.7, 2.24 | [patterns-keep-a-made-fields-secret.kav](patterns-keep-a-made-fields-secret.kav) | A name a pattern takes from a `secret` field of a type made with `only` is a secret. | compile error |
+| 8.7 | [errors-made-from-a-secret-are-secret.kav](errors-made-from-a-secret-are-secret.kav) | The error of a conversion of a secret is a secret, as it quotes what it was given. | compile error |
+| 8.7 | [try-passes-on-no-error-of-a-secret.kav](try-passes-on-no-error-of-a-secret.kav) | `try` and `spawn` can't pass on the error of a conversion of a secret. | compile error |
+| 8.7 | [fail-takes-no-secret.kav](fail-takes-no-secret.kav) | A secret can't be the error `fail` gives, nor the text of `context`. | compile error |
+| 8.7 | [a-method-cant-let-its-secret-go.kav](a-method-cant-let-its-secret-go.kav) | A method called on a secret has a secret `self`: one that lets it go where no secret may can't be called on it. | compile error |
+| 8.7 | [a-method-may-give-its-secret-back.kav](a-method-may-give-its-secret-back.kav) | A method called on a secret may give it back, as its result is a secret there. | runs |
+| 8.7, 3.4 | [secret-results-are-no-function-values.kav](secret-results-are-no-function-values.kav) | A function with `-> secret T` can't be a function value, as a function type can't say its result is a secret. | compile error |
+| 8.7, 2.15 | [implementations-keep-secret-parameters.kav](implementations-keep-secret-parameters.kav) | A method that implements an interface's takes a parameter as `secret` where the interface does. | compile error |
+| 8.7 | [secret-defaults-need-a-secret-place.kav](secret-defaults-need-a-secret-place.kav) | A secret can be the default value only of a field or parameter that is `secret`. | compile error |
 | 8.4 | [ask-answers-with-a-dict-or-a-tuple.kav](ask-answers-with-a-dict-or-a-tuple.kav) | `ask<T>` answers with a dict or a tuple, alone or inside a record: they travel in a wire shape of their own. The shape and the answers turned back are in `tools/cli/tests/ai_shapes.rs`, which needs a fake model. | runs |
 | 8.4 | [ask-fails-with-ai-error.kav](ask-fails-with-ai-error.kav) | `ask` fails with an `AiError`, so a function failing with `AiError` passes it on with `try`, and a `match` names its variants. | runs |
 | 8.3, 8.4 | [agents-choose-their-model.kav](agents-choose-their-model.kav) | An agent's `model` and a call's `model:` are `Model` values known when the program is built: written there, or from a function with no parameters. | runs |

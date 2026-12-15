@@ -132,6 +132,18 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether field `name` of row type `row` is `secret`.
+    fn secret_field(&self, row: &Ty, name: &str) -> bool {
+        match self.inf.resolve(row) {
+            Ty::Anon(_, made) => made.is_secret(name),
+            Ty::Adt(def, _) => matches!(
+                self.types.get(&def).map(|t| &t.shape),
+                Some(Shape::Record(fs)) if fs.iter().any(|f| f.secret && f.name == name)
+            ),
+            _ => false,
+        }
+    }
+
     /// `t["name"]` on a table: the column, a list of the field's type.
     /// `None` when `t` is no table or `index` no text, as `t[0]`.
     pub(crate) fn table_column(&mut self, base: &Expr, t: &Ty, index: &Expr) -> Option<Ty> {
@@ -166,6 +178,10 @@ impl Checker<'_> {
             return Some(Ty::Error);
         };
         let at = crate::user_index::at(base, index);
+        // A `secret` column is a list of secrets (spec 8.7).
+        if self.secret_field(&row, &name) {
+            self.secret.insert(at);
+        }
         self.table_columns
             .insert(at, (name, row.clone(), field.clone()));
         Some(Ty::List(Box::new(field.clone())))

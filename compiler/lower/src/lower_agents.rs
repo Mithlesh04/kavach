@@ -358,12 +358,26 @@ impl<'a> Lowerer<'a> {
                     .map(|p| Tree::Array(vec![text(&p.name.name), Tree::Bool(p.is_secret)]))
                     .collect();
                 let call = format!("{}.{}", self.c.resolution.defs[cap].name, f.name.name);
-                Tree::Array(vec![text(&call), Tree::Array(params)])
+                Tree::Array(vec![
+                    text(&call),
+                    Tree::Array(params),
+                    Tree::Bool(f.ret_secret),
+                ])
             })
             .chain([Tree::Array(vec![
                 text("Ai.ask"),
                 Tree::Array(vec![Tree::Array(vec![text("prompt"), Tree::Bool(false)])]),
+                Tree::Bool(false),
             ])])
+            // Its handlers, for what they give in the audit log.
+            .chain(decl.members.iter().filter_map(|m| match m {
+                AgentMember::On(f) => Some(Tree::Array(vec![
+                    text(&f.name.name),
+                    Tree::Array(Vec::new()),
+                    Tree::Bool(f.ret_secret),
+                ])),
+                _ => None,
+            }))
             .collect::<Vec<_>>();
         let tree = Tree::Object(vec![
             ("name".into(), text(&decl.name.name)),

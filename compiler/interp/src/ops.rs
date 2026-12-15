@@ -470,7 +470,15 @@ impl<'a> Interp<'a> {
             if self.compared(*op, &a, &b, e.span)? {
                 return Ok(Value::Unit);
             }
-            let (a, b) = (a.display(), b.display());
+            // A side made from a secret isn't shown (spec 8.7).
+            let shown = |side: &Expr, v: Value<'a>| {
+                let at = (side.span.start, side.span.end);
+                match self.c.made.secret_sides.contains(&at) {
+                    true => "<secret>".to_string(),
+                    false => v.display(),
+                }
+            };
+            let (a, b) = (shown(l, a), shown(r, b));
             return Err(self.panic(
                 format!("assertion failed: {text} (left: {a}, right: {b})"),
                 e.span,

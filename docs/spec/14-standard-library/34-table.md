@@ -67,7 +67,7 @@ Any other field type (a list, a record, a dict) is a compile error that names th
 | `t["name"]` | The column `name`, as a list: `sales["amount"]` is a `[Float]` |
 | `t.rows() -> [R]` | Every row, as a list |
 
-- `t["name"]` takes a name written in the code. A name that is not a field of `R` is a compile error that names the fields there are. *Not built yet:* the list shares the table's storage, so reading a column copies nothing.
+- `t["name"]` takes a name written in the code. A name that is not a field of `R` is a compile error that names the fields there are. The column of a `secret` field is a secret (8.7). *Not built yet:* the list shares the table's storage, so reading a column copies nothing.
 - *Not built yet:* a column of numbers is a tensor's items with no copy: `tensor.of(t["amount"])` (14.33). Today the column is copied once.
 - A table is a value, as a list is (6.1): a copy shares its columns until one of them changes.
 
@@ -90,7 +90,7 @@ Where a list's method gives a list of records, a table's gives a table:
 | `t.map(f)` | A `Table<S>` when `f` gives a record `S` whose fields a cell can hold; otherwise a list, as on a list |
 | `t.group_by(key)` | A `{K: Table<R>}` |
 | `t.inner_join(other, key, other_key, row)`, `t.left_join(…)` | A `Table<S>` of the records `row` makes; `other` is a table or a list |
-| `t.describe()` | With no lambda: a `{String: Summary}`, the summary (14.2) of each number column, in column order. An optional column is left out, as nothing is skipped without saying (for a maintainer's review) |
+| `t.describe()` | With no lambda: a `{String: Summary}`, the summary (14.2) of each number column, in column order. An optional column is left out, as nothing is skipped without saying (for a maintainer's review), and so is a `secret` one (8.7) |
 
 `pivot`'s `cell` takes the table of the rows with both keys, as `group_by` gives tables (for a maintainer's review). `pivot` gives a dict of dicts, as on a list: its columns come from the data, so their names are not known when the program is compiled, and a table's columns must be.
 
@@ -112,7 +112,7 @@ Reading follows RFC 4180:
 - A field with no column takes its default, or `none` if it is optional; otherwise reading fails with `Missing`. A column with no field fails with `Unknown`, unless `unknown: CsvUnknown.Ignore` is given: a file's header says what all its rows hold, where JSON from another program may gain a field (2.12).
 - A cell is read strictly, as `Int(s)`, `Float(s)` and `Decimal(s)` read text (2.1): `1,299` is not a number, and neither is ` 12`; `NaN`, `inf` and `-inf` are floats, as `print` writes them. Each row is read straight into `R`, its cells by its fields' types, with no `Json` in between (`json.decode_texts`, 2.12). A `Bool` is `true` or `false`; a category its variant's name; a `Date` and a `DateTime` as ISO 8601 writes them (14.4). A cell that doesn't fit fails with `Value`, naming its line and column.
 - An empty cell is `none` for an optional field, `""` for a `String`, and the default for a field with one. Anywhere else it fails with `Value`.
-- Each row is checked against `R`'s `invariant`s (7.3); a row that breaks one fails with `Value`, its `expected` the invariant, as a JSON decode does (2.12). Its `column` is the field the problem names, or `""` when it names none, as for an invariant over several fields; its `found` is then the row's cells, joined by `,` (for a maintainer's review).
+- Each row is checked against `R`'s `invariant`s (7.3); a row that breaks one fails with `Value`, its `expected` the invariant, as a JSON decode does (2.12). Its `column` is the field the problem names, or `""` when it names none, as for an invariant over several fields; its `found` is then the row's cells, joined by `,` (for a maintainer's review). The cell of a `secret` field (8.7) is `<secret>` there.
 
 Writing gives back what reading takes: a line of column names, then one line for each row, each ending with `\n`. A cell is quoted only when it holds `sep`, a quote or a line break. Each cell is written as `print` writes its field (`json.encode_texts`, 2.12): a `Float32` with its own shortest digits (`0.1`), NaN as `NaN`, the infinities as `inf` and `-inf`, `-0.0` as `-0.0`, a date as ISO 8601 and a category as its variant's name; `none` is an empty cell, and a `secret` field is `<secret>`, as JSON writes it ([decision 0132](../../decisions/0132-json-for-every-value.md)). Reading takes all of these back.
 

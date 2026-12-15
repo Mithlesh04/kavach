@@ -30,6 +30,26 @@ A few cases follow from these rules (for a maintainer's review):
 - **Lambdas.** A lambda given to a method of a secret takes secrets as its parameters, and may return what they hold: in `cards.map(c => c.upper())` the result is secret anyway. A dot lambda (3.3) is a lambda too: in `cards.map(.upper())` the value it takes is a secret, so `` cards.map(.len() + `{.upper()}`.len()) `` is refused, and `customers.map(.card)` is refused as `customers.map(c => c.card)` is.
 - **Conditions.** The condition of an `if`, or the value a `match` looks at, doesn't make the result secret: `if card == "" { "none" } else { "some" }` is not.
 
+**No change of type makes a secret plain** ([decision 0292](../../decisions/0292-a-secret-field-is-part-of-the-type.md), for a maintainer's review):
+
+- **Types.** Whether a field is `secret` is part of a type made from a record (2.24). `User only password` and `(password: String)` are two types, in a list, an optional, a tuple, a type argument or a function's type too, so neither fits where the other is expected.
+- **Errors.** The error of a built-in conversion or method quotes what it was given, so one made from a secret is a secret. In `Int(card) catch e => …`, `e` is one. `try Int(card)` and `spawn Int(card)`, which pass it on, are refused, and so is `fail card`.
+- **Methods.** In a method called on a secret, `self` is the secret. The method may give it back, as the result is a secret anyway. When it lets `self` go where no secret may, the call on the secret is refused, and the message says where. The standard library's methods are trusted, as the built-in ones are.
+- **Function values.** A function with `-> secret T` can't be a function value: its type couldn't say so.
+- **Interfaces.** Where an interface's method takes a `secret` parameter, so does each method that implements it.
+
+```kavach
+fn show(p: (password: String)) { … }
+
+show(user.only(password))                    // compile error: `password` is secret in the value
+show((password: reveal(user.password)))      // allowed, and visible in review
+
+const n = Int(user.password) catch e => {
+    print(e)                                 // compile error: `e` is secret
+    0
+}
+```
+
 Encoding is covered too: `json.of` and `json.stringify` write a `secret` field as `"<secret>"`, as `print` does (2.12, [decision 0132](../../decisions/0132-json-for-every-value.md)), and so does `grpc.encode<T>`, which builds JSON before its Protocol Buffers. The secret's value never leaves this way; to send it, pass it to a `secret` parameter or `reveal` it. The agent journal (8.5) is the one deliberate exception: it holds secrets as state, not as a log.
 
 ```kavach
@@ -41,7 +61,7 @@ remember(order.card)                                  // compile error: `text` i
 remember(reveal(order.card))                          // allowed, and visible in review
 ```
 
-Inside `charge`, `card` is a secret like the field it came from, and so is a variable set from a secret (`const c = order.card`). The audit log writes `<secret>` for an argument of a `secret` parameter.
+Inside `charge`, `card` is a secret like the field it came from, and so is a variable set from a secret (`const c = order.card`). The audit log writes `<secret>` for an argument of a `secret` parameter, and for the result of a `-> secret T` method (8.6).
 
 A value read from the environment with `env(name)` is a secret too (10.13): keys and passwords usually come that way.
 

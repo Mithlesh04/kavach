@@ -165,6 +165,14 @@ impl Checker<'_> {
             self.error(id.span, Code::WrongPlace, message);
             return Ty::Error;
         }
+        if sig.ret_secret {
+            let message = format!(
+                "`{}` gives a secret (`-> secret …`), and a function type can't say so, so it can't be a function value: call it where its result is needed (spec 8.7)",
+                id.name
+            );
+            self.error(id.span, Code::Secret, message);
+            return Ty::Error;
+        }
         // A function used as a value may be called later.
         self.note_fn(def, id.span);
         for (g, _) in &sig.generics {

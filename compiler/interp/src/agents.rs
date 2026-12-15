@@ -288,7 +288,7 @@ impl<'a> Interp<'a> {
             check.notes.push("dry run".into());
             let mut guard = agent.guard.borrow_mut();
             guard.record(&check);
-            guard.audit(&check, &format!("simulated {}", v.display()));
+            guard.audit(&check, &format!("simulated {}", shown_value(decl, &v)));
             drop(guard);
             self.show_audit(agent);
             return Ok(v);
@@ -304,7 +304,7 @@ impl<'a> Interp<'a> {
                 let shown_result = if *v == Value::Unit {
                     "ok".to_string()
                 } else {
-                    format!("ok {}", v.display())
+                    format!("ok {}", shown_value(decl, v))
                 };
                 let mut guard = agent.guard.borrow_mut();
                 guard.record(&check);
@@ -400,6 +400,15 @@ pub(crate) fn shown_call(call: &str, named: &[(String, Value<'_>)], decl: &FnDec
         })
         .collect();
     format!("{call}({})", args.join(", "))
+}
+
+/// What the function `decl` gave, for the audit log and `kavach run
+/// --fn`: `<secret>` when its result is `-> secret T` (spec 8.7).
+pub(crate) fn shown_value(decl: &FnDecl, v: &Value<'_>) -> String {
+    match decl.ret_secret {
+        true => "<secret>".to_string(),
+        false => v.display(),
+    }
 }
 
 /// The call's arguments by the names of the method's parameters.

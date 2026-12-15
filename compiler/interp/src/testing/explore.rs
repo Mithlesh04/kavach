@@ -372,7 +372,8 @@ impl<'a> Interp<'a> {
             match &result {
                 Ok(v) => {
                     guard.record(&check);
-                    guard.audit(&check, &format!("ok {}", v.display()));
+                    let v = crate::agents::shown_value(decl, v);
+                    guard.audit(&check, &format!("ok {v}"));
                 }
                 Err(Flow::Fail(e)) => {
                     guard.unrecord(&check);

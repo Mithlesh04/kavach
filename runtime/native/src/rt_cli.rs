@@ -12,11 +12,13 @@ use crate::rt_errors::set_error;
 use kavach_kir::{Shape, Type};
 use kavach_runtime_core::Decimal;
 
-/// One field: its option, whether it is required, whether it is a flag,
-/// and its type as written (for messages).
+/// One field: its option, whether it is required, whether it is `secret`
+/// (spec 8.7), whether it is a flag, and its type as written (for
+/// messages).
 struct Spec {
     option: String,
     required: bool,
+    secret: bool,
     flag: bool,
     written: String,
 }
@@ -25,7 +27,8 @@ fn spec(line: &str) -> Spec {
     let parts: Vec<&str> = line.splitn(4, '|').collect();
     Spec {
         option: parts[0].to_string(),
-        required: parts.get(1) == Some(&"1"),
+        required: parts.get(1).is_some_and(|m| m.contains("required")),
+        secret: parts.get(1).is_some_and(|m| m.contains("secret")),
         flag: parts.get(2) == Some(&"flag"),
         written: parts.get(3).unwrap_or(&"").to_string(),
     }
@@ -172,7 +175,11 @@ pub fn cli_parse(spec: i64, usage: i64, code: i64, args: &[String]) -> i64 {
                 Some(v) => alloc(*opt, Data::Boxed(v as u64)),
                 None => {
                     filled.iter().for_each(|p| release(*p as i64));
-                    let problem = format!("--{} needs {}, not `{text}`", s.option, s.written);
+                    let found = match s.secret {
+                        true => "<secret>".to_string(),
+                        false => format!("`{text}`"),
+                    };
+                    let problem = format!("--{} needs {}, not {found}", s.option, s.written);
                     return fail(problem, usage);
                 }
             },
@@ -238,8 +245,8 @@ mod tests {
             "1e-2147483648",
             "--=",
         ];
-        let record = groups("name|1||String\ndry-run|0|flag|Bool\ncount|0||Int");
-        let commands = groups("@add-item\nname|1||String\ncount|0||Int\n@show");
+        let record = groups("name|required||String\ndry-run||flag|Bool\ncount|||Int");
+        let commands = groups("@add-item\nname|required||String\ncount|||Int\n@show");
         for _ in 0..cases {
             let args: Vec<String> = (0..next() % 6)
                 .map(|_| {
