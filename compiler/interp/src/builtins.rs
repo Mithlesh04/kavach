@@ -31,9 +31,10 @@ impl<'a> Interp<'a> {
             return Ok(args.into_iter().next().map_or(Value::Unit, |(_, v)| v));
         }
         if name == "Channel" {
-            let mut args = args.into_iter().map(|(_, v)| v);
-            let capacity = args.next().unwrap_or(Value::Unit);
-            let one_sender = matches!(args.next(), Some(Value::Bool(true)));
+            // Both are named, in any order (spec 9.4).
+            let one = args.iter().any(|(_, v)| *v == Value::Bool(true));
+            let capacity = (args.into_iter().map(|(_, v)| v)).find(|v| matches!(v, Value::Int(..)));
+            let (capacity, one_sender) = (capacity.unwrap_or(Value::Unit), one);
             return self.new_channel(capacity, one_sender, span);
         }
         if name == "site_id" {

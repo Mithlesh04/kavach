@@ -56,14 +56,34 @@ impl Scheduler {
     }
 
     /// `spawn … within ms`: task `task` stops once `ms` milliseconds have
-    /// passed from now.
+    /// passed from now, or at the limit of the task that spawned it, if
+    /// that is sooner.
     pub fn set_within(&self, task: TaskId, ms: i64) {
         let at = Instant::now() + Duration::from_millis(ms.max(0) as u64);
+        self.limit(task, (at, ms));
+    }
+
+    /// `task`, which `me` just spawned, has `me`'s time limit, if it has
+    /// one: a child that only computes would keep the turn past it, and
+    /// `me` could never stop (spec 9.6).
+    pub fn share_limit(&self, me: TaskId, task: TaskId) {
+        if !any_stop_now() {
+            return;
+        }
+        let limit = self.lock_of(me).task(me).and_then(|t| t.deadline);
+        if let Some(limit) = limit {
+            self.limit(task, limit);
+        }
+    }
+
+    /// `task` stops at `limit`, unless it stops sooner already.
+    fn limit(&self, task: TaskId, limit: (Instant, i64)) {
         let mut st = self.lock_of(task);
         if st.task(task).is_none_or(|t| t.done) {
             return;
         }
-        st.tasks[task & SLOT_MASK].deadline = Some((at, ms));
+        let own = &mut st.tasks[task & SLOT_MASK].deadline;
+        *own = Some(own.map_or(limit, |o| if o.0 <= limit.0 { o } else { limit }));
         STOP_NOW.fetch_add(1, Ordering::Relaxed);
     }
 

@@ -1,0 +1,14 @@
+// Rule: A spawned block's `return` and its last value are of one type, as a lambda's are.
+// Spec: 9.1
+// expect compile error
+
+fn main() {
+    const early = [1].len() > 0
+    const t = spawn {       // error: this task's `return` gives `String`, but its last value is `Int`
+        if early {
+            return "five"
+        }
+        6
+    }
+    print(t.wait() catch _ => "none")
+}

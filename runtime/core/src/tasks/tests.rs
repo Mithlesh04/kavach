@@ -270,6 +270,23 @@ fn cancel_now_stops_a_task_that_never_waits() {
     handle.join().unwrap();
 }
 
+/// Spec 9.6: a task has the time limit of the task that spawned it, or
+/// its own when that is sooner.
+#[test]
+fn a_task_has_its_spawners_time_limit() {
+    let s = Scheduler::new();
+    let (parent, child) = (s.add(), s.add());
+    s.share_limit(parent, child);
+    assert!(s.deadline(child).is_none());
+    s.set_within(parent, 1_000);
+    s.share_limit(parent, child);
+    assert_eq!(s.deadline(child), s.deadline(parent));
+    s.set_within(child, 60_000);
+    assert_eq!(s.deadline(child), s.deadline(parent), "sooner than its own");
+    s.set_within(child, 10);
+    assert!(s.deadline(child) < s.deadline(parent));
+}
+
 /// Spec 9.7: a sleep counts from when its task became ready, so a task
 /// whose thread was slow to get its turn still wakes in program order.
 #[test]

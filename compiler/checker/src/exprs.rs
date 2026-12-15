@@ -256,7 +256,7 @@ impl Checker<'_> {
                 self.copies.push((x.span.start, "task"));
                 self.own_thread.push(*kind == kavach_ast::SpawnKind::Thread);
                 let outer_loops = std::mem::take(&mut self.loops);
-                let t = self.infer(x, None);
+                let t = self.spawned(x);
                 self.loops = outer_loops;
                 self.copies.pop();
                 self.own_thread.pop();

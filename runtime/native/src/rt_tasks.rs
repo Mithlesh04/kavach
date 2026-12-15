@@ -329,6 +329,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
         return task;
     }
     let id = s.add_on(s.worker_of(ME.get()));
+    s.share_limit(ME.get(), id);
     let (task, ours, theirs) = objects(id);
     let_go_of_finished();
     SPAWNED.with(|s| s.borrow_mut().push(ours));

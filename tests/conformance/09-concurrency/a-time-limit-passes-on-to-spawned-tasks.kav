@@ -1,0 +1,25 @@
+// Rule: The tasks a call spawns have its time limit too: one that only computes is stopped at the limit, and the call with it.
+// Spec: 9.6
+// expect output: timed out after 50 ms
+// expect output: the program goes on
+
+fn spin() -> Int {
+    let n = 0
+    while true {
+        n = n % 1000 + 1
+    }
+    n
+}
+
+fn wait_for_spin() -> Int {
+    const t = spawn spin()
+    t.wait() catch _ => 0
+}
+
+fn main() {
+    const _n = wait_for_spin().timeout(50.ms) catch e => {
+        print(e)
+        0
+    }
+    print("the program goes on")
+}

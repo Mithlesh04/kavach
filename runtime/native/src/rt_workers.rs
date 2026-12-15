@@ -93,6 +93,7 @@ pub(crate) fn send_to(
         crate::rt::panic_with("tasks don't run on all cores", 0);
     };
     let id = s.add_on(worker);
+    s.share_limit(crate::rt_tasks::ME.get(), id);
     let (value, body) = make(id);
     waiting.push((id, Body(body)));
     drop(waiting);

@@ -44,13 +44,18 @@ impl Parser<'_> {
         if self.eat_kw(Keyword::Else) {
             return SelectWait::Else;
         }
-        let named_after = matches!(
-            self.nth(1),
-            TokenKind::Dot | TokenKind::Eq | TokenKind::LParen | TokenKind::FatArrow
-        );
+        let named_after = match self.nth(1) {
+            TokenKind::Dot | TokenKind::Eq | TokenKind::FatArrow => true,
+            TokenKind::LParen => self.after_is_called(),
+            _ => false,
+        };
         if self.at_word("after") && !named_after {
             self.bump();
-            return SelectWait::After(self.expr());
+            // `after d =>`: the arrow ends the duration, not a lambda.
+            let outer = std::mem::replace(&mut self.in_guard, true);
+            let d = self.expr();
+            self.in_guard = outer;
+            return SelectWait::After(d);
         }
         let pattern = self.binds_before_wait().then(|| {
             let p = self.pattern();
@@ -61,6 +66,26 @@ impl Parser<'_> {
             pattern,
             call: Box::new(self.expr()),
         }
+    }
+
+    /// At `after (`: whether a function named `after` is called for a
+    /// channel's end, `after(x).take()`. Else it is a duration in
+    /// parentheses, `after (end - now)`.
+    fn after_is_called(&self) -> bool {
+        let mut depth = 0usize;
+        for i in 1.. {
+            match self.nth(i) {
+                TokenKind::LParen => depth += 1,
+                TokenKind::RParen if depth == 1 => {
+                    let method = self.nth_text(i + 2);
+                    return *self.nth(i + 1) == TokenKind::Dot && matches!(method, "take" | "put");
+                }
+                TokenKind::RParen => depth -= 1,
+                TokenKind::FatArrow | TokenKind::Newline | TokenKind::Eof => return false,
+                _ => {}
+            }
+        }
+        false
     }
 
     /// Whether the arm starts with `pattern =`: an `=` outside brackets

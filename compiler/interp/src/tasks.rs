@@ -254,6 +254,7 @@ impl<'a> Interp<'a> {
             return Ok(Value::Task(Arc::new(TaskRef(Arc::new(handle)))));
         };
         let id = tasks.sched.add();
+        tasks.sched.share_limit(self.task, id);
         let frame = self.frames.last_mut().expect("a frame");
         let returned = Arc::clone(frame.returned.get_or_insert_with(Default::default));
         let handle = Arc::new(TaskHandle {

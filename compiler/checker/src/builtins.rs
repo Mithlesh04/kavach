@@ -120,17 +120,14 @@ impl Checker<'_> {
                     }
                 };
                 let named = |a: &Arg, name: &str| a.name.as_ref().is_some_and(|n| n.name == name);
+                let capacity = args.iter().find(|a| named(a, "capacity"));
                 // `one_sender: true` (spec 9.4): one task puts.
-                let sender_ok = match args {
-                    [_] => true,
-                    [_, b] if named(b, "one_sender") => {
-                        self.check_expect(&b.value, &Ty::Prim(Prim::Bool));
-                        true
-                    }
-                    _ => false,
-                };
-                match args {
-                    [a] | [a, _] if sender_ok && named(a, "capacity") => {
+                let sender = args.iter().find(|a| named(a, "one_sender"));
+                if let Some(b) = sender {
+                    self.check_expect(&b.value, &Ty::Prim(Prim::Bool));
+                }
+                match capacity {
+                    Some(a) if args.len() == 1 + usize::from(sender.is_some()) => {
                         self.check_expect(&a.value, &Ty::Prim(Prim::Int));
                         // Written, or a `const` set to one (spec 9.4).
                         if let Some(n) = self.const_num(&a.value).filter(|n| *n < 1) {

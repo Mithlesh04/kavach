@@ -14,7 +14,8 @@
 //! the task: it can't fail, panic or change anything, and the task gets
 //! the variable it names anyway.
 
-use crate::checker::Checker;
+use crate::checker::{Checker, Ctx};
+use crate::infer::VarKind;
 use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Expr, ExprKind, Span, StrPart};
 use std::collections::HashSet;
@@ -27,6 +28,49 @@ pub(crate) struct SpawnParts {
     pub(crate) inout_args: HashSet<(u32, u32)>,
     /// The parts worked out at the spawn, by span.
     pub(crate) parts: HashSet<(u32, u32)>,
+}
+
+impl Checker<'_> {
+    /// The type of what `spawn` runs. In a block, `return`, `try` and
+    /// `fail` end the task, not the function around it: `return` gives the
+    /// task's value, and an error comes out of `.wait()` (spec 9.1).
+    pub(crate) fn spawned(&mut self, x: &Expr) -> Ty {
+        if !matches!(x.kind, ExprKind::Block(_)) {
+            return self.infer(x, None);
+        }
+        let returned = self.fresh();
+        let outer = self.ctx.replace(Ctx {
+            name: "this task".into(),
+            ret: returned.clone(),
+            // What may be returned of a secret stays the function's rule.
+            ret_secret: self.ctx.as_ref().is_some_and(|c| c.ret_secret),
+            errors: Some(Ty::Builtin("Error", Vec::new())),
+            self_ty: self.ctx.as_ref().and_then(|c| c.self_ty.clone()),
+        });
+        let failed = self.lambda_failed;
+        let last = match self.infer(x, None) {
+            Ty::Result(ok, _) => *ok,
+            t => t,
+        };
+        self.ctx = outer;
+        self.lambda_failed = failed;
+        let no_return = matches!(self.inf.shallow(&returned), Ty::Var(v)
+            if self.inf.kind(v) == VarKind::Any);
+        if no_return || matches!(self.inf.shallow(&last), Ty::Error) {
+            return last;
+        }
+        if !matches!(self.inf.shallow(&last), Ty::Never)
+            && !self.fits(&last, &returned, crate::fits::Flow::Typed)
+        {
+            let (want, got) = (self.show(&returned), self.show(&last));
+            self.error(
+                x.span,
+                Code::TypeMismatch,
+                format!("this task's `return` gives `{want}`, but its last value is `{got}`"),
+            );
+        }
+        returned
+    }
 }
 
 impl Checker<'_> {

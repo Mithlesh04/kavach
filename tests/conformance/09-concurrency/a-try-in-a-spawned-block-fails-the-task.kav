@@ -1,0 +1,32 @@
+// Rule: A `try` or `fail` in a spawned block fails the task, not the function around it, which needs no `!`: the error comes out of `.wait()`.
+// Spec: 9.1
+// expect output: task: disk full
+// expect output: task: too many
+// expect output: main goes on
+
+fn risky() -> Int ! Error {
+    fail Error("disk full")
+}
+
+fn main() {
+    const tried = spawn {
+        const x = try risky()
+        x + 1
+    }
+    const _n = tried.wait() catch e => {
+        print(`task: {e}`)
+        0
+    }
+    const many = [1, 2, 3].len() > 2
+    const failed = spawn {
+        if many {
+            fail Error("too many")
+        }
+        3
+    }
+    const _m = failed.wait() catch e => {
+        print(`task: {e}`)
+        0
+    }
+    print("main goes on")
+}

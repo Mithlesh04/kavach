@@ -281,11 +281,14 @@ impl<'a> Lowerer<'a> {
             };
         }
         // `Channel<T>(capacity: n)`, maybe with `one_sender` (spec 9.4).
+        // Both are named, in any order.
+        let named =
+            |what: &str| (args.iter()).find(|a| a.name.as_ref().is_some_and(|n| n.name == what));
         if name == "Channel"
-            && let Some(cap) = args.first()
+            && let Some(cap) = named("capacity")
         {
             let capacity = self.expr(&cap.value)?;
-            let one_sender = match args.get(1) {
+            let one_sender = match named("one_sender") {
                 Some(a) => self.expr(&a.value)?,
                 None => ir::Expr {
                     kind: K::Bool(false),

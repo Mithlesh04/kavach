@@ -1,0 +1,18 @@
+// Rule: A task waiting with a time limit, `within` or `.timeout`, can go on, so it is no deadlock when every other task waits too.
+// Spec: 9.4, 9.6
+// expect output: timed out after 30 ms
+// expect output: timed out after 20 ms
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    const t = spawn { receive.take() } within 30.ms
+    const _a = t.wait() catch e => {
+        print(e)
+        Taken.Closed
+    }
+    const _b = receive.take().timeout(20.ms) catch e => {
+        print(e)
+        Taken.Closed
+    }
+    send.close()
+}

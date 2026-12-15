@@ -1,0 +1,18 @@
+// Rule: Copies of a `Task` are one task: `cancel()` on one stops it for all.
+// Spec: 9.6
+// expect output: the task was cancelled
+
+use std.time
+
+fn main() {
+    const t = spawn {
+        time.sleep(1.hours)
+        3
+    }
+    const copy = t
+    copy.cancel()
+    const _n = t.wait() catch e => {
+        print(e)
+        0
+    }
+}

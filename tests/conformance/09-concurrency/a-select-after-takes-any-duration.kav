@@ -1,0 +1,30 @@
+// Rule: `after` takes any expression that gives a `Duration`, a name or one in parentheses too; it runs only when no other arm can go on, wherever it is written, and a duration of 0 or less has already passed.
+// Spec: 9.10
+// expect output: 1
+// expect output: 2
+// expect output: late
+// expect output: late
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 4)
+    send.put(1)
+    send.put(2)
+    const none_left = 5.ms
+    const past = 10.ms
+    select {
+        after none_left => print("late"),
+        Taken.Item(n) = receive.take() => print(n),
+    }
+    select {
+        after (none_left - past) => print("late"),
+        Taken.Item(n) = receive.take() => print(n),
+    }
+    select {
+        after none_left => print("late"),
+        Taken.Item(n) = receive.take() => print(n),
+    }
+    select {
+        after (none_left - past) => print("late"),
+        Taken.Item(n) = receive.take() => print(n),
+    }
+}

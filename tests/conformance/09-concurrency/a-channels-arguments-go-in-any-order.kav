@@ -1,0 +1,9 @@
+// Rule: A channel's `capacity:` and `one_sender:` are named, so they go in any order.
+// Spec: 9.4, 3.2
+// expect output: Item(value: 1)
+
+fn main() {
+    const (send, receive) = Channel<Int>(one_sender: true, capacity: 2)
+    send.put(1)
+    print(receive.take())
+}

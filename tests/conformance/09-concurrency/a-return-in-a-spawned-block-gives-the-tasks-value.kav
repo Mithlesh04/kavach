@@ -1,0 +1,25 @@
+// Rule: A `return` in a spawned block ends the task and gives its value, of the task's own type; the function around it goes on.
+// Spec: 9.1
+// expect output: 5
+// expect output: 6
+// expect output: f goes on
+
+fn first_or_six(early: Bool) -> Int {
+    const t = spawn {
+        if early {
+            return 5
+        }
+        6
+    }
+    t.wait() catch _ => 0
+}
+
+fn f() -> String {
+    print(first_or_six(true))
+    print(first_or_six(false))
+    "f goes on"
+}
+
+fn main() {
+    print(f())
+}

@@ -1,0 +1,12 @@
+// Rule: When every `Taken.Item(…)` arm is left out and there is no `else`, a `select` panics at once, with an `after` too: there is nothing left to wait for.
+// Spec: 9.10
+// expect panic: every channel of this select is closed
+
+fn main() {
+    const (send, receive) = Channel<Int>(capacity: 1)
+    send.close()
+    select {
+        Taken.Item(n) = receive.take() => print(n),
+        after 5.ms => print("late"),
+    }
+}

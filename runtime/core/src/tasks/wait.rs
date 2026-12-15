@@ -113,7 +113,8 @@ impl Scheduler {
             }
             let fired = st.tasks[mine].timer_fired;
             drop(st);
-            if fired && limit.is_some() && self.out_of_time(me) {
+            // A task waited for may have the same limit, and end first.
+            if (fired || on.is_some()) && limit.is_some() && self.out_of_time(me) {
                 return Err(Stop::Cancelled);
             }
             let done = on.is_none_or(|o| self.is_done(o));
