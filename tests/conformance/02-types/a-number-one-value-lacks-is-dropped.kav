@@ -1,0 +1,18 @@
+// Rule: A collection's own number that one of the values meeting doesn't have is dropped: the result can't go where the number is needed.
+// Spec: 2.9
+// expect compile error
+
+fn size(b: Bytes<len: 2>) -> Int {
+    b.len()
+}
+
+fn read(n: Int) -> Bytes {
+    if n > 1 { Bytes([1]) } else { Bytes([]) }
+}
+
+fn main() {
+    const key = if read(1).is_empty() { Bytes([1, 2]) } else { read(2) }
+    print(size(key))                    // error: a `Bytes` may not fit `Bytes<len: 2>`
+    const named = [("a", Bytes([1, 2])), ("b", read(2))]
+    print(size(named[1].1))             // error: a `Bytes` may not fit `Bytes<len: 2>`
+}

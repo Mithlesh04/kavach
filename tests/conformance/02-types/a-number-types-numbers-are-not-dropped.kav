@@ -1,0 +1,15 @@
+// Rule: The numbers of a number type are part of it: two `Int<range: …>`, `Int<bits: n>` or `Decimal<…>` types that differ don't meet in one literal.
+// Spec: 2.9
+// expect compile error
+
+fn main() {
+    const die = Int<range: 1..=6>(3)
+    const day = Int<range: 1..=31>(3)
+    print([die, day])                   // error: Int<range: 1..=31>
+    const small = Int<bits: 12>(3)
+    const large = Int<bits: 24>(3)
+    print({"a": small, "b": large})     // error: Int<bits: 24>
+    const price: Decimal<digits: 6, places: 2> = 1.50
+    const rate: Decimal<digits: 6, places: 4> = 0.0750
+    print([(1, price), (2, rate)])      // error: places: 4
+}

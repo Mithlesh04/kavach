@@ -45,7 +45,7 @@ impl Checker<'_> {
                 self.mismatch(x, item, &actual);
             }
         }
-        Ty::List(Box::new(common.want))
+        Ty::List(Box::new(self.common_of(common)))
     }
 
     pub(crate) fn dict_literal(&mut self, entries: &[(Expr, Expr)], expected: Option<&Ty>) -> Ty {
@@ -64,7 +64,7 @@ impl Checker<'_> {
             }
             self.dict_of_functions_hint(before, value.span);
         }
-        Ty::Map(Box::new(k), Box::new(common.want))
+        Ty::Map(Box::new(k), Box::new(self.common_of(common)))
     }
 
     pub(crate) fn tuple_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
@@ -83,8 +83,8 @@ impl Checker<'_> {
         for (i, x) in items.iter().enumerate() {
             parts.push(match want.get(i) {
                 Some(t) => {
-                    self.check_expect(x, t);
-                    t.clone()
+                    let given = self.check_expect(x, t);
+                    self.numbered(t, given)
                 }
                 None => self.value(x, None),
             });
@@ -105,8 +105,8 @@ impl Checker<'_> {
                 // On a `partial` type, `R`'s field type (spec 2.24).
                 Some((_, want)) => {
                     let given = self.partial_want(&made, &name.name, want);
-                    self.check_expect(x, &given);
-                    want.clone()
+                    let given = self.check_expect(x, &given);
+                    self.numbered(want, given)
                 }
                 None => self.value(x, None),
             };

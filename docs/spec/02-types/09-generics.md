@@ -228,6 +228,7 @@ const p = List<Int, max: 2>([1, 2, 3].map(x => x * 2)) catch e => {
 **Variables and operators.** The numbers of a collection's own type follow these rules:
 
 - A `let` with no written type takes its value's type without the collection's own number, as it may change; a `const` keeps it, and so does a `let` whose type is written. The value keeps a `max` while running either way (2.2).
+- Where values meet in one place (a list literal's items, a dict literal's values, the branches of an `if` or `match`), a collection's own number that differs, or that one of them lacks, is dropped, inside their tuples and records too; an equal one is kept ([decision 0278](../../decisions/0278-values-that-meet-in-one-place.md)). An item's or a dict value's own number is never kept, so `[Bytes([1])]` is a `[Bytes]` that a longer one may be pushed to. A number type's numbers are part of the type: `Int<range: …>`, `Int<bits: n>` and `Decimal<…>` types that differ are an error there.
 - Comparisons and arithmetic don't look at a collection's own number: `Bytes([2]) < Bytes([1, 9])` compares two `Bytes`, and `xs + ys` is a plain list (2.2).
 - Inside code with a number parameter, a literal can't be checked against `len: n`, as `n` is known only for each call: it is a compile error. `List<T, len: n>.filled(v)` makes the list (2.2), and `try` or `catch` still converts one.
 
@@ -236,6 +237,8 @@ let out = Bytes([1])                     // a `Bytes`: it may grow
 out = out + Bytes([2, 3])
 const key = Bytes([1, 2])                // a `Bytes<len: 2>`
 let kept: Bytes<len: 2> = Bytes([3, 4])  // the written type keeps it
+const either = if key[0] > 1 { key } else { Bytes([1]) }   // a `Bytes`: the lengths differ
+const named = [("a", Bytes([1])), ("b", key)]              // a `[(String, Bytes)]`
 print(Bytes([2]) < Bytes([1, 9]))        // false
 
 fn ones<n: Int>() -> [Int]<len: n> {

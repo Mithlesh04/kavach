@@ -453,6 +453,10 @@ The tests are listed in eight files, by section:
 | 2.9 | [a-ranged-int-is-not-an-int.kav](a-ranged-int-is-not-an-int.kav) | An `Int<range: …>` doesn't fit where an `Int` is expected. | compile error |
 | 2.9 | [generic-code-may-print-any-type.kav](generic-code-may-print-any-type.kav) | Generic code may print a value of a type parameter with no bound. | runs |
 | 2.9 | [a-method-on-an-unbounded-type-parameter-is-an-error.kav](a-method-on-an-unbounded-type-parameter-is-an-error.kav) | A type parameter with no bound has no methods. | compile error |
+| 2.9 | [a-number-that-differs-is-dropped-where-values-meet.kav](a-number-that-differs-is-dropped-where-values-meet.kav) | Where values meet whose types differ only in a collection's own number, the result has no number there. | runs |
+| 2.9 | [an-equal-number-is-kept-where-values-meet.kav](an-equal-number-is-kept-where-values-meet.kav) | Where values meet whose types have the same collection's own number, the result keeps it. | runs |
+| 2.9 | [a-number-one-value-lacks-is-dropped.kav](a-number-one-value-lacks-is-dropped.kav) | A collection's own number that one of the values meeting doesn't have is dropped. | compile error |
+| 2.9 | [a-number-types-numbers-are-not-dropped.kav](a-number-types-numbers-are-not-dropped.kav) | `Int<range: …>`, `Int<bits: n>` and `Decimal<…>` types that differ don't meet in one literal. | compile error |
 | 2.26 | [a-columns-record-gives-the-same-results.kav](a-columns-record-gives-the-same-results.kav) | A record type that implements `Columns` gives the same results as any record: only where its fields are kept in memory changes. | runs |
 | 2.26 | [a-columns-record-holds-only-plain-fields.kav](a-columns-record-holds-only-plain-fields.kav) | Only a record whose fields are numbers other than `Decimal` and `BigInt`, `Bool` or `Char` can implement `Columns`. | compile error |
 | 2.26 | [a-columns-record-is-not-drop.kav](a-columns-record-is-not-drop.kav) | A type can't implement both `Columns` and `Drop`. | compile error |

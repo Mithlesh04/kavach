@@ -1,0 +1,21 @@
+// Rule: Where values meet whose types have the same collection's own number, in branches or inside the tuples of list items and dict values, the result keeps it.
+// Spec: 2.9
+// expect output: 2
+// expect output: 2
+// expect output: 2
+
+fn size(b: Bytes<len: 2>) -> Int {
+    b.len()
+}
+
+fn main() {
+    const first = 2 > 1
+    const key = if first { Bytes([1, 2]) } else { Bytes([3, 4]) }
+    print(size(key))
+    const named = [("a", Bytes([1, 2])), ("b", Bytes([3, 4]))]
+    print(size(named[1].1))
+    const parts = {"x": (1, Bytes([1, 2])), "y": (2, Bytes([3, 4]))}
+    if let part = parts["x"] {
+        print(size(part.1))
+    }
+}

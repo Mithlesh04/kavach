@@ -14,6 +14,11 @@ use kavach_ast::*;
 /// The type the values of one literal are checked against.
 pub(crate) struct Common {
     pub(crate) want: Ty,
+    /// Whether the values decide it: no type says what they are.
+    open: bool,
+    /// The type of the values so far, with the own numbers of collections
+    /// that all of them have: `want` has none when the values decide it.
+    numbers: Option<Ty>,
 }
 
 impl Checker<'_> {
@@ -30,16 +35,87 @@ impl Checker<'_> {
             _ if values.any(gives_none) => Ty::Optional(Box::new(self.fresh())),
             _ => self.fresh(),
         };
-        Common { want }
+        Common {
+            want,
+            open,
+            numbers: None,
+        }
     }
 
     /// Checks `x`, one of the values. Gives its own type when it doesn't
     /// fit, for the caller's message.
     pub(crate) fn check_common(&mut self, common: &mut Common, x: &Expr) -> Result<(), Ty> {
         let actual = self.value(x, Some(&common.want));
-        match self.fits(&actual, &common.want, crate::fits::Flow::Value(x)) {
-            true => Ok(()),
-            false => Err(actual),
+        // Values that decide the type may differ in a number (2.9).
+        let given = match common.open {
+            true => self.inf.without_numbers(&actual),
+            false => actual.clone(),
+        };
+        if !self.fits(&given, &common.want, crate::fits::Flow::Value(x)) {
+            return Err(actual);
+        }
+        common.numbers = Some(match common.numbers.take() {
+            Some(so_far) => self.common_numbers(&so_far, &actual),
+            None => actual,
+        });
+        Ok(())
+    }
+
+    /// The values' type, once each is checked: inside their parts, the
+    /// numbers all of them have. An item's own number is never kept, as a
+    /// longer one may be added later.
+    pub(crate) fn common_of(&self, common: Common) -> Ty {
+        let Some(mut given) = common.numbers else {
+            return common.want;
+        };
+        while let Ty::Sized(base, ..) = self.inf.shallow_keep(&given) {
+            given = *base;
+        }
+        self.numbered(&common.want, given)
+    }
+
+    /// `want`, with the own numbers of collections `given` has where
+    /// `want` has none, when the two types are the same without them.
+    pub(crate) fn numbered(&self, want: &Ty, given: Ty) -> Ty {
+        let plain = self.inf.without_numbers(&given);
+        let has_numbers = plain != self.inf.resolve_keep(&given);
+        match has_numbers && plain == self.inf.resolve_keep(want) {
+            true => given,
+            false => want.clone(),
+        }
+    }
+
+    /// `a` without each collection's own number that `b` doesn't have in
+    /// the same place (spec 2.9, decision 0278).
+    pub(crate) fn common_numbers(&self, a: &Ty, b: &Ty) -> Ty {
+        let common = |x: &Ty, y: &Ty| Box::new(self.common_numbers(x, y));
+        match (self.inf.shallow_keep(a), self.inf.shallow_keep(b)) {
+            (a, Ty::Var(_) | Ty::Error | Ty::Never) => a,
+            (Ty::Sized(x, kind, n), Ty::Sized(y, other, m)) => {
+                let same = kind == other && self.inf.resolve(&n) == self.inf.resolve(&m);
+                let base = common(&x, &y);
+                match same {
+                    true => Ty::Sized(base, kind, n),
+                    false => *base,
+                }
+            }
+            (Ty::Optional(x), Ty::Optional(y)) => Ty::Optional(common(&x, &y)),
+            (Ty::Optional(x), y) => Ty::Optional(common(&x, &y)),
+            (x, Ty::Optional(y)) => *common(&x, &y),
+            (Ty::Sized(x, ..), y) => *common(&x, &y),
+            (x, Ty::Sized(y, ..)) => *common(&x, &y),
+            (Ty::List(x), Ty::List(y)) => Ty::List(common(&x, &y)),
+            (Ty::Set(x), Ty::Set(y)) => Ty::Set(common(&x, &y)),
+            (Ty::Map(k, v), Ty::Map(j, w)) => Ty::Map(common(&k, &j), common(&v, &w)),
+            (Ty::Tuple(xs), Ty::Tuple(ys)) if xs.len() == ys.len() => {
+                Ty::Tuple(xs.iter().zip(&ys).map(|(x, y)| *common(x, y)).collect())
+            }
+            (Ty::Anon(xs, made), Ty::Anon(ys, _)) if xs.len() == ys.len() => {
+                let fields = xs.iter().zip(&ys);
+                let fields = fields.map(|((name, x), (_, y))| (name.clone(), *common(x, y)));
+                Ty::Anon(fields.collect(), made)
+            }
+            (a, _) => a,
         }
     }
 }

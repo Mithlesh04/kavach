@@ -447,7 +447,11 @@ impl Checker<'_> {
         for t in types {
             if matches!(self.inf.shallow(&result), Ty::Never) {
                 result = t;
-            } else if self.fits(&t, &result, crate::fits::Flow::Typed) {
+                continue;
+            }
+            // A collection's own number that differs is dropped (2.9).
+            result = self.common_numbers(&result, &t);
+            if self.fits(&t, &result, crate::fits::Flow::Typed) {
                 continue;
             } else if let Some(wider) = self.wider_fn(&result, &t) {
                 // A function with a `uses` limit and one without: the

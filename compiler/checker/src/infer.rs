@@ -104,6 +104,22 @@ impl Infer {
         self.map(&self.shallow_keep(ty), &|t| Some(self.resolve_keep(t)))
     }
 
+    /// `ty` without the own numbers of the collections a value of it is
+    /// made of: itself, its items and its parts (spec 2.9). A type
+    /// argument keeps its numbers: `Box<[Int]<max: 2>>` is its own type.
+    pub(crate) fn without_numbers(&self, ty: &Ty) -> Ty {
+        match self.shallow_keep(ty) {
+            Ty::Sized(t, ..) => self.without_numbers(&t),
+            t @ (Ty::List(_)
+            | Ty::Set(_)
+            | Ty::Optional(_)
+            | Ty::Map(..)
+            | Ty::Tuple(_)
+            | Ty::Anon(..)) => self.map(&t, &|x| Some(self.without_numbers(x))),
+            t => self.resolve_keep(&t),
+        }
+    }
+
     /// Replaces generic parameters using `subst`.
     pub(crate) fn subst(&self, ty: &Ty, subst: &HashMap<DefId, Ty>) -> Ty {
         match self.shallow_keep(ty) {

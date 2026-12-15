@@ -1,0 +1,44 @@
+// Rule: Where values meet whose types differ only in a collection's own number, in branches, or inside the tuples of list items and dict values, the result has no number there.
+// Spec: 2.9
+// expect output: 2
+// expect output: a 1
+// expect output: b 2
+// expect output: 3
+// expect output: 1
+// expect output: 3
+// expect output: 5
+
+fn pair() -> [Int]<max: 2> {
+    [1]
+}
+
+fn few() -> [Int]<max: 9> {
+    [1, 2, 3]
+}
+
+fn name(short: Bool) -> String {
+    const a: String<max: 5> = "Liam"
+    const b: String<max: 8> = "Maria"
+    if short { a } else { b }
+}
+
+fn main() {
+    const short = 2 > 1
+    const key = if short { Bytes([1, 2]) } else { Bytes([1, 2, 3]) }
+    print(key.len())
+    for (name, data) in [("a", Bytes([1])), ("b", Bytes([1, 2]))] {
+        print(`{name} {data.len()}`)
+    }
+    const parts = {"x": (1, Bytes([7])), "y": (2, Bytes([7, 8, 9]))}
+    if let part = parts["y"] {
+        print(part.1.len())
+    }
+    const xs = match short {
+        true => pair(),
+        false => few(),
+    }
+    print(xs.len())
+    const both = [(1, pair()), (2, few())]
+    print(both[1].1.len())
+    print(name(1 > 2).len())
+}
