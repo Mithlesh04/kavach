@@ -1,0 +1,13 @@
+// Rule: `try` or `catch` on a call that can fail gets no warning when its written argument was checked while compiling; on a conversion the compiler read, it gets one.
+// Spec: 5.2, 2.1, 14.8
+// expect warning
+// expect output: true false 2
+
+use std.regex
+
+fn main() ! Error {
+    const word = try regex.new("^[a-z]+$")
+    const digits = regex.new("^[0-9]+$") catch e => panic(`{e}`)
+    const two = Int("2") catch 0        // warning: this can't fail
+    print(word.is_match("soda"), digits.is_match("soda"), two)
+}

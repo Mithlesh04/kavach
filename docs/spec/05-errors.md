@@ -48,7 +48,14 @@ const prices = try orders.map(price)              // fails with the first order'
 const total = orders.sum(o => price(o) catch _ => 0.0)  // handled inside: can't fail
 ```
 
-`try` or `catch` on something that can't fail is a warning, and does nothing: `Int("2") catch 0` is just `2`, since the compiler read that text already (2.1).
+`try` or `catch` on something that can't fail is a warning, and does nothing. A conversion the compiler works out itself can't fail: `Int("2") catch 0` is just `2`, since the compiler read that text already (2.1).
+
+A call whose type can fail (`!`) always needs `try` or `catch`, even when its written argument was checked while compiling (a maintainer decided this, 2026-12-15). Its type says so, whatever it is given, so there is no warning:
+
+```kavach
+const word = try regex.new("[a-z]+")     // needs `try`: `regex.new` gives `Regex ! RegexError` (14.8)
+const two = Int("2")                     // no `try`: the compiler read the number
+```
 
 ## 5.3 catch: handle the error here
 

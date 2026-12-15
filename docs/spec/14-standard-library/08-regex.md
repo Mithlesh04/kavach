@@ -32,7 +32,7 @@ Methods of `Regex`:
 | `replace(text, new)`, `replace_all(text, new) -> String` | The text with the first or every match replaced by `new`; in `new`, `$1` and `${name}` insert a group (a string in quotes, `"${name}"`, fills nothing in), and `$$` writes one `$`: with the pattern `USD`, `replace_all("5 USD", "$$")` is `"5 $"` |
 | `split(text) -> [String]` | The parts of `text` between matches; empty text gives one empty part, `[""]`, as `"".split(",")` is (14.2) |
 
-A pattern written as a literal (`regex.new("[a-z")`), or a `const` set to one, is checked while compiling: a bad one is a compile error (`always-fails`, 7.7), not a `RegexError` when the program runs. A `Regex` prints as `Regex("pattern")`. Two are equal when their patterns are.
+A pattern written as a literal (`regex.new("[a-z")`), or a `const` set to one, is checked while compiling: a bad one is a compile error (`always-fails`, 7.7), not a `RegexError` when the program runs. The call still needs `try` or `catch`, as every call that can fail does (5.2). A `Regex` prints as `Regex("pattern")`. Two are equal when their patterns are.
 
 `replace_all` builds its result in one walk over the matches. Inserting groups with `$1` costs no more than plain text: the time grows with the text's length only.
 

@@ -9,6 +9,8 @@ Conformance tests for spec chapter [5. Errors](../../../docs/spec/05-errors.md).
 | 5.1 | [errors-can-be-any-type.kav](errors-can-be-any-type.kav) | A function can fail with an `Int` or a `Float`; `try`, `catch` and `main` treat it as any other error. | runs |
 | 5.2 | [try-needs-a-matching-error-type.kav](try-needs-a-matching-error-type.kav) | `try` only works when the callee's error is part of the caller's error type. | compile error |
 | 5.2 | [try-passes-errors-on.kav](try-passes-errors-on.kav) | `try` returns the error to the caller when a call fails. | runs |
+| 5.2, 14.8 | [a-call-checked-while-compiling-needs-try.kav](a-call-checked-while-compiling-needs-try.kav) | A call whose type can fail needs `try` or `catch`, even when its written argument was checked while compiling. | compile error |
+| 5.2, 2.1, 14.8 | [try-on-a-checked-pattern-does-not-warn.kav](try-on-a-checked-pattern-does-not-warn.kav) | `try` or `catch` on a call that can fail gets no warning when its argument was checked while compiling; on a conversion the compiler read, it gets one. | warning |
 | 5.3 | [catch-with-handler.kav](catch-with-handler.kav) | `catch e => { … }` runs code with the error and gives a value. | runs |
 | 5.3 | [catch-handler-can-leave.kav](catch-handler-can-leave.kav) | A `catch` handler may leave instead of giving a value: `return` from the function, or `continue` and `break` in a loop. | runs |
 | 5.3 | [a-calls-catch-handles-only-its-own-error.kav](a-calls-catch-handles-only-its-own-error.kav) | A call's `catch` handles only the call's own error: a `fail` or `try` in its arguments leaves the function. | runs |

@@ -1,0 +1,10 @@
+// Rule: A call whose type can fail needs `try` or `catch`, even when its written argument was checked while compiling.
+// Spec: 5.2, 14.8
+// expect compile error
+
+use std.regex
+
+fn main() {
+    const word = regex.new("[a-z]+")    // error: can fail
+    print(word.is_match("soda"))
+}
