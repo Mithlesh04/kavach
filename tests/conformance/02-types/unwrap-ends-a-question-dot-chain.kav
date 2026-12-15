@@ -1,0 +1,12 @@
+// Rule: `.unwrap()` after a `?.` chain reads the optional the whole chain gives.
+// Spec: 2.7
+// expect output: 5
+
+type User {
+    name: String
+}
+
+fn main() {
+    const user: User? = User(name: "Anna")
+    print(user?.name.len().unwrap() + 1)
+}

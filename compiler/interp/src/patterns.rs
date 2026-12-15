@@ -44,6 +44,12 @@ impl<'a> Interp<'a> {
                 };
                 *n >= a && if *inclusive { *n <= b } else { *n < b }
             }
+            (PatternKind::Range { lo, hi, inclusive }, Value::Char(c)) => {
+                let (Value::Char(a), Value::Char(b)) = (self.eval(lo)?, self.eval(hi)?) else {
+                    return Ok(false);
+                };
+                *c >= a && if *inclusive { *c <= b } else { *c < b }
+            }
             (PatternKind::Tuple(ps), Value::Tuple(items)) if ps.len() == items.len() => {
                 for (p, item) in ps.iter().zip(items) {
                     if !self.match_into(p, item, out)? {

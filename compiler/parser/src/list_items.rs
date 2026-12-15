@@ -6,14 +6,15 @@
 //! `[header, if signed_in { avatar }, for x in xs { row(x) }]`.
 
 use crate::parser::Parser;
-use kavach_ast::{Block, Expr, ExprKind, Span, StmtKind};
-use kavach_lexer::Keyword;
+use kavach_ast::{Block, Code, Expr, ExprKind, Span, StmtKind};
+use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
     /// One item of a list literal. `forms` becomes true when it is an
     /// `if` or `for` that may give other than one item.
     pub(crate) fn list_item(&mut self, forms: &mut bool) -> Expr {
         let start = self.span();
+        self.refuse_loop_prefix();
         if !self.at_kw(Keyword::For) {
             let e = self.expr();
             return self.item_if(e, forms);
@@ -33,6 +34,23 @@ impl Parser<'_> {
             },
             span: self.span_from(start),
         }
+    }
+
+    /// `x: for …` or `on cores for …` as an item: its rounds give items in
+    /// order, on one core, and nothing jumps out of it (spec 2.2).
+    fn refuse_loop_prefix(&mut self) {
+        let start = self.span();
+        let label = self.at(&TokenKind::Ident) && self.at_loop_label();
+        if !label && !(self.at_loop_place(0) && self.place_then_for()) {
+            return;
+        }
+        if label {
+            self.bump();
+            self.bump();
+        }
+        self.loop_place();
+        let at = self.span_from(start);
+        self.error(at, Code::WrongPlace, "a `for` in a list literal takes no label and no `on`: it runs in order, on one core (spec 2.2)");
     }
 
     /// `if` (or `if let`) as an item: the last expression of each branch

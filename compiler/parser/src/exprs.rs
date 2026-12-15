@@ -273,9 +273,19 @@ impl Parser<'_> {
         }
     }
 
-    fn postfix(&mut self, mut expr: Expr) -> Expr {
+    fn postfix(&mut self, expr: Expr) -> Expr {
+        self.chain(expr, false)
+    }
+
+    /// `expr` and the chain after it. `held` for the rest of a `?.` chain
+    /// (spec 2.7), which ends at `.unwrap(` and at `with`: those read the
+    /// optional the whole chain gives.
+    pub(crate) fn chain(&mut self, mut expr: Expr, held: bool) -> Expr {
         let start = expr.span;
         loop {
+            if held && self.ends_held_chain() {
+                return expr;
+            }
             let kind = match self.kind() {
                 TokenKind::Dot | TokenKind::QuestionDot => {
                     let optional = self.at(&TokenKind::QuestionDot);
@@ -286,7 +296,7 @@ impl Parser<'_> {
                         self.bump();
                         // `t?.0` (spec 2.7): read only when `t` holds a value.
                         if optional {
-                            expr = self.optional_tuple_field(expr, index, at, dot, start);
+                            expr = self.optional_tuple_field(expr, index, at, dot);
                             continue;
                         }
                         ExprKind::TupleField {
@@ -296,8 +306,8 @@ impl Parser<'_> {
                     } else {
                         let name = self.method_ident("a field or method name after `.`");
                         // `x?.m(a)` (spec 2.7): `if let v = x { v.m(a) } else { none }`.
-                        if optional && self.at(&TokenKind::LParen) {
-                            expr = self.optional_call(expr, name, dot, start);
+                        if optional && self.optional_goes_on() {
+                            expr = self.optional_chain(expr, name, dot);
                             continue;
                         }
                         // `pg.sql"…"` (spec 10.15).

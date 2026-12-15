@@ -315,6 +315,7 @@ impl Parser<'_> {
             distinct: false,
             c_union: false,
         };
+        let mut invariant = None;
         self.members(|p| {
             let start = p.span();
             let docs = p.docs();
@@ -333,12 +334,17 @@ impl Parser<'_> {
                     });
                 }
                 TokenKind::Keyword(Keyword::Invariant) => {
+                    invariant.get_or_insert(p.span());
                     p.bump();
                     body.invariants.push(p.expr());
                 }
-                TokenKind::Ident => body
-                    .fields
-                    .push(p.field(docs, (is_pub, is_read), is_secret)),
+                TokenKind::Ident => {
+                    if let Some(at) = invariant.take() {
+                        p.error(at, Code::Contract, "`invariant` goes after the type's fields: move it below the last one (spec 7.8)");
+                    }
+                    let field = p.field(docs, (is_pub, is_read), is_secret);
+                    body.fields.push(field)
+                }
                 _ => {
                     let at = p.position();
                     let keyword = match p.token_at(at) {

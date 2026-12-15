@@ -91,3 +91,9 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.3 | [a-name-arm-after-none-holds-the-value.kav](a-name-arm-after-none-holds-the-value.kav) | In a `match` on a `T?`, a name arm after a `none` arm binds a `T`. | runs |
 | 4.3 | [a-field-pattern-takes-names-or-places-not-both.kav](a-field-pattern-takes-names-or-places-not-both.kav) | A pattern taking one field by a bare field name and another by its place is a compile error. | compile error |
 | 4.9 | [on-threads-count-of-zero-is-an-error.kav](on-threads-count-of-zero-is-an-error.kav) | `on threads(0)` is a compile error. | compile error |
+| 4.2 | [if-let-takes-a-value-apart.kav](if-let-takes-a-value-apart.kav) | `if let` takes a present value apart with a pattern that fits every value: a tuple's, a record's or a list's. | runs |
+| 4.2 | [if-let-refuses-a-pattern-that-may-not-match.kav](if-let-refuses-a-pattern-that-may-not-match.kav) | A pattern that may not match, such as a variant's, can't go in `if let`. | compile error |
+| 4.3 | [a-pattern-on-an-optional-matches-a-present-value.kav](a-pattern-on-an-optional-matches-a-present-value.kav) | In a `match` on an optional, a tuple, record, range or value pattern matches a present value that fits it. | runs |
+| 4.3 | [a-tuple-pattern-leaves-none-uncovered.kav](a-tuple-pattern-leaves-none-uncovered.kav) | A tuple pattern doesn't cover an optional's `none`, also inside another tuple. | compile error |
+| 4.3 | [a-range-of-characters-is-a-pattern.kav](a-range-of-characters-is-a-pattern.kav) | A range of characters is a pattern, and counts by code point. | runs |
+| 4.7 | [an-arm-inside-an-earlier-range-never-matches.kav](an-arm-inside-an-earlier-range-never-matches.kav) | An arm whose value or range lies inside an earlier arm's range gets a warning. | warning |

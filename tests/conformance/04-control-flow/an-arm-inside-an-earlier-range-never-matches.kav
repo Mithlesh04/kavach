@@ -1,0 +1,18 @@
+// Rule: An arm whose value or range lies inside an earlier arm's range gets a warning.
+// Spec: 4.7
+// expect warning
+// expect output: low
+
+fn word(n: Int) -> String {
+    match n {
+        1..=9 => "low",
+        5 => "five",            // warning: a range in an arm above it holds every value it matches
+        2..4 => "few",          // warning: a range in an arm above it holds every value it matches
+        5..=12 => "middle",
+        _ => "high",
+    }
+}
+
+fn main() {
+    print(word(5))
+}

@@ -1,0 +1,12 @@
+// Rule: A pattern that may not match, such as a variant's, can't go in `if let`.
+// Spec: 4.2
+// expect compile error
+
+type Shape = Circle(radius: Int) | Dot
+
+fn main() {
+    const s: Shape? = Shape.Circle(radius: 2)
+    if let Shape.Circle(radius) = s {       // error: this pattern may not match
+        print(radius)
+    }
+}

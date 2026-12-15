@@ -1,0 +1,19 @@
+// Rule: A tuple pattern doesn't cover an optional's `none`, also inside another tuple.
+// Spec: 4.3
+// expect compile error
+
+fn first(pair: (Int, Int)?) -> Int {
+    match pair {                // error: this `match` does not cover `none`
+        (a, _) => a,
+    }
+}
+
+fn inner(pair: ((Int, Int)?, Int)) -> Int {
+    match pair {                // error: this `match` does not cover
+        ((a, _), b) => a + b,
+    }
+}
+
+fn main() {
+    print(first(none), inner((none, 1)))
+}

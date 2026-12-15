@@ -87,12 +87,34 @@ impl VisitMut for NeverRuns<'_> {
 }
 
 /// What an unguarded arm's pattern matches, to compare arms: everything,
-/// every value of a variant, or one value.
+/// every value of a variant, one value, or a range's, its last value in.
 #[derive(PartialEq)]
 enum Covers {
     All,
     Variant(String),
     Value(String),
+    Range(i128, i128),
+}
+
+/// The first and last whole numbers, or characters' code points, that
+/// `p`, a literal or a range, matches.
+fn span_of(p: &Pattern) -> Option<(i128, i128)> {
+    fn at(e: &Expr) -> Option<i128> {
+        Some(match &e.kind {
+            ExprKind::Int(v) => i128::from(*v),
+            ExprKind::Char(c) => i128::from(u32::from(*c)),
+            ExprKind::Unary(UnaryOp::Neg, x) => -at(x)?,
+            _ => return None,
+        })
+    }
+    match &p.kind {
+        PatternKind::Literal(e) => at(e).map(|n| (n, n)),
+        PatternKind::Range { lo, hi, inclusive } => {
+            let (lo, hi) = (at(lo)?, at(hi)?);
+            Some((lo, if *inclusive { hi } else { hi - 1 }))
+        }
+        _ => None,
+    }
 }
 
 fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
@@ -111,6 +133,10 @@ fn covers(res: &Resolution, p: &Pattern) -> Option<Covers> {
         }
         PatternKind::Literal(e) => Covers::Value(literal(e)?),
         PatternKind::None => Covers::Value("none".into()),
+        PatternKind::Range { .. } => {
+            let (lo, hi) = span_of(p)?;
+            Covers::Range(lo, hi)
+        }
         _ => return None,
     })
 }
@@ -180,6 +206,11 @@ impl NeverRuns<'_> {
                 }
                 b if covers(self.res, &arm.pattern).as_ref() == Some(b) => {
                     Some("an arm above it has the same pattern".to_string())
+                }
+                Covers::Range(lo, hi)
+                    if span_of(&arm.pattern).is_some_and(|(a, b)| *lo <= a && b <= *hi) =>
+                {
+                    Some("a range in an arm above it holds every value it matches".to_string())
                 }
                 _ => None,
             });

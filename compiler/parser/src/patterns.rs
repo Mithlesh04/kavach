@@ -182,7 +182,10 @@ impl Parser<'_> {
                     default,
                 });
             }
-            if !self.eat(&TokenKind::Comma) {
+            // A pattern over lines, as a list of names may be (spec 1.1).
+            let more = self.eat(&TokenKind::Comma);
+            self.skip_newlines();
+            if !more {
                 break;
             }
         }

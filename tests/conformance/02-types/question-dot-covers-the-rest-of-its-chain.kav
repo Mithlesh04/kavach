@@ -1,0 +1,24 @@
+// Rule: What follows `?.` in its chain, calls, fields, indexes and slices, runs on the value inside, and the whole is one optional.
+// Spec: 2.7
+// expect output: ANNA none
+// expect output: 4 0
+// expect output: 20 [10] none
+// expect output: 30
+
+type User {
+    name: String
+    scores: [Int]
+
+    fn older(self) -> User { self with { name: self.name + "+" } }
+}
+
+fn find(id: Int) -> User? {
+    if id == 1 { User(name: "Anna", scores: [10, 20]) } else { none }
+}
+
+fn main() {
+    print(find(1)?.name.upper(), find(2)?.name.upper())
+    print(find(1)?.name.len() ?? 0, find(2)?.older().name.len() ?? 0)
+    print(find(1)?.scores[1], find(1)?.scores[0:1], find(2)?.scores[1])
+    print(find(1)?.scores.sum(n => n))
+}

@@ -219,7 +219,7 @@ impl Parser<'_> {
 
     /// Whether a label comes next: a name, `:`, then `for`, `while` or
     /// `on cores`.
-    fn at_loop_label(&self) -> bool {
+    pub(crate) fn at_loop_label(&self) -> bool {
         *self.nth(1) == TokenKind::Colon
             && (matches!(
                 self.nth(2),
@@ -229,7 +229,7 @@ impl Parser<'_> {
 
     /// Whether `on cores` or `on threads` starts `at` tokens on: `on`, then
     /// `cores` or `threads`, then `for` or `(` (spec 4.9).
-    fn at_loop_place(&self, at: usize) -> bool {
+    pub(crate) fn at_loop_place(&self, at: usize) -> bool {
         let word = |k: usize, w: &str| *self.nth(k) == TokenKind::Ident && self.nth_text(k) == w;
         word(at, "on")
             && (word(at + 1, "cores") || word(at + 1, "threads"))
@@ -241,7 +241,7 @@ impl Parser<'_> {
 
     /// Whether a `for` follows the place at the start (`on cores(n) for`),
     /// past the count's parentheses; else it goes before a value.
-    fn place_then_for(&self) -> bool {
+    pub(crate) fn place_then_for(&self) -> bool {
         let mut k = 2;
         if *self.nth(k) == TokenKind::LParen {
             let mut depth = 0;
@@ -308,7 +308,7 @@ impl Parser<'_> {
     }
 
     /// `on cores`, `on cores(n)` or `on threads(n)` before a `for`.
-    fn loop_place(&mut self) -> Option<kavach_ast::LoopPlace> {
+    pub(crate) fn loop_place(&mut self) -> Option<kavach_ast::LoopPlace> {
         if !self.at_loop_place(0) {
             return None;
         }

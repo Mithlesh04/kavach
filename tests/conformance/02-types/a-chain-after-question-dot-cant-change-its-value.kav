@@ -1,0 +1,13 @@
+// Rule: A method that changes its value can't be called anywhere in a `?.` chain: it would change a copy.
+// Spec: 2.7
+// expect compile error
+
+type Order {
+    lines: [String]
+}
+
+fn main() {
+    let order: Order? = Order(lines: ["tea"])
+    order?.lines.push("cake")       // error: would change a copy of the value inside
+    print(order)
+}

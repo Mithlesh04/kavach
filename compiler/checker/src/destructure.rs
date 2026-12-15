@@ -55,7 +55,7 @@ impl Checker<'_> {
         self.error(
             p.span,
             Code::WrongPlace,
-            "this pattern may not match, so it can't go in `const`, `let` or `for`: use `match` (spec 1.12)",
+            "this pattern may not match, so it can't go in `const`, `let`, `for` or `if let`: use `match` (spec 1.12)",
         );
         true
     }
@@ -125,7 +125,7 @@ impl Checker<'_> {
             _ if nested => self.take_apart(pat, &ty, missing && default.is_none(), 0),
             _ => self.error(
                 pat.span,
-                Code::Check,
+                Code::WrongPlace,
                 "a part is taken by a name, `_`, or a list, dict or record pattern (spec 1.12)",
             ),
         }

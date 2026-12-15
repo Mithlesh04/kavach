@@ -297,6 +297,27 @@ impl<'a> Lowerer<'a> {
                 self.bind(id, local);
                 binds.push((local, self.part(tmp, path, line)));
             }
+            // A pattern on an optional, other than a name, a value or
+            // `none`, matches a present value (4.3): present, then the
+            // pattern on what is inside.
+            PatternKind::Variant { .. }
+            | PatternKind::Typed(..)
+            | PatternKind::Tuple(_)
+            | PatternKind::Range { .. }
+                if matches!(self.shapes.shape(ty), Some(Shape::Optional(_))) =>
+            {
+                let Some(Shape::Optional(inner)) = self.shapes.shape(ty).cloned() else {
+                    return Err(self.unsupported("this pattern", p.span));
+                };
+                conds.push(ir::Expr {
+                    kind: K::IsSome(Box::new(self.part(tmp, path, line))),
+                    ty: Type::Bool,
+                    line,
+                });
+                path.push((Step::Unwrap, inner));
+                self.pattern(p, tmp, path, inner, conds, binds)?;
+                path.pop();
+            }
             PatternKind::Literal(e) => {
                 let v = self.expr(e)?;
                 let v = self.coerce(v, ty)?;
@@ -356,23 +377,6 @@ impl<'a> Lowerer<'a> {
                 });
                 let mut inside = vec![(Step::Unwrap, union_ty)];
                 self.pattern(p, view, &mut inside, union_ty, conds, binds)?;
-            }
-            // A variant pattern on an optional matches a present value of
-            // that variant (C9): present, then the variant inside.
-            PatternKind::Variant { .. } | PatternKind::Typed(..)
-                if matches!(self.shapes.shape(ty), Some(Shape::Optional(_))) =>
-            {
-                let Some(Shape::Optional(inner)) = self.shapes.shape(ty).cloned() else {
-                    return Err(self.unsupported("this pattern", p.span));
-                };
-                conds.push(ir::Expr {
-                    kind: K::IsSome(Box::new(self.part(tmp, path, line))),
-                    ty: Type::Bool,
-                    line,
-                });
-                path.push((Step::Unwrap, inner));
-                self.pattern(p, tmp, path, inner, conds, binds)?;
-                path.pop();
             }
             // A record pattern (spec 4.3): every value of the type fits,
             // so only the patterns inside its fields add conditions.

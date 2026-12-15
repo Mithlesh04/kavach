@@ -1,0 +1,25 @@
+// Rule: `if let` takes a present value apart with a pattern that fits every value: a tuple's, a record's or a list's.
+// Spec: 4.2
+// expect output: Anna is 31
+// expect output: 3 4
+// expect output: 4
+// expect output: none
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn shown(pair: (Int, Int)?) -> String {
+    if let (a, b) = pair { `{a} {b}` } else { "none" }
+}
+
+fn main() {
+    if let (name, age) = [("Anna", 31), ("Liam", 27)].first() {
+        print(`{name} is {age}`)
+    }
+    const p: Point? = Point(x: 3, y: 4)
+    if let Point(x, y) = p { print(x, y) }
+    if let { y } = p { print(y) }
+    print(shown(none))
+}

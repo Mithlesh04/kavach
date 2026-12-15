@@ -35,6 +35,15 @@ impl Checker<'_> {
                 self.check_expect(hi, ty);
             }
             PatternKind::Tuple(items) => {
+                // On an optional, it matches a present tuple (spec 4.3).
+                let present = match self.inf.resolve(ty) {
+                    Ty::Optional(inner) => {
+                        self.unsure(p);
+                        Some(*inner)
+                    }
+                    _ => None,
+                };
+                let ty = present.as_ref().unwrap_or(ty);
                 let parts: Vec<Ty> = items.iter().map(|_| self.fresh()).collect();
                 if !self.inf.unify(ty, &Ty::Tuple(parts.clone())) {
                     let shown = self.show(ty);

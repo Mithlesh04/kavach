@@ -257,7 +257,14 @@ impl Parser<'_> {
             let docs = p.docs();
             let is_pub = p.eat_kw(Keyword::Pub);
             if p.at_kw(Keyword::Fn) {
-                let kind = ItemKind::Fn(p.fn_decl(body_required));
+                let f = p.fn_decl(body_required);
+                // No body, so nothing would check it (spec 7.8).
+                let contract = f.requires.iter().chain(&f.ensures).next();
+                let example = f.examples.first().map(|e| e.expr.span);
+                if let (None, Some(at)) = (&f.body, contract.map(|c| c.span).or(example)) {
+                    p.error(at, Code::Contract, format!("`{0}` has no body here, so its contract would never be checked: write it on each `{0}` that implements this one (spec 7.8)", f.name.name));
+                }
+                let kind = ItemKind::Fn(f);
                 methods.push(Item {
                     kind,
                     docs,
@@ -380,6 +387,7 @@ impl Parser<'_> {
                         break;
                     }
                 }
+                self.skip_newlines();
                 self.expect(&TokenKind::RBrace, "`}`");
                 break;
             }

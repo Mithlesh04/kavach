@@ -1,0 +1,26 @@
+// Rule: In a `match` on an optional, a tuple, record, range or value pattern matches a present value that fits it.
+// Spec: 4.3
+// expect output: 4 12 0
+// expect output: small twenty none other
+
+fn area(pair: (Int, Int)?) -> Int {
+    match pair {
+        (0, y) => y,
+        (x, y) => x * y,
+        none => 0,
+    }
+}
+
+fn word(n: Int?) -> String {
+    match n {
+        1..=9 => "small",
+        20 => "twenty",
+        none => "none",
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(area((0, 4)), area((3, 4)), area(none))
+    print(word(5), word(20), word(none), word(30))
+}

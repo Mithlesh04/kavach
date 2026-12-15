@@ -1,0 +1,15 @@
+// Rule: A range of characters is a pattern, and counts by code point.
+// Spec: 4.3
+// expect output: small capital other other
+
+fn kind(c: Char) -> String {
+    match c {
+        'a'..='z' => "small",
+        'A'..'Z' => "capital",
+        _ => "other",
+    }
+}
+
+fn main() {
+    print(kind('k'), kind('B'), kind('Z'), kind('é'))
+}

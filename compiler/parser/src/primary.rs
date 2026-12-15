@@ -5,6 +5,7 @@
 //! The smallest expressions: literals, names, strings, lambdas, collections,
 //! blocks, `if` and `match`.
 
+use crate::optional_calls::{held_name, take_held_apart};
 use crate::parser::Parser;
 use kavach_ast::{BinaryOp, Code, Expr, ExprKind, LambdaParam, MatchArm, Span, StrPart};
 use kavach_lexer::{Keyword, TokenKind};
@@ -348,10 +349,18 @@ impl Parser<'_> {
     fn if_expr(&mut self) -> ExprKind {
         self.bump();
         if self.eat_kw(Keyword::Let) {
-            let name = self.ident("a name");
+            // `if let (a, b) = pair` takes the value apart (spec 4.2).
+            let apart = self.at_taking_apart().then(|| self.pattern());
+            let name = match apart {
+                Some(_) => held_name(self.span()),
+                None => self.ident("a name"),
+            };
             self.expect(&TokenKind::Eq, "`=`");
             let value = Box::new(self.expr());
-            let then = self.block();
+            let mut then = self.block();
+            if let Some(pattern) = apart {
+                take_held_apart(pattern, &mut then);
+            }
             let otherwise = self.else_branch();
             return ExprKind::IfLet {
                 name,

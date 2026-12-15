@@ -24,7 +24,7 @@ impl Checker<'_> {
             .filter(|a| a.guard.is_none())
             .map(|a| &a.pattern)
             .collect();
-        if open.iter().any(|p| irrefutable(p)) {
+        if open.iter().any(|p| self.takes_every(p, ty, 0)) {
             return;
         }
         if matches!(self.inf.resolve(ty), Ty::Builtin("Error", _)) {
@@ -256,12 +256,31 @@ impl Checker<'_> {
         if out.is_empty() { vec![whole] } else { out }
     }
 
+    /// Whether `p` alone matches every value of type `ty`: a name, or a
+    /// tuple pattern whose parts each do. On an optional, a tuple pattern
+    /// leaves out `none`.
+    fn takes_every(&self, p: &Pattern, ty: &Ty, depth: usize) -> bool {
+        match (&p.kind, self.inf.resolve(ty)) {
+            (PatternKind::Tuple(items), Ty::Tuple(ts)) => {
+                depth <= 8
+                    && (items.iter().zip(&ts)).all(|(p, t)| self.pats_cover(&[p], t, depth + 1))
+            }
+            (PatternKind::Tuple(_), Ty::Optional(_)) => false,
+            (PatternKind::Tuple(items), _) => items.iter().all(irrefutable),
+            _ => irrefutable(p),
+        }
+    }
+
     /// Whether `pats` together match every value of type `ty`.
     pub(crate) fn pats_cover(&self, pats: &[&Pattern], ty: &Ty, depth: usize) -> bool {
-        if pats.iter().any(|p| irrefutable(p)) {
+        if pats.iter().any(|p| self.takes_every(p, ty, depth)) {
             return true;
         }
         match self.inf.resolve(ty) {
+            Ty::Optional(inner) => {
+                pats.iter().any(|p| matches!(p.kind, PatternKind::None))
+                    && self.pats_cover(pats, &inner, depth)
+            }
             Ty::Adt(def, _) => match self.types.get(&def).map(|t| &t.shape) {
                 Some(Shape::Union(vs)) => {
                     (vs.iter()).all(|v| self.variant_covered(pats, def, v.def, depth))
@@ -299,11 +318,7 @@ fn field_of<'f>(k: usize, f: &FieldPattern, fields: &'f [FieldInfo]) -> Option<&
     }
 }
 
-/// A pattern that matches every value.
+/// A name or `_`, which matches every value.
 fn irrefutable(p: &Pattern) -> bool {
-    match &p.kind {
-        PatternKind::Wildcard | PatternKind::Binding(_) => true,
-        PatternKind::Tuple(items) => items.iter().all(irrefutable),
-        _ => false,
-    }
+    matches!(p.kind, PatternKind::Wildcard | PatternKind::Binding(_))
 }
