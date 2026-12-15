@@ -54,6 +54,7 @@ Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `
 | 0 | The command did what it was asked |
 | 1 | The command ran and found problems: errors from `check` (or from `run`, `build` or `test` before they start), failed tests, files `fmt --check` finds not formatted, a file that doesn't exist, a wrong setting in `kavach.toml`, a name `kavach new` refuses |
 | 2 | The command line is wrong, so nothing ran: a command `kavach` doesn't know, an option a command doesn't take (`--bogus`), an argument missing or extra, an option's value it can't read (`--budget lots`) |
+| 3 | The program is right, but Kavach couldn't build it: the linker failed, a library for this system is missing, or native code doesn't have a feature yet *(proposed, for a maintainer's review)* |
 
 `kavach run` ends with the program's own code instead (101 for a panic, 5.8).
 

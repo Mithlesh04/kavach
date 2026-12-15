@@ -64,10 +64,16 @@ pub(crate) fn answer(approved: bool, id: &str, rest: &[&str]) -> ExitCode {
     while let Some(w) = words.next() {
         match *w {
             "--as" => by = words.next().map(|s| s.to_string()),
-            "--reason" => reason = words.next().map(|s| s.to_string()),
+            // Only a refusal has a reason; with none after it, the
+            // command line can't be read.
+            "--reason" if !approved => match words.next() {
+                Some(why) => reason = Some(why.to_string()),
+                None => return crate::fail("write the reason after `--reason`"),
+            },
             other => return crate::fail(&format!("unknown option `{other}`")),
         }
     }
+    // A command line it can't read ends with exit code 2 (spec 10.5).
     let Some(by) = by else {
         return crate::fail("say who answers: `--as <name>`, written to the audit log");
     };

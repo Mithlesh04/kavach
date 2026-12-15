@@ -66,10 +66,12 @@ pub fn add(args: &[&str]) -> ExitCode {
             _ => return usage(),
         }
     }
-    if !parts
-        .iter()
-        .any(|p| p.starts_with("path") || p.starts_with("git"))
-    {
+    let given = |keys: &[&str]| {
+        let key = |p: &String| p.split(' ').next().unwrap_or("").to_string();
+        parts.iter().filter(|p| keys.contains(&&*key(p))).count()
+    };
+    // One place to get it from, and at most one version of it.
+    if given(&["path", "git"]) != 1 || given(&["tag", "branch", "rev"]) > 1 {
         return usage();
     }
     let root = match project_root() {

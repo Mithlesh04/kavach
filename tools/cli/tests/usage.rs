@@ -70,6 +70,26 @@ fn a_known_command_shows_its_own_usage() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// An option for the program goes after `--`: before it, `kavach run`
+/// doesn't take it, so the program doesn't run (spec 10.5).
+#[test]
+fn a_programs_option_without_dashes_is_refused() {
+    let dir = folder("verbose");
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("kavach.toml"), "[package]\nname = \"report\"\n").unwrap();
+    std::fs::write(
+        dir.join("src/main.kav"),
+        "use std.cli\n\nfn main() {\n    print(cli.args())\n}\n",
+    )
+    .unwrap();
+    let out = kavach(&dir, &["run", "--verbose"]);
+    assert_eq!(out.status.code(), Some(2), "{}", stderr(&out));
+    assert!(out.stdout.is_empty());
+    let out = kavach(&dir, &["run", "--", "--verbose"]);
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "[\"--verbose\"]\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// After the file, or after `--`, `--tracy` is the program's argument.
 #[test]
 fn tracy_after_the_file_is_the_programs() {
@@ -116,6 +136,17 @@ fn a_wrong_command_line_ends_with_2_and_problems_with_1() {
         (&["context", "main", "ok.kav", "--budget", "lots"], 2),
         (&["audit", "--bogus"], 2),
         (&["query", "who", "main", "ok.kav"], 2),
+        (
+            &["add", "a", "--git", "u", "--tag", "v1", "--branch", "b"],
+            2,
+        ),
+        (&["run", "--native", "--bogus", "ok.kav"], 2),
+        (&["build", "--bogus", "ok.kav"], 2),
+        (&["chek", "--help"], 2),
+        (&["audit", "verify", "--help"], 0),
+        (&["approve", "7", "--as"], 2),
+        (&["approve", "7", "--as", "anna", "--reason", "ok"], 2),
+        (&["deny", "7", "--as", "anna", "--reason"], 2),
         (&["approve", "7", "--bogus"], 2),
         (&["approve", "7"], 2),
         (&["query", "callers", "nobody", "ok.kav"], 1),

@@ -141,11 +141,19 @@ fn distance(a: &str, b: &str) -> usize {
 /// command, with the lines that go on under them; all of it for a
 /// command it doesn't name.
 pub(crate) fn for_command(args: &[String]) -> Option<ExitCode> {
-    let [command, flag, ..] = args else {
-        return None;
+    let help = |flag: &String| matches!(flag.as_str(), "--help" | "-h");
+    let (command, words) = args.split_first()?;
+    // `kavach audit verify` is the one command of two words.
+    let asked = match words {
+        [second, flag, ..] if command == "audit" && second == "verify" => help(flag),
+        [flag, ..] => help(flag),
+        [] => false,
     };
-    if !matches!(flag.as_str(), "--help" | "-h") {
+    if !asked {
         return None;
+    }
+    if !commands().any(|c| c == command) {
+        return Some(wrong(args));
     }
     print!("{}", usage(command));
     Some(ExitCode::SUCCESS)

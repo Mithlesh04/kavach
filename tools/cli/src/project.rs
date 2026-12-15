@@ -29,6 +29,38 @@ fn package_name(root: &Path) -> String {
         .unwrap_or_else(fallback)
 }
 
+/// The flags of `command` that come before the file.
+fn own_flags(command: &str) -> &'static [&'static str] {
+    match command {
+        "run" => &["--native", "--dry-run", "--tracy", "--hot", "--watch-nan"],
+        "build" => &[
+            "--lib",
+            "--bundle",
+            "--compress",
+            "--compress=max",
+            "--tracy",
+            "--watch-nan",
+            "--release",
+        ],
+        "check" => &["--format", "json"],
+        "audit" => &["--fail-on-unsafe"],
+        _ => &[],
+    }
+}
+
+/// Whether `run` or `build` has an option it doesn't take where the file
+/// goes (spec 10.5): `kavach run --verbose`, whose `--verbose` is the
+/// program's only after `--`.
+pub(crate) fn unknown_flag(args: &[String]) -> bool {
+    let Some((command, rest)) = args.split_first() else {
+        return false;
+    };
+    let own = own_flags(command);
+    let next = rest.iter().find(|a| !own.contains(&a.as_str()));
+    matches!(command.as_str(), "run" | "build")
+        && next.is_some_and(|a| a.starts_with('-') && a != "--" && a != "--fn" && a != "-o")
+}
+
 /// Fills in the project's entry file when a command has no `.kav` file:
 /// `kavach run -- a b` becomes `kavach run <root>/src/main.kav a b`, and
 /// `kavach build --lib` builds `src/lib.kav` into `.kavach/lib/`.
@@ -50,21 +82,7 @@ pub(crate) fn expand(args: Vec<String>) -> Vec<String> {
     // Kavach's own flags come before the file, and stay there: one moved
     // behind it would be the program's argument, so `--dry-run` would run
     // the program for real (spec 8.5).
-    let own: &[&str] = match command {
-        "run" => &["--native", "--dry-run", "--tracy", "--hot", "--watch-nan"],
-        "build" => &[
-            "--lib",
-            "--bundle",
-            "--compress",
-            "--compress=max",
-            "--tracy",
-            "--watch-nan",
-            "--release",
-        ],
-        "check" => &["--format", "json"],
-        "audit" => &["--fail-on-unsafe"],
-        _ => &[],
-    };
+    let own = own_flags(command);
     let mut flags = Vec::new();
     while rest.first().is_some_and(|a| own.contains(&a.as_str())) {
         flags.push(rest.remove(0));

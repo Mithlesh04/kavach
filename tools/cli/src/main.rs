@@ -101,6 +101,9 @@ fn cli() -> ExitCode {
     let Ok((args, bind)) = library::take_bind(args).map_err(|e| fail(&e)) else {
         return ExitCode::from(2);
     };
+    if project::unknown_flag(&args) {
+        return help::wrong(&args);
+    }
     let args = project::expand(args);
     let (args, compress) = pack::take_flag(args);
     // `--bundle`: an app for this system (spec 10.17).
