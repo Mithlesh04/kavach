@@ -1,0 +1,5 @@
+pub type Order {
+    pub id: Int
+}
+
+pub type Kind = Big | Small

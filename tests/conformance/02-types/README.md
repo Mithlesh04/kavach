@@ -431,6 +431,7 @@ The tests are listed in eight files, by section:
 | 2.15 | [a-match-checks-the-type-an-interface-value-holds.kav](a-match-checks-the-type-an-interface-value-holds.kav) | A `match` arm `c: Circle =>` takes an interface value holding a `Circle`, as `is` checks it. | runs |
 | 2.15 | [a-match-on-an-interface-value-needs-a-wildcard.kav](a-match-on-an-interface-value-needs-a-wildcard.kav) | A `match` on an interface value needs a `_ =>` arm. | compile error |
 | 2.15 | [an-arm-with-a-type-that-doesnt-implement-the-interface.kav](an-arm-with-a-type-that-doesnt-implement-the-interface.kav) | A `match` arm with a type that doesn't implement the interface is a compile error. | compile error |
+| 2.6, 2.24 | [a-variant-is-not-a-type.kav](a-variant-is-not-a-type.kav) | A variant is not a type: an annotation with one says to write `Shape only Circle`. | compile error |
 | 2.15 | [is-checks-a-variant.kav](is-checks-a-variant.kav) | `x is Union.Variant` checks a declared union's variant. | runs |
 | 2.15 | [is-checks-a-generic-types-arguments.kav](is-checks-a-generic-types-arguments.kav) | `x is T` checks a generic type's arguments too: a `Slot<String>` is not a `Slot<Int>`, inside a generic function as well. | runs |
 | 2.15 | [is-checks-the-arguments-a-value-was-made-with.kav](is-checks-the-arguments-a-value-was-made-with.kav) | `x is T` checks the type arguments a generic value was made with, even when its fields don't show them: an empty list, `none`, a function or an interface value. | runs |

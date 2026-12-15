@@ -11,6 +11,14 @@ use std.collections.Set as HashSet  // rename
 
 Resolution order: local modules (from `src/`), then `std`, then dependencies. A local module with the same name as a dependency is a compile error. Rename one of them.
 
+A name written through a module must be one the module has: `orders.Nonsense` and `fs.Nonsense` are `unknown-name` (13.6), wherever a type goes: an annotation, a type argument, a pattern, after `is`. The message offers the module's closest public name, if one is close:
+
+```kavach
+use std.fs
+
+fn explain(e: fs.FsEror) -> String { … }   // error: module `std.fs` has no type `FsEror`; did you mean `FsError`?
+```
+
 The **prelude** is always available without `use`: built-in types, `print`, `debug`, `ask`, `panic`, `env`, `embed`, `embed_text`, `embed_dir` (10.16), `site_id` (inside a hook, 3.11), `Shared`, `Channel`.
 
 **Re-exports.** `pub use` in a module makes the names it brings in part of that module too, for the package's other modules; `pub(out) use` offers them to other packages as well, so a package can declare each public type in a file of its own and show them all from its root ([decision 0101](../../decisions/0101-re-exports.md)):

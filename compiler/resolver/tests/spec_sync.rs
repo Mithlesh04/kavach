@@ -346,7 +346,7 @@ fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// Files that parse cleanly must have no resolver errors, unless they are
-/// compile-error tests: then errors may only be on the line marked
+/// compile-error tests: then errors may only be on the lines marked
 /// `// error:`. For the rules the resolver owns, it must find the error.
 #[test]
 fn conformance_tests_and_examples_resolve() {
@@ -373,10 +373,10 @@ fn conformance_tests_and_examples_resolve() {
             return None; // syntax-error tests belong to the parser
         }
         let name = path.file_name().unwrap().to_string_lossy().to_string();
-        let marked = src
-            .lines()
-            .position(|l| l.contains("// error:"))
-            .map(|i| i + 1);
+        let marked: Vec<usize> = (src.lines().enumerate())
+            .filter(|(_, l)| l.contains("// error:"))
+            .map(|(i, _)| i + 1)
+            .collect();
         let errors: Vec<(usize, String)> = resolve_modules(&parsed.file, &modules)
             .errors
             .iter()
@@ -388,15 +388,10 @@ fn conformance_tests_and_examples_resolve() {
                 )
             })
             .collect();
-        let on_marked_line = |line: usize| errors.iter().all(|(l, _)| *l == line);
-        let ok = match marked {
-            None => errors.is_empty(),
-            Some(line) if resolver_rules.contains(&name.as_str()) => {
-                !errors.is_empty() && on_marked_line(line)
-            }
-            Some(line) => on_marked_line(line),
-        };
-        Some((!ok).then(|| format!("{name} (marked line {marked:?}): {errors:?}")))
+        let on_marked_lines = errors.iter().all(|(l, _)| marked.contains(l));
+        let found = !errors.is_empty() || !resolver_rules.contains(&name.as_str());
+        let ok = on_marked_lines && found;
+        Some((!ok).then(|| format!("{name} (marked lines {marked:?}): {errors:?}")))
     });
     let checked = results.iter().flatten().count();
     let problems: Vec<String> = results.into_iter().flatten().flatten().collect();

@@ -7,6 +7,8 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.2 | [modules-share-pub-names/](modules-share-pub-names/src/main.kav) | `use` brings in another module; its `pub` names are used through it, or directly. | runs |
 | 10.2 | [re-exports-show-names-from-other-files/](re-exports-show-names-from-other-files/src/main.kav) | `pub use` makes names declared in another module part of this one, the same declarations, also when re-exported again. | runs |
 | 10.2 | [re-exports-name-items.kav](re-exports-name-items.kav) | `pub use` re-exports names, not a whole module. | compile error |
+| 10.2 | [a-type-named-through-a-module-must-be-there.kav](a-type-named-through-a-module-must-be-there.kav) | A type named through a standard module must be one the module has, wherever a type goes; the message offers the closest name. | compile error |
+| 10.2 | [a-type-of-the-programs-module-must-be-there/](a-type-of-the-programs-module-must-be-there/src/main.kav) | The same, through a module of the program. | compile error |
 | 10.2 | [types-named-through-a-standard-module.kav](types-named-through-a-standard-module.kav) | A type written through the standard module that holds it (`regex.Regex`, `fs.FsError`, `wire.Credit`) works in parameters, results and errors, natively too. | runs |
 | 10.2 | [a-standard-module-is-not-a-value.kav](a-standard-module-is-not-a-value.kav) | A module brought in with `use` is not a value: use one of its names. | compile error |
 | 10.1 | [private-names-stay-private/](private-names-stay-private/src/main.kav) | A name without `pub` can't be used from another module. | compile error |

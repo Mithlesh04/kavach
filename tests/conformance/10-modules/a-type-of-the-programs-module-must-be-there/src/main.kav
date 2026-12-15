@@ -1,0 +1,31 @@
+// Rule: A type named through a module of the program must be one the module has, in an annotation, a type argument, a pattern and after `is`; the message offers the module's closest public name.
+// Spec: 10.2, 13.6
+// expect compile error
+
+use orders
+
+fn id(o: orders.Ordr) -> Int {                      // error: module `orders` has no `Ordr`; did you mean `Order`?
+    1
+}
+
+fn all(xs: [orders.Nonsense]) -> Int {              // error: module `orders` has no `Nonsense`
+    1
+}
+
+fn held(x: Unknown) -> Int {
+    match x {
+        s: orders.Nothing => 1,                     // error: module `orders` has no `Nothing`
+        _ => if x is orders.Parcel { 2 } else { 3 },    // error: module `orders` has no `Parcel`
+    }
+}
+
+fn size(kind: orders.Kind) -> Int {
+    match kind {
+        orders.Knd.Big => 1,                        // error: did you mean `Kind`?
+        _ => 2,
+    }
+}
+
+fn main() {
+    print(size(orders.Kind.Big))
+}

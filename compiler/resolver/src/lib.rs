@@ -13,6 +13,7 @@
 mod assignable;
 mod decls;
 pub use decls::module_const;
+mod module_types;
 mod modules;
 mod naming;
 pub use naming::{pascal_case_fix, snake_case_fix};

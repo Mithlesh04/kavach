@@ -1,0 +1,46 @@
+// Rule: A type named through a module must be one the module has, in an annotation, a type argument, a pattern and after `is`; the message offers the module's closest public name.
+// Spec: 10.2, 13.6
+// expect compile error
+
+use std.fs
+use std.json
+use std.regex
+
+type Saved {
+    at: fs.Place                                    // error: module `std.fs` has no type `Place`
+}
+
+fn explain(e: fs.FsEror) -> Int {                   // error: did you mean `FsError`?
+    1
+}
+
+fn all(xs: [fs.Nonsense]) -> Int {                // error: module `std.fs` has no type `Nonsense`
+    1
+}
+
+fn pattern(r: regex.Regx) -> Int {                  // error: did you mean `Regex`?
+    1
+}
+
+fn read(text: String) -> Int ! json.JsonEror {      // error: module `std.json` has no type `JsonEror`
+    try json.decode<fs.Order>(text)                 // error: module `std.fs` has no type `Order`
+    1
+}
+
+fn held(x: Unknown) -> Int {
+    match x {
+        s: fs.Nonsense => 1,                        // error: module `std.fs` has no type `Nonsense`
+        _ => if x is fs.Nothing { 2 } else { 3 },   // error: module `std.fs` has no type `Nothing`
+    }
+}
+
+fn why(e: fs.FsError) -> Int {
+    match e {
+        fs.Nonsense.NotFound(path) => 1,            // error: module `std.fs` has no type `Nonsense`
+        _ => 2,
+    }
+}
+
+fn main() {
+    print(explain(fs.FsError.NotFound(path: "a")))
+}

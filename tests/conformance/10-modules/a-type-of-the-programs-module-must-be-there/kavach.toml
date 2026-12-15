@@ -1,0 +1,4 @@
+[package]
+name = "a-type-of-the-programs-module-must-be-there"
+version = "0.1.0"
+edition = "2026"

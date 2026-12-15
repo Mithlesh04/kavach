@@ -96,41 +96,9 @@ help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
                 args.iter().for_each(|a| self.type_expr(a));
             }
             TypeKind::Named { path, args } => {
-                // `orders.Order`: a type in another module (spec 10.2).
-                let module = match path.segments.as_slice() {
-                    [first, _, ..] => self
-                        .lookup(&first.name)
-                        .and_then(|d| self.res.module_defs.get(&d).copied()),
-                    _ => None,
-                };
-                match module {
-                    Some(m) => {
-                        let first = &path.segments[0];
-                        if let Some(d) = self.lookup(&first.name) {
-                            self.res.uses.insert(first.span.start, d);
-                        }
-                        let last = &path.segments[path.segments.len() - 1];
-                        // A built-in type named through its standard
-                        // module, `regex.Regex`: the module's file
-                        // doesn't declare it, the language does.
-                        if self.member(m, last).is_none()
-                            && let Some(d) = self.lookup(&last.name)
-                            && self.res.defs[d].kind == DefKind::Builtin
-                        {
-                            self.res.uses.insert(last.span.start, d);
-                        }
-                    }
-                    None => {
-                        self.use_type(&path.segments[0]);
-                        // `regex.Regex`: a module the runtime provides
-                        // whole, with no file of its own.
-                        if let [_, .., last] = path.segments.as_slice()
-                            && let Some(d) = self.lookup(&last.name)
-                            && self.res.defs[d].kind == DefKind::Builtin
-                        {
-                            self.res.uses.insert(last.span.start, d);
-                        }
-                    }
+                match path.segments.as_slice() {
+                    [one] => self.use_type(one),
+                    _ => self.path_type(path),
                 }
                 args.iter().for_each(|a| self.type_expr(a));
             }

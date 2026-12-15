@@ -18,6 +18,9 @@ pub(crate) struct Resolver {
     /// How many `unsafe` blocks the code being resolved is inside: there an
     /// index target may be a `Ptr`, which the checker tells apart.
     pub(crate) in_unsafe: u32,
+    /// Whether the type being resolved is one a value is tested against,
+    /// `x is T` or `s: T` in a `match`, where a variant may be written.
+    pub(crate) testing: bool,
     /// Innermost last. Scope 0 is the prelude, scope 1 the module.
     scopes: Vec<HashMap<String, DefId>>,
     /// Locals that hide a `let` of the same name in an outer scope.
@@ -67,6 +70,7 @@ impl Resolver {
             scopes: vec![HashMap::new()],
             hides: HashMap::new(),
             later: Vec::new(),
+            testing: false,
             top_lets: Default::default(),
             top_parts: Default::default(),
             variants: HashMap::new(),
@@ -403,22 +407,14 @@ impl Resolver {
     }
 
     /// The visible name closest to `name`, if it is close enough to be a
-    /// typo: one edit in a name of up to 5 letters, two in a longer one, so
-    /// `last` isn't offered `ask`.
+    /// typo.
     pub(crate) fn suggest(&self, name: &str) -> Option<String> {
         let candidates = self
             .scopes
             .iter()
             .flat_map(|s| s.keys())
             .chain(self.variants.keys());
-        let most = (name.chars().count() / 3).clamp(1, 2);
-        candidates
-            .map(|c| (edit_distance(name, c), c))
-            .filter(|(d, c)| *d <= most && c.as_str() != name)
-            // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.
-            .filter(|(_, c)| starts_upper(c) == starts_upper(name))
-            .min()
-            .map(|(_, c)| c.clone())
+        closest(name, candidates)
     }
 
     /// `what` is the plural shown in the message: "variables", "functions"…
@@ -443,6 +439,20 @@ impl Resolver {
             self.res.name_fixes.push((ident.span, fixed));
         }
     }
+}
+
+/// The one of `names` closest to `name`, if it is close enough to be a
+/// typo: one edit in a name of up to 5 letters, two in a longer one, so
+/// `last` isn't offered `ask`.
+pub(crate) fn closest<'n>(name: &str, names: impl Iterator<Item = &'n String>) -> Option<String> {
+    let most = (name.chars().count() / 3).clamp(1, 2);
+    names
+        .map(|c| (edit_distance(name, c), c))
+        .filter(|(d, c)| *d <= most && c.as_str() != name)
+        // A value's name is never a type's (spec 1.5): `low` isn't `Pow`.
+        .filter(|(_, c)| starts_upper(c) == starts_upper(name))
+        .min()
+        .map(|(_, c)| c.clone())
 }
 
 fn edit_distance(a: &str, b: &str) -> usize {

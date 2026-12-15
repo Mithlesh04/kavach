@@ -307,3 +307,34 @@ fn a_part_s_type_is_named_by_its_module() {
     assert_eq!(run("").0, [want]);
     assert_eq!(run("use std.a\nuse std.c").0, [want]);
 }
+
+/// A type named through a module that has no such type is an error, and
+/// one the runtime provides or another part offers is not (spec 10.2).
+#[test]
+fn a_type_named_through_a_module_is_one_it_has() {
+    let a = "pub type Thing {\n    pub n: Int\n}\n\npub type Kind = Big | Small\n\npub fn made() -> Int {\n    0\n}\n";
+    let run = |ty: &str| {
+        let text = format!("use std.a\n\nfn f(t: {ty}) -> Int {{\n    0\n}}\n");
+        let (_, res) = resolve_parts(&[("main", text.as_str()), ("std.a", a)]);
+        let errors: Vec<String> = res.errors.iter().map(|e| e.message.clone()).collect();
+        errors.join("\n")
+    };
+    for (ty, want) in [
+        ("a.Thing", ""),
+        ("[a.Kind]", ""),
+        ("a.Regex", ""),
+        (
+            "a.Thin",
+            "module `std.a` has no type `Thin`; did you mean `Thing`?",
+        ),
+        ("{String: a.Order}", "module `std.a` has no type `Order`"),
+        ("a.made", "`made` is a value, not a type"),
+        ("a.Kind.Bg", "`a.Kind` has no variant `Bg`"),
+        (
+            "a.Kind.Big",
+            "`a.Kind.Big` is a variant, not a type: write `a.Kind only Big` (spec 2.24)",
+        ),
+    ] {
+        assert_eq!(run(ty), want, "{ty}");
+    }
+}

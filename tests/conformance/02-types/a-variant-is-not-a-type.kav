@@ -1,0 +1,25 @@
+// Rule: A variant is not a type: an annotation with one is a compile error that says to write `Shape only Circle`; a name after a union or a built-in type that isn't there is `unknown-name`.
+// Spec: 2.6, 2.24, 13.6
+// expect compile error
+
+type Shape = Circle(radius: Float) | Dot
+
+fn area(c: Shape.Circle) -> Int {          // error: write `Shape only Circle`
+    1
+}
+
+fn side(s: [Shape.Square]) -> Int {        // error: `Shape` has no variant `Square`
+    1
+}
+
+fn half(n: Int.Half) -> Int {              // error: `Int` has no type `Half`
+    1
+}
+
+fn round(s: Shape) -> Bool {
+    s is Shape.Circle
+}
+
+fn main() {
+    print(round(Shape.Dot))
+}

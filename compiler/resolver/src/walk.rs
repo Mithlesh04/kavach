@@ -160,7 +160,7 @@ impl Resolver {
             }
             ExprKind::Is(x, t) => {
                 self.expr(x);
-                self.type_expr(t);
+                self.tested_type(t);
             }
             ExprKind::Call {
                 callee,
@@ -305,7 +305,7 @@ impl Resolver {
             }
             // `s: String` (spec 2.6): `_` names nothing.
             PatternKind::Typed(ident, t) => {
-                self.type_expr(t);
+                self.tested_type(t);
                 if ident.name != "_" {
                     self.check_snake(ident, "variables");
                     self.define(ident, DefKind::Local { mutable });
@@ -388,7 +388,7 @@ impl Resolver {
             }) {
                 // `netcode.Event.Joined`: a variant of a union of that module.
                 if let [_, union, variant] = path.segments.as_slice() {
-                    let def = self.member(m, union);
+                    let def = self.type_member(m, union);
                     let id =
                         def.and_then(|u| self.union_variants.get(&u)?.get(&variant.name).copied());
                     match id {

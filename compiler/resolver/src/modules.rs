@@ -349,11 +349,9 @@ impl Resolver {
                 self.error(name.span, code, message);
                 return None;
             }
-            self.error(
-                name.span,
-                Code::UnknownName,
-                format!("module `{module}` has no `{}`", name.name),
-            );
+            let message = format!("module `{module}` has no `{}`", name.name);
+            let message = self.with_suggestion(message, m, &name.name);
+            self.error(name.span, Code::UnknownName, message);
             return None;
         };
         if m != self.modules.current && !self.modules.public.contains(&def) {
