@@ -74,7 +74,7 @@ members = ["apps/*", "libs/*", "agents/*"]
 
 ```
 company/
-├── kavach.toml           workspace settings, shared [limits] and [test]
+├── kavach.toml           [workspace] members, and the root's own settings
 ├── kavach.lock           one lock file for everything
 ├── apps/
 │   ├── shop-api/         a web service
