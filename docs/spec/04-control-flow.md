@@ -58,6 +58,15 @@ if let user = find_user(id) {
 }
 ```
 
+A pattern that fits every value of the type takes the value apart right there, as in `const` (1.12): a tuple's, a record's or a list's. One that may not match, such as a union's variant, is a compile error (`wrong-place`, 13.6) that says to use `match`.
+
+```kavach
+const first = [("Anna", 31), ("Liam", 27)].first()     // (String, Int)?
+if let (name, age) = first {
+    print(`{name} is {age}`)                           // Anna is 31
+}
+```
+
 ## 4.3 match
 
 `match` compares a value against patterns, top to bottom. It must cover every possible case, so adding a new variant to a union shows you every place to update.
@@ -86,7 +95,7 @@ Patterns:
 | `Shape.Rect(width: w, height: _)` | Binding a field under another name, ignoring one |
 | `Customer(name, age)` | A record of that type, binding its fields as a variant pattern does |
 | `s: String`, `_: Int`, `v: Int \| String` | A member of an inline union, or several, by its type (2.6); the type an interface value (2.15) or an `Unknown` (2.23) holds |
-| `1..=9` | A value in a range |
+| `1..=9`, `'a'..='z'` | A value in a range of whole numbers or of characters, which count by their code points |
 | `(0, y)` | A tuple |
 | `none` | A missing optional |
 | `ok(value)` / `err(e)` | Success or failure of a call that can fail (chapter 5) |
@@ -132,6 +141,17 @@ match found_age {                                // found_age: Int?
     none => "unknown",
     age => `{age + 1} next year`,               // age: Int
 }
+```
+
+Every other pattern on an optional, a value, a range, a tuple's or a record's, matches a present value that fits it, and leaves `none` to an arm of its own. Inside a tuple or a record, a name after a `none` pattern keeps its type: `(none, n)` then `(a, n)` leaves `a` an `Int?`.
+
+```kavach
+const pair: (Int, Int)? = (3, 4)
+print(match pair {
+    (0, y) => y,
+    (x, y) => x * y,                             // every present pair
+    none => 0,
+})                                               // 12
 ```
 
 **Fields in a pattern** are taken by position (`Shape.Rect(w, h)`), or by name with `field: pattern` (`Shape.Rect(width: w)`). A bare name that is one of the fields' names takes that field, wherever it stands: `Shape.Rect(height)` binds the height. One pattern uses one way: mixing such a name with names taken by position is a compile error, since it reads wrong: `Shape.Rect(height, w)` would take the height twice. `_` is not a name, so it may stand beside field names, for a field the arm doesn't need.
@@ -240,13 +260,13 @@ outer: for row in grid {
 ```
 
 - A label names a loop around the `break` or `continue`, in the same function: a lambda's body is a function of its own, so a `break` inside one can't reach a loop outside it.
-- Naming a label that isn't around it is a compile error that lists the ones that are. Two loops around each other can't share a label.
+- Naming a label that isn't around it is a compile error (`unknown-name`, 13.6) that lists the ones that are. Two loops around each other can't share a label (`duplicate`).
 
 ## 4.7 Code that never runs
 
 Code that can never run is almost always a mistake, made under pressure and found much later. The compiler warns about three kinds, each with what to change:
 
-- **A `match` arm that can't match**: it comes after an arm that matches everything (`_`, or a name), or its pattern is the same as an earlier arm's. The earlier arm always wins.
+- **A `match` arm that can't match**: it comes after an arm that matches everything (`_`, or a name), or its pattern is the same as an earlier arm's, or a value or a range that lies inside an earlier arm's range (`5` after `1..=9`). The earlier arm always wins.
 - **An `else if` that can't be true** when the branches before it are false: its condition compares the same variable with a number in a way an earlier condition already covers (`x > 20` after `x > 10`), or repeats an earlier condition.
 - **A `while` loop that never ends**: its condition reads only variables the loop never changes, and nothing inside leaves it (`break`, `return`, `fail` or `try`). `while true { … }` says an endless loop is meant, so it gets no warning.
 
@@ -319,7 +339,7 @@ A list is written one way in a loop: its own slots or its rows, with one `w`. Wr
 - **Leaving early works as on one core.** `continue`, `break`, labels, `return`, `fail` and `try` are allowed: the first round in order that leaves decides, and rounds after it change nothing.
 - **How many cores:** `cores` is all the program may use (`[run] cores` in `kavach.toml`, or `KAVACH_CORES`, which wins when both are set; all of the machine's by default, never more than a container or CPU affinity allows). `cores(n)` asks for at most `n`; more than exist uses all it may. A count of 0 or less, in `cores(n)` or `threads(n)`, is a compile error when written as a number: a literal, or a `const` set to one, as `const workers = 0`. Worked out while running, it is a panic. `KAVACH_CORES` must be a whole number of 1 or more: `0` or text that isn't a number stops the program at its start, before `main` runs, with an error that names it and exit code 2. `KAVACH_SERIAL`, when set, wins over it: it is `KAVACH_CORES=1`. `threads(n)` may exceed the cores, as its rounds mostly wait, up to `[run] threads` (256 by default) in all: when that many rounds of all the program's `on threads` loops run, a loop waits for its own oldest round before starting another, and a loop with none running still starts one, so nested loops can't wait for each other forever.
 - `while` can't take `on`: each round depends on the one before. `on`, `cores` and `threads` are names everywhere else.
-- `on` also goes before a value, for library work and the GPU (15.2): `on cores(1) numbers.sort()` works the value out with library work (a big `sort`, a matrix `@`) on at most 1 core, `on cpu particles.map(step)` keeps its GPU maps on the CPU, and `on gpu(1) particles.map(step)` runs them on GPU 1. It covers the one value after it, and gives the same value as without it: `on cores xs.sum(f)` spreads a list's sum over the cores with exact part sums, so even a float sum has the same bits (14.2, [Grouping and statistics](14-standard-library/02-built-in-methods.md#grouping-and-statistics)). A count of 0 or less is a compile error when written as a number (a literal or a `const`), a panic when worked out while running. `on gpu(n)` numbers the GPUs from 0, as `system.gpus()` lists them; a negative number written in the code is a compile error, and choosing a GPU needs `uses Gpu` (15.6).
+- `on` also goes before a value, for library work and the GPU (15.2): `on cores(1) numbers.sort()` works the value out with library work (a big `sort`, a matrix `@`) on at most 1 core, `on cpu particles.map(step)` keeps its GPU maps on the CPU, and `on gpu(1) particles.map(step)` runs them on GPU 1. It covers the one value after it, its whole chain of calls (`on cores xs.sort().len()`) but no operator after that, as a minus does (1.8), and gives the same value as without it: `on cores xs.sum(f)` spreads a list's sum over the cores with exact part sums, so even a float sum has the same bits (14.2, [Grouping and statistics](14-standard-library/02-built-in-methods.md#grouping-and-statistics)). A count of 0 or less is a compile error when written as a number (a literal or a `const`), a panic when worked out while running. `on gpu(n)` numbers the GPUs from 0, as `system.gpus()` lists them; a negative number written in the code is a compile error, and choosing a GPU needs `uses Gpu` (15.6).
 
 ```kavach
 const sorted = on cores(1) numbers.sort()    // library work on 1 core
