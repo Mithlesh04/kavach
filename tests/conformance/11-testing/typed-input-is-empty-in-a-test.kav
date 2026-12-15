@@ -1,0 +1,16 @@
+// Rule: In a `test` block, `io.read_line()` and `io.read_hidden()` give `none` at once, as at the end of input.
+// Spec: 14.6
+// expect test pass
+
+use std.io
+
+fn greeting() -> String {
+    const name = io.read_line() ?? "friend"
+    `hello, {name}`
+}
+
+test "a test waits for no typing" {
+    assert greeting() == "hello, friend"
+    assert io.read_hidden() == none
+    assert not io.is_terminal()
+}

@@ -71,3 +71,6 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.6, 8.3 | [explored-approvals-time-out.kav](explored-approvals-time-out.kav) | Exploring answers approvals as approved, rejected or timed out; a timeout refuses the call. | tests fail |
 | 11.6, 8.7 | [explored-secrets-stay-hidden.kav](explored-secrets-stay-hidden.kav) | A secret of an event that reaches the output fails the run. | tests fail |
 | 11.6 | [a-finding-does-not-fail-the-run.kav](a-finding-does-not-fail-the-run.kav) | A finding, such as a call failing after another succeeded, doesn't fail the run. | tests pass |
+| 11.8, 8.2 | [a-test-gives-its-own-implementation.kav](a-test-gives-its-own-implementation.kav) | A `test` block's `with Payments = …` answers the calls of the program's own capability with the implementation it gives, in the tasks it spawns too. | tests pass |
+| 11.8 | [a-tests-implementation-must-implement-the-capability.kav](a-tests-implementation-must-implement-the-capability.kav) | The value a `test` block gives with `with Payments = …` must implement that capability. | compile error |
+| 14.6 | [typed-input-is-empty-in-a-test.kav](typed-input-is-empty-in-a-test.kav) | In a `test` block, `io.read_line()` and `io.read_hidden()` give `none` at once, as at the end of input. | tests pass |

@@ -125,7 +125,7 @@ impl<'a> Interp<'a> {
                 done.map_err(|e| self.fs_error(&path, e))?;
                 Value::Unit
             }
-            RtOp::IoReadLine | RtOp::IoReadHidden if self.testing => Value::None,
+            RtOp::IoReadLine | RtOp::IoReadHidden if self.under_test() => Value::None,
             RtOp::IoReadHidden => {
                 self.show_live();
                 match kavach_runtime_core::input::read_hidden() {
@@ -134,8 +134,10 @@ impl<'a> Interp<'a> {
                 }
             }
             // Tests capture what is printed (spec 11.5): not a terminal.
-            RtOp::IoIsTerminal => Value::Bool(!self.testing && std::io::stdout().is_terminal()),
-            RtOp::IoColors => Value::Bool(!self.testing && kavach_runtime_core::log::colors()),
+            RtOp::IoIsTerminal => {
+                Value::Bool(!self.under_test() && std::io::stdout().is_terminal())
+            }
+            RtOp::IoColors => Value::Bool(!self.under_test() && kavach_runtime_core::log::colors()),
             RtOp::IoWrite => {
                 if let Some(Value::Str(s)) = args.first() {
                     self.out.push_str(s);

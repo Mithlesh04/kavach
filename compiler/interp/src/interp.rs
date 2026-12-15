@@ -307,6 +307,12 @@ impl<'a> Interp<'a> {
         }
     }
 
+    /// Whether `kavach test` runs this: a generated case, or an example or
+    /// `test` block, whose random numbers are always drawn from a seed.
+    pub(crate) fn under_test(&self) -> bool {
+        self.testing || self.random.is_some()
+    }
+
     pub(crate) fn frame(&mut self) -> &mut Frame<'a> {
         self.frames.last_mut().expect("a frame")
     }
