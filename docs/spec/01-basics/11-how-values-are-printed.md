@@ -7,7 +7,7 @@
 | `Int` | `42`, `-7` |
 | `Float` | Shortest form that reads back exactly, always with a `.` or an exponent: `7.0`, `0.1`, `1e21`. A float of 10^16 or more, or below 10^-5 but not 0, is written with an exponent, with a `-` only for a negative power: `1e16`, `1.5e-6`; others with a point: `1234567.0`, `0.00001`. The infinities and not-a-number print as `inf`, `-inf` and `NaN`. A `Float32` prints the same way |
 | `Decimal` | All its digits, keeping its scale: `499.00` prints `499.00` |
-| `Bool`, `Char` | `true`, `日`; a `Char` inside a collection or record is quoted, with the escapes of a `String`: `'k'`, `'\t'` |
+| `Bool`, `Char` | `true`, `日`; a `Char` inside a collection or record is quoted, with the escapes of a `String`, but `\'` for its own quote and a plain `"`: `'k'`, `'\t'`, `'\''`, `'"'` |
 | `String` | The text itself; inside a collection or record it is quoted: `"Anna"`. There it shows as written, accents and other combining marks too; only `"`, `\`, line breaks (`\n`, `\r`), tabs (`\t`), and control and invisible characters (`\u{200b}`) are escaped |
 | Optional | The value, or `none` |
 | List, map, tuple | `[1, 2]`, `{"anna": 31}`, `(200, "OK")`; an empty map is `{:}` |
@@ -24,7 +24,7 @@ A type can choose its own form by implementing the `Display` interface (`fn disp
 
 ```kavach
 print([1e16, 0.00001, 0.000001])       // [1e16, 0.00001, 1e-6]
-print(['a', '\t'])                     // ['a', '\t']
+print(['a', '\t', '\''])               // ['a', '\t', '\'']
 const top: UInt8 = 255
 print(250..=top, 0..=4)                // 250..=255 0..5
 print(Shared(5))                       // <Shared>

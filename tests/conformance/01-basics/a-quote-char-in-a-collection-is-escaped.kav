@@ -1,0 +1,13 @@
+// Rule: a `Char` in a collection or record is quoted with the escapes of a `String`, but `\'` for its own quote and a plain `"`.
+// Spec: 1.11
+// expect output: ['a', '\t', '\'', '"', '\\']
+// expect output: Key(sign: '\'')
+
+type Key {
+    sign: Char
+}
+
+fn main() {
+    print(['a', '\t', '\'', '"', '\\'])
+    print(Key(sign: '\''))
+}
