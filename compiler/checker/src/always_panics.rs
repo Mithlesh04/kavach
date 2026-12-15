@@ -138,7 +138,7 @@ impl Holds {
 }
 
 mod contracts;
-mod help;
+pub(crate) mod help;
 mod lets;
 mod lists;
 mod makes;

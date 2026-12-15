@@ -1,0 +1,32 @@
+// Rule: A copy of an item or a field that is changed and never read again is a warning that says where to make the change; the list keeps its item.
+// Spec: 6.1
+// expect warning
+// expect output: false true
+// expect output: ["new"] {"low": 1}
+
+type Todo {
+    id: Int
+    done: Bool
+    tags: [String]
+}
+
+fn main() {
+    let todos = [Todo(id: 1, done: false, tags: ["new"]), Todo(id: 2, done: false, tags: [])]
+    let first = todos[0]
+    first.done = true                        // warning: `first` is a copy of `todos[0]`
+    let found = todos.find(t => t.id == 1) ?? todos[1]
+    found.tags.push("old")                   // warning: `found` is a copy of `todos.find(t => t.id == 1)`
+    let counts = {"low": 1}
+    let low = counts["low"] ?? 0
+    low += 1                                 // warning: `low` is a copy of `counts["low"]`
+    for i in 0..todos.len() {
+        let todo = todos[i]
+        todo.done = true                     // warning: `todo` is a copy of `todos[i]`
+    }
+    // What the messages say to write changes the list.
+    if let i = todos.find_index(t => t.id == 2) {
+        todos[i].done = true
+    }
+    print(todos[0].done, todos[1].done)
+    print(todos[0].tags, counts)
+}

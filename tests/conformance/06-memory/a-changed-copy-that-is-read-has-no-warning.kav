@@ -1,0 +1,38 @@
+// Rule: A changed copy has no warning when it is read later: used, given back, put back in the list, read by the loop around the change, or held by a lambda.
+// Spec: 6.1
+// expect output: 5 1
+// expect output: 2
+// expect output: [9, 1, 2]
+// expect output: 7
+
+type Todo {
+    id: Int
+}
+
+fn renumbered(todos: [Todo]) -> Todo {
+    let t = todos[0]
+    t.id = 2
+    t
+}
+
+fn main() {
+    let todos = [Todo(id: 1)]
+    let used = todos[0]
+    used.id = 5
+    print(used.id, todos[0].id)
+    print(renumbered(todos).id)
+
+    let rows = [[0, 1]]
+    let row = rows[0]
+    row[0] = 9
+    row.push(2)
+    rows[0] = row
+    print(rows[0])
+
+    let held = todos[0]
+    while held.id < 7 {
+        held.id += 1
+    }
+    const read = () => held.id
+    print(read())
+}

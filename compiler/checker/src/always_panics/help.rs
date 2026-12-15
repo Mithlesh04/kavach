@@ -99,34 +99,53 @@ fn receiver(e: &Expr) -> Option<String> {
     }
 }
 
-/// `e` as code, for what the compiler knows the value of
-/// (`Known::value`): literals, names, a minus, conversions and `+ - *`,
-/// in brackets where the order needs them.
-fn code(e: &Expr) -> Option<String> {
+/// `e` as code, for a message: literals, names, fields, items, a minus,
+/// calls and arithmetic, in brackets where the order needs them. `None`
+/// for anything longer.
+pub(crate) fn code(e: &Expr) -> Option<String> {
+    use BinaryOp::*;
     Some(match &e.kind {
         ExprKind::Int(n) => n.to_string(),
+        ExprKind::Float(text) => text.clone(),
         ExprKind::Name(id) => id.name.clone(),
+        ExprKind::SelfValue => "self".to_string(),
+        ExprKind::Field {
+            base,
+            name,
+            optional: false,
+        } => format!("{}.{}", receiver(base)?, name.name),
         ExprKind::Unary(UnaryOp::Neg, x) => format!("-{}", receiver(x)?),
-        ExprKind::Call { callee, args, .. } => match (&callee.kind, args.as_slice()) {
-            (ExprKind::Name(f), [a]) if a.name.is_none() => {
-                format!("{}({})", f.name, code(&a.value)?)
-            }
+        ExprKind::Str(parts) => match &parts[..] {
+            [StrPart::Text(t)] if !t.contains(['"', '\n', '`']) => format!("\"{t}\""),
             _ => return None,
         },
-        ExprKind::Binary(op, l, r) => {
-            let sum =
-                |x: &Expr| matches!(x.kind, ExprKind::Binary(BinaryOp::Add | BinaryOp::Sub, ..));
-            let left = match *op == BinaryOp::Mul && sum(l) {
+        ExprKind::TupleField { base, index } => format!("{}.{index}", receiver(base)?),
+        ExprKind::Index { base, index } => format!("{}[{}]", receiver(base)?, code(index)?),
+        ExprKind::Call { callee, args, .. } => {
+            let arg = |a: &Arg| {
+                let value = code(&a.value)?;
+                Some(match &a.name {
+                    Some(n) => format!("{}: {value}", n.name),
+                    None => value,
+                })
+            };
+            let args: Option<Vec<String>> = args.iter().map(arg).collect();
+            format!("{}({})", code(callee)?, args?.join(", "))
+        }
+        ExprKind::Binary(Pow, l, r) => format!("{} ** {}", receiver(l)?, receiver(r)?),
+        ExprKind::Binary(op @ (Add | Sub | Mul | Div | Rem), l, r) => {
+            let sum = |x: &Expr| matches!(x.kind, ExprKind::Binary(Add | Sub, ..));
+            let times = !matches!(op, Add | Sub);
+            let left = match times && sum(l) {
                 true => format!("({})", code(l)?),
                 false => code(l)?,
             };
             // `a - (b + c)`, `a * (b * c)`: what the right side groups.
-            let right =
-                match matches!(r.kind, ExprKind::Binary(..)) && (*op == BinaryOp::Mul || sum(r)) {
-                    true => format!("({})", code(r)?),
-                    false => code(r)?,
-                };
-            format!("{left} {} {right}", sign(*op)?)
+            let right = match matches!(r.kind, ExprKind::Binary(..)) && (times || sum(r)) {
+                true => format!("({})", code(r)?),
+                false => code(r)?,
+            };
+            format!("{left} {} {right}", op.as_str())
         }
         _ => return None,
     })

@@ -137,6 +137,74 @@ fn changes_to_a_copy_inside_a_lambda_or_task() {
     assert!(failures.is_empty(), "\n{}", failures.join("\n"));
 }
 
+/// A copy taken out of a list, dict or field, changed and never read
+/// again (spec 6.1).
+#[test]
+fn changes_to_a_copy_that_nothing_reads() {
+    let main = |body: &str| {
+        format!(
+            "type T {{\nid: Int\ntags: [String]\n}}\nfn main() {{\nlet ts = [T(id: 1, tags: [])]\nlet d = {{\"a\": [1]}}\n{body}\nprint(ts, d)\n}}"
+        )
+    };
+    let cases: &[(&str, &[&str])] = &[
+        ("let t = ts[0]\nt.id = 2", &["9: `t` is a copy"]),
+        (
+            "let t = ts[0]\nprint(t)\nt.tags.push(\"b\")",
+            &["10: `t` is a copy"],
+        ),
+        (
+            "let t = ts.find(x => x.id == 1) ?? T(id: 0, tags: [])\nt.id = t.id + 1",
+            &["9: `t` is a copy"],
+        ),
+        (
+            "let xs = d[\"a\"] ?? []\nxs.push(2)",
+            &["9: `xs` is a copy"],
+        ),
+        (
+            "for i in 0..ts.len() {\nlet t = ts[i]\nt.id = i\n}",
+            &["10: `t` is a copy"],
+        ),
+        (
+            "let tags = ts[0].tags\ntags += [\"b\"]",
+            &["9: `tags` is a copy"],
+        ),
+        // Read later, put back, given back, or read in the same loop.
+        ("let t = ts[0]\nt.id = 2\nprint(t)", &[]),
+        ("let t = ts[0]\nt.id = 2\nts[0] = t", &[]),
+        (
+            "let t = ts[0]\nfor i in 0..3 {\nprint(t.id)\nt.id = i\n}",
+            &[],
+        ),
+        ("let t = ts[0]\nwhile t.id < 5 {\nt.id += 1\n}", &[]),
+        (
+            "const f = () => {\nlet t = ts[0]\nt.id = 2\nt\n}\nprint(f())",
+            &[],
+        ),
+        // A lambda may run later; another value is no copy of the item.
+        (
+            "let t = ts[0]\nconst f = () => t.id\nt.id = 2\nprint(f())",
+            &[],
+        ),
+        ("let t = ts[0]\nt = T(id: 3, tags: [])", &[]),
+        ("let n = [1, 2]\nn.push(3)", &[]),
+    ];
+    let failures: Vec<String> = cases
+        .iter()
+        .filter_map(|(body, want)| {
+            let got = warnings(&main(body));
+            (got != *want).then(|| format!("body: {body:?}\n  want: {want:?}\n   got: {got:?}"))
+        })
+        .collect();
+    assert!(failures.is_empty(), "\n{}", failures.join("\n"));
+}
+
+/// A type's own `drop` reads the value after its last change (spec 6.1).
+#[test]
+fn a_changed_copy_with_a_drop_is_read_by_it() {
+    let src = "type Log: Drop {\n  lines: Int\n  fn drop(self) {\n    print(self.lines)\n  }\n}\nfn main() {\n  const logs = [Log(lines: 1)]\n  let l = logs[0]\n  l.lines = 2\n}";
+    assert_eq!(warnings(src), Vec::<String>::new());
+}
+
 #[test]
 fn a_repeated_record_arm_is_named_as_a_record() {
     let src = "type P {\n  x: Int\n}\nfn f(p: P) -> Int {\n  match p {\n    P(x) => x\n    P(x) => x + 1\n  }\n}";

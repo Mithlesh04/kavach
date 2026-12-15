@@ -99,6 +99,7 @@ mod list_keys;
 mod literal_values;
 mod literals;
 mod loop_place;
+mod lost_changes;
 mod made_partial;
 mod made_types;
 mod made_unions;
@@ -262,6 +263,7 @@ pub fn check(file: &mut File, resolution: &Resolution, options: Options) -> Chec
     checker.check_operator_methods();
     checker.check_indexer_methods();
     checker.check_never_runs(file);
+    checker.check_lost_changes(file);
     checker.check_always_panics(file);
     checker.check_streams_once(file);
     checker.check_deprecated(file);

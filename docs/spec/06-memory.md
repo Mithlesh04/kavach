@@ -34,6 +34,20 @@ This removes a whole class of bugs ("who else changed my list?") and makes concu
 | a function pushes onto the list it was given | the caller's list changes | a compile error, unless the parameter is `inout` (3.9), which the function's signature shows |
 | two threads change the same list | a data race, unless a lock is used | each task has its own copy (9.5); only `Shared` is shared, and `update` takes its lock |
 
+**A change that is lost.** The habit the other way round is to take an item out of a list and change it, expecting the list to change. When a `let` copies an item of a list or dict, or a field, and the copy is changed and never read again, the change can't matter, so it is a warning that says where to make it:
+
+```kavach
+let todos = [Todo(id: 1, done: false), Todo(id: 2, done: false)]
+let t = todos[0]
+t.done = true             // warning: `t` is a copy of `todos[0]`, and nothing reads it after this change: write `todos[0].done = true`
+todos[0].done = true      // changes the list
+if let i = todos.find_index(t => t.id == 2) {
+    todos[i].done = true  // changes the item that was found
+}
+```
+
+What `find`, `find_last`, `first` and `last` give is such a copy too, with `?? default` after it or not. There is no warning when the copy is read later, anywhere in a loop around the change, in a lambda or a task, or by its type's `drop`.
+
 The bugs this rules out are real and common. The official guides of those languages warn about each one:
 
 - A "copy" that isn't one: changing `y` after `y = x` changes `x` too ([Python FAQ](https://docs.python.org/3/faq/programming.html#why-did-changing-list-y-also-change-list-x)).
