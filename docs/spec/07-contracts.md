@@ -199,7 +199,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
 
 ## 7.7 A call that always breaks a contract
 
-When the compiler knows what a call passes (the known values of 1.8), and a `require` of the function compares a parameter with a number, a call for which that `require` is false is a compile error (`always-fails`, 13.6). It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked.
+When the compiler knows what a call passes (the known values of 1.8), a call for which a `require` of the function is false is a compile error (`always-fails`, 13.6). A `require` that compares a parameter with a number needs only that parameter known; any other, every parameter it reads: one that compares two (`require low <= high`) or calls a function. It would always panic, so it is found before the program runs, with the contract and the value. Parts joined with `and` are each checked.
 
 ```kavach
 fn half(x: Int) -> Int
@@ -213,6 +213,7 @@ print(half(-4))     // error: this call always breaks `require x > 0` of `half`:
 
 - A literal default that the call leaves out is a known argument too: with `fn half(x: Int = -4)`, `half()` is the same error.
 - A method of the program's own is checked the same way: with `fn add(self, n: Int) require n > 0` on `Meter`, `meter.add(-4)` is the same error. A `require` that reads `self` is checked only while running.
+- A generic function's own `require` that isn't such a comparison is checked only while running: its type may be known only for each call.
 - A call through a function value is checked only while running, even when the value is known: `const f = half`, then `f(-4)`, compiles and panics.
 
 The same goes for a value a function returns. When the compiler knows it (the last expression of the body, of a branch at the end of it, or a `return`), and an `ensure` that compares `result` with a number is false for it, that is a compile error, even in a branch that may not run: whenever it runs, it panics.
@@ -239,7 +240,38 @@ print(compress.encode(data, Format.Zstd, level: 23))  // error: always breaks `r
 print(test.is_close(a, b, ulps: -1))                  // error: always breaks `require … ulps >= 0`
 ```
 
-**Every other known panic** is a compile error with the same code, as 1.8 says for operators: a method of a built-in type (`clamp` with `lo` above `hi`), an operator, or a conversion (`Int8(300)`) given known values that always make it panic. The message is the one the run would give.
+**Every other known panic** is a compile error with the same code ([decision 0282](../decisions/0282-certain-failures-are-compile-errors.md)), as 1.8 says for operators: a method of a built-in type (`clamp` with `lo` above `hi`), an operator, or a conversion (`Int8(300)`) given known values that always make it panic. The message is the one the run would give. So are:
+
+- **A position or an index** outside a list whose length is known, or outside known text, and an item added to a list known to be full (2.2).
+- **Known text too long for its type**, `String<max: n>` (2.1).
+- **A record whose `invariant` known fields break** (7.3): `Account(balance: -5)`, `a with { balance: -5 }` and `a.balance = -5`. An invariant that also reads a field whose value isn't known is checked only while running. Under `try` or `catch` a broken invariant is an error value, so it is no compile error there.
+
+```kavach
+type Account {
+    owner: String
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn open(owner: String) -> Account {
+    Account(owner: owner, balance: -5)     // error: this always breaks `invariant balance >= 0` of `Account`, from its known fields: `balance` is -5
+}
+
+let line: String<max: 8> = "sum: "
+line += "1000"                             // error: text of 9 bytes doesn't fit String<max: 8>
+```
+
+**Only what is certain.** It is an error only when every way to reach the line surely fails there with these values. What an `if`, a `while`, a `match`, `and`, `or` or `??` tests is not known in the code it decides about, a `const` too, since the test may be what keeps that code safe; nor after it, when that code leaves the function or the loop:
+
+```kavach
+const people = 0
+if people > 0 {
+    print(100 / people)     // no error: it never runs
+}
+```
+
+A test that expects the panic passes the value through a parameter, so it isn't known: `fn half_of(x: Int) -> Int { half(x) }`.
 
 A value the compiler can't know (read from input, worked out in a loop) is still checked when the program runs (7.4).
 
@@ -261,5 +293,4 @@ fn half(n: Int) -> Int {
 ## Open questions
 
 - Loop invariants for the static checker (Phase 3).
-- Whether a program's own `require` that compares two parameters or calls a function of its own is checked while compiling, as the standard library's are (7.7). Today only one that compares a parameter with a number is.
 - **For a maintainer's review** (2026-11-27): a function value is checked where a contract calls it, `f(x)` or `self.f(x)`. One a contract gives to a built-in method, `require xs.all(f)`, is not checked yet: should it need `uses ()` too?

@@ -1,0 +1,20 @@
+// Rule: Text known while compiling that is longer than its `String<max: n>` is a compile error, joined and written in templates too.
+// Spec: 7.7, 2.1
+// expect compile error
+
+const greeting = "hello"
+
+fn show(name: String<max: 4>) {
+    print(name)
+}
+
+fn main() {
+    let line: String<max: 12> = "sum: "
+    line += `{30}`
+    line += " and more"                 // error: text of 16 bytes doesn't fit String<max: 12>
+    show(greeting)                      // error: text of 5 bytes doesn't fit String<max: 4>
+    const two = "ab" + "cd"
+    show(two)
+    show(`{two}!`)                      // error: text of 5 bytes doesn't fit String<max: 4>
+    print(two[4])                       // error: index 4 is out of range: the text has 4 characters
+}

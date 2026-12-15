@@ -14,8 +14,11 @@ type Pair {
     invariant left.count < 100
 }
 
-fn main() {
-    const n = 0 - 1
+fn pair(n: Int) -> Pair {
     const p = Pair(left: Dump(count: n)) catch _ => Pair(left: Dump(count: 0))
-    print(p)
+    p
+}
+
+fn main() {
+    print(pair(-1))
 }

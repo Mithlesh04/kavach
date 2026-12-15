@@ -162,6 +162,10 @@ impl Known<'_, '_> {
             }
             return;
         }
+        if let (ExprKind::Field { base, name, .. }, None) = (&target.kind, op.binary()) {
+            let field = [(name.clone(), value.clone())];
+            return self.record_changed(s.span, base, &field);
+        }
         let ExprKind::Name(id) = &target.kind else {
             return;
         };
@@ -170,6 +174,9 @@ impl Known<'_, '_> {
         };
         let new = match op.binary() {
             None => self.holds(value),
+            Some(BinaryOp::Add) if self.text(target).is_some() => {
+                self.text_appended(s, target, value)
+            }
             Some(bin) => self.compound(s, target, bin, value).map(Holds::Whole),
         };
         match new {

@@ -1,0 +1,16 @@
+// Rule: A standard method's `require` that known arguments break is a compile error, when the others aren't known too.
+// Spec: 7.7, 14.26
+// expect compile error
+
+use std.input
+
+fn buzz(weak: Float) uses Input {
+    for pad in input.pads() {
+        pad.rumble(2.0, 0.0, 100)       // error: always breaks `require strong <= 1.0` of `rumble`: `strong` is 2.0
+        pad.rumble(0.5, weak, 99_999)   // error: always breaks `require millis <= 60000` of `rumble`: `millis` is 99999
+    }
+}
+
+fn main() uses Input {
+    buzz(0.5)
+}

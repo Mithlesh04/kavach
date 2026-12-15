@@ -12,7 +12,9 @@
 //! two whole literals that don't divide evenly gets a warning.
 //! A call whose known arguments break a `require` always panics too, as
 //! does a known result that breaks an `ensure` (spec 7.7,
-//! `always_panics/contracts.rs`), and `.unwrap()` on a value known to be
+//! `always_panics/contracts.rs`), making a record whose `invariant` known
+//! fields break (`always_panics/makes.rs`), known text too long for its
+//! `String<max: n>` (`always_panics/texts.rs`), and `.unwrap()` on a value known to be
 //! `none`. So are a unary `-`, `**` and a shift of known values that
 //! always panic (`always_panics/powers.rs`). Other number types' are in
 //! `always_panics/numbers.rs`, with a `Duration` unit (`n.days`) whose
@@ -22,7 +24,7 @@ use crate::checker::Checker;
 use crate::constants::fits;
 use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
-use kavach_ast::visit::{VisitMut, walk_expr, walk_item, walk_stmt};
+use kavach_ast::visit::walk_item;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
 use num_bigint::{BigInt, Sign};
@@ -50,6 +52,8 @@ impl Checker<'_> {
             inout_fns: HashSet::new(),
             contracts: HashMap::new(),
             std_contracts: HashMap::new(),
+            records: HashMap::new(),
+            hidden: Vec::new(),
             known_calls: Vec::new(),
             errors: Vec::new(),
             warnings: Vec::new(),
@@ -57,12 +61,15 @@ impl Checker<'_> {
         found.contracts = contracts::contracts(&found, file);
         found.inout_fns = contracts::inout_fns(&found, file);
         found.std_contracts = std_contracts::std_contracts(&found, file);
+        found.records = makes::records(&found, file);
         for item in &mut file.clone().items {
             // A function can't rely on what top-level code set.
             if !matches!(item.kind, ItemKind::Stmt(_)) {
                 found.lets.clear();
             }
             walk_item(&mut found, item);
+            let hidden = std::mem::take(&mut found.hidden);
+            found.consts.extend(hidden);
         }
         found.lets.clear();
         found.results_against_ensures(file);
@@ -98,7 +105,12 @@ struct Known<'c, 'r> {
     /// The standard library's functions with a `require`, which the
     /// interpreter checks (`std_contracts.rs`), and the calls it checks.
     std_contracts: HashMap<DefId, std_contracts::StdContract>,
-    known_calls: Vec<KnownCall>,
+    known_calls: Vec<KnownCheck>,
+    /// The records with an `invariant` (`makes.rs`).
+    records: HashMap<DefId, makes::Record>,
+    /// The `const`s a test that may leave the function asks about, known
+    /// no more until its end (`walk.rs`).
+    hidden: Vec<(DefId, Holds)>,
     errors: Vec<(Span, String)>,
     warnings: Vec<(Span, String)>,
 }
@@ -111,6 +123,8 @@ enum Holds {
     Exact(numbers::Exact),
     /// A list, by how many items it has (`lists.rs`).
     List(usize),
+    /// Text (`texts.rs`).
+    Text(String),
     Nothing,
 }
 
@@ -118,7 +132,7 @@ impl Holds {
     fn whole(&self) -> Option<&BigInt> {
         match self {
             Holds::Whole(n) => Some(n),
-            Holds::Exact(_) | Holds::List(_) | Holds::Nothing => None,
+            Holds::Exact(_) | Holds::List(_) | Holds::Text(_) | Holds::Nothing => None,
         }
     }
 }
@@ -127,13 +141,17 @@ mod contracts;
 mod help;
 mod lets;
 mod lists;
+mod makes;
 mod numbers;
 mod powers;
 mod rounds;
 mod std_contracts;
+mod texts;
+mod walk;
 
 use help::Written;
 pub use help::widened;
+pub use makes::{KnownCheck, KnownMake};
 pub use std_contracts::KnownCall;
 
 impl Known<'_, '_> {
@@ -164,7 +182,7 @@ impl Known<'_, '_> {
     }
 
     /// What `e` holds when the compiler knows it: a whole number as
-    /// `value` gives it, a list's length, or `none`.
+    /// `value` gives it, a list's length, text, or `none`.
     fn holds(&self, e: &Expr) -> Option<Holds> {
         if self.is_none(e) {
             return Some(Holds::Nothing);
@@ -172,6 +190,7 @@ impl Known<'_, '_> {
         (self.value(e).map(Holds::Whole))
             .or_else(|| self.decimal_literal(e))
             .or_else(|| self.list_len(e).map(Holds::List))
+            .or_else(|| self.text(e).map(Holds::Text))
     }
 
     /// Whether `e` is known to be `none`.
@@ -322,138 +341,5 @@ impl Known<'_, '_> {
             &a / &b
         );
         self.warnings.push((e.span, message));
-    }
-}
-
-impl VisitMut for Known<'_, '_> {
-    fn stmt(&mut self, s: &mut Stmt) {
-        let mut loop_var = None;
-        let mut ranges_outside = None;
-        let frozen = match &s.kind {
-            StmtKind::For {
-                pattern,
-                iter,
-                body,
-                ..
-            } => {
-                match self.known_rounds(pattern, iter, body) {
-                    Some(rounds) => {
-                        self.accumulators(&rounds, body);
-                        loop_var = rounds.var.map(|d| (d, (rounds.first, rounds.last)));
-                    }
-                    None => ranges_outside = Some(std::mem::take(&mut self.ranges)),
-                }
-                Some(self.enter(lets::MayNotRun::Stmt(s), None))
-            }
-            StmtKind::While { cond, .. } => {
-                ranges_outside = Some(std::mem::take(&mut self.ranges));
-                Some(self.enter(lets::MayNotRun::Stmt(s), Some(cond)))
-            }
-            _ => None,
-        };
-        let var = loop_var.map(|(d, r)| {
-            self.ranges.insert(d, r);
-            d
-        });
-        walk_stmt(self, s);
-        if let Some(d) = var {
-            self.ranges.remove(&d);
-        }
-        if let Some(ranges) = ranges_outside {
-            self.ranges = ranges;
-        }
-        if let Some(frozen) = frozen {
-            self.frozen = frozen;
-        }
-        match &s.kind {
-            StmtKind::Let {
-                mutable,
-                pattern,
-                value,
-                ..
-            } => {
-                let PatternKind::Binding(id) = &pattern.kind else {
-                    return;
-                };
-                let known = self.holds(value);
-                let def = self.checker.decl.get(&id.span.start).copied();
-                if *mutable {
-                    if let (Some(v), Some(d)) = (known, def)
-                        && !self.frozen.contains(&d)
-                    {
-                        self.lets.insert(d, v);
-                    }
-                    return;
-                }
-                if let (Some(v), Some(d)) = (known, def) {
-                    self.consts.insert(d, v);
-                }
-            }
-            StmtKind::Assign { target, op, value } => self.assign(s, target, *op, value),
-            _ => {}
-        }
-    }
-
-    fn expr(&mut self, e: &mut Expr) {
-        use lets::MayNotRun::Expr as Node;
-        let frozen = match &e.kind {
-            ExprKind::If { cond, .. } => Some(self.enter(Node(e), Some(cond))),
-            ExprKind::IfLet { value, .. } => Some(self.enter(Node(e), Some(value))),
-            ExprKind::Match { scrutinee, .. } => Some(self.enter(Node(e), Some(scrutinee))),
-            ExprKind::Catch { .. } | ExprKind::Binary(BinaryOp::And | BinaryOp::Or, ..) => {
-                Some(self.enter(Node(e), None))
-            }
-            _ => None,
-        };
-        // A lambda or a task runs later, if at all, with its own copy.
-        let later = matches!(
-            e.kind,
-            ExprKind::Lambda { .. } | ExprKind::DotLambda(_) | ExprKind::Spawn(..)
-        );
-        let lets_outside = later.then(|| std::mem::take(&mut self.lets));
-        // What may not run isn't checked for a loop's every round.
-        let ranges_outside = (later || frozen.is_some()).then(|| std::mem::take(&mut self.ranges));
-        // Unsafe code can reach a variable through a pointer.
-        if matches!(e.kind, ExprKind::Unsafe(_)) {
-            self.lets.clear();
-        }
-        walk_expr(self, e);
-        if let Some(lets) = lets_outside {
-            self.lets = lets;
-        }
-        if let Some(ranges) = ranges_outside {
-            self.ranges = ranges;
-        }
-        if let Some(frozen) = frozen {
-            self.frozen = frozen;
-        }
-        match &e.kind {
-            ExprKind::Binary(op, l, r) => {
-                self.each_round(|k| k.binary(e, *op, l, r));
-                self.std_operator(e, *op, l, r);
-            }
-            ExprKind::Call { callee, args, .. } => {
-                let before = self.errors.len();
-                self.each_round(|k| k.call(e, callee, args));
-                self.each_round(|k| k.builtin_require(e, callee, args));
-                self.each_round(|k| k.conversion(e, callee, args));
-                self.each_round(|k| k.int_method(e, callee, args));
-                self.each_round(|k| k.list_method(e, callee, args));
-                self.clamp(e, callee, args);
-                if self.errors.len() == before && self.ranges.is_empty() {
-                    self.std_call(e, callee, args);
-                }
-                self.unwrap(e, callee, args);
-                self.after_call(callee, args);
-            }
-            ExprKind::Index { base, index } => self.each_round(|k| k.index(e, base, index)),
-            ExprKind::Unary(UnaryOp::Neg, x) => self.each_round(|k| k.negate(e, x)),
-            ExprKind::Field {
-                base,
-                name,
-                optional: false,
-            } => self.each_round(|k| k.unit(e, base, name)),
-            _ => {}
-        }
     }
 }

@@ -1,0 +1,10 @@
+// Rule: A number converted to another type is a known argument too: a standard call that always breaks its `require` with it is a compile error.
+// Spec: 7.7, 14.22
+// expect compile error
+
+use std.audio
+
+fn main() {
+    const s = audio.sound([Float32(0.5), Float32(0.25), Float32(0.0)], 44_100, 2)   // error: from its known arguments
+    print(s.rate)
+}

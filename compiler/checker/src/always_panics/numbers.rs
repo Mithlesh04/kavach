@@ -51,6 +51,25 @@ fn show((m, s): &Exact) -> String {
     format!("{sign}{int}.{frac}")
 }
 
+/// `d` written as a float literal at `span`.
+pub(super) fn written(d: &Exact, span: Span) -> Expr {
+    let mut text = show(&(d.0.magnitude().clone().into(), d.1));
+    if d.1 == 0 {
+        text.push_str(".0");
+    }
+    let number = Expr {
+        kind: ExprKind::Float(text),
+        span,
+    };
+    match d.0.sign() {
+        Sign::Minus => Expr {
+            kind: ExprKind::Unary(UnaryOp::Neg, Box::new(number)),
+            span,
+        },
+        _ => number,
+    }
+}
+
 /// `(m, s)` rounded half away from zero to `places`.
 fn round((m, s): &Exact, places: u32) -> Exact {
     if *s <= places {

@@ -1,0 +1,14 @@
+// Rule: A record made under `try` or `catch` fails with an `InvariantError`, so known fields that break its invariant are no compile error there.
+// Spec: 7.7, 7.3
+// expect output: 0
+
+type Account {
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn main() {
+    const a = Account(balance: -5) catch _ => Account(balance: 0)
+    print(a.balance)
+}

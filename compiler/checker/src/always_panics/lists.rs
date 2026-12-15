@@ -56,6 +56,7 @@ impl Known<'_, '_> {
         {
             return;
         }
+        self.text_index(e, base, index);
         // `["a"]` given to a `Json` is one, which reads past its end.
         if !self.is_list(base) {
             return;
@@ -194,6 +195,6 @@ impl Known<'_, '_> {
 }
 
 /// Whether `i` is a position of a list of `len` items.
-fn inside(i: &BigInt, len: usize) -> bool {
+pub(super) fn inside(i: &BigInt, len: usize) -> bool {
     i.sign() != Sign::Minus && *i < BigInt::from(len)
 }

@@ -10,8 +10,12 @@ type Account {
     invariant balance >= 0
 }
 
+fn set(inout account: Account, balance: Int) {
+    account.balance = balance
+}
+
 fn main() {
     let account = Account(owner: "Anna", balance: 10)
     print(account.balance)
-    account.balance = -5
+    set(account, -5)
 }

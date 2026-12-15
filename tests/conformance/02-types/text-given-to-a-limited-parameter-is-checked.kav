@@ -7,9 +7,13 @@ fn code(c: String<max: 3>) {
     print(c)
 }
 
+fn both(start: String, more: String) {
+    let s = start
+    code(s)
+    s += more
+    code(s)
+}
+
 fn main() {
-    let s = "abc"
-    code(s)
-    s += "d"
-    code(s)
+    both("abc", "d")
 }

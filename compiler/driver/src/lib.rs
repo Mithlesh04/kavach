@@ -165,7 +165,7 @@ pub struct Compiled {
     pub literal_uses: Vec<kavach_checker::LiteralUse>,
     /// Calls of standard functions whose `require`s read only known
     /// arguments, which `kavach_interp::check_literals` checks (7.7).
-    pub known_calls: Vec<kavach_checker::KnownCall>,
+    pub known_calls: Vec<kavach_checker::KnownCheck>,
     /// The value each literal's checker gave, by the literal's text's span,
     /// when its checker gives one (decision 0163). Set once, by
     /// `kavach_interp::check_literals`.

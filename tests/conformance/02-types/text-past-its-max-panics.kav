@@ -4,11 +4,15 @@
 // expect output: false
 // expect panic: text of 16 bytes doesn't fit String<max: 12>
 
-fn main() {
+fn joined(n: Int, more: String) {
     let line: String<max: 12> = "sum: "
-    line += `{30}`
+    line += `{n}`
     print(line)
     print(line.is_full())
-    line += " and more"
+    line += more
     print(line)
+}
+
+fn main() {
+    joined(30, " and more")
 }

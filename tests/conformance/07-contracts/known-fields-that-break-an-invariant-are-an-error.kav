@@ -1,0 +1,33 @@
+// Rule: A record made or changed with known fields that break its `invariant` is a compile error; an invariant that reads an unknown field is checked while running.
+// Spec: 7.7, 7.3
+// expect compile error
+
+type Account {
+    owner: String
+    balance: Int = 0
+
+    invariant balance >= 0
+    invariant owner != ""
+}
+
+type Span {
+    low: Int
+    high: Int
+
+    invariant low <= high
+}
+
+fn opened(owner: String, high: Int) -> Int {
+    const a = Account(owner: owner, balance: -5)    // error: from its known fields: `balance` is -5
+    const b = Account(owner: "")                    // error: from its known fields: `owner` is ""
+    const c = a with { balance: -1 }                // error: from its known fields: `balance` is -1
+    let d = Account(owner: owner, balance: 5)
+    d.balance = -2                                  // error: from its known fields: `balance` is -2
+    const s = Span(low: 9, high: high)
+    const t = Span(low: 9, high: 3)                 // error: from its known fields: `low` is 9, `high` is 3
+    b.balance + c.balance + d.balance + s.low + t.low
+}
+
+fn main() {
+    print(opened("Anna", 20))
+}

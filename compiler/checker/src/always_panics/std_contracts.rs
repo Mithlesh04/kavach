@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A call of a standard function whose `require` reads only arguments
-//! known while compiling (spec 7.7). Whatever the `require` calls (`all`
+//! A call of a function, the standard library's or the program's own,
+//! whose `require` reads only arguments known while compiling (spec 7.7). Whatever the `require` calls (`all`
 //! over a list, `level_fits`, `patterns.fits`), the interpreter works it
 //! out once the program is checked (`kavach_interp::check_literals`): the
 //! checker only picks the calls and their known arguments. A `require`
@@ -12,7 +12,7 @@
 //! with no Kavach code to work out (`Decimal.round`, `crypto.random_bytes`),
 //! are checked here from a table (`REQUIRES`).
 
-use super::Known;
+use super::{Holds, Known, KnownCheck};
 use crate::ty::{Prim, Ty};
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -36,11 +36,12 @@ pub struct KnownCall {
     pub receiver: Option<Expr>,
 }
 
-/// A standard function with a `require` the interpreter checks.
+/// A function with a `require` the interpreter checks.
 #[derive(Clone)]
 pub(super) struct StdContract {
     name: String,
-    module: String,
+    /// The standard module it is in; `None` for the program's own.
+    module: Option<String>,
     decl: u32,
     /// The type a method is declared in.
     owner: Option<DefId>,
@@ -51,8 +52,9 @@ pub(super) struct StdContract {
     reads: HashSet<String>,
 }
 
-/// Every function of the standard library with a `require`, methods
-/// too, by definition.
+/// Every function with a `require`, methods too, by definition: the
+/// standard library's, and the program's own that aren't generic, whose
+/// `require` may read a type only a call knows.
 pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, StdContract> {
     let mut out = HashMap::new();
     let mut fns = Vec::new();
@@ -72,7 +74,8 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
     for (f, owner) in fns.into_iter().filter(|(f, _)| !f.requires.is_empty()) {
         let res = k.checker.res;
         let module = &res.modules[res.module_at(f.name.span.start)];
-        if !(module.package == "std" || module.name.starts_with("std.")) {
+        let std = module.package == "std" || module.name.starts_with("std.");
+        if !std && !f.generics.is_empty() {
             continue;
         }
         let Some(d) = k.checker.decl.get(&f.name.span.start) else {
@@ -88,9 +91,11 @@ pub(super) fn std_contracts(k: &Known<'_, '_>, file: &File) -> HashMap<DefId, St
             StdContract {
                 name: f.name.name.clone(),
                 // As a program names it: `time`, for `std.time.format`.
-                module: (module.name.split('.').nth(1))
-                    .unwrap_or(&module.name)
-                    .to_string(),
+                module: std.then(|| {
+                    (module.name.split('.').nth(1))
+                        .unwrap_or(&module.name)
+                        .to_string()
+                }),
                 decl: f.name.span.start,
                 owner,
                 params: params
@@ -112,7 +117,7 @@ fn methods(items: &[Item]) -> impl Iterator<Item = &FnDecl> {
 
 /// The plain names `e` reads, and `self`; lambdas' own parameters too,
 /// which only makes the set larger than it need be.
-fn names(e: &Expr, out: &mut HashSet<String>) {
+pub(super) fn names(e: &Expr, out: &mut HashSet<String>) {
     struct Names<'o>(&'o mut HashSet<String>);
     impl kavach_ast::visit::VisitMut for Names<'_> {
         fn expr(&mut self, e: &mut Expr) {
@@ -148,7 +153,10 @@ impl Known<'_, '_> {
             _ => None,
         };
         let name = match &callee.kind {
-            ExprKind::Name(_) => format!("{}.{}", c.module, c.name),
+            ExprKind::Name(_) => match &c.module {
+                Some(module) => format!("{module}.{}", c.name),
+                None => c.name.clone(),
+            },
             _ => c.name.clone(),
         };
         self.known_std_call(e, &c, name, receiver, args);
@@ -241,18 +249,19 @@ impl Known<'_, '_> {
             };
             out.push((named, known));
         }
-        self.known_calls.push(KnownCall {
+        self.known_calls.push(KnownCheck::Call(KnownCall {
             span: e.span,
             callee: c.decl,
             name,
             args: out,
             receiver,
-        });
+        }));
     }
 
     /// `e` as a value the compiler knows, written out: literals, lists and
-    /// tuples of them, a variant, and a whole-number `const`.
-    fn known_arg(&self, e: &Expr) -> Option<Expr> {
+    /// tuples of them, a variant, a number converted to a type it fits, and
+    /// a variable that holds a known number or text.
+    pub(super) fn known_arg(&self, e: &Expr) -> Option<Expr> {
         let all = |items: &[Expr]| {
             items
                 .iter()
@@ -291,6 +300,36 @@ impl Known<'_, '_> {
             ExprKind::Field { base, .. } if matches!(&base.kind, ExprKind::Name(t) if self.is_type(t)) => {
                 e.kind.clone()
             }
+            // `Float32(0.5)`: a conversion that doesn't fit is an error of
+            // its own (`numbers.rs`).
+            ExprKind::Call {
+                callee,
+                args,
+                generics,
+            } if generics.is_empty() && args.len() == 1 && self.converts(callee) => {
+                let value = self.known_arg(&args[0].value)?;
+                let args = vec![Arg {
+                    name: args[0].name.clone(),
+                    value,
+                }];
+                ExprKind::Call {
+                    callee: callee.clone(),
+                    generics: Vec::new(),
+                    args,
+                }
+            }
+            ExprKind::Str(_) | ExprKind::Binary(BinaryOp::Add, ..) if self.text(e).is_some() => {
+                ExprKind::Str(vec![StrPart::Text(self.text(e)?)])
+            }
+            ExprKind::Name(id) if self.value(e).is_none() => {
+                let d = self.checker.res.uses.get(&id.span.start)?;
+                match self.consts.get(d).or_else(|| self.lets.get(d))? {
+                    Holds::Text(t) => ExprKind::Str(vec![StrPart::Text(t.clone())]),
+                    Holds::Exact(x) => return Some(super::numbers::written(x, e.span)),
+                    Holds::Nothing => ExprKind::None,
+                    _ => return None,
+                }
+            }
             ExprKind::Name(_) => {
                 let n = self.value(e)?;
                 let whole = ExprKind::Int(u64::try_from(n.magnitude()).ok()?);
@@ -308,6 +347,19 @@ impl Known<'_, '_> {
             _ => return None,
         };
         Some(Expr { kind, span: e.span })
+    }
+
+    /// Whether `callee` is a number type that converts: `Float32`.
+    fn converts(&self, callee: &Expr) -> bool {
+        let ExprKind::Name(id) = &callee.kind else {
+            return false;
+        };
+        let res = self.checker.res;
+        let def = res.uses.get(&id.span.start).map(|d| &res.defs[*d]);
+        def.is_some_and(|d| {
+            matches!(d.kind, kavach_resolver::DefKind::Builtin)
+                && Prim::from_name(&d.name).is_some_and(|p| p.is_numeric())
+        })
     }
 
     fn is_type(&self, t: &Ident) -> bool {

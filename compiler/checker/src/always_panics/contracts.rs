@@ -69,26 +69,22 @@ pub(super) struct Contract {
     requires: Vec<Expr>,
 }
 
-/// The contracts of the file's functions with a `require`, by definition,
-/// and of the program's own methods: a standard method's calls are
-/// checked by the interpreter instead (`std_contracts`).
+/// The contracts of the file's functions and methods with a `require`, by
+/// definition. One that isn't a comparison with numbers is checked by the
+/// interpreter instead (`std_contracts`).
 pub(super) fn contracts(
     k: &Known<'_, '_>,
     file: &File,
 ) -> HashMap<kavach_resolver::DefId, Contract> {
     let res = k.checker.res;
-    let own = |f: &FnDecl| {
-        let module = &res.modules[res.module_at(f.name.span.start)];
-        !(module.package == "std" || module.name.starts_with("std."))
-    };
     let mut fns: Vec<&FnDecl> = Vec::new();
     for item in &file.items {
         match &item.kind {
             ItemKind::Fn(f) => fns.push(f),
-            ItemKind::Extend(e) => fns.extend(methods(&e.methods).filter(|f| own(f))),
+            ItemKind::Extend(e) => fns.extend(methods(&e.methods)),
             ItemKind::Type(t) => {
                 if let TypeBody::Record(r) = &t.body {
-                    fns.extend(methods(&r.methods).filter(|f| own(f)));
+                    fns.extend(methods(&r.methods));
                 }
             }
             _ => {}

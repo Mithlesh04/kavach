@@ -45,6 +45,25 @@ impl VisitMut for Leaves {
     }
 }
 
+/// Whether `e` can leave what is around it, by a `return` and the like or
+/// by a `panic(…)`.
+pub(super) fn leaves(e: &Expr) -> bool {
+    struct Panics(bool);
+    impl VisitMut for Panics {
+        fn expr(&mut self, e: &mut Expr) {
+            if let ExprKind::Call { callee, .. } = &e.kind {
+                self.0 |= matches!(&callee.kind, ExprKind::Name(f) if f.name == "panic");
+            }
+            walk_expr(self, e);
+        }
+    }
+    let mut left = Leaves::default();
+    walk_expr(&mut left, &mut e.clone());
+    let mut panics = Panics(false);
+    walk_expr(&mut panics, &mut e.clone());
+    left.0 || panics.0
+}
+
 impl Known<'_, '_> {
     /// The rounds of `for pattern in iter { body }`, when its range is known
     /// and holds something, and its body can't leave early.

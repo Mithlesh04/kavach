@@ -4,8 +4,10 @@
 
 use std.time
 
+fn february(day: Int) -> time.Date {
+    time.Date(year: 2026, month: 2, day: day)
+}
+
 fn main() {
-    const day = 30
-    const d = time.Date(year: 2026, month: 2, day: day)
-    print(d.iso())
+    print(february(30).iso())
 }

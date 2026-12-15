@@ -9,6 +9,10 @@ type Account {
     invariant balance >= 0
 }
 
+fn opened(balance: Int) -> Account {
+    Account(owner: "Anna", balance: balance)
+}
+
 fn main() {
-    const _bad = Account(owner: "Anna", balance: -1)
+    const _bad = opened(-1)
 }

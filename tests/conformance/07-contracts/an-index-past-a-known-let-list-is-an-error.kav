@@ -1,0 +1,15 @@
+// Rule: An index outside a `let` list whose length is known, counting its pushes and removals, is a compile error, and so is a push onto one known to be full.
+// Spec: 7.7, 2.2
+// expect compile error
+
+fn main() {
+    let xs = [1, 2, 3]
+    xs.push(4)
+    print(xs[3])
+    const _ = xs.pop()
+    print(xs[3])                        // error: index 3 is out of range: the list has 3 items
+    let recent: [Int]<max: 2> = [1]
+    recent.push(2)
+    recent.push(3)                      // error: the list is full (max 2)
+    print(recent)
+}

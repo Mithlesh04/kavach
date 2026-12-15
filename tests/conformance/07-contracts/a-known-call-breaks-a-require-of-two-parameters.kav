@@ -1,0 +1,14 @@
+// Rule: A call whose known arguments break a `require` that compares two parameters is a compile error.
+// Spec: 7.7
+// expect compile error
+
+fn between(low: Int, high: Int) -> Int
+    require low <= high
+{
+    high - low
+}
+
+fn main() {
+    print(between(9, 3))            // error: this call always breaks `require low <= high` of `between`: `low` is 9, `high` is 3
+    print(between(3, 9))
+}

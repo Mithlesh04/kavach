@@ -13,9 +13,13 @@ type NewOrder {
     invariant tags.len() < 3
 }
 
+fn order(item: String, qty: Int) -> NewOrder {
+    NewOrder(item: item, qty: qty)
+}
+
 fn main() {
-    const o = NewOrder(item: "pen", qty: 2)
+    const o = order("pen", 2)
     print(o.item)
-    const bad = NewOrder(item: "", qty: 1)
+    const bad = order("", 1)
     print(bad.qty)
 }

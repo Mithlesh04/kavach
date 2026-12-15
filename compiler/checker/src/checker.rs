@@ -310,7 +310,7 @@ pub(crate) struct Checker<'a> {
     pub(crate) literal_tags: HashMap<DefId, crate::literals::LiteralTag>,
     pub(crate) literal_uses: Vec<crate::literals::LiteralUse>,
     /// Standard calls the interpreter checks against a `require` (7.7).
-    pub(crate) known_calls: Vec<crate::always_panics::KnownCall>,
+    pub(crate) known_calls: Vec<crate::KnownCheck>,
     /// Numbers in types (spec 2.9, `sizes.rs`).
     pub(crate) sizes: crate::sizes::Sizes,
     /// Capabilities outside functions' bodies (`cap_parts.rs`).

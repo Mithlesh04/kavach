@@ -1,0 +1,52 @@
+// Rule: What a test names is not known in the code the test decides about, nor after it when that code leaves, so code that never runs is no compile error.
+// Spec: 7.7
+// expect output: guarded
+// expect output: false
+// expect output: 0
+// expect output: 7
+// expect output: short
+
+const people = 0
+const most = 4
+
+type Account {
+    balance: Int
+
+    invariant balance >= 0
+}
+
+fn share(total: Int) -> Int {
+    if people == 0 {
+        return 0
+    }
+    total / people
+}
+
+fn pick(xs: [Int]) -> Int {
+    let found = [7]
+    for x in xs {
+        found.push(x)
+    }
+    match found.len() {
+        1 => found[0]
+        _ => found[1]
+    }
+}
+
+fn main() {
+    if people > 0 {
+        print(100 / people)
+    } else {
+        print("guarded")
+    }
+    print(people > 0 and 100 / people > 1)
+    print(share(10))
+    print(pick([]))
+    const word = "hello"
+    if word.len() <= most {
+        const short: String<max: 4> = word
+        print(short)
+    } else {
+        print("short")
+    }
+}

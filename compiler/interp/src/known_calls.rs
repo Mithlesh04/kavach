@@ -5,11 +5,14 @@
 //! A call of a standard function whose `require`s read only arguments
 //! known while compiling (spec 7.7): its `require`s are worked out once,
 //! whatever they call, and one that is false is a compile error,
-//! `always-fails`. The checker picks the calls (`KnownCall`).
+//! `always-fails`. So is a record made from known fields that breaks an
+//! `invariant` (7.3). The checker picks the calls and the records
+//! (`KnownCheck`).
 
 use crate::interp::Interp;
-use crate::value::Flow;
-use kavach_ast::FnDecl;
+use crate::value::{Field, Flow, Value};
+use kavach_ast::{FnDecl, TypeBody};
+use kavach_checker::{KnownCheck, KnownMake};
 use kavach_driver::{Message, Severity};
 
 /// About a second of work for one call's `require`s.
@@ -19,7 +22,14 @@ impl<'a> Interp<'a> {
     pub(crate) fn broken_requires(&mut self) -> Vec<Message> {
         let c = self.c;
         let mut out = Vec::new();
-        'calls: for call in &c.known_calls {
+        'calls: for check in &c.known_calls {
+            let call = match check {
+                KnownCheck::Call(call) => call,
+                KnownCheck::Make(made) => {
+                    out.extend(self.broken_record(made));
+                    continue;
+                }
+            };
             let Some(f) = self.declared_at(call.callee) else {
                 continue;
             };
@@ -70,6 +80,51 @@ impl<'a> Interp<'a> {
             });
         }
         out
+    }
+
+    /// The first of a known record's invariants that is false (spec 7.3).
+    fn broken_record(&mut self, made: &'a KnownMake) -> Option<Message> {
+        let TypeBody::Record(r) = &self.records.get(&made.record)?.body else {
+            return None;
+        };
+        let mut fields = Vec::new();
+        for (name, e) in &made.fields {
+            fields.push(Field {
+                name: name.as_str().into(),
+                value: self.eval(e).ok()?,
+                secret: false,
+            });
+        }
+        self.invariant_fields.push(fields.clone());
+        self.steps = 0;
+        self.step_limit = Some(CHECK_STEPS);
+        let mut broken = None;
+        for (i, reads) in &made.invariants {
+            let inv = r.invariants.get(*i)?;
+            if let Ok(Value::Bool(false)) = self.eval(inv) {
+                broken = Some((inv, reads));
+                break;
+            }
+        }
+        self.step_limit = None;
+        self.invariant_fields.pop();
+        let (inv, reads) = broken?;
+        let shown: Vec<String> = (fields.iter())
+            .filter(|f| reads.contains(&*f.name))
+            .map(|f| format!("`{}` is {}", f.name, f.value.display_code()))
+            .collect();
+        let text = format!(
+            "this always breaks `invariant {}` of `{}`, from its known fields: {} (spec 7.7)",
+            self.text(inv.span),
+            self.c.resolution.defs[made.record].name,
+            shown.join(", ")
+        );
+        Some(Message {
+            severity: Severity::Error,
+            code: "always-fails",
+            text,
+            span: made.span,
+        })
     }
 
     /// The function or method whose name is declared at `start`.

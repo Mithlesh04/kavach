@@ -1,0 +1,25 @@
+// Rule: A call whose known arguments break a `require` of the program's own is a compile error, whatever the `require` compares or calls.
+// Spec: 7.7
+// expect compile error
+
+fn even(n: Int) -> Bool {
+    n % 2 == 0
+}
+
+fn half(n: Int) -> Int
+    require even(n)
+{
+    n / 2
+}
+
+fn first_of(words: [String]) -> Int
+    require words.all(w => w != "")
+{
+    words.len()
+}
+
+fn main() {
+    print(half(7))                  // error: from its known arguments
+    print(first_of(["a", ""]))      // error: from its known arguments
+    print(half(8))
+}

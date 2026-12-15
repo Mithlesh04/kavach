@@ -12,6 +12,10 @@ type Range<T: Comparable> {
     invariant low <= high
 }
 
+fn made(low: Int, high: Int) -> Range<Int> {
+    Range(low: low, high: high)
+}
+
 fn main() {
     const r = Range(low: 1, high: 3)
     print(r.high)
@@ -20,6 +24,6 @@ fn main() {
     let t = Range(low: 1.5, high: 2.5)
     t.low = 2.0
     print(t.low)
-    const bad = Range(low: 3, high: 1)
+    const bad = made(3, 1)
     print(bad.low)
 }
