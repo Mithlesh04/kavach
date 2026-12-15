@@ -11,6 +11,7 @@ Every type gets a generator automatically. No code is needed.
 | `T?` | `none` and a value |
 | Unions | every variant |
 | Records | generated fields; values that break an `invariant` are never produced |
+| `Json` (2.12) | every kind of value, as a union's variants; its lists and objects are small, and at most 3 deep |
 
 `require` and `invariant` guide generation. Simple conditions (`amount > 0`, `items.len() <= 10`) are used to generate valid values directly instead of throwing invalid ones away.
 
