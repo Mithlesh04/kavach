@@ -101,7 +101,7 @@ print(Bytes([128]).read_varint(0))    // none: the number goes on past the end
 `b.push_varint(n)` and `b.push_svarint(n)` write these numbers: `n` in as few bytes as it needs, added to the end of `b`, as `xs.push(x)` adds an item to a list (2.2). `push_varint` takes a `UInt64` and `push_svarint` an `Int`. `b` must be a `let`, and only `b` changes; nothing is copied when nothing else holds its bytes. Reading the bytes back gives the same number.
 
 ```kavach
-let out = Bytes([])
+let out: Bytes = Bytes([])            // any length, so it can grow
 out.push_varint(150)
 out.push_svarint(-65)
 print(out)                            // Bytes(9601bf7f)

@@ -172,6 +172,7 @@ The tests are listed in eight files, by section:
 | 1.11 | [a-type-implements-display.kav](a-type-implements-display.kav) | A type may implement the prelude's `Display` interface, even in a program that uses `std.system`, whose screen type has its own name. | runs |
 | 14.2 | [bigint-has-abs-min-max-and-clamp.kav](bigint-has-abs-min-max-and-clamp.kav) | `abs`, `min`, `max` and `clamp` work on `BigInt` as on the other whole numbers. | runs |
 | 1.11 | [floats-print-with-a-point-or-an-exponent.kav](floats-print-with-a-point-or-an-exponent.kav) | a `Float` prints in the shortest form that reads back exactly, always with a `.` or an exponent, from the smallest to the largest. | runs |
+| 2.13, 2.2 | [empty-bytes-grow-with-a-written-type.kav](empty-bytes-grow-with-a-written-type.kav) | A `let` with the type `Bytes` grows by `push_varint`, starting from `Bytes([])`. | runs |
 | 2.2 | [a-key-set-again-keeps-its-place.kav](a-key-set-again-keeps-its-place.kav) | Maps and sets keep the order in which items were first added: setting a key again, or adding a value again, does not move it. | runs |
 | 2.2 | [a-map-key-has-the-maps-key-type.kav](a-map-key-has-the-maps-key-type.kav) | A map is read and set with keys of its own key type; a key of another type is a compile error. | compile error |
 | 2.2 | [a-map-read-is-an-optional.kav](a-map-read-is-an-optional.kav) | Reading a map with `ages[key]` gives an optional (`Int?`), never a plain value, even for a key that is there. | compile error |

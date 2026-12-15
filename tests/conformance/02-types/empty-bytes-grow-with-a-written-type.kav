@@ -1,0 +1,9 @@
+// Rule: a `let` with the type `Bytes` grows by `push_varint`, starting from `Bytes([])`.
+// Spec: 2.13, 2.2
+// expect output: Bytes(9601)
+
+fn main() {
+    let out: Bytes = Bytes([])
+    out.push_varint(150)
+    print(out)
+}
