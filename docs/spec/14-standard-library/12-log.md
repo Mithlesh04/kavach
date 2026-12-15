@@ -53,7 +53,7 @@ max_bytes = 10_000_000       # then start a new file (default 10 MB)
 keep = 5                     # older files kept (default 5)
 ```
 
-A program's parts can have their own lowest levels, by the module an event type is declared in, or by the event type itself. The event type's setting wins over its module's, which wins over `level`:
+A program's parts can have their own lowest levels, by the module an event type is declared in, or by the event type itself. The event type's setting wins over its module's, which wins over `level`. *Not built yet:* a warning for a key of `[log.levels]` that names no module or event type of the program:
 
 ```toml
 [log]
@@ -66,7 +66,7 @@ Retrying = "error"           # this event type, wherever it is declared
 
 On standard output, when it is a terminal, the level is in color: `DEBUG` gray, `INFO` green, `WARN` yellow, `ERROR` bold red. Output to a file or a pipe has no colors, and neither does a terminal when the environment variable `NO_COLOR` is set ([no-color.org](https://no-color.org)).
 
-A file line starts with the time, in UTC: `2026-11-02T10:14:07Z INFO OrderPlaced(order_id: 7, …)`. Its folder is made when needed. When a line would make the file larger than `max_bytes`, the file is renamed `app.log.1` (an older `app.log.1` becomes `app.log.2`, and so on, up to `keep`; the oldest is deleted) and a new `app.log` is started. The path is relative to the folder of `kavach.toml`. The settings are read when the program is compiled, as for agents (8.5).
+A file line starts with the time, in UTC: `2026-11-02T10:14:07Z INFO OrderPlaced(order_id: 7, …)`. Its folder is made when needed. When a line would make the file larger than `max_bytes`, the file is renamed `app.log.1` (an older `app.log.1` becomes `app.log.2`, and so on, up to `keep`; the oldest is deleted) and a new `app.log` is started. `keep` is 1 or more: 0 is an error in `kavach.toml` (`settings`, 13.6). A file that can't be opened for the first event, as one in a folder the program may not write, is a panic that names it: `the log file logs/app.log can't be written: …`. Once a line was written, a line that can't be, on a full disk, is dropped, and the program goes on (for a maintainer's review). The path is relative to the folder of `kavach.toml`. The settings are read when the program is compiled, as for agents (8.5).
 
 Events can also go to an OpenTelemetry collector, which passes them on to the tools a company already runs:
 
@@ -104,7 +104,7 @@ fn checkout(cart: Cart) -> Receipt ! ShopError {
 ```
 
 - A span inside another is its child. The first span of a task starts a new trace, unless the task already has one.
-- A task keeps the trace of the code that spawned it, so the spans of tasks a request spawns are part of the request's trace.
+- A task spawned outside every span has no trace, and `log.trace_id()` in it is `none`. Inside one, a task keeps the trace of the code that spawned it, so the spans of tasks a request spawns are part of the request's trace.
 - Each event written inside a span carries the span's trace and span ids to the collector.
 - A span whose block fails (5.2) is marked as an error. One cut short by a panic is not sent: the panic says what happened.
 - `log.span(name, from: header) { … }` continues the trace that a W3C `traceparent` header names, when the code isn't in a span already. `log.traceparent()` gives the current span's header, or `none` outside a span. Together they carry a trace over any connection: a queue, gRPC metadata, a file.

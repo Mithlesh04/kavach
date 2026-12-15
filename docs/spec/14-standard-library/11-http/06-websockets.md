@@ -12,7 +12,7 @@ WebSockets and server-sent events, served and opened.
 | `ws.receive() -> WsMessage? ! NetError` | The next message, `WsMessage.Text(text)` or `WsMessage.Binary(data)`, or `none` once the other end closed |
 | `ws.send_text(text)`, `ws.send_bytes(data)` | Sends one message |
 | `ws.close(code: Int = 1000, reason: String = "")` | Says goodbye and closes the connection; the rest of a WebSocket's control (subprotocols, origins, close codes, pings) is in *WebSocket control*, below |
-| `out.send(data, event: "", id: "")` | Sends one event; each line of `data` is a `data:` line |
+| `out.send(data, event: "", id: "")` | Sends one event, in the WHATWG format: an `event:` line when `event` isn't empty, an `id:` line when `id` isn't, a `data:` line for each line of `data` (one empty `data:` line for `""`), then an empty line. Lines end in `\n` |
 
 Pings are answered without the program seeing them. A message larger than `max_body_bytes` closes the socket with status 1009. One task may `receive` while other tasks send on the same WebSocket (copies of it share the connection, as a `Connection`'s do): sends take turns, in the order they asked, and each writes its whole message, so two messages never mix on the wire. Receiving is for one task at a time. A WebSocket or an event stream counts as a connection, not as a request in flight. Over HTTP/2 and HTTP/3 neither is offered yet: such a request gets 501.
 

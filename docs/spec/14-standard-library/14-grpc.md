@@ -24,7 +24,7 @@ pub type GrpcReply = Message(data: Bytes) | Stream(messages: [Bytes]) | Failed(c
 | `grpc.reply_stream<T>(values) -> GrpcReply` | An answer that streams `values`, one message each |
 | `grpc.failed(code, message) -> GrpcReply` | An answer with a gRPC status other than OK (`3` is `INVALID_ARGUMENT`, `5` `NOT_FOUND`, …) |
 | `grpc.encode<T>(value) -> Bytes` | `value` as a Protocol Buffers message |
-| `grpc.decode<T>(data) -> T ! GrpcError` | A Protocol Buffers message decoded into a `T` |
+| `grpc.decode<T>(data) -> T ! GrpcError` | A Protocol Buffers message decoded into a `T`; bytes that are none, or don't fit `T`, fail with `BadMessage(reason)`, in `read` and `read_all` too |
 
 ```kavach
 use std.grpc

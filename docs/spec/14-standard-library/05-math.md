@@ -33,10 +33,10 @@
 | `math.asinh(x)`, `math.acosh(x)`, `math.atanh(x)` | The same: their inverses: `asinh(sinh(1.0))` is `1.0`. `acosh` of a number below 1 and `atanh` of one past -1 to 1 are `NaN`; `atanh(1.0)` is infinity |
 | `math.smoothstep(edge0, edge1, x)` | For `Float32`, as a `gpu fn` (15.1): 0 at `edge0` and below, 1 at `edge1` and above, and a smooth step between, `t * t * (3 - 2 * t)` for `t` the part of the way from `edge0` to `edge1`, kept from 0 to 1: `smoothstep(0.0, 1.0, 0.5)` is `0.5` |
 | `math.mix(a, b, t)` | For `Float32`, as a `gpu fn`: the point `t` of the way from `a` to `b`, `a + (b - a) * t` |
-| `math.fwidth(x)` | For `Float32`, in a `gpu fragment fn` only: how much `x` changes to the next pixel across and down, on the GPU (15.3); 0 on the CPU |
+| `math.fwidth(x)` | For `Float32`, in a `gpu fragment fn` only: how much `x` changes to the next pixel across and down, on the GPU (15.3); 0 on the CPU. Called anywhere else it is a compile error (`gpu`, 13.6) |
 | `math.abs(x)`, `math.min(a, b)`, `math.max(a, b)`, `math.clamp(x, lo, hi)` | The methods `x.abs()`, `a.min(b)`, `a.max(b)` and `x.clamp(lo, hi)` (14.2) written as functions: for every number type they take, and the same in every way, overflow, `NaN` and contracts too: `math.abs(-3)` is `3`, `math.min(2.5, 1.0)` is `1.0`, `math.clamp(15, 0, 10)` is `10`. A `gpu fn` may call them on its numbers, as it may the methods (15.1) |
 | `math.gcd(a, b)`, `math.lcm(a, b)` | Greatest common divisor and least common multiple of `Int`s; `lcm` is an `Int?`, `none` when it doesn't fit in `Int`. `gcd(0, 0)` is `0`, and `lcm(0, n)` is `0`. Both require `a` and `b` to be 0 or more: a negative one breaks a contract |
-| `math.is_prime(n)` | Whether `n` is a prime number |
+| `math.is_prime(n)` | Whether `n` is a prime number; `false` for 0, 1 and every negative number |
 | `math.factorial(n)` | `n!`, for `n` from 0 to 20 (larger values don't fit in `Int`). Any other `n` breaks its `require`: `factorial(-1)` panics |
 | `math.isqrt(n)` | For an `Int` not below 0: the whole square root, the largest whole number whose square is at most `n`: `isqrt(17)` is `4`. It is worked out in whole numbers, so it is exact for every `Int`, even past the 53 bits a `Float` holds exactly. A negative `n` breaks its contract: a panic |
 | `math.comb(n, k)`, `math.perm(n, k)` | For `Int`s not below 0, as an `Int?`: the ways to choose `k` of `n` things, in any order and in order: `comb(5, 2)` is `10`, `perm(5, 2)` is `20`; 0 when `k` is above `n`. A result that doesn't fit in `Int` is `none`, as for `lcm`: `comb(67, 33)` is `none`. A negative `n` or `k` breaks a contract |
@@ -52,7 +52,7 @@ math.factorial(21)      // error: always-fails
 math.round(2.5, -1)     // error: always-fails
 ```
 
-The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
+The average of a list is a list method, `xs.mean(x => x)` (14.2); `math.mean(xs)` is a compile error (`not-kavach`, 13.6) that names it ([decision 0135](../../decisions/0135-tables-and-grouping.md)).
 
 `sqrt`, `floor`, `ceil`, `round`, `trunc`, `sign`, `copysign`, `fma`, `to_radians` and `to_degrees` are exact: each gives the exact result rounded once (for `to_radians` and `to_degrees`, of their one multiplication), and `round(x, places)` and `round(x, even: true)` are exact as their rows say. The others (`pow`, `sin` to `atan2`, `exp`, `ln`, `log10` to `lgamma`, `log2` to `gamma`, `sinh` to `atanh`) are Kavach's own code, the same on every system, interpreted or native, so each gives the same bits everywhere (2.1, [decision 0122](../../decisions/0122-floats-give-the-same-bits-everywhere.md)); each is within one unit in the last place of the exact result, but for `erfc` far out (its results below about `1e-80`) and `log(x, base)` to another base, within two, `gamma` within ten, and `lgamma` near the numbers below -2 where it is 0, where every C library also misses by a dozen units or more (measured on about 900 numbers each against `long double` results on Linux; a maintainer kept these limits, 2026-12-10).
 

@@ -12,7 +12,7 @@ const server = spawn http.serve(listener, handler, limits: limits)
 // An HTTP/2 POST with a body of 50 bytes: `:status` 413, and the connection closed
 ```
 
-`std.http.h2` has the parts, for programs that speak HTTP/2 themselves (gRPC, for one). A message is `H2Message(stream: Int, headers: {String: String}, body: Bytes)`, with the pseudo-headers (`:method`, `:path`, `:status`, …) among its headers. Flow control is handled: a large body waits for the other side's window. Server push is never used, and stream priorities are ignored.
+`std.http.h2` has the parts, for programs that speak HTTP/2 themselves (gRPC, for one). A message is `H2Message(stream: Int, headers: {String: String}, body: Bytes, trailers: {String: String})`, with the pseudo-headers (`:method`, `:path`, `:status`, …) among its headers, and in `trailers` the header fields sent after the body. They are kept apart, so what comes after a body never adds a header. What is sent is a list of `Header(name:, value:)` in every function below, in the order given. A name received more than once holds its values joined with `, ` (for a maintainer's review). Flow control is handled: a large body waits for the other side's window. Server push is never used, and stream priorities are ignored.
 
 | Function | Gives |
 |---|---|
@@ -24,13 +24,14 @@ const server = spawn http.serve(listener, handler, limits: limits)
 | `h2.accept(conn, data) -> Link ! H2Error` | The server side of a connection that began with `data` |
 | `h2.next(link) -> Next ! H2Error` | `Next(link:, message:)`: the next whole request, or `none` once the client is done |
 | `h2.respond(link, stream, headers, body) -> Link ! H2Error` | Sends the response on `stream`; `headers` start with `:status` |
-| `h2.begin(conn, headers) -> Link ! H2Error` | Opens a request on a new connection and leaves its stream open: `send_data` sends the body piece by piece while `pull` reads the answer as it arrives |
+| `h2.begin(conn, headers) -> Link ! H2Error` | Opens a request on stream 1 of a new connection and leaves the stream open: `send_data` sends the body piece by piece while `pull` reads the answer as it arrives |
+| `h2.pull(link) -> Pulled ! H2Error` | The next piece of the answer on stream 1: `Pulled(link:, data:, ended:, trailers:)`. It waits until bytes arrive or the answer ends; then `ended` is true, and `trailers` holds the answer's headers and trailers together, as an answer with no body has only headers |
 | `h2.send_data(link, stream, data, end) -> Link ! H2Error` | Sends `data` on `stream`; `end: Bool` ends this side of the stream |
 | `h2.send_headers(link, stream, headers) -> Link ! H2Error` | Sends a response's headers and leaves the stream open |
-| `h2.send_trailers(link, stream, trailers) -> Link ! H2Error` | Sends header fields after the body, ending the stream |
+| `h2.send_trailers(link, stream, trailers) -> Link ! H2Error` | Sends header fields after the body, ending the stream. The body may be empty: `send_headers`, then `send_trailers` |
 | `h2.watch(link) -> H2Watched ! H2Error` | The server side piece by piece: `H2Watched(link:, event:)`, where the event is `StreamOpened(stream, headers)` as soon as a request's headers arrive, `StreamData(stream, data)` as its body arrives, `StreamEnded(stream)`, or `ClientDone`. A server uses `watch` or `next`, not both |
 
-`H2Error` is `Network(error: NetError) | Protocol(reason: String) | Reset(stream: Int, code: Int)`.
+`H2Error` is `Network(error: NetError) | Protocol(reason: String) | Reset(stream: Int, code: Int)`. A send on a stream the other side reset fails with `Reset` when it waits for that side to take more, with `Protocol` when the connection closed while it waited, and with `Network` when the write itself fails; a small one may be sent without either being seen.
 
 ```kavach
 const conn = try net.connect("127.0.0.1:8080")

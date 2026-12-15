@@ -1,6 +1,6 @@
 # 14.10 std.net
 
-TCP connections, UDP datagrams and Unix sockets ([below](#unix-sockets)), behind the `Net` capability (8.1). Addresses are text: `"127.0.0.1:8080"`, `"example.com:443"`; port `0` lets the system pick a free one.
+TCP connections, UDP datagrams and Unix sockets ([below](#unix-sockets)), behind the `Net` capability (8.1). Addresses are text: `"127.0.0.1:8080"`, `"example.com:443"`; port `0` lets the system pick a free one. Text that is no address with a port (`"127.0.0.1"`, `"shop:99999"`) fails with `Failed(address, reason)`, in every call that takes one, `send` and `send_all` too. So does a `cert`, `key`, `roots` or `clients` that isn't PEM text, an empty one where one is needed included, before anything is sent.
 
 | Function or method | Gives |
 |---|---|
@@ -14,7 +14,7 @@ TCP connections, UDP datagrams and Unix sockets ([below](#unix-sockets)), behind
 | `conn.write(data) ! NetError` | Sends all of `data` (`Bytes`) |
 | `conn.protocol() -> String?` | The protocol the two sides agreed on, from those `connect_tls` offered and `listen_tls` takes, or `none` |
 | `conn.peer() -> String` | The other side's address: for a connection a listener accepted, whoever opened it (`203.0.113.7:51234`) |
-| `conn.start_tls(host, protocols: [String] = [], roots: String = "", cert: String = "", key: String = "") -> Connection ! NetError` | TLS begun as a client on a connection that has spoken plain TCP so far, the way PostgreSQL's `SSLRequest` and SMTP's `STARTTLS` do it. The server's certificate is checked against `host`, and the other settings are those of `connect_tls`. It gives the encrypted connection; `conn` itself is closed from then on, so nothing is sent in the clear by mistake. `key` takes a secret, as in `connect_tls` |
+| `conn.start_tls(host, protocols: [String] = [], roots: String = "", cert: String = "", key: String = "") -> Connection ! NetError` | TLS begun as a client on a connection that has spoken plain TCP so far, the way PostgreSQL's `SSLRequest` and SMTP's `STARTTLS` do it. The server's certificate is checked against `host`, and the other settings are those of `connect_tls`. It gives the encrypted connection; `conn` itself is closed from then on, also when TLS fails to start, so nothing is sent in the clear by mistake. `key` takes a secret, as in `connect_tls` |
 | `conn.accept_tls(cert, key, protocols: [String] = [], clients: String = "") -> Connection ! NetError` | The server's side of the same: TLS begun on a connection the server accepted, with the settings of `listen_tls`; `key` takes a secret |
 | `conn.peer_certificate() -> Bytes?` | The other side's TLS certificate as DER: the server's on a client connection, a client's (mutual TLS) on a server one, over TLS or QUIC; `none` without TLS. For channel binding, such as SCRAM's `tls-server-end-point`, which hashes it |
 | `conn.client_cert() -> ClientCert?` | With mutual TLS (`clients:` on `listen_tls` or `listen_quic`), the names on the certificate the client showed: `ClientCert(common_name:, dns:, uris:)`, from its subject and its subject-alternative names (a SPIFFE id such as `spiffe://shop/orders` is a URI); `none` otherwise ([decision 0099](../../decisions/0099-client-certificate-names.md)) |
@@ -101,9 +101,9 @@ Four settings tune a socket ([decision 0167](../../decisions/0167-socket-options
 | `net.set_keepalive(conn, idle: Duration, interval: Duration, count: Int) ! NetError` | TCP keepalive on `conn`: after `idle` with nothing received, the system sends a probe every `interval`, and drops the connection after `count` probes with no answer |
 | `net.listen(address, reuse_port: true)` | A listener that shares its address with other listeners that asked for the same |
 | `sock.join_multicast(group) ! NetError` | The UDP socket receives the datagrams sent to the multicast group `group` |
-| `sock.leave_multicast(group) ! NetError` | It stops receiving them |
+| `sock.leave_multicast(group) ! NetError` | It stops receiving them; for a group it isn't in, nothing happens |
 
-**Each write goes out at once.** Every TCP connection starts with the system's delay for small writes (Nagle's algorithm) turned off, as in Go: those `net.connect` and `net.connect_tls` make, those a listener accepts, and so those `http.serve` answers on. A request or an answer is sent when it is written, not 40 ms later. A program that writes many tiny pieces and would rather send fewer packets turns the delay back on; `set_no_delay(true)` turns it off again. It does nothing on a QUIC connection, which has no TCP under it, or on a closed one.
+**Each write goes out at once.** Every TCP connection starts with the system's delay for small writes (Nagle's algorithm) turned off, as in Go: those `net.connect` and `net.connect_tls` make, those a listener accepts, and so those `http.serve` answers on. A request or an answer is sent when it is written, not 40 ms later. A program that writes many tiny pieces and would rather send fewer packets turns the delay back on; `set_no_delay(true)` turns it off again. It does nothing on a QUIC connection or a Unix socket, which have no TCP under them, or on a closed one.
 
 ```kavach
 const conn = try net.connect("127.0.0.1:9000")
@@ -135,7 +135,7 @@ const first = try net.listen("0.0.0.0:8080", reuse_port: true)
 const second = try net.listen("0.0.0.0:8080", reuse_port: true)   // Linux, macOS
 ```
 
-**Multicast groups.** `group` is an IPv4 multicast address (`224.0.0.0` to `239.255.255.255`) or an IPv6 one (`ff00::/8`), without a port; the group is joined on the system's default network interface. A text that is no such address fails with `Failed(address: group, reason: "not a multicast group")`, before the system is asked. An IPv4 group needs a socket bound to an IPv4 address, an IPv6 group an IPv6 one. A socket receives a group's datagrams sent to its own port, so bind it at that port on every address (`"0.0.0.0:5000"`). Sending to a group is a plain `send` to the group's address and port; datagrams sent from this machine come back to its own members too. Closing the socket leaves its groups.
+**Multicast groups.** `group` is an IPv4 multicast address (`224.0.0.0` to `239.255.255.255`) or an IPv6 one (`ff00::/8`), without a port; the group is joined on the system's default network interface. A text that is no such address fails with `Failed(address: group, reason: "not a multicast group")`, before the system is asked. An IPv4 group needs a socket bound to an IPv4 address, an IPv6 group an IPv6 one; another fails with `Failed`, whose reason says which address to bind (for a maintainer's review). A socket receives a group's datagrams sent to its own port, so bind it at that port on every address (`"0.0.0.0:5000"`). Sending to a group is a plain `send` to the group's address and port; datagrams sent from this machine come back to its own members too. Closing the socket leaves its groups.
 
 ```kavach
 const sock = try net.bind("0.0.0.0:5000")
@@ -163,7 +163,7 @@ It is opt-in. Without it, a program checks certificates the same way on every ma
 
 ## IP addresses and networks
 
-`IpAddress` holds an IPv4 or IPv6 address, and `Cidr` a network: an address, and how many of its first bits name the network (its prefix). They are what PostgreSQL's `inet` and `cidr` hold, and what a server checks a client's address against an allow-list with.
+Nothing here needs `Net`: reading an address sends nothing. `IpAddress` holds an IPv4 or IPv6 address, and `Cidr` a network: an address, and how many of its first bits name the network (its prefix). They are what PostgreSQL's `inet` and `cidr` hold, and what a server checks a client's address against an allow-list with.
 
 | Function or method | Gives |
 |---|---|

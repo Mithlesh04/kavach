@@ -41,7 +41,7 @@ cell.length()                      // error: `length` needs `T: Floating`, and `
 | `Mat4.identity()` | The matrix that changes nothing |
 | `Mat4.translation(v)`, `Mat4.scaling(v)` | Moving by the `Vec3` `v`, and scaling each axis by its part of `v` |
 | `Mat4.rotation_x(a)`, `rotation_y(a)`, `rotation_z(a)` | Turning by `a` radians around an axis, counterclockwise looking down it |
-| `Mat4.perspective(fov_y, aspect, near, far)` | A perspective projection with depth from 0 to 1, as GPUs take it (15.3): `fov_y` the view's height in radians, `aspect` its width over its height |
+| `Mat4.perspective(fov_y, aspect, near, far)` | A perspective projection with depth from 0 to 1, as GPUs take it (15.3): `fov_y` the view's height in radians, `aspect` its width over its height. The view looks down its -z axis, as `look_at`'s does: a point at `z` of `-near` gets depth 0, and one at `-far` depth 1 |
 | `Mat4.look_at(eye, target, up)` | A view from `eye` towards `target`, `up` pointing up |
 | `m @ v` | The `Vec4` `v` transformed by `m` |
 | `a.product(b)` | The matrix product: `b` then `a`, so `a.product(b) @ v` is `a @ (b @ v)` |

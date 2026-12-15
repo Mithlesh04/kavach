@@ -18,7 +18,7 @@ const parts = date.named_captures("due 2026-10") ?? {:}
 print(parts["year"] ?? "")                      // 2026
 ```
 
-A string in quotes is exactly what is written (1.7), so `"\d+"` needs no escaping. The syntax is the common one: classes (`\d`, `\w`, `\s`, `[a-z]`), repetition (`*`, `+`, `?`, `{2,5}`, lazy `*?`), groups, named groups `(?<name>…)`, anchors `^ $ \b`, flags such as `(?i)` for ignoring case, and Unicode. Both engines take Unicode property classes: `\p{L}` is any letter and `\p{N}` any number, in every script, and `\P{L}` is anything but a letter.
+A string in quotes is exactly what is written (1.7), so `"\d+"` needs no escaping. The syntax is the common one: classes (`\d`, `\w`, `\s`, `[a-z]`), repetition (`*`, `+`, `?`, `{2,5}`, lazy `*?`), groups, named groups `(?<name>…)`, anchors `^ $ \b`, flags such as `(?i)` for ignoring case, and Unicode: `\w` and `\d` are letters and digits of every script, so `\d` matches `٣` as `Char.is_digit` does (14.2). Both engines take Unicode property classes: `\p{L}` is any letter and `\p{N}` any number, in every script, and `\P{L}` is anything but a letter.
 
 Methods of `Regex`:
 
@@ -26,9 +26,9 @@ Methods of `Regex`:
 |---|---|
 | `is_match(text) -> Bool` | Whether the pattern matches anywhere in `text` |
 | `find(text) -> String?` | The first match, or `none` |
-| `find_all(text) -> [String]` | Every match that doesn't overlap the one before |
+| `find_all(text) -> [String]` | Every match that doesn't overlap the one before. A pattern may match no characters: `x*` finds `["", "xx", ""]` in `"axxb"`. Such a match counts as any other here, in `split` and in `replace_all`, but never right after the match before it |
 | `captures(text) -> [String?]?` | For the first match: the whole match then each group, `none` for a group that didn't take part; or `none` without a match |
-| `named_captures(text) -> {String: String}?` | For the first match: each named group that took part, by name; or `none` |
+| `named_captures(text) -> {String: String}?` | For the first match: each named group that took part, by name, in the pattern's order; or `none` |
 | `replace(text, new)`, `replace_all(text, new) -> String` | The text with the first or every match replaced by `new`; in `new`, `$1` and `${name}` insert a group (a string in quotes, `"${name}"`, fills nothing in), and `$$` writes one `$`: with the pattern `USD`, `replace_all("5 USD", "$$")` is `"5 $"` |
 | `split(text) -> [String]` | The parts of `text` between matches; empty text gives one empty part, `[""]`, as `"".split(",")` is (14.2) |
 

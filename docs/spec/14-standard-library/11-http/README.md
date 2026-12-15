@@ -17,7 +17,7 @@ A served request's `peer` is the address of whoever opened the connection (`conn
 
 The server sets the other fields; a program rarely writes them itself. A request's `stream` holds a body too large to read whole, which `r.read_body()` reads (*Large bodies*, [14.11.2](02-server.md)). A response's `stream` is sent after `body` (*Large bodies*), `file` is the file `http.file` sends, and `take_over` is what runs on the connection after the head, set by `http.websocket` and `http.events`.
 
-Headers are a list of `Header(name:, value:)` in the order they are sent, names in lower case, and a name may come more than once: two `set-cookie` lines stay two headers, never one value. `r.header(name)` gives the first value of a name (`String?`, the name in any case), and `r.headers_named(name)` all of them, in order ([decision 0087](../../../decisions/0087-http-headers-and-server-limits.md)).
+Headers are a list of `Header(name:, value:)` in the order they are sent, names in lower case, and a name may come more than once: two `set-cookie` lines stay two headers, never one value. `r.header(name)` gives the first value of a name (`String?`, the name in any case), and `r.headers_named(name)` all of them, in order and in any case too; a `Request` and a `Response` have both ([decision 0087](../../../decisions/0087-http-headers-and-server-limits.md)).
 
 Every type that `std.http`'s functions take or give can be named by `use`, as 14.1 says of any module's types: `use std.http.{Header, Proxy, FormPart}`.
 
@@ -46,7 +46,7 @@ fn login(r: Request) -> Response {
 | `http.get_json<T>(url) -> T ! HttpError` | `GET url`, the response's JSON body decoded into a `T` (`json.decode<T>`, 2.12) |
 | `http.post_json<T>(url, body) -> T ! HttpError` | `POST url` with the `Json` value `body`, the response's JSON decoded into a `T` |
 | `http.json_response(status, value) -> Response` | A response with the `Json` value `value` (write `json.of(order)` for a typed value) |
-| `http.read_json<T>(request) -> T ! JsonError` | A request's JSON body decoded into a `T` |
+| `http.read_json<T>(request) -> T ! JsonError` | A request's JSON body decoded into a `T`; an empty body is `JsonError.Syntax` |
 | `http.percent_encode(text) -> String` | `text` ready for a URL's path segment or query value: each UTF-8 byte but RFC 3986's unreserved characters (ASCII letters, digits, `-`, `.`, `_`, `~`) written `%XX`, in capitals ([14.11.3](03-forms-and-urls.md)) |
 | `http.percent_decode(text) -> String ! HttpError` | `text` with each `%XX` turned back into its byte; `BadUrl(url: text)` for a `%` without two hexadecimal digits after it, or bytes that aren't UTF-8 ([14.11.3](03-forms-and-urls.md)) |
 

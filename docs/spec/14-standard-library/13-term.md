@@ -74,7 +74,7 @@ The bar is drawn only when output is a terminal. Otherwise these print nothing, 
 | `term.prompt_int(question) -> Int?` | Asks for a whole number: an answer that isn't one gets `Please type a whole number.` and the question again; `none` at the end of input |
 | `term.prompt_float(question) -> Float?` | The same for a number (`2.5`, `3`), with `Please type a number.` |
 | `term.prompt_secret(question) -> Secret?` | Asks for a password or a token, the typing not shown (`io.read_hidden`), and gives `Secret(text: …)`; `none` at the end of input |
-| `term.confirm(question, default: Bool) -> Bool` | Asks a yes-or-no question, shown with `[y/N]` (or `[Y/n]` when `default` is `true`): `y` or `yes` gives `true`, `n` or `no` gives `false`, anything else, an empty line or the end of input gives `default` |
+| `term.confirm(question, default: Bool) -> Bool` | Asks a yes-or-no question as `prompt` does, with `[y/N]` (or `[Y/n]` when `default` is `true`) after it: `Delete 3 files? [y/N] `, with a space at the end. `y` or `yes` gives `true`, `n` or `no` gives `false`, anything else, an empty line or the end of input gives `default` |
 | `term.choose(question, options: [String]) -> Int?` | Prints `question` on a line, then each option on a line of its own, numbered from 1 (`  1. tea`), then asks `Choose 1-2:` as `prompt` does: gives the index (from 0) of the option chosen, or `none` when the answer is not one of them or at the end of input |
 
 ```kavach

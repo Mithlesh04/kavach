@@ -23,7 +23,7 @@ A function that only draws needs no `Input`, so it can't read what a person type
 | `win.title() -> String` | The title `set_title` last gave the window, or the one it opened with |
 | `win.set_fullscreen(on)` | Fills the screen the window is on, or leaves it |
 | `win.set_text_input(on)` | Lets input methods (IME) compose text in the window: from now on `Composing` events come while a person composes, and `Text` when they finish. Off at first, so a game's keys never open an input method. Needs `Input` |
-| `win.set_caret(x, y, width, height)` | Where the text being typed is, in pixels from the window's top left, so the input method shows its list of choices beside it. Needs `Input` |
+| `win.set_caret(x: Float, y: Float, width: Float, height: Float)` | Where the text being typed is, in pixels from the window's top left, so the input method shows its list of choices beside it. Needs `Input` |
 | `win.lock_cursor(on)` | Hides the mouse pointer and keeps it in the window, as a game's camera wants; `Motion` events still come. Needs `Input` |
 | `win.number() -> Int` | The window's number, which `std.gpu` (14.24) draws into it by |
 | `win.present(pixels, width, height) ! WindowError` | Shows a picture of the program's own pixels in the window, with no GPU (14.22.5) |

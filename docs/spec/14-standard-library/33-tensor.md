@@ -196,6 +196,7 @@ print((m / 2.0).items)                                         // [0.5, 1.0, 1.5
 print((m ** 2.0).sum())                                        // 91.0
 ```
 
+- An item type has no range: `Tensor<Int<range: 1..=5>>` is a compile error (`type-mismatch`, 13.6), as arithmetic on items would leave the range.
 - Both operands have one item type: a `Tensor<Int>` and a `Tensor<Float>` don't mix, as `Int` and `Float` don't (1.8). Convert one first: `Tensor<Float>(counts) / total`.
 - `Tensor<T>` implements each operator twice (2.16): once for a tensor on the right (`Add<Tensor<T>>`) and once for a number (`Add<T>`). So `m + u` and `m + 1.0` are both `+`.
 - The number goes on the right, as for any operator of a program's own type (2.16): `m * 2.0`. `2.0 * m` is a compile error that says to write `m * 2.0`.
@@ -308,7 +309,7 @@ The products and solvers of linear algebra take matrices: tensors of two dimensi
 |---|---|
 | `a @ b` | The matrix product (2.16 `MatMul`), as NumPy's `matmul`: below |
 | `a.matmul(b, fast: true)` | The same product, as fast as the machine allows (below) |
-| `a.inv() -> Tensor<T, dims: 2> ! Singular` | The inverse of a square matrix; fails with `tensor.Singular` when it has none |
+| `a.inv() -> Tensor<T, dims: 2> ! Singular` | The inverse of a square matrix, its zeros signed as IEEE 754's arithmetic gives them (`0.0` and `-0.0` are equal, 1.8); fails with `tensor.Singular` when it has none |
 | `a.solve(b) -> Tensor<T> ! Singular` | The `x` with `a @ x == b`, for a square `a` and a `b` of 1 or 2 dimensions, without working out the inverse; `x` has `b`'s shape |
 | `a.det() -> T` | The determinant of a square matrix |
 | `t.norm()`, `t.norm(axis: Int)` | The square root of the sum of the squares (the Euclidean norm), of every number or along an axis |

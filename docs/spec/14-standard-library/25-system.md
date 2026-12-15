@@ -24,7 +24,7 @@ fn header() -> String uses System {
 | `system.os() -> Os` | `Os(name:, version:)`: `"windows"`, `"linux"`, `"macos"` or another system's name, and its version as the system writes it (`"10.0.26300"`, `"6.6.87"`) | nothing |
 | `system.arch() -> String` | The processor's architecture: `"x86_64"`, `"aarch64"` or another | nothing |
 | `system.cores() -> Cores` | `Cores(logical:, physical:)`: how many threads can run at once for this program, and the processor cores behind them; `physical` is `logical` where the system doesn't say, and never more than `logical`, so under a container's CPU limit both count what the program may use | nothing |
-| `system.memory() -> Memory` | `Memory(total:, available:)` in bytes: the machine's memory, and how much a program could still take without the system swapping | `System` |
+| `system.memory() -> Memory` | `Memory(total:, available:)` in bytes: the machine's memory, and how much a program could still take without the system swapping, never more than `total` | `System` |
 | `system.cpu() -> Cpu` | `Cpu(model:, vendor:, mhz:)`: the processor's name (`"Intel(R) Core(TM) i7-13700HX"`), its maker (`"GenuineIntel"`, `"AuthenticAMD"`, `"Apple"`) and its rated speed; `""` and 0 where the system doesn't say | `System` |
 | `system.gpus() -> [GpuInfo]` | Each GPU the program could use, discrete ones first, then integrated, the rest last, numbered from 0 in this order (15.6): `GpuInfo(name:, vendor:, kind:, backend:)`, `kind` a `GpuKind` (`Discrete`, `Integrated`, `Virtual`, `Other`, or `Software` for one that draws on the processor), `backend` the API it is reached through (`"vulkan"`, `"dx12"`, `"metal"`, `"gl"`). Listing them opens no GPU | `System` |
 | `system.hostname() -> String` | The machine's name on its network | `System` |
@@ -99,8 +99,8 @@ fn free_8080() ! SystemError uses System.critical.read, System.critical.write, C
 | `system.add_user(name, password, admin: false) ! SystemError` | Makes a user account; `password` may be a secret (8.7) | `System.critical.write` |
 | `system.remove_user(name) ! SystemError` | Deletes a user account and its home folder | `System.critical.write` |
 | `system.lock() ! SystemError` | Locks the session, so another user can log in | `System.critical.write` |
-| `net.free_port() -> Int ! NetError` | A TCP port nothing listens on now, chosen by the system | `Net` |
-| `net.is_free(port) -> Bool` | Whether this program could listen on `port` now | `Net` |
+| `net.free_port() -> Int ! NetError` | A TCP port nothing listens on now, chosen by the system; it fails when the system gives none, as with every port in use | `Net` |
+| `net.is_free(port) -> Bool` | Whether this program could listen on `port` now. `port` is 1 to 65535 (a `require`) | `Net` |
 
 - `SystemError` is `NotFound(what:)`, `Denied(reason:)` or `Failed(reason:)`.
 - `add_user` fails with `Failed` before changing anything when the password holds a line break or a NUL character: the system's tools read them as the end of the line, so such a password could set another account's.

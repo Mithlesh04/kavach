@@ -23,19 +23,19 @@ Text (`String`):
 
 | Method | Gives |
 |---|---|
-| `len`, `is_empty`, `upper`, `lower`, `trim`, `repeat` | As their names say; `len` counts characters |
+| `len`, `is_empty`, `upper`, `lower`, `trim`, `repeat` | As their names say; `len` counts characters. `upper` and `lower` (and `title` and `capitalize`) follow Unicode's full case rules, the same in every language: `"straße".upper()` is `"STRASSE"`, so the length may change |
 | `s.starts_with(part)`, `s.ends_with(part)` | Whether `s` begins, or ends, with `part`. An empty `part` is at both ends of every text: `"abc".starts_with("")` is `true`. Both take a `Char` too, as `contains` does: `line.starts_with('#')`, `path.ends_with('/')` |
 | `s.split(sep)` | The parts of `s` between each `sep`, a `String` or a `Char`: `"a,b".split(",")` is `["a", "b"]`, and so is `"a,b".split(',')`. Empty text is one empty part: `"".split(",")` is `[""]`, as in Python and Rust. An empty `sep` is a panic that says to use `chars()`, as Python's `split` refuses one |
 | `s.contains(part)` | Whether `part` is in `s`; `part` is a `String` or a `Char`: `"aeiou".contains(c)`. An empty `part` is in every text: `"abc".contains("")` is `true` |
 | `s.replace(old, new)` | `s` with every `old` replaced. An empty `old` is a panic, as an empty `sep` is for `split` |
 | `s.lines()` | The lines, without line endings; `"".lines()` is `[]`, and a line break at the end starts no line: `` `a\nb\n`.lines() `` is `["a", "b"]`, as Python's `splitlines` and Rust's `lines` give |
 | `s.chars()` | The characters, as `[Char]` |
-| `s.index_of(part)` | The character position of the first `part`, or `none`; an empty `part` is found at once, at `0` |
+| `s.index_of(part)` | The character position of the first `part`, a `String` or a `Char`, or `none`; an empty `part` is found at once, at `0` |
 | `s[i]`, `s[#k]` | Character `i`, or `k` from the end, as a `Char` (2.19); counted as `len` counts; out of range panics |
 | `s[start:end:step]` | A slice (2.19): characters `start..end`, every `step`th; positions past the end are clamped. `s[:n]` is at most `n` characters, and `s[::-1]` is `s` reversed. There are no `slice` and `truncate` methods |
 | `s.trim_start()`, `s.trim_end()` | `s` without the white space at its start, or at its end, as `trim` takes it off both |
-| `s.last_index_of(part)` | The character position of the last `part`, or `none`; an empty `part` is found at the end, at `s.len()` |
-| `s.count(part)` | How many times `part` is in `s`, not counting overlaps: `"banana".count("ana")` is `1`. An empty `part` is counted between every two characters and at both ends: `s.len() + 1` |
+| `s.last_index_of(part)` | The character position of the last `part`, a `String` or a `Char`, or `none`; an empty `part` is found at the end, at `s.len()` |
+| `s.count(part)` | How many times `part`, a `String` or a `Char`, is in `s`, not counting overlaps: `"banana".count("ana")` is `1`, and `"banana".count('a')` is `3`. An empty `part` is counted between every two characters and at both ends: `s.len() + 1` |
 | `s.remove_prefix(p)`, `s.remove_suffix(p)` | `s` without `p` at its start, or at its end; `s` itself when it doesn't start or end with `p`. Both take a `Char` too: `tag.remove_prefix('#')`, `path.remove_suffix('/')` |
 | `s.capitalize()` | `s` with its first character in upper case: `"anna".capitalize()` is `"Anna"` |
 | `s.title()` | Each word of `s` with its first character in upper case and the rest in lower case: `"the tALE of two".title()` is `"The Tale Of Two"`. Words are as `words()` finds them, and the spaces between them stay as they were |
@@ -47,7 +47,7 @@ Lists, in addition to 2.2:
 
 | Method | Gives |
 |---|---|
-| `items.join(sep)` | For `[String]` and `[Char]`: the items with `sep` between them: `["a", "b"].join("-")` is `"a-b"` |
+| `items.join(sep)` | For `[String]` and `[Char]`: the items with `sep` between them: `["a", "b"].join("-")` is `"a-b"`. An empty list gives `""` |
 | `items.sort()` | A sorted copy, for lists of the types with an order ([1.8](../01-basics/08-operators.md#18-operators)): what `<` compares, a program's own `Comparable` types among them. `[[2, 1], [1, 9]].sort()` is `[[1, 9], [2, 1]]`. `NaN` sorts after every number, here and in `sort_by`, `min` and `max`, so a list holding one still sorts |
 | `items.sort_by(key)` | A copy sorted by `key(item)`, which must have an order (1.8); equal keys keep their order. A tuple sorts by several keys: `people.sort_by(p => (p.age, p.name))` |
 | `items.find(f)` | The first item where `f` is true, or `none` |

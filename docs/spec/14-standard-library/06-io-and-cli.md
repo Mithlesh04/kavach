@@ -38,6 +38,7 @@ fn main() {
 
 - A field `name` is the option `--name` (an `_` in the name is written `-`).
 - Fields may be `String`, numbers, `Bool` (a flag with no value) or optionals of these. A field without a default and not optional is required.
+- A value that doesn't read as its field's type, or is out of its range, fails with `CliError`, naming the option: `--limit many`, or `--level 300` for a `UInt8`, as ``--level needs UInt8, not `300` ``.
 - A value may follow the option or be joined to it with `=`: `--limit 5` and `--limit=5` are the same.
 - An option given twice keeps the last value: `--limit 5 --limit 7` gives 7.
 - Every argument is an option: one that doesn't start with `--` is an error, ``unexpected argument `data.csv`: options start with `--` ``. There are no positional arguments.

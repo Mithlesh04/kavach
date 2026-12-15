@@ -44,7 +44,7 @@ print(backup.ms)          // 172800000
 const page = try fetch.wait().timeout(5.seconds)   // 9.6
 ```
 
-`n` is any `Int` expression (`retries.seconds`); one too large for the unit overflows like any `Int` arithmetic. Any other name after a whole number is a compile error that lists these units: there is no `2.months` or `1.years`, since months and years have no fixed length. Every program has `Duration`, like `Json`.
+`n` is any `Int` expression (`retries.seconds`); one too large for the unit overflows like any `Int` arithmetic. Any other name after a whole number is a compile error that lists these units: there is no `2.months` or `1.years`, since months and years have no fixed length. A fraction before a unit is one too (`literal`, 13.6): write `1500.ms`, not `1.5.seconds`. Every program has `Duration`, like `Json`.
 
 Durations add, subtract, scale by a whole number and compare, through the operator interfaces (2.16): `Duration` is `Add`, `Sub`, `Mul<Int>` and `Comparable`. `a - b` is below 0 when `b` is longer. Their `require`s (7) keep each duration, and a product, within ±10^15 ms (about 31,700 years), so they never overflow.
 
@@ -205,7 +205,7 @@ Under `kavach test`, on a fake clock (11.5) or one frozen with `time.freeze`, th
 | `time.parse_datetime(text)` | `2026-11-04T09:05:30`, with a time as above | A `DateTime` |
 | `time.parse_moment(text)` | `2026-11-04T09:05:30Z`, `2026-11-04T14:35:30+05:30` | A moment, in milliseconds |
 
-Each fails with `Invalid(text)` for anything else.
+Each fails with `Invalid(text)`, a variant of `DateError`, for anything else, as `parse_date` and `parse_period` do.
 
 ```kavach
 use std.time
@@ -223,7 +223,7 @@ const none_of_it = time.parse_moment("2026-11-04T09:05:30") catch e => {
 }
 ```
 
-- Numbers have exactly the digits shown: `9:05`, `+5:30` and `2026-11-4` fail, and so do signs where there should be digits (`2026-+1-04`). A year before 0 or after 9999 is written as `iso` writes it, with a sign or more digits, as ISO 8601's expanded years are: `-0005-01-01`, `12345-06-07` (or `+12345-06-07`).
+- Numbers have exactly the digits shown: `9:05`, `+5:30` and `2026-11-4` fail, and so do signs where there should be digits (`2026-+1-04`). A year from 0 to 9999 is always 4 digits, `0001-01-01` for year 1. One before 0 or after 9999 is written as `iso` writes it, with a sign or more digits, as ISO 8601's expanded years are: `-0005-01-01`, `12345-06-07` (or `+12345-06-07`).
 - A fraction of a second has 1 to 9 digits, as other systems write it. Kavach keeps milliseconds, so digits past the third are dropped, not rounded: `.1239` is 123 ms.
 - A leap second (`23:59:60`) fails: a `Time` has no such second, as in Java's `java.time`.
 - An offset may have seconds (`+05:21:10`): some zones' oldest offsets do, and `z.iso` writes them, so `parse_moment` reads back any moment `z.iso` wrote.
@@ -311,7 +311,7 @@ test "a trial ends after 30 days" {
 }
 ```
 
-Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
+Calling `time.freeze` again makes the clock jump, forward or back, as when a person changes the machine's clock. `monotonic_ms` doesn't jump: on a frozen clock it starts at 0 and counts only what the test slept, as a real one counts only time that passed (decision 0062). `monotonic_ns` is then `monotonic_ms` times 1,000,000, and `sleep_ns` moves the clock on by whole milliseconds, rounded up.
 
 `time.freeze` is only for tests: anywhere but directly in a `test` block it is a compile error. Generated tests (11.5) need no call: their clock is already frozen, at 2026-01-01 00:00 UTC.
 

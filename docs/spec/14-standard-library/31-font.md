@@ -69,7 +69,7 @@ fn fonts() ! FontError uses System, Console {
 - An `InstalledFont` is `family: String` (`Segoe UI`), `style: String` (`Regular`, `Bold`), from the font's own names, in English where it has them, and `path: String`, its file.
 - They need `System` (8.1), as the machine's other details do (14.25). `installed.load()` reads only an installed font's file, so it needs no `Fs.read`.
 - The fonts are those in the system's font folders: on Windows the `Fonts` folder of Windows and the user's own; on Linux `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.local/share/fonts` and `~/.fonts`; on macOS `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts`. A file holding several fonts (`.ttc`) gives its first, as `font.load` reads it. They are looked for once a run.
-- `fallback` tries first the families each system's own text falls back to (on Windows: Segoe UI, Segoe UI Symbol, Segoe UI Emoji, Nirmala UI, Microsoft YaHei, Yu Gothic, Malgun Gothic and others), then the rest by family; each family's regular style before its others. A machine with no fonts installed, as a container, gives `[]` and `none`.
+- `fallback` tries first the families each system's own text falls back to (on Windows: Segoe UI, Segoe UI Symbol, Segoe UI Emoji, Nirmala UI, Microsoft YaHei, Yu Gothic, Malgun Gothic and others), then the rest by family; each family's regular style before its others. A machine with no fonts installed, as a container, gives `[]` and `none`, and so does a test's fake `System` (11.8) on every machine.
 
 ## 14.31.2 The system's fonts
 

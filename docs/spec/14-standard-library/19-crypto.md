@@ -8,7 +8,7 @@ Hashes, message authentication, password hashing, signatures and encryption, fro
 | `crypto.hmac_sha256(key, data) -> Bytes<len: 32>` | HMAC-SHA-256 of `data` with `key` |
 | `crypto.equal(a, b) -> Bool` | Whether two `Bytes` are the same, taking the same time wherever they differ, so a secret can't be guessed byte by byte from timing |
 | `crypto.random_bytes(n) -> Bytes ! MemoryError` | `n` random bytes from the system's secure generator; a `MemoryError` when `n` is past 1 GB or the system won't give `n` bytes, a panic when not handled (5.10). A negative `n` breaks its contract, `require n >= 0`: a panic, and a compile error when `n` is known (7.7). |
-| `crypto.token() -> String` | 32 random bytes as URL-safe base64 text: a session id, a reset link, an API key |
+| `crypto.token() -> String` | 32 random bytes as URL-safe base64 text, 43 characters with no `=` padding: a session id, a reset link, an API key |
 | `crypto.hash_password(password) -> String` | The password hashed with Argon2id, a new salt each time, as one text (`$argon2id$v=19$…`) to store |
 | `crypto.check_password(password, hash) -> Bool` | Whether `password` is the one `hash` was made from; `false` for a `hash` that isn't one |
 | `crypto.ed25519_secret() -> Bytes` | A new Ed25519 secret key |
@@ -16,7 +16,7 @@ Hashes, message authentication, password hashing, signatures and encryption, fro
 | `crypto.ed25519_sign(key, data) -> Bytes ! CryptoError` | The signature of `data` |
 | `crypto.ed25519_verify(public, data, signature) -> Bool` | Whether `signature` is `data` signed by the key `public` goes with |
 | `crypto.p256_secret()`, `p256_public(key)`, `p256_sign(key, data)`, `p256_verify(public, data, signature)` | The same with ECDSA on P-256 and SHA-256, as JWTs (`ES256`) and WebAuthn use |
-| `crypto.rsa_verify(n, e, data, signature, pss: false) -> Bool` | Whether `signature` is `data` signed with RSA and SHA-256 by the public key with modulus `n` and exponent `e` (big-endian `Bytes`, as a JWK's `n` and `e` decode): PKCS #1 v1.5 (`RS256`), or PSS (`PS256`) with `pss: true`. Keys of 2048 to 8192 bits. Only checking: OpenID Connect providers sign ID tokens this way, and a service signs its own with Ed25519 or P-256 |
+| `crypto.rsa_verify(n, e, data, signature, pss: false) -> Bool` | Whether `signature` is `data` signed with RSA and SHA-256 by the public key with modulus `n` and exponent `e` (big-endian `Bytes`, as a JWK's `n` and `e` decode): PKCS #1 v1.5 (`RS256`), or PSS (`PS256`) with `pss: true`. Keys of 2048 to 8192 bits; any other, an empty `n` included, gives `false`. Only checking: OpenID Connect providers sign ID tokens this way, and a service signs its own with Ed25519 or P-256 |
 | `crypto.aes_key() -> Bytes` | A new 256-bit AES key |
 | `crypto.encrypt(key, data) -> Bytes ! CryptoError` | `data` sealed with AES-256-GCM: a new random nonce, then the ciphertext and its tag |
 | `crypto.decrypt(key, sealed) -> Bytes ! CryptoError` | `data` back; fails with `Tampered` when `sealed` was changed or the key is another |

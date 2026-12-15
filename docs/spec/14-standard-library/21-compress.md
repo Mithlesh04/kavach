@@ -19,6 +19,8 @@ Bytes made smaller, and made whole again, in the formats programs exchange: gzip
 | `Brotli` | 0 to 11 | 5 |
 | `Lz4` | one level: `level` must be `none` or 0 | 0 |
 
+Encoded data isn't always smaller: a few bytes, or data already compressed, may come out larger.
+
 A level outside its format's range breaks `encode`'s contract, `require level_fits(format, level)` (7.1), so it panics: it is a mistake in the program, not in the data.
 
 **Decoding stops at `most` bytes,** 64 MB unless the call says otherwise. A small input can expand to gigabytes (a "zip bomb"); past `most`, decoding fails with `TooLarge` instead of filling memory. A negative `most` breaks `decode`'s contract, `require most >= 0`, so it panics, as `image.decode`'s does (14.29); a known negative `most` is a compile error (7.7). The errors:
@@ -26,7 +28,7 @@ A level outside its format's range breaks `encode`'s contract, `require level_fi
 | `CompressError` | When |
 |---|---|
 | `TooLarge(most: Int)` | The data holds more than `most` bytes |
-| `Corrupt(reason: String)` | The data isn't in `format`, or was cut short |
+| `Corrupt(reason: String)` | The data isn't in `format`, or was cut short, brotli's too, which has no mark of its own at its start |
 
 ```kavach
 use std.compress
