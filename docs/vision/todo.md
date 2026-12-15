@@ -204,6 +204,7 @@ Choices made while building, or still open, that wait for a maintainer. Each lin
 - **Batch 8's points for review** (2026-12-15): 1.1's sentence on a comma after the last item, and exit code 3 in 10.5 (Proposed).
 
 ## Noted for later
+- **Cranelift's signed division by the smallest value** (2026-12-13, found by `kavach-fuzz`): Cranelift 0.125 gives -1 for `-128 / -128`, so `signed_div` in `compiler/backend/cranelift/src/ops.rs` works around it. Drop that once a Cranelift upgrade fixes it.
 - **A fast hasher for maps keyed by ids** in the compiler (2026-12-10, from making the tensor tests faster).
 - **A panicking task frees what it held, in Cranelift** (2026-12-01, was step 1 item 21; [decision 0160](../decisions/0160-a-panic-frees-what-its-task-held.md)): LLVM frees what a panicking task held, Cranelift still leaks it. A maintainer chose (2026-12-10) to keep 0160 as it is until Cranelift has exception edges on Windows.
 - **Hello world over its size budget** (2026-12-10, from checking which libraries `kavach` links): 825,608 bytes on Linux against 816 KB, as SDL's `libudev` and `libsteam_api` names are linked in.
