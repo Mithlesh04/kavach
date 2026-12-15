@@ -338,6 +338,11 @@ fn common_mistakes_have_the_codes_the_spec_names() {
             "read-once",
         ),
         (
+            "fn main() {\n    const s: Stream<Int> = [1, 2]\n    print(s == [1, 2])\n}\n",
+            "`==` on a stream needs every item",
+            "operators",
+        ),
+        (
             "fn main() {\n    const xs = List<Int>.capacity(5)\n    print(xs.len())\n}\n",
             "the limit is known while compiling",
             "literal",

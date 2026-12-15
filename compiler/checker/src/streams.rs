@@ -183,7 +183,12 @@ impl Checker<'_> {
                 "`{op}` on a stream needs every item: compare `{name}.to_list()` to keep them all in memory"
             ),
         };
-        self.error(e.span, Code::TypeMismatch, format!("{fix} (spec 2.22)"));
+        // `==` is an operator a stream doesn't have (spec 13.6).
+        let code = match what {
+            "index" | "print" => Code::TypeMismatch,
+            _ => Code::Operators,
+        };
+        self.error(e.span, code, format!("{fix} (spec 2.22)"));
         true
     }
 }

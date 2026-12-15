@@ -133,7 +133,7 @@ kavach check --format json
 | A conversion the type doesn't have | `type-mismatch` | `Int(true)` (2.1) |
 | A whole-number literal where a `Float` is needed | `type-mismatch` | `const ratio: Float = 2`: write `2.0` (2.1) |
 | A `Char` given to `push` on a `TextBuilder` | `type-mismatch` | `b.push('a')`: write `b.push_char('a')` (2.18) |
-| An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts; `2.0 * m` on a matrix (2.16) |
+| An operator the type doesn't have; a number on the left of a type that keeps it on the right | `operators` | `"ab" - "b"`, `-n` on a `UInt`, `<` on dicts, `==` on a stream (2.22); `2.0 * m` on a matrix (2.16) |
 | `x % 2 == 1` on a signed number (a warning) | `operators` | `if n % 2 == 1` (1.8) |
 | `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
