@@ -34,11 +34,12 @@ const text = out.to_string()                       // "ITEM 1\nitem 2\nitem 3\n"
 | `v.starts_with(text)`, `v.ends_with(text)`, `v.contains(text)` | As their names say |
 | `v.to_string() -> String` | Its text, copied: a string of its own |
 
+- These methods follow the rules of a `String`'s of the same name (14.2) in every case: empty text, an empty separator, a last line break, `\r\n`, and what counts as a space. `find` is a `String`'s `index_of`, and empty text is found at 0.
 - A view compares with `==` and `<` to another view or to a `String`, by its text; `` `{v}` `` and `print` show its text.
 - `Int(v)`, `Float(v)` and the other conversions from text (2.1) take a view too, so a number is read without copying it out.
 - A view is a value: it can be stored, put in a list and given to a task. It holds its whole string, so a small view of a big text keeps the big text in memory; `to_string()` lets it go.
 
-**Builders.** `TextBuilder()` is empty, `TextBuilder(text)` starts with `text`, and `TextBuilder.capacity(n)` has room for `n` bytes before it grows. A builder changes in place, so it is a `let`.
+**Builders.** `TextBuilder()` is empty, `TextBuilder(text)` starts with `text`, a `String` or a `StrView`, and `TextBuilder.capacity(n)` has room for `n` bytes before it grows: a hint, not a limit, so a negative `n` is 0 and a huge one fails nothing. A builder changes in place, so it is a `let`.
 
 | Method | Does |
 |---|---|
@@ -52,7 +53,7 @@ const text = out.to_string()                       // "ITEM 1\nitem 2\nitem 3\n"
 | `b.to_string() -> String` | Its text, copied |
 
 - A builder prints as its text, in `print` and in a template, and `String(b)` gives its text, as `b.to_string()` does (a maintainer, 2026-12-08).
-- A position past the end is clamped, as in a slice (2.19); `start` after `end` is a panic (a contract).
+- A position past the end is clamped, as in a slice (2.19), and one below 0 counts as 0; `start` after `end` is a panic (a contract).
 - A copy of a builder (`let c = b`) is a builder of its own: changing one never changes the other (6.1).
 - A view of a builder keeps the text it had: when the builder changes while a view of it is held, the builder copies its text first, once, as any value shared by two holders does (6.1).
 

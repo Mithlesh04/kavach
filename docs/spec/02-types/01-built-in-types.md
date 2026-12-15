@@ -195,8 +195,9 @@ line += " and more"                // panics: text of 16 bytes doesn't fit Strin
 
 - Any `String` may be given to one, with `=` or `+=`, as an argument, a field or a result. Text longer than `n` bytes panics (5.6), with its length: `text of 16 bytes doesn't fit String<max: 12>`. Unlike a list's limit (2.2), no `try` is needed: the text is checked where it is given, as a number given to an `Int8` is (a maintainer's choice, 2026-12-10).
 - A text literal longer than `n` bytes is a compile error.
-- `is_full()` says whether it holds `n` bytes, so that no other byte fits.
+- `is_full()` says whether it holds `n` bytes, so that no other byte fits. A plain `String` has no `is_full`, as it has no limit.
 - The limit is in the type, not in the value: `let copy = line` is a plain `String`, as a `let` with no written type takes its value's type without its number (2.9); a `const` keeps it. A `String<max: n>` goes where a `String` is expected, and where a `String<max: m>` is, checked unless `n` is at most `m`.
+- A function's number parameter (2.9) is worked out from the text given, as from a list's: its limit, or a literal's bytes, so `id("abc")` has `n` 3 for `fn id<n: Int>(s: String<max: n>)`. A type parameter `T` given one is a plain `String`: `fn same<T>(x: T) -> T` gives a `String` back (for a maintainer's review).
 
 ```kavach
 const short: String<max: 4> = "hello"     // error: text of 5 bytes doesn't fit `String<max: 4>`

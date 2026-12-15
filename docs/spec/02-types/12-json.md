@@ -69,7 +69,7 @@ const order: Json = {
 | `json.items<T>(source) -> Stream<T> ! JsonError` | The items of the JSON array in `source`, a `Stream<Bytes>`, read one at a time (below) |
 | `json.decode<T>(text, unknown: JsonUnknown.Ignore)` | The same, skipping fields `T` doesn't have (`decode_value` takes it too) |
 | `json.of(value, big_as_text: false)` | `value` as a `Json`; `big_as_text: true` writes each `BigInt` and `Decimal` as text |
-| `json.stringify(value, indent: 0, big_as_text: false)` | JSON text for any value; `indent` above 0 puts each field on its own line |
+| `json.stringify(value, indent: 0, big_as_text: false)` | JSON text for any value; `indent` above 0 puts each field and each item on its own line, indented by that many spaces a level, as JavaScript's `JSON.stringify` lays it out. Text is escaped as little as RFC 8259 allows: `"`, `\` and the control characters |
 | `json.schema<T>()` | The [JSON Schema](https://json-schema.org) of `T` as a `Json`: what `ask<T>` sends a model (8.4), for modules that work from a type's shape (14.14). A `secret` field (2.11) is marked `"writeOnly": true`, so a library sees that it can't be written out |
 | `json.describe(f) -> FnSchema` | The function `f` described: its name, doc comment, parameters with their schemas, the schemas of its result and error, the capabilities it `uses`, and its `example` clauses as text |
 | `json.decode_texts<T>(names, texts) ! JsonError` | A record `T` read from the texts of its fields, such as a CSV row's cells: field `names[i]` from `texts[i]` (below) |
@@ -79,7 +79,7 @@ const order: Json = {
 
 - Numbers (sized integers too), `Bool`, `String`, and `Char` (text of one character). `Decimal` and `BigInt` are numbers with all their digits; `big_as_text: true` writes them as text instead, for readers such as JavaScript that round numbers past 2^53. `NaN` and infinities are written as `null`, and a negative zero `Float` as `0.0`, as JavaScript does; JSON text read in and written back keeps its own `-0.0`.
 - A `Float` or `Float32` keeps its point, as `print` shows it (1.11): `2.0` is written `2.0`, not `2`, so it reads back as a `Float`.
-- Lists, sets and tuples are arrays. Records are objects, with the fields in declared order; an anonymous record's, in the order its type writes them (2.14). Dicts are objects, with their keys as text (below).
+- Lists, sets and tuples are arrays. Records are objects, with the fields in declared order; an anonymous record's, in the order its type writes them (2.14). Dicts are objects, with their keys as text (below), in the dict's order; decoding one keeps the document's.
 - An optional is its value, or `null` for `none`. A union variant without fields is its name as text; one with fields is `{"Variant": {fields}}`. A variant that carries a value (2.6) is that value instead: its text, or its number (below).
 - `Bytes` is base64 text, and `std.time`'s `Date`, `Time`, `DateTime` and `Period` are ISO 8601 text, and `std.uuid`'s `Uuid` its text (all below). `std.net`'s `IpAddress` and `Cidr` are their text, such as `"10.0.0.0/8"` ([14.10](../14-standard-library/10-net.md#ip-addresses-and-networks)). `Json` is itself.
 - `Shared(x)` is `x`. A `Weak` is its value while it lives, and `null` once it was freed.
@@ -114,7 +114,7 @@ print(json.stringify(p))       // {"id":"pi_1","status":"requires_action"}
 print(json.of(Code.NotFound))  // 404, for `type Code = Ok = 200 | NotFound = 404`
 ```
 
-**Decoding** is the reverse, and strict about values: an integer field takes only a number written without a fraction or exponent that fits its type, and a `BigInt` field one of any size, or one written as text; a `Float` field takes any number, as the nearest `Float`; a `Decimal` field takes any number exactly, or one written as text, and a `Decimal<digits: d, places: p>` field only one it holds with no rounding (2.1); text, booleans, arrays and objects must match. A number that doesn't fit its field is a `Mismatch`, as any other value that doesn't fit is. A missing field takes its default or `none` if it has one, otherwise decoding fails. A field set to `null` is not missing: it is `none` for an optional field, and a `Mismatch` for any other, even one with a default (only `ask<T>` reads it as missing, 8.4). A field the type doesn't have is a problem too, at its path, expecting "no field of this name", as the type's schema says (`additionalProperties: false`), so a misspelled or smuggled field is caught ([decision 0096](../../decisions/0096-unknown-fields-are-refused.md)). To read another service's answers, which may gain fields, write `unknown: JsonUnknown.Ignore`: such fields are then skipped. `std.http`'s client does this for the responses it decodes (14.11). In a generic function, `json.decode<T>` of a type parameter is checked where the parameter gets a real type: the call `load<Step>(text)` is the compile error when `Step` holds a function, and so is each call through other generic functions that pass the parameter on. Decoding makes a value only where the code could make it itself: outside its type's module, `json.decode<T>`, `decode_value` and `decode_texts` of a `T` with a private or `pub(read)` field, or of a type private to its module, is a compile error that names the field, wherever the type is inside `T` (10.1); so are `cli.parse<T>` (14.6) and `ask<T>` (8.4). Of a type parameter, `json.decode<T>` and `ask<T>` are checked for this where the parameter gets a real type, as for functions above. Otherwise text from outside could make the key of a sealed value (2.20).
+**Decoding** is the reverse, and strict about values: an integer field takes only a number written without a fraction or exponent that fits its type, and a `BigInt` field one of any size, or one written as text; a `Float` field takes any number, as the nearest `Float`; a `Decimal` field takes any number exactly, or one written as text, and a `Decimal<digits: d, places: p>` field only one it holds with no rounding (2.1); text, booleans, arrays and objects must match. A number that doesn't fit its field is a `Mismatch`, as any other value that doesn't fit is. A missing field takes its default or `none` if it has one, otherwise decoding fails. A field set to `null` is not missing: it is `none` for an optional field, and a `Mismatch` for any other, even one with a default (only `ask<T>` reads it as missing, 8.4). A field the type doesn't have is a problem too, at its path, expecting "no field of this name", as the type's schema says (`additionalProperties: false`), so a misspelled or smuggled field is caught ([decision 0096](../../decisions/0096-unknown-fields-are-refused.md)). To read another service's answers, which may gain fields, write `unknown: JsonUnknown.Ignore`: such fields are then skipped. `std.http`'s client does this for the responses it decodes (14.11). In a generic function, `json.decode<T>` of a type parameter is checked where the parameter gets a real type: the call `load<Step>(text)` is the compile error when `Step` holds a function, and so is each call through other generic functions that pass the parameter on. Decoding makes a value only where the code could make it itself: outside its type's module, `json.decode<T>`, `decode_value` and `decode_texts` of a `T` with a private or `pub(read)` field, or of a type private to its module, is a compile error that names the field, wherever the type is inside `T` (10.1); so are `http.get_json<T>` and `read_json` (14.11), `cli.parse<T>` (14.6) and `ask<T>` (8.4). Of a type parameter, `json.decode<T>` and `ask<T>` are checked for this where the parameter gets a real type, as for functions above. Otherwise text from outside could make the key of a sealed value (2.20).
 
 ```kavach
 // in module `main`, for `pub type SessionKey { n: Int }` of module `session`
@@ -163,7 +163,7 @@ type Point {
     y: Float
 }
 
-print(json.schema<Point>().get("properties"))   // {"x":{"type":"integer"},"y":{"type":"number"}}
+print(json.schema<Point>()["properties"])   // {"x":{"type":"integer"},"y":{"type":"number"}}
 ```
 
 ```kavach
@@ -173,7 +173,7 @@ type Place {
     x: Int
 }
 
-print(json.schema<Place>().get("description"))   // "A place on the map."
+print(json.schema<Place>()["description"])   // "A place on the map."
 ```
 
 ```kavach

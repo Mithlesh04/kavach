@@ -18,7 +18,7 @@ Reading a frozen value works as on a `T`: its fields and items, the methods that
 
 A frozen value prints, turns into text and encodes to JSON as its `T`, with nothing to say it is frozen: `print([1, 2].freeze())` prints `[1, 2]`.
 
-Every change is a compile error that says to call `unfreeze()`: assigning a field or an item, `push` and the other methods that change a value (2.2), `+=` and the other `op=`, and passing it, or a part of it, to an `inout` parameter (3.9).
+Every change is a compile error (`cannot-change`, 13.6) that says to call `unfreeze()`: assigning a field or an item, `push` and the other methods that change a value (2.2), `+=` and the other `op=`, and passing it, or a part of it, to an `inout` parameter (3.9).
 
 ```kavach
 type Order {
@@ -190,7 +190,7 @@ fn main() ! Error {
 A wrong key is caught two ways:
 
 - **While compiling, by its type.** The key given to `unfreeze` must be of the type the value was sealed with. When that type is private to its module, only that module can name it, so code anywhere else that calls `unfreeze(key: …)` on the value is a compile error that names the module. A type that is `pub` but has a private field can't be made outside its module either (10.1).
-- **While running, by its value.** A key of the right type that isn't equal (`==`, 1.8) to the one the value was sealed with is an error the program handles (5.1): `unfreeze(key: …)` can fail with an `Error` (5.5) that says the key is wrong, so it is written with `try`, `catch` or `match`. `unfreeze()` without a key on a sealed value, and `unfreeze(key: …)` on a value with no key, are compile errors.
+- **While running, by its value.** A key of the right type that isn't equal (`==`, 1.8) to the one the value was sealed with is an error the program handles (5.1): `unfreeze(key: …)` can fail with an `Error` (5.5) that says the key is wrong, so it is written with `try`, `catch` or `match`. `unfreeze()` without a key on a sealed value, and `unfreeze(key: …)` on a value with no key, are compile errors (`arguments`, 13.6).
 
 ```kavach
 const s = [1, 2].freeze(key: Key(n: 1))

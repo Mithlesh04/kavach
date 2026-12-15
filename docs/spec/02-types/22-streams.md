@@ -13,7 +13,7 @@ fn main() ! FsError uses Fs, Console {
 
 A stream gives the same items, in the same order, with the same errors, in the interpreter and in native code.
 
-*Not built yet:* slices of a stream, the error for a stream in a written list, dict or tuple type, and, in native code, `enumerate` and `flat_map` in steps kept in a value (below), and functions that can fail there.
+*Not built yet:* slices of a stream, the error for a stream in a written list, dict or tuple type, and, in native code, `enumerate` and `flat_map` in steps kept in a value (below), and functions that can fail there. Nor is the 1 GB check (2.25) of `to_list()` on a stream whose length isn't known before it is read: today the list grows until the machine's memory runs out.
 
 ## Where streams come from
 

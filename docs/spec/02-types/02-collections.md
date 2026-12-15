@@ -51,7 +51,7 @@ a.push(1)
 const three: [Int]<max: 2> = [1, 2, 3]      // compile error: 3 items, and the type holds 2
 ```
 
-- Room for all the entries is made at once, so filling never stops to make room. Adding an entry to a full one is a panic; `is_full()` says whether it is full, so a program can check first.
+- Room for all the entries is made at once, so filling never stops to make room. A limit past 1,048,576 makes room for that many, and then as it fills: a limit says how many entries may go in, not that the machine has the memory for them, and running out of it is a panic (2.25) (for a maintainer's review). Adding an entry to a full one is a panic; `is_full()` says whether it is full, so a program can check first.
 - A literal with more entries than the limit is a compile error. Set values or dict keys known while compiling that are equal count once, as `Set.of(7, 7)` above. Values worked out while running count one each, even when they turn out equal, so they may not fit: `Set.of(a, a)` for a parameter `a` is a compile error against `max: 1` (a maintainer, 2026-12-08).
 - The item types may be left out and are inferred, as for `let a = []`: `List<max: 2>`, `Dict<max: 100>`, `Set<max: 10>`.
 - A limit is from 0 to 4,294,967,294 (2³² − 2); another is a compile error (`literal`, 13.6).
@@ -122,6 +122,7 @@ Dicts and sets keep **insertion order**: iterating visits items in the order the
 - A dict literal that writes a key twice keeps the last value, in the place of the first: `{"a": 1, "b": 2, "a": 3}` is `{"a": 3, "b": 2}`.
 - `keys()` and `values()` give lists, in that order: `ages.keys()` is a `[String]`.
 - `is_full()` on a list, dict or set with no limit is `false`.
+- `ages.remove(name)` with a key that isn't there, or a set's `remove` of a value it doesn't hold, changes nothing: no error, no panic.
 
 Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contains`, `enumerate`, `push`, `swap`, and `filter`, `map`, `flat_map`, `any`, `all`, `sum` with a lambda (an empty list's `sum` is the zero of the lambda's result: `0`, or `0.0` for a `Float`). Methods of dicts: `len`, `is_empty`, `is_full`, `get`, `contains_key`, `keys`, `values`, `remove`. Sets have `any`, `all`, `count`, `sum`, `find`, `for_each`, `map` and `filter` too, over their values in insertion order. More methods, and sets', are in [14.2](../14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types).
 
@@ -253,7 +254,7 @@ print(menu(false, []))           // ["Home", "Help"]
 - `if let` (2.7), `else` and `else if` work as in a plain `if`: `[if let name = user { name } else { "guest" }]`.
 - Every item has the list's item type, worked out from all the items as for a plain literal, or given by the type the list is expected to have. An item of another type is a compile error at that item.
 - `break` and `continue` can't leave a list literal's `for`, since each round gives an item: they are compile errors there (`wrong-place`, 13.6). To leave an item out, put an `if` around it. A loop inside the body may still use them for itself. `return`, `try` and `fail` work as in any expression.
-- A `for` here takes no label and no `on cores`.
+- A `for` here takes no label and no `on cores` or `on threads`: a compile error (`wrong-place`, 13.6).
 - Its length is known only while running, so the list is not a literal with a count (above): where a limited type is expected, it is made with `try`, as a plain list is.
 
 ```kavach

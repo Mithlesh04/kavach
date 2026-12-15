@@ -35,7 +35,7 @@ let s = Stack()
 s = s.push(1)                      // [1]
 ```
 
-Use `extend` to add methods to a union, or to a type from another module:
+Use `extend` to add methods to a union, to a record, also in the module that declares it, or to a type from another module:
 
 ```kavach
 extend String {
@@ -87,4 +87,5 @@ const ok = {"a": 1, "b": 2}.has_all(["a", "z"])  // false
 
 - An item type written out, as `extend [Int]`, is an error: the methods are for every list.
 - A method with the name of one the collection already has (`len`, `push`, …) is an error, so `xs.len()` always means the same.
-- Methods are added, never changed or taken away.
+- Methods are added, never changed or taken away. A name the type already has, from its own body, another `extend` or the language (`upper` of a `String`), is a compile error (`duplicate`, 13.6), wherever the two are written.
+- **A method added in another module is there only where that module is used** ([decision 0284](../../decisions/0284-added-methods-need-their-module.md)), with a `use` of it or of a name in it. Elsewhere the call is a `no-method` error that names the module. When the type's own file uses that module, the method is there wherever the type is, so a library spreads a type's methods over files and its users write nothing more: `app.kav` above says `use routes`. A package's methods come with any `use` of the package.

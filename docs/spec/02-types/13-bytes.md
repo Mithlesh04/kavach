@@ -110,7 +110,7 @@ print(out.read_svarint(2))            // (value: -65, next: 4)
 print(Bytes([127]).read_svarint(0))   // (value: -1, next: 1)
 ```
 
-**A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). An index written as a number is checked while compiling: one past the end is a compile error (`always-fails`, 13.6).
+**A fixed length: `Bytes<len: n>`** ([decision 0137](../../decisions/0137-numbers-in-types.md), 2.9). `Bytes<len: 32>` is exactly 32 bytes: a hash, a key, a field of a file format. `crypto.sha256` gives one (14.19). `n` is from 0 to 4,294,967,294, as a collection's limit (2.2). An index written as a number is checked while compiling: one past the end is a compile error (`always-fails`, 13.6).
 
 ```kavach
 use std.crypto

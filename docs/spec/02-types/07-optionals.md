@@ -25,7 +25,7 @@ print(call(none))        // 0
 ```
 - `none` is the missing value.
 - Optionals don't nest: a `T??` is a `T?`. So `e?.time`, where the field is `time: Int?`, is an `Int?`, `none` when `e` is `none` or its `time` is.
-- `?.` calls a method too: `x?.m(a)` is `none` when `x` is, else `x`'s value's `m(a)`, as an optional. It is `if let v = x { v.m(a) } else { none }`, so the arguments aren't worked out when `x` is `none`. A chain reads into nested dicts:
+- `?.` calls a method too: `x?.m(a)` is `none` when `x` is, else `x`'s value's `m(a)`, as an optional. It is `if let v = x { v.m(a) } else { none }`, so the arguments aren't worked out when `x` is `none`. `?.` covers the rest of its chain ([decision 0285](../../decisions/0285-question-dot-covers-its-chain.md)): in `user?.name.upper().len()`, everything after the `?.` runs on the value inside, and the whole is one optional. An index or a slice belongs to the chain too, `order?.lines[0]`, and so does a tuple's field, `pair?.0`. The chain ends at an operator, at `with` and at `.unwrap()`, which read the optional it gives. A chain reads into nested dicts:
 
 ```kavach
 const deep: {String: {String: Int}} = {"a": {"b": 7}}
@@ -33,9 +33,10 @@ print(deep.get("a")?.get("b"))          // 7
 print(deep.get("x")?.get("b") ?? 0)     // 0
 const word: String? = none
 print(word?.upper() ?? "nothing")       // nothing
+print(word?.upper().len() ?? 0)         // 0: one `?.`, for the whole chain
 ```
 
-- On its own line, `x?.m(a)` calls `m` when `x` holds a value and does nothing when it is `none`, as `logger?.say("hi")`. A method that changes its receiver (`push`, `pop`, `swap`, `add`, `remove`) can't be called through `?.`: it would change the copy `v`, not the value inside, so it is a compile error that says to test first and change the value itself, as `if d.contains_key(k) { d[k].push(x) }` (2.2).
+- On its own line, `x?.m(a)` calls `m` when `x` holds a value and does nothing when it is `none`, as `logger?.say("hi")`. A method that changes its receiver (`push`, `pop`, `swap`, `add`, `remove`) can't be called through `?.`: it would change the copy `v`, not the value inside, so it is a compile error (`wrong-place`, 13.6), also further along the chain (`order?.lines.push(x)`), that says to test first and change the value itself, as `if d.contains_key(k) { d[k].push(x) }` (2.2).
 - An `if` or `match` whose one branch is `none` and other a `T` gives a `T?`: `if found { 5 } else { none }` is an `Int?`.
 - A list literal's items and a dict literal's values follow the same rule where no type is written ([decision 0278](../../decisions/0278-values-that-meet-in-one-place.md)): a `none` beside `T`s makes each a `T?`. Only `none` joins: values of two different types are an error, as before. It must be the item, the value or the branch itself: a `none` inside one, as in `[[1], [none]]`, needs the type written:
 
