@@ -61,6 +61,45 @@ fn passing_found_cases_become_examples() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Each module's found cases become examples in its own file (spec 11.4).
+#[test]
+fn a_modules_found_cases_become_examples_there() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-keep-module-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::create_dir_all(dir.join("tests/found")).unwrap();
+    let write = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    write("kavach.toml", "[package]\nname = \"shop\"\n");
+    let main = "use cart\n\nfn main() {\n    print(cart.label(3), cart.twice(1))\n}\n";
+    write("src/main.kav", main);
+    write(
+        "src/cart.kav",
+        "pub fn label(count: Int) -> String {\n    if count == 0 { \"empty\" } else { `{count} items` }\n}\n\npub fn twice(n: Int) -> Int\n    ensure result > n\n{\n    n + n\n}\n",
+    );
+    write("tests/found/cart.kavf", "label(0)\ntwice(0)\n");
+    let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+        .current_dir(&dir)
+        .args(["test", "--keep"])
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stderr);
+    let cart = std::fs::read_to_string(dir.join("src/cart.kav")).unwrap();
+    assert!(
+        cart.starts_with(
+            "pub fn label(count: Int) -> String\n    example label(0) == \"empty\"\n{\n"
+        ),
+        "{said}\n{cart}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.join("src/main.kav")).unwrap(),
+        main
+    );
+    let left = std::fs::read_to_string(dir.join("tests/found/cart.kavf")).unwrap();
+    assert!(left.ends_with("\ntwice(0)\n"), "{left}");
+    assert!(said.contains("twice(0): it still fails"), "{said}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A file in no project saves no found cases: `kavach test` shows each
 /// one instead (spec 11.4), so a lone file or a conformance test leaves
 /// nothing behind.

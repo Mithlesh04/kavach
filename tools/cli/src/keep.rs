@@ -57,54 +57,38 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
         eprintln!("no found case passes yet: nothing to keep");
         return ExitCode::SUCCESS;
     }
-    // Each function's body, from the last in the file to the first, so
-    // earlier positions stay right.
-    let mut targets: Vec<(usize, usize, Vec<String>)> = Vec::new();
-    for f in functions(compiled.own_items()) {
-        let clauses: Vec<String> = kept
-            .examples
-            .iter()
-            .filter(|(at, _)| *at == f.name.span.start)
-            .map(|(_, c)| c.clone())
-            .collect();
-        if let (false, Some(body)) = (clauses.is_empty(), &f.body) {
-            targets.push((
-                body.span.start as usize,
-                f.name.span.start as usize,
-                clauses,
-            ));
+    let changed = match with_examples(path, &compiled, &kept.examples) {
+        Ok(files) => files,
+        Err(e) => {
+            eprintln!("error: {e}");
+            return ExitCode::from(1);
         }
-    }
-    targets.sort_by_key(|a| std::cmp::Reverse(a.0));
-    let Ok(mut src) = std::fs::read_to_string(path) else {
-        eprintln!("error: can't read {path}");
-        return ExitCode::from(1);
     };
-    for (brace, name, clauses) in &targets {
-        src = add_clauses(&src, *brace, *name, clauses);
-    }
-    let src = kavach_fmt::format(&src).unwrap_or(src);
-    let check = kavach_driver::compile(&src, path, kavach_driver::Options::default());
-    if check.has_errors() {
-        eprintln!(
-            "error: the new examples don't compile, so nothing was changed:\n{}",
-            check.render()
-        );
+    let write = |text: fn(&Changed) -> &str| {
+        (changed.iter()).try_for_each(|c| {
+            std::fs::write(&c.path, text(c)).map_err(|e| format!("can't write {}: {e}", c.path))
+        })
+    };
+    // Checked as the program it is now, then put back if it has errors.
+    let check = write(|c| &c.new).and_then(|()| match kavach_pipeline::check_file(path, false) {
+        Ok(c) if !c.has_errors() => Ok(()),
+        Ok(c) => Err(c.render()),
+        Err(e) => Err(e),
+    });
+    if let Err(why) = check {
+        let back = write(|c| &c.old).map_or_else(|e| e, |()| "nothing was changed".into());
+        eprintln!("error: the new examples can't be added ({back}):\n{why}");
         return ExitCode::from(1);
     }
-    if let Err(e) = std::fs::write(path, &src) {
-        eprintln!("error: can't write {path}: {e}");
-        return ExitCode::from(1);
-    }
-    if let Some(found) = &opts.found_file {
+    for (found, stay) in kept.remaining.iter().filter(|(found, _)| found.is_file()) {
         let mut text = String::from(
             "// Found by `kavach test` (spec 11.4). Generated: commit it, never edit it.\n",
         );
-        for line in &kept.remaining {
+        for line in stay {
             text.push_str(line);
             text.push('\n');
         }
-        let written = if kept.remaining.is_empty() {
+        let written = if stay.is_empty() {
             std::fs::remove_file(found)
         } else {
             std::fs::write(found, text)
@@ -117,4 +101,55 @@ pub(crate) fn keep(path: &str, opts: &kavach_interp::TestOptions) -> ExitCode {
         eprintln!("kept: {clause}");
     }
     ExitCode::SUCCESS
+}
+
+/// One file before and after its functions get their examples.
+struct Changed {
+    path: String,
+    old: String,
+    new: String,
+}
+
+/// The program's files, as `examples` (each by the start of its
+/// function's name) change them; the entry file is at `path`.
+fn with_examples(
+    path: &str,
+    compiled: &kavach_driver::Compiled,
+    examples: &[(u32, String)],
+) -> Result<Vec<Changed>, String> {
+    let mut out = Vec::new();
+    for (k, file) in compiled.files.iter().enumerate() {
+        let start = file.start;
+        let end = (compiled.files.get(k + 1)).map_or(u32::MAX, |next| next.start);
+        // Each function's body, from the last in the file to the first, so
+        // earlier positions stay right.
+        let mut targets: Vec<(usize, usize, Vec<String>)> = Vec::new();
+        for f in functions(compiled.own_items()) {
+            let name = f.name.span.start;
+            let clauses: Vec<String> = (examples.iter())
+                .filter(|(at, _)| *at == name && start <= name && name < end)
+                .map(|(_, c)| c.clone())
+                .collect();
+            if let (false, Some(body)) = (clauses.is_empty(), &f.body) {
+                let brace = (body.span.start - start) as usize;
+                targets.push((brace, (name - start) as usize, clauses));
+            }
+        }
+        if targets.is_empty() {
+            continue;
+        }
+        targets.sort_by_key(|a| std::cmp::Reverse(a.0));
+        let path = if k == 0 { path } else { &file.path };
+        let old = std::fs::read_to_string(path).map_err(|e| format!("can't read {path}: {e}"))?;
+        let mut new = old.clone();
+        for (brace, name, clauses) in &targets {
+            new = add_clauses(&new, *brace, *name, clauses);
+        }
+        out.push(Changed {
+            path: path.to_string(),
+            old,
+            new: kavach_fmt::format(&new).unwrap_or(new),
+        });
+    }
+    Ok(out)
 }

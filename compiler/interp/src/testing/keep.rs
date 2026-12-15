@@ -11,6 +11,7 @@ use super::TestOptions;
 use super::found::{can_save, write_case};
 use crate::interp::Interp;
 use crate::value::Flow;
+use std::path::PathBuf;
 
 /// What `--keep` found: examples to add, the cases that stay found, and
 /// why some stay.
@@ -18,8 +19,8 @@ use crate::value::Flow;
 pub struct Kept {
     /// The start of the function's name, and the clause to add to it.
     pub examples: Vec<(u32, String)>,
-    /// Found cases that stay in the file.
-    pub remaining: Vec<String>,
+    /// Each module's file of found cases, with the cases that stay in it.
+    pub remaining: Vec<(PathBuf, Vec<String>)>,
     pub notes: Vec<String>,
 }
 
@@ -27,18 +28,45 @@ impl<'a> Interp<'a> {
     pub(crate) fn keep_found(&mut self, opts: &TestOptions) -> Kept {
         let (targets, _) = self.targets();
         let mut kept = Kept::default();
-        // The file the command names: its found cases (`opts.found_file`).
-        let saved = (opts.found_file.as_deref()).map_or_else(Vec::new, Self::saved_cases);
+        // Each module's found cases (spec 11.4), the entry file's first.
+        let mut files: Vec<(PathBuf, Vec<&super::Target<'a>>)> = Vec::new();
+        for t in &targets {
+            let Some(file) = self.found_file(opts, t) else {
+                continue;
+            };
+            match files.iter_mut().find(|(f, _)| *f == file) {
+                Some((_, all)) => all.push(t),
+                None => files.push((file, vec![t])),
+            }
+        }
+        for (file, targets) in files {
+            let stay = self.keep_module(&targets, Self::saved_cases(&file), opts, &mut kept);
+            kept.remaining.push((file, stay));
+        }
+        self.filled.clear();
+        kept
+    }
+
+    /// The `saved` found cases of one module, whose functions are
+    /// `targets`: the examples and notes go in `kept`, and it gives the
+    /// cases that stay found.
+    fn keep_module(
+        &mut self,
+        targets: &[&super::Target<'a>],
+        saved: Vec<String>,
+        opts: &TestOptions,
+        kept: &mut Kept,
+    ) -> Vec<String> {
+        let mut remaining = Vec::new();
         for line in saved {
-            let target = targets
-                .iter()
-                .find(|t| line.starts_with(&format!("{}(", t.name)));
+            let target =
+                (targets.iter().copied()).find(|t| line.starts_with(&format!("{}(", t.name)));
             // Values of its type parameters are of the types filled in.
             self.filled = target.map(|t| t.filled.clone()).unwrap_or_default();
             let Some((t, args)) = target.and_then(|t| Some((t, self.read_case(t, &line)?))) else {
                 kept.notes
                     .push(format!("{line}: no function takes this case any more"));
-                kept.remaining.push(line);
+                remaining.push(line);
                 continue;
             };
             let call = if t.has_self {
@@ -68,11 +96,10 @@ impl<'a> Interp<'a> {
                 Ok(c) => kept.examples.push((t.f.name.span.start, c)),
                 Err(why) => {
                     kept.notes.push(format!("{line}: {why}"));
-                    kept.remaining.push(line);
+                    remaining.push(line);
                 }
             }
         }
-        self.filled.clear();
-        kept
+        remaining
     }
 }
