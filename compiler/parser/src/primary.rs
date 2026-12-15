@@ -76,6 +76,8 @@ impl Parser<'_> {
                 self.bump();
                 return self.primary();
             }
+            // `new User()`, `lambda x: x + 1`: habits (spec 13.6).
+            TokenKind::Ident if self.at_other_value() => return self.other_value(),
             TokenKind::Ident => {
                 let name = self.ident("a name");
                 // `sql"…"` (spec 10.15).

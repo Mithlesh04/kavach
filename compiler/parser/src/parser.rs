@@ -12,6 +12,10 @@ pub(crate) struct Parser<'a> {
     pub(crate) src: &'a str,
     tokens: Vec<Token>,
     pos: usize,
+    /// Where the program's own files end and the standard library's start.
+    own_end: usize,
+    /// Set inside `list[…]`, whose message shows the types in it too.
+    pub(crate) in_other_type: bool,
     pub(crate) errors: Vec<SyntaxError>,
     /// Above zero while parsing a dot lambda such as `.status == Paid`.
     pub(crate) dot_lambda: u32,
@@ -24,7 +28,7 @@ pub(crate) struct Parser<'a> {
 }
 
 impl<'a> Parser<'a> {
-    pub(crate) fn new(src: &'a str, tokens: Vec<Token>) -> Self {
+    pub(crate) fn new(src: &'a str, tokens: Vec<Token>, own_end: usize) -> Self {
         // Lexer errors are already reported; their tokens carry no meaning.
         let tokens = tokens
             .into_iter()
@@ -34,6 +38,8 @@ impl<'a> Parser<'a> {
             src,
             tokens,
             pos: 0,
+            own_end,
+            in_other_type: false,
             errors: Vec::new(),
             dot_lambda: 0,
             in_guard: false,
@@ -75,9 +81,41 @@ impl<'a> Parser<'a> {
         self.pos = position;
     }
 
+    /// Whether the program declares `name` or a `use` brings it in: it then
+    /// keeps the program's meaning (spec 1.15).
+    pub(crate) fn declares(&self, name: &str) -> bool {
+        let mut in_use = false;
+        let own = |t: &Token| (t.span.start as usize) < self.own_end;
+        (self.tokens.iter().take_while(|t| own(t)).enumerate()).any(|(i, t)| {
+            match t.kind {
+                TokenKind::Keyword(Keyword::Use) => in_use = true,
+                TokenKind::Newline => in_use = false,
+                _ => {}
+            }
+            let declared = i > 0
+                && matches!(
+                    self.tokens[i - 1].kind,
+                    TokenKind::Keyword(
+                        Keyword::Fn
+                            | Keyword::Type
+                            | Keyword::Interface
+                            | Keyword::Agent
+                            | Keyword::Const
+                            | Keyword::Let
+                    )
+                );
+            t.kind == TokenKind::Ident && (declared || in_use) && t.span.text(self.src) == name
+        })
+    }
+
     /// The kind of the token before the current one, if any.
     pub(crate) fn previous(&self) -> Option<&TokenKind> {
         self.pos.checked_sub(1).map(|i| &self.tokens[i].kind)
+    }
+
+    /// Where the token before the current one is.
+    pub(crate) fn previous_span(&self) -> Span {
+        self.tokens[self.pos.saturating_sub(1)].span
     }
 
     pub(crate) fn span(&self) -> Span {

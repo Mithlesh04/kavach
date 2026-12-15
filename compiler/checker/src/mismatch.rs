@@ -38,6 +38,12 @@ impl Checker<'_> {
                     "there are no implicit number conversions: expected `{want}`, found `{got}`; convert with `{want}(…)`"
                 ),
             ),
+            (Ty::Map(..), Ty::Unit, ExprKind::Block(b)) if b.stmts.is_empty() => (
+                Code::NotKavach,
+                format!(
+                    "an empty dict is written `{{:}}` (spec 2.2): expected `{want}`, but this returns nothing"
+                ),
+            ),
             (_, Ty::Unit, _) => (
                 Code::NoValue,
                 format!("expected `{want}`, but this returns nothing"),

@@ -13,6 +13,9 @@ pub struct File {
     /// Where each untagged string in quotes starts, in order: the resolver
     /// warns when one looks like it wanted a template (spec 1.7).
     pub plain_strings: Vec<u32>,
+    /// Each `7 // 2`, where the `//` may be meant to divide: the resolver
+    /// warns (spec 1.2).
+    pub floor_divisions: Vec<crate::FloorDivision>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

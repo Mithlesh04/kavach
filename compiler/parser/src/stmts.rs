@@ -5,13 +5,13 @@
 //! Blocks and statements (spec 1.4, 4.4, 4.5).
 
 use crate::parser::Parser;
-use kavach_ast::{AssignOp, Block, Code, ExprKind, Ident, Stmt, StmtKind};
+use kavach_ast::{AssignOp, Block, Code, ExprKind, Ident, PatternKind, Stmt, StmtKind, TypeKind};
 use kavach_lexer::{Keyword, TokenKind};
 
 impl Parser<'_> {
     pub(crate) fn block(&mut self) -> Block {
         let start = self.span();
-        if !self.expect(&TokenKind::LBrace, "`{`") {
+        if self.colon_block() || !self.expect(&TokenKind::LBrace, "`{`") {
             return Block {
                 stmts: Vec::new(),
                 span: start,
@@ -39,7 +39,8 @@ impl Parser<'_> {
 
     /// A statement must end at a line break, a `}` or the end of the file.
     pub(crate) fn end_of_stmt(&mut self) {
-        if !self.at_end_of_line() {
+        // `for x in xs:`, whose `:` is refused: its block's first line is next.
+        if !self.at_end_of_line() && self.previous() != Some(&TokenKind::Colon) {
             if self.end_habit() {
                 return;
             }
@@ -103,7 +104,11 @@ impl Parser<'_> {
                 let pattern = self.pattern();
                 let ty = self.eat(&TokenKind::Colon).then(|| self.type_expr());
                 self.expect(&TokenKind::Eq, "`=` and a value");
-                let value = self.expr();
+                let mut value = self.expr();
+                let a_dict = matches!(ty.as_ref().map(|t| &t.kind), None | Some(TypeKind::Map(..)));
+                if a_dict && !matches!(pattern.kind, PatternKind::Wildcard) {
+                    self.empty_braces(&mut value);
+                }
                 StmtKind::Let {
                     mutable,
                     pattern,
@@ -340,8 +345,7 @@ impl Parser<'_> {
         let place = self.loop_place();
         if self.at_kw(Keyword::For) {
             self.bump();
-            let pattern = self.pattern();
-            self.expect_kw(Keyword::In);
+            let pattern = self.loop_names();
             let iter = self.expr();
             let body = self.block();
             return StmtKind::For {

@@ -199,7 +199,7 @@ impl Parser<'_> {
                     f.ret_secret = self.eat_kw(Keyword::Secret);
                     f.ret = Some(self.type_expr());
                 }
-                1 => f.errors = Some(self.type_expr()),
+                1 => f.errors = self.error_type(f.ret.as_ref()),
                 2 => self.uses_clause(f),
                 3 => f.requires.push(self.expr()),
                 4 => f.ensures.push(self.expr()),
@@ -213,6 +213,42 @@ impl Parser<'_> {
                 }
             }
         }
+    }
+
+    /// The type after `!`; none, with an error, when the function's body
+    /// or its next clause follows: `fn load() -> String ! {`.
+    fn error_type(&mut self, ret: Option<&TypeExpr>) -> Option<TypeExpr> {
+        let clause = |t: &TokenKind| {
+            matches!(
+                t,
+                TokenKind::Keyword(
+                    Keyword::Uses | Keyword::Require | Keyword::Ensure | Keyword::Example
+                )
+            )
+        };
+        // A `{` is a dict's type only when the body's own `{` comes later.
+        let body = self.at(&TokenKind::LBrace) && {
+            let mut i = self.after_close(0).unwrap_or(0);
+            while i > 0 && *self.nth(i) == TokenKind::Newline {
+                i += 1;
+            }
+            i == 0 || *self.nth(i) != TokenKind::LBrace && !clause(self.nth(i))
+        };
+        if !body && !clause(self.kind()) && !self.at(&TokenKind::Newline) {
+            return Some(self.type_expr());
+        }
+        let before = match ret {
+            Some(t) => format!("-> {} ", t.span.text(self.src)),
+            None => String::new(),
+        };
+        self.error(
+            self.previous_span(),
+            Code::Syntax,
+            format!(
+                "`!` needs the type of the errors after it: write `{before}! Error`, which holds any error, or a type of your own (spec 5.1)"
+            ),
+        );
+        None
     }
 
     /// `where T: Floating, U: Number`: bounds a method adds to its type's

@@ -104,6 +104,24 @@ impl Parser<'_> {
         ExprKind::Map(entries)
     }
 
+    /// `let counts = {}`, and `… ?? {}` there: an empty block, which gives
+    /// no value to keep. Refused, and read as the empty dict it was meant
+    /// to be.
+    pub(crate) fn empty_braces(&mut self, value: &mut Expr) {
+        match &mut value.kind {
+            ExprKind::Block(b) if b.stmts.is_empty() => {
+                self.error(
+                    value.span,
+                    Code::NotKavach,
+                    "an empty dict is written `{:}`: `{}` is a block with nothing in it (spec 2.2)",
+                );
+                value.kind = ExprKind::Map(Vec::new());
+            }
+            ExprKind::Binary(BinaryOp::Default, _, other) => self.empty_braces(other),
+            _ => {}
+        }
+    }
+
     /// Skips to the `]` that closes the computed key, past nested ones.
     fn skip_to_bracket(&mut self) {
         let mut depth = 0;

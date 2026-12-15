@@ -7,7 +7,7 @@
 use crate::naming::{mixed_scripts, pascal_case_fix, snake_case_fix};
 use crate::prelude;
 use crate::{Def, DefId, DefKind, Diagnostic, Resolution};
-use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, Span};
+use kavach_ast::{Arg, Code, Expr, ExprKind, FloorDivision, Ident, Span};
 use std::collections::HashMap;
 
 /// What another language's print becomes (spec 1.10, 13.6).
@@ -50,6 +50,8 @@ pub(crate) struct Resolver {
     pub(crate) const_spans: std::collections::HashSet<u32>,
     /// Where each untagged string in quotes starts (spec 1.7).
     pub(crate) plain_strings: Vec<u32>,
+    /// The file's `7 // 2`s, those not yet met (spec 1.2).
+    pub(crate) floor_divisions: Vec<FloorDivision>,
     /// Names a `for` or a `match` arm takes (spec 4.4): `const`, but not
     /// declared with `const`, so changing one gets its own advice.
     pub(crate) taken: std::collections::HashSet<DefId>,
@@ -83,6 +85,7 @@ impl Resolver {
             extend_params: Vec::new(),
             const_spans: Default::default(),
             plain_strings: Vec::new(),
+            floor_divisions: Vec::new(),
             values: Default::default(),
             members: Default::default(),
             param_spans: Default::default(),

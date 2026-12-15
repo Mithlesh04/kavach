@@ -8,6 +8,7 @@
 //! a list of errors (lexer errors included), so many problems are reported
 //! in one run.
 
+mod args;
 mod exprs;
 mod fns;
 mod habits;
@@ -19,6 +20,9 @@ mod loaded;
 mod made_types;
 mod maps;
 mod optional_calls;
+mod other_loops;
+mod other_values;
+mod other_words;
 mod parser;
 mod patterns;
 mod places;
@@ -48,6 +52,13 @@ pub struct Parsed {
 
 /// Lexes and parses one `.kav` file.
 pub fn parse(src: &str) -> Parsed {
+    parse_program(src, src.len())
+}
+
+/// Lexes and parses a program's files, one after another, with the standard
+/// library's from `own_end` on: what those declare is no name of the
+/// program's, which a message about a habit leaves alone (spec 1.15).
+pub fn parse_program(src: &str, own_end: usize) -> Parsed {
     let lexed = kavach_lexer::lex(src);
     let mut errors: Vec<SyntaxError> = lexed
         .errors
@@ -58,9 +69,10 @@ pub fn parse(src: &str) -> Parsed {
             span: e.span,
         })
         .collect();
-    let mut parser = parser::Parser::new(src, lexed.tokens);
+    let mut parser = parser::Parser::new(src, lexed.tokens, own_end);
     let mut file = parser.file();
     file.plain_strings = lexed.plain;
+    file.floor_divisions = lexed.floor_divisions;
     // A lexer error (such as an unmatched `]`) often makes the parser stumble
     // at the same spot; keep only the lexer's clearer message.
     let lexer_starts: Vec<u32> = errors.iter().map(|e| e.span.start).collect();

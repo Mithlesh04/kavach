@@ -11,7 +11,16 @@ use std::path::Path;
 /// 13.6), the arguments of `uses Net(host: …, port: …)` (8.1), which
 /// are names before a `:` as any argument's, and the method `.unwrap()`,
 /// which ends a `?.` chain (2.7).
-const OTHERS: &[&str] = &["await", "mut", "elif", "include", "host", "port", "unwrap"];
+const OTHERS: &[&str] = &[
+    "await",
+    "mut",
+    "elif",
+    "include",
+    "instanceof",
+    "host",
+    "port",
+    "unwrap",
+];
 
 #[test]
 fn spec_1_6_lists_every_word_the_parser_compares() {
@@ -32,8 +41,9 @@ fn spec_1_6_lists_every_word_the_parser_compares() {
     let mut missing = Vec::new();
     for file in std::fs::read_dir(src).expect("the parser") {
         let path = file.expect("a file").path();
-        // `habits.rs` holds only other languages' words.
-        if path.ends_with("habits.rs") {
+        // `habits.rs` and `other_….rs` hold only other languages' words.
+        let name = path.file_name().expect("a name").to_string_lossy();
+        if name == "habits.rs" || name.starts_with("other_") {
             continue;
         }
         let text = std::fs::read_to_string(&path).expect("a source file");

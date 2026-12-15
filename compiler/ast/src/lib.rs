@@ -9,6 +9,7 @@
 mod exprs;
 mod gpu_numbers;
 mod items;
+mod other_types;
 mod patterns;
 pub mod rounds;
 mod types;
@@ -17,7 +18,8 @@ pub mod visit;
 pub use exprs::*;
 pub use gpu_numbers::{GpuNumberAt, highest_gpu};
 pub use items::*;
-pub use kavach_lexer::{Code, Keyword, Span};
+pub use kavach_lexer::{Code, FloorDivision, Keyword, Span};
+pub use other_types::{kavach_type, other_type, other_union};
 pub use patterns::*;
 pub use types::*;
 

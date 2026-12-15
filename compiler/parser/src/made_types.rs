@@ -4,10 +4,11 @@
 
 //! Types made from other types (spec 2.24): `User without password`,
 //! `User only id, name`, and TypeScript's names for them refused with
-//! the Kavach form.
+//! the Kavach form; and types other languages write with brackets after
+//! a name, `string[]` and `list[str]` (spec 13.6).
 
 use crate::parser::Parser;
-use kavach_ast::{Code, Span, TypeExpr, TypeKind};
+use kavach_ast::{Code, Span, TypeExpr, TypeKind, kavach_type};
 use kavach_lexer::TokenKind;
 
 /// TypeScript's utility types that Kavach writes with words (spec 2.24).
@@ -65,6 +66,85 @@ impl Parser<'_> {
             }
         }
         ty
+    }
+
+    /// Whether a `[` follows the type just read with no space between: no
+    /// Kavach type has one there.
+    pub(crate) fn brackets_follow(&self) -> bool {
+        self.at(&TokenKind::LBracket) && self.previous_span().end == self.span().start
+    }
+
+    /// `string[]`, `int[3]`, `list[str]`, `Dict[str, int]`, after the type
+    /// `ty`: refused with Kavach's form.
+    pub(crate) fn other_brackets(&mut self, mut ty: TypeExpr) -> TypeExpr {
+        let start = ty.span;
+        while self.brackets_follow() {
+            self.bump();
+            let inside = std::mem::replace(&mut self.in_other_type, true);
+            let mut args = Vec::new();
+            while !matches!(
+                self.kind(),
+                TokenKind::RBracket | TokenKind::Newline | TokenKind::Eof | TokenKind::Int(_)
+            ) {
+                args.push(self.type_in(true));
+                if !self.eat(&TokenKind::Comma) {
+                    break;
+                }
+            }
+            if matches!(self.kind(), TokenKind::Int(_)) {
+                self.bump();
+            }
+            self.in_other_type = inside;
+            self.expect(&TokenKind::RBracket, "`]`");
+            let kind = match (args.is_empty(), ty.kind) {
+                (false, TypeKind::Named { mut path, .. }) => {
+                    // Python's `List` and `Dict`, as its own `list` and `dict`.
+                    if let [one] = path.segments.as_mut_slice()
+                        && matches!(one.name.as_str(), "List" | "Dict" | "Set")
+                    {
+                        one.name = one.name.to_lowercase();
+                    }
+                    TypeKind::Named { path, args }
+                }
+                (_, kind) => TypeKind::List(Box::new(TypeExpr { kind, span: start })),
+            };
+            ty = TypeExpr {
+                kind,
+                span: self.span_from(start),
+            };
+        }
+        self.other_list(ty)
+    }
+
+    /// `[]string`, Go's list, at its `[`.
+    pub(crate) fn go_list(&mut self) -> TypeKind {
+        let start = self.span();
+        self.bump();
+        self.bump();
+        let item = Box::new(self.type_one());
+        let ty = TypeExpr {
+            kind: TypeKind::List(item),
+            span: self.span_from(start),
+        };
+        self.other_list(ty).kind
+    }
+
+    /// Refuses `ty`, a type another language writes this way.
+    fn other_list(&mut self, ty: TypeExpr) -> TypeExpr {
+        if self.in_other_type {
+            return ty;
+        }
+        let written = ty.span.text(self.src);
+        // A type's name starts with a capital letter (spec 1.5).
+        let own = |name: &str| name.starts_with(char::is_uppercase) && self.declares(name);
+        let kavach = kavach_type(&ty, &own);
+        let message =
+            format!("`{written}` isn't how Kavach writes this type: write `{kavach}` (spec 2.2)");
+        self.error(ty.span, Code::NotKavach, message);
+        TypeExpr {
+            kind: TypeKind::Error,
+            span: ty.span,
+        }
     }
 
     /// `Omit<User, "password">`: TypeScript's utility types take field

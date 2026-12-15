@@ -180,7 +180,9 @@ impl Checker<'_> {
             {
                 c.check_secret_return(last, &name);
             }
-            if matches!(c.inf.shallow(&actual), Ty::Unit) && !matches!(sig.ret, Ty::Unit) {
+            if matches!(c.inf.shallow(&actual), Ty::Unit)
+                && !matches!(sig.ret, Ty::Unit | Ty::Error)
+            {
                 // One mistake, one message: this one replaces the last
                 // line's own "this returns nothing".
                 let last = match body.stmts.last().map(|s| &s.kind) {

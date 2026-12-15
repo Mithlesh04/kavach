@@ -6,7 +6,7 @@
 //! binary precedence table, then unary operators, then calls and fields.
 
 use crate::parser::Parser;
-use kavach_ast::{Arg, BinaryOp, Code, Expr, ExprKind, Span, UnaryOp};
+use kavach_ast::{BinaryOp, Code, Expr, ExprKind, Span, UnaryOp};
 use kavach_lexer::{Keyword, TokenKind};
 
 const COMPARISON: u8 = 4;
@@ -74,7 +74,15 @@ impl Parser<'_> {
         let mut last_prec = None;
         loop {
             // `x is Circle` (spec 2.15): `is` is a keyword only here (1.6).
-            if COMPARISON >= min && self.at_is() {
+            // `x instanceof Circle`: JavaScript's, read as `x is Circle`.
+            let instance = self.at_word("instanceof") && *self.nth(1) == TokenKind::Ident;
+            if COMPARISON >= min && (instance || self.at_is()) {
+                if instance {
+                    let (x, ty) = (lhs.span.text(self.src), self.nth_text(1));
+                    let message =
+                        format!("Kavach has no `instanceof`: write `{x} is {ty}` (spec 2.15)");
+                    self.error_here(Code::NotKavach, message);
+                }
                 self.bump();
                 let ty = self.type_expr();
                 lhs = Expr {
@@ -415,49 +423,6 @@ impl Parser<'_> {
         ExprKind::Scoped {
             call: Box::new(call),
             body: self.block(),
-        }
-    }
-
-    /// `(a, name: b, .field > 2)`. Positional arguments come first (spec 3.2).
-    pub(crate) fn args(&mut self) -> Vec<Arg> {
-        self.bump();
-        let mut args: Vec<Arg> = Vec::new();
-        while !self.at(&TokenKind::RParen) && !self.at(&TokenKind::Eof) {
-            let start = self.span();
-            let name =
-                (self.at(&TokenKind::Ident) && *self.nth(1) == TokenKind::Colon).then(|| {
-                    let name = self.ident("an argument name");
-                    self.bump();
-                    name
-                });
-            if name.is_none() && args.iter().any(|a| a.name.is_some()) {
-                self.error(
-                    start,
-                    Code::Syntax,
-                    "positional arguments must come before named ones",
-                );
-            }
-            let value = self.arg_value();
-            args.push(Arg { name, value });
-            if !self.eat(&TokenKind::Comma) {
-                break;
-            }
-        }
-        self.expect(&TokenKind::RParen, "`)` to close the arguments");
-        args
-    }
-
-    fn arg_value(&mut self) -> Expr {
-        if !self.at(&TokenKind::Dot) {
-            return self.expr();
-        }
-        let start = self.span();
-        self.dot_lambda += 1;
-        let body = self.expr();
-        self.dot_lambda -= 1;
-        Expr {
-            kind: ExprKind::DotLambda(Box::new(body)),
-            span: self.span_from(start),
         }
     }
 

@@ -63,6 +63,12 @@ impl Parser<'_> {
                 self.expect(&TokenKind::RBrace, "`}`");
                 self.with_nums(TypeKind::Map(key, value), start)
             }
+            // `[]string`, Go's list.
+            TokenKind::LBracket
+                if *self.nth(1) == TokenKind::RBracket && *self.nth(2) == TokenKind::Ident =>
+            {
+                self.go_list()
+            }
             TokenKind::LBracket => {
                 let open = self.span();
                 self.bump();
@@ -174,6 +180,9 @@ impl Parser<'_> {
             kind,
             span: self.span_from(start),
         };
+        if self.brackets_follow() {
+            ty = self.other_brackets(ty);
+        }
         while self.eat(&TokenKind::Question) {
             ty = TypeExpr {
                 kind: TypeKind::Optional(Box::new(ty)),

@@ -7,7 +7,9 @@
 //! the habit: `public fn` is refused, and a variable named `public` is
 //! the program's own. After the error the parser reads on as Kavach
 //! (`public fn` as `pub fn`), or skips the habit's line and its blocks,
-//! so one mistake gives one message.
+//! so one mistake gives one message. The words that another language
+//! starts a line with are in `other_words.rs`, its loops in
+//! `other_loops.rs`.
 
 use crate::parser::Parser;
 use kavach_ast::Code;
@@ -27,46 +29,57 @@ impl Parser<'_> {
     /// At the start of an item. A word Kavach doesn't need (`public fn`,
     /// `async fn`) is refused and dropped: `false`, the item is read on.
     /// A habit Kavach writes another way (`class`, `def`, `import`,
-    /// `#include`) is refused and its line skipped: `true`.
+    /// `enum`) is refused and its line skipped: `true`.
     pub(crate) fn item_habit(&mut self) -> bool {
         let next = self.nth(1).clone();
         let ident = self.at(&TokenKind::Ident);
+        let exported = ident
+            && self.text() == "export"
+            && (declares(&next)
+                || matches!(next, TokenKind::Keyword(Keyword::Let))
+                || matches!(
+                    self.nth_text(1),
+                    "default" | "function" | "class" | "enum" | "async"
+                ) && *self.nth(2) != TokenKind::Eq);
         let dropped = match self.text() {
             "public" | "private" | "protected" | "internal" if ident && declares(&next) => Some(
                 "Kavach has no `public` or `private`: write `pub`, as in `pub fn total()`; what has no `pub` is private already (spec 10.1)",
             ),
-            "async" if ident && next == TokenKind::Keyword(Keyword::Fn) => Some(
-                "Kavach has no `async`: any function can wait, and `spawn` and `.wait()` run work at once (spec 9)",
+            "export" if exported => Some(
+                "Kavach has no `export`: write `pub`, as in `pub fn total()`, so other files may use it (spec 10.1)",
             ),
+            "async"
+                if ident
+                    && (next == TokenKind::Keyword(Keyword::Fn)
+                        || self.nth_text(1) == "function") =>
+            {
+                Some(
+                    "Kavach has no `async`: any function can wait, and `spawn` and `.wait()` run work at once (spec 9)",
+                )
+            }
             _ => None,
         };
         if let Some(message) = dropped {
             self.error_here(Code::NotKavach, message);
             self.bump();
+            if exported {
+                if self.text() == "default" {
+                    self.bump();
+                }
+                return self.item_habit();
+            }
             return false;
         }
-        let skipped = match self.text() {
-            "class" if ident && next == TokenKind::Ident => {
-                "Kavach has no `class` or `extends`: write a record type, and an interface for what types share (spec 2.4, 2.8)"
-            }
-            "def" if ident && next == TokenKind::Ident => {
-                "Kavach has no `def`: write `fn`, as in `fn total(xs: [Int]) -> Int` (spec 3.1)"
-            }
-            "import" if ident && next == TokenKind::Ident => {
-                "Kavach has no `import`: write `use`, as in `use std.json` (spec 10.2)"
-            }
-            "#" if self.at(&TokenKind::Hash) && self.nth_text(1) == "include" => {
-                "Kavach has no `#include`: write `use`, as in `use std.math` (spec 10.2)"
-            }
-            _ => return false,
+        let Some(message) = self.other_word(false) else {
+            return false;
         };
-        self.error_here(Code::NotKavach, skipped);
+        self.error_here(Code::NotKavach, message);
         self.recover_line();
         true
     }
 
-    /// At the start of a statement: `switch`, `throw`, `raise`, `del`, a
-    /// `try { … } catch` block and a C-style `for` are refused, and the
+    /// At the start of a statement: `switch`, a `try { … } catch` block, a
+    /// C-style `for` and the words of `other_words.rs` are refused, and the
     /// line skipped with its blocks. So is a line that starts with `..`
     /// (spec 1.1). Whether it was one.
     pub(crate) fn stmt_habit(&mut self) -> bool {
@@ -82,28 +95,35 @@ impl Parser<'_> {
                 if next == TokenKind::Ident
                     || next == TokenKind::LParen && self.block_follows(1) =>
             {
-                "Kavach has no `switch` or `case`: write `match`, as in `match day { 1 => … }` (spec 4.3)"
-            }
-            (TokenKind::Ident, "throw" | "raise") if next == TokenKind::Ident => {
-                "Kavach has no `throw` or `raise`: write `fail`, as in `fail Empty`, and `catch` after the call (spec 5)"
-            }
-            (TokenKind::Ident, "del") if next == TokenKind::Ident => {
-                "Kavach has no `del`: write `xs.remove(at)` to take an item out of a list by its position, or `ages.remove(key)` to take a key out of a dict (spec 2.2)"
+                "Kavach has no `switch` or `case`: write `match`, as in `match day { 1 => … }` (spec 4.3)".to_string()
             }
             (TokenKind::Ident, "except") if matches!(next, TokenKind::Ident | TokenKind::Colon) => {
-                "Kavach has no `except`: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)"
+                "Kavach has no `except`: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)".to_string()
             }
             (TokenKind::Keyword(Keyword::Try), _)
-                if next == TokenKind::LBrace && self.catch_after_block() =>
+                if next == TokenKind::Colon
+                    || next == TokenKind::LBrace && self.after_block_is("catch") =>
             {
-                "Kavach has no `try { … } catch` block: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)"
+                "Kavach has no `try { … } catch` block: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)".to_string()
             }
-            (TokenKind::Keyword(Keyword::For), _)
-                if next == TokenKind::LParen && self.c_style_for() =>
+            (TokenKind::Keyword(Keyword::Try), _)
+                if next == TokenKind::LBrace && self.after_block_is("finally") =>
             {
-                "Kavach has no C-style `for`: write `for i in 0..n` (spec 4.4)"
+                "Kavach has no `finally`: write `catch` after the call that can fail, and what must always run on the lines after it (spec 5)".to_string()
             }
-            _ => return false,
+            (TokenKind::Keyword(Keyword::For), _) if next == TokenKind::LParen => {
+                match self.for_of_in_parens() {
+                    Some(message) => message,
+                    None if self.c_style_for() => {
+                        "Kavach has no C-style `for`: write `for i in 0..n` (spec 4.4)".to_string()
+                    }
+                    None => return false,
+                }
+            }
+            _ => match self.other_line().or_else(|| self.other_word(true)) {
+                Some(message) => message,
+                None => return false,
+            },
         };
         self.error_here(Code::NotKavach, message);
         self.recover_line();
@@ -135,15 +155,15 @@ impl Parser<'_> {
 
     /// Whether a `{` follows the bracket that closes the one at offset
     /// `open`: `switch (day) {`.
-    fn block_follows(&self, open: usize) -> bool {
+    pub(crate) fn block_follows(&self, open: usize) -> bool {
         self.after_close(open)
             .is_some_and(|i| *self.nth(i) == TokenKind::LBrace)
     }
 
-    /// At `try {`: whether the block's `}` is followed by `catch`.
-    fn catch_after_block(&self) -> bool {
+    /// At `try {`: whether the word after the block's `}` is `word`.
+    fn after_block_is(&self, word: &str) -> bool {
         self.after_close(1)
-            .is_some_and(|i| *self.nth(i) == TokenKind::Keyword(Keyword::Catch))
+            .is_some_and(|i| self.nth_text(i) == word)
     }
 
     /// At `for (`: whether a variable is set first, as C's `for (i = 0; …`,
@@ -161,7 +181,7 @@ impl Parser<'_> {
 
     /// The offset of the token after the bracket that closes the one at
     /// offset `open`.
-    fn after_close(&self, open: usize) -> Option<usize> {
+    pub(crate) fn after_close(&self, open: usize) -> Option<usize> {
         let mut depth = 0usize;
         let mut i = open;
         loop {

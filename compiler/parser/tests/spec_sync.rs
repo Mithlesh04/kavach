@@ -36,6 +36,12 @@ fn conformance_tests_and_examples_parse() {
     let syntax_rules = [
         "no-semicolons.kav",
         "block-comments-must-close.kav",
+        "a-comment-does-not-start-with-a-hash.kav",
+        "a-quote-inside-quotes-needs-backticks.kav",
+        "braces-alone-are-not-a-dict.kav",
+        "a-named-argument-takes-a-colon.kav",
+        "a-loops-names-go-in-brackets.kav",
+        "an-error-type-follows-the-bang.kav",
         "assignment-is-a-statement.kav",
         "signature-order-is-fixed.kav",
         "parameter-types-required.kav",
@@ -116,6 +122,31 @@ const PIECES: &[&str] = &[
     "ok(",
     "-",
     "not ",
+    // Other languages' words, whose messages look ahead (spec 13.6).
+    "for k, v in ",
+    "for (const x of ",
+    "enumerate(",
+    "Object.entries( )",
+    "x.items()",
+    "new User(",
+    "lambda x: ",
+    "function (x) ",
+    "function f(",
+    "import { a } ",
+    "from x import ",
+    "enum E ",
+    "del ",
+    "throw ",
+    "with open(",
+    "string[]",
+    "list[str]",
+    "# ",
+    "'ab'",
+    "\"\\\"a\\\"\" ",
+    " // 2",
+    ":",
+    "! ",
+    "end=",
 ];
 
 #[test]
@@ -127,7 +158,7 @@ fn random_input_never_breaks_the_parser() {
         state ^= state << 17;
         state as usize
     };
-    for _ in 0..3000 {
+    for _ in 0..12000 {
         let len = next() % 30;
         let src: String = (0..len).map(|_| PIECES[next() % PIECES.len()]).collect();
         let parsed = parse(&src);

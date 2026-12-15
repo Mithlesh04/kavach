@@ -92,6 +92,13 @@ help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
                     self.error(t.span, Code::NotKavach, message);
                     return;
                 }
+                let name = &path.segments[0].name;
+                let own = |n: &str| self.lookup(n).is_some();
+                if let Some(help) = other_type(name, args, &own) {
+                    let message = format!("`{}` is not a Kavach type: {help}", show(t));
+                    self.error(t.span, Code::NotKavach, message);
+                    return;
+                }
                 self.use_type(&path.segments[0]);
                 args.iter().for_each(|a| self.type_expr(a));
             }
@@ -126,6 +133,15 @@ help: to compare, write `{x} < {y} > {z}` or `{x} < {y} and {y} > {z}`"
             TypeKind::Map(k, v) => {
                 self.type_expr(k);
                 self.type_expr(v);
+            }
+            // `string | null` (spec 2.7).
+            TypeKind::Union(items)
+                if let Some(kavach) = other_union(items, &|n| self.lookup(n).is_some()) =>
+            {
+                let message = format!(
+                    "a type that may have no value ends in `?`: write `{kavach}` (spec 2.7)"
+                );
+                self.error(t.span, Code::NotKavach, message);
             }
             TypeKind::Tuple(items) | TypeKind::Union(items) => {
                 items.iter().for_each(|x| self.type_expr(x))

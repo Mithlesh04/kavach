@@ -49,7 +49,10 @@ impl Resolver {
                     self.pattern(pattern, *mutable);
                 }
             }
-            StmtKind::Assign { target, value, .. } => {
+            StmtKind::Assign { target, op, value } => {
+                if *op == AssignOp::Set && self.set_without_let(target, value) {
+                    return;
+                }
                 self.expr(target);
                 self.expr(value);
                 self.check_assignable(target);
@@ -83,6 +86,7 @@ impl Resolver {
     }
 
     pub(crate) fn expr(&mut self, e: &Expr) {
+        self.floor_division(e);
         match &e.kind {
             ExprKind::Name(ident) => self.use_value(ident),
             ExprKind::Str(parts) => {

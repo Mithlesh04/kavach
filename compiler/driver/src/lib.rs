@@ -274,7 +274,10 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     }
     let src = src.as_str();
     let mut clock = kavach_times::Clock::start();
-    let mut parsed = kavach_parser::parse(src);
+    let own_end = (modules.iter())
+        .find(|m| m.name.starts_with("std."))
+        .map_or(src.len(), |m| m.start as usize);
+    let mut parsed = kavach_parser::parse_program(src, own_end);
     clock.lap("parse");
     let in_std = |at: u32| {
         (modules.iter()).any(|m| m.name.starts_with("std.") && m.start <= at && at < m.end)

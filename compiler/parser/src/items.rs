@@ -38,6 +38,7 @@ impl Parser<'_> {
         File {
             items,
             plain_strings: Vec::new(),
+            floor_divisions: Vec::new(),
         }
     }
 
