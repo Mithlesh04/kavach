@@ -30,7 +30,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, panic_line, runnable, test_args};
+use programs::{kav_files, panic_line, remove_program, runnable, scratch, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
@@ -150,8 +150,8 @@ fn check(
     let exe = |how: &str| out_dir.join(format!("p{n}-{how}{}", std::env::consts::EXE_SUFFIX));
     let on = build_and_run(path, None, &exe("on"), &args);
     let off = build_and_run(path, Some("none"), &exe("off"), &args);
-    let _ = fs::remove_file(exe("on"));
-    let _ = fs::remove_file(exe("off"));
+    remove_program(&exe("on"));
+    remove_program(&exe("off"));
     let (on, off) = match (on, off) {
         (Ok(on), Ok(off)) => (on, off),
         (on, off) => {
@@ -211,8 +211,7 @@ fn programs_do_the_same_with_the_passes_off() {
         kav_files(topic, &mut files);
     }
     // Cargo's folder for a test's own files, on the build drive.
-    let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-passes-off-{}", std::process::id()));
+    let out_dir = scratch().join(format!("kavach-passes-off-{}", std::process::id()));
     // A working folder of its own, for the files programs write.
     let work = out_dir.join("work");
     fs::create_dir_all(&work).unwrap();

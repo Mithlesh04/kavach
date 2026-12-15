@@ -35,6 +35,23 @@ pub fn kav_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Where these targets build: Cargo's folder for a test's own files, on
+/// the build drive, not the system's temp folder, where a run that was
+/// stopped left gigabytes of programs behind on C: (2026-11-22).
+pub fn scratch() -> PathBuf {
+    PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+}
+
+/// Deletes the built program `exe` and its symbol file (spec 10.5), 8 MB
+/// each on Windows: kept until the end, thousands of them took 20 GB.
+pub fn remove_program(exe: &Path) {
+    let _ = fs::remove_file(exe);
+    let _ = fs::remove_file(exe.with_extension("pdb"));
+    let mut symbols = exe.as_os_str().to_owned();
+    symbols.push(".debug");
+    let _ = fs::remove_file(symbols);
+}
+
 /// The program at `path`, checked, when it is one the interpreter runs
 /// (not a compile-error test or a test of `kavach test`).
 pub fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {

@@ -12,7 +12,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, runnable, stops_alike, test_args};
+use programs::{kav_files, remove_program, runnable, scratch, stops_alike, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -91,6 +91,7 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Checked {
         .args(&args)
         .output()
         .unwrap();
+    remove_program(&exe);
     let frees = FREES_ON_PANIC
         .iter()
         .any(|t| name.replace('\\', "/").ends_with(t));
@@ -490,11 +491,4 @@ fn main() ! Error uses Serial, Console {
             "native {native}: {said}"
         );
     }
-}
-
-/// Where these tests build: Cargo's folder for a test's own files, on the
-/// build drive, not the system's temp folder, where a run that was stopped
-/// left gigabytes of programs behind on C: (2026-11-22).
-fn scratch() -> PathBuf {
-    PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
 }

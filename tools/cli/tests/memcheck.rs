@@ -27,7 +27,7 @@ mod common;
 #[path = "common/programs.rs"]
 mod programs;
 
-use programs::{kav_files, runnable, test_args};
+use programs::{kav_files, remove_program, runnable, scratch, test_args};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -180,7 +180,7 @@ fn check(n: usize, path: &Path, root: &Path, out_dir: &Path) -> Option<(String, 
     cmd.env("KAVACH_CHECK_LEAKS", "1").args(&args);
     let start = Instant::now();
     let (code, late, stdout, stderr) = run_limited(cmd, &exe);
-    let _ = fs::remove_file(&exe);
+    remove_program(&exe);
     let secs = start.elapsed().as_secs_f32();
     let mut found = Vec::new();
     let error = ERRORS.iter().any(|r| stderr.contains(r));
@@ -223,8 +223,7 @@ fn programs_pass_the_memory_checker() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/conformance");
     let mut files: Vec<PathBuf> = Vec::new();
     kav_files(&root, &mut files);
-    let out_dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("kavach-memcheck-{}", std::process::id()));
+    let out_dir = scratch().join(format!("kavach-memcheck-{}", std::process::id()));
     // A working folder of its own, as in `native.rs`.
     let work = out_dir.join("work");
     fs::create_dir_all(&work).unwrap();
