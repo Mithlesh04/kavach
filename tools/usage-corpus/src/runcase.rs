@@ -178,7 +178,7 @@ fn read(id: &str, file: &str, text: &str) -> RunCase {
         }
         let rest = rest.strip_prefix(' ').unwrap_or(rest);
         if let Some(e) = rest.strip_prefix("expect ") {
-            expect_line(&mut case.expect, e.trim_end());
+            expect_line(&mut case.expect, e);
             continue;
         }
         if let Some(args) = rest.strip_prefix("args:") {
@@ -265,12 +265,21 @@ fn close(case: &mut RunCase, block: Block, mut lines: Vec<String>) {
     }
 }
 
-/// One `// expect …` line, without its `// expect `.
+/// One `// expect …` line, without its `// expect `. Spaces at the end
+/// count in an output or stderr line: a program may print them.
 fn expect_line(e: &mut Expect, line: &str) {
     if let Some(out) = line.strip_prefix("output:") {
         e.output
             .push(out.strip_prefix(' ').unwrap_or(out).to_string());
-    } else if let Some(code) = line.strip_prefix("exit:") {
+        return;
+    }
+    if let Some(err) = line.strip_prefix("stderr:") {
+        e.stderr
+            .push(err.strip_prefix(' ').unwrap_or(err).to_string());
+        return;
+    }
+    let line = line.trim_end();
+    if let Some(code) = line.strip_prefix("exit:") {
         e.exit = code.trim().parse().ok();
     } else if line == "panic" {
         e.panic = Some(String::new());
@@ -278,9 +287,6 @@ fn expect_line(e: &mut Expect, line: &str) {
         e.panic = Some(text.trim().to_string());
     } else if line == "compile error" {
         e.compile_error = true;
-    } else if let Some(err) = line.strip_prefix("stderr:") {
-        e.stderr
-            .push(err.strip_prefix(' ').unwrap_or(err).to_string());
     } else if line == "no stderr" {
         e.no_stderr = true;
     } else if line == "test pass" {
@@ -328,6 +334,15 @@ fn main() {
                 ("TZ".into(), "UTC".into())
             ]
         );
+    }
+
+    #[test]
+    fn an_output_line_keeps_its_spaces_at_the_end() {
+        let text =
+            "// Item: print\n// expect output: /search | \n// expect panic \n\nfn main() {}\n";
+        let case = parse("print/edges#a", "x", text, true);
+        assert_eq!(case.expect.output, ["/search | "]);
+        assert_eq!(case.expect.panic.as_deref(), Some(""));
     }
 
     #[test]
