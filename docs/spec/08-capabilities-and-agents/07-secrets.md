@@ -34,7 +34,7 @@ A few cases follow from these rules (for a maintainer's review):
 
 - **Types.** Whether a field is `secret` is part of a type made from a record (2.24). `User only password` and `(password: String)` are two types, in a list, an optional, a tuple, a type argument or a function's type too, so neither fits where the other is expected.
 - **Errors.** The error of a built-in conversion or method quotes what it was given, so one made from a secret is a secret. In `Int(card) catch e => …`, `e` is one. `try Int(card)` and `spawn Int(card)`, which pass it on, are refused, and so is `fail card`.
-- **Methods.** In a method called on a secret, `self` is the secret. The method may give it back, as the result is a secret anyway. When it lets `self` go where no secret may, the call on the secret is refused, and the message says where. The standard library's methods are trusted, as the built-in ones are.
+- **Methods.** In a method called on a secret, `self` is the secret. The method may give it back, as the result is a secret anyway. When it lets `self` go where no secret may, the call on the secret is refused, and the message says where. A `secret` field's value is dropped as a secret, so its type's `drop` (6.1) is checked in the same way, and the field is refused. The standard library's methods are trusted, as the built-in ones are.
 - **Function values.** A function with `-> secret T` can't be a function value: its type couldn't say so.
 - **Interfaces.** Where an interface's method takes a `secret` parameter, so does each method that implements it.
 
@@ -84,3 +84,7 @@ fn main() ! Error uses Env {
 ```
 
 A lambda can't return a secret: a function type has no way to say so, so a named function with `-> secret T` does it.
+
+## Open questions
+
+- **Numbers in a panic.** A panic shows the number it is about, so one made from a secret gets out: `Int8(pin)` says `77317731 doesn't fit in Int8`, and `xs[pin]` and `pin * pin` show it too. Should such a panic leave its values out where they are made from a secret? Until then, convert with `catch`, whose error is a secret.

@@ -86,6 +86,9 @@ impl Checker<'_> {
     /// where a value is made without the field (`defaults_filled`).
     pub(crate) fn field_defaults(&mut self, owner: DefId, fields: &[Field], infos: &[FieldInfo]) {
         for (field, info) in fields.iter().zip(infos) {
+            if info.secret {
+                self.note_secret_drop(field, &info.ty);
+            }
             if let Some(default) = &field.default {
                 self.caps.outside = Some((owner, Some(info.name.clone())));
                 self.check_expect(default, &info.ty);

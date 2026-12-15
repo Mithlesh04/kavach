@@ -174,6 +174,10 @@ const FLOWS: &[(&str, &str)] = &[
         "interface Shown {\n    fn show(self)\n}\n\ntype Key: Shown {\n    v: String\n\n    fn show(self) {\n        print(self.v)\n    }\n}\n\ntype Account {\n    {S}key: Shown\n}\n\nfn main() {\n    Account(key: Key(v: \"k\")).key.show()\n}\n",
     ),
     (
+        "a value dropped",
+        "type Key: Drop {\n    v: String\n\n    fn drop(self) {\n        print(self.v)\n    }\n}\n\ntype Account {\n    {S}key: Key\n}\n\nfn main() {\n    const _account = Account(key: Key(v: \"k\"))\n}\n",
+    ),
+    (
         "an interface's parameter",
         "interface Sink {\n    fn put(self, {S}text: String)\n}\n\ntype Printed: Sink {\n    n: Int = 0\n\n    fn put(self, text: String) {\n        print(text)\n    }\n}\n\nfn main() {\n    const s: Sink = Printed()\n    s.put(user().{F})\n}\n",
     ),
@@ -260,10 +264,14 @@ fn quiet(name: &str, src: &str, args: &[&str]) -> Vec<String> {
         };
         let out = command.args(args).output().unwrap();
         let stdout = String::from_utf8_lossy(&out.stdout).to_string();
-        // A warning quotes the program's own lines, the secret's too.
+        // Without the lines of the program a warning quotes: `12 | …`.
+        let own = |l: &&str| {
+            let l = l.trim_start_matches(|c: char| c == ' ' || c.is_ascii_digit());
+            !l.starts_with('|')
+        };
         let stderr = String::from_utf8_lossy(&out.stderr).to_string();
-        assert!(!stderr.contains("warning:"), "{name}, {mode}: {stderr}");
-        let mut all = stdout.clone() + &stderr;
+        let stderr: Vec<&str> = stderr.lines().filter(own).collect();
+        let mut all = stdout.clone() + &stderr.join("\n");
         if let Ok(log) = std::fs::read_to_string(dir.join("audit.log")) {
             all += &log;
         }

@@ -265,7 +265,7 @@ impl Checker<'_> {
 }
 
 /// The records, unions and other declared types in `ty`, at any depth.
-fn adts(ty: &Ty, out: &mut Vec<usize>) {
+pub(crate) fn adts(ty: &Ty, out: &mut Vec<usize>) {
     match ty {
         Ty::Adt(d, ts) => {
             out.push(*d);

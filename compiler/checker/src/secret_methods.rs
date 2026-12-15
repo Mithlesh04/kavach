@@ -10,7 +10,8 @@
 
 use crate::checker::{Checker, FnSig};
 use crate::secret_flow::{Reach, made_of};
-use kavach_ast::{Expr, Span};
+use crate::ty::Ty;
+use kavach_ast::{Expr, Field, Span};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::HashSet;
 
@@ -50,6 +51,30 @@ impl Checker<'_> {
             span,
             name: name.to_string(),
         });
+    }
+
+    /// A `secret` field's value is dropped while it is a secret: its
+    /// type's `drop` (spec 6.1) runs on it, as any method called on it.
+    pub(crate) fn note_secret_drop(&mut self, field: &Field, ty: &Ty) {
+        let mut held = Vec::new();
+        crate::mismatch::adts(&self.inf.resolve(ty), &mut held);
+        for def in held {
+            let drop = self.methods.get(&def).and_then(|ms| ms.get("drop"));
+            let Some(method) = drop
+                .and_then(|s| s.def)
+                .filter(|_| self.drop_types.contains(&def))
+            else {
+                continue;
+            };
+            self.secret_flow.self_calls.push(SelfCall {
+                method,
+                now: true,
+                from: Vec::new(),
+                receiver: field.name.name.clone(),
+                span: field.name.span,
+                name: "drop".to_string(),
+            });
+        }
     }
 
     /// The errors of the methods called on a secret that let it go where

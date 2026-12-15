@@ -254,7 +254,7 @@ impl Checker<'_> {
                 let name = &h.name;
                 self.error(
                     span,
-                    Code::Check,
+                    Code::Secret,
                     format!("`{name}` of {what} isn't `secret`, and in {theirs} it is: write `secret {name}` (spec 8.7)"),
                 );
             }
