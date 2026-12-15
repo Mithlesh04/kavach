@@ -82,16 +82,28 @@ pub(super) fn combinations(text: &str, matrix: &Table, values: &[Table]) -> Vec<
         .collect()
 }
 
+/// The most fields that may use one another in a row: a field that uses
+/// itself stops here.
+const MAX_CHAIN: usize = 8;
+
 /// The table and row of one combination.
 fn combination(matrix: &Table, axes: &[(String, Vec<AxisValue>)], pick: &[usize]) -> (Table, Row) {
     let chosen: Vec<&AxisValue> = (axes.iter().zip(pick))
         .map(|((_, vals), &v)| &vals[v])
         .collect();
     let raw: BTreeMap<String, String> = chosen.iter().flat_map(|v| v.vars.clone()).collect();
-    let mut vars = raw.clone();
-    for value in chosen.iter().filter(|v| v.own) {
-        for (key, text) in &value.vars {
-            vars.insert(key.clone(), case::fill(text, &raw));
+    // A field may use another axis's field, which may use a third's: each
+    // pass fills the fields as written with what the last pass gave.
+    let mut vars = raw;
+    for _ in 0..MAX_CHAIN {
+        let last = vars.clone();
+        for value in chosen.iter().filter(|v| v.own) {
+            for (key, text) in &value.vars {
+                vars.insert(key.clone(), case::fill(text, &last));
+            }
+        }
+        if vars == last {
+            break;
         }
     }
     let id = (axes.iter().zip(&chosen))
@@ -381,5 +393,19 @@ bind = ["let", "const"]
         assert_eq!(found[1].1.vars["fill.code"], "[const]");
         assert!(found[2].0.contains_key("expect_panic"));
         assert!(!found[2].0.contains_key("expect_output"));
+    }
+
+    /// `{place.code}` uses `{op.code}`, which uses `{ty.sample}`; doubled
+    /// braces become one at any depth.
+    #[test]
+    fn a_field_uses_a_field_that_uses_another() {
+        let text = r#"template = "{place.code}"
+[axes]
+ty = [{ name = "int", sample = "7" }]
+op = [{ name = "same", code = "`{{x}}` == {ty.sample}" }]
+place = [{ name = "if", code = "if {op.code} { {{y}} }" }]"#;
+        let table: Table = text.parse().unwrap();
+        let (_, row) = &combinations(text, &table, &[])[0];
+        assert_eq!(row.vars["place.code"], "if `{x}` == 7 { {y} }");
     }
 }
