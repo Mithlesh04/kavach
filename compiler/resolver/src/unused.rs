@@ -28,7 +28,9 @@ impl Resolver {
     /// for, one a library offers, or a program that looks at its types'
     /// members, with `Order.members()` or `x.has_member("pay")` (14.32).
     pub(crate) fn warn_unused_methods(&mut self, file: &File) {
-        let looked_at = ["members", "has_member"].iter().any(|m| self.members.contains(*m));
+        let looked_at = ["members", "has_member"]
+            .iter()
+            .any(|m| self.members.contains(*m));
         if !self.res.errors.is_empty() || looked_at {
             return;
         }
