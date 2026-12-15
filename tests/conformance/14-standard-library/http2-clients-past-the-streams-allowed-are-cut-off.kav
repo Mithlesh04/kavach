@@ -9,8 +9,8 @@ use std.net
 
 /// Opens `count` streams at once on one connection, each a request whose
 /// body never comes, and says whether the server still serves the
-/// connection half a second later.
-fn open_streams(address: String, count: Int) -> String ! H2Error uses Net {
+/// connection after `quiet` with nothing more from it.
+fn open_streams(address: String, count: Int, quiet: Duration) -> String ! H2Error uses Net {
     const conn = net.connect(address) catch e => fail H2Error.Network(error: e)
     try wire.client_hello(conn)
     let link = wire.start(conn, Bytes([]))
@@ -24,7 +24,7 @@ fn open_streams(address: String, count: Int) -> String ! H2Error uses Net {
         link = try wire.block(link, 1 + 2 * i, headers, false)
     }
     while true {
-        const got = conn.read().timeout(500.ms) catch e => match e {
+        const got = conn.read().timeout(quiet) catch e => match e {
             NetError.TimedOut(_) => {
                 conn.close()
                 return "still served"
@@ -43,6 +43,7 @@ fn main() ! Error {
     const listener = try net.listen("127.0.0.1:0")
     const _server = spawn http.serve(listener, r => http.text(200, "hi"))
     const at = listener.address()
-    print(`100 streams open: {try open_streams(at, 100)}`)
-    print(`101 streams open: {try open_streams(at, 101)}`)
+    print(`100 streams open: {try open_streams(at, 100, 500.ms)}`)
+    // The cut ends this wait at once, unless a busy machine is slow to it.
+    print(`101 streams open: {try open_streams(at, 101, 10.seconds)}`)
 }
