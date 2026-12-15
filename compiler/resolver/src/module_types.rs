@@ -127,7 +127,7 @@ impl Resolver {
             let message = format!(
                 "`{shown}.{name}` is a variant, not a type: write `{shown} only {name}` (spec 2.24)"
             );
-            self.error(variant.span, Code::Check, message);
+            self.error(variant.span, Code::WrongPlace, message);
         }
     }
 }
