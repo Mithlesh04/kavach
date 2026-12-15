@@ -98,6 +98,9 @@ impl Lexer<'_> {
     }
 
     pub(crate) fn char_literal(&mut self) {
+        if self.single_quoted_text() {
+            return;
+        }
         let start = self.pos;
         self.pos += 1;
         let value = match self.peek() {
@@ -109,11 +112,12 @@ impl Lexer<'_> {
                 );
             }
             Some('\'') => {
-                self.pos += 1;
-                return self.error_token(
-                    start,
+                self.pos = start;
+                return self.other_text(
+                    2,
+                    String::new(),
                     Code::Syntax,
-                    "empty character literal: a Char holds exactly one character",
+                    "empty character literal: a Char holds exactly one character; empty text is `\"\"`",
                 );
             }
             Some('\\') => self.escape('\''),

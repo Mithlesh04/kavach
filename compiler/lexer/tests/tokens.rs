@@ -64,8 +64,9 @@ fn characters() {
             "'a' 'क' '\\n' '\\'' '\\u{1F600}'",
             "char:'a' char:'क' char:'\\n' char:'\\'' char:'😀'",
         ),
-        ("''", "ERR"),
-        ("'ab'", "ERR"),
+        ("''", r#""< >""#),
+        // Text in single quotes: one error, then read as the text.
+        ("'ab'", r#""< text:"ab" >""#),
     ]);
 }
 

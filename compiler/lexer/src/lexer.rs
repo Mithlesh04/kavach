@@ -5,9 +5,10 @@
 //! The main loop: spaces, comments, line breaks, names and punctuation.
 //! Numbers and characters are in `literals.rs`, strings in `strings.rs`.
 
+use crate::comments::{block_comment_len, is_line_comment};
 use crate::strings::MultiLine;
 use crate::token::{Keyword, PUNCTUATION, Span, Token, TokenKind, continues_line};
-use crate::{Code, LexError, Lexed};
+use crate::{Code, FloorDivision, LexError, Lexed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum StrKind {
@@ -64,6 +65,8 @@ pub(crate) struct Lexer<'a> {
     pub(crate) multiline: Vec<MultiLine>,
     /// Where each untagged string in quotes starts (see [`Lexed::plain`]).
     pub(crate) plain: Vec<u32>,
+    /// Each `7 // 2` (see [`Lexed::floor_divisions`]).
+    pub(crate) floor_divisions: Vec<FloorDivision>,
     /// Which tags take parameters, and the open template's braces.
     pub(crate) tags: crate::tags::Tags,
 }
@@ -79,6 +82,7 @@ impl<'a> Lexer<'a> {
             in_string: None,
             multiline: Vec::new(),
             plain: Vec::new(),
+            floor_divisions: Vec::new(),
             tags,
         }
     }
@@ -115,6 +119,7 @@ impl<'a> Lexer<'a> {
             tokens: self.tokens,
             errors: self.errors,
             plain: self.plain,
+            floor_divisions: self.floor_divisions,
             text_templates: self.tags.text_templates,
         }
     }
@@ -191,7 +196,7 @@ impl<'a> Lexer<'a> {
                 // A byte order mark, as some editors write first (spec 1.1).
                 Some('\u{feff}') => self.pos += '\u{feff}'.len_utf8(),
                 Some('\n') => self.line_break(),
-                Some('/') if is_line_comment(self.rest()) => self.eat_while(|c| c != '\n'),
+                Some('/') if is_line_comment(self.rest()) => self.line_comment(),
                 Some('/') if self.rest().starts_with("/*") => self.block_comment(),
                 Some(_) => return true,
             }
@@ -248,7 +253,7 @@ impl<'a> Lexer<'a> {
                 self.error(
                     start,
                     start + 1,
-                    Code::Syntax, "a string in quotes is exactly what is written already: drop the `r` (spec 1.7)",
+                    Code::NotKavach, "a string in quotes is exactly what is written already: drop the `r` (spec 1.7)",
                 );
                 self.open_string(StrKind::Raw, 1);
             }
@@ -280,7 +285,11 @@ impl<'a> Lexer<'a> {
         } else if rest.starts_with("\"\"\"") {
             self.triple_quotes(start, "");
         } else if c == '"' {
-            self.open_string(StrKind::Raw, 1);
+            if !self.escaped_quotes() {
+                self.open_string(StrKind::Raw, 1);
+            }
+        } else if c == '#' && self.at_hash_comment() {
+            self.hash_comment();
         } else if c == '\'' {
             self.char_literal();
         } else if rest.starts_with("///") {
@@ -330,38 +339,6 @@ impl<'a> Lexer<'a> {
             self.pos += c.len_utf8();
             self.error_token(start, Code::Syntax, format!("unexpected character `{c}`"));
         }
-    }
-
-    /// A `/* … */` comment (spec 1.2), which may hold others: skipped
-    /// like spaces, its line breaks included.
-    fn block_comment(&mut self) {
-        let start = self.pos;
-        match block_comment_len(self.rest()) {
-            Some(len) => self.pos += len,
-            None => {
-                self.pos = self.src.len();
-                self.error(
-                    start,
-                    start + 2,
-                    Code::Syntax,
-                    "this `/*` comment is never closed with `*/`",
-                );
-            }
-        }
-    }
-
-    fn doc_comment(&mut self) {
-        let start = self.pos;
-        self.pos += 3;
-        if self.peek() == Some(' ') {
-            self.pos += 1;
-        }
-        let text_start = self.pos;
-        self.eat_while(|c| c != '\n');
-        let text = self.src[text_start..self.pos]
-            .trim_end_matches('\r')
-            .to_string();
-        self.push(TokenKind::DocComment(text), start);
     }
 
     fn punctuation(&mut self, kind: TokenKind, start: usize) {
@@ -443,34 +420,6 @@ impl<'a> Lexer<'a> {
             _ => false,
         }
     }
-}
-
-/// The length of the `/* … */` comment `rest` starts with, the comments
-/// inside it included; none when it is never closed.
-pub fn block_comment_len(rest: &str) -> Option<usize> {
-    let bytes = rest.as_bytes();
-    let (mut depth, mut i) = (0usize, 0);
-    while i + 1 < bytes.len() {
-        match (bytes[i], bytes[i + 1]) {
-            (b'/', b'*') => {
-                depth += 1;
-                i += 2;
-            }
-            (b'*', b'/') => {
-                depth -= 1;
-                i += 2;
-                if depth == 0 {
-                    return Some(i);
-                }
-            }
-            _ => i += 1,
-        }
-    }
-    None
-}
-
-fn is_line_comment(rest: &str) -> bool {
-    rest.starts_with("//") && (!rest.starts_with("///") || rest.starts_with("////"))
 }
 
 pub(crate) fn is_ident_start(c: char) -> bool {

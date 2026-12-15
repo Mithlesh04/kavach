@@ -8,15 +8,17 @@
 //! errors, so later stages can report many problems in one run.
 
 mod code;
+mod comments;
 mod lexer;
 mod literals;
+mod quotes;
 mod steps;
 mod strings;
 mod tags;
 mod token;
 
 pub use code::Code;
-pub use lexer::block_comment_len;
+pub use comments::block_comment_len;
 pub use token::{Keyword, Span, Token, TokenKind};
 
 /// A problem in the source text, such as an unknown character or an
@@ -43,6 +45,22 @@ pub struct Lexed {
     /// declared without `param` in the text lexed, or declared nowhere
     /// in it (spec 10.15).
     pub text_templates: Vec<u32>,
+    /// Each `7 // 2`, where the `//` starts a comment and may be meant to
+    /// divide, in order, so a later stage can warn (spec 1.2).
+    pub floor_divisions: Vec<FloorDivision>,
+}
+
+/// A value, then a comment that is only a number or a name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FloorDivision {
+    /// The value before the comment, as written.
+    pub value: String,
+    /// The number or the name in the comment.
+    pub by: String,
+    /// The comment.
+    pub span: Span,
+    /// Where the value ends.
+    pub after: u32,
 }
 
 /// Splits `src` into tokens. A tagged template has parameters only when
