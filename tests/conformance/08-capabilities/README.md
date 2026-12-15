@@ -23,6 +23,8 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.1 | [network-narrowing-needs-host-or-port.kav](network-narrowing-needs-host-or-port.kav) | `uses Net(…)` names a host, a port or both: `Net()` is not allowed. | compile error |
 | 8.1 | [methods-need-their-capabilities.kav](methods-need-their-capabilities.kav) | Calling a method needs the capabilities the method uses, as calling a function does. | compile error |
 | 8.2 | [capability-errors-have-denied.kav](capability-errors-have-denied.kav) | Every capability method declares an error type with `Denied(reason: String)`. | compile error |
+| 8.2, 2.8 | [implementations-have-every-method.kav](implementations-have-every-method.kav) | A type that says it implements a capability has each of the capability's methods. | compile error |
+| 8.2, 2.8 | [implementations-match-the-capabilitys-methods.kav](implementations-match-the-capabilitys-methods.kav) | An implementation's methods take the capability's parameters, give its value and fail as it does; only their `uses` is their own, and one that never fails may leave out the error. | compile error |
 | 8.2 | [capability-calls-outside-agents-are-denied.kav](capability-calls-outside-agents-are-denied.kav) | Outside a running agent, a declared capability call fails with `Denied`. | runs |
 | 8.3 | [agent-handlers-need-can.kav](agent-handlers-need-can.kav) | A handler may only use what its agent lists in `can`, also through functions it calls. | compile error |
 | 8.8 | [agent-start-takes-each-implementation.kav](agent-start-takes-each-implementation.kav) | `start` takes one implementation for every declared capability the agent can use. | compile error |

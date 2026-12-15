@@ -26,6 +26,16 @@ type StripePayments: Payments {
 }
 ```
 
+An implementation keeps the promise as an interface's does (2.8): it has each of the capability's methods, with the same parameters, value and error, or it is a compile error. Its `uses` is its own, and a method that never fails may leave out its error (for a maintainer's review), as only a refusal can fail that call:
+
+```kavach
+type FixedPayments: Payments {   // error: it needs the method `charge`
+    fn refund(self, order_id: Int, amount: Decimal) -> Receipt ! PaymentError {
+        Receipt(id: "r1")
+    }
+}
+```
+
 Capabilities can be granted whole (`Payments`) or per method (`Payments.refund`).
 
 Every capability call can be refused (by a `limit`, an approval, or because nothing implements the capability here). So every capability method declares an error type, and that type is a union with the variant `Denied(reason: String)`; the compiler checks it. Writing it out keeps the refusal visible to anyone reading the code:

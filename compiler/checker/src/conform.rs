@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! A type that says it implements an interface keeps the promise (spec
-//! 2.8): it has each of the interface's methods, taking as many values,
+//! A type that says it implements an interface (spec 2.8) or a capability
+//! (8.2) keeps the promise: it has each of its methods, taking as many values,
 //! with the same `inout` parameters (3.9), failing exactly when the
 //! interface's method can fail (chapter 5), and with the same types once
 //! `Self` and the interface's type arguments are put in.
@@ -83,7 +83,8 @@ impl Checker<'_> {
                 );
                 continue;
             }
-            if self.res.defs[iface].kind != DefKind::Interface {
+            let kind = self.res.defs[iface].kind;
+            if !matches!(kind, DefKind::Interface | DefKind::Capability) {
                 continue;
             }
             let iface_name = self.res.defs[iface].name.clone();
@@ -112,7 +113,8 @@ impl Checker<'_> {
                     continue;
                 };
                 // Its `uses`, once capabilities are known (decision 0147).
-                if let (Some(m), Some(w)) = (have.def, want.def) {
+                // A capability's implementation has its own (spec 8.2).
+                if let (DefKind::Interface, Some(m), Some(w)) = (kind, have.def, want.def) {
                     self.note_implements(crate::cap_parts::Implements {
                         method: m,
                         shown: format!("{name}.{method}"),
@@ -146,7 +148,10 @@ impl Checker<'_> {
                 }
                 let theirs = format!("`{iface_shown}.{method}`");
                 self.same_types(i.span, &what, &theirs, have, &want, subst.clone());
-                if have.errors.is_some() != want.errors.is_some() {
+                // A capability's call can always be refused, so its method can
+                // fail even when this implementation never does (spec 8.2).
+                let never = kind == DefKind::Capability && have.errors.is_none();
+                if !never && have.errors.is_some() != want.errors.is_some() {
                     let (can, cant) = if want.errors.is_some() {
                         ("can't", "can")
                     } else {

@@ -1,0 +1,30 @@
+// Rule: A type that says it implements a capability has each of the capability's methods.
+// Spec: 8.2, 2.8
+// expect compile error
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Int ! PriceError
+    fn stock(item: String) -> Int ! PriceError
+}
+
+type FixedPrices: Prices {     // error: `FixedPrices` says it implements `Prices`, so it needs the method `stock`
+    fn quote(self, item: String) -> Int ! PriceError {
+        20
+    }
+}
+
+type FullPrices: Prices {
+    fn quote(self, item: String) -> Int ! PriceError {
+        20
+    }
+
+    fn stock(self, item: String) -> Int ! PriceError {
+        5
+    }
+}
+
+fn main() {
+    print("never")
+}

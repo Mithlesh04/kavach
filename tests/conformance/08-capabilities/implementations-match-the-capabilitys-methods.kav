@@ -1,0 +1,45 @@
+// Rule: An implementation's methods take the capability's parameters, give its value and fail as it does; only their `uses` is their own, and one that never fails may leave out the error.
+// Spec: 8.2, 2.8
+// expect compile error
+
+use std.fs
+
+type PriceError = Unknown | Denied(reason: String)
+
+capability Prices {
+    fn quote(item: String) -> Int ! PriceError
+}
+
+type TwoValues: Prices {     // error: `TwoValues.quote` takes 2 values, and `Prices.quote` takes 1 value: they must match
+    fn quote(self, item: String, count: Int) -> Int ! PriceError {
+        count
+    }
+}
+
+type ByNumber: Prices {
+    fn quote(self, item: Int) -> Int ! PriceError {     // error: `item` of `ByNumber.quote` is `Int`, and in `Prices.quote` it is `String`: they must match
+        item
+    }
+}
+
+type InText: Prices {
+    fn quote(self, item: String) -> String ! PriceError {     // error: `InText.quote` gives `String`, and `Prices.quote` gives `Int`: they must match
+        item
+    }
+}
+
+type NeverFails: Prices {
+    fn quote(self, item: String) -> Int {
+        20
+    }
+}
+
+type FromFile: Prices {
+    fn quote(self, item: String) -> Int ! PriceError uses Fs {
+        if fs.exists(item) { 1 } else { 0 }
+    }
+}
+
+fn main() {
+    print("never")
+}
