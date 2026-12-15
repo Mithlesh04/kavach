@@ -1,0 +1,21 @@
+// Rule: A CSV's columns are headed by the fields' JSON names; `t["name"]` takes the field's own.
+// Spec: 2.12, 14.34
+// expect output: [7, 8]
+// expect output: ["orderId", "Item Name"]
+// expect output: orderId,Item Name
+// expect output: 7,pen
+// expect output: 8,ink
+
+use std.table
+
+type Sale json camel {
+    order_id: Int
+    item: String as "Item Name"
+}
+
+fn main() ! CsvError {
+    const t = try table.parse_csv<Sale>("Item Name,orderId\npen,7\nink,8\n")
+    print(t["order_id"])
+    print(t.columns())
+    print(t.to_csv().trim())
+}

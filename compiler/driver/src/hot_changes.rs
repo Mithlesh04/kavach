@@ -249,7 +249,8 @@ fn fields_changed(
         let ty = c.src.get(f.ty.span.start as usize..f.ty.span.end as usize);
         let optional = matches!(f.ty.kind, TypeKind::Optional(_));
         let ty = ty.unwrap_or("").to_string();
-        (ty, optional, f.is_pub, f.is_read, f.is_secret)
+        let json = f.json_name().to_string();
+        (ty, optional, f.is_pub, f.is_read, f.is_secret, json)
     };
     let mut changed = Reshaped {
         name_at: 0,

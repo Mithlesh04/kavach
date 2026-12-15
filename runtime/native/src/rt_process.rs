@@ -40,7 +40,7 @@ crate::rt_data::entry!(kv_rt_process, |op, a, b, _c, code, line| {
         // In a child: the call's arguments, as a tuple of type `code`.
         RtOp::ProcessArgs => {
             let given = json::parse(&procs::arguments(), &no_limits()).unwrap_or(Tree::Null);
-            let decoded = crate::rt_json_decode::decode(&given, type_of(code), "", 0);
+            let decoded = read_state(&given, type_of(code));
             decoded.unwrap_or_else(|_| {
                 crate::rt::panic_with("this process was given wrong arguments", line)
             }) as i64
@@ -159,7 +159,7 @@ fn outcome_of(outcome: Option<String>, exit: Option<i32>, code: i64) -> i64 {
         if ty == Type::Unit {
             return 0;
         }
-        return crate::rt_json_decode::decode(&value, ty, "", 0).unwrap_or(0) as i64;
+        return read_state(&value, ty).unwrap_or(0) as i64;
     }
     let Tree::Object(mut e) = value else {
         return 0;
@@ -167,7 +167,7 @@ fn outcome_of(outcome: Option<String>, exit: Option<i32>, code: i64) -> i64 {
     let (Some((_, Tree::Int(ty))), Some((_, v))) = (e.first().cloned(), e.pop()) else {
         return 0;
     };
-    let mut error = match crate::rt_json_decode::decode(&v, type_of(ty), "", 0) {
+    let mut error = match read_state(&v, type_of(ty)) {
         Ok(error) => error as i64,
         Err(_) => {
             let text = crate::heap::first_of(&kavach_kir::Shape::Str);
@@ -183,4 +183,9 @@ fn outcome_of(outcome: Option<String>, exit: Option<i32>, code: i64) -> i64 {
     }
     crate::rt_errors::set_error(error);
     0
+}
+
+/// `t`, which another process of this program wrote, as a `ty`.
+fn read_state(t: &Tree, ty: Type) -> Result<u64, (String, String)> {
+    crate::rt_json_fields::as_state(|| crate::rt_json_decode::decode(t, ty, "", 0))
 }

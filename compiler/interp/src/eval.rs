@@ -191,11 +191,7 @@ impl<'a> Interp<'a> {
                 let mut fields = Vec::new();
                 for (name, x) in fs {
                     let value = self.eval(x)?;
-                    fields.push(crate::value::Field {
-                        name: Rc::from(name.name.as_str()),
-                        value,
-                        secret: false,
-                    });
+                    fields.push(crate::value::Field::plain(&name.name, value));
                 }
                 let name = self.made_literal(&mut fields, e.span)?;
                 self.c.made.sort_fields(&mut fields, |f| &f.name);

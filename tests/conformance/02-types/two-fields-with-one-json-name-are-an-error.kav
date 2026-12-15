@@ -1,0 +1,21 @@
+// Rule: Two fields of one record or variant with the same JSON name are a compile error.
+// Spec: 2.12
+// expect compile error
+
+type Item {
+    item_id: Int as "itemId"
+    id: Int as "itemId"       // error: `item_id` and `id` have the same JSON name, `itemId`
+    kind: String
+    kinds: String as "kind"   // error: `kind` and `kinds` have the same JSON name, `kind`
+}
+
+type Line json camel {
+    line_2: String
+    line2: String             // error: `line_2` and `line2` have the same JSON name, `line2`
+}
+
+type Step = Paid(a: Int as "x", b: Int as "x") | Waiting    // error: `a` and `b` have the same JSON name, `x`
+
+fn main() {
+    print(Line(line_2: "a", line2: "b"))
+}

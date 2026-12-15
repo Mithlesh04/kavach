@@ -37,6 +37,7 @@ fn field(name: &str, ty: Type) -> FieldShape {
         name: name.into(),
         ty,
         secret: false,
+        json: None,
     }
 }
 

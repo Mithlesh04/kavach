@@ -107,7 +107,7 @@ impl<'a> Interp<'a> {
         if matches!(&answer, Value::Variant { union, .. } if Some(*union) == ai_error) {
             return Some(Err(crate::value::Flow::Fail(answer)));
         }
-        let tree = crate::json_encode::json_encode(&answer, &self.unions);
+        let tree = crate::json_encode::json_named(&answer, &self.unions);
         if let Ok(v) = self.decode(&tree, t, "") {
             return Some(Ok(v));
         }

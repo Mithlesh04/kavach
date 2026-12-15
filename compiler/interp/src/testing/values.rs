@@ -468,11 +468,8 @@ impl<'a> Interp<'a> {
                 Pick::Edge(i) => Pick::Edge(i + n),
                 Pick::Random => Pick::Random,
             };
-            out.push(Field {
-                name: Rc::from(f.name.name.as_str()),
-                value: self.generate(&g, p, near, rng, depth + 1)?,
-                secret: f.is_secret,
-            });
+            let value = self.generate(&g, p, near, rng, depth + 1)?;
+            out.push(Field::declared(f, value));
         }
         Some(out)
     }

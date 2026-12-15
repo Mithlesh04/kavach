@@ -1,0 +1,61 @@
+// Rule: A decoding problem uses the name in the data, then says the field; an unknown name that is nearly a field's shows how to give it.
+// Spec: 2.12
+// expect output: ``: a field `userId` (`user_id`)
+// expect output: `userId`: a whole number that fits `Int` (`user_id`)
+// expect output: `home`: an object (`home_place`)
+// expect output: `home`: a field `zipCode` (`zip_code`)
+// expect output: `user_id`: no field of this name; for `user_id`, write `user_id: … as "user_id"`
+// expect output: ``: a field `userId` (`user_id`)
+// expect output: `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type
+// expect output: ``: a field `user_id`
+// expect output: ``: a field `user_id`; the data has `userId`: write `user_id: … as "userId"`, or `json camel` before the `{` of its type
+// expect output: ``: a field `user_id`; the data has `User-ID`: write `user_id: … as "User-ID"`
+// expect output: ``: invariant `user_id > 0`
+
+use std.json
+
+type Place json camel {
+    zip_code: Int
+}
+
+type User json camel {
+    user_id: Int
+    home_place?: Place as "home"
+
+    invariant user_id > 0
+}
+
+type Plain {
+    user_id: Int
+}
+
+fn show(e: JsonError) {
+    match e {
+        JsonError.Invalid(problems) => {
+            for p in problems {
+                print(`\`{p.path}\`: {p.expected}`)
+            }
+        }
+        _ => print(e),
+    }
+}
+
+fn user(text: String) {
+    const _u = json.decode<User>(text) catch e => return show(e)
+}
+
+fn plain(text: String, unknown: JsonUnknown) {
+    const _p = json.decode<Plain>(text, unknown: unknown) catch e => return show(e)
+}
+
+fn main() {
+    user("{}")
+    user(`\{"userId": "x"}`)
+    user(`\{"userId": 1, "home": 2}`)
+    user(`\{"userId": 1, "home": \{}}`)
+    user(`\{"user_id": 1}`)
+    plain(`\{"userId": 1}`, JsonUnknown.Refuse)
+    plain(`\{"userId": 1}`, JsonUnknown.Ignore)
+    plain(`\{"User-ID": 1}`, JsonUnknown.Ignore)
+    user(`\{"userId": 0}`)
+}

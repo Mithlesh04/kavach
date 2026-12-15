@@ -1,0 +1,4 @@
+[package]
+name = "a-json-name-fills-no-private-field"
+version = "0.1.0"
+edition = "2026"

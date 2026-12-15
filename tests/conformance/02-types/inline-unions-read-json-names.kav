@@ -1,0 +1,23 @@
+// Rule: An inline union is read as the first member the JSON fits, by its JSON names.
+// Spec: 2.6, 2.12
+// expect output: Cat(cat_id: 1)
+// expect output: Dog(cat_id: 2)
+// expect output: {"dogId":2}
+
+use std.json
+
+type Cat json camel {
+    cat_id: Int
+}
+
+type Dog {
+    cat_id: Int as "dogId"
+}
+
+fn main() ! JsonError {
+    const a = try json.decode<Cat | Dog>(`\{"catId": 1}`)
+    const b = try json.decode<Cat | Dog>(`\{"dogId": 2}`)
+    print(a)
+    print(b)
+    print(json.stringify(b))
+}

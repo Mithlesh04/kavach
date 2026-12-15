@@ -17,6 +17,8 @@ pub(crate) struct FieldInfo {
     pub(crate) is_pub: bool,
     /// `pub(read)` (spec 10.1): read anywhere, changed only in its module.
     pub(crate) read_only: bool,
+    /// Its name in JSON when that isn't `name` (spec 2.12).
+    pub(crate) json: Option<String>,
 }
 
 #[derive(Clone, Debug)]

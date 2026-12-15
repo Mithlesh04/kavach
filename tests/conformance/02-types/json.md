@@ -85,3 +85,17 @@ Conformance tests for spec section [2.12 Json](../../../docs/spec/02-types/12-js
 | 2.12 | [json-keys-of-variants-with-values.kav](json-keys-of-variants-with-values.kav) | A dict key that is a variant with a value is written as that value. | runs |
 | 2.12 | [json-schema-of-variants-with-values.kav](json-schema-of-variants-with-values.kav) | A schema lists an enum's texts or numbers. | runs |
 | 2.12 | [comparing-a-json-to-a-number-makes-the-number-a-json.kav](comparing-a-json-to-a-number-makes-the-number-a-json.kav) | `j == 2`, with `j` a `Json`, makes `2` a `Json` and compares the two. | runs |
+| 1.5, 2.12 | [a-camel-case-field-names-the-json-way.kav](a-camel-case-field-names-the-json-way.kav) | A field written in camelCase is refused, and the message shows how to keep that name in JSON. | compile error |
+| 2.12 | [a-json-name-is-fixed-text.kav](a-json-name-is-fixed-text.kav) | A JSON name is text in quotes, not empty, with nothing filled in, before the default. | compile error |
+| 2.12 | [a-schema-has-the-json-names.kav](a-schema-has-the-json-names.kav) | `json.schema` and `json.describe` give the fields by their JSON names. | runs |
+| 2.12 | [a-variants-field-takes-a-json-name.kav](a-variants-field-takes-a-json-name.kav) | A union variant's field takes `as` too; the variant's own name stays. | runs |
+| 2.12 | [as-names-a-field-in-json.kav](as-names-a-field-in-json.kav) | `kind: String as "type"` names one field in JSON, when reading and when writing; in code it keeps its own name. | runs |
+| 2.6, 2.12 | [inline-unions-read-json-names.kav](inline-unions-read-json-names.kav) | An inline union is read as the first member the JSON fits, by its JSON names. | runs |
+| 1.6, 2.12 | [json-and-camel-stay-ordinary-names.kav](json-and-camel-stay-ordinary-names.kav) | `json` and `camel` are keywords only before a record's `{`; everywhere else they are ordinary names. | runs |
+| 2.12 | [json-camel-is-for-the-record-it-is-on.kav](json-camel-is-for-the-record-it-is-on.kav) | `json camel` names the fields of its own record, for every type argument; a record inside it has its own names. | runs |
+| 2.12 | [json-camel-names-every-field-in-camel-case.kav](json-camel-names-every-field-in-camel-case.kav) | `json camel` on a record names its fields in camelCase in JSON: each `_` inside a name goes and the next character is a capital; a field's own `as` wins. | runs |
+| 2.12, 2.24 | [json-names-are-part-of-a-made-type.kav](json-names-are-part-of-a-made-type.kav) | A type made from a record with JSON names isn't the anonymous record of the same fields, which has none. | compile error |
+| 2.12 | [json-names-in-values-items-fields-and-texts.kav](json-names-in-values-items-fields-and-texts.kav) | `decode_value`, `items`, `decode_fields` and `decode_texts` read fields by their JSON names. | runs |
+| 2.12 | [json-problems-name-the-data-then-the-field.kav](json-problems-name-the-data-then-the-field.kav) | A decoding problem uses the name in the data, then says the field; an unknown name that is nearly a field's shows how to give it. | runs |
+| 2.12 | [two-fields-with-one-json-name-are-an-error.kav](two-fields-with-one-json-name-are-an-error.kav) | Two fields of one record or variant with the same JSON name are a compile error. | compile error |
+| 2.12, 2.24 | [types-made-from-a-record-keep-its-json-names.kav](types-made-from-a-record-keep-its-json-names.kav) | `without`, `only` and `partial` keep a record's JSON names, in the type, its values and its literals. | runs |

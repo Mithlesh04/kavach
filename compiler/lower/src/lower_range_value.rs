@@ -20,6 +20,7 @@ impl<'a> Lowerer<'a> {
             name: name.to_string(),
             ty,
             secret: false,
+            json: None,
         };
         self.shapes_intern(Shape::Record {
             name: kavach_kir::RANGE.to_string(),

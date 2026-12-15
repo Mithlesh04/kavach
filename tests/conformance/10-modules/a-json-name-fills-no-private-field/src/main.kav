@@ -1,0 +1,11 @@
+// Rule: A JSON name doesn't let data fill a private field from outside its module.
+// Spec: 2.12, 10.1
+// expect compile error
+
+use account
+use std.json
+
+fn main() {
+    const a = json.decode<account.Account>(`\{"isAdmin": true, "role": "x"}`) catch _ => return     // error: `is_admin` is private
+    print(a.role)
+}

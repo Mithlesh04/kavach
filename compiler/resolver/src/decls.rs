@@ -400,6 +400,7 @@ impl Resolver {
 
     fn fields(&mut self, fields: &[Field]) {
         let mut seen = HashSet::new();
+        self.check_json_names(fields);
         for f in fields {
             self.check_snake(&f.name, "fields");
             if !seen.insert(f.name.name.clone()) {

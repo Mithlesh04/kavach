@@ -149,11 +149,7 @@ impl<'a> Interp<'a> {
                     .map(|f| {
                         let t = self.c.field_types.get(&(*def, f.name.name.clone()));
                         let value = t.map_or(Value::Unit, |t| self.zero(t));
-                        Field {
-                            name: Rc::from(f.name.name.as_str()),
-                            value,
-                            secret: false,
-                        }
+                        Field::declared(f, value)
                     })
                     .collect();
                 let name = Rc::from(self.c.resolution.defs[*def].name.as_str());
@@ -176,11 +172,7 @@ impl<'a> Interp<'a> {
             .resolution
             .builtin_type("std.gpu", "Group")
             .unwrap_or_default();
-        let field = |name: &str, v| Field {
-            name: Rc::from(name),
-            value: Value::Int(v, Prim::Int32),
-            secret: false,
-        };
+        let field = |name: &str, v| Field::plain(name, Value::Int(v, Prim::Int32));
         let fields = vec![field("local", local), field("size", size)];
         Value::Record {
             def,

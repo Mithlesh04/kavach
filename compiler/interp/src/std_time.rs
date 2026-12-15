@@ -236,11 +236,7 @@ impl<'a> Interp<'a> {
             args: None,
             life: None,
             name: "Duration".into(),
-            fields: vec![crate::value::Field {
-                name: "ms".into(),
-                value: ms,
-                secret: false,
-            }],
+            fields: vec![crate::value::Field::plain("ms", ms)],
         })
     }
 

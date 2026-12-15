@@ -81,7 +81,8 @@ fn words(p: i64) -> Vec<i64> {
 fn value(t: &Tree, ty: Type, templates: i64, plan: &[i64], line: i32) -> i64 {
     crate::rt_json_wholes::begin(plan);
     let root = crate::rt_json_wholes::root();
-    let decoded = crate::rt_json_decode::decode_at(t, ty, "", templates, root);
+    let read = || crate::rt_json_decode::decode_at(t, ty, "", templates, root);
+    let decoded = crate::rt_json_fields::as_state(read);
     crate::rt_json_wholes::end();
     release(templates);
     match decoded {

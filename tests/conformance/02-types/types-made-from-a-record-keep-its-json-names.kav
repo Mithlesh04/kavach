@@ -1,0 +1,36 @@
+// Rule: `without`, `only` and `partial` keep a record's JSON names, in the type, its values and its literals.
+// Spec: 2.12, 2.24
+// expect output: {"userId":1,"nickName":"ash"}
+// expect output: {"userId":2}
+// expect output: (user_id: 3)
+// expect output: {"nickName":null}
+// expect output: User(user_id: 1, nick_name: none, password: <secret>)
+// expect output: Invalid(problems: [JsonProblem(path: "Password", expected: "no field of this name")])
+// expect output: {"userId":1,"nickName":"ash","Password":"<secret>"}
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    nick_name?: String
+    secret password: String as "Password"
+}
+
+fn written(u: User only user_id) -> String {
+    json.stringify(u)
+}
+
+fn main() ! JsonError {
+    const u = User(user_id: 1, nick_name: "ash", password: "s3cret")
+    print(json.stringify(u.without(password)))
+    print(written((user_id: 2)))
+    print(try json.decode<User only user_id>(`\{"userId": 3}`))
+    const changes = try json.decode<partial User without password>(`\{"nickName": null}`)
+    print(json.stringify(changes))
+    print(u with changes)
+    const _in = json.decode<User without password>(`\{"userId": 3, "Password": "x"}`) catch e => {
+        print(e)
+        (user_id: 0)
+    }
+    print(json.stringify(u))
+}

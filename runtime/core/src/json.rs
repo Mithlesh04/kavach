@@ -27,8 +27,6 @@ pub mod expected {
     pub const BYTES: &str = "base64 text";
     pub const ARRAY: &str = "an array";
     pub const OBJECT: &str = "an object";
-    /// For a field the type doesn't have (decisions 0096, 0296).
-    pub const NO_FIELD: &str = "no field of this name";
 
     /// For an integer field of type `name` (`Int`, `UInt8`…).
     pub fn integer(name: &str) -> String {
@@ -42,10 +40,6 @@ pub mod expected {
 
     pub fn items(n: usize) -> String {
         format!("an array of {n} items")
-    }
-
-    pub fn field(name: &str) -> String {
-        format!("a field `{name}`")
     }
 
     pub fn variant(union: &str) -> String {
@@ -302,6 +296,8 @@ mod period;
 mod uuid;
 pub use parse::parse_with;
 use parse::{Seen, duplicate, value_at};
+
+pub mod names;
 
 mod items;
 pub use items::{Failed as ItemsFailed, Items};

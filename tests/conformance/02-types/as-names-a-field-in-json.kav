@@ -1,0 +1,29 @@
+// Rule: `kind: String as "type"` names one field in JSON, when reading and when writing; in code it keeps its own name.
+// Spec: 2.12
+// expect output: Event(kind: "paid", content_type: "text/plain", note: none, order: "a b")
+// expect output: {"type":"paid","content-type":"text/plain","_note":null,"Order \"ID\"":"a b"}
+// expect output: paid
+// expect output: Event(kind: "unknown", content_type: "", note: "hi", order: "")
+// expect output: {"kind":"own"}
+
+use std.json
+
+type Event {
+    kind: String as "type" = "unknown"
+    content_type: String as "content-type"
+    note?: String as "_note"
+    order: String as `Order "ID"` = ""
+}
+
+type Same {
+    kind: String as "kind"
+}
+
+fn main() ! JsonError {
+    const e = try json.decode<Event>(`\{"type": "paid", "content-type": "text/plain", "Order \\"ID\\"": "a b"}`)
+    print(e)
+    print(json.stringify(e))
+    print(e.kind)
+    print(try json.decode<Event>(`\{"content-type": "", "_note": "hi"}`))
+    print(json.of(Same(kind: "own")))
+}

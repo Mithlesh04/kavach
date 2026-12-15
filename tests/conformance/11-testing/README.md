@@ -60,6 +60,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |
 | 11.9, 5.10 | [a-tensor-past-1-gb-fails-under-test.kav](a-tensor-past-1-gb-fails-under-test.kav) | Under `kavach test`, a tensor whose numbers would take more than 1 GB fails with a `MemoryError` at once, however much memory the machine has. | tests pass |
 | 11.8 | [ai-fake-gives-scripted-answers.kav](ai-fake-gives-scripted-answers.kav) | `with Ai = fake(answers: [...])` gives each `ask` the next answer; an `AiError` answer makes its `ask` fail. | tests pass |
+| 2.12, 11.8 | [ai-fake-answers-keep-their-json-names.kav](ai-fake-answers-keep-their-json-names.kav) | A scripted answer whose type has JSON names fits its `ask`. | tests pass |
 | 11.8 | [ai-fake-answers-run-out.kav](ai-fake-answers-run-out.kav) | An `ask` after the last scripted answer is a panic. | tests fail |
 | 11.8 | [approvals-are-answered-in-order.kav](approvals-are-answered-in-order.kav) | `approvals: [yes, no]` answers approval requests in order; `no` refuses the call with `Denied`. | tests pass |
 | 11.8 | [approvals-that-run-out-fail-the-test.kav](approvals-that-run-out-fail-the-test.kav) | A request after the last scripted approval is a panic, and the test fails even when the call's error is caught. | tests fail |

@@ -1,0 +1,35 @@
+// Rule: `json camel` names the fields of its own record, for every type argument; a record inside it has its own names.
+// Spec: 2.12
+// expect output: {"nextPage":2,"allItems":[{"item_id":1},{"item_id":2}]}
+// expect output: {"nextPage":1,"allItems":[{"userId":7}]}
+// expect output: 7
+// expect output: Page(next_page: 2, all_items: [Item(item_id: 1), Item(item_id: 2)])
+
+use std.json
+
+type Page<T>: Display json camel {
+    next_page: Int
+    all_items: [T]
+
+    fn show(self) -> String {
+        `Page(next_page: {self.next_page}, all_items: {self.all_items})`
+    }
+}
+
+type Item {
+    item_id: Int
+}
+
+type User json camel {
+    user_id: Int
+}
+
+fn main() ! JsonError {
+    const items = Page<Item>(next_page: 2, all_items: [Item(item_id: 1), Item(item_id: 2)])
+    const text = json.stringify(items)
+    print(text)
+    const users = try json.decode<Page<User>>(`\{"nextPage": 1, "allItems": [\{"userId": 7}]}`)
+    print(json.stringify(users))
+    print(users.all_items[0].user_id)
+    print(try json.decode<Page<Item>>(text))
+}

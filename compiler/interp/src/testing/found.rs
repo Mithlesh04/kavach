@@ -215,11 +215,8 @@ impl<'s> Reader<'s> {
                             self.expect(", ")?;
                         }
                         self.expect(&format!("{}: ", f.name.name))?;
-                        values.push(Field {
-                            name: Rc::from(f.name.name.as_str()),
-                            value: self.value(&i.gen_of(&f.ty)?, i)?,
-                            secret: f.is_secret,
-                        });
+                        let value = self.value(&i.gen_of(&f.ty)?, i)?;
+                        values.push(Field::declared(f, value));
                     }
                     self.expect(")")?;
                 }

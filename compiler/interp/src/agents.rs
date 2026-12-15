@@ -381,11 +381,7 @@ impl<'a> Interp<'a> {
         Flow::Fail(Value::Variant {
             union,
             name: "Denied".into(),
-            fields: vec![Field {
-                name: "reason".into(),
-                value: self.str_value(reason),
-                secret: false,
-            }],
+            fields: vec![Field::plain("reason", self.str_value(reason))],
             args: None,
             life: None,
         })

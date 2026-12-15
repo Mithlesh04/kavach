@@ -24,7 +24,7 @@ use std::rc::Rc;
 pub(crate) struct Fields<'a> {
     /// Each such type's fields now, in order: the name, and whether it is
     /// secret.
-    now: HashMap<DefId, Vec<(Rc<str>, bool)>>,
+    now: HashMap<DefId, Vec<Field<'a>>>,
     /// The value each added field holds in a value made before.
     defaults: HashMap<DefId, HashMap<String, Value<'a>>>,
     /// Each removed field, with why the program runs again when running
@@ -36,7 +36,7 @@ impl<'a> Fields<'a> {
     /// Whether `fields`, of a record of type `def`, are not its type's now.
     fn stale(&self, def: DefId, fields: &[Field<'a>]) -> bool {
         self.now.get(&def).is_some_and(|now| {
-            now.len() != fields.len() || now.iter().zip(fields).any(|((n, _), f)| *n != f.name)
+            now.len() != fields.len() || now.iter().zip(fields).any(|(n, f)| n.name != f.name)
         })
     }
 
@@ -119,16 +119,13 @@ impl<'a> Fields<'a> {
         let now = self.now.get(&def).map_or(&[][..], |n| n.as_slice());
         let defaults = self.defaults.get(&def);
         (now.iter())
-            .map(|(name, secret)| {
+            .map(|f| {
+                let name = &f.name;
                 let value = match old.iter().position(|f| f.name == *name) {
                     Some(i) => std::mem::replace(&mut old[i].value, Value::Unit),
                     None => (defaults.and_then(|d| d.get(&**name)).cloned()).unwrap_or(Value::Unit),
                 };
-                Field {
-                    name: Rc::clone(name),
-                    value,
-                    secret: *secret,
-                }
+                Field { value, ..f.clone() }
             })
             .collect()
     }
@@ -176,7 +173,7 @@ impl<'a> Interp<'a> {
                 }
             }
             let now = (r.fields.iter())
-                .map(|f| (Rc::from(f.name.name.as_str()), f.is_secret))
+                .map(|f| Field::declared(f, Value::Unit))
                 .collect();
             let why = |field: &String| {
                 let name = &decl.name.name;

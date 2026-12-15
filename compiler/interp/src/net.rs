@@ -351,11 +351,7 @@ impl<'a> Interp<'a> {
                     let Some(def) = self.c.resolution.std_type("ClientCert") else {
                         return Err(self.panic("`ClientCert` is missing", span));
                     };
-                    let field = |name: &str, value| crate::value::Field {
-                        name: name.into(),
-                        value,
-                        secret: false,
-                    };
+                    let field = crate::value::Field::plain;
                     let list = |i: &Self, names: &[String]| {
                         let items = names.iter().map(|s| i.str_value(s)).collect();
                         Value::List(std::rc::Rc::new(items))

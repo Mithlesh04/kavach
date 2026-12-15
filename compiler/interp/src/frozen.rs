@@ -67,15 +67,10 @@ impl<'a> Interp<'a> {
             let value = self.eval(base)?;
             let key = self.eval(&k.value)?;
             if freeze {
-                let field = |name: &str, value| Field {
-                    name: Rc::from(name),
-                    value,
-                    secret: false,
-                };
                 return Ok(Value::Record {
                     def: SEALED,
                     name: Rc::from("Sealed"),
-                    fields: vec![field("value", value), field("key", key)],
+                    fields: vec![Field::plain("value", value), Field::plain("key", key)],
                     args: None,
                     life: None,
                 });

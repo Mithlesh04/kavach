@@ -164,6 +164,8 @@ pub struct Field<'a> {
     pub name: Rc<str>,
     pub value: Value<'a>,
     pub secret: bool,
+    /// Its name in JSON when that isn't `name` (`json/names.rs`).
+    pub json: Option<Rc<str>>,
 }
 
 #[derive(Debug)]

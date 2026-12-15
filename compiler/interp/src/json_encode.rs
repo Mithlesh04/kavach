@@ -21,12 +21,25 @@ pub(crate) struct Encode<'u> {
     /// `BigInt` and `Decimal` as text, for readers that round numbers
     /// past 2^53.
     pub(crate) big_as_text: bool,
+    /// Fields by their names in JSON (`json/names.rs`), not their own.
+    pub(crate) json_names: bool,
 }
 
 /// `v` written whole: secrets kept, big numbers as numbers.
 pub(crate) fn json_encode(v: &Value<'_>, unions: &Unions<'_>) -> Tree {
     let o = Encode {
         unions: Some(unions),
+        ..Encode::default()
+    };
+    encode(v, o)
+}
+
+/// `v` written whole, with fields by their names in JSON, as
+/// `json.decode` reads them.
+pub(crate) fn json_named(v: &Value<'_>, unions: &Unions<'_>) -> Tree {
+    let o = Encode {
+        unions: Some(unions),
+        json_names: true,
         ..Encode::default()
     };
     encode(v, o)
@@ -49,7 +62,11 @@ pub(crate) fn encode(v: &Value<'_>, o: Encode) -> Tree {
                     } else {
                         encode(&f.value, o)
                     };
-                    (f.name.to_string(), value)
+                    let name = match o.json_names {
+                        true => f.json_name(),
+                        false => &f.name,
+                    };
+                    (name.to_string(), value)
                 })
                 .collect(),
         )

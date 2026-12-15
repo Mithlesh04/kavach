@@ -11,10 +11,11 @@
 use crate::calls::Args;
 use crate::generics::subst;
 use crate::interp::Interp;
+use crate::json::names::json_of;
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::Span;
+use kavach_ast::{Span, TypeBody};
 use kavach_checker::{Prim, Ty};
-use kavach_runtime_core::json::{TextKind, Tree, path_field, text_tree};
+use kavach_runtime_core::json::{TextKind, Tree, names as json_names, path_field, text_tree};
 use std::rc::Rc;
 
 /// How a field of type `ty` reads its text.
@@ -61,11 +62,12 @@ impl<'a> Interp<'a> {
             let name = name.display();
             let value = match text {
                 Value::Str(s) => {
-                    let kind = self
-                        .text_field(&t, &name)
-                        .map_or(TextKind::Text, |f| kind_of(&f));
+                    let field = self.text_field(&t, &name);
+                    let (kind, own) = field.map_or((TextKind::Text, String::new()), |(f, own)| {
+                        (kind_of(&f), own)
+                    });
                     text_tree(kind, s).unwrap_or_else(|want| {
-                        problems.push((path_field("", &name), want.to_string()));
+                        problems.push((path_field("", &name), format!("{want}{own}")));
                         Tree::Null
                     })
                 }
@@ -79,17 +81,24 @@ impl<'a> Interp<'a> {
         self.decode_tree(&Tree::Object(fields), &t, false)
     }
 
-    /// The type of field `name` of record type `t`.
-    fn text_field(&self, t: &Ty, name: &str) -> Option<Ty> {
+    /// The type of the field named `json` in JSON of record type `t`, and
+    /// its own name for a message.
+    fn text_field(&self, t: &Ty, json: &str) -> Option<(Ty, String)> {
         match t {
             Ty::Adt(def, args) => {
+                let Some(TypeBody::Record(r)) = self.records.get(def).map(|d| &d.body) else {
+                    return None;
+                };
+                let f = r.fields.iter().find(|f| f.json_name() == json)?;
+                let name = f.name.name.as_str();
                 let params = self.type_params(*def, args);
-                self.field_ty(*def, name).map(|f| subst(&f, &params))
+                let ty = self.field_ty(*def, name).map(|f| subst(&f, &params))?;
+                Some((ty, json_names::own(name, json_of(f))))
             }
-            Ty::Anon(fields, _) => fields
-                .iter()
-                .find(|(n, _)| n == name)
-                .map(|(_, f)| f.clone()),
+            Ty::Anon(fields, made) => (fields.iter())
+                .map(|(n, f)| (n, f, made.json_name(n)))
+                .find(|(n, _, j)| j.unwrap_or(n) == json)
+                .map(|(n, f, j)| (f.clone(), json_names::own(n, j))),
             _ => None,
         }
     }

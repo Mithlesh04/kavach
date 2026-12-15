@@ -274,15 +274,17 @@ impl<'c> Schemas<'c> {
                 let mut required = Vec::new();
                 let mut fs: Vec<&(String, Ty)> = fs.iter().collect();
                 self.c.made.sort_fields(&mut fs, |f| &f.0);
-                for (name, ty) in fs {
+                for (own, ty) in fs {
+                    // By its name in JSON (spec 2.12, *JSON names*).
+                    let name = made.json_name(own).unwrap_or(own);
                     let ty = match self.apply(ty) {
-                        Ty::Optional(inner) if made.is_partial() && !made.can_clear(name) => {
-                            properties.push((name.clone(), self.schema(&inner)?));
+                        Ty::Optional(inner) if made.is_partial() && !made.can_clear(own) => {
+                            properties.push((name.to_string(), self.schema(&inner)?));
                             continue;
                         }
                         ty => ty,
                     };
-                    properties.push((name.clone(), self.schema(&ty)?));
+                    properties.push((name.to_string(), self.schema(&ty)?));
                     if !matches!(ty, Ty::Optional(_)) {
                         required.push(text(name));
                     }
@@ -384,8 +386,8 @@ impl<'c> Schemas<'c> {
         let mut properties = Vec::new();
         let mut required = Vec::new();
         for f in fields {
-            let name = f.name.name.clone();
-            let ty = self.c.field_types.get(&(def, name.clone()))?;
+            let name = f.json_name().to_string();
+            let ty = self.c.field_types.get(&(def, f.name.name.clone()))?;
             let mut s = self.schema(ty)?;
             if !f.docs.is_empty()
                 && let Tree::Object(parts) = &mut s

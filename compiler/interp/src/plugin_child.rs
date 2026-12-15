@@ -11,7 +11,7 @@
 //! shapes. All runs on the thread that calls, which starts no other.
 
 use crate::interp::{Interp, OUT_OF_BUDGET};
-use crate::json_encode::json_encode;
+use crate::json_encode::json_named;
 use crate::tasks;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, Span};
@@ -109,8 +109,8 @@ impl Calls<'_, '_> {
         let result = i.call_fn(f, None, given, f.name.span);
         i.step_limit = None;
         let reply = match result {
-            Ok(v) | Err(Flow::Return(v)) => ok(f, &json_encode(&v, &i.unions)),
-            Err(Flow::Fail(e)) => variant("Err", "error", json_encode(&e, &i.unions)),
+            Ok(v) | Err(Flow::Return(v)) => ok(f, &json_named(&v, &i.unions)),
+            Err(Flow::Fail(e)) => variant("Err", "error", json_named(&e, &i.unions)),
             Err(Flow::Panic(m, _)) if m == OUT_OF_BUDGET => {
                 denied(&format!("it ran out of steps: {steps}"))
             }
@@ -167,7 +167,7 @@ impl<'a> Interp<'a> {
         named: Vec<(String, Value<'a>)>,
     ) -> Eval<'a> {
         let fields = (named.iter())
-            .map(|(n, v)| (n.clone(), json_encode(v, &self.unions)))
+            .map(|(n, v)| (n.clone(), json_named(v, &self.unions)))
             .collect();
         let args = json::write(&Tree::Object(fields), 0);
         let Some(ask) = self.plugin_ask.as_mut() else {

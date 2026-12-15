@@ -1,0 +1,16 @@
+// Rule: A type made from a record with JSON names isn't the anonymous record of the same fields, which has none.
+// Spec: 2.12, 2.24
+// expect compile error
+
+type User json camel {
+    user_id: Int
+}
+
+fn plain(u: (user_id: Int)) -> Int {
+    u.user_id
+}
+
+fn main() {
+    const u = User(user_id: 1)
+    print(plain(u.only(user_id)))      // error: (user_id: Int as "userId")
+}

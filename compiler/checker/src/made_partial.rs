@@ -48,6 +48,7 @@ impl Checker<'_> {
             secret: (fields.iter().filter(|f| f.secret))
                 .map(|f| f.name.clone())
                 .collect(),
+            json: crate::made_types::json_names(&fields),
             partial: Some(clearable),
         };
         let ty = Ty::Anon(fs, Made(Some(Arc::new(made))));

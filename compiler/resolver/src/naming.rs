@@ -3,7 +3,10 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Naming styles (spec 1.5): `snake_case` for values, `PascalCase` for
-//! types, and a warning for names that mix look-alike scripts.
+//! types, and a warning for names that mix look-alike scripts. Also the
+//! names fields have in JSON (spec 2.12), which must differ.
+
+use kavach_ast::{Code, Field};
 
 /// The `snake_case` spelling of `name`, if it isn't already snake_case.
 pub fn snake_case_fix(name: &str) -> Option<String> {
@@ -78,4 +81,22 @@ fn script(c: char) -> Option<&'static str> {
         0xAC00..=0xD7AF => "Hangul",
         _ => "other",
     })
+}
+
+impl crate::resolver::Resolver {
+    /// Two of `fields` with one name in JSON are an error (spec 2.12).
+    pub(crate) fn check_json_names(&mut self, fields: &[Field]) {
+        for (i, f) in fields.iter().enumerate() {
+            let json = f.json_name();
+            let first = (fields[..i].iter()).find(|g| g.json_name() == json);
+            if let Some(g) = first.filter(|g| g.name.name != f.name.name) {
+                let message = format!(
+                    "`{}` and `{}` have the same JSON name, `{json}`: give one another with `as \"…\"` after its type (spec 2.12)",
+                    g.name.name, f.name.name
+                );
+                let at = f.json.as_ref().unwrap_or(&f.name).span;
+                self.error(at, Code::Duplicate, message);
+            }
+        }
+    }
 }

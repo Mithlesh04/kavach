@@ -153,6 +153,7 @@ impl Parser<'_> {
                 kind: TypeKind::List(Box::new(named("Int", 6))),
                 span: at(6),
             },
+            json: None,
             default: None,
             is_pub: false,
             is_read: false,
@@ -165,6 +166,7 @@ impl Parser<'_> {
             invariants: Vec::new(),
             distinct: false,
             c_union: false,
+            json_camel: false,
         };
         Item {
             kind: ItemKind::Type(TypeDecl {

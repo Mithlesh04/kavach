@@ -11,6 +11,7 @@ use crate::calls::Args;
 use crate::enums::is_carried;
 use crate::generics::subst;
 use crate::interp::Interp;
+use crate::json::names::{self, json_of, key};
 use crate::map::MapValue;
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::{TypeBody, VariantValue};
@@ -122,16 +123,8 @@ impl<'a> Interp<'a> {
                 def: self.c.resolution.std_type("JsonProblem").unwrap_or(0),
                 name: Rc::from("JsonProblem"),
                 fields: vec![
-                    Field {
-                        name: Rc::from("path"),
-                        value: self.str_value(path),
-                        secret: false,
-                    },
-                    Field {
-                        name: Rc::from("expected"),
-                        value: self.str_value(want),
-                        secret: false,
-                    },
+                    Field::plain("path", self.str_value(path)),
+                    Field::plain("expected", self.str_value(want)),
                 ],
                 args: None,
                 life: None,
@@ -143,8 +136,14 @@ impl<'a> Interp<'a> {
 
     /// A problem at `path`, where decoding wanted `want`: noted, with an
     /// empty value in its place, while every problem is collected;
-    /// otherwise the error at once.
+    /// otherwise the error at once. A field's value named another way in
+    /// JSON says the field's own name too.
     pub(crate) fn problem(&self, path: &str, want: &str) -> Decoded<'a> {
+        self.no_field_at(path, &names::with_own(path, want))
+    }
+
+    /// The same for a field missing from the object at `path`.
+    pub(crate) fn no_field_at(&self, path: &str, want: &str) -> Decoded<'a> {
         let noted = PROBLEMS.with(|p| match p.borrow_mut().as_mut() {
             Some(all) => {
                 all.push((path.to_string(), want.to_string()));
@@ -174,13 +173,13 @@ impl<'a> Interp<'a> {
                     out.push((path.to_string(), format!("invariant `{text}`")));
                 }
                 for f in fields.clone() {
-                    self.invariants_broken(&f.value, &path_field(path, &f.name), out)?;
+                    self.invariants_broken(&f.value, &path_field(path, f.json_name()), out)?;
                 }
             }
             Value::Variant { name, fields, .. } => {
                 let at = path_field(path, name);
                 for f in fields.clone() {
-                    self.invariants_broken(&f.value, &path_field(&at, &f.name), out)?;
+                    self.invariants_broken(&f.value, &path_field(&at, f.json_name()), out)?;
                 }
             }
             Value::List(items) => {
@@ -446,26 +445,28 @@ impl<'a> Interp<'a> {
         // A field the type doesn't have (decision 0296).
         if !ignoring_unknown() {
             for (k, _) in given {
-                if !declared.iter().any(|f| f.name.name == *k) {
-                    self.problem(&path_field(path, k), expected::NO_FIELD)?;
+                if !declared.iter().any(|f| key(&f.name.name, json_of(f)) == k) {
+                    let all = declared.iter().map(|f| (f.name.name.as_str(), json_of(f)));
+                    let want = json::names::no_field(k, all);
+                    self.problem(&path_field(path, k), &want)?;
                 }
             }
         }
         for f in declared {
             let name = f.name.name.as_str();
             let ty = self.field_ty(owner, name).map(|t| subst(&t, params));
-            let at = path_field(path, name);
-            let value = match (given.iter().find(|(k, _)| k == name), &f.default, &ty) {
-                (Some((_, t)), _, Some(ty)) => self.decode(t, ty, &at)?,
+            let json = json_of(f);
+            let at = path_field(path, key(name, json));
+            let found = given.iter().find(|(k, _)| k == key(name, json));
+            let value = match (found, &f.default, &ty) {
+                (Some((_, t)), _, Some(ty)) => {
+                    self.as_field(&at, name, json, |i| i.decode(t, ty, &at))?
+                }
                 (None, Some(d), _) => self.eval(d)?,
                 (None, None, Some(Ty::Optional(_))) => Value::None,
-                _ => self.problem(path, &expected::field(name))?,
+                _ => self.no_field_at(path, &names::missing(name, json, given))?,
             };
-            out.push(Field {
-                name: Rc::from(name),
-                value,
-                secret: f.is_secret,
-            });
+            out.push(Field::declared(f, value));
         }
         Ok(out)
     }

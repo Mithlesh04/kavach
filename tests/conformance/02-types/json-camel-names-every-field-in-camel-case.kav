@@ -1,0 +1,27 @@
+// Rule: `json camel` on a record names its fields in camelCase in JSON: each `_` inside a name goes and the next character is a capital; a field's own `as` wins.
+// Spec: 2.12
+// expect output: {"id":0,"userId":1,"createdAtMs":2,"userUrl":3,"line2":4,"x1Y":5,"aB":6,"_id":7,"type_":8,"userURL":9,"last_seen":10}
+// expect output: true
+
+use std.json
+
+type Names json camel {
+    id: Int
+    user_id: Int
+    created_at_ms: Int
+    user_url: Int
+    line_2: Int
+    x_1_y: Int
+    a__b: Int
+    _id: Int
+    type_: Int
+    home_url: Int as "userURL"
+    last_seen: Int as "last_seen"
+}
+
+fn main() ! JsonError {
+    const n = Names(id: 0, user_id: 1, created_at_ms: 2, user_url: 3, line_2: 4, x_1_y: 5, a__b: 6, _id: 7, type_: 8, home_url: 9, last_seen: 10)
+    const text = json.stringify(n)
+    print(text)
+    print((try json.decode<Names>(text)) == n)
+}

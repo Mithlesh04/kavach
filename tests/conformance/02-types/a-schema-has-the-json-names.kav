@@ -1,0 +1,22 @@
+// Rule: `json.schema` and `json.describe` give the fields by their JSON names.
+// Spec: 2.12
+// expect output: {"type":"object","properties":{"userId":{"type":"integer"},"type":{"type":"string"}},"required":["userId"],"additionalProperties":false}
+// expect output: {"userId":{"type":"integer"}}
+// expect output: {"userId":{"type":"integer"},"type":{"type":"string"}}
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    kind: String as "type" = "guest"
+}
+
+fn save(u: User) {
+    print(u)
+}
+
+fn main() {
+    print(json.schema<User>())
+    print(json.schema<partial User without kind>().get("properties"))
+    print(json.describe(save).params[0].schema.get("properties"))
+}

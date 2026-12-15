@@ -19,6 +19,8 @@ use kavach_resolver::DefId;
 use kavach_runtime_core::json::{self, Error, Limits, Tree};
 use std::rc::Rc;
 
+pub(crate) mod names;
+
 thread_local! {
     /// The `Json` union of the program being run, for printing.
     static JSON: std::cell::Cell<Option<DefId>> = const { std::cell::Cell::new(None) };
@@ -68,6 +70,7 @@ fn written<'u>(big_as_text: &Option<Value<'_>>, unions: &'u Unions<'u>) -> Encod
         unions: Some(unions),
         hide_secrets: true,
         big_as_text: matches!(big_as_text, Some(Value::Bool(true))),
+        json_names: true,
     }
 }
 
@@ -300,11 +303,7 @@ impl<'a> Interp<'a> {
             name: Rc::from(name),
             fields: fields
                 .into_iter()
-                .map(|(n, value)| Field {
-                    name: Rc::from(n),
-                    value,
-                    secret: false,
-                })
+                .map(|(n, value)| Field::plain(n, value))
                 .collect(),
             args: None,
             life: None,

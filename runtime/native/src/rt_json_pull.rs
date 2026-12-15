@@ -300,7 +300,7 @@ fn fields_of(
             Ok(None) => break false,
             Err(_) => break true,
         };
-        let Some(i) = fields.iter().position(|f| f.name == *name) else {
+        let Some(i) = fields.iter().position(|f| f.json_name() == &*name) else {
             // Refused unknown fields are reported by the slower decoder.
             let ignore = crate::rt_json_decode::IGNORE.with(std::cell::Cell::get);
             if !ignore || r.skip().is_err() {

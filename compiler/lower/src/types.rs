@@ -233,6 +233,7 @@ impl Lowerer<'_> {
                             name: n.clone(),
                             ty: self.kir_type(t, span)?,
                             secret: made.is_secret(n),
+                            json: made.json_name(n).map(str::to_string),
                         })
                     })
                     .collect::<Lowered<Vec<_>>>()?;
@@ -362,6 +363,7 @@ impl Lowerer<'_> {
                         name: f.name.name.clone(),
                         ty: l.written_type(&f.ty)?,
                         secret: f.is_secret,
+                        json: f.json.as_ref().map(|j| j.name.clone()),
                     })
                 })
                 .collect()

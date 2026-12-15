@@ -55,12 +55,15 @@ pub fn decode_texts(a: i64, b: i64, c: i64, code: i64, line: i32) -> i64 {
     let mut problems = Vec::new();
     for (name, text) in names.iter().zip(texts.iter()) {
         let name = with_str(*name as i64, str::to_string);
-        let kind =
-            (fields.iter().find(|f| f.name == name)).map_or(TextKind::Text, |f| kind_of(f.ty));
+        let field = fields.iter().find(|f| f.json_name() == name);
+        let kind = field.map_or(TextKind::Text, |f| kind_of(f.ty));
         let value = match *text {
             0 => Tree::Null,
             t => with_str(t as i64, |s| text_tree(kind, s)).unwrap_or_else(|want| {
-                problems.push((path_field("", &name), want.to_string()));
+                let own = field.map_or(String::new(), |f| {
+                    kavach_runtime_core::json::names::own(&f.name, f.json.as_deref())
+                });
+                problems.push((path_field("", &name), format!("{want}{own}")));
                 Tree::Null
             }),
         };

@@ -104,7 +104,7 @@ impl<'a> Interp<'a> {
         let value = if ty == Ty::Unit {
             Value::Unit
         } else {
-            self.decode(&tree, &ty, "")
+            self.as_state(|i| i.decode(&tree, &ty, ""))
                 .map_err(|_| self.panic("the journal holds a value of another type", span))?
         };
         if failed {
@@ -256,7 +256,7 @@ impl<'a> Interp<'a> {
                     return Err(self.panic("the journal can't hold this handler's arguments", span));
                 };
                 let v = self
-                    .decode(t, &ty, "")
+                    .as_state(|i| i.decode(t, &ty, ""))
                     .map_err(|_| self.panic("the journal holds a value of another type", span))?;
                 args.push((None, v));
             }

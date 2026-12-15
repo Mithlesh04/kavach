@@ -16,6 +16,7 @@ impl Parser<'_> {
         let name = self.ident("a type name");
         let generics = self.generic_params();
         let implements = self.implements();
+        let camel = self.json_camel();
         let body = if self.eat(&TokenKind::Eq) {
             // `type Point = (x: Int, y: Int)` (spec 2.14), and `type Item
             // = String | [Int]`, an inline union only types can make (2.6).
@@ -42,6 +43,7 @@ impl Parser<'_> {
                         span,
                     },
                     ty: self.type_expr(),
+                    json: None,
                     default: None,
                     is_pub: true,
                     is_read: false,
@@ -54,6 +56,7 @@ impl Parser<'_> {
                     invariants: Vec::new(),
                     distinct: true,
                     c_union: false,
+                    json_camel: false,
                 };
                 return TypeDecl {
                     name,
@@ -68,7 +71,9 @@ impl Parser<'_> {
             }
             TypeBody::Union(variants)
         } else if self.at(&TokenKind::LBrace) {
-            TypeBody::Record(self.record_body())
+            let mut record = self.record_body();
+            record.json_camel = camel;
+            TypeBody::Record(record)
         } else {
             self.error_here(Code::Syntax, "expected `=` and variants, or `{` and fields");
             TypeBody::Union(Vec::new())
@@ -269,7 +274,11 @@ impl Parser<'_> {
         let may_skip = self.eat(&TokenKind::Question);
         self.expect(&TokenKind::Colon, "`:` and the field's type");
         let mut ty = self.type_expr();
+        let mut json = self.json_name(&name);
         let mut default = self.eat(&TokenKind::Eq).then(|| self.expr());
+        if json.is_none() && default.is_some() {
+            json = self.late_json_name(&name);
+        }
         if may_skip {
             if matches!(ty.kind, TypeKind::Optional(_)) {
                 let message = format!(
@@ -299,6 +308,7 @@ impl Parser<'_> {
         Field {
             name,
             ty,
+            json,
             default,
             is_pub,
             is_read,
@@ -314,6 +324,7 @@ impl Parser<'_> {
             invariants: Vec::new(),
             distinct: false,
             c_union: false,
+            json_camel: false,
         };
         let mut invariant = None;
         self.members(|p| {
@@ -354,7 +365,11 @@ impl Parser<'_> {
                         _ => None,
                     };
                     match keyword {
-                        Some(k) => p.error_here(Code::Syntax, keyword_as_name(k, "a field name")),
+                        Some(k) => {
+                            let message = keyword_as_name(k, "a field name");
+                            let json = format!("in JSON it can be `{k}`: `kind: … as \"{k}\"`");
+                            p.error_here(Code::Syntax, format!("{message}; {json} (spec 2.12)"));
+                        }
                         None => {
                             p.error_here(Code::Syntax, "expected a field, a method or an invariant")
                         }

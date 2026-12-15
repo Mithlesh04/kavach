@@ -56,11 +56,7 @@ impl<'a> Interp<'a> {
             name: Rc::from(self.c.resolution.defs[def].name.as_str()),
             fields: names
                 .zip(values)
-                .map(|(name, value)| Field {
-                    name: Rc::from(name),
-                    value,
-                    secret: false,
-                })
+                .map(|(name, value)| Field::plain(name, value))
                 .collect(),
             args: None,
             life: None,

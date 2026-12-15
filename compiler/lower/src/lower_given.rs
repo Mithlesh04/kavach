@@ -52,6 +52,7 @@ impl<'a> Lowerer<'a> {
                     name: "it".into(),
                     ty,
                     secret: false,
+                    json: None,
                 }],
                 value: None,
             });

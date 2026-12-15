@@ -141,6 +141,7 @@ pub fn json_op(op: RtOp, a: i64, b: i64, c: i64, code: i64) -> i64 {
         let o = crate::rt_json_write::Encode {
             hide_secrets: true,
             big_as_text: big != 0,
+            json_names: true,
         };
         let text = crate::rt_json_write::text_of(slots(a)[0] as i64, item, indent, o);
         drop(held);

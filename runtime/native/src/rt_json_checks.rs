@@ -95,7 +95,7 @@ fn walk(slot: u64, ty: Type, path: &str, out: &mut Vec<(String, String)>) {
             }
             let held: Vec<u64> = slots(p).to_vec();
             for (f, v) in fields.iter().zip(held) {
-                walk(v, f.ty, &path_field(path, &f.name), out);
+                walk(v, f.ty, &path_field(path, f.json_name()), out);
             }
         }
         Shape::Union { variants, .. } => {
@@ -105,7 +105,7 @@ fn walk(slot: u64, ty: Type, path: &str, out: &mut Vec<(String, String)>) {
             let at = path_field(path, &v.name);
             let held: Vec<u64> = slots(p).to_vec();
             for (f, value) in v.fields.iter().zip(held) {
-                walk(value, f.ty, &path_field(&at, &f.name), out);
+                walk(value, f.ty, &path_field(&at, f.json_name()), out);
             }
         }
         Shape::List(item) if item.is_ref() => {

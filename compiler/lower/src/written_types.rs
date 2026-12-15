@@ -216,6 +216,7 @@ impl Lowerer<'_> {
                             name: n.name.clone(),
                             ty: self.written_type(t)?,
                             secret: false,
+                            json: None,
                         })
                     })
                     .collect::<Lowered<Vec<_>>>()?;

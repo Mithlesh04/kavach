@@ -1,0 +1,14 @@
+// Rule: A scripted answer whose type has JSON names fits its `ask`.
+// Spec: 2.12, 11.8
+// expect test pass
+
+type Verdict json camel {
+    is_spam: Bool
+    kind: String as "type"
+}
+
+test "a scripted verdict" uses Ai with Ai = fake(answers: [Verdict(is_spam: true, kind: "ad")]) {
+    const v = try ask<Verdict>("Is it spam?")
+    assert v.is_spam
+    assert v.kind == "ad"
+}

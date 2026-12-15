@@ -1,0 +1,40 @@
+// Rule: `read_json`, `json_response`, `get_json` and `post_json` use the fields' JSON names.
+// Spec: 2.12, 14.11
+// expect output: server read 7 of paid
+// expect output: {"userId":7,"type":"paid"}
+// expect output: Event(user_id: 8, kind: "seen")
+// expect output: true
+
+use std.http
+use std.json
+use std.net
+
+pub type Event json camel {
+    user_id: Int
+    kind: String as "type"
+}
+
+pub type Plain {
+    user_id: Int
+}
+
+fn events(r: Request) -> Response {
+    if r.method == "GET" {
+        return http.json_response(200, json.of(Event(user_id: 8, kind: "seen")))
+    }
+    const e = http.read_json<Event>(r) catch e => return http.text(400, `{e}`)
+    print(`server read {e.user_id} of {e.kind}`)
+    http.json_response(200, json.of(e))
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn http.serve(listener, events)
+    const base = `http://{listener.address()}`
+    print(try http.post_json<Json>(base, json.of(Event(user_id: 7, kind: "paid"))))
+    print(try http.get_json<Event>(base))
+    const _plain = http.get_json<Plain>(base) catch e => {
+        print(`{e}`.contains("the data has `userId`"))
+        Plain(user_id: 0)
+    }
+}

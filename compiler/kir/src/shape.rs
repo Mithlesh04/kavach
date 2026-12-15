@@ -91,6 +91,15 @@ pub struct FieldShape {
     pub name: String,
     pub ty: Type,
     pub secret: bool,
+    /// Its name in JSON when that isn't `name` (spec 2.12).
+    pub json: Option<String>,
+}
+
+impl FieldShape {
+    /// Its name in JSON (spec 2.12).
+    pub fn json_name(&self) -> &str {
+        self.json.as_deref().unwrap_or(&self.name)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

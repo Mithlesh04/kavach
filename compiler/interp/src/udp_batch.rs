@@ -71,11 +71,7 @@ impl<'a> Interp<'a> {
         let Some(def) = self.c.resolution.std_type("Datagram") else {
             return Err(self.panic("`Datagram` is missing", span));
         };
-        let field = |name: &str, value| Field {
-            name: name.into(),
-            value,
-            secret: false,
-        };
+        let field = Field::plain;
         Ok(Value::Record {
             def,
             args: None,

@@ -21,11 +21,13 @@ fn unshared_records_become_locals() {
                 name: "x".into(),
                 ty: Type::I64,
                 secret: false,
+                json: None,
             },
             FieldShape {
                 name: "y".into(),
                 ty: Type::I64,
                 secret: false,
+                json: None,
             },
         ],
     }];
@@ -116,6 +118,7 @@ fn a_shared_record_stays_whole() {
             name: "x".into(),
             ty: Type::I64,
             secret: false,
+            json: None,
         }],
     }];
     let rec = Type::Ref(0);
@@ -233,6 +236,7 @@ fn point_shapes() -> Vec<Shape> {
         name: name.into(),
         ty: Type::I64,
         secret: false,
+        json: None,
     };
     vec![
         Shape::Record {
@@ -391,6 +395,7 @@ fn a_record_of_records_splits_into_numbers() {
         name: name.into(),
         ty: Type::Ref(0),
         secret: false,
+        json: None,
     };
     shapes.push(Shape::Record {
         drop: false,

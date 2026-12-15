@@ -46,6 +46,8 @@ fn while(n: Int) -> Int {    // error: `while` is a keyword, so it can't name a 
 | `distinct` | After `type Name =`, before a type: a distinct type, `type RequestId = distinct String` (2.21) |
 | `without`, `only` | In a type, after a record or union type, before field names, member types or variant names: `User without password`, `Item only Int` (2.24). `u.without(password)`, `u.only(id)` and a `partial` value's `has(nick)` are methods |
 | `partial` | In a type, before a record type: every field may be left out, `partial User` (2.24) |
+| `json` | After a type's name (and its parameters and interfaces), before `camel`: the record's fields have camelCase names in JSON, `type Event json camel { … }` (2.12) |
+| `camel` | After that `json` (2.12) |
 | `library` | After `extern c`, before a name: a C library loaded while the program runs (10.7) |
 | `union` | Inside an `extern` block, before a name and `{`: a C union (10.7) |
 | `read`, `out` | In parentheses after `pub`: `pub(read)`, `pub(out)` (10.1) |

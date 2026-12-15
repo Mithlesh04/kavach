@@ -1,0 +1,11 @@
+// Rule: A field written in camelCase is refused, and the message shows how to keep that name in JSON.
+// Spec: 1.5, 2.12
+// expect compile error
+
+type User {
+    userId: Int      // error: fields use snake_case: write `user_id`; for JSON that has `userId`, write `user_id: … as "userId"`
+}
+
+fn main() {
+    print(1)
+}

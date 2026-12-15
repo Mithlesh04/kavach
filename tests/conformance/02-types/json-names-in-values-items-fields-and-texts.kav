@@ -1,0 +1,33 @@
+// Rule: `decode_value`, `items`, `decode_fields` and `decode_texts` read fields by their JSON names.
+// Spec: 2.12
+// expect output: User(user_id: 1, kind: "a")
+// expect output: [2, 3]
+// expect output: User(user_id: 4, kind: "b")
+// expect output: User(user_id: 5, kind: "c")
+// expect output: Invalid(problems: [JsonProblem(path: "userId", expected: "a whole number (`user_id`)")])
+// expect output: ["5", "c"]
+
+use std.json
+
+type User json camel {
+    user_id: Int
+    kind: String as "type" = "a"
+}
+
+fn main() ! Error {
+    print(try json.decode_value<User>({"userId": 1}))
+    const parts = [`[\{"userId": 2}, \{"us`.bytes(), `erId": 3}]`.bytes()]
+    let ids: [Int] = []
+    for u in try json.items<User>(parts) {
+        ids.push(u.user_id)
+    }
+    print(ids)
+    print(try json.decode_fields<User>(["userId", "type"], [json.of(4), json.of("b")]))
+    const u = try json.decode_texts<User>(["type", "userId"], ["c", "5"])
+    print(u)
+    const _wrong = json.decode_texts<User>(["userId"], ["five"]) catch e => {
+        print(e)
+        u
+    }
+    print(json.encode_texts(u))
+}

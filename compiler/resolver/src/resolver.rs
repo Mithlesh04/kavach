@@ -440,10 +440,17 @@ impl Resolver {
     /// `what` is the plural shown in the message: "variables", "functions"…
     pub(crate) fn check_snake(&mut self, ident: &Ident, what: &str) {
         if let Some(fixed) = snake_case_fix(&ident.name) {
+            let json = match what {
+                "fields" => format!(
+                    "; for JSON that has `{0}`, write `{fixed}: … as \"{0}\"` (spec 2.12)",
+                    ident.name
+                ),
+                _ => String::new(),
+            };
             self.error(
                 ident.span,
                 Code::Style,
-                format!("{what} use snake_case: write `{fixed}`"),
+                format!("{what} use snake_case: write `{fixed}`{json}"),
             );
             self.res.name_fixes.push((ident.span, fixed));
         }

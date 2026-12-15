@@ -320,11 +320,7 @@ impl<'a> Interp<'a> {
             Err(_) => Value::None,
         };
         let model = self.str_value(&asked.model);
-        let field = |name: &str, value| crate::value::Field {
-            name: std::rc::Rc::from(name),
-            value,
-            secret: false,
-        };
+        let field = crate::value::Field::plain;
         Ok(Value::Record {
             def: *def,
             name: std::rc::Rc::from("Asked"),

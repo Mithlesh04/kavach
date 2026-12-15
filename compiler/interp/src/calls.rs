@@ -274,11 +274,7 @@ impl<'a> Interp<'a> {
                 (None, Some(d)) => self.eval_default(d)?,
                 (None, None) => Value::Unit,
             };
-            fields.push(Field {
-                name: Rc::from(f.name.name.as_str()),
-                value,
-                secret: f.is_secret,
-            });
+            fields.push(Field::declared(f, value));
         }
         let value = match variant {
             Some(v) => {

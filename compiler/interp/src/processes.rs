@@ -139,7 +139,7 @@ impl<'a> Interp<'a> {
         if key == "ok" {
             return match ok {
                 Ty::Unit => Ok(Value::Unit),
-                ok => self.decode(&value, &ok, "the process's result"),
+                ok => self.as_state(|i| i.decode(&value, &ok, "the process's result")),
             };
         }
         let error = match value {
@@ -150,7 +150,8 @@ impl<'a> Interp<'a> {
                     Tree::Int(d) => d as usize,
                     _ => 0,
                 };
-                self.decode(&value, &Ty::Adt(def, Vec::new()), "the process's error")?
+                let ty = Ty::Adt(def, Vec::new());
+                self.as_state(|i| i.decode(&value, &ty, "the process's error"))?
             }
             Tree::Object(mut e) => match e.pop() {
                 Some((_, Tree::Text(t))) => Value::BuiltinError(t.into()),
@@ -202,7 +203,7 @@ impl<'a> Interp<'a> {
                 t => t.clone(),
             });
             let v = match ty {
-                Some(ty) => self.decode(item, &ty, "an argument")?,
+                Some(ty) => self.as_state(|i| i.decode(item, &ty, "an argument"))?,
                 None => Value::Unit,
             };
             values.push((None, v));

@@ -7,11 +7,12 @@
 //! type gets the default values of the fields it leaves out.
 
 use crate::interp::Interp;
+use crate::json::names::{self, key};
 use crate::partial_values::{left_out, record_name};
 use crate::value::{Eval, Field, Flow, Value};
 use kavach_ast::*;
 use kavach_checker::{Made, Ty};
-use kavach_runtime_core::json::{Tree, expected, path_field};
+use kavach_runtime_core::json::{Tree, path_field};
 use std::rc::Rc;
 
 impl<'a> Interp<'a> {
@@ -82,7 +83,7 @@ impl<'a> Interp<'a> {
         }
         let made = made.clone();
         for f in fields.iter_mut() {
-            f.secret = made.is_secret(&f.name);
+            *f = Field::made(&made, &f.name, std::mem::replace(&mut f.value, Value::Unit));
         }
         for (name, _) in all {
             if fields.iter().any(|f| *f.name == **name) {
@@ -116,11 +117,7 @@ impl<'a> Interp<'a> {
             Some(default) => self.eval(default)?,
             None => Value::None,
         };
-        fields.push(Field {
-            name: Rc::from(name),
-            value,
-            secret: made.is_secret(name),
-        });
+        fields.push(Field::made(made, name, value));
         Ok(())
     }
 
@@ -136,21 +133,27 @@ impl<'a> Interp<'a> {
     ) -> Eval<'a> {
         if !crate::json_decode::ignoring_unknown() {
             for (k, _) in given {
-                if !fs.iter().any(|(n, _)| n == k) {
-                    self.problem(&path_field(path, k), expected::NO_FIELD)?;
+                if !fs.iter().any(|(n, _)| key(n, made.json_name(n)) == k) {
+                    let names = fs.iter().map(|(n, _)| (n.as_str(), made.json_name(n)));
+                    let want = kavach_runtime_core::json::names::no_field(k, names);
+                    self.problem(&path_field(path, k), &want)?;
                 }
             }
         }
         let mut fields = Vec::new();
         for (name, ty) in fs {
-            let at = path_field(path, name);
-            let value = match given.iter().find(|(k, _)| k == name) {
-                // `partial` (2.24): `null` clears a field that can be cleared.
-                Some((_, t)) if made.is_partial() && !made.can_clear(name) => match ty {
-                    Ty::Optional(inner) => self.decode(t, inner, &at)?,
-                    _ => self.decode(t, ty, &at)?,
-                },
-                Some((_, t)) => self.decode(t, ty, &at)?,
+            let json = made.json_name(name);
+            let at = path_field(path, key(name, json));
+            let value = match given.iter().find(|(k, _)| k == key(name, json)) {
+                Some((_, t)) => {
+                    let ty = match ty {
+                        // `partial` (2.24): `null` clears a field that can
+                        // be cleared.
+                        Ty::Optional(inner) if made.is_partial() && !made.can_clear(name) => inner,
+                        _ => ty,
+                    };
+                    self.as_field(&at, name, json, |i| i.decode(t, ty, &at))?
+                }
                 None if made.is_partial() => Value::Unit,
                 None if made.has_default(name) => {
                     let mut one = Vec::new();
@@ -158,13 +161,9 @@ impl<'a> Interp<'a> {
                     one.pop().map_or(Value::None, |f| f.value)
                 }
                 None if matches!(ty, Ty::Optional(_)) => Value::None,
-                None => self.problem(path, &expected::field(name))?,
+                None => self.no_field_at(path, &names::missing(name, json, given))?,
             };
-            fields.push(Field {
-                name: Rc::from(name.as_str()),
-                value,
-                secret: made.is_secret(name),
-            });
+            fields.push(Field::made(made, name, value));
         }
         self.c.made.sort_fields(&mut fields, |f| &f.name);
         Ok(Value::Record {

@@ -24,11 +24,7 @@ pub(crate) fn record_name(made: &Made) -> Rc<str> {
 
 /// Field `name` of a `partial` value of type `made`, left out.
 pub(crate) fn left_out<'a>(name: &str, made: &Made) -> Field<'a> {
-    Field {
-        name: Rc::from(name),
-        value: Value::Unit,
-        secret: made.is_secret(name),
-    }
+    Field::made(made, name, Value::Unit)
 }
 
 impl Value<'_> {

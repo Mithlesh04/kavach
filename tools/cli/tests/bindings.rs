@@ -57,7 +57,7 @@ pub type Item {
 
 pub type Order {
     items: [Item]
-    note: String?
+    text: String? as \"note\"
 }
 
 pub(out) fn total(order: Order) -> Int {

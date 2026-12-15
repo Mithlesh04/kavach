@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Dicts and tuples in `ask<T>` (spec 8.4): they travel in a wire shape
-//! of their own, and the program sees only the dict or the tuple. End to
+//! Dicts, tuples and JSON names in `ask<T>` (spec 8.4, 2.12): dicts and
+//! tuples travel in a wire shape of their own, and the program sees only
+//! the dict or the tuple. End to
 //! end against a fake server on this machine (`KAVACH_AI_URL`): no real
 //! API is called. Each test runs with the interpreter and as native code.
 
@@ -136,5 +137,39 @@ fn main() {
         let (out, sent) = asked(program, &[past, places, fine], native);
         assert_eq!(out, "4\n1.25\n", "native: {native}");
         assert_eq!(sent.len(), 3, "native: {native}");
+    }
+}
+
+/// The prompt, the schema and the answer use the fields' JSON names
+/// (spec 2.12).
+#[test]
+fn an_answer_is_read_by_its_json_names() {
+    let program = "type Verdict json camel {
+    is_spam: Bool
+    kind: String as \"type\"
+}
+
+fn main() {
+    const v = ask<Verdict>(\"Is it spam?\") catch e => {
+        print(`failed: {e}`)
+        return
+    }
+    print(v)
+}
+";
+    let answers = [
+        r#"{"is_spam":true,"kind":"ad"}"#,
+        r#"{"isSpam":true,"type":"ad"}"#,
+    ];
+    for native in MODES {
+        let (out, sent) = asked(program, &answers, native);
+        assert_eq!(
+            out, "Verdict(is_spam: true, kind: \"ad\")\n",
+            "native: {native}"
+        );
+        let short = r#"{\"isSpam\": bool, \"type\": string}"#;
+        assert!(sent[0].contains(short), "native: {native}: {}", sent[0]);
+        let schema = r#""required":["isSpam","type"]"#;
+        assert!(sent[1].contains(schema), "native: {native}: {}", sent[1]);
     }
 }

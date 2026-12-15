@@ -26,6 +26,7 @@ impl<'a> Lowerer<'a> {
             name: kavach_kir::GIVEN.to_string(),
             ty: Type::I64,
             secret: false,
+            json: None,
         });
         format!("{}{clearable}", kavach_kir::PARTIAL)
     }

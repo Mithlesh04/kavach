@@ -1,0 +1,19 @@
+// Rule: A union variant's field takes `as` too; the variant's own name stays.
+// Spec: 2.12
+// expect output: {"Paid":{"orderId":7,"type":"card"}}
+// expect output: Paid(order_id: 7, kind: "card")
+// expect output: Invalid(problems: [JsonProblem(path: "Paid.orderId", expected: "a whole number that fits `Int` (`order_id`)"), JsonProblem(path: "Paid", expected: "a field `type` (`kind`)")])
+
+use std.json
+
+type Step = Paid(order_id: Int as "orderId", kind: String as "type") | Waiting
+
+fn main() ! JsonError {
+    const text = json.stringify(Step.Paid(order_id: 7, kind: "card"))
+    print(text)
+    print(try json.decode<Step>(text))
+    const _wrong = json.decode<Step>(`\{"Paid": \{"orderId": "x"}}`) catch e => {
+        print(e)
+        Step.Waiting
+    }
+}

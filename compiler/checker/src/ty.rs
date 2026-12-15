@@ -195,8 +195,8 @@ pub enum Ty {
 
 /// What a type made from a record (`User without password`, spec 2.24)
 /// keeps besides its fields' types. Empty for an anonymous record written
-/// out. Types are equal whatever their `Made`, but for being `partial`:
-/// the shape is the type.
+/// out. Types are equal whatever their `Made`, but for being `partial`
+/// and for other names in JSON: the shape is the type.
 #[derive(Clone, Debug, Default)]
 pub struct Made(pub Option<std::sync::Arc<MadeFrom>>);
 
@@ -212,6 +212,9 @@ pub struct MadeFrom {
     pub defaults: Vec<String>,
     /// The kept fields marked `secret` (2.11).
     pub secret: Vec<String>,
+    /// The kept fields named another way in JSON, with that name (spec
+    /// 2.12), sorted.
+    pub json: Vec<(String, String)>,
     /// For `partial R`: the fields that can be cleared, those optional in
     /// `R` (spec 2.24). Each field of a value is left out, given or
     /// cleared.
@@ -220,7 +223,7 @@ pub struct MadeFrom {
 
 impl PartialEq for Made {
     fn eq(&self, other: &Made) -> bool {
-        self.is_partial() == other.is_partial()
+        self.is_partial() == other.is_partial() && self.json() == other.json()
     }
 }
 
@@ -265,6 +268,17 @@ impl Made {
         self.0
             .as_ref()
             .is_some_and(|m| m.secret.iter().any(|s| s == name))
+    }
+
+    fn json(&self) -> &[(String, String)] {
+        self.0.as_ref().map_or(&[], |m| &m.json)
+    }
+
+    /// The name of field `name` in JSON, when it isn't its own (spec 2.12).
+    pub fn json_name(&self, name: &str) -> Option<&str> {
+        (self.json().iter())
+            .find(|(n, _)| n == name)
+            .map(|(_, j)| j.as_str())
     }
 
     /// Whether field `name` may be left out of a literal.

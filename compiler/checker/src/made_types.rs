@@ -85,6 +85,18 @@ impl MadeFacts {
     }
 }
 
+/// The fields of a made type with another name in JSON (spec 2.12),
+/// sorted, as equal types have equal names.
+pub(crate) fn json_names<'f>(
+    fields: impl IntoIterator<Item = &'f FieldInfo>,
+) -> Vec<(String, String)> {
+    let mut names: Vec<(String, String)> = (fields.into_iter())
+        .filter_map(|f| Some((f.name.clone(), f.json.clone()?)))
+        .collect();
+    names.sort();
+    names
+}
+
 impl Checker<'_> {
     /// Notes every record's fields as written, before any type is worked
     /// out: a form may name a record declared later (spec 2.24).
@@ -194,6 +206,7 @@ impl Checker<'_> {
             secret: (kept.iter().filter(|f| f.secret))
                 .map(|f| f.name.clone())
                 .collect(),
+            json: json_names(kept.iter().copied()),
             // A form of a `partial` type is one too (spec 2.24).
             partial: self.clearable_in(ty).map(|c| {
                 (c.into_iter())
@@ -228,6 +241,7 @@ impl Checker<'_> {
                     .map(|(name, ty)| FieldInfo {
                         has_default: made.has_default(&name),
                         secret: made.is_secret(&name),
+                        json: made.json_name(&name).map(str::to_string),
                         name,
                         ty,
                         is_pub: true,

@@ -177,7 +177,9 @@ fn messages_point_at_the_problem() {
         ),
         (
             "type Order {\n    agent: String\n}",
-            &["2: `agent` is a keyword, so it can't name a field: choose another name"],
+            &[
+                "2: `agent` is a keyword, so it can't name a field: choose another name; in JSON it can be `agent`: `kind: … as \"agent\"` (spec 2.12)",
+            ],
         ),
         (
             "type match {\n    id: Int\n}",

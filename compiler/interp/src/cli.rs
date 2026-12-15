@@ -237,11 +237,7 @@ impl<'a> Interp<'a> {
                 (None, None, TypeKind::Optional(_)) => Value::None,
                 (None, None, _) => return Err(fail(format!("missing --{name}"), usage)),
             };
-            fields.push(Field {
-                name: Rc::from(f.name.name.as_str()),
-                value,
-                secret: f.is_secret,
-            });
+            fields.push(Field::declared(f, value));
         }
         Ok(fields)
     }
@@ -272,6 +268,7 @@ mod tests {
                 kind: TypeKind::Named { path, args: vec![] },
                 span,
             },
+            json: None,
             default: None,
             is_pub: true,
             is_read: false,

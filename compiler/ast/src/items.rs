@@ -230,12 +230,19 @@ pub struct RecordBody {
     /// `union Name { … }` in `extern c` (spec 10.7): C's union, whose
     /// fields all start at the same place.
     pub c_union: bool,
+    /// `json camel` (spec 2.12): the fields with no JSON name written get
+    /// the camelCase one, in `json`, from the driver.
+    pub json_camel: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Field {
     pub name: Ident,
     pub ty: TypeExpr,
+    /// Its name in JSON when that isn't its own (spec 2.12): written,
+    /// `kind: String as "type"`, or from `json camel` on its record, at
+    /// the field's name.
+    pub json: Option<Ident>,
     pub default: Option<Expr>,
     pub is_pub: bool,
     /// `pub(read)` (spec 10.1): other modules read it, only its type's
@@ -243,6 +250,13 @@ pub struct Field {
     pub is_read: bool,
     pub is_secret: bool,
     pub docs: Vec<String>,
+}
+
+impl Field {
+    /// Its name in JSON (spec 2.12).
+    pub fn json_name(&self) -> &str {
+        self.json.as_ref().unwrap_or(&self.name).name.as_str()
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]

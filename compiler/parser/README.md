@@ -16,6 +16,7 @@ assert!(parsed.errors.is_empty());
 | `src/items.rs` | Declarations: types, interfaces, `extend`, capabilities, agents (8.3), `use` |
 | `src/fns.rs` | Functions: signature clauses in their fixed order (spec 3.5), `deprecated` (12.6) |
 | `src/type_decls.rs` | `type` declarations: unions and records with fields, invariants, methods |
+| `src/json_names.rs` | A field's name in JSON: `kind: String as "type"`, and `json camel` on a record (spec 2.12) |
 | `src/loaded.rs` | The members of `extern c "name" { … }`, C functions, C variables (`const name: Ptr<T>`) and C unions (`union Name { … }`), and `extern c library Name { … }` (spec 10.7): the block made a type `Name` holding its functions' addresses, with `open` and one method per C function |
 | `src/test_decls.rs` | `test` blocks (spec 11.8): `uses`, `with` and `approvals: [yes, no]` |
 | `src/stmts.rs` | Blocks, `const`/`let`, assignment, `for`, `while`, `assert` |

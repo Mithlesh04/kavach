@@ -18,11 +18,13 @@ use kavach_runtime_core::json::{self, write_int, write_text};
 use kavach_runtime_core::{AnyDecimal, push_float};
 
 /// How a value is written: `json.of` and `json.stringify` hide secrets,
-/// and may write `BigInt` and `Decimal` as text (decision 0132).
+/// and may write `BigInt` and `Decimal` as text (decision 0132); they
+/// name fields as JSON does (2.12).
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Encode {
     pub(crate) hide_secrets: bool,
     pub(crate) big_as_text: bool,
+    pub(crate) json_names: bool,
 }
 
 /// JSON text for `slot` (borrowed) of type `ty`, indented as `json::write`.
@@ -128,10 +130,17 @@ impl Writer {
         self.out.push_str(if self.indent > 0 { ": " } else { ":" });
     }
 
+    fn field_key(&mut self, f: &FieldShape) {
+        self.key(match self.o.json_names {
+            true => f.json_name(),
+            false => &f.name,
+        });
+    }
+
     /// Declared fields, in order, from their slots.
     fn fields(&mut self, fields: &[FieldShape], items: &[u64], level: usize) {
         self.object(fields.len().min(items.len()), level, |w, i| {
-            w.key(&fields[i].name);
+            w.field_key(&fields[i]);
             // As `print` shows it (decision 0132).
             if fields[i].secret && w.o.hide_secrets {
                 return w.out.push_str("\"<secret>\"");
@@ -332,7 +341,7 @@ impl Writer {
                 let given = crate::rt_partial::given(fields, slots(p));
                 self.object(given.len(), level, |w, i| {
                     let (f, s) = given[i];
-                    w.key(&f.name);
+                    w.field_key(f);
                     match f.secret && w.o.hide_secrets {
                         true => w.out.push_str("\"<secret>\""),
                         false => w.value(s as i64, f.ty, level + 1),

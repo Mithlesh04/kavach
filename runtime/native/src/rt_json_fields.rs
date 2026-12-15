@@ -10,7 +10,44 @@ use crate::heap::{obj, release_slot, retain, slots};
 use crate::rt_json_decode::{Failed, IGNORE, decode_at, stop_at};
 use crate::shapes::shape;
 use kavach_kir::{FieldShape, Shape, Type};
-use kavach_runtime_core::json::{Tree, expected, path_field};
+use kavach_runtime_core::json::{Tree, names as json_names, path_field};
+
+thread_local! {
+    /// Whether the JSON being read is the program's own state, a journal
+    /// or what another of its processes sent, which `rt_json::encode`
+    /// writes by the fields' own names (spec 2.12, *JSON names*).
+    static STATE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// What `read` gives, reading the program's own state.
+pub(crate) fn as_state<R>(read: impl FnOnce() -> R) -> R {
+    let before = STATE.replace(true);
+    let out = read();
+    STATE.set(before);
+    out
+}
+
+/// The name of `f` in the JSON being read.
+fn key(f: &FieldShape, state: bool) -> &str {
+    match state {
+        true => &f.name,
+        false => f.json_name(),
+    }
+}
+
+/// The fields' names and JSON names, for a message about a key.
+fn names(fields: &[FieldShape]) -> impl Iterator<Item = (&str, Option<&str>)> {
+    (fields.iter()).map(|f| (f.name.as_str(), f.json.as_deref()))
+}
+
+/// `e`, a problem of field `f`'s value at path `at`, with the field's own
+/// name when the path has another (spec 2.12).
+fn at_field(f: &FieldShape, at: &str, mut e: Failed) -> Failed {
+    if e.0 == at {
+        e.1.push_str(&json_names::own(&f.name, f.json.as_deref()));
+    }
+    e
+}
 
 /// The fields of a record (of type `record`, which may have a template)
 /// or variant: each from `given`, or its default, or `none`.
@@ -23,13 +60,16 @@ pub(crate) fn decode_fields(
     nodes: &[usize],
 ) -> Result<Vec<u64>, Failed> {
     let types: Vec<Type> = fields.iter().map(|f| f.ty).collect();
+    let state = STATE.get();
+    let ignore = IGNORE.with(std::cell::Cell::get);
     // A field the type doesn't have (decision 0296).
-    if !IGNORE.with(std::cell::Cell::get) {
+    if !ignore {
         for (k, _) in given {
-            if !fields.iter().any(|f| f.name == *k)
-                && let Some(e) = stop_at((path_field(path, k), expected::NO_FIELD.to_string()))
-            {
-                return Err(e);
+            if !fields.iter().any(|f| key(f, state) == k) {
+                let want = json_names::no_field(k, names(fields));
+                if let Some(e) = stop_at((path_field(path, k), want)) {
+                    return Err(e);
+                }
             }
         }
     }
@@ -45,10 +85,10 @@ pub(crate) fn decode_fields(
     let mut mask = 0u64;
     for (i, f) in fields.iter().enumerate() {
         if let Some(name) = partial {
-            let at = path_field(path, &f.name);
+            let at = path_field(path, key(f, state));
             let node = nodes.get(i).copied().unwrap_or(0);
             let bit = 1u64.checked_shl(i as u32).unwrap_or(0);
-            let slot = match given.iter().find(|(k, _)| *k == f.name) {
+            let slot = match given.iter().find(|(k, _)| k == key(f, state)) {
                 _ if f.name == kavach_kir::GIVEN => Ok(mask),
                 None => Ok(0),
                 // `null` clears only a field that can be cleared.
@@ -66,17 +106,18 @@ pub(crate) fn decode_fields(
                     decode_at(t, f.ty, &at, templates, node)
                 }
             };
-            match slot.map_err(stop_at) {
+            match slot.map_err(|e| stop_at(at_field(f, &at, e))) {
                 Ok(s) => built.push(s),
                 Err(None) => built.push(0),
                 Err(Some(e)) => return Err(drop_all(built, &types, e)),
             }
             continue;
         }
-        let slot = match given.iter().find(|(k, _)| *k == f.name) {
+        let slot = match given.iter().find(|(k, _)| k == key(f, state)) {
             Some((_, t)) => {
                 let node = nodes.get(i).copied().unwrap_or(0);
-                decode_at(t, f.ty, &path_field(path, &f.name), templates, node)
+                let at = path_field(path, key(f, state));
+                decode_at(t, f.ty, &at, templates, node).map_err(|e| at_field(f, &at, e))
             }
             None => match template(templates, record) {
                 Some((p, defaults)) if i < 64 && defaults >> i & 1 == 1 => {
@@ -87,7 +128,12 @@ pub(crate) fn decode_fields(
                     Ok(slot)
                 }
                 _ if matches!(shape(f.ty), Shape::Optional(_)) && f.ty.is_ref() => Ok(0),
-                _ => Err((path.to_string(), expected::field(&f.name))),
+                _ => {
+                    // A refused unknown key was named above.
+                    let near = given.iter().filter(|_| ignore).map(|(k, _)| k.as_str());
+                    let want = json_names::missing(&f.name, f.json.as_deref(), near);
+                    Err((path.to_string(), want))
+                }
             },
         };
         match slot.map_err(stop_at) {

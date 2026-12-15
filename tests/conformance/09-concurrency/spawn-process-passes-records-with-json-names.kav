@@ -1,0 +1,17 @@
+// Rule: A record with JSON names goes to another process and back whole.
+// Spec: 2.12, 9.8
+// expect output: Event(user_id: 8, kind: "paid")
+
+type Event json camel {
+    user_id: Int
+    kind: String as "type"
+}
+
+fn next(e: Event) -> Event {
+    e with { user_id: e.user_id + 1 }
+}
+
+fn main() ! Error {
+    const job = spawn process next(Event(user_id: 7, kind: "paid"))
+    print(try job.wait())
+}

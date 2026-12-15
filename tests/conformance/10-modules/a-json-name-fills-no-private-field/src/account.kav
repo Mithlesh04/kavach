@@ -1,0 +1,4 @@
+pub type Account json camel {
+    pub role: String
+    is_admin: Bool = false
+}

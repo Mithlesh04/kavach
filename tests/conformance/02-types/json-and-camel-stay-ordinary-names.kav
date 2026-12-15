@@ -1,0 +1,20 @@
+// Rule: `json` and `camel` are keywords only before a record's `{`; everywhere else they are ordinary names.
+// Spec: 1.6, 2.12
+// expect output: {"json":1,"camel":2}
+// expect output: 3
+
+use std.json
+
+type Both {
+    json: Int
+    camel: Int
+}
+
+fn camel(json: Int) -> Int {
+    json + 1
+}
+
+fn main() {
+    print(json.of(Both(json: 1, camel: 2)))
+    print(camel(2))
+}

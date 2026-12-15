@@ -331,3 +331,97 @@ const none_left = json.decode<[Item]>(`[\{"name": "pen", "qty": 0}]`) catch e =>
     []
 }
 ```
+
+### JSON names
+
+Web data uses names a Kavach field can't have: `userId` (fields use `snake_case`, 1.5), `type` (a keyword, 1.6), `content-type`. Two ways to write give a field another name in JSON ([decision 0290](../../decisions/0290-json-names-of-fields.md)). Nothing is renamed unless the type says so.
+
+- `kind: String as "type"` names one field. The name goes after the field's type and before its default.
+- `json camel`, before a record's `{`, names every field of the record in camelCase: `user_id` is `userId`. A field's own `as` wins over it.
+
+```kavach
+use std.json
+
+/// A payment event, as the web service sends it.
+type Event json camel {
+    event_id: String
+    user_id: Int
+    created_at: String
+    kind: String as "type" = "unknown"
+    content_type?: String as "content-type"
+}
+
+fn main() ! JsonError {
+    const body = `\{"eventId": "ev_1", "userId": 42, "createdAt": "2026-12-16", "type": "paid"}`
+    const e = try json.decode<Event>(body)
+    print(e.user_id)                           // 42
+    print(e)                                   // Event(event_id: "ev_1", user_id: 42, created_at: "2026-12-16", kind: "paid", content_type: none)
+    print(json.stringify(e with { user_id: 7 }))
+    // {"eventId":"ev_1","userId":7,"createdAt":"2026-12-16","type":"paid","content-type":null}
+}
+```
+
+In code the field is always `user_id`: only JSON sees the other name, both when reading and when writing. The name is the only one JSON has for the field: `user_id` in the data is then a field the type doesn't have.
+
+**The camelCase rule.** Each `_` between two parts of a name goes, and the first character after it becomes a capital. Everything else stays as it is.
+
+| Field | With `json camel` | |
+|---|---|---|
+| `id` | `id` | |
+| `user_id` | `userId` | |
+| `created_at_ms` | `createdAtMs` | |
+| `user_url` | `userUrl` | An acronym is a word like any other. For `userURL`, write `user_url: String as "userURL"` |
+| `line_2`, `line2` | `line2` | A digit has no capital. Both in one record are an error, as they have one name |
+| `x_1_y` | `x1Y` | |
+| `a__b` | `aB` | A run of `_` counts as one |
+| `_id`, `type_` | `_id`, `type_` | A `_` at the start or the end stays |
+
+**Rules.**
+
+- **A name is text in quotes,** fixed when compiling, and not empty. Two fields of one record or variant with the same JSON name are a compile error.
+- **A union variant's field** takes `as` too: `Paid(order_id: Int as "orderId")`. `json camel` goes on a record only. A variant's own name isn't changed: one without fields may carry the text to write (2.6).
+- **`json camel` is for the record it is on.** A record inside it has its own names, or its own `json camel`. A generic record is named once, for every type argument.
+- **An anonymous record** (2.14) has no other names: declare a type to give them.
+- **Types made from a record** (2.24) keep its JSON names: `User without password`, `User only user_id` and `partial User` read and write `userId`. The names are part of such a type: where they differ from the fields', a record built elsewhere as `(user_id: Int)` doesn't fit it. A literal does.
+- **Everything else stays:** a `secret` field is written `"<secret>"` under its JSON name, a private field can't be filled from outside its module whatever its name, a key given twice is an error, and unknown fields are refused or skipped as above.
+
+```kavach
+type Item {
+    item_id: Int as "itemId"
+    id: Int as "itemId"        // compile error: `item_id` and `id` have the same JSON name, `itemId`
+}
+```
+
+**Where JSON names are used.**
+
+| Place | The name used |
+|---|---|
+| `json.decode`, `decode_value`, `items`, `of`, `stringify`, `schema`, `describe` | The JSON name |
+| `json.decode_fields` (a database row), `json.decode_texts` (a CSV row, a form) | The JSON name, in `names` |
+| `std.http`'s `get_json`, `read_json` and JSON responses (14.11) | The JSON name |
+| `ask<T>` (8.4) | The JSON name, in the schema the model is sent and in its answer |
+| A library's values that cross as JSON (10.10), and a plugin's (8.10) | The JSON name |
+| `std.table` (14.34) | The JSON name heads the column in a CSV and in `columns()`; `t["name"]` takes the field's name |
+| An agent's journal (8.5), `spawn process` (9.8) | The field's own name: giving a type JSON names doesn't break a run that waits to go on |
+| `print`, the audit log (8.6), log fields (14.12), `members()` (14.32), `cli.parse` (14.6) | The field's own name |
+| gRPC (14.14) | None: Protocol Buffers sends a field's number. A field may have a JSON name |
+| `kavach.toml` | Not read by `std.json`: its settings keep their names |
+
+**Errors** use the name in the data, which is the one a person looks for, and then say the field. When the data has a name that is nearly the field's, the problem shows how to give it:
+
+```kavach
+type User {
+    user_id: Int
+}
+
+type Account json camel {
+    user_id: Int
+}
+
+print(json.decode<Account>("{}") catch e => e)
+// a field `userId` (`user_id`)
+print(json.decode<Account>(`\{"userId": "x"}`) catch e => e)
+// at `userId`: a whole number that fits `Int` (`user_id`)
+print(json.decode<User>(`\{"userId": 1}`) catch e => e)
+// at `userId`: no field of this name; for `user_id`, write `user_id: … as "userId"`, or `json camel` before the `{` of its type
+```

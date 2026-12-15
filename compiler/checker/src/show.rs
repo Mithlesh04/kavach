@@ -49,9 +49,9 @@ impl Checker<'_> {
         let shown: Vec<String> = (fs.into_iter())
             .map(|(n, t)| match self.inf.resolve_keep(t) {
                 Ty::Optional(inner) if made.has_default(n) => {
-                    format!("{n}?: {}", self.show_in(&inner))
+                    format!("{n}?: {}{}", self.show_in(&inner), json_as(made, n))
                 }
-                _ => format!("{n}: {}", self.show_in(t)),
+                _ => format!("{n}: {}{}", self.show_in(t), json_as(made, n)),
             })
             .collect();
         format!("({})", shown.join(", "))
@@ -209,4 +209,11 @@ impl Checker<'_> {
             other => other.clone(),
         }
     }
+}
+
+/// ` as "userId"` after the type of field `name` when it has another name
+/// in JSON (spec 2.12), which makes its record another type.
+fn json_as(made: &Made, name: &str) -> String {
+    made.json_name(name)
+        .map_or(String::new(), |j| format!(" as \"{j}\""))
 }

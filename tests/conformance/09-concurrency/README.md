@@ -71,6 +71,7 @@ Conformance tests for spec chapter [9. Concurrency](../../../docs/spec/09-concur
 | 9.1 | [errors-that-were-read-are-not-printed.kav](errors-that-were-read-are-not-printed.kav) | A task's error that `.wait()` read is not printed again. | runs |
 | 9.1 | [a-task-panic-is-printed-once.kav](a-task-panic-is-printed-once.kav) | A task's panic passed on by `main` is printed once; the last line says the panic above ended the program. | runs |
 | 9.8 | [spawn-process-runs-a-call-in-its-own-process.kav](spawn-process-runs-a-call-in-its-own-process.kav) | `spawn process f(args)` runs the call in a process of its own: arguments in as copies, its value back, its prints in turn. | runs |
+| 2.12, 9.8 | [spawn-process-passes-records-with-json-names.kav](spawn-process-passes-records-with-json-names.kav) | A record with JSON names goes to another process and back whole. | runs |
 | 9.8 | [spawn-process-passes-bytes.kav](spawn-process-passes-bytes.kav) | `Bytes` go into and out of a `spawn process` call, as base64 text in the JSON between the processes. | runs |
 | 9.8 | [a-process-error-comes-out-of-wait.kav](a-process-error-comes-out-of-wait.kav) | The error of a `spawn process` call comes out of `.wait()`. | runs |
 | 9.8, 5.5, 5.7 | [a-process-error-keeps-its-type-and-context.kav](a-process-error-keeps-its-type-and-context.kav) | The error of a function run with `spawn process` is the one it failed with: a union's member matches as that member, and a `context` stays. | runs |
