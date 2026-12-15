@@ -58,7 +58,7 @@ const log = msg => {
 }
 ```
 
-Lambda parameter types are inferred from where the lambda is used. They may also be written, in parentheses: `(n: Int) => n * 2`.
+Lambda parameter types are inferred from where the lambda is used. They may also be written, in parentheses: `(n: Int) => n * 2`. A lambda has no contracts (7): name the function to give it one.
 
 A lambda keeps a **copy** of each outside value it uses, taken when the lambda is created. Changing the variable later doesn't change the lambda, because values are never shared (6.1). To share a changing value, use `Shared<T>` (6.2). It keeps nothing else: a lambda that uses no outside value holds none, so storing it in a `Shared` made beside it makes no cycle.
 
@@ -240,7 +240,7 @@ swap(x, y)                     // x is 2, y is 1
 ```
 
 - Inside the function, an `inout` parameter is a variable: it can be assigned and changed (`n += 1`, `items.push(4)`).
-- The argument is a place the caller could assign to: a `let` variable, or a field or list item of one (`bump(user.age)`, `bump(scores[0])`). A `const`, a value or a call is a compile error. So is a dict's entry (`bump(ages[k])`): it may be missing, and reading it gives an optional (2.2), so there is no place to give the value back to. Change the dict itself: `ages[k] = (ages[k] ?? 0) + 1`.
+- The argument is a place the caller could assign to: a `let` variable, or a field or list item of one (`bump(user.age)`, `bump(scores[0])`), but not a tuple's field (`bump(pair.0)`), a compile error (`arguments`, 13.6). A `const`, a value or a call is a compile error. So is a dict's entry (`bump(ages[k])`): it may be missing, and reading it gives an optional (2.2), so there is no place to give the value back to. Change the dict itself: `ages[k] = (ages[k] ?? 0) + 1`.
 - When the function returns, the parameter's last value goes back to that place. Nothing is shared while the function runs: it changes its own copy, so no other name sees half a change. When the function fails (chapter 5), the place keeps its old value.
 - The same variable can't be given twice in one call when one of them is `inout` (`swap(x, x)`, or `bump(x)` beside another argument naming `x`): that would be two names for one value, and is a compile error. So `swap(xs[i], xs[j])` is refused too: write `xs.swap(i, j)` (2.2) or `(xs[i], xs[j]) = (xs[j], xs[i])` (1.14), and the error says so.
 - An `inout` parameter is itself a place: a function can pass it on as `inout` to another call, a recursive one too, and every change reaches the first caller's variable:
@@ -363,7 +363,7 @@ fn main() {
 
 - **A hook isn't a function value.** `const f = use_label` is a compile error, as for a function with `inout` parameters (3.9), since a value could be called in a loop.
 - **`site_id()`** gives the id of the call running the hook, an `Int`. It is a prelude function (10.2) that only a hook's own body may call, not a lambda or `spawn` inside it. To use the id in a lambda, keep it in a `const` first.
-- **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. A call through the hook's module, `ui.use_label("a")`, is a place like a plain call (10.2). The same program gives the same ids on every run, in the interpreter and in native code.
+- **The ids.** The compiler numbers the places where hooks are called, 1, 2, 3 and on, in the order they are written in the program. With one hook's call inside another's argument, the argument's comes first, as it runs first (3.10): in `use_box(use_label("a"))`, `use_label` is 1 and `use_box` 2. A hook called from code that isn't a hook has its call's number as its id. A hook called from another hook, whose id is `outer`, has `outer * 1_000_003 + n`, where `n` is its call's number, wrapping as `wrapping_mul` and `wrapping_add` do (5.6). So a hook inside a hook has a different id for each place the outer hook is called from. A call through the hook's module, `ui.use_label("a")`, is a place like a plain call (10.2). The same program gives the same ids on every run, in the interpreter and in native code.
 
 ```kavach
 hook fn use_pair() -> (String, String) {
