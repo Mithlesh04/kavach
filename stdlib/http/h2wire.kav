@@ -16,11 +16,13 @@ pub type H2Error = Network(error: NetError) |
     Reset(stream: Int, code: Int)
 
 /// A whole message on one stream: headers, names in lower case and with
-/// the pseudo-headers such as `:status`, and the body.
+/// the pseudo-headers such as `:status`, the body, and the header fields
+/// sent after it.
 pub type H2Message {
     pub stream: Int
     pub headers: {String: String}
     pub body: Bytes
+    pub trailers: {String: String} = {:}
 }
 
 /// One side of a connection, between frames.
@@ -77,6 +79,8 @@ pub type Partial {
     pub ending: Bool
     /// The headers taken so far, each counted as HTTP/1.1 writes it.
     pub head_bytes: Int = 0
+    /// The header fields after the body.
+    pub trailers: {String: String} = {:}
 }
 
 /// What the other side has let this side send since the start, on the
@@ -326,6 +330,9 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
     const status = decoded.headers.find(h => h.name == ":status")
     const informational = if let s = status { s.value.starts_with("1") } else { false }
     if not informational {
+        // A second block is trailers (RFC 9113 8.1), kept off the headers.
+        const after_body = p.has_headers
+        let all = if after_body { p.trailers } else { p.headers }
         for h in decoded.headers {
             // Counted as HTTP/1.1 writes it, `name: value` and a line end,
             // so a short block that names one long entry many times can't
@@ -336,8 +343,9 @@ pub fn header_frame(link: Link, f: Frame) -> Link ! H2Error uses Net {
                 l.past_on = f.stream
                 return l
             }
-            p.headers[h.name] = if let old = p.headers.get(h.name) { `{old}, {h.value}` } else { h.value }
+            all[h.name] = if let old = all.get(h.name) { `{old}, {h.value}` } else { h.value }
         }
+        if after_body { p.trailers = all } else { p.headers = all }
         p.has_headers = true
     }
     l.partial[f.stream] = p
@@ -416,7 +424,7 @@ pub fn unpad(f: Frame) -> Bytes ! H2Error {
 pub fn finish(link: Link, stream: Int) -> Link {
     let l = link
     if let p = l.partial.get(stream) {
-        l.done.push(H2Message(stream: stream, headers: p.headers, body: p.body))
+        l.done.push(H2Message(stream: stream, headers: p.headers, body: p.body, trailers: p.trailers))
         l.partial.remove(stream)
     }
     l

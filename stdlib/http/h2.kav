@@ -74,7 +74,7 @@ pub fn request_within(conn: Connection, headers: [Header], body: Bytes, most_hea
     if most_body >= 0 and got.len() > most_body {
         return Within.Past(field: "max_body_bytes")
     }
-    Within.Answer(message: H2Message(stream: m.stream, headers: m.headers, body: got))
+    Within.Answer(message: H2Message(stream: m.stream, headers: m.headers, body: got, trailers: m.trailers))
 }
 
 /// Opens a request without waiting for the answer: `pull` then reads
@@ -108,8 +108,9 @@ pub fn send_trailers(link: Link, stream: Int, trailers: [Header]) -> Link ! H2Er
     try wire.block(link, stream, trailers, true)
 }
 
-/// What `pull` found: body bytes that arrived (maybe none yet), and the
-/// trailing headers once the answer ended.
+/// What `pull` found: body bytes that arrived (maybe none yet), and once
+/// the answer ended, its headers and trailers together: an answer with no
+/// body, as a gRPC error, has its status among its headers.
 pub type Pulled {
     pub link: Link
     pub data: Bytes
@@ -125,7 +126,11 @@ pub fn pull(link: Link) -> Pulled ! H2Error uses Net {
         if not l.done.is_empty() {
             const m = l.done[0]
             l.done = l.done[1:]
-            return Pulled(link: l, data: m.body, ended: true, trailers: m.headers)
+            let all = m.headers
+            for (name, value) in m.trailers {
+                all[name] = value
+            }
+            return Pulled(link: l, data: m.body, ended: true, trailers: all)
         }
         if let p = l.partial.get(1) {
             if p.body.len() > 0 {

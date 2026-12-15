@@ -9,6 +9,10 @@
 use std::collections::HashMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Whether this program has written a line to its log file.
+static WROTE: AtomicBool = AtomicBool::new(false);
 
 /// The `[log]` settings.
 #[derive(Clone, Debug, PartialEq)]
@@ -64,30 +68,47 @@ impl Settings {
 
     /// Writes `line` (without its line end) to the file, if there is one:
     /// after the time, and after setting the file aside if it would grow
-    /// past `max_bytes`.
-    pub fn to_file(&self, line: &str) {
+    /// past `max_bytes`. A file that can't be opened for the first line is
+    /// an error to panic with, so a wrong `file` doesn't lose every event
+    /// (spec 14.12); once a line was written, one that fails is dropped.
+    pub fn to_file(&self, line: &str) -> Result<(), String> {
         let Some(path) = &self.file else {
-            return;
+            return Ok(());
         };
         let entry = format!("{} {line}\n", crate::agents::utc_now());
-        let size = std::fs::metadata(path).map_or(0, |m| m.len());
+        // A folder in its place is never set aside: opening it fails.
+        let size = std::fs::metadata(path).map_or(0, |m| if m.is_file() { m.len() } else { 0 });
         if size > 0 && size + entry.len() as u64 > self.max_bytes {
             rotate(path, self.keep);
         }
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        if let Ok(mut f) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(path)
-        {
-            let _ = f.write_all(entry.as_bytes());
+        match open(path) {
+            Ok(mut f) => {
+                let _ = f.write_all(entry.as_bytes());
+                WROTE.store(true, Ordering::Relaxed);
+            }
+            Err(why) if !WROTE.load(Ordering::Relaxed) => {
+                return Err(format!(
+                    "the log file {} can't be written: {why} (spec 14.12)",
+                    path.display()
+                ));
+            }
+            Err(_) => {}
         }
+        Ok(())
     }
 }
 
-/// `path` with `.n` added: `app.log.1`.
+/// The file at `path`, made if it isn't there, to add lines to.
+fn open(path: &Path) -> std::io::Result<std::fs::File> {
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+}
+
 /// `line` as standard output shows it (spec 14.12): its level word in
 /// color when the output is a terminal and `NO_COLOR` is not set, so log
 /// files and pipes never get escape codes.
@@ -131,6 +152,7 @@ fn colored(line: &str) -> String {
     format!("\x1b[{color}m{word}\x1b[0m {rest}")
 }
 
+/// `path` with `.n` added: `app.log.1`.
 fn numbered(path: &Path, n: u32) -> PathBuf {
     let mut name = path.as_os_str().to_os_string();
     name.push(format!(".{n}"));
@@ -138,12 +160,8 @@ fn numbered(path: &Path, n: u32) -> PathBuf {
 }
 
 /// Sets `path` aside as `path.1`, moving older ones up and dropping
-/// what is past `keep` (with `keep` 0, the file is just started again).
+/// what is past `keep`, 1 or more (`kavach.toml` may not say 0).
 fn rotate(path: &Path, keep: u32) {
-    if keep == 0 {
-        let _ = std::fs::remove_file(path);
-        return;
-    }
     let _ = std::fs::remove_file(numbered(path, keep));
     for n in (1..keep).rev() {
         let _ = std::fs::rename(numbered(path, n), numbered(path, n + 1));
@@ -206,7 +224,7 @@ mod tests {
             ..Settings::default()
         };
         for line in ["INFO", "WARN", "ERR1", "ERR2"] {
-            s.to_file(line);
+            assert_eq!(s.to_file(line), Ok(()));
         }
         let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
         assert!(read(path.clone()).ends_with(" ERR2\n"));

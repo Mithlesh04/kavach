@@ -36,7 +36,7 @@ fn main() ! Error uses Net, Console {
             Header(name: "te", value: "trailers"),
         ], Bytes([]))
         conn.close()
-        print(`grpc-message: {reply.headers.get("grpc-message") ?? "none"}, x-admin: {reply.headers.get("x-admin") ?? "none"}`)
+        print(`grpc-message: {reply.trailers.get("grpc-message") ?? "none"}, x-admin: {reply.trailers.get("x-admin") ?? "none"}`)
     }
     const target = `http://{listener.address()}`
     for method in methods {

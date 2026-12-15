@@ -19,7 +19,14 @@ impl<'a> Interp<'a> {
     /// One line from `std.log` (spec 14.12): to the console and the file
     /// `[log]` in `kavach.toml` names, unless below the level for the
     /// event's type and module.
-    pub(crate) fn log_write(&mut self, level: i64, line: &str, event: &Value<'_>) {
+    /// A file that can't be written stops the program at its first event.
+    pub(crate) fn log_write(
+        &mut self,
+        level: i64,
+        line: &str,
+        event: &Value<'_>,
+        at: kavach_ast::Span,
+    ) -> Eval<'a> {
         let def = match event {
             Value::Record { def, .. } => Some(*def),
             Value::Variant { union, .. } => Some(*union),
@@ -34,19 +41,23 @@ impl<'a> Interp<'a> {
         let span = current_span(&self.fs_scopes);
         let settings = self.log_settings();
         if level < settings.level_for(&module, &name) {
-            return;
+            return Ok(Value::Unit);
         }
         if let Some((endpoint, service)) = &settings.otlp {
             let text = line.split_once(' ').map_or(line, |(_, t)| t);
             crate::otlp::export(endpoint, service, level, &name, text, span);
         }
-        settings.to_file(line);
-        if settings.console {
+        let (written, console) = (settings.to_file(line), settings.console);
+        if let Err(why) = written {
+            return Err(self.panic(why, at));
+        }
+        if console {
             self.out
                 .push_str(&kavach_runtime_core::log::for_console(line));
             self.out.push('\n');
             self.show_live();
         }
+        Ok(Value::Unit)
     }
 
     /// The `[log]` settings, from the `kavach.toml` read when compiling.

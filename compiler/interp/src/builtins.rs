@@ -96,8 +96,7 @@ impl<'a> Interp<'a> {
             };
             let line = values.next().map_or(String::new(), |v| v.display());
             let event = values.next().unwrap_or(Value::Unit);
-            self.log_write(level, &line, &event);
-            return Ok(Value::Unit);
+            return self.log_write(level, &line, &event, span);
         }
         let arg = args
             .into_iter()

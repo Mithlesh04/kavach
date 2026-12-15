@@ -88,11 +88,16 @@ impl<'a> Interp<'a> {
                 let n = font::keep_base(&bytes, &layout, size);
                 Value::Int(i128::from(n), Prim::Int)
             }
+            // A fake `System` has no fonts installed (spec 11.5, 14.31.1).
             "installed_id" => {
-                let all = font::installed_flat();
+                let all = match self.faking("System") {
+                    true => Vec::new(),
+                    false => font::installed_flat(),
+                };
                 let items: Vec<Value<'a>> = all.iter().map(|t| self.str_value(t)).collect();
                 Value::List(Rc::new(items.into()))
             }
+            "fallback_id" if self.faking("System") => Value::Int(-1, Prim::Int),
             "fallback_id" => {
                 let k = font::fallback(&first_text).map_or(-1, |k| k as i64);
                 Value::Int(i128::from(k), Prim::Int)

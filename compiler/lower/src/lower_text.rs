@@ -67,6 +67,9 @@ impl Lowerer<'_> {
             | RtOp::StrStartsWith
             | RtOp::StrEndsWith
             | RtOp::StrSplit
+            | RtOp::StrIndexOf
+            | RtOp::TextLastIndexOf
+            | RtOp::TextCount
             | RtOp::TextRemovePrefix
             | RtOp::TextRemoveSuffix
                 if values.len() == 2 && values[1].ty == Type::Char =>

@@ -1,0 +1,10 @@
+// Rule: With `with System = fake`, no font is installed: `font.installed()` gives `[]` and `font.fallback` `none`, on every machine.
+// Spec: 14.31.1, 11.8
+// expect test pass
+
+use std.font
+
+test "a machine with no fonts" uses System with System = fake {
+    assert font.installed().is_empty()
+    assert font.fallback("a") == none
+}

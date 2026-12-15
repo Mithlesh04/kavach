@@ -149,6 +149,7 @@ fn run_on(
         layout: &pipeline.get_bind_group_layout(0),
         entries: &entries,
     });
+    crate::devices::note_work(gpu.index, n as u64);
     let mut encoder = gpu.device.create_command_encoder(&Default::default());
     let timer = crate::timers::start(&gpu.device, &mut encoder, "gpu run");
     {

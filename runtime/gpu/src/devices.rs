@@ -179,6 +179,16 @@ fn open_again(i: usize, lost: &'static Gpu) -> Option<&'static Gpu> {
     Some(g)
 }
 
+/// With `KAVACH_PAR_LOG`, notes each piece of work sent to device `i`, of
+/// `n` items, so a test can tell the GPU's work from the CPU's (spec 15.5).
+pub(crate) fn note_work(i: usize, n: u64) {
+    static ON: OnceLock<bool> = OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("KAVACH_PAR_LOG").is_some()) {
+        let items = if n == 1 { "item" } else { "items" };
+        eprintln!("kavach: GPU {i} runs {n} {items}");
+    }
+}
+
 /// With `KAVACH_PAR_LOG`, notes device `i` opened, or skipped and why.
 fn note(i: usize, why_not: Option<&str>) {
     if std::env::var_os("KAVACH_PAR_LOG").is_none() {

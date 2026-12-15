@@ -110,10 +110,23 @@ impl<'a> Interp<'a> {
             match self.unsendable(&t, &prompt, &model, span)? {
                 Some(e) => Err(e),
                 // A `test` block's scripted answers come first (11.8).
-                None => match self.scripted_answer(&t, span) {
-                    Some(answer) => answer,
-                    None => Ok(self.simulate(written, &shown)),
-                },
+                None => {
+                    let (full, answer) = self.answer_type(&t, span);
+                    let given = match self.scripted_answer(&answer, span) {
+                        Some(answer) => answer,
+                        None => Ok(self.simulate(written, &shown)),
+                    };
+                    // `ai.ask_full`: no model answered, so nothing was
+                    // used, at no known cost (spec 8.4).
+                    let asked = Asked {
+                        model: model.name.clone(),
+                        ..Asked::default()
+                    };
+                    match given {
+                        Ok(v) if full => self.asked_value(v, &asked, &t, span),
+                        given => given,
+                    }
+                }
             }
         } else {
             let (result, asked) = self.ask_model(&t, &prompt, &model, span);
@@ -288,7 +301,6 @@ impl<'a> Interp<'a> {
 
     /// The `Asked<T>` (type `t`) of `ai.ask_full`: the answer `value`, and
     /// what the `ask` took, from the model that answered (spec 8.4).
-    #[cfg(feature = "system")]
     fn asked_value(
         &mut self,
         value: Value<'a>,

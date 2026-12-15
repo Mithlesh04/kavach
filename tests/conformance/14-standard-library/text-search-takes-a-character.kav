@@ -1,0 +1,11 @@
+// Rule: A text's `index_of`, `last_index_of` and `count` take a `Char` as they take text.
+// Spec: 14.2
+// expect output: 2 4 3
+// expect output: none none 0
+
+fn main() {
+    const word = "banana"
+    const letter = word[1]
+    print(word.index_of('n') ?? -1, word.last_index_of('n') ?? -1, word.count(letter))
+    print(word.index_of('z'), word.last_index_of('z'), word.count('z'))
+}

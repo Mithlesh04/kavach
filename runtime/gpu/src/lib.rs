@@ -282,6 +282,7 @@ impl Gpu {
             ],
         });
         let (x, y) = dispatch(n);
+        devices::note_work(self.index, n as u64);
         let mut encoder = self.device.create_command_encoder(&Default::default());
         let timer = timers::start(&self.device, &mut encoder, "gpu map");
         {

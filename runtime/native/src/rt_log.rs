@@ -19,7 +19,7 @@ static SETTINGS: OnceLock<Settings> = OnceLock::new();
 /// The log ops (operands owned): the settings; or a line `b` at level `a`,
 /// written when `a` is at least `c`, the event's lowest level, which the
 /// compiler worked out.
-pub fn log_op(op: RtOp, a: i64, b: i64, c: i64) -> i64 {
+pub fn log_op(op: RtOp, a: i64, b: i64, c: i64, source_line: i32) -> i64 {
     match op {
         RtOp::LogConfigure => {
             let settings = with_str(a, settings_of);
@@ -32,7 +32,9 @@ pub fn log_op(op: RtOp, a: i64, b: i64, c: i64) -> i64 {
             let settings = SETTINGS.get_or_init(Settings::default);
             if a >= c {
                 crate::rt_tasks::turn();
-                settings.to_file(&line);
+                if let Err(why) = settings.to_file(&line) {
+                    crate::rt::panic_with(&why, source_line);
+                }
                 if settings.console {
                     let shown = kavach_runtime_core::log::for_console(&line);
                     crate::rt::out(&format!("{shown}\n"));
@@ -63,7 +65,7 @@ fn settings_of(text: &str) -> Settings {
             _ => None,
         },
         max_bytes: number("max_bytes").map_or(d.max_bytes, |n| n.max(0) as u64),
-        keep: number("keep").map_or(d.keep, |n| n.clamp(0, 1000) as u32),
+        keep: number("keep").map_or(d.keep, |n| n.clamp(1, 1000) as u32),
         // Each call already carries its event's lowest level, and export
         // has its own ops (`rt_otlp.rs`).
         levels: d.levels,
@@ -73,6 +75,6 @@ fn settings_of(text: &str) -> Settings {
 
 // The group's runtime entry (`RtOp::entry`, decision 0024).
 crate::rt_data::entry!(kv_rt_log, |op, a, b, c, code, line| {
-    let _ = (code, line);
-    log_op(op, a, b, c)
+    let _ = code;
+    log_op(op, a, b, c, line)
 });

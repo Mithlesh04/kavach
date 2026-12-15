@@ -74,6 +74,29 @@ fn log_settings_choose_level_file_and_rotation() {
     }
 }
 
+/// A log file that can't be written is a panic at the first event, in the
+/// interpreter and native code, instead of every event lost.
+#[test]
+fn a_log_file_that_cannot_be_written_panics() {
+    let dir = project("unwritable");
+    // A folder where the file goes.
+    std::fs::create_dir_all(dir.join("logs/app.log")).unwrap();
+    for native in [false, true] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
+        cmd.arg("run");
+        if native {
+            cmd.arg("--native");
+        }
+        let out = cmd.arg(dir.join("src/main.kav")).output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(101), "native: {native}: {err}");
+        assert!(err.starts_with("panic: the log file "), "{err}");
+        assert!(err.contains("app.log can't be written: "), "{err}");
+        assert!(out.stdout.is_empty(), "native: {native}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// `[log.levels]`: an event type's level wins over its module's, which
 /// wins over `level`.
 #[test]

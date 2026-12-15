@@ -1,0 +1,11 @@
+// Rule: `uuid.v7()` holds a time from 1970 to the year 10889; a clock outside them is a panic that names the time.
+// Spec: 14.36
+// expect test fail
+
+use std.time
+use std.uuid
+
+test "a clock before 1970" uses Random {
+    time.freeze(-5)
+    print(uuid.v7())
+}

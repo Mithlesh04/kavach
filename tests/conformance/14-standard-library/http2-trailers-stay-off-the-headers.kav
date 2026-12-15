@@ -1,0 +1,35 @@
+// Rule: Header fields sent after an HTTP/2 body are the message's `trailers`, never among its `headers`, so a body can't add a header.
+// Spec: 14.11
+// expect output: 200, body: 4 bytes
+// expect output: checksum: none in the headers, 99 in the trailers
+
+use std.http.h2
+use std.net
+
+fn answer(listener: Listener) ! Error uses Net {
+    const conn = try listener.accept()
+    const first = try h2.next(try h2.accept(conn, Bytes([])))
+    const asked = first.message ?? return
+    const ok = [Header(name: ":status", value: "200")]
+    const begun = try h2.send_headers(first.link, asked.stream, ok)
+    const sent = try h2.send_data(begun, asked.stream, "done".bytes(), false)
+    const ended = try h2.send_trailers(sent, asked.stream, [Header(name: "checksum", value: "99")])
+    const _ = try h2.next(ended)
+}
+
+fn main() ! Error {
+    const listener = try net.listen("127.0.0.1:0")
+    const _server = spawn answer(listener)
+    const conn = try net.connect(listener.address())
+    const reply = try h2.request(conn, [
+        Header(name: ":method", value: "GET"),
+        Header(name: ":scheme", value: "http"),
+        Header(name: ":authority", value: "localhost"),
+        Header(name: ":path", value: "/"),
+    ], Bytes([]))
+    print(`{reply.headers[":status"] ?? ""}, body: {reply.body.len()} bytes`)
+    const before = reply.headers.get("checksum") ?? "none"
+    const after = reply.trailers.get("checksum") ?? "none"
+    print(`checksum: {before} in the headers, {after} in the trailers`)
+    conn.close()
+}

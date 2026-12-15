@@ -103,12 +103,17 @@ pub fn v4() -> Uuid uses Random
 
 /// A UUID ordered by time, version 7: the milliseconds since 1970-01-01
 /// UTC in its first 48 bits, then 74 random bits. Two made in the same
-/// millisecond are in a random order (spec 14.36).
+/// millisecond are in a random order (spec 14.36). A clock before 1970,
+/// or past what 48 bits hold (the year 10889), is a panic: the text
+/// would name another time.
 pub fn v7() -> Uuid uses Random
     ensure result.version() == 7
 {
     const b = random.bytes(10)
-    const ms = time.now_ms() & 0xffffffffffff
+    const ms = time.now_ms()
+    if ms < 0 or ms > 0xffffffffffff {
+        panic(`a version 7 UUID holds a time from 1970 to the year 10889, and the clock says {ms} ms since 1970 (spec 14.36)`)
+    }
     const rand_a = (Int(b[0]) * 256 + Int(b[1])) & 0xfff
     Uuid(high: ms.wrapping_mul(65_536) | 0x7000 | rand_a, low: variant(word(b, 2)))
 }

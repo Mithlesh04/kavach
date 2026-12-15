@@ -326,6 +326,23 @@ fn a_canvas_drawn_on_the_software_gpu_reads_back_its_pixels() {
     }
 }
 
+/// `KAVACH_PAR_LOG` notes each piece of work a GPU runs (spec 15.5), as
+/// the results alone are the same on the CPU; on the CPU it notes none.
+#[test]
+fn work_on_a_gpu_is_noted() {
+    if software_gpu().is_none() {
+        eprintln!("skipped: this machine has no software GPU (WARP, llvmpipe or lavapipe)");
+        return;
+    }
+    for (place, noted) in [("on", true), ("off", false)] {
+        let env = [("KAVACH_GPU", place), ("KAVACH_PAR_LOG", "1")];
+        let (_, err, code) = run(PLAIN, None, true, &env);
+        assert_eq!(code, 0, "{place}: {err}");
+        let found = (err.lines()).any(|l| l.starts_with("kavach: GPU ") && l.contains(" runs "));
+        assert_eq!(found, noted, "{place}: {err}");
+    }
+}
+
 /// Drawing opens the first GPU Vulkan lists before the other interfaces
 /// are listed (spec 15.6): the table listed later still numbers every
 /// GPU as a program that only lists them does, and doesn't open device

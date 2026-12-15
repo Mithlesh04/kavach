@@ -57,7 +57,8 @@ impl Shared {
 
     /// `sock.join_multicast(group)` (`join`) or `sock.leave_multicast(group)`,
     /// on the system's default interface. `group` is an IPv4 or IPv6
-    /// multicast address, without a port.
+    /// multicast address, without a port, of the socket's own family.
+    /// Leaving a group it isn't in does nothing (spec 14.10).
     pub fn multicast(&self, group: &str, join: bool) -> Result<(), NetFail> {
         let Some(at) = group.parse().ok().filter(IpAddr::is_multicast) else {
             return Err(NetFail::Failed("not a multicast group".into()));
@@ -69,13 +70,28 @@ impl Shared {
             #[cfg(windows)]
             let u = u.socket();
             let any = Ipv4Addr::UNSPECIFIED;
-            match (at, join) {
-                (IpAddr::V4(g), true) => u.join_multicast_v4(&g, &any),
-                (IpAddr::V4(g), false) => u.leave_multicast_v4(&g, &any),
-                (IpAddr::V6(g), true) => u.join_multicast_v6(&g, 0),
-                (IpAddr::V6(g), false) => u.leave_multicast_v6(&g, 0),
+            if u.local_addr().is_ok_and(|a| a.is_ipv4() != at.is_ipv4()) {
+                let (group, want) = match at {
+                    IpAddr::V4(_) => ("IPv4", "0.0.0.0"),
+                    IpAddr::V6(_) => ("IPv6", "[::]"),
+                };
+                return Err(NetFail::Failed(format!(
+                    "an {group} group needs a socket bound to an {group} address, such as {want}:5000"
+                )));
             }
-            .map_err(fail_of)
+            match (at, join) {
+                (IpAddr::V4(g), true) => u.join_multicast_v4(&g, &any).map_err(fail_of),
+                (IpAddr::V6(g), true) => u.join_multicast_v6(&g, 0).map_err(fail_of),
+                // The system's only complaint: the socket isn't in it.
+                (IpAddr::V4(g), false) => {
+                    let _ = u.leave_multicast_v4(&g, &any);
+                    Ok(())
+                }
+                (IpAddr::V6(g), false) => {
+                    let _ = u.leave_multicast_v6(&g, 0);
+                    Ok(())
+                }
+            }
         })
     }
 }
@@ -204,6 +220,19 @@ mod tests {
             let e = sock.multicast(not_group, true).err().map(reason);
             assert_eq!(e.as_deref(), Some("not a multicast group"), "{not_group}");
         }
+    }
+
+    /// An IPv6 group on an IPv4 socket is refused before the system is
+    /// asked, and leaving a group never joined does nothing.
+    #[test]
+    fn groups_are_of_the_sockets_family() {
+        let sock = bind("0.0.0.0:0").unwrap_or_else(|_| panic!("binds"));
+        for join in [true, false] {
+            let e = sock.multicast("ff02::1", join).err().map(reason);
+            let want = "an IPv6 group needs a socket bound to an IPv6 address, such as [::]:5000";
+            assert_eq!(e.as_deref(), Some(want));
+        }
+        assert!(sock.multicast("239.1.2.3", false).is_ok());
     }
 
     /// Needs a machine whose default interface carries multicast (one

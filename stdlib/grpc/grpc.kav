@@ -177,7 +177,8 @@ fn answer<Res>(target: String, method: String, body: Bytes) -> Res ! GrpcError u
         fail frames.from_h2(e)
     }
     o.conn.close()
-    try frames.check_status(reply.headers)
+    // An answer that is only a status has it among its headers.
+    try frames.check_status(if reply.trailers.is_empty() { reply.headers } else { reply.trailers })
     try decode<Res>(try frames.unframed(reply.body))
 }
 

@@ -178,7 +178,7 @@ impl<'a> Interp<'a> {
             RtOp::StrReplace => self.str_value(&s.replace(&given(0), &given(1))),
             RtOp::StrLines => Value::List(Rc::new(s.lines().map(|l| self.str_value(l)).collect())),
             RtOp::StrChars => Value::List(Rc::new(s.chars().map(Value::Char).collect())),
-            RtOp::StrIndexOf => self.index_of(s, &given(0)),
+            RtOp::StrIndexOf => self.index_of(s, &text(0)),
             RtOp::TextTrimStart => self.str_value(s.trim_start()),
             RtOp::TextTrimEnd => self.str_value(s.trim_end()),
             RtOp::TextCapitalize => self.str_value(&tm::capitalize(s)),

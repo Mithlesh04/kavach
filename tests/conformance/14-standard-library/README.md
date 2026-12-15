@@ -280,6 +280,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.4 | [periods-are-iso-text-in-json.kav](periods-are-iso-text-in-json.kav) | A `Period` is its ISO 8601 text in JSON; other text is a problem; its schema has format `duration`. | runs |
 | 14.4 | [time-local-zone-is-a-known-zone.kav](time-local-zone-is-a-known-zone.kav) | `time.local_zone()` needs no capability and gives a zone the database has: the machine's, or `UTC`. | runs |
 | 14.4, 11.5, 11.8 | [time-local-zone-is-utc-on-a-test-clock.kav](time-local-zone-is-utc-on-a-test-clock.kav) | On a test's frozen or fake clock, `time.local_zone()` is `UTC`, whatever the machine is set to. | tests pass |
+| 14.4 | [a-duration-is-a-whole-number-of-a-unit.kav](a-duration-is-a-whole-number-of-a-unit.kav) | A `Duration` is a whole number of a unit: a fraction before one is a compile error that names a smaller unit. | compile error |
 | 14.5 | [math-functions.kav](math-functions.kav) | std.math has sqrt, pow, floor, ceil, round, pi and e. | runs |
 | 14.5 | [math-angles-exp-and-ln.kav](math-angles-exp-and-ln.kav) | `std.math` has `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp` and `ln`, for `Float` and `Float32`. | runs |
 | 14.5 | [math-roots-logs-and-gamma.kav](math-roots-logs-and-gamma.kav) | `std.math` has `log10`, `cbrt`, `hypot`, `remainder`, `erfc` and `lgamma`; `remainder` rounds to even at a tie. | runs |
@@ -392,4 +393,5 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [text-methods-take-a-char-as-contains-does.kav](text-methods-take-a-char-as-contains-does.kav) | `starts_with`, `ends_with`, `split`, `remove_prefix` and `remove_suffix` take a `Char`, as `contains` does. | runs |
 | 14.2 | [index-of-nan-is-none.kav](index-of-nan-is-none.kav) | `index_of(NaN)` is `none`: a NaN equals nothing. | runs |
 | 14.2, 1.8 | [sort-takes-every-ordered-type.kav](sort-takes-every-ordered-type.kav) | `sort`, `sort_by`, `min` and `max` take a list of any type `<` compares: lists, `Bytes` and text views too. | runs |
+| 14.2 | [text-search-takes-a-character.kav](text-search-takes-a-character.kav) | A text's `index_of`, `last_index_of` and `count` take a `Char` as they take text. | runs |
 | 14.11 | [http-read-json-takes-request-by-name.kav](http-read-json-takes-request-by-name.kav) | `http.read_json<T>`'s parameter is named `request`, as 14.11's table names it. | runs |

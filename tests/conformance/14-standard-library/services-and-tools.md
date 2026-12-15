@@ -136,6 +136,7 @@ Conformance tests for std.log (14.12), std.term (14.13), std.random (14.15), std
 | 14.36 | [uuid-v4-is-random-with-version-4.kav](uuid-v4-is-random-with-version-4.kav) | `uuid.v4()` gives a random UUID of version 4 and RFC 9562's variant. | runs |
 | 14.36 | [uuid-v7-sorts-by-time.kav](uuid-v7-sorts-by-time.kav) | `uuid.v7()` holds the milliseconds in its first 48 bits, so a later one sorts after an earlier one. | test pass |
 | 14.36 | [uuids-are-text-in-json.kav](uuids-are-text-in-json.kav) | A `Uuid` is its text in JSON; other text is a problem; its schema has format `uuid`. | runs |
+| 14.36 | [uuid-v7-needs-a-time-it-can-hold.kav](uuid-v7-needs-a-time-it-can-hold.kav) | `uuid.v7()` holds a time from 1970 to the year 10889; a clock outside them is a panic that names the time. | tests fail |
 | 14.37 | [a-memo-keeps-the-result-while-props-are-equal.kav](a-memo-keeps-the-result-while-props-are-equal.kav) | A memo gives its kept result while its props equal the last call's, even built anew, and runs its function again when they change. | runs |
 | 14.37 | [a-memo-takes-a-function-named-twice-as-the-same.kav](a-memo-takes-a-function-named-twice-as-the-same.kav) | A memo takes a named function as the same function value each time it is named. | runs |
 | 14.37 | [a-memo-takes-a-lambda-keeping-nothing-made-twice-as-the-same.kav](a-memo-takes-a-lambda-keeping-nothing-made-twice-as-the-same.kav) | A memo takes a lambda that keeps no values, made again from the same place, as the same function value, in a method too when it doesn't use `self`. | runs |

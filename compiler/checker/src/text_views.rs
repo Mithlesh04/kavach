@@ -126,8 +126,8 @@ impl Checker<'_> {
         true
     }
 
-    /// `s.contains(c)`, `starts_with`, `ends_with`, `split`,
-    /// `remove_prefix` and `remove_suffix`: a `Char` is looked for as its
+    /// `s.contains(c)`, `starts_with`, `ends_with`, `split`, `index_of`,
+    /// `last_index_of`, `count`, `remove_prefix` and `remove_suffix`: a `Char` is looked for as its
     /// text (spec 14.2). The call's type.
     pub(crate) fn text_by_char(&mut self, recv: &Ty, name: &str, args: &[Arg]) -> Option<Ty> {
         let by_char = [
@@ -135,6 +135,9 @@ impl Checker<'_> {
             "starts_with",
             "ends_with",
             "split",
+            "index_of",
+            "last_index_of",
+            "count",
             "remove_prefix",
             "remove_suffix",
         ];
@@ -157,6 +160,8 @@ impl Checker<'_> {
         Some(match name {
             "split" => Ty::List(Box::new(string)),
             "remove_prefix" | "remove_suffix" => string,
+            "index_of" | "last_index_of" => Ty::Optional(Box::new(Ty::Prim(Prim::Int))),
+            "count" => Ty::Prim(Prim::Int),
             _ => Ty::Prim(Prim::Bool),
         })
     }
