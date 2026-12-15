@@ -32,6 +32,9 @@ pub(crate) struct Unread {
     /// of it was cancelled then, so `.wait()` fails, unless a `.wait()`
     /// had already got its result (spec 9.2, 9.6).
     pub(crate) returned: Option<Arc<AtomicBool>>,
+    /// Whether the first `.wait()` after it ended failed for that reason:
+    /// every later one, in any task, does as the first did.
+    pub(crate) refused: OnceLock<bool>,
     /// Where it was spawned: `main.kav:6`.
     pub(crate) at: String,
     /// The event it runs again after a restart: `event #17 of request`.

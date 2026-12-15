@@ -1,0 +1,100 @@
+// Rule: once a `.wait()` on a task failed, every later one fails with the same error, in the same task, in another one and with a time limit, and never gives a value: whether the task was handed out, cancelled, ran out of time, failed or panicked.
+// Spec: 9.6, 9.1
+// expect output: handed out: true, the task was cancelled: the function or lambda that spawned it returned first
+// expect output: handed out text: true, the task was cancelled: the function or lambda that spawned it returned first
+// expect output: handed out, failed: true, the task was cancelled: the function or lambda that spawned it returned first
+// expect output: handed out, panicked: true, the task was cancelled: the function or lambda that spawned it returned first
+// expect output: handed out, out of time: true, the task was cancelled: the function or lambda that spawned it returned first
+// expect output: cancelled: true, the task was cancelled
+// expect output: out of time: true, timed out after 5 ms
+// expect output: failed: true, no soda
+// expect output: panicked: true
+// expect output: first waited for in another task: true, true
+
+use std.time
+
+fn five() -> Task<Int> {
+    const t = spawn { 5 }
+    time.sleep_ms(5)
+    t
+}
+
+fn text() -> Task<String> {
+    spawn { "so" + "da" }
+}
+
+fn failing() -> Task<Int> {
+    spawn no_soda()
+}
+
+fn panicking() -> Task<Int> {
+    spawn { item([1], 3) }
+}
+
+fn late() -> Task<Int> {
+    const t = spawn { slow() } within 5.ms
+    time.sleep_ms(30)
+    t
+}
+
+fn slow() -> Int {
+    time.sleep_ms(1_000)
+    7
+}
+
+fn no_soda() -> Int ! Error {
+    fail Error("no soda")
+}
+
+fn item(xs: [Int], at: Int) -> Int {
+    xs[at]
+}
+
+/// What a wait on `t` fails with, or `a value`.
+fn why(t: Task<Int>) -> String {
+    match t.wait() {
+        ok(_) => "a value",
+        err(e) => `{e}`,
+    }
+}
+
+/// The error of the first wait on `t`, when three more waits give it too:
+/// here, with a time limit, and in another task.
+fn again(t: Task<Int>) -> (Bool, String) {
+    const first = why(t)
+    const limited = match t.wait().timeout(1.seconds) {
+        ok(_) => "a value",
+        err(e) => `{e}`,
+    }
+    const other = spawn why(t)
+    const elsewhere = other.wait() catch e => `{e}`
+    (first != "a value" and [why(t), limited, elsewhere] == [first, first, first], first)
+}
+
+fn show(what: String, t: Task<Int>) {
+    const (same, error) = again(t)
+    print(`{what}: {same}, {error}`)
+}
+
+fn main() {
+    show("handed out", five())
+    const words = text()
+    const one = words.wait() catch e => `{e}`
+    const two = words.wait() catch e => `{e}`
+    print(`handed out text: {one == two}, {two}`)
+    show("handed out, failed", failing())
+    show("handed out, panicked", panicking())
+    show("handed out, out of time", late())
+    const stopped = spawn slow()
+    stopped.cancel()
+    show("cancelled", stopped)
+    show("out of time", spawn slow() within 5.ms)
+    show("failed", spawn no_soda())
+    const (same, error) = again(spawn item([1], 3))
+    print(`panicked: {same and error.starts_with("panicked: index 3 is out of range")}`)
+    // The first wait is in another task, the second here.
+    const t = five()
+    const first = spawn why(t)
+    const there = first.wait() catch e => `{e}`
+    print(`first waited for in another task: {there != "a value"}, {why(t) == there}`)
+}

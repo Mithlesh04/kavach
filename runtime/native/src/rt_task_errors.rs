@@ -117,13 +117,13 @@ pub(crate) fn taken(task: i64, value_ty: kavach_kir::Type, line: i32) -> i64 {
     // spawned it, which cancelled it as it returned (spec 9.2), unless a
     // `.wait()` already got its result (9.1): its value is not given (9.6).
     let off = crate::rt_tasks::with_task(task, |t| {
-        let was_read = t.read.swap(true, Ordering::Relaxed);
-        let returned = t.returned.as_ref();
+        t.read.store(true, Ordering::Relaxed);
+        let returned = || (t.returned.as_ref()).is_some_and(|r| r.load(Ordering::Relaxed));
+        let refused = *t.refused.get_or_init(returned);
         if t.called_off.load(Ordering::Relaxed) {
             return Some("the task was cancelled");
         }
-        (!was_read && returned.is_some_and(|r| r.load(Ordering::Relaxed)))
-            .then_some(kavach_runtime_core::tasks::RETURNED)
+        refused.then_some(kavach_runtime_core::tasks::RETURNED)
     });
     if let Some(why) = off {
         let text = crate::heap::first_of(&kavach_kir::Shape::Str);
@@ -321,6 +321,7 @@ mod tests {
             text: std::sync::OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: None,
+            refused: std::sync::OnceLock::new(),
         })
     }
 

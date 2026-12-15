@@ -68,6 +68,9 @@ pub struct TaskObj {
     /// `Task` handed out of it was cancelled then, so `.wait()` fails
     /// (9.6), unless a `.wait()` had already got its result.
     pub(crate) returned: Option<Arc<std::sync::atomic::AtomicBool>>,
+    /// Whether the first `.wait()` after it ended failed for that reason:
+    /// every later one, on any thread, does as the first did.
+    pub(crate) refused: OnceLock<bool>,
 }
 
 /// The tag of the runtime's own objects around a task's cell: the one
@@ -298,6 +301,7 @@ fn spawn(closure: i64, kind: i64, code: i64, line: i32) -> i64 {
             text: OnceLock::new(),
             handles: std::sync::atomic::AtomicUsize::new(1),
             returned: returned.clone(),
+            refused: OnceLock::new(),
         });
         let task = alloc(ty, Data::Task(Arc::clone(&cell)));
         let ours = crate::heap::new_obj(ty, RUNTIME, Vec::new(), Data::Task(cell));

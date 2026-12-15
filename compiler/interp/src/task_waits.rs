@@ -36,15 +36,15 @@ impl<'a> Interp<'a> {
         }
         let result = t.result.lock().unwrap_or_else(|e| e.into_inner());
         let relaxed = std::sync::atomic::Ordering::Relaxed;
-        let was_read = t.unread.read.swap(true, relaxed);
+        t.unread.read.store(true, relaxed);
         // Cancelled before it ended, or handed out of the function that
         // spawned it, which cancelled it as it returned (9.2), unless a
         // `.wait()` already got its result (9.1): its value is not given.
-        let returned = t.unread.returned.as_ref();
-        let returned = !was_read && returned.is_some_and(|r| r.load(relaxed));
+        let returned = || (t.unread.returned.as_ref()).is_some_and(|r| r.load(relaxed));
+        let refused = *t.unread.refused.get_or_init(returned);
         let why = match t.unread.called_off.load(relaxed) {
             true => Some("the task was cancelled"),
-            false => returned.then_some(kavach_runtime_core::tasks::RETURNED),
+            false => refused.then_some(kavach_runtime_core::tasks::RETURNED),
         };
         if let Some(why) = why {
             return Err(Flow::Fail(Value::BuiltinError(why.into())));
