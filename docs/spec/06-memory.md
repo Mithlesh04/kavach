@@ -220,7 +220,7 @@ const next_id = Shared(1)
 const id = next_id.update_with(n => (n + 1, n))     // 1, and next_id is 2
 const total = counter.update(n => n + 1)            // the count now
 ```
-- An `update` of a `Shared` inside its own `update` panics with "`update` was called inside its own `update`": the outer one would store its value over the inner one's change. Inside the function, `get` gives the value from before the `update`, and another `Shared` may be updated. Another task's `update` of the same value waits until this one ends:
+- An `update` or `update_with` of a `Shared` inside its own `update` or `update_with` panics with "`update` was called inside its own `update`": the outer one would store its value over the inner one's change. Inside the function, `get` gives the value from before the `update`, and another `Shared` may be updated. Another task's `update` of the same value waits until this one ends:
 
 ```kavach
 const count = Shared(1)
@@ -284,7 +284,7 @@ fn parse_all(lines: [String]) -> Summary {
 ```
 
 - Values created inside an arena **must not escape** it. The compiler checks this.
-- The way out is the block's value, and `return` and `fail`: each copies its value out (a maintainer's choice, 2026-12-02). Any other value made inside the arena that holds memory (text, a list, a dict, a set, a record, a union, `Bytes`, a lambda, a task), whether it went through a variable or not, can't be kept outside: assigning or storing it into something declared before the arena (a variable, a list, a `Shared`, an `inout` argument) is a compile error (a maintainer's choice, 2026-12-01). That holds for every arena the code is in, not only the innermost. What may be assigned out: a literal, which no run makes (`a = "update"`), and a number, `Bool` or `Char`, which is copied. Give anything else back as the block's value, or with `return` or `fail`, instead:
+- The way out is the block's value, and `return` and `fail`: each copies its value out (a maintainer's choice, 2026-12-02). Any other value made inside the arena that holds memory (text, a list, a dict, a set, a record, a union, `Bytes`, a lambda, a task), whether it went through a variable or not, can't be kept outside: assigning or storing it into something declared before the arena (a variable, a list, a `Shared`, an `inout` argument) is a compile error (`wrong-place`, 13.6) (a maintainer's choice, 2026-12-01). That holds for every arena the code is in, not only the innermost. What may be assigned out: a literal, which no run makes (`a = "update"`), and a number, `Bool` or `Char`, which is copied. Give anything else back as the block's value, or with `return` or `fail`, instead:
 
 ```kavach
 let a = "name"
@@ -318,7 +318,7 @@ unsafe {
 }
 ```
 
-Inside `unsafe` you can use `Ptr<T>`, `alloc`, `free`, raw pointer arithmetic and calls to C.
+Inside `unsafe` you can use `alloc`, `free`, raw pointer arithmetic and calls to C. The type `Ptr<T>` itself is written anywhere: a variable, a field, a parameter or a result outside `unsafe` may hold a pointer, pass it on and compare it; only using what it points at is unsafe.
 
 A `Ptr<T>` is the address of `T` values in memory Kavach doesn't manage, as C has it. `T` is a number, a `Bool` or a `Ptr`, the types C passes as they are (10.7), or a record of only those, which may also hold such records and C unions ([10.7](10-modules-and-packages/07-interop.md#system-apis-from-c)). Such a record is laid out as C lays out a `struct` with the same fields in the same order: each field at the next offset that is a multiple of its alignment (a number's size, or the largest alignment inside a record), and the whole padded to a multiple of its largest alignment; a record inside is laid out in its place as it is alone. A record read through a `Ptr` is checked against its `invariant`s, as a new record is (7.3). A `Ptr` to a function type is the address of a C function, called with `p.call(…)` (10.7).
 
@@ -338,7 +338,7 @@ unsafe {
 
 | Operation | Does |
 |---|---|
-| `alloc(n)` | `n` values of `T`, set to zero, from C's `calloc`; the type comes from where the result goes (`const p: Ptr<Int32> = alloc(4)`) |
+| `alloc(n)` | `n` values of `T`, set to zero, from C's `calloc`; the type comes from where the result goes (`const p: Ptr<Int32> = alloc(4)`); when nothing says it, a compile error (`arguments`, 13.6), as for `Ptr.from_int` |
 | `free(p)` | Gives the memory back (C's `free`), so C code may free what Kavach allocated and the other way round, when both use the same C library ([10.7](10-modules-and-packages/07-interop.md#c-phase-2)) |
 | `p.read(i)` | The `i`th value (from 0) |
 | `p.write(i, v)` | Sets the `i`th value to `v` |
@@ -375,7 +375,7 @@ Two methods work on the address itself, for memory laid out in bytes, such as C'
 | Method | Gives |
 |---|---|
 | `p.offset(n)` | The address `n` bytes further on (back for a negative `n`), as the same `Ptr<T>`; `p + n` counts whole values of `T` instead (a maintainer, 2026-12-06) |
-| `p.cast<U>()` | The same address as a `Ptr<U>`, as C's `(U*)p`: the memory read as another type. `U` is a type a `Ptr` may point at |
+| `p.cast<U>()` | The same address as a `Ptr<U>`, as C's `(U*)p`: the memory read as another type. `U` is a type a `Ptr` may point at; another, as `p.cast<String>()`, is a `type-mismatch` |
 
 ```kavach
 unsafe {
