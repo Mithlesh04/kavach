@@ -2,18 +2,19 @@
 
 Conformance tests for spec chapter [2. Types](../../../docs/spec/02-types/README.md). Format: [../README.md](../README.md).
 
-The tests are listed in eight files, by section:
+The tests are listed in nine files, by section:
 
 | Area | Sections | List |
 |---|---|---|
 | Built-in types: numbers, `Char`, `String`, conversions | 2.1 | [built-in-types.md](built-in-types.md) |
+| Generic functions and types, and number parameters | 2.9 | [generics.md](generics.md) |
 | `Json` values, reading and writing JSON, and schemas | 2.12 | [json.md](json.md) |
 | `Bytes`: raw data, read and written as numbers | 2.13 | [bytes.md](bytes.md) |
 | Operators, indexing and slicing for a program's own types | 2.16 | [operators.md](operators.md) |
 | `Unknown`: one value of any type | 2.23 | [unknown.md](unknown.md) |
 | Types made from other types: `without`, `only` | 2.24 | [types-made-from-types.md](types-made-from-types.md) |
 | `if` and `for` inside list literals | 2.2 | [list-items.md](list-items.md) |
-| The other types | 2.2 to 2.20, but 2.12 and 2.13 | Below |
+| The other types | 2.2 to 2.20, but 2.9, 2.12 and 2.13 | Below |
 
 ## The other types
 
@@ -53,32 +54,17 @@ The tests are listed in eight files, by section:
 | 2.2 | [a-limit-may-leave-out-item-types.kav](a-limit-may-leave-out-item-types.kav) | `List<max: n>`, `Dict<max: n>` and `Set<max: n>` leave out their item types, which are inferred. | runs |
 | 2.2 | [a-limit-past-the-largest-is-an-error.kav](a-limit-past-the-largest-is-an-error.kav) | A limit in a type is from 0 to 4,294,967,294. | compile error |
 | 2.2 | [a-limit-goes-after-the-list-type.kav](a-limit-goes-after-the-list-type.kav) | `[Int, max: 2]` is a compile error that shows `[Int]<max: 2>`. | compile error |
-| 2.9 | [a-number-in-a-type-has-a-name.kav](a-number-in-a-type-has-a-name.kav) | A number in a type without its name is a compile error that shows the name. | compile error |
 | 2.2 | [a-fixed-length-list-has-no-push.kav](a-fixed-length-list-has-no-push.kav) | A list of fixed length (`len`) can't `push`, `pop`, `remove` or `+=`. | compile error |
 | 2.2 | [a-fixed-length-index-past-the-end-is-an-error.kav](a-fixed-length-index-past-the-end-is-an-error.kav) | An index written as a number past a list's `len` is a compile error. | compile error |
 | 2.2 | [a-fixed-length-literal-has-len-items.kav](a-fixed-length-literal-has-len-items.kav) | A literal given for `[T]<len: n>` must have exactly `n` items. | compile error |
 | 2.2 | [a-fixed-length-list-is-filled.kav](a-fixed-length-list-is-filled.kav) | `List<T, len: n>.filled(v)` makes exactly `n` items, each `v`, with no `try`; `n` may be a number parameter. | runs |
 | 2.2 | [a-plain-list-becomes-limited-only-through-try.kav](a-plain-list-becomes-limited-only-through-try.kav) | A plain list given where a limited one is expected is a compile error: it takes `try`. | compile error |
-| 2.9 | [a-conversion-into-a-limit-needs-try.kav](a-conversion-into-a-limit-needs-try.kav) | `List<Int, max: 2>(xs)` without `try` or `catch` is a compile error. | compile error |
-| 2.9 | [try-into-a-limit-fails-with-a-size-error.kav](try-into-a-limit-fails-with-a-size-error.kav) | `try List<Int, max: 2>(xs)` fails with a `SizeError` when `xs` doesn't fit; one that fits keeps the limit. | runs |
 | 2.2 | [a-limited-list-fits-where-a-plain-one-is-expected.kav](a-limited-list-fits-where-a-plain-one-is-expected.kav) | A list with a limit may be given where a plain list is expected, and keeps its limit. | runs |
-| 2.9 | [two-numbers-make-two-types.kav](two-numbers-make-two-types.kav) | A type given where the same type with other numbers is expected is a compile error. | compile error |
 | 2.2 | [capacity-with-a-known-number-is-an-error.kav](capacity-with-a-known-number-is-an-error.kav) | `List.capacity(5)` with a number known while compiling is a compile error naming `List<max: 5>`. | compile error |
 | 2.2 | [a-ring-in-its-type-keeps-the-last-n.kav](a-ring-in-its-type-keeps-the-last-n.kav) | `Ring<T, max: n>` keeps the last `n` items; `Ring()` takes its size from its type, and `Ring<T, max: n>(items)` keeps the last `n` of them. | runs |
 | 2.2 | [a-ring-pushed-many-times-keeps-its-order.kav](a-ring-pushed-many-times-keeps-its-order.kav) | A ring pushed onto many times after it is full keeps the last `n` items, oldest first, however it is read: items, `for`, `contains`, `to_list`, printing, comparing and copies, for rings of small numbers too. | runs |
 | 2.2 | [a-ring-sent-to-a-task-keeps-its-size.kav](a-ring-sent-to-a-task-keeps-its-size.kav) | A ring given to another task, through a spawn or a channel, keeps its size there. | runs |
 | 2.2 | [a-limited-dict-sent-to-a-task-keeps-its-limit.kav](a-limited-dict-sent-to-a-task-keeps-its-limit.kav) | A dict made with a limit and given to another task keeps its limit there. | runs |
-| 2.9 | [a-type-takes-number-parameters.kav](a-type-takes-number-parameters.kav) | A program's own type may take numbers, named after its types; inside, a number parameter is a constant `Int`. | runs |
-| 2.9 | [number-arguments-are-named-in-any-order.kav](number-arguments-are-named-in-any-order.kav) | Number arguments go by name, in any order: the names count, not the order. | runs |
-| 2.9 | [a-number-argument-without-its-name-is-an-error.kav](a-number-argument-without-its-name-is-an-error.kav) | `Grid<Float, 2, 3>` is a compile error that shows `width: 2, height: 3`. | compile error |
-| 2.9 | [a-type-argument-with-a-name-is-an-error.kav](a-type-argument-with-a-name-is-an-error.kav) | A type argument written with a name is a compile error. | compile error |
-| 2.9 | [a-missing-number-argument-is-an-error.kav](a-missing-number-argument-is-an-error.kav) | A number parameter with no default must be given where the type is written. | compile error |
-| 2.9 | [a-number-parameter-may-have-a-default.kav](a-number-parameter-may-have-a-default.kav) | A number parameter may have a default, used when it isn't given. | runs |
-| 2.9 | [a-number-argument-known-only-while-running-is-an-error.kav](a-number-argument-known-only-while-running-is-an-error.kav) | A number argument is a literal, a constant or a number parameter; a variable is a compile error. | compile error |
-| 2.9 | [a-number-argument-may-be-a-constant.kav](a-number-argument-may-be-a-constant.kav) | A constant worked out while compiling may be a number argument. | runs |
-| 2.9 | [a-functions-number-parameter-is-worked-out.kav](a-functions-number-parameter-is-worked-out.kav) | A function's number parameter is worked out from its arguments, and is a constant inside. | runs |
-| 2.9 | [a-functions-number-parameter-has-one-value.kav](a-functions-number-parameter-has-one-value.kav) | Arguments that give a number parameter two values are a compile error. | compile error |
-| 2.9 | [a-functions-number-parameter-written-at-the-call.kav](a-functions-number-parameter-written-at-the-call.kav) | A number parameter nothing shows is written at the call, with its name. | runs |
 | 2.2 | [small-signed-lists-keep-their-sign.kav](small-signed-lists-keep-their-sign.kav) | A list of `Int8` holds negative numbers, which print, compare and sort as numbers. | runs |
 | 2.2 | [small-number-lists-keep-every-value.kav](small-number-lists-keep-every-value.kav) | A list of 16- or 32-bit numbers holds every value of its item type, which it gives back, sorts and copies unchanged. | runs |
 | 2.2 | [plus-joins-two-lists.kav](plus-joins-two-lists.kav) | `xs + ys` is a new list, the items of `xs` then those of `ys`; neither changes. | runs |
@@ -112,7 +98,6 @@ The tests are listed in eight files, by section:
 | 2.5 | [methods.kav](methods.kav) | Methods take self; functions without self are called on the type. | runs |
 | 2.5 | [a-method-cannot-change-self.kav](a-method-cannot-change-self.kav) | `self` can't change: a method can't assign a part of it, call a method that changes a part of it in place, or pass a part of it as `inout`. | compile error |
 | 2.5 | [a-method-gives-back-a-changed-copy.kav](a-method-gives-back-a-changed-copy.kav) | A method that makes a changed value changes a copy of `self` in a `let` and returns it; the value it was called on stays as it was. | runs |
-| 2.9 | [generic-type-methods-know-their-type-arguments.kav](generic-type-methods-know-their-type-arguments.kav) | Inside a generic type's methods, its type parameter is the type the value was made with, so `json.decode<I>` decodes into it. | runs |
 | 2.5, 14.2 | [methods-may-share-collection-names.kav](methods-may-share-collection-names.kav) | A type's own `add`, `push` or `remove` is its method, not the built-in one of lists, maps and sets. | runs |
 | 2.6 | [variants-are-written-with-their-type.kav](variants-are-written-with-their-type.kav) | A variant is always written with its union's name; a bare name is a compile error. | compile error |
 | 2.6 | [variants-named-like-built-in-types.kav](variants-named-like-built-in-types.kav) | A variant may have a built-in type's name: as a value or pattern it means the variant, in a type the built-in type. | runs |
@@ -148,17 +133,6 @@ The tests are listed in eight files, by section:
 | 2.8 | [interfaces.kav](interfaces.kav) | A type implements an interface with `type T: I` or `extend T: I`. | runs |
 | 2.8 | [built-in-types-implement-with-extend.kav](built-in-types-implement-with-extend.kav) | `extend` makes a built-in type implement an interface, so it meets that bound. | runs |
 | 2.8, 2.9 | [interface-bounds-check-built-in-types.kav](interface-bounds-check-built-in-types.kav) | A built-in type meets an interface bound only when an `extend` says it implements the interface. | compile error |
-| 2.9 | [generics.kav](generics.kav) | Functions and types can be generic. | runs |
-| 2.9, 2.5 | [methods-have-type-parameters.kav](methods-have-type-parameters.kav) | A method may have type parameters of its own, like a function, and each call fills them in. | runs |
-| 2.9, 3.3 | [lambdas-keep-type-parameters.kav](lambdas-keep-type-parameters.kav) | A lambda made inside a generic function keeps that call's type arguments wherever it is called later. | runs |
-| 2.9, 2.12 | [generic-methods-know-their-type-arguments.kav](generic-methods-know-their-type-arguments.kav) | A generic method runs with the type arguments of its call, written or inferred, as a generic function does. | runs |
-| 2.9, 3.4 | [type-arguments-come-through-function-arguments.kav](type-arguments-come-through-function-arguments.kav) | A type parameter shown only by a function-typed argument is found from that function's type. | runs |
-| 2.9 | [generic-types-have-methods.kav](generic-types-have-methods.kav) | Methods of a generic type work for every type argument. | runs |
-| 2.9 | [number-bounds-do-arithmetic.kav](number-bounds-do-arithmetic.kav) | `T: Number` and `T: Floating` let generic code do arithmetic, use literals and `T(x)`, and call `std.math` on `T`; each type it is used with gets its own copy. | runs |
-| 2.9 | [a-number-bound-takes-only-numbers.kav](a-number-bound-takes-only-numbers.kav) | A type given for a parameter with a number bound must be a number type; for `Floating`, `Float` or `Float32`. | compile error |
-| 2.9 | [a-fraction-needs-floating.kav](a-fraction-needs-floating.kav) | A literal with a fraction is a `T` only when `T` is `Floating`. | compile error |
-| 2.9 | [a-method-can-add-a-bound.kav](a-method-can-add-a-bound.kav) | A method may add a bound to its type's parameter with `where`; a bare float literal becomes a `Float` there. | runs |
-| 2.9 | [a-method-bound-must-be-met.kav](a-method-bound-must-be-met.kav) | Calling a method whose `where` bound isn't met is a compile error. | compile error |
 | 2.10 | [parameter-types-required.kav](parameter-types-required.kav) | Function parameters must have written types. | compile error |
 | 2.11 | [secret-cannot-be-printed.kav](secret-cannot-be-printed.kav) | A secret value must not flow into print. | compile error |
 | 1.6 | [a-keyword-cant-name-a-field.kav](a-keyword-cant-name-a-field.kav) | A keyword can't name a field, which could never be read. | compile error |
@@ -174,9 +148,6 @@ The tests are listed in eight files, by section:
 | 2.18 | [text-builders-change-in-place.kav](text-builders-change-in-place.kav) | A `TextBuilder` changes in place at clamped character positions; a view or copy of it keeps the text it had. | runs |
 | 2.18 | [text-builder-start-after-end-panics.kav](text-builder-start-after-end-panics.kav) | A builder's `remove` or `replace` from a start after its end is a panic. | panic |
 | 2.18 | [text-builder-changes-need-let.kav](text-builder-changes-need-let.kav) | Changing a builder held by a `const` is an error. | compile error |
-| 2.9 | [a-type-argument-nothing-fills-is-an-error.kav](a-type-argument-nothing-fills-is-an-error.kav) | A type argument no field holds and nothing else fixes must be written: `Box(raw: text)` alone is a compile error. | compile error |
-| 2.9 | [a-type-argument-nothing-says-is-written-at-the-call.kav](a-type-argument-nothing-says-is-written-at-the-call.kav) | A generic function's type argument that nothing works out must be written at the call: `print(zero())` is a compile error. | compile error |
-| 2.9 | [a-generic-type-in-a-signature-has-its-arguments.kav](a-generic-type-in-a-signature-has-its-arguments.kav) | A generic type in a signature is written with its type arguments: `fn launder(p: Pair)` is a compile error. | compile error |
 | 1.11 | [a-type-implements-display.kav](a-type-implements-display.kav) | A type may implement the prelude's `Display` interface, even in a program that uses `std.system`, whose screen type has its own name. | runs |
 | 14.2 | [bigint-has-abs-min-max-and-clamp.kav](bigint-has-abs-min-max-and-clamp.kav) | `abs`, `min`, `max` and `clamp` work on `BigInt` as on the other whole numbers. | runs |
 | 1.11 | [floats-print-with-a-point-or-an-exponent.kav](floats-print-with-a-point-or-an-exponent.kav) | a `Float` prints in the shortest form that reads back exactly, always with a `.` or an exponent, from the smallest to the largest. | runs |
@@ -239,25 +210,6 @@ The tests are listed in eight files, by section:
 | 2.8 | [implementations-use-only-what-the-interface-lists.kav](implementations-use-only-what-the-interface-lists.kav) | A method that implements an interface's method may use only the capabilities the interface's method lists. | compile error |
 | 2.8 | [interface-calls-need-what-the-method-lists.kav](interface-calls-need-what-the-method-lists.kav) | Calling a method through an interface value needs what the interface's method lists. | compile error |
 | 2.8, 2.9 | [bounded-calls-need-what-the-method-lists.kav](bounded-calls-need-what-the-method-lists.kav) | Calling a method through a generic bound `T: I` needs what the interface's method lists. | compile error |
-| 2.9 | [a-generic-type-takes-its-number-of-type-arguments.kav](a-generic-type-takes-its-number-of-type-arguments.kav) | A generic type is written with as many type arguments as it has parameters. | compile error |
-| 2.9 | [a-generic-types-bound-must-be-met.kav](a-generic-types-bound-must-be-met.kav) | A generic type's bound must be met by the type it is made with: a record that doesn't implement `Comparable` can't fill `T: Comparable`. | compile error |
-| 2.9 | [a-generic-types-interface-bound-must-be-met.kav](a-generic-types-interface-bound-must-be-met.kav) | A generic type's interface bound must be met by the type it is made with: `Int` doesn't implement `Describe`, so it can't fill `T: Describe`. | compile error |
-| 2.9, 2.10 | [a-written-generic-type-meets-its-interface-bound.kav](a-written-generic-type-meets-its-interface-bound.kav) | A generic type written with its arguments must meet its interface bounds, in a signature as anywhere. | compile error |
-| 2.9 | [a-written-type-meets-its-number-bound.kav](a-written-type-meets-its-number-bound.kav) | A generic type's number bound holds wherever the type is written: in a signature, a field's type or a variable's type, and for a type parameter given there. | compile error |
-| 2.9 | [a-type-parameter-given-to-a-bounded-type-needs-the-bound.kav](a-type-parameter-given-to-a-bounded-type-needs-the-bound.kav) | A type parameter given to a generic type with an interface bound must have that bound itself. | compile error |
-| 2.9 | [a-generic-types-interface-bound-can-be-used.kav](a-generic-types-interface-bound-can-be-used.kav) | Inside a generic type, a type parameter with an interface bound has that interface's methods. | runs |
-| 2.9 | [a-generic-call-whose-types-grow-is-an-error.kav](a-generic-call-whose-types-grow-is-an-error.kav) | A generic function that calls itself with a type made from its own type parameter, as `[T]` for `T`, is a compile error: its copies would never end. | compile error |
-| 2.9 | [generic-calls-that-grow-through-each-other-are-an-error.kav](generic-calls-that-grow-through-each-other-are-an-error.kav) | Generic functions that call each other in a circle are a compile error when a call on the circle gives a type made from a type parameter. | compile error |
-| 2.9 | [generic-calls-whose-types-dont-grow-run.kav](generic-calls-whose-types-dont-grow-run.kav) | A generic function may call itself, directly or through others, with its own type parameters, in any order, or with types written out. | runs |
-| 2.9 | [a-number-bound-is-floating-not-float.kav](a-number-bound-is-floating-not-float.kav) | A bound is an interface: `Float` is a type, so `<T: Float>` is an error, and the bound for floating-point numbers is `Floating`. | compile error |
-| 2.9 | [a-where-bound-is-a-number-bound.kav](a-where-bound-is-a-number-bound.kav) | A method's `where` bound is `Number`, `Floating` or an operator's interface; another interface there is an error. | compile error |
-| 2.9 | [where-is-only-on-a-method.kav](where-is-only-on-a-method.kav) | Only a method of a generic type has `where`; a function writes its bounds in `<T: …>`. | compile error |
-| 2.9 | [one-type-parameter-is-one-type.kav](one-type-parameter-is-one-type.kav) | Every use of a type parameter in one call is the same type: `same(1, "one")` finds no `T`. | compile error |
-| 2.9 | [a-type-parameter-is-not-a-value.kav](a-type-parameter-is-not-a-value.kav) | A type parameter names a type, not a value: using it as a value is a compile error. | compile error |
-| 2.9 | [an-interface-bound-is-met-by-a-type-parameters-bounds.kav](an-interface-bound-is-met-by-a-type-parameters-bounds.kav) | A type parameter meets an interface bound only when its own bounds include that interface. | compile error |
-| 2.9 | [an-interface-bound-is-checked-once-the-type-is-known.kav](an-interface-bound-is-checked-once-the-type-is-known.kav) | An interface bound on a type not known yet is checked once it is known: a lambda's parameter that turns out an `Int` doesn't meet `Describe`. | compile error |
-| 2.9 | [where-is-a-name-elsewhere.kav](where-is-a-name-elsewhere.kav) | `where` is a keyword only after a method's result type: elsewhere it may be a name. | runs |
-| 2.9 | [whole-number-overflow-panics-in-generic-code.kav](whole-number-overflow-panics-in-generic-code.kav) | Whole-number overflow panics in generic code as it does elsewhere. | panic |
 | 2.10, 3.1 | [a-value-return-needs-an-arrow.kav](a-value-return-needs-an-arrow.kav) | A function that returns a value must write its return type; with no `->` it returns nothing. | compile error |
 | 2.10 | [lambda-and-local-types-are-inferred.kav](lambda-and-local-types-are-inferred.kav) | Local variables and lambda parameters and results need no written types: they are inferred. | runs |
 | 2.10 | [record-field-types-required.kav](record-field-types-required.kav) | Record fields must have written types. | compile error |
@@ -479,13 +431,6 @@ The tests are listed in eight files, by section:
 | 2.4 | [a-record-may-have-no-fields.kav](a-record-may-have-no-fields.kav) | A record type may have no fields. | runs |
 | 2.6 | [a-union-may-have-one-variant.kav](a-union-may-have-one-variant.kav) | A union may have a single variant. | runs |
 | 2.6 | [a-variant-may-hold-its-own-union.kav](a-variant-may-hold-its-own-union.kav) | A variant's field may have its own union as its type. | runs |
-| 2.9 | [a-ranged-int-is-not-an-int.kav](a-ranged-int-is-not-an-int.kav) | An `Int<range: …>` doesn't fit where an `Int` is expected. | compile error |
-| 2.9 | [generic-code-may-print-any-type.kav](generic-code-may-print-any-type.kav) | Generic code may print a value of a type parameter with no bound. | runs |
-| 2.9 | [a-method-on-an-unbounded-type-parameter-is-an-error.kav](a-method-on-an-unbounded-type-parameter-is-an-error.kav) | A type parameter with no bound has no methods. | compile error |
-| 2.9 | [a-number-that-differs-is-dropped-where-values-meet.kav](a-number-that-differs-is-dropped-where-values-meet.kav) | Where values meet whose types differ only in a collection's own number, the result has no number there. | runs |
-| 2.9 | [an-equal-number-is-kept-where-values-meet.kav](an-equal-number-is-kept-where-values-meet.kav) | Where values meet whose types have the same collection's own number, the result keeps it. | runs |
-| 2.9 | [a-number-one-value-lacks-is-dropped.kav](a-number-one-value-lacks-is-dropped.kav) | A collection's own number that one of the values meeting doesn't have is dropped. | compile error |
-| 2.9 | [a-number-types-numbers-are-not-dropped.kav](a-number-types-numbers-are-not-dropped.kav) | `Int<range: …>`, `Int<bits: n>` and `Decimal<…>` types that differ don't meet in one literal. | compile error |
 | 2.26 | [a-columns-record-gives-the-same-results.kav](a-columns-record-gives-the-same-results.kav) | A record type that implements `Columns` gives the same results as any record: only where its fields are kept in memory changes. | runs |
 | 2.26 | [a-columns-record-holds-only-plain-fields.kav](a-columns-record-holds-only-plain-fields.kav) | Only a record whose fields are numbers other than `Decimal` and `BigInt`, `Bool` or `Char` can implement `Columns`. | compile error |
 | 2.26 | [a-columns-record-is-not-drop.kav](a-columns-record-is-not-drop.kav) | A type can't implement both `Columns` and `Drop`. | compile error |
