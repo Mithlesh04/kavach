@@ -8,7 +8,7 @@
 //! refused, and a refused call changes nothing.
 
 use super::{DryDisk, What, denied, is_folder, not_found};
-use crate::copy_all::same;
+use crate::copy_all::{over_a_file, same};
 use std::io::{Error, ErrorKind, Result};
 use std::path::{Path, PathBuf};
 
@@ -77,7 +77,7 @@ impl DryDisk {
                 return Err(Error::from(ErrorKind::DirectoryNotEmpty));
             }
             Some(What::Folder(_)) | None => {}
-            Some(_) if folder => return Err(Error::from(ErrorKind::NotADirectory)),
+            Some(_) if folder => return Err(over_a_file()),
             Some(_) => {}
         }
         self.drop_tree(&from);

@@ -7,7 +7,7 @@
 //! and native code alike; the copying itself is `copy_all.rs`. Errors are
 //! `io::Error`s; each caller turns them into an `FsError`.
 
-use crate::copy_all::{copy_file, is_inside, leads_to, same, same_entry};
+use crate::copy_all::{copy_file, is_inside, leads_to, over_a_file, same, same_entry};
 use std::io;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
@@ -142,8 +142,8 @@ pub fn set_owner(path: &str, owner: i64, group: i64) -> io::Result<()> {
 }
 
 /// Moves or renames `from` to `to`, replacing a file there. A path onto
-/// itself, a link over the file it leads to (which would be lost) and a
-/// folder into itself are refused.
+/// itself, a link over the file it leads to (which would be lost), a
+/// folder into itself and a folder onto a file or link are refused.
 pub fn rename(from: &str, to: &str) -> io::Result<()> {
     let (source, target) = (Path::new(from), Path::new(to));
     let folder = std::fs::symlink_metadata(source)?.is_dir();
@@ -156,6 +156,9 @@ pub fn rename(from: &str, to: &str) -> io::Result<()> {
         && std::fs::canonicalize(source).is_ok_and(|f| is_inside(parent, &f))
     {
         return Err(io::Error::other("the folder would be inside itself"));
+    }
+    if folder && std::fs::symlink_metadata(target).is_ok_and(|m| !m.is_dir()) {
+        return Err(over_a_file());
     }
     std::fs::rename(from, to)
 }

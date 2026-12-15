@@ -156,6 +156,12 @@ pub(crate) fn same(what: &str) -> io::Error {
     io::Error::other(format!("the two paths name the same {what}"))
 }
 
+/// The error of a folder renamed onto a file or a link, which Windows
+/// alone would replace, and lose (spec 14.3).
+pub(crate) fn over_a_file() -> io::Error {
+    io::Error::other("a folder can't replace a file")
+}
+
 /// Whether two paths lead to one place, through links and in any
 /// spelling. Another hard link to a file is another place.
 fn same_file(a: &Path, b: &Path) -> bool {

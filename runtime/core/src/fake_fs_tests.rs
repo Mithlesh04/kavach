@@ -87,6 +87,9 @@ fn meeting_paths_keep_the_source() {
         refused(how, "a.txt", "sub", "is a folder");
         refused(how, "link", "link", same);
     }
+    for to in ["a.txt", "link"] {
+        refused("rename", "sub", to, "a folder can't replace a file");
+    }
     refused("copy", "a.txt", "link", same);
     refused("copy_all", "a.txt", "link", same);
     refused(

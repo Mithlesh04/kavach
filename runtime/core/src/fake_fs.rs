@@ -13,7 +13,7 @@
 //! apart from real ones (`opened.rs`). A dry run's disk (8.5) is the real
 //! one with its changes over it (`layer.rs`).
 
-use crate::copy_all::same;
+use crate::copy_all::{over_a_file, same};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
 
@@ -382,6 +382,9 @@ impl Disk {
         }
         if how == "rename" && into_itself {
             return Err(Error::other("the folder would be inside itself"));
+        }
+        if how == "rename" && folder && matches!(self.entry(&to), Entry::File(_) | Entry::Link(_)) {
+            return Err(over_a_file());
         }
         // `outer/b` to `outer`: a folder `b` in it would be copied over it.
         if how == "copy_all"

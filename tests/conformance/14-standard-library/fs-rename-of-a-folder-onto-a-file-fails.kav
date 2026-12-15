@@ -1,0 +1,18 @@
+// Rule: `fs.rename` of a folder onto a file fails with `Failed(from, …)` on every system, and both stay as they were.
+// Spec: 14.3
+// expect output: Failed(path: "kavach-t-fs-move-over/sub", reason: "a folder can't replace a file")
+// expect output: precious
+// expect output: ["in.txt"]
+
+use std.fs
+
+fn main() ! FsError uses Fs, Console {
+    const dir = "kavach-t-fs-move-over"
+    try fs.create_dir(`{dir}/sub`)
+    try fs.write_text(`{dir}/sub/in.txt`, "in")
+    try fs.write_text(`{dir}/a.txt`, "precious")
+    fs.rename(`{dir}/sub`, `{dir}/a.txt`) catch e => print(e)
+    print(try fs.read_text(`{dir}/a.txt`))
+    print(try fs.list(`{dir}/sub`))
+    try fs.remove_all(dir)
+}

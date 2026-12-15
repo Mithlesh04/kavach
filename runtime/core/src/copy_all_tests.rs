@@ -289,6 +289,27 @@ fn a_rename_onto_itself_fails_and_keeps_it() {
     }
 }
 
+/// Windows itself would replace the file with the folder.
+#[test]
+fn a_folder_renamed_onto_a_file_fails_and_keeps_both() {
+    let f = Folder::new("rename-over");
+    f.write("sub/b.txt", "b");
+    let mut onto = vec!["a.txt"];
+    if f.link("a.txt", "link.txt") {
+        onto.push("link.txt");
+    }
+    for to in onto {
+        fails(
+            rename(&f.at("sub"), &f.at(to)),
+            "a folder can't replace a file",
+        );
+        assert_eq!(
+            (f.read(to), f.read("sub/b.txt")),
+            ("source".into(), "b".into())
+        );
+    }
+}
+
 /// The temporary file's name fits where the file's own does.
 #[test]
 fn a_file_with_a_long_name_is_written_and_copied() {
