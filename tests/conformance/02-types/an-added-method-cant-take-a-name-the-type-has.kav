@@ -1,0 +1,26 @@
+// Rule: An `extend` can't add a method whose name the type has already, from its own body, another `extend` or the language.
+// Spec: 2.5
+// expect compile error
+
+type Box {
+    n: Int
+
+    fn size(self) -> Int { self.n }
+}
+
+extend Box {
+    fn size(self) -> Int { 0 }              // error: `Box` already has a method `size`
+}
+
+extend String {
+    fn upper(self) -> String { self }       // error: `String` already has a method `upper`
+    fn shout(self) -> String { self }
+}
+
+extend String {
+    fn shout(self) -> String { self }       // error: `String` already has a method `shout`
+}
+
+fn main() {
+    print(Box(n: 1).size(), "a".upper(), "a".shout())
+}

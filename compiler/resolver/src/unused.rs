@@ -10,9 +10,80 @@
 use crate::resolver::Resolver;
 use crate::{DefKind, Diagnostic};
 use kavach_ast::Code;
+use kavach_ast::{File, Item, ItemKind};
 use std::collections::HashSet;
 
 impl Resolver {
+    /// Notes `name`, written after a `.` in the program's own code.
+    pub(crate) fn member_named(&mut self, name: &str) {
+        let module = &self.res.modules[self.modules.current];
+        if module.package.is_empty() && !module.name.starts_with("std.") {
+            self.members.insert(name.to_string());
+        }
+    }
+
+    /// Methods whose name the program never writes after a `.` (10.1): a
+    /// type is known only to the checker, so a method counts as used when
+    /// any method of its name may be. None for a method an interface asks
+    /// for, one a library offers, or a program that looks at its types'
+    /// members, with `Order.members()` or `x.has_member("pay")` (14.32).
+    pub(crate) fn warn_unused_methods(&mut self, file: &File) {
+        let looked_at = ["members", "has_member"].iter().any(|m| self.members.contains(*m));
+        if !self.res.errors.is_empty() || looked_at {
+            return;
+        }
+        let mut methods: Vec<(&Item, &str)> = Vec::new();
+        for item in &file.items {
+            match &item.kind {
+                ItemKind::Type(t) => {
+                    if let kavach_ast::TypeBody::Record(r) = &t.body {
+                        methods.extend(r.methods.iter().map(|m| (m, t.name.name.as_str())));
+                    }
+                }
+                ItemKind::Extend(e) => methods.extend(e.methods.iter().map(|m| (m, ""))),
+                _ => {}
+            }
+        }
+        let fixed = crate::fixed_signatures(file);
+        // As for functions (below).
+        let tested = !self.res.modules.first().is_some_and(|m| m.library)
+            && !(self.modules.own.first()).is_some_and(|o| o.contains_key("main"));
+        let mut found = Vec::new();
+        for (m, ty) in methods {
+            let ItemKind::Fn(f) = &m.kind else { continue };
+            let name = f.name.name.split('#').next().unwrap_or_default();
+            let at = self.res.module_at(f.name.span.start);
+            if name.starts_with('_')
+                || self.members.contains(name)
+                || fixed.contains(&f.name.span.start)
+                || f.body.is_none()
+                || !self.own_module(f.name.span.start)
+                || (m.is_pub && self.res.modules[at].library)
+                || (tested && at == 0)
+            {
+                continue;
+            }
+            let shown = match ty {
+                "" => name.to_string(),
+                ty => format!("{ty}.{name}"),
+            };
+            let message = match m.is_pub {
+                true => format!(
+                    "`{shown}` is `pub`, but nothing in this package calls it: remove it (spec 10.1)"
+                ),
+                false => format!(
+                    "`{shown}` is never called: remove it, or start its name with `_` if that is on purpose"
+                ),
+            };
+            found.push(Diagnostic {
+                code: Code::Unused,
+                message,
+                span: f.name.span,
+            });
+        }
+        self.res.warnings.extend(found);
+    }
+
     pub(crate) fn warn_unused(&mut self) {
         // A misspelled use (`totl`) leaves its name unused: the error says
         // it all, so no warning joins it.

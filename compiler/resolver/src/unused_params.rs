@@ -121,7 +121,7 @@ impl Resolver {
 
     /// Whether the source at `offset` is in the program's own modules, not
     /// the standard library's or a dependency's.
-    fn own_module(&self, offset: u32) -> bool {
+    pub(crate) fn own_module(&self, offset: u32) -> bool {
         let module = &self.res.modules[self.res.module_at(offset)];
         !module.name.starts_with("std.") && module.package.is_empty()
     }
@@ -139,7 +139,7 @@ pub fn fixed_signatures(file: &File) -> HashSet<u32> {
 
 /// Every function, method and handler of `file`, and whether something
 /// else fixes its signature (`main`, an interface, an agent).
-fn functions(file: &File) -> Vec<(&FnDecl, bool)> {
+pub(crate) fn functions(file: &File) -> Vec<(&FnDecl, bool)> {
     let fixed = fixed_methods(file);
     let forced = |ty: Option<String>, name: &str| {
         ty.and_then(|t| fixed.get(&t))
@@ -171,7 +171,9 @@ fn functions(file: &File) -> Vec<(&FnDecl, bool)> {
         };
         for m in methods {
             if let ItemKind::Fn(f) = &m.kind {
-                out.push((f, all || forced(ty.clone(), &f.name.name)));
+                // `index_set#2`: one written again for another type (2.16).
+                let name = f.name.name.split('#').next().unwrap_or_default();
+                out.push((f, all || forced(ty.clone(), name)));
             }
         }
     }

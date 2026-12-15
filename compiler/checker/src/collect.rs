@@ -107,6 +107,7 @@ impl Checker<'_> {
                 self.aliases.insert(def, lowered);
             }
         }
+        let mut extends = Vec::new();
         for item in &file.items {
             match &item.kind {
                 ItemKind::Type(t) => self.collect_type(t),
@@ -156,6 +157,7 @@ impl Checker<'_> {
                 }
                 ItemKind::Extend(e) => {
                     let target = self.lower(&e.target, None);
+                    extends.push((target.clone(), crate::extend_names::names_of(&e.methods)));
                     let sigs = self.method_sigs(&e.methods, Some(&target));
                     self.extended_methods
                         .extend(sigs.iter().filter_map(|(_, s)| s.def));
@@ -224,6 +226,7 @@ impl Checker<'_> {
                 ItemKind::Use(_) | ItemKind::Test(_) | ItemKind::Stmt(_) => {}
             }
         }
+        self.refuse_taken_names(file, extends);
     }
 
     fn collect_type(&mut self, t: &TypeDecl) {

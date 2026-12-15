@@ -52,6 +52,18 @@ impl Checker<'_> {
             return None;
         }
         let key = (e.span.start, e.span.end);
+        // A number parameter nothing has said yet takes the limit of the
+        // text given, or a literal's bytes, as a list's `n` does (2.9).
+        let n = match n {
+            Ty::Var(_) => {
+                let given = (self.text_limit(actual)).or_else(|| literal_len(e).map(Ty::Num));
+                if let Some(m) = given {
+                    self.inf.unify(&n, &m);
+                }
+                self.inf.shallow_keep(&n)
+            }
+            n => n,
+        };
         // A shorter limit always fits. It is noted all the same: a board
         // reads the limit where the text is given (spec 10.19).
         if let (Some(Ty::Num(m)), Ty::Num(k)) = (self.text_limit(actual), &n)

@@ -58,6 +58,9 @@ pub(crate) struct Resolver {
     /// Where a name is read as a value, not called: a function named
     /// there is used as a value (spec 1.4), so its signature is fixed.
     pub(crate) values: std::collections::HashSet<u32>,
+    /// Every name the program's own code writes after a `.`: the methods
+    /// it may call (spec 10.1).
+    pub(crate) members: std::collections::HashSet<String>,
     /// Where each parameter of a function with a body is named.
     pub(crate) param_spans: std::collections::HashSet<u32>,
 }
@@ -84,6 +87,7 @@ impl Resolver {
             const_spans: Default::default(),
             plain_strings: Vec::new(),
             values: Default::default(),
+            members: Default::default(),
             param_spans: Default::default(),
         };
         let builtins = prelude::TYPES

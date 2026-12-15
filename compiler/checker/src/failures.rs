@@ -190,6 +190,14 @@ impl Checker<'_> {
                 if let Some(def) = binding.and_then(|b| self.decl.get(&b.span.start).copied()) {
                     self.locals.insert(def, *err);
                 }
+                // A handler that gives `none` makes the whole optional, as
+                // a branch does (spec 2.7, 5.3).
+                let held = self.inf.resolve(&ok);
+                if gives_none(handler) && !matches!(held, Ty::Optional(_) | Ty::Unit | Ty::Error) {
+                    let lifted = Ty::Optional(Box::new(held));
+                    self.check_expect(handler, &lifted);
+                    return lifted;
+                }
                 self.check_expect(handler, &ok);
                 *ok
             }
@@ -261,6 +269,17 @@ impl Catching {
         *seen = Some(err.clone());
         self.operands.insert(key(span));
         true
+    }
+}
+
+/// Whether `catch`'s handler ends in a plain `none`.
+fn gives_none(handler: &Expr) -> bool {
+    match &handler.kind {
+        ExprKind::None => true,
+        ExprKind::Block(b) => {
+            matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(e)) if gives_none(e))
+        }
+        _ => false,
     }
 }
 

@@ -1,0 +1,12 @@
+// Rule: A method an `extend` adds in another module is there only in files that `use` that module, or wherever the type is when the type's own file does.
+// Spec: 2.5
+// expect compile error
+
+use greetings
+use shapes
+
+fn main() {
+    print(greetings.hello())
+    print("anna".shout())                       // error: `String` has `shout` only where module `loud`, which adds it, is used
+    print(shapes.Square(side: 3).area())        // fine: `shapes` uses `areas`
+}

@@ -99,6 +99,9 @@ pub struct Resolution {
     pub module_defs: HashMap<DefId, usize>,
     /// The modules, in order; the first is the entry file.
     pub modules: Vec<Module>,
+    /// Which module names which in a `use`, by index: the methods an
+    /// `extend` adds are there where its module is used (spec 2.5).
+    pub uses_module: std::collections::HashSet<(usize, usize)>,
     /// Each declared name in the wrong style (spec 1.5), by the span of
     /// the declaration's name, with its right spelling: `kavach fmt`
     /// renames it and its uses.

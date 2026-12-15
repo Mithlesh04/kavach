@@ -1,0 +1,12 @@
+// Rule: A function's number parameter `n` in `String<max: n>` is the limit of the text given, or a literal's bytes.
+// Spec: 2.1
+// expect output: 3 5
+
+fn limit<n: Int>(_text: String<max: n>) -> Int {
+    n
+}
+
+fn main() {
+    const code: String<max: 3> = "ab"
+    print(limit(code), limit("hello"))
+}

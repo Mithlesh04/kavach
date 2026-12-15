@@ -99,7 +99,9 @@ impl Checker<'_> {
             walk.item(item);
         }
         let mut sites = walk.sites;
-        sites.sort();
+        // In the order the calls run: a hook called in another's argument
+        // ends, and runs, first (spec 3.11).
+        sites.sort_by_key(|&(start, end)| (end, start));
         sites.dedup();
         ((sites.into_iter().zip(1..)).collect(), found)
     }

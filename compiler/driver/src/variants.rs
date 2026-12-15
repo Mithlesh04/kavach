@@ -14,26 +14,9 @@
 //! an error.
 
 use kavach_ast::{Code, File, Item, ItemKind, Span, TypeBody};
+use kavach_checker::OPERATOR_METHODS;
 use kavach_resolver::Diagnostic;
 use std::collections::HashMap;
-
-/// The methods an interface may have more than once (spec 2.16).
-const OPERATOR_METHODS: &[&str] = &[
-    "add",
-    "sub",
-    "mul",
-    "div",
-    "rem",
-    "pow",
-    "matmul",
-    "lt",
-    "le",
-    "gt",
-    "ge",
-    "index",
-    "index_set",
-    "slice",
-];
 
 /// Names the later methods written with one name, in each type and
 /// `extend`; `in_std` says whether a place is in the standard library.

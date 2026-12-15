@@ -1,0 +1,8 @@
+// Rule: A `for` inside a list literal takes no label, and no `on cores` or `on threads`.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    const a = [on cores for i in 0..3 { i }]            // error: a `for` in a list literal takes no label and no `on`
+    print(a)
+}

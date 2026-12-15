@@ -1,0 +1,13 @@
+// Rule: `remove` of a key a dict doesn't have, or a value a set doesn't hold, changes nothing.
+// Spec: 2.2
+// expect output: {"anna": 31}
+// expect output: Set.of(1)
+
+fn main() {
+    let ages = {"anna": 31}
+    ages.remove("liam")
+    print(ages)
+    let seen = Set.of(1)
+    seen.remove(2)
+    print(seen)
+}

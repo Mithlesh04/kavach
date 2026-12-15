@@ -138,9 +138,16 @@ impl Resolver {
             }
             // `Console.WriteLine(x)`: another language's print (13.6).
             ExprKind::Field { base, name, .. } if self.other_print(base, name) => {}
+            ExprKind::Field { base, name, .. } => {
+                self.member_named(&name.name);
+                self.expr(base);
+            }
+            // `x[#k]` calls the type's `len` (spec 2.16).
+            ExprKind::FromEnd(x) => {
+                self.member_named("len");
+                self.expr(x);
+            }
             ExprKind::Unary(_, x)
-            | ExprKind::FromEnd(x)
-            | ExprKind::Field { base: x, .. }
             | ExprKind::TupleField { base: x, .. }
             | ExprKind::DotLambda(x)
             | ExprKind::Fail(x)

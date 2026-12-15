@@ -1,0 +1,12 @@
+// Rule: A view's `lines`, `split`, `trim` and `find` give what a `String`'s methods give, at the edges too.
+// Spec: 2.18
+// expect output: true true true
+// expect output: ["a", "b", "", "c"]
+// expect output: [""] 0 true
+
+fn main() {
+    const text = `a\r\nb\n\nc\n`
+    print(`{text.view().lines()}` == `{text.lines()}`, "".view().lines().is_empty(), "".lines().is_empty())
+    print(text.view().lines())
+    print("".view().split(","), "abc".view().find(""), "abc".view().contains(""))
+}

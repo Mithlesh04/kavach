@@ -196,6 +196,9 @@ impl Checker<'_> {
         if let Some((sig, subst)) = found {
             self.method_calls
                 .extend(sig.def.map(|d| (name.span.start, d)));
+            if let Some(d) = sig.def {
+                self.extend_is_used(&recv, d, name);
+            }
             if let Ty::Adt(owner, _) = &recv {
                 self.check_method_access(*owner, &sig, name);
                 let n = (self.chosen.get(&(name.span.start, name.span.end)).cloned())
@@ -406,9 +409,11 @@ impl Checker<'_> {
         }
         if !matches!(recv, Ty::Error | Ty::Var(_)) {
             let shown = self.show(&recv);
+            let order = self.order_hint(&recv, &name.name);
+            let unordered = order.is_some();
             let hint = (self.dict_read_hint(base, &recv, &name.name, args.len()))
                 .or_else(|| crate::int_numbers::number_hint(&recv, &name.name))
-                .or_else(|| self.order_hint(&recv, &name.name))
+                .or(order)
                 .or_else(|| crate::streams::needs_list(&recv, base, &name.name));
             let kavach = (crate::other_names::kavach_name(&recv, &name.name))
                 .or(self.numpy_name(&recv, &name.name))
@@ -416,6 +421,8 @@ impl Checker<'_> {
             // Another language's name for a job Kavach has (spec 13.6).
             let code = if kavach.is_some() {
                 Code::NotKavach
+            } else if unordered {
+                Code::Operators // an order its items don't have (13.6)
             } else {
                 Code::NoMethod
             };

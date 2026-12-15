@@ -134,6 +134,10 @@ impl Resolver {
                         Code::WrongPlace, "`pub use` re-exports names, not a whole module: write `pub use module.{Name, …}` (spec 10.2)",
                     );
                 }
+                let segs = &u.path.segments;
+                let used = (self.module_named(segs))
+                    .or_else(|| self.module_named(&segs[..segs.len().saturating_sub(1)]));
+                self.res.uses_module.extend(used.map(|to| (m, to)));
                 if u.path.segments.first().is_some_and(|s| s.name != "std") {
                     self.import(&mut scopes[m], &u.path, &u.names, u.alias.as_ref());
                 } else if !u.names.is_empty() {
@@ -228,6 +232,7 @@ impl Resolver {
         }
         self.warn_unused_params(file);
         self.warn_unused();
+        self.warn_unused_methods(file);
         self.res.public = self.modules.public.clone();
         self.finish()
     }

@@ -16,6 +16,24 @@ use kavach_ast::{Arg, Code, Span};
 use kavach_resolver::DefId;
 use std::collections::HashMap;
 
+/// The methods an interface may have more than once (spec 2.16).
+pub const OPERATOR_METHODS: &[&str] = &[
+    "add",
+    "sub",
+    "mul",
+    "div",
+    "rem",
+    "pow",
+    "matmul",
+    "lt",
+    "le",
+    "gt",
+    "ge",
+    "index",
+    "index_set",
+    "slice",
+];
+
 /// One implementation: the type it takes, the type it gives, and where
 /// it is written.
 pub(crate) type Impl = (Ty, Ty, Span);

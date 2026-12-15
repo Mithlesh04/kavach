@@ -1,0 +1,21 @@
+// Rule: A method whose name the package never writes after a `.` gets a warning; one an interface asks for, or whose name starts with `_`, gets none.
+// Spec: 10.1
+// expect warning
+// expect output: 10
+
+interface Named {
+    fn name(self) -> String
+}
+
+type Box: Named {
+    n: Int
+
+    fn double(self) -> Int { self.n * 2 }
+    fn half(self) -> Int { self.n / 2 }         // warning: `Box.half` is never called
+    fn _later(self) -> Int { self.n }
+    fn name(self) -> String { "box" }
+}
+
+fn main() {
+    print(Box(n: 5).double())
+}
