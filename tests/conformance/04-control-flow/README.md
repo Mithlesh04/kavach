@@ -11,6 +11,7 @@ Conformance tests for spec chapter [4. Control flow](../../../docs/spec/04-contr
 | 4.2 | [if-let.kav](if-let.kav) | `if let` runs a block only when an optional has a value. | runs |
 | 4.3 | [match-must-cover-every-case.kav](match-must-cover-every-case.kav) | A match must cover every possible case. | compile error |
 | 4.3 | [match-tuples.kav](match-tuples.kav) | Match patterns can take tuples apart. | runs |
+| 4.3 | [a-pattern-may-end-with-a-comma.kav](a-pattern-may-end-with-a-comma.kav) | A pattern's brackets may go over several lines, and a comma after the last part is allowed in all of them, `ok` and `err` too. | runs |
 | 4.3 | [match-values-and-ranges.kav](match-values-and-ranges.kav) | Match patterns include exact values, ranges, guards and `_`. | runs |
 | 4.3 | [match-variants.kav](match-variants.kav) | Match patterns bind variant fields, rename them, ignore them, and take guards; first match wins. | runs |
 | 4.3 | [a-match-arm-may-leave.kav](a-match-arm-may-leave.kav) | A `match` arm may leave instead of giving a value: `return`, `break` or `continue`; the `match` has the value of the arm taken. | runs |

@@ -1,0 +1,39 @@
+// Rule: A pattern's brackets may go over several lines, and a comma after the last part is allowed in all of them, `ok` and `err` too.
+// Spec: 4.3
+// expect output: 2 cups
+// expect output: not a number
+// expect output: 3 by 4
+// expect output: 1 and 2
+
+type Shape = Rect(width: Int, height: Int) | Dot
+
+fn cups(text: String) -> String {
+    match Int(text) {
+        ok(
+            n,
+        ) => `{n} cups`,
+        err(_,) => "not a number",
+    }
+}
+
+fn size(shape: Shape) -> String {
+    match shape {
+        Shape.Rect(
+            width,
+            height: h,
+        ) => `{width} by {h}`,
+        Shape.Dot => "a dot",
+    }
+}
+
+fn main() {
+    print(cups("2"))
+    print(cups("two"))
+    print(size(Shape.Rect(width: 3, height: 4)))
+    match (1, 2) {
+        (
+            a,
+            b,
+        ) => print(`{a} and {b}`),
+    }
+}
