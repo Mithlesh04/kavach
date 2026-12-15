@@ -11,7 +11,7 @@ Forms read and sent, and URLs: what a URL may hold, encoding its parts, and URLs
 | `part.read() -> Bytes? ! HttpError` | The part's next piece of data, or `none` at its end |
 | `part.text() -> String ! HttpError` | The rest of the part as text: for small fields |
 
-A form that isn't `multipart/form-data`, has no boundary, or is cut off fails with `BadMessage`.
+A form that isn't `multipart/form-data`, has no boundary, or is cut off fails with `BadMessage`. Reading the parts (`next`, `read` and `text`) needs `Net` (8.1), even of a body already held, as a form's body may still be on its way.
 
 ```kavach
 fn upload(r: Request) -> Response ! HttpError uses Net, Console {
