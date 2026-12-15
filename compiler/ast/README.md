@@ -8,6 +8,7 @@ The syntax tree: what the parser produces and every later stage reads. It mirror
 | `src/items.rs` | `File`, `Item` and declarations: functions with their full signature (spec 3.5), types, interfaces, `extend`, capabilities, agents, `use`, tests |
 | `src/exprs.rs` | Statements, expressions and patterns |
 | `src/types.rs` | Types as written: `Int`, `[T]`, `{K: V}`, `T?`, `(A, B)`, `fn(A) -> B` |
+| `src/other_types.rs` | Types as other languages write them, and what Kavach writes instead (spec 13.6) |
 | `src/visit.rs` | `VisitMut`: a walk over the whole tree, for passes that change it |
 | `src/gpu_numbers.rs` | The highest GPU number a program writes (`gpu(n) fn`, `on gpu(n)`), which its start checks (spec 15.6) |
 | `src/rounds.rs` | What the rounds of an `on threads` loop change outside themselves: their own slots and whole-number sums (spec 4.9) |

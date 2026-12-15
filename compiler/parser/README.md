@@ -21,6 +21,7 @@ assert!(parsed.errors.is_empty());
 | `src/stmts.rs` | Blocks, `const`/`let`, assignment, `for`, `while`, `assert` |
 | `src/places.rs` | What an assignment can set (spec 1.4, 1.14): a place or a tuple of places; Python's `a, b = b, a` gets a message showing how Kavach writes it |
 | `src/exprs.rs` | Operator precedence (spec 1.8), `try`/`catch`/`fail`, calls, fields, `with` |
+| `src/args.rs` | A call's arguments (spec 3.2) |
 | `src/optional_calls.rs` | `base?.name(args)` (spec 2.7), written as an `if let` |
 | `src/index.rs` | What is written inside `x[ … ]` (spec 2.19): an index, `#k` from the end, a slice `start:end:step`, or one part per dimension |
 | `src/primary.rs` | Literals, strings, lambdas, lists, `if`, `match` |
@@ -28,6 +29,9 @@ assert!(parsed.errors.is_empty());
 | `src/literals.rs` | Tagged literals (spec 10.15): the `literal` declaration, and a name written right before a string, `sql"…"` or `pg.sql"…"` |
 | `src/patterns.rs` | Patterns (spec 4.3) |
 | `src/types.rs` | Types and generic parameters |
+| `src/other_loops.rs` | Loops as other languages write them (spec 4.4, 13.6) |
+| `src/other_values.rs` | Values written with another language's word: `new User()`, `lambda x: x + 1` (spec 13.6) |
+| `src/other_words.rs` | Words other languages start a line with: `function`, `enum`, `delete` (spec 13.6) |
 | `tests/expressions.rs`, `tests/declarations.rs` | Source → expected tree, printed as S-expressions |
 | `tests/syntax_errors.rs` | Error messages, lines, and recovery |
 | `tests/spec_sync.rs` | Every conformance test and example parses as expected; 3,000 random inputs never crash it |
