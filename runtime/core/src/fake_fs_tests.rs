@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-use super::Disk;
+use super::{Disk, Layer};
+use crate::dry_disk::DryDisk;
+use crate::file_info::tests::scratch;
+use crate::files::error_variant;
 
 /// A `test` block's disk starts empty, keeps what is written, and
 /// a writer's file holds its bytes only once finished.
@@ -84,7 +87,7 @@ fn meeting_paths_keep_the_source() {
             refused(how, "a.txt", to, same);
             refused(how, "link", to, same);
         }
-        refused(how, "a.txt", "sub", "is a folder");
+        refused(how, "a.txt", "sub", "is a directory");
         refused(how, "link", "link", same);
     }
     for to in ["a.txt", "link"] {
@@ -116,4 +119,69 @@ fn meeting_paths_keep_the_source() {
         "the copy would write into the folder it copies"
     );
     assert_eq!(d.read_text("outer/b/x.txt").unwrap(), "kept");
+}
+
+/// Every file the matrix below starts with; `empty` is a folder too.
+const FILES: [&str; 7] = [
+    "file",
+    "other",
+    "dir/in",
+    "deep/sub/x",
+    "full/x",
+    "clash/in/y",
+    "clash/sub",
+];
+
+/// Files and folders moved and copied onto a file, an empty folder, a full
+/// one and one whose names meet theirs: the real disk, a dry run's and the
+/// fake one give the same `FsError`, if any, and hold the same files after.
+#[test]
+fn every_disk_refuses_the_same_moves() {
+    let mut refused = 0;
+    for how in ["rename", "copy", "copy_all"] {
+        for from in ["file", "dir", "deep"] {
+            for to in ["other", "empty", "full", "clash", "new"] {
+                let dir = scratch("disks");
+                let at = |p: &str| format!("{}/{p}", dir.to_string_lossy());
+                let mut fake = Disk::new(7, true);
+                for p in FILES {
+                    if let Some((folder, _)) = p.rsplit_once('/') {
+                        fake.create_dir(folder).unwrap();
+                        std::fs::create_dir_all(at(folder)).unwrap();
+                    }
+                    fake.write(p, p.into(), false).unwrap();
+                    std::fs::write(at(p), p).unwrap();
+                }
+                fake.create_dir("empty").unwrap();
+                std::fs::create_dir(at("empty")).unwrap();
+                let said = |r: std::io::Result<()>| r.map_err(|e| error_variant(&at(from), &e));
+                // The dry run first: it changes nothing on the real disk.
+                let mut dry = DryDisk::default();
+                let of_dry = said(dry.move_tree(how, &at(from), &at(to)));
+                let of_fake = said(fake.move_tree(how, from, to));
+                let mut held = Vec::new();
+                for p in FILES {
+                    for name in [p.into(), p.replacen(from, to, 1), format!("{to}/{p}")] {
+                        let in_dry = dry.read(&at(&name)).ok();
+                        let in_fake = fake.read(&name).ok();
+                        held.push((name, in_dry, in_fake));
+                    }
+                }
+                let real = said(match how {
+                    "rename" => crate::file_info::rename(&at(from), &at(to)),
+                    "copy" => crate::file_info::copy(&at(from), &at(to)),
+                    _ => crate::copy_all::copy_all(&at(from), &at(to)),
+                });
+                refused += usize::from(real.is_err());
+                assert_eq!((of_dry, of_fake), (real, real), "{how} {from} {to}");
+                for (name, in_dry, in_fake) in held {
+                    let there = std::fs::read(at(&name)).ok();
+                    assert_eq!(in_dry, there, "dry: {how} {from} {to}: {name}");
+                    assert_eq!(in_fake, there, "fake: {how} {from} {to}: {name}");
+                }
+                std::fs::remove_dir_all(&dir).unwrap();
+            }
+        }
+    }
+    assert!(refused >= 20, "{refused}");
 }

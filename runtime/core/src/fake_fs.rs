@@ -79,7 +79,7 @@ fn not_found() -> Error {
 }
 
 fn is_dir() -> Error {
-    Error::other("is a folder")
+    Error::from(ErrorKind::IsADirectory)
 }
 
 impl Disk {
@@ -386,6 +386,9 @@ impl Disk {
         if how == "rename" && folder && matches!(self.entry(&to), Entry::File(_) | Entry::Link(_)) {
             return Err(over_a_file());
         }
+        if how == "rename" && folder && self.list(&to).is_ok_and(|l| !l.is_empty()) {
+            return Err(Error::from(ErrorKind::DirectoryNotEmpty));
+        }
         // `outer/b` to `outer`: a folder `b` in it would be copied over it.
         if how == "copy_all"
             && let Some(rest) = path.strip_prefix(&format!("{to}/"))
@@ -396,6 +399,22 @@ impl Disk {
             return Err(Error::other(
                 "the copy would write into the folder it copies",
             ));
+        }
+        // A folder never takes a file's place, nor a file a folder's. Only
+        // `to` itself is decided here, not what may be in it.
+        if how == "copy_all" && folder {
+            let end = self.followed(&to);
+            let mut meets = matches!(self.entry(&end), Entry::File(_));
+            for (k, e) in &under[1..] {
+                match (e, self.paths.get(&format!("{to}{}", &k[path.len()..]))) {
+                    (Entry::Folder, Some(Entry::File(_))) => meets = true,
+                    (Entry::File(_), Some(Entry::Folder)) => return Err(is_dir()),
+                    _ => {}
+                }
+            }
+            if meets {
+                return Err(Error::from(ErrorKind::AlreadyExists));
+            }
         }
         for (k, e) in under {
             // Each file keeps its permissions (spec 14.3).
