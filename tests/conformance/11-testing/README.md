@@ -54,6 +54,7 @@ Conformance tests for spec chapter [11. Testing](../../../docs/spec/11-testing/R
 | 11.8 | [frames-and-events-dont-mix.kav](frames-and-events-dont-mix.kav) | A fake `Window` takes `events:` or `frames:`, not both; `frames:` is a list of lists of `Event`s. | compile error |
 | 11.8, 11.5 | [ask-in-a-test-gets-generated-answers.kav](ask-in-a-test-gets-generated-answers.kav) | In a `test` block, `ask<T>` gives a generated `T`: no model is called. | tests pass |
 | 11.8 | [only-ai-takes-real.kav](only-ai-takes-real.kav) | Only `Ai` takes `real`: `with Ai = real` asks a real model in a test, and no other capability can be given `real`. | compile error |
+| 11.8 | [a-test-asking-a-real-model-is-skipped.kav](a-test-asking-a-real-model-is-skipped.kav) | Without `--real-ai`, a `test` block with `with Ai = real` is skipped: nothing in it runs, and it doesn't fail the run. | tests pass |
 | 11.5, 14.24.1 | [a-test-draws-into-a-canvas.kav](a-test-draws-into-a-canvas.kav) | A test draws into a canvas with a pipeline and reads its pixels back; no window is needed. | tests pass |
 | 11.5, 15.3 | [a-test-block-may-make-a-pipeline.kav](a-test-block-may-make-a-pipeline.kav) | Under `kavach test`, a pipeline made only in a `test` block or a method draws, as one made in a function does. | tests pass |
 | 11.8 | [a-test-that-returns-has-passed.kav](a-test-that-returns-has-passed.kav) | `return` ends a test early, and the test has passed. | tests pass |

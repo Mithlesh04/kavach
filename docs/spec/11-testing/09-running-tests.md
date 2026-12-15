@@ -7,6 +7,7 @@
 | `kavach test --seed 4211` | Repeat an exact run |
 | `kavach test file --fn total` | Only that function's examples, found cases and generated tests (10.9) |
 | `kavach test file --test "name"` | Only the `test` block of that name (10.9) |
+| `kavach test --real-ai` | Also the `test` blocks with `with Ai = real`, which ask a real model and cost money (11.8); without it they are skipped |
 | `kavach test --changed` | Only what is affected by uncommitted changes (12.3) |
 
 A test or an `example` that runs past sixty times `time_budget` (a minute by default) is stopped, and `kavach test` names it and fails, so one waiting for something that never comes can't hang the run. A generated case stopped there, as on a slow machine before its budget of work runs out, is too slow for the budget, as above, and the run goes on.

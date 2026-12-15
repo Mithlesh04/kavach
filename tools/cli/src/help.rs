@@ -43,6 +43,8 @@ usage:
   kavach test <file.kav> --fn <name>   only that function's examples and
                             generated tests; `Type.method` for a method (spec 10.9)
   kavach test <file.kav> --test <name>   only the `test` block of that name (spec 10.9)
+  kavach test <file.kav> --real-ai   also the `test` blocks that ask a real model,
+                            which costs money (spec 11.8)
   kavach test <file.kav> --keep   found cases that now pass become `example`s
   kavach check <file.kav>   only check it for errors
   kavach eval \"<expression>\"   work out one expression and print its value (spec 10.9)

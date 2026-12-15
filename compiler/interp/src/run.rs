@@ -189,6 +189,14 @@ impl<'a> Interp<'a> {
                     // machine's changes (14.25).
                     let (fakes, events) = crate::fake_script::test_fakes(&t.with);
                     let real_ai = crate::fake_script::real_ai(&t.with);
+                    // A real model costs money: only with `--real-ai`.
+                    if real_ai && !opts.real_ai {
+                        counts.skipped += 1;
+                        self.out.push_str(&format!(
+                            "  skipped: {label}: it asks a real model; run it with kavach test --real-ai\n"
+                        ));
+                        continue;
+                    }
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         // Each `ask` gives a generated answer, unless the
                         // test says `with Ai = real` (spec 11.8).
@@ -238,6 +246,7 @@ impl<'a> Interp<'a> {
                     let kind = NativeKind::Block {
                         body: t.body.span,
                         with: t.with.iter().map(|(c, _)| c.name.clone()).collect(),
+                        real_ai,
                         approvals: t.approvals.clone(),
                     };
                     vec![(label, run, kind, None)]
@@ -309,20 +318,22 @@ impl<'a> Interp<'a> {
             passed,
             failed,
             not_run,
+            skipped,
             failed_labels,
         } = counts;
         let failed_fns = failed_labels.iter().filter_map(|l| owners.get(l));
         let failed_fns = failed_fns.copied().collect();
         // Nothing written by hand: no line counting it (spec 11.7).
-        if passed + failed + not_run == 0 {
+        if passed + failed + not_run + skipped == 0 {
             return (0, failed_fns);
         }
-        let not_run = match not_run {
-            0 => String::new(),
-            n => format!(", {n} not run"),
-        };
-        self.out
-            .push_str(&format!("{passed} passed, {failed} failed{not_run}\n"));
+        let mut line = format!("{passed} passed, {failed} failed");
+        for (n, what) in [(not_run, "not run"), (skipped, "skipped")] {
+            if n > 0 {
+                line.push_str(&format!(", {n} {what}"));
+            }
+        }
+        self.out.push_str(&format!("{line}\n"));
         (failed, failed_fns)
     }
 

@@ -54,6 +54,9 @@ pub struct TestOptions {
     pub only: Option<String>,
     /// `kavach test --test "name"` (spec 10.9): only that `test` block.
     pub block: Option<String>,
+    /// `kavach test --real-ai` (spec 11.8): run the `test` blocks with
+    /// `with Ai = real` too; without it they are skipped.
+    pub real_ai: bool,
 }
 
 impl Default for TestOptions {
@@ -66,6 +69,7 @@ impl Default for TestOptions {
             native: None,
             only: None,
             block: None,
+            real_ai: false,
         }
     }
 }

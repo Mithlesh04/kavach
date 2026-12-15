@@ -35,6 +35,8 @@ pub enum NativeKind {
     Block {
         body: Span,
         with: Vec<String>,
+        /// `with Ai = real`, under `--real-ai` (11.8).
+        real_ai: bool,
         approvals: Option<Vec<bool>>,
     },
 }
@@ -71,6 +73,8 @@ pub(crate) struct Counts {
     pub(crate) passed: usize,
     pub(crate) failed: usize,
     pub(crate) not_run: usize,
+    /// `with Ai = real` without `--real-ai` (spec 11.8).
+    pub(crate) skipped: usize,
     /// The labels of the tests that failed.
     pub(crate) failed_labels: Vec<String>,
 }

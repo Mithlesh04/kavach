@@ -379,7 +379,7 @@ fn kavach_ai_url_moves_a_model_with_its_own_address_only_under_kavach_test() {
         assert!(server.join().unwrap().is_empty(), "native: {native}");
     }
     let (url, server) = fake_server(vec![answer(r#"{"ok":true}"#, "end_turn")]);
-    let out = test_with(&program, &url, &key);
+    let out = test_with(&program, &url, &key, &["--real-ai"]);
     assert!(
         out.contains("✓ test \"the model goes to the fake server\""),
         "{out}"
@@ -402,7 +402,7 @@ test "the answer is generated" uses Ai {
 #[test]
 fn a_test_blocks_ask_gets_a_generated_answer() {
     let (url, server) = fake_server(Vec::new());
-    let out = test_with(GENERATED, &url, &[]);
+    let out = test_with(GENERATED, &url, &[], &[]);
     assert!(out.contains("✓ test \"the answer is generated\""), "{out}");
     assert!(server.join().unwrap().is_empty());
 }

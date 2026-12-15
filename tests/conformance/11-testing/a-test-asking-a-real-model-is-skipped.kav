@@ -1,0 +1,7 @@
+// Rule: Without `--real-ai`, a `test` block with `with Ai = real` is skipped: nothing in it runs, and it doesn't fail the run.
+// Spec: 11.8
+// expect test pass
+
+test "a real refund" with Ai = real {
+    assert false
+}

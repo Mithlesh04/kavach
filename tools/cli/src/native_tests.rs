@@ -9,7 +9,8 @@
 //! (`with Env = fake`; an example's clock is always the fake one), a
 //! `test` block's `Window` and `Input` fakes with the events it scripted,
 //! and `time.freeze`, and seeds random numbers as the interpreter does,
-//! so a test that uses another capability but `Console` isn't run.
+//! so a test that uses another capability but `Console` isn't run. Only
+//! one with `with Ai = real`, under `--real-ai`, asks a model (11.8).
 
 use crate::test_source::{self, MARK};
 use kavach_driver::{Compiled, Severity, Source};
@@ -44,7 +45,10 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
     let mut outcomes: Vec<Option<NativeOutcome>> = vec![None; tests.len()];
     // A test given a capability with `with` needs that fake.
     for (o, t) in outcomes.iter_mut().zip(tests) {
-        if let Some(cap) = fakes(t).into_iter().find(|c| !NATIVE_FAKES.contains(c)) {
+        if let Some(cap) = fakes(t)
+            .into_iter()
+            .find(|c| !NATIVE_FAKES.contains(c) && !(*c == "Ai" && real_ai(t)))
+        {
             *o = Some(NativeOutcome::NotRun(no_fake(cap)));
         }
     }
@@ -219,6 +223,12 @@ pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
     }
 }
 
+/// Whether test `t` says `with Ai = real`: only then does its `ask`
+/// reach a model, under `kavach test --real-ai` (spec 11.8).
+fn real_ai(t: &NativeTest) -> bool {
+    matches!(t.kind, NativeKind::Block { real_ai: true, .. })
+}
+
 /// Whether test `t` is a `test` block that freezes the clock (14.4): its
 /// clock is fake from then on, so it may read the clock and sleep.
 pub(crate) fn freezes(c: &Compiled, t: &NativeTest) -> bool {
@@ -271,6 +281,10 @@ fn run_one(exe: &Path, i: usize, t: &NativeTest, script: &Path, limit: Duration)
             .map(|&yes| if yes { "yes" } else { "no" })
             .collect();
         command.env("KAVACH_TEST_APPROVALS", format!("[{}]", answers.join(",")));
+    }
+    // Its `ask`s reach the real model (spec 11.8).
+    if real_ai(t) {
+        command.env("KAVACH_TEST_REAL_AI", "1");
     }
     let child = command
         .arg(i.to_string())

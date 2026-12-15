@@ -52,6 +52,10 @@ impl ai::Side for Asking {
     type Value = u64;
     type Stop = Cancelled;
 
+    fn under_test(&self) -> bool {
+        crate::lists::under_test()
+    }
+
     fn translate(&mut self, model: usize, input: &str) -> Result<String, Cancelled> {
         let wire = self.wires[model];
         // SAFETY: the code generator compiled `wire`'s lambda as
@@ -96,11 +100,11 @@ impl ai::Side for Asking {
 pub(crate) const NO_MODEL_IN_TESTS: &str =
     "a test never calls a real model: `kavach test` gives `ask` generated answers (spec 11.8)";
 
-/// A native test of `kavach test` never sends anything to a model (spec
-/// 11.5, 11.8): `kavach test` doesn't run one that uses `Ai` in native
-/// code, and this keeps it so whatever reaches here.
+/// A native test of `kavach test` sends nothing to a model (spec 11.5,
+/// 11.8) but one with `with Ai = real` under `--real-ai`, which gives it
+/// `KAVACH_TEST_REAL_AI`; this keeps it so whatever reaches here.
 pub(crate) fn refuse_under_test(line: i32) {
-    if crate::lists::under_test() {
+    if crate::lists::under_test() && std::env::var_os("KAVACH_TEST_REAL_AI").is_none() {
         crate::rt::panic_with(NO_MODEL_IN_TESTS, line);
     }
 }

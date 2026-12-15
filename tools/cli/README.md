@@ -48,7 +48,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `src/approvals.rs` | `kavach approvals`, `approve` and `deny`: the requests a project's agents wait on, and a person's answer (spec 8.3) |
 | `src/proto.rs` | `kavach proto`: the `proto3` file for a program's types (spec 14.14) |
 | `src/record.rs` | `kavach run --record` and `--replay`: the flags taken and the run journal opened (spec 10.18) |
-| `src/test_command.rs` | `kavach test` and its options: `--seed`, `--deep`, `--keep`, `--fn`, one function's tests, and `--test`, one `test` block (spec 10.9) |
+| `src/test_command.rs` | `kavach test` and its options: `--seed`, `--deep`, `--real-ai` (11.8), `--keep`, `--fn`, one function's tests, and `--test`, one `test` block (spec 10.9) |
 | `src/keep.rs` | `kavach test --keep`: passing found cases become `example` clauses (spec 11.4) |
 | `src/native_tests.rs` | `kavach test` for the examples and `test` blocks that reach C: built as one native program, each run in a process of its own, its results read back (spec 11.2) |
 | `src/test_source.rs` | That native program's source: the program's files without `main`, and each test as functions in its own module |
@@ -149,6 +149,7 @@ Install it from the repository root with `cargo install --path tools/cli`, or ru
 | `tests/ai_count.rs` | Counting a prompt's tokens before it is sent, `ai.count` (spec 8.3, 8.4, decision 0140) |
 | `tests/ai_crowd.rs` | Forty `ask`s at once against a fake provider that takes four at a time: all get through their provider's gate (spec 8.4) |
 | `tests/ai_providers.rs` | Each kind of trouble as its own `AiError`, `retry-after` honoured, and a program's own provider, against a fake server (spec 8.4, decision 0140) |
+| `tests/ai_real_tests.rs` | A `test` block with `with Ai = real` is skipped, sending nothing, unless `kavach test` has `--real-ai`; with it, it asks the fake server, in the interpreter and in native code (spec 11.8) |
 | `tests/ai_google.rs` | Google access tokens from a service account's key, against a fake server (spec 8.4) |
 | `tests/ai_signing.rs` | Requests signed with AWS Signature Version 4, against a fake server (spec 8.4) |
 | `tests/ai_shapes.rs` | Dicts and tuples in `ask<T>`, sent in their wire shape and turned back, against a fake server (spec 8.4) |

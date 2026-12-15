@@ -98,13 +98,15 @@ pub fn run(program: &str, url: &str, key_variable: &str, native: bool) -> String
 /// `run` with each of `keys` set; with the audit log `audit.log` beside
 /// the program, if it wrote one.
 pub fn run_with(program: &str, url: &str, keys: &[(&str, &str)], native: bool) -> (String, String) {
-    run_in("run", program, url, keys, &[], native)
+    run_in(&["run"], program, url, keys, &[], native)
 }
 
 /// `kavach test` of `program`, with the fake server's address in
-/// `KAVACH_AI_URL` and each of `keys` set: its report.
-pub fn test_with(program: &str, url: &str, keys: &[(&str, &str)]) -> String {
-    run_in("test", program, url, keys, &[], false).0
+/// `KAVACH_AI_URL`, each of `keys` set and `flags` (`--real-ai`): its
+/// report.
+pub fn test_with(program: &str, url: &str, keys: &[(&str, &str)], flags: &[&str]) -> String {
+    let command = [&["test"], flags].concat();
+    run_in(&command, program, url, keys, &[], false).0
 }
 
 /// `run_with` with each of `forced` given as `--env NAME=value`, which
@@ -115,11 +117,11 @@ pub fn run_forced(
     forced: &[(&str, &str)],
     native: bool,
 ) -> (String, String) {
-    run_in("run", program, url, &[], forced, native)
+    run_in(&["run"], program, url, &[], forced, native)
 }
 
 fn run_in(
-    command: &str,
+    command: &[&str],
     program: &str,
     url: &str,
     keys: &[(&str, &str)],
@@ -134,8 +136,13 @@ fn run_in(
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("ask.kav");
     std::fs::write(&file, program).unwrap();
+    // C code needs a project that allows it (spec 10.7).
+    if program.contains("extern c") {
+        let toml = "[package]\nname = \"ask\"\nunsafe = true\n";
+        std::fs::write(dir.join("kavach.toml"), toml).unwrap();
+    }
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_kavach"));
-    cmd.arg(command);
+    cmd.arg(command[0]);
     if native {
         cmd.arg("--native").env("KAVACH_CHECK_LEAKS", "1");
     }
@@ -147,6 +154,7 @@ fn run_in(
     // `gcloud`'s default file are looked for in the test's own folder,
     // and the metadata server at port 0, which is never there.
     cmd.arg(&file)
+        .args(&command[1..])
         .env_remove("ANTHROPIC_API_KEY")
         .env_remove("AWS_ACCESS_KEY_ID")
         .env_remove("AWS_SECRET_ACCESS_KEY")
