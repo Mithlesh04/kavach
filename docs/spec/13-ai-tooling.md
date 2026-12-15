@@ -132,7 +132,7 @@ kavach check --format json
 | A function that can fail given where one that can't is asked for | `can-fail` | `memo.new(load)` with `fn load(p: String) -> Text ! Error` (3.4) |
 | A value of a function that isn't one, called | `type-mismatch` | `total(3)` where `total` is an `Int` |
 | A type with no JSON schema given to `ask<T>` or `json.schema<T>` | `type-mismatch` | `ask<Bytes>`, or a record that holds itself (8.4, 2.12) |
-| A stream printed, compared or indexed | `type-mismatch` | `print(s)`: write `s.to_list()` (2.22) |
+| A stream printed or indexed | `type-mismatch` | `print(s)`: write `s.to_list()` (2.22) |
 | The two sides of an operator of different types | `type-mismatch` | `"Total: " + 5` |
 | A value that isn't a `Bool` in a condition or for `and`, `or`, `not` | `type-mismatch` | `if queue`, `not queue` (4.1) |
 | An optional where its value is needed | `type-mismatch` | `xs.first() + 1` (13.12) |
