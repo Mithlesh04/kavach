@@ -55,7 +55,7 @@ impl Checker<'_> {
                 continue;
             };
             for b in &w.bounds {
-                let name = bound_name(b);
+                let name = bound_name(b).and(self.res.builtin_named(b));
                 let bound = match name {
                     Some("Floating") => Some(Bound::Floating),
                     Some("Number") => Some(Bound::Number),

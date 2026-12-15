@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! Which names a program may reuse (spec 1.15, decision 0288): a built-in
-//! function, type or capability can't be declared again, so `panic(…)`
-//! and `String` mean the same in every file. A module's `pub fn` may have
-//! a built-in function's name, as it is reached through the module
-//! (`log.print`); the bare name stays Kavach's, in the module's own file
-//! too. And a `use` never replaces a name the file has already.
+//! Which names a program may reuse (spec 1.15, decision 0288). No file
+//! declares a built-in function, a basic type or a capability again, so
+//! `panic(…)`, `String` and `Fs` mean the same everywhere; a module may
+//! offer a function of its own under such a name with `pub use` (`log.print`).
+//! Another built-in type's name (`Task`) is the file's own when it declares
+//! one. And a `use` never replaces a name the file has already.
 
-use crate::prelude::{CAPABILITIES, FUNCTIONS, TYPES};
+use crate::prelude::{CAPABILITIES, FIXED_TYPES, FUNCTIONS, TYPES};
 use crate::resolver::Resolver;
 use crate::{DefId, DefKind};
 use kavach_ast::{Code, Ident, Item, ItemKind, Path, Pattern, PatternKind};
@@ -33,21 +33,22 @@ fn other_name(name: &str) -> String {
     known.to_string()
 }
 
-fn builtin_type(name: &str) -> bool {
-    TYPES.contains(&name) || CAPABILITIES.contains(&name)
+/// A type or capability no program may declare again.
+fn fixed_type(name: &str) -> bool {
+    FIXED_TYPES.contains(&name) || CAPABILITIES.contains(&name)
 }
 
 impl Resolver {
     /// After every `use` is resolved: refuses each declaration and `use`
-    /// that takes a built-in name, and leaves a module's own `pub fn
-    /// print` out of its file's bare names.
+    /// that takes a name no program may reuse, and notes the program's own
+    /// types that have another built-in type's name.
     pub(crate) fn keep_builtin_names(
         &mut self,
         ranges: &[&[Item]],
         scopes: &mut [HashMap<String, DefId>],
     ) {
         for (m, items) in ranges.iter().enumerate() {
-            let through_module = self.is_used_by_name(m);
+            self.modules.current = m;
             for item in items.iter() {
                 if let ItemKind::Use(u) = &item.kind {
                     let bound: Vec<&Ident> = match (&u.alias, u.names.is_empty()) {
@@ -56,40 +57,114 @@ impl Resolver {
                         (None, false) => u.names.iter().collect(),
                     };
                     for name in bound {
-                        self.keep_from_use(&mut scopes[m], name, u.alias.is_some(), item.is_pub);
+                        self.keep_from_use(&mut scopes[m], name, item.is_pub);
                     }
                     continue;
                 }
                 let Some(name) = crate::modules::item_name(item) else {
                     continue;
                 };
-                let callable = matches!(item.kind, ItemKind::Fn(_) | ItemKind::Literal(_));
-                let taken = match callable {
-                    true => FUNCTIONS.contains(&name.name.as_str()),
-                    false => builtin_type(&name.name),
-                };
-                if !taken {
-                    continue;
+                match &item.kind {
+                    ItemKind::Fn(_) | ItemKind::Literal(_)
+                        if FUNCTIONS.contains(&name.name.as_str()) =>
+                    {
+                        self.keep_function(&mut scopes[m], m, item, name);
+                    }
+                    ItemKind::Type(_)
+                    | ItemKind::Interface(_)
+                    | ItemKind::Capability(_)
+                    | ItemKind::Agent(_) => self.keep_type(m, name),
+                    _ => {}
                 }
-                if callable && item.is_pub && through_module {
-                    scopes[m].remove(&name.name);
-                    continue;
-                }
-                let c_function = matches!(&item.kind, ItemKind::Fn(f) if f.c_library.is_some());
-                let way = match c_function {
-                    true => "declare the C function in a module of its own with `pub`, and call it through the module".to_string(),
-                    false => format!("choose another name, such as `{}`", other_name(&name.name)),
-                };
-                self.error(
-                    name.span,
-                    Code::Duplicate,
-                    format!(
-                        "`{}` is built into Kavach, so your program can't define its own: {way} (spec 1.15)",
-                        name.name
-                    ),
-                );
             }
         }
+    }
+
+    /// A function or tag named like a built-in function. Only the standard
+    /// library's `log.debug` and a C function, whose name is C's, may be
+    /// declared, each reached through its module.
+    fn keep_function(
+        &mut self,
+        scope: &mut HashMap<String, DefId>,
+        m: usize,
+        item: &Item,
+        name: &Ident,
+    ) {
+        let through_module = item.is_pub && self.is_used_by_name(m);
+        let module = self.modules.names[m].clone();
+        let c_function = matches!(&item.kind, ItemKind::Fn(f) if f.c_library.is_some());
+        if through_module && (c_function || module.starts_with("std.")) {
+            scope.remove(&name.name);
+            if c_function {
+                self.modules
+                    .two_meanings
+                    .insert((m, name.name.clone()), module);
+            }
+            return;
+        }
+        let other = other_name(&name.name);
+        let way = if c_function {
+            "declare the C function in a module of its own with `pub`, and call it through the module".to_string()
+        } else if through_module {
+            let last = module.rsplit('.').next().unwrap_or(&module);
+            let out = if item.is_out { "pub(out)" } else { "pub" };
+            format!(
+                "name it `{other}`, and to offer it as `{last}.{0}`, write `{out} use {module}.{other} as {0}`",
+                name.name
+            )
+        } else {
+            format!("choose another name, such as `{other}`")
+        };
+        self.error(
+            name.span,
+            Code::Duplicate,
+            format!(
+                "`{}` is built into Kavach, so your program can't define its own: {way} (spec 1.15)",
+                name.name
+            ),
+        );
+    }
+
+    /// A type named like a built-in one: refused for a basic type or a
+    /// capability, and the file's own for any other.
+    fn keep_type(&mut self, m: usize, name: &Ident) {
+        if fixed_type(&name.name) {
+            let other = other_name(&name.name);
+            self.error(
+                name.span,
+                Code::Duplicate,
+                format!(
+                    "`{}` is built into Kavach, so your program can't define its own: choose another name, such as `{other}` (spec 1.15)",
+                    name.name
+                ),
+            );
+        } else if TYPES.contains(&name.name.as_str())
+            && !self.modules.names[m].starts_with("std.")
+            && let Some(&own) = self.modules.own[m].get(&name.name)
+            && let Some(built_in) = self.builtin(&name.name)
+        {
+            self.res.hides.insert(own, built_in);
+            self.res.own_types.insert(name.name.clone());
+        }
+    }
+
+    /// `free` in the file that declares C's `free`: C's or Kavach's?
+    /// Whether it was such a name.
+    pub(crate) fn two_meanings(&mut self, ident: &Ident) -> bool {
+        let key = (self.modules.current, ident.name.clone());
+        let Some(module) = self.modules.two_meanings.get(&key) else {
+            return false;
+        };
+        let builtin = self.lookup(&ident.name) == self.builtin(&ident.name);
+        if builtin {
+            let last = module.rsplit('.').next().unwrap_or(module);
+            let message = format!(
+                "`{0}` could be the C function this file declares, or Kavach's built-in one: for C's, write `use {module}` and `{last}.{0}(…)`; call Kavach's from another file (spec 1.15)",
+                ident.name
+            );
+            self.error(ident.span, Code::Duplicate, message);
+        }
+        builtin
     }
 
     /// Whether module `m`'s public names are written through it
@@ -102,23 +177,27 @@ impl Resolver {
 
     /// `use log.{print}` and `use log.write as print` would give the bare
     /// name `print` another meaning: refused. A `pub use` only offers the
-    /// name on, so the bare name stays Kavach's.
-    fn keep_from_use(
-        &mut self,
-        scope: &mut HashMap<String, DefId>,
-        name: &Ident,
-        renamed: bool,
-        is_pub: bool,
-    ) {
+    /// name on, so the bare name stays Kavach's. Nor does another
+    /// package's type ever take a built-in type's name.
+    fn keep_from_use(&mut self, scope: &mut HashMap<String, DefId>, name: &Ident, is_pub: bool) {
         let Some(&def) = scope.get(&name.name) else {
             return;
         };
-        let kind = self.res.defs[def].kind;
-        let function = matches!(kind, DefKind::Fn | DefKind::Literal)
+        let d = &self.res.defs[def];
+        let function = matches!(d.kind, DefKind::Fn | DefKind::Literal)
             && FUNCTIONS.contains(&name.name.as_str());
         if function && is_pub {
             scope.remove(&name.name);
-        } else if function || (renamed && builtin_type(&name.name)) {
+            return;
+        }
+        let from = d.span.map(|s| self.res.module_at(s.start));
+        let std = from.is_some_and(|m| self.modules.names[m].starts_with("std."));
+        let other = from.is_some_and(|m| self.other_package(m));
+        let built_in = TYPES.contains(&name.name.as_str());
+        let of_type = !std
+            && d.kind != DefKind::Builtin
+            && (fixed_type(&name.name) || (built_in && other && !is_pub));
+        if function || of_type {
             self.error(
                 name.span,
                 Code::Duplicate,
@@ -127,12 +206,19 @@ impl Resolver {
                     name.name
                 ),
             );
+        } else if built_in
+            && !std
+            && let Some(built_in) = self.builtin(&name.name)
+        {
+            // `use todo.Item as Task`: the file's own choice.
+            self.res.hides.entry(def).or_insert(built_in);
+            self.res.own_types.insert(name.name.clone());
         }
     }
 
     /// `fn f<String>(…)`: inside it, `String` would no longer be text.
     pub(crate) fn keep_builtin_from_param(&mut self, name: &Ident) {
-        if builtin_type(&name.name) {
+        if fixed_type(&name.name) {
             self.error(
                 name.span,
                 Code::Duplicate,

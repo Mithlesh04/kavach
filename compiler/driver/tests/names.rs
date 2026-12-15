@@ -8,7 +8,7 @@
 //! runs in `tools/cli/tests/names.rs`.
 
 use kavach_driver::{Message, Options, Severity, Source, compile, compile_sources};
-use kavach_resolver::{CAPABILITIES, PRELUDE_FUNCTIONS, PRELUDE_TYPES};
+use kavach_resolver::{CAPABILITIES, FIXED_TYPES, PRELUDE_FUNCTIONS, PRELUDE_TYPES};
 
 fn errors(src: &str) -> Vec<Message> {
     let c = compile(src, "main.kav", Options::default());
@@ -30,7 +30,11 @@ fn errors_of(files: &[(&str, &str)]) -> Vec<Message> {
         package: String::new(),
     };
     let sources = files.iter().map(source).collect();
-    only_errors(compile_sources(sources, Options::default()).messages)
+    let options = Options {
+        allow_unsafe: true,
+        ..Options::default()
+    };
+    only_errors(compile_sources(sources, options).messages)
 }
 
 /// Each program gives an error of kind `duplicate` with the words.
@@ -74,7 +78,7 @@ fn no_program_declares_a_builtin_function() {
 }
 
 #[test]
-fn no_program_declares_a_builtin_type_or_capability() {
+fn no_program_declares_a_basic_type_or_capability() {
     let forms = [
         "type NAME {\n    n: Int\n}\n\nfn main() {}\n",
         "type NAME = One | Two\n\nfn main() {}\n",
@@ -86,14 +90,7 @@ fn no_program_declares_a_builtin_type_or_capability() {
         "type Box<NAME> {\n    item: NAME\n}\n\nfn main() {}\n",
     ];
     let mut programs = Vec::new();
-    for (i, name) in PRELUDE_TYPES.iter().chain(CAPABILITIES).enumerate() {
-        // Each name in two of the forms, each form with many names.
-        for form in [forms[i % forms.len()], forms[(i + 3) % forms.len()]] {
-            let words = format!("`{name}` is built into Kavach");
-            programs.push((form.replace("NAME", name), words));
-        }
-    }
-    for name in ["Fs", "Net", "Env", "Ai", "String", "Task", "Error"] {
+    for name in FIXED_TYPES.iter().chain(CAPABILITIES) {
         for form in forms {
             let words = format!("`{name}` is built into Kavach");
             programs.push((form.replace("NAME", name), words));
@@ -194,22 +191,138 @@ fn a_use_never_replaces_a_name() {
 }
 
 #[test]
-fn a_bare_builtin_name_stays_kavachs() {
-    let log = "pub fn print(text: String) -> Int {\n    text.len()\n}\n";
-    let through = "use log\n\nfn main() {\n    const n: Int = log.print(\"a\")\n    print(n)\n}\n";
-    let found = errors_of(&[("main", through), ("log", log)]);
+fn another_builtin_types_name_is_the_files_own() {
+    let free: Vec<&&str> = (PRELUDE_TYPES.iter())
+        .filter(|n| !FIXED_TYPES.contains(n))
+        .collect();
+    assert!(free.contains(&&"Task") && free.contains(&&"Range"));
+    for name in free {
+        for form in [
+            "type NAME = One | Two\n\nfn main() {\n    const x: NAME = NAME.Two\n    print(x)\n}\n",
+            "type NAME<T> {\n    item: T\n}\n\nfn f(x: NAME<Int>) -> Int {\n    x.item\n}\n\nfn main() {\n    print(f(NAME(item: 1)))\n}\n",
+            "type NAME = distinct Int\n\nfn main() {\n    print(NAME(3).value)\n}\n",
+            "fn same<NAME>(x: NAME) -> NAME {\n    x\n}\n\nfn main() {\n    print(same(1))\n}\n",
+            "agent NAME {\n    on go() {}\n}\n\nfn main() {}\n",
+        ] {
+            let src = form.replace("NAME", name);
+            let found = errors(&src);
+            assert!(found.is_empty(), "{src}\n{found:?}");
+        }
+    }
+}
+
+#[test]
+fn an_error_tells_an_own_type_from_the_builtin_one() {
+    let task =
+        "type Task {\n    title: String\n}\n\nfn show(t: Task) -> String {\n    t.title\n}\n\n";
+    let which =
+        "help: `Task` here is your type from line 1, not the built-in `Task` that `spawn` gives";
+    let cases = [
+        (
+            format!("{task}fn main() {{\n    const t = spawn show(Task(title: \"a\"))\n    print(show(t))\n}}\n"),
+            vec!["`Task`", "`built-in Task<String>`", which],
+        ),
+        (
+            format!("{task}fn f(t: Task<Int>) {{}}\n\nfn main() {{}}\n"),
+            vec!["`Task`", which],
+        ),
+        (
+            format!("{task}fn main() {{\n    print(Task(title: \"a\").wait())\n}}\n"),
+            vec!["has no method `wait`", which],
+        ),
+        (
+            "type ParseError = Bad(text: String)\n\nfn read(s: String) -> Int ! ParseError {\n    try Int(s)\n}\n\nfn main() {}\n".into(),
+            vec![
+                "`built-in ParseError`",
+                "`! ParseError`",
+                "your type from line 1, not the built-in `ParseError` that `Int(text)` fails with",
+            ],
+        ),
+        (
+            "type Range {\n    low: Int\n}\n\nfn main() {\n    const r: Range = 0..3\n}\n".into(),
+            vec!["`built-in Range<Int>`", "not the built-in `Range` that `0..n` gives"],
+        ),
+        (
+            "type Number {\n    n: Int\n}\n\nfn f<T: Number>(a: T) {}\n\nfn main() {}\n".into(),
+            vec!["not the built-in `Number` that a bound `T: Number` names"],
+        ),
+    ];
+    for (src, words) in cases {
+        let found = errors(&src);
+        assert!(
+            (found.iter()).any(|m| words.iter().all(|w| m.text.contains(w))),
+            "{src}\n{words:?}\n{found:?}"
+        );
+    }
+    // A plain mistake with the own type says nothing of the built-in one.
+    for wrong in [
+        "Task(titel: \"a\")",
+        "Task(title: 5)",
+        "Task(title: \"a\").titel",
+    ] {
+        let found = errors(&format!("{task}fn main() {{\n    print({wrong})\n}}\n"));
+        assert!(!found.is_empty(), "{wrong}");
+        assert!(
+            found.iter().all(|m| !m.text.contains("built-in")),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn a_types_name_is_the_files_own_choice() {
+    let todo = "pub type Task {\n    pub title: String\n}\n\npub fn first() -> Task {\n    Task(title: \"a\")\n}\n";
+    let main = "use todo\n\nfn twice(n: Int) -> Int {\n    n * 2\n}\n\nfn main() {\n    const t: Task<Int> = spawn twice(1)\n    print(t.wait() catch 0, todo.first().title)\n    const own: todo.Task = todo.first()\n    print(own.title)\n}\n";
+    let found = errors_of(&[("main", main), ("todo", todo)]);
     assert!(found.is_empty(), "{found:?}");
-    // In its own file, and in one that offers it on, `print` is built in:
-    // it takes several values.
-    let wraps = "pub fn print(text: String) {\n    print(\"log\", text, 1)\n}\n";
-    let found = errors_of(&[
-        ("main", "use log\n\nfn main() {\n    log.print(\"a\")\n}\n"),
-        ("log", wraps),
-    ]);
+    let main = "use todo.{Task, first}\n\nfn main() {\n    const t: Task = first()\n    print(t.title)\n}\n";
+    let found = errors_of(&[("main", main), ("todo", todo)]);
+    assert!(found.is_empty(), "{found:?}");
+    // Another package's type is written through its module, or renamed.
+    let lib = todo
+        .replace("pub ", "pub(out) ")
+        .replace("pub(out) title", "pub title");
+    let package = |main: &str| {
+        let source = |module: &str, text: &str, package: &str| Source {
+            path: format!("src/{module}.kav"),
+            module: module.into(),
+            text: text.into(),
+            package: package.into(),
+        };
+        let files = vec![source("main", main, ""), source("geo", &lib, "geo")];
+        only_errors(compile_sources(files, Options::default()).messages)
+    };
+    for (main, refused) in [
+        (
+            "use geo\n\nfn main() {\n    const t: geo.Task = geo.first()\n    print(t.title)\n}\n",
+            false,
+        ),
+        (
+            "use geo.Task as Job\nuse geo\n\nfn main() {\n    const t: Job = geo.first()\n    print(t.title)\n}\n",
+            false,
+        ),
+        ("use geo.{Task}\n\nfn main() {}\n", true),
+    ] {
+        let found = package(main);
+        assert_eq!(!found.is_empty(), refused, "{main}\n{found:?}");
+        assert!(
+            found.iter().all(|m| m.text.contains("built into Kavach")),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn a_bare_builtin_name_stays_kavachs() {
+    // Offered as `log.print`; in its own file, and in one that offers it
+    // on, `print` is built in: it takes several values.
+    let log = "pub use log.print_line as print\n\npub fn print_line(text: String) {\n    print(\"log\", text, 1)\n}\n";
+    let main = "use log\n\nfn main() {\n    log.print(\"a\")\n    print(\"b\", 2)\n}\n";
+    let found = errors_of(&[("main", main), ("log", log)]);
     assert!(found.is_empty(), "{found:?}");
     let offers = "pub use log.{print}\n\npub fn show() {\n    print(\"a\", 1)\n}\n";
     let main = "use facade\n\nfn main() {\n    facade.show()\n    facade.print(\"a\")\n}\n";
-    let found = errors_of(&[("main", main), ("facade", offers), ("log", wraps)]);
+    let found = errors_of(&[("main", main), ("facade", offers), ("log", log)]);
     assert!(found.is_empty(), "{found:?}");
     for (main, log) in [
         ("use log.{print}\n\nfn main() {}\n", log),
@@ -219,11 +332,15 @@ fn a_bare_builtin_name_stays_kavachs() {
             "pub fn write() {}\n",
         ),
         (
-            "use log.Line as Task\n\nfn main() {}\n",
+            "use log.Line as String\n\nfn main() {}\n",
             "pub type Line {\n    pub n: Int\n}\n",
         ),
         ("use log\n\nfn main() {}\n", "fn print() {}\n"),
         ("use std.log.{debug}\n\nfn main() {}\n", log),
+        (
+            "use log\n\nfn main() {\n    log.print()\n}\n",
+            "pub fn print() {}\n",
+        ),
     ] {
         let found = errors_of(&[("main", main), ("log", log)]);
         assert!(
@@ -231,6 +348,23 @@ fn a_bare_builtin_name_stays_kavachs() {
             "{main}\n{found:?}"
         );
     }
+    let refused = errors_of(&[("main", "fn main() {}\n"), ("log", "pub fn debug() {}\n")]);
+    let way = "to offer it as `log.debug`, write `pub use log.debug_line as debug`";
+    assert!(refused.iter().any(|m| m.text.contains(way)), "{refused:?}");
+}
+
+#[test]
+fn cs_free_beside_kavachs() {
+    let libc = "use libc\n\npub extern c \"c\" {\n    fn free(p: Ptr<Int8>)\n}\n\npub fn drop_it(p: Ptr<Int8>) {\n    unsafe {\n        CALL(p)\n    }\n}\n";
+    let main = "use libc\n\nfn main() {}\n";
+    let found = errors_of(&[("main", main), ("libc", &libc.replace("CALL", "libc.free"))]);
+    assert!(found.is_empty(), "{found:?}");
+    let found = errors_of(&[("main", main), ("libc", &libc.replace("CALL", "free"))]);
+    let both = "could be the C function this file declares, or Kavach's built-in one";
+    assert!(
+        (found.iter()).any(|m| m.code == "duplicate" && m.text.contains(both)),
+        "{found:?}"
+    );
 }
 
 #[test]
@@ -343,4 +477,19 @@ fn a_spot_read_two_ways_names_both() {
         "fn main() {\n    const select = true\n    if (select) {\n        print(\"yes\")\n    }\n}\n",
     );
     assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
+fn spec_1_15_lists_the_split() {
+    let spec = include_str!("../../../docs/spec/01-basics/15-reusing-names.md");
+    let listed = |start: &str| -> Vec<&str> {
+        let line = spec.lines().find(|l| l.starts_with(start)).expect(start);
+        line.split('`').skip(1).step_by(2).collect()
+    };
+    assert_eq!(listed("**The basic types,**"), FIXED_TYPES);
+    assert_eq!(listed("**The capabilities,**"), CAPABILITIES);
+    let free: Vec<&str> = (PRELUDE_TYPES.iter().copied())
+        .filter(|n| !FIXED_TYPES.contains(n))
+        .collect();
+    assert_eq!(listed("**The types a file may have its own of:**"), free);
 }

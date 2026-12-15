@@ -91,10 +91,10 @@ impl Checker<'_> {
         if let Some(noted) = self.note_indexer(owner, i, self_ty) {
             return noted;
         }
-        let TypeKind::Named { path, args } = &i.kind else {
+        let TypeKind::Named { args, .. } = &i.kind else {
             return false;
         };
-        let Some(name) = path.segments.last().map(|s| s.name.as_str()) else {
+        let Some(name) = self.res.builtin_named(i) else {
             return false;
         };
         let Some(&(iface, method)) = OPERATORS.iter().find(|(n, _)| *n == name) else {

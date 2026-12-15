@@ -169,7 +169,9 @@ impl Checker<'_> {
                     self.columns_in_extend(&e.implements);
                     let mut interfaces = Vec::new();
                     for t in &e.implements {
-                        if let Some(def) = owner.filter(|_| is_display(t)) {
+                        if let Some(def) =
+                            owner.filter(|_| self.res.builtin_named(t) == Some("Display"))
+                        {
                             self.display_types.insert(def);
                         }
                         if !self.note_operator(owner, t, &target) {
@@ -265,13 +267,11 @@ impl Checker<'_> {
                 continue;
             }
             // `Drop` is built in (spec 6.1).
-            if matches!(&i.kind, kavach_ast::TypeKind::Named { path, .. }
-                if path.segments.len() == 1 && path.segments[0].name == "Drop")
-            {
+            if self.res.builtin_named(i) == Some("Drop") {
                 self.drop_types.insert(def);
                 continue;
             }
-            if is_display(i) {
+            if self.res.builtin_named(i) == Some("Display") {
                 self.display_types.insert(def);
             }
             if let Ty::Adt(i, args) = self.lower(i, Some(&self_ty)) {
@@ -356,10 +356,4 @@ pub(crate) fn builtin_type(name: &str, args: Vec<Ty>, self_ty: Option<&Ty>) -> T
         }
         other => Ty::Builtin(builtin_name(other), args.collect()),
     }
-}
-
-/// Whether `t` names the prelude's `Display` interface (spec 1.11).
-fn is_display(t: &kavach_ast::TypeExpr) -> bool {
-    matches!(&t.kind, kavach_ast::TypeKind::Named { path, .. }
-        if path.segments.len() == 1 && path.segments[0].name == "Display")
 }

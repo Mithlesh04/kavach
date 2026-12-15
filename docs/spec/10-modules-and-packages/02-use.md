@@ -21,7 +21,7 @@ fn explain(e: fs.FsEror) -> String { … }   // error: module `std.fs` has no ty
 
 After `use std.m`, a standard library type may be written bare or through its module: `FsError` and `fs.FsError` are one type, in variants and patterns too (`fs.FsError.NotFound`). A name that two of the modules used share must be written through its module (14.1).
 
-The **prelude** is always available without `use`. A program can't declare one of these names again, so each means the same everywhere ([1.15](../01-basics/15-reusing-names.md)):
+The **prelude** is always available without `use`. A program can't declare the functions, the capabilities and the basic types again, so each means the same everywhere; another built-in type's name, such as `Task`, is the file's own when it declares one ([1.15](../01-basics/15-reusing-names.md) has the lists):
 
 - **Functions:** `print`, `debug`, `ask`, `panic`, `env`, `embed`, `embed_text`, `embed_dir` (10.16), `site_id` (inside a hook, 3.11), `reveal` (8.7), and `alloc` and `free` (inside `unsafe`, 6.4).
 - **Types and interfaces:** the built-in ones, such as `Int`, `String`, `Range`, `Task`, `Shared`, `Channel`, `Error` and `Display`.

@@ -8,7 +8,7 @@ type Flags {
     hi: Bool
 }
 
-type Bounds: Compare<Float, Flags> {
+type Range: Compare<Float, Flags> {
     lo: Float
     hi: Float
 
@@ -19,7 +19,7 @@ type Bounds: Compare<Float, Flags> {
 }
 
 fn main() {
-    const r = Bounds(lo: 1.0, hi: 5.0)
+    const r = Range(lo: 1.0, hi: 5.0)
     print(r < 2.0)
     print(r > 2.0)
 }

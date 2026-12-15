@@ -52,13 +52,12 @@ impl Checker<'_> {
     /// Notes `def`'s operator bounds from `g`, with no type arguments.
     pub(crate) fn note_op_bounds(&mut self, g: &GenericParam, def: DefId) {
         for b in &g.bounds {
-            let TypeKind::Named { path, args } = &b.kind else {
+            let TypeKind::Named { args, .. } = &b.kind else {
                 continue;
             };
-            let name = path.segments.last().map(|s| s.name.as_str());
+            let name = self.res.builtin_named(b);
             if let Some((_, m)) = BOUNDS.iter().find(|(i, _)| Some(*i) == name)
                 && args.is_empty()
-                && path.segments.len() == 1
             {
                 self.param_ops.entry(def).or_default().push(m);
             }

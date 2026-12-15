@@ -83,7 +83,29 @@ const VALUES_GIVE: &str = "21 20";
 fn contextual_keywords_are_ordinary_names() {
     let words = contextual_words();
     assert!(words.len() >= 50, "{words:?}");
-    let words: Vec<String> = words.into_iter().collect();
+    // Other languages' words are refused only as that language's habit
+    // (13.6): `switch(2)` calls the program's own function.
+    let habits = [
+        "class",
+        "def",
+        "import",
+        "public",
+        "private",
+        "protected",
+        "internal",
+        "async",
+        "await",
+        "switch",
+        "throw",
+        "raise",
+        "except",
+        "elif",
+        "mut",
+        "include",
+    ];
+    let words: Vec<String> = (words.into_iter())
+        .chain(habits.map(str::to_string))
+        .collect();
     // A file holds at most 500 lines (spec 12.1): ten words each.
     for (part, words) in words.chunks(10).enumerate() {
         let (mut program, mut main, mut want) = (String::new(), String::new(), String::new());
@@ -132,5 +154,166 @@ fn builtin_function_names_for_what_cant_be_called() {
     program += &format!("fn main() {{\n{main}}}\n");
     for got in run("builtins", &program) {
         assert_eq!(got, want);
+    }
+}
+
+/// The built-in types a file may have its own of, from spec 1.15's list
+/// (`compiler/driver/tests/names.rs` checks the list).
+fn free_types() -> Vec<&'static str> {
+    let spec = include_str!("../../../docs/spec/01-basics/15-reusing-names.md");
+    let list = (spec.lines())
+        .find(|l| l.starts_with("**The types a file may have its own of:**"))
+        .expect("the list");
+    list.split('`').skip(1).step_by(2).collect()
+}
+
+/// A program with a type `NAME` of its own that still spawns, counts a
+/// range, bounds `T: Number`, parses, orders, drops, shows and adds with
+/// the built-in ones. The parts that name `NAME` itself are left out.
+const OWN_TYPE: &str = "type NAME {
+    n: Int
+
+    fn wait(self) -> Int {
+        self.n * 100
+    }
+}
+
+fn own(x: NAME) -> NAME {
+    NAME(n: x.n + 1)
+}
+
+fn twice(n: Int) -> Int {
+    n * 2
+}
+
+fn read(text: String) -> Int {
+    Int(text) catch 9
+}
+//Number
+fn plus<T: Number>(a: T, b: T) -> T {
+    a + b
+}
+//Add
+type Money: Add {
+    cents: Int
+
+    fn add(self, other: Money) -> Money {
+        Money(cents: self.cents + other.cents)
+    }
+}
+//Comparable
+type Age: Comparable {
+    years: Int
+
+    fn compare(self, other: Age) -> Int {
+        self.years - other.years
+    }
+}
+//Display
+type Point: Display {
+    x: Int
+
+    fn display(self) -> String {
+        `<{self.x}>`
+    }
+}
+//Drop
+type Door: Drop {
+    id: Int
+
+    fn drop(self) {
+        print(\"closed\", self.id)
+    }
+}
+//
+fn main() {
+    const task = spawn twice(4)
+    print(own(NAME(n: 1)).n, own(NAME(n: 2)).wait(), task.wait() catch 0)
+    const list = [own(NAME(n: 3)), NAME(n: 4)]
+    print(list.sum(x => x.n), (0..4).sum(i => i), [3, 1, 2].sort())
+    for i in 0..2 {
+        print(i)
+    }
+    const d = {\"a\": NAME(n: 7)}
+    print(d[\"a\"]?.n ?? 0, read(\"x\"), read(\"12\"))
+    //Number plus(1, 2)
+    //Add (Money(cents: 2) + Money(cents: 3)).cents
+    //Comparable Age(years: 3) < Age(years: 4)
+    //Display Point(x: 5)
+    //Drop Door(id: 6).id
+}
+";
+
+const OWN_TYPE_GIVES: &str = "2 300 8
+8 6 [1, 2, 3]
+0
+1
+7 9 12
+";
+
+/// `OWN_TYPE` for `name`, and what it prints.
+fn own_type(name: &str) -> (String, String) {
+    let (mut program, mut want) = (String::new(), OWN_TYPE_GIVES.to_string());
+    let mut skipping = false;
+    for line in OWN_TYPE.lines() {
+        if let Some(part) = line.strip_prefix("//") {
+            skipping = part == name;
+            continue;
+        }
+        if let Some((part, value)) = (line.strip_prefix("    //")).and_then(|l| l.split_once(' ')) {
+            if part != name {
+                program += &format!("    print({value})\n");
+                want += match part {
+                    "Number" => "3\n",
+                    "Add" => "5\n",
+                    "Comparable" => "true\n",
+                    "Display" => "<5>\n",
+                    _ => "6\nclosed 6\n",
+                };
+            }
+            continue;
+        }
+        if !skipping {
+            program += &line.replace("NAME", name);
+            program.push('\n');
+        }
+    }
+    (program, want)
+}
+
+#[test]
+fn own_types_beside_the_builtin_ones() {
+    let names = free_types();
+    assert!(names.len() > 40, "{names:?}");
+    for name in names {
+        let (program, want) = own_type(name);
+        for got in run(&format!("own-{name}"), &program) {
+            // The door closes when its value is last used, or at the end.
+            let sorted = |s: &str| {
+                let mut lines: Vec<&str> = s.lines().collect();
+                lines.sort_unstable();
+                lines.join("\n")
+            };
+            assert_eq!(sorted(&got), sorted(&want), "{name}\n{got}");
+        }
+    }
+}
+
+#[test]
+fn own_interfaces_named_like_builtin_ones() {
+    let names = free_types();
+    for (part, names) in names.chunks(20).enumerate() {
+        let (mut program, mut main, mut want) = (String::new(), String::new(), String::new());
+        for (i, w) in names.iter().enumerate() {
+            program += &format!(
+                "interface {w} {{\n    fn size(self) -> Int\n}}\n\ntype Has{i}: {w} {{\n    n: Int\n\n    fn size(self) -> Int {{\n        self.n + {i}\n    }}\n}}\n\nfn size{i}(x: {w}) -> Int {{\n    x.size()\n}}\n\nfn same{i}<T: {w}>(x: T) -> Int {{\n    x.size()\n}}\n\n"
+            );
+            main += &format!("    print(size{i}(Has{i}(n: 1)), same{i}(Has{i}(n: 2)))\n");
+            want += &format!("{} {}\n", i + 1, i + 2);
+        }
+        program += &format!("fn main() {{\n{main}}}\n");
+        for got in run(&format!("interfaces-{part}"), &program) {
+            assert_eq!(got, want);
+        }
     }
 }

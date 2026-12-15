@@ -106,7 +106,8 @@ impl Checker<'_> {
             ExprKind::Call { callee, args, .. } => match &callee.kind {
                 ExprKind::Field { base, name, .. }
                     if name.name == "of"
-                        && matches!(&base.kind, ExprKind::Name(s) if s.name == "Set") =>
+                        && matches!(&base.kind, ExprKind::Name(s) if s.name == "Set"
+                            && self.res.def_at(s.span.start).is_none_or(|d| d.kind == DefKind::Builtin)) =>
                 {
                     Some(distinct(&mut args.iter().map(|a| &a.value)))
                 }

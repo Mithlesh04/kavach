@@ -245,7 +245,7 @@ impl Resolver {
 
     /// Resolves a name used as a value.
     pub(crate) fn use_name(&mut self, ident: &Ident) {
-        if ident.name.is_empty() {
+        if ident.name.is_empty() || self.two_meanings(ident) {
             return;
         }
         // A program's own variant named like a built-in type (`List`,

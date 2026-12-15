@@ -1,0 +1,7 @@
+pub fn info(message: String) {
+    print(`info: {message}`)
+}
+
+pub fn print(message: String) {      // error: write `pub use log.print_line as print`
+    info(message)
+}

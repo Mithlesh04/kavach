@@ -253,7 +253,7 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.13 | [a-module-constant-cant-hold-a-stream.kav](a-module-constant-cant-hold-a-stream.kav) | A module constant can't hold a stream, which is read once, or a record that holds one. | compile error |
 | 1.14 | [a-tuple-assignment-sets-each-variable-once.kav](a-tuple-assignment-sets-each-variable-once.kav) | A tuple assignment can't name one variable for two places. | compile error |
 | 1.15 | [a-program-cant-define-a-builtin-function.kav](a-program-cant-define-a-builtin-function.kav) | A program can't define a function with a built-in function's name, so `panic(…)` stops the program in every file. | compile error |
-| 1.15 | [a-builtin-type-cant-be-declared-again.kav](a-builtin-type-cant-be-declared-again.kav) | A program can't declare a type with a built-in type's name. | compile error |
+| 1.15 | [a-builtin-type-cant-be-declared-again.kav](a-builtin-type-cant-be-declared-again.kav) | A program can't declare a basic built-in type, such as `Bytes`, again. | compile error |
 | 1.15 | [a-type-parameter-cant-have-a-builtin-types-name.kav](a-type-parameter-cant-have-a-builtin-types-name.kav) | A type parameter can't have a built-in type's name. | compile error |
 | 1.15 | [a-function-value-cant-have-a-builtin-functions-name.kav](a-function-value-cant-have-a-builtin-functions-name.kav) | A parameter that holds a function can't have a built-in function's name, as the call would mean something else. | compile error |
 | 1.15 | [a-value-may-have-a-builtin-functions-name.kav](a-value-may-have-a-builtin-functions-name.kav) | A variable, a constant or a parameter that can't be called may have a built-in function's name. | runs |
@@ -262,3 +262,6 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.15, 7.2 | [a-parameter-beside-an-ensure-cant-be-named-result.kav](a-parameter-beside-an-ensure-cant-be-named-result.kav) | In a function with an `ensure`, `result` is what it returns, so no parameter can be named `result`. | compile error |
 | 1.6, 9.10 | [a-variable-named-select-before-a-block-needs-parentheses.kav](a-variable-named-select-before-a-block-needs-parentheses.kav) | `if select { … }` reads `select {` as a wait on channels: a variable `select` there is written `(select)`. | compile error |
 | 1.6, 2.2 | [a-dict-value-may-be-named-on.kav](a-dict-value-may-be-named-on.kav) | `on` is an ordinary name as a dict's value: only `on cores` and the like are keywords. | runs |
+| 1.15, 9.1 | [a-files-own-task-wins-over-the-builtin-one.kav](a-files-own-task-wins-over-the-builtin-one.kav) | A file's own `Task` is what the name means there, and `spawn` still gives Kavach's. | runs |
+| 1.15 | [an-error-tells-a-files-own-type-from-the-builtin-one.kav](an-error-tells-a-files-own-type-from-the-builtin-one.kav) | Where a file's own `Task` meets the one `spawn` gives, the error shows which is built in. | compile error |
+| 1.6, 13.6 | [a-function-may-be-named-switch.kav](a-function-may-be-named-switch.kav) | A program's own function may be named `switch`, and called at the start of a line. | runs |

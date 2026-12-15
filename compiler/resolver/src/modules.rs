@@ -44,6 +44,9 @@ pub(crate) struct Modules {
     pub(crate) offered: HashSet<(usize, String)>,
     /// What each module's `use`s brought in, by name (spec 1.15).
     pub(crate) brought: HashMap<(usize, String), DefId>,
+    /// C functions named like a built-in one (`free`), by the module that
+    /// declares them, with its name (spec 1.15).
+    pub(crate) two_meanings: HashMap<(usize, String), String>,
     /// The module whose items are being resolved.
     pub(crate) current: usize,
     /// A standard type name a module may not use alone, with the standard

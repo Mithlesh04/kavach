@@ -81,6 +81,15 @@ pub const TYPES: &[&str] = &[
     "Unknown",
 ];
 
+/// The built-in types no program may declare again (spec 1.15): the basic
+/// ones every other file's code relies on. A file's own type wins over
+/// any other of [`TYPES`], as `Task` or `Range`.
+pub const FIXED_TYPES: &[&str] = &[
+    "Int", "Int8", "Int16", "Int32", "UInt8", "UInt16", "UInt32", "UInt64", "UInt", "Float",
+    "Float32", "Decimal", "BigInt", "Bool", "Char", "String", "Bytes", "Shared", "Channel",
+    "Unknown", "Self",
+];
+
 /// Parts of a built-in capability that the whole doesn't cover: each is
 /// written by its own name, and covers its own parts (spec 8.1, 14.25,
 /// decision 0112): `System` doesn't cover `System.critical.read`.

@@ -109,7 +109,7 @@ impl Checker<'_> {
         TypeName {
             ty: ty.clone(),
             kind: self.kind_of(ty).to_string(),
-            name: self.show(ty),
+            name: self.show_written(ty),
         }
     }
 

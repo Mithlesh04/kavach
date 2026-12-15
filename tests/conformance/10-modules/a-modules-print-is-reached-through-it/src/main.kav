@@ -1,4 +1,4 @@
-// Rule: A module may offer a `print` of its own, reached as `log.print`; a bare `print` is Kavach's, in the module's own file too.
+// Rule: A module offers a function as `log.print` with `pub use … as print`; a bare `print` is Kavach's in every file.
 // Spec: 1.15, 10.2
 // expect output: [log] started
 // expect output: done

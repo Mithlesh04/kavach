@@ -77,8 +77,10 @@ impl Parser<'_> {
         }
         let next = self.nth(1).clone();
         let message = match (self.kind(), self.text()) {
+            // A program's own `switch(2)` is a call: no block follows it.
             (TokenKind::Ident, "switch")
-                if matches!(next, TokenKind::LParen | TokenKind::Ident) =>
+                if next == TokenKind::Ident
+                    || next == TokenKind::LParen && self.block_follows(1) =>
             {
                 "Kavach has no `switch` or `case`: write `match`, as in `match day { 1 => … }` (spec 4.3)"
             }
@@ -129,6 +131,13 @@ impl Parser<'_> {
         self.error_here(Code::NotKavach, message);
         self.recover_line();
         true
+    }
+
+    /// Whether a `{` follows the bracket that closes the one at offset
+    /// `open`: `switch (day) {`.
+    fn block_follows(&self, open: usize) -> bool {
+        self.after_close(open)
+            .is_some_and(|i| *self.nth(i) == TokenKind::LBrace)
     }
 
     /// At `try {`: whether the block's `}` is followed by `catch`.

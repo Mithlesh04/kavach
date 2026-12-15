@@ -5,23 +5,23 @@
 // expect output: 2.0
 // expect panic: contract failed: invariant low <= high
 
-type Bounds<T: Comparable> {
+type Range<T: Comparable> {
     low: T
     high: T
 
     invariant low <= high
 }
 
-fn made(low: Int, high: Int) -> Bounds<Int> {
-    Bounds(low: low, high: high)
+fn made(low: Int, high: Int) -> Range<Int> {
+    Range(low: low, high: high)
 }
 
 fn main() {
-    const r = Bounds(low: 1, high: 3)
+    const r = Range(low: 1, high: 3)
     print(r.high)
-    const s = Bounds<String>(low: "a", high: "b")
+    const s = Range<String>(low: "a", high: "b")
     print(s.low)
-    let t = Bounds(low: 1.5, high: 2.5)
+    let t = Range(low: 1.5, high: 2.5)
     t.low = 2.0
     print(t.low)
     const bad = made(3, 1)

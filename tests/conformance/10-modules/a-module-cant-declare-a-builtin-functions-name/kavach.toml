@@ -1,0 +1,4 @@
+[package]
+name = "a-module-cant-declare-a-builtin-functions-name"
+version = "0.1.0"
+edition = "2026"

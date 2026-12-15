@@ -1,0 +1,19 @@
+// Rule: A file's own `Task` is what the name means there, and `spawn` still gives Kavach's.
+// Spec: 1.15, 9.1
+// expect output: buy milk
+// expect output: 10
+
+type Task {
+    title: String
+}
+
+fn twice(n: Int) -> Int {
+    n * 2
+}
+
+fn main() {
+    const task = Task(title: "buy milk")
+    const running = spawn twice(5)
+    print(task.title)
+    print(running.wait() catch 0)
+}

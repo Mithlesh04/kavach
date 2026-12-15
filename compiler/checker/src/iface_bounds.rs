@@ -89,6 +89,20 @@ impl Checker<'_> {
             }
             let generics = self.types.get(&def).map(|t| t.generics.clone());
             let generics = generics.unwrap_or_default();
+            // `Task<Int>` where `Task` is the file's own plain record.
+            if args.len() > generics.len() {
+                let takes = match generics.len() {
+                    0 => "no type arguments".to_string(),
+                    1 => "1 type argument, not more".to_string(),
+                    n => format!("{n} type arguments, not more"),
+                };
+                let name = self.def_name(def).to_string();
+                self.error(
+                    span,
+                    Code::Arguments,
+                    format!("`{name}` takes {takes} (spec 2.9)"),
+                );
+            }
             let given = generics.iter().copied().zip(args.iter().cloned()).collect();
             self.types_given.push((def, given, span, value));
             for (g, t) in generics.iter().zip(args) {

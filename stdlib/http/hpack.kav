@@ -186,13 +186,13 @@ fn number_bytes(value: Int, n: Int, flags: Int) -> Bytes
 }
 
 /// A number read at `at`, and where what follows it starts.
-type ReadNumber {
+type Number {
     value: Int
     next: Int
 }
 
 /// The number with an `n`-bit prefix at `at`.
-fn number(data: Bytes, at: Int, n: Int) -> ReadNumber ! HpackError
+fn number(data: Bytes, at: Int, n: Int) -> Number ! HpackError
     require at >= 0 and at < data.len()
     require n >= 1 and n <= 8
 {
@@ -200,7 +200,7 @@ fn number(data: Bytes, at: Int, n: Int) -> ReadNumber ! HpackError
     let value = Int(data[at]) & full
     let i = at + 1
     if value < full {
-        return ReadNumber(value: value, next: i)
+        return Number(value: value, next: i)
     }
     let shift = 0
     while true {
@@ -215,7 +215,7 @@ fn number(data: Bytes, at: Int, n: Int) -> ReadNumber ! HpackError
             break
         }
     }
-    ReadNumber(value: value, next: i)
+    Number(value: value, next: i)
 }
 
 /// A header read at `at`, and where the next one starts.

@@ -68,10 +68,10 @@ impl Checker<'_> {
         i: &TypeExpr,
         self_ty: &Ty,
     ) -> Option<bool> {
-        let TypeKind::Named { path, args } = &i.kind else {
+        let TypeKind::Named { args, .. } = &i.kind else {
             return None;
         };
-        let name = path.segments.last()?.name.as_str();
+        let name = self.res.builtin_named(i)?;
         let &(iface, method) = INDEXERS.iter().find(|(n, _)| *n == name)?;
         let Some(def) = owner else {
             let shown = self.show(self_ty);

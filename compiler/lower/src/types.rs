@@ -366,7 +366,7 @@ impl Lowerer<'_> {
                 name: decl.name.name.clone(),
                 fields,
                 drop: self.c.drop_types.contains(&def),
-                columns: decl.implements.iter().any(columns_marker),
+                columns: (decl.implements.iter()).any(|t| columns_marker(&self.c.resolution, t)),
             }),
             TypeBody::Union(vs) => vs
                 .iter()
@@ -396,9 +396,8 @@ impl Lowerer<'_> {
 }
 
 /// Whether `t`, after a type's `:`, is the prelude's `Columns` (spec 2.26).
-fn columns_marker(t: &ast::TypeExpr) -> bool {
-    matches!(&t.kind, ast::TypeKind::Named { path, .. }
-        if path.segments.len() == 1 && path.segments[0].name == "Columns")
+fn columns_marker(res: &kavach_resolver::Resolution, t: &ast::TypeExpr) -> bool {
+    res.builtin_named(t) == Some("Columns")
 }
 
 #[cfg(test)]

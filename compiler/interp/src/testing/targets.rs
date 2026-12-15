@@ -145,7 +145,7 @@ impl<'a> Interp<'a> {
     pub(super) fn holds_open(&self, def: DefId) -> bool {
         let decl = self.records.get(&def).or_else(|| self.unions.get(&def));
         decl.is_some_and(|d| {
-            d.implements.iter().any(|t| matches!(&t.kind, kavach_ast::TypeKind::Named { path, .. } if path.segments.last().is_some_and(|s| s.name == "Drop")))
+            (d.implements.iter()).any(|t| self.c.resolution.builtin_named(t) == Some("Drop"))
         })
     }
 

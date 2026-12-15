@@ -33,7 +33,9 @@ mod walk;
 
 use kavach_ast::{Code, File, Span};
 pub use modules::Module;
-pub use prelude::{CAPABILITIES, FUNCTIONS as PRELUDE_FUNCTIONS, TYPES as PRELUDE_TYPES};
+pub use prelude::{
+    CAPABILITIES, FIXED_TYPES, FUNCTIONS as PRELUDE_FUNCTIONS, TYPES as PRELUDE_TYPES,
+};
 use std::collections::HashMap;
 
 /// Index into [`Resolution::defs`].
@@ -113,6 +115,9 @@ pub struct Resolution {
     /// Each variable, parameter, type parameter or module name that hides
     /// another meaning of its name, and the one it hides (spec 1.15).
     pub hides: HashMap<DefId, DefId>,
+    /// The built-in types' names the program has types of its own for
+    /// (`type Task`): messages call the others "built-in" (spec 1.15).
+    pub own_types: std::collections::HashSet<String>,
     /// The names marked `pub` (spec 10.1), for `m.members()` (14.32).
     pub public: std::collections::HashSet<DefId>,
     /// The types and functions of each name, in order, made on the first
@@ -123,6 +128,20 @@ pub struct Resolution {
 }
 
 impl Resolution {
+    /// The built-in type or interface `t` names by itself, such as `Drop`
+    /// in `type File: Drop`; `None` when it is one the program declares.
+    pub fn builtin_named<'t>(&self, t: &'t kavach_ast::TypeExpr) -> Option<&'t str> {
+        let kavach_ast::TypeKind::Named { path, .. } = &t.kind else {
+            return None;
+        };
+        let [name] = path.segments.as_slice() else {
+            return None;
+        };
+        self.def_at(name.span.start)
+            .is_none_or(|d| d.kind == DefKind::Builtin)
+            .then_some(name.name.as_str())
+    }
+
     /// The module the source at `offset` belongs to.
     pub fn module_at(&self, offset: u32) -> usize {
         self.modules

@@ -31,8 +31,8 @@ Trying the other cases found three more that changed a meaning without a word:
 
 ## Decision
 
-1. **A program can't declare a built-in name** (the prelude, 10.2) as a function, tag, type, interface, agent, capability or type parameter. The error is `duplicate`, and suggests another name. This covers dependencies too, so no package can offer a fake `Fs`.
-2. **Something reached through something may have the name:** a method, a field, a variant, and a module's `pub fn` (`log.print`). The bare name stays Kavach's even in that module's file, so a module can wrap `print`, and the rule "a bare `print` is Kavach's" has no exception.
+1. **A program can't declare again what other code relies on:** a built-in function (as a function or a tag), a basic type (`String`, the numbers, `Bool`, `Char`, `Bytes`, `Shared`, `Channel`, `Unknown`, `Self`), or a capability (`Fs`, `Net`, `Window`…). The error is `duplicate`, and suggests another name. This covers dependencies too, so no package can offer a fake `Fs`. Any other built-in type's name (`Task`, `Range`, `Number`, `ParseError`) is the file's own when the file declares one, as `Json` and `Duration` already were. Spec 1.15 has both lists. A dependency's type never takes such a name in your file.
+2. **Something reached through something may have a built-in function's name:** a method, a field, a variant, and what a module offers with `pub use log.print_line as print` (`log.print`). No file declares `fn print` itself, not even a module's `pub fn`: a bare `print(…)` in that file could be read as either, and nothing there could name Kavach's.
 3. **A variable, constant or parameter may have a built-in function's name when it can't be called** (`let env = "prod"`). Calling it is already an error, so the name can't mislead. When it holds a function it is refused.
 4. **A `use` never replaces a name the file has.** It is the error `duplicate`.
 5. **An inner scope may hide an outer name,** as before. Each error about the hiding name adds which one is meant, and where it is declared.
@@ -60,19 +60,22 @@ All of them allow it, mostly so that a new built-in name never breaks old code. 
 
 ## Consequences
 
-- Some common words can't name a program's own type: `Task`, `Range`, `Window`, `Input`, `Process`, `Connection`, `Number`. The program writes `TodoTask` or `WindowSize`. This is the price of rule 1, and a reason to keep the prelude short.
+- A few common words can't name a program's own type: `Window`, `Input`, `Process`, `System`, `Channel`. They are capabilities and basic types.
+- A file with its own `Task` can't write the built-in one's name. It can still use one (`const t = spawn work()`). An error where the two meet says "`built-in Task<Int>`", and where yours is declared.
 - The error texts for hidden names are longer by one line.
-- A sibling call inside a module changes meaning: in a file with `pub fn debug`, a bare `debug(…)` was that function, and is now the built-in one.
+- A module that offers `log.debug` writes one more line, the `pub use`. The standard library's own `log.debug` is the exception.
 
 ## Alternatives considered
 
 - **Allow it, as the other languages do.** Rejected: the `panic` example above. The reader can't tell.
 - **A warning only.** Rejected: the program still runs with the wrong meaning, and a warning in a dependency is never seen.
-- **Refuse functions and capabilities, allow types.** A wrong type is nearly always caught by the type checker, so less can go wrong. Rejected: the messages become puzzles ("expected `String`, found `String`"), and `fn f(x: Range)` would need a search of the file to read. It is the first thing to loosen if `Task` and `Window` hurt too much.
+- **Refuse every built-in type's name.** The first form of this decision. Rejected: `type Task` is the first type of every to-do app, and a wrong type is nearly always caught by the type checker, so less can go wrong than with a function.
+- **Allow every type's name.** Rejected: `String` and `Int` are in nearly every signature, and `fn f(name: String)` would need a search of the file to read.
+- **Allow a module's `pub fn print`, with a bare `print` meaning Kavach's there.** Rejected: a call meant for the file's own `debug` would silently be Kavach's.
 - **Refuse every reuse, of variables too** (`let env = …`). Rejected: `env`, `debug` and `ask` are good names for plain values, and a value that can't be called can't be taken for the function.
 - **Refuse all hiding of outer names.** Rejected: short inner scopes reuse names such as `n` and `item` safely, and adding a function at the top of a file would break code far below.
 - **A prefix for the built-in ones** (`kavach.print`), as Swift has. Rejected: needed only if a program could hide them.
-- **Refuse a bare `print` in a module that has its own.** Rejected: such a module couldn't print.
+- **Allow a module's `pub fn print`, and refuse a bare `print` in its file.** Rejected: such a module couldn't print, as nothing there can name Kavach's. With the `pub use` form it can.
 
 ## Not decided: a field named like a keyword
 

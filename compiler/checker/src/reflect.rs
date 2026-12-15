@@ -182,9 +182,13 @@ impl Checker<'_> {
                 let names = (b'a'..=b'z').map(|c| (c as char).to_string());
                 let mut params: Vec<(String, String)> = names
                     .zip(&m.params)
-                    .map(|(n, t)| (n, self.show(t)))
+                    .map(|(n, t)| (n, self.show_written(t)))
                     .collect();
-                params.extend(m.named.iter().map(|(n, t)| (n.to_string(), self.show(t))));
+                params.extend(
+                    m.named
+                        .iter()
+                        .map(|(n, t)| (n.to_string(), self.show_written(t))),
+                );
                 let result = self.shown_result(&m.ret);
                 let name = name.to_string();
                 rows.push(Row {
@@ -208,7 +212,7 @@ impl Checker<'_> {
                 if !f.is_pub && home.as_deref() != here.as_deref() {
                     continue;
                 }
-                let result = self.show(&f.ty);
+                let result = self.show_written(&f.ty);
                 let origin = Some(String::new());
                 rows.push(Row {
                     name: f.name,
@@ -250,7 +254,7 @@ impl Checker<'_> {
                 _ => String::new(),
             };
             let params = (sig.params.iter())
-                .map(|p| (p.name.clone(), self.show(&p.ty)))
+                .map(|p| (p.name.clone(), self.show_written(&p.ty)))
                 .collect();
             let result = self.shown_result(&sig.ret);
             let origin = Some(origin);
@@ -271,7 +275,7 @@ impl Checker<'_> {
             Ty::Unit => "Nothing".to_string(),
             // `nothing ! FsError`: what it gives, as for one that can't fail.
             Ty::Result(ok, _) if **ok == Ty::Unit => "Nothing".to_string(),
-            t => self.show(t),
+            t => self.show_written(t),
         }
     }
 
@@ -297,7 +301,7 @@ impl Checker<'_> {
                 DefKind::Fn => match self.fns.get(&d) {
                     Some(sig) => {
                         let ps = (sig.params.iter())
-                            .map(|p| (p.name.clone(), self.show(&p.ty)))
+                            .map(|p| (p.name.clone(), self.show_written(&p.ty)))
                             .collect();
                         ("Function", ps, self.shown_result(&sig.ret))
                     }
@@ -307,7 +311,10 @@ impl Checker<'_> {
                     ("Type", Vec::new(), def.name.clone())
                 }
                 DefKind::Local { .. } if self.res.module_consts.contains(&d) => {
-                    let t = self.locals.get(&d).map_or(String::new(), |t| self.show(t));
+                    let t = self
+                        .locals
+                        .get(&d)
+                        .map_or(String::new(), |t| self.show_written(t));
                     ("Constant", Vec::new(), t)
                 }
                 _ => continue,
@@ -329,7 +336,7 @@ impl Checker<'_> {
                     continue;
                 }
                 let params = (params.iter())
-                    .map(|(n, t, _)| (n.clone(), self.show(t)))
+                    .map(|(n, t, _)| (n.clone(), self.show_written(t)))
                     .collect();
                 rows.push(Row {
                     name: name.to_string(),
@@ -375,5 +382,5 @@ pub fn type_member_lines(
 
 /// `ty` as code writes it, for tools.
 pub fn show_type(ty: &Ty, resolution: &kavach_resolver::Resolution) -> String {
-    Checker::new(resolution, crate::Options::default()).show(ty)
+    Checker::new(resolution, crate::Options::default()).show_written(ty)
 }

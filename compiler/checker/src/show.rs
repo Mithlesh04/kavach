@@ -57,6 +57,22 @@ impl Checker<'_> {
         format!("({})", shown.join(", "))
     }
 
+    /// "built-in " before a built-in type's name when the program has a
+    /// type of that name too (spec 1.15): "expected `Task`, found
+    /// `built-in Task<Int>`".
+    fn built_in(&self, name: &str) -> &'static str {
+        match self.res.own_types.contains(name) {
+            true => "built-in ",
+            false => "",
+        }
+    }
+
+    /// [`Checker::show`] for a program to read (`std.reflect`): the type
+    /// as code writes it.
+    pub(crate) fn show_written(&self, ty: &Ty) -> String {
+        self.show(ty).replace("built-in ", "")
+    }
+
     /// A type inside another, for messages: one made with `without` or
     /// `only` shows as written.
     pub(crate) fn show_in(&self, ty: &Ty) -> String {
@@ -79,7 +95,7 @@ impl Checker<'_> {
             Ty::Never => "never".to_string(),
             Ty::Error => "?".to_string(),
             Ty::List(t) => format!("[{}]", self.show_in(&t)),
-            Ty::Set(t) => format!("Set<{}>", self.show_in(&t)),
+            Ty::Set(t) => format!("{}Set<{}>", self.built_in("Set"), self.show_in(&t)),
             Ty::Map(k, v) => format!("{{{}: {}}}", self.show_in(&k), self.show_in(&v)),
             // `String | Int | none`: `(String | Int)?` reads as a tuple.
             Ty::Optional(t) if matches!(self.inf.resolve(&t), Ty::Union(_)) => {
@@ -91,7 +107,7 @@ impl Checker<'_> {
                 .map(|t| self.show_part(t))
                 .collect::<Vec<_>>()
                 .join(" | "),
-            Ty::Range(t) => format!("Range<{}>", self.show_in(&t)),
+            Ty::Range(t) => format!("{}Range<{}>", self.built_in("Range"), self.show_in(&t)),
             Ty::Tuple(ts) => format!("({})", list(&ts)),
             Ty::Anon(_, made) | Ty::Variants(_, _, made) if made.written().is_some() => {
                 made.written().unwrap_or_default().to_string()
@@ -142,10 +158,11 @@ impl Checker<'_> {
                     other => format!("{}<{n}>", self.show_in(&other)),
                 }
             }
-            Ty::Builtin(n, ts) => format!("{n}{}", args(&ts)),
-            Ty::Frozen(t, _, None) => format!("Frozen<{}>", self.show_in(&t)),
-            Ty::Frozen(t, _, Some(k)) => {
-                format!("Frozen<{}, {}>", self.show_in(&t), self.show_in(&k))
+            Ty::Builtin(n, ts) => format!("{}{n}{}", self.built_in(n), args(&ts)),
+            Ty::Frozen(t, _, key) => {
+                let key = key.map_or(String::new(), |k| format!(", {}", self.show_in(&k)));
+                let word = self.built_in("Frozen");
+                format!("{word}Frozen<{}{key}>", self.show_in(&t))
             }
             Ty::Param(d) => self.def_name(d).to_string(),
             Ty::Result(o, _) => self.show_in(&o),

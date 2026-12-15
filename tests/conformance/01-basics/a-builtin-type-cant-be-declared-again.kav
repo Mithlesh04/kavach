@@ -1,12 +1,11 @@
-// Rule: A program can't declare a type with a built-in type's name.
+// Rule: A program can't declare a basic built-in type, such as `Bytes`, again.
 // Spec: 1.15
 // expect compile error
 
-type Range {                     // error: `Range` is built into Kavach, so your program can't define its own
-    low: Int
-    high: Int
+type Bytes {                     // error: `Bytes` is built into Kavach, so your program can't define its own
+    count: Int
 }
 
 fn main() {
-    print(Range(low: 1, high: 2).high)
+    print(Bytes(count: 2).count)
 }

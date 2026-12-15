@@ -1,0 +1,16 @@
+// Rule: Where a file's own `Task` meets the one `spawn` gives, the error shows which is built in.
+// Spec: 1.15
+// expect compile error
+
+type Task {
+    title: String
+}
+
+fn show(task: Task) -> String {
+    task.title
+}
+
+fn main() {
+    const running = spawn show(Task(title: "a"))
+    print(show(running))         // error: `built-in Task<String>`
+}

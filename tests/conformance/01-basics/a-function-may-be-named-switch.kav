@@ -1,0 +1,11 @@
+// Rule: A program's own function may be named `switch`, and called at the start of a line.
+// Spec: 1.6, 13.6
+// expect output: lamp 2
+
+fn switch(lamp: Int) {
+    print("lamp", lamp)
+}
+
+fn main() {
+    switch(2)
+}

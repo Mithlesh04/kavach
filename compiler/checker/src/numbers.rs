@@ -26,11 +26,11 @@ impl Checker<'_> {
                 continue;
             };
             self.check_bound_is_interface(path, b.span);
-            match path.segments.last().map(|s| s.name.as_str()) {
-                Some("Number") if args.is_empty() && path.segments.len() == 1 => {
+            match self.res.builtin_named(b) {
+                Some("Number") if args.is_empty() => {
                     self.inf.numbers.entry(def).or_insert(false);
                 }
-                Some("Floating") if args.is_empty() && path.segments.len() == 1 => {
+                Some("Floating") if args.is_empty() => {
                     self.inf.numbers.insert(def, true);
                 }
                 _ => {}

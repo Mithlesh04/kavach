@@ -1,0 +1,9 @@
+// Rule: No file declares a function named `print`, a module's `pub fn` included: the file would have two.
+// Spec: 1.15
+// expect compile error
+
+use log
+
+fn main() {
+    log.info("started")
+}

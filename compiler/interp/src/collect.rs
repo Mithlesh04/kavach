@@ -36,10 +36,10 @@ impl<'a> Interp<'a> {
                     match &t.body {
                         TypeBody::Record(r) => {
                             self.records.insert(def, t);
-                            let drops = t.implements.iter().any(|i| {
-                                matches!(&i.kind, TypeKind::Named { path, .. }
-                                    if path.segments.last().is_some_and(|s| s.name == "Drop"))
-                            });
+                            let drops = t
+                                .implements
+                                .iter()
+                                .any(|i| self.c.resolution.builtin_named(i) == Some("Drop"));
                             if drops {
                                 self.drop_types.insert(def);
                             }

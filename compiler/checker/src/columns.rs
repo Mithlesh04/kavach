@@ -8,16 +8,23 @@
 
 use crate::checker::{Checker, Shape};
 use crate::ty::{Prim, Ty};
-use kavach_ast::{Code, TypeBody, TypeDecl, TypeExpr, TypeKind};
+use kavach_ast::{Code, TypeBody, TypeDecl, TypeExpr};
 
 impl Checker<'_> {
     /// Checks type `t`, whose shape is `shape`, when it says `Columns`.
     pub(crate) fn check_columns(&mut self, t: &TypeDecl, shape: &Shape) {
-        let Some(marker) = t.implements.iter().find(|i| named(i, "Columns")) else {
+        let Some(marker) = t
+            .implements
+            .iter()
+            .find(|i| self.res.builtin_named(i) == Some("Columns"))
+        else {
             return;
         };
         let name = &t.name.name;
-        if t.implements.iter().any(|i| named(i, "Drop")) {
+        if t.implements
+            .iter()
+            .any(|i| self.res.builtin_named(i) == Some("Drop"))
+        {
             self.error(
                 marker.span,
                 Code::TypeMismatch,
@@ -47,7 +54,10 @@ impl Checker<'_> {
     /// `extend T: Columns` is an error: the layout is written where the
     /// type is declared, so every module keeps its lists the same way.
     pub(crate) fn columns_in_extend(&mut self, implements: &[TypeExpr]) {
-        for i in implements.iter().filter(|i| named(i, "Columns")) {
+        for i in implements
+            .iter()
+            .filter(|i| self.res.builtin_named(i) == Some("Columns"))
+        {
             self.error(
                 i.span,
                 Code::WrongPlace,
@@ -55,12 +65,6 @@ impl Checker<'_> {
             );
         }
     }
-}
-
-/// Whether `t` names the prelude's interface `name`.
-fn named(t: &TypeExpr, name: &str) -> bool {
-    matches!(&t.kind, TypeKind::Named { path, .. }
-        if path.segments.len() == 1 && path.segments[0].name == name)
 }
 
 /// A value a list keeps in place: a number other than `Decimal` and
