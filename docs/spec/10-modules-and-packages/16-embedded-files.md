@@ -45,7 +45,7 @@ fn main() uses Console {
   ```
 - **A missing file is a compile error** that names the path and the folder it was looked for in. So is a folder given to `embed` or `embed_text`, and a file given to `embed_dir`.
 - **`embed_text` needs UTF-8.** A file that isn't valid UTF-8 is a compile error that names the path and the place of its first wrong byte; `embed` takes it as `Bytes`. The text is the file as it is: its line ends are kept.
-- **`embed_dir` reads its folders too.** Each key is the file's path inside the folder, with `/`. Files and folders whose name starts with `.` are skipped. The keys are in the order of their text, so every build gives the same map, and an empty folder gives `{}`.
+- **`embed_dir` reads its folders too.** Each key is the file's path inside the folder, with `/`. Files and folders whose name starts with `.` are skipped. The keys are in the order of their text, so every build gives the same map, and an empty folder gives `{:}`, the empty map (1.11).
 
   ```kavach
   // assets/icons/close.png, assets/icons/menu/open.png, assets/icons/.DS_Store

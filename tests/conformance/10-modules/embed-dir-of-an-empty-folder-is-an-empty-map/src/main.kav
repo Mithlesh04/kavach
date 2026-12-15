@@ -1,0 +1,7 @@
+// Rule: `embed_dir` of a folder with no files to read gives an empty map, `{:}`.
+// Spec: 10.16, 1.11
+// expect output: {:}
+
+fn main() {
+    print(embed_dir("assets"))
+}

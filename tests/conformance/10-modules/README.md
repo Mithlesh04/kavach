@@ -92,6 +92,7 @@ Conformance tests for spec chapter [10. Modules and packages](../../../docs/spec
 | 10.16 | [embed-text-gives-a-files-text/](embed-text-gives-a-files-text/src/main.kav) | `embed_text(path)` gives a file's contents as a `String`, its line ends kept. | runs |
 | 10.16 | [embed-dir-gives-each-file-by-its-path/](embed-dir-gives-each-file-by-its-path/src/main.kav) | `embed_dir(path)` gives every file in the folder and its folders, by its path inside the folder with `/`, in order. | runs |
 | 10.16 | [embed-dir-skips-names-starting-with-a-dot/](embed-dir-skips-names-starting-with-a-dot/src/main.kav) | `embed_dir` skips files and folders whose name starts with `.`. | runs |
+| 10.16, 1.11 | [embed-dir-of-an-empty-folder-is-an-empty-map/](embed-dir-of-an-empty-folder-is-an-empty-map/src/main.kav) | `embed_dir` of a folder with no files to read gives an empty map, `{:}`. | runs |
 | 10.16 | [embedded-paths-start-at-the-package-root/](embedded-paths-start-at-the-package-root/src/main.kav) | An embedded file's path starts at the package's root, the folder with `kavach.toml`, from every file of the package. | runs |
 | 10.16 | [embedding-needs-no-capability/](embedding-needs-no-capability/src/main.kav) | An embedded file is read when the program is compiled, so the call needs no `Fs`: a pure function may use it. | runs |
 | 10.16 | [embed-text-needs-utf-8/](embed-text-needs-utf-8/src/main.kav) | `embed_text` needs the file to be UTF-8; a file that isn't is a compile error naming it. | compile error |
