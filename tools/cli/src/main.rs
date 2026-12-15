@@ -172,7 +172,7 @@ fn cli() -> ExitCode {
             // Nothing outside the program changes (spec 8.5): the last
             // guard, behind the interpreter's own.
             kavach_interp::forbid_changes();
-            command(path, |c| {
+            run_program(path, |c| {
                 kavach_pipeline::give_shaders(c, false);
                 kavach_interp::run_dry_with_args(c, &args)
             })
@@ -193,7 +193,7 @@ fn cli() -> ExitCode {
             // `kavach run app.kav -- a b` and `kavach run app.kav a b` are the same.
             let rest = rest.strip_prefix(&["--"]).unwrap_or(rest);
             let args: Vec<String> = rest.iter().map(|a| a.to_string()).collect();
-            command(path, |c| {
+            run_program(path, |c| {
                 kavach_pipeline::give_shaders(c, false);
                 kavach_interp::run_live_with_args(c, &args)
             })
@@ -417,6 +417,14 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
         return Err(ExitCode::from(1));
     }
     Ok(compiled)
+}
+
+/// Runs the program `path`, which needs a place to start (spec 10.5).
+fn run_program(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {
+    match project::startable(path) {
+        Ok(compiled) => finish(run(&compiled)),
+        Err(code) => code,
+    }
 }
 
 fn command(path: &str, run: impl FnOnce(&Compiled) -> kavach_interp::Output) -> ExitCode {

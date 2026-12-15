@@ -397,3 +397,34 @@ fn every_command_refuses_a_wrong_time_budget() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `run` and `build` need a place to start (spec 10.5): a file that only
+/// declares, as one with only `test` blocks, is an error that says so.
+#[test]
+fn a_file_with_no_main_has_nothing_to_run() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-no-main-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("tests.kav"),
+        "test \"sums\" {\n    assert 1 + 1 == 2\n}\n",
+    )
+    .unwrap();
+    for args in [
+        &["run", "tests.kav"][..],
+        &["run", "--native", "tests.kav"],
+        &["build", "tests.kav"],
+    ] {
+        let out = kavach(&dir, args);
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{args:?}: {err}");
+        let why = "error: tests.kav has no `fn main` and no statements, so there is nothing to run; `kavach test` runs its tests";
+        assert!(err.starts_with(why), "{args:?}: {err}");
+    }
+    assert!(kavach(&dir, &["test", "tests.kav"]).status.success());
+    // Statements are the body of `main` (spec 1.3).
+    std::fs::write(dir.join("script.kav"), "print(3)\n").unwrap();
+    let out = kavach(&dir, &["run", "script.kav"]);
+    assert_eq!(String::from_utf8_lossy(&out.stdout), "3\n");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

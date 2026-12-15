@@ -46,7 +46,7 @@ pub(crate) fn place(
         return Ok((dir.join(&b.program), dir.join(&b.shown)));
     }
     let out = match out {
-        Some(o) => PathBuf::from(o),
+        Some(o) => PathBuf::from(with_suffix(o, std::env::consts::EXE_SUFFIX)),
         None => {
             let stem = Path::new(file)
                 .file_stem()
@@ -55,6 +55,15 @@ pub(crate) fn place(
         }
     };
     Ok((out.clone(), out))
+}
+
+/// `out`, the name `-o` gave, ending in this system's `suffix` for a
+/// program, `.exe` on Windows, which can't start one without it (spec 10.9).
+fn with_suffix(out: &str, suffix: &str) -> String {
+    match out.to_lowercase().ends_with(suffix) {
+        true => out.to_string(),
+        false => format!("{out}{suffix}"),
+    }
 }
 
 #[cfg(test)]

@@ -122,6 +122,17 @@ impl Default for AiConfig {
 }
 
 impl AiConfig {
+    /// What is wrong with `provider`, if anything: the other providers are
+    /// packages, chosen in a `Model` (spec 8.4, *Providers*).
+    fn wrong_provider(&self) -> Option<String> {
+        (self.provider != "anthropic").then(|| {
+            format!(
+                "`provider = {:?}` in `[ai]`: the only one is `\"anthropic\"`; another provider goes in the code, as `Model(name: \"…\", provider: …)` (spec 8.4)",
+                self.provider
+            )
+        })
+    }
+
     /// An error for the settings that moved into the code.
     pub(crate) fn moved(&self) -> Option<(String, &'static str)> {
         let key = match (&self.model, &self.max_tokens) {
@@ -403,6 +414,15 @@ impl Config {
                 };
                 if let Some((moved, key)) = config.ai.moved() {
                     return Err(format!("{moved}{}", at("ai", key)));
+                }
+                if let Some(wrong) = config.ai.wrong_provider() {
+                    return Err(format!("{wrong}{}", at("ai", "provider")));
+                }
+                if config.log.keep == 0 {
+                    return Err(format!(
+                        "`keep = 0` in `[log]`: a full log file is set aside, so at least one is kept: give 1 or more (spec 14.12){}",
+                        at("log", "keep")
+                    ));
                 }
                 if config.package.tasks.is_some() {
                     return Err(format!(

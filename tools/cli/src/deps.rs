@@ -71,7 +71,8 @@ pub fn add(args: &[&str]) -> ExitCode {
         parts.iter().filter(|p| keys.contains(&&*key(p))).count()
     };
     // One place to get it from, and at most one version of it.
-    if given(&["path", "git"]) != 1 || given(&["tag", "branch", "rev"]) > 1 {
+    let versions = given(&["tag", "branch", "rev"]);
+    if given(&["path", "git"]) != 1 || versions > given(&["git"]) {
         return usage();
     }
     let root = match project_root() {

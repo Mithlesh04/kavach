@@ -150,3 +150,74 @@ fn members_share_one_lock_and_run_together() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// What a workspace may not be (spec 10.14), each a mistake in the root's
+/// `kavach.toml` that names where.
+#[test]
+fn a_workspace_lists_each_package_once_and_holds_no_other() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-workspaces-wrong-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let main = "fn main() {\n    print(1)\n}\n";
+    let member = |name: &str, more: &str| {
+        let toml = format!("[package]\nname = \"{name}\"\n{more}");
+        write(&dir.join(name).join("kavach.toml"), &toml);
+        write(&dir.join(name).join("src/main.kav"), main);
+    };
+    member("shop", "");
+    member("nested", "\n[workspace]\nmembers = []\n");
+    let check = |root: &str| {
+        write(&dir.join("kavach.toml"), root);
+        let out = kavach(&dir, &["check"]);
+        (out.status.code(), text(&out))
+    };
+    for (members, why) in [
+        ("[\"shop\", \"sh*\"]", "`shop` is in `members` twice"),
+        (
+            "[\"nested\"]",
+            "`nested` has a `[workspace]` of its own: a workspace isn't inside another",
+        ),
+    ] {
+        let (code, said) = check(&format!("[workspace]\nmembers = {members}\n"));
+        assert_eq!(code, Some(1), "{said}");
+        assert!(said.contains(why), "{said}");
+        assert!(said.contains("--> kavach.toml:2"), "{said}");
+    }
+    // The root's own program needs a `[package]`.
+    write(&dir.join("src/main.kav"), main);
+    let (code, said) = check("[workspace]\nmembers = [\"shop\"]\n");
+    assert_eq!(code, Some(1), "{said}");
+    assert!(said.contains("no `[package]`"), "{said}");
+    let (code, said) = check("[package]\nname = \"all\"\n\n[workspace]\nmembers = [\"shop\"]\n");
+    assert_eq!(code, Some(0), "{said}");
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A library's root module has the package's name, so a module of `src/`
+/// may not have it too (spec 10.12); a program's may.
+#[test]
+fn a_librarys_module_is_not_named_as_the_package() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-own-module-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    write(&dir.join("kavach.toml"), "[package]\nname = \"shop\"\n");
+    write(
+        &dir.join("src/shop.kav"),
+        "pub fn open() -> Bool {\n    true\n}\n",
+    );
+    write(
+        &dir.join("src/main.kav"),
+        "use shop\n\nfn main() {\n    print(shop.open())\n}\n",
+    );
+    let out = kavach(&dir, &["run"]);
+    assert_eq!(text(&out), "true\n");
+    write(&dir.join("src/lib.kav"), "pub fn x() -> Int {\n    1\n}\n");
+    let out = kavach(&dir, &["check"]);
+    assert_eq!(out.status.code(), Some(1), "{}", text(&out));
+    assert!(
+        text(&out).contains("`use shop` names two modules"),
+        "{}",
+        text(&out)
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}

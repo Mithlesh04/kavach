@@ -91,7 +91,7 @@ fn commands() -> impl Iterator<Item = &'static str> {
 }
 
 /// Commands spec 10.5 lists that are not built yet.
-const NOT_BUILT: &[&str] = &["api", "repl"];
+const NOT_BUILT: &[&str] = &["api", "repl", "edit", "rename"];
 
 /// Arguments no command takes: an unknown command names the closest one;
 /// a known one shows its own usage. Exit code 2 (wrong usage).

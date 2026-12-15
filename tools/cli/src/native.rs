@@ -6,7 +6,7 @@
 //! with LLVM when it can, Cranelift otherwise, and `kavach run --native`
 //! runs the program in memory.
 
-use crate::{env, load, pack};
+use crate::{env, pack};
 use std::process::ExitCode;
 
 /// The checked program at `path` lowered to KIR, or the exit code after
@@ -200,7 +200,7 @@ pub(crate) fn build(
     if let Some(code) = crate::board::build(path, out) {
         return code;
     }
-    let compiled = match load(path) {
+    let compiled = match crate::project::startable(path) {
         Ok(c) => c,
         Err(code) => return code,
     };
@@ -290,10 +290,11 @@ fn host_beside(compiled: &kavach_driver::Compiled, out: &std::path::Path) -> Res
 pub(crate) fn native(path: &str, args: &[&str]) -> ExitCode {
     // A debug kind: its code records the error trace (spec 5.8).
     kavach_driver::set_error_trace();
-    let (compiled, program) = match load(path).and_then(|c| Ok((lowered(&c, path)?, c))) {
-        Ok((p, c)) => (c, p),
-        Err(code) => return code,
-    };
+    let (compiled, program) =
+        match crate::project::startable(path).and_then(|c| Ok((lowered(&c, path)?, c))) {
+            Ok((p, c)) => (c, p),
+            Err(code) => return code,
+        };
     if let Err(e) = load_c_files(&program) {
         eprintln!("error: {e}");
         return ExitCode::from(3);

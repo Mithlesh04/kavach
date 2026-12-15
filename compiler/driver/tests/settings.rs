@@ -379,3 +379,27 @@ fn kavach_toml_is_read_once_when_compiling() {
     let (version, _) = c.program_version();
     assert!(version.starts_with("shop 1.2.0\n"), "{version}");
 }
+
+/// `[ai] provider` is `"anthropic"` (spec 8.4), and `[log] keep` is 1 or
+/// more (14.12): anything else is an error that names its line.
+#[test]
+fn a_provider_and_a_count_of_log_files_are_checked() {
+    let dir = std::env::temp_dir().join(format!("kavach-ai-log-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let read = |text: &str| {
+        std::fs::write(dir.join("kavach.toml"), text).unwrap();
+        Config::for_file(&dir.join("main.kav")).map(|_| ())
+    };
+    assert_eq!(read("[ai]\nprovider = \"anthropic\"\n"), Ok(()));
+    assert_eq!(read("[log]\nkeep = 1\n"), Ok(()));
+    let provider = read("[ai]\nprovider = \"openai\"\n").unwrap_err();
+    let keep = read("[log]\nlevel = \"debug\"\nkeep = 0\n").unwrap_err();
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        provider.starts_with("`provider = \"openai\"` in `[ai]`"),
+        "{provider}"
+    );
+    assert!(provider.ends_with("kavach.toml:2"), "{provider}");
+    assert!(keep.starts_with("`keep = 0` in `[log]`"), "{keep}");
+    assert!(keep.ends_with("kavach.toml:3"), "{keep}");
+}

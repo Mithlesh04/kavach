@@ -72,7 +72,7 @@ Returns the full code of `orders.refund`, plus the outline (13.3) of everything 
 
 ## 13.5 Edit by name, not by text: `kavach edit`
 
-*Not built yet* (Phase 3, 13.11): `kavach edit` and `kavach rename`. Today they give "unknown command" (10.5).
+*Not built yet* (Phase 3, 13.11): `kavach edit` and `kavach rename`. Today they say they are not built (10.5).
 
 The assistant writes only the new code. It never repeats unchanged lines to place an edit:
 

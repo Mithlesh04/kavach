@@ -81,12 +81,43 @@ pub fn members(root: &Path) -> Result<Vec<PathBuf>, String> {
                     "workspace member `{pattern}` has no kavach.toml (spec 10.14)"
                 ));
             }
-            if !out.contains(&dir) {
-                out.push(dir);
+            let wrong = |why: &str| {
+                let place = crate::toml_places::place(root, "workspace", "members");
+                format!(
+                    "workspace member `{}` {why} (spec 10.14){}",
+                    shown(root, &dir),
+                    place.unwrap_or_default()
+                )
+            };
+            if out.contains(&dir) {
+                return Err(wrong("is in `members` twice"));
             }
+            if listed(&dir).is_some() {
+                return Err(wrong(
+                    "has a `[workspace]` of its own: a workspace isn't inside another",
+                ));
+            }
+            out.push(dir);
         }
     }
+    // Its own program is a package too, and nothing said so.
+    let table = (std::fs::read_to_string(root.join("kavach.toml")).ok())
+        .and_then(|t| t.parse::<toml::Table>().ok());
+    if table.is_some_and(|t| !t.contains_key("package"))
+        && root.join("src").join("main.kav").is_file()
+    {
+        return Err(
+            "the workspace's root has a src/main.kav and no `[package]`: give it one, or move the program into a member (spec 10.14)\n  --> kavach.toml:1"
+                .into(),
+        );
+    }
     Ok(out)
+}
+
+/// `dir` from `root`, with `/`.
+fn shown(root: &Path, dir: &Path) -> String {
+    let rel = dir.strip_prefix(root).unwrap_or(dir);
+    rel.to_string_lossy().replace('\\', "/")
 }
 
 /// The folder that holds the `kavach.lock` and `kavach_modules/` of the

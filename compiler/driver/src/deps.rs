@@ -79,6 +79,23 @@ pub(crate) fn own_name(root: &Path) -> Option<String> {
     is_name(name).then(|| name.to_string())
 }
 
+/// A library's root module has the package's name, so a module of `src/`
+/// may not have it too: `use shop` would name either (spec 10.12).
+fn own_module(root: &Path) -> Result<(), String> {
+    let src = root.join("src");
+    match own_name(root) {
+        Some(name)
+            if src.join("lib.kav").is_file() && src.join(format!("{name}.kav")).is_file() =>
+        {
+            Err(format!(
+                "`use {name}` names two modules: the package's `src/lib.kav` and `src/{name}.kav`: rename one of them (spec 10.12){}",
+                toml_place(root, "package", "name").unwrap_or_default()
+            ))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// The keys a dependency's entry may have (spec 10.11).
 const ENTRY_KEYS: [&str; 8] = [
     "path", "git", "tag", "branch", "rev", "dir", "can", "unsafe",
@@ -350,6 +367,7 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
             git,
         });
     }
+    own_module(top)?;
     if fetch && !found.is_empty() {
         let text = lock_text(home, &found, (home != top).then_some(&locked));
         let lock = home.join("kavach.lock");
