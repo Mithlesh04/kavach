@@ -1,0 +1,96 @@
+// SYNTAX TEST "source.kavach" "contextual keywords: coloured only in their place (spec 1.6)"
+
+fn work(on: Int, select: Int, after: Int, test: Int, within: Int) -> Int {
+//      ^^ variable.other.readwrite.kavach - keyword
+//               ^^^^^^ variable.other.readwrite.kavach - keyword
+//                            ^^^^^ variable.other.readwrite.kavach - keyword
+//                                        ^^^^ variable.other.readwrite.kavach - storage
+//                                                   ^^^^^^ variable.other.readwrite.kavach - keyword
+    let cores = on + select + after + test + within
+//      ^^^^^ variable.other.readwrite.kavach - keyword
+//              ^^ variable.other.readwrite.kavach - keyword
+//                   ^^^^^^ variable.other.readwrite.kavach - keyword
+//                            ^^^^^ variable.other.readwrite.kavach - keyword
+//                                    ^^^^ variable.other.readwrite.kavach - storage
+//                                           ^^^^^^ variable.other.readwrite.kavach - keyword
+    on = cores * 2
+//  ^^ variable.other.readwrite.kavach - keyword
+//       ^^^^^ variable.other.readwrite.kavach - keyword
+    after += 1
+//  ^^^^^ variable.other.readwrite.kavach - keyword
+    select.after(test, on: 1, within: 2)
+//  ^^^^^^ variable.other.readwrite.kavach - keyword
+//         ^^^^^ entity.name.function.call.kavach - keyword
+//               ^^^^ variable.other.readwrite.kavach - storage
+//                     ^^ variable.other.readwrite.kavach - keyword
+//                            ^^^^^^ variable.other.readwrite.kavach - keyword
+    let model = thread + gpu + kernel + hook + audited + literal
+//      ^^^^^ variable.other.readwrite.kavach - keyword
+//              ^^^^^^ variable.other.readwrite.kavach - keyword
+//                       ^^^ variable.other.readwrite.kavach - storage
+//                             ^^^^^^ variable.other.readwrite.kavach - storage
+//                                      ^^^^ variable.other.readwrite.kavach - storage
+//                                             ^^^^^^^ variable.other.readwrite.kavach - storage
+//                                                       ^^^^^^^ variable.other.readwrite.kavach - storage
+    let limit = can + approve + settings + when + by + per + fix + fails + result
+//      ^^^^^ variable.other.readwrite.kavach - keyword
+//              ^^^ variable.other.readwrite.kavach - keyword
+//                    ^^^^^^^ variable.other.readwrite.kavach - keyword
+//                              ^^^^^^^^ variable.other.readwrite.kavach - keyword
+//                                         ^^^^ variable.other.readwrite.kavach - keyword
+//                                                ^^ variable.other.readwrite.kavach - keyword
+//                                                     ^^^ variable.other.readwrite.kavach - keyword
+//                                                           ^^^ variable.other.readwrite.kavach - keyword
+//                                                                 ^^^^^ variable.other.readwrite.kavach - keyword
+//                                                                         ^^^^^^ variable.other.readwrite.kavach - variable.language
+    let only = is + distinct + without + partial + union + provide + inout + where + context
+//      ^^^^ variable.other.readwrite.kavach - keyword
+//             ^^ variable.other.readwrite.kavach - keyword
+//                  ^^^^^^^^ variable.other.readwrite.kavach - keyword
+//                             ^^^^^^^ variable.other.readwrite.kavach - keyword
+//                                       ^^^^^^^ variable.other.readwrite.kavach - keyword
+//                                                 ^^^^^ variable.other.readwrite.kavach - storage
+//                                                         ^^^^^^^ variable.other.readwrite.kavach - keyword
+//                                                                   ^^^^^ variable.other.readwrite.kavach - storage
+//                                                                           ^^^^^ variable.other.readwrite.kavach - keyword
+//                                                                                   ^^^^^^^ variable.other.readwrite.kavach - keyword
+    on cores for x in xs {
+//  ^^ keyword.other.place.kavach
+//     ^^^^^ keyword.other.place.kavach
+    }
+    const a = on cores xs.map(f)
+//            ^^ keyword.other.place.kavach
+//               ^^^^^ keyword.other.place.kavach
+    const b = on cpu xs.map(f)
+//            ^^ keyword.other.place.kavach
+//               ^^^ keyword.other.place.kavach
+    const c = on gpu(1) xs.map(f)
+//            ^^ keyword.other.place.kavach
+//               ^^^ keyword.other.place.kavach
+    const d = spawn work(1) within 5.seconds
+//                          ^^^^^^ keyword.other.kavach
+    select {
+//  ^^^^^^ keyword.control.kavach
+        after 5.seconds => print("late")
+//      ^^^^^ keyword.control.kavach
+        after.receive() => print("from the channel `after`")
+//      ^^^^^ variable.other.readwrite.kavach - keyword
+    }
+}
+
+fn test(on: Int) -> Int { on }
+// ^^^^ entity.name.function.kavach - storage.type.kavach
+
+fn on(select: Int) -> Int { select }
+// ^^ entity.name.function.kavach - keyword
+
+test "adds two numbers" {
+// <---- storage.type.kavach
+}
+
+agent Desk {
+    on message(text: String) {
+//  ^^ keyword.other.agent.kavach
+//     ^^^^^^^ entity.name.function.kavach
+    }
+}

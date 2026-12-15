@@ -60,7 +60,7 @@
     {
       "comment": "`after` is a keyword only at the start of a `select` arm, before its time: `after 5.seconds => …` (spec 9.10); elsewhere it is an ordinary name",
       "name": "keyword.control.kavach",
-      "match": "^\\s*\\bafter\\b(?=\\s+[^\\s.=(])"
+      "match": "^\\s*\\bafter\\b(?=\\s+[\\p{L}\\p{N}_])(?!\\s+(?:and|or|is|catch)\\b)"
     },
     {
       "comment": "`provide` is a keyword only before a type's name and `=` (spec 3.12)",
@@ -88,8 +88,8 @@
       "match": "\\bunion\\b(?=\\s+[A-Z]\\w*\\s*\\{)"
     },
     {
-      "comment": "`on cores` and `on threads` before a loop say where its rounds run (spec 4.9), and `on gpu(n)` before a value which GPU (spec 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
-      "match": "\\b(on)\\s+(cores|threads|gpu)\\b(?=\\s*(?:\\(|for\\b))",
+      "comment": "`on cores` and `on threads` before a loop say where its rounds run, and `on cores`, `on cpu` and `on gpu(n)` before a value where it is worked out (spec 4.9, 15.6); `on` and the place are keywords only there, with a scope of their own so they are coloured apart from other keywords",
+      "match": "\\b(on)\\s+(cores|threads|gpu|cpu)\\b(?=\\s*\\(|\\s+[\\p{L}_])",
       "captures": {
         "1": { "name": "keyword.other.place.kavach" },
         "2": { "name": "keyword.other.place.kavach" }
