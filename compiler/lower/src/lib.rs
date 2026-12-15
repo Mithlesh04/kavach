@@ -56,6 +56,7 @@ mod lower_fn;
 mod lower_fn_errors;
 mod lower_frozen;
 mod lower_generic;
+mod lower_given;
 mod lower_gpu;
 mod lower_gpu_choice;
 mod lower_gpu_group;
@@ -137,6 +138,7 @@ pub use library::{Library, library, upper_snake};
 pub use library_json::{Crossing, Export, Param};
 pub use library_struct::{CField, CStruct};
 pub use lower::{lower, lower_with, lower_with_pipelines};
+pub use lower_given::given_name;
 
 /// A language feature the native compiler doesn't handle yet.
 #[derive(Clone, Debug, PartialEq, Eq)]

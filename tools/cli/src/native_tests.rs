@@ -8,9 +8,10 @@
 //! test. Native code has the `Env`, `Clock`, `Fs` and `Net` fakes
 //! (`with Env = fake`; an example's clock is always the fake one), a
 //! `test` block's `Window` and `Input` fakes with the events it scripted,
-//! and `time.freeze`, and seeds random numbers as the interpreter does,
-//! so a test that uses another capability but `Console` isn't run. Only
-//! one with `with Ai = real`, under `--real-ai`, asks a model (11.8).
+//! the implementations it gives the program's own capabilities, and
+//! `time.freeze`, and seeds random numbers as the interpreter does, so a
+//! test that uses another capability but `Console` isn't run. Only one
+//! with `with Ai = real`, under `--real-ai`, asks a model (11.8).
 
 use crate::test_source::{self, MARK};
 use kavach_driver::{Compiled, Severity, Source};
@@ -83,6 +84,7 @@ fn run(c: &Compiled, tests: &[NativeTest], limit: Duration) -> Vec<NativeOutcome
         // What `with` fakes is no real capability, and a test that
         // freezes the clock reads a fake one from then on (14.4).
         let mut given = fakes(&tests[i]);
+        given.extend(implemented(&tests[i]));
         if freezes(c, &tests[i]) {
             given.push("Clock");
         }
@@ -191,13 +193,16 @@ fn first_error(c: &Compiled) -> Option<(Option<usize>, String)> {
     Some((inside.map(|(i, _)| *i), e.text.clone()))
 }
 
-/// The own functions whose names start with `prefix`, by the number
-/// after it, with their spans.
+/// The own functions whose names start with `prefix` and a number, by
+/// that number, with their spans.
 fn fns_named(c: &Compiled, prefix: &str) -> Vec<(usize, kavach_ast::Span)> {
     (c.own_items().iter())
         .filter_map(|item| match &item.kind {
             kavach_ast::ItemKind::Fn(f) => {
-                let i = f.name.name.strip_prefix(prefix)?.parse().ok()?;
+                // A test that gives implementations has more functions,
+                // `kavach_native_body_0_then_1` (`test_source::body`).
+                let number = f.name.name.strip_prefix(prefix)?.split('_').next()?;
+                let i = number.parse().ok()?;
                 Some((i, item.span))
             }
             _ => None,
@@ -227,6 +232,16 @@ pub(crate) fn fakes(t: &NativeTest) -> Vec<&str> {
 /// reach a model, under `kavach test --real-ai` (spec 11.8).
 fn real_ai(t: &NativeTest) -> bool {
     matches!(t.kind, NativeKind::Block { real_ai: true, .. })
+}
+
+/// The capabilities test `t` gives an implementation, `with Payments =
+/// FakePayments()` (spec 11.8).
+pub(crate) fn implemented(t: &NativeTest) -> impl Iterator<Item = &str> {
+    let gives = match &t.kind {
+        NativeKind::Block { gives, .. } => gives.as_slice(),
+        NativeKind::Example { .. } => &[],
+    };
+    gives.iter().map(|(cap, _)| cap.as_str())
 }
 
 /// Whether test `t` is a `test` block that freezes the clock (14.4): its

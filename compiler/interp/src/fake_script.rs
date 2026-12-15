@@ -49,15 +49,21 @@ pub(crate) fn test_fakes(
 pub(crate) fn implementations(
     with: &[(kavach_ast::Ident, kavach_ast::Expr)],
 ) -> Vec<(&str, &kavach_ast::Expr)> {
-    use kavach_ast::ExprKind;
-    let word = |e: &kavach_ast::Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake" || n.name == "real");
     (with.iter())
-        .filter(|(_, value)| match &value.kind {
-            ExprKind::Call { callee, .. } => !word(callee),
-            _ => !word(value),
-        })
+        .filter(|(_, value)| !is_fake_word(value))
         .map(|(capability, value)| (capability.name.as_str(), value))
         .collect()
+}
+
+/// Whether a `with`'s value is `fake`, `fake(…)` or `real`, not an
+/// implementation.
+pub(crate) fn is_fake_word(value: &kavach_ast::Expr) -> bool {
+    use kavach_ast::ExprKind;
+    let word = |e: &kavach_ast::Expr| matches!(&e.kind, ExprKind::Name(n) if n.name == "fake" || n.name == "real");
+    match &value.kind {
+        ExprKind::Call { callee, .. } => word(callee),
+        _ => word(value),
+    }
 }
 
 /// Whether a `test` block asks a real model, `with Ai = real` (spec

@@ -10,7 +10,7 @@
 //! wrapper that prints how it ended. A new `main` runs the test its
 //! argument names.
 
-use crate::native_tests::{ALWAYS, fakes, freezes};
+use crate::native_tests::{ALWAYS, fakes, freezes, implemented};
 use kavach_ast::{ItemKind, Span};
 use kavach_driver::{Compiled, Source};
 use kavach_interp::{NativeKind, NativeTest};
@@ -125,18 +125,46 @@ pub(crate) fn body(c: &Compiled, i: usize, t: &NativeTest) -> String {
             text(c, *expr),
             text(c, *want)
         ),
-        NativeKind::Block { body, .. } => {
-            format!("\nfn kavach_native_body_{i}() ! Error {}\n", text(c, *body))
+        NativeKind::Block { body, gives, .. } => {
+            given_body(i, &gives_text(c, gives), text(c, *body))
         }
     }
 }
 
+/// Each implementation a `test` block gives: the capability, and the
+/// value as written.
+fn gives_text<'c>(c: &'c Compiled, gives: &'c [(String, Span)]) -> Vec<(&'c str, &'c str)> {
+    (gives.iter())
+        .map(|(cap, value)| (cap.as_str(), text(c, *value)))
+        .collect()
+}
+
+/// The body of `test` block `i`. Each implementation it gives (spec 11.8)
+/// is worked out in order and handed to a function that native code makes
+/// give it to the capability (`compiler/lower/src/lower_given.rs`) while
+/// the rest runs: the next one, then the block itself.
+fn given_body(i: usize, gives: &[(&str, &str)], body: &str) -> String {
+    let mut out = String::new();
+    let mut name = format!("kavach_native_body_{i}");
+    for (k, (cap, value)) in gives.iter().enumerate() {
+        let give = kavach_pipeline::given_name(i, cap);
+        let next = format!("kavach_native_body_{i}_then_{k}");
+        out.push_str(&format!(
+            "\nfn {name}() ! Error {{\n    try {give}({value})\n}}\n\nfn {give}<T>(value: T) ! Error {{\n    try {next}()\n}}\n"
+        ));
+        name = next;
+    }
+    out.push_str(&format!("\nfn {name}() ! Error {body}\n"));
+    out
+}
+
 /// The `pub` wrapper of test `i`, which prints how it ended. It uses
-/// what every native test has and the fakes it is given, as `Env`, and
-/// the clock when it `freezes` it (14.4).
+/// what every native test has, the fakes it is given, as `Env`, the
+/// capabilities it gives an implementation, and the clock when it `freezes` it (14.4).
 pub(crate) fn wrapper(i: usize, t: &NativeTest, freezes: bool) -> String {
     let error = format!("print(`{MARK}error {{e}}`)");
     let mut uses = [&ALWAYS[..], &fakes(t)].concat();
+    uses.extend(implemented(t));
     if freezes && !uses.contains(&"Clock") {
         uses.push("Clock");
     }

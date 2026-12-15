@@ -129,7 +129,7 @@ impl<'a> Lowerer<'a> {
 
     /// Runs `call`, which can fail: its error is failed with; gives the
     /// statements and the local holding its value.
-    fn pass_on(
+    pub(crate) fn pass_on(
         &mut self,
         call: ir::Expr,
         ret: Type,

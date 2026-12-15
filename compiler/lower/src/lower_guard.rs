@@ -321,9 +321,8 @@ impl<'a> Lowerer<'a> {
             }
             _ => (0, Type::Unit, 0),
         };
-        let impls = self.impls(cap);
-        let span = self.def_span(agent);
-        if variants == 0 || impls.len() != variants {
+        if variants == 0 || self.impls(cap).len() != variants {
+            let span = self.def_span(agent);
             return Err(self.unsupported("this agent's implementations", span));
         }
         let slot = expr(
@@ -331,6 +330,23 @@ impl<'a> Lowerer<'a> {
             slot_ty,
             line,
         );
+        self.impl_chain(slot, cap, method, named, at, inout, line)
+    }
+
+    /// Calls `method` on the implementation of `cap` that `slot`, a union
+    /// of every type that implements it, holds, as `implementation` does.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn impl_chain(
+        &mut self,
+        slot: ir::Expr,
+        cap: DefId,
+        method: &str,
+        named: &[(String, ir::Local)],
+        at: (ir::Local, ir::Local),
+        inout: &[ir::Local],
+        line: u32,
+    ) -> Lowered<Stmt> {
+        let (impls, span) = (self.impls(cap), self.def_span(cap));
         // The chain gives the call's value, and its `let` is here, outside
         // the chain: in it, a `Drop` value would end with its branch.
         let (value, error) = at;

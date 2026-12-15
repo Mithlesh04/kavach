@@ -21,9 +21,7 @@ use crate::lower::{Lowered, Lowerer, Owner};
 use kavach_ast::{self as ast, AgentDecl, AgentMember, CapabilityDecl, ItemKind, TypeKind};
 use kavach_checker::Ty;
 use kavach_kir::RtOp;
-use kavach_kir::ir::{
-    self, Block, ExprKind as K, FieldShape, FuncId, Shape, Stmt, Type, VariantShape,
-};
+use kavach_kir::ir::{self, Block, ExprKind as K, FieldShape, FuncId, Shape, Stmt, Type};
 use kavach_resolver::{DefId, DefKind};
 use kavach_runtime_core::json::{self, Tree};
 use std::collections::{BTreeMap, HashMap};
@@ -37,6 +35,9 @@ pub(crate) enum Synth {
     Dispatch { cap: DefId, method: String },
     /// `agent`'s guarded call.
     Guarded { agent: DefId, called: Called },
+    /// `Payments.refund(…)`, on the implementation a native test gives
+    /// (spec 11.8, `lower_given.rs`).
+    Given { cap: DefId, method: String },
     /// `ask<T>`, for answers of type `ok`.
     Ask {
         ok: Ty,
@@ -155,6 +156,7 @@ impl<'a> Lowerer<'a> {
             }
             Synth::Dispatch { cap, method } => self.dispatch_fn(cap, &method),
             Synth::Guarded { agent, called } => self.guarded_fn(agent, called),
+            Synth::Given { cap, method } => self.given_fn(cap, &method),
             Synth::Ask {
                 ok,
                 err,
@@ -230,23 +232,7 @@ impl<'a> Lowerer<'a> {
             secret: false,
         }];
         for (name, cap) in self.needs(decl) {
-            let mut variants = Vec::new();
-            for d in self.impls(cap) {
-                let ty = self.adt_instance(d, Vec::new(), span)?;
-                variants.push(VariantShape {
-                    name: self.c.resolution.defs[d].name.clone(),
-                    fields: vec![FieldShape {
-                        name: "it".into(),
-                        ty,
-                        secret: false,
-                    }],
-                    value: None,
-                });
-            }
-            let ty = self.shapes_intern(Shape::Union {
-                name: name.clone(),
-                variants,
-            });
+            let ty = self.impl_union(&name, cap, span)?;
             fields.push(FieldShape {
                 name,
                 ty,

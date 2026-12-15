@@ -5,7 +5,8 @@
 //! Capability calls in native code (spec 8.2): each method has a
 //! dispatcher, which finds the running agent and makes its guarded call
 //! (`lower_guard.rs`), or fails with `Denied` when no agent that can make
-//! the call is running.
+//! the call is running and no test gives an implementation
+//! (`lower_given.rs`).
 
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_agents::{Called, Synth, can_call, expr, int, rt, when};
@@ -132,19 +133,10 @@ impl<'a> Lowerer<'a> {
             );
             let mut values = vec![running];
             values.extend(params.iter().map(|p| self.local_expr(*p, line)));
-            let (value, error) = (self.new_local(ret), self.new_local(err));
             let call = expr(K::Call(guarded, values), ret, line);
-            let fail = expr(
-                K::Fail(Box::new(self.local_expr(error, line))),
-                Type::Unit,
-                line,
-            );
+            let (mut then, value) = self.pass_on(call, ret, err, line);
             let back = (ret != Type::Unit).then(|| self.local_expr(value, line));
-            let then = vec![
-                Stmt::LetResult { value, error, call },
-                when(self.failed(error, line), vec![Stmt::Expr(fail)], line),
-                Stmt::Return(back),
-            ];
+            then.push(Stmt::Return(back));
             let present = expr(
                 K::IsSome(Box::new(self.local_expr(current, line))),
                 Type::Bool,
@@ -152,17 +144,18 @@ impl<'a> Lowerer<'a> {
             );
             body.stmts.push(when(present, then, line));
         }
-        let reason = expr(
-            K::Str(format!("no implementation of {cap_name}")),
-            self.str_type(),
-            line,
-        );
-        let denied = self.denied(err, reason, line)?;
-        body.stmts.push(Stmt::Expr(expr(
-            K::Fail(Box::new(denied)),
-            Type::Unit,
-            line,
-        )));
+        // The implementation a `test` block gives (spec 11.8).
+        if self.given_in_a_test(cap) {
+            let given = self.given_id(cap, method);
+            let values = params.iter().map(|p| self.local_expr(*p, line)).collect();
+            let call = expr(K::Call(given, values), ret, line);
+            let (last, value) = self.pass_on(call, ret, err, line);
+            body.stmts.extend(last);
+            body.value = (ret != Type::Unit).then(|| Box::new(self.local_expr(value, line)));
+        } else {
+            let denied = self.no_implementation(&cap_name, err, line)?;
+            body.stmts.push(denied);
+        }
         Ok(ir::Function {
             name: call,
             params,
@@ -174,6 +167,23 @@ impl<'a> Lowerer<'a> {
             external: None,
             variadic: false,
         })
+    }
+
+    /// Failing with `Denied("no implementation of …")`, of error `err`.
+    pub(crate) fn no_implementation(
+        &mut self,
+        cap_name: &str,
+        err: Type,
+        line: u32,
+    ) -> Lowered<Stmt> {
+        let reason = expr(
+            K::Str(format!("no implementation of {cap_name}")),
+            self.str_type(),
+            line,
+        );
+        let denied = self.denied(err, reason, line)?;
+        let fail = K::Fail(Box::new(denied));
+        Ok(Stmt::Expr(expr(fail, Type::Unit, line)))
     }
 
     /// The locals, among `named` (a guarded call's parameters), of the

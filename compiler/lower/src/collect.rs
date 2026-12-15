@@ -34,7 +34,7 @@ pub(crate) fn collect_functions(
                 l.stand_ins = l.fn_stand_ins.get(&id).cloned().unwrap_or_default();
                 l.wholes = l.fn_wholes.get(&id).cloned().unwrap_or_default();
                 l.types = l.fn_types.get(&id).cloned().unwrap_or_default();
-                l.function(f, owner)
+                l.function(f, owner).and_then(|made| l.giving(f, made))
             }
         };
         match lowered {

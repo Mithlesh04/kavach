@@ -199,6 +199,9 @@ impl<'a> Interp<'a> {
                     }
                     // `with Payments = FakePayments()` (spec 11.8).
                     let impls = crate::fake_script::implementations(&t.with);
+                    let gives: Vec<_> = (impls.iter())
+                        .map(|(name, value)| (name.to_string(), value.span))
+                        .collect();
                     let run: TestCase<'a> = Box::new(move |i: &mut Self| {
                         // Each `ask` gives a generated answer, unless the
                         // test says `with Ai = real` (spec 11.8).
@@ -248,8 +251,12 @@ impl<'a> Interp<'a> {
                     });
                     let kind = NativeKind::Block {
                         body: t.body.span,
-                        with: t.with.iter().map(|(c, _)| c.name.clone()).collect(),
+                        with: (t.with.iter())
+                            .filter(|(_, v)| crate::fake_script::is_fake_word(v))
+                            .map(|(c, _)| c.name.clone())
+                            .collect(),
                         real_ai,
+                        gives: gives.clone(),
                         approvals: t.approvals.clone(),
                     };
                     vec![(label, run, kind, None)]

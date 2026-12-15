@@ -30,13 +30,16 @@ pub struct NativeTest {
 pub enum NativeKind {
     /// `example expr`, or `example expr fails want`.
     Example { expr: Span, fails: Option<Span> },
-    /// A `test` block's body, the capabilities its `with` gives, and its
-    /// answers to approval requests, `approvals: [yes, no]` (11.8).
+    /// A `test` block's body, the capabilities its `with` fakes, the
+    /// implementations it gives (`with Payments = FakePayments()`), each
+    /// a capability and its value, and its answers to approval requests,
+    /// `approvals: [yes, no]` (11.8).
     Block {
         body: Span,
         with: Vec<String>,
         /// `with Ai = real`, under `--real-ai` (11.8).
         real_ai: bool,
+        gives: Vec<(String, Span)>,
         approvals: Option<Vec<bool>>,
     },
 }
