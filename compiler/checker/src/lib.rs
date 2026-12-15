@@ -109,6 +109,7 @@ mod module_consts;
 mod more_methods;
 mod names;
 mod never_runs;
+mod no_method;
 mod numbers;
 mod op_bounds;
 mod op_impls;
