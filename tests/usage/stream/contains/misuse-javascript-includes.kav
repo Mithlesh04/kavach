@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: checker's other-language names don't cover Stream or Ring receivers
 // Fix:
 //     print(s.contains(2))
 // expect compile error

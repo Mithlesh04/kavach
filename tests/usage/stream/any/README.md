@@ -2,8 +2,6 @@
 
 `s.any(f)` is `true` when `f` is true for some item, and stops reading at the first. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-The misuse case with `some` says `Known-bug: checker's other-language names don't cover Stream or Ring receivers`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-one-passes](basic-one-passes.kav) | basic | positive | any(f) is true when f is true for some item. |

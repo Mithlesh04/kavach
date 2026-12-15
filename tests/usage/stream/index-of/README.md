@@ -2,7 +2,7 @@
 
 `s.index_of(x)` gives the position of the first item equal to `x`, or `none`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-Spec 2.22 says `index_of` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`. The misuse case with `indexOf` says `Known-bug: checker's other-language names don't cover Stream or Ring receivers`.
+Spec 2.22 says `index_of` on a stream is not built in native code yet: the cases that run it say `Only: interp`, and its tables say `only = "interp"`.
 
 | Case | Category | Check | About |
 |---|---|---|---|

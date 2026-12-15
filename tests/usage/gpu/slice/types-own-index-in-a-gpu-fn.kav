@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: gpu fn, list.map, interface
-// Known-bug: not built (spec 15.4)
 // Needs: gpu
 // Env: KAVACH_GPU=on
 // expect output: [0.5, 1.0]

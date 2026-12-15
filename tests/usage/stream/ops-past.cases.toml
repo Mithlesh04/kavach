@@ -25,4 +25,4 @@ rows = [
   ["read-for-its-first", "s.first()",        "no-method"],
   ["read-for-its-last",  "s.last()",         "no-method"],
 ]
-known_bug = { "printed" = "not built (spec 2.22)", "compared" = "not built (spec 2.22)", "indexed" = "not built (spec 2.22)" }
+known_bug = { "compared" = "checker gives == on a stream the code type-mismatch, not operators (13.6)" }

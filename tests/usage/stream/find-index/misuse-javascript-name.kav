@@ -5,7 +5,6 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
-// Known-bug: checker's other-language names don't cover Stream or Ring receivers
 // Fix:
 //     print(s.find_index(n => n > 1))
 // expect compile error

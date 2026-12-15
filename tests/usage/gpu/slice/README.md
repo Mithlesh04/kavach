@@ -10,7 +10,7 @@ Where the slice is made doesn't change what it holds, so each case checks the CP
 | n/a | forms | | written as any slice is (2.19): the `list` group has the forms |
 | n/a | layout | | made by the tool from other cases |
 | n/a | inputs | | the ends and step are worked out on the CPU, as for any slice |
-| [types-own-index-in-a-gpu-fn](types-own-index-in-a-gpu-fn.kav) | types | positive | a program's own `Index` in a `gpu fn` (Known-bug: not built) |
+| [types-own-index-in-a-gpu-fn](types-own-index-in-a-gpu-fn.kav) | types | positive | a program's own `Index` in a `gpu fn` |
 | n/a | nest | | [chain-slice-then-map-filter-sum](chain-slice-then-map-filter-sum.kav) has slices inside `print` |
 | [chain-slice-then-map-filter-sum](chain-slice-then-map-filter-sum.kav) | chain | positive | `map` reads it in place; `filter`, `sum` |
 | [places-a-kept-slice-after-a-loop](places-a-kept-slice-after-a-loop.kav) | places | positive | kept in a variable after a loop of maps |

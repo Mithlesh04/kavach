@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, std.crypto.sha256, std.base64.encode, for, catch, string.repeat
 // Needs: net
-// Known-bug: not built (spec 2.22)
 // expect output: 280 bytes sent, intact: true
 
 use std.base64

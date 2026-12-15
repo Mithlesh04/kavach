@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.net.listen, stream.count
 // Needs: net
-// Known-bug: not built (spec 2.22)
 // expect output: 1 pieces
 
 use std.http

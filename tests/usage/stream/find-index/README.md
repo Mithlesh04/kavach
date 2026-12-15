@@ -2,8 +2,6 @@
 
 `s.find_index(f)` gives the position of the first item `f` is true for, or `none`, and stops reading there. See spec [2.22](../../../../docs/spec/02-types/22-streams.md).
 
-The misuse case with `findIndex` says `Known-bug: checker's other-language names don't cover Stream or Ring receivers`.
-
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-first-match-position](basic-first-match-position.kav) | basic | positive | find_index(f) gives the position of the first item f is true for. |

@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.net.listen, lambda
 // Needs: net
-// Known-bug: not built (spec 2.22)
 // expect output: 13 bytes
 
 use std.http

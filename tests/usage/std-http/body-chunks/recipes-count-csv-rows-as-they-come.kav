@@ -7,7 +7,6 @@
 // Schema: 1
 // Uses: std.http.serve, std.http.post, std.http.text, std.net.listen, for, catch, string.lines, string.is_blank, list.filter
 // Needs: net
-// Known-bug: not built (spec 2.22)
 // expect output: 200 3 rows after the header
 
 use std.http
