@@ -156,6 +156,11 @@ fn cli() -> ExitCode {
         // Running hot in native code (spec 10.5): either order.
         ["run", "--hot", "--native", path, rest @ ..]
         | ["run", "--native", "--hot", path, rest @ ..] => hot_native::hot_native(path, rest),
+        // Only the interpreter has a dry run (spec 8.5).
+        ["run", "--native", "--dry-run", ..] | ["run", "--dry-run", "--native", ..] => {
+            eprintln!("error: `--dry-run` runs in the interpreter only: leave out `--native`");
+            ExitCode::from(2)
+        }
         // As without `--native`: a `--` before the program's arguments is Kavach's.
         ["run", "--native", path, rest @ ..] => {
             native::native(path, rest.strip_prefix(&["--"]).unwrap_or(rest))

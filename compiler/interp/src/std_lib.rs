@@ -240,8 +240,9 @@ impl<'a> Interp<'a> {
                 vec![at],
             )));
         }
-        // A generated test's files are in memory (spec 11.5).
-        if module == "fs" && self.faking("Fs") {
+        // A generated test's files are in memory (spec 11.5), and a dry
+        // run's are the real ones but for its changes (8.5).
+        if module == "fs" && self.faking("Fs") && !self.reads_real(name, &path) {
             return self.fake_fs(name, &args);
         }
         // Followed for `kavach run --watch` and `--hot` (spec 10.5).

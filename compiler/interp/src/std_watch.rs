@@ -23,14 +23,18 @@ impl<'a> Interp<'a> {
             _ => 0,
         };
         let row = |me: &Self, (kind, path): (u8, String)| me.str_value(&format!("{kind} {path}"));
-        let fake = self.faking("Fs");
+        // A dry run watches what is really there (spec 8.5).
+        let path = match args.first() {
+            Some(Value::Str(s)) => s.to_string(),
+            _ => String::new(),
+        };
+        let fake = match name {
+            "watch_open_id" => self.faking("Fs") && !self.reads_real("list", &path),
+            _ => self.faking("Fs") && !self.dry_run,
+        };
         Ok(match name {
             "watch_open_id" if fake => Value::Int(-1, Prim::Int),
             "watch_open_id" => {
-                let path = match args.first() {
-                    Some(Value::Str(s)) => s.to_string(),
-                    _ => String::new(),
-                };
                 if !kavach_runtime_core::fs_scope::inside(&self.fs_scopes, &path) {
                     let e = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
                     return Err(self.fs_error(&path, e));

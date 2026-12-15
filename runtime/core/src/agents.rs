@@ -174,6 +174,9 @@ pub struct Guard {
     pub shift_ms: i64,
     /// Under `kavach test`, the audit log kept in memory (spec 11.6).
     pub kept: Option<std::sync::Mutex<Vec<String>>>,
+    /// In a dry run, the audit log's entries not shown yet: none is
+    /// written to its file (spec 8.5).
+    pub unwritten: Option<std::sync::Mutex<String>>,
 }
 
 /// One call while it is checked (steps 3 and 4 of spec 8.3) and run.
@@ -256,6 +259,7 @@ impl Guard {
             broken: std::sync::Mutex::new(None),
             shift_ms: 0,
             kept: None,
+            unwritten: None,
         };
         g.load_state();
         g

@@ -239,7 +239,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0254](0254-tensors-on-the-gpu.md) | Tensors on the GPU: the runtime's own kernels behind `matrix.gpu_id`, only where the numbers already are, results kept and brought back, the CPU again for every stop | Proposed |
 | [0255](0255-tensor-results-stay-until-read.md) | Tensor results stay on the GPU until the CPU reads them (the compiler fetches first); only programs that use the GPU link it; masks, `where`, `clamp`, conversions, means, variances and places of extremes there | Proposed |
 | [0258](0258-debug-and-release-builds.md) | Debug and release builds: `kavach run` and `run --native` are the debug kind (every contract, the error trace, line tables); `kavach build` stays optimized and checks every contract; `kavach build --release` checks `pub` functions' contracts and invariants (`[build.release] contracts`), stops on warnings (`warnings = "allow"`) and keeps the symbol file | Accepted (a maintainer's choice, 2026-12-10) |
-| [0276](0276-a-dry-run-touches-nothing.md) | A dry run touches nothing outside the program: the built-in capabilities are faked or refused | Proposed |
+| [0276](0276-a-dry-run-touches-nothing.md) | A dry run reads real files and changes nothing: writes stay in memory, everything else outside is simulated | Accepted |
 
 ## Open decisions
 

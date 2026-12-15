@@ -104,6 +104,10 @@ impl Guard {
                 c.shown
             )
         };
+        if let Some(shown) = &self.unwritten {
+            (shown.lock().unwrap_or_else(|e| e.into_inner())).push_str(&entry);
+            return;
+        }
         if let Err(why) = self.append(path, &entry) {
             self.lost(path, &why, &entry);
         }

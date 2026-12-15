@@ -68,10 +68,16 @@ fn plain_name(name: &str) -> bool {
         && !name.contains(['/', '\\', ':'])
 }
 
+/// The folder of `kind` for program `name` on this machine, not made.
+pub fn folder_path(kind: Kind, name: &str) -> Result<String, String> {
+    let path = folder_for(kind, name, std::env::consts::OS, &|v| std::env::var(v).ok())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// The folder of `kind` for program `name` on this machine, made if
 /// missing.
 pub fn folder(kind: Kind, name: &str) -> Result<String, String> {
-    let path = folder_for(kind, name, std::env::consts::OS, &|v| std::env::var(v).ok())?;
+    let path = PathBuf::from(folder_path(kind, name)?);
     std::fs::create_dir_all(&path).map_err(|e| format!("{} can't be made: {e}", path.display()))?;
     // The program's own folder is its user's alone, as the XDG spec asks
     // (spec 14.30): others on the machine can't read its saves.

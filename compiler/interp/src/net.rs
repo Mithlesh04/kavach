@@ -146,7 +146,7 @@ impl<'a> Interp<'a> {
         // A generated test (spec 11.5) and a dry run (8.5) never reach
         // the network.
         if self.faking("Net") {
-            self.dry_note(&format!("net.{name}"), &format!("{address:?}"), None);
+            self.dry_note(&format!("net.{name}"), &format!("{address:?}"));
             return self.fake_net(name, address);
         }
         // `connect_tls`'s protocols to offer (ALPN).

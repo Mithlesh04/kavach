@@ -303,6 +303,12 @@ impl<'a> Interp<'a> {
             }
             return Ok(c);
         }
+        // A dry run asks no one (spec 8.5): each request is refused.
+        if self.dry_run && !self.testing {
+            use kavach_runtime_core::agents::Answered;
+            (agent.guard.borrow()).step_answered(&mut c, |_| Answered::Rejected);
+            return Ok(c);
+        }
         // Exploring the agent (spec 11.6): each request answered by the
         // scenario, a timed-out one moving the clock past its deadline.
         if let Some(scene) = &mut self.scene {

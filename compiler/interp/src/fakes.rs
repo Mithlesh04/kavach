@@ -108,11 +108,13 @@ impl World {
     }
 
     /// The world of `kavach run --dry-run` (spec 8.5, decision 0276): a
-    /// `test` block's, with each capability faked that could change or
-    /// read something outside the program. Its windows get generated
-    /// events, which end in `Closed`, so a window's loop ends.
+    /// `test` block's, with the network faked too, and files that are the
+    /// real ones with the run's changes over them. Its windows get
+    /// generated events, which end in `Closed`, so a window's loop ends.
     pub(crate) fn for_dry_run() -> World {
-        let mut world = World::for_block(&["Fs", "Net", "Env", "System"].map(str::to_string));
+        let mut world = World::for_block(&["Fs", "Net"].map(str::to_string));
+        let files = Box::new(kavach_runtime_core::dry_disk::DryDisk::default());
+        world.disk = kavach_runtime_core::fake_fs::Disk::over(files);
         world.windows = crate::fake_window::Windows::generated(world.seed);
         world
     }
@@ -151,13 +153,41 @@ impl<'a> Interp<'a> {
 
     /// In a dry run, prints a built-in call that would have changed or
     /// reached something outside the program (spec 8.5), as `fs.remove`
-    /// and `"a.txt"`, and why it is refused when it has no fake.
-    pub(crate) fn dry_note(&mut self, call: &str, about: &str, refused: Option<&str>) {
+    /// and `"a.txt"`.
+    pub(crate) fn dry_note(&mut self, call: &str, about: &str) {
         if self.dry_run {
-            let why = refused.map_or(String::new(), |w| format!(" refused: {w}"));
-            self.err
-                .push_str(&format!("[dry run] {call}({about}){why}\n"));
+            self.err.push_str(&format!("[dry run] {call}({about})\n"));
         }
+    }
+
+    /// Whether the `std.fs` call `name` of `path` reads the real disk in a
+    /// dry run: the run changed nothing there (spec 8.5).
+    pub(crate) fn reads_real(&self, name: &str, path: &str) -> bool {
+        const READS: [&str; 8] = [
+            "read_text",
+            "read_bytes",
+            "map_part",
+            "lines",
+            "chunks",
+            "exists",
+            "list",
+            "stat",
+        ];
+        let unchanged = |w: &Rc<std::cell::RefCell<World>>| w.borrow().disk.unchanged(path);
+        self.dry_run && READS.contains(&name) && self.fake.as_ref().is_some_and(unchanged)
+    }
+
+    /// Makes the folder `path` in a dry run's files, as `app.data_dir`
+    /// and the others do on the real disk.
+    pub(crate) fn dry_folder(&mut self, path: &str) -> Result<(), String> {
+        let Some(world) = self.fake.clone() else {
+            return Ok(());
+        };
+        let disk = &mut world.borrow_mut().disk;
+        if !disk.exists(path) {
+            self.dry_note("fs.create_dir", &format!("{path:?}"));
+        }
+        (disk.create_dir(path)).map_err(|e| format!("{path} can't be made: {e}"))
     }
 
     /// Where a fake stands in, as an error's reason says it.
@@ -197,12 +227,12 @@ impl<'a> Interp<'a> {
         match name {
             "rename" | "copy" | "copy_all" | "symlink" => {
                 let both = format!("{shown:?}, {:?}", text(1));
-                self.dry_note(&format!("fs.{name}"), &both, None);
+                self.dry_note(&format!("fs.{name}"), &both);
             }
-            "chown_ids" => self.dry_note("fs.set_owner", &format!("{shown:?}"), None),
+            "chown_ids" => self.dry_note("fs.set_owner", &format!("{shown:?}")),
             "write_text" | "write_bytes" | "write_durable" | "append_text" | "remove"
             | "remove_all" | "create_dir" | "set_read_only" | "set_permissions" => {
-                self.dry_note(&format!("fs.{name}"), &format!("{shown:?}"), None);
+                self.dry_note(&format!("fs.{name}"), &format!("{shown:?}"));
             }
             _ => {}
         }

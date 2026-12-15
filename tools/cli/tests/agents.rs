@@ -362,8 +362,11 @@ fn a_dry_run_names_each_asks_model() {
         .env_remove("ANTHROPIC_API_KEY")
         .output()
         .unwrap();
-    let log = std::fs::read_to_string(dir.join("audit.log")).unwrap_or_default();
+    // Printed, not written: a dry run changes no file (spec 8.5).
+    let written = dir.join("audit.log").exists();
     std::fs::remove_dir_all(&dir).unwrap();
+    assert!(!written);
+    let log = String::from_utf8_lossy(&out.stderr);
     assert!(
         log.contains("  model: claude-opus-5-5 (dry run: no tokens)\n"),
         "{log}{}",
@@ -388,9 +391,12 @@ fn the_audit_log_can_be_json_lines() {
         .env_remove("ANTHROPIC_API_KEY")
         .output()
         .unwrap();
-    let log = std::fs::read_to_string(dir.join("audit.log")).unwrap_or_default();
+    // Printed, not written: a dry run changes no file (spec 8.5).
+    let written = dir.join("audit.log").exists();
     std::fs::remove_dir_all(&dir).unwrap();
-    let line = log.lines().next().unwrap_or_default();
+    assert!(!written);
+    let log = String::from_utf8_lossy(&out.stderr);
+    let line = (log.lines().find(|l| l.starts_with('{'))).unwrap_or_default();
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
         line.starts_with("{\"time\":\"") && line.ends_with('}'),

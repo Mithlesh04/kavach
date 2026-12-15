@@ -98,11 +98,7 @@ impl<'a> Interp<'a> {
             }
         };
         if matches!(name, "write_text" | "write_html" | "write_image_id") {
-            self.dry_note(
-                &format!("clipboard.{}", name.trim_end_matches("_id")),
-                "…",
-                None,
-            );
+            self.dry_note(&format!("clipboard.{}", name.trim_end_matches("_id")), "…");
         }
         let held = || fake.as_ref().map(|w| w.borrow().clipboard.clone());
         let done = match name {

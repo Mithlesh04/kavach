@@ -70,7 +70,7 @@ impl<'a> Interp<'a> {
     /// native code shares (`kavach_runtime_core::fake_fs`).
     fn fake_writer_call(&mut self, name: &str, id: i64, args: &[Value<'a>]) -> Eval<'a> {
         if let ("writer_open_id", Some(Value::Str(path))) = (name, args.first()) {
-            self.dry_note("fs.create_writer", &format!("{path:?}"), None);
+            self.dry_note("fs.create_writer", &format!("{path:?}"));
         }
         let Some(world) = self.fake.clone() else {
             return Ok(Value::Unit);

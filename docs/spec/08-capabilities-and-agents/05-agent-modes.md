@@ -87,31 +87,36 @@ A simulated result is a value of the method's return type, generated like a test
 
 A call a limit or an approval refuses fails as it would in a real run, and says so on the line.
 
-**Built-in capabilities in a dry run** ([decision 0276](../../decisions/0276-a-dry-run-touches-nothing.md), Proposed). A dry run changes nothing outside the program and reads nothing private. A built-in capability that could gets the fake a `test` block gets from `with Fs = fake` (11.5, 11.8), reads included, so a file written is read back; what has no fake is refused, and never runs for real:
+**Built-in capabilities in a dry run** ([decision 0276](../../decisions/0276-a-dry-run-touches-nothing.md)). People use a dry run to see what their real program would do. So it must find the program's files and settings, and it must change nothing. Reads of files are real. Every write goes to memory, and everything else that acts outside the program, or is private, is simulated:
 
 | Capability | In a dry run |
 |---|---|
-| `Fs` | An empty disk in memory, never full: a real file is neither read nor changed, so reading one fails with `NotFound` |
-| `Net` | The fake network: a `connect` fails or reaches the fake server, decided by the address, and every `listen` and `bind` fails |
-| `Env` | Generated variables, some not set; no real one is read. `cli.args()` gives the arguments of the command line |
-| `Clipboard`, `Keychain` | Empty ones in memory |
-| `Window`, `Input` | Windows in memory, with the generated events of 11.5, which end in `Closed`, so a window's loop ends; dialogs cancel, and no notification or tray icon is shown |
-| `Serial`, `Audio`, `Microphone` | No device is connected |
-| `Process` | `process.start` and `process.run` fail with `Failed("a dry run starts no programs")`; `app.open` opens nothing and succeeds |
-| `System` | `system.events` hears no changes, and the languages, region and fonts are the fake's. The machine's other facts are read as they are: reading them changes nothing |
-| `System.critical` | `System.critical.write`'s calls fail with `Denied("a dry run can't change the machine")`. `System.critical.read`'s are facts too |
+| `Fs.read` | Real: the program's own files. What the run changed, it reads back changed |
+| `Fs.write` | In memory, over the real disk: writing, appending, renaming, copying, removing, folders, links, permissions, owners and every `FileWriter`. Nothing reaches the disk, no temporary file or lock either |
+| `Net` | The fake network of 11.5, a `GET` too: a `connect` fails or reaches the fake server, decided by the address, and every `listen` and `bind` fails |
+| `Env` | Real: the variables and `cli.args()`. A program can't change them |
+| `Process` | No program is started: `process.start` gives a child that printed nothing and ended with exit code 0. `app.open` opens nothing and succeeds |
+| `Clipboard`, `Keychain` | Empty ones in memory, for reads too: what a person keeps there is private |
+| `Window`, `Input` | Windows in memory, with the generated events of 11.5, which end in `Closed`, so a window's loop ends. Nothing is drawn on a screen, dialogs cancel, and no notification or tray icon is shown |
+| `Audio`, `Microphone`, `Serial` | As on a machine with no such device (11.8) |
+| `System` | Real: facts of the machine, and its changes from `system.events` |
+| `System.critical` | Reads are real. An action (`terminate`, `free_port`, `add_user`, `remove_user`, `lock`) isn't taken, and succeeds |
 | `Ai` | Simulated answers, as above |
-| `Approvals` | No request waits. One an `approve` makes is asked at the terminal, if there is one, and otherwise refused (8.3); nothing is written to the agent's folder |
-| `Foreign`, `extern` | C code runs only in native code, so a dry run stops there with a panic |
-| `Console`, `Clock`, `Random`, `Gpu` | As in a real run: they change nothing outside the program |
+| `Approvals` | No one is asked: a call that needs approval is refused, `not approved by finance (amount > 50)`. No request is kept, so `agents.waiting()` is empty |
+| `Foreign`, `extern` | C code has no simulated form: the run stops with a panic at the call, naming it |
+| `Console`, `Clock`, `Random`, `Gpu` | Real: they change nothing outside the program |
 
-Each built-in call that would have changed something, reached the network or started a program is printed too, with its path, address or name, but not what it writes:
+Each built-in call that would have changed something, reached the network or started a program prints a line too, with its path, address or name, but not what it writes:
 
 ```
 [dry run] fs.write_text("out/report.txt")
-[dry run] process.start("git") refused: a dry run starts no programs
+[dry run] fs.rename("out/report.txt", "out/report-old.txt")
+[dry run] process.start("git", ["push"])
 ```
 
-- `std.log`'s events go to the console only: not to the file or the collector `[log]` names (14.12). The audit log's file is written, as 8.6 says, since it is the record of the dry run; its entries aren't sent to a collector.
-- `spawn process` (9.8) and `plugin.load` (8.10) work: the child is a dry run itself, with a disk of its own, and a plugin can only call what the program gives it.
+- **A write fails as the real one would** when its folder isn't there, when a folder is in the way, and when the file is read-only. Whether the system would refuse it for another reason (the program's rights, a full disk) isn't known, so it succeeds.
+- `app.data_dir` and the others (14.30) give the real path, and make the folder in memory. `app.crash_reports` writes no report.
+- `fs.watch` hears the changes other programs make on the real disk, not the run's own, which are only in memory.
+- `std.log`'s events go to the console, not to the file or the collector `[log]` names (14.12). An agent's audit entries (8.6) are printed to the error output, not added to its log.
+- `spawn process` (9.8) and `plugin.load` (8.10) work. The child is a dry run itself, with changes of its own, and a plugin can only call what the program gives it.
 - A dry run is the interpreter's: `--native` can't be given with it, and a built program has none.

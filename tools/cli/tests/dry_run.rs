@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
-//! `kavach run --dry-run` touches nothing outside the program (spec 8.5,
-//! decision 0276): each test gives the program something real to change
-//! or reach, in a folder of its own, and checks that it didn't. The
+//! `kavach run --dry-run` finds the program's real files and settings, and
+//! changes nothing outside it (spec 8.5, decision 0276): each test gives
+//! the program something real to change or reach, in a folder of its own,
+//! and checks that it didn't. The
 //! devices and the actions on the machine are tested in the interpreter
 //! (`compiler/interp/src/tests.rs`), where nothing real can be reached.
 
@@ -26,6 +27,10 @@ fn dry(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
         .current_dir(dir)
         .env("KAVACH_DRY_TEST", "the real value")
+        // Where `app.data_dir` would make a folder.
+        .env("HOME", dir)
+        .env("XDG_DATA_HOME", "")
+        .env("APPDATA", dir)
         .args(["run", "--dry-run", "main.kav"])
         .args(args)
         .stdin(std::process::Stdio::null())
@@ -45,54 +50,185 @@ fn names(dir: &Path) -> Vec<String> {
     all
 }
 
+/// Everything under `dir`: each path, its details (when it changed and
+/// its permissions too) and its contents, or where a link points.
+fn snapshot(dir: &Path) -> Vec<(PathBuf, String, Vec<u8>)> {
+    let mut out = Vec::new();
+    for name in names(dir) {
+        let path = dir.join(name);
+        let m = std::fs::symlink_metadata(&path).unwrap();
+        let details = format!(
+            "{:?} {} {:?} {:?}",
+            m.file_type(),
+            m.len(),
+            m.modified().unwrap(),
+            m.permissions()
+        );
+        let data = if m.is_symlink() {
+            let to = std::fs::read_link(&path).unwrap();
+            to.to_string_lossy().into_owned().into_bytes()
+        } else if m.is_dir() {
+            out.extend(snapshot(&path));
+            Vec::new()
+        } else {
+            std::fs::read(&path).unwrap()
+        };
+        out.push((path, details, data));
+    }
+    out
+}
+
+/// What the program of `files_keep_their_contents` does, each change to a
+/// file that is there: it reads it back changed.
 const FILES: &str = r#"use std.app
 use std.fs
 
 fn main() ! Error {
-    try fs.write_text("kept.txt", "changed")
-    print(try fs.read_text("kept.txt"))
-    try fs.append_text("kept.txt", "!")
+    print(try fs.read_text("settings.toml"), try fs.list("logs"))
+    try fs.write_text("settings.toml", "port = 2")
+    try fs.append_text("logs/app.log", "two")
+    try fs.append_text("logs/app.log", " three")
+    print(try fs.read_text("settings.toml"), try fs.read_text("logs/app.log"))
+    try fs.remove("old.txt")
+    print(fs.exists("old.txt"), fs.read_text("old.txt") catch e => `{e}`)
+    try fs.rename("photos", "pictures")
+    print(try fs.list("pictures/2026"), try fs.read_text("pictures/2026/a.txt"), fs.exists("photos"))
+    try fs.copy("settings.toml", "copy.toml")
+    try fs.copy_all("logs", "pictures/logs")
+    try fs.set_read_only("settings.toml", true)
+    fs.append_text("settings.toml", "!") catch e => print(`{e}`)
+    try fs.set_permissions("run.sh", 0o600)
     try fs.write_bytes("b.bin", Bytes([1]))
     try fs.write_durable("d.bin", Bytes([1]))
     try fs.create_dir("made/inside")
-    const w = try fs.create_writer("w.txt")
-    try w.write_text("piece")
-    print(try w.finish())
-    try fs.copy("kept.txt", "copy.txt")
-    try fs.rename("copy.txt", "moved.txt")
-    try fs.symlink("kept.txt", "link")
-    try fs.set_read_only("kept.txt", true)
-    try fs.set_read_only("kept.txt", false)
-    try fs.remove("kept.txt")
-    try fs.remove_all("made")
-    print(fs.exists("main.kav"), fs.read_text("main.kav") catch e => `{e}`)
+
+    const w = try fs.create_writer("opened.txt")
+    try w.write_text("from a writer")
+    print(try w.finish(sync: true))
+    print(try fs.read_text("opened.txt"))
+    const r = try fs.open("opened.txt")
+    print((try r.read_at(5, 1)).len(), try r.size())
+    cut_short() catch e => print(`{e}`)
+    print(fs.exists("cut.txt"))
+
+    let lines = 0
+    for line in try fs.lines("logs/app.log") {
+        lines += 1
+    }
+    print(lines, try fs.list("."))
+    try fs.remove_all("logs")
+    print(fs.exists("logs/app.log"))
     const data = try app.data_dir("kavach-dry-run-test")
-    print(data)
+    print(fs.exists(data))
+}
+
+/// A writer let go before `finish` deletes its file.
+fn cut_short() ! FsError uses Fs {
+    const w = try fs.create_writer("cut.txt")
+    try w.write_text("half")
 }
 "#;
 
+/// Changes of files that are there, in every way there is, are read back
+/// by the run and never reach the disk: the folder is the same after.
 #[test]
-fn files_are_written_in_memory() {
+fn files_are_read_for_real_and_never_changed() {
     let dir = folder("files", FILES);
-    std::fs::write(dir.join("kept.txt"), "real").unwrap();
+    for folder in ["logs", "photos/2026"] {
+        std::fs::create_dir_all(dir.join(folder)).unwrap();
+    }
+    for (file, text) in [
+        ("settings.toml", "port = 1"),
+        ("logs/app.log", "one\n"),
+        ("old.txt", "old"),
+        ("photos/2026/a.txt", "a photo"),
+        ("run.sh", "echo hi"),
+        ("opened.txt", "before"),
+        ("cut.txt", "whole"),
+    ] {
+        std::fs::write(dir.join(file), text).unwrap();
+    }
+    let before = snapshot(&dir);
     let (code, out, err) = dry(&dir, &[]);
-    let (kept, all) = (std::fs::read_to_string(dir.join("kept.txt")), names(&dir));
+    let after = snapshot(&dir);
     let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(before, after, "{out}{err}");
     assert_eq!(code, Some(0), "{out}{err}");
-    assert_eq!(kept.unwrap(), "real");
-    assert_eq!(all, ["kept.txt", "main.kav"]);
-    assert_eq!(
-        out,
-        "changed\n5\nfalse NotFound(path: \"main.kav\")\n/fake/data/kavach-dry-run-test\n"
-    );
+    let want = "port = 1 [\"app.log\"]
+port = 2 one
+two three
+false NotFound(path: \"old.txt\")
+[\"a.txt\"] a photo false
+Denied(path: \"settings.toml\")
+13
+from a writer
+1 13
+false
+2 [\"b.bin\", \"copy.toml\", \"d.bin\", \"logs\", \"made\", \"main.kav\", \"opened.txt\", \"pictures\", \"run.sh\", \"settings.toml\"]
+false
+true
+";
+    assert_eq!(out, want, "{err}");
     for line in [
-        "[dry run] fs.write_text(\"kept.txt\")\n",
-        "[dry run] fs.create_writer(\"w.txt\")\n",
-        "[dry run] fs.rename(\"copy.txt\", \"moved.txt\")\n",
-        "[dry run] fs.remove_all(\"made\")\n",
+        "[dry run] fs.write_text(\"settings.toml\")\n",
+        "[dry run] fs.append_text(\"logs/app.log\")\n",
+        "[dry run] fs.remove(\"old.txt\")\n",
+        "[dry run] fs.rename(\"photos\", \"pictures\")\n",
+        "[dry run] fs.create_writer(\"opened.txt\")\n",
+        "[dry run] fs.remove_all(\"logs\")\n",
     ] {
         assert!(err.contains(line), "{line} is missing from {err}");
     }
+    assert!(!err.contains("read_text"), "reads are not printed: {err}");
+}
+
+/// A write through a link changes what it points to, in the run only:
+/// links to a file and to a folder, inside and outside the folder the
+/// program runs in, and one the run made itself.
+#[cfg(unix)]
+#[test]
+fn a_write_through_a_link_never_reaches_its_target() {
+    use std::os::unix::fs::symlink;
+    let src = r#"use std.fs
+
+fn main() ! Error {
+    try fs.append_text("file-link", " more")
+    print(try fs.read_text("real.txt"))
+    const w = try fs.create_writer("file-link")
+    try w.write_text("rewritten")
+    const _ = try w.finish()
+    print(try fs.read_text("real.txt"))
+    try fs.write_text("folder-link/new.txt", "new")
+    try fs.remove("folder-link/there.txt")
+    print(try fs.list("folder-link"))
+    try fs.symlink("real.txt", "made-link")
+    try fs.append_text("made-link", "!")
+    print(try fs.read_text("real.txt"))
+    try fs.set_permissions("file-link", 0o600)
+    try fs.write_text("file-link", "a file now")
+    print(try fs.read_text("real.txt"), try fs.read_text("file-link"))
+}
+"#;
+    let dir = folder("links", src);
+    let outside = folder("links-outside", "");
+    std::fs::write(dir.join("real.txt"), "real").unwrap();
+    std::fs::write(outside.join("there.txt"), "there").unwrap();
+    symlink("real.txt", dir.join("file-link")).unwrap();
+    symlink(&outside, dir.join("folder-link")).unwrap();
+    let before = (snapshot(&dir), snapshot(&outside));
+    let (code, out, err) = dry(&dir, &[]);
+    let after = (snapshot(&dir), snapshot(&outside));
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&outside);
+    assert_eq!(before, after, "{out}{err}");
+    assert_eq!(
+        (code, out.as_str()),
+        (
+            Some(0),
+            "real more\nrewritten\n[\"main.kav\", \"new.txt\"]\nrewritten!\nrewritten! a file now\n"
+        ),
+        "{err}"
+    );
 }
 
 /// A server of the test's own hears nothing, and the program's own
@@ -131,23 +267,25 @@ fn no_program_is_started() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(code, Some(0), "{out}{err}");
     assert_eq!(all, ["main.kav"]);
-    assert_eq!(out, "Failed(reason: \"a dry run starts no programs\")\n");
+    // It goes on as if the program had run and printed nothing.
+    assert_eq!(out, "0\n");
     assert!(
-        err.contains(") refused: a dry run starts no programs\n"),
+        err.contains("[dry run] process.start(") && err.contains("[\"new\", \"made\"])\n"),
         "{err}"
     );
 }
 
-/// No real variable is read; the arguments are those of the command line.
+/// A program finds its settings: the variables and the arguments are the
+/// real ones.
 #[test]
-fn variables_are_generated_and_arguments_are_real() {
+fn variables_and_arguments_are_real() {
     let src = "use std.cli\n\nfn main() {\n    const v = env(\"KAVACH_DRY_TEST\") catch _ => \"not set\"\n    print(reveal(v) == \"the real value\", cli.args())\n}\n";
     let dir = folder("env", src);
     let (code, out, err) = dry(&dir, &["a", "b"]);
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(
         (code, out.as_str()),
-        (Some(0), "false [\"a\", \"b\"]\n"),
+        (Some(0), "true [\"a\", \"b\"]\n"),
         "{err}"
     );
 }
@@ -203,6 +341,7 @@ type Bank: Payments {
 }
 
 agent Bot {
+    settings AgentSettings(audit: Audit(file: \"audit.log\"))
     can Payments.refund
 
     approve Payments.refund when amount > 50 by \"finance\"
@@ -221,8 +360,9 @@ fn main() {
 }
 ";
 
-/// With no one at a terminal, a call that needs approval is refused, and
-/// no request is kept in the agent's folder for a person to answer.
+/// No one is asked: a call that needs approval is refused, and no request
+/// is kept in the agent's folder. Nor is its audit log written: the
+/// entries are printed.
 #[test]
 fn approval_requests_are_not_kept() {
     let dir = folder("approvals", REFUNDS);
@@ -235,6 +375,7 @@ fn approval_requests_are_not_kept() {
     assert!(out.starts_with("Denied(reason: \"not approved"), "{out}");
     let line = "[dry run] Payments.refund(id: 7, amount: 80) refused: not approved by finance";
     assert!(err.contains(line), "{err}");
+    assert!(err.contains("  result: denied: not approved"), "{err}");
 }
 
 /// C code has no fake: the run stops at its call.
@@ -247,4 +388,24 @@ fn c_is_never_called() {
     let (code, out, err) = dry(&dir, &[]);
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!((code, out.as_str()), (Some(101), "before\n"), "{err}");
+}
+
+/// Native code has no dry run: asking for both runs nothing.
+#[test]
+fn native_code_has_no_dry_run() {
+    let src = "use std.fs\n\nfn main() ! Error {\n    try fs.write_text(\"made.txt\", \"x\")\n}\n";
+    let dir = folder("native", src);
+    for flags in [["--native", "--dry-run"], ["--dry-run", "--native"]] {
+        let out = Command::new(env!("CARGO_BIN_EXE_kavach"))
+            .current_dir(&dir)
+            .arg("run")
+            .args(flags)
+            .arg("main.kav")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{flags:?}: {said}");
+        assert_eq!(names(&dir), ["main.kav"], "{flags:?}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }

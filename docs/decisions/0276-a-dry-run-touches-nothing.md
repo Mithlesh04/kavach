@@ -1,8 +1,8 @@
-# 0276. A dry run touches nothing outside the program
+# 0276. A dry run reads real files and changes nothing
 
-- **Status:** Proposed
+- **Status:** Accepted (a maintainer, 2026-12-16; the points marked for review below are proposed)
 - **Date:** 2026-12-16
-- **Changes:** spec [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md), [10.5](../spec/10-modules-and-packages/05-command-line.md)
+- **Changes:** spec [8.5](../spec/08-capabilities-and-agents/05-agent-modes.md), [8.6](../spec/08-capabilities-and-agents/06-audit-log.md), [10.5](../spec/10-modules-and-packages/05-command-line.md)
 
 ## Context
 
@@ -10,22 +10,29 @@ Spec 8.5 says `kavach run --dry-run` runs any program without executing capabili
 
 ## Decision
 
-1. Every built-in capability that can change or read something outside the program gets the fake a `test` block gets from `with Fs = fake` (11.5, 11.8): `Fs`, `Net`, `Env`, `System`'s events, languages and fonts, and the devices a test always has faked (`Clipboard`, `Window`, `Input`, `Serial`, `Audio`, `Microphone`, `Keychain`).
-2. Reads are simulated too. The disk is empty at the start, and what the program writes it reads back.
-3. What has no fake is refused, with the error the call has: starting a program, and every action of `System.critical.write`.
-4. `Console`, `Clock`, `Random` and `Gpu` are real, and so are the machine's facts: none of them changes anything outside the program.
-5. A fake window gets generated events that end in `Closed`, as in a generated test. A `test` block's window gets none, so a dry run of a program with a window's loop would never end.
-6. Each built-in call that would have changed something, reached the network or started a program is printed as a `[dry run]` line.
-7. `[log]`'s file and collector are left out. The audit log's file is written, since 8.6 promises it, but not sent.
+1. **Reads of files are real.** People use a dry run to see what their real program would do, so it must find its settings.
+2. **Writes go to a layer in memory over the real disk:** creating, appending, renaming, removing, folders, permissions, links and `FileWriter`s. Later reads in the same run see them. Nothing reaches the disk, temporary files and locks included.
+3. **Everything else with an outside effect is simulated, never real:** the network (a `GET` as well), programs, the clipboard (reads too: it is private), windows, the secret store, actions on the machine, sound, drawing to a screen, AI models and approvals.
+4. **Environment variables and the clock are read for real.**
+5. **What has no simulated form is refused,** with an error that names the call: C code.
+6. Each write, network call and program start prints one `[dry run]` line.
+
+Chosen while building it, for a maintainer's review:
+
+- A program "run" in a dry run printed nothing and ended with 0, and an action on the machine succeeds, so the run goes on along the path where things work.
+- No one is asked to approve a call, even at a terminal: it is refused, as where there is no one to ask (8.3).
+- The audit log's entries are printed, not written to its file (8.6 said they were written). A dry run would otherwise add made-up calls to a log that is kept as evidence.
+- A fake window gets generated events that end in `Closed`, as in a generated test: a `test` block's window gets none, so a window's loop would never end.
+- `[log]`'s file and collector are left out: events go to the console.
 
 ## Consequences
 
-- A dry run is safe for any program, agent or not.
-- A program that needs a real file or a real server to get anywhere stops early in a dry run, with the error it would give on a machine without them.
-- The same fakes serve tests and dry runs, so there is nothing new to keep up to date. A new built-in capability needs a row in 8.5's table.
+- A dry run is safe for any program, agent or not, and shows what it would do with its real files and settings.
+- The layer (`runtime/core/src/dry_disk.rs`) finds paths itself, through links on the disk and in memory. A test makes the same random changes to a real folder and through the layer, and compares what both read.
+- A new built-in capability needs a row in 8.5's table.
 
 ## Alternatives considered
 
-- **Real reads, simulated writes.** A dry run would go further on real files. But a read can be private (a key, the clipboard), a file written would not be read back unless the two were mixed, and 8.5 promises that no call is executed.
-- **Only the program's own capabilities, said clearly in the spec.** Nobody expects `--dry-run` to write files.
-- **Real environment variables.** They hold keys. A program would then carry real keys into a run that is meant to touch nothing.
+- **An empty disk in memory, as a `test` block gets.** Built first. The program doesn't find its settings, so the run stops early and shows nothing useful.
+- **A copy of the folder on the disk, run for real.** It writes to the disk, misses files outside the folder, and is slow for a large one.
+- **Only the program's own capabilities simulated, said clearly in the spec.** Nobody expects `--dry-run` to write files.

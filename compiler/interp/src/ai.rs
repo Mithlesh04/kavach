@@ -78,6 +78,7 @@ impl<'a> Interp<'a> {
                     self.err
                         .push_str(&format!("[dry run] {shown} refused: {why}\n"));
                 }
+                self.show_audit(agent);
                 let v = vec![("reason", self.str_value(&why))];
                 // Journaled as native code does, so a run after a crash
                 // gives the same refusal instead of asking the limit again.
@@ -148,6 +149,8 @@ impl<'a> Interp<'a> {
                 Err(_) => String::new(),
             };
             guard.audit(&c, &shown_result);
+            drop(guard);
+            self.show_audit(agent);
         }
         self.journal_record("Ai.ask", &result, span)?;
         result

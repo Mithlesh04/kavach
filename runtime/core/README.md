@@ -36,7 +36,8 @@ Code that both the interpreter and native code use, so the two give exactly the 
 | `src/app.rs` | `std.app`'s folders by each system's rule, and the crash report a panic writes (spec 14.30) |
 | `src/chrome_trace.rs` | Spans written as a Chrome trace when `KAVACH_TRACE` names a file (spec 14.12) |
 | `src/fake_clock.rs` | The `Clock` fake of `kavach test` (spec 11.5), for the interpreter and native code: it starts at 2026-01-01, and sleeping moves it on at once |
-| `src/fake_fs.rs` | The `Fs` fake of `kavach test` (spec 11.5), for the interpreter and native code: files in memory, decided from the case's seed or empty, with the permission bits set on them and links, readers and writers by number (tests in `src/fake_fs_tests.rs`) |
+| `src/fake_fs.rs` | The `Fs` fake of `kavach test` (spec 11.5), for the interpreter and native code: files in memory, decided from the case's seed or empty, with the permission bits set on them and links; readers and writers by number in `src/fake_fs/opened.rs`, and what a dry run puts in its place in `src/fake_fs/layer.rs` (tests in `src/fake_fs_tests.rs`) |
+| `src/dry_disk.rs`, `src/dry_disk/` | The files of `kavach run --dry-run` (spec 8.5): the real disk, with the run's changes over it in memory |
 | `src/fake_window.rs` | The `Window` and `Input` fakes of `kavach test` (spec 11.5, 11.8), for the interpreter and native code: windows in memory, their settings read back, generated or scripted events that end, generated gamepads or those scripted pad events move (`fake_window/`: one window, generated events, the script and its text, tests) |
 | `src/fake_net.rs` | The `Net` fake of `kavach test` (spec 11.5), for the interpreter and native code: a connect fails or reaches a fake server, decided from the case's seed and the address; the server answers once, with HTTP to an HTTP request |
 | `src/fine_clock.rs` | A nanosecond clock that never jumps, and the spin at the end of a precise wait (spec 14.4) |

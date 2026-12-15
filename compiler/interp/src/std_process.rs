@@ -46,11 +46,11 @@ impl<'a> Interp<'a> {
                 if !may_run(&self.fs_scopes, &program) {
                     return Err(self.process_error("Denied", "program", &program));
                 }
-                // No fake runs a program: refused (spec 8.5).
+                // A dry run starts none (spec 8.5): its child, -1, printed
+                // nothing and ended at once with exit code 0.
                 if self.dry_run {
-                    let why = "a dry run starts no programs";
-                    self.dry_note("process.start", &format!("{program:?}"), Some(why));
-                    return Err(self.process_error("Failed", "reason", why));
+                    self.dry_note("process.start", &format!("{program:?}, {given:?}"));
+                    return Ok(Value::Int(-1, Prim::Int));
                 }
                 match run::start(&program, &given, &setup) {
                     Ok(id) => Value::Int(i128::from(id), Prim::Int),
@@ -62,6 +62,9 @@ impl<'a> Interp<'a> {
                     }
                 }
             }
+            "next_id" if self.dry_run => list(Vec::new()),
+            "exit_id" if self.dry_run => list([0; 3].map(|n| Value::Int(n, Prim::Int)).to_vec()),
+            "kill_id" | "close_id" if self.dry_run => Value::Unit,
             "next_id" => match self.next_event(id, span)? {
                 Some(Event::Out(t)) => list(vec![self.str_value("out"), self.str_value(&t)]),
                 Some(Event::Err(t)) => list(vec![self.str_value("err"), self.str_value(&t)]),
@@ -173,10 +176,10 @@ impl<'a> Interp<'a> {
                     Some(Value::Int(n, _)) => (*n).clamp(i64::MIN as i128, i64::MAX as i128) as i64,
                     _ => 0,
                 };
-                // Nor does a dry run (spec 8.5). A new user's password
-                // follows the name: only the name is shown.
+                // Nor does a dry run, which goes on as if it had (spec
+                // 8.5). A new user's password follows the name: only the
+                // name is shown.
                 if self.dry_run {
-                    let why = "a dry run can't change the machine";
                     let name = format!("{:?}", words.split('\0').next().unwrap_or_default());
                     let (call, about) = match which {
                         0 => ("terminate", number.to_string()),
@@ -185,8 +188,9 @@ impl<'a> Interp<'a> {
                         3 => ("remove_user", name),
                         _ => ("lock", String::new()),
                     };
-                    self.dry_note(&format!("system.{call}"), &about, Some(why));
-                    return Ok(text(format!("Denied:{why}")));
+                    self.dry_note(&format!("system.{call}"), &about);
+                    let done = if which == 1 { "ended:" } else { "" };
+                    return Ok(text(done.to_string()));
                 }
                 text(run::acts::act(which, &words, number))
             }

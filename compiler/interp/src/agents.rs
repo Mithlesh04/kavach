@@ -89,6 +89,7 @@ impl<'a> Interp<'a> {
         };
         let mut guard = Guard::new(settings, rules);
         guard.kept = exploring.then(Default::default);
+        guard.unwritten = self.dry_run.then(Default::default);
         let agent = Rc::new(Running {
             decl,
             impls,
@@ -279,6 +280,7 @@ impl<'a> Interp<'a> {
                 self.err
                     .push_str(&format!("[dry run] {shown} refused: {why}\n"));
             }
+            self.show_audit(agent);
             return Err(self.denied(decl, &why));
         }
         if self.dry_run {
@@ -287,6 +289,8 @@ impl<'a> Interp<'a> {
             let mut guard = agent.guard.borrow_mut();
             guard.record(&check);
             guard.audit(&check, &format!("simulated {}", v.display()));
+            drop(guard);
+            self.show_audit(agent);
             return Ok(v);
         }
         // It counts from now, so a crash while it runs can't leave it
@@ -426,6 +430,15 @@ pub(crate) fn named_args<'a>(decl: &FnDecl, args: &Args<'a>) -> Vec<(String, Val
 }
 
 impl<'a> Interp<'a> {
+    /// In a dry run, prints the entries `agent`'s audit log would have
+    /// got since the last time (spec 8.5, 8.6).
+    pub(crate) fn show_audit(&mut self, agent: &Running<'a>) {
+        if let Some(entries) = &agent.guard.borrow().unwritten {
+            let entries = std::mem::take(&mut *entries.lock().unwrap_or_else(|e| e.into_inner()));
+            self.err.push_str(&entries);
+        }
+    }
+
     /// Where `agent`'s audit entries go besides its file (spec 8.6); the
     /// first such agent sets how they are sent.
     fn audit_otlp(&self, wanted: bool) -> Option<(String, String)> {

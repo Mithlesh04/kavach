@@ -10,11 +10,17 @@
 //! the permission bits set on a file, and links to other paths; it has
 //! no owners, as Windows has none. Readers and
 //! writers (`fs.open`, `fs.create_writer`) are kept by number, below 0,
-//! apart from real ones.
+//! apart from real ones (`opened.rs`). A dry run's disk (8.5) is the real
+//! one with its changes over it (`layer.rs`).
 
-use crate::files::readers::span;
 use std::collections::{BTreeMap, HashMap};
 use std::io::{Error, ErrorKind, Result};
+
+mod layer;
+mod opened;
+
+pub use layer::{How, Layer};
+use opened::Writer;
 
 /// What a file the case didn't write holds, when it is there.
 const CONTENTS: [&str; 5] = ["", "hello\nworld\n", "สวัสดี", "{\"a\": 1}", "1,2,3\n"];
@@ -27,14 +33,6 @@ enum Entry {
     Missing,
     /// A link, and the path it points to.
     Link(String),
-}
-
-/// A writer's file, the bytes it gathered, and whether it is finished.
-#[derive(Debug)]
-struct Writer {
-    path: String,
-    data: Vec<u8>,
-    finished: bool,
 }
 
 /// The case's files.
@@ -50,6 +48,8 @@ pub struct Disk {
     writers: HashMap<i64, Writer>,
     /// The number the last reader or writer got.
     last: i64,
+    /// A dry run's files, which every call by path goes to instead.
+    layer: Option<Box<dyn Layer>>,
 }
 
 /// `./a/b/` and `a/b` are the same path.
@@ -78,6 +78,23 @@ impl Disk {
             plain,
             ..Disk::default()
         }
+    }
+
+    /// The disk of a dry run (spec 8.5): `layer`, with the readers and
+    /// writers by number kept here. A program that never makes one links
+    /// none of its code (decision 0024).
+    pub fn over(layer: Box<dyn Layer>) -> Disk {
+        Disk {
+            plain: true,
+            layer: Some(layer),
+            ..Disk::default()
+        }
+    }
+
+    /// Whether `path` is as on the real disk, so a dry run may read it
+    /// there.
+    pub fn unchanged(&self, path: &str) -> bool {
+        self.layer.as_ref().is_some_and(|l| l.unchanged(path))
     }
 
     /// Whether writing to `path` fails as on a full disk: decided from
@@ -125,6 +142,9 @@ impl Disk {
 
     /// The file's bytes.
     pub fn read(&mut self, path: &str) -> Result<Vec<u8>> {
+        if let Some(l) = &self.layer {
+            return l.read(path);
+        }
         let path = self.followed(path);
         match self.entry(&path) {
             Entry::File(d) => Ok(d),
@@ -141,6 +161,9 @@ impl Disk {
 
     /// Replaces the file with `data`, or adds it at the end (`append`).
     pub fn write(&mut self, path: &str, mut data: Vec<u8>, append: bool) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.write(path, data, if append { How::Append } else { How::Replace });
+        }
         let path = self.followed(path);
         if self.full_at(&path) {
             return Err(Error::other("no space left on device"));
@@ -158,12 +181,18 @@ impl Disk {
     }
 
     pub fn exists(&mut self, path: &str) -> bool {
+        if let Some(l) = &self.layer {
+            return l.exists(path);
+        }
         let path = self.followed(path);
         !matches!(self.entry(&path), Entry::Missing | Entry::Link(_))
     }
 
     /// The names in a folder, sorted.
     pub fn list(&mut self, path: &str) -> Result<Vec<String>> {
+        if let Some(l) = &self.layer {
+            return l.list(path);
+        }
         let path = self.followed(path);
         match self.entry(&path) {
             Entry::Folder => {}
@@ -178,6 +207,9 @@ impl Disk {
 
     /// Removes a file or an empty folder.
     pub fn remove(&mut self, path: &str) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.remove(path);
+        }
         let path = clean(path);
         if let Entry::Missing = self.entry(&path) {
             return Err(not_found());
@@ -192,6 +224,9 @@ impl Disk {
 
     /// Makes a folder and its missing parents.
     pub fn create_dir(&mut self, path: &str) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.create_dir(path);
+        }
         let path = clean(path);
         let mut at = path.as_str();
         while !at.is_empty() {
@@ -208,6 +243,9 @@ impl Disk {
     /// described itself. The case's files have no owners, as on Windows,
     /// and never change by the clock.
     pub fn stat(&mut self, path: &str) -> Result<[i64; 7]> {
+        if let Some(l) = &self.layer {
+            return l.stat(path);
+        }
         let path = clean(path);
         let (kind, size) = match self.entry(&path) {
             Entry::File(d) => (0, d.len() as i64),
@@ -233,6 +271,9 @@ impl Disk {
 
     /// Makes the file read-only, or the owner may write it again.
     pub fn set_read_only(&mut self, path: &str, read_only: bool) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.set_read_only(path, read_only);
+        }
         let path = self.existing(path)?;
         let mode = self.mode(&path);
         let mode = if read_only {
@@ -246,6 +287,9 @@ impl Disk {
 
     /// Sets the permission bits, `0o0` to `0o7777`.
     pub fn set_permissions(&mut self, path: &str, mode: i64) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.set_permissions(path, mode);
+        }
         if !(0..=0o7777).contains(&mode) {
             return Err(Error::other("permissions are 0o0 to 0o7777"));
         }
@@ -257,6 +301,9 @@ impl Disk {
     /// The disk in memory has no owners, as Windows has none: keeping
     /// both (-1) does nothing, and giving one fails.
     pub fn set_owner(&mut self, path: &str, owner: i64, group: i64) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.set_owner(path, owner, group);
+        }
         self.existing(path)?;
         if owner != -1 || group != -1 {
             return Err(Error::other(
@@ -279,6 +326,9 @@ impl Disk {
     /// `rename`, `copy`, `copy_all` or `remove_all` (`how`) of `path` and
     /// everything under it, to `to`.
     pub fn move_tree(&mut self, how: &str, path: &str, to: &str) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.move_tree(how, path, to);
+        }
         let (mut path, to) = (clean(path), clean(to));
         // A copy copies what a link points to, as a real one does.
         if how == "copy" {
@@ -322,6 +372,9 @@ impl Disk {
     /// A link at `link` to `target`, relative to the link's folder: it
     /// reads what the target holds then, and the target need not exist.
     pub fn symlink(&mut self, target: &str, link: &str) -> Result<()> {
+        if let Some(l) = &mut self.layer {
+            return l.symlink(target, link);
+        }
         let link = clean(link);
         let target = match link.rsplit_once('/') {
             Some((folder, _)) if !target.starts_with('/') => format!("{folder}/{target}"),
@@ -345,101 +398,6 @@ impl Disk {
         }
         self.paths.insert(link, Entry::Link(target));
         Ok(())
-    }
-
-    fn number(&mut self) -> i64 {
-        self.last -= 1;
-        self.last
-    }
-
-    /// Opens the file at `path` to read: its reader's number.
-    pub fn reader_open(&mut self, path: &str) -> Result<i64> {
-        self.read(path)?;
-        let n = self.number();
-        self.readers.insert(n, path.to_string());
-        Ok(n)
-    }
-
-    /// The path reader `id` reads.
-    pub fn reader_path(&self, id: i64) -> String {
-        self.readers.get(&id).cloned().unwrap_or_default()
-    }
-
-    /// The bytes `at..at + n` of the file reader `id` reads, as it is now.
-    pub fn reader_read(&mut self, id: i64, at: i64, n: i64) -> Result<Vec<u8>> {
-        let path = self.reader_path(id);
-        let data = self.read(&path)?;
-        let (start, end) = span(data.len() as u64, at, n);
-        Ok(data[start as usize..end as usize].to_vec())
-    }
-
-    /// The size of the file reader `id` reads, now.
-    pub fn reader_size(&mut self, id: i64) -> Result<i64> {
-        let path = self.reader_path(id);
-        Ok(self.read(&path)?.len() as i64)
-    }
-
-    pub fn reader_close(&mut self, id: i64) {
-        self.readers.remove(&id);
-    }
-
-    /// Makes the file at `path` empty, as a real writer does, and gives
-    /// its writer's number.
-    pub fn writer_open(&mut self, path: &str) -> Result<i64> {
-        self.write(path, Vec::new(), false)?;
-        let n = self.number();
-        let path = path.to_string();
-        let w = Writer {
-            path,
-            data: Vec::new(),
-            finished: false,
-        };
-        self.writers.insert(n, w);
-        Ok(n)
-    }
-
-    /// The path writer `id` writes.
-    pub fn writer_path(&self, id: i64) -> String {
-        self.writers
-            .get(&id)
-            .map(|w| w.path.clone())
-            .unwrap_or_default()
-    }
-
-    /// Gathers `data`: it reaches the file at `finish`.
-    pub fn writer_write(&mut self, id: i64, data: &[u8]) -> Result<()> {
-        match self.writers.get_mut(&id) {
-            Some(w) if !w.finished => {
-                w.data.extend_from_slice(data);
-                Ok(())
-            }
-            _ => Err(Error::other("finished")),
-        }
-    }
-
-    /// Writes what writer `id` gathered, the first time, and gives how
-    /// many bytes the file holds.
-    pub fn writer_finish(&mut self, id: i64) -> Result<i64> {
-        let Some(w) = self.writers.get_mut(&id) else {
-            return Err(Error::other("finished"));
-        };
-        let first = !w.finished;
-        w.finished = true;
-        let (path, data) = (w.path.clone(), w.data.clone());
-        let n = data.len() as i64;
-        if first {
-            self.write(&path, data, false)?;
-        }
-        Ok(n)
-    }
-
-    /// Closes writer `id`: a file never finished is removed.
-    pub fn writer_close(&mut self, id: i64) {
-        if let Some(w) = self.writers.remove(&id)
-            && !w.finished
-        {
-            let _ = self.remove(&w.path);
-        }
     }
 }
 

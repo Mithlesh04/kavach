@@ -87,6 +87,7 @@ impl<'a> Interp<'a> {
                 Err(_) => String::new(),
             };
             agent.guard.borrow().audit(&c, &shown_result);
+            self.show_audit(&agent);
         }
         result
     }

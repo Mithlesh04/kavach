@@ -66,7 +66,7 @@ impl<'a> Interp<'a> {
             let opened = match open::refused(&target, &self.fs_scopes) {
                 Some(why) => Err(why),
                 None if self.no_changes || self.dry_run => {
-                    self.dry_note("app.open", &format!("{target:?}"), None);
+                    self.dry_note("app.open", &format!("{target:?}"));
                     Ok(())
                 }
                 None => open::open(&target),
@@ -80,7 +80,7 @@ impl<'a> Interp<'a> {
         // which succeeds; a build without the system's parts has none.
         if name == "notify_id" {
             if self.faking("Window") {
-                self.dry_note("app.notify", &format!("{:?}", text(0)), None);
+                self.dry_note("app.notify", &format!("{:?}", text(0)));
                 return Ok(Value::Unit);
             }
             #[cfg(feature = "system")]
@@ -106,7 +106,21 @@ impl<'a> Interp<'a> {
             return Ok(self.str_value(""));
         }
         // Under `kavach test` the files are fake (11.5): no real folder is
-        // made, and no report would be written.
+        // made, and no report would be written. Nor in a dry run (8.5),
+        // whose folder is made in its own files.
+        if self.dry_run && name != "dialog_id" {
+            let kind = [Kind::Data, Kind::Config, Kind::Cache][int(0).clamp(0, 2) as usize];
+            let folder = match name {
+                "dir_id" => app::folder_path(kind, &text(1)),
+                _ => Ok(text(0)),
+            };
+            let made = folder.and_then(|path| self.dry_folder(&path).map(|()| path));
+            return match (made, name) {
+                (Ok(path), "dir_id") => Ok(self.str_value(&path)),
+                (Ok(_), _) => Ok(Value::Unit),
+                (Err(why), _) => Err(fail(self, why)),
+            };
+        }
         if self.faking("Fs") && name != "dialog_id" {
             return Ok(match name {
                 "dir_id" => {
@@ -158,7 +172,7 @@ impl<'a> Interp<'a> {
             "secret_remove_id" => Some("app.secret_remove"),
             _ => None,
         } {
-            self.dry_note(call, &format!("{service:?}, {key:?}"), None);
+            self.dry_note(call, &format!("{service:?}, {key:?}"));
         }
         let found = match fake {
             Some(world) => {

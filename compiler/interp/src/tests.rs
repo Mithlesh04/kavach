@@ -336,9 +336,9 @@ fn a_huge_range_list_is_a_panic() {
 }
 
 /// A dry run (spec 8.5) has the fake of every capability that could
-/// change or read something outside the program. The clipboard, the
-/// secret store and `app.open` are used only once they are known to be
-/// the fakes, so this test never reaches the real ones.
+/// change something outside the program, and of the private ones. The
+/// clipboard, the secret store and `app.open` are used only once they
+/// are known to be the fakes, so this test never reaches the real ones.
 #[test]
 fn a_dry_run_fakes_what_is_outside_the_program() {
     let compiled = kavach_driver::compile("fn main() {\n}\n", "blank.kav", Default::default());
@@ -346,11 +346,11 @@ fn a_dry_run_fakes_what_is_outside_the_program() {
     let mut i = crate::interp::Interp::new(&compiled);
     i.start_dry_run();
     let devices = crate::fakes::DEVICES.iter().copied();
-    for outside in ["Fs", "Net", "Env", "System"].into_iter().chain(devices) {
+    for outside in ["Fs", "Net"].into_iter().chain(devices) {
         assert!(i.faking(outside), "{outside} is not faked");
     }
     // They change nothing outside the program: as in a real run.
-    for real in ["Console", "Clock", "Random", "Gpu"] {
+    for real in ["Console", "Clock", "Random", "Gpu", "Env", "System"] {
         assert!(!i.faking(real), "{real} is faked");
     }
     assert!(i.dry_run && !i.under_test());
@@ -365,7 +365,8 @@ fn a_dry_run_fakes_what_is_outside_the_program() {
     assert!(matches!(ports, Ok(crate::value::Value::List(l)) if l.is_empty()));
     assert!(i.audio_call("play_id", &[]).is_err());
     assert!(i.audio_call("record_id", &[]).is_err());
-    // Every action on the machine is refused (14.25), and nothing opens.
+    // No action on the machine is taken (14.25), and nothing opens: the
+    // program goes on as if it had.
     // The runtime's own guard is on too, should the interpreter's fail.
     super::forbid_changes();
     let int = |n| crate::value::Value::Int(n, kavach_checker::Prim::Int);
@@ -375,14 +376,16 @@ fn a_dry_run_fakes_what_is_outside_the_program() {
         let Ok(crate::value::Value::Str(said)) = done else {
             panic!("action {which} gave no text");
         };
-        assert_eq!(*said, "Denied:a dry run can't change the machine");
+        assert_eq!(*said, if which == 1 { "ended:" } else { "" });
     }
     let link = i.str_value("https://kavachlang.com");
     assert!(i.app_call("open_id", &[link], at).is_ok());
     let printed = [
         "[dry run] clipboard.write_text(…)\n",
         "[dry run] app.secret_set(\"only the fake holds this\", \"name\")\n",
-        "[dry run] system.lock() refused: a dry run can't change the machine\n",
+        "[dry run] system.terminate(0)\n",
+        "[dry run] system.remove_user(\"nobody\")\n",
+        "[dry run] system.lock()\n",
         "[dry run] app.open(\"https://kavachlang.com\")\n",
     ];
     for line in printed {
