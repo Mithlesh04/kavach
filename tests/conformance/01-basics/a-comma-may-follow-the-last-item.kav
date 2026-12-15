@@ -1,0 +1,39 @@
+// Rule: A comma may follow the last argument, parameter, item or pattern between brackets, the one value of ok(…), err(…) and on cores(…) included.
+// Spec: 1.1
+// expect output: [0, 10, 20]
+// expect output: 3
+// expect output: empty
+
+type CartError = Empty
+
+fn first(
+    prices: [Int],
+) -> Int ! CartError {
+    if prices == [] {
+        fail CartError.Empty
+    }
+    prices[0]
+}
+
+fn shown(prices: [Int]) -> String {
+    match first(prices) {
+        ok(
+            price,
+        ) => `{price}`,
+        err(
+            CartError.Empty,
+        ) => "empty",
+    }
+}
+
+fn main() {
+    let totals = [0, 0, 0]
+    on cores(
+        2,
+    ) for i in 0..3 {
+        totals[i] = i * 10
+    }
+    print(totals)
+    print(shown([3, 4]))
+    print(shown([]))
+}

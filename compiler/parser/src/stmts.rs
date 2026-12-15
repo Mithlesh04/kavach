@@ -282,6 +282,7 @@ impl Parser<'_> {
         let count = |p: &mut Self| {
             p.eat(&TokenKind::LParen).then(|| {
                 let n = p.expr();
+                p.eat(&TokenKind::Comma);
                 p.expect(&TokenKind::RParen, "`)`");
                 Box::new(n)
             })
@@ -317,6 +318,7 @@ impl Parser<'_> {
         self.bump();
         let count = self.eat(&TokenKind::LParen).then(|| {
             let n = self.expr();
+            self.eat(&TokenKind::Comma);
             self.expect(&TokenKind::RParen, "`)`");
             n
         });

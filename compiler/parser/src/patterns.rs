@@ -208,6 +208,7 @@ impl Parser<'_> {
             self.bump();
             self.bump();
             let inner = Box::new(self.pattern());
+            self.eat(&TokenKind::Comma);
             self.expect(&TokenKind::RParen, "`)`");
             return if text == "ok" {
                 PatternKind::Ok(inner)

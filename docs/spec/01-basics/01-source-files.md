@@ -6,10 +6,18 @@
 - A statement ends at the end of a line. There are no semicolons.
 - A statement continues on the next line when the line ends with an operator, `,`, `(`, `[` or `{`, or when the next line starts with `.` (method chains).
 - Inside `( … )` and `[ … ]`, line breaks never end a statement. Inside `{ … }` they do, even when the braces are inside parentheses (a lambda body in a call).
+- A comma may follow the last argument, parameter, item or pattern between brackets, so each may be on a line of its own. This holds for the one value of `ok(…)`, `err(…)` and `on cores(…)` too. The comma changes nothing; only `(x,)` is an error, as no tuple holds one item (2.3).
 - `<`, `>`, `>>` and `?` don't continue a line, because they also close types: `const names: Set<String>` and `const age: Int?` end where the line ends.
 
 ```kavach
 const total = orders
     .filter(.status == Status.Paid)
     .sum(.amount)
+```
+
+```kavach
+const places = [
+    "Berlin",
+    "Lisbon",
+]
 ```

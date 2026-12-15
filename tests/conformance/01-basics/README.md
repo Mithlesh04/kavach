@@ -241,3 +241,4 @@ Conformance tests for spec chapter [1. Basics](../../../docs/spec/01-basics/READ
 | 1.11 | [shared-values-and-tasks-print-as-their-kind.kav](shared-values-and-tasks-print-as-their-kind.kav) | A `Shared`, a `Weak`, a `Task` and a channel's two ends print as `<Shared>`, `<Weak>`, `<Task>`, `<Sender>` and `<Receiver>`. | runs |
 | 1.11, 14.33 | [a-tensor-prints-its-shape-and-items.kav](a-tensor-prints-its-shape-and-items.kav) | A `Tensor` prints as a record of its shape and its items. | runs |
 | 1.11 | [a-quote-char-in-a-collection-is-escaped.kav](a-quote-char-in-a-collection-is-escaped.kav) | A `Char` in a collection or record is quoted with the escapes of a `String`, but `\'` for its own quote and a plain `"`. | runs |
+| 1.1 | [a-comma-may-follow-the-last-item.kav](a-comma-may-follow-the-last-item.kav) | A comma may follow the last argument, parameter, item or pattern between brackets, the one value of ok(…), err(…) and on cores(…) included. | runs |
