@@ -14,7 +14,7 @@ type Sale json camel {
 }
 
 fn main() ! CsvError {
-    const t = try table.parse_csv<Sale>("Item Name,orderId\npen,7\nink,8\n")
+    const t = try table.parse_csv<Sale>(`Item Name,orderId\npen,7\nink,8\n`)
     print(t["order_id"])
     print(t.columns())
     print(t.to_csv().trim())
