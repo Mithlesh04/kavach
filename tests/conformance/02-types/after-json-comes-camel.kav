@@ -1,0 +1,11 @@
+// Rule: `camel` is the one word that may follow `json` before a record's `{`.
+// Spec: 2.12
+// expect compile error
+
+type Item json snake {      // error: expected `camel` after `json`
+    a: Int
+}
+
+fn main() {
+    print(1)
+}

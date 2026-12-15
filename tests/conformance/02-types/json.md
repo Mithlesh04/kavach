@@ -86,7 +86,12 @@ Conformance tests for spec section [2.12 Json](../../../docs/spec/02-types/12-js
 | 2.12 | [json-schema-of-variants-with-values.kav](json-schema-of-variants-with-values.kav) | A schema lists an enum's texts or numbers. | runs |
 | 2.12 | [comparing-a-json-to-a-number-makes-the-number-a-json.kav](comparing-a-json-to-a-number-makes-the-number-a-json.kav) | `j == 2`, with `j` a `Json`, makes `2` a `Json` and compares the two. | runs |
 | 1.5, 2.12 | [a-camel-case-field-names-the-json-way.kav](a-camel-case-field-names-the-json-way.kav) | A field written in camelCase is refused, and the message shows how to keep that name in JSON. | compile error |
-| 2.12 | [a-json-name-is-fixed-text.kav](a-json-name-is-fixed-text.kav) | A JSON name is text in quotes, not empty, with nothing filled in, before the default. | compile error |
+| 2.12 | [a-json-name-cant-be-empty.kav](a-json-name-cant-be-empty.kav) | A field's JSON name can't be empty. | compile error |
+| 2.12 | [a-json-name-is-text-in-quotes.kav](a-json-name-is-text-in-quotes.kav) | A field's JSON name is text in quotes. | compile error |
+| 2.12 | [a-json-name-has-nothing-filled-in.kav](a-json-name-has-nothing-filled-in.kav) | A field's JSON name is fixed when compiling, with no `{…}` in it. | compile error |
+| 2.12 | [a-json-name-goes-before-the-default.kav](a-json-name-goes-before-the-default.kav) | A field's JSON name goes after its type and before its default. | compile error |
+| 2.12 | [after-json-comes-camel.kav](after-json-comes-camel.kav) | `camel` is the one word that may follow `json` before a record's `{`. | compile error |
+| 2.12 | [json-camel-goes-on-a-record.kav](json-camel-goes-on-a-record.kav) | `json camel` goes on a record, not on a union. | compile error |
 | 2.12 | [a-schema-has-the-json-names.kav](a-schema-has-the-json-names.kav) | `json.schema` and `json.describe` give the fields by their JSON names. | runs |
 | 2.12 | [a-variants-field-takes-a-json-name.kav](a-variants-field-takes-a-json-name.kav) | A union variant's field takes `as` too; the variant's own name stays. | runs |
 | 2.12 | [as-names-a-field-in-json.kav](as-names-a-field-in-json.kav) | `kind: String as "type"` names one field in JSON, when reading and when writing; in code it keeps its own name. | runs |

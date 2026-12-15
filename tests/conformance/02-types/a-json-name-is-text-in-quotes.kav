@@ -1,0 +1,11 @@
+// Rule: A field's JSON name is text in quotes.
+// Spec: 2.12
+// expect compile error
+
+type Item {
+    b: Int as other      // error: a JSON name is text in quotes: `b: … as "type"`
+}
+
+fn main() {
+    print(1)
+}

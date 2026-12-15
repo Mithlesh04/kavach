@@ -1,0 +1,11 @@
+// Rule: A field's JSON name goes after its type and before its default.
+// Spec: 2.12
+// expect compile error
+
+type Item {
+    d: Int = 1 as "dd"      // error: a JSON name goes before the default: `d: … as "dd" = …`
+}
+
+fn main() {
+    print(1)
+}

@@ -1,0 +1,9 @@
+// Rule: `json camel` goes on a record, not on a union.
+// Spec: 2.12
+// expect compile error
+
+type Shape json camel = Circle(radius_m: Int) | Dot      // error: `json camel` goes on a record
+
+fn main() {
+    print(1)
+}

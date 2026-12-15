@@ -1,0 +1,11 @@
+// Rule: A field's JSON name can't be empty.
+// Spec: 2.12
+// expect compile error
+
+type Item {
+    a: Int as ""      // error: a JSON name can't be empty
+}
+
+fn main() {
+    print(1)
+}

@@ -1,0 +1,11 @@
+// Rule: A field's JSON name is fixed when compiling, with no `{…}` in it.
+// Spec: 2.12
+// expect compile error
+
+type Item {
+    c: Int as `x{1}`      // error: a JSON name is fixed when compiling
+}
+
+fn main() {
+    print(1)
+}
