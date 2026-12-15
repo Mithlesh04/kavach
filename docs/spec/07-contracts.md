@@ -193,7 +193,7 @@ pub fn withdraw(account: Account, amount: Decimal) -> Account ! BankError
 - `example <call> fails <error>` must return that error.
 - Examples come after `ensure` and follow the same purity rule (7.5). What an example calls doesn't count toward its function's `uses` (8.1): a capability an example uses is refused at the example, not blamed on the function.
 - `kavach test` runs every example (chapter 11), the methods' too. Examples also appear in editor hover text and in docs, so they are documentation that can't go out of date.
-- An example sees the clock a generated case does: 2026-01-01 00:00 UTC, frozen (11.5), and seeded random numbers. So an example that reads the clock gives the same result on any day.
+- An example sees the clock a generated case does: 2026-01-01 00:00 UTC, frozen (11.5). So an example that reads the clock gives the same result on any day. Random numbers are a capability, so an example of a function that uses `Random` is refused, as any capability is (for a maintainer's review): test it in a `test` block, whose draws are seeded (11.5).
 - In an example, a call that can fail needs no `try`: if it fails, the example fails. That is why `withdraw(…).balance == 70` above can read the balance directly.
 - Examples are left out of non-test builds.
 
@@ -245,7 +245,7 @@ A value the compiler can't know (read from input, worked out in a loop) is still
 
 ## 7.8 Where contracts go
 
-`require` and `ensure` go in a function's signature, after `->`, `!` and `uses`, before `example` and the body's `{` (3.5). `invariant` goes in a type's body, after its fields. Written anywhere else, a contract is a compile error with the code `contract` (13.6), whose message says where it goes:
+`require` and `ensure` go in a function's signature, after `->`, `!` and `uses`, before `example` and the body's `{` (3.5). `invariant` goes in a record type's body, after its fields; a union has no body, so it has none. Written anywhere else, a contract is a compile error with the code `contract` (13.6), whose message says where it goes:
 
 ```kavach
 fn half(n: Int) -> Int {
@@ -254,8 +254,9 @@ fn half(n: Int) -> Int {
 }
 ```
 
-- A `require` or `ensure` inside a body, or an `invariant` in a function, is refused. A check inside a body is an `assert`.
-- A clause out of order around a `require` or `ensure`, such as `ensure` before `uses`, is refused: `` `uses` must come before `ensure` ``.
+- A `require` or `ensure` inside a body, or an `invariant` in a function or before a field, is refused. A check inside a body is an `assert`.
+- A method an interface or a capability declares with no body takes no contract and no `example`: nothing would check it. Write them on each method that implements it.
+- A clause out of order around a `require` or `ensure`, such as `ensure` before `uses`, or `ensure` before `require`, is refused: `` `uses` must come before `ensure` ``.
 
 ## Open questions
 
