@@ -19,6 +19,8 @@ The server sets the other fields; a program rarely writes them itself. A request
 
 Headers are a list of `Header(name:, value:)` in the order they are sent, names in lower case, and a name may come more than once: two `set-cookie` lines stay two headers, never one value. `r.header(name)` gives the first value of a name (`String?`, the name in any case), and `r.headers_named(name)` all of them, in order ([decision 0087](../../../decisions/0087-http-headers-and-server-limits.md)).
 
+Every type that `std.http`'s functions take or give can be named by `use`, as 14.1 says of any module's types: `use std.http.{Header, Proxy, FormPart}`.
+
 ```kavach
 fn login(r: Request) -> Response {
     const client = r.header("User-Agent") ?? "unknown"

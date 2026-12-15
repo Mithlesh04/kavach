@@ -23,12 +23,12 @@ use std.http.client
 use std.http.h2
 use std.http.h3
 use std.http.h3.serving as h3serving
-use std.http.hpack
+pub use std.http.hpack.{Header}
 use std.json
 use std.log
 use std.http.message
 use std.http.multipart
-pub use std.http.multipart.{FormField, form_fields, post_form, post_multipart}
+pub use std.http.multipart.{Form, FormField, FormPart, form_fields, post_form, post_multipart}
 pub use std.http.caching.{CacheControl, cache_control, date, not_modified}
 pub use std.http.compressing.{compressed, decoded_body}
 pub use std.http.cookies.{Cookie, cookies, set_cookie}
@@ -38,11 +38,11 @@ pub use std.http.remembering.{Client, new_client}
 pub use std.http.testing.{TestServer, call, test_server}
 pub use std.http.eventsource.{EventSource, ServerEvent, event_source}
 pub use std.http.policy.{basic, bearer, retrying, retry_after}
-pub use std.http.proxying.{proxy_from_env}
-use std.http.proxying.{Proxy}
+pub use std.http.proxying.{Proxy, proxy_from_env}
 use std.http.sending
 use std.http.server
 use std.http.upgrade
+pub use std.http.upgrade.{EventStream, WebSocket, WsMessage}
 pub use std.http.url.{Param, Url, parse_query, parse_url, query_text}
 use std.net
 use std.time

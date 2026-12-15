@@ -1,0 +1,26 @@
+// Rule: Every type `std.http`'s functions take or give can be named by `use`: `use std.http.{Header, Proxy, FormPart}`.
+// Spec: 14.11, 14.1
+// expect output: accept: text/html
+// expect output: 7 bytes
+// expect output: none
+
+use std.http.{Client, EventStream, FetchLimits, Form, FormField, FormPart, Header, HttpError}
+use std.http.{Param, Proxy, Request, Response, ServeLimits, Session, WebSocket, WsMessage}
+
+fn shown(h: Header) -> String {
+    `{h.name}: {h.value}`
+}
+
+fn size(message: WsMessage) -> Int {
+    match message {
+        WsMessage.Text(text) => text.len()
+        WsMessage.Binary(data) => data.len()
+    }
+}
+
+fn main() {
+    print(shown(Header(name: "accept", value: "text/html")))
+    print(`{size(WsMessage.Text(text: "bonjour"))} bytes`)
+    const proxy: Proxy? = none
+    print(proxy)
+}
