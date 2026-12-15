@@ -1,0 +1,26 @@
+// Rule: When `main` returns a `JsonError` about a field the type doesn't have, a `help:` line names `unknown: JsonUnknown.Ignore`; the error's own text, which a caller may show, doesn't.
+// Spec: 5.8, 2.12
+// expect output: Invalid(problems: [JsonProblem(path: "note", expected: "no field of this name")])
+// expect output: nobody
+// expect output: User(name: "Anna")
+// expect stderr: error: Invalid(problems: [JsonProblem(path: "note", expected: "no field of this name")])
+// expect stderr: help: to skip fields the type doesn't have, write `json.decode<T>(text, unknown: JsonUnknown.Ignore)` (spec 2.12)
+// expect stderr:   at an-unknown-json-field-that-ends-the-program-names-ignore.kav:25
+// expect exit: 1
+
+use std.json
+
+type User {
+    name: String
+}
+
+fn main() ! JsonError {
+    const text = `\{"name": "Anna", "note": "new"}`
+    const refused = json.decode<User>(text) catch e => {
+        print(e)
+        User(name: "nobody")
+    }
+    print(refused.name)
+    print(try json.decode<User>(text, unknown: JsonUnknown.Ignore))
+    print(try json.decode<User>(text))
+}
