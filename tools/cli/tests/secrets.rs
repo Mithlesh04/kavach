@@ -396,12 +396,12 @@ const ENDS: &[(&str, &str, &[&str])] = &[
     ),
     (
         "csv",
-        "type Row {\n    id: Int\n    secret pin: Int\n}\n\nfn main() ! CsvError {\n    print(try table.parse_csv<Row>(\"id,pin\\n1,MARK-7731\\n\"))\n}\n",
+        "type Row {\n    id: Int\n    secret pin: Int\n}\n\nfn main() ! CsvError {\n    print(try table.parse_csv<Row>(`id,pin\\n1,MARK-7731\\n`))\n}\n",
         &[],
     ),
     (
         "csv-row",
-        "type Row {\n    id: Int\n    secret pin: String\n\n    invariant id > 1\n}\n\nfn main() ! CsvError {\n    print(try table.parse_csv<Row>(\"id,pin\\n1,MARK-7731\\n\"))\n}\n",
+        "type Row {\n    id: Int\n    secret pin: String\n\n    invariant id > 1\n}\n\nfn main() ! CsvError {\n    print(try table.parse_csv<Row>(`id,pin\\n1,MARK-7731\\n`))\n}\n",
         &[],
     ),
     ("audit", AGENT, &[]),
