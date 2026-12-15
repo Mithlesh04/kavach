@@ -119,7 +119,7 @@ fn cli() -> ExitCode {
         && matches!(command.as_str(), "run" | "test" | "build")
         && let Err(e) = env::prepare(command, env_flags, path)
     {
-        return fail(&e);
+        return problem(&e);
     }
     match args
         .iter()
@@ -143,9 +143,9 @@ fn cli() -> ExitCode {
                     print!("{module}");
                     ExitCode::SUCCESS
                 }
-                Err(e) => fail(&format!("{path}: {e}")),
+                Err(e) => problem(&format!("{path}: {e}")),
             },
-            Err(e) => fail(&format!("{path}: {e}")),
+            Err(e) => problem(&format!("{path}: {e}")),
         },
         ["fmt", rest @ ..] => fmt::fmt(rest),
         // One expression's value (spec 10.9).
@@ -190,7 +190,7 @@ fn cli() -> ExitCode {
         // A setting that stops the check is a message too (spec 13.6).
         ["check", "--format", "json", path] => match kavach_pipeline::check_file(path, false) {
             // C files a package can't use are a setting's message too.
-            Ok(c) if c_files_json(&c) => ExitCode::from(2),
+            Ok(c) if c_files_json(&c) => ExitCode::from(1),
             Ok(c) => match rooted(c) {
                 Ok(c) => {
                     print!("{}", kavach_ai::messages_json(&c));
@@ -360,7 +360,7 @@ fn rooted(compiled: Compiled) -> Result<Compiled, ExitCode> {
 fn config(path: &str) -> Result<kavach_driver::Config, ExitCode> {
     kavach_driver::Config::for_file(std::path::Path::new(path)).map_err(|e| {
         eprintln!("error: {e}");
-        ExitCode::from(2)
+        ExitCode::from(1)
     })
 }
 
@@ -457,7 +457,14 @@ fn watchdog(budget_ms: u64) {
     });
 }
 
+/// A wrong command line: nothing ran (spec 10.5).
 fn fail(message: &str) -> ExitCode {
     eprintln!("error: {message}");
     ExitCode::from(2)
+}
+
+/// A problem a command found (spec 10.5).
+fn problem(message: &str) -> ExitCode {
+    eprintln!("error: {message}");
+    ExitCode::from(1)
 }

@@ -16,7 +16,7 @@ use std::process::ExitCode;
 fn board_of(path: &str) -> Result<Option<Board>, ExitCode> {
     kavach_driver::board::of_file(std::path::Path::new(path)).map_err(|e| {
         eprintln!("error: {e}");
-        ExitCode::from(2)
+        ExitCode::from(1)
     })
 }
 
@@ -66,7 +66,7 @@ fn run_built(board: &Board, file: &std::path::Path) -> Result<ExitCode, ExitCode
             "error: the board `{}` has no `run` command, so its programs can't run here: build it with `kavach build` and load it onto the board (spec 10.19)",
             board.name
         );
-        return Err(ExitCode::from(2));
+        return Err(ExitCode::from(1));
     };
     match cmd.status() {
         Ok(status) => Ok(ExitCode::from(

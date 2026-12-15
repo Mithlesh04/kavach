@@ -132,7 +132,7 @@ pub(crate) fn workspace(args: &[String]) -> Option<ExitCode> {
         Ok(_) => return None,
         Err(e) => {
             eprintln!("error: {e}");
-            return Some(ExitCode::from(2));
+            return Some(ExitCode::from(1));
         }
     };
     let me = std::env::current_exe().ok()?;
@@ -222,7 +222,7 @@ pub(crate) fn new(name: &str) -> ExitCode {
             .and_then(|_| std::fs::write(&path, text));
         if let Err(e) = written {
             eprintln!("error: can't write {}: {e}", path.display());
-            return ExitCode::from(2);
+            return ExitCode::from(1);
         }
     }
     eprintln!("created {name}/\n  cd {name}\n  kavach run");

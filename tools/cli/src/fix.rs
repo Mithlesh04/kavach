@@ -21,7 +21,7 @@ pub(crate) fn fix(args: &[&str]) -> ExitCode {
             Ok(m) => m,
             Err(e) => {
                 eprintln!("error: {e}");
-                return ExitCode::from(2);
+                return ExitCode::from(1);
             }
         };
         let here = std::env::current_dir().unwrap_or_default();

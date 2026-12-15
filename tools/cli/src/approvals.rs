@@ -65,11 +65,11 @@ pub(crate) fn answer(approved: bool, id: &str, rest: &[&str]) -> ExitCode {
         match *w {
             "--as" => by = words.next().map(|s| s.to_string()),
             "--reason" => reason = words.next().map(|s| s.to_string()),
-            other => return fail(&format!("unknown option `{other}`")),
+            other => return crate::fail(&format!("unknown option `{other}`")),
         }
     }
     let Some(by) = by else {
-        return fail("say who answers: `--as <name>`, written to the audit log");
+        return crate::fail("say who answers: `--as <name>`, written to the audit log");
     };
     let agents = match agents_folder() {
         Ok(a) => a,

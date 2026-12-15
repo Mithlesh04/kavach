@@ -71,7 +71,7 @@ help: run it with `kavach run {path}` (the interpreter) for now",
 pub(crate) fn c_files(root: &std::path::Path) -> Result<(), ExitCode> {
     let packages = kavach_driver::c_sources::of_project(root).map_err(|e| {
         eprintln!("error: {e}");
-        ExitCode::from(2)
+        ExitCode::from(1)
     })?;
     let files = packages.into_iter().map(|p| kavach_link::CFiles {
         library: p.library,
@@ -246,7 +246,7 @@ pub(crate) fn build(
         Ok(placed) => placed,
         Err(e) => {
             eprintln!("error: {e}");
-            return ExitCode::from(2);
+            return ExitCode::from(1);
         }
     };
     let exe = kavach_link::Exe { app: Some(&app) };

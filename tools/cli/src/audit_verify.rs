@@ -39,7 +39,7 @@ pub(crate) fn verify(args: &[&str]) -> ExitCode {
         Ok(log) => log,
         Err(e) => {
             eprintln!("error: can't read {path}: {e}");
-            return ExitCode::from(2);
+            return ExitCode::from(1);
         }
     };
     let check = public

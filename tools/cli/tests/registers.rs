@@ -187,7 +187,7 @@ fn kavach_svd_says_what_is_wrong_with_a_file() {
     std::fs::write(&bad, "<device>\n  <peripherals>\n    <peripheral>\n").unwrap();
     let made = kavach().arg("svd").arg(&bad).output().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
-    assert_eq!(made.status.code(), Some(2));
+    assert_eq!(made.status.code(), Some(1));
     let said = String::from_utf8_lossy(&made.stderr);
     assert!(
         said.contains("bad.svd: line 3: `<peripheral>` doesn't end"),

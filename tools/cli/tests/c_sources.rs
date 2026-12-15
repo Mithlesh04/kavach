@@ -221,7 +221,7 @@ fn c_files_need_unsafe() {
         .unwrap();
     let text = said(&out);
     let _ = std::fs::remove_dir_all(&dir);
-    assert_eq!(out.status.code(), Some(2), "{text}");
+    assert_eq!(out.status.code(), Some(1), "{text}");
     assert!(text.contains("needs `unsafe = true`"), "{text}");
 }
 

@@ -36,7 +36,7 @@ pub fn update() -> ExitCode {
         }
         Err(e) => {
             eprintln!("error: {e}");
-            ExitCode::from(2)
+            ExitCode::from(1)
         }
     }
 }
@@ -88,7 +88,7 @@ pub fn add(args: &[&str]) -> ExitCode {
     };
     if std::fs::write(&file, &new).is_err() {
         eprintln!("error: can't write {}", file.display());
-        return ExitCode::from(2);
+        return ExitCode::from(1);
     }
     match kavach_driver::deps::resolve(&root, true) {
         Ok(found) => {
@@ -113,7 +113,7 @@ pub fn add(args: &[&str]) -> ExitCode {
             );
             if std::fs::write(&file, new.replacen(&entry, &granted, 1)).is_err() {
                 eprintln!("error: can't write {}", file.display());
-                return ExitCode::from(2);
+                return ExitCode::from(1);
             }
             eprintln!(
                 "added `{name}`: it uses {}, granted in its `can` in kavach.toml",
@@ -125,7 +125,7 @@ pub fn add(args: &[&str]) -> ExitCode {
             // Leave kavach.toml as it was.
             let _ = std::fs::write(&file, &text);
             eprintln!("error: {e}");
-            ExitCode::from(2)
+            ExitCode::from(1)
         }
     }
 }

@@ -408,7 +408,7 @@ fn a_board_that_isnt_a_dependency_is_named() {
     std::fs::write(dir.join("kavach.toml"), toml).unwrap();
     let out = kavach(&dir, &["build", "main.kav"], None);
     let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "{stderr}");
+    assert_eq!(out.status.code(), Some(1), "{stderr}");
     assert!(
         stderr.contains("`nowhere`, which isn't a dependency"),
         "{stderr}"

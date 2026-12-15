@@ -10,6 +10,10 @@ use std::process::ExitCode;
 
 /// `kavach query <kind> <name> [file]`.
 pub(crate) fn query(kind: &str, name: &str, path: Option<&str>) -> ExitCode {
+    // A question there isn't is a wrong command line (spec 10.5).
+    if !matches!(kind, "callers" | "uses" | "fails" | "type" | "find") {
+        return crate::help::wrong(&["query".to_string()]);
+    }
     // `type total:12` (a variable at a line) needs no index.
     let found = match name.contains(':') {
         true => Err(format!(
@@ -54,7 +58,7 @@ fn answer(result: Result<String, String>) -> ExitCode {
         }
         Err(e) => {
             eprintln!("error: {e}");
-            ExitCode::from(2)
+            ExitCode::from(1)
         }
     }
 }
@@ -75,7 +79,7 @@ fn index(path: Option<&str>) -> Result<Index, ExitCode> {
         }
         NoIndex::Failed(e) => {
             eprintln!("error: {e}");
-            ExitCode::from(2)
+            ExitCode::from(1)
         }
     })
 }
