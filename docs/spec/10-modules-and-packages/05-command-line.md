@@ -33,7 +33,7 @@
 | `kavach outline <file>` | A file's declarations without function bodies (13.3) |
 | `kavach query callers\|uses\|fails\|type\|find <name> [file]` | Ask the compiler where a name is used, what can touch a capability or fail with an error, a type's members, or declarations by name (13.2) |
 | `kavach context <name> [file] [--budget N]` | A declaration's code plus what it uses, within a token budget (13.4) |
-| `kavach mcp` | Serve `query`, `outline`, `context` and `check` to AI assistants over MCP, on stdin and stdout (13.8) |
+| `kavach mcp` | Serve `query`, `outline`, `context`, `check`, `test` and `run` to AI assistants over MCP, on stdin and stdout (13.8) |
 | `kavach api check` | Find breaking changes in `pub` signatures before a release (12.5) |
 | `kavach repl` / `kavach eval` | Try code interactively or evaluate one expression (10.9) |
 | `kavach --version` | Print the compiler's version and the commit it was built from: `kavach 0.2.0 (commit 8f8ae051)` |

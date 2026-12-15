@@ -200,7 +200,7 @@ The language itself keeps code short without making it cryptic: inferred local t
 ## 13.8 One guide and one server for every AI tool
 
 - **`llms.txt`:** a compact guide to the whole language, generated from this spec, under 4,000 tokens. An assistant reads it once instead of the full spec.
-- **`kavach mcp`:** a Model Context Protocol server exposing `query`, `outline`, `context`, `edit`, `check`, `test` and `run` as tools, so any AI assistant can use them directly. It runs locally; code never leaves the machine. A `run` or `test` that is still going after 30 seconds, or the call's own `time_limit`, is stopped at its next loop round or call, with exit code 124, and the answer says so: a model's code that never ends must not hold the server.
+- **`kavach mcp`:** a Model Context Protocol server exposing `query`, `outline`, `context`, `check`, `test` and `run` as tools, so any AI assistant can use them directly. *Not built yet:* `edit` (13.5). It runs locally; code never leaves the machine. A `run` or `test` that is still going after 30 seconds, or the call's own `time_limit`, is stopped at its next loop round or call, with exit code 124, and the answer says so: a model's code that never ends must not hold the server.
 
 ## 13.9 Always ready: the index
 
