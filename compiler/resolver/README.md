@@ -20,7 +20,8 @@ Field and method names (`order.total`) need types, so the type checker resolves 
 | `src/resolver.rs` | Scopes, definitions, lookups, error messages and suggestions |
 | `src/decls.rs` | Pass 1 collects top-level names (usable before they appear); pass 2 resolves each declaration |
 | `src/std_names.rs` | The standard library's public types in every module, and `use std.time.{Date, utc}` |
-| `src/walk.rs` | Statements, expressions, patterns |
+| `src/walk.rs` | Statements, expressions |
+| `src/patterns.rs` | Patterns: the names they bind, the variants they name |
 | `src/types.rs` | Written types, through their module for `orders.Order` |
 | `src/assignable.rs` | The assignment check: only `let` bindings change, with advice that fits a `const`, a parameter or a loop's name |
 | `src/offered.rs` | `pub(out)` (spec 10.1): an error in an application, and only these names of another package may be used |

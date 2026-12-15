@@ -173,7 +173,7 @@ impl Resolver {
                     kavach_ast::PatternKind::Binding(_) => {}
                     _ => {
                         let mut names = Vec::new();
-                        crate::walk::binding_names(pattern, &mut names);
+                        crate::patterns::binding_names(pattern, &mut names);
                         self.top_parts.extend(names);
                     }
                 }
