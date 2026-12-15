@@ -7,12 +7,13 @@
 
 use crate::checker::Checker;
 use crate::ty::Ty;
-use kavach_ast::{Code, Expr, ExprKind, Ident, StrPart};
+use kavach_ast::{Arg, Code, Expr, ExprKind, Ident, StrPart};
 
 impl Checker<'_> {
-    /// The error for `base.name(…)` with `given` arguments, where `recv`,
-    /// the type of `base`, has no method `name`.
-    pub(crate) fn no_method(&mut self, recv: &Ty, base: &Expr, name: &Ident, given: usize) -> Ty {
+    /// The error for `base.name(args)`, where `recv`, the type of `base`,
+    /// has no method `name`.
+    pub(crate) fn no_method(&mut self, recv: &Ty, base: &Expr, name: &Ident, args: &[Arg]) -> Ty {
+        let given = args.len();
         // `s.join("-")` on a `Stream<Int>`: the method is there, its items
         // lack what it asks (13.6).
         if let Some(why) = self.stream_item_lacks(recv, &name.name) {
@@ -26,12 +27,17 @@ impl Checker<'_> {
         }
         if !matches!(recv, Ty::Error | Ty::Var(_)) {
             let shown = self.show(recv);
-            let order = self.order_hint(recv, &name.name);
+            // `people.sort((a, b) => a.age - b.age)`, with no order.
+            let sort = matches!(recv, Ty::List(_)) && name.name == "sort";
+            let sort =
+                (sort.then(|| crate::what_to_write::sort_call(base, "sort", args))).flatten();
+            let order = sort.or_else(|| self.order_hint(recv, &name.name));
             let unordered = order.is_some();
             let hint = (self.dict_read_hint(base, recv, &name.name, given))
                 .or_else(|| crate::int_numbers::number_hint(recv, &name.name))
                 .or(order)
-                .or_else(|| crate::streams::needs_list(recv, base, &name.name));
+                .or_else(|| crate::streams::needs_list(recv, base, &name.name))
+                .or_else(|| self.unwrapped_method(recv, base, &name.name, args));
             let kavach = (crate::other_names::kavach_name(recv, &name.name))
                 .or(self.numpy_name(recv, &name.name))
                 .or(crate::table_methods::table_name(recv, &name.name));
@@ -48,7 +54,9 @@ impl Checker<'_> {
                 code,
                 match kavach {
                     Some(k) => {
-                        format!("`{shown}` has no method `{}`: Kavach's is `{k}`", name.name)
+                        // `a slice, `xs[a:b]``: the words bring their own quotes.
+                        let k = crate::other_names::quoted(k);
+                        format!("`{shown}` has no method `{}`: Kavach's is {k}", name.name)
                     }
                     None => match hint {
                         Some(hint) => format!("`{shown}` has no method `{}`: {hint}", name.name),

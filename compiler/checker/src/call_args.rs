@@ -72,7 +72,11 @@ impl Checker<'_> {
                             }
                             None => (
                                 Code::Arguments,
-                                format!("{owner} has no {what} `{}`", n.name),
+                                format!(
+                                    "{owner} has no {what} `{}`{}",
+                                    n.name,
+                                    self.request_help(callee, &n.name)
+                                ),
                             ),
                         };
                         self.error(n.span, code, message);

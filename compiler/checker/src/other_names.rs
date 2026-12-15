@@ -45,6 +45,13 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "strip" if text => "trim()",
         "isEmpty" | "empty" if sized => "is_empty()",
         "equals" | "Equals" => "==",
+        "toString" | "ToString" | "to_s" | "to_str" => "String(x)",
+        "padStart" | "rjust" | "zfill" if text => "pad_left(width, '0')",
+        "padEnd" | "ljust" if text => "pad_right(width, ' ')",
+        "trimStart" | "lstrip" if text => "trim_start()",
+        "trimEnd" | "rstrip" if text => "trim_end()",
+        "replaceAll" if text => "replace(old, new)",
+        "charAt" if text => "s[i]",
         "startswith" | "startsWith" if text => "starts_with(part)",
         "endswith" | "endsWith" if text => "ends_with(part)",
         "some" if walks => "any(test)",
@@ -57,10 +64,21 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
         "indexOf" if list || stream => "index_of(x)",
         "reversed" | "reverse" if list || text => "xs[::-1]",
         "slice" | "substring" | "substr" if list || text => "a slice, `xs[a:b]`",
+        "flat" | "flatten" if list => "collections.flatten(lists)",
+        "zip" if list => "collections.zip(xs, ys)",
         "take" if list || text => "a slice, `xs[:n]`",
         "skip" if list || text => "a slice, `xs[n:]`",
         "sorted" if list => "sort()",
         "join" | "await" | "get" | "result" if matches!(recv, Ty::Builtin("Task", _)) => "wait()",
         _ => return None,
     })
+}
+
+/// What [`kavach_name`] gives, in the message's quotes: the code, or the
+/// words with the code they bring quoted already.
+pub(crate) fn quoted(name: &str) -> String {
+    match name.starts_with("a slice, ") {
+        true => name.to_string(),
+        false => format!("`{name}`"),
+    }
 }

@@ -189,6 +189,7 @@ kavach check --format json
 | A written negative index | `not-kavach` | `xs[-1]`: write `xs[#1]` (2.19) |
 | `=` in a condition | `not-kavach` | `if x = 4`: write `==` (4.1) |
 | Something Kavach has taken away | `not-kavach` | `Int.parse(text)`: write `Int(text)` (12.7) |
+| A copy of an item or a field, changed and never read again (a warning) | `check` | `let t = todos[0]`, then `t.done = true`: write `todos[0].done = true` (6.1) |
 | An `is` check that is always true (a warning) | `check` | `n is Int` where `n` is an `Int` (2.15) |
 | A `pub(read)` field changed outside its type's module: assigned, changed in place, passed `inout` or set with `with` | `private` | `a.balance = 100`, `a.history.push(3)` (10.1) |
 | A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |
@@ -218,10 +219,11 @@ kavach check --format json
 | Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
 | A dict in brackets | `["Anna": 31]`, `[:]` | `{"Anna": 31}`, `{:}` (2.2) |
 | A function for what is a method or a conversion | `len(xs)`, `sorted(xs)`, `reversed(xs)`, `abs(x)`, `min(a, b)`, `append(xs, x)`, `str(x)`, `int(x)` | `xs.len()`, `xs.sort()`, `xs[::-1]`, `x.abs()`, `a.min(b)`, `xs.push(x)`, `String(x)`, `Int(x)` |
+| A function or object everyone knows from JavaScript or Python | `input()`, `parseInt(s)`, `range(3)`, `sum(xs)`, `enumerate(xs)`, `setTimeout(f, 100)`, `fetch(url)`, `open(path)`, `Math.round(x)`, `JSON.parse(s)`, `process.env`, `this.name` | `io.read_line()`, `Int(s) catch 0`, `0..3`, `xs.sum(x => x)`, `xs.enumerate()`, `time.sleep(100.ms)`, `http.get(url)`, `fs.read_text(path)`, `math.round(x)`, `json.parse(s)`, `env("PORT")`, `self.name`, with the `use` each needs |
 | f-strings, `r"…"`, `"""` | `f"{n} cups"` | `` `{n} cups` `` (1.7) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |
 
-Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
+Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `padStart` and `padEnd` name `pad_left` and `pad_right`; `toString` names `String(x)`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
 
 ```kavach
 let queue = ["Anna"]
@@ -233,6 +235,8 @@ print(queue.iter())         // error: no-method: a list has no method `iter`
 ```
 
 - When the compiler knows the fix (a typo, a missing `-> Int`, `const` that should be `let`, a missing `try`), the message includes it as an edit: the text to replace, what goes there, and whether it is `safe`. `kavach fix` applies every safe fix at once; a typo's closest name may not be the one meant, so that fix isn't safe.
+- A message about a type that doesn't fit ends with what to write, where that is known, with the program's own names: `'h'` for `"h"` where a `Char` goes, `json.of(todo)` where a `Json` goes, `n ?? ""` or `if let value = n { … }` for a value that may be `none`, `people.sort_by(a => a.age)` for `people.sort((a, b) => a.age - b.age)`.
+- A name's "never used" warning isn't shown on a line that has an error: most often the error is why.
 - The same messages are shown to people in the friendly form (with the caret under the problem).
 - A file with syntax errors gets only those. The later checks would report on code the parser couldn't read: a string left open turns the lines after it into text, so a name or a function length found there would mislead whoever fixes the first error, person or AI.
 

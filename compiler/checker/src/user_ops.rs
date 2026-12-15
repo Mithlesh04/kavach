@@ -238,13 +238,12 @@ impl Checker<'_> {
         let impls = self.impls(def, method);
         let Some((other, out, _)) = impls.first().cloned() else {
             let (ty, iface) = (self.show(lt), interface_of(method));
+            let help = (self.library_operator(op, l, r, lt))
+                .unwrap_or_else(|| format!("give it one by implementing `{iface}` (spec 2.16)"));
             self.error(
                 l.span,
                 Code::Operators,
-                format!(
-                    "`{ty}` has no `{}`: give it one by implementing `{iface}` (spec 2.16)",
-                    op.as_str()
-                ),
+                format!("`{ty}` has no `{}`: {help}", op.as_str()),
             );
             self.value(r, None);
             return Some(Ty::Error);

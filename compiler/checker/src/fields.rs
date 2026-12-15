@@ -152,10 +152,14 @@ impl Checker<'_> {
                 };
                 let message = match kavach {
                     Some(k) => format!(
-                        "`{shown}` has no field `{}`: Kavach's is the method `{k}`",
-                        name.name
+                        "`{shown}` has no field `{}`: Kavach's is the method {}",
+                        name.name,
+                        crate::other_names::quoted(k)
                     ),
-                    None => format!("`{shown}` has no field `{}`", name.name),
+                    None => {
+                        let help = self.dict_field(&inner, base, &name.name);
+                        format!("`{shown}` has no field `{}`{help}", name.name)
+                    }
                 };
                 let then = format!("$.{}", name.name);
                 let message = message + &self.unknown_help(&inner, base, "T", &then);

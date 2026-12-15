@@ -364,6 +364,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     let warnings = (resolution.warnings.iter())
         .filter(|w| !held.contains(&(w.span.start, w.span.end)))
         .filter(|w| !limits::unused_in(&made, w))
+        .filter(|w| !limits::unused_by_error(src, &checked.errors, w))
         .chain(&checked.warnings);
     messages.extend(warnings.map(|w| Message {
         severity: Severity::Warning,

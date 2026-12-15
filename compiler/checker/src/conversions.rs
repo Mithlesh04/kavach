@@ -139,7 +139,7 @@ impl Checker<'_> {
             if !reads_as(&literal, p) {
                 self.error(
                     text.span,
-                    Code::TypeMismatch, format!("`{literal}` is not a valid {name}, so `{name}(\"{literal}\")` would always fail"),
+                    Code::TypeMismatch, format!("`{literal}` is not a valid {name}, so `{name}(\"{literal}\")` would always fail. Text in a `let` is read while the program runs: `let text = \"{literal}\"`, then `{name}(text) catch …` (spec 2.1)"),
                 );
             }
             return Ty::Prim(p);

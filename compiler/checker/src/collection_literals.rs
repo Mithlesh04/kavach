@@ -63,7 +63,12 @@ impl Checker<'_> {
             if let Err(actual) = self.check_common(&mut common, value)
                 && self.tell_common(&mut common)
             {
+                let told = self.errors.len();
                 self.mismatch(value, &common.want, &actual);
+                // Functions of different types have a message of their own.
+                if !matches!(self.inf.resolve(&common.want), Ty::Fn(..)) {
+                    self.record_help(told, entries);
+                }
             }
             self.dict_of_functions_hint(before, value.span);
         }

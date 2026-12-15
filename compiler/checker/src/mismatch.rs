@@ -92,6 +92,7 @@ impl Checker<'_> {
         };
         // An `Unknown` fits nowhere else until its type is checked (2.23).
         let message = message + &self.unknown_help(&ga, e, &want, "…");
+        let message = message + &self.fit_help(e, &we, &ga);
         let message = match want == got {
             true => message + &self.modules_apart(&we, &ga),
             false => message,

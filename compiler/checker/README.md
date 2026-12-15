@@ -84,6 +84,8 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/changes.rs` | What changes a value in place: `items.push(x)` needs `items` to be a `let` (spec 2.2), so never a part of `self` (2.5) or a value nothing keeps |
 | `src/numbers.rs` | Number bounds: `T: Number` and `T: Floating`, `T(x)`, literals of type `T`, and the check that each call and value gives a number type (spec 2.9) |
 | `src/methods.rs` | Method calls: a type's own, built-ins, `.timeout(d)`, and fields holding functions (spec 3.4) |
+| `src/lost_changes.rs`, `lost_changes/` | A copy taken out of a list, dict or field, changed and never read again (spec 6.1): a warning; `written.rs` writes code for messages |
+| `src/what_to_write.rs` | What to write instead, at the end of a message, with the program's own names (spec 13.6): `'h'` for `"h"`, `sort_by` for a comparing function |
 | `src/no_method.rs` | The error for a method a type doesn't have: its code and what to write instead (spec 13.6) |
 | `src/collection_ext.rs` | Methods added to lists, dicts, sets and rings with `extend<T> [T]` (spec 2.5) |
 | `src/extend_names.rs` | What an `extend` may add (spec 2.5): no name the type has already, and a method only where its module is used |

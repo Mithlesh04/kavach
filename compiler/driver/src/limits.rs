@@ -43,6 +43,21 @@ pub(crate) fn unused_in(made: &[std::ops::Range<u32>], w: &kavach_resolver::Diag
     w.code == kavach_ast::Code::Unused && made.iter().any(|r| r.contains(&w.span.start))
 }
 
+/// Whether `w` is about an unused name (1.4) on a line with an error:
+/// `const total = xs.sum()` has no use yet as its value is wrong, and the
+/// error says it all.
+pub(crate) fn unused_by_error(
+    src: &str,
+    errors: &[kavach_resolver::Diagnostic],
+    w: &kavach_resolver::Diagnostic,
+) -> bool {
+    let one_line = |at: u32| {
+        let (a, b) = (at.min(w.span.start) as usize, at.max(w.span.start) as usize);
+        src.get(a..b).is_some_and(|between| !between.contains('\n'))
+    };
+    w.code == kavach_ast::Code::Unused && errors.iter().any(|e| one_line(e.span.start))
+}
+
 /// Checks one file: `items` are its items, `text` its text, which starts
 /// at `start` in `src`, the source of every file of the program.
 pub(crate) fn check(

@@ -288,7 +288,12 @@ impl Checker<'_> {
             };
             // `prices.sum()`: say what the call takes.
             if let Some(hint) = crate::list_edits::takes(&recv, base, name, args, m.params.len()) {
-                self.error(e.span, Code::Arguments, hint);
+                // A function of two items where `sort_by` takes one (13.6).
+                let code = match name.name.as_str() {
+                    "sort_by" => Code::TypeMismatch,
+                    _ => Code::Arguments,
+                };
+                self.error(e.span, code, hint);
                 for a in args {
                     self.value(&a.value, None);
                 }
@@ -406,6 +411,6 @@ impl Checker<'_> {
         for a in args {
             self.value(&a.value, None);
         }
-        self.no_method(&recv, base, name, args.len())
+        self.no_method(&recv, base, name, args)
     }
 }

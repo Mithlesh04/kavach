@@ -249,13 +249,9 @@ impl Checker<'_> {
                 if !self.is_nothing(&t) && !self.droppable(e) {
                     let ty = self.show(&t);
                     let (code, message) = match (&e.kind, name) {
-                        (ExprKind::Call { .. }, "main") => (
-                            Code::Unused,
-                            format!(
-                                "the result of {} is unused: use it, or write `const _ = …` to throw it away",
-                                self.describe(e)
-                            ),
-                        ),
+                        (ExprKind::Call { .. }, "main") => {
+                            (Code::Unused, self.unused_result(e, &t))
+                        }
                         (ExprKind::Call { .. }, _) => (
                             Code::Unused,
                             format!(
@@ -427,10 +423,7 @@ impl Checker<'_> {
         let spawned = matches!(e.kind, ExprKind::Spawn(..));
         if !self.is_nothing(&t) && !self.droppable(e) && !spawned {
             let message = match &e.kind {
-                ExprKind::Call { .. } => format!(
-                    "the result of {} is unused: use it, or write `const _ = …` to throw it away",
-                    self.describe(e)
-                ),
+                ExprKind::Call { .. } => self.unused_result(e, &t),
                 _ => "this value is unused".to_string(),
             };
             self.error(e.span, Code::Unused, message);

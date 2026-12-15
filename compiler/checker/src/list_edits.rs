@@ -30,6 +30,9 @@ pub(crate) fn takes(
     if list && args.len() > 1 && matches!(method.name.as_str(), "remove" | "remove_many") {
         return Some(several(base, &method.name, args));
     }
+    if list && matches!(method.name.as_str(), "sort" | "sort_by") {
+        return crate::what_to_write::sort_call(base, &method.name, args);
+    }
     if args.len() >= wanted {
         return None;
     }

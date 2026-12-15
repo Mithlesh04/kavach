@@ -44,7 +44,9 @@ impl Checker<'_> {
         let ret = self.ctx.as_ref().map_or(Ty::Error, |c| c.ret.clone());
         match value {
             Some(v) => {
-                self.check_expect(v, &ret);
+                let told = self.errors.len();
+                let given = self.check_expect(v, &ret);
+                self.no_arrow_help(told, &ret, &given);
                 let ctx = self.ctx.as_ref();
                 if !ctx.is_some_and(|c| c.ret_secret) {
                     let name = ctx.map_or(String::new(), |c| c.name.clone());

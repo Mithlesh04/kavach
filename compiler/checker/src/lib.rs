@@ -165,6 +165,7 @@ mod unknown_finds;
 mod unwraps;
 mod user_index;
 mod user_ops;
+mod what_to_write;
 mod where_bounds;
 mod with_records;
 mod written;
