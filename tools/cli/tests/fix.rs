@@ -164,3 +164,18 @@ fn a_tag_checkers_fix_is_applied() {
     );
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// A `const` changed by an assignment becomes a `let` (spec 12.7), as
+/// one changed by a method does.
+#[test]
+fn a_changed_const_becomes_a_let() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-fix-const-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let code = "fn main() {\n    const total = 1\n    total = 2\n    const xs = [1]\n    xs.push(total)\n    print(xs)\n}\n";
+    write(&dir.join("a.kav"), code);
+    let out = kavach(&dir, &["fix", "a.kav"]);
+    let fixed = fs::read_to_string(dir.join("a.kav")).unwrap();
+    let _ = fs::remove_dir_all(&dir);
+    assert_eq!(fixed, code.replace("const", "let"), "{}", text(&out));
+}

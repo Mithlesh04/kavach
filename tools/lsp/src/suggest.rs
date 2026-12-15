@@ -61,7 +61,10 @@ pub(crate) fn suggest(
             true,
         ));
     }
-    if message.contains("but it is a `const`: declare it with `let`") {
+    // A changed `const`: by a method, or by an assignment.
+    if message.contains("but it is a `const`: declare it with `let`")
+        || message.contains("is a `const`, so it can't change: declare it with `let`")
+    {
         let def = *c.resolution.uses.get(&((base + at) as u32))?;
         let declared = (c.resolution.defs[def].span?.start as usize).checked_sub(base)?;
         let from = text[..declared].rfind("const")?;
