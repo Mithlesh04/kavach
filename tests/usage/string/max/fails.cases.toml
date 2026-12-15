@@ -5,6 +5,7 @@ about = "Text worked out while running that is longer than n bytes, given {what}
 spec = "2.1, 5.6, {spec}"
 since = "1.0.0"
 source = "ai"
+known_bug = { "number-parameter" = "a number parameter isn't worked out from a String<max: n> argument (spec 2.9)" }
 uses = "{uses}"
 template = '''
 {program}

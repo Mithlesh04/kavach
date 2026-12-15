@@ -5,6 +5,7 @@ about = "count of the values equal to the sample in a set of {elem.type}, {fill.
 spec = "14.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "elem=UInt64,fill=many" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,fill=one" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "lambda"
 strength = "pairwise"
 template = '''

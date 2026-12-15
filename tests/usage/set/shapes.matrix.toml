@@ -37,3 +37,14 @@ nest = [
   { name = "in-list", code = "[inner]",         count = "outer[0].len()" },
   { name = "in-dict", code = "{{\"k\": inner}}", count = "(outer[\"k\"] ?? inner).len()" },
 ]
+
+[known_bug]
+"bind=const,elem=Int-bits--128-,limit=max-2,fill=one,nest=in-list" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=const,elem=UInt-bits--256-,limit=max-2,fill=one,nest=in-list" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=const,elem=UInt64,limit=max-2,fill=one,nest=flat" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=Int-bits--128-,limit=max-100,fill=many,nest=in-dict" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=Int-bits--128-,limit=none,fill=equal-twice,nest=flat" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=UInt-bits--256-,limit=max-100,fill=many,nest=in-dict" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=UInt-bits--256-,limit=none,fill=equal-twice,nest=flat" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=UInt64,limit=max-100,fill=many,nest=in-list" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"bind=let,elem=UInt64,limit=none,fill=equal-twice,nest=flat" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"

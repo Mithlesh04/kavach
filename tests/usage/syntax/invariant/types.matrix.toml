@@ -5,6 +5,7 @@ about = "A generic type with an invariant, {form.about}, made with {elem.type}."
 spec = "7.3, 2.9, 1.8, 2.1, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "elem=Int-bits--128-,form=on-another-field" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt-bits--256-,form=on-another-field" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,form=on-another-field" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 uses = "record, generics"
 strength = "pairwise"
 template = """

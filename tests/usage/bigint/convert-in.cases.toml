@@ -5,6 +5,7 @@ about = "BigInt of the {source} {value} is {shown}: whole numbers convert exactl
 spec = "2.1"
 since = "1.0.0"
 source = "ai"
+known_bug = { "Int-bits-128" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 template = '''
 fn widen(value: {source}) -> BigInt {
     BigInt(value)

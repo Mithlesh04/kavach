@@ -5,6 +5,7 @@ about = "`{line}` is refused when compiling: {why}."
 spec = "1.8, 2.2, 2.7"
 since = "1.0.0"
 source = "ai"
+known_bug = { "sort-list-of-dicts" = "the message has another code than the table's (spec 13.6)" }
 template = '''
 fn main() {{
     const prices = {{"tea": 4, "milk": 9}}

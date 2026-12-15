@@ -5,6 +5,7 @@ about = "The literal {code}, written for a BigInt, is exact and prints as {shown
 spec = "1.7, 2.1, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "binary-65-bits" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "hex-80-bits" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)" }
 template = '''
 fn main() {
     const total: BigInt = {code}

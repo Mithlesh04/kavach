@@ -25,4 +25,3 @@ rows = [
   ["read-for-its-first", "s.first()",        "no-method"],
   ["read-for-its-last",  "s.last()",         "no-method"],
 ]
-known_bug = { "compared" = "checker gives == on a stream the code type-mismatch, not operators (13.6)" }

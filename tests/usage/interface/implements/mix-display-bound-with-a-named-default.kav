@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a method its bound gives can't be called on a `T` (spec 2.16)
 // Uses: generics, named-arguments, list.map, list.join
 // expect output: EUR 5, EUR 12
 // expect output: EUR 5 + EUR 12

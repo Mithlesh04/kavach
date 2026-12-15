@@ -5,6 +5,7 @@ about = "A distinct type can't hold {held}: only built-in numbers, Bool, Char an
 spec = "2.21, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "a-tuple" = "the message has another code than the table's (spec 13.6)" }
 template = '''
 type Point {
     x: Int

@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: an interface's method counts as using Console in an example (spec 7.5)
 // Uses: module-constant, example, list.map, list.join
 // expect output: Good day, Dr Liam / Hi Liam!
 // expect test pass

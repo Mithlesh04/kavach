@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: require
-// Known-bug: not built (spec 14.38)
 // expect compile error
 
 use std.video

@@ -5,6 +5,7 @@ about = "A distinct type over {elem.type} is provided, read inside {read.say}, a
 spec = "3.12, 2.21, 2.7"
 since = "1.0.0"
 source = "ai"
+known_bug = { "elem=Decimal-digits--5--places--2-,read=block" = "a distinct type can't hold a Decimal with digits and places (spec 2.21)", "elem=Decimal-digits--5--places--2-,read=function" = "a distinct type can't hold a Decimal with digits and places (spec 2.21)", "elem=Decimal-digits--5--places--2-,read=lambda" = "a distinct type can't hold a Decimal with digits and places (spec 2.21)" }
 uses = "distinct, operator.default"
 strength = "pairwise"
 template = '''

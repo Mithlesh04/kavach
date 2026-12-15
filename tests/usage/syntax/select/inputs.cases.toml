@@ -5,6 +5,7 @@ about = "A select whose {what}."
 spec = "9.10, 9.4, 14.4, 2.4, 2.19"
 since = "1.0.0"
 source = "ai"
+known_bug = { "after-a-named-duration" = "`after` and a name read `name => …` as a lambda (spec 9.10)" }
 uses = "sender.put, receiver.take, receiver.try_take, operator.default, record, list.index, template, std.time.Duration"
 template = '''
 {top}fn main() {

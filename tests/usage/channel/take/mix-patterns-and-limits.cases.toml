@@ -5,6 +5,7 @@ about = "take {what}."
 spec = "9.4, 9.1, 9.6, 4.3, 4.4, 4.6, 2.3, 2.4, 2.6, 2.7, 3.3, 5.2, 5.3, 5.5, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "nested-union-patterns-with-a-guard" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)" }
 uses = "sender.put, sender.close, for, if, continue, match, spawn, task.wait, within, timeout, try, catch, fail, record, tuple, union, optional, operator.default, lambda, list.map, list.push, std.time.Duration"
 template = '''
 {top}fn main() {

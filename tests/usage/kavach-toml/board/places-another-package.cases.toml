@@ -5,6 +5,7 @@ about = "The no_heap profile covers {what}: the function that needs the heap is 
 spec = "10.19, 10.12, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "board-package-function" = "not built for boards yet (spec 10.19)" }
 uses = "kavach-toml.dependencies, kavach-toml.package.unsafe, kavach-toml.c.sources, use, pub(out), list.push"
 stages = "check"
 template = '''

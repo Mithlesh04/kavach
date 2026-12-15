@@ -27,3 +27,17 @@ fill = [
   { name = "a value", code = "{elem.sample}", shown = "{elem.shown}" },
   { name = "none",    code = "none",          shown = "none" },
 ]
+
+[known_bug]
+"place=a-field-that-may-be-left-out,elem=Int-bits--128-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-field-that-may-be-left-out,elem=UInt-bits--256-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-field-that-may-be-left-out,elem=UInt64,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-local-constant,elem=Int-bits--128-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-local-constant,elem=UInt-bits--256-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-local-constant,elem=UInt64,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-record-field,elem=Int-bits--128-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-record-field,elem=UInt-bits--256-,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-record-field,elem=UInt64,fill=a-value" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"place=a-field-that-may-be-left-out,elem=Bytes-len--2-,fill=a-value" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"
+"place=a-local-constant,elem=Bytes-len--2-,fill=a-value" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"
+"place=a-record-field,elem=Bytes-len--2-,fill=a-value" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"

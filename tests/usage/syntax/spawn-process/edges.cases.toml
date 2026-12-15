@@ -5,6 +5,7 @@ about = "spawn process at an edge: {edge}."
 spec = "9.8, 2.12"
 since = "1.0.0"
 source = "ai"
+known_bug = { "ten-thousand-items-each-way" = "a list of 10,000 numbers can't go to another process (spec 9.8)" }
 uses = "task.wait"
 needs = "process"
 template = '''

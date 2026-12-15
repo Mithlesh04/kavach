@@ -6,12 +6,17 @@
 // Source: ai
 // Schema: 1
 // Uses: names
-// Stages: fmt
-// Fix:
+// Command: kavach fmt
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// Expect-file: src/main.kav
 //     fn main() {
 //         const totalPrice = 138
 //         print(totalPrice)
 //     }
+// expect exit: 0
 
 fn main() {
 const totalPrice = 138

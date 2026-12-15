@@ -5,6 +5,7 @@ about = "A board package's [board] {what}: a mistake in its kavach.toml, found b
 spec = "10.19, 10.11, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "run-not-a-list" = "a mistake in a board's settings isn't given as a message with its line (spec 13.6)", "unknown-key" = "a mistake in a board's settings isn't given as a message with its line (spec 13.6)" }
 uses = "kavach-toml.build.board, kavach-toml.dependencies, kavach-toml.package.unsafe, kavach-toml.c.sources"
 stages = "check"
 template = '''

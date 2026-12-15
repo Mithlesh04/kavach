@@ -5,6 +5,7 @@ about = "{mistake}: one mistake, refused when compiling with its 13.6 code."
 spec = "5, 5.1, 5.2, 5.3, 5.4, 5.5, 2.7, 3.4, 8.8, 9.1, 9.6, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "match-on-a-task-error-without-a-catch-all" = "the message has another code than the table's (spec 13.6)", "variant-without-its-type-on-an-error" = "the message has another code than the table's (spec 13.6)" }
 uses = "fail, try, catch, match, template, operator.default, function-values, record, spawn, task.wait, timeout, agent"
 template = '''
 type Problem = TooBig(size: Int) | Empty

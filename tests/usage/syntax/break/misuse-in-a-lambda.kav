@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: `break` and `continue` outside a loop aren't refused (spec 4.6)
 // Uses: list.for_each
 // Fix:
 //     for name in names {

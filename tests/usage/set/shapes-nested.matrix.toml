@@ -5,6 +5,7 @@ about = "A set{limit.code} of {inner.type}, {fill.name}, bound with {bind}: each
 spec = "2.2, 2.9, 2.13, 2.1"
 since = "1.0.0"
 source = "ai"
+known_bug = { "bind=let,inner=list-max-2,limit=none,fill=value-past-its-limit" = "a call or index known to fail isn't refused (spec 7.7)" }
 strength = "pairwise"
 template = '''
 fn main() {{

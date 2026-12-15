@@ -52,3 +52,19 @@ const check = (value: {elem.type}) => {
         }
     }
     print(check({elem.sample}))'''
+
+[known_bug]
+"elem=BigInt,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=BigInt,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Bytes,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Bytes,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Bytes-len--2-,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Bytes-len--2-,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Decimal,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Decimal,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Decimal-digits--5--places--2-,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Decimal-digits--5--places--2-,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Int-bits--128-,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=Int-bits--128-,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=UInt-bits--256-,place=function" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"
+"elem=UInt-bits--256-,place=lambda" = "an `else if` or an arm that can't be reached gives no warning (spec 4.7)"

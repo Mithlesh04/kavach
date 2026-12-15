@@ -5,6 +5,7 @@ about = "A nested pattern at an edge: {what}."
 spec = "1.12, 2.2, 2.3, 2.7, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "rest-empty-inside-a-tuple" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "underscore-at-every-level" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)" }
 uses = "tuple, list, dict, record, optional"
 template = '''
 {top}fn main() {

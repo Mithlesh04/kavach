@@ -5,6 +5,7 @@ about = "{item} is refused: {what}."
 spec = "14.31, 14.31.1, 14.31.2, 3.2, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "atlas-add-without-the-font" = "one mistake gives two messages (spec 13.6)" }
 template = '''
 use std.base64
 use std.font

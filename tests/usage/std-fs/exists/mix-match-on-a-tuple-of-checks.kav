@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)
 // Uses: match, tuple, std.fs.write_text, std.fs.create_dir, std.fs.remove_all
 // Needs: files
 // expect output: stopped

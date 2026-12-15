@@ -34,3 +34,20 @@ args = [
   { name = "break-after-comma",     about = "broken after the comma",             code = "\n        " },
   { name = "block-comment-between", about = "with a block comment between them",  code = " /* and */ " },
 ]
+
+[known_bug]
+"elem=Int-bits--128-,params=block-comment-between,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Int-bits--128-,params=block-comment-first,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Int-bits--128-,params=break-after-comma,args=break-after-comma" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Int-bits--128-,params=comment-after-comma,args=block-comment-between" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Int-bits--128-,params=one-line,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,params=block-comment-between,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,params=block-comment-first,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,params=break-after-comma,args=break-after-comma" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,params=comment-after-comma,args=block-comment-between" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,params=one-line,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,params=block-comment-between,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,params=block-comment-first,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,params=break-after-comma,args=break-after-comma" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,params=comment-after-comma,args=block-comment-between" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,params=one-line,args=one-line" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"

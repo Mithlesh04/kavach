@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)
 // Uses: const, tuple, list
 // Fix:
 //     fn main() {

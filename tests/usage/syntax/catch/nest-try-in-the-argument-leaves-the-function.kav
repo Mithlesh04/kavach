@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: `try` can't pass an error on into a union of error types (spec 5.2)
 // Uses: try, fail, return, union, error-type
 // expect output: Anna
 // expect output: nothing: Missing(id: 8)

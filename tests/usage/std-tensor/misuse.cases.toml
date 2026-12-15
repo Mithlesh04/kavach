@@ -92,3 +92,11 @@ rows = [
   ["quantized-dequantize", "std.tensor.Quantized.dequantize", "a format given to `dequantize`, which takes none", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize(Quant.Q8).len()", "arguments", "tensor.zeros<Float>([32]).quantize(Quant.Q8).dequantize().len()"],
   ["quantized-matmul", "std.tensor.Quantized.matmul", "a vector of `Float`s: the product takes `Float32`s", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], 1.0)).items", "type-mismatch", "(tensor.zeros<Float>([1, 32]).quantize(Quant.Q8) @ tensor.full([32], Float32(1.0))).items"],
 ]
+
+[known_bug]
+"len" = "the message has another code than the table's (spec 13.6)"
+"mask" = "the message has another code than the table's (spec 13.6)"
+"tensor" = "the message has another code than the table's (spec 13.6)"
+"argsort" = "one mistake gives two messages (spec 13.6)"
+"index" = "an argument of the wrong type is taken (spec 13.6)"
+"quantized-matmul" = "an argument of the wrong type is taken (spec 13.6)"

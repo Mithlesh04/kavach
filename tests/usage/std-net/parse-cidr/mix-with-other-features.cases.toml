@@ -5,6 +5,7 @@ about = "net.parse_cidr's networks are used {how}."
 spec = "14.10, 1.13, 2.2, 2.4, 2.6, 2.7, 2.20, 4.2, 4.3, 4.4, 5.3"
 since = "1.0.0"
 source = "ai"
+known_bug = { "in-a-frozen-list-read-with-any" = "a frozen Cidr can't be asked `contains` (spec 2.20)" }
 uses = "std.net.parse_ip, std.net.Cidr.contains, for"
 template = '''
 use std.net

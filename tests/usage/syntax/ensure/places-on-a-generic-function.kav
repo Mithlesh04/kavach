@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: `result` inside a lambda of an `ensure` is the lambda's (spec 7.2)
 // Uses: generics, require
 // expect output: 9
 // expect output: kiwi

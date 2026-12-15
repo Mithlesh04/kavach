@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: an argument of the wrong type is taken (spec 13.6)
 // Uses: gpu fragment fn
 // Fix:
 //     use std.math

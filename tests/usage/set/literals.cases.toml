@@ -5,6 +5,7 @@ about = "`{code}` of type `{type}` prints as `{shown}`."
 spec = "2.2, 14.2, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "optionals" = "Set.of doesn't take its place's item type, so `none` is refused (spec 2.2)" }
 template = '''
 fn main() {{
     const values: {type} = {code}

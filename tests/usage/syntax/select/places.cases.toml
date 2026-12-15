@@ -5,6 +5,7 @@ about = "A select {what}."
 spec = "9.10, 9.4, 9.7, 9.1, 3.1, 4.3, 4.4, 4.5, 2.5"
 since = "1.0.0"
 source = "ai"
+known_bug = { "a-while-loop-merging-two-channels" = "an assignment can't be an arm of a select (spec 9.10)" }
 uses = "sender.put, sender.close, receiver.take, receiver.try_take, operator.default, fn, while, for, spawn, task.wait, catch, match, record.methods, template, std.time.Duration"
 template = '''
 {top}fn main() {

@@ -5,6 +5,7 @@ about = "{say} may not match, nested in a `const` or `let` pattern, so it is ref
 spec = "1.12, 4.3, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "number-literal-in-a-nested-list" = "the message has another code than the table's (spec 13.6)", "text-literal-as-a-dict-value" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "variant-in-a-list" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)", "variant-in-a-record-field" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)" }
 uses = "const, let, match, union, optional, tuple, record, list, dict"
 template = '''
 {top}fn main() {

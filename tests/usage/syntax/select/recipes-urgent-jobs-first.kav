@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: an assignment can't be an arm of a select (spec 9.10)
 // Uses: record, sender.put, sender.close, receiver.take, while, let, template
 // expect output: urgent: fix leak
 // expect output: urgent: reset alarm

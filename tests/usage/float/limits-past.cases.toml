@@ -5,6 +5,7 @@ about = "The literal {code} is past {type}'s largest value, so giving it to a {t
 spec = "2.1"
 since = "1.0.0"
 source = "ai"
+known_bug = { "Float-above" = "a call or index known to fail isn't refused (spec 7.7)", "Float-below" = "a call or index known to fail isn't refused (spec 7.7)" }
 template = '''
 fn main() {
     const reading: {type} = {code}       // error: type-mismatch

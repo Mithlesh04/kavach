@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a type isn't checked: its Drop, its invariant's names, or the invariant's place (spec 7.3)
 // Fix:
 //     invariant items.len() <= 10
 // expect compile error

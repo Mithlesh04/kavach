@@ -7,7 +7,7 @@ since = "1.0.0"
 source = "ai"
 uses = "kavach-toml.dependencies, kavach-toml.package.unsafe, kavach-toml.c.sources, {uses}"
 stages = "check"
-known_bug = { "list-in-a-record" = "not built (spec 10.19)", "list-given-back" = "not built (spec 10.19)", "list-of-text" = "not built (spec 10.19)", "text-upper" = "not built (spec 10.19)" }
+known_bug = { "list-in-a-record" = "not built (spec 10.19)", "list-of-text" = "not built (spec 10.19)", "text-upper" = "not built (spec 10.19)" }
 template = '''
 {program}
 '''

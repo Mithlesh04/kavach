@@ -5,6 +5,7 @@ about = "count over {values} with `{f}` is {shown}."
 spec = "14.2, 2.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "optionals" = "Set.of doesn't take its place's item type, so `none` is refused (spec 2.2)" }
 template = '''
 fn main() {{
     const values: {type} = {values}

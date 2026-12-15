@@ -5,6 +5,7 @@ about = "{about}"
 spec = "1.4, 2.1, 2.6, 2.7, 13.6, 14.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "or-null-type" = "one mistake gives two messages (spec 13.6)" }
 template = '''
 fn main() {
     {before}

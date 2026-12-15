@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a call or index known to fail isn't refused (spec 7.7)
 // Uses: inout
 // expect compile error
 

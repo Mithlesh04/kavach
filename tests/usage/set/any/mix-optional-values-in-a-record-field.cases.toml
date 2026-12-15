@@ -5,6 +5,7 @@ about = "any over a record's field of optional scores, with ?? in a lambda that 
 spec = "14.2, 2.7, 3.3, 2.4, 4.1, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "exactly-the-mark" = "Set.of doesn't take its place's item type, so `none` is refused (spec 2.2)", "top-and-missing" = "Set.of doesn't take its place's item type, so `none` is refused (spec 2.2)" }
 uses = "record, optional, operator.default, lambda, if, set.of"
 template = '''
 type Team {

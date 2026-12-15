@@ -5,6 +5,7 @@ about = ".value of a distinct {type} is a {type}, and prints as {shown}."
 spec = "2.21, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "Decimal<digits: 5, places: 2>" = "a distinct type can't hold a Decimal with digits and places (spec 2.21)" }
 template = '''
 type Held = distinct {type}
 

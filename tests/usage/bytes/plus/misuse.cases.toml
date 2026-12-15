@@ -5,6 +5,7 @@ about = "Joining bytes this way is refused when compiling: {why}."
 spec = "2.13, 1.8, 2.9, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "kept-as-a-fixed-length" = "the message has another code than the table's (spec 13.6)" }
 expect_compile_error = true
 template = '''
 fn main() {

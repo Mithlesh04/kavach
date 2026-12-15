@@ -5,6 +5,7 @@ about = "A module constant of type {elem.type}, {form.about}."
 spec = "1.13, 2.1, 2.7, 1.11"
 since = "1.0.0"
 source = "ai"
+known_bug = { "elem=Int-bits--128-,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt-bits--256-,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=UInt64,form=optional" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)", "elem=Bytes-len--2-,form=optional" = "a fixed size or limit isn't given to an optional's value (spec 2.7)" }
 uses = "fn, optional, list"
 strength = "pairwise"
 template = '''

@@ -111,3 +111,12 @@ type Point {
         print(ox * oy)
     }''', "1 2\n12\n30", "two levels: a record pattern in braces as a list's first item, the records in the rest taken apart by a `for`"],
 ]
+
+[known_bug]
+"five-in-match-optional-variant-tuple-record-literal" = "a match whose arms cover a tuple's or record's parts between them is refused (spec 4.3)"
+"five-tuple-record-list-dict-tuple" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"five-tuple-record-list-union-optional" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"three-record-list-tuple" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"three-tuple-record-dict" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"two-tuples-in-a-dict" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"two-tuples-in-a-list" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"

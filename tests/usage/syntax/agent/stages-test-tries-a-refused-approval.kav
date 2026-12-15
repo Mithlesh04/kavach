@@ -6,7 +6,6 @@
 // Source: ai
 // Schema: 1
 // Uses: approve, capability, can, catch, panic
-// Known-bug: not built (spec 11.6)
 // expect output: refunded 40
 // expect test fail
 

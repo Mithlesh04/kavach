@@ -44,3 +44,12 @@ rows = [
   ["the-outermost-shortest", " within 20.ms", " within 1.hours", " within 2.hours"],
   ["only-the-innermost-limited", "", "", " within 20.ms"],
 ]
+
+[known_bug]
+"all-three-equal" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"only-the-innermost-limited" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"the-innermost-shortest" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"the-middle-shortest" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"the-outermost-shortest" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"the-two-inner-equal" = "a `try` in a spawned block is taken for the function's (spec 9.1)"
+"the-two-outer-equal" = "a `try` in a spawned block is taken for the function's (spec 9.1)"

@@ -5,6 +5,7 @@ about = "An if let at an edge: {edge}."
 spec = "4.2, 2.7, 4.1, 1.4"
 since = "1.0.0"
 source = "ai"
+known_bug = { "an-optional-of-an-optional-is-one" = "`T??` doesn't parse, and an optional inside an optional isn't made one (spec 2.7)" }
 uses = "optional"
 template = """
 fn main() {

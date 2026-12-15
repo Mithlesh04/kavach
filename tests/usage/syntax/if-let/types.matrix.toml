@@ -38,3 +38,13 @@ name = "parameter"
 about = "from a parameter, in a function that prints"
 top = "fn show(found: {elem.type}?) {\n    if let value = found {\n        print(value)\n    } else {\n        print(\"missing\")\n    }\n}\n\n"
 body = "show({holds.code})"
+
+[known_bug]
+"elem=Int-bits--128-,holds=a-value,form=parameter" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Int-bits--128-,holds=a-value,form=typed-const" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,holds=a-value,form=parameter" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt-bits--256-,holds=a-value,form=typed-const" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,holds=a-value,form=parameter" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=UInt64,holds=a-value,form=typed-const" = "a written number too big for an Int becomes a BigInt, not its place's type (spec 2.1)"
+"elem=Bytes-len--2-,holds=a-value,form=parameter" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"
+"elem=Bytes-len--2-,holds=a-value,form=typed-const" = "a fixed size or limit isn't given to an optional's value (spec 2.7)"

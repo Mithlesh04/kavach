@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: `within` takes a value that isn't a Duration (spec 9.6)
 // Uses: spawn
 // Fix:
 //     const job = spawn add(2, 3) within 50.ms

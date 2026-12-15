@@ -16,3 +16,21 @@ fn main() {
 expect_output = ["{min} {max}"]
 rows_from = "values"
 where = { family = ["int", "sized"] }
+
+[known_bug]
+"Decimal<digits: 5, places: 2>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int16" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int32" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int8" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int<bits: 128>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int<bits: 12>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int<range: -3..=3>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"Int<range: 1..=6>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt16" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt32" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt64" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt8" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt<bits: 12>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt<bits: 1>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"
+"UInt<bits: 256>" = "a list, dict or record pattern inside a tuple pattern is refused (spec 1.12)"

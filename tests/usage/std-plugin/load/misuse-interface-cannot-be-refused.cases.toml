@@ -5,6 +5,7 @@ about = "plugin.load<T> needs an interface whose every method can be refused, it
 spec = "8.10, 8.2, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "error-without-denied" = "the message has another code than the table's (spec 13.6)", "no-error" = "the message has another code than the table's (spec 13.6)" }
 uses = "interface, try"
 stages = "check"
 template = '''

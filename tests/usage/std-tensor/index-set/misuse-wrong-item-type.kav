@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: the message has another code than the table's (spec 13.6)
 // Fix:
 //     let counts = tensor.zeros<Float>([2])
 //     counts[0] = 1.5

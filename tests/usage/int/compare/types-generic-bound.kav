@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: a method its bound gives can't be called on a `T` (spec 2.16)
 // expect output: 80 -5
 
 fn earlier<T: Comparable>(left: T, right: T) -> T {

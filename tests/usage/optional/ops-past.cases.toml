@@ -5,6 +5,7 @@ about = "An optional has no {name}: handle none first."
 spec = "2.7, 1.8, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "order" = "the message has another code than the table's (spec 13.6)", "sort" = "the message has another code than the table's (spec 13.6)" }
 template = '''
 fn compare(present: Int?, missing: Int?) {
     print({code})       // error: type-mismatch

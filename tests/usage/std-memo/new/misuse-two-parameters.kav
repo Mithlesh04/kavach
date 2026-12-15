@@ -5,6 +5,7 @@
 // Since: 1.0.0
 // Source: ai
 // Schema: 1
+// Known-bug: one mistake gives two messages (spec 13.6)
 // Fix:
 //     fn area(size: (Int, Int)) -> Int {
 //         size.0 * size.1

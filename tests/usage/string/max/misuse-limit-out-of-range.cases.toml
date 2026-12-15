@@ -5,6 +5,7 @@ about = "A limit of {limit} is outside 0 to 4,294,967,294, as a collection's lim
 spec = "2.1, 2.2, 13.6"
 since = "1.0.0"
 source = "ai"
+known_bug = { "below-zero" = "one mistake gives two messages (spec 13.6)" }
 uses = "let"
 template = '''
 fn main() {

@@ -5,6 +5,7 @@ about = "A function parameter is given {input}."
 spec = "3.4, 3.3, 2.5, 2.7, 2.9, 4.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "a-static-function-of-a-type" = "a type's function can't be used as a value (spec 3.4)" }
 uses = "lambda, record, generics, if let, optional"
 template = """
 fn apply(f: fn(Int) -> Int, n: Int) -> Int {

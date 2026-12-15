@@ -5,6 +5,7 @@ about = "{func} works in a function generic over Floating, for a Float and a Flo
 spec = "14.5, 2.9, 14.2"
 since = "1.0.0"
 source = "ai"
+known_bug = { "abs" = "`math` functions refuse a `T: Floating` (spec 2.9)", "clamp" = "`math` functions refuse a `T: Floating` (spec 2.9)" }
 uses = "generics, float.near"
 template = '''
 use std.math

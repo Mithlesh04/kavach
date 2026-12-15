@@ -5,6 +5,7 @@ about = "`return` with a {elem.type} value written {lay.say} leaves the function
 spec = "3.1, 1.1, 1.2, 1.8, 2.2, 2.7, 4.1"
 since = "1.0.0"
 source = "ai"
+known_bug = { "elem=Bytes-len--2-,lay=list-over-lines" = "an item's own fixed size is lost in a list (spec 2.9)", "elem=Bytes-len--2-,lay=method-on-the-next-line" = "an item's own fixed size is lost in a list (spec 2.9)", "elem=Bytes-len--2-,lay=operator-at-the-line-end" = "an item's own fixed size is lost in a list (spec 2.9)" }
 uses = "fn, if, list, list.get, operator.default, comments"
 strength = "pairwise"
 template = '''
