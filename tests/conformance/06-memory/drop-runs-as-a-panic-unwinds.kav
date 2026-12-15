@@ -7,7 +7,9 @@
 // expect output: released kept
 // expect output: main goes on
 // expect stderr: panic: index 3 is out of range: the list has 1 item
-// expect stderr:   at drop-runs-as-a-panic-unwinds.kav:25
+// expect stderr:   at drop-runs-as-a-panic-unwinds.kav:27
+// expect stderr:   at drop-runs-as-a-panic-unwinds.kav:32
+// expect stderr:   at drop-runs-as-a-panic-unwinds.kav:36
 
 type Guard: Drop {
     name: String

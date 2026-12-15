@@ -3,7 +3,8 @@
 // expect output: before
 // expect panic
 // expect stderr: panic: index 5 is out of range: the list has 3 items
-// expect stderr:   at a-panic-in-a-spawned-argument-happens-at-the-spawn.kav:16
+// expect stderr:   at a-panic-in-a-spawned-argument-happens-at-the-spawn.kav:17
+// expect stderr:   at a-panic-in-a-spawned-argument-happens-at-the-spawn.kav:23
 
 fn first(n: Int) -> Int {
     print("the task runs")

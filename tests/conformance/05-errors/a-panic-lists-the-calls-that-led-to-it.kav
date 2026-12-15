@@ -1,0 +1,32 @@
+// Rule: under a panic's place, `kavach run` prints the place of each call that led there, innermost first: calls of functions, methods and lambdas, calls on one line once, and never a value.
+// Spec: 5.6
+// expect panic: index 3 is out of range
+// expect stderr: panic: index 3 is out of range: the list has 2 items
+// expect stderr:   at a-panic-lists-the-calls-that-led-to-it.kav:13
+// expect stderr:   at a-panic-lists-the-calls-that-led-to-it.kav:20
+// expect stderr:   at a-panic-lists-the-calls-that-led-to-it.kav:25
+// expect stderr:   at a-panic-lists-the-calls-that-led-to-it.kav:24
+// expect stderr:   at a-panic-lists-the-calls-that-led-to-it.kav:31
+
+fn price(prices: [Int], at: Int, password: String) -> Int {
+    // `password` is never shown.
+    prices[at] + password.len()
+}
+
+type Shop {
+    prices: [Int]
+
+    fn total(self, rows: [Int]) -> Int {
+        rows.map(r => price(self.prices, r, "hunter2")).sum(x => x)
+    }
+
+    fn totals(self, orders: [[Int]]) -> [Int] {
+        orders.map(rows => {
+            self.total(rows)
+        })
+    }
+}
+
+fn main() {
+    print(Shop(prices: [4, 5]).totals([[0, 1], [0, 3]]))
+}

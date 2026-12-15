@@ -5,7 +5,8 @@
 // expect output: true
 // expect output: main goes on
 // expect stderr: panic: index 5 is out of range: the list has 3 items
-// expect stderr:   at a-panic-stops-only-its-task.kav:13
+// expect stderr:   at a-panic-stops-only-its-task.kav:14
+// expect stderr:   at a-panic-stops-only-its-task.kav:18
 
 fn fifth(items: [Int]) -> Int {
     // The task stops here: nothing after it in the task runs.
@@ -21,6 +22,6 @@ fn main() {
         err(e) => `{e}`
     }
     print(shown.starts_with("panicked: index 5 is out of range: the list has 3 items at "))
-    print(shown.ends_with("a-panic-stops-only-its-task.kav:13"))
+    print(shown.ends_with("a-panic-stops-only-its-task.kav:14"))
     print("main goes on")
 }

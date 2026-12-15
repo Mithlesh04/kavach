@@ -3,9 +3,10 @@
 // expect output: dropping guard
 // expect exit: 101
 // expect stderr: panic: index 3 is out of range: the list has 1 item
-// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:23
+// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:24
+// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:28
 // expect stderr: panic: index 7 is out of range: the list has 1 item
-// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:16
+// expect stderr:   at a-drop-that-panics-while-unwinding-ends-the-program.kav:17
 
 type Bad: Drop {
     name: String

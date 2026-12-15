@@ -3,7 +3,9 @@
 // expect output: 160500
 // expect output: 160501
 // expect stderr: panic: stopped at update 500
-// expect stderr:   at a-panic-in-one-update-loses-no-other-tasks-update.kav:10
+// expect stderr:   at a-panic-in-one-update-loses-no-other-tasks-update.kav:12
+// expect stderr:   at a-panic-in-one-update-loses-no-other-tasks-update.kav:19
+// expect stderr:   at a-panic-in-one-update-loses-no-other-tasks-update.kav:30
 
 fn step(n: Int, i: Int, stop_at: Int) -> Int {
     if i == stop_at {

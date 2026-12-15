@@ -5,12 +5,17 @@
 //! Where a panic is shown (spec 5.6): a panic in the standard library's
 //! own code points at the program's call into it, the line a person can
 //! change, with the library's line under it, as native code does
-//! (`passes/src/caller_lines.rs`). An error `main` returns shows the
-//! `try`s it passed through, its error trace (spec 5.8).
+//! (`passes/src/caller_lines.rs`). Under it come the calls that led
+//! there, kept only while a panic leaves them (decision 0293). An error
+//! `main` returns shows the `try`s it passed, its error trace (5.8).
 
 use crate::interp::Interp;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{FnDecl, Span};
+
+/// How many of the calls that led to a panic are shown at each end: of a
+/// deep recursion, those between are only counted.
+const SHOWN: usize = 10;
 
 /// What a panic leaves behind for its report (spec 5.6, 14.30).
 #[derive(Default)]
@@ -20,6 +25,9 @@ pub(crate) struct PanicTrail {
     /// For a panic in the standard library's code: the program's call it
     /// shows, and where in the library it happened.
     pub(crate) inside: Option<(Span, Span)>,
+    /// The program's calls the panic left, innermost first, each with the
+    /// call depth it was made at.
+    places: Vec<(usize, Span)>,
     /// The error trace: the last error a `try` passed on, by its hash,
     /// and each `try` it passed, innermost first, with its call depth.
     pub(crate) error: u64,
@@ -40,8 +48,28 @@ impl<'a> Interp<'a> {
         let ours = self.c.in_std(at.start) && !self.c.in_std(call.start);
         if ours {
             self.panic_trail.inside = Some((call, at));
+        } else if call != f.name.span {
+            // Not `main`'s own start, which no line of the program calls.
+            self.note_call(call);
         }
         Err(Flow::Panic(message, if ours { call } else { at }))
+    }
+
+    /// A panic leaves the call at `call`: a line of its report, unless the
+    /// call is in the standard library's code. One from no shallower a
+    /// call than the last is another panic's, and starts anew.
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn note_call(&mut self, call: Span) {
+        if self.c.in_std(call.start) {
+            return;
+        }
+        let depth = self.frames.len();
+        let places = &mut self.panic_trail.places;
+        if places.last().is_some_and(|(d, _)| *d <= depth) {
+            places.clear();
+        }
+        places.push((depth, call));
     }
 
     /// `try` at `at` passes `err` on: a place of its error trace, unless
@@ -87,7 +115,8 @@ impl<'a> Interp<'a> {
     }
 
     /// The lines a panic at `at` prints: `panic: …`, `  at file:line`,
-    /// and `  inside std/…:line` when it happened in the library's code.
+    /// `  inside std/…:line` when it happened in the library's code, and
+    /// `  at file:line` for each call that led there, innermost first.
     pub(crate) fn panic_lines(&mut self, message: &str, at: Span) -> String {
         let (path, line) = self.c.shown_location(at.start);
         let mut shown = format!("panic: {message}\n  at {path}:{line}\n");
@@ -96,6 +125,23 @@ impl<'a> Interp<'a> {
         {
             let (path, line) = self.c.shown_location(lib.start);
             shown.push_str(&format!("  inside {path}:{line}\n"));
+        }
+        let calls = std::mem::take(&mut self.panic_trail.places);
+        let mut above = (path, line);
+        for (i, (_, call)) in calls.iter().enumerate() {
+            let left_out = calls.len().saturating_sub(2 * SHOWN);
+            if left_out > 0 && i == SHOWN {
+                shown.push_str(&format!("  … {left_out} more calls\n"));
+            }
+            if (SHOWN..SHOWN + left_out).contains(&i) {
+                continue;
+            }
+            // Calls on one line, as a lambda in a chain, are one place.
+            let at = self.c.shown_location(call.start);
+            if at != above {
+                shown.push_str(&format!("  at {}:{}\n", at.0, at.1));
+                above = at;
+            }
         }
         shown
     }

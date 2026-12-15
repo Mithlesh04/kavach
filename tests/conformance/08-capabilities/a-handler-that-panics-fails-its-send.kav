@@ -4,7 +4,8 @@
 // expect output: true
 // expect output: next 2
 // expect stderr: panic: index 5 is out of range: the list has 2 items
-// expect stderr:   at a-handler-that-panics-fails-its-send.kav:11
+// expect stderr:   at a-handler-that-panics-fails-its-send.kav:12
+// expect stderr:   at a-handler-that-panics-fails-its-send.kav:18
 
 agent Counter {
     on pick(items: [Int], at: Int) -> Int {
@@ -19,7 +20,7 @@ fn main() {
         err(e) => `{e}`
     }
     print(shown.starts_with("panicked: index 5 is out of range: the list has 2 items at "))
-    print(shown.ends_with("a-handler-that-panics-fails-its-send.kav:11"))
+    print(shown.ends_with("a-handler-that-panics-fails-its-send.kav:12"))
     const next = bot.pick([1, 2], 1) catch _ => 0
     print(`next {next}`)
 }

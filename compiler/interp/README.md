@@ -38,7 +38,7 @@ Not supported: C functions and raw memory (`Ptr`, spec 10.7 and 6.4), which run 
 | `src/enums.rs` | Enums (spec 2.6): `Type.all()`, `Type.parse`, `Type.from`, `v.name()` and `v.value()` |
 | `src/slicing.rs` | Indexing and slicing (spec 2.19), with the rules native code shares in `kavach_runtime_core::slices` |
 | `src/items.rs` | A list's items, and the most it may hold when made with `List.capacity(n)` (spec 2.2) |
-| `src/panic_places.rs` | Where a panic is shown: one from the standard library's code, leaving it for the program's, points at the program's call (spec 5.6); the functions a crash report lists (14.30) |
+| `src/panic_places.rs` | Where a panic is shown: one from the standard library's code, leaving it for the program's, points at the program's call, and under it come the calls that led there (spec 5.6, decision 0293); the functions a crash report lists (14.30) |
 | `src/builtins.rs` | Prelude functions and methods of built-in types |
 | `src/shared_update.rs` | `update` and `update_with` on a `Shared` (spec 6.2): the function runs held, and an `update` inside its own `update` panics |
 | `src/shown.rs` | Values as `print` shows them, `Display` too (spec 1.11); `print` and `debug` with several values, `sep:` and `end:` (1.10) |

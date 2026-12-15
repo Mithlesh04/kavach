@@ -207,6 +207,10 @@ impl<'a> Interp<'a> {
                 self.frames.pop();
                 match result {
                     Err(Flow::Return(v)) => Ok(v),
+                    Err(Flow::Panic(..)) => {
+                        self.note_call(span);
+                        result
+                    }
                     other => other,
                 }
             }

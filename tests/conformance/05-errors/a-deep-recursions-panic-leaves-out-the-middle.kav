@@ -1,0 +1,19 @@
+// Rule: of more than 20 calls that led to a panic, `kavach run` prints the 10 innermost and the 10 outermost, with how many it left out between them.
+// Spec: 5.6
+// expect panic: the bottom
+// expect stderr: panic: the bottom
+// expect stderr:   at a-deep-recursions-panic-leaves-out-the-middle.kav:12
+// expect stderr:   at a-deep-recursions-panic-leaves-out-the-middle.kav:14
+// expect stderr:   … 981 more calls
+// expect stderr:   at a-deep-recursions-panic-leaves-out-the-middle.kav:18
+
+fn down(n: Int) {
+    if n == 0 {
+        panic("the bottom")
+    }
+    down(n - 1)
+}
+
+fn main() {
+    down(1000)
+}

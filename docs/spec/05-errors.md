@@ -230,6 +230,36 @@ fn main() {
                     //   inside std/tensor/ops.kav:<the library's line>
 ```
 
+**The calls that led to a panic.** Under its place, `kavach run` also prints each call of the program's code that led there, innermost first, in the error trace's form (5.8): one `  at <file>:<line>` line for each, where the call is ([decision 0293](../decisions/0293-calls-that-led-to-a-panic.md)).
+
+```kavach
+fn price(of: [Int], at: Int) -> Int {
+    of[at]                          // line 2
+}
+
+fn total(prices: [Int]) -> Int {
+    price(prices, 0) + price(prices, 3)
+}
+
+fn main() {
+    print(total([4, 5]))
+}
+```
+
+```
+panic: index 3 is out of range: the list has 2 items
+  at main.kav:2
+  at main.kav:6
+  at main.kav:10
+```
+
+- Only places are printed, never a value an argument had, as it may be a secret (8.7).
+- A call of a lambda counts too. Calls in a row on one line show it once, and a call in the standard library's own code adds no line.
+- Of more than 20 calls, as in a deep recursion, only the 10 innermost and the 10 outermost are shown, with `  … <n> more calls` between them.
+- In a task, the list ends at the `spawn`; in an agent's handler, at the send.
+- The calls are gathered only while a panic leaves them, so a program that doesn't panic pays nothing.
+- Native code (`kavach run --native` and `kavach build`) prints the panic's own place only.
+
 Integer overflow is **always checked**, in debug and release builds alike. A silent wrap-around is a security bug. When wrapping is intended, say so: `a.wrapping_add(b)`. When overflow is possible and should be handled, use `a.checked_add(b)`, which returns `none` on overflow (also `checked_sub`, `checked_mul`, `checked_div`; `checked_div` returns `none` for a division by zero too).
 
 ## 5.7 Adding context
@@ -252,7 +282,7 @@ fn load_settings() -> Settings ! Error {
 | `main` returned an error | `error: <message>` | `1` |
 | `main` returned a `JsonError` about a field the type doesn't have (2.12) | `error: <message>`, then a `help:` line that names `unknown: JsonUnknown.Ignore` | `1` |
 | `main` returned the error of a task's panic, which was printed when it happened (9.1) | `error: the panic above ended the program` | `1` |
-| A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code (5.6) | `101` |
+| A panic in the main task | `panic: <message>`, then `  at <file>:<line>`, then `  inside <file>:<line>` for a panic in the standard library's code, then under `kavach run` a `  at <file>:<line>` for each call that led there (5.6) | `101` |
 | Ctrl+C (`SIGINT`) | nothing | `130` |
 | The terminal or console closed (`SIGHUP`) | nothing | `129` |
 | `SIGTERM` (how Docker and systemd stop a program; on Windows, logging off or shutting down) | nothing | `143` |

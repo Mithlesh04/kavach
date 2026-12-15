@@ -2,7 +2,9 @@
 // Spec: 9.1, 6.2
 // expect output: counter 1
 // expect stderr: panic: index 3 is out of range: the list has 1 item
-// expect stderr:   at a-panic-inside-update-lets-the-value-go.kav:9
+// expect stderr:   at a-panic-inside-update-lets-the-value-go.kav:11
+// expect stderr:   at a-panic-inside-update-lets-the-value-go.kav:15
+// expect stderr:   at a-panic-inside-update-lets-the-value-go.kav:20
 
 fn bad(n: Int) -> Int {
     const xs = [1]
