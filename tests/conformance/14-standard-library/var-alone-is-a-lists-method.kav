@@ -1,0 +1,7 @@
+// Rule: `items.var(f)` works in a program that uses no other statistics: `var` is a keyword only to catch another language's `var x = …`.
+// Spec: 14.2
+// expect output: 1.0
+
+fn main() {
+    print([1.0, 2.0, 3.0].var(x => x) ?? 0.0)
+}

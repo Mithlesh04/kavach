@@ -10,7 +10,7 @@
 
 use crate::Source;
 use kavach_ast::{ItemKind, TypeBody};
-use kavach_lexer::TokenKind;
+use kavach_lexer::{Keyword, TokenKind};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -190,7 +190,8 @@ fn table_methods(text: &str, into: &mut HashSet<String>) {
     let tokens = kavach_lexer::lex(text).tokens;
     for w in tokens.windows(3) {
         let called = matches!(w[0].kind, TokenKind::Dot | TokenKind::QuestionDot)
-            && matches!(w[1].kind, TokenKind::Ident)
+            // `var` is a keyword, and a list's method (spec 14.2).
+            && matches!(w[1].kind, TokenKind::Ident | TokenKind::Keyword(Keyword::Var))
             && matches!(w[2].kind, TokenKind::LParen);
         if !called {
             continue;

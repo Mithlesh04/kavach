@@ -100,6 +100,7 @@ The folder [sounds/](sounds/README.md) holds the tiny sound files the std.audio 
 | 14.2 | [mean-adds-exactly.kav](mean-adds-exactly.kav) | `mean` adds exactly, with no overflow, and rounds once: the result is the number nearest the true mean. | runs |
 | 14.2 | [median-is-halfway-for-an-even-count.kav](median-is-halfway-for-an-even-count.kav) | `median(f)` is the middle value in sorted order, halfway between the two middle ones for an even count, and `none` for an empty list. | runs |
 | 14.2 | [var-and-std-divide-by-count-minus-one.kav](var-and-std-divide-by-count-minus-one.kav) | `var(f)` and `std(f)` divide by the count minus 1 unless `correction:` says otherwise; `correction: 0` gives the population form. | runs |
+| 14.2 | [var-alone-is-a-lists-method.kav](var-alone-is-a-lists-method.kav) | `items.var(f)` works in a program that uses no other statistics: `var` is a keyword only to catch another language's `var x = …`. | runs |
 | 14.2 | [var-needs-more-items-than-correction.kav](var-needs-more-items-than-correction.kav) | `var` and `std` are `none` when the count is not above `correction`. | runs |
 | 14.2 | [describe-gives-a-summary.kav](describe-gives-a-summary.kav) | `describe(f)` gives the count, mean, standard deviation, smallest value, quartiles and largest value, quartiles at 0.25, 0.5 and 0.75 of the way through the sorted values. | runs |
 | 14.2 | [statistics-never-skip-nan.kav](statistics-never-skip-nan.kav) | a `NaN` makes `mean`, `var` and `std` `NaN`, and `median` sorts it after every number: nothing is skipped. | runs |
