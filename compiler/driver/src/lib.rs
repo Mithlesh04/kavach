@@ -285,6 +285,7 @@ pub fn compile_sources(mut sources: Vec<Source>, options: Options) -> Compiled {
     let twice = variants::name_variants(&mut parsed.file, in_std);
     type_unions::to_aliases(&mut parsed.file, &modules);
     let mut resolution = kavach_resolver::resolve_modules(&parsed.file, &modules);
+    project::missing_modules(&mut resolution.errors, src, &sources[0].path);
     resolution.errors.extend(twice);
     project::unqualify(&mut parsed.file, &resolution);
     clock.lap("resolve");

@@ -36,7 +36,7 @@ pub use unused_params::fixed_signatures;
 mod walk;
 
 use kavach_ast::{Code, File, Span};
-pub use modules::Module;
+pub use modules::{MODULES_ARE, Module};
 pub use prelude::{
     CAPABILITIES, FIXED_TYPES, FUNCTIONS as PRELUDE_FUNCTIONS, TYPES as PRELUDE_TYPES,
 };

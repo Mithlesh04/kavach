@@ -97,6 +97,31 @@ fn a_missing_module_is_an_unknown_name() {
     assert_eq!(first.code, "unknown-name");
 }
 
+/// The same error says how to bring the module in, where `src/` is not the
+/// answer: a file in no project, and a standard module without its `std.`.
+#[test]
+fn a_missing_module_says_how_to_bring_it_in() {
+    let lone = std::env::temp_dir().join("kavach-lone-file.kav");
+    let main = |module: &str| {
+        let src = format!("use {module}\n\nfn main() {{\n    print({module}.total())\n}}\n");
+        compile(&src, &lone.to_string_lossy(), Options::default())
+            .messages
+            .first()
+            .map(|m| (m.code, m.text.clone()))
+            .expect("an error")
+    };
+    let (code, text) = main("maths");
+    assert_eq!(code, "unknown-name");
+    assert!(
+        text.starts_with("there is no module `maths`: this file is in no project")
+            && text.contains("`kavach new my-app`"),
+        "{text}"
+    );
+    let (code, text) = main("json");
+    assert_eq!(code, "unknown-name");
+    assert!(text.contains("write `use std.json`"), "{text}");
+}
+
 /// Changing a `pub(read)` field outside its module, and making a record
 /// with one there, are `private` mistakes (spec 13.6, 10.1).
 #[test]

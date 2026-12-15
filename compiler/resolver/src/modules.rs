@@ -29,6 +29,11 @@ pub struct Module {
     pub library: bool,
 }
 
+/// What a module is, at the end of the error for one that isn't there:
+/// the driver, which sees the files, says it better for a file in no
+/// project (`missing_modules`).
+pub const MODULES_ARE: &str = "modules are the `.kav` files in `src/` (spec 10.1)";
+
 /// What resolving needs to know about the modules.
 #[derive(Default)]
 pub(crate) struct Modules {
@@ -418,10 +423,7 @@ impl Resolver {
         self.error(
             path.span,
             Code::UnknownName,
-            format!(
-                "there is no module `{}`: modules are the `.kav` files in `src/` (spec 10.1)",
-                shown.join(".")
-            ),
+            format!("there is no module `{}`: {MODULES_ARE}", shown.join(".")),
         );
     }
 }
