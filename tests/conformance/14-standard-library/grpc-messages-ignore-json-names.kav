@@ -1,0 +1,22 @@
+// Rule: A field's JSON name changes nothing in a Protocol Buffers message, which sends a field's number.
+// Spec: 2.12, 14.14
+// expect output: true
+// expect output: Event(user_id: 7, kind: "paid")
+
+use std.grpc
+
+type Event json camel {
+    user_id: Int
+    kind: String as "type"
+}
+
+type Plain {
+    user_id: Int
+    kind: String
+}
+
+fn main() ! Error {
+    const sent = grpc.encode(Event(user_id: 7, kind: "paid"))
+    print(sent == grpc.encode(Plain(user_id: 7, kind: "paid")))
+    print(try grpc.decode<Event>(sent))
+}
