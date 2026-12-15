@@ -99,24 +99,16 @@ impl Checker<'_> {
         if self.in_unsafe == 0 {
             return;
         }
-        let base_ty = self
-            .expr_types
-            .iter()
-            .rev()
-            .find(|(s, _)| *s == base.span)
-            .map(|(_, t)| t.clone());
-        if matches!(
-            base_ty.map(|t| self.inf.resolve(&t)),
-            Some(Ty::Builtin("Ptr", _))
-        ) {
+        if self.through_pointer(base) {
             return;
         }
-        let mut root = &**base;
-        while let ExprKind::Field { base, .. }
-        | ExprKind::TupleField { base, .. }
-        | ExprKind::Index { base, .. } = &root.kind
-        {
-            root = base;
+        let root = base.whole();
+        if matches!(root.kind, ExprKind::SelfValue) {
+            self.error(
+                root.span,
+                Code::CannotChange,
+                "`self` can't change: return an updated copy with `with` instead",
+            );
         }
         let ExprKind::Name(id) = &root.kind else {
             return;
@@ -140,5 +132,21 @@ impl Checker<'_> {
             Code::CannotChange,
             format!("`{}` {why}", id.name),
         );
+    }
+
+    /// Whether the place `e` is in the memory a pointer points at (`p[0]`
+    /// or a part of it), or `e` is a pointer, as `p` in `p[0]`.
+    pub(crate) fn through_pointer(&self, e: &Expr) -> bool {
+        let found = self.expr_types.iter().rev().find(|(s, _)| *s == e.span);
+        if found.is_some_and(|(_, t)| matches!(self.inf.resolve(t), Ty::Builtin("Ptr", _))) {
+            return true;
+        }
+        match &e.kind {
+            ExprKind::Field { base, .. }
+            | ExprKind::TupleField { base, .. }
+            | ExprKind::Index { base, .. } => self.through_pointer(base),
+            ExprKind::Unary(UnaryOp::Deref, _) => true,
+            _ => false,
+        }
     }
 }

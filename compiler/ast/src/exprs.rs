@@ -126,6 +126,18 @@ impl Expr {
         }
     }
 
+    /// What this is a part of: `xs` in `xs[0].name`, where a change of
+    /// this goes. A slice is a new value (spec 2.19), not a part.
+    pub fn whole(&self) -> &Expr {
+        match &self.kind {
+            ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => base.whole(),
+            ExprKind::Index { base, index } if !matches!(index.kind, ExprKind::Part { .. }) => {
+                base.whole()
+            }
+            _ => self,
+        }
+    }
+
     /// Whether working this out can't be seen: names, number and other
     /// plain literals, fields, and arithmetic on them. A call, or anything
     /// that may hold one, can be (spec 3.10).

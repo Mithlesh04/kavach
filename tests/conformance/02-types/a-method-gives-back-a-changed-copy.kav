@@ -1,0 +1,28 @@
+// Rule: A method that makes a changed value changes a copy of `self` in a `let` and returns it; the value it was called on stays as it was.
+// Spec: 2.5
+// expect output: Stack(items: [1, 5], names: {"a": 1, "b": 2}, pushed: 1)
+// expect output: Stack(items: [1], names: {"a": 1}, pushed: 0)
+// expect output: Stack(items: [1, 5, 6], names: {"a": 1, "b": 2}, pushed: 2)
+
+type Stack {
+    items: [Int] = [1]
+    names: {String: Int} = {"a": 1}
+    pushed: Int = 0
+
+    fn push(self, x: Int) -> Stack {
+        let out = self
+        out.items.push(x)
+        out.names["b"] = 2
+        out.pushed += 1
+        out
+    }
+}
+
+fn main() {
+    const first = Stack()
+    let second = first.push(5)
+    print(second)
+    print(first)
+    second = second.push(6)
+    print(second)
+}

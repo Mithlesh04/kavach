@@ -377,12 +377,16 @@ impl Checker<'_> {
             Some(bin) => format!("changed with `{}=`", bin.as_str()),
             None => "assigned".to_string(),
         };
+        let before = self.errors.len();
         self.check_frozen_target(
             target,
             (Code::TypeMismatch, &how),
             true,
             op == AssignOp::Set,
         );
+        if self.errors.len() == before {
+            self.check_kept_target(target);
+        }
     }
 
     /// `x`, compared with a value of type `t`: reading, so a frozen `x`

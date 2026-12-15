@@ -1,0 +1,3 @@
+[package]
+name = "unsafe-does-not-let-a-method-change-self"
+unsafe = true

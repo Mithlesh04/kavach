@@ -18,6 +18,23 @@ type Rect {
 }
 ```
 
+**`self` can't change.** It is the caller's value, as a parameter is (3.1), so a method that assigns `self.count`, calls `self.items.push(x)` or another method that changes its value in place (2.2), or passes a part of `self` as `inout` (3.9) is a compile error. A method that makes a changed value returns it: with `with` (2.4), or from a copy in a `let`.
+
+```kavach
+type Stack {
+    items: [Int] = []
+
+    fn push(self, x: Int) -> Stack {
+        let out = self
+        out.items.push(x)          // `self.items.push(x)` is an error: `self` can't change
+        out
+    }
+}
+
+let s = Stack()
+s = s.push(1)                      // [1]
+```
+
 Use `extend` to add methods to a union, or to a type from another module:
 
 ```kavach

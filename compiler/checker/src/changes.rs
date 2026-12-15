@@ -17,15 +17,13 @@ impl Checker<'_> {
         self.check_invariant_in_loop(base);
         self.check_read_only_target(base, &format!("changed with `{method}`"));
         let how = format!("changed with `{method}`");
+        let before = self.errors.len();
         self.check_frozen_target(base, (Code::TypeMismatch, &how), false, false);
-        let mut root = base;
-        while let ExprKind::Field { base, .. }
-        | ExprKind::TupleField { base, .. }
-        | ExprKind::Index { base, .. } = &root.kind
-        {
-            root = base;
-        }
+        let root = base.whole();
         let ExprKind::Name(id) = &root.kind else {
+            if self.errors.len() == before && !self.through_pointer(base) {
+                self.check_changed_value(base, root, method);
+            }
             return;
         };
         if self.in_contract {
@@ -62,6 +60,54 @@ impl Checker<'_> {
         self.error(root.span, Code::CannotChange, message);
     }
 
+    /// `method` changes `base`, a part of `root`, which is no variable:
+    /// `self`, which never changes (spec 2.5), or a value a call or a
+    /// literal gives, which nothing keeps.
+    fn check_changed_value(&mut self, base: &Expr, root: &Expr, method: &str) {
+        let message = match &root.kind {
+            ExprKind::SelfValue if self.in_contract => format!(
+                "a contract can't change `self` with `{method}`: contracts must be pure, and a check that changes what it checks hides the change (spec 7.5)"
+            ),
+            ExprKind::SelfValue => {
+                // `self.items` is `out.items` in the copy.
+                format!(
+                    "`self` can't change, and `{method}` would change it: change a copy and return it, as `let out = self`, `{}.{method}(…)`, then `out` (spec 2.5)",
+                    in_copy(base)
+                )
+            }
+            ExprKind::Error => return,
+            _ => format!(
+                "`{method}` would change a value that nothing keeps, so the change would be lost: put the value in a `let` first (spec 2.2)"
+            ),
+        };
+        let code = match self.in_contract {
+            true => Code::Contract,
+            false => Code::CannotChange,
+        };
+        self.error(root.span, code, message);
+    }
+
+    /// `numbers()[0] = 4`, where `target` is a part of a value that no
+    /// variable holds: the change would be lost (spec 2.2). `xs[a:b] = ys`
+    /// sets items of `xs` (2.19), but `xs[a:b][0] = y` one of a new list.
+    pub(crate) fn check_kept_target(&mut self, target: &Expr) {
+        let root = match &target.kind {
+            ExprKind::Index { base, .. } => base.whole(),
+            _ => target.whole(),
+        };
+        let kept = matches!(
+            root.kind,
+            ExprKind::Name(_) | ExprKind::SelfValue | ExprKind::Error
+        );
+        if !kept && !self.through_pointer(target) {
+            self.error(
+                root.span,
+                Code::CannotChange,
+                "this is a value that nothing keeps, so setting a part of it would be lost: put the value in a `let` first (spec 2.2)",
+            );
+        }
+    }
+
     /// `count += 1` (or `log.push(x)`) inside a lambda or `spawn` block,
     /// where `count` is a variable from outside: only the copy changes
     /// (spec 3.3).
@@ -92,5 +138,16 @@ impl Checker<'_> {
             );
             self.warn(target.span, Code::Check, &message);
         }
+    }
+}
+
+/// `self.rows[0]` as it is written for a copy of `self` named `out`:
+/// `out.rows[…]`.
+fn in_copy(e: &Expr) -> String {
+    match &e.kind {
+        ExprKind::Field { base, name, .. } => format!("{}.{}", in_copy(base), name.name),
+        ExprKind::TupleField { base, index, .. } => format!("{}.{index}", in_copy(base)),
+        ExprKind::Index { base, .. } => format!("{}[…]", in_copy(base)),
+        _ => "out".to_string(),
     }
 }

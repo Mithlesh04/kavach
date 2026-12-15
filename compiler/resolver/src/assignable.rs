@@ -25,13 +25,11 @@ impl Resolver {
         if self.in_unsafe > 0 && matches!(target.kind, ExprKind::Index { .. }) {
             return;
         }
-        let mut root = target;
-        while let ExprKind::Field { base, .. }
-        | ExprKind::TupleField { base, .. }
-        | ExprKind::Index { base, .. } = &root.kind
-        {
-            root = base;
-        }
+        // `xs[a:b] = ys` sets the items of `xs` (spec 2.19).
+        let root = match &target.kind {
+            ExprKind::Index { base, .. } => base.whole(),
+            _ => target.whole(),
+        };
         let (code, message) = match &root.kind {
             ExprKind::SelfValue => (
                 Code::CannotChange,
@@ -70,6 +68,8 @@ impl Resolver {
                     format!("`{}` can't be assigned to", ident.name),
                 ),
             },
+            // A value nothing keeps: the checker, which knows the types,
+            // says so (`changes.rs`).
             _ => return,
         };
         self.error(root.span, code, message);

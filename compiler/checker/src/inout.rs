@@ -110,7 +110,16 @@ impl Checker<'_> {
                 Code::Arguments,
                 "a dict's entry can't be its argument, as it may be missing: change the dict itself, as `ages[k] = (ages[k] ?? 0) + 1`".into(),
             )),
+            // A slice is a new value (spec 2.19).
+            ExprKind::Index { index, .. } if matches!(index.kind, ExprKind::Part { .. }) => Err((
+                Code::Arguments,
+                "its argument must be a `let` variable, or a field or item of one, and a slice is a new list".into(),
+            )),
             ExprKind::Field { base, .. } | ExprKind::Index { base, .. } => self.place_root(base),
+            ExprKind::SelfValue => Err((
+                Code::CannotChange,
+                "it would change `self`, which can't change: give it a copy, as `let out = self`, and return the copy".into(),
+            )),
             _ => Err((
                 Code::Arguments,
                 "its argument must be a `let` variable, or a field or item of one".into(),

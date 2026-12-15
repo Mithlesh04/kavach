@@ -1,0 +1,50 @@
+// Rule: `self` can't change: a method can't assign a part of it, call a method that changes a part of it in place, or pass a part of it as `inout`.
+// Spec: 2.5
+// expect compile error
+
+fn bump(inout n: Int) {
+    n += 1
+}
+
+type Page {
+    lines: [String] = []
+}
+
+type Book {
+    title: String = ""
+    sold: Int = 0
+    marks: [Int] = []
+    prices: {String: Int} = {"euro": 1}
+    tags: Set<String> = Set.of("new")
+    page: Page = Page()
+    pages: [[Int]] = [[1]]
+    range: (Int, [Int]) = (1, [2])
+
+    fn change(self) {
+        self.sold += 1                         // error: `self` can't change
+        self.page.lines[0] = "a"               // error: `self` can't change
+        self.marks.push(1)                     // error: `self` can't change, and `push` would change it: change a copy and return it, as `let out = self`, `out.marks.push(…)`, then `out`
+        const _ = self.marks.pop()             // error: `self` can't change, and `pop` would change it
+        self.marks.swap(0, 1)                  // error: `self` can't change, and `swap` would change it
+        self.prices["euro"] = 2                // error: `self` can't change
+        self.prices.remove("euro")             // error: `self` can't change, and `remove` would change it
+        self.tags.add("old")                   // error: `self` can't change, and `add` would change it
+        self.page.lines.push("b")              // error: `out.page.lines.push(…)`
+        self.pages[0].push(3)                  // error: `out.pages[…].push(…)`
+        self.range.1.push(4)                   // error: `out.range.1.push(…)`
+        bump(self.sold)                        // error: `n` is `inout`, so it would change `self`, which can't change
+        if self.sold > 2 {
+            self.marks.push(2)                 // error: `self` can't change, and `push` would change it
+        }
+    }
+}
+
+extend<T> [T] {
+    fn twice(self, x: T) {
+        self.push(x)                           // error: `self` can't change, and `push` would change it
+    }
+}
+
+fn main() {
+    Book().change()
+}

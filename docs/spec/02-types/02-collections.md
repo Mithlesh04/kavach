@@ -136,6 +136,8 @@ const fixed = [1, 2]
 fixed.push(3)                  // error: `fixed` is a `const`: declare it with `let`
 ```
 
+Called on a value that no variable holds, such as the list a function gives (`numbers().push(3)`) or a slice (`xs[0:2].push(3)`, 2.19), the change would be lost, so that is a compile error too, and so is setting a part of one (`numbers()[0] = 3`).
+
 A changing method (`push`, `pop`, `swap`, `add`, `remove`) also works on an item or a dict entry, and changes it where it is, so `rows[i].push(x)` and `groups["small"].push(x)` change the list inside. On a dict entry it means what `groups["small"] += [x]` means, and a missing key panics, naming it, as an index out of range does for a list. Any other use of `groups["small"]` reads it, and a read is an optional (`none` when the key is missing), so a method that only reads goes through `?.` or `??`:
 
 ```kavach

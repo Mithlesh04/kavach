@@ -1,0 +1,36 @@
+// Rule: A method that changes its value in place is called on a variable or a part of one: on a value nothing keeps, such as a call's or a slice, the change would be lost. Setting a part of one is refused too.
+// Spec: 2.2
+// expect compile error
+
+type Box {
+    items: [Int] = []
+}
+
+fn numbers() -> [Int] {
+    [1]
+}
+
+fn made() -> Box {
+    Box()
+}
+
+fn bump(inout n: Int) {
+    n += 1
+}
+
+fn main() {
+    numbers().push(2)             // error: `push` would change a value that nothing keeps
+    [1, 2].push(3)                // error: `push` would change a value that nothing keeps
+    made().items.push(1)          // error: `push` would change a value that nothing keeps
+    Box(items: [1]).items.swap(0, 0)    // error: `swap` would change a value that nothing keeps
+    const _ = numbers().pop()     // error: `pop` would change a value that nothing keeps
+    const x = if numbers().is_empty() { 1 } else { 2 }
+    numbers()[0] = x              // error: this is a value that nothing keeps
+    made().items = [x]            // error: this is a value that nothing keeps
+    let xs = [1, 2, 3]
+    xs[0:2].push(4)               // error: `push` would change a value that nothing keeps
+    xs[0:2][0] = 4                // error: this is a value that nothing keeps
+    bump(xs[0:2][0])              // error: a slice is a new list
+    xs[0:2] = [4, 5]
+    print(xs)
+}

@@ -1,0 +1,29 @@
+// Rule: `unsafe` lets a program write through a pointer, but not change what can't change: `self`, or a value nothing keeps.
+// Spec: 6.4, 2.5
+// expect compile error
+
+type Row {
+    cells: [Int] = [1]
+
+    fn change(self) {
+        unsafe {
+            self.cells[0] = 3         // error: `self` can't change
+            self.cells.push(3)        // error: `self` can't change, and `push` would change it
+        }
+    }
+}
+
+fn numbers() -> [Int] {
+    [1]
+}
+
+fn main() {
+    Row().change()
+    unsafe {
+        numbers()[0] = 4              // error: this is a value that nothing keeps
+        const p: Ptr<Int> = alloc(8)
+        p[0] = 4
+        print(p[0])
+        free(p)
+    }
+}
