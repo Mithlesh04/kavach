@@ -11,11 +11,12 @@
 #![allow(unsafe_code)]
 
 use super::plugins::{Running, Started};
+use std::fs::{File, TryLockError};
 use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
 use std::path::Path;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::{
-    CloseHandle, ERROR_FILE_NOT_FOUND, HANDLE, HANDLE_FLAG_INHERIT, LocalFree, SetHandleInformation,
+    CloseHandle, HANDLE, HANDLE_FLAG_INHERIT, LocalFree, SetHandleInformation,
 };
 use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows_sys::Win32::Security::Isolation::{
@@ -65,9 +66,6 @@ pub(crate) fn start(
     start_in(CONTAINER, path, memory, margin, extra)
 }
 
-/// How long the first start on a machine tries to get its container made.
-const MAKING: Duration = Duration::from_secs(5);
-
 /// `start`, in the AppContainer named `container`.
 fn start_in(
     container: &str,
@@ -112,45 +110,30 @@ fn start_in(
     let mut pi: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
     // No console: a console host can't start inside the AppContainer.
     let flags = EXTENDED_STARTUPINFO_PRESENT | CREATE_SUSPENDED | DETACHED_PROCESS;
-    // The first host on a machine makes the container. When several make
-    // it at the same moment, in this program or others, Windows may fail
-    // some and leave no container at all: a start then finds "no file",
-    // though the host is there, until one makes it again.
-    let started = Instant::now();
-    let failed = loop {
-        // SAFETY: every pointer is to a value that lives through the call:
-        // the paths and command line end in 0, `line` is writable as the
-        // call needs, the attribute list holds `caps`, `MITIGATIONS`,
-        // `NO_CHILDREN` and `inherited`, all alive here; only the listed
-        // handles are passed on.
-        let made = unsafe {
-            CreateProcessW(
-                app.as_ptr(),
-                line.as_mut_ptr(),
-                std::ptr::null(),
-                std::ptr::null(),
-                1,
-                flags,
-                std::ptr::null(),
-                std::ptr::null(),
-                &info.StartupInfo,
-                &mut pi,
-            )
-        };
-        if made != 0 {
-            break None;
-        }
-        let e = std::io::Error::last_os_error();
-        let no_file = e.raw_os_error() == Some(ERROR_FILE_NOT_FOUND as i32);
-        if !no_file || !path.is_file() || started.elapsed() > MAKING {
-            break Some(e);
-        }
-        std::thread::sleep(Duration::from_millis(20));
-        drop(Sid::container(container)?);
+    // SAFETY: every pointer is to a value that lives through the call:
+    // the paths and command line end in 0, `line` is writable as the call
+    // needs, the attribute list holds `caps`, `MITIGATIONS`, `NO_CHILDREN`
+    // and `inherited`, all alive here; only the listed handles are passed on.
+    let made = unsafe {
+        CreateProcessW(
+            app.as_ptr(),
+            line.as_mut_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+            flags,
+            std::ptr::null(),
+            std::ptr::null(),
+            &info.StartupInfo,
+            &mut pi,
+        )
     };
     drop((child_in, child_out, child_err));
-    if let Some(e) = failed {
-        return Err(format!("the plugin host couldn't start: {e}"));
+    if made == 0 {
+        return Err(format!(
+            "the plugin host couldn't start: {}",
+            std::io::Error::last_os_error()
+        ));
     }
     let process = match job(pi.hProcess, memory.saturating_add(margin)) {
         Ok(job) => Process {
@@ -277,11 +260,11 @@ impl Drop for Process {
 struct End(HANDLE);
 
 impl End {
-    fn file(self) -> std::fs::File {
+    fn file(self) -> File {
         let h = self.0;
         std::mem::forget(self);
         // SAFETY: `h` is an open handle that only this `File` owns now.
-        std::fs::File::from(unsafe { OwnedHandle::from_raw_handle(h as RawHandle) })
+        File::from(unsafe { OwnedHandle::from_raw_handle(h as RawHandle) })
     }
 }
 
@@ -312,11 +295,51 @@ fn pipe(child_reads: bool) -> Result<(End, End), String> {
     Ok((read, write))
 }
 
+/// How long a start waits for its turn to make the container, which takes
+/// milliseconds.
+const TURN: Duration = Duration::from_secs(10);
+
+/// The turn to make the container `name`, until the file is dropped: one
+/// host at a time, in this program or another of this user's. When two
+/// are made at the same moment, Windows fails one and then often removes
+/// the container, the other's too, even one made long before. The system
+/// frees the lock of a program that ends, however it ends.
+fn turn(name: &str, limit: Duration) -> Result<File, String> {
+    let fail = |why: String| format!("the plugin's AppContainer: {why}");
+    let home =
+        std::env::var_os("LOCALAPPDATA").ok_or_else(|| fail("`LOCALAPPDATA` is not set".into()))?;
+    let path = Path::new(&home).join("Kavach").join(format!("{name}.lock"));
+    let file = std::fs::create_dir_all(Path::new(&home).join("Kavach"))
+        .and_then(|()| File::create(&path))
+        .map_err(|e| fail(format!("can't open `{}`: {e}", path.display())))?;
+    let since = Instant::now();
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Ok(file),
+            Err(TryLockError::WouldBlock) if since.elapsed() < limit => {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            Err(TryLockError::WouldBlock) => {
+                return Err(fail(format!(
+                    "another program has held `{}` for {limit:?}",
+                    path.display()
+                )));
+            }
+            Err(TryLockError::Error(e)) => {
+                return Err(fail(format!("can't lock `{}`: {e}", path.display())));
+            }
+        }
+    }
+}
+
 /// The AppContainer's SID.
 struct Sid(PSID);
 
 impl Sid {
+    /// The container named `name`, made if this user has none, in this
+    /// host's turn.
     fn container(name: &str) -> Result<Sid, String> {
+        let _turn = turn(name, TURN)?;
         let name = wide(name);
         let shown = wide("Kavach plugin host");
         let mut sid: PSID = std::ptr::null_mut();
@@ -440,35 +463,4 @@ impl Drop for Attributes {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{start_in, wide};
-    use windows_sys::Win32::Security::Isolation::DeleteAppContainerProfile;
-
-    /// An AppContainer of the test's own, removed when dropped.
-    struct Own(String);
-
-    impl Drop for Own {
-        fn drop(&mut self) {
-            // SAFETY: the name ends in 0 and lives through the call.
-            unsafe { DeleteAppContainerProfile(wide(&self.0).as_ptr()) };
-        }
-    }
-
-    /// On a machine that never ran a plugin, hosts started at once all
-    /// start, though they make the same AppContainer at once. The host
-    /// here is this test program, which ends at once, as it knows no
-    /// `--memory`; its containers are the test's own.
-    #[test]
-    fn the_first_hosts_on_a_machine_start_at_once() {
-        let host = std::env::current_exe().unwrap();
-        for round in 0..5 {
-            let own = Own(format!("kavach.test.{}.{round}", std::process::id()));
-            let start = || start_in(&own.0, &host, 64 << 20, 64 << 20, &[]).err();
-            let failed: Vec<String> = std::thread::scope(|s| {
-                let all: Vec<_> = (0..8).map(|_| s.spawn(start)).collect();
-                all.into_iter().filter_map(|t| t.join().unwrap()).collect()
-            });
-            assert!(failed.is_empty(), "round {round}: {failed:?}");
-        }
-    }
-}
+mod tests;
