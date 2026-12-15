@@ -40,7 +40,7 @@ columns = ["case", "func", "expr", "shown"]
 rows = [
   ["of", "std.table.of", "table.of(picked.rows()).len()", "2"],
   ["parse-csv", "std.table.parse_csv", "(table.parse_csv<Sale>(picked.to_csv()) catch picked)[\"month\"]", "[1, 2]"],
-  ["to-csv", "std.table.Table.to_csv", "picked.to_csv().split(\"\\n\")[1]", "north,1,120.0"],
+  ["to-csv", "std.table.Table.to_csv", "picked.to_csv().split(`\\n`)[1]", "north,1,120.0"],
   ["len", "std.table.Table.len", "picked.len()", "2"],
   ["columns", "std.table.Table.columns", "picked.columns().len()", "3"],
   ["index", "std.table.Table.index", "picked[#1].amount", "100.0"],

@@ -41,7 +41,7 @@ fn math(call: GrpcCall) -> GrpcReply {
 fn ask(method: String, message: Bytes) -> String ! GrpcError {
     match math(GrpcCall(method: method, message: message, messages: [message])) {
         GrpcReply.Message(data) => (try grpc.decode<Answer>(data)).text,
-        GrpcReply.Failed(code, text) => `failed {code}: {text}`,
+        GrpcReply.Failed(code, message) => `failed {code}: {message}`,
         GrpcReply.Stream(_) => "a stream",
     }
 }

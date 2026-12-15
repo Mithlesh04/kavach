@@ -25,6 +25,6 @@ columns = ["name", "how", "gives", "top", "sig", "body", "use", "out"]
 rows = [
   ["gives-nothing", "gives nothing", "gives nothing, and can still fail", "", "", "print(count)", "desk.take(4) catch _ => print(\"lost\")", "4"],
   ["can-fail-and-succeeds", "can fail with its own error and doesn't", "gives its value", "type Problem = Empty | TooMany(count: Int)\n\n", " -> Int ! Problem", "if count == 0 {\n            fail Problem.Empty\n        }\n        count * 2", "print(desk.take(4) catch -1)", "8"],
-  ["can-fail-and-fails", "fails with its own error", "fails with that error", "type Problem = Empty | TooMany(count: Int)\n\n", " -> Int ! Problem", "if count > 3 {\n            fail Problem.TooMany(count: count)\n        }\n        count", "print(desk.take(5) catch e => `{e}`)", "TooMany(count: 5)"],
-  ["error-catch-all", "fails with an Error made from a message", "fails with that message", "", " -> Int ! Error", "if count > 3 {\n            fail Error(`too many: {count}`)\n        }\n        count", "print(desk.take(5) catch e => `{e}`)", "too many: 5"],
+  ["can-fail-and-fails", "fails with its own error", "fails with that error", "type Problem = Empty | TooMany(count: Int)\n\n", " -> Int ! Problem", "if count > 3 {\n            fail Problem.TooMany(count: count)\n        }\n        count", "print(desk.take(5) catch e => {\n        print(e)\n        -1\n    })", "TooMany(count: 5)\n-1"],
+  ["error-catch-all", "fails with an Error made from a message", "fails with that message", "", " -> Int ! Error", "if count > 3 {\n            fail Error(`too many: {count}`)\n        }\n        count", "print(desk.take(5) catch e => {\n        print(e)\n        -1\n    })", "too many: 5\n-1"],
 ]

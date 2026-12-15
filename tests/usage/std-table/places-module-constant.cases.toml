@@ -30,7 +30,7 @@ columns = ["case", "func", "expr", "shown"]
 rows = [
   ["of", "std.table.of", "table.of(data.rows()).filter(.month == 1).len()", "2"],
   ["parse-csv", "std.table.parse_csv", "(table.parse_csv<Sale>(data.to_csv()) catch table.of([])).sort_by(.amount)[\"region\"]", "[\"south\", \"north\", \"north\"]"],
-  ["to-csv", "std.table.Table.to_csv", "data.to_csv().split(\"\\n\").len()", "5"],
+  ["to-csv", "std.table.Table.to_csv", "data.to_csv().split(`\\n`).len()", "5"],
   ["len", "std.table.Table.len", "data.len().max(5)", "5"],
   ["columns", "std.table.Table.columns", "data.columns().join(\"|\")", "region|month|amount"],
   ["index", "std.table.Table.index", "data[1].region.upper()", "SOUTH"],

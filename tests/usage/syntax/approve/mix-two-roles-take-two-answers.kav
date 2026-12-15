@@ -35,9 +35,10 @@ agent Desk {
 test "both roles answer, one after the other" uses Refunds approvals: [yes, yes, yes, no] {
     const desk = Desk.start(Refunds: TestRefunds())
     assert (try desk.refund(1, 900)) == 900
-    const refused = desk.refund(2, 800) catch e => match e {
-        RefundError.Denied(reason) => reason,
-        _ => "another error",
+    const refused = match desk.refund(2, 800) {
+        err(RefundError.Denied(reason)) => reason,
+        err(_) => "another error",
+        ok(_) => "paid",
     }
     assert refused == "not approved by director (amount > 500)"
 }

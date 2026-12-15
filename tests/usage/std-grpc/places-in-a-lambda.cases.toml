@@ -26,5 +26,5 @@ rows = [
   ["read_all", "const order = Order(id: 7, item: \"pen\")\n    const data = grpc.encode(order)\n    const call = GrpcCall(method: \"/shop.Orders/Place\", message: data, messages: [data, data])\n    print([call].map(c => (grpc.read_all<Order>(c) catch _ => []).len()))", "[2]"],
   ["reply", "const order = Order(id: 7, item: \"pen\")\n    print([order, order].map(o => grpc.reply(o)).len())", "2"],
   ["reply_stream", "const order = Order(id: 7, item: \"pen\")\n    print([[order], [order, order]].map(os => grpc.reply_stream(os)).len())", "2"],
-  ["failed", "print([3, 5].map(code => grpc.failed(code, \"refused\")).len())", "2"],
+  ["failed", "print([Order(id: 3, item: \"pen\"), Order(id: 5, item: \"cup\")].map(o => grpc.failed(o.id, o.item)).len())", "2"],
 ]

@@ -47,7 +47,7 @@ fn main() {
         const message = grpc.encode(form)
         const label = if form.name.is_blank() { "(blank)" } else { form.name }
         match sign_up(GrpcCall(method: "/accounts.Users/SignUp", message: message, messages: [message])) {
-            GrpcReply.Failed(code, text) => print(`{label}: {code} {text}`),
+            GrpcReply.Failed(code, message) => print(`{label}: {code} {message}`),
             _ => print(`{label}: welcome`),
         }
     }

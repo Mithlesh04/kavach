@@ -17,7 +17,7 @@ fn average(readings: Ring<Int, max: 3>) -> Int {
 }
 
 fn main() {
-    let readings = Ring<Int, max: 3>()
+    let readings: Ring<Int, max: 3> = Ring()
     print(average(readings))
     for r in [10, 20, 30, 40] {
         readings.push(r)

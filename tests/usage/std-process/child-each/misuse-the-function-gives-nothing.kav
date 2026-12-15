@@ -18,5 +18,5 @@ use std.process
 
 fn main() ! ProcessError uses Process, Console {
     const child = try process.start("git", ["--version"])
-    child.each(out => print(out))      // error: type-mismatch
+    child.each(out => print(out))      // error: no-value
 }

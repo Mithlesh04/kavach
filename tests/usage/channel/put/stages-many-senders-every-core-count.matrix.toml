@@ -24,8 +24,9 @@ fn main() {
     }
     let sum = 0
     for _ in 0..{load.total} {
-        if let Taken.Item(value) = receive.take() {
-            sum += value
+        sum += match receive.take() {
+            Taken.Item(value) => value,
+            Taken.Closed => 0,
         }
     }
     let sent = 0

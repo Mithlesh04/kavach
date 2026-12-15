@@ -14,7 +14,7 @@ fn status_line(events: Ring<String, max: 5>) -> String {
 }
 
 fn main() {
-    let events = Ring<String, max: 5>()
+    let events: Ring<String, max: 5> = Ring()
     print(status_line(events))
     events.push("login")
     events.push("upload")

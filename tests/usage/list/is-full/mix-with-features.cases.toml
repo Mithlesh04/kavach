@@ -65,7 +65,7 @@ fn book(beds: [String]<max: 2>, guest: String) -> [String]<max: 2> ! RoomError {
     if beds.is_full() {
         fail RoomError.Full(guest: guest)
     }
-    let more = beds
+    let more: [String]<max: 2> = beds
     more.push(guest)
     more
 }
@@ -83,7 +83,7 @@ fn book_two(beds: [String]<max: 2>, a: String, b: String) -> [String]<max: 2> ! 
     }
     print(tried)''', "[\"Liam\", \"Mei\"]\nrefused: Full(guest: \"Mei\")\n[\"Anna\"]"],
   ["in-a-generic-function", "guards a push in a generic function bounded by Comparable, over limited lists of Ints and Strings", "2.9, 1.11", "generics, if, list.contains, list.push", '''fn add_if_room<T: Comparable>(items: [T]<max: 3>, x: T) -> [T]<max: 3> {
-    let out = items
+    let out: [T]<max: 3> = items
     if not out.is_full() and not out.contains(x) {
         out.push(x)
     }

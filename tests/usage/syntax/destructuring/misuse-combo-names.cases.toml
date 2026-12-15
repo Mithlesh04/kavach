@@ -73,7 +73,7 @@ type User {
     print(port + 1)'''],
   ["underscore-read", "`_`, which throws a part away, is read as if it were a name", "", '''
     const (_, second) = (1, 2)
-    print(_, second)      // error: check''', '''
+    print(_, second)      // error: unknown-name''', '''
     const (_first, second) = (1, 2)
     print(_first, second)'''],
   ["field-name-beside-a-place", "a record pattern with its type's name mixes a field's name with a name taken by place", '''

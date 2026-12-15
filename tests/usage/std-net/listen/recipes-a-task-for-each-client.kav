@@ -18,7 +18,7 @@ fn shout_back(conn: Connection) ! NetError uses Net {
     conn.close()
 }
 
-fn serve_two(listener: Listener) ! NetError uses Net {
+fn serve_two(listener: Listener) ! Error uses Net {
     let tasks = []
     for _ in 0..2 {
         const conn = try listener.accept()

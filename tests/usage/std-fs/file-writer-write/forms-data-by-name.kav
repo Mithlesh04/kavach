@@ -17,7 +17,7 @@ fn main() ! FsError uses Fs, Console {
     const w = try fs.create_writer(`{dir}/note.txt`)
     try w.write(data: "tea".bytes())
     try w.write("pot".bytes())
-    try w.finish()
+    const _ = try w.finish()
     print(try fs.read_text(`{dir}/note.txt`))
     try fs.remove_all(dir)
 }

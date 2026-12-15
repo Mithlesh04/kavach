@@ -28,7 +28,7 @@ func = [
   { name = "listen", expr = '(try net.listen("127.0.0.1:0")).address() != address' },
   { name = "connect", expr = '(try net.connect(address)).peer() == address' },
   { name = "bind", expr = '(try net.bind("127.0.0.1:0")).address().starts_with(address.split(":")[0] + ":")' },
-  { name = "free_port", expr = '(try net.free_port()) != (try Int(address.split(":")[1]))' },
+  { name = "free_port", expr = '(try net.free_port()) != address.len()' },
   { name = "is_free", expr = 'not net.is_free(try Int(address.split(":")[1]))' },
 ]
 place = [

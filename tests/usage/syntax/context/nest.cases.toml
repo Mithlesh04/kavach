@@ -14,10 +14,6 @@ fn read(path: String) -> String ! Error {
     "port = 80"
 }
 
-fn wrap(text: String) -> String {
-    `[{{text}}]`
-}
-
 fn load(path: String) -> String ! Error {
     {body}
 }
@@ -30,7 +26,7 @@ fn main() {
 expect_output = ["{ok}", "reading: no file x.toml"]
 columns = ["where", "body", "ok"]
 rows = [
-  ["in-an-argument", "wrap(try read(path) context \"reading\")", "[port = 80]"],
+  ["in-an-argument", "\"[port]\".replace(\"port\", try read(path) context \"reading\")", "[port = 80]"],
   ["in-a-template", "`<{try read(path) context \"reading\"}>`", "<port = 80>"],
   ["in-parentheses-in-arithmetic", "const n = (try read(path) context \"reading\").len() + 0\n    `{n}`", "9"],
   ["in-a-const", "const text = try read(path) context \"reading\"\n    text", "port = 80"],

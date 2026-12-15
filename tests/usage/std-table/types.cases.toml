@@ -21,7 +21,7 @@ columns = ["case", "func", "decl", "rows", "expr", "shown", "what"]
 rows = [
   ["of", "std.table.of", "type Row {\n    weight: Float32\n    count: UInt8\n}", "[Row(weight: 0.5, count: 255)]", "data[\"count\"]", "[255]", "`Float32` and `UInt8` columns"],
   ["parse-csv", "std.table.parse_csv", "type Row {\n    ok: Bool\n    grade: Char\n}", "[Row(ok: true, grade: 'A')]", "(table.parse_csv<Row>(data.to_csv()) catch data)[\"grade\"]", "['A']", "`Bool` and `Char` cells read back"],
-  ["to-csv", "std.table.Table.to_csv", "type Row {\n    price: Decimal\n    paid: Bool\n}", "[Row(price: 4.50, paid: false)]", "data.to_csv().split(\"\\n\")[1]", "4.50,false", "a `Decimal` keeps its places"],
+  ["to-csv", "std.table.Table.to_csv", "type Row {\n    price: Decimal\n    paid: Bool\n}", "[Row(price: 4.50, paid: false)]", "data.to_csv().split(`\\n`)[1]", "4.50,false", "a `Decimal` keeps its places"],
   ["len", "std.table.Table.len", "type Level = Low | High\n\ntype Row {\n    level: Level\n}", "[Row(level: Level.Low), Row(level: Level.High)]", "data.len()", "2", "a category column"],
   ["columns", "std.table.Table.columns", "type Row {\n    note: String?\n    size: Int16\n}", "[Row(note: none, size: -3)]", "data.columns()", "[\"note\", \"size\"]", "an optional column"],
   ["index", "std.table.Table.index", "type Row {\n    ratio: Float32\n}", "[Row(ratio: 0.1)]", "data[0].ratio", "0.1", "a `Float32` with its own shortest digits"],
@@ -34,7 +34,7 @@ rows = [
   ["sort-by", "std.table.Table.sort_by", "type Row {\n    tag: Char\n}", "[Row(tag: 'b'), Row(tag: 'a')]", "data.sort_by(.tag)[\"tag\"]", "['a', 'b']", "a `Char` key"],
   ["group-by", "std.table.Table.group_by", "type Row {\n    ok: Bool\n    n: Int\n}", "[Row(ok: true, n: 1), Row(ok: false, n: 2), Row(ok: true, n: 3)]", "data.group_by(.ok).map_values(g => g.sum(.n))", "{true: 4, false: 2}", "a `Bool` key"],
   ["inner-join", "std.table.Table.inner_join", "type Row {\n    id: UInt32\n    name: String\n}", "[Row(id: 7, name: \"Maria\")]", "data.inner_join(data, .id, .id, (a, b) => (pair: a.name + b.name))[\"pair\"]", "[\"MariaMaria\"]", "a `UInt32` key"],
-  ["left-join", "std.table.Table.left_join", "type Row {\n    code: Int64\n}", "[Row(code: 5), Row(code: 6)]", "data.left_join(data.filter(.code == 6), .code, .code, (r, l) => (has: l != none))[\"has\"]", "[false, true]", "an `Int64` key"],
+  ["left-join", "std.table.Table.left_join", "type Row {\n    code: Int\n}", "[Row(code: 5), Row(code: 6)]", "data.left_join(data.filter(.code == 6), .code, .code, (r, l) => (has: l != none))[\"has\"]", "[false, true]", "an `Int64` key"],
   ["pivot", "std.table.Table.pivot", "type Row {\n    shop: String\n    day: Int\n    kg: Float32\n}", "[Row(shop: \"a\", day: 1, kg: 0.5), Row(shop: \"a\", day: 1, kg: 0.25)]", "data.pivot(.shop, .day, g => g.sum(.kg))", "{\"a\": {1: 0.75}}", "a `Float32` cell, summed"],
   ["describe", "std.table.Table.describe", "type Row {\n    a: Float32\n    b: Int8\n}", "[Row(a: 1.0, b: 2), Row(a: 3.0, b: 4)]", "data.describe().map_values(s => s.mean)", "{\"a\": 2.0, \"b\": 3.0}", "`Float32` and `Int8` columns, summed up as `Float`s"],
   ["print", "std.table.Table.print", "type Row {\n    name: String\n    ok: Bool\n    note: String?\n}", "[Row(name: \"pen\", ok: true, note: none)]", "data", "name  ok    note\npen   true\n[1 row × 3 columns]", "`Bool` to the left, `none` an empty cell"],

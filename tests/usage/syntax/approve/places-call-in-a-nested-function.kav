@@ -45,9 +45,10 @@ agent Desk {
 
 test "finance says no to a call made deep down" uses Refunds approvals: [no] {
     const desk = Desk.start(Refunds: TestRefunds())
-    const refused = desk.refund(1, 80) catch e => match e {
-        RefundError.Denied(reason) => reason,
-        _ => "another error",
+    const refused = match desk.refund(1, 80) {
+        err(RefundError.Denied(reason)) => reason,
+        err(_) => "another error",
+        ok(_) => "paid",
     }
     assert refused == "not approved by finance (amount > 50)"
 }

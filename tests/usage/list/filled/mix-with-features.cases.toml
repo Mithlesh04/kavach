@@ -50,7 +50,7 @@ fn book(seats: [Bool]<len: 4>, seat: Int) -> [Bool]<len: 4> ! SeatError {
     if seats.get(seat) ?? true {
         fail SeatError.Taken(seat: seat)
     }
-    let next = seats
+    let next: [Bool]<len: 4> = seats
     next[seat] = true
     next
 }

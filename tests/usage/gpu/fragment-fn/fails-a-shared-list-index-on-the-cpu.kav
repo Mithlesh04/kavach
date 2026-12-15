@@ -18,17 +18,17 @@ type World {
 
 type Spot {
     position: (Float32, Float32, Float32, Float32)
-    pick: Int32
+    pick: Float32
 }
 
 gpu fragment fn lit(s: Spot, w: World) -> (Float32, Float32, Float32, Float32) {
-    const p = w.lights[s.pick].power
+    const p = w.lights[Int32(s.pick)].power
     (p, p, p, 1.0)
 }
 
 /// A spot whose light is past the end of a list of one.
 fn far_spot() -> Spot {
-    Spot(position: (0.0, 0.0, 0.0, 1.0), pick: 3)
+    Spot(position: (0.0, 0.0, 0.0, 1.0), pick: 3.0)
 }
 
 fn main() {

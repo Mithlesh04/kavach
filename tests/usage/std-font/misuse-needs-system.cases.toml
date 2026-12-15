@@ -8,8 +8,8 @@ source = "ai"
 template = '''
 use std.font
 
-fn {fname}() -> {ret} {
-    {code}        // error: capability
+pub fn {fname}() -> {ret} {        // error: capability
+    {code}
 }
 
 fn main() {
@@ -19,7 +19,7 @@ fn main() {
 fix = '''
 use std.font
 
-fn {fname}() -> {ret} uses System {
+pub fn {fname}() -> {ret} uses System {
     {code}
 }
 

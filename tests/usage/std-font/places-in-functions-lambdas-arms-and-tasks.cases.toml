@@ -19,5 +19,5 @@ rows = [
   ["system-ui-in-a-function-that-uses-system", "std.font.system_ui", "system-ui", "fn label() -> String uses System {\n    const ui = font.system_ui()\n    `{ui.family} at {ui.size} points`\n}\n\n", "assert label() == \"Noto Sans at 10.0 points\"", "", "system ui in a function that uses system"],
   ["system-ui-in-a-lambda", "std.font.system_ui", "system-ui", "", "const sizes = [1.0, 2.0].map(scale => font.system_ui().size * scale)\n    assert sizes[1] == 20.0", "", "system ui in a lambda"],
   ["fixed-width-in-a-match-arm", "std.font.fixed_width", "fixed-width", "", "const kind = match font.fixed_width().family {\n        \"Noto Sans Mono\" => \"mono\",\n        _ => \"other\",\n    }\n    assert kind == \"mono\"", "", "fixed width in a match arm"],
-  ["fixed-width-in-a-spawned-task", "std.font.fixed_width", "fixed-width", "", "const job = spawn {\n        font.fixed_width().size\n    }\n    assert job.wait() == 10.0", "", "fixed width in a spawned task"],
+  ["fixed-width-in-a-spawned-task", "std.font.fixed_width", "fixed-width", "", "const job = spawn {\n        font.fixed_width().size\n    }\n    assert (try job.wait()) == 10.0", "", "fixed width in a spawned task"],
 ]

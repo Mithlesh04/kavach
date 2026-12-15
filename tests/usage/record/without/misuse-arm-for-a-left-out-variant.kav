@@ -16,7 +16,7 @@ type DbError = NotFound(key: String) | Conflict(key: String) | Down(reason: Stri
 
 fn describe(e: DbError without NotFound) -> String {
     match e {
-        DbError.NotFound(key) => `no {key}`,      // error: check
+        DbError.NotFound(key) => `no {key}`,      // error: not-covered
         DbError.Conflict(key) => `conflict on {key}`,
         DbError.Down(reason) => `down: {reason}`,
     }

@@ -6,12 +6,8 @@
 // Source: ai
 // Schema: 1
 // Uses: record, union
-// Command: kavach outline src/shapes.kav
-// File: kavach.toml
-//     [package]
-//     name = "shop"
-//     version = "0.1.0"
-// File: src/shapes.kav
+// Command: kavach outline shapes.kav
+// File: shapes.kav
 //     /// A box's size, in centimetres.
 //     pub type Size {
 //         pub width: Int
@@ -21,9 +17,6 @@
 //     pub type Wrap = Paper | Bag | Box
 // expect exit: 0
 
-use shapes
-
 fn main() {
-    const size = shapes.Size(width: 2, height: 3)
-    print(size.width * size.height)
+    print("shop ready")
 }

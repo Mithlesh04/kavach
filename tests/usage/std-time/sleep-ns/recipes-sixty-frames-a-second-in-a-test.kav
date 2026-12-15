@@ -13,7 +13,7 @@ use std.time
 
 test "three frames at 60 a second" {
     time.freeze(1_767_225_600_000)
-    const frame_ns = 1_000_000_000 / 60
+    const frame_ns = 1_000_000_000.div_floor(60)
     const start = time.monotonic_ns()
     for _frame in 0..3 {
         time.sleep_ns(frame_ns)

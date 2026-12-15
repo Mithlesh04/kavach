@@ -7,11 +7,11 @@ since = "1.0.0"
 source = "ai"
 uses = "try, fail, catch"
 template = '''
-{top}fn step() -> Int ! {error} {
+{top}fn step() -> String ! {error} {
     fail {made}
 }
 
-fn run() -> Int ! Error {
+fn run() -> String ! Error {
     try step() context "running"
 }
 

@@ -89,7 +89,7 @@ fn parse(text: String) -> Int ! ParseError {
 }
 
 ''', '''
-    const pair: (String, fn(String) -> Int) = ("parse", parse)      // error: type-mismatch
+    const pair: (String, fn(String) -> Int) = ("parse", parse)      // error: can-fail
     const (label, run) = pair
     print(label, run("4"))''', '''
     const pair: (String, fn(String) -> Int ! ParseError) = ("parse", parse)

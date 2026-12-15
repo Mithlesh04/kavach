@@ -63,7 +63,8 @@ rows = [
 
 fn left_of<T: Comparable>(a: Pair<T, Int>, b: Pair<T, Int>) -> (Pair<T, Int> only left) {
     if a.left >= b.left { a.only(left) } else { b.only(left) }
-}''', '''print(left_of(Pair(left: "fig", right: 1), Pair(left: "kiwi", right: 2)).left)''', "kiwi"],
+}''', '''print(left_of(Pair(left: "fig", right: 1), Pair(left: "kiwi", right: 2)).left)
+    print(User(id: 5, name: "Anna", email: "a@x.io").only(id).id)''', "kiwi\n5"],
   ["matched-with-a-guard", "as the value a match reads, with a guard on two fields", "4.3, 1.8", "match, operator.logic, string.ends_with", '''fn kind(u: User) -> String {
     match u.only(id, email) {
         v if v.id < 100 and v.email.ends_with(".org") => "early, nonprofit",

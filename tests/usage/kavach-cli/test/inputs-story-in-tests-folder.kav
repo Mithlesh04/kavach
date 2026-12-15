@@ -16,6 +16,8 @@
 //         pub id: Int
 //         pub amount: Int
 //         pub paid: Bool
+//
+//         invariant amount >= 0 and amount <= 1_000_000
 //     }
 //
 //     pub fn total_paid(list: [Order]) -> Int {

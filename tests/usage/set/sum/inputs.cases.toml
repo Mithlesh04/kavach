@@ -20,5 +20,5 @@ columns = ["id", "what", "f", "shown"]
 rows = [
   ["named-function",  "a named function",        "with_tax",                "385"],
   ["lambda",          "a lambda that calls it",  "p => with_tax(p) - p",    "35"],
-  ["to-float",        "a lambda giving a Float", "p => Float(p) / 4.0",     "87.5"],
+  ["to-float",        "a lambda giving a Float", "p => Float(with_tax(p)) / 4.0", "96.25"],
 ]

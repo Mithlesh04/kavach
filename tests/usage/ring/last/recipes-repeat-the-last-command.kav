@@ -16,7 +16,7 @@ fn resolve(history: Ring<String, max: 5>, input: String) -> String? {
 }
 
 fn main() {
-    let history = Ring<String, max: 5>()
+    let history: Ring<String, max: 5> = Ring()
     for input in ["!!", "ls", "!!", "make"] {
         if let command = resolve(history, input) {
             history.push(command)

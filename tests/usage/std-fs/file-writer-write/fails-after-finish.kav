@@ -15,7 +15,7 @@ use std.fs
 fn late_write(path: String) ! FsError uses Fs {
     const w = try fs.create_writer(path)
     try w.write("on time".bytes())
-    try w.finish()
+    const _ = try w.finish()
     try w.write("late".bytes())
 }
 

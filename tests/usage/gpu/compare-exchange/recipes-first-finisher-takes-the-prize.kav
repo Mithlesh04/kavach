@@ -13,8 +13,8 @@
 use std.gpu
 
 gpu kernel fn finish(i: Int32, inout prize: [Int32], inout late: [UInt32]) {
-    const (_, won) = gpu.compare_exchange(prize[0], -1, i)
-    if not won {
+    const r = gpu.compare_exchange(prize[0], -1, i)
+    if not r.1 {
         const _ = gpu.atomic_add(late[0], 1)
     }
 }

@@ -17,6 +17,6 @@ use std.font
 columns = ["case", "item", "dir", "decl", "code", "out", "what"]
 rows = [
   ["fallback-text-in-a-variable", "std.font.fallback", "fallback", "", "const greeting = \"日本語\"\n    print(font.fallback(greeting) != none)", "", "fallback text in a variable"],
-  ["fallback-text-from-a-call", "std.font.fallback", "fallback", "", "print(font.fallback(\"ab\".to_upper())?.style ?? \"none\")", "", "fallback text from a call"],
+  ["fallback-text-from-a-call", "std.font.fallback", "fallback", "", "print(font.fallback(\"ab\".upper())?.style ?? \"none\")", "", "fallback text from a call"],
   ["installed-filtered-by-a-family-in-a-variable", "std.font.installed", "installed", "", "const wanted = \"Segoe UI\"\n    print(font.installed().filter(f => f.family == wanted).len())", "", "installed filtered by a family in a variable"],
 ]

@@ -45,7 +45,7 @@ place = [
         NetError.Denied(_) => return "inside the limit: Denied",
         _ => return "inside the limit: another error",
     }''' },
-  { name = "lambda", where = "in a lambda that closes over the address", code = '''const open = () => {func.call}
+  { name = "lambda", where = "in a lambda that closes over the address", code = '''const open = () => try {func.call}
     const opened = open() catch e => match e {
         NetError.Denied(_) => return "inside the limit: Denied",
         _ => return "inside the limit: another error",

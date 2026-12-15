@@ -19,5 +19,6 @@ fn main() uses Window, Console {
             print(`not a KTX2 file: {plain.width} x {plain.height} instead`)
         }
         err(GpuError.Unavailable(reason)) => print(`no GPU: {reason}`),
+        err(GpuError.Lost) => print("the GPU was lost"),
     }
 }

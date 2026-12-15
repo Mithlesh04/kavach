@@ -1,0 +1,26 @@
+// Item: std.uuid.v7
+// Category: stages
+// About: Run, a v7 UUID's first group comes from the real clock; in a test whose clock is frozen at 2026-01-01 00:00 UTC, it is fixed.
+// Spec: 14.36, 11.5, 14.4
+// Since: 1.0.0
+// Source: ai
+// Schema: 1
+// Uses: test, std.time.freeze, string.split
+// expect output: 8
+// expect test pass
+
+use std.time
+use std.uuid
+
+fn first_group() -> String uses Random {
+    uuid.v7().display().split("-")[0]
+}
+
+fn main() {
+    print(first_group().len())
+}
+
+test "the first group is the frozen time" uses Random {
+    time.freeze(1_767_225_600_000)
+    assert first_group() == "019b76da"
+}

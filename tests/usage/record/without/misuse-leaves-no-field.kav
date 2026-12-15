@@ -14,7 +14,7 @@ type User {
     secret password: String
 }
 
-type IdOnly = User without id, password       // error: check
+type IdOnly = User without id, password       // error: no-field
 
 fn main() {
     print(User(id: 1, password: "s3cret").id)

@@ -16,7 +16,7 @@ type Summary {
 
 fn summarize(document: String) -> Summary {
     const lines = document.view().lines()
-    const title = lines.first()?.trim().to_string() ?? "(empty)"
+    const title = lines.first()?.trim()?.to_string() ?? "(empty)"
     Summary(title: title, lines: lines.len())
 }
 

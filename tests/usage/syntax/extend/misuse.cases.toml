@@ -24,8 +24,8 @@ fn main() {
 '''
 columns = ["mistake", "top"]
 rows = [
-  ["a-set-names-its-item-type", "extend Set<Int> {          // error: check\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
-  ["a-dict-names-its-key-and-value-types", "extend {String: Int} {          // error: check\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
+  ["a-set-names-its-item-type", "extend Set<Int> {          // error: wrong-place\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
+  ["a-dict-names-its-key-and-value-types", "extend {String: Int} {          // error: wrong-place\n    fn size_twice(self) -> Int {\n        self.len() * 2\n    }\n}\n\n"],
   ["a-list-method-takes-a-built-in-name", "extend<T> [T] {\n    fn push(self, item: T) -> Int {          // error: duplicate\n        self.len()\n    }\n}\n\n"],
   ["a-set-method-takes-a-built-in-name", "extend<T> Set<T> {\n    fn contains(self, item: T) -> Bool {          // error: duplicate\n        false\n    }\n}\n\n"],
 ]

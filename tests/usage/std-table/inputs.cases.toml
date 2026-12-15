@@ -32,7 +32,7 @@ columns = ["case", "func", "expr", "shown"]
 rows = [
   ["of", "std.table.of", "table.of(data.rows() + [Sale(region: \"east\", month: 3, amount: 50.0)]).len()", "4"],
   ["parse-csv", "std.table.parse_csv", "(table.parse_csv<Sale>(data.to_csv()) catch table.of([]))[\"amount\"]", "[120.0, 80.0, 100.0]"],
-  ["to-csv", "std.table.Table.to_csv", "data.filter(.month == 2).to_csv().split(\"\\n\")", "[\"region,month,amount\", \"north,2,100.0\", \"\"]"],
+  ["to-csv", "std.table.Table.to_csv", "data.filter(.month == 2).to_csv().split(`\\n`)", "[\"region,month,amount\", \"north,2,100.0\", \"\"]"],
   ["len", "std.table.Table.len", "data.filter(.amount > 90.0).len()", "2"],
   ["columns", "std.table.Table.columns", "table.of(data.rows()[0:1]).columns()", "[\"region\", \"month\", \"amount\"]"],
   ["index", "std.table.Table.index", "data[data.len() - 1].month", "2"],
@@ -40,7 +40,7 @@ rows = [
   ["slice", "std.table.Table.slice", "data[data.len() - 2:][\"amount\"]", "[80.0, 100.0]"],
   ["column", "std.table.Table.column", "data.filter(.region == \"north\")[\"amount\"]", "[120.0, 100.0]"],
   ["rows", "std.table.Table.rows", "data.sort_by(.amount).rows()[0].amount", "80.0"],
-  ["filter", "std.table.Table.filter", "data.filter(s => s.amount > data[\"amount\"].mean(a => a))[\"region\"]", "[\"north\"]"],
+  ["filter", "std.table.Table.filter", "data.filter(s => s.amount > (data[\"amount\"].mean(a => a) ?? 0.0))[\"region\"]", "[\"north\"]"],
   ["map", "std.table.Table.map", "data.map(s => (region: s.region, share: s.amount / 400.0))[\"share\"]", "[0.3, 0.2, 0.25]"],
   ["sort-by", "std.table.Table.sort_by", "data.sort_by(s => -s.amount)[\"month\"]", "[1, 2, 1]"],
   ["group-by", "std.table.Table.group_by", "data.group_by(s => s.month).map_values(g => g.len())", "{1: 2, 2: 1}"],

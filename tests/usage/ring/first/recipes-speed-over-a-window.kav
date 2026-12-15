@@ -21,7 +21,7 @@ fn speed(positions: Ring<Int, max: 4>) -> Int {
 }
 
 fn main() {
-    let positions = Ring<Int, max: 4>()
+    let positions: Ring<Int, max: 4> = Ring()
     for pos in [0, 5, 12, 20, 29, 40] {
         positions.push(pos)
         print(pos, speed(positions))

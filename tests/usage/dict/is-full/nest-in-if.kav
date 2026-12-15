@@ -8,7 +8,7 @@
 // expect output: {"anna": 1, "liam": 2}
 
 fn seat(guests: {String: Int}<max: 2>, name: String) -> {String: Int}<max: 2> {
-    let more = guests
+    let more: {String: Int}<max: 2> = guests
     if not more.is_full() {
         more[name] = more.len() + 1
     }

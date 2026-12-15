@@ -22,10 +22,10 @@ fn main() {
 expect_output = ["{out}"]
 columns = ["chain", "code", "out"]
 rows = [
-  ["then-a-default-then-a-method", "print((first([\"tea\"]) ?? \"\").upper())", "TEA"],
-  ["then-len", "print(twice(4).len())", "2"],
+  ["then-a-default-then-a-method", "print((first(twice(\"tea\")) ?? \"\").upper())", "TEA"],
+  ["then-len", "print(twice(first([4]) ?? 0).len())", "2"],
   ["into-another-generic", "print(first(twice('k')))", "k"],
-  ["then-map-then-add-a-list", "print(twice(3).map(n => n * 2) + [1])", "[6, 6, 1]"],
-  ["then-optional-chain", "print(first([\"soda\"])?.len())", "4"],
+  ["then-map-then-add-a-list", "print(twice(first([3]) ?? 0).map(n => n * 2) + [1])", "[6, 6, 1]"],
+  ["then-optional-chain", "print(first(twice(\"soda\"))?.len())", "4"],
   ["then-sort-into-another-generic", "print(first((twice(9) + [2]).sort()) ?? 0)", "2"],
 ]

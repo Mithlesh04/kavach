@@ -23,5 +23,5 @@ rows = [
   ["a-made-value", "NetId(7)",                          "7"],
   ["a-call",       "first_net()",                       "3"],
   ["a-list-item",  "[NetId(4), NetId(5)][1]",           "5"],
-  ["a-dict-key",   "{NetId(6): \"a\"}.keys()[0]",       "6"],
+  ["a-dict-key",   "{[NetId(6)]: \"a\"}.keys()[0]",       "6"],
 ]

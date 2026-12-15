@@ -8,8 +8,8 @@ source = "ai"
 template = '''
 use std.ai
 
-fn act() -> Int ! AiError {
-    {code}        // error: capability
+pub fn act() -> Int ! AiError {        // error: capability
+    {code}
 }
 
 fn main() {
@@ -18,7 +18,7 @@ fn main() {
 fix = '''
 use std.ai
 
-fn act() -> Int ! AiError uses Ai {
+pub fn act() -> Int ! AiError uses Ai {
     {code}
 }
 

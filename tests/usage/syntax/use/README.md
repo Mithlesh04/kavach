@@ -8,7 +8,7 @@
 | [forms.cases.toml](forms.cases.toml) | forms | positive, 3 rows | a folder module brought in whole, renamed, and one function renamed |
 | [forms-names](forms-names.kav) | forms | positive | a type and a function brought in by name with braces |
 | [forms-std-module](forms-std-module.kav) | forms | positive | `use std.math`, then `math.sqrt` |
-| [forms-std-names](forms-std-names.kav) | forms | positive | `use std.math.{sqrt}`, then `sqrt` |
+| [forms-std-names](forms-std-names.kav) | forms | positive | `use std.image.{Image16}`, then `Image16` |
 | [forms-package](forms-package.kav) | forms | positive | a dependency by its package name |
 | [types.cases.toml](types.cases.toml) | types | positive, 7 rows | a function, a record, a union, an interface, a module constant, a generic function, a type with the function that makes it, each brought in by name |
 | [nest-three-folders-deep](nest-three-folders-deep.kav) | nest | positive | `use shop.billing.tax.{…}` |

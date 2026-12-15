@@ -16,6 +16,6 @@ fn main() {
     print("first")
 }
 
-fn main() {                 // error: duplicate
+fn main() {                 // error: not-kavach
     print("second")
 }

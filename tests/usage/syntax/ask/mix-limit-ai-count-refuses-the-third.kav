@@ -30,9 +30,10 @@ test "the third ask of the day is refused" uses Ai with Ai = fake(answers: [4, 5
     const reviewer = Reviewer.start()
     assert (try reviewer.rate("lovely soda")) == 4
     assert (try reviewer.rate("cold muffin")) == 5
-    const third = reviewer.rate("fine tea") catch e => match e {
-        AiError.Denied(reason) => reason,
-        _ => "another error",
+    const third = match reviewer.rate("fine tea") {
+        err(AiError.Denied(reason)) => reason,
+        err(_) => "another error",
+        ok(_) => "answered",
     }
     assert third == "limit broken: count <= 2 per day"
 }

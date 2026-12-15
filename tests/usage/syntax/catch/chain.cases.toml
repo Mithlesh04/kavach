@@ -26,5 +26,5 @@ rows = [
   ["list-len-of-the-value", "the call's own list, then len", "(words(1) catch []).len()", "2"],
   ["map-join", "a list, then map and join", "(words(1) catch [\"none\"]).map(w => w.upper()).join(\",\")", "TEA,MILK"],
   ["text-upper", "text from a handler, then upper", "(words(5) catch _ => [\"none\"])[0].upper()", "NONE"],
-  ["a-method-that-passes-the-error-on", "a map whose lambda can fail, caught, then len", "([\"1\", \"x\"].map(s => Int(s)) catch []).len()", "0"],
+  ["a-method-that-passes-the-error-on", "a map whose lambda can fail, caught, then len", "([\"1\", \"x\"].map(s => try Int(s)) catch []).len() + (words(5) catch []).len()", "0"],
 ]

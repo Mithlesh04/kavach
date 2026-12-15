@@ -14,12 +14,13 @@ type Player {
     playing: Bool
 }
 
-fn set_playing(p: Player, playing: Bool) -> Player uses Window {
+fn set_playing(playing: Bool) -> Player uses Window {
     app.keep_awake(playing)
     Player(playing: playing)
 }
 
 test "play, then pause" uses Window {
-    const paused = set_playing(set_playing(Player(playing: false), true), false)
+    assert set_playing(true).playing
+    const paused = set_playing(false)
     assert not paused.playing
 }

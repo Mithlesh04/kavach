@@ -19,7 +19,7 @@ fn change_over_week(days: Ring<Int, max: 7>) -> String {
 }
 
 fn main() {
-    let visits = Ring<Int, max: 7>()
+    let visits: Ring<Int, max: 7> = Ring()
     for count in [120, 130, 125, 140, 150, 160, 155] {
         visits.push(count)
     }

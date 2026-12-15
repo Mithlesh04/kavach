@@ -50,7 +50,7 @@ fn main() ! GrpcError {
                 const p = try grpc.decode<Product>(data)
                 print(`{p.name}: {p.price.euros}.{String(p.price.cents).pad_left(2, '0')} euros ({p.tags.join(", ")})`)
             },
-            GrpcReply.Failed(code, text) => print(`{code}: {text}`),
+            GrpcReply.Failed(code, message) => print(`{code}: {message}`),
             GrpcReply.Stream(_) => print("a stream"),
         }
     }

@@ -29,7 +29,7 @@ rows = [
   ["task", "in a task the function spawns", '''const task = spawn sock.send_all(batch)
     try task.wait()
     batch.len()''', "1"],
-  ["lambda", "in a lambda", '''const send = (b: [Datagram]) => sock.send_all(b)
+  ["lambda", "in a lambda", '''const send = (b: [Datagram]) => try sock.send_all(b)
     try send(batch)
     batch.len()''', "1"],
   ["match-arm", "in a match arm", '''const mode = "batch"

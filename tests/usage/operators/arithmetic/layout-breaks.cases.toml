@@ -1,14 +1,14 @@
 schema = 1
 item = "operator.arithmetic"
 category = "layout"
-about = "A line that starts with `{sym}` doesn't continue the line before it (1.1), and `{sym}` alone can't start a statement."
+about = "A line that starts with `{sym}` doesn't continue the line before it (1.1), and {why}."
 spec = "1.1, 1.8, 13.6"
 since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {
     const total = 12
-        {sym} 4    // error: syntax
+        {sym} 4    // error: {code}
     print(total)
 }
 '''
@@ -20,10 +20,10 @@ fn main() {
 }
 '''
 expect_compile_error = true
-columns = ["case", "sym"]
+columns = ["case", "sym", "code", "why"]
 rows = [
-  ["plus", "+"],
-  ["times", "*"],
-  ["divide", "/"],
-  ["remainder", "%"],
+  ["plus", "+", "syntax", "`+` can't start a statement"],
+  ["times", "*", "type-mismatch", "a `*` there reads through a pointer, which a number isn't"],
+  ["divide", "/", "syntax", "`/` can't start a statement"],
+  ["remainder", "%", "syntax", "`%` can't start a statement"],
 ]

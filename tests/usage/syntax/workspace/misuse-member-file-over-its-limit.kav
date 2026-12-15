@@ -6,6 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: package, pub(out), kavach-toml.limits.file_lines
+// Command: kavach check
 // Fix: packages/money/kavach.toml
 //     [package]
 //     name = "money"

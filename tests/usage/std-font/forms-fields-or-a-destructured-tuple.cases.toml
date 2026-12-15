@@ -16,7 +16,7 @@ use std.font
 expect_test = "pass"
 columns = ["case", "item", "dir", "decl", "code", "out", "what"]
 rows = [
-  ["system-ui-destructured", "std.font.system_ui", "system-ui", "", "const (family, size) = font.system_ui()\n    assert family == \"Noto Sans\"\n    assert size == 10.0", "", "system ui destructured"],
+  ["system-ui-destructured", "std.font.system_ui", "system-ui", "", "const { family, size } = font.system_ui()\n    assert family == \"Noto Sans\"\n    assert size == 10.0", "", "system ui destructured"],
   ["system-ui-by-field", "std.font.system_ui", "system-ui", "", "assert font.system_ui().family == \"Noto Sans\"\n    assert font.system_ui().size == 10.0", "", "system ui by field"],
-  ["fixed-width-destructured", "std.font.fixed_width", "fixed-width", "", "const (family, size) = font.fixed_width()\n    assert family == \"Noto Sans Mono\"\n    assert size == 10.0", "", "fixed width destructured"],
+  ["fixed-width-destructured", "std.font.fixed_width", "fixed-width", "", "const { family, size } = font.fixed_width()\n    assert family == \"Noto Sans Mono\"\n    assert size == 10.0", "", "fixed width destructured"],
 ]

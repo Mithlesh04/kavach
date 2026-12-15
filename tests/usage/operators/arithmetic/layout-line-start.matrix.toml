@@ -1,7 +1,7 @@
 schema = 1
 item = "operator.arithmetic"
 category = "layout"
-about = "With {type.name} constants, a line that starts with `{op.sym}` doesn't continue the line before it (1.1), and `{op.sym}` can't start a statement."
+about = "With {type.name} constants, a line that starts with `{op.sym}` doesn't continue the line before it (1.1), and {op.why}."
 spec = "1.1, 1.8, 13.6"
 since = "1.0.0"
 source = "ai"
@@ -11,7 +11,7 @@ fn main() {
     const left: {type.name} = {type.a}
     const right: {type.name} = {type.b}
     const total = left
-        {op.sym} right    // error: syntax
+        {op.sym} right    // error: {op.code}
     print(total)
 }
 '''
@@ -37,7 +37,7 @@ type = [
   { name = "Decimal", a = "12.5", b = "2.5" },
 ]
 op = [
-  { name = "plus", sym = "+" },
-  { name = "times", sym = "*" },
-  { name = "divide", sym = "/" },
+  { name = "plus", sym = "+", code = "syntax", why = "`+` can't start a statement" },
+  { name = "times", sym = "*", code = "type-mismatch", why = "a `*` there reads through a pointer, which a number isn't" },
+  { name = "divide", sym = "/", code = "syntax", why = "`/` can't start a statement" },
 ]

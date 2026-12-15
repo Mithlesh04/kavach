@@ -37,9 +37,10 @@ agent Desk {
 
 test "no one is asked about a call a limit refuses" uses Refunds approvals: [yes] {
     const desk = Desk.start(Refunds: TestRefunds())
-    const refused = desk.refund(1, 2_000) catch e => match e {
-        RefundError.Denied(reason) => reason,
-        _ => "another error",
+    const refused = match desk.refund(1, 2_000) {
+        err(RefundError.Denied(reason)) => reason,
+        err(_) => "another error",
+        ok(_) => "paid",
     }
     assert refused == "limit broken: amount <= 1_000"
     assert (try desk.refund(2, 80)) == 80

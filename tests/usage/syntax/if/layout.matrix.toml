@@ -28,6 +28,6 @@ layout = [
   { name = "an-else-if-chain-over-lines", code = "if not paid {\n        {elem.other}\n    } else if count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }" },
   { name = "else-on-the-next-line-inside-parentheses", code = "(if paid and count > 0 { {elem.sample} }\n        else { {elem.other} })" },
   { name = "comments-and-a-blank-line-in-the-blocks", code = "if paid and count > 0 {\n        // paid orders\n\n        {elem.sample}\n    } else {\n        {elem.other}    // the rest\n    }" },
-  { name = "kept-in-a-const-first", code = "const chosen = if paid and count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }\n    chosen" },
+  { name = "kept-in-a-const-first", code = "const chosen: {elem.type} = if paid and count > 0 {\n        {elem.sample}\n    } else {\n        {elem.other}\n    }\n    chosen" },
   { name = "a-block-comment-over-lines-in-the-condition", code = "if paid /* and the\n        count */ and count > 0 { {elem.sample} } else { {elem.other} }" },
 ]

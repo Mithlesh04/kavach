@@ -21,6 +21,6 @@ fn check_age(age: Int) -> Int ! AgeError {
 }
 
 fn main() {
-    const checker: fn(Int) -> Int = check_age       // error: type-mismatch
+    const checker: fn(Int) -> Int = check_age       // error: can-fail
     print(checker(31))
 }

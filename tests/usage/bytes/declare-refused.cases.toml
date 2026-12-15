@@ -7,14 +7,14 @@ since = "1.0.0"
 source = "ai"
 template = '''
 fn main() {
-    const data: {type} = {code}          // error: type-mismatch
+    const data: {type} = {code}          // error: {error}
     print(data)
 }
 '''
 expect_compile_error = true
-columns = ["case", "type", "code", "says"]
+columns = ["case", "type", "code", "error", "says"]
 rows = [
-  ["list",           "Bytes",          "[1, 2]",                   "A list of numbers is not Bytes: Bytes([1, 2]) makes them."],
-  ["joined-to-fixed", "Bytes<len: 2>", "Bytes([1]) + Bytes([2])", "+ gives plain Bytes, not a fixed length."],
-  ["number",         "Bytes",          "7",                        "A number is not Bytes: Bytes.of makes them."],
+  ["list",           "Bytes",          "[1, 2]",                   "type-mismatch", "A list of numbers is not Bytes: Bytes([1, 2]) makes them."],
+  ["joined-to-fixed", "Bytes<len: 2>", "Bytes([1]) + Bytes([2])", "can-fail", "+ gives plain Bytes, not a fixed length."],
+  ["number",         "Bytes",          "7",                        "type-mismatch", "A number is not Bytes: Bytes.of makes them."],
 ]

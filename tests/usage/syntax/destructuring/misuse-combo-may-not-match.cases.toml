@@ -24,7 +24,7 @@ type Shape = Circle(radius: Int) | Square(side: Int)
 
 ''', '''
     const shapes = [Shape.Circle(radius: 2)]
-    const [Shape.Circle(radius)] = shapes      // error: check
+    const [Shape.Circle(radius)] = shapes      // error: wrong-place
     print(radius)''', '''
     const shapes = [Shape.Circle(radius: 2)]
     for shape in shapes {
@@ -35,7 +35,7 @@ type Shape = Circle(radius: Int) | Square(side: Int)
     }'''],
   ["text-literal-as-a-dict-value", "A text literal as a dict's value", "", '''
     const settings = {"mode": "fast", "level": "3"}
-    const {mode: "fast", level} = settings      // error: check
+    const {mode: "fast", level} = settings      // error: wrong-place
     print(level)''', '''
     const settings = {"mode": "fast", "level": "3"}
     const {mode, level} = settings
@@ -50,14 +50,14 @@ type Point {
 
 ''', '''
     const p = Point(x: 4, y: 2)
-    const Point(x: 0..=9, y) = p      // error: check
+    const Point(x: 0..=9, y) = p      // error: wrong-place
     print(y)''', '''
     const p = Point(x: 4, y: 2)
     const Point(x, y) = p
     print(x, y)'''],
   ["none-in-a-tuple", "`none` as a tuple's part", "", '''
     const found: Int? = none
-    const (label, none) = ("Anna", found)      // error: check
+    const (label, none) = ("Anna", found)      // error: wrong-place
     print(label)''', '''
     const found: Int? = none
     const (label, count) = ("Anna", found)
@@ -70,7 +70,7 @@ type Point {
 
 ''', '''
     const maybe: Point? = Point(x: 1, y: 2)
-    const (tag, Point(x, y)) = ("p", maybe)      // error: check
+    const (tag, Point(x, y)) = ("p", maybe)      // error: wrong-place
     print(tag, x, y)''', '''
     const maybe: Point? = Point(x: 1, y: 2)
     const (tag, found) = ("p", maybe)
@@ -87,7 +87,7 @@ type Slot {
 
 ''', '''
     const slot = Slot(shape: Shape.Square(side: 3))
-    let { shape: Shape.Square(side) } = slot      // error: check
+    let { shape: Shape.Square(side) } = slot      // error: wrong-place
     print(side)''', '''
     const slot = Slot(shape: Shape.Square(side: 3))
     const { shape } = slot
@@ -97,7 +97,7 @@ type Slot {
     }'''],
   ["number-literal-in-a-nested-list", "A number literal inside a nested list", "", '''
     const grid = [[1, 2], [0, 5]]
-    const [_, [0, y]] = grid      // error: check
+    const [_, [0, y]] = grid      // error: wrong-place
     print(y)''', '''
     const grid = [[1, 2], [0, 5]]
     const [_, [_, y]] = grid
@@ -108,7 +108,7 @@ fn ready() -> Bool {
 }
 
 ''', '''
-    const (true, label) = (ready(), "go")      // error: check
+    const (true, label) = (ready(), "go")      // error: wrong-place
     print(label)''', '''
     const (is_ready, label) = (ready(), "go")
     if is_ready {
@@ -116,7 +116,7 @@ fn ready() -> Bool {
     }'''],
   ["char-literal-in-a-tuple", "A `Char` literal as a tuple's part", "", '''
     const pair = ('a', "bc")
-    const ('a', rest) = pair      // error: check
+    const ('a', rest) = pair      // error: wrong-place
     print(rest)''', '''
     const pair = ('a', "bc")
     const (_, rest) = pair

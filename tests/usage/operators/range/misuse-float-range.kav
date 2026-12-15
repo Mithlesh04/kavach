@@ -12,7 +12,7 @@
 // expect compile error
 
 fn main() {
-    for step in 0.0..2.0 {      // error: type-mismatch
+    for step in 0.0..2.0 {      // error: operators
         print(step)
     }
 }

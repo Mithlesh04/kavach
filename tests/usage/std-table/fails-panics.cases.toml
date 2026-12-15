@@ -24,7 +24,6 @@ fn sales() -> Table<Sale> {
 
 fn main() {
     const data = sales()
-    const big = 9223372036854775807
     print({expr})
 }
 '''
@@ -33,7 +32,7 @@ columns = ["case", "func", "expr"]
 rows = [
   ["index", "std.table.Table.index", "data[data.len()].month"],
   ["slice", "std.table.Table.slice", "data[::data.len() - 3].len()"],
-  ["group-by", "std.table.Table.group_by", "data.map(s => (region: s.region, n: big - s.month)).group_by(.region).map_values(g => g.sum(.n))"],
-  ["pivot", "std.table.Table.pivot", "data.map(s => (region: s.region, month: s.month, n: big - s.month)).pivot(.region, .region, g => g.sum(.n))"],
-  ["map", "std.table.Table.map", "data.map(s => (region: s.region, n: big - s.month + 2))[\"n\"]"],
+  ["group-by", "std.table.Table.group_by", "data.map(s => (region: s.region, n: 9223372036854775807 - s.month)).group_by(.region).map_values(g => g.sum(.n))"],
+  ["pivot", "std.table.Table.pivot", "data.map(s => (region: s.region, month: s.month, n: 9223372036854775807 - s.month)).pivot(.region, .region, g => g.sum(.n))"],
+  ["map", "std.table.Table.map", "data.map(s => (region: s.region, n: 9223372036854775807 - s.month + 2))[\"n\"]"],
 ]

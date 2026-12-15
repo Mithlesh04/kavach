@@ -23,6 +23,6 @@ fn first_word(text: String) -> String ! WordError {
 }
 
 fn main() {
-    const word = memo.new(first_word)      // error: type-mismatch
+    const word = memo.new(first_word)      // error: can-fail
     print(word.call("hello there"))
 }

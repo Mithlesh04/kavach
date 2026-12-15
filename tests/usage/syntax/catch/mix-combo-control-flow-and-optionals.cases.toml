@@ -81,13 +81,11 @@ rows = [
         }
     }''', "big 3\nsmall 1\ntoo big: 12"],
   ["giving-none-to-an-if-let", '''fn find(n: Int) -> Int? ! Problem {
-    if n > 9 {
-        fail Problem.TooBig(size: n)
-    }
-    if n == 0 {
+    const checked = try check(n)
+    if checked == 0 {
         return none
     }
-    n
+    checked
 }
 
 ''', '''for n in [3, 0, 12] {
@@ -98,26 +96,22 @@ rows = [
         }
     }''', "3\nnothing\nnothing"],
   ["giving-none-and-then-a-default", '''fn find(n: Int) -> Int? ! Problem {
-    if n > 9 {
-        fail Problem.TooBig(size: n)
-    }
-    if n == 0 {
+    const checked = try check(n)
+    if checked == 0 {
         return none
     }
-    n
+    checked
 }
 
 ''', '''for n in [3, 0, 12] {
         print((find(n) catch none) ?? 0)
     }''', "3\n0\n0"],
   ["after-try-and-a-default-in-a-function-that-can-fail", '''fn find(n: Int) -> Int? ! Problem {
-    if n > 9 {
-        fail Problem.TooBig(size: n)
-    }
-    if n == 0 {
+    const checked = try check(n)
+    if checked == 0 {
         return none
     }
-    n
+    checked
 }
 
 fn found_or_zero(n: Int) -> Int ! Problem {

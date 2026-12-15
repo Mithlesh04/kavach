@@ -40,6 +40,6 @@ rows = [
   ["slice", "std.table.Table.slice", "[data[0:2][\"month\"], data[#2:][\"month\"], data[::2][\"month\"]]", "[[1, 1], [1, 2], [1, 2]]"],
   ["index", "std.table.Table.index", "[data[2].month, data[#1].month]", "[2, 2]"],
   ["parse-csv", "std.table.parse_csv", "[(table.parse_csv<Sale>(data.to_csv(sep: ';'), sep: ';') catch data[0:0]).len(), (table.parse_csv<Sale>(data.to_csv()) catch data[0:0]).len()]", "[3, 3]"],
-  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: '\\t').split(\"\\n\")[1]", "north\t1\t120.0"],
+  ["to-csv", "std.table.Table.to_csv", "data.to_csv(sep: '\\t').split(`\\n`)[1]", "north\t1\t120.0"],
   ["describe", "std.table.Table.describe", "[data.describe()[\"amount\"]?.median ?? 0.0, data[\"amount\"].describe(a => a)?.median ?? 0.0]", "[100.0, 100.0]"],
 ]

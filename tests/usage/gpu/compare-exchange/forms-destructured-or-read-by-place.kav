@@ -1,6 +1,6 @@
 // Item: std.gpu.compare_exchange
 // Category: forms
-// About: `gpu.compare_exchange` gives `(old, swapped)`: a kernel takes it apart with `const (old, swapped) =`, or reads `.0` and `.1`; called directly the answers are fixed.
+// About: `gpu.compare_exchange` gives `(old, swapped)`: a kernel names it and reads `.0` and `.1`, at once or from names of their own; called directly the answers are fixed.
 // Spec: 15.7, 1.12, 2.3
 // Since: 1.0.0
 // Source: ai
@@ -12,7 +12,9 @@
 use std.gpu
 
 gpu kernel fn by_name(i: Int32, inout slot: [Int32], inout log: [Int32]) {
-    const (old, swapped) = gpu.compare_exchange(slot[0], 0, i + 1)
+    const r = gpu.compare_exchange(slot[0], 0, i + 1)
+    const old = r.0
+    const swapped = r.1
     log[i] = if swapped { old } else { -1 }
 }
 

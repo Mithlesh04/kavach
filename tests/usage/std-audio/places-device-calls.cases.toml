@@ -23,7 +23,7 @@ rows = [
   ["is-playing-in-a-while-loop", "std.audio.Voice.is_playing", "is-playing", "", " ! AudioError", "const v = try audio.play(tone)\n    while v.is_playing() {\n        print(v.position_ms())\n        v.stop()\n    }", "is playing in a while loop"],
   ["position-ms-in-a-match-arm", "std.audio.Voice.position_ms", "position-ms", "", " ! AudioError", "const v = try audio.play(tone)\n    match v.position_ms() {\n        0 => print(\"at the start\"),\n        _ => print(\"under way\"),\n    }", "position ms in a match arm"],
   ["seek-in-a-for-loop", "std.audio.Voice.seek", "seek", "", " ! AudioError", "const v = try audio.play(tone, looped: true)\n    for ms in [0, 1, 2] {\n        v.seek(ms)\n    }", "seek in a for loop"],
-  ["set-volume-in-a-spawned-task", "std.audio.Voice.set_volume", "set-volume", "", " ! AudioError", "const v = try audio.play(tone, looped: true)\n    const job = spawn {\n        v.set_volume(0.2)\n    }\n    job.wait()", "set volume in a spawned task"],
+  ["set-volume-in-a-spawned-task", "std.audio.Voice.set_volume", "set-volume", "", " ! AudioError", "const v = try audio.play(tone, looped: true)\n    const job = spawn {\n        v.set_volume(0.2)\n    }\n    job.wait() catch e => print(e)", "set volume in a spawned task"],
   ["set-pan-in-a-lambda", "std.audio.Voice.set_pan", "set-pan", "", " ! AudioError", "const to_left = (v: Voice) => v.set_pan(-1.0)\n    to_left(try audio.play(tone))", "set pan in a lambda"],
   ["use-output-in-a-function-with-catch", "std.audio.use_output", "use-output", "fn choose(saved: String) uses Audio, Console {\n    audio.use_output(saved) catch _ => print(\"the default plays on\")\n}\n\n", "", "choose(\"Den\")\n    print(tone.frames)", "use output in a function with catch"],
 ]

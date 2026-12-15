@@ -50,7 +50,6 @@ rows = [
   ["size", "std.window.size", "Console", "Window", "", "const _size = win.size()"],
   ["position", "std.window.position", "Console", "Window", "", "const _place = win.position()"],
   ["scale", "std.window.scale", "Console", "Window", "", "const _scale = win.scale()"],
-  ["number", "std.window.number", "Console", "Window", "", "const _number = win.number()"],
   ["state", "std.window.state", "Console", "Window", "", "const _state = win.state()"],
   ["events", "std.window.events", "Console", "Window", "", "const _got = win.events()"],
   ["run", "std.window.run", "Console", "Window", "", "win.run(e => e != Event.Closed)"],

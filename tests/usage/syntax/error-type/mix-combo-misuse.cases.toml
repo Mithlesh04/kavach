@@ -80,11 +80,11 @@ rows = [
     act: fn(Int) -> Int
 }
 
-''', '''const step = Step(act: check)      // error: type-mismatch
+''', '''const step = Step(act: check)      // error: can-fail
     print(step.act(5))'''],
   ["failing-function-passed-where-none-may-fail", "A function that can fail passed for a parameter whose type can't", '''fn apply(n: Int, f: fn(Int) -> Int) -> Int {
     f(n)
 }
 
-''', '''print(apply(5, check))      // error: type-mismatch'''],
+''', '''print(apply(5, check))      // error: can-fail'''],
 ]

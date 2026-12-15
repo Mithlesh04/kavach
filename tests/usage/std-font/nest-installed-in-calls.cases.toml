@@ -17,5 +17,5 @@ use std.font
 columns = ["case", "item", "dir", "decl", "code", "out", "what"]
 rows = [
   ["installed-count-in-a-template", "std.font.installed", "installed", "", "print(`{font.installed().len()} fonts`)", "", "installed count in a template"],
-  ["fallback-family-length-or-zero", "std.font.fallback", "fallback", "", "print(font.fallback(\"A\")?.family.len() ?? 0)", "", "fallback family length or zero"],
+  ["fallback-family-length-or-zero", "std.font.fallback", "fallback", "", "print(font.fallback(\"A\")?.family?.len() ?? 0)", "", "fallback family length or zero"],
 ]

@@ -9,6 +9,7 @@
 // Needs: gpu
 // Env: KAVACH_FAKE_GPU_LOSS=1
 // expect panic
+// expect warning
 
 use std.gpu
 
@@ -37,7 +38,7 @@ fn cover() -> [Corner] {
 fn main() ! GpuError uses Window, Console {
     const skin = try gpu.texture(1, 1, [255, 255, 255, 255])
     let canvas = try gpu.canvas(1, 1)
-    const _ = canvas.frame() catch _ => {
+    const _ = canvas.frame() catch _ => {      // warning: check
         canvas = try gpu.canvas(1, 1)
         try canvas.frame()
     }

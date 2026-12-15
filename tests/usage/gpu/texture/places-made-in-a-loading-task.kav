@@ -12,7 +12,7 @@
 use std.gpu
 
 fn load() -> Texture ! GpuError uses Window {
-    gpu.texture(2, 2, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
+    try gpu.texture(2, 2, [255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
 }
 
 fn main() ! Error uses Window, Console {

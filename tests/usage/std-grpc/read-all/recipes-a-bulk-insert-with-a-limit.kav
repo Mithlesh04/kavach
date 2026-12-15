@@ -33,7 +33,7 @@ fn send(names: [String]) -> String ! GrpcError {
     const messages = names.map(n => grpc.encode(Row(name: n)))
     match insert(GrpcCall(method: "/db.Rows/Insert", message: messages[0], messages: messages)) {
         GrpcReply.Message(data) => `inserted {(try grpc.decode<Inserted>(data)).count}`,
-        GrpcReply.Failed(code, text) => `refused ({code}): {text}`,
+        GrpcReply.Failed(code, message) => `refused ({code}): {message}`,
         GrpcReply.Stream(_) => "a stream",
     }
 }

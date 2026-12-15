@@ -21,6 +21,6 @@ columns = ["case", "line", "code", "why"]
 rows = [
   ["kept-in-an-int32", "const limit: Int32 = infinity", "type-mismatch", "whole numbers have no infinity"],
   ["minus-kept-in-a-uint8", "const low: UInt8 = -infinity", "type-mismatch", "whole numbers have no infinity"],
-  ["a-range-that-never-ends-made-a-list", "print((0..infinity).to_list())", "no-method", "a range that never ends has none of a list's methods"],
-  ["a-range-that-never-ends-counted", "print((0..infinity).len())", "no-method", "a range that never ends has none of a list's methods; only a for counts it"],
+  ["a-range-that-never-ends-made-a-list", "print((0..infinity).to_list())", "wrong-place", "a range that never ends has none of a list's methods"],
+  ["a-range-that-never-ends-counted", "print((0..infinity).len())", "wrong-place", "a range that never ends has none of a list's methods; only a for counts it"],
 ]

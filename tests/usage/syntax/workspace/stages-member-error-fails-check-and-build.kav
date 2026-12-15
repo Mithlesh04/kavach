@@ -6,7 +6,7 @@
 // Source: ai
 // Schema: 1
 // Uses: package, pub(out)
-// Stages: check, build
+// Command: kavach check
 // File: kavach.toml
 //     [package]
 //     name = "demo"

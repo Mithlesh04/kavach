@@ -40,6 +40,6 @@ fn cover() -> [Corner] {
 fn main() ! GpuError uses Window {
     const canvas = try gpu.canvas(1, 1)
     const frame = try canvas.frame()
-    frame.draw(gpu.pipeline(place, white), cover())     // error: arguments
+    frame.draw(gpu.pipeline(place, white), cover())     // error: gpu
     frame.show()
 }
