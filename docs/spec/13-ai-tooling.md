@@ -138,6 +138,23 @@ kavach check --format json
 | `==` or `!=` on two floats worked out while running (a warning) | `operators` | `if total == 0.3` (1.8) |
 | `fail` in a function with no `!` | `can-fail` | `fail Empty` in `fn first(xs: [Int]) -> Int` |
 | A function with `inout` parameters used as a value | `wrong-place` | `const f = grow` (3.9) |
+| A number literal outside its type's range, or with more digits than its type holds | `type-mismatch` | `const n: Int8 = 300` (2.1) |
+| A conversion of a known value that doesn't fit | `always-fails` | `Int8(300)` (2.1) |
+| A list whose items have no order sorted, or asked for its `min` or `max` | `operators` | `[{"a": 1}].sort()` (1.8) |
+| Two values that hold a function compared | `operators` | `button_a == button_b` (1.8) |
+| A pattern that may not match in `const`, `let`, `for` or `if let`; a record pattern by its type's name inside a list pattern | `wrong-place` | `const Shape.Circle(r) = s` (1.12) |
+| `...rest` before another item of a pattern | `syntax` | `const [...rest, last] = xs` (1.12) |
+| A module constant read by one written above it, or by itself | `unknown-name` | `const a = b + 1` above `const b = 2` (1.13) |
+| A module constant that holds a stream, or a value with one in it | `wrong-place` | `const names: Stream<String> = ["Anna"]` (1.13) |
+| A variable set twice in one tuple assignment | `duplicate` | `(a, a) = (1, 2)` (1.14) |
+| A label that names no loop around it; a loop's label used again inside it | `unknown-name`; `duplicate` | `break rows` outside `rows:` (4.6) |
+| A label or `on` before a `for` in a list literal | `wrong-place` | `[on cores for x in xs { x }]` (2.2) |
+| A method that changes its value called through `?.` | `wrong-place` | `groups.get("a")?.push(1)` (2.7) |
+| An `extend` whose method the type has already | `duplicate` | `extend String { fn upper(self) … }` (2.5) |
+| A method an `extend` adds in a module this file doesn't use | `no-method` | `"a".shout()` with no `use words` (2.5) |
+| A frozen value changed | `cannot-change` | `limits["cpu"] = 4` (2.20) |
+| A key given to `unfreeze` of a value with none, or left out for a sealed one | `arguments` | `limits.unfreeze(key: k)` (2.20) |
+| `fail` with a value that isn't of the function's error type; a `catch` handler that gives a value of another type | `type-mismatch` | `fail 3` in `fn f() ! AgeError` (5.1) |
 | A `fn` declared inside a function's body | `wrong-place` | `fn main() { fn double(n: Int) -> Int { n * 2 } }`: write `const double = (n: Int) => n * 2`, or move `fn double` to the top of the file (3.1) |
 | A `Decimal`'s `digits` or `places` out of its range | `check` | `Decimal<digits: 80_000, places: 2>`, `Decimal<digits: 2, places: 3>` (2.1) |
 | A size known while compiling given to `capacity`; a limit past 4,294,967,294 | `literal` | `List.capacity(5)`, `[Int]<max: 5_000_000_000>` (2.2) |
@@ -153,7 +170,7 @@ kavach check --format json
 | A record with a private or `pub(read)` field made outside its type's module | `private` | `bank.Account(balance: 1, …)`: call a `pub fn` of `bank` that makes one (10.1) |
 | A `select` arm whose wait isn't `take()` or `put(v)`; a `select` with no wait, two `after`s or two `else`s; an `else` with no `Taken.Item(…)` arm; a pattern that may not match; a pattern on a `put` | `select` | `select { r.try_take() => … }` (9.10) |
 | A value, call or capability a board doesn't have, in a project built for a board | `board` | `const xs = [1, 2, 3]` (10.19) |
-| A contract in the wrong place: `require` or `ensure` in a body, `invariant` in a function, a clause out of order around a `require` or `ensure` | `contract` | `ensure` before `uses` (7.8) |
+| A contract in the wrong place: `require` or `ensure` in a body, `invariant` in a function or before a field, a clause out of order around a `require` or `ensure`, a contract or an `example` on a method with no body | `contract` | `ensure` before `uses` (7.8) |
 
 **Habits from other languages.** Each is a `not-kavach` error whose message names Kavach's way. A word is refused only where it is the habit: `public fn` is refused, and a variable named `public` or `console` is the program's own.
 
