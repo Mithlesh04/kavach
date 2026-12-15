@@ -215,12 +215,13 @@ impl Checker<'_> {
         }
     }
 
-    /// The variant `t` names, `Shape.Circle`, when `ty` is that union.
+    /// The variant `t` names, `Shape.Circle` or, through its module,
+    /// `fs.FsError.NotFound`, when `ty` is that union.
     fn variant_written(&self, t: &TypeExpr, ty: &Ty) -> Option<String> {
         let TypeKind::Named { path, args } = &t.kind else {
             return None;
         };
-        let ([union, variant], true, Ty::Adt(def, _)) =
+        let ([.., union, variant], true, Ty::Adt(def, _)) =
             (path.segments.as_slice(), args.is_empty(), ty)
         else {
             return None;

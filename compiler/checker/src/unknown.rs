@@ -178,13 +178,14 @@ impl Checker<'_> {
         }
     }
 
-    /// The union and variant `t` names, as `Shape.Circle`.
+    /// The union and variant `t` names, as `Shape.Circle` or
+    /// `fs.FsError.NotFound`.
     fn written_variant(&self, t: &TypeExpr) -> Option<(String, String)> {
         let TypeKind::Named { path, .. } = &t.kind else {
             return None;
         };
         let last = path.segments.last()?;
-        if let [union, _] = path.segments.as_slice()
+        if let [.., union, _] = path.segments.as_slice()
             && let Some(def) = self.res.uses.get(&union.span.start)
             && let Some(Shape::Union(vs)) = self.types.get(def).map(|i| &i.shape)
             && vs.iter().any(|v| v.name == last.name)
@@ -301,7 +302,7 @@ impl Checker<'_> {
 }
 
 /// The type variables in `t`, all the way down.
-fn vars_in(t: &Ty, out: &mut Vec<u32>) {
+pub(crate) fn vars_in(t: &Ty, out: &mut Vec<u32>) {
     match t {
         Ty::Var(v) => out.push(*v),
         Ty::List(x) | Ty::Set(x) | Ty::Optional(x) | Ty::Range(x) => vars_in(x, out),

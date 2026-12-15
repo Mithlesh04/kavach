@@ -112,7 +112,7 @@ impl Resolver {
         self.modules.own = scopes.clone();
         self.no_out_in_applications(&ranges);
         let used = self.used_std(&ranges);
-        self.share_builtin_types(&mut scopes, &used);
+        self.share_builtin_types(&mut scopes, &used, &crate::std_names::shown_again(&ranges));
         // Re-exports (`pub use client.{Client}`, spec 10.2): their names
         // join their module's own, until nothing changes, as one may
         // re-export another. Mistakes are reported by the step below.

@@ -1,0 +1,32 @@
+// Rule: After `use std.m`, a standard library type may be written bare or through its module: they are one type, in values, variants, patterns and `is` checks too.
+// Spec: 10.2
+// expect output: bare: a.txt
+// expect output: module: b.txt
+// expect output: true true
+// expect output: true false
+
+use std.fs
+
+fn bare(e: FsError) -> String {
+    match e {
+        FsError.NotFound(path) => `bare: {path}`,
+        _ => "other",
+    }
+}
+
+fn through(e: fs.FsError) -> String {
+    match e {
+        fs.FsError.NotFound(path) => `module: {path}`,
+        _ => "other",
+    }
+}
+
+fn main() {
+    const a: FsError = fs.FsError.NotFound(path: "a.txt")
+    const b: fs.FsError = FsError.NotFound(path: "b.txt")
+    print(bare(a))
+    print(through(b))
+    print(`{a is FsError.NotFound} {a is fs.FsError.NotFound}`)
+    const x: Unknown = b
+    print(`{x is fs.FsError} {x is String}`)
+}

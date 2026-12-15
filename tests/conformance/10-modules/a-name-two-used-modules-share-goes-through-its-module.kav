@@ -1,0 +1,23 @@
+// Rule: A name that two of the modules used share must be written through its module, wherever it goes: a type argument, a value, a pattern and an `is` check.
+// Spec: 10.2
+// expect compile error
+
+use std.gpu
+use std.system
+
+fn count(screens: [Screen]) -> Int {    // error: write it through its module, as `gpu.Screen` or `system.Screen`
+    screens.len()
+}
+
+fn main() {
+    const one = system.Screen(name: "left", width: 1920, height: 1080, hz: 60, connection: "HDMI")
+    const two = Screen(name: "right", width: 1920, height: 1080, hz: 60, connection: "HDMI")   // error: write it through its module, as `gpu.Screen` or `system.Screen`
+    print(one.name)
+    const x: Unknown = one
+    print(x is system.Screen)
+    print(x is Screen)                  // error: write it through its module, as `gpu.Screen` or `system.Screen`
+    match x {
+        s: Screen => print(s.name),     // error: write it through its module, as `gpu.Screen` or `system.Screen`
+        _ => print("none"),
+    }
+}

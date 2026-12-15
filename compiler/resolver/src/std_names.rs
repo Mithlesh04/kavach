@@ -7,8 +7,19 @@
 
 use crate::resolver::Resolver;
 use crate::{DefId, DefKind};
-use kavach_ast::{Code, Ident};
+use kavach_ast::{Code, Ident, Item, ItemKind};
 use std::collections::{HashMap, HashSet};
+
+/// The names each module shows as its own with `pub use a.{X, Y}`.
+pub(crate) fn shown_again(ranges: &[&[Item]]) -> Vec<HashSet<String>> {
+    let names = |i: &Item| match &i.kind {
+        ItemKind::Use(u) if i.is_pub => u.names.iter().map(|n| n.name.clone()).collect(),
+        _ => Vec::new(),
+    };
+    (ranges.iter())
+        .map(|items| items.iter().flat_map(names).collect())
+        .collect()
+}
 
 impl Resolver {
     /// The standard library's built-in types, such as `Json` (spec 2.1),
@@ -21,11 +32,14 @@ impl Resolver {
     /// A type name several standard modules have (`Screen` in `std.gpu`
     /// and `std.system`) is the one from the module that `used[m]` holds;
     /// with none or several of them, it is ambiguous, and naming it alone
-    /// is an error that names them.
+    /// is an error that names them. A type in a part of a module counts
+    /// as that module's only when the module shows it (`again`, its `pub
+    /// use`s): `std.http` has no `Frame`, though `std.http.h2.wire` does.
     pub(crate) fn share_builtin_types(
         &mut self,
         scopes: &mut [HashMap<String, DefId>],
         used: &[HashSet<usize>],
+        again: &[HashSet<String>],
     ) {
         let std_variants: std::collections::HashSet<DefId> = (0..scopes.len())
             .filter(|&b| self.modules.names[b].starts_with("std."))
@@ -57,47 +71,56 @@ impl Resolver {
             }
         }
         for (m, scope) in scopes.iter_mut().enumerate() {
-            // The module `m` uses that `b` is, or is a part of, as
-            // `std.system` for `std.system.parts`.
             let names = &self.modules.names;
-            let covering = |b: usize| {
-                (used[m].iter().copied())
-                    .find(|&u| u == b || names[b].starts_with(&format!("{}.", names[u])))
-            };
+            // Whether `u` is module `b`, or one it is a part of, as
+            // `std.system` for `std.system.parts`.
+            let covers =
+                |u: usize, b: usize| u == b || names[b].starts_with(&format!("{}.", names[u]));
             for (name, all) in &offered {
                 if scope.contains_key(name) {
                     continue;
                 }
-                let others: Vec<&(usize, DefId)> = all.iter().filter(|(b, _)| *b != m).collect();
+                let others: Vec<(usize, DefId)> =
+                    all.iter().copied().filter(|(b, _)| *b != m).collect();
                 // One type offered again by another module (`pub use`)
                 // is still one type.
-                let distinct = |list: &[&(usize, DefId)]| {
-                    let mut defs: Vec<DefId> = list.iter().map(|(_, d)| *d).collect();
-                    defs.sort_unstable();
-                    defs.dedup();
-                    defs
+                let one = |list: &[(usize, DefId)]| {
+                    let (_, first) = *list.first()?;
+                    list.iter().all(|(_, d)| *d == first).then_some(first)
                 };
-                let picked: Vec<DefId> = match distinct(&others).len() {
-                    0 | 1 => distinct(&others),
-                    _ => distinct(
-                        &(others.iter().copied())
-                            .filter(|(b, _)| covering(*b).is_some())
-                            .collect::<Vec<_>>(),
-                    ),
+                if let Some(def) = one(&others) {
+                    scope.insert(name.clone(), def);
+                    continue;
+                }
+                let of = |keep: &dyn Fn(usize) -> bool| -> Vec<(usize, DefId)> {
+                    others.iter().copied().filter(|(b, _)| keep(*b)).collect()
                 };
-                if let [def] = picked.as_slice() {
-                    scope.insert(name.clone(), *def);
-                } else if !others.is_empty() {
-                    // A part of a module (`std.system.parts`) is shown as
-                    // the module a program uses (`std.system`).
-                    let mut shown: Vec<String> = (others.iter())
-                        .map(|(b, _)| names[covering(*b).unwrap_or(*b)].clone())
-                        .map(|n| n.splitn(3, '.').take(2).collect::<Vec<_>>().join("."))
-                        .collect();
-                    shown.sort();
-                    shown.dedup();
+                let shows =
+                    |u: usize, b: usize| covers(u, b) && (u == b || again[u].contains(name));
+                // Those the modules used show, else those any module a
+                // program uses shows, else any in a module used.
+                let used_shown = of(&|b| used[m].iter().any(|&u| shows(u, b)));
+                let shown = of(&|b| {
+                    (0..names.len()).any(|u| names[u].matches('.').count() == 1 && shows(u, b))
+                });
+                let in_used = of(&|b| used[m].iter().any(|&u| covers(u, b)));
+                let lists = [used_shown, shown, in_used];
+                if let Some(def) = lists.iter().find_map(|l| one(l)) {
+                    scope.insert(name.clone(), def);
+                    continue;
+                }
+                let several = lists.iter().find(|l| !l.is_empty());
+                // A part of a module (`std.system.parts`) is named as the
+                // module a program uses (`std.system`).
+                let mut modules: Vec<String> = (several.unwrap_or(&others).iter())
+                    .map(|(b, _)| names[*b].splitn(3, '.').take(2).collect::<Vec<_>>())
+                    .map(|n| n.join("."))
+                    .collect();
+                modules.sort();
+                modules.dedup();
+                if !modules.is_empty() {
                     let key = (m, name.clone());
-                    self.modules.ambiguous_types.insert(key, shown);
+                    self.modules.ambiguous_types.insert(key, modules);
                 }
             }
         }

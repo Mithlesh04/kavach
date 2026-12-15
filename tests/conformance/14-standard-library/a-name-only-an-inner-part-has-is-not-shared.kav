@@ -1,0 +1,20 @@
+// Rule: A type that only an inner part of a standard module has, which can't be written through that module, doesn't make a name shared: with `std.gpu` and `std.http`, `Frame` is std.gpu's.
+// Spec: 14.1
+// expect output: ok
+
+use std.gpu
+use std.http
+
+fn clip(frame: Frame) uses Window {
+    frame.set_clip(0, 0, 10, 10)
+}
+
+fn same(frame: gpu.Frame) uses Window {
+    clip(frame)
+}
+
+fn main() {
+    const draw = same
+    const header = Header(name: "accept", value: "text/html")
+    print(if header.name == "accept" { "ok" } else { "no" })
+}

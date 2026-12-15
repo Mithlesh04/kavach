@@ -12,7 +12,7 @@
   ```
 
 - `use std.time.{Date, utc}` names a module's public types and functions that are written in Kavach directly: `Date(year: 2024, month: 1, day: 2)` makes one, checked as any type is. A function the runtime provides can't be named alone: `use std.fs.{read_text}` is a compile error that says to write `fs.read_text`.
-- A standard library type is named without its module, as `AppWindow` or `Json` are, in every module that has no type of that name itself. Two standard modules may have a type of one name: `std.gpu` and `std.system` both have a `Screen`. Then the name alone means the one from the module that this module `use`s. A type from a module it doesn't `use` never wins over one it does, even when a module it uses uses that other module itself. If it uses both modules, or neither, the name alone is a compile error that names both, and the type is written through its module (for a maintainer's review):
+- A standard library type is named without its module, as `AppWindow` or `Json` are, in every module that has no type of that name itself. Two standard modules may have a type of one name: `std.gpu` and `std.system` both have a `Screen`. Then the name alone means the one from the module that this module `use`s. A type from a module it doesn't `use` never wins over one it does, even when a module it uses uses that other module itself. A type that only an inner part of a module has, which can't be written through that module, doesn't count: with `std.gpu` and `std.http`, `Frame` is std.gpu's, as there is no `http.Frame`. If it uses both modules, or neither, the name alone is a compile error that names both, and the type is written through its module (for a maintainer's review):
 
   ```kavach
   use std.window
