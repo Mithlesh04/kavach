@@ -28,15 +28,21 @@ pub enum Kind {
     Secret,
     /// A variant of the wrong union, or one that doesn't exist (2.6).
     Variant,
+    /// A path that comes to a function's end without its value (4.1).
+    Ending,
+    /// A method that changes `self` (2.5).
+    SelfChange,
 }
 
-pub const KINDS: [Kind; 6] = [
+pub const KINDS: [Kind; 8] = [
     Kind::Type,
     Kind::Private,
     Kind::PubRead,
     Kind::Capability,
     Kind::Secret,
     Kind::Variant,
+    Kind::Ending,
+    Kind::SelfChange,
 ];
 
 impl Kind {
@@ -48,6 +54,8 @@ impl Kind {
             Kind::Capability => "capability",
             Kind::Secret => "secret",
             Kind::Variant => "variant",
+            Kind::Ending => "ending",
+            Kind::SelfChange => "self",
         }
     }
 
@@ -67,7 +75,8 @@ pub struct Program {
 pub struct Mutant {
     pub kind: Kind,
     pub form: &'static str,
-    /// The code the checker must refuse `bad` with (spec 13.6).
+    /// The code the checker must refuse `bad` with (spec 13.6), or two
+    /// joined by ` or `, where the message depends on what is around.
     pub code: &'static str,
     pub bad: Program,
     pub good: Program,
@@ -80,6 +89,9 @@ pub(crate) struct Form {
     pub code: &'static str,
     pub bad: Vec<String>,
     pub good: Vec<String>,
+    /// Declarations each side needs of its own, where the mistake is in
+    /// a function's body rather than in the statements.
+    pub decls: Option<(String, String)>,
 }
 
 /// The mutant for `seed`, made from the program `generate(seed)`; `None`
@@ -106,13 +118,14 @@ pub fn mutant(seed: u64) -> Option<Mutant> {
         }
         _ => None,
     };
-    let build = |lines: &[String], uses: Option<&str>| {
+    let (bad_decls, good_decls) = form.decls.clone().unwrap_or_default();
+    let build = |lines: &[String], uses: Option<&str>, decls: &str| {
         let mut main = put(g.source(), slot, lines);
         if let (Some((name, ..)), Some(uses)) = (&header, uses) {
             main = rewrite_header(&main, name, uses);
         }
         Program {
-            main: with_fixtures(&main, kind),
+            main: with_fixtures(&main, kind) + decls,
             acct: kind.has_module().then(|| ACCT.to_string()),
         }
     };
@@ -124,8 +137,8 @@ pub fn mutant(seed: u64) -> Option<Mutant> {
         kind,
         form: form.name,
         code: form.code,
-        bad: build(&form.bad, bad_uses),
-        good: build(&form.good, good_uses),
+        bad: build(&form.bad, bad_uses, &bad_decls),
+        good: build(&form.good, good_uses, &good_decls),
     })
 }
 
@@ -190,7 +203,7 @@ fn rewrite_header(src: &str, name: &str, how: &str) -> String {
 /// `src` with the `use` lines and declarations `kind`'s forms name.
 fn with_fixtures(src: &str, kind: Kind) -> String {
     let (uses, decls) = match kind {
-        Kind::Type => ("", ""),
+        Kind::Type | Kind::Ending | Kind::SelfChange => ("", ""),
         Kind::Private | Kind::PubRead => ("use acct\nuse std.json\n", MODULE_USER),
         Kind::Capability => ("use std.random\n", CAPABILITY),
         Kind::Secret => ("", SECRET),

@@ -7,6 +7,7 @@
 //! as they could be at the statement's place, so a mistake sits inside
 //! the program's own expressions, loops and branches.
 
+use crate::body_forms::{ending, self_change};
 use crate::flow_forms::{capability, secret};
 use crate::mutate::{Form, Kind};
 use crate::program::{Fn, Gen, Slot, Ty};
@@ -32,6 +33,8 @@ pub(crate) fn make(kind: Kind, g: &mut Gen, slot: &Slot, fns: &[Fn]) -> Option<F
         Kind::Capability => Some(capability(g)),
         Kind::Secret => Some(secret(g, slot)),
         Kind::Variant => Some(variant(g)),
+        Kind::Ending => Some(ending(g)),
+        Kind::SelfChange => Some(self_change(g)),
     }
 }
 
@@ -46,6 +49,7 @@ pub(crate) fn form(
         code,
         bad,
         good,
+        decls: None,
     }
 }
 

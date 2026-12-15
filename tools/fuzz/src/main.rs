@@ -8,6 +8,7 @@
 //! differ, made as small as it can be. For this repository only; see
 //! README.md.
 
+mod body_forms;
 mod engines;
 mod expr;
 mod flow_forms;

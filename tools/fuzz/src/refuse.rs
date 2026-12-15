@@ -122,7 +122,7 @@ pub fn judge(seed: u64, m: &Mutant, run: Option<(&Engines, &Path)>) -> Found {
             Found::Accepted
         };
     }
-    if bad.iter().any(|c| *c != m.code) {
+    if bad.iter().any(|c| m.code.split(" or ").all(|k| k != *c)) {
         return Found::WrongCode(shown);
     }
     let Some((e, dir)) = run else {

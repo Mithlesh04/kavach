@@ -29,6 +29,8 @@ A difference found becomes a conformance test with its fix, or a to-do line when
 | `pub-read` | Another module's `pub(read)` field assigned, changed in place, passed `inout`, set with `with`, or the record made or decoded there (10.1) | `private` |
 | `capability` | `Random` used in a function that may not use it: directly, through a call, an inferred `uses`, a function value, a lambda, a field's default, an interface or a type bound (8.1) | `capability` |
 | `secret` | A secret flowing to `print`, `debug` or a parameter that isn't secret, through methods, lists, tuples, branches, variables, lambdas and loops (8.7) | `secret` |
+| `ending` | A path of a function, a method, a lambda or a value's block that comes to its end without a value: an `if` with no `else`, a loop that can end, a `const` or nothing at all, nested in `if`, `if let`, `match` and `arena` (4.1) | `no-value`, `type-mismatch` |
+| `self` | A method that changes `self`: its fields, items, entries and nested parts, by assignment, a changing method or `inout` (2.5) | `cannot-change` |
 | `variant` | A variant of the wrong union, of none, with a wrong field, or without its union's name (2.6) | `type-mismatch`, `variant`, `unknown-name`, `arguments` |
 
 The checker is run in the process. It must accept the twin, and refuse the mistake with the kind's code and no other; then `kavach run` must refuse it too and print nothing, so the interpreter never runs a program the checker refused. A mutant that breaks one of these is kept in `<out>/refused/`: what was found, and both programs as projects.
@@ -49,6 +51,7 @@ It prints how many mutants were refused as they must be, how many it skipped (a 
 | `src/shrink.rs` | Making a program that differs smaller |
 | `src/mutate.rs` | `refuse`'s mutants: a mistake put at a place a statement starts, its twin, and the declarations both need |
 | `src/forms.rs` | The forms of the type, private field, `pub(read)` and variant mistakes |
+| `src/body_forms.rs` | The forms of the ending and `self` mistakes, in functions of their own |
 | `src/flow_forms.rs` | The forms of the capability and secret mistakes |
 | `src/refuse.rs` | Judging one mutant: the checker in the process, then `kavach run` |
 | `src/rng.rs` | The seeded generator |
