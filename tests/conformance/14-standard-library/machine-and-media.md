@@ -161,6 +161,7 @@ Conformance tests for std.clipboard (14.17), std.devices (14.18), std.window (14
 | 14.27 | [a-missing-stream-is-bad-sound.kav](a-missing-stream-is-bad-sound.kav) | A file `audio.stream` can't read is `BadSound`, even with no sound device |
 | 14.27 | [a-cut-or-damaged-sound-file-is-bad-sound.kav](a-cut-or-damaged-sound-file-is-bad-sound.kav) | A WAV or Ogg Vorbis file that is cut short or damaged isn't a sound Kavach reads, so `audio.decode` gives `BadSound`. | runs |
 | 14.27 | [a-sound-has-one-to-eight-channels.kav](a-sound-has-one-to-eight-channels.kav) | A sound made with `audio.sound` has 1 to 8 channels; asking for 9 breaks its contract and panics. | panic |
+| 14.27, 7.7 | [a-known-uneven-sound-is-a-compile-error.kav](a-known-uneven-sound-is-a-compile-error.kav) | `audio.sound` of samples written out that don't make whole frames is a compile error. | compile error |
 | 14.27 | [a-wav-of-an-unread-sample-kind-is-bad-sound.kav](a-wav-of-an-unread-sample-kind-is-bad-sound.kav) | A WAV file whose samples are none of the kinds Kavach reads (here 4-bit ADPCM) is `BadSound`. | runs |
 | 14.27 | [a-sound-file-keeps-up-to-eight-channels.kav](a-sound-file-keeps-up-to-eight-channels.kav) | A sound file keeps its channels, up to 8; one of more keeps its first eight. | runs |
 | 14.27 | [changing-a-voice-needs-audio.kav](changing-a-voice-needs-audio.kav) | Changing a voice while it plays (`set_volume`, `set_pan`, `stop`) needs `Audio`. | compile error |

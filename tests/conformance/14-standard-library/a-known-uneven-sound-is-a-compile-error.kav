@@ -1,0 +1,10 @@
+// Rule: `audio.sound` of samples written out that don't make whole frames is a compile error.
+// Spec: 14.27, 7.7
+// expect compile error
+
+use std.audio
+
+fn main() {
+    const odd = audio.sound([0.5, 0.5, 0.5], 48_000, 2)    // error: from its known arguments
+    print(odd.samples().len())
+}

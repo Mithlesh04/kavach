@@ -239,8 +239,10 @@ fn main() ! AudioError uses Audio {
 - A number outside its range breaks the function's `require` (chapter 7), so it panics: a `volume` outside 0 to 4 or a `pan` outside -1 to 1 (`play`, `stream`, `voice`, `set_volume`, `set_pan`, `ramp`), an `at` below 0 (`play`), `seconds` below 0 or above 3,600 (`ramp`); `seconds` not above 0 or above 3,600 (`record`); in `sound`, a `rate` outside 1,000 to 384,000, `channels` outside 1 to 8, or samples that don't make whole frames (`samples.len() % channels != 0`); and in `feed`, samples that aren't whole frames of two (`samples.len() % 2 != 0`):
 
   ```kavach
-  const odd = audio.sound([Float32(0.5), Float32(0.5), Float32(0.5)], 48_000, 2)   // panics: 3 samples, 2 channels
+  const odd = audio.sound(samples, 48_000, 2)      // panics when `samples`, read while running, has 3: 2 channels
   ```
+
+  Samples written out are known, so a call that breaks it is a compile error (7.7): `audio.sound([0.5, 0.5, 0.5], 48_000, 2)`, 3 samples for 2 channels.
 - Letting a `Voice` go doesn't stop it, so `const _ = try audio.play(boom)` plays the whole sound. Letting a `Sound` go while it plays plays it to its end.
 - Generated tests (11.5) skip functions that use `Audio` or `Microphone`, so a test run plays and records nothing.
 - For a maintainer's review (`sound.samples()`, `voice.room()` and `voice.feed`, 2026-12-10): `samples()` gives a copy, so a program that changes it changes no sound, and needs no capability, as a sound is data; `feed` drops what doesn't fit in the voice's half a second rather than failing or waiting, so a program that keeps to `room()` never loses any; `room()` is the frames to 50 ms ahead, not the frames queued.
