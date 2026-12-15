@@ -120,12 +120,17 @@ pub(crate) fn prepare(command: &str, flags: Flags, path: &str) -> Result<(), Str
         }
         return Ok(());
     }
+    // A lone file's `.env` is not read: `env` says so when it would help.
+    let beside = kavach_driver::root_of(Path::new(path)).join(".env");
+    let unread = (file.is_none() && !flags.none && command == "run" && beside.is_file())
+        .then(|| (kavach_driver::relative_path(&beside), path.to_string()));
     let (mut defaults, wrong) = match file.map(|(shown, text)| env_file::parse(&text, &shown)) {
         Some(Err(why)) => (Vec::new(), Some(why)),
         Some(Ok(read)) => (read, None),
         None => (Vec::new(), None),
     };
     env_file::set_wrong(wrong);
+    env_file::set_unread(unread);
     defaults.extend(vars);
     env_file::set(flags.vars, defaults);
     Ok(())

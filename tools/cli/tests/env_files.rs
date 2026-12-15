@@ -105,6 +105,35 @@ fn programs_read_the_dot_env_file() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+/// A lone file reads no `.env`: the error of a variable the one beside it
+/// sets says how to read it, and that command does (spec 10.13).
+#[test]
+fn a_lone_files_dot_env_is_named_in_the_error() {
+    let dir = std::env::temp_dir().join(format!("kavach-env-lone-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    let src = "fn main() uses Env, Console {\n    const port = env(\"PORT\") catch e => {\n        print(e)\n        return\n    }\n    print(reveal(port))\n}\n";
+    fs::write(dir.join("app.kav"), src).unwrap();
+    let plain = "environment variable `PORT` is not set\n";
+    assert_eq!(kavach(&dir, &["run", "app.kav"], &[]), plain);
+    // One that doesn't set it would not help.
+    fs::write(dir.join(".env"), "HOST=here\n").unwrap();
+    assert_eq!(kavach(&dir, &["run", "app.kav"], &[]), plain);
+    fs::write(dir.join(".env"), "PORT=8080\n").unwrap();
+    for args in [&["run", "app.kav"][..], &["run", "--native", "app.kav"]] {
+        let said = kavach(&dir, args, &[]);
+        assert!(
+            said.contains("`PORT` is not set: `.env` sets it")
+                && said.contains("`kavach run --env-file .env app.kav`"),
+            "{said}"
+        );
+        assert!(!said.contains("8080"), "{said}");
+    }
+    let read = kavach(&dir, &["run", "--env-file", ".env", "app.kav"], &[]);
+    assert_eq!(read, "8080\n");
+    let _ = fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn values_in_kavach_toml_become_text() {
     let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))

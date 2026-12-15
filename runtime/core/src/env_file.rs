@@ -35,6 +35,36 @@ pub fn get(name: &str) -> Option<String> {
         .or_else(|| s.1.get(name).cloned())
 }
 
+/// The `.env` beside a program in no project, which reads none (spec
+/// 10.13), and the program, both as `kavach run` shows them.
+static UNREAD: RwLock<Option<(String, String)>> = RwLock::new(None);
+
+/// Keeps the `.env` the program doesn't read and the program, if there is
+/// such a file.
+pub fn set_unread(file_and_program: Option<(String, String)>) {
+    if let Ok(mut u) = UNREAD.write() {
+        *u = file_and_program;
+    }
+}
+
+/// The error of `env(name)` when the variable is not set: with how to
+/// read the `.env` that sets it, when one the program doesn't read does.
+pub fn not_set(name: &str) -> String {
+    let unread = UNREAD.read().ok().and_then(|u| u.clone());
+    let sets = |file: &str| {
+        let text = std::fs::read_to_string(file).ok()?;
+        let vars = parse(&text, file).ok()?;
+        vars.iter().any(|(n, _)| n == name).then_some(())
+    };
+    let why = unread.filter(|(file, _)| sets(file).is_some()).map(|(file, program)| {
+        format!(": `{file}` sets it, but a `.env` is read by itself only in a project. Run `kavach run --env-file {file} {program}` (spec 10.13)")
+    });
+    format!(
+        "environment variable `{name}` is not set{}",
+        why.unwrap_or_default()
+    )
+}
+
 /// What a process the program starts must be given, so it sees the same
 /// values: every `--env` value, and each file value the real environment
 /// lacks.

@@ -26,7 +26,7 @@ GREETING="Hello, world"
   # .env: the second line has no `=`, so the program's first `env` call ends it with exit code 2
   PORT 8080
   ```
-- **Which file:** `--env-file <path>`, else `[env] file` in `kavach.toml`, else `.env` beside `kavach.toml`, when there is one. A file `[env] file` or `--env-file` names that is missing is an error; a missing `.env` is not. A lone file outside a project (10.9) reads no `.env`. A dependency's `.env` is never read.
+- **Which file:** `--env-file <path>`, else `[env] file` in `kavach.toml`, else `.env` beside `kavach.toml`, when there is one. A file `[env] file` or `--env-file` names that is missing is an error; a missing `.env` is not. A lone file outside a project (10.9) reads no `.env`: when the one beside it sets a variable that is not set, the error of `env` says so, and names the `--env-file` that reads it. A dependency's `.env` is never read.
 - **Single variables** come from `--env NAME=value` (repeatable) and from `[env.vars]` in `kavach.toml`. They override the file.
 - **Values are text,** as environment variables are on every system. In a `.env` file and in `--env`, every value is text: `PORT=8080` gives `"8080"`. In `[env.vars]`, text, a number, `true` or `false`, and a date are accepted, each given as its text (`8080` gives `"8080"`, `1.5` gives `"1.5"`, `true` gives `"true"`). A list or a table is an error: write a list as text, such as `"a,b,c"`, and split it in the program. The program converts what it reads:
 

@@ -145,7 +145,7 @@ impl<'a> Interp<'a> {
                 match self.env_value(&arg.display(), span)? {
                     Some(v) => Ok(self.str_value(&v)),
                     None => Err(Flow::Fail(Value::BuiltinError(
-                        format!("environment variable `{}` is not set", arg.display()).into(),
+                        kavach_runtime_core::env_file::not_set(&arg.display()).into(),
                     ))),
                 }
             }

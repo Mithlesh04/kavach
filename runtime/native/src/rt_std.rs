@@ -365,7 +365,7 @@ pub fn std_op(op: RtOp, a: i64, b: i64, code: i64, line: i32) -> i64 {
             match value {
                 Some(v) => new_str(v, type_of(code)),
                 None => {
-                    let message = format!("environment variable `{name}` is not set");
+                    let message = kavach_runtime_core::env_file::not_set(&name);
                     set_error(crate::shapes::new_text(&message, str_type()));
                     0
                 }
