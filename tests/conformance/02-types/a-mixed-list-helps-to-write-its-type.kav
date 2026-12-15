@@ -1,0 +1,22 @@
+// Rule: A list literal of two or three types, with no type written, is one error whose help line writes the list's type, with every type in it in the order met.
+// Spec: 2.6
+// expect compile error
+
+type Size = Small | Large
+
+fn count<T>(items: [T]) -> Int {
+    items.len()
+}
+
+fn main() {
+    let a = ["a", 2, 3, true, 4]        // error: help: to hold them all, write the type: `let a: [String | Int | Bool] = …`
+    const b = [Size.Small, 2]           // error: help: to hold both, write the type: `const b: [Size | Int] = …`
+    const c = ["a", none, 2]            // error: help: to hold both, write the type: `const c: [String | Int | none] = …`
+    print(count(["a", 2]))              // error: help: to hold both, write the type: `[String | Int]`
+    for x in [2, 'c', 3.05] {           // error: help: to hold them all, write the type: `[Int | Char | Float]`
+        print(x)
+    }
+    print(a)
+    print(b)
+    print(c)
+}

@@ -38,6 +38,7 @@ Hindley–Milner-style inference with unification. A number literal starts as an
 | `src/show.rs` | Types shown in messages as people write them, with their unknown parts settled |
 | `src/fits.rs` | Whether a value fits where it goes: the one relation every place a value goes asks (table 1 of [type-rules.md](../../docs/architecture/type-rules.md)) |
 | `src/common_type.rs` | The one type a list literal's items or a dict literal's values have together when none is written (spec 2.7, 2.9, decision 0278) |
+| `src/mixed_literals.rs` | The help line that writes the type of a list or dict literal with values of different types (spec 2.6) |
 | `src/mismatch.rs` | "expected `X`, found `Y`" messages and how a value is described in them |
 | `src/text_views.rs` | `StrView` methods, a `StrView` given to a `TextBuilder` (whose methods are in the catalog), `s.view()`, and text compared with views (spec 2.18) |
 | `src/module_consts.rs` | Module constants (spec 1.13), checked before the functions that read them |

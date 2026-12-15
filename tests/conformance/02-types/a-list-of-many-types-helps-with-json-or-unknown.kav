@@ -1,0 +1,20 @@
+// Rule: For more than three types, or a list or dict among the items, the help line writes `[Json]` when every item can go in one, else `[Unknown]`.
+// Spec: 2.6
+// expect compile error
+
+use std.math
+
+fn main() {
+    const a = ["a", 2, 3.05, true]      // error: help: to hold them all, write the type: `const a: [Json] = …`
+    const b = [1, [2, 3]]               // error: help: to hold both, write the type: `const b: [Json] = …`
+    const c = [{"a": 1}, "b", none]     // error: help: to hold both, write the type: `const c: [Json] = …`
+    const d = ["a", 2, math.nan, true]  // error: help: to hold them all, write the type: `const d: [Unknown] = …`
+    const e = [Bytes([1]), "b", 2, 'c', none]   // error: help: to hold them all, write the type: `const e: [Unknown?] = …`
+    const f = [{1: "a"}, "b"]           // error: help: to hold both, write the type: `const f: [Unknown] = …`
+    print(a)
+    print(b)
+    print(c)
+    print(d)
+    print(e)
+    print(f)
+}

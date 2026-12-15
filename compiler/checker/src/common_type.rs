@@ -19,6 +19,11 @@ pub(crate) struct Common {
     /// The type of the values so far, with the own numbers of collections
     /// that all of them have: `want` has none when the values decide it.
     numbers: Option<Ty>,
+    /// Each value's own type, when the values decide it.
+    pub(crate) found: Vec<Ty>,
+    /// The error about the first value that doesn't fit, when the values
+    /// decide the type: one for each literal.
+    pub(crate) told: Option<usize>,
 }
 
 impl Checker<'_> {
@@ -39,13 +44,22 @@ impl Checker<'_> {
             want,
             open,
             numbers: None,
+            found: Vec::new(),
+            told: None,
         }
     }
 
     /// Checks `x`, one of the values. Gives its own type when it doesn't
     /// fit, for the caller's message.
     pub(crate) fn check_common(&mut self, common: &mut Common, x: &Expr) -> Result<(), Ty> {
-        let actual = self.value(x, Some(&common.want));
+        // After one that doesn't fit, the first value's type says nothing
+        // of the others, but for a function's parameters.
+        let hint = common.told.is_none()
+            || matches!(x.kind, ExprKind::Lambda { .. } | ExprKind::DotLambda(_));
+        let actual = self.value(x, hint.then_some(&common.want));
+        if common.open {
+            common.found.push(actual.clone());
+        }
         // Values that decide the type may differ in a number (2.9).
         let given = match common.open {
             true => self.inf.without_numbers(&actual),
@@ -59,6 +73,17 @@ impl Checker<'_> {
             None => actual,
         });
         Ok(())
+    }
+
+    /// Whether a value that doesn't fit gets an error: the first one does,
+    /// as the others are most often the same mistake. So does each where
+    /// a type is written.
+    pub(crate) fn tell_common(&self, common: &mut Common) -> bool {
+        let first = common.told.is_none();
+        if common.open && first {
+            common.told = Some(self.errors.len());
+        }
+        first || !common.open
     }
 
     /// The values' type, once each is checked: inside their parts, the
@@ -122,9 +147,7 @@ impl Checker<'_> {
 
 /// Whether `e` is `none`, or an `if`, `match` or `for` that gives it.
 fn gives_none(e: &Expr) -> bool {
-    let last = |b: &Block| {
-        matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(x)) if gives_none(x))
-    };
+    let last = |b: &Block| matches!(b.stmts.last().map(|s| &s.kind), Some(StmtKind::Expr(x)) if gives_none(x));
     let other = |o: &Option<Box<Expr>>| o.as_deref().is_some_and(gives_none);
     match &e.kind {
         ExprKind::None => true,

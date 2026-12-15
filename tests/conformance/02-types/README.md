@@ -420,6 +420,9 @@ The tests are listed in eight files, by section:
 | 2.6 | [an-inline-union-has-no-methods-of-its-own.kav](an-inline-union-has-no-methods-of-its-own.kav) | No method can be called on an inline union value directly. | compile error |
 | 2.6 | [a-method-on-an-inline-union-helps-to-check-first.kav](a-method-on-an-inline-union-helps-to-check-first.kav) | Calling a method on an inline union is a compile error whose help line says to check the member first. | compile error |
 | 2.6 | [branches-of-different-types-help-to-write-the-union.kav](branches-of-different-types-help-to-write-the-union.kav) | Branches that give different types are a compile error whose help line says to write the union. | compile error |
+| 2.6 | [a-mixed-list-helps-to-write-its-type.kav](a-mixed-list-helps-to-write-its-type.kav) | A list literal of two or three types is one error whose help line writes the list's type. | compile error |
+| 2.6 | [a-mixed-dict-helps-to-write-its-type.kav](a-mixed-dict-helps-to-write-its-type.kav) | A dict literal whose values have different types is one error whose help line writes the dict's type. | compile error |
+| 2.6 | [a-list-of-many-types-helps-with-json-or-unknown.kav](a-list-of-many-types-helps-with-json-or-unknown.kav) | For more than three types, or a list or dict among the items, the help line writes `[Json]` or `[Unknown]`. | compile error |
 | 2.6 | [a-member-written-twice-is-an-error.kav](a-member-written-twice-is-an-error.kav) | Each member of an inline union is written once. | compile error |
 | 2.6 | [inline-unions-write-and-read-json.kav](inline-unions-write-and-read-json.kav) | JSON writes an inline union's value as it is; `json.decode` takes the first member the JSON fits. | runs |
 | 2.6 | [members-alike-in-json-cant-be-decoded.kav](members-alike-in-json-cant-be-decoded.kav) | `json.decode` into an inline union with two members whose JSON looks the same is a compile error. | compile error |

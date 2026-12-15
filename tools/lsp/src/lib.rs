@@ -23,6 +23,7 @@ mod gone;
 mod hover;
 mod imports;
 mod literal_fix;
+mod mixed_fix;
 mod names;
 mod navigate;
 mod position;

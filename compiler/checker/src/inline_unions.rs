@@ -128,6 +128,10 @@ pub(crate) struct Unions {
     /// The names an `is` checks here but can't narrow, as the code it
     /// covers assigns to them, each with the type it checked for.
     pub(crate) assigned: Vec<(DefId, Ty)>,
+    /// The `let` or `const` whose value is a list or dict literal with no
+    /// type written: where the literal's first entry starts, and `let
+    /// xs`, for the help about its type (`mixed_literals.rs`).
+    pub(crate) literal: Option<(u32, String)>,
 }
 
 impl Checker<'_> {

@@ -28,7 +28,7 @@ impl Checker<'_> {
             let Err(actual) = self.check_common(&mut common, x) else {
                 continue;
             };
-            if std::mem::replace(&mut reported, true) {
+            if !self.tell_common(&mut common) || std::mem::replace(&mut reported, true) {
                 continue;
             }
             let item = &common.want;
@@ -45,6 +45,7 @@ impl Checker<'_> {
                 self.mismatch(x, item, &actual);
             }
         }
+        self.mixed_help(&common, items.first(), items.iter(), |t| format!("[{t}]"));
         Ty::List(Box::new(self.common_of(common)))
     }
 
@@ -59,11 +60,19 @@ impl Checker<'_> {
         for (key, value) in entries {
             self.check_expect(key, &k);
             let before = self.errors.len();
-            if let Err(actual) = self.check_common(&mut common, value) {
+            if let Err(actual) = self.check_common(&mut common, value)
+                && self.tell_common(&mut common)
+            {
                 self.mismatch(value, &common.want, &actual);
             }
             self.dict_of_functions_hint(before, value.span);
         }
+        let key = self.show(&k);
+        let (first, values) = (
+            entries.first().map(|(k, _)| k),
+            entries.iter().map(|(_, v)| v),
+        );
+        self.mixed_help(&common, first, values, |t| format!("{{{key}: {t}}}"));
         Ty::Map(Box::new(k), Box::new(self.common_of(common)))
     }
 

@@ -298,6 +298,7 @@ impl Checker<'_> {
                 for w in &mut self.written_bounds[at..] {
                     w.3 = Some(value.span);
                 }
+                self.name_literal(pattern, declared.is_some(), value, *mutable);
                 let actual = match &declared {
                     Some(t) => self.check_expect(value, t),
                     None => self.value(value, None),

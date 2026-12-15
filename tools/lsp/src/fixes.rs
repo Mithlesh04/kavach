@@ -52,6 +52,9 @@ pub(crate) fn fix(c: &Compiled, path: &str, text: &str, message: &str, at: usize
     if let Some(e) = crate::literal_fix::fix(c, base, text, message, at) {
         return Some(e);
     }
+    if let Some(e) = crate::mixed_fix::write_type(c, base, message, at) {
+        return Some(e);
+    }
     if message.contains("` is deprecated: ") {
         return crate::deprecated::rewrite(c, base, at);
     }
