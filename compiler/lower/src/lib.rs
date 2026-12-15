@@ -118,6 +118,7 @@ mod lower_stream_kept;
 mod lower_stream_loop;
 mod lower_streams;
 mod lower_tagged;
+mod lower_take_out;
 mod lower_tasks;
 mod lower_text;
 mod lower_texts;

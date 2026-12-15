@@ -116,6 +116,18 @@ impl<'a> Interp<'a> {
             self.store(&place, Value::List(items), span)?;
             return Ok(last.unwrap_or(Value::None));
         }
+        // `xs.remove(at)`, `xs.remove_many(places)` (spec 2.2): what they
+        // take, and the list without it; a dict's and a set's `remove`
+        // give nothing back.
+        let receiver = match receiver {
+            Value::List(mut items) if matches!(&*name.name, "remove" | "remove_many") => {
+                let at = args.into_iter().next().map(|(_, v)| v);
+                let taken = self.take_out(&mut items, at, span)?;
+                self.store(&place, Value::List(items), span)?;
+                return Ok(taken);
+            }
+            r => r,
+        };
         let changed = self.mutate(receiver, &name.name, args, span)?;
         self.store(&place, changed, span)?;
         Ok(Value::Unit)

@@ -1,0 +1,13 @@
+// Rule: All the positions given to `remove_many` mean the list as it was before the call, while a second `remove` sees the items already moved.
+// Spec: 2.2
+// expect output: ["b", "d"]
+// expect output: ["b", "e"]
+
+fn main() {
+    let at_once = ["a", "b", "c", "d", "e"]
+    print(at_once.remove_many([1, 3]))
+    let one_by_one = ["a", "b", "c", "d", "e"]
+    const first = one_by_one.remove(1)
+    const second = one_by_one.remove(3)
+    print([first, second])
+}

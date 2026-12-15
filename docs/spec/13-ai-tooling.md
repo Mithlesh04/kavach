@@ -212,6 +212,7 @@ kavach check --format json
 | `class`, `extends` | `class Dog extends Pet` | a record type, and an interface (2.4, 2.8) |
 | `public`, `private` | `public fn total()` | `pub fn total()`; the rest is private (10.1) |
 | `import`, `#include` | `import json` | `use std.json` (10.2) |
+| `del` | `del xs[0]`, `del ages["anna"]` | `const _ = xs.remove(0)`, `ages.remove("anna")` (2.2) |
 | `def`, `elif` | `def total(xs):` | `fn`, `else if` (3.1, 4.1) |
 | Another language's print | `console.log(x)`, `System.out.println(x)`, `Console.WriteLine(x)`, `println!("{}", x)`, `fmt.Println(x)`, `printf("%d", x)`, `println(x)` | `print(x)` (1.10) |
 | A dict in brackets | `["Anna": 31]`, `[:]` | `{"Anna": 31}`, `{:}` (2.2) |
@@ -219,7 +220,7 @@ kavach check --format json
 | f-strings, `r"…"`, `"""` | `f"{n} cups"` | `` `{n} cups` `` (1.7) |
 | Overloading | a second `fn area` | another name, or a default argument (3.2) |
 
-Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
+Another language's name for a method is `not-kavach` too, when Kavach has a method or form for the same job and the message names it (14.2): `append`, `add` and `push_back` name `push`; `splice` names `remove_many`, `remove` and `insert`, and `removeAt` names `remove` (2.2); `length`, `size` and `Count` name `len()`; `ToUpper`, `toUpperCase`, `uppercase`, `uppercased` and `to_uppercase` name `upper()`, and the same for `lower()`; `strip` names `trim()`; `isEmpty` names `is_empty()`; `equals` names `==`; `slice`, `take`, `skip` and `reverse` name a slice (2.19); and so on for the names 14.2 lists. A name with no such method is `no-method` or `no-field`.
 
 ```kavach
 let queue = ["Anna"]

@@ -1,0 +1,10 @@
+// Rule: An empty list or range given to `remove_many` takes nothing out and gives `[]`.
+// Spec: 2.2
+// expect output: [] [] [1, 2]
+
+fn main() {
+    let xs = [1, 2]
+    const a = xs.remove_many([])
+    const b = xs.remove_many(1..1)
+    print(`{a} {b} {xs}`)
+}

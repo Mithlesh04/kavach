@@ -4,7 +4,6 @@
 
 //! `xs + ys` and `xs += ys` on lists (spec 2.2), as pushes onto a list,
 //! so each backend's kinds of list (flat, text, packed) need nothing new;
-//! and `xs.pop()` (spec 14.2), as its last item and a shorter list;
 //! `xs.enumerate()` (2.2), as pushes of each index and item; and a change
 //! to a list or map in a field or an item, made in place.
 
@@ -96,68 +95,6 @@ impl<'a> Lowerer<'a> {
         let back = self.at(K::Move(held), ty, line);
         out.push(self.assign_path(target, back)?);
         Ok(None)
-    }
-
-    /// `xs.pop()`: the last item (`none` for an empty list), and `xs` cut
-    /// to the items before it, in place when nothing else holds it. `None`
-    /// when `base` is not a list.
-    pub(crate) fn list_pop(
-        &mut self,
-        base: &'a ast::Expr,
-        ty: Type,
-        line: u32,
-    ) -> Lowered<Option<ir::Expr>> {
-        let typed = self.c.expr_types.get(&(base.span.start, base.span.end));
-        if !matches!(typed, Some(kavach_checker::Ty::List(_))) {
-            return Ok(None);
-        }
-        // `rows[pick()].pop()`: the place's keys once (spec 3.10).
-        let mut stmts = Vec::new();
-        let held = self.hold_keys(base, &mut stmts)?;
-        let popped = self.list_pop_held(base, ty, line, stmts);
-        self.release(held);
-        popped.map(Some)
-    }
-
-    /// `list_pop`, the keys of `base` held by `stmts`.
-    fn list_pop_held(
-        &mut self,
-        base: &'a ast::Expr,
-        ty: Type,
-        line: u32,
-        mut stmts: Vec<Stmt>,
-    ) -> Lowered<ir::Expr> {
-        let list = self.expr(base)?;
-        let list_ty = list.ty;
-        let at = |kind, ty| ir::Expr { kind, ty, line };
-        let (len, item) = (self.new_local(Type::I64), self.new_local(ty));
-        let last = at(K::Rt(RtOp::ListLast, vec![self.expr(base)?]), ty);
-        let one = at(K::Int(1), Type::I64);
-        let keep = at(
-            K::Binary(
-                ir::BinOp::Sub,
-                Box::new(self.local_expr(len, line)),
-                Box::new(one),
-            ),
-            Type::I64,
-        );
-        let cut = at(
-            K::Rt(RtOp::ListTruncate, vec![self.expr(base)?, keep]),
-            list_ty,
-        );
-        stmts.extend([
-            Stmt::Let(len, at(K::Rt(RtOp::ListLen, vec![list]), Type::I64)),
-            Stmt::Let(item, last),
-        ]);
-        // `cells[c].pop()`: cut where it is, not a copy (spec 6.1).
-        self.change_in_place(base, cut, &mut stmts)?;
-        Ok(at(
-            K::Block(Block {
-                stmts,
-                value: Some(Box::new(self.local_expr(item, line))),
-            }),
-            ty,
-        ))
     }
 
     /// `b.items.push(x)`, `ls[0].push(x)`: `changed` is the op on what

@@ -1,0 +1,31 @@
+// Rule: `remove`, `remove_many` and `insert` change a list held in an item, a field, a dict entry or an `inout` parameter where it is.
+// Spec: 2.2, 3.9
+// expect output: 1 [[2], [0, 3, 4]]
+// expect output: [5, 7] {"small": [6]}
+// expect output: early ["first", "late"]
+// expect output: [2]
+
+type Day {
+    tasks: [String]
+}
+
+fn drop_first(inout xs: [Int]) {
+    const _ = xs.remove(0)
+}
+
+fn main() {
+    let rows = [[1, 2], [3, 4]]
+    const one = rows[0].remove(0)
+    rows[1].insert(0, 0)
+    print(`{one} {rows}`)
+    let groups = {"small": [5, 6, 7]}
+    const taken = groups["small"].remove_many([0, 2])
+    print(`{taken} {groups}`)
+    let day = Day(tasks: ["early", "late"])
+    const task = day.tasks.remove(0)
+    day.tasks.insert(0, "first")
+    print(`{task} {day.tasks}`)
+    let xs = [1, 2]
+    drop_first(xs)
+    print(xs)
+}

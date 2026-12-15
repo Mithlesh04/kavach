@@ -1,0 +1,16 @@
+// Rule: `remove`, `remove_many` and `insert` change only the list they are called on: a copy made before keeps its items.
+// Spec: 2.2, 6.1
+// expect output: ["a", "b", "c"] ["b", "x", "c"]
+// expect output: [1, 2, 3, 4] [4]
+
+fn main() {
+    const words = ["a", "b", "c"]
+    let changed = words
+    const _ = changed.remove(0)
+    changed.insert(1, "x")
+    print(`{words} {changed}`)
+    const numbers = [1, 2, 3, 4]
+    let fewer = numbers
+    const _ = fewer.remove_many(0..3)
+    print(`{numbers} {fewer}`)
+}

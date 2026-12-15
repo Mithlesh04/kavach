@@ -60,6 +60,11 @@ impl<'a> Lowerer<'a> {
         {
             return Ok(popped);
         }
+        if matches!(name.name.as_str(), "remove" | "remove_many")
+            && let Some(removed) = self.list_remove(base, &name.name, args, ty, line)?
+        {
+            return Ok(removed);
+        }
         if name.name == "draw"
             && let Some(drawn) = self.frame_draw(base, args, ty, line)?
         {

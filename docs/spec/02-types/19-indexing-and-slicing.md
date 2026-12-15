@@ -101,7 +101,7 @@ print(xs[-1])                         // error: Kavach counts from the end with 
 
 ## Setting a slice
 
-`xs[a:b:step] = ys` replaces the items of a `let` list that the slice names with the items of `ys`, in order. `ys` must have as many items as the slice: another length is a panic that names both lengths, so setting a slice never makes a list longer or shorter. `push`, `pop`, `+=` and `remove` do that.
+`xs[a:b:step] = ys` replaces the items of a `let` list that the slice names with the items of `ys`, in order. `ys` must have as many items as the slice: another length is a panic that names both lengths, so setting a slice never makes a list longer or shorter. `push`, `insert`, `pop`, `remove`, `remove_many` and `+=` do that (2.2).
 
 ```kavach
 let xs = [1, 2, 3, 4, 5]

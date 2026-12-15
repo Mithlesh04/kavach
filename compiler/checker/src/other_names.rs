@@ -23,6 +23,13 @@ pub(crate) fn kavach_name(recv: &Ty, name: &str) -> Option<&'static str> {
     Some(match name {
         "length" | "size" | "count" | "Count" | "len" if sized => "len()",
         "append" | "push_back" | "add" if list || builder => "push(x)",
+        "splice" if list => {
+            "remove_many(1..4)` for 3 items from 1, `remove(at)` for one, or `insert(at, item)"
+        }
+        "removeAt" | "remove_at" | "RemoveAt" | "delete_at" | "deleteAt" | "erase" if list => {
+            "remove(at)"
+        }
+        "insertAt" | "insert_at" | "Insert" if list => "insert(at, item)",
         "to_lower" | "to_lowercase" | "lowercase" | "lowercased" | "toLowerCase" | "ToLower"
         | "downcase"
             if text =>

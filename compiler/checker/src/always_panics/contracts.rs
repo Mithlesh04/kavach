@@ -121,18 +121,27 @@ fn methods(items: &[Item]) -> impl Iterator<Item = &FnDecl> {
     })
 }
 
-/// The file's functions with an `inout` parameter, by definition.
+/// The file's functions and methods with an `inout` parameter, by definition.
 pub(super) fn inout_fns(
     k: &Known<'_, '_>,
     file: &File,
 ) -> std::collections::HashSet<kavach_resolver::DefId> {
-    let fns = file.items.iter().filter_map(|item| match &item.kind {
-        ItemKind::Fn(f) if f.params.iter().any(|p| p.is_inout) => {
-            k.checker.decl.get(&f.name.span.start).copied()
+    let mut fns: Vec<&FnDecl> = Vec::new();
+    for item in &file.items {
+        match &item.kind {
+            ItemKind::Fn(f) => fns.push(f),
+            ItemKind::Extend(e) => fns.extend(methods(&e.methods)),
+            ItemKind::Interface(i) => fns.extend(methods(&i.methods)),
+            ItemKind::Type(t) => {
+                if let TypeBody::Record(r) = &t.body {
+                    fns.extend(methods(&r.methods));
+                }
+            }
+            _ => {}
         }
-        _ => None,
-    });
-    fns.collect()
+    }
+    let changes = fns.iter().filter(|f| f.params.iter().any(|p| p.is_inout));
+    (changes.filter_map(|f| k.checker.decl.get(&f.name.span.start).copied())).collect()
 }
 
 /// A known number: a whole number's value, or a float literal.

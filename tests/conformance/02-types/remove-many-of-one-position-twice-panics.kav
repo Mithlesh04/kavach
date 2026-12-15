@@ -1,0 +1,15 @@
+// Rule: `remove_many` with the same position given twice panics: every position is checked before an item goes.
+// Spec: 2.2
+// expect output: ["a", "c"]
+// expect panic: `remove_many` was given position 1 twice
+
+fn take(xs: [String], places: [Int]) -> [String] {
+    let rest = xs
+    rest.remove_many(places)
+}
+
+fn main() {
+    const xs = ["a", "b", "c"]
+    print(take(xs, [0, 2]))
+    print(take(xs, [0, 1, 1]))
+}

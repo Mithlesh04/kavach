@@ -15,7 +15,16 @@ use kavach_resolver::DefKind;
 
 /// The methods that change how many items a list holds (spec 2.2).
 const GROWING: &[&str] = &[
-    "push", "pop", "remove", "insert", "clear", "append", "extend", "truncate", "retain",
+    "push",
+    "pop",
+    "remove",
+    "remove_many",
+    "insert",
+    "clear",
+    "append",
+    "extend",
+    "truncate",
+    "retain",
 ];
 
 impl Checker<'_> {

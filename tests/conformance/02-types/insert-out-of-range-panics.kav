@@ -1,0 +1,15 @@
+// Rule: `xs.insert(at, item)` with a position below 0 or past the length panics with the message `xs[i]` gives.
+// Spec: 2.2
+// expect output: ["a", "b", "new"]
+// expect panic: index -1 is out of range: the list has 2 items
+
+fn put(xs: [String], at: Int) -> [String] {
+    let more = xs
+    more.insert(at, "new")
+    more
+}
+
+fn main() {
+    print(put(["a", "b"], 2))
+    print(put(["a", "b"], -1))
+}

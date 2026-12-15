@@ -67,6 +67,10 @@ crate::rt_data::entry!(kv_rt_lists, |op, a, b, c, code, line| {
         }
         RtOp::ListSet => crate::rt_maps::list_set(a, b, c, line),
         RtOp::ListSwap => crate::lists::swap_checked(a, b, c, line),
+        RtOp::ListInsert => crate::list_edits::insert_checked(a, b, c, line),
+        RtOp::ListRemove => crate::list_edits::remove_checked(a, b, line),
+        RtOp::ListItemsAt => crate::list_edits::items_at(a, b, line),
+        RtOp::ListRemoveMany => crate::list_edits::remove_many(a, b, line),
         // Slices (spec 2.19).
         RtOp::ListSlicePart | RtOp::ListSetPart => {
             crate::rt_slices::list_part(op, a, b, c, code, line)

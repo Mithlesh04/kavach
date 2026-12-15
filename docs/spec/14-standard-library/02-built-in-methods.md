@@ -58,6 +58,9 @@ Lists, in addition to 2.2:
 | `items.index_of(x)` | The position of the first `x`, or `none`. It compares with `==`, so `NaN` is never found (1.8): `[math.nan].index_of(math.nan)` is `none` |
 | `items.min()`, `items.max()` | The smallest or largest item, by the order of 1.8, or `none` for an empty list: `[[1, 2], [1]].min()` is `[1]` |
 | `items.pop()` | The last item, which it takes out of the list, or `none` for an empty list. It changes the list, so like `push` it needs a `let` (2.2), and it takes the item out in place when nothing else holds the list: `const top = stack.pop() ?? 0` |
+| `items.remove(at)` | The item at position `at`, which it takes out of the list (2.2). Like `pop` it needs a `let` and works in place; a position out of range panics, as `items[at]` does: `const first = queue.remove(0)` |
+| `items.remove_many(places)` | The items at several positions, a list or a range, which it takes out of the list, in the order of `places` (2.2): `const two = queue.remove_many(0..2)`. The positions mean the list as it was before the call; one out of range or given twice panics, and nothing is taken |
+| `items.insert(at, item)` | Nothing: it puts `item` before position `at`, or at the end when `at` is the length (2.2). Like `push` it needs a `let` and panics on a full list; a position out of range panics: `queue.insert(0, "Anna")` |
 | `items.swap(i, j)` | Nothing: it swaps the items at `i` and `j` in place (2.2). It changes the list, so like `push` it needs a `let`; an index out of range panics, as `items[i]` does: `order.swap(0, 2)` |
 
 A negative count or width counts as 0, as for `List.capacity` (2.2): `"ab".repeat(-1)` is `""`, and `"ab".pad_left(-1)` is `"ab"`. Text that `repeat` would make past 1 GB is a `MemoryError`, a panic when not handled (5.10).

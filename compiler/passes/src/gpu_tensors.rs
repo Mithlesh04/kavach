@@ -187,6 +187,10 @@ fn shallow(op: RtOp) -> bool {
                 | RtOp::ListSet
                 | RtOp::ListTruncate
                 | RtOp::ListSwap
+                | RtOp::ListInsert
+                | RtOp::ListRemove
+                | RtOp::ListItemsAt
+                | RtOp::ListRemoveMany
                 | RtOp::ListSkip
                 | RtOp::ListCapacity
                 | RtOp::ListPrefetch

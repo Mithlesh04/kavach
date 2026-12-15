@@ -1,0 +1,18 @@
+// Rule: `insert` into a list that holds as many items as its `max` limit panics as `push` does, and `remove` makes room again.
+// Spec: 2.2
+// expect output: [4, 2, 1]
+// expect panic: the list is full (max 3)
+
+fn put(inout xs: [Int]<max: 3>, item: Int) {
+    xs.insert(0, item)
+}
+
+fn main() {
+    let xs: [Int]<max: 3> = [1]
+    put(xs, 2)
+    put(xs, 3)
+    const _ = xs.remove(0)
+    put(xs, 4)
+    print(xs)
+    put(xs, 5)
+}

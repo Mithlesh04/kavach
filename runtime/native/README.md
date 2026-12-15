@@ -15,6 +15,7 @@ This is the only crate with `unsafe` Rust: exporting unmangled symbols, calling 
 | `src/text_items/in_place.rs` | An item of a list of text tested where it is (`contains`, `starts_with`, `ends_with`, `==`), with no object made |
 | `src/radix.rs` | Radix sort for lists of integers |
 | `src/lists.rs` | A list's buffer: changing it as a `Vec`, adding to it |
+| `src/list_edits.rs` | `xs.insert(at, item)`, `xs.remove(at)` and `xs.remove_many(places)` (spec 2.2): items put into a list and taken out of it, in place |
 | `src/ring.rs` | A push onto a full ring in O(1): its items a window that moves along a buffer with room for twice as many |
 | `src/flat.rs` | Flat lists of plain records: boxing items for generic code, unboxing them back ([design](../../docs/architecture/flat-lists.md)) |
 | `src/columns.rs` | Lists of `Columns` records, each field in a column: read as rows and laid out again for generic code (spec 2.26) |

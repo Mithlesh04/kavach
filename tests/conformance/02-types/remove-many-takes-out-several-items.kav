@@ -1,0 +1,36 @@
+// Rule: `xs.remove_many(places)` takes out the items at a list or a range of positions and gives them back in the order of `places`.
+// Spec: 2.2
+// expect output: ["b", "d"] ["a", "c", "e"]
+// expect output: ["e", "a"] ["c"]
+// expect output: [1, 2] [3, 4, 5, 6, 7, 8, 9, 10]
+// expect output: [4, 5, 6] [3, 7, 8, 9, 10]
+// expect output: [9, 10] [3, 7, 8]
+// expect output: [Point(x: 5, y: 6), Point(x: 1, y: 2)] [Point(x: 3, y: 4)]
+// expect output: [[3], [1]] [[2]]
+
+type Point {
+    x: Int
+    y: Int
+}
+
+fn main() {
+    let words = ["a", "b", "c", "d", "e"]
+    const out = words.remove_many([1, 3])
+    print(`{out} {words}`)
+    const ends = words.remove_many([2, 0])
+    print(`{ends} {words}`)
+    let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    const first = bytes.remove_many(0..2)
+    print(`{first} {bytes}`)
+    const middle = bytes.remove_many(1..=3)
+    print(`{middle} {bytes}`)
+    const last_two = bytes.len() - 2..bytes.len()
+    const last = bytes.remove_many(last_two)
+    print(`{last} {bytes}`)
+    let points = [Point(x: 1, y: 2), Point(x: 3, y: 4), Point(x: 5, y: 6)]
+    const ps = points.remove_many([2, 0])
+    print(`{ps} {points}`)
+    let rows = [[1], [2], [3]]
+    const taken = rows.remove_many([2, 0])
+    print(`{taken} {rows}`)
+}

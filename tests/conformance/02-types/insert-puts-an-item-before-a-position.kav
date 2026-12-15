@@ -1,0 +1,50 @@
+// Rule: `xs.insert(at, item)` puts `item` before position `at`, and at the end when `at` is the length, for items of any type and size.
+// Spec: 2.2
+// expect output: [0, 1, 5, 2, 9]
+// expect output: [1, 2, 3, 4, 77, 5, 6, 7, 8, 88]
+// expect output: [0.5, 1.5, 2.5]
+// expect output: ["a", "b", "c, a longer piece of text"]
+// expect output: [Point(x: 5, y: 6), Point(x: 1, y: 2)]
+// expect output: [Person(name: "Anna", tags: ["new"]), Person(name: "Liam", tags: [])]
+// expect output: [[1], [2, 3], []]
+// expect output: ["first"]
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Person {
+    name: String
+    tags: [String]
+}
+
+fn main() {
+    let numbers = [1, 2]
+    numbers.insert(0, 0)
+    numbers.insert(2, 5)
+    numbers.insert(4, 9)
+    print(numbers)
+    let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8]
+    bytes.insert(4, 77)
+    bytes.insert(bytes.len(), 88)
+    print(bytes)
+    let floats: [Float32] = [0.5, 2.5]
+    floats.insert(1, 1.5)
+    print(floats)
+    let words = ["a", "c, a longer piece of text"]
+    words.insert(1, "b")
+    print(words)
+    let points = [Point(x: 1, y: 2)]
+    points.insert(0, Point(x: 5, y: 6))
+    print(points)
+    let people = [Person(name: "Liam", tags: [])]
+    people.insert(0, Person(name: "Anna", tags: ["new"]))
+    print(people)
+    let rows = [[1], []]
+    rows.insert(1, [2, 3])
+    print(rows)
+    let empty = []
+    empty.insert(0, "first")
+    print(empty)
+}

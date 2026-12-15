@@ -11,7 +11,7 @@
 use super::{Holds, Known};
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::*;
-use kavach_resolver::DefId;
+use kavach_resolver::{DefId, DefKind};
 use num_bigint::{BigInt, Sign};
 use std::collections::HashSet;
 
@@ -47,6 +47,25 @@ impl VisitMut for Mentions<'_, '_, '_> {
             && let Some(d) = self.def(id)
         {
             self.named.insert(d);
+        }
+        // `xs.push(x)` changes `xs`, and `bump(n)` may change `n`.
+        if let ExprKind::Call { callee, args, .. } = &e.kind {
+            let mut changed: Vec<&Expr> = Vec::new();
+            if let ExprKind::Field { base, name, .. } = &callee.kind
+                && kavach_kir::catalog::changes_some_receiver(&name.name)
+            {
+                changed.push(base);
+            }
+            if self.known.may_change_arguments(callee) {
+                changed.extend(args.iter().map(|a| &a.value));
+            }
+            for x in changed {
+                if let ExprKind::Name(id) = &x.kind
+                    && let Some(d) = self.def(id)
+                {
+                    self.set.insert(d);
+                }
+            }
         }
         walk_expr(self, e);
     }
@@ -180,20 +199,35 @@ impl Known<'_, '_> {
 
     /// Whether a call of `callee` may change a variable it is given: an
     /// `inout` parameter is written as a plain argument (spec 3.9). A
-    /// function called by name says so in its declaration.
+    /// function called by name, and a method of the program's own, say so
+    /// in their declaration; a list's methods change only the list.
     fn may_change_arguments(&self, callee: &Expr) -> bool {
-        let ExprKind::Name(f) = &callee.kind else {
-            return true;
+        let def = match &callee.kind {
+            ExprKind::Name(f) => self.checker.res.uses.get(&f.span.start),
+            ExprKind::Field { base, name, .. } => {
+                let own = self.checker.method_calls.get(&name.span.start);
+                if own.is_none() && self.is_list(base) {
+                    return false;
+                }
+                own
+            }
+            _ => None,
         };
-        let Some(d) = self.checker.res.uses.get(&f.span.start) else {
-            return true;
-        };
-        self.inout_fns.contains(d)
+        // A function held in a variable may be one of them.
+        let defs = &self.checker.res.defs;
+        def.is_none_or(|d| {
+            self.inout_fns.contains(d)
+                || matches!(defs[*d].kind, DefKind::Local { .. } | DefKind::Param)
+        })
     }
 
     /// Forgets the locals passed to a call that may change them.
     pub(super) fn after_call(&mut self, callee: &Expr, args: &[Arg]) {
-        if self.lets.is_empty() || !self.may_change_arguments(callee) {
+        if self.lets.is_empty() {
+            return;
+        }
+        self.list_changed(callee, args);
+        if !self.may_change_arguments(callee) {
             return;
         }
         for a in args {

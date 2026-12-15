@@ -173,6 +173,7 @@ impl<'a> Interp<'a> {
                 Ok(Value::List(items))
             }
             (Value::List(items), "swap") => self.list_swap(items, args, span),
+            (Value::List(items), "insert") => self.list_insert(items, args, span),
             (Value::Set(mut set), "add") => {
                 let item = args.next().unwrap_or(Value::Unit);
                 set.room_for(&item, "set")

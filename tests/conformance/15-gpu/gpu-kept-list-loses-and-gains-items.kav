@@ -1,0 +1,19 @@
+// Rule: `remove`, `remove_many` and `insert` on a list kept in GPU memory work on the items the GPU made, and the next GPU use sees the change.
+// Spec: 15.7, 2.2
+// expect output: 3
+// expect output: [4, 6]
+// expect output: [3, 101, 6]
+
+gpu fn step(x: Int32) -> Int32 {
+    x + 1
+}
+
+fn main() {
+    let xs: [Int32] = [1, 2, 3, 4, 5]
+    xs = xs.map(step)
+    print(xs.remove(1))
+    print(xs.remove_many([1, 3]))
+    xs.insert(1, 100)
+    xs = xs.map(step)
+    print(xs)
+}

@@ -25,6 +25,7 @@ pub mod hashing;
 pub mod heap;
 mod huge_pages;
 mod lib_calls;
+mod list_edits;
 pub mod lists;
 mod live;
 mod mapped_lists;

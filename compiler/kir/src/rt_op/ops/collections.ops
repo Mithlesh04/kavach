@@ -29,6 +29,21 @@ ListTruncate,
 /// nothing else holds it; panics when out of range (spec 2.2).
 ListSwap,
     inout [T].swap(Int, Int)
+/// `xs.insert(at, item)`: the list with `item` before position `at`, in
+/// place when nothing else holds it; panics when `at` is out of range or
+/// the list is full (spec 2.2).
+ListInsert,
+    inout [T].insert(Int, T)
+/// `xs.remove(at)`'s second half: the list without its item at `at`, in
+/// place when nothing else holds it (spec 2.2).
+ListRemove,
+/// `xs.remove_many(places)`: the items at those positions, in the order
+/// of `places`, in a new list; panics on one that is out of range or
+/// given twice (spec 2.2).
+ListItemsAt,
+/// `xs.remove_many(places)`'s second half: the list without those items,
+/// in place when nothing else holds it.
+ListRemoveMany,
 MapGet,
     {K: V}.get(K) -> V?
 MapInsert,
@@ -331,6 +346,8 @@ _,
     Set<T>.filter(fn(T) -> Bool) -> Set<T>
     Set<T>.map(fn(T) -> U) -> Set<U>
     inout [T].pop() -> T?
+    inout [T].remove(Int) -> T
+    inout [T].remove_many([Int]) -> [T]
     [T].filter(fn(T) -> Bool) -> [T]
     [T].any(fn(T) -> Bool) -> Bool
     [T].all(fn(T) -> Bool) -> Bool

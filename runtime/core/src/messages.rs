@@ -66,6 +66,22 @@ pub fn list_index_panic(i: i128, n: usize) -> String {
     format!("index {i} is out of range: the list has {n} {items}")
 }
 
+/// Which of a list's `n` items `xs.remove_many(places)` takes out (spec
+/// 2.2), or its panic: the first position that is out of range, as
+/// `xs[i]`'s, or given a second time.
+pub fn taken_out(places: impl Iterator<Item = i128>, n: usize) -> Result<Vec<bool>, String> {
+    let mut taken = vec![false; n];
+    for i in places {
+        let slot = usize::try_from(i).ok().and_then(|at| taken.get_mut(at));
+        match slot {
+            None => return Err(list_index_panic(i, n)),
+            Some(true) => return Err(format!("`remove_many` was given position {i} twice")),
+            Some(slot) => *slot = true,
+        }
+    }
+    Ok(taken)
+}
+
 /// The panic of index `i` past the end of `n` bytes.
 pub fn bytes_index_panic(i: i128, n: usize) -> String {
     if n == 1 {

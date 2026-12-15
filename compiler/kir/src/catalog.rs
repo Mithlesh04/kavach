@@ -82,6 +82,13 @@ pub fn changes(recv: &str, name: &str) -> bool {
     builtin(recv, name).is_some_and(|b| b.changes)
 }
 
+/// Whether built-in method `name` of a receiver whose type is named
+/// `recv` changes the receiver and gives back what it took out of it, as
+/// a list's `pop`, `remove` and `remove_many` do (spec 2.2).
+pub fn takes_out(recv: &str, name: &str) -> bool {
+    builtin(recv, name).is_some_and(|b| b.changes && !matches!(b.ret, Tpl::Unit))
+}
+
 /// Whether method `name` changes its receiver in place for some receiver
 /// type: for code that sees a call before its types are known, as
 /// lowering's scan of a lambda's body.
@@ -138,8 +145,11 @@ mod tests {
             ("Bytes", "push_svarint"),
             ("Bytes", "push_varint"),
             ("Bytes", "write"),
+            ("List", "insert"),
             ("List", "pop"),
             ("List", "push"),
+            ("List", "remove"),
+            ("List", "remove_many"),
             ("List", "swap"),
             ("Map", "remove"),
             ("Ring", "push"),
@@ -156,9 +166,11 @@ mod tests {
         assert_eq!(found, want);
         for (recv, name) in want {
             assert!(changes(recv, name) && changes_some_receiver(name));
-            // Only `pop` gives a value back: the item it took.
+            // A list's `pop`, `remove` and `remove_many` give back what they took.
             let b = builtin(recv, name).expect("in the catalog");
-            assert_eq!(matches!(b.ret, Tpl::Unit), name != "pop", "{recv}.{name}");
+            assert_eq!(takes_out(recv, name), !matches!(b.ret, Tpl::Unit));
+            let taken = matches!((recv, name), ("List", "pop" | "remove" | "remove_many"));
+            assert_eq!(takes_out(recv, name), taken, "{recv}.{name}");
         }
         assert!(!changes("String", "replace") && !changes("List", "len"));
         assert!(!changes_some_receiver("len") && !changes_some_receiver("upper"));

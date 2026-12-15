@@ -96,6 +96,15 @@ pub fn swap(p: i64, i: usize, j: usize) {
     }
 }
 
+/// Moves the items `lo..hi` of list `p` one place round, column by column
+/// (`list_edits::turn`).
+pub fn turn(p: i64, lo: usize, hi: usize, left: bool) {
+    let (cols, cap) = (buffer(p), list_ref(p).cap);
+    for k in 0..width(p) {
+        crate::list_edits::turn(&mut cols[k * cap + lo..k * cap + hi], 1, left);
+    }
+}
+
 /// `lists::with_words` for a list by columns: `f` changes its items as
 /// rows, which are then laid out by columns again, with room for as many
 /// items as the rows' `Vec` has (so pushes still grow it by doubling).

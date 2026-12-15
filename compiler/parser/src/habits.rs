@@ -65,7 +65,7 @@ impl Parser<'_> {
         true
     }
 
-    /// At the start of a statement: `switch`, `throw`, `raise`, a
+    /// At the start of a statement: `switch`, `throw`, `raise`, `del`, a
     /// `try { … } catch` block and a C-style `for` are refused, and the
     /// line skipped with its blocks. So is a line that starts with `..`
     /// (spec 1.1). Whether it was one.
@@ -84,6 +84,9 @@ impl Parser<'_> {
             }
             (TokenKind::Ident, "throw" | "raise") if next == TokenKind::Ident => {
                 "Kavach has no `throw` or `raise`: write `fail`, as in `fail Empty`, and `catch` after the call (spec 5)"
+            }
+            (TokenKind::Ident, "del") if next == TokenKind::Ident => {
+                "Kavach has no `del`: write `const _ = xs.remove(at)` to take an item out of a list by its position, or `ages.remove(key)` to take a key out of a dict (spec 2.2)"
             }
             (TokenKind::Ident, "except") if matches!(next, TokenKind::Ident | TokenKind::Colon) => {
                 "Kavach has no `except`: write `catch` after the call that can fail, as in `Int(text) catch 0` (spec 5)"

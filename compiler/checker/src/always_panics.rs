@@ -20,7 +20,7 @@
 
 use crate::checker::Checker;
 use crate::constants::fits;
-use crate::ty::{Prim, SizeKind, Ty};
+use crate::ty::{Prim, Ty};
 use kavach_ast::Code;
 use kavach_ast::visit::{VisitMut, walk_expr, walk_item, walk_stmt};
 use kavach_ast::*;
@@ -48,7 +48,6 @@ impl Checker<'_> {
             frozen: HashSet::new(),
             ranges: HashMap::new(),
             inout_fns: HashSet::new(),
-            lists: HashMap::new(),
             contracts: HashMap::new(),
             std_contracts: HashMap::new(),
             known_calls: Vec::new(),
@@ -94,8 +93,6 @@ struct Known<'c, 'r> {
     ranges: HashMap<DefId, (BigInt, BigInt)>,
     /// The functions with an `inout` parameter (spec 3.9).
     inout_fns: HashSet<DefId>,
-    /// The `const`s set to a list literal, with its length.
-    lists: HashMap<DefId, usize>,
     /// What calls of functions with a `require` are checked against.
     contracts: HashMap<DefId, contracts::Contract>,
     /// The standard library's functions with a `require`, which the
@@ -112,6 +109,8 @@ enum Holds {
     Whole(BigInt),
     /// A number literal with a point, exactly (`numbers.rs`).
     Exact(numbers::Exact),
+    /// A list, by how many items it has (`lists.rs`).
+    List(usize),
     Nothing,
 }
 
@@ -119,7 +118,7 @@ impl Holds {
     fn whole(&self) -> Option<&BigInt> {
         match self {
             Holds::Whole(n) => Some(n),
-            Holds::Exact(_) | Holds::Nothing => None,
+            Holds::Exact(_) | Holds::List(_) | Holds::Nothing => None,
         }
     }
 }
@@ -127,6 +126,7 @@ impl Holds {
 mod contracts;
 mod help;
 mod lets;
+mod lists;
 mod numbers;
 mod powers;
 mod rounds;
@@ -164,12 +164,14 @@ impl Known<'_, '_> {
     }
 
     /// What `e` holds when the compiler knows it: a whole number as
-    /// `value` gives it, or `none`.
+    /// `value` gives it, a list's length, or `none`.
     fn holds(&self, e: &Expr) -> Option<Holds> {
         if self.is_none(e) {
             return Some(Holds::Nothing);
         }
-        (self.value(e).map(Holds::Whole)).or_else(|| self.decimal_literal(e))
+        (self.value(e).map(Holds::Whole))
+            .or_else(|| self.decimal_literal(e))
+            .or_else(|| self.list_len(e).map(Holds::List))
     }
 
     /// Whether `e` is known to be `none`.
@@ -321,47 +323,6 @@ impl Known<'_, '_> {
         );
         self.warnings.push((e.span, message));
     }
-
-    /// `xs[i]` with an `i` outside a list whose length is known.
-    fn index(&mut self, e: &Expr, base: &Expr, index: &Expr) {
-        // `xs[-1]` is an error of its own, naming `xs[#1]` (spec 2.19).
-        if let ExprKind::Unary(UnaryOp::Neg, x) = &index.kind
-            && matches!(x.kind, ExprKind::Int(_))
-        {
-            return;
-        }
-        // A list whose length is in its type gets that type's message
-        // (`size_checks.rs`, spec 2.2).
-        if let Some(t) = self.checker.type_at(base.span)
-            && let Ty::Sized(_, SizeKind::Len, _) = self.checker.inf.shallow_keep(&t)
-        {
-            return;
-        }
-        let len = match &base.kind {
-            ExprKind::List(items) => items.len(),
-            ExprKind::Name(id) => {
-                let Some(d) = self.checker.res.uses.get(&id.span.start) else {
-                    return;
-                };
-                let Some(&len) = self.lists.get(d) else {
-                    return;
-                };
-                len
-            }
-            _ => return,
-        };
-        let Some(i) = self.value(index) else { return };
-        if i.sign() != Sign::Minus && i < BigInt::from(len) {
-            return;
-        }
-        let items = if len == 1 { "item" } else { "items" };
-        self.errors.push((
-            e.span,
-            format!(
-                "this always panics: index {i} is out of range: the list has {len} {items} (spec 1.8)"
-            ),
-        ));
-    }
 }
 
 impl VisitMut for Known<'_, '_> {
@@ -427,9 +388,6 @@ impl VisitMut for Known<'_, '_> {
                 if let (Some(v), Some(d)) = (known, def) {
                     self.consts.insert(d, v);
                 }
-                if let (ExprKind::List(items), Some(d)) = (&value.kind, def) {
-                    self.lists.insert(d, items.len());
-                }
             }
             StmtKind::Assign { target, op, value } => self.assign(s, target, *op, value),
             _ => {}
@@ -480,6 +438,7 @@ impl VisitMut for Known<'_, '_> {
                 self.each_round(|k| k.builtin_require(e, callee, args));
                 self.each_round(|k| k.conversion(e, callee, args));
                 self.each_round(|k| k.int_method(e, callee, args));
+                self.each_round(|k| k.list_method(e, callee, args));
                 self.clamp(e, callee, args);
                 if self.errors.len() == before && self.ranges.is_empty() {
                     self.std_call(e, callee, args);

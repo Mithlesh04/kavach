@@ -1,0 +1,16 @@
+// Rule: A `for` walks the list as it was when the loop began, so `remove` and `insert` on it in the body don't change what is visited.
+// Spec: 2.2, 4.4
+// expect output: 1
+// expect output: 2
+// expect output: 3
+// expect output: [9, 9, 9]
+
+fn main() {
+    let xs = [1, 2, 3]
+    for x in xs {
+        print(x)
+        const _ = xs.remove(xs.len() - 1)
+        xs.insert(0, 9)
+    }
+    print(xs)
+}

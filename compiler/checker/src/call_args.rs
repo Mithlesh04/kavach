@@ -6,6 +6,7 @@
 //! ones in order, named ones by name, each checked against its type.
 
 use crate::checker::Checker;
+use crate::list_edits::POSITION;
 use crate::ty::Ty;
 use kavach_ast::{Arg, Code, Span};
 
@@ -108,9 +109,10 @@ impl Checker<'_> {
             self.frozen.at_name = crate::frozen::shown(&a.value);
             let fits = self.fits(&actual, want, crate::fits::Flow::Value(&a.value))
                 || self.number_as_tensor(&a.value, &actual, want)
-                || self.c_utf16(callee, &actual, want);
+                || self.c_utf16(callee, &actual, want)
+                || what == POSITION && self.range_as_places(&a.value, &actual, want);
             self.frozen.at = None;
-            if !fits {
+            if !fits && !(what == POSITION && self.not_a_position(&a.value, &actual, want)) {
                 self.mismatch(&a.value, want, &actual);
             }
             passing = self.rethrow.take();

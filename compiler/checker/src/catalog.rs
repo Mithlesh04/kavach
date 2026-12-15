@@ -39,6 +39,12 @@ pub fn changes_in_place(recv: &Ty, name: &str) -> bool {
     head(recv).is_some_and(|h| catalog::changes(h, name))
 }
 
+/// Whether built-in method `name` of a receiver of type `recv` changes
+/// it and gives back what it took out: a list's `pop` and `remove`s.
+pub fn takes_out(recv: &Ty, name: &str) -> bool {
+    head(recv).is_some_and(|h| catalog::takes_out(h, name))
+}
+
 /// Whether built-in method `name` of a receiver of type `recv` waits,
 /// or reaches the network, so the function given to `update` can't call
 /// it (spec 6.2): the catalog's methods marked `wait`.

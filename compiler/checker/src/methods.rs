@@ -75,7 +75,7 @@ impl Checker<'_> {
         // A range has the list methods that read it (spec 2.2): it is the
         // list of its numbers, which lowering builds (`lower_range.rs`).
         let recv = match recv {
-            Ty::Range(item) if !matches!(name.name.as_str(), "push" | "pop") => {
+            Ty::Range(item) if !changes_in_place(&Ty::List(item.clone()), &name.name) => {
                 let list = Ty::List(item);
                 self.expr_types.push((base.span, list.clone()));
                 if !matches!(
@@ -287,7 +287,7 @@ impl Checker<'_> {
                 _ => None,
             };
             // `prices.sum()`: say what the call takes.
-            if let Some(hint) = takes(&recv, &name.name, args.len(), m.params.len()) {
+            if let Some(hint) = crate::list_edits::takes(&recv, base, name, args, m.params.len()) {
                 self.error(e.span, Code::Arguments, hint);
                 for a in args {
                     self.value(&a.value, None);
@@ -322,6 +322,11 @@ impl Checker<'_> {
                 .map(|(i, p)| tls && (p.0 == "key" || (name.name == "accept_tls" && i == 1)))
                 .collect();
             let reads = !changes_in_place(&recv, &name.name);
+            // `xs.remove(at)`, `xs.remove_many(places)` (spec 2.2).
+            let what = match (&recv, name.name.as_str()) {
+                (Ty::List(_), "remove" | "remove_many") => crate::list_edits::POSITION,
+                _ => "argument",
+            };
             // A C function called through a `Ptr` (spec 10.7).
             let through = match (&recv, name.name.as_str()) {
                 (Ty::Builtin("Ptr", p), "call") => p.first().cloned(),
@@ -332,7 +337,7 @@ impl Checker<'_> {
                 if reads {
                     c.frozen.callee = crate::frozen::Callee::Reads;
                 }
-                c.args_with(args, &params, &secret, e.span, &label, "argument");
+                c.args_with(args, &params, &secret, e.span, &label, what);
             });
             self.c_through = false;
             self.note_fns_given_items(base, &name.name, args, &params);
@@ -403,18 +408,4 @@ impl Checker<'_> {
         }
         self.no_method(&recv, base, name, args.len())
     }
-}
-
-/// What a built-in method takes, when a call gives it too few arguments
-/// and a plain "missing argument" wouldn't say (spec 2.2, 14.2).
-fn takes(recv: &Ty, method: &str, given: usize, wanted: usize) -> Option<String> {
-    if given >= wanted {
-        return None;
-    }
-    let list = matches!(recv, Ty::List(_));
-    Some(match method {
-        "sum" if list => "`sum` takes a function that gives each item's number: `prices.sum(p => p)`, or `orders.sum(o => o.total)`".to_string(),
-        "count" if list => "`count` takes a test and counts the items it holds for: `xs.count(x => x > 0)`. The number of items is `xs.len()`".to_string(),
-        _ => return None,
-    })
 }

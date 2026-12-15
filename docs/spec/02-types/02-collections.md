@@ -56,7 +56,7 @@ const three: [Int]<max: 2> = [1, 2, 3]      // compile error: 3 items, and the t
 - The item types may be left out and are inferred, as for `let a = []`: `List<max: 2>`, `Dict<max: 100>`, `Set<max: 10>`.
 - A limit is from 0 to 4,294,967,294 (2³² − 2); another is a compile error (`literal`, 13.6).
 
-**A list of fixed length**, `[Float]<len: 3>`, holds exactly 3 items, always. An item may be set in place, and two items swapped (`swap`, below); `push`, `pop`, `remove` and `+=` are compile errors. An index written as a number is checked while compiling.
+**A list of fixed length**, `[Float]<len: 3>`, holds exactly 3 items, always. An item may be set in place, and two items swapped (`swap`, below); `push`, `insert`, `pop`, `remove`, `remove_many` and `+=` are compile errors. An index written as a number is checked while compiling.
 
 ```kavach
 let v: [Float]<len: 3> = [1.0, 2.0, 3.0]
@@ -115,7 +115,7 @@ let groups: {String: [Int]<max: 3>}<max: 10> = {:}
 groups["small"] = [1, 2]                     // a dict of at most 10 lists, each of at most 3
 ```
 
-A limit goes with the collection: a copy has it too (`let b = a`), and so does the collection after `push`, `+=`, `add`, `remove`, `pop` or an item set in place. A new collection made from it (`xs + ys`, `sort()`, `map`, `filter`, `keys()`, …) has no limit, and its type is the plain one. Tuples need none: their size is fixed by their type (2.3).
+A limit goes with the collection: a copy has it too (`let b = a`), and so does the collection after `push`, `insert`, `+=`, `add`, `remove`, `remove_many`, `pop` or an item set in place. A new collection made from it (`xs + ys`, `sort()`, `map`, `filter`, `keys()`, …) has no limit, and its type is the plain one. Tuples need none: their size is fixed by their type (2.3).
 
 Dicts and sets keep **insertion order**: iterating visits items in the order they were first added, so output and tests are always repeatable.
 
@@ -124,7 +124,7 @@ Dicts and sets keep **insertion order**: iterating visits items in the order the
 - `is_full()` on a list, dict or set with no limit is `false`.
 - `ages.remove(name)` with a key that isn't there, or a set's `remove` of a value it doesn't hold, changes nothing: no error, no panic.
 
-Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contains`, `enumerate`, `push`, `swap`, and `filter`, `map`, `flat_map`, `any`, `all`, `sum` with a lambda (an empty list's `sum` is the zero of the lambda's result: `0`, or `0.0` for a `Float`). Methods of dicts: `len`, `is_empty`, `is_full`, `get`, `contains_key`, `keys`, `values`, `remove`. Sets have `any`, `all`, `count`, `sum`, `find`, `for_each`, `map` and `filter` too, over their values in insertion order. More methods, and sets', are in [14.2](../14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types).
+Methods of lists: `len`, `is_empty`, `is_full`, `get`, `first`, `last`, `contains`, `enumerate`, `push`, `insert`, `pop`, `remove`, `remove_many`, `swap`, and `filter`, `map`, `flat_map`, `any`, `all`, `sum` with a lambda (an empty list's `sum` is the zero of the lambda's result: `0`, or `0.0` for a `Float`). Methods of dicts: `len`, `is_empty`, `is_full`, `get`, `contains_key`, `keys`, `values`, `remove`. Sets have `any`, `all`, `count`, `sum`, `find`, `for_each`, `map` and `filter` too, over their values in insertion order. More methods, and sets', are in [14.2](../14-standard-library/02-built-in-methods.md#142-methods-of-built-in-types).
 
 There is one way to set an item: `items[i] = v` changes an item of a list, and `ages[name] = v` adds or changes a key. `push` and `remove` change the collection they are called on, so like assignment they need a `let`:
 
@@ -139,7 +139,7 @@ fixed.push(3)                  // error: `fixed` is a `const`: declare it with `
 
 Called on a value that no variable holds, such as the list a function gives (`numbers().push(3)`) or a slice (`xs[0:2].push(3)`, 2.19), the change would be lost, so that is a compile error too, and so is setting a part of one (`numbers()[0] = 3`).
 
-A changing method (`push`, `pop`, `swap`, `add`, `remove`) also works on an item or a dict entry, and changes it where it is, so `rows[i].push(x)` and `groups["small"].push(x)` change the list inside. On a dict entry it means what `groups["small"] += [x]` means, and a missing key panics, naming it, as an index out of range does for a list. Any other use of `groups["small"]` reads it, and a read is an optional (`none` when the key is missing), so a method that only reads goes through `?.` or `??`:
+A changing method (`push`, `insert`, `pop`, `remove`, `remove_many`, `swap`, `add`) also works on an item or a dict entry, and changes it where it is, so `rows[i].push(x)` and `groups["small"].push(x)` change the list inside. On a dict entry it means what `groups["small"] += [x]` means, and a missing key panics, naming it, as an index out of range does for a list. Any other use of `groups["small"]` reads it, and a read is an optional (`none` when the key is missing), so a method that only reads goes through `?.` or `??`:
 
 ```kavach
 let groups = {"small": [1, 2]}
@@ -158,6 +158,40 @@ xs.swap(1, 1)                  // no change
 xs.swap(0, 3)                  // panic: index 3 is out of range: the list has 3 items
 ```
 
+**Taking items out, and putting one in** ([decision 0280](../../decisions/0280-list-remove-and-insert.md)). These work by position, never by value, and change the list, so like `push` they need a `let`:
+
+| Method | What it does |
+|---|---|
+| `xs.remove(at) -> T` | Takes out the item at position `at` and gives it back. The items after it move down by one |
+| `xs.remove_many(places) -> [T]` | Takes out the items at several positions, a list (`[1, 3]`) or a range (`0..2`, `1..=3`), and gives them back as a list, in the order of `places` |
+| `xs.insert(at, item)` | Puts `item` before position `at`. The items from there on move up by one. With `at` equal to the length, it adds `item` at the end |
+
+```kavach
+let queue = ["Anna", "Liam", "Maria"]
+const first = queue.remove(0)          // "Anna"; queue is now ["Liam", "Maria"]
+queue.insert(1, "Noah")                // ["Liam", "Noah", "Maria"]
+queue.insert(3, "Emma")                // ["Liam", "Noah", "Maria", "Emma"]
+const out = queue.remove_many([2, 0])  // ["Maria", "Liam"]; queue is now ["Noah", "Emma"]
+const late = queue.remove(5)           // compile error: index 5 is out of range: the list has 2 items
+```
+
+- **A position out of range panics** with the message `xs[i]` gives, and the list doesn't change. So does one below 0: positions count from the start (2.19), and `#k` is written only in brackets. The last item is `xs.pop()`.
+- What they give back must be used, as any result (3.7): `const _ = xs.remove(at)` throws the item away on purpose.
+- **All the positions of `remove_many` mean the list as it was before the call**, so nothing shifts in between. On `["a", "b", "c", "d", "e"]`, `remove_many([1, 3])` takes `"b"` and `"d"`, while `remove(1)` and then `remove(3)` take `"b"` and `"e"`.
+- **`remove_many` is all or nothing.** Every position is checked first: one out of range, or the same one twice, panics and leaves the list as it was. An empty list or range takes nothing and gives `[]`.
+- A position that is certain to be wrong, from known values (1.8), is a compile error (`always-fails`, 7.7).
+- `insert` into a full list (`max`, above) panics as `push` does. What `remove_many` gives is a new list, with no limit.
+- They work on an item, a field or a dict entry too, as above: `rows[k].remove(0)`. When nothing else holds the list, the items move where they are, with nothing copied (6.1); a copy made before doesn't change. `remove` and `insert` take time that grows with the items after `at`; `remove_many` goes over the list once, however many it takes.
+- In a `for` over the same list, they are allowed as `push` is: the loop walks the list as it was when it began (4.4).
+- `xs.remove(1, 3)` is a compile error that names both things it may mean: `remove_many([1, 3])`, two items, and `remove_many(1..4)`, three items from 1. To take out an item by its value, find its position first, or keep the others: `names.filter(n => n != "Liam")`.
+
+```kavach
+let names = ["Anna", "Liam", "Maria"]
+if let at = names.index_of("Liam") {
+    const _ = names.remove(at)         // names is now ["Anna", "Maria"]
+}
+```
+
 Tuple assignment (1.14) swaps any two places, items of two lists or fields too: `(xs[i], ys[j]) = (ys[j], xs[i])`.
 
 `xs + ys` is a new list: the items of `xs`, then those of `ys`. Both are lists of the same type, and neither changes. `xs += ys` adds the items of `ys` to the end of `xs`, so like `push` it needs a `let`; when nothing else holds `xs`, it grows in place (6.1), without copying what it holds:
@@ -169,7 +203,7 @@ let log = ["start"]
 log += ["step 1", "step 2"]    // log is now ["start", "step 1", "step 2"]
 ```
 
-A range (`a..b`, `a..=b`, 1.8) has the methods of a list that read it, as the list of its numbers in order would give them: `(1..=3).map(i => i * i)` is `[1, 4, 9]`, and `(0..n).sum(i => i)` adds `0` to `n - 1`. `to_list()` gives that list. Methods that change a list (`push`, `pop`) are not a range's. A range that never ends (`0..infinity`) has none of them: only a `for` counts it (1.8).
+A range (`a..b`, `a..=b`, 1.8) has the methods of a list that read it, as the list of its numbers in order would give them: `(1..=3).map(i => i * i)` is `[1, 4, 9]`, and `(0..n).sum(i => i)` adds `0` to `n - 1`. `to_list()` gives that list. Methods that change a list (`push`, `pop`, `remove`) are not a range's. A range that never ends (`0..infinity`) has none of them: only a `for` counts it (1.8).
 
 ```kavach
 const squares = (1..=4).map(i => i * i)         // [1, 4, 9, 16]

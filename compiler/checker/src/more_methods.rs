@@ -251,6 +251,7 @@ pub(crate) fn param_names(recv: &Ty, name: &str) -> &'static [&'static str] {
         Ty::Builtin("Regex", _) => regex_params(name),
         // `d.round(places)`, `d.round_even(places)` (spec 14.2).
         Ty::Prim(p) if p.is_decimal() && matches!(name, "round" | "round_even") => &["places"],
+        Ty::List(_) if name == "remove_many" => &["places"],
         _ => &[],
     }
 }

@@ -49,6 +49,13 @@ fn habits_from_other_languages_get_clear_errors() {
         (main("const xs = [1]\nprint(xs.count())"), "3: `count` takes a test and counts the items it holds for"),
         (main("print(\"ab\".length)"), "2: `String` has no field `length`: Kavach's is the method `len()`"),
         (main("let xs = [1]\nxs.append(2)"), "3: `[Int]` has no method `append`: Kavach's is `push(x)`"),
+        // JavaScript's, Dart's and Python's ways to take items out (2.2).
+        (main("let xs = [1, 2, 3, 4]\nxs.splice(1, 3)"), "3: `[Int]` has no method `splice`: Kavach's is `remove_many(1..4)` for 3 items from 1, `remove(at)` for one, or `insert(at, item)`"),
+        (main("let xs = [1]\nxs.removeAt(0)"), "3: `[Int]` has no method `removeAt`: Kavach's is `remove(at)`"),
+        (main("let xs = [1, 2]\nxs.insertAt(0, 3)"), "3: `[Int]` has no method `insertAt`: Kavach's is `insert(at, item)`"),
+        (main("let xs = [\"a\"]\nconst _ = xs.remove(\"a\")"), "3: `remove` takes a position, not the item to take out: find its position first with `index_of(x)`"),
+        (main("let xs = [1, 2, 3, 4]\nconst _ = xs.remove(1, 3)"), "3: `remove` takes one position: `xs.remove_many([1, 3])` takes out the items at 1 and 3, and `xs.remove_many(1..4)` the 3 items from 1"),
+        (main("let xs = [1, 2]\ndel xs[0]"), "3: Kavach has no `del`: write `const _ = xs.remove(at)` to take an item out of a list by its position"),
         (main("print(\"Ab\".to_lowercase())"), "2: `String` has no method `to_lowercase`: Kavach's is `lower()`"),
         (main("const xs = [1]\nfor i in 0..xs.max() ?? 0 {\n}"), "3: `??` binds looser than `..`"),
         (

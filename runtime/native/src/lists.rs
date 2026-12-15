@@ -51,7 +51,7 @@ pub fn with_slots<R>(p: i64, f: impl FnOnce(&mut Vec<u64>) -> R) -> R {
 /// that is the `Vec`'s capacity, and a buffer that grows past a limit is
 /// made again at exactly the limit's words.
 #[allow(unsafe_code)]
-fn with_packed<R>(p: i64, f: impl FnOnce(usize, &mut Vec<u64>) -> R) -> R {
+pub(crate) fn with_packed<R>(p: i64, f: impl FnOnce(usize, &mut Vec<u64>) -> R) -> R {
     crate::ring::settle(p);
     crate::mapped_lists::own(p);
     let size = crate::flat::item_size(obj(p).ty());

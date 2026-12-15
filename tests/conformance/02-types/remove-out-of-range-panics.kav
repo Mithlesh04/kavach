@@ -1,0 +1,14 @@
+// Rule: `xs.remove(at)` with a position out of range panics with the message `xs[i]` gives.
+// Spec: 2.2
+// expect output: a
+// expect panic: index 2 is out of range: the list has 2 items
+
+fn take(xs: [String], at: Int) -> String {
+    let rest = xs
+    rest.remove(at)
+}
+
+fn main() {
+    print(take(["a", "b"], 0))
+    print(take(["a", "b"], 2))
+}

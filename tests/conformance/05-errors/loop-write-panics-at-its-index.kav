@@ -4,11 +4,15 @@
 // expect output: wrote 1
 // expect panic
 
-fn main() {
-    let ys = [7, 7]
+fn count_up(xs: [Int]) -> [Int] {
+    let ys = xs
     for i in 0..5 {
         ys[i] = i
         print(`wrote {i}`)
     }
-    print(ys)
+    ys
+}
+
+fn main() {
+    print(count_up([7, 7]))
 }

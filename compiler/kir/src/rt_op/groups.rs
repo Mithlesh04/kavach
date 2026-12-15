@@ -18,6 +18,9 @@ impl RtOp {
                 | RtOp::ListSetPart
                 | RtOp::ListTruncate
                 | RtOp::ListSwap
+                | RtOp::ListInsert
+                | RtOp::ListRemove
+                | RtOp::ListRemoveMany
                 | RtOp::MapInsert
                 | RtOp::MapRemove
                 | RtOp::BytesWrite

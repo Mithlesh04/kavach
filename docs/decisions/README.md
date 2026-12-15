@@ -241,6 +241,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0258](0258-debug-and-release-builds.md) | Debug and release builds: `kavach run` and `run --native` are the debug kind (every contract, the error trace, line tables); `kavach build` stays optimized and checks every contract; `kavach build --release` checks `pub` functions' contracts and invariants (`[build.release] contracts`), stops on warnings (`warnings = "allow"`) and keeps the symbol file | Accepted (a maintainer's choice, 2026-12-10) |
 | [0276](0276-a-dry-run-touches-nothing.md) | A dry run reads real files and changes nothing: writes stay in memory, everything else outside is simulated | Accepted |
 | [0278](0278-values-that-meet-in-one-place.md) | Values that meet in a literal or in branches: a `none` beside `T`s makes a `T?`, in lists and dicts too; a collection's own number that differs is dropped, an equal one kept | Accepted (a maintainer, 2026-12-16) |
+| [0280](0280-list-remove-and-insert.md) | Lists take items out and put one in by position: `remove(at)`, `remove_many(places)`, `insert(at, item)` | Accepted |
 | [0284](0284-added-methods-need-their-module.md) | A method `extend` adds in another module needs a `use` of that module; a name the type has already is a `duplicate` error | Accepted |
 | [0285](0285-question-dot-covers-its-chain.md) | `?.` covers the rest of its chain, up to an operator, `with` or `.unwrap()` | Accepted |
 

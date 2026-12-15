@@ -1,0 +1,50 @@
+// Rule: `xs.remove(at)` takes out the item at position `at` and gives it back, and the later items move down, for items of any type and size.
+// Spec: 2.2
+// expect output: 1 [2, 3]
+// expect output: 3 [2]
+// expect output: 5 [1, 2, 3, 4, 6, 7, 8, 9]
+// expect output: -2 [-1, -3]
+// expect output: b, a longer piece of text ["a", "c"]
+// expect output: Point(x: 1, y: 2) [Point(x: 3, y: 4)]
+// expect output: Person(name: "Liam", tags: ["new"]) [Person(name: "Anna", tags: [])]
+// expect output: (1, "one") [(2, "two")]
+// expect output: [1] [[2, 3]]
+
+type Point {
+    x: Int
+    y: Int
+}
+
+type Person {
+    name: String
+    tags: [String]
+}
+
+fn main() {
+    let numbers = [1, 2, 3]
+    const first = numbers.remove(0)
+    print(`{first} {numbers}`)
+    const last = numbers.remove(1)
+    print(`{last} {numbers}`)
+    let bytes: [UInt8] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    const byte = bytes.remove(4)
+    print(`{byte} {bytes}`)
+    let small: [Int16] = [-1, -2, -3]
+    const two = small.remove(1)
+    print(`{two} {small}`)
+    let words = ["a", "b, a longer piece of text", "c"]
+    const word = words.remove(1)
+    print(`{word} {words}`)
+    let points = [Point(x: 1, y: 2), Point(x: 3, y: 4)]
+    const point = points.remove(0)
+    print(`{point} {points}`)
+    let people = [Person(name: "Anna", tags: []), Person(name: "Liam", tags: ["new"])]
+    const person = people.remove(1)
+    print(`{person} {people}`)
+    let pairs = [(1, "one"), (2, "two")]
+    const pair = pairs.remove(0)
+    print(`{pair} {pairs}`)
+    let rows = [[1], [2, 3]]
+    const row = rows.remove(0)
+    print(`{row} {rows}`)
+}

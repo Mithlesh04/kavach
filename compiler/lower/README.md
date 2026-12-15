@@ -57,7 +57,8 @@ Generic functions are compiled once per set of type arguments (monomorphization,
 | `src/lower_lambda/bodies.rs` | `flat_map`'s inner loop, and a lambda's body of statements |
 | `src/lower_lambda/exact_sums.rs` | A list's `sum(f)` of floats (spec 14.2, decision 0135): an exact sum, handed to the runtime in batches |
 | `src/lower_set_loops.rs` | A set's `any`, `all`, `sum`, `count`, `find`, `map` and `filter` (spec 2.2), as the list loop over its items |
-| `src/lower_concat.rs` | `xs + ys`, `xs += ys` and `xs.pop()` on lists, as pushes and a cut (spec 2.2, 14.2) |
+| `src/lower_concat.rs` | `xs + ys` and `xs += ys` on lists, as pushes (spec 2.2), and a list in a field or an item changed in place |
+| `src/lower_take_out.rs` | `xs.pop()`, `xs.remove(at)` and `xs.remove_many(places)` on lists: what they take, and the shorter list (spec 2.2, 14.2) |
 | `src/lower_draw.rs` | `gpu.pipeline(v, f)` and a frame's draws (spec 15.3) |
 | `src/lower_pipeline_maker.rs` | `lower_with_pipelines`: one function, kept, that makes every pipeline the checker found, so `kavach test` writes the shaders of one made in a `test` block or a method (spec 11.5) |
 | `src/lower_gpu_choice.rs` | Choosing a GPU (spec 15.6): `xs.map(f, on: device)` inside a `GpuPlace` scope, a `gpu(n) fn`'s `// gpu n` kernel line, and `GpuStart` at the program's start |

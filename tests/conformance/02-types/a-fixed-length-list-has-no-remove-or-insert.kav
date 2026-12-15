@@ -1,0 +1,11 @@
+// Rule: A list of fixed length always holds that many items, so `remove`, `remove_many` and `insert` on one are compile errors.
+// Spec: 2.2
+// expect compile error
+
+fn main() {
+    let v: [Float]<len: 3> = [1.0, 2.0, 3.0]
+    const _ = v.remove(0)             // error: always holds 3 items
+    const _ = v.remove_many([0, 1])   // error: always holds 3 items
+    v.insert(0, 4.0)        // error: always holds 3 items
+    print(v)
+}

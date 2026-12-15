@@ -108,7 +108,7 @@ impl Lowerer<'_> {
                 values.push(self.at(K::Int(i128::from(even)), Type::I64, line));
             }
             // An item as the list, or the channel, holds it.
-            RtOp::ListPush | RtOp::ChanPut | RtOp::ChanTryPut => {
+            RtOp::ListPush | RtOp::ListInsert | RtOp::ChanPut | RtOp::ChanTryPut => {
                 if let Some(Shape::List(item) | Shape::Channel(item)) =
                     self.shapes.shape(values[0].ty).cloned()
                 {

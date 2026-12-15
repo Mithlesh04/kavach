@@ -3,9 +3,13 @@
 // expect output: true
 // expect panic
 
+fn add(inout recent: List<Float, max: 2>, x: Float) {
+    recent.push(x)
+}
+
 fn main() {
     let recent: List<Float, max: 2> = [0.5, 1.5]
     print(recent.is_full())
-    recent.push(2.5)
+    add(recent, 2.5)
     print(recent)
 }
