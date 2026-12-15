@@ -95,6 +95,7 @@ Conformance tests for spec chapter [8. Capabilities and agents](../../../docs/sp
 | 8.4 | [google-token-scopes-are-one-line.kav](google-token-scopes-are-one-line.kav) | The `scope` of `Auth.GoogleToken` is text that is not empty and has no control characters; anything else fails the call with `Failed(status: 0, …)` before any variable is read. Tokens, key files, caching and `NoKey` are in `tools/cli/tests/ai_google.rs` and `runtime/net/src/ai/tests/google.rs`, which need a fake token server and a fake key. | runs |
 | 8.4 | [ai-count-needs-ai.kav](ai-count-needs-ai.kav) | `ai.count` needs the `Ai` capability. | compile error |
 | 8.4 | [a-count-takes-a-prompt-and-a-model.kav](a-count-takes-a-prompt-and-a-model.kav) | `ai.count` takes one prompt and an optional `model:`; any other option is a compile error. | compile error |
+| 8.4 | [ask-refuses-bytes-sets-and-functions.kav](ask-refuses-bytes-sets-and-functions.kav) | `ask<T>` with a `T` that is or holds `Bytes`, a set or a function is a compile error at the call: none has a schema a model can answer. | compile error |
 | 8.3 | [cost-is-for-limit-ai.kav](cost-is-for-limit-ai.kav) | `cost` in a limit rule counts what AI calls cost: only for `limit Ai`. | compile error |
 | 8.3 | [a-cost-limit-is-a-decimal.kav](a-cost-limit-is-a-decimal.kav) | `cost` is a `Decimal` of US dollars. | compile error |
 | 8.3 | [a-rule-reads-tokens-or-cost.kav](a-rule-reads-tokens-or-cost.kav) | A rule reads `tokens` or `cost`, not both. | compile error |

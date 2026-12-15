@@ -305,7 +305,7 @@ impl Parser<'_> {
         if self.at(&TokenKind::Colon) && *self.nth(1) == TokenKind::RBracket {
             self.error(
                 open,
-                Code::Syntax,
+                Code::NotKavach,
                 "an empty dict is written `{:}` (spec 2.2)",
             );
             self.bump();
@@ -320,7 +320,7 @@ impl Parser<'_> {
         let kind = if self.eat(&TokenKind::Colon) {
             self.error(
                 open,
-                Code::Syntax,
+                Code::NotKavach,
                 "a dict is written with braces: `{\"anna\": 31}` (spec 2.2)",
             );
             let mut entries = vec![(first, self.expr())];

@@ -404,7 +404,12 @@ impl Checker<'_> {
         // `s.join("-")` on a `Stream<Int>`: the method is there, its items
         // lack what it asks (13.6).
         if let Some(why) = self.stream_item_lacks(&recv, &name.name) {
-            self.error(name.span, Code::TypeMismatch, why);
+            // `min` and `max` lack an order, `join` text (13.6).
+            let code = match name.name.as_str() {
+                "join" => Code::TypeMismatch,
+                _ => Code::Operators,
+            };
+            self.error(name.span, code, why);
             return Ty::Error;
         }
         if !matches!(recv, Ty::Error | Ty::Var(_)) {

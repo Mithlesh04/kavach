@@ -299,13 +299,13 @@ impl Parser<'_> {
     /// written in the code, and skips it.
     fn not_constant(&mut self, message: String) {
         let help = "help: what a function may reach is read from its signature, so it can't come from a value";
-        self.wrong_argument(format!("{message}\n{help}"));
+        self.wrong_argument(Code::Capability, format!("{message}\n{help}"));
     }
 
     /// Reports `message` for an argument of a narrowed `uses`, and skips
     /// it, up to its `,` or `)`.
-    fn wrong_argument(&mut self, message: String) {
-        self.error_here(Code::Syntax, message);
+    fn wrong_argument(&mut self, code: Code, message: String) {
+        self.error_here(code, message);
         let mut depth = 0;
         loop {
             match self.kind() {
@@ -360,7 +360,7 @@ impl Parser<'_> {
                             self.bump();
                         }
                         // Written in the code, but no port.
-                        None if written => self.wrong_argument(message.into()),
+                        None if written => self.wrong_argument(Code::Literal, message.into()),
                         None => self.not_constant(message.into()),
                     }
                 }

@@ -28,7 +28,7 @@ impl Checker<'_> {
             let Some(name) = name else {
                 self.error(
                     n.span,
-                    Code::TypeMismatch,
+                    Code::Arguments,
                     format!("a number in a type has a name: write {WRITTEN} (spec 2.9)"),
                 );
                 return fallback;

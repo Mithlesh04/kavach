@@ -84,6 +84,12 @@ impl Checker<'_> {
             // Every program has `std.time`'s `Duration`.
             return self.builtin_ty("Duration");
         }
+        let float = matches!(self.inf.shallow(&resolved), Ty::Var(v)
+            if self.inf.kind(v) == crate::infer::VarKind::FloatLiteral);
+        if float && !optional {
+            self.not_a_float_field(name);
+            return Ty::Error;
+        }
         let (inner, wrap) = match self.inf.resolve(&t) {
             Ty::Optional(inner) if optional => (*inner, true),
             Ty::Optional(_) => {
@@ -264,6 +270,20 @@ impl Checker<'_> {
 }
 
 impl Checker<'_> {
+    /// `1.5.seconds`: a `Duration` is a whole number of a unit (spec
+    /// 14.4), and a float has no fields.
+    fn not_a_float_field(&mut self, name: &Ident) {
+        let unit = crate::DURATION_UNITS.iter().any(|(u, _)| *u == name.name);
+        let (code, message) = match unit {
+            true => (
+                Code::Literal,
+                "a `Duration` is a whole number of a unit: write a smaller unit, as `1500.ms` for a second and a half (spec 14.4)".to_string(),
+            ),
+            false => (Code::NoField, format!("`Float` has no field `{}`", name.name)),
+        };
+        self.error(name.span, code, message);
+    }
+
     /// `2.months`: a whole number takes only the units of a `Duration`.
     fn not_a_unit(&mut self, base: &Expr, name: &Ident) {
         let units: Vec<String> = crate::DURATION_UNITS

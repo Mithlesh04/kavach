@@ -1,0 +1,8 @@
+// Rule: A `Duration` is a whole number of a unit: a fraction before one is a compile error that names a smaller unit.
+// Spec: 14.4
+// expect compile error
+
+fn main() {
+    print(1500.ms)
+    print(1.5.seconds)      // error: a `Duration` is a whole number of a unit
+}

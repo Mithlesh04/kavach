@@ -197,7 +197,7 @@ impl Checker<'_> {
                 };
                 self.error(
                     n.span,
-                    Code::TypeMismatch,
+                    Code::Arguments,
                     format!("a number in a type has a name: write `{first}: {v}` (spec 2.9)"),
                 );
                 continue;
@@ -369,7 +369,7 @@ impl Checker<'_> {
                         let pname = self.def_name(*g).to_string();
                         self.error(
                             span,
-                            Code::TypeMismatch, format!("`{owner}` needs its number `{pname}`: write `{pname}: …` in `<…>` (spec 2.9)"),
+                            Code::Arguments, format!("`{owner}` needs its number `{pname}`: write `{pname}: …` in `<…>` (spec 2.9)"),
                         );
                         Ty::Error
                     }
@@ -449,7 +449,7 @@ impl Checker<'_> {
                         .map_or("…".to_string(), |v| v.to_string());
                     let (code, message) = match first {
                         Some(p) => (
-                            Code::TypeMismatch,
+                            Code::Arguments,
                             format!("a number in a type has a name: write `{p}: {v}` (spec 2.9)"),
                         ),
                         None => (

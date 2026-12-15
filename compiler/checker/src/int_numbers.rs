@@ -93,7 +93,7 @@ impl Checker<'_> {
                         .map_or("24".to_string(), |v| v.to_string());
                     self.error(
                         n.span,
-                        Code::TypeMismatch,
+                        Code::Arguments,
                         format!(
                             "a number in a type has a name: write `{what}<bits: {v}>` (spec 2.9)"
                         ),
@@ -152,7 +152,7 @@ impl Checker<'_> {
         let Some(n) = self.const_num(value) else {
             self.error(
                 value.span,
-                Code::Check,
+                Code::Literal,
                 "a width is a whole-number literal or a constant known while compiling (spec 2.9)",
             );
             return None;
@@ -160,7 +160,7 @@ impl Checker<'_> {
         if !(1..=65_535).contains(&n) {
             self.error(
                 value.span,
-                Code::TypeMismatch,
+                Code::Literal,
                 format!("a width is from 1 to 65,535 bits, not {n} (spec 2.1)"),
             );
             return None;
@@ -182,7 +182,7 @@ impl Checker<'_> {
         let (Some(lo), Some(end)) = (self.const_num(l), self.const_num(r)) else {
             self.error(
                 value.span,
-                Code::Check, "a range's ends are whole-number literals or constants known while compiling (spec 2.1)",
+                Code::Literal, "a range's ends are whole-number literals or constants known while compiling (spec 2.1)",
             );
             return None;
         };
@@ -197,7 +197,7 @@ impl Checker<'_> {
                 let text = format!("{lo}{dots}{end}");
                 self.error(
                     value.span,
-                    Code::TypeMismatch,
+                    Code::Literal,
                     format!("the range `{text}` is empty: a value could never be in it (spec 2.1)"),
                 );
                 None

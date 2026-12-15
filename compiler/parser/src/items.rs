@@ -181,7 +181,7 @@ impl Parser<'_> {
                 ItemKind::Fn(f) => f.deprecated = Some(d),
                 _ => self.error(
                     d.span,
-                    Code::Syntax,
+                    Code::WrongPlace,
                     "`deprecated` only goes before a function (spec 12.6)",
                 ),
             }

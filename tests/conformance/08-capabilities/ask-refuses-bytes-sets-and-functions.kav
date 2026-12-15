@@ -1,0 +1,15 @@
+// Rule: `ask<T>` with a `T` that is or holds `Bytes`, a set or a function is a compile error at the call: none has a schema a model can answer.
+// Spec: 8.4
+// expect compile error
+
+type Photo {
+    name: String
+    pixels: Bytes
+}
+
+fn main() ! Error {
+    print(try ask<Bytes>("Draw a cat."))            // error: can't answer with `Bytes`
+    print(try ask<Set<Int>>("Which are odd?"))      // error: a set or a function has no JSON Schema
+    print(try ask<[Photo]>("Draw two cats."))       // error: can't answer with `Bytes`
+    print(try ask<{String: Int}>("How many?"))
+}

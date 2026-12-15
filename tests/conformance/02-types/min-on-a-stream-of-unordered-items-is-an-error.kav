@@ -1,4 +1,4 @@
-// Rule: `min` on a stream whose items have no order is a type mismatch: the stream has `min`, its items lack an order.
+// Rule: `min` on a stream whose items have no order is a compile error about the missing order, not a missing method.
 // Spec: 2.22, 13.6
 // expect compile error
 

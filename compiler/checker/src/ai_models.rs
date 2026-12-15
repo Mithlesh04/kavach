@@ -74,19 +74,19 @@ pub struct AiModels {
 
 /// Why the compiler refuses `m`, whatever its provider. What a provider
 /// can't take, its own `check` says (spec 8.4).
-fn refused(m: &AiModel) -> Option<String> {
+fn refused(m: &AiModel) -> Option<(Code, String)> {
+    let range = |why: &str| Some((Code::Literal, why.to_string()));
     if m.max_tokens.is_some_and(|n| n == 0 || n > 128_000) {
-        return Some("`max_tokens` is from 1 to 128,000 (spec 8.4)".into());
+        return range("`max_tokens` is from 1 to 128,000 (spec 8.4)");
     }
     if m.retries.is_some_and(|n| n > 10) {
-        return Some("`retries` is from 0 to 10 (spec 8.4)".into());
+        return range("`retries` is from 0 to 10 (spec 8.4)");
     }
     if let Some(x) = &m.extra {
         let x = x.trim();
         if !(x.starts_with('{') && x.ends_with('}')) {
-            return Some(
-                "`extra` is the text of a JSON object, between `{` and `}` (spec 8.4)".into(),
-            );
+            let why = "`extra` is the text of a JSON object, between `{` and `}` (spec 8.4)";
+            return Some((Code::Check, why.into()));
         }
     }
     None
@@ -152,8 +152,8 @@ impl Checker<'_> {
             self.error(span, code, why);
         }
         for (span, model) in &checked {
-            if let Some(why) = refused(model) {
-                self.error(*span, Code::Check, why);
+            if let Some((code, why)) = refused(model) {
+                self.error(*span, code, why);
             }
         }
         AiModels {

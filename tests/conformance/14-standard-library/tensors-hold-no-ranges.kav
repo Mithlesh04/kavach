@@ -1,0 +1,10 @@
+// Rule: A tensor's items have no range: `Tensor<Int<range: …>>` is a compile error, as arithmetic on items would leave it.
+// Spec: 14.33
+// expect compile error
+
+use std.tensor
+
+fn main() {
+    const low: Int<range: 1..=5> = 3
+    print(tensor.of([low, low]))        // error: a tensor's items have no range
+}

@@ -158,9 +158,9 @@ impl Checker<'_> {
         self.schema_in(t, false, &mut Vec::new(), &mut Vec::new())
     }
 
-    /// Why `ask<T>` can't answer with `t`: it is or holds a type that
-    /// holds itself (spec 8.4). Dicts and tuples travel in a shape of their
-    /// own, and the rest without a schema stops the `ask` when it runs.
+    /// Why `ask<T>` can't answer with `t`: it is or holds `Bytes`, a type
+    /// with no schema, or one that holds itself (spec 8.4). Dicts and
+    /// tuples travel in a shape of their own.
     pub(crate) fn no_ask_schema(&self, t: &Ty) -> Option<String> {
         self.schema_in(t, true, &mut Vec::new(), &mut Vec::new())
     }
@@ -176,6 +176,9 @@ impl Checker<'_> {
     ) -> Option<String> {
         let t = self.inf.resolve(t);
         match &t {
+            Ty::Prim(Prim::Bytes) if ask => Some(
+                "`ask` can't answer with `Bytes`, as models write their base64 badly: ask for text (spec 8.4)".into(),
+            ),
             Ty::Prim(_) | Ty::Param(_) | Ty::Error | Ty::Var(_) => None,
             t if t.is_unknown() => (!ask).then(|| UNKNOWN_JSON.to_string()),
             Ty::List(x) | Ty::Optional(x) => self.schema_in(x, ask, open, done),
@@ -214,6 +217,10 @@ impl Checker<'_> {
                 }
                 why
             }
+            Ty::Set(_) | Ty::Fn(..) if ask => Some(format!(
+                "`ask` can't answer with `{}`: a set or a function has no JSON Schema (spec 8.4)",
+                self.show(&t)
+            )),
             _ if ask => None,
             other => Some(format!(
                 "`{}` has no JSON Schema: dicts without `String` keys, sets, tuples and functions have none, even inside a record (spec 2.12)",
