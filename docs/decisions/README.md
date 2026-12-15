@@ -240,6 +240,7 @@ One file per important decision: what was decided, why, and what was rejected. F
 | [0255](0255-tensor-results-stay-until-read.md) | Tensor results stay on the GPU until the CPU reads them (the compiler fetches first); only programs that use the GPU link it; masks, `where`, `clamp`, conversions, means, variances and places of extremes there | Proposed |
 | [0258](0258-debug-and-release-builds.md) | Debug and release builds: `kavach run` and `run --native` are the debug kind (every contract, the error trace, line tables); `kavach build` stays optimized and checks every contract; `kavach build --release` checks `pub` functions' contracts and invariants (`[build.release] contracts`), stops on warnings (`warnings = "allow"`) and keeps the symbol file | Accepted (a maintainer's choice, 2026-12-10) |
 | [0276](0276-a-dry-run-touches-nothing.md) | A dry run reads real files and changes nothing: writes stay in memory, everything else outside is simulated | Accepted |
+| [0278](0278-values-that-meet-in-one-place.md) | Values that meet in a literal or in branches: a `none` beside `T`s makes a `T?`, in lists and dicts too; a collection's own number that differs is dropped, an equal one kept | Accepted (a maintainer, 2026-12-16) |
 
 ## Open decisions
 

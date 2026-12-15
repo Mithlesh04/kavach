@@ -220,6 +220,9 @@ The tests are listed in eight files, by section:
 | 2.7 | [a-field-of-an-optional-is-read-with-question-dot.kav](a-field-of-an-optional-is-read-with-question-dot.kav) | A field of a `T?` is read with `?.` or after unwrapping it: `.` on an optional is an error. | compile error |
 | 2.7 | [an-optional-is-not-a-plain-value.kav](an-optional-is-not-a-plain-value.kav) | A `T?` is not a `T`: passing an optional where a plain value is expected is an error; handle `none` first. | compile error |
 | 2.7 | [match-with-a-none-arm-is-optional.kav](match-with-a-none-arm-is-optional.kav) | A `match` whose one arm is `none` and the others a `T` gives a `T?`. | runs |
+| 2.7 | [none-among-a-lists-items-makes-them-optional.kav](none-among-a-lists-items-makes-them-optional.kav) | In a list literal with no type written, a `none` beside `T` items makes each item a `T?`. | runs |
+| 2.7 | [none-among-a-dicts-values-makes-them-optional.kav](none-among-a-dicts-values-makes-them-optional.kav) | In a dict literal with no type written, a `none` beside `T` values makes each value a `T?`. | runs |
+| 2.7 | [only-none-joins-a-literals-items.kav](only-none-joins-a-literals-items.kav) | Values of two types beside a `none`, and a `none` inside an item, stay an error. | compile error |
 | 2.7 | [question-dot-skips-arguments-when-none.kav](question-dot-skips-arguments-when-none.kav) | `x?.m(a)` works out its arguments only when `x` is not `none`. | runs |
 | 2.8 | [interface-methods-fail-as-declared.kav](interface-methods-fail-as-declared.kav) | A method that implements an interface's method can fail exactly when the interface's can: one that fails where the interface's can't is an error. | compile error |
 | 2.8 | [interface-methods-take-as-many-values.kav](interface-methods-take-as-many-values.kav) | A method that implements an interface's method takes as many values as the interface's. | compile error |

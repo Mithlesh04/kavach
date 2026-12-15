@@ -70,6 +70,10 @@ A function type's `uses` limit (spec 3.4) holds wherever the function type is wr
 
 Making a generic record or variant where its type is expected takes the expected type's arguments that hold a limited function type, so `Box(item: f)` where a `Box<fn() -> Int uses Random>` is expected checks `f` against the limit (`construct.rs`). When two branches give a function with a limit and one without, the branches give the one without (`wider_fn`).
 
+### Values that meet
+
+A list literal's items, a dict literal's values and the branches of an `if` or `match` need one type when none is written ([decision 0278](../decisions/0278-values-that-meet-in-one-place.md)). Each value is asked to fit the type the ones before it gave (`common_type.rs` for literals, `branches` in `patterns.rs`), and two rules widen that type first: a `none` makes it optional (spec 2.7), and a collection's own number that the values don't share is dropped (`common_numbers`, spec 2.9).
+
 ## Table 2: the flow matrix
 
 The ways a value moves, and which property each checks. **fits** means `Checker::fits`, so every row of table 1, numbers in types and frozen values included. **—** means the property doesn't apply there.

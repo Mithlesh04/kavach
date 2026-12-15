@@ -1,0 +1,10 @@
+// Rule: Only a `none` that is an item or a value itself joins the others: values of two types stay an error beside it, and so does a `none` inside an item.
+// Spec: 2.7
+// expect compile error
+
+fn main() {
+    print(["a", none, true])            // error: expected `String?`, found `Bool`
+    print({"a": 1, "b": none, "c": "x"})   // error: expected `Int?`, found `String`
+    print([[1], [none]])                // error: `Int` can't hold `none`: write `Int?`
+    print([(1, "a"), (none, "b")])      // error: `Int` can't hold `none`: write `Int?`
+}

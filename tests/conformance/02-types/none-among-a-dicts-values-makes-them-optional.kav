@@ -1,0 +1,18 @@
+// Rule: In a dict literal with no type written, a `none` beside `T` values makes each value a `T?`.
+// Spec: 2.7
+// expect output: 1
+// expect output: none here
+// expect output: {"x": none, "y": 2.5}
+
+fn main() {
+    const ages = {"a": 1, "b": none}
+    for (_, age) in ages {
+        if let n = age {
+            print(n)
+        } else {
+            print("none here")
+        }
+    }
+    const marks = {"x": none, "y": 2.5}
+    print(marks)
+}

@@ -37,6 +37,15 @@ print(word?.upper() ?? "nothing")       // nothing
 
 - On its own line, `x?.m(a)` calls `m` when `x` holds a value and does nothing when it is `none`, as `logger?.say("hi")`. A method that changes its receiver (`push`, `pop`, `swap`, `add`, `remove`) can't be called through `?.`: it would change the copy `v`, not the value inside, so it is a compile error that says to test first and change the value itself, as `if d.contains_key(k) { d[k].push(x) }` (2.2).
 - An `if` or `match` whose one branch is `none` and other a `T` gives a `T?`: `if found { 5 } else { none }` is an `Int?`.
+- A list literal's items and a dict literal's values follow the same rule where no type is written ([decision 0278](../../decisions/0278-values-that-meet-in-one-place.md)): a `none` beside `T`s makes each a `T?`. Only `none` joins: values of two different types are an error, as before. It must be the item, the value or the branch itself: a `none` inside one, as in `[[1], [none]]`, needs the type written:
+
+```kavach
+const words = ["a", "b", none]          // [String?]
+const ages = {"anna": 31, "liam": none} // {String: Int?}
+const mixed = ["a", none, 1]            // compile error: expected `String?`, found `Int`
+const deep: [[Int?]] = [[1], [none]]    // the type is written
+```
+
 - `a ?? b` with a `T` on the right gives a `T`. With a `T?` on the right it gives a `T?`: the first of the two that holds a value, `none` only when both are. So `??` chains, and only a `T` at the end makes the whole a `T`:
 
 ```kavach

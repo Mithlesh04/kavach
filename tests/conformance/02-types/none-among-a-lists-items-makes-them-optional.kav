@@ -1,0 +1,24 @@
+// Rule: In a list literal with no type written, a `none` beside `T` items makes each item a `T?`, wherever it stands.
+// Spec: 2.7
+// expect output: a
+// expect output: b
+// expect output: -
+// expect output: -
+// expect output: 2
+// expect output: -
+// expect output: [1, none, 3]
+
+fn show(words: [String?]) {
+    for w in words {
+        print(w ?? "-")
+    }
+}
+
+fn main() {
+    for raw in ["a", "b", none] {
+        print(raw ?? "-")
+    }
+    const first = [none, "2", if 1 > 2 { "3" } else { none }]
+    show(first)
+    print([1, none, 3])
+}

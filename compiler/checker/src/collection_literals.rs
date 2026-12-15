@@ -15,23 +15,26 @@ use kavach_ast::*;
 impl Checker<'_> {
     pub(crate) fn list_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
         let item = match expected.map(|t| self.inf.shallow(t)) {
-            Some(Ty::List(t)) => *t,
+            Some(Ty::List(t)) => Some(*t),
             // A list given where a `Stream<T>` is expected is one (2.22).
-            Some(Ty::Builtin("Stream", args)) if args.len() == 1 => args[0].clone(),
-            _ => self.fresh(),
+            Some(Ty::Builtin("Stream", args)) if args.len() == 1 => Some(args[0].clone()),
+            _ => None,
         };
+        let mut common = self.common_type(item, items.iter());
         // Only the first item that doesn't fit is reported: the others
         // are most often the same mistake (`first<String>([1, 2])`).
         let mut reported = false;
         for x in items {
-            let actual = self.value(x, Some(&item));
-            if self.fits(&actual, &item, crate::fits::Flow::Value(x)) || reported {
+            let Err(actual) = self.check_common(&mut common, x) else {
+                continue;
+            };
+            if std::mem::replace(&mut reported, true) {
                 continue;
             }
-            reported = true;
+            let item = &common.want;
             // `[2, 3, [4, 5]]`: a list holds one type.
             let lists = |t: &Ty| matches!(t, Ty::List(_));
-            let (want, got) = (self.inf.resolve(&item), self.inf.resolve(&actual));
+            let (want, got) = (self.inf.resolve(item), self.inf.resolve(&actual));
             if lists(&want) != lists(&got) {
                 let (want, got) = (self.show(&want), self.show(&got));
                 self.error(
@@ -39,26 +42,29 @@ impl Checker<'_> {
                     Code::TypeMismatch, format!("expected `{want}`, found `{got}`: a list holds one type; to mix numbers and lists, use a union (2.6) or `Json` (2.12)"),
                 );
             } else {
-                self.mismatch(x, &item, &actual);
+                self.mismatch(x, item, &actual);
             }
         }
-        Ty::List(Box::new(item))
+        Ty::List(Box::new(common.want))
     }
 
     pub(crate) fn dict_literal(&mut self, entries: &[(Expr, Expr)], expected: Option<&Ty>) -> Ty {
         // Where a dict is expected, each entry is checked against
         // its key and value types, as a list's items are.
         let (k, v) = match expected.map(|t| self.inf.shallow(t)) {
-            Some(Ty::Map(k, v)) => (*k, *v),
-            _ => (self.fresh(), self.fresh()),
+            Some(Ty::Map(k, v)) => (*k, Some(*v)),
+            _ => (self.fresh(), None),
         };
+        let mut common = self.common_type(v, entries.iter().map(|(_, v)| v));
         for (key, value) in entries {
             self.check_expect(key, &k);
             let before = self.errors.len();
-            self.check_expect(value, &v);
+            if let Err(actual) = self.check_common(&mut common, value) {
+                self.mismatch(value, &common.want, &actual);
+            }
             self.dict_of_functions_hint(before, value.span);
         }
-        Ty::Map(Box::new(k), Box::new(v))
+        Ty::Map(Box::new(k), Box::new(common.want))
     }
 
     pub(crate) fn tuple_literal(&mut self, items: &[Expr], expected: Option<&Ty>) -> Ty {
